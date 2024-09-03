@@ -1,0 +1,596 @@
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Store;
+public sealed class ByteBuffersDataOutput : Org.Apache.Lucene.Store.DataOutput, Accountable
+{
+    private static readonly ByteBuffer EMPTY = ByteBuffer.Allocate(0).Order(ByteOrder.LITTLE_ENDIAN);
+    private static readonly byte[] EMPTY_BYTE_ARRAY = new[]
+    {
+    };
+    public static readonly IntFunction<ByteBuffer> ALLOCATE_BB_ON_HEAP = ByteBuffer.Allocate();
+    /// <summary>
+    /// A singleton instance of "no-reuse" buffer strategy.
+    /// </summary>
+    public static readonly Action<ByteBuffer> NO_REUSE = ((bb) =>
+    {
+        throw new Exception("reset() is not allowed on this buffer.");
+    });
+    /// <summary>
+    /// An implementation of a {@link ByteBuffer} allocation and recycling policy. The blocks are
+    /// recycled if exactly the same size is requested, otherwise they're released to be GCed.
+    /// </summary>
+    public sealed class ByteBufferRecycler
+    {
+        private readonly ArrayDeque<ByteBuffer> reuse = new ArrayDeque();
+        private readonly IntFunction<ByteBuffer> @delegate;
+        public ByteBufferRecycler(IntFunction<ByteBuffer> @delegate)
+        {
+            this.@delegate = Objects.RequireNonNull(@delegate);
+        }
+
+        public ByteBuffer Allocate(int size)
+        {
+            while (!reuse.IsEmpty())
+            {
+                ByteBuffer bb = reuse.RemoveFirst();
+                // If we don't have a buffer of exactly the requested size, discard it.
+                if (bb.Remaining() == size)
+                {
+                    return bb;
+                }
+            }
+
+            return @delegate.Apply(size);
+        }
+
+        public void Reuse(ByteBuffer buffer)
+        {
+            buffer.Rewind();
+            reuse.AddLast(buffer);
+        }
+    }
+
+    // 1024 B
+    public static readonly int DEFAULT_MIN_BITS_PER_BLOCK = 10;
+    //   64 MB
+    public static readonly int DEFAULT_MAX_BITS_PER_BLOCK = 26;
+    /// <summary>
+    /// Smallest {@code minBitsPerBlock} allowed
+    /// </summary>
+    public static readonly int LIMIT_MIN_BITS_PER_BLOCK = 1;
+    /// <summary>
+    /// Largest {@code maxBitsPerBlock} allowed
+    /// </summary>
+    public static readonly int LIMIT_MAX_BITS_PER_BLOCK = 31;
+    /// <summary>
+    /// Maximum number of blocks at the current {@link #blockBits} block size before we increase the
+    /// block size (and thus decrease the number of blocks).
+    /// </summary>
+    internal static readonly int MAX_BLOCKS_BEFORE_BLOCK_EXPANSION = 100;
+    /// <summary>
+    /// Maximum block size: {@code 2^bits}.
+    /// </summary>
+    private readonly int maxBitsPerBlock;
+    /// <summary>
+    /// {@link ByteBuffer} supplier.
+    /// </summary>
+    private readonly IntFunction<ByteBuffer> blockAllocate;
+    /// <summary>
+    /// {@link ByteBuffer} recycler on {@link #reset}.
+    /// </summary>
+    private readonly Action<ByteBuffer> blockReuse;
+    /// <summary>
+    /// Current block size: {@code 2^bits}.
+    /// </summary>
+    private int blockBits;
+    /// <summary>
+    /// Blocks storing data.
+    /// </summary>
+    private readonly ArrayDeque<ByteBuffer> blocks = new ArrayDeque();
+    /// <summary>
+    /// Cumulative RAM usage across all blocks.
+    /// </summary>
+    private long ramBytesUsed;
+    /// <summary>
+    /// The current-or-next write block.
+    /// </summary>
+    private ByteBuffer currentBlock = EMPTY;
+    /// <summary>
+    /// Create a new output, suitable for writing a file of around {@code expectedSize} bytes.
+    /// 
+    /// <p>Memory allocation will be optimized based on the {@code expectedSize} hint, so that there is
+    /// less overhead for larger files.
+    /// </summary>
+    /// <param name = "expectedSize">estimated size of the output file</param>
+    public ByteBuffersDataOutput(long expectedSize) : this(ComputeBlockSizeBitsFor(expectedSize), DEFAULT_MAX_BITS_PER_BLOCK, ALLOCATE_BB_ON_HEAP, NO_REUSE)
+    {
+    }
+
+    /// <summary>
+    /// Creates a new output with all defaults.
+    /// </summary>
+    public ByteBuffersDataOutput() : this(DEFAULT_MIN_BITS_PER_BLOCK, DEFAULT_MAX_BITS_PER_BLOCK, ALLOCATE_BB_ON_HEAP, NO_REUSE)
+    {
+    }
+
+    /// <summary>
+    /// Expert: Creates a new output with custom parameters.
+    /// </summary>
+    /// <param name = "minBitsPerBlock">minimum bits per block</param>
+    /// <param name = "maxBitsPerBlock">maximum bits per block</param>
+    /// <param name = "blockAllocate">block allocator</param>
+    /// <param name = "blockReuse">block recycler</param>
+    public ByteBuffersDataOutput(int minBitsPerBlock, int maxBitsPerBlock, IntFunction<ByteBuffer> blockAllocate, Action<ByteBuffer> blockReuse)
+    {
+        if (minBitsPerBlock < LIMIT_MIN_BITS_PER_BLOCK)
+        {
+            throw new ArgumentException(String.Format(Locale.ROOT, "minBitsPerBlock (%s) too small, must be at least %s", minBitsPerBlock, LIMIT_MIN_BITS_PER_BLOCK));
+        }
+
+        if (maxBitsPerBlock > LIMIT_MAX_BITS_PER_BLOCK)
+        {
+            throw new ArgumentException(String.Format(Locale.ROOT, "maxBitsPerBlock (%s) too large, must not exceed %s", maxBitsPerBlock, LIMIT_MAX_BITS_PER_BLOCK));
+        }
+
+        if (minBitsPerBlock > maxBitsPerBlock)
+        {
+            throw new ArgumentException(String.Format(Locale.ROOT, "minBitsPerBlock (%s) cannot exceed maxBitsPerBlock (%s)", minBitsPerBlock, maxBitsPerBlock));
+        }
+
+        this.maxBitsPerBlock = maxBitsPerBlock;
+        this.blockBits = minBitsPerBlock;
+        this.blockAllocate = Objects.RequireNonNull(blockAllocate, "Block allocator must not be null.");
+        this.blockReuse = Objects.RequireNonNull(blockReuse, "Block reuse must not be null.");
+    }
+
+    public override void WriteByte(byte b)
+    {
+        if (!currentBlock.HasRemaining())
+        {
+            AppendBlock();
+        }
+
+        currentBlock.Put(b);
+    }
+
+    public override void WriteBytes(byte[] src, int offset, int length)
+    {
+        while (length > 0)
+        {
+            if (!currentBlock.HasRemaining())
+            {
+                AppendBlock();
+            }
+
+            int chunk = Math.Min(currentBlock.Remaining(), length);
+            currentBlock.Put(src, offset, chunk);
+            length -= chunk;
+            offset += chunk;
+        }
+    }
+
+    public override void WriteBytes(byte[] b, int length)
+    {
+        WriteBytes(b, 0, length);
+    }
+
+    public void WriteBytes(byte[] b)
+    {
+        WriteBytes(b, 0, b.Length);
+    }
+
+    public void WriteBytes(ByteBuffer buffer)
+    {
+        buffer = buffer.Duplicate();
+        int length = buffer.Remaining();
+        while (length > 0)
+        {
+            if (!currentBlock.HasRemaining())
+            {
+                AppendBlock();
+            }
+
+            int chunk = Math.Min(currentBlock.Remaining(), length);
+            buffer.Limit(buffer.Position() + chunk);
+            currentBlock.Put(buffer);
+            length -= chunk;
+        }
+    }
+
+    /// <summary>
+    /// Return a list of read-only view of {@link ByteBuffer} blocks over the current content written
+    /// to the output.
+    /// </summary>
+    public List<ByteBuffer> ToBufferList()
+    {
+        List<ByteBuffer> result = new List(Math.Max(blocks.Count, 1));
+        if (blocks.IsEmpty())
+        {
+            result.Add(EMPTY);
+        }
+        else
+        {
+            foreach (ByteBuffer bb in blocks)
+            {
+                bb = bb.AsReadOnlyBuffer().Flip().Order(ByteOrder.LITTLE_ENDIAN);
+                result.Add(bb);
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// Returns a list of writeable blocks over the (source) content buffers.
+    /// 
+    /// <p>This method returns the raw content of source buffers that may change over the lifetime of
+    /// this object (blocks can be recycled or discarded, for example). Most applications should favor
+    /// calling {@link #toBufferList()} which returns a read-only <i>view</i> over the content of the
+    /// source buffers.
+    /// 
+    /// <p>The difference between {@link #toBufferList()} and {@link #toWriteableBufferList()} is that
+    /// read-only view of source buffers will always return {@code false} from {@link
+    /// ByteBuffer#hasArray()} (which sometimes may be required to avoid double copying).
+    /// </summary>
+    public List<ByteBuffer> ToWriteableBufferList()
+    {
+        List<ByteBuffer> result = new List(Math.Max(blocks.Count, 1));
+        if (blocks.IsEmpty())
+        {
+            result.Add(EMPTY);
+        }
+        else
+        {
+            foreach (ByteBuffer bb in blocks)
+            {
+                bb = bb.Duplicate().Flip();
+                result.Add(bb);
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// Return a {@link ByteBuffersDataInput} for the set of current buffers ({@link #toBufferList()}).
+    /// </summary>
+    public ByteBuffersDataInput ToDataInput()
+    {
+        return new ByteBuffersDataInput(ToBufferList());
+    }
+
+    /// <summary>
+    /// Return a contiguous array with the current content written to the output. The returned array is
+    /// always a copy (can be mutated).
+    /// 
+    /// <p>If the {@link #size()} of the underlying buffers exceeds maximum size of Java array, an
+    /// {@link RuntimeException} will be thrown.
+    /// </summary>
+    public byte[] ToArrayCopy()
+    {
+        if (blocks.Count() == 0)
+        {
+            return EMPTY_BYTE_ARRAY;
+        }
+
+        // instance checks.
+        long size = Size();
+        if (size > int.MaxValue)
+        {
+            throw new Exception("Data exceeds maximum size of a single byte array: " + size);
+        }
+
+        byte[] arr = new byte[Math.ToIntExact(Size())];
+        int offset = 0;
+        foreach (ByteBuffer bb in ToBufferList())
+        {
+            int len = bb.Remaining();
+            bb.Get(arr, offset, len);
+            offset += len;
+        }
+
+        return arr;
+    }
+
+    public override void CopyBytes(Org.Apache.Lucene.Store.DataInput input, long numBytes)
+    {
+        int length = (int)(numBytes);
+        while (length > 0)
+        {
+            if (!currentBlock.HasRemaining())
+            {
+                AppendBlock();
+            }
+
+            if (!currentBlock.HasArray())
+            {
+                break;
+            }
+
+            int chunk = Math.Min(currentBlock.Remaining(), length);
+            int pos = currentBlock.Position();
+            input.ReadBytes(currentBlock.Array(), Math.AddExact(currentBlock.ArrayOffset(), pos), chunk);
+            length -= chunk;
+            currentBlock.Position(pos + chunk);
+        }
+
+        // if current block is Direct, we fall back to super.copyBytes for remaining bytes
+        if (length > 0)
+        {
+            base.CopyBytes(input, length);
+        }
+    }
+
+    /// <summary>
+    /// Copy the current content of this object into another {@link DataOutput}.
+    /// </summary>
+    public void CopyTo(Org.Apache.Lucene.Store.DataOutput output)
+    {
+        foreach (ByteBuffer bb in blocks)
+        {
+            if (bb.HasArray())
+            {
+                output.WriteBytes(bb.Array(), bb.ArrayOffset(), bb.Position());
+            }
+            else
+            {
+                bb = bb.AsReadOnlyBuffer().Flip();
+                output.CopyBytes(new ByteBuffersDataInput(Collections.SingletonList(bb)), bb.Remaining());
+            }
+        }
+    }
+
+    /// <summary>
+    /// </summary>
+    /// <returns>The number of bytes written to this output so far.</returns>
+    public long Size()
+    {
+        long size = 0;
+        int blockCount = blocks.Count();
+        if (blockCount >= 1)
+        {
+            long fullBlockSize = (blockCount - 1) * BlockSize();
+            long lastBlockSize = blocks.GetLast().Position();
+            size = fullBlockSize + lastBlockSize;
+        }
+
+        return size;
+    }
+
+    public override string ToString()
+    {
+        return String.Format(Locale.ROOT, "%,d bytes, block size: %,d, blocks: %,d", Size(), BlockSize(), blocks.Count);
+    }
+
+    public override void WriteShort(short v)
+    {
+        try
+        {
+            if (currentBlock.Remaining() >= sizeof(short))
+            {
+                currentBlock.PutShort(v);
+            }
+            else
+            {
+                base.WriteShort(v);
+            }
+        }
+        catch (System.IO.IOException e)
+        {
+            throw new System.IO.IOException(e);
+        }
+    }
+
+    public override void WriteInt(int v)
+    {
+        try
+        {
+            if (currentBlock.Remaining() >= sizeof(int))
+            {
+                currentBlock.PutInt(v);
+            }
+            else
+            {
+                base.WriteInt(v);
+            }
+        }
+        catch (System.IO.IOException e)
+        {
+            throw new System.IO.IOException(e);
+        }
+    }
+
+    public override void WriteLong(long v)
+    {
+        try
+        {
+            if (currentBlock.Remaining() >= sizeof(long))
+            {
+                currentBlock.PutLong(v);
+            }
+            else
+            {
+                base.WriteLong(v);
+            }
+        }
+        catch (System.IO.IOException e)
+        {
+            throw new System.IO.IOException(e);
+        }
+    }
+
+    private static readonly int MAX_CHARS_PER_WINDOW = 1024;
+    public override void WriteString(string v)
+    {
+        try
+        {
+            if (v.Length() <= MAX_CHARS_PER_WINDOW)
+            {
+                BytesRef utf8 = new BytesRef(v);
+                WriteVInt(utf8.length);
+                WriteBytes(utf8.bytes, utf8.offset, utf8.length);
+            }
+            else
+            {
+                WriteLongString(v);
+            }
+        }
+        catch (System.IO.IOException e)
+        {
+            throw new System.IO.IOException(e);
+        }
+    }
+
+    public override void WriteMapOfStrings(Dictionary<string, string> map)
+    {
+        try
+        {
+            base.WriteMapOfStrings(map);
+        }
+        catch (System.IO.IOException e)
+        {
+            throw new System.IO.IOException(e);
+        }
+    }
+
+    public override void WriteSetOfStrings(HashSet<string> set)
+    {
+        try
+        {
+            base.WriteSetOfStrings(set);
+        }
+        catch (System.IO.IOException e)
+        {
+            throw new System.IO.IOException(e);
+        }
+    }
+
+    public long RamBytesUsed()
+    {
+        return ramBytesUsed;
+    }
+
+    /// <summary>
+    /// This method resets this object to a clean (zero-size) state and publishes any currently
+    /// allocated buffers for reuse to the reuse strategy provided in the constructor.
+    /// 
+    /// <p>Sharing byte buffers for reads and writes is dangerous and will very likely lead to
+    /// hard-to-debug issues, use with great care.
+    /// </summary>
+    public void Reset()
+    {
+        if (blockReuse != NO_REUSE)
+        {
+            blocks.ForEach(blockReuse);
+        }
+
+        blocks.Clear();
+        ramBytesUsed = 0;
+        currentBlock = EMPTY;
+    }
+
+    // instances?)
+    public static ByteBuffersDataOutput NewResettableInstance()
+    {
+        ByteBuffersDataOutput.ByteBufferRecycler reuser = new ByteBuffersDataOutput.ByteBufferRecycler(ByteBuffersDataOutput.ALLOCATE_BB_ON_HEAP);
+        return new ByteBuffersDataOutput(ByteBuffersDataOutput.DEFAULT_MIN_BITS_PER_BLOCK, ByteBuffersDataOutput.DEFAULT_MAX_BITS_PER_BLOCK, reuser.Allocate(), reuser.Reuse());
+    }
+
+    private int BlockSize()
+    {
+        return 1 << blockBits;
+    }
+
+    private void AppendBlock()
+    {
+        if (blocks.Count() >= MAX_BLOCKS_BEFORE_BLOCK_EXPANSION && blockBits < maxBitsPerBlock)
+        {
+            RewriteToBlockSize(blockBits + 1);
+            if (blocks.GetLast().HasRemaining())
+            {
+                return;
+            }
+        }
+
+        int requiredBlockSize = 1 << blockBits;
+        currentBlock = blockAllocate.Apply(requiredBlockSize).Order(ByteOrder.LITTLE_ENDIAN);
+        blocks.Add(currentBlock);
+        ramBytesUsed += RamUsageEstimator.NUM_BYTES_OBJECT_REF + currentBlock.Capacity();
+    }
+
+    private void RewriteToBlockSize(int targetBlockBits)
+    {
+        // clean up partial results in case of memory pressure.
+        ByteBuffersDataOutput cloned = new ByteBuffersDataOutput(targetBlockBits, targetBlockBits, blockAllocate, NO_REUSE);
+        ByteBuffer block;
+        while ((block = blocks.PollFirst()) != null)
+        {
+            block.Flip();
+            cloned.WriteBytes(block);
+            if (blockReuse != NO_REUSE)
+            {
+                blockReuse.Accept(block);
+            }
+        }
+
+        this.blockBits = targetBlockBits;
+        blocks.AddAll(cloned.blocks);
+        ramBytesUsed = cloned.ramBytesUsed;
+    }
+
+    private static int ComputeBlockSizeBitsFor(long bytes)
+    {
+        long powerOfTwo = BitUtil.NextHighestPowerOfTwo(bytes / MAX_BLOCKS_BEFORE_BLOCK_EXPANSION);
+        if (powerOfTwo == 0)
+        {
+            return DEFAULT_MIN_BITS_PER_BLOCK;
+        }
+
+        int blockBits = Long.NumberOfTrailingZeros(powerOfTwo);
+        blockBits = Math.Min(blockBits, DEFAULT_MAX_BITS_PER_BLOCK);
+        blockBits = Math.Max(blockBits, DEFAULT_MIN_BITS_PER_BLOCK);
+        return blockBits;
+    }
+
+    /// <summary>
+    /// Writes a long string in chunks
+    /// </summary>
+    private void WriteLongString(string s)
+    {
+        int byteLen = UnicodeUtil.CalcUTF16toUTF8Length(s, 0, s.Length());
+        WriteVInt(byteLen);
+        byte[] buf = new byte[Math.Min(byteLen, UnicodeUtil.MAX_UTF8_BYTES_PER_CHAR * MAX_CHARS_PER_WINDOW)];
+        for (int i = 0, end = s.Length(); i < end;)
+        {
+            // below and need to increase the step to cover the lower surrogate as well
+            int step = Math.Min(end - i, MAX_CHARS_PER_WINDOW - 1);
+            if (i + step < end && Character.IsHighSurrogate(s.CharAt(i + step - 1)))
+            {
+                step++;
+            }
+
+            int upTo = UnicodeUtil.UTF16toUTF8(s, i, step, buf);
+            WriteBytes(buf, 0, upTo);
+            i += step;
+        }
+    }
+}

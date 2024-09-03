@@ -1,0 +1,450 @@
+using static Org.Apache.Lucene.Search.DocIdSetIterator;
+using static Org.Apache.Lucene.Util.ByteBlockPool;
+using Org.Apache.Lucene.Codecs;
+using static Org.Apache.Lucene.Index.SortedDocValuesWriter;
+using Org.Apache.Lucene.Search;
+using Org.Apache.Lucene.Util;
+using static Org.Apache.Lucene.Util.BytesRefHash;
+using Org.Apache.Lucene.Util.Packed;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Index;
+internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
+{
+    internal readonly BytesRefHash hash;
+    // stream of all termIDs
+    private readonly PackedLongValues.Builder pending;
+    // termIDs per doc
+    private PackedLongValues.Builder pendingCounts;
+    private readonly DocsWithFieldSet docsWithField;
+    private readonly Counter iwBytesUsed;
+    // this only tracks differences in 'pending' and 'pendingCounts'
+    private long bytesUsed;
+    private readonly FieldInfo fieldInfo;
+    private int currentDoc = -1;
+    private int[] currentValues = new int[8];
+    private int currentUpto;
+    private int maxCount;
+    private PackedLongValues finalOrds;
+    private PackedLongValues finalOrdCounts;
+    private int[] finalSortedValues;
+    private int[] finalOrdMap;
+    internal SortedSetDocValuesWriter(FieldInfo fieldInfo, Counter iwBytesUsed, ByteBlockPool pool)
+    {
+        this.fieldInfo = fieldInfo;
+        this.iwBytesUsed = iwBytesUsed;
+        hash = new BytesRefHash(pool, BytesRefHash.DEFAULT_CAPACITY, new Org.Apache.Lucene.Util.BytesRefHash.DirectBytesStartArray(BytesRefHash.DEFAULT_CAPACITY, iwBytesUsed));
+        pending = PackedLongValues.PackedBuilder(PackedInts.COMPACT);
+        docsWithField = new DocsWithFieldSet();
+        bytesUsed = pending.RamBytesUsed() + docsWithField.RamBytesUsed() + RamUsageEstimator.SizeOf(currentValues);
+        iwBytesUsed.AddAndGet(bytesUsed);
+    }
+
+    public virtual void AddValue(int docID, BytesRef value)
+    {
+        if (value == null)
+        {
+            throw new ArgumentException("field \"" + fieldInfo.name + "\": null value not allowed");
+        }
+
+        if (value.length > (BYTE_BLOCK_SIZE - 2))
+        {
+            throw new ArgumentException("DocValuesField \"" + fieldInfo.name + "\" is too large, must be <= " + (BYTE_BLOCK_SIZE - 2));
+        }
+
+        if (docID != currentDoc)
+        {
+            FinishCurrentDoc();
+            currentDoc = docID;
+        }
+
+        AddOneValue(value);
+        UpdateBytesUsed();
+    }
+
+    // finalize currentDoc: this deduplicates the current term ids
+    private void FinishCurrentDoc()
+    {
+        if (currentDoc == -1)
+        {
+            return;
+        }
+
+        if (currentUpto > 1)
+        {
+            Arrays.Sort(currentValues, 0, currentUpto);
+        }
+
+        int lastValue = -1;
+        int count = 0;
+        for (int i = 0; i < currentUpto; i++)
+        {
+            int termID = currentValues[i];
+            // if it's not a duplicate
+            if (termID != lastValue)
+            {
+                // record the term id
+                pending.Add(termID);
+                count++;
+            }
+
+            lastValue = termID;
+        }
+
+        // record the number of unique term ids for this doc
+        if (pendingCounts != null)
+        {
+            pendingCounts.Add(count);
+        }
+        else if (count != 1)
+        {
+            pendingCounts = PackedLongValues.DeltaPackedBuilder(PackedInts.COMPACT);
+            for (int i = 0; i < docsWithField.Cardinality(); ++i)
+            {
+                pendingCounts.Add(1);
+            }
+
+            pendingCounts.Add(count);
+        }
+
+        maxCount = Math.Max(maxCount, count);
+        currentUpto = 0;
+        docsWithField.Add(currentDoc);
+    }
+
+    private void AddOneValue(BytesRef value)
+    {
+        int termID = hash.Add(value);
+        if (termID < 0)
+        {
+            termID = -termID - 1;
+        }
+        else
+        {
+            // 2. when flushing, we need 1 int per value (slot in the ordMap).
+            iwBytesUsed.AddAndGet(2 * sizeof(int));
+        }
+
+        if (currentUpto == currentValues.Length)
+        {
+            currentValues = ArrayUtil.Grow(currentValues, currentValues.Length + 1);
+            iwBytesUsed.AddAndGet((currentValues.Length - currentUpto) * (long)(sizeof(int)));
+        }
+
+        currentValues[currentUpto] = termID;
+        currentUpto++;
+    }
+
+    private void UpdateBytesUsed()
+    {
+        long newBytesUsed = pending.RamBytesUsed() + (pendingCounts == null ? 0 : pendingCounts.RamBytesUsed()) + docsWithField.RamBytesUsed() + RamUsageEstimator.SizeOf(currentValues);
+        iwBytesUsed.AddAndGet(newBytesUsed - bytesUsed);
+        bytesUsed = newBytesUsed;
+    }
+
+    private void Finish()
+    {
+        if (finalOrds == null)
+        {
+            FinishCurrentDoc();
+            int valueCount = hash.Count();
+            finalOrds = pending.Build();
+            finalOrdCounts = pendingCounts == null ? null : pendingCounts.Build();
+            finalSortedValues = hash.Sort();
+            finalOrdMap = new int[valueCount];
+            for (int ord = 0; ord < finalOrdMap.Length; ord++)
+            {
+                finalOrdMap[finalSortedValues[ord]] = ord;
+            }
+        }
+    }
+
+    internal override SortedSetDocValues GetDocValues()
+    {
+        Finish();
+        return GetValues(finalSortedValues, finalOrdMap, hash, finalOrds, finalOrdCounts, maxCount, docsWithField);
+    }
+
+    private SortedSetDocValues GetValues(int[] sortedValues, int[] ordMap, BytesRefHash hash, PackedLongValues ords, PackedLongValues ordCounts, int maxCount, DocsWithFieldSet docsWithField)
+    {
+        if (ordCounts == null)
+        {
+            return DocValues.Singleton(new BufferedSortedDocValues(hash, ords, sortedValues, ordMap, docsWithField.GetEnumerator()));
+        }
+        else
+        {
+            return new BufferedSortedSetDocValues(sortedValues, ordMap, hash, ords, ordCounts, maxCount, docsWithField.GetEnumerator());
+        }
+    }
+
+    public override void Flush(SegmentWriteState state, Org.Apache.Lucene.Index.Sorter.DocMap sortMap, DocValuesConsumer dvConsumer)
+    {
+        Finish();
+        PackedLongValues ords = finalOrds;
+        PackedLongValues ordCounts = finalOrdCounts;
+        int[] sortedValues = finalSortedValues;
+        int[] ordMap = finalOrdMap;
+        if (ordCounts == null)
+        {
+            DocValuesProducer singleValueProducer = SortedDocValuesWriter.GetDocValuesProducer(fieldInfo, hash, ords, sortedValues, ordMap, docsWithField, sortMap);
+            dvConsumer.AddSortedSetField(fieldInfo, new AnonymousEmptyDocValuesProducer());
+            return;
+        }
+
+        DocOrds docOrds;
+        if (sortMap != null)
+        {
+            docOrds = new DocOrds(state.segmentInfo.MaxDoc(), sortMap, GetValues(sortedValues, ordMap, hash, ords, ordCounts, maxCount, docsWithField), PackedInts.FASTEST, PackedInts.BitsRequired(maxCount));
+        }
+        else
+        {
+            docOrds = null;
+        }
+
+        dvConsumer.AddSortedSetField(fieldInfo, new AnonymousEmptyDocValuesProducer1());
+    }
+
+    private sealed class AnonymousEmptyDocValuesProducer : EmptyDocValuesProducer
+    {
+        public override SortedSetDocValues GetSortedSet(FieldInfo fieldInfo)
+        {
+            return DocValues.Singleton(singleValueProducer.GetSorted(fieldInfo));
+        }
+    }
+
+    private sealed class AnonymousEmptyDocValuesProducer1 : EmptyDocValuesProducer
+    {
+        public override SortedSetDocValues GetSortedSet(FieldInfo fieldInfoIn)
+        {
+            if (fieldInfoIn != this.pclass.fieldInfo)
+            {
+                throw new ArgumentException("wrong fieldInfo");
+            }
+
+            SortedSetDocValues buf = GetValues(sortedValues, ordMap, this.pclass.hash, ords, ordCounts, this.pclass.maxCount, this.pclass.docsWithField);
+            if (docOrds == null)
+            {
+                return buf;
+            }
+            else
+            {
+                return new SortingSortedSetDocValues(buf, docOrds);
+            }
+        }
+    }
+
+    private class BufferedSortedSetDocValues : SortedSetDocValues
+    {
+        internal readonly int[] sortedValues;
+        internal readonly int[] ordMap;
+        internal readonly BytesRefHash hash;
+        internal readonly BytesRef scratch = new BytesRef();
+        internal readonly PackedLongValues.Iterator ordsIter;
+        internal readonly PackedLongValues.Iterator ordCountsIter;
+        internal readonly DocIdSetIterator docsWithField;
+        internal readonly int[] currentDoc;
+        private int ordCount;
+        private int ordUpto;
+        internal BufferedSortedSetDocValues(int[] sortedValues, int[] ordMap, BytesRefHash hash, PackedLongValues ords, PackedLongValues ordCounts, int maxCount, DocIdSetIterator docsWithField)
+        {
+            this.currentDoc = new int[maxCount];
+            this.sortedValues = sortedValues;
+            this.ordMap = ordMap;
+            this.hash = hash;
+            this.ordsIter = ords.GetEnumerator();
+            this.ordCountsIter = ordCounts.GetEnumerator();
+            this.docsWithField = docsWithField;
+        }
+
+        public override int DocID()
+        {
+            return docsWithField.DocID();
+        }
+
+        public override int NextDoc()
+        {
+            int docID = docsWithField.NextDoc();
+            if (docID != NO_MORE_DOCS)
+            {
+                ordCount = (int)(ordCountsIter.Next());
+                for (int i = 0; i < ordCount; i++)
+                {
+                    currentDoc[i] = ordMap[Math.ToIntExact(ordsIter.Next())];
+                }
+
+                Arrays.Sort(currentDoc, 0, ordCount);
+                ordUpto = 0;
+            }
+
+            return docID;
+        }
+
+        public override long NextOrd()
+        {
+            return currentDoc[ordUpto++];
+        }
+
+        public override int DocValueCount()
+        {
+            return ordCount;
+        }
+
+        public override long Cost()
+        {
+            return docsWithField.Cost();
+        }
+
+        public override int Advance(int target)
+        {
+            throw new NotSupportedException();
+        }
+
+        public override bool AdvanceExact(int target)
+        {
+            throw new NotSupportedException();
+        }
+
+        public override long GetValueCount()
+        {
+            return ordMap.Length;
+        }
+
+        public override BytesRef LookupOrd(long ord)
+        {
+            hash.Get(sortedValues[Math.ToIntExact(ord)], scratch);
+            return scratch;
+        }
+    }
+
+    internal class SortingSortedSetDocValues : SortedSetDocValues
+    {
+        private readonly SortedSetDocValues @in;
+        private readonly DocOrds ords;
+        private int docID = -1;
+        private long ordUpto;
+        private int count;
+        internal SortingSortedSetDocValues(SortedSetDocValues @in, DocOrds ords)
+        {
+            this.@in = @in;
+            this.ords = ords;
+        }
+
+        public override int DocID()
+        {
+            return docID;
+        }
+
+        public override int NextDoc()
+        {
+            do
+            {
+                docID++;
+                if (docID == ords.offsets.Length)
+                {
+                    return docID = NO_MORE_DOCS;
+                }
+            }
+            while (ords.offsets[docID] <= 0);
+            InitCount();
+            return docID;
+        }
+
+        public override int Advance(int target)
+        {
+            throw new NotSupportedException("use nextDoc instead");
+        }
+
+        public override bool AdvanceExact(int target)
+        {
+            // needed in IndexSorter#StringSorter
+            docID = target;
+            InitCount();
+            return ords.offsets[docID] > 0;
+        }
+
+        public override long NextOrd()
+        {
+            return ords.ords[ordUpto++];
+        }
+
+        public override int DocValueCount()
+        {
+            return count;
+        }
+
+        public override long Cost()
+        {
+            return @in.Cost();
+        }
+
+        public override BytesRef LookupOrd(long ord)
+        {
+            return @in.LookupOrd(ord);
+        }
+
+        public override long GetValueCount()
+        {
+            return @in.GetValueCount();
+        }
+
+        private void InitCount()
+        {
+            ordUpto = ords.offsets[docID] - 1;
+            count = (int)(ords.docValueCounts[docID]);
+        }
+    }
+
+    internal sealed class DocOrds
+    {
+        internal readonly long[] offsets;
+        internal readonly PackedLongValues ords;
+        internal readonly GrowableWriter docValueCounts;
+        public static readonly int START_BITS_PER_VALUE = 2;
+        internal DocOrds(int maxDoc, Org.Apache.Lucene.Index.Sorter.DocMap sortMap, SortedSetDocValues oldValues, float acceptableOverheadRatio, int bitsPerValue)
+        {
+            offsets = new long[maxDoc];
+            PackedLongValues.Builder builder = PackedLongValues.PackedBuilder(acceptableOverheadRatio);
+            docValueCounts = new GrowableWriter(bitsPerValue, maxDoc, acceptableOverheadRatio);
+            long ordOffset = 1;
+            int docID;
+            while ((docID = oldValues.NextDoc()) != NO_MORE_DOCS)
+            {
+                int newDocID = sortMap.OldToNew(docID);
+                long startOffset = ordOffset;
+                int docValueCount = oldValues.DocValueCount();
+                ordOffset += docValueCount;
+                for (int i = 0; i < docValueCount; i++)
+                {
+                    builder.Add(oldValues.NextOrd());
+                }
+
+                docValueCounts[newDocID] = ordOffset - startOffset;
+                if (startOffset != ordOffset)
+                {
+                    // do we have any values?
+                    offsets[newDocID] = startOffset;
+                }
+            }
+
+            ords = builder.Build();
+        }
+    }
+}

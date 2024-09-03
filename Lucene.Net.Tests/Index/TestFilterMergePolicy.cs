@@ -1,0 +1,41 @@
+using Org.Apache.Lucene.Tests.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Index;
+public class TestFilterMergePolicy : LuceneTestCase
+{
+    public virtual void TestMethodsOverridden()
+    {
+        foreach (Method m in typeof(MergePolicy).GetDeclaredMethods())
+        {
+            if (Modifier.IsFinal(m.GetModifiers()) || Modifier.IsPrivate(m.GetModifiers()))
+                continue;
+            try
+            {
+                typeof(FilterMergePolicy).GetDeclaredMethod(m.GetName(), m.GetParameterTypes());
+            }
+            catch (NoSuchMethodException e)
+            {
+                Fail("FilterMergePolicy needs to override '" + m + "'");
+            }
+        }
+    }
+}

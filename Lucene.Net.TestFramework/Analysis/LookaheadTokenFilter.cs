@@ -1,0 +1,302 @@
+using Org.Apache.Lucene.Analysis;
+using Org.Apache.Lucene.Analysis.Tokenattributes;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Tests.Analysis;
+public abstract class LookaheadTokenFilter<T> : TokenFilter
+{
+    private static readonly bool DEBUG = false;
+    protected readonly PositionIncrementAttribute posIncAtt = AddAttribute(typeof(PositionIncrementAttribute));
+    protected readonly PositionLengthAttribute posLenAtt = AddAttribute(typeof(PositionLengthAttribute));
+    protected readonly OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
+    // Position of last read input token:
+    protected int inputPos;
+    // Position of next possible output token to return:
+    protected int outputPos;
+    // True if we hit end from our input:
+    protected bool end;
+    private bool tokenPending;
+    private bool insertPending;
+    /// <summary>
+    /// Holds all state for a single position; subclass this to record other state at each position.
+    /// </summary>
+    protected class Position : RollingBuffer.Resettable
+    {
+        // Buffered input tokens at this position:
+        public readonly IList<AttributeSource.State> inputTokens = new List();
+        // Next buffered token to be returned to consumer:
+        public int nextRead;
+        // Any token leaving from this position should have this startOffset:
+        public int startOffset = -1;
+        // Any token arriving to this position should have this endOffset:
+        public int endOffset = -1;
+        public virtual void Reset()
+        {
+            inputTokens.Clear();
+            nextRead = 0;
+            startOffset = -1;
+            endOffset = -1;
+        }
+
+        public virtual void Add(AttributeSource.State state)
+        {
+            inputTokens.Add(state);
+        }
+
+        public virtual AttributeSource.State NextState()
+        {
+            return inputTokens[nextRead++];
+        }
+    }
+
+    protected LookaheadTokenFilter(TokenStream input) : base(input)
+    {
+    }
+
+    /// <summary>
+    /// Call this only from within afterPosition, to insert a new token. After calling this you should
+    /// set any necessary token you need.
+    /// </summary>
+    protected virtual void InsertToken()
+    {
+        if (tokenPending)
+        {
+            positions[inputPos].Add(CaptureState());
+            tokenPending = false;
+        }
+
+        insertPending = true;
+    }
+
+    /// <summary>
+    /// This is called when all input tokens leaving a given position have been returned. Override this
+    /// and call insertToken and then set whichever token's attributes you want, if you want to inject
+    /// a token starting from this position.
+    /// </summary>
+    protected virtual void AfterPosition()
+    {
+    }
+
+    protected abstract T NewPosition();
+    protected readonly RollingBuffer<T> positions = new AnonymousRollingBuffer(this);
+    private sealed class AnonymousRollingBuffer : RollingBuffer<T>
+    {
+        protected override T NewInstance()
+        {
+            return this.pclass.NewPosition();
+        }
+
+        private readonly LookaheadTokenFilter pclass;
+        public AnonymousRollingBuffer(LookaheadTokenFilter pclass)
+        {
+            this.pclass = pclass;
+        }
+    }
+
+    /// <summary>
+    /// Returns true if there is a new token.
+    /// </summary>
+    protected virtual bool PeekToken()
+    {
+        if (DEBUG)
+        {
+            Console.WriteLine("LTF.peekToken inputPos=" + inputPos + " outputPos=" + outputPos + " tokenPending=" + tokenPending);
+        }
+
+        if (tokenPending)
+        {
+            positions[inputPos].Add(CaptureState());
+            tokenPending = false;
+        }
+
+        bool gotToken = input.IncrementToken();
+        if (DEBUG)
+        {
+            Console.WriteLine("  input.incrToken() returned " + gotToken);
+        }
+
+        if (gotToken)
+        {
+            inputPos += posIncAtt.GetPositionIncrement();
+            if (DEBUG)
+            {
+                Console.WriteLine("  now inputPos=" + inputPos);
+            }
+
+            Position startPosData = positions[inputPos];
+            Position endPosData = positions[inputPos + posLenAtt.GetPositionLength()];
+            int startOffset = offsetAtt.StartOffset();
+            if (startPosData.startOffset == -1)
+            {
+                startPosData.startOffset = startOffset;
+            }
+            else
+            {
+            }
+
+            int endOffset = offsetAtt.EndOffset();
+            if (endPosData.endOffset == -1)
+            {
+                endPosData.endOffset = endOffset;
+            }
+            else
+            {
+            }
+
+            tokenPending = true;
+        }
+        else
+        {
+            end = true;
+        }
+
+        return gotToken;
+    }
+
+    /// <summary>
+    /// Call this when you are done looking ahead; it will set the next token to return. Return the
+    /// boolean back to the caller.
+    /// </summary>
+    protected virtual bool NextToken()
+    {
+        // System.out.println("  nextToken: tokenPending=" + tokenPending);
+        if (DEBUG)
+        {
+            Console.WriteLine("LTF.nextToken inputPos=" + inputPos + " outputPos=" + outputPos + " tokenPending=" + tokenPending);
+        }
+
+        Position posData = positions[outputPos];
+        // skip over a hole from the input:
+        while (true)
+        {
+            // return at the current position:
+            if (posData.nextRead < posData.inputTokens.Count)
+            {
+                if (DEBUG)
+                {
+                    Console.WriteLine("  return previously buffered token");
+                }
+
+                // This position has buffered tokens to serve up:
+                if (tokenPending)
+                {
+                    positions[inputPos].Add(CaptureState());
+                    tokenPending = false;
+                }
+
+                RestoreState(positions[outputPos].NextState());
+                // System.out.println("      return!");
+                return true;
+            }
+
+            if (inputPos == -1 || outputPos == inputPos)
+            {
+                // System.out.println("    break buffer");
+                if (tokenPending)
+                {
+                    // without having captured/restored its state:
+                    if (DEBUG)
+                    {
+                        Console.WriteLine("  pass-through: return pending token");
+                    }
+
+                    tokenPending = false;
+                    return true;
+                }
+                else if (end || !PeekToken())
+                {
+                    if (DEBUG)
+                    {
+                        Console.WriteLine("  END");
+                    }
+
+                    AfterPosition();
+                    if (insertPending)
+                    {
+                        // position:
+                        if (DEBUG)
+                        {
+                            Console.WriteLine("  return inserted token");
+                        }
+
+                        insertPending = false;
+                        return true;
+                    }
+
+                    return false;
+                }
+            }
+            else
+            {
+                if (posData.startOffset != -1)
+                {
+                    // This position had at least one token leaving
+                    if (DEBUG)
+                    {
+                        Console.WriteLine("  call afterPosition");
+                    }
+
+                    AfterPosition();
+                    if (insertPending)
+                    {
+                        // position:
+                        if (DEBUG)
+                        {
+                            Console.WriteLine("  return inserted token");
+                        }
+
+                        insertPending = false;
+                        return true;
+                    }
+                }
+
+                // Done with this position; move on:
+                outputPos++;
+                if (DEBUG)
+                {
+                    Console.WriteLine("  next position: outputPos=" + outputPos);
+                }
+
+                positions.FreeBefore(outputPos);
+                posData = positions[outputPos];
+            }
+        }
+    }
+
+    // looked ahead enough:
+    private bool InsertedTokenConsistent()
+    {
+        int posLen = posLenAtt.GetPositionLength();
+        Position endPosData = positions[outputPos + posLen];
+        return true;
+    }
+
+    public override void Reset()
+    {
+        base.Reset();
+        positions.Reset();
+        inputPos = -1;
+        outputPos = 0;
+        tokenPending = false;
+        end = false;
+    }
+}

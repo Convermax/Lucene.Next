@@ -1,0 +1,109 @@
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Geo;
+public sealed class Circle : LatLonGeometry
+{
+    /// <summary>
+    /// Center latitude
+    /// </summary>
+    private readonly double lat;
+    /// <summary>
+    /// Center longitude
+    /// </summary>
+    private readonly double lon;
+    /// <summary>
+    /// radius in meters
+    /// </summary>
+    private readonly double radiusMeters;
+    /// <summary>
+    /// Creates a new circle from the supplied latitude/longitude center and a radius in meters..
+    /// </summary>
+    public Circle(double lat, double lon, double radiusMeters)
+    {
+        GeoUtils.CheckLatitude(lat);
+        GeoUtils.CheckLongitude(lon);
+        if (Double.IsFinite(radiusMeters) == false || radiusMeters < 0)
+        {
+            throw new ArgumentException("radiusMeters: '" + radiusMeters + "' is invalid");
+        }
+
+        this.lat = lat;
+        this.lon = lon;
+        this.radiusMeters = radiusMeters;
+    }
+
+    /// <summary>
+    /// Returns the center's latitude
+    /// </summary>
+    public double GetLat()
+    {
+        return lat;
+    }
+
+    /// <summary>
+    /// Returns the center's longitude
+    /// </summary>
+    public double GetLon()
+    {
+        return lon;
+    }
+
+    /// <summary>
+    /// Returns the radius in meters
+    /// </summary>
+    public double GetRadius()
+    {
+        return radiusMeters;
+    }
+
+    protected override Component2D ToComponent2D()
+    {
+        return Circle2D.Create(this);
+    }
+
+    public override bool Equals(object o)
+    {
+        if (this == o)
+            return true;
+        if (!(o is Circle))
+            return false;
+        Circle circle = (Circle)(o);
+        return Double.Compare(lat, circle.lat) == 0 && Double.Compare(lon, circle.lon) == 0 && Double.Compare(radiusMeters, circle.radiusMeters) == 0;
+    }
+
+    public override int GetHashCode()
+    {
+        int result = Double.GetHashCode(lat);
+        result = 31 * result + Double.GetHashCode(lon);
+        result = 31 * result + Double.GetHashCode(radiusMeters);
+        return result;
+    }
+
+    public override string ToString()
+    {
+        StringBuilder sb = new StringBuilder();
+        sb.Append("Circle(");
+        sb.Append("[" + lat + "," + lon + "]");
+        sb.Append(" radius = " + radiusMeters + " meters");
+        sb.Append(')');
+        return sb.ToString();
+    }
+}

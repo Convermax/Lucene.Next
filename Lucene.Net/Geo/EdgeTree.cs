@@ -1,0 +1,341 @@
+using static Org.Apache.Lucene.Geo.GeoUtils;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Geo;
+internal sealed class EdgeTree
+{
+    // X-Y pair (in original order) of the two vertices
+    internal readonly double y1, y2;
+    internal readonly double x1, x2;
+    /// <summary>
+    /// min Y of this edge
+    /// </summary>
+    internal readonly double low;
+    /// <summary>
+    /// max Y of this edge or any children
+    /// </summary>
+    internal double max;
+    /// <summary>
+    /// left child edge, or null
+    /// </summary>
+    internal EdgeTree left;
+    /// <summary>
+    /// right child edge, or null
+    /// </summary>
+    internal EdgeTree right;
+    /// <summary>
+    /// helper bytes to signal if a point is on an edge, it is within the edge tree or disjoint
+    /// </summary>
+    private static readonly byte FALSE = 0x00;
+    private static readonly byte TRUE = 0x01;
+    private static readonly byte ON_EDGE = 0x02;
+    private EdgeTree(double x1, double y1, double x2, double y2, double low, double max)
+    {
+        this.y1 = y1;
+        this.x1 = x1;
+        this.y2 = y2;
+        this.x2 = x2;
+        this.low = low;
+        this.max = max;
+    }
+
+    /// <summary>
+    /// Returns true if the point is on an edge or crosses the edge subtree an odd number of times.
+    /// </summary>
+    protected bool Contains(double x, double y)
+    {
+        return ContainsPnPoly(x, y) > FALSE;
+    }
+
+    // IN THE SOFTWARE.
+    private byte ContainsPnPoly(double x, double y)
+    {
+        byte res = FALSE;
+        if (y <= this.max)
+        {
+            if (y == this.y1 && y == this.y2 || (y <= this.y1 && y >= this.y2) != (y >= this.y1 && y <= this.y2))
+            {
+                if ((x == this.x1 && x == this.x2) || ((x <= this.x1 && x >= this.x2) != (x >= this.x1 && x <= this.x2) && GeoUtils.Orient(this.x1, this.y1, this.x2, this.y2, x, y) == 0))
+                {
+                    return ON_EDGE;
+                }
+                else if (this.y1 > y != this.y2 > y)
+                {
+                    res = x < (this.x2 - this.x1) * (y - this.y1) / (this.y2 - this.y1) + this.x1 ? TRUE : FALSE;
+                }
+            }
+
+            if (this.left != null)
+            {
+                res ^= left.ContainsPnPoly(x, y);
+                if ((res & 0x02) == 0x02)
+                {
+                    return ON_EDGE;
+                }
+            }
+
+            if (this.right != null && y >= this.low)
+            {
+                res ^= right.ContainsPnPoly(x, y);
+                if ((res & 0x02) == 0x02)
+                {
+                    return ON_EDGE;
+                }
+            }
+        }
+
+        return res;
+    }
+
+    /// <summary>
+    /// returns true if the provided x, y point lies on the line
+    /// </summary>
+    internal bool IsPointOnLine(double x, double y)
+    {
+        if (y <= max)
+        {
+            double a1x = x1;
+            double a1y = y1;
+            double b1x = x2;
+            double b1y = y2;
+            bool outside = (a1y < y && b1y < y) || (a1y > y && b1y > y) || (a1x < x && b1x < x) || (a1x > x && b1x > x);
+            if (outside == false && Orient(a1x, a1y, b1x, b1y, x, y) == 0)
+            {
+                return true;
+            }
+
+            if (left != null && left.IsPointOnLine(x, y))
+            {
+                return true;
+            }
+
+            if (right != null && y >= this.low && right.IsPointOnLine(x, y))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Returns true if the triangle crosses any edge in this edge subtree
+    /// </summary>
+    internal bool CrossesTriangle(double minX, double maxX, double minY, double maxY, double ax, double ay, double bx, double by, double cx, double cy, bool includeBoundary)
+    {
+        if (minY <= max)
+        {
+            double dy = y1;
+            double ey = y2;
+            double dx = x1;
+            double ex = x2;
+            // if not, don't waste our time trying more complicated stuff
+            bool outside = (dy < minY && ey < minY) || (dy > maxY && ey > maxY) || (dx < minX && ex < minX) || (dx > maxX && ex > maxX);
+            if (outside == false)
+            {
+                if (includeBoundary == true)
+                {
+                    if (LineCrossesLineWithBoundary(dx, dy, ex, ey, ax, ay, bx, by) || LineCrossesLineWithBoundary(dx, dy, ex, ey, bx, by, cx, cy) || LineCrossesLineWithBoundary(dx, dy, ex, ey, cx, cy, ax, ay))
+                    {
+                        return true;
+                    }
+                }
+                else
+                {
+                    if (LineCrossesLine(dx, dy, ex, ey, ax, ay, bx, by) || LineCrossesLine(dx, dy, ex, ey, bx, by, cx, cy) || LineCrossesLine(dx, dy, ex, ey, cx, cy, ax, ay))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            if (left != null && left.CrossesTriangle(minX, maxX, minY, maxY, ax, ay, bx, by, cx, cy, includeBoundary))
+            {
+                return true;
+            }
+
+            if (right != null && maxY >= low && right.CrossesTriangle(minX, maxX, minY, maxY, ax, ay, bx, by, cx, cy, includeBoundary))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Returns true if the box crosses any edge in this edge subtree
+    /// </summary>
+    internal bool CrossesBox(double minX, double maxX, double minY, double maxY, bool includeBoundary)
+    {
+        // we do.
+        if (minY <= max)
+        {
+            //     intersects = orient(C,D,A) * orient(C,D,B) <= 0 && orient(A,B,C) * orient(A,B,D) <= 0
+            double cy = y1;
+            double dy = y2;
+            double cx = x1;
+            double dx = x2;
+            // optimization: see if either end of the line segment is contained by the rectangle
+            if (Rectangle.ContainsPoint(cy, cx, minY, maxY, minX, maxX) || Rectangle.ContainsPoint(dy, dx, minY, maxY, minX, maxX))
+            {
+                return true;
+            }
+
+            // if not, don't waste our time trying more complicated stuff
+            bool outside = (cy < minY && dy < minY) || (cy > maxY && dy > maxY) || (cx < minX && dx < minX) || (cx > maxX && dx > maxX);
+            if (outside == false)
+            {
+                if (includeBoundary == true)
+                {
+                    if (LineCrossesLineWithBoundary(cx, cy, dx, dy, minX, minY, maxX, minY) || LineCrossesLineWithBoundary(cx, cy, dx, dy, maxX, minY, maxX, maxY) || LineCrossesLineWithBoundary(cx, cy, dx, dy, maxX, maxY, minX, maxY) || LineCrossesLineWithBoundary(cx, cy, dx, dy, minX, maxY, minX, minY))
+                    {
+                        // include boundaries: ensures box edges that terminate on the polygon are included
+                        return true;
+                    }
+                }
+                else
+                {
+                    if (LineCrossesLine(cx, cy, dx, dy, minX, minY, maxX, minY) || LineCrossesLine(cx, cy, dx, dy, maxX, minY, maxX, maxY) || LineCrossesLine(cx, cy, dx, dy, maxX, maxY, minX, maxY) || LineCrossesLine(cx, cy, dx, dy, minX, maxY, minX, minY))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            if (left != null && left.CrossesBox(minX, maxX, minY, maxY, includeBoundary))
+            {
+                return true;
+            }
+
+            if (right != null && maxY >= low && right.CrossesBox(minX, maxX, minY, maxY, includeBoundary))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Returns true if the line crosses any edge in this edge subtree
+    /// </summary>
+    internal bool CrossesLine(double minX, double maxX, double minY, double maxY, double a2x, double a2y, double b2x, double b2y, bool includeBoundary)
+    {
+        if (minY <= max)
+        {
+            double a1x = x1;
+            double a1y = y1;
+            double b1x = x2;
+            double b1y = y2;
+            bool outside = (a1y < minY && b1y < minY) || (a1y > maxY && b1y > maxY) || (a1x < minX && b1x < minX) || (a1x > maxX && b1x > maxX);
+            if (outside == false)
+            {
+                if (includeBoundary)
+                {
+                    if (LineCrossesLineWithBoundary(a1x, a1y, b1x, b1y, a2x, a2y, b2x, b2y))
+                    {
+                        return true;
+                    }
+                }
+                else
+                {
+                    if (LineCrossesLine(a1x, a1y, b1x, b1y, a2x, a2y, b2x, b2y))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            if (left != null && left.CrossesLine(minX, maxX, minY, maxY, a2x, a2y, b2x, b2y, includeBoundary))
+            {
+                return true;
+            }
+
+            if (right != null && maxY >= low && right.CrossesLine(minX, maxX, minY, maxY, a2x, a2y, b2x, b2y, includeBoundary))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Creates an edge interval tree from a set of geometry vertices.
+    /// </summary>
+    /// <returns>root node of the tree.</returns>
+    internal static EdgeTree CreateTree(double[] x, double[] y)
+    {
+        EdgeTree[] edges = new EdgeTree[x.Length - 1];
+        for (int i = 1; i < x.Length; i++)
+        {
+            double x1 = x[i - 1];
+            double y1 = y[i - 1];
+            double x2 = x[i];
+            double y2 = y[i];
+            edges[i - 1] = new EdgeTree(x1, y1, x2, y2, Math.Min(y1, y2), Math.Max(y1, y2));
+        }
+
+        // sort the edges then build a balanced tree from them
+        Arrays.Sort(edges, ((left, right) =>
+        {
+            int ret = Double.Compare(left.low, right.low);
+            if (ret == 0)
+            {
+                ret = Double.Compare(left.max, right.max);
+            }
+
+            return ret;
+        }));
+        return CreateTree(edges, 0, edges.Length - 1);
+    }
+
+    /// <summary>
+    /// Creates tree from sorted edges (with range low and high inclusive)
+    /// </summary>
+    private static EdgeTree CreateTree(EdgeTree[] edges, int low, int high)
+    {
+        if (low > high)
+        {
+            return null;
+        }
+
+        // add midpoint
+        int mid = (low + high) >>> 1;
+        EdgeTree newNode = edges[mid];
+        // add children
+        newNode.left = CreateTree(edges, low, mid - 1);
+        newNode.right = CreateTree(edges, mid + 1, high);
+        // pull up max values to this node
+        if (newNode.left != null)
+        {
+            newNode.max = Math.Max(newNode.max, newNode.left.max);
+        }
+
+        if (newNode.right != null)
+        {
+            newNode.max = Math.Max(newNode.max, newNode.right.max);
+        }
+
+        return newNode;
+    }
+}

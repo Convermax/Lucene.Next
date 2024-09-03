@@ -1,0 +1,144 @@
+using Org.Apache.Lucene.Document;
+using Org.Apache.Lucene.Util;
+using Org.Apache.Lucene.Util.Packed;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Index;
+internal sealed class NumericDocValuesFieldUpdates : DocValuesFieldUpdates
+{
+    // TODO: can't this just be NumericDocValues now?  avoid boxing the long value...
+    internal sealed class Iterator : DocValuesFieldUpdates.AbstractIterator
+    {
+        private readonly AbstractPagedMutable<object> values;
+        private readonly long minValue;
+        private long value;
+        internal Iterator(int size, long minValue, AbstractPagedMutable<object> values, PagedMutable docs, long delGen) : base(size, docs, delGen)
+        {
+            this.values = values;
+            this.minValue = minValue;
+        }
+
+        internal override long LongValue()
+        {
+            return value;
+        }
+
+        internal override BytesRef BinaryValue()
+        {
+            throw new NotSupportedException();
+        }
+
+        protected override void Set(long idx)
+        {
+            value = values[idx] + minValue;
+        }
+    }
+
+    private AbstractPagedMutable<object> values;
+    private readonly long minValue;
+    internal NumericDocValuesFieldUpdates(long delGen, string field, int maxDoc) : base(maxDoc, delGen, field, DocValuesType.NUMERIC)
+    {
+        // we don't know the min/max range so we use the growable writer here to adjust as we go.
+        values = new PagedGrowableWriter(1, PAGE_SIZE, 1, PackedInts.DEFAULT);
+        minValue = 0;
+    }
+
+    internal NumericDocValuesFieldUpdates(long delGen, string field, long minValue, long maxValue, int maxDoc) : base(maxDoc, delGen, field, DocValuesType.NUMERIC)
+    {
+        int bitsPerValue = PackedInts.UnsignedBitsRequired(maxValue - minValue);
+        values = new PagedMutable(1, PAGE_SIZE, bitsPerValue, PackedInts.DEFAULT);
+        this.minValue = minValue;
+    }
+
+    internal override void Add(int doc, BytesRef value)
+    {
+        throw new NotSupportedException();
+    }
+
+    internal void Add(int docId, DocValuesFieldUpdates.Iterator iterator)
+    {
+        Add(docId, iterator.LongValue());
+    }
+
+    internal override void Add(int doc, long value)
+    {
+        lock (this)
+        {
+            int add = Add(doc);
+            values[add] = value - minValue;
+        }
+    }
+
+    protected override void Swap(int i, int j)
+    {
+        base.Swap(i, j);
+        long tmpVal = values[j];
+        values[j] = values[i];
+        values[i] = tmpVal;
+    }
+
+    protected override void Grow(int size)
+    {
+        base.Grow(size);
+        values = values.Grow(size);
+    }
+
+    protected override void Resize(int size)
+    {
+        base.Resize(size);
+        values = values.Resize(size);
+    }
+
+    internal override IEnumerator GetEnumerator()
+    {
+        EnsureFinished();
+        return new IEnumerator(size, minValue, values, docs, delGen);
+    }
+
+    public override long RamBytesUsed()
+    {
+        return values.RamBytesUsed() + base.RamBytesUsed() + sizeof(long) + RamUsageEstimator.NUM_BYTES_OBJECT_REF;
+    }
+
+    internal class SingleValueNumericDocValuesFieldUpdates : SingleValueDocValuesFieldUpdates
+    {
+        private readonly long value;
+        internal SingleValueNumericDocValuesFieldUpdates(long delGen, string field, int maxDoc, long value) : base(maxDoc, delGen, field, DocValuesType.NUMERIC)
+        {
+            this.value = value;
+        }
+
+        protected override BytesRef BinaryValue()
+        {
+            throw new NotSupportedException();
+        }
+
+        protected override long LongValue()
+        {
+            return value;
+        }
+    }
+
+    public override void Add(int docId, System.IEnumerator iterator)
+    {
+        throw new NotImplementedException();
+    }
+}

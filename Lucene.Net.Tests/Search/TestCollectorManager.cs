@@ -1,0 +1,177 @@
+using Org.Apache.Lucene.Document;
+using Org.Apache.Lucene.Index;
+using Org.Apache.Lucene.Store;
+using Org.Apache.Lucene.Tests.Index;
+using Org.Apache.Lucene.Tests.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Search;
+public class TestCollectorManager : LuceneTestCase
+{
+    public virtual void TestCollection()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Org.Apache.Lucene.Index.DirectoryReader reader = Reader(dir);
+        LeafReaderContext ctx = reader.Leaves()[0];
+        // expect each collector manager to collect:
+        Predicate<int> evenPredicate = ((val) => val % 2 == 0);
+        Predicate<int> oddPredicate = ((val) => val % 2 == 1);
+        CompositeCollectorManager cm = new CompositeCollectorManager(Arrays.AsList(evenPredicate, oddPredicate));
+        for (int iter = 0; iter < 100; iter++)
+        {
+            int docs = RandomNumbers.RandomIntBetween(Random(), 1000, 10000);
+            Collection<int> expected = GenerateDocIds(docs, Random());
+            IntStream expectedEven = expected.Stream().Filter(evenPredicate).MapToInt(((i) => i));
+            IntStream expectedOdd = expected.Stream().Filter(oddPredicate).MapToInt(((i) => i));
+            // Test only wrapping one of the collector managers:
+            object result = CollectAll(ctx, expected, cm);
+            MatcherAssert.AssertThat(result, InstanceOf(typeof(IList)));
+            IntStream intResults = ((IList<int>)(result)).Stream().MapToInt(((i) => i));
+            AssertArrayEquals(IntStream.Concat(expectedEven, expectedOdd).Sorted().ToArray(), intResults.Sorted().ToArray());
+        }
+
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestEmptyCollectors()
+    {
+        AssertThrows(typeof(ArgumentException), (() => new CompositeCollectorManager(Collections.EmptyList()).NewCollector()));
+    }
+
+    private static Org.Apache.Lucene.Index.DirectoryReader Reader(Org.Apache.Lucene.Store.Directory dir)
+    {
+        RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
+        iw.AddDocument(new Org.Apache.Lucene.Document.Document());
+        iw.Commit();
+        Org.Apache.Lucene.Index.DirectoryReader reader = iw.GetReader();
+        iw.Dispose();
+        return reader;
+    }
+
+    private static object CollectAll<C>(LeafReaderContext ctx, Collection<int> values, CollectorManager<C, object> collectorManager)
+        where C : Collector
+    {
+        IList<C> collectors = new List();
+        C collector = collectorManager.NewCollector();
+        collectors.Add(collector);
+        LeafCollector leafCollector = collector.GetLeafCollector(ctx);
+        foreach (int v in values)
+        {
+            if (Random().NextInt(10) == 1)
+            {
+                collector = collectorManager.NewCollector();
+                collectors.Add(collector);
+                leafCollector = collector.GetLeafCollector(ctx);
+            }
+
+            leafCollector.Collect(v);
+        }
+
+        return collectorManager.Reduce(collectors);
+    }
+
+    /// <summary>
+    /// Generate test doc ids. This will de-dupe and create a sorted collection to be more realistic
+    /// with real-world use-cases. Note that it's possible this will generate fewer than 'count'
+    /// entries because of de-duping, but that should be quite rare and probably isn't worth worrying
+    /// about for these testing purposes.
+    /// </summary>
+    private static SortedSet<int> GenerateDocIds(int count, Random random)
+    {
+        SortedSet<int> generated = new TreeSet();
+        for (int i = 0; i < count; i++)
+        {
+            generated.Add(random.NextInt());
+        }
+
+        return generated;
+    }
+
+    private sealed class CompositeCollectorManager : CollectorManager<Collector, IList<int>>
+    {
+        private readonly IList<Predicate<int>> predicates;
+        internal CompositeCollectorManager(IList<Predicate<int>> predicates)
+        {
+            this.predicates = predicates;
+        }
+
+        public Collector NewCollector()
+        {
+            return MultiCollector.Wrap(predicates.Stream().Map(SimpleListCollector.New()).ToArray<Collector[]>());
+        }
+
+        public IList<int> Reduce(Collection<Collector> collectors)
+        {
+            IList<int> all = new List();
+            foreach (Collector m in collectors)
+            {
+                foreach (Collector c in ((MultiCollector)(m)).GetCollectors())
+                {
+                    all.AddAll(((SimpleListCollector)(c)).collected);
+                }
+            }
+
+            return all;
+        }
+    }
+
+    private sealed class SimpleListCollector : Collector
+    {
+        internal readonly Predicate<int> predicate;
+        internal readonly IList<int> collected = new List();
+        internal SimpleListCollector(Predicate<int> predicate)
+        {
+            this.predicate = predicate;
+        }
+
+        public LeafCollector GetLeafCollector(LeafReaderContext context)
+        {
+            return new AnonymousLeafCollector(this);
+        }
+
+        private sealed class AnonymousLeafCollector : LeafCollector
+        {
+            public void SetScorer(Scorable scorer)
+            {
+            }
+
+            public void Collect(int doc)
+            {
+                if (this.pclass.predicate.Test(doc))
+                {
+                    this.pclass.collected.Add(doc);
+                }
+            }
+
+            private readonly SimpleListCollector pclass;
+            public AnonymousLeafCollector(SimpleListCollector pclass)
+            {
+                this.pclass = pclass;
+            }
+        }
+
+        public ScoreMode ScoreMode()
+        {
+            return ScoreMode.COMPLETE;
+        }
+    }
+}

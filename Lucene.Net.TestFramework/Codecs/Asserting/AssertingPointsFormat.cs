@@ -1,0 +1,143 @@
+using Org.Apache.Lucene.Codecs;
+using Org.Apache.Lucene.Index;
+using Org.Apache.Lucene.Tests.Index;
+using Org.Apache.Lucene.Tests.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Tests.Codecs.Asserting;
+public sealed class AssertingPointsFormat : PointsFormat
+{
+    private readonly PointsFormat @in;
+    /// <summary>
+    /// Create a new AssertingPointsFormat
+    /// </summary>
+    public AssertingPointsFormat() : this(TestUtil.GetDefaultCodec().PointsFormat())
+    {
+    }
+
+    // this with a separate codec...
+    public AssertingPointsFormat(PointsFormat @in)
+    {
+        this.@in = @in;
+    }
+
+    public override PointsWriter FieldsWriter(SegmentWriteState state)
+    {
+        return new AssertingPointsWriter(state, @in.FieldsWriter(state));
+    }
+
+    public override PointsReader FieldsReader(SegmentReadState state)
+    {
+        return new AssertingPointsReader(state.segmentInfo.MaxDoc(), @in.FieldsReader(state), state.fieldInfos, false);
+    }
+
+    internal class AssertingPointsReader : PointsReader
+    {
+        private readonly PointsReader @in;
+        private readonly int maxDoc;
+        private readonly FieldInfos fis;
+        private readonly bool merging;
+        private readonly ThreadWrapper creationThread;
+        internal AssertingPointsReader(int maxDoc, PointsReader @in, FieldInfos fis, bool merging)
+        {
+            this.@in = @in;
+            this.maxDoc = maxDoc;
+            this.fis = fis;
+            this.merging = merging;
+            this.creationThread = Thread.CurrentThread();
+        }
+
+        public virtual void Dispose()
+        {
+            @in.Dispose();
+            // close again
+            @in.Dispose();
+        }
+
+        public override PointValues GetValues(string field)
+        {
+            FieldInfo fi = fis.FieldInfo(field);
+            if (merging)
+            {
+                AssertingCodec.AssertThread("PointsReader", creationThread);
+            }
+
+            PointValues values = this.@in.GetValues(field);
+            if (values == null)
+            {
+                return null;
+            }
+
+            return new AssertingLeafReader.AssertingPointValues(values, maxDoc);
+        }
+
+        public override void CheckIntegrity()
+        {
+            @in.CheckIntegrity();
+        }
+
+        public override PointsReader GetMergeInstance()
+        {
+            return new AssertingPointsReader(maxDoc, @in.GetMergeInstance(), fis, true);
+        }
+
+        public override string ToString()
+        {
+            return GetType().GetSimpleName() + "(" + @in.ToString() + ")";
+        }
+    }
+
+    internal class AssertingPointsWriter : PointsWriter
+    {
+        private readonly PointsWriter @in;
+        internal AssertingPointsWriter(SegmentWriteState writeState, PointsWriter @in)
+        {
+            this.@in = @in;
+        }
+
+        public override void WriteField(FieldInfo fieldInfo, PointsReader values)
+        {
+            if (fieldInfo.GetPointDimensionCount() == 0)
+            {
+                throw new ArgumentException("writing field=\"" + fieldInfo.name + "\" but pointDimensionalCount is 0");
+            }
+
+            @in.WriteField(fieldInfo, values);
+        }
+
+        public override void Merge(MergeState mergeState)
+        {
+            @in.Merge(mergeState);
+        }
+
+        public override void Finish()
+        {
+            @in.Finish();
+        }
+
+        public virtual void Dispose()
+        {
+            @in.Dispose();
+            // close again
+            @in.Dispose();
+        }
+    }
+}

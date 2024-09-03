@@ -1,0 +1,287 @@
+using Org.Apache.Lucene.Codecs;
+using Org.Apache.Lucene.Search;
+using Org.Apache.Lucene.Store;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Index;
+internal sealed class SegmentMerger
+{
+    private readonly Org.Apache.Lucene.Store.Directory directory;
+    private readonly Codec codec;
+    private readonly Org.Apache.Lucene.Store.IOContext context;
+    internal readonly MergeState mergeState;
+    private readonly FieldInfos.Builder fieldInfosBuilder;
+    // note, just like in codec apis Directory 'dir' is NOT the same as segmentInfo.dir!!
+    internal SegmentMerger(IList<CodecReader> readers, Org.Apache.Lucene.Index.SegmentInfo segmentInfo, InfoStream infoStream, Org.Apache.Lucene.Store.Directory dir, FieldInfos.FieldNumbers fieldNumbers, Org.Apache.Lucene.Store.IOContext context, Executor intraMergeTaskExecutor)
+    {
+        if (context.Context() != IOContext.Context.MERGE)
+        {
+            throw new ArgumentException("IOContext.context should be MERGE; got: " + context.Context());
+        }
+
+        mergeState = new MergeState(readers, segmentInfo, infoStream, intraMergeTaskExecutor);
+        directory = dir;
+        this.codec = segmentInfo.GetCodec();
+        this.context = context;
+        this.fieldInfosBuilder = new FieldInfos.Builder(fieldNumbers);
+        Org.Apache.Lucene.Util.Version minVersion = Version.LATEST;
+        foreach (CodecReader reader in readers)
+        {
+            Org.Apache.Lucene.Util.Version leafMinVersion = reader.GetMetaData().GetMinVersion();
+            if (leafMinVersion == null)
+            {
+                minVersion = null;
+                break;
+            }
+
+            if (minVersion.OnOrAfter(leafMinVersion))
+            {
+                minVersion = leafMinVersion;
+            }
+        }
+
+        segmentInfo.minVersion = minVersion;
+        if (mergeState.infoStream.IsEnabled("SM"))
+        {
+            if (segmentInfo.GetIndexSort() != null)
+            {
+                mergeState.infoStream.Message("SM", "index sort during merge: " + segmentInfo.GetIndexSort());
+            }
+        }
+    }
+
+    /// <summary>
+    /// True if any merging should happen
+    /// </summary>
+    internal bool ShouldMerge()
+    {
+        return mergeState.segmentInfo.MaxDoc() > 0;
+    }
+
+    /// <summary>
+    /// Merges the readers into the directory passed to the constructor
+    /// </summary>
+    /// <returns>The number of documents that were merged</returns>
+    /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
+    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    internal MergeState Merge()
+    {
+        if (!ShouldMerge())
+        {
+            throw new InvalidOperationException("Merge would result in 0 document segment");
+        }
+
+        MergeFieldInfos();
+        int numMerged = MergeWithLogging(this.MergeFields(), "stored fields");
+        SegmentWriteState segmentWriteState = new SegmentWriteState(mergeState.infoStream, directory, mergeState.segmentInfo, mergeState.mergeFieldInfos, null, context);
+        SegmentReadState segmentReadState = new SegmentReadState(directory, mergeState.segmentInfo, mergeState.mergeFieldInfos, IOContext.DEFAULT, segmentWriteState.segmentSuffix);
+        TaskExecutor taskExecutor = new TaskExecutor(mergeState.intraMergeTaskExecutor);
+        IList<Callable<DummyVoid>> mergingTasks = new List();
+        mergingTasks.Add((() =>
+        {
+            if (mergeState.mergeFieldInfos.HasNorms())
+            {
+                MergeWithLogging(this.MergeNorms(), segmentWriteState, segmentReadState, "norms", numMerged);
+            }
+
+            MergeWithLogging(this.MergeTerms(), segmentWriteState, segmentReadState, "postings", numMerged);
+            return null;
+        }));
+        if (mergeState.mergeFieldInfos.HasDocValues())
+        {
+            mergingTasks.Add((() =>
+            {
+                MergeWithLogging(this.MergeDocValues(), segmentWriteState, segmentReadState, "doc values", numMerged);
+                return null;
+            }));
+        }
+
+        if (mergeState.mergeFieldInfos.HasPointValues())
+        {
+            mergingTasks.Add((() =>
+            {
+                MergeWithLogging(this.MergePoints(), segmentWriteState, segmentReadState, "points", numMerged);
+                return null;
+            }));
+        }
+
+        if (mergeState.mergeFieldInfos.HasVectorValues())
+        {
+            MergeWithLogging(this.MergeVectorValues(), segmentWriteState, segmentReadState, "numeric vectors", numMerged);
+        }
+
+        if (mergeState.mergeFieldInfos.HasVectors())
+        {
+            mergingTasks.Add((() =>
+            {
+                MergeWithLogging(this.MergeTermVectors(), "term vectors");
+                return null;
+            }));
+        }
+
+        taskExecutor.InvokeAll(mergingTasks);
+        // write the merged infos
+        MergeWithLogging(this.MergeFieldInfos(), segmentWriteState, segmentReadState, "field infos", numMerged);
+        return mergeState;
+    }
+
+    private void MergeFieldInfos(SegmentWriteState segmentWriteState, SegmentReadState segmentReadState)
+    {
+        codec.FieldInfosFormat().Write(directory, mergeState.segmentInfo, "", mergeState.mergeFieldInfos, context);
+    }
+
+    private void MergeDocValues(SegmentWriteState segmentWriteState, SegmentReadState segmentReadState)
+    {
+        using (DocValuesConsumer consumer = codec.DocValuesFormat().FieldsConsumer(segmentWriteState))
+        {
+            consumer.Merge(mergeState);
+        }
+    }
+
+    private void MergePoints(SegmentWriteState segmentWriteState, SegmentReadState segmentReadState)
+    {
+        using (PointsWriter writer = codec.PointsFormat().FieldsWriter(segmentWriteState))
+        {
+            writer.Merge(mergeState);
+        }
+    }
+
+    private void MergeNorms(SegmentWriteState segmentWriteState, SegmentReadState segmentReadState)
+    {
+        using (NormsConsumer consumer = codec.NormsFormat().NormsConsumer(segmentWriteState))
+        {
+            consumer.Merge(mergeState);
+        }
+    }
+
+    private void MergeTerms(SegmentWriteState segmentWriteState, SegmentReadState segmentReadState)
+    {
+        using (NormsProducer norms = mergeState.mergeFieldInfos.HasNorms() ? codec.NormsFormat().NormsProducer(segmentReadState) : null)
+        {
+            NormsProducer normsMergeInstance = null;
+            if (norms != null)
+            {
+                // Use the merge instance in order to reuse the same IndexInput for all terms
+                normsMergeInstance = norms.GetMergeInstance();
+            }
+
+            if (mergeState.mergeFieldInfos.HasPostings())
+            {
+                using (FieldsConsumer consumer = codec.PostingsFormat().FieldsConsumer(segmentWriteState))
+                {
+                    consumer.Merge(mergeState, normsMergeInstance);
+                }
+            }
+        }
+    }
+
+    public void MergeFieldInfos()
+    {
+        foreach (FieldInfos readerFieldInfos in mergeState.fieldInfos)
+        {
+            foreach (FieldInfo fi in readerFieldInfos)
+            {
+                fieldInfosBuilder.Add(fi);
+            }
+        }
+
+        mergeState.mergeFieldInfos = fieldInfosBuilder.Finish();
+    }
+
+    /// <summary>
+    /// Merge stored fields from each of the segments into the new one.
+    /// </summary>
+    /// <returns>The number of documents in all of the readers</returns>
+    /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
+    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    private int MergeFields()
+    {
+        using (StoredFieldsWriter fieldsWriter = codec.StoredFieldsFormat().FieldsWriter(directory, mergeState.segmentInfo, context))
+        {
+            return fieldsWriter.Merge(mergeState);
+        }
+    }
+
+    /// <summary>
+    /// Merge the TermVectors from each of the segments into the new one.
+    /// </summary>
+    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    private int MergeTermVectors()
+    {
+        using (TermVectorsWriter termVectorsWriter = codec.TermVectorsFormat().VectorsWriter(directory, mergeState.segmentInfo, context))
+        {
+            int numMerged = termVectorsWriter.Merge(mergeState);
+            return numMerged;
+        }
+    }
+
+    private void MergeVectorValues(SegmentWriteState segmentWriteState, SegmentReadState segmentReadState)
+    {
+        using (KnnVectorsWriter writer = codec.KnnVectorsFormat().FieldsWriter(segmentWriteState))
+        {
+            writer.Merge(mergeState);
+        }
+    }
+
+    private interface Merger
+    {
+        int Merge();
+    }
+
+    private interface VoidMerger
+    {
+        void Merge(SegmentWriteState segmentWriteState, SegmentReadState segmentReadState);
+    }
+
+    private int MergeWithLogging(Merger merger, string formatName)
+    {
+        long t0 = 0;
+        if (mergeState.infoStream.IsEnabled("SM"))
+        {
+            t0 = System.NanoTime();
+        }
+
+        int numMerged = merger.Merge();
+        if (mergeState.infoStream.IsEnabled("SM"))
+        {
+            mergeState.infoStream.Message("SM", TimeUnit.NANOSECONDS.ToMillis(System.NanoTime() - t0) + " ms to merge " + formatName + " [" + numMerged + " docs]");
+        }
+
+        return numMerged;
+    }
+
+    private void MergeWithLogging(VoidMerger merger, SegmentWriteState segmentWriteState, SegmentReadState segmentReadState, string formatName, int numMerged)
+    {
+        long t0 = 0;
+        if (mergeState.infoStream.IsEnabled("SM"))
+        {
+            t0 = System.NanoTime();
+        }
+
+        merger.Merge(segmentWriteState, segmentReadState);
+        long t1 = System.NanoTime();
+        if (mergeState.infoStream.IsEnabled("SM"))
+        {
+            mergeState.infoStream.Message("SM", TimeUnit.NANOSECONDS.ToMillis(t1 - t0) + " ms to merge " + formatName + " [" + numMerged + " docs]");
+        }
+    }
+}

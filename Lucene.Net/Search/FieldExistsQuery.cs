@@ -1,0 +1,333 @@
+using Org.Apache.Lucene.Document;
+using Org.Apache.Lucene.Index;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Search;
+public class FieldExistsQuery : Query
+{
+    private readonly string field;
+    /// <summary>
+    /// Create a query that will match that have a value for the given {@code field}.
+    /// </summary>
+    public FieldExistsQuery(string field)
+    {
+        this.field = Objects.RequireNonNull(field);
+    }
+
+    /// <summary>
+    /// Returns a {@link DocIdSetIterator} from the given field or null if the field doesn't exist in
+    /// the reader or if the reader has no doc values for the field.
+    /// </summary>
+    public static DocIdSetIterator GetDocValuesDocIdSetIterator(string field, LeafReader reader)
+    {
+        FieldInfo fieldInfo = reader.GetFieldInfos().FieldInfo(field);
+        DocIdSetIterator iterator;
+        if (fieldInfo != null)
+        {
+            switch (fieldInfo.GetDocValuesType())
+            {
+                case NONE:
+                    iterator = null;
+                    break;
+                case NUMERIC:
+                    iterator = reader.GetNumericDocValues(field);
+                    break;
+                case BINARY:
+                    iterator = reader.GetBinaryDocValues(field);
+                    break;
+                case SORTED:
+                    iterator = reader.GetSortedDocValues(field);
+                    break;
+                case SORTED_NUMERIC:
+                    iterator = reader.GetSortedNumericDocValues(field);
+                    break;
+                case SORTED_SET:
+                    iterator = reader.GetSortedSetDocValues(field);
+                    break;
+                default:
+                    throw new InvalidOperationException();
+                    break;
+            }
+
+            return iterator;
+        }
+
+        return null;
+    }
+
+    public virtual string GetField()
+    {
+        return field;
+    }
+
+    public override string ToString(string field)
+    {
+        return "FieldExistsQuery [field=" + this.field + "]";
+    }
+
+    public override void Visit(QueryVisitor visitor)
+    {
+        if (visitor.AcceptField(field))
+        {
+            visitor.VisitLeaf(this);
+        }
+    }
+
+    public override bool Equals(object other)
+    {
+        return SameClassAs(other) && field.Equals(((FieldExistsQuery)(other)).field);
+    }
+
+    public override int GetHashCode()
+    {
+        int prime = 31;
+        int hash = ClassHash();
+        hash = prime * hash + field.GetHashCode();
+        return hash;
+    }
+
+    public override Query Rewrite(IndexSearcher indexSearcher)
+    {
+        IndexReader reader = indexSearcher.GetIndexReader();
+        bool allReadersRewritable = true;
+        foreach (LeafReaderContext context in reader.Leaves())
+        {
+            LeafReader leaf = context.Reader();
+            FieldInfos fieldInfos = leaf.GetFieldInfos();
+            FieldInfo fieldInfo = fieldInfos.FieldInfo(field);
+            if (fieldInfo == null)
+            {
+                allReadersRewritable = false;
+                break;
+            }
+
+            if (fieldInfo.HasNorms())
+            {
+                // the field indexes norms
+                if (reader.GetDocCount(field) != reader.MaxDoc())
+                {
+                    allReadersRewritable = false;
+                    break;
+                }
+            }
+            else if (fieldInfo.GetVectorDimension() != 0)
+            {
+                // the field indexes vectors
+                if (GetVectorValuesSize(fieldInfo, leaf) != leaf.MaxDoc())
+                {
+                    allReadersRewritable = false;
+                    break;
+                }
+            }
+            else if (fieldInfo.GetDocValuesType() != DocValuesType.NONE)
+            {
+                Terms terms = leaf.Terms(field);
+                PointValues pointValues = leaf.GetPointValues(field);
+                if ((terms == null || terms.GetDocCount() != leaf.MaxDoc()) && (pointValues == null || pointValues.GetDocCount() != leaf.MaxDoc()))
+                {
+                    allReadersRewritable = false;
+                    break;
+                }
+            }
+            else
+            {
+                throw new InvalidOperationException(BuildErrorMsg(fieldInfo));
+            }
+        }
+
+        if (allReadersRewritable)
+        {
+            return new MatchAllDocsQuery();
+        }
+
+        return base.Rewrite(indexSearcher);
+    }
+
+    public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
+    {
+        return new AnonymousConstantScoreWeight(this, boost, this, scoreMode);
+    }
+
+    private sealed class AnonymousConstantScoreWeight : ConstantScoreWeight
+    {
+        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        {
+            FieldInfos fieldInfos = context.Reader().GetFieldInfos();
+            FieldInfo fieldInfo = fieldInfos.FieldInfo(this.pclass.field);
+            DocIdSetIterator iterator = null;
+            if (fieldInfo == null)
+            {
+                return null;
+            }
+
+            if (fieldInfo.HasNorms())
+            {
+                // the field indexes norms
+                iterator = context.Reader().GetNormValues(this.pclass.field);
+            }
+            else if (fieldInfo.GetVectorDimension() != 0)
+            {
+                // the field indexes vectors
+                iterator = fieldInfo.GetVectorEncoding() switch
+                {
+                    FLOAT32 => context.Reader().GetFloatVectorValues(this.pclass.field),
+                    BYTE => context.Reader().GetByteVectorValues(this.pclass.field)};
+            }
+            else if (fieldInfo.GetDocValuesType() != DocValuesType.NONE)
+            {
+                // the field indexes doc values
+                switch (fieldInfo.GetDocValuesType())
+                {
+                    case NUMERIC:
+                        iterator = context.Reader().GetNumericDocValues(this.pclass.field);
+                        break;
+                    case BINARY:
+                        iterator = context.Reader().GetBinaryDocValues(this.pclass.field);
+                        break;
+                    case SORTED:
+                        iterator = context.Reader().GetSortedDocValues(this.pclass.field);
+                        break;
+                    case SORTED_NUMERIC:
+                        iterator = context.Reader().GetSortedNumericDocValues(this.pclass.field);
+                        break;
+                    case SORTED_SET:
+                        iterator = context.Reader().GetSortedSetDocValues(this.pclass.field);
+                        break;
+                    case NONE:
+                    default:
+                        throw new InvalidOperationException();
+                        break;
+                }
+            }
+            else
+            {
+                throw new InvalidOperationException(this.pclass.BuildErrorMsg(fieldInfo));
+            }
+
+            if (iterator == null)
+            {
+                return null;
+            }
+
+            var scorer = new ConstantScoreScorer(Score(), scoreMode, iterator);
+            return new DefaultScorerSupplier(scorer);
+        }
+
+        public override int Count(LeafReaderContext context)
+        {
+            LeafReader reader = context.Reader();
+            FieldInfos fieldInfos = reader.GetFieldInfos();
+            FieldInfo fieldInfo = fieldInfos.FieldInfo(this.pclass.field);
+            if (fieldInfo == null)
+            {
+                return 0;
+            }
+
+            if (fieldInfo.HasNorms())
+            {
+                // If every field has a value then we can shortcut
+                if (reader.GetDocCount(this.pclass.field) == reader.MaxDoc())
+                {
+                    return reader.NumDocs();
+                }
+
+                return base.Count(context);
+            }
+            else if (fieldInfo.HasVectorValues())
+            {
+                // the field indexes vectors
+                if (reader.HasDeletions() == false)
+                {
+                    return this.pclass.GetVectorValuesSize(fieldInfo, reader);
+                }
+
+                return base.Count(context);
+            }
+            else if (fieldInfo.GetDocValuesType() != DocValuesType.NONE)
+            {
+                // the field indexes doc values
+                if (reader.HasDeletions() == false)
+                {
+                    if (fieldInfo.GetPointDimensionCount() > 0)
+                    {
+                        PointValues pointValues = reader.GetPointValues(this.pclass.field);
+                        return pointValues == null ? 0 : pointValues.GetDocCount();
+                    }
+                    else if (fieldInfo.GetIndexOptions() != IndexOptions.NONE)
+                    {
+                        Terms terms = reader.Terms(this.pclass.field);
+                        return terms == null ? 0 : terms.GetDocCount();
+                    }
+                }
+
+                return base.Count(context);
+            }
+            else
+            {
+                throw new InvalidOperationException(this.pclass.BuildErrorMsg(fieldInfo));
+            }
+        }
+
+        public override bool IsCacheable(LeafReaderContext context)
+        {
+            FieldInfos fieldInfos = context.Reader().GetFieldInfos();
+            FieldInfo fieldInfo = fieldInfos.FieldInfo(this.pclass.field);
+            if (fieldInfo != null && fieldInfo.GetDocValuesType() != DocValuesType.NONE)
+            {
+                return DocValues.IsCacheable(context, this.pclass.field);
+            }
+
+            return true;
+        }
+
+        private readonly Org.Apache.Lucene.Search.Query query;
+        private readonly float boost;
+        private readonly FieldExistsQuery pclass;
+        private readonly ScoreMode scoreMode;
+        public AnonymousConstantScoreWeight(Org.Apache.Lucene.Search.Query query, float boost, FieldExistsQuery pclass, ScoreMode scoreMode) : base(query, boost)
+        {
+            this.boost = boost;
+            this.pclass = pclass;
+            this.scoreMode = scoreMode;
+        }
+    }
+
+    private string BuildErrorMsg(FieldInfo fieldInfo)
+    {
+        return "FieldExistsQuery requires that the field indexes doc values, norms or vectors, but field '" + fieldInfo.name + "' exists and indexes neither of these data structures";
+    }
+
+    private int GetVectorValuesSize(FieldInfo fi, LeafReader reader)
+    {
+        return fi.GetVectorEncoding() switch
+        {
+            FLOAT32 => (Func<object>)(() =>
+            {
+                FloatVectorValues floatVectorValues = reader.GetFloatVectorValues(field);
+                return floatVectorValues.Count;
+            })(),
+            BYTE => (Func<object>)(() =>
+            {
+                ByteVectorValues byteVectorValues = reader.GetByteVectorValues(field);
+                return byteVectorValues.Count;
+            })()};
+    }
+}

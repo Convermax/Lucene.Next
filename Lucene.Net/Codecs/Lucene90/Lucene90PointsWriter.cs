@@ -1,0 +1,239 @@
+using Org.Apache.Lucene.Codecs;
+using Org.Apache.Lucene.Index;
+using static Org.Apache.Lucene.Index.PointValues;
+using Org.Apache.Lucene.Store;
+using Org.Apache.Lucene.Util;
+using Org.Apache.Lucene.Util.Bkd;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Codecs.Lucene90;
+public class Lucene90PointsWriter : PointsWriter
+{
+    /// <summary>
+    /// Outputs used to write the BKD tree data files.
+    /// </summary>
+    protected readonly Org.Apache.Lucene.Store.IndexOutput metaOut, indexOut, dataOut;
+    internal readonly SegmentWriteState writeState;
+    internal readonly int maxPointsInLeafNode;
+    internal readonly double maxMBSortInHeap;
+    private bool finished;
+    /// <summary>
+    /// Full constructor
+    /// </summary>
+    public Lucene90PointsWriter(SegmentWriteState writeState, int maxPointsInLeafNode, double maxMBSortInHeap)
+    {
+        this.writeState = writeState;
+        this.maxPointsInLeafNode = maxPointsInLeafNode;
+        this.maxMBSortInHeap = maxMBSortInHeap;
+        string dataFileName = IndexFileNames.SegmentFileName(writeState.segmentInfo.name, writeState.segmentSuffix, Lucene90PointsFormat.DATA_EXTENSION);
+        dataOut = writeState.directory.CreateOutput(dataFileName, writeState.context);
+        bool success = false;
+        try
+        {
+            CodecUtil.WriteIndexHeader(dataOut, Lucene90PointsFormat.DATA_CODEC_NAME, Lucene90PointsFormat.VERSION_CURRENT, writeState.segmentInfo.GetId(), writeState.segmentSuffix);
+            string metaFileName = IndexFileNames.SegmentFileName(writeState.segmentInfo.name, writeState.segmentSuffix, Lucene90PointsFormat.META_EXTENSION);
+            metaOut = writeState.directory.CreateOutput(metaFileName, writeState.context);
+            CodecUtil.WriteIndexHeader(metaOut, Lucene90PointsFormat.META_CODEC_NAME, Lucene90PointsFormat.VERSION_CURRENT, writeState.segmentInfo.GetId(), writeState.segmentSuffix);
+            string indexFileName = IndexFileNames.SegmentFileName(writeState.segmentInfo.name, writeState.segmentSuffix, Lucene90PointsFormat.INDEX_EXTENSION);
+            indexOut = writeState.directory.CreateOutput(indexFileName, writeState.context);
+            CodecUtil.WriteIndexHeader(indexOut, Lucene90PointsFormat.INDEX_CODEC_NAME, Lucene90PointsFormat.VERSION_CURRENT, writeState.segmentInfo.GetId(), writeState.segmentSuffix);
+            success = true;
+        }
+        finally
+        {
+            if (success == false)
+            {
+                IOUtils.CloseWhileHandlingException(this);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Uses the defaults values for {@code maxPointsInLeafNode} (512) and {@code maxMBSortInHeap}
+    /// (16.0)
+    /// </summary>
+    public Lucene90PointsWriter(SegmentWriteState writeState) : this(writeState, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE, BKDWriter.DEFAULT_MAX_MB_SORT_IN_HEAP)
+    {
+    }
+
+    public override void WriteField(FieldInfo fieldInfo, PointsReader reader)
+    {
+        PointValues.PointTree values = reader.GetValues(fieldInfo.name).GetPointTree();
+        BKDConfig config = new BKDConfig(fieldInfo.GetPointDimensionCount(), fieldInfo.GetPointIndexDimensionCount(), fieldInfo.GetPointNumBytes(), maxPointsInLeafNode);
+        using (BKDWriter writer = new BKDWriter(writeState.segmentInfo.MaxDoc(), writeState.directory, writeState.segmentInfo.name, config, maxMBSortInHeap, values.Count))
+        {
+            if (values is MutablePointTree)
+            {
+                IORunnable finalizer = writer.WriteField(metaOut, indexOut, dataOut, fieldInfo.name, (MutablePointTree)(values));
+                if (finalizer != null)
+                {
+                    metaOut.WriteInt(fieldInfo.number);
+                    finalizer.Run();
+                }
+
+                return;
+            }
+
+            values.VisitDocValues(new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor());
+            // We could have 0 points on merge since all docs with dimensional fields may be deleted:
+            IORunnable finalizer = writer.Finish(metaOut, indexOut, dataOut);
+            if (finalizer != null)
+            {
+                metaOut.WriteInt(fieldInfo.number);
+                finalizer.Run();
+            }
+        }
+    }
+
+    private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    {
+        public void Visit(int docID)
+        {
+            throw new InvalidOperationException();
+        }
+
+        public void Visit(int docID, byte[] packedValue)
+        {
+            writer.Add(packedValue, docID);
+        }
+
+        public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        {
+            return Relation.CELL_CROSSES_QUERY;
+        }
+    }
+
+    public override void Merge(MergeState mergeState)
+    {
+        /// <summary>
+        /// If indexSort is activated and some of the leaves are not sorted the next test will catch that
+        /// and the non-optimized merge will run. If the readers are all sorted then it's safe to perform
+        /// a bulk merge of the points.
+        /// </summary>
+        foreach (PointsReader reader in mergeState.pointsReaders)
+        {
+            if (reader is Lucene90PointsReader == false)
+            {
+                // We can only bulk merge when all to-be-merged segments use our format:
+                base.Merge(mergeState);
+                return;
+            }
+        }
+
+        foreach (PointsReader reader in mergeState.pointsReaders)
+        {
+            if (reader != null)
+            {
+                reader.CheckIntegrity();
+            }
+        }
+
+        foreach (FieldInfo fieldInfo in mergeState.mergeFieldInfos)
+        {
+            if (fieldInfo.GetPointDimensionCount() != 0)
+            {
+                if (fieldInfo.GetPointDimensionCount() == 1)
+                {
+                    // Worst case total maximum size (if none of the points are deleted):
+                    long totMaxSize = 0;
+                    for (int i = 0; i < mergeState.pointsReaders.Length; i++)
+                    {
+                        PointsReader reader = mergeState.pointsReaders[i];
+                        if (reader != null)
+                        {
+                            FieldInfos readerFieldInfos = mergeState.fieldInfos[i];
+                            FieldInfo readerFieldInfo = readerFieldInfos.FieldInfo(fieldInfo.name);
+                            if (readerFieldInfo != null && readerFieldInfo.GetPointDimensionCount() > 0)
+                            {
+                                PointValues values = reader.GetValues(fieldInfo.name);
+                                if (values != null)
+                                {
+                                    totMaxSize += values.Count();
+                                }
+                            }
+                        }
+                    }
+
+                    BKDConfig config = new BKDConfig(fieldInfo.GetPointDimensionCount(), fieldInfo.GetPointIndexDimensionCount(), fieldInfo.GetPointNumBytes(), maxPointsInLeafNode);
+                    // we were simply reindexing them:
+                    using (BKDWriter writer = new BKDWriter(writeState.segmentInfo.MaxDoc(), writeState.directory, writeState.segmentInfo.name, config, maxMBSortInHeap, totMaxSize))
+                    {
+                        IList<PointValues> pointValues = new List();
+                        IList<MergeState.DocMap> docMaps = new List();
+                        for (int i = 0; i < mergeState.pointsReaders.Length; i++)
+                        {
+                            PointsReader reader = mergeState.pointsReaders[i];
+                            if (reader != null)
+                            {
+                                Lucene90PointsReader reader90 = (Lucene90PointsReader)(reader);
+                                FieldInfos readerFieldInfos = mergeState.fieldInfos[i];
+                                FieldInfo readerFieldInfo = readerFieldInfos.FieldInfo(fieldInfo.name);
+                                if (readerFieldInfo != null && readerFieldInfo.GetPointDimensionCount() > 0)
+                                {
+                                    PointValues aPointValues = reader90.readers[readerFieldInfo.number];
+                                    if (aPointValues != null)
+                                    {
+                                        pointValues.Add(aPointValues);
+                                        docMaps.Add(mergeState.docMaps[i]);
+                                    }
+                                }
+                            }
+                        }
+
+                        IORunnable finalizer = writer.Merge(metaOut, indexOut, dataOut, docMaps, pointValues);
+                        if (finalizer != null)
+                        {
+                            metaOut.WriteInt(fieldInfo.number);
+                            finalizer.Run();
+                        }
+                    }
+                }
+                else
+                {
+                    MergeOneField(mergeState, fieldInfo);
+                }
+            }
+        }
+
+        Finish();
+    }
+
+    public override void Finish()
+    {
+        if (finished)
+        {
+            throw new InvalidOperationException("already finished");
+        }
+
+        finished = true;
+        metaOut.WriteInt(-1);
+        CodecUtil.WriteFooter(indexOut);
+        CodecUtil.WriteFooter(dataOut);
+        metaOut.WriteLong(indexOut.GetFilePointer());
+        metaOut.WriteLong(dataOut.GetFilePointer());
+        CodecUtil.WriteFooter(metaOut);
+    }
+
+    public virtual void Dispose()
+    {
+        IOUtils.Dispose(metaOut, indexOut, dataOut);
+    }
+}

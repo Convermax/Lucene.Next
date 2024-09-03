@@ -1,0 +1,1152 @@
+using static Org.Apache.Lucene.Search.DocIdSetIterator;
+using Org.Apache.Lucene.Index;
+using Org.Apache.Lucene.Util;
+using Org.Apache.Lucene.Util.Packed;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Codecs;
+public abstract class DocValuesConsumer : IDisposable
+{
+    /// <summary>
+    /// Sole constructor. (For invocation by subclass constructors, typically implicit.)
+    /// </summary>
+    protected DocValuesConsumer()
+    {
+    }
+
+    /// <summary>
+    /// Writes numeric docvalues for a field.
+    /// </summary>
+    /// <param name = "field">field information</param>
+    /// <param name = "valuesProducer">Numeric values to write.</param>
+    /// <exception cref = "IOException">if an I/O error occurred.</exception>
+    public abstract void AddNumericField(FieldInfo field, DocValuesProducer valuesProducer);
+    /// <summary>
+    /// Writes binary docvalues for a field.
+    /// </summary>
+    /// <param name = "field">field information</param>
+    /// <param name = "valuesProducer">Binary values to write.</param>
+    /// <exception cref = "IOException">if an I/O error occurred.</exception>
+    public abstract void AddBinaryField(FieldInfo field, DocValuesProducer valuesProducer);
+    /// <summary>
+    /// Writes pre-sorted binary docvalues for a field.
+    /// </summary>
+    /// <param name = "field">field information</param>
+    /// <param name = "valuesProducer">produces the values and ordinals to write</param>
+    /// <exception cref = "IOException">if an I/O error occurred.</exception>
+    public abstract void AddSortedField(FieldInfo field, DocValuesProducer valuesProducer);
+    /// <summary>
+    /// Writes pre-sorted numeric docvalues for a field
+    /// </summary>
+    /// <param name = "field">field information</param>
+    /// <param name = "valuesProducer">produces the values to write</param>
+    /// <exception cref = "IOException">if an I/O error occurred.</exception>
+    public abstract void AddSortedNumericField(FieldInfo field, DocValuesProducer valuesProducer);
+    /// <summary>
+    /// Writes pre-sorted set docvalues for a field
+    /// </summary>
+    /// <param name = "field">field information</param>
+    /// <param name = "valuesProducer">produces the values to write</param>
+    /// <exception cref = "IOException">if an I/O error occurred.</exception>
+    public abstract void AddSortedSetField(FieldInfo field, DocValuesProducer valuesProducer);
+    /// <summary>
+    /// Merges in the fields from the readers in <code>mergeState</code>. The default implementation
+    /// calls {@link #mergeNumericField}, {@link #mergeBinaryField}, {@link #mergeSortedField}, {@link
+    /// #mergeSortedSetField}, or {@link #mergeSortedNumericField} for each field, depending on its
+    /// type. Implementations can override this method for more sophisticated merging (bulk-byte
+    /// copying, etc).
+    /// </summary>
+    public virtual void Merge(MergeState mergeState)
+    {
+        foreach (DocValuesProducer docValuesProducer in mergeState.docValuesProducers)
+        {
+            if (docValuesProducer != null)
+            {
+                docValuesProducer.CheckIntegrity();
+            }
+        }
+
+        foreach (FieldInfo mergeFieldInfo in mergeState.mergeFieldInfos)
+        {
+            DocValuesType type = mergeFieldInfo.GetDocValuesType();
+            if (type != DocValuesType.NONE)
+            {
+                if (type == DocValuesType.NUMERIC)
+                {
+                    MergeNumericField(mergeFieldInfo, mergeState);
+                }
+                else if (type == DocValuesType.BINARY)
+                {
+                    MergeBinaryField(mergeFieldInfo, mergeState);
+                }
+                else if (type == DocValuesType.SORTED)
+                {
+                    MergeSortedField(mergeFieldInfo, mergeState);
+                }
+                else if (type == DocValuesType.SORTED_SET)
+                {
+                    MergeSortedSetField(mergeFieldInfo, mergeState);
+                }
+                else if (type == DocValuesType.SORTED_NUMERIC)
+                {
+                    MergeSortedNumericField(mergeFieldInfo, mergeState);
+                }
+                else
+                {
+                    throw new InvalidOperationException("type=" + type);
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Tracks state of one numeric sub-reader that we are merging
+    /// </summary>
+    private class NumericDocValuesSub : DocIDMerger.Sub
+    {
+        internal readonly NumericDocValues values;
+        public NumericDocValuesSub(MergeState.DocMap docMap, NumericDocValues values) : base(docMap)
+        {
+            this.values = values;
+        }
+
+        public override int NextDoc()
+        {
+            return values.NextDoc();
+        }
+    }
+
+    /// <summary>
+    /// Merges the numeric docvalues from <code>MergeState</code>.
+    /// 
+    /// <p>The default implementation calls {@link #addNumericField}, passing a DocValuesProducer that
+    /// merges and filters deleted documents on the fly.
+    /// </summary>
+    public virtual void MergeNumericField(FieldInfo mergeFieldInfo, MergeState mergeState)
+    {
+        AddNumericField(mergeFieldInfo, new AnonymousEmptyDocValuesProducer());
+    }
+
+    private sealed class AnonymousEmptyDocValuesProducer : EmptyDocValuesProducer
+    {
+        public override NumericDocValues GetNumeric(FieldInfo fieldInfo)
+        {
+            if (fieldInfo != mergeFieldInfo)
+            {
+                throw new ArgumentException("wrong fieldInfo");
+            }
+
+            IList<NumericDocValuesSub> subs = new List();
+            for (int i = 0; i < mergeState.docValuesProducers.length; i++)
+            {
+                NumericDocValues values = null;
+                DocValuesProducer docValuesProducer = mergeState.docValuesProducers[i];
+                if (docValuesProducer != null)
+                {
+                    FieldInfo readerFieldInfo = mergeState.fieldInfos[i].FieldInfo(mergeFieldInfo.name);
+                    if (readerFieldInfo != null && readerFieldInfo.GetDocValuesType() == DocValuesType.NUMERIC)
+                    {
+                        values = docValuesProducer.GetNumeric(readerFieldInfo);
+                    }
+                }
+
+                if (values != null)
+                {
+                    subs.Add(new NumericDocValuesSub(mergeState.docMaps[i], values));
+                }
+            }
+
+            return MergeNumericValues(subs, mergeState.needsIndexSort);
+        }
+    }
+
+    private static NumericDocValues MergeNumericValues(IList<NumericDocValuesSub> subs, bool indexIsSorted)
+    {
+        long cost = 0;
+        foreach (NumericDocValuesSub sub in subs)
+        {
+            cost += sub.values.Cost();
+        }
+
+        long finalCost = cost;
+        DocIDMerger<NumericDocValuesSub> docIDMerger = DocIDMerger.Of(subs, indexIsSorted);
+        return new AnonymousNumericDocValues(docIDMerger, finalCost);
+    }
+
+    private sealed class AnonymousNumericDocValues : NumericDocValues
+    {
+        private int docID = -1;
+        private NumericDocValuesSub current;
+        public override int DocID()
+        {
+            return docID;
+        }
+
+        public override int NextDoc()
+        {
+            current = docIDMerger.Next();
+            if (current == null)
+            {
+                docID = NO_MORE_DOCS;
+            }
+            else
+            {
+                docID = current.mappedDocID;
+            }
+
+            return docID;
+        }
+
+        public override int Advance(int target)
+        {
+            throw new NotSupportedException();
+        }
+
+        public override bool AdvanceExact(int target)
+        {
+            throw new NotSupportedException();
+        }
+
+        public override long Cost()
+        {
+            return finalCost;
+        }
+
+        public override long LongValue()
+        {
+            return current.values.LongValue();
+        }
+
+        private readonly DocIDMerger<NumericDocValuesSub> docIDMerger;
+        private readonly long finalCost;
+        public AnonymousNumericDocValues(DocIDMerger<NumericDocValuesSub> docIDMerger, long finalCost)
+        {
+            this.docIDMerger = docIDMerger;
+            this.finalCost = finalCost;
+        }
+    }
+
+    /// <summary>
+    /// Tracks state of one binary sub-reader that we are merging
+    /// </summary>
+    private class BinaryDocValuesSub : DocIDMerger.Sub
+    {
+        internal readonly BinaryDocValues values;
+        public BinaryDocValuesSub(MergeState.DocMap docMap, BinaryDocValues values) : base(docMap)
+        {
+            this.values = values;
+        }
+
+        public override int NextDoc()
+        {
+            return values.NextDoc();
+        }
+    }
+
+    /// <summary>
+    /// Merges the binary docvalues from <code>MergeState</code>.
+    /// 
+    /// <p>The default implementation calls {@link #addBinaryField}, passing a DocValuesProducer that
+    /// merges and filters deleted documents on the fly.
+    /// </summary>
+    public virtual void MergeBinaryField(FieldInfo mergeFieldInfo, MergeState mergeState)
+    {
+        AddBinaryField(mergeFieldInfo, new AnonymousEmptyDocValuesProducer1());
+    }
+
+    private sealed class AnonymousBinaryDocValues : BinaryDocValues
+    {
+        private BinaryDocValuesSub current;
+        private int docID = -1;
+        public override int DocID()
+        {
+            return docID;
+        }
+
+        public override int NextDoc()
+        {
+            current = docIDMerger.Next();
+            if (current == null)
+            {
+                docID = NO_MORE_DOCS;
+            }
+            else
+            {
+                docID = current.mappedDocID;
+            }
+
+            return docID;
+        }
+
+        public override int Advance(int target)
+        {
+            throw new NotSupportedException();
+        }
+
+        public override bool AdvanceExact(int target)
+        {
+            throw new NotSupportedException();
+        }
+
+        public override long Cost()
+        {
+            return finalCost;
+        }
+
+        public override BytesRef BinaryValue()
+        {
+            return current.values.BinaryValue();
+        }
+
+        private readonly DocIDMerger<BinaryDocValuesSub> docIDMerger;
+        private readonly long finalCost;
+        public AnonymousBinaryDocValues(DocIDMerger<BinaryDocValuesSub> docIDMerger, long finalCost)
+        {
+            this.docIDMerger = docIDMerger;
+            this.finalCost = finalCost;
+        }
+    }
+
+    private sealed class AnonymousEmptyDocValuesProducer1 : EmptyDocValuesProducer
+    {
+        public override BinaryDocValues GetBinary(FieldInfo fieldInfo)
+        {
+            if (fieldInfo != mergeFieldInfo)
+            {
+                throw new ArgumentException("wrong fieldInfo");
+            }
+
+            IList<BinaryDocValuesSub> subs = new List();
+            long cost = 0;
+            for (int i = 0; i < mergeState.docValuesProducers.length; i++)
+            {
+                BinaryDocValues values = null;
+                DocValuesProducer docValuesProducer = mergeState.docValuesProducers[i];
+                if (docValuesProducer != null)
+                {
+                    FieldInfo readerFieldInfo = mergeState.fieldInfos[i].FieldInfo(mergeFieldInfo.name);
+                    if (readerFieldInfo != null && readerFieldInfo.GetDocValuesType() == DocValuesType.BINARY)
+                    {
+                        values = docValuesProducer.GetBinary(readerFieldInfo);
+                    }
+                }
+
+                if (values != null)
+                {
+                    cost += values.Cost();
+                    subs.Add(new BinaryDocValuesSub(mergeState.docMaps[i], values));
+                }
+            }
+
+            DocIDMerger<BinaryDocValuesSub> docIDMerger = DocIDMerger.Of(subs, mergeState.needsIndexSort);
+            long finalCost = cost;
+            return new AnonymousBinaryDocValues(docIDMerger, finalCost);
+        }
+    }
+
+    /// <summary>
+    /// Tracks state of one sorted numeric sub-reader that we are merging
+    /// </summary>
+    private class SortedNumericDocValuesSub : DocIDMerger.Sub
+    {
+        internal readonly SortedNumericDocValues values;
+        public SortedNumericDocValuesSub(MergeState.DocMap docMap, SortedNumericDocValues values) : base(docMap)
+        {
+            this.values = values;
+        }
+
+        public override int NextDoc()
+        {
+            return values.NextDoc();
+        }
+    }
+
+    /// <summary>
+    /// Merges the sorted docvalues from <code>toMerge</code>.
+    /// 
+    /// <p>The default implementation calls {@link #addSortedNumericField}, passing iterables that
+    /// filter deleted documents.
+    /// </summary>
+    public virtual void MergeSortedNumericField(FieldInfo mergeFieldInfo, MergeState mergeState)
+    {
+        AddSortedNumericField(mergeFieldInfo, new AnonymousEmptyDocValuesProducer2());
+    }
+
+    private sealed class AnonymousSortedNumericDocValues : SortedNumericDocValues
+    {
+        private int docID = -1;
+        private SortedNumericDocValuesSub currentSub;
+        public override int DocID()
+        {
+            return docID;
+        }
+
+        public override int NextDoc()
+        {
+            currentSub = docIDMerger.Next();
+            if (currentSub == null)
+            {
+                docID = NO_MORE_DOCS;
+            }
+            else
+            {
+                docID = currentSub.mappedDocID;
+            }
+
+            return docID;
+        }
+
+        public override int Advance(int target)
+        {
+            throw new NotSupportedException();
+        }
+
+        public override bool AdvanceExact(int target)
+        {
+            throw new NotSupportedException();
+        }
+
+        public override int DocValueCount()
+        {
+            return currentSub.values.DocValueCount();
+        }
+
+        public override long Cost()
+        {
+            return finalCost;
+        }
+
+        public override long NextValue()
+        {
+            return currentSub.values.NextValue();
+        }
+
+        private readonly DocIDMerger<SortedNumericDocValuesSub> docIDMerger;
+        private readonly long finalCost;
+        public AnonymousSortedNumericDocValues(DocIDMerger<SortedNumericDocValuesSub> docIDMerger, long finalCost)
+        {
+            this.docIDMerger = docIDMerger;
+            this.finalCost = finalCost;
+        }
+    }
+
+    private sealed class AnonymousEmptyDocValuesProducer2 : EmptyDocValuesProducer
+    {
+        public override SortedNumericDocValues GetSortedNumeric(FieldInfo fieldInfo)
+        {
+            if (fieldInfo != mergeFieldInfo)
+            {
+                throw new ArgumentException("wrong FieldInfo");
+            }
+
+            // We must make new iterators + DocIDMerger for each iterator:
+            IList<SortedNumericDocValuesSub> subs = new List();
+            long cost = 0;
+            bool allSingletons = true;
+            for (int i = 0; i < mergeState.docValuesProducers.length; i++)
+            {
+                DocValuesProducer docValuesProducer = mergeState.docValuesProducers[i];
+                SortedNumericDocValues values = null;
+                if (docValuesProducer != null)
+                {
+                    FieldInfo readerFieldInfo = mergeState.fieldInfos[i].FieldInfo(mergeFieldInfo.name);
+                    if (readerFieldInfo != null && readerFieldInfo.GetDocValuesType() == DocValuesType.SORTED_NUMERIC)
+                    {
+                        values = docValuesProducer.GetSortedNumeric(readerFieldInfo);
+                    }
+                }
+
+                if (values == null)
+                {
+                    values = DocValues.EmptySortedNumeric();
+                }
+
+                cost += values.Cost();
+                if (allSingletons && DocValues.UnwrapSingleton(values) == null)
+                {
+                    allSingletons = false;
+                }
+
+                subs.Add(new SortedNumericDocValuesSub(mergeState.docMaps[i], values));
+            }
+
+            if (allSingletons)
+            {
+                // for single-valued fields.
+                IList<NumericDocValuesSub> singleValuedSubs = new List();
+                foreach (SortedNumericDocValuesSub sub in subs)
+                {
+                    NumericDocValues singleValuedValues = DocValues.UnwrapSingleton(sub.values);
+                    singleValuedSubs.Add(new NumericDocValuesSub(sub.docMap, singleValuedValues));
+                }
+
+                return DocValues.Singleton(MergeNumericValues(singleValuedSubs, mergeState.needsIndexSort));
+            }
+
+            long finalCost = cost;
+            DocIDMerger<SortedNumericDocValuesSub> docIDMerger = DocIDMerger.Of(subs, mergeState.needsIndexSort);
+            return new AnonymousSortedNumericDocValues(docIDMerger, finalCost);
+        }
+    }
+
+    /// <summary>
+    /// A merged {@link TermsEnum}. This helps avoid relying on the default terms enum, which calls
+    /// {@link SortedDocValues#lookupOrd(int)} or {@link SortedSetDocValues#lookupOrd(long)} on every
+    /// call to {@link TermsEnum#next()}.
+    /// </summary>
+    private class MergedTermsEnum : BaseTermsEnum
+    {
+        private readonly Org.Apache.Lucene.Index.TermsEnum[] subs;
+        private readonly OrdinalMap ordinalMap;
+        private readonly long valueCount;
+        private long ord = -1;
+        private BytesRef term;
+        internal MergedTermsEnum(OrdinalMap ordinalMap, Org.Apache.Lucene.Index.TermsEnum[] subs)
+        {
+            this.ordinalMap = ordinalMap;
+            this.subs = subs;
+            this.valueCount = ordinalMap.GetValueCount();
+        }
+
+        public override BytesRef Term()
+        {
+            return term;
+        }
+
+        public override long Ord()
+        {
+            return ord;
+        }
+
+        public override BytesRef Next()
+        {
+            if (++ord >= valueCount)
+            {
+                return null;
+            }
+
+            int subNum = ordinalMap.GetFirstSegmentNumber(ord);
+            Org.Apache.Lucene.Index.TermsEnum sub = subs[subNum];
+            long subOrd = ordinalMap.GetFirstSegmentOrd(ord);
+            do
+            {
+                term = sub.Next();
+            }
+            while (sub.Ord() < subOrd);
+            return term;
+        }
+
+        public override AttributeSource Attributes()
+        {
+            throw new NotSupportedException();
+        }
+
+        public override Org.Apache.Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
+        {
+            throw new NotSupportedException();
+        }
+
+        public override void SeekExact(long ord)
+        {
+            throw new NotSupportedException();
+        }
+
+        public override int DocFreq()
+        {
+            throw new NotSupportedException();
+        }
+
+        public override long TotalTermFreq()
+        {
+            throw new NotSupportedException();
+        }
+
+        public override PostingsEnum Postings(PostingsEnum reuse, int flags)
+        {
+            throw new NotSupportedException();
+        }
+
+        public override ImpactsEnum Impacts(int flags)
+        {
+            throw new NotSupportedException();
+        }
+
+        public override TermState TermState()
+        {
+            throw new NotSupportedException();
+        }
+    }
+
+    /// <summary>
+    /// Tracks state of one sorted sub-reader that we are merging
+    /// </summary>
+    private class SortedDocValuesSub : DocIDMerger.Sub
+    {
+        internal readonly SortedDocValues values;
+        internal readonly Org.Apache.Lucene.Search.LongValues map;
+        public SortedDocValuesSub(MergeState.DocMap docMap, SortedDocValues values, Org.Apache.Lucene.Search.LongValues map) : base(docMap)
+        {
+            this.values = values;
+            this.map = map;
+        }
+
+        public override int NextDoc()
+        {
+            return values.NextDoc();
+        }
+    }
+
+    /// <summary>
+    /// Merges the sorted docvalues from <code>toMerge</code>.
+    /// 
+    /// <p>The default implementation calls {@link #addSortedField}, passing an Iterable that merges
+    /// ordinals and values and filters deleted documents .
+    /// </summary>
+    public virtual void MergeSortedField(FieldInfo fieldInfo, MergeState mergeState)
+    {
+        IList<SortedDocValues> toMerge = new List();
+        for (int i = 0; i < mergeState.docValuesProducers.Length; i++)
+        {
+            SortedDocValues values = null;
+            DocValuesProducer docValuesProducer = mergeState.docValuesProducers[i];
+            if (docValuesProducer != null)
+            {
+                FieldInfo readerFieldInfo = mergeState.fieldInfos[i].FieldInfo(fieldInfo.name);
+                if (readerFieldInfo != null && readerFieldInfo.GetDocValuesType() == DocValuesType.SORTED)
+                {
+                    values = docValuesProducer.GetSorted(fieldInfo);
+                }
+            }
+
+            if (values == null)
+            {
+                values = DocValues.EmptySorted();
+            }
+
+            toMerge.Add(values);
+        }
+
+        int numReaders = toMerge.Count;
+        SortedDocValues[] dvs = toMerge.ToArray(new SortedDocValues[numReaders]);
+        // step 1: iterate thru each sub and mark terms still in use
+        Org.Apache.Lucene.Index.TermsEnum[] liveTerms = new Org.Apache.Lucene.Index.TermsEnum[dvs.Length];
+        long[] weights = new long[liveTerms.Length];
+        for (int sub = 0; sub < numReaders; sub++)
+        {
+            SortedDocValues dv = dvs[sub];
+            Bits liveDocs = mergeState.liveDocs[sub];
+            if (liveDocs == null)
+            {
+                liveTerms[sub] = dv.TermsEnum();
+                weights[sub] = dv.GetValueCount();
+            }
+            else
+            {
+                LongBitSet bitset = new LongBitSet(dv.GetValueCount());
+                int docID;
+                while ((docID = dv.NextDoc()) != NO_MORE_DOCS)
+                {
+                    if (liveDocs[docID])
+                    {
+                        int ord = dv.OrdValue();
+                        if (ord >= 0)
+                        {
+                            bitset.Set(ord);
+                        }
+                    }
+                }
+
+                liveTerms[sub] = new BitsFilteredTermsEnum(dv.TermsEnum(), bitset);
+                weights[sub] = bitset.Cardinality();
+            }
+        }
+
+        // step 2: create ordinal map (this conceptually does the "merging")
+        OrdinalMap map = OrdinalMap.Build(null, liveTerms, weights, PackedInts.COMPACT);
+        // step 3: add field
+        AddSortedField(fieldInfo, new AnonymousEmptyDocValuesProducer3());
+    }
+
+    private sealed class AnonymousEmptyDocValuesProducer3 : EmptyDocValuesProducer
+    {
+        public override SortedDocValues GetSorted(FieldInfo fieldInfoIn)
+        {
+            if (fieldInfoIn != fieldInfo)
+            {
+                throw new ArgumentException("wrong FieldInfo");
+            }
+
+            IList<SortedDocValuesSub> subs = new List();
+            for (int i = 0; i < mergeState.docValuesProducers.length; i++)
+            {
+                SortedDocValues values = null;
+                DocValuesProducer docValuesProducer = mergeState.docValuesProducers[i];
+                if (docValuesProducer != null)
+                {
+                    FieldInfo readerFieldInfo = mergeState.fieldInfos[i].FieldInfo(fieldInfo.name);
+                    if (readerFieldInfo != null && readerFieldInfo.GetDocValuesType() == DocValuesType.SORTED)
+                    {
+                        values = docValuesProducer.GetSorted(readerFieldInfo);
+                    }
+                }
+
+                if (values == null)
+                {
+                    values = DocValues.EmptySorted();
+                }
+
+                subs.Add(new SortedDocValuesSub(mergeState.docMaps[i], values, map.GetGlobalOrds(i)));
+            }
+
+            return MergeSortedValues(subs, mergeState.needsIndexSort, map);
+        }
+    }
+
+    private static SortedDocValues MergeSortedValues(IList<SortedDocValuesSub> subs, bool indexIsSorted, OrdinalMap map)
+    {
+        long cost = 0;
+        foreach (SortedDocValuesSub sub in subs)
+        {
+            cost += sub.values.Cost();
+        }
+
+        long finalCost = cost;
+        DocIDMerger<SortedDocValuesSub> docIDMerger = DocIDMerger.Of(subs, indexIsSorted);
+        return new AnonymousSortedDocValues(docIDMerger, finalCost, map, subs);
+    }
+
+    private sealed class AnonymousSortedDocValues : SortedDocValues
+    {
+        private int docID = -1;
+        private SortedDocValuesSub current;
+        public override int DocID()
+        {
+            return docID;
+        }
+
+        public override int NextDoc()
+        {
+            current = docIDMerger.Next();
+            if (current == null)
+            {
+                docID = NO_MORE_DOCS;
+            }
+            else
+            {
+                docID = current.mappedDocID;
+            }
+
+            return docID;
+        }
+
+        public override int OrdValue()
+        {
+            int subOrd = current.values.OrdValue();
+            return (int)(current.map[subOrd]);
+        }
+
+        public override int Advance(int target)
+        {
+            throw new NotSupportedException();
+        }
+
+        public override bool AdvanceExact(int target)
+        {
+            throw new NotSupportedException();
+        }
+
+        public override long Cost()
+        {
+            return finalCost;
+        }
+
+        public override int GetValueCount()
+        {
+            return (int)(map.GetValueCount());
+        }
+
+        public override BytesRef LookupOrd(int ord)
+        {
+            int segmentNumber = map.GetFirstSegmentNumber(ord);
+            int segmentOrd = (int)(map.GetFirstSegmentOrd(ord));
+            return subs[segmentNumber].values.LookupOrd(segmentOrd);
+        }
+
+        public override Org.Apache.Lucene.Index.TermsEnum TermsEnum()
+        {
+            Org.Apache.Lucene.Index.TermsEnum[] termsEnurmSubs = new Org.Apache.Lucene.Index.TermsEnum[subs.Count];
+            for (int sub = 0; sub < termsEnurmSubs.Length; ++sub)
+            {
+                termsEnurmSubs[sub] = subs[sub].values.TermsEnum();
+            }
+
+            return new MergedTermsEnum(map, termsEnurmSubs);
+        }
+
+        private readonly DocIDMerger<SortedDocValuesSub> docIDMerger;
+        private readonly long finalCost;
+        private readonly OrdinalMap map;
+        private readonly IList<SortedDocValuesSub> subs;
+        public AnonymousSortedDocValues(DocIDMerger<SortedDocValuesSub> docIDMerger, long finalCost, OrdinalMap map, IList<SortedDocValuesSub> subs)
+        {
+            this.docIDMerger = docIDMerger;
+            this.finalCost = finalCost;
+            this.map = map;
+            this.subs = subs;
+        }
+    }
+
+    /// <summary>
+    /// Tracks state of one sorted set sub-reader that we are merging
+    /// </summary>
+    private class SortedSetDocValuesSub : DocIDMerger.Sub
+    {
+        internal readonly SortedSetDocValues values;
+        internal readonly Org.Apache.Lucene.Search.LongValues map;
+        public SortedSetDocValuesSub(MergeState.DocMap docMap, SortedSetDocValues values, Org.Apache.Lucene.Search.LongValues map) : base(docMap)
+        {
+            this.values = values;
+            this.map = map;
+        }
+
+        public override int NextDoc()
+        {
+            return values.NextDoc();
+        }
+
+        public override string ToString()
+        {
+            return "SortedSetDocValuesSub(mappedDocID=" + mappedDocID + " values=" + values + ")";
+        }
+    }
+
+    /// <summary>
+    /// Merges the sortedset docvalues from <code>toMerge</code>.
+    /// 
+    /// <p>The default implementation calls {@link #addSortedSetField}, passing an Iterable that merges
+    /// ordinals and values and filters deleted documents .
+    /// </summary>
+    public virtual void MergeSortedSetField(FieldInfo mergeFieldInfo, MergeState mergeState)
+    {
+        IList<SortedSetDocValues> toMerge = new List();
+        for (int i = 0; i < mergeState.docValuesProducers.Length; i++)
+        {
+            SortedSetDocValues values = null;
+            DocValuesProducer docValuesProducer = mergeState.docValuesProducers[i];
+            if (docValuesProducer != null)
+            {
+                FieldInfo fieldInfo = mergeState.fieldInfos[i].FieldInfo(mergeFieldInfo.name);
+                if (fieldInfo != null && fieldInfo.GetDocValuesType() == DocValuesType.SORTED_SET)
+                {
+                    values = docValuesProducer.GetSortedSet(fieldInfo);
+                }
+            }
+
+            if (values == null)
+            {
+                values = DocValues.EmptySortedSet();
+            }
+
+            toMerge.Add(values);
+        }
+
+        // step 1: iterate thru each sub and mark terms still in use
+        Org.Apache.Lucene.Index.TermsEnum[] liveTerms = new Org.Apache.Lucene.Index.TermsEnum[toMerge.Count];
+        long[] weights = new long[liveTerms.Length];
+        for (int sub = 0; sub < liveTerms.Length; sub++)
+        {
+            SortedSetDocValues dv = toMerge[sub];
+            Bits liveDocs = mergeState.liveDocs[sub];
+            if (liveDocs == null)
+            {
+                liveTerms[sub] = dv.TermsEnum();
+                weights[sub] = dv.GetValueCount();
+            }
+            else
+            {
+                LongBitSet bitset = new LongBitSet(dv.GetValueCount());
+                int docID;
+                while ((docID = dv.NextDoc()) != NO_MORE_DOCS)
+                {
+                    if (liveDocs[docID])
+                    {
+                        for (int i = 0; i < dv.DocValueCount(); i++)
+                        {
+                            bitset.Set(dv.NextOrd());
+                        }
+                    }
+                }
+
+                liveTerms[sub] = new BitsFilteredTermsEnum(dv.TermsEnum(), bitset);
+                weights[sub] = bitset.Cardinality();
+            }
+        }
+
+        // step 2: create ordinal map (this conceptually does the "merging")
+        OrdinalMap map = OrdinalMap.Build(null, liveTerms, weights, PackedInts.COMPACT);
+        // step 3: add field
+        AddSortedSetField(mergeFieldInfo, new AnonymousEmptyDocValuesProducer4());
+    }
+
+    private sealed class AnonymousSortedSetDocValues : SortedSetDocValues
+    {
+        private int docID = -1;
+        private SortedSetDocValuesSub currentSub;
+        public override int DocID()
+        {
+            return docID;
+        }
+
+        public override int NextDoc()
+        {
+            currentSub = docIDMerger.Next();
+            if (currentSub == null)
+            {
+                docID = NO_MORE_DOCS;
+            }
+            else
+            {
+                docID = currentSub.mappedDocID;
+            }
+
+            return docID;
+        }
+
+        public override int Advance(int target)
+        {
+            throw new NotSupportedException();
+        }
+
+        public override bool AdvanceExact(int target)
+        {
+            throw new NotSupportedException();
+        }
+
+        public override long NextOrd()
+        {
+            long subOrd = currentSub.values.NextOrd();
+            return currentSub.map[subOrd];
+        }
+
+        public override int DocValueCount()
+        {
+            return currentSub.values.DocValueCount();
+        }
+
+        public override long Cost()
+        {
+            return finalCost;
+        }
+
+        public override BytesRef LookupOrd(long ord)
+        {
+            int segmentNumber = map.GetFirstSegmentNumber(ord);
+            long segmentOrd = map.GetFirstSegmentOrd(ord);
+            return toMerge[segmentNumber].LookupOrd(segmentOrd);
+        }
+
+        public override long GetValueCount()
+        {
+            return map.GetValueCount();
+        }
+
+        public override Org.Apache.Lucene.Index.TermsEnum TermsEnum()
+        {
+            Org.Apache.Lucene.Index.TermsEnum[] subs = new Org.Apache.Lucene.Index.TermsEnum[toMerge.Count];
+            for (int sub = 0; sub < subs.Length; ++sub)
+            {
+                subs[sub] = toMerge[sub].TermsEnum();
+            }
+
+            return new MergedTermsEnum(map, subs);
+        }
+
+        private readonly DocIDMerger<SortedSetDocValuesSub> docIDMerger;
+        private readonly long finalCost;
+        public AnonymousSortedSetDocValues(DocIDMerger<SortedSetDocValuesSub> docIDMerger, long finalCost)
+        {
+            this.docIDMerger = docIDMerger;
+            this.finalCost = finalCost;
+        }
+    }
+
+    private sealed class AnonymousEmptyDocValuesProducer4 : EmptyDocValuesProducer
+    {
+        public override SortedSetDocValues GetSortedSet(FieldInfo fieldInfo)
+        {
+            if (fieldInfo != mergeFieldInfo)
+            {
+                throw new ArgumentException("wrong FieldInfo");
+            }
+
+            // We must make new iterators + DocIDMerger for each iterator:
+            IList<SortedSetDocValuesSub> subs = new List();
+            long cost = 0;
+            bool allSingletons = true;
+            for (int i = 0; i < mergeState.docValuesProducers.length; i++)
+            {
+                SortedSetDocValues values = null;
+                DocValuesProducer docValuesProducer = mergeState.docValuesProducers[i];
+                if (docValuesProducer != null)
+                {
+                    FieldInfo readerFieldInfo = mergeState.fieldInfos[i].FieldInfo(mergeFieldInfo.name);
+                    if (readerFieldInfo != null && readerFieldInfo.GetDocValuesType() == DocValuesType.SORTED_SET)
+                    {
+                        values = docValuesProducer.GetSortedSet(readerFieldInfo);
+                    }
+                }
+
+                if (values == null)
+                {
+                    values = DocValues.EmptySortedSet();
+                }
+
+                cost += values.Cost();
+                if (allSingletons && DocValues.UnwrapSingleton(values) == null)
+                {
+                    allSingletons = false;
+                }
+
+                subs.Add(new SortedSetDocValuesSub(mergeState.docMaps[i], values, map.GetGlobalOrds(i)));
+            }
+
+            if (allSingletons)
+            {
+                // for single-valued fields.
+                IList<SortedDocValuesSub> singleValuedSubs = new List();
+                foreach (SortedSetDocValuesSub sub in subs)
+                {
+                    SortedDocValues singleValuedValues = DocValues.UnwrapSingleton(sub.values);
+                    singleValuedSubs.Add(new SortedDocValuesSub(sub.docMap, singleValuedValues, sub.map));
+                }
+
+                return DocValues.Singleton(MergeSortedValues(singleValuedSubs, mergeState.needsIndexSort, map));
+            }
+
+            DocIDMerger<SortedSetDocValuesSub> docIDMerger = DocIDMerger.Of(subs, mergeState.needsIndexSort);
+            long finalCost = cost;
+            return new AnonymousSortedSetDocValues(docIDMerger, finalCost);
+        }
+    }
+
+    // TODO: seek-by-ord to nextSetBit
+    internal class BitsFilteredTermsEnum : FilteredTermsEnum
+    {
+        internal readonly LongBitSet liveTerms;
+        internal BitsFilteredTermsEnum(Org.Apache.Lucene.Index.TermsEnum @in, LongBitSet liveTerms) : base(@in, false)
+        {
+            this.liveTerms = liveTerms;
+        }
+
+        protected override AcceptStatus Accept(BytesRef term)
+        {
+            if (liveTerms[Ord()])
+            {
+                return AcceptStatus.YES;
+            }
+            else
+            {
+                return AcceptStatus.NO;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Helper: returns true if the given docToValue count contains only at most one value
+    /// </summary>
+    public static bool IsSingleValued(IEnumerable<Number> docToValueCount)
+    {
+        foreach (Number count in docToValueCount)
+        {
+            if (count.LongValue() > 1)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Helper: returns single-valued view, using {@code missingValue} when count is zero
+    /// </summary>
+    public static IEnumerable<Number> SingletonView(IEnumerable<Number> docToValueCount, IEnumerable<Number> values, Number missingValue)
+    {
+        return new AnonymousIEnumerable(docToValueCount, values);
+    }
+
+    private sealed class AnonymousIEnumerator : IEnumerator<Number>
+    {
+        public bool HasNext()
+        {
+            return countIterator.HasNext();
+        }
+
+        public Number Next()
+        {
+            int count = countIterator.Next().IntValue();
+            if (count == 0)
+            {
+                return missingValue;
+            }
+            else
+            {
+                return valuesIterator.Next();
+            }
+        }
+
+        public void Remove()
+        {
+            throw new NotSupportedException();
+        }
+
+        private readonly IEnumerator<Number> countIterator;
+        private readonly IEnumerator<Number> valuesIterator;
+        public AnonymousIEnumerator(IEnumerator<Number> countIterator, IEnumerator<Number> valuesIterator)
+        {
+            this.countIterator = countIterator;
+            this.valuesIterator = valuesIterator;
+        }
+    }
+
+    private sealed class AnonymousIEnumerable : IEnumerable<Number>
+    {
+        public IEnumerator<Number> GetEnumerator()
+        {
+            IEnumerator<Number> countIterator = docToValueCount.GetEnumerator();
+            IEnumerator<Number> valuesIterator = values.GetEnumerator();
+            return new AnonymousIEnumerator(countIterator, valuesIterator);
+        }
+
+        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
+        {
+            return GetEnumerator();
+        }
+
+        private readonly IEnumerable<Number> docToValueCount;
+        private readonly IEnumerable<Number> values;
+        public AnonymousIEnumerable(IEnumerable<Number> docToValueCount, IEnumerable<Number> values)
+        {
+            this.docToValueCount = docToValueCount;
+            this.values = values;
+        }
+    }
+}

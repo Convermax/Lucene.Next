@@ -1,0 +1,676 @@
+using static Org.Apache.Lucene.Index.DocValuesUpdate;
+using Org.Apache.Lucene.Search;
+using Org.Apache.Lucene.Store;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Index;
+internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
+{
+    // the current end (latest delete operation) in the delete queue:
+    private volatile Node<object> tail;
+    private volatile bool closed = false;
+    /// <summary>
+    /// Used to record deletes against all prior (already written to disk) segments. Whenever any
+    /// segment flushes, we bundle up this set of deletes and insert into the buffered updates stream
+    /// before the newly flushed segment(s).
+    /// </summary>
+    private readonly Org.Apache.Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice globalSlice;
+    private readonly BufferedUpdates globalBufferedUpdates;
+    // only acquired to update the global deletes, pkg-private for access by tests:
+    internal readonly ReentrantLock globalBufferLock = new ReentrantLock();
+    internal readonly long generation;
+    /// <summary>
+    /// Generates the sequence number that IW returns to callers changing the index, showing the
+    /// effective serialization of all operations.
+    /// </summary>
+    private readonly AtomicInt64 nextSeqNo;
+    private readonly InfoStream infoStream;
+    private volatile long maxSeqNo = long.MaxValue;
+    private readonly long startSeqNo;
+    private readonly LongSupplier previousMaxSeqId;
+    private bool advanced;
+    internal DocumentsWriterDeleteQueue(InfoStream infoStream) : this(infoStream, 0, 1, (() => 0))
+    {
+    }
+
+    private DocumentsWriterDeleteQueue(InfoStream infoStream, long generation, long startSeqNo, LongSupplier previousMaxSeqId)
+    {
+        this.infoStream = infoStream;
+        this.globalBufferedUpdates = new BufferedUpdates("global");
+        this.generation = generation;
+        this.nextSeqNo = new AtomicInt64(startSeqNo);
+        this.startSeqNo = startSeqNo;
+        this.previousMaxSeqId = previousMaxSeqId;
+        long value = previousMaxSeqId.GetAsLong();
+        // sentinel
+        tail = new Node(null);
+        globalSlice = new Org.Apache.Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice(tail);
+    }
+
+    internal long AddDelete(params Query[] queries)
+    {
+        long seqNo = Add(new QueryArrayNode(queries));
+        TryApplyGlobalSlice();
+        return seqNo;
+    }
+
+    internal long AddDelete(params Term[] terms)
+    {
+        long seqNo = Add(new TermArrayNode(terms));
+        TryApplyGlobalSlice();
+        return seqNo;
+    }
+
+    internal long AddDocValuesUpdates(params DocValuesUpdate[] updates)
+    {
+        long seqNo = Add(new DocValuesUpdatesNode(updates));
+        TryApplyGlobalSlice();
+        return seqNo;
+    }
+
+    internal static Node<Term> NewNode(Term term)
+    {
+        return new TermNode(term);
+    }
+
+    internal static Node<Query> NewNode(Query query)
+    {
+        return new QueryNode(query);
+    }
+
+    internal static Node<DocValuesUpdate[]> NewNode(params DocValuesUpdate[] updates)
+    {
+        return new DocValuesUpdatesNode(updates);
+    }
+
+    /// <summary>
+    /// invariant for document update
+    /// </summary>
+    internal long Add(Node<object> deleteNode, Org.Apache.Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice slice)
+    {
+        long seqNo = Add(deleteNode);
+        /*
+         * this is an update request where the term is the updated documents
+         * delTerm. in that case we need to guarantee that this insert is atomic
+         * with regards to the given delete slice. This means if two threads try to
+         * update the same document with in turn the same delTerm one of them must
+         * win. By taking the node we have created for our del term as the new tail
+         * it is guaranteed that if another thread adds the same right after us we
+         * will apply this delete next time we update our slice and one of the two
+         * competing updates wins!
+         */
+        slice.sliceTail = deleteNode;
+        // TODO doing this each time is not necessary maybe
+        TryApplyGlobalSlice();
+        return seqNo;
+    }
+
+    internal long Add(Node<object> newNode)
+    {
+        lock (this)
+        {
+            EnsureOpen();
+            tail.next = newNode;
+            this.tail = newNode;
+            return GetNextSequenceNumber();
+        }
+    }
+
+    internal bool AnyChanges()
+    {
+        globalBufferLock.Lock();
+        try
+        {
+            /*
+             * check if all items in the global slice were applied
+             * and if the global slice is up-to-date
+             * and if globalBufferedUpdates has changes
+             */
+            return globalBufferedUpdates.Any() || !globalSlice.IsEmpty() || globalSlice.sliceTail != tail || tail.next != null;
+        }
+        finally
+        {
+            globalBufferLock.Unlock();
+        }
+    }
+
+    internal void TryApplyGlobalSlice()
+    {
+        if (globalBufferLock.TryLock())
+        {
+            EnsureOpen();
+            /*
+             * The global buffer must be locked but we don't need to update them if
+             * there is an update going on right now. It is sufficient to apply the
+             * deletes that have been added after the current in-flight global slices
+             * tail the next time we can get the lock!
+             */
+            try
+            {
+                if (UpdateSliceNoSeqNo(globalSlice))
+                {
+                    globalSlice.Apply(globalBufferedUpdates, BufferedUpdates.MAX_INT);
+                }
+            }
+            finally
+            {
+                globalBufferLock.Unlock();
+            }
+        }
+    }
+
+    internal FrozenBufferedUpdates FreezeGlobalBuffer(Org.Apache.Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice callerSlice)
+    {
+        globalBufferLock.Lock();
+        try
+        {
+            EnsureOpen();
+            // take the current tail make this local any
+            Node<object> currentTail = tail;
+            // and not relevant here
+            if (callerSlice != null)
+            {
+                // Update the callers slices so we are on the same page
+                callerSlice.sliceTail = currentTail;
+            }
+
+            return FreezeGlobalBufferInternal(currentTail);
+        }
+        finally
+        {
+            globalBufferLock.Unlock();
+        }
+    }
+
+    /// <summary>
+    /// This may freeze the global buffer unless the delete queue has already been closed. If the queue
+    /// has been closed this method will return <code>null</code>
+    /// </summary>
+    internal FrozenBufferedUpdates MaybeFreezeGlobalBuffer()
+    {
+        globalBufferLock.Lock();
+        try
+        {
+            if (closed == false)
+            {
+                // take the current tail make this local any
+                return FreezeGlobalBufferInternal(tail);
+            }
+            else
+            {
+                return null;
+            }
+        }
+        finally
+        {
+            globalBufferLock.Unlock();
+        }
+    }
+
+    private FrozenBufferedUpdates FreezeGlobalBufferInternal(Node<object> currentTail)
+    {
+        if (globalSlice.sliceTail != currentTail)
+        {
+            globalSlice.sliceTail = currentTail;
+            globalSlice.Apply(globalBufferedUpdates, BufferedUpdates.MAX_INT);
+        }
+
+        if (globalBufferedUpdates.Any())
+        {
+            FrozenBufferedUpdates packet = new FrozenBufferedUpdates(infoStream, globalBufferedUpdates, null);
+            globalBufferedUpdates.Clear();
+            return packet;
+        }
+        else
+        {
+            return null;
+        }
+    }
+
+    internal Org.Apache.Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice NewSlice()
+    {
+        return new Org.Apache.Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice(tail);
+    }
+
+    /// <summary>
+    /// Negative result means there were new deletes since we last applied
+    /// </summary>
+    internal long UpdateSlice(Org.Apache.Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice slice)
+    {
+        lock (this)
+        {
+            EnsureOpen();
+            long seqNo = GetNextSequenceNumber();
+            if (slice.sliceTail != tail)
+            {
+                // new deletes arrived since we last checked
+                slice.sliceTail = tail;
+                seqNo = -seqNo;
+            }
+
+            return seqNo;
+        }
+    }
+
+    /// <summary>
+    /// Just like updateSlice, but does not assign a sequence number
+    /// </summary>
+    internal bool UpdateSliceNoSeqNo(Org.Apache.Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice slice)
+    {
+        if (slice.sliceTail != tail)
+        {
+            // new deletes arrived since we last checked
+            slice.sliceTail = tail;
+            return true;
+        }
+
+        return false;
+    }
+
+    private void EnsureOpen()
+    {
+        if (closed)
+        {
+            throw new ObjectDisposedException("This " + typeof(DocumentsWriterDeleteQueue).GetSimpleName() + " is already closed");
+        }
+    }
+
+    public bool IsOpen()
+    {
+        return closed == false;
+    }
+
+    public void Dispose()
+    {
+        lock (this)
+        {
+            globalBufferLock.Lock();
+            try
+            {
+                if (AnyChanges())
+                {
+                    throw new InvalidOperationException("Can't close queue unless all changes are applied");
+                }
+
+                this.closed = true;
+                long seqNo = nextSeqNo.Get();
+                nextSeqNo.Set(maxSeqNo + 1);
+            }
+            finally
+            {
+                globalBufferLock.Unlock();
+            }
+        }
+    }
+
+    internal class DeleteSlice
+    {
+        // we don't apply this one
+        internal Node<object> sliceHead;
+        internal Node<object> sliceTail;
+        internal DeleteSlice(Node<object> currentTail)
+        {
+            /*
+             * Initially this is a 0 length slice pointing to the 'current' tail of
+             * the queue. Once we update the slice we only need to assign the tail and
+             * have a new slice
+             */
+            sliceHead = sliceTail = currentTail;
+        }
+
+        internal virtual void Apply(BufferedUpdates del, int docIDUpto)
+        {
+            if (sliceHead == sliceTail)
+            {
+                // 0 length slice
+                return;
+            }
+
+            /*
+             * When we apply a slice we take the head and get its next as our first
+             * item to apply and continue until we applied the tail. If the head and
+             * tail in this slice are not equal then there will be at least one more
+             * non-null node in the slice!
+             */
+            Node<object> current = sliceHead;
+            do
+            {
+                current = current.next;
+                current.Apply(del, docIDUpto);
+            }
+            while (current != sliceTail);
+            Reset();
+        }
+
+        internal virtual void Reset()
+        {
+            // Reset to a 0 length slice
+            sliceHead = sliceTail;
+        }
+
+        /// <summary>
+        /// Returns <code>true</code> iff the given node is identical to the slices tail, otherwise
+        /// <code>false</code>.
+        /// </summary>
+        internal virtual bool IsTail(Node<object> node)
+        {
+            return sliceTail == node;
+        }
+
+        /// <summary>
+        /// Returns <code>true</code> iff the given item is identical to the item hold by the slices
+        /// tail, otherwise <code>false</code>.
+        /// </summary>
+        internal virtual bool IsTailItem(object @object)
+        {
+            return sliceTail.item == @object;
+        }
+
+        internal virtual bool IsEmpty()
+        {
+            return sliceHead == sliceTail;
+        }
+    }
+
+    /// <summary>
+    /// For test purposes.
+    /// </summary>
+    internal int NumGlobalTermDeletes()
+    {
+        return globalBufferedUpdates.deleteTerms.Count();
+    }
+
+    internal void Clear()
+    {
+        globalBufferLock.Lock();
+        try
+        {
+            Node<object> currentTail = tail;
+            globalSlice.sliceHead = globalSlice.sliceTail = currentTail;
+            globalBufferedUpdates.Clear();
+        }
+        finally
+        {
+            globalBufferLock.Unlock();
+        }
+    }
+
+    internal class Node<T>
+    {
+        internal volatile Node<object> next;
+        internal readonly T item;
+        internal Node(T item)
+        {
+            this.item = item;
+        }
+
+        internal virtual void Apply(BufferedUpdates bufferedDeletes, int docIDUpto)
+        {
+            throw new InvalidOperationException("sentinel item must never be applied");
+        }
+
+        internal virtual bool IsDelete()
+        {
+            return true;
+        }
+    }
+
+    private sealed class TermNode : Node<Term>
+    {
+        internal TermNode(Term term) : base(term)
+        {
+        }
+
+        internal override void Apply(BufferedUpdates bufferedDeletes, int docIDUpto)
+        {
+            bufferedDeletes.AddTerm(item, docIDUpto);
+        }
+
+        public override string ToString()
+        {
+            return "del=" + item;
+        }
+    }
+
+    private sealed class QueryNode : Node<Query>
+    {
+        internal QueryNode(Query query) : base(query)
+        {
+        }
+
+        internal override void Apply(BufferedUpdates bufferedDeletes, int docIDUpto)
+        {
+            bufferedDeletes.AddQuery(item, docIDUpto);
+        }
+
+        public override string ToString()
+        {
+            return "del=" + item;
+        }
+    }
+
+    private sealed class QueryArrayNode : Node<Query[]>
+    {
+        internal QueryArrayNode(Query[] query) : base(query)
+        {
+        }
+
+        internal override void Apply(BufferedUpdates bufferedUpdates, int docIDUpto)
+        {
+            foreach (Query query in item)
+            {
+                bufferedUpdates.AddQuery(query, docIDUpto);
+            }
+        }
+    }
+
+    private sealed class TermArrayNode : Node<Term[]>
+    {
+        internal TermArrayNode(Term[] term) : base(term)
+        {
+        }
+
+        internal override void Apply(BufferedUpdates bufferedUpdates, int docIDUpto)
+        {
+            foreach (Term term in item)
+            {
+                bufferedUpdates.AddTerm(term, docIDUpto);
+            }
+        }
+
+        public override string ToString()
+        {
+            return "dels=" + Arrays.ToString(item);
+        }
+    }
+
+    private sealed class DocValuesUpdatesNode : Node<DocValuesUpdate[]>
+    {
+        internal DocValuesUpdatesNode(params DocValuesUpdate[] updates) : base(updates)
+        {
+        }
+
+        internal override void Apply(BufferedUpdates bufferedUpdates, int docIDUpto)
+        {
+            foreach (DocValuesUpdate update in item)
+            {
+                switch (update.type)
+                {
+                    case NUMERIC:
+                        bufferedUpdates.AddNumericUpdate((Org.Apache.Lucene.Index.DocValuesUpdate.NumericDocValuesUpdate)(update), docIDUpto);
+                        break;
+                    case BINARY:
+                        bufferedUpdates.AddBinaryUpdate((Org.Apache.Lucene.Index.DocValuesUpdate.BinaryDocValuesUpdate)(update), docIDUpto);
+                        break;
+                    case NONE:
+                    case SORTED:
+                    case SORTED_SET:
+                    case SORTED_NUMERIC:
+                    default:
+                        throw new ArgumentException(update.type + " DocValues updates not supported yet!");
+                        break;
+                }
+            }
+        }
+
+        internal override bool IsDelete()
+        {
+            return false;
+        }
+
+        public override string ToString()
+        {
+            StringBuilder sb = new StringBuilder();
+            sb.Append("docValuesUpdates: ");
+            if (item.Length > 0)
+            {
+                sb.Append("term=").Append(item[0].term).Append("; updates: [");
+                foreach (DocValuesUpdate update in item)
+                {
+                    sb.Append(update.field).Append(':').Append(update.ValueToString()).Append(',');
+                }
+
+                sb.SetCharAt(sb.Length() - 1, ']');
+            }
+
+            return sb.ToString();
+        }
+    }
+
+    public int GetBufferedUpdatesTermsSize()
+    {
+        // Trusted final
+        ReentrantLock @lock = globalBufferLock;
+        @lock.Lock();
+        try
+        {
+            Node<object> currentTail = tail;
+            if (globalSlice.sliceTail != currentTail)
+            {
+                globalSlice.sliceTail = currentTail;
+                globalSlice.Apply(globalBufferedUpdates, BufferedUpdates.MAX_INT);
+            }
+
+            return globalBufferedUpdates.deleteTerms.Count();
+        }
+        finally
+        {
+            @lock.Unlock();
+        }
+    }
+
+    public long RamBytesUsed()
+    {
+        return globalBufferedUpdates.RamBytesUsed();
+    }
+
+    public override string ToString()
+    {
+        return "DWDQ: [ generation: " + generation + " ]";
+    }
+
+    public long GetNextSequenceNumber()
+    {
+        long seqNo = nextSeqNo.GetAndIncrement();
+        return seqNo;
+    }
+
+    internal long GetLastSequenceNumber()
+    {
+        return nextSeqNo.Get() - 1;
+    }
+
+    /// <summary>
+    /// Inserts a gap in the sequence numbers. This is used by IW during flush or commit to ensure any
+    /// in-flight threads get sequence numbers inside the gap
+    /// </summary>
+    internal void SkipSequenceNumbers(long jump)
+    {
+        nextSeqNo.AddAndGet(jump);
+    }
+
+    /// <summary>
+    /// Returns the maximum completed seq no for this queue.
+    /// </summary>
+    internal long GetMaxCompletedSeqNo()
+    {
+        if (startSeqNo < nextSeqNo.Get())
+        {
+            return GetLastSequenceNumber();
+        }
+        else
+        {
+            // if we haven't advanced the seqNo make sure we fall back to the previous queue
+            long value = previousMaxSeqId.GetAsLong();
+            return value;
+        }
+    }
+
+    // reference
+    private static LongSupplier GetPrevMaxSeqIdSupplier(AtomicInt64 nextSeqNo)
+    {
+        return (() => nextSeqNo.Get() - 1);
+    }
+
+    /// <summary>
+    /// Advances the queue to the next queue on flush. This carries over the generation to the next
+    /// queue and set the {@link #getMaxSeqNo()} based on the given maxNumPendingOps. This method can
+    /// only be called once, subsequently the returned queue should be used.
+    /// </summary>
+    /// <param name = "maxNumPendingOps">the max number of possible concurrent operations that will execute on
+    ///     this queue after it was advanced. This corresponds to the number of DWPTs that own the
+    ///     current queue at the moment when this queue is advanced since each these DWPTs can
+    ///     increment the seqId after we advanced it.</param>
+    /// <returns>a new queue as a successor of this queue.</returns>
+    internal DocumentsWriterDeleteQueue AdvanceQueue(int maxNumPendingOps)
+    {
+        lock (this)
+        {
+            if (advanced)
+            {
+                throw new InvalidOperationException("queue was already advanced");
+            }
+
+            advanced = true;
+            long seqNo = GetLastSequenceNumber() + maxNumPendingOps + 1;
+            maxSeqNo = seqNo;
+            return new DocumentsWriterDeleteQueue(infoStream, generation + 1, seqNo + 1, GetPrevMaxSeqIdSupplier(nextSeqNo));
+        }
+    }
+
+    /// <summary>
+    /// Returns the maximum sequence number for this queue. This value will change once this queue is
+    /// advanced.
+    /// </summary>
+    internal long GetMaxSeqNo()
+    {
+        return maxSeqNo;
+    }
+
+    /// <summary>
+    /// Returns <code>true</code> if it was advanced.
+    /// </summary>
+    internal bool IsAdvanced()
+    {
+        return advanced;
+    }
+}

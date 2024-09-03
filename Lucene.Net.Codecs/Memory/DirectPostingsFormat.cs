@@ -1,0 +1,2235 @@
+using Org.Apache.Lucene.Codecs;
+using Org.Apache.Lucene.Codecs.Lucene99;
+using Org.Apache.Lucene.Index;
+using Org.Apache.Lucene.Store;
+using Org.Apache.Lucene.Util;
+using Org.Apache.Lucene.Util.Automaton;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Codecs.Memory;
+public sealed class DirectPostingsFormat : PostingsFormat
+{
+    private readonly int minSkipCount;
+    private readonly int lowFreqCutoff;
+    private static readonly int DEFAULT_MIN_SKIP_COUNT = 8;
+    private static readonly int DEFAULT_LOW_FREQ_CUTOFF = 32;
+    public DirectPostingsFormat() : this(DEFAULT_MIN_SKIP_COUNT, DEFAULT_LOW_FREQ_CUTOFF)
+    {
+    }
+
+    /// <summary>
+    /// minSkipCount is how many terms in a row must have the same prefix before we put a skip pointer
+    /// down. Terms with docFreq &lt;= lowFreqCutoff will use a single int[] to hold all docs, freqs,
+    /// position and offsets; terms with higher docFreq will use separate arrays.
+    /// </summary>
+    public DirectPostingsFormat(int minSkipCount, int lowFreqCutoff) : base("Direct")
+    {
+        this.minSkipCount = minSkipCount;
+        this.lowFreqCutoff = lowFreqCutoff;
+    }
+
+    public override FieldsConsumer FieldsConsumer(SegmentWriteState state)
+    {
+        return PostingsFormat.ForName("Lucene99").FieldsConsumer(state);
+    }
+
+    public override FieldsProducer FieldsProducer(SegmentReadState state)
+    {
+        FieldsProducer postings = PostingsFormat.ForName("Lucene99").FieldsProducer(state);
+        if (state.context.Context() != IOContext.Context.MERGE)
+        {
+            FieldsProducer loadedPostings;
+            try
+            {
+                postings.CheckIntegrity();
+                loadedPostings = new DirectFields(state, postings, minSkipCount, lowFreqCutoff);
+            }
+            finally
+            {
+                postings.Dispose();
+            }
+
+            return loadedPostings;
+        }
+        else
+        {
+            // Don't load postings for merge:
+            return postings;
+        }
+    }
+
+    private sealed class DirectFields : FieldsProducer
+    {
+        private readonly Dictionary<string, DirectField> fields = new TreeMap();
+        public DirectFields(SegmentReadState state, Fields fields, int minSkipCount, int lowFreqCutoff)
+        {
+            foreach (string field in fields)
+            {
+                this.fields.Put(field, new DirectField(state, field, fields.Terms(field), minSkipCount, lowFreqCutoff));
+            }
+        }
+
+        public override IEnumerator<string> GetEnumerator()
+        {
+            return Collections.UnmodifiableSet(fields.KeySet()).GetEnumerator();
+        }
+
+        public override Terms Terms(string field)
+        {
+            return fields[field];
+        }
+
+        public override int Size()
+        {
+            return fields.Count;
+        }
+
+        public override void Dispose()
+        {
+        }
+
+        public override void CheckIntegrity()
+        {
+        }
+
+        public string ToString()
+        {
+            return GetType().GetSimpleName() + "(fields=" + fields.Count + ")";
+        }
+    }
+
+    private sealed class DirectField : Terms, Accountable
+    {
+        private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(DirectField));
+        private abstract class TermAndSkip : Accountable
+        {
+            public int[] skips;
+            public abstract long RamBytesUsed();
+        }
+
+        private sealed class LowFreqTerm : TermAndSkip
+        {
+            private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(HighFreqTerm));
+            public readonly int[] postings;
+            public readonly byte[] payloads;
+            public readonly int docFreq;
+            public readonly int totalTermFreq;
+            public LowFreqTerm(int[] postings, byte[] payloads, int docFreq, int totalTermFreq)
+            {
+                this.postings = postings;
+                this.payloads = payloads;
+                this.docFreq = docFreq;
+                this.totalTermFreq = totalTermFreq;
+            }
+
+            public override long RamBytesUsed()
+            {
+                return BASE_RAM_BYTES_USED + ((postings != null) ? RamUsageEstimator.SizeOf(postings) : 0) + ((payloads != null) ? RamUsageEstimator.SizeOf(payloads) : 0);
+            }
+        }
+
+        // TODO: maybe specialize into prx/no-prx/no-frq cases?
+        private sealed class HighFreqTerm : TermAndSkip
+        {
+            private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(HighFreqTerm));
+            public readonly long totalTermFreq;
+            public readonly int[] docIDs;
+            public readonly int[] freqs;
+            public readonly int[][] positions;
+            public readonly byte[][][] payloads;
+            public HighFreqTerm(int[] docIDs, int[] freqs, int[][] positions, byte[][][] payloads, long totalTermFreq)
+            {
+                this.docIDs = docIDs;
+                this.freqs = freqs;
+                this.positions = positions;
+                this.payloads = payloads;
+                this.totalTermFreq = totalTermFreq;
+            }
+
+            public override long RamBytesUsed()
+            {
+                long sizeInBytes = BASE_RAM_BYTES_USED;
+                sizeInBytes += (docIDs != null) ? RamUsageEstimator.SizeOf(docIDs) : 0;
+                sizeInBytes += (freqs != null) ? RamUsageEstimator.SizeOf(freqs) : 0;
+                if (positions != null)
+                {
+                    sizeInBytes += RamUsageEstimator.ShallowSizeOf(positions);
+                    foreach (int[] position in positions)
+                    {
+                        sizeInBytes += (position != null) ? RamUsageEstimator.SizeOf(position) : 0;
+                    }
+                }
+
+                if (payloads != null)
+                {
+                    sizeInBytes += RamUsageEstimator.ShallowSizeOf(payloads);
+                    foreach (byte[][] payload in payloads)
+                    {
+                        if (payload != null)
+                        {
+                            sizeInBytes += RamUsageEstimator.ShallowSizeOf(payload);
+                            foreach (byte[] pload in payload)
+                            {
+                                sizeInBytes += (pload != null) ? RamUsageEstimator.SizeOf(pload) : 0;
+                            }
+                        }
+                    }
+                }
+
+                return sizeInBytes;
+            }
+        }
+
+        private readonly byte[] termBytes;
+        private readonly int[] termOffsets;
+        private readonly int[] skips;
+        private readonly int[] skipOffsets;
+        private readonly TermAndSkip[] terms;
+        private readonly bool hasFreq;
+        private readonly bool hasPos;
+        private readonly bool hasOffsets;
+        private readonly bool hasPayloads;
+        private readonly long sumTotalTermFreq;
+        private readonly int docCount;
+        private readonly long sumDocFreq;
+        private int skipCount;
+        // used during load:
+        private int count;
+        private int[] sameCounts = new int[10];
+        private readonly int minSkipCount;
+        private sealed class IntArrayWriter
+        {
+            private int[] ints = new int[10];
+            private int upto;
+            public void Add(int value)
+            {
+                if (ints.Length == upto)
+                {
+                    ints = ArrayUtil.Grow(ints);
+                }
+
+                ints[upto++] = value;
+            }
+
+            public int[] Get()
+            {
+                int[] arr = new int[upto];
+                Array.Copy(ints, 0, arr, 0, upto);
+                upto = 0;
+                return arr;
+            }
+        }
+
+        public DirectField(SegmentReadState state, string field, Terms termsIn, int minSkipCount, int lowFreqCutoff)
+        {
+            FieldInfo fieldInfo = state.fieldInfos.FieldInfo(field);
+            sumTotalTermFreq = termsIn.GetSumTotalTermFreq();
+            sumDocFreq = termsIn.GetSumDocFreq();
+            docCount = termsIn.GetDocCount();
+            int numTerms = (int)(termsIn.Count);
+            if (numTerms == -1)
+            {
+                throw new ArgumentException("codec does not provide Terms.size()");
+            }
+
+            terms = new TermAndSkip[numTerms];
+            termOffsets = new int[1 + numTerms];
+            byte[] termBytes = new byte[1024];
+            this.minSkipCount = minSkipCount;
+            hasFreq = fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS) > 0;
+            hasPos = fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS) > 0;
+            hasOffsets = fieldInfo.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) > 0;
+            hasPayloads = fieldInfo.HasPayloads();
+            BytesRef term;
+            PostingsEnum postingsEnum = null;
+            PostingsEnum docsAndPositionsEnum = null;
+            Org.Apache.Lucene.Index.TermsEnum termsEnum = termsIn.GetEnumerator();
+            int termOffset = 0;
+            IntArrayWriter scratch = new IntArrayWriter();
+            // Used for payloads, if any:
+            ByteBuffersDataOutput ros = ByteBuffersDataOutput.NewResettableInstance();
+            while ((term = termsEnum.Next()) != null)
+            {
+                int docFreq = termsEnum.DocFreq();
+                long totalTermFreq = termsEnum.TotalTermFreq();
+                termOffsets[count] = termOffset;
+                if (termBytes.Length < (termOffset + term.length))
+                {
+                    termBytes = ArrayUtil.Grow(termBytes, termOffset + term.length);
+                }
+
+                Array.Copy(term.bytes, term.offset, termBytes, termOffset, term.length);
+                termOffset += term.length;
+                termOffsets[count + 1] = termOffset;
+                if (hasPos)
+                {
+                    docsAndPositionsEnum = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.ALL);
+                }
+                else
+                {
+                    postingsEnum = termsEnum.Postings(postingsEnum);
+                }
+
+                TermAndSkip ent;
+                PostingsEnum postingsEnum2;
+                if (hasPos)
+                {
+                    postingsEnum2 = docsAndPositionsEnum;
+                }
+                else
+                {
+                    postingsEnum2 = postingsEnum;
+                }
+
+                int docID;
+                if (docFreq <= lowFreqCutoff)
+                {
+                    ros.Reset();
+                    // Pack postings for low-freq terms into a single int[]:
+                    while ((docID = postingsEnum2.NextDoc()) != PostingsEnum.NO_MORE_DOCS)
+                    {
+                        scratch.Add(docID);
+                        if (hasFreq)
+                        {
+                            int freq = postingsEnum2.Freq();
+                            scratch.Add(freq);
+                            if (hasPos)
+                            {
+                                for (int pos = 0; pos < freq; pos++)
+                                {
+                                    scratch.Add(docsAndPositionsEnum.NextPosition());
+                                    if (hasOffsets)
+                                    {
+                                        scratch.Add(docsAndPositionsEnum.StartOffset());
+                                        scratch.Add(docsAndPositionsEnum.EndOffset());
+                                    }
+
+                                    if (hasPayloads)
+                                    {
+                                        BytesRef payload = docsAndPositionsEnum.GetPayload();
+                                        if (payload != null)
+                                        {
+                                            scratch.Add(payload.length);
+                                            ros.WriteBytes(payload.bytes, payload.offset, payload.length);
+                                        }
+                                        else
+                                        {
+                                            scratch.Add(0);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    byte[] payloads = hasPayloads ? ros.ToArrayCopy() : null;
+                    int[] postings = scratch.Get();
+                    ent = new LowFreqTerm(postings, payloads, docFreq, (int)(totalTermFreq));
+                }
+                else
+                {
+                    int[] docs = new int[docFreq];
+                    int[] freqs;
+                    int[][] positions;
+                    byte[][][] payloads;
+                    if (hasFreq)
+                    {
+                        freqs = new int[docFreq];
+                        if (hasPos)
+                        {
+                            positions = new int[docFreq][];
+                            if (hasPayloads)
+                            {
+                                payloads = new byte[docFreq][][];
+                            }
+                            else
+                            {
+                                payloads = null;
+                            }
+                        }
+                        else
+                        {
+                            positions = null;
+                            payloads = null;
+                        }
+                    }
+                    else
+                    {
+                        freqs = null;
+                        positions = null;
+                        payloads = null;
+                    }
+
+                    // terms:
+                    int upto = 0;
+                    while ((docID = postingsEnum2.NextDoc()) != PostingsEnum.NO_MORE_DOCS)
+                    {
+                        docs[upto] = docID;
+                        if (hasFreq)
+                        {
+                            int freq = postingsEnum2.Freq();
+                            freqs[upto] = freq;
+                            if (hasPos)
+                            {
+                                int mult;
+                                if (hasOffsets)
+                                {
+                                    mult = 3;
+                                }
+                                else
+                                {
+                                    mult = 1;
+                                }
+
+                                if (hasPayloads)
+                                {
+                                    payloads[upto] = new byte[freq][];
+                                }
+
+                                positions[upto] = new int[mult * freq];
+                                int posUpto = 0;
+                                for (int pos = 0; pos < freq; pos++)
+                                {
+                                    positions[upto][posUpto] = docsAndPositionsEnum.NextPosition();
+                                    if (hasPayloads)
+                                    {
+                                        BytesRef payload = docsAndPositionsEnum.GetPayload();
+                                        if (payload != null)
+                                        {
+                                            byte[] payloadBytes = new byte[payload.length];
+                                            Array.Copy(payload.bytes, payload.offset, payloadBytes, 0, payload.length);
+                                            payloads[upto][pos] = payloadBytes;
+                                        }
+                                    }
+
+                                    posUpto++;
+                                    if (hasOffsets)
+                                    {
+                                        positions[upto][posUpto++] = docsAndPositionsEnum.StartOffset();
+                                        positions[upto][posUpto++] = docsAndPositionsEnum.EndOffset();
+                                    }
+                                }
+                            }
+                        }
+
+                        upto++;
+                    }
+
+                    ent = new HighFreqTerm(docs, freqs, positions, payloads, totalTermFreq);
+                }
+
+                terms[count] = ent;
+                SetSkips(count, termBytes);
+                count++;
+            }
+
+            // End sentinel:
+            termOffsets[count] = termOffset;
+            FinishSkips();
+            this.termBytes = new byte[termOffset];
+            Array.Copy(termBytes, 0, this.termBytes, 0, termOffset);
+            // Pack skips:
+            this.skips = new int[skipCount];
+            this.skipOffsets = new int[1 + numTerms];
+            int skipOffset = 0;
+            for (int i = 0; i < numTerms; i++)
+            {
+                int[] termSkips = terms[i].skips;
+                skipOffsets[i] = skipOffset;
+                if (termSkips != null)
+                {
+                    Array.Copy(termSkips, 0, skips, skipOffset, termSkips.Length);
+                    skipOffset += termSkips.Length;
+                    terms[i].skips = null;
+                }
+            }
+
+            this.skipOffsets[numTerms] = skipOffset;
+        }
+
+        public long RamBytesUsed()
+        {
+            long sizeInBytes = BASE_RAM_BYTES_USED;
+            sizeInBytes += ((termBytes != null) ? RamUsageEstimator.SizeOf(termBytes) : 0);
+            sizeInBytes += ((termOffsets != null) ? RamUsageEstimator.SizeOf(termOffsets) : 0);
+            sizeInBytes += ((skips != null) ? RamUsageEstimator.SizeOf(skips) : 0);
+            sizeInBytes += ((skipOffsets != null) ? RamUsageEstimator.SizeOf(skipOffsets) : 0);
+            sizeInBytes += ((sameCounts != null) ? RamUsageEstimator.SizeOf(sameCounts) : 0);
+            if (terms != null)
+            {
+                sizeInBytes += RamUsageEstimator.ShallowSizeOf(terms);
+                foreach (TermAndSkip termAndSkip in terms)
+                {
+                    sizeInBytes += (termAndSkip != null) ? termAndSkip.RamBytesUsed() : 0;
+                }
+            }
+
+            return sizeInBytes;
+        }
+
+        public override string ToString()
+        {
+            return "DirectTerms(terms=" + terms.Length + ",postings=" + sumDocFreq + ",positions=" + sumTotalTermFreq + ",docs=" + docCount + ")";
+        }
+
+        // Compares in unicode (UTF8) order:
+        internal int Compare(int ord, BytesRef other)
+        {
+            byte[] otherBytes = other.bytes;
+            int upto = termOffsets[ord];
+            int termLen = termOffsets[1 + ord] - upto;
+            int otherUpto = other.offset;
+            int stop = upto + Math.Min(termLen, other.length);
+            while (upto < stop)
+            {
+                int diff = (termBytes[upto++] & 0xFF) - (otherBytes[otherUpto++] & 0xFF);
+                if (diff != 0)
+                {
+                    return diff;
+                }
+            }
+
+            // One is a prefix of the other, or, they are equal:
+            return termLen - other.length;
+        }
+
+        private void SetSkips(int termOrd, byte[] termBytes)
+        {
+            int termLength = termOffsets[termOrd + 1] - termOffsets[termOrd];
+            if (sameCounts.Length < termLength)
+            {
+                sameCounts = ArrayUtil.Grow(sameCounts, termLength);
+            }
+
+            // Update skip pointers:
+            if (termOrd > 0)
+            {
+                int lastTermLength = termOffsets[termOrd] - termOffsets[termOrd - 1];
+                int limit = Math.Min(termLength, lastTermLength);
+                int lastTermOffset = termOffsets[termOrd - 1];
+                int termOffset = termOffsets[termOrd];
+                int i = 0;
+                for (; i < limit; i++)
+                {
+                    if (termBytes[lastTermOffset++] == termBytes[termOffset++])
+                    {
+                        sameCounts[i]++;
+                    }
+                    else
+                    {
+                        for (; i < limit; i++)
+                        {
+                            if (sameCounts[i] >= minSkipCount)
+                            {
+                                // Go back and add a skip pointer:
+                                SaveSkip(termOrd, sameCounts[i]);
+                            }
+
+                            sameCounts[i] = 1;
+                        }
+
+                        break;
+                    }
+                }
+
+                for (; i < lastTermLength; i++)
+                {
+                    if (sameCounts[i] >= minSkipCount)
+                    {
+                        // Go back and add a skip pointer:
+                        SaveSkip(termOrd, sameCounts[i]);
+                    }
+
+                    sameCounts[i] = 0;
+                }
+
+                for (int j = limit; j < termLength; j++)
+                {
+                    sameCounts[j] = 1;
+                }
+            }
+            else
+            {
+                for (int i = 0; i < termLength; i++)
+                {
+                    sameCounts[i]++;
+                }
+            }
+        }
+
+        private void FinishSkips()
+        {
+            int lastTermOffset = termOffsets[count - 1];
+            int lastTermLength = termOffsets[count] - lastTermOffset;
+            for (int i = 0; i < lastTermLength; i++)
+            {
+                if (sameCounts[i] >= minSkipCount)
+                {
+                    // Go back and add a skip pointer:
+                    SaveSkip(count, sameCounts[i]);
+                }
+            }
+
+            // Reverse the skip pointers so they are "nested":
+            for (int termID = 0; termID < terms.Length; termID++)
+            {
+                TermAndSkip term = terms[termID];
+                if (term.skips != null && term.skips.Length > 1)
+                {
+                    for (int pos = 0; pos < term.skips.Length / 2; pos++)
+                    {
+                        int otherPos = term.skips.Length - pos - 1;
+                        int temp = term.skips[pos];
+                        term.skips[pos] = term.skips[otherPos];
+                        term.skips[otherPos] = temp;
+                    }
+                }
+            }
+        }
+
+        private void SaveSkip(int ord, int backCount)
+        {
+            TermAndSkip term = terms[ord - backCount];
+            skipCount++;
+            if (term.skips == null)
+            {
+                term.skips = new int[]
+                {
+                    ord
+                };
+            }
+            else
+            {
+                // linear time:
+                int[] newSkips = new int[term.skips.Length + 1];
+                Array.Copy(term.skips, 0, newSkips, 0, term.skips.Length);
+                term.skips = newSkips;
+                term.skips[term.skips.Length - 1] = ord;
+            }
+        }
+
+        public override Org.Apache.Lucene.Index.TermsEnum GetEnumerator()
+        {
+            return new DirectTermsEnum();
+        }
+
+        public override Org.Apache.Lucene.Index.TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
+        {
+            if (compiled.type != CompiledAutomaton.AUTOMATON_TYPE.NORMAL)
+            {
+                throw new ArgumentException("please use CompiledAutomaton.getTermsEnum instead");
+            }
+
+            return new DirectIntersectTermsEnum(compiled, startTerm);
+        }
+
+        public override long Size()
+        {
+            return terms.Length;
+        }
+
+        public override long GetSumTotalTermFreq()
+        {
+            return sumTotalTermFreq;
+        }
+
+        public override long GetSumDocFreq()
+        {
+            return sumDocFreq;
+        }
+
+        public override int GetDocCount()
+        {
+            return docCount;
+        }
+
+        public override bool HasFreqs()
+        {
+            return hasFreq;
+        }
+
+        public override bool HasOffsets()
+        {
+            return hasOffsets;
+        }
+
+        public override bool HasPositions()
+        {
+            return hasPos;
+        }
+
+        public override bool HasPayloads()
+        {
+            return hasPayloads;
+        }
+
+        private sealed class DirectTermsEnum : BaseTermsEnum
+        {
+            private readonly BytesRef scratch = new BytesRef();
+            private int termOrd;
+            private DirectTermsEnum()
+            {
+                termOrd = -1;
+            }
+
+            private BytesRef SetTerm()
+            {
+                scratch.bytes = this.pclass.termBytes;
+                scratch.offset = this.pclass.termOffsets[termOrd];
+                scratch.length = this.pclass.termOffsets[termOrd + 1] - this.pclass.termOffsets[termOrd];
+                return scratch;
+            }
+
+            public override BytesRef Next()
+            {
+                termOrd++;
+                if (termOrd < this.pclass.terms.length)
+                {
+                    return SetTerm();
+                }
+                else
+                {
+                    return null;
+                }
+            }
+
+            public override TermState TermState()
+            {
+                OrdTermState state = new OrdTermState();
+                state.ord = termOrd;
+                return state;
+            }
+
+            // is where you would insert the term.
+            private int FindTerm(BytesRef term)
+            {
+                // faster than using the skip list:
+                int low = 0;
+                int high = this.pclass.terms.length - 1;
+                while (low <= high)
+                {
+                    int mid = (low + high) >>> 1;
+                    int cmp = this.pclass.Compare(mid, term);
+                    if (cmp < 0)
+                    {
+                        low = mid + 1;
+                    }
+                    else if (cmp > 0)
+                    {
+                        high = mid - 1;
+                    }
+                    else
+                    {
+                        // key found
+                        return mid;
+                    }
+                }
+
+                // key not found.
+                return -(low + 1);
+            }
+
+            public override Org.Apache.Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef term)
+            {
+                // faster
+                int ord = FindTerm(term);
+                // }
+                if (ord >= 0)
+                {
+                    termOrd = ord;
+                    SetTerm();
+                    return SeekStatus.FOUND;
+                }
+                else if (ord == -this.pclass.terms.length - 1)
+                {
+                    return SeekStatus.END;
+                }
+                else
+                {
+                    termOrd = -ord - 1;
+                    SetTerm();
+                    return SeekStatus.NOT_FOUND;
+                }
+            }
+
+            public override bool SeekExact(BytesRef term)
+            {
+                // faster
+                int ord = FindTerm(term);
+                if (ord >= 0)
+                {
+                    termOrd = ord;
+                    SetTerm();
+                    return true;
+                }
+                else
+                {
+                    return false;
+                }
+            }
+
+            public override void SeekExact(long ord)
+            {
+                termOrd = (int)(ord);
+                SetTerm();
+            }
+
+            public override void SeekExact(BytesRef term, TermState state)
+            {
+                termOrd = (int)(((OrdTermState)(state)).ord);
+                SetTerm();
+            }
+
+            public override BytesRef Term()
+            {
+                return scratch;
+            }
+
+            public override long Ord()
+            {
+                return termOrd;
+            }
+
+            public override int DocFreq()
+            {
+                if (this.pclass.terms[termOrd] is LowFreqTerm)
+                {
+                    return ((LowFreqTerm)(this.pclass.terms[termOrd])).docFreq;
+                }
+                else
+                {
+                    return ((HighFreqTerm)(this.pclass.terms[termOrd])).docIDs.length;
+                }
+            }
+
+            public override long TotalTermFreq()
+            {
+                if (this.pclass.terms[termOrd] is LowFreqTerm)
+                {
+                    return ((LowFreqTerm)(this.pclass.terms[termOrd])).totalTermFreq;
+                }
+                else
+                {
+                    return ((HighFreqTerm)(this.pclass.terms[termOrd])).totalTermFreq;
+                }
+            }
+
+            public override PostingsEnum Postings(PostingsEnum reuse, int flags)
+            {
+                // TODO: the logic of which enum impl to choose should be refactored to be simpler...
+                if (PostingsEnum.FeatureRequested(flags, PostingsEnum.POSITIONS))
+                {
+                    if (this.pclass.terms[termOrd] is LowFreqTerm)
+                    {
+                        LowFreqTerm term = ((LowFreqTerm)(this.pclass.terms[termOrd]));
+                        int[] postings = term.postings;
+                        if (this.pclass.hasFreq == false)
+                        {
+                            LowFreqDocsEnumNoTF docsEnum;
+                            if (reuse is LowFreqDocsEnumNoTF)
+                            {
+                                docsEnum = (LowFreqDocsEnumNoTF)(reuse);
+                            }
+                            else
+                            {
+                                docsEnum = new LowFreqDocsEnumNoTF();
+                            }
+
+                            return docsEnum.Reset(postings);
+                        }
+                        else if (this.pclass.hasPos == false)
+                        {
+                            LowFreqDocsEnumNoPos docsEnum;
+                            if (reuse is LowFreqDocsEnumNoPos)
+                            {
+                                docsEnum = (LowFreqDocsEnumNoPos)(reuse);
+                            }
+                            else
+                            {
+                                docsEnum = new LowFreqDocsEnumNoPos();
+                            }
+
+                            return docsEnum.Reset(postings);
+                        }
+
+                        byte[] payloads = term.payloads;
+                        return new LowFreqPostingsEnum(this.pclass.hasOffsets, this.pclass.hasPayloads).Reset(postings, payloads);
+                    }
+                    else
+                    {
+                        HighFreqTerm term = (HighFreqTerm)(this.pclass.terms[termOrd]);
+                        if (this.pclass.hasPos == false)
+                        {
+                            return new HighFreqDocsEnum().Reset(term.docIDs, term.freqs);
+                        }
+                        else
+                        {
+                            return new HighFreqPostingsEnum(this.pclass.hasOffsets).Reset(term.docIDs, term.freqs, term.positions, term.payloads);
+                        }
+                    }
+                }
+
+                if (this.pclass.terms[termOrd] is LowFreqTerm)
+                {
+                    int[] postings = ((LowFreqTerm)(this.pclass.terms[termOrd])).postings;
+                    if (this.pclass.hasFreq)
+                    {
+                        if (this.pclass.hasPos)
+                        {
+                            int posLen;
+                            if (this.pclass.hasOffsets)
+                            {
+                                posLen = 3;
+                            }
+                            else
+                            {
+                                posLen = 1;
+                            }
+
+                            if (this.pclass.hasPayloads)
+                            {
+                                posLen++;
+                            }
+
+                            LowFreqDocsEnum docsEnum;
+                            if (reuse is LowFreqDocsEnum)
+                            {
+                                docsEnum = (LowFreqDocsEnum)(reuse);
+                                if (!docsEnum.CanReuse(posLen))
+                                {
+                                    docsEnum = new LowFreqDocsEnum(posLen);
+                                }
+                            }
+                            else
+                            {
+                                docsEnum = new LowFreqDocsEnum(posLen);
+                            }
+
+                            return docsEnum.Reset(postings);
+                        }
+                        else
+                        {
+                            LowFreqDocsEnumNoPos docsEnum;
+                            if (reuse is LowFreqDocsEnumNoPos)
+                            {
+                                docsEnum = (LowFreqDocsEnumNoPos)(reuse);
+                            }
+                            else
+                            {
+                                docsEnum = new LowFreqDocsEnumNoPos();
+                            }
+
+                            return docsEnum.Reset(postings);
+                        }
+                    }
+                    else
+                    {
+                        LowFreqDocsEnumNoTF docsEnum;
+                        if (reuse is LowFreqDocsEnumNoTF)
+                        {
+                            docsEnum = (LowFreqDocsEnumNoTF)(reuse);
+                        }
+                        else
+                        {
+                            docsEnum = new LowFreqDocsEnumNoTF();
+                        }
+
+                        return docsEnum.Reset(postings);
+                    }
+                }
+                else
+                {
+                    HighFreqTerm term = (HighFreqTerm)(this.pclass.terms[termOrd]);
+                    HighFreqDocsEnum docsEnum;
+                    if (reuse is HighFreqDocsEnum)
+                    {
+                        docsEnum = (HighFreqDocsEnum)(reuse);
+                    }
+                    else
+                    {
+                        docsEnum = new HighFreqDocsEnum();
+                    }
+
+                    // + ": " + term.docIDs.length + " docs");
+                    return docsEnum.Reset(term.docIDs, term.freqs);
+                }
+            }
+
+            public override ImpactsEnum Impacts(int flags)
+            {
+                return new SlowImpactsEnum(Postings(null, flags));
+            }
+
+            private readonly DirectField pclass;
+        }
+
+        private sealed class DirectIntersectTermsEnum : BaseTermsEnum
+        {
+            private readonly ByteRunnable byteRunnable;
+            protected readonly TransitionAccessor transitionAccessor;
+            private readonly BytesRef commonSuffixRef;
+            private int termOrd;
+            private readonly BytesRef scratch = new BytesRef();
+            private sealed class State
+            {
+                internal int changeOrd;
+                internal int state;
+                internal int transitionUpto;
+                internal int transitionCount;
+                internal int transitionMax;
+                internal int transitionMin;
+                internal readonly Transition transition = new Transition();
+            }
+
+            private State[] states;
+            private int stateUpto;
+            public DirectIntersectTermsEnum(CompiledAutomaton compiled, BytesRef startTerm)
+            {
+                this.byteRunnable = compiled.GetByteRunnable();
+                this.transitionAccessor = compiled.GetTransitionAccessor();
+                commonSuffixRef = compiled.commonSuffixRef;
+                termOrd = -1;
+                states = new State[1];
+                states[0] = new State();
+                states[0].changeOrd = this.pclass.terms.length;
+                states[0].state = 0;
+                states[0].transitionCount = transitionAccessor.GetNumTransitions(states[0].state);
+                transitionAccessor.InitTransition(states[0].state, states[0].transition);
+                states[0].transitionUpto = -1;
+                states[0].transitionMax = -1;
+                if (startTerm != null)
+                {
+                    int skipUpto = 0;
+                    if (startTerm.length == 0)
+                    {
+                        if (this.pclass.terms.length > 0 && this.pclass.termOffsets[1] == 0)
+                        {
+                            termOrd = 0;
+                        }
+                    }
+                    else
+                    {
+                        termOrd++;
+                        nextLabel:
+                            for (int i = 0; i < startTerm.length; i++)
+                            {
+                                int label = startTerm.bytes[startTerm.offset + i] & 0xFF;
+                                while (label > states[i].transitionMax)
+                                {
+                                    states[i].transitionUpto++;
+                                    if (states[i].transitionUpto >= states[i].transitionCount)
+                                    {
+                                        // All transitions compare less than the required label
+                                        break;
+                                    }
+
+                                    transitionAccessor.GetNextTransition(states[i].transition);
+                                    states[i].transitionMin = states[i].transition.min;
+                                    states[i].transitionMax = states[i].transition.max;
+                                }
+
+                                // the label at this position:
+                                while (termOrd < this.pclass.terms.length)
+                                {
+                                    int skipOffset = this.pclass.skipOffsets[termOrd];
+                                    int numSkips = this.pclass.skipOffsets[termOrd + 1] - skipOffset;
+                                    int termOffset = this.pclass.termOffsets[termOrd];
+                                    int termLength = this.pclass.termOffsets[1 + termOrd] - termOffset;
+                                    if (termOrd == states[stateUpto].changeOrd)
+                                    {
+                                        // }
+                                        stateUpto--;
+                                        termOrd--;
+                                        return;
+                                    }
+
+                                    if (termLength == i)
+                                    {
+                                        termOrd++;
+                                        skipUpto = 0;
+                                    }
+                                    else if (label < (this.pclass.termBytes[termOffset + i] & 0xFF))
+                                    {
+                                        termOrd--;
+                                        // }
+                                        stateUpto -= skipUpto;
+                                        return;
+                                    }
+                                    else if (label == (this.pclass.termBytes[termOffset + i] & 0xFF))
+                                    {
+                                        // }
+                                        if (skipUpto < numSkips)
+                                        {
+                                            Grow();
+                                            int nextState = byteRunnable.Step(states[stateUpto].state, label);
+                                            stateUpto++;
+                                            states[stateUpto].changeOrd = this.pclass.skips[skipOffset + skipUpto++];
+                                            states[stateUpto].state = nextState;
+                                            states[stateUpto].transitionCount = transitionAccessor.GetNumTransitions(nextState);
+                                            transitionAccessor.InitTransition(states[stateUpto].state, states[stateUpto].transition);
+                                            states[stateUpto].transitionUpto = -1;
+                                            states[stateUpto].transitionMax = -1;
+                                            // Match next label at this same term:
+                                            continue;
+                                        }
+                                        else
+                                        {
+                                            // than the minSkipCount):
+                                            int startTermOrd = termOrd;
+                                            while (termOrd < this.pclass.terms.length && this.pclass.Compare(termOrd, startTerm) <= 0)
+                                            {
+                                                termOrd++;
+                                            }
+
+                                            termOrd--;
+                                            stateUpto -= skipUpto;
+                                            // }
+                                            return;
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (skipUpto < numSkips)
+                                        {
+                                            termOrd = this.pclass.skips[skipOffset + skipUpto];
+                                        }
+                                        else
+                                        {
+                                            // }
+                                            termOrd++;
+                                        }
+
+                                        skipUpto = 0;
+                                    }
+                                }
+
+                                // return any terms:
+                                termOrd--;
+                                // }
+                                return;
+                            }
+                    }
+
+                    if (termOrd >= 0)
+                    {
+                        int termOffset = this.pclass.termOffsets[termOrd];
+                        int termLen = this.pclass.termOffsets[1 + termOrd] - termOffset;
+                        if (!startTerm.Equals(new BytesRef(this.pclass.termBytes, termOffset, termLen)))
+                        {
+                            stateUpto -= skipUpto;
+                            termOrd--;
+                        }
+                    }
+                }
+            }
+
+            private void Grow()
+            {
+                if (states.Length == 1 + stateUpto)
+                {
+                    State[] newStates = new State[states.Length + 1];
+                    Array.Copy(states, 0, newStates, 0, states.Length);
+                    newStates[states.Length] = new State();
+                    states = newStates;
+                }
+            }
+
+            public override BytesRef Next()
+            {
+                termOrd++;
+                int skipUpto = 0;
+                if (termOrd == 0 && this.pclass.termOffsets[1] == 0)
+                {
+                    // }
+                    if (byteRunnable.IsAccept(states[0].state))
+                    {
+                        scratch.bytes = this.pclass.termBytes;
+                        scratch.offset = 0;
+                        scratch.length = 0;
+                        return scratch;
+                    }
+
+                    termOrd++;
+                }
+
+                nextTerm:
+                    while (true)
+                    {
+                        // }
+                        if (termOrd == this.pclass.terms.length)
+                        {
+                            // }
+                            return null;
+                        }
+
+                        State state = states[stateUpto];
+                        if (termOrd == state.changeOrd)
+                        {
+                            // }
+                            stateUpto--;
+                            continue;
+                        }
+
+                        int termOffset = this.pclass.termOffsets[termOrd];
+                        int termLength = this.pclass.termOffsets[termOrd + 1] - termOffset;
+                        int skipOffset = this.pclass.skipOffsets[termOrd];
+                        int numSkips = this.pclass.skipOffsets[termOrd + 1] - skipOffset;
+                        int label = this.pclass.termBytes[termOffset + stateUpto] & 0xFF;
+                        while (label > state.transitionMax)
+                        {
+                            // transUpto=" + state.transitionUpto + " vs " + state.transitions.length);
+                            state.transitionUpto++;
+                            if (state.transitionUpto == state.transitionCount)
+                            {
+                                // System.out.println("forcepop: stateUpto=" + stateUpto);
+                                if (stateUpto == 0)
+                                {
+                                    termOrd = this.pclass.terms.length;
+                                    return null;
+                                }
+                                else
+                                {
+                                    // termOrd);
+                                    termOrd = states[stateUpto].changeOrd;
+                                    skipUpto = 0;
+                                    stateUpto--;
+                                }
+
+                                continue;
+                            }
+
+                            transitionAccessor.GetNextTransition(state.transition);
+                            state.transitionMin = state.transition.min;
+                            state.transitionMax = state.transition.max;
+                        }
+
+                        int targetLabel = state.transitionMin;
+                        if ((this.pclass.termBytes[termOffset + stateUpto] & 0xFF) < targetLabel)
+                        {
+                            // int startTermOrd = termOrd;
+                            int low = termOrd + 1;
+                            int high = state.changeOrd - 1;
+                            while (true)
+                            {
+                                if (low > high)
+                                {
+                                    // Label not found
+                                    termOrd = low;
+                                    // System.out.println("  jump " + (termOrd - startTermOrd));
+                                    skipUpto = 0;
+                                    continue;
+                                }
+
+                                int mid = (low + high) >>> 1;
+                                int cmp = (this.pclass.termBytes[this.pclass.termOffsets[mid] + stateUpto] & 0xFF) - targetLabel;
+                                // }
+                                if (cmp < 0)
+                                {
+                                    low = mid + 1;
+                                }
+                                else if (cmp > 0)
+                                {
+                                    high = mid - 1;
+                                }
+                                else
+                                {
+                                    // occurrence:
+                                    while (mid > termOrd && (this.pclass.termBytes[this.pclass.termOffsets[mid - 1] + stateUpto] & 0xFF) == targetLabel)
+                                    {
+                                        mid--;
+                                    }
+
+                                    termOrd = mid;
+                                    // System.out.println("  jump " + (termOrd - startTermOrd));
+                                    skipUpto = 0;
+                                    continue;
+                                }
+                            }
+                        }
+
+                        int nextState = byteRunnable.Step(states[stateUpto].state, label);
+                        if (nextState == -1)
+                        {
+                            // }
+                            if (skipUpto < numSkips)
+                            {
+                                // }
+                                termOrd = this.pclass.skips[skipOffset + skipUpto];
+                            }
+                            else
+                            {
+                                termOrd++;
+                            }
+
+                            skipUpto = 0;
+                        }
+                        else if (skipUpto < numSkips)
+                        {
+                            Grow();
+                            stateUpto++;
+                            states[stateUpto].state = nextState;
+                            states[stateUpto].changeOrd = this.pclass.skips[skipOffset + skipUpto++];
+                            states[stateUpto].transitionCount = transitionAccessor.GetNumTransitions(nextState);
+                            transitionAccessor.InitTransition(nextState, states[stateUpto].transition);
+                            states[stateUpto].transitionUpto = -1;
+                            states[stateUpto].transitionMax = -1;
+                            if (stateUpto == termLength)
+                            {
+                                // }
+                                if (byteRunnable.IsAccept(nextState))
+                                {
+                                    // }
+                                    scratch.bytes = this.pclass.termBytes;
+                                    scratch.offset = this.pclass.termOffsets[termOrd];
+                                    scratch.length = this.pclass.termOffsets[1 + termOrd] - scratch.offset;
+                                    // }
+                                    return scratch;
+                                }
+                                else
+                                {
+                                    // }
+                                    termOrd++;
+                                    skipUpto = 0;
+                                }
+                            }
+                        }
+                        else
+                        {
+                            if (commonSuffixRef != null)
+                            {
+                                if (termLength < commonSuffixRef.length)
+                                {
+                                    termOrd++;
+                                    skipUpto = 0;
+                                    continue;
+                                }
+
+                                int offset = termOffset + termLength - commonSuffixRef.length;
+                                for (int suffix = 0; suffix < commonSuffixRef.length; suffix++)
+                                {
+                                    if (this.pclass.termBytes[offset + suffix] != commonSuffixRef.bytes[suffix])
+                                    {
+                                        termOrd++;
+                                        skipUpto = 0;
+                                        continue;
+                                    }
+                                }
+                            }
+
+                            int upto = stateUpto + 1;
+                            while (upto < termLength)
+                            {
+                                nextState = byteRunnable.Step(nextState, this.pclass.termBytes[termOffset + upto] & 0xFF);
+                                if (nextState == -1)
+                                {
+                                    termOrd++;
+                                    skipUpto = 0;
+                                    // }
+                                    continue;
+                                }
+
+                                upto++;
+                            }
+
+                            if (byteRunnable.IsAccept(nextState))
+                            {
+                                scratch.bytes = this.pclass.termBytes;
+                                scratch.offset = this.pclass.termOffsets[termOrd];
+                                scratch.length = this.pclass.termOffsets[1 + termOrd] - scratch.offset;
+                                // }
+                                return scratch;
+                            }
+                            else
+                            {
+                                termOrd++;
+                                skipUpto = 0;
+                            }
+                        }
+                    }
+            }
+
+            public override TermState TermState()
+            {
+                OrdTermState state = new OrdTermState();
+                state.ord = termOrd;
+                return state;
+            }
+
+            public override BytesRef Term()
+            {
+                return scratch;
+            }
+
+            public override long Ord()
+            {
+                return termOrd;
+            }
+
+            public override int DocFreq()
+            {
+                if (this.pclass.terms[termOrd] is LowFreqTerm)
+                {
+                    return ((LowFreqTerm)(this.pclass.terms[termOrd])).docFreq;
+                }
+                else
+                {
+                    return ((HighFreqTerm)(this.pclass.terms[termOrd])).docIDs.length;
+                }
+            }
+
+            public override long TotalTermFreq()
+            {
+                if (this.pclass.terms[termOrd] is LowFreqTerm)
+                {
+                    return ((LowFreqTerm)(this.pclass.terms[termOrd])).totalTermFreq;
+                }
+                else
+                {
+                    return ((HighFreqTerm)(this.pclass.terms[termOrd])).totalTermFreq;
+                }
+            }
+
+            public override PostingsEnum Postings(PostingsEnum reuse, int flags)
+            {
+                // TODO: the logic of which enum impl to choose should be refactored to be simpler...
+                if (this.pclass.hasPos && PostingsEnum.FeatureRequested(flags, PostingsEnum.POSITIONS))
+                {
+                    if (this.pclass.terms[termOrd] is LowFreqTerm)
+                    {
+                        LowFreqTerm term = ((LowFreqTerm)(this.pclass.terms[termOrd]));
+                        int[] postings = term.postings;
+                        byte[] payloads = term.payloads;
+                        return new LowFreqPostingsEnum(this.pclass.hasOffsets, this.pclass.hasPayloads).Reset(postings, payloads);
+                    }
+                    else
+                    {
+                        HighFreqTerm term = (HighFreqTerm)(this.pclass.terms[termOrd]);
+                        return new HighFreqPostingsEnum(this.pclass.hasOffsets).Reset(term.docIDs, term.freqs, term.positions, term.payloads);
+                    }
+                }
+
+                if (this.pclass.terms[termOrd] is LowFreqTerm)
+                {
+                    int[] postings = ((LowFreqTerm)(this.pclass.terms[termOrd])).postings;
+                    if (this.pclass.hasFreq)
+                    {
+                        if (this.pclass.hasPos)
+                        {
+                            int posLen;
+                            if (this.pclass.hasOffsets)
+                            {
+                                posLen = 3;
+                            }
+                            else
+                            {
+                                posLen = 1;
+                            }
+
+                            if (this.pclass.hasPayloads)
+                            {
+                                posLen++;
+                            }
+
+                            return new LowFreqDocsEnum(posLen).Reset(postings);
+                        }
+                        else
+                        {
+                            return new LowFreqDocsEnumNoPos().Reset(postings);
+                        }
+                    }
+                    else
+                    {
+                        return new LowFreqDocsEnumNoTF().Reset(postings);
+                    }
+                }
+                else
+                {
+                    HighFreqTerm term = (HighFreqTerm)(this.pclass.terms[termOrd]);
+                    // ": " + term.docIDs.length + " docs");
+                    return new HighFreqDocsEnum().Reset(term.docIDs, term.freqs);
+                }
+            }
+
+            public override ImpactsEnum Impacts(int flags)
+            {
+                return new SlowImpactsEnum(Postings(null, flags));
+            }
+
+            public override Org.Apache.Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef term)
+            {
+                throw new NotSupportedException();
+            }
+
+            public override void SeekExact(long ord)
+            {
+                throw new NotSupportedException();
+            }
+
+            private readonly DirectField pclass;
+        }
+    }
+
+    // Docs only:
+    private sealed class LowFreqDocsEnumNoTF : PostingsEnum
+    {
+        private int[] postings;
+        private int upto;
+        public PostingsEnum Reset(int[] postings)
+        {
+            this.postings = postings;
+            upto = -1;
+            return this;
+        }
+
+        public override int NextDoc()
+        {
+            upto++;
+            if (upto < postings.Length)
+            {
+                return postings[upto];
+            }
+
+            return NO_MORE_DOCS;
+        }
+
+        public override int DocID()
+        {
+            if (upto < 0)
+            {
+                return -1;
+            }
+            else if (upto < postings.Length)
+            {
+                return postings[upto];
+            }
+            else
+            {
+                return NO_MORE_DOCS;
+            }
+        }
+
+        public override int Freq()
+        {
+            return 1;
+        }
+
+        public override int NextPosition()
+        {
+            return -1;
+        }
+
+        public override int StartOffset()
+        {
+            return -1;
+        }
+
+        public override int EndOffset()
+        {
+            return -1;
+        }
+
+        public override BytesRef GetPayload()
+        {
+            return null;
+        }
+
+        public override int Advance(int target)
+        {
+            // be costly:
+            return SlowAdvance(target);
+        }
+
+        public override long Cost()
+        {
+            return postings.Length;
+        }
+    }
+
+    // Docs + freqs:
+    private sealed class LowFreqDocsEnumNoPos : PostingsEnum
+    {
+        private int[] postings;
+        private int upto;
+        public LowFreqDocsEnumNoPos()
+        {
+        }
+
+        public PostingsEnum Reset(int[] postings)
+        {
+            this.postings = postings;
+            upto = -2;
+            return this;
+        }
+
+        // TODO: can do this w/o setting members?
+        public override int NextDoc()
+        {
+            upto += 2;
+            if (upto < postings.Length)
+            {
+                return postings[upto];
+            }
+
+            return NO_MORE_DOCS;
+        }
+
+        public override int DocID()
+        {
+            if (upto < 0)
+            {
+                return -1;
+            }
+            else if (upto < postings.Length)
+            {
+                return postings[upto];
+            }
+            else
+            {
+                return NO_MORE_DOCS;
+            }
+        }
+
+        public override int Freq()
+        {
+            return postings[upto + 1];
+        }
+
+        public override int NextPosition()
+        {
+            return -1;
+        }
+
+        public override int StartOffset()
+        {
+            return -1;
+        }
+
+        public override int EndOffset()
+        {
+            return -1;
+        }
+
+        public override BytesRef GetPayload()
+        {
+            return null;
+        }
+
+        public override int Advance(int target)
+        {
+            // be costly:
+            return SlowAdvance(target);
+        }
+
+        public override long Cost()
+        {
+            return postings.Length / 2;
+        }
+    }
+
+    // Docs + freqs + positions/offsets:
+    private sealed class LowFreqDocsEnum : PostingsEnum
+    {
+        private int[] postings;
+        private readonly int posMult;
+        private int upto;
+        private int freq;
+        public LowFreqDocsEnum(int posMult)
+        {
+            this.posMult = posMult;
+        }
+
+        public bool CanReuse(int posMult)
+        {
+            return this.posMult == posMult;
+        }
+
+        public PostingsEnum Reset(int[] postings)
+        {
+            this.postings = postings;
+            upto = -2;
+            freq = 0;
+            return this;
+        }
+
+        // TODO: can do this w/o setting members?
+        public override int NextDoc()
+        {
+            upto += 2 + freq * posMult;
+            // }
+            if (upto < postings.Length)
+            {
+                freq = postings[upto + 1];
+                return postings[upto];
+            }
+
+            return NO_MORE_DOCS;
+        }
+
+        public override int DocID()
+        {
+            // TODO: store docID member?
+            if (upto < 0)
+            {
+                return -1;
+            }
+            else if (upto < postings.Length)
+            {
+                return postings[upto];
+            }
+            else
+            {
+                return NO_MORE_DOCS;
+            }
+        }
+
+        public override int Freq()
+        {
+            // TODO: can I do postings[upto+1]?
+            return freq;
+        }
+
+        public override int NextPosition()
+        {
+            return -1;
+        }
+
+        public override int StartOffset()
+        {
+            return -1;
+        }
+
+        public override int EndOffset()
+        {
+            return -1;
+        }
+
+        public override BytesRef GetPayload()
+        {
+            return null;
+        }
+
+        public override int Advance(int target)
+        {
+            // be costly:
+            return SlowAdvance(target);
+        }
+
+        public override long Cost()
+        {
+            // TODO: could do a better estimate
+            return postings.Length / 2;
+        }
+    }
+
+    private sealed class LowFreqPostingsEnum : PostingsEnum
+    {
+        private int[] postings;
+        private readonly int posMult;
+        private readonly bool hasOffsets;
+        private readonly bool hasPayloads;
+        private readonly BytesRef payload = new BytesRef();
+        private int upto;
+        private int docID;
+        private int freq;
+        private int skipPositions;
+        private int pos;
+        private int startOffset;
+        private int endOffset;
+        private int lastPayloadOffset;
+        private int payloadOffset;
+        private int payloadLength;
+        private byte[] payloadBytes;
+        public LowFreqPostingsEnum(bool hasOffsets, bool hasPayloads)
+        {
+            this.hasOffsets = hasOffsets;
+            this.hasPayloads = hasPayloads;
+            if (hasOffsets)
+            {
+                if (hasPayloads)
+                {
+                    posMult = 4;
+                }
+                else
+                {
+                    posMult = 3;
+                }
+            }
+            else if (hasPayloads)
+            {
+                posMult = 2;
+            }
+            else
+            {
+                posMult = 1;
+            }
+        }
+
+        public PostingsEnum Reset(int[] postings, byte[] payloadBytes)
+        {
+            this.postings = postings;
+            upto = 0;
+            skipPositions = 0;
+            pos = -1;
+            startOffset = -1;
+            endOffset = -1;
+            docID = -1;
+            payloadLength = 0;
+            this.payloadBytes = payloadBytes;
+            return this;
+        }
+
+        public override int NextDoc()
+        {
+            pos = -1;
+            if (hasPayloads)
+            {
+                for (int i = 0; i < skipPositions; i++)
+                {
+                    upto++;
+                    if (hasOffsets)
+                    {
+                        upto += 2;
+                    }
+
+                    payloadOffset += postings[upto++];
+                }
+            }
+            else
+            {
+                upto += posMult * skipPositions;
+            }
+
+            if (upto < postings.Length)
+            {
+                docID = postings[upto++];
+                freq = postings[upto++];
+                skipPositions = freq;
+                return docID;
+            }
+
+            return docID = NO_MORE_DOCS;
+        }
+
+        public override int DocID()
+        {
+            return docID;
+        }
+
+        public override int Freq()
+        {
+            return freq;
+        }
+
+        public override int NextPosition()
+        {
+            skipPositions--;
+            pos = postings[upto++];
+            if (hasOffsets)
+            {
+                startOffset = postings[upto++];
+                endOffset = postings[upto++];
+            }
+
+            if (hasPayloads)
+            {
+                payloadLength = postings[upto++];
+                lastPayloadOffset = payloadOffset;
+                payloadOffset += payloadLength;
+            }
+
+            return pos;
+        }
+
+        public override int StartOffset()
+        {
+            return startOffset;
+        }
+
+        public override int EndOffset()
+        {
+            return endOffset;
+        }
+
+        public override int Advance(int target)
+        {
+            return SlowAdvance(target);
+        }
+
+        public override BytesRef GetPayload()
+        {
+            if (payloadLength > 0)
+            {
+                payload.bytes = payloadBytes;
+                payload.offset = lastPayloadOffset;
+                payload.length = payloadLength;
+                return payload;
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        public override long Cost()
+        {
+            // TODO: could do a better estimate
+            return postings.Length / 2;
+        }
+    }
+
+    // Docs + freqs:
+    private sealed class HighFreqDocsEnum : PostingsEnum
+    {
+        private int[] docIDs;
+        private int[] freqs;
+        private int upto;
+        private int docID = -1;
+        public HighFreqDocsEnum()
+        {
+        }
+
+        public PostingsEnum Reset(int[] docIDs, int[] freqs)
+        {
+            this.docIDs = docIDs;
+            this.freqs = freqs;
+            docID = upto = -1;
+            return this;
+        }
+
+        public override int NextDoc()
+        {
+            upto++;
+            try
+            {
+                return docID = docIDs[upto];
+            }
+            catch (IndexOutOfBoundsException e)
+            {
+            }
+
+            return docID = NO_MORE_DOCS;
+        }
+
+        public override int DocID()
+        {
+            return docID;
+        }
+
+        public override int Freq()
+        {
+            if (freqs == null)
+            {
+                return 1;
+            }
+            else
+            {
+                return freqs[upto];
+            }
+        }
+
+        public override int Advance(int target)
+        {
+            // }
+            upto++;
+            if (upto == docIDs.Length)
+            {
+                return docID = NO_MORE_DOCS;
+            }
+
+            // nearby docs:
+            int inc = 10;
+            int nextUpto = upto + 10;
+            int low;
+            int high;
+            while (true)
+            {
+                // System.out.println("  grow nextUpto=" + nextUpto + " inc=" + inc);
+                if (nextUpto >= docIDs.Length)
+                {
+                    low = nextUpto - inc;
+                    high = docIDs.Length - 1;
+                    break;
+                }
+
+                if (target <= docIDs[nextUpto])
+                {
+                    low = nextUpto - inc;
+                    high = nextUpto;
+                    break;
+                }
+
+                inc *= 2;
+                nextUpto += inc;
+            }
+
+            while (true)
+            {
+                if (low > high)
+                {
+                    // System.out.println("    break: no match");
+                    upto = low;
+                    break;
+                }
+
+                int mid = (low + high) >>> 1;
+                int cmp = docIDs[mid] - target;
+                if (cmp < 0)
+                {
+                    low = mid + 1;
+                }
+                else if (cmp > 0)
+                {
+                    high = mid - 1;
+                }
+                else
+                {
+                    // Found target
+                    upto = mid;
+                    // System.out.println("    break: match");
+                    break;
+                }
+            }
+
+            if (upto == docIDs.Length)
+            {
+                // System.out.println("    return END");
+                return docID = NO_MORE_DOCS;
+            }
+            else
+            {
+                // System.out.println("    return docID=" + docIDs[upto] + " upto=" + upto);
+                return docID = docIDs[upto];
+            }
+        }
+
+        public override long Cost()
+        {
+            return docIDs.Length;
+        }
+
+        public override int NextPosition()
+        {
+            return -1;
+        }
+
+        public override int StartOffset()
+        {
+            return -1;
+        }
+
+        public override int EndOffset()
+        {
+            return -1;
+        }
+
+        public override BytesRef GetPayload()
+        {
+            return null;
+        }
+    }
+
+    // TODO: specialize offsets and not
+    private sealed class HighFreqPostingsEnum : PostingsEnum
+    {
+        private int[] docIDs;
+        private int[] freqs;
+        private int[][] positions;
+        private byte[][][] payloads;
+        private readonly bool hasOffsets;
+        private readonly int posJump;
+        private int upto;
+        private int docID = -1;
+        private int posUpto;
+        private int[] curPositions;
+        public HighFreqPostingsEnum(bool hasOffsets)
+        {
+            this.hasOffsets = hasOffsets;
+            posJump = hasOffsets ? 3 : 1;
+        }
+
+        public PostingsEnum Reset(int[] docIDs, int[] freqs, int[][] positions, byte[][][] payloads)
+        {
+            this.docIDs = docIDs;
+            this.freqs = freqs;
+            this.positions = positions;
+            this.payloads = payloads;
+            upto = -1;
+            return this;
+        }
+
+        public override int NextDoc()
+        {
+            upto++;
+            if (upto < docIDs.Length)
+            {
+                posUpto = -posJump;
+                curPositions = positions[upto];
+                return docID = docIDs[upto];
+            }
+
+            return docID = NO_MORE_DOCS;
+        }
+
+        public override int Freq()
+        {
+            return freqs[upto];
+        }
+
+        public override int DocID()
+        {
+            return docID;
+        }
+
+        public override int NextPosition()
+        {
+            posUpto += posJump;
+            return curPositions[posUpto];
+        }
+
+        public override int StartOffset()
+        {
+            if (hasOffsets)
+            {
+                return curPositions[posUpto + 1];
+            }
+            else
+            {
+                return -1;
+            }
+        }
+
+        public override int EndOffset()
+        {
+            if (hasOffsets)
+            {
+                return curPositions[posUpto + 2];
+            }
+            else
+            {
+                return -1;
+            }
+        }
+
+        public override int Advance(int target)
+        {
+            // }
+            upto++;
+            if (upto == docIDs.Length)
+            {
+                return docID = NO_MORE_DOCS;
+            }
+
+            // nearby docs:
+            int inc = 10;
+            int nextUpto = upto + 10;
+            int low;
+            int high;
+            while (true)
+            {
+                // System.out.println("  grow nextUpto=" + nextUpto + " inc=" + inc);
+                if (nextUpto >= docIDs.Length)
+                {
+                    low = nextUpto - inc;
+                    high = docIDs.Length - 1;
+                    break;
+                }
+
+                if (target <= docIDs[nextUpto])
+                {
+                    low = nextUpto - inc;
+                    high = nextUpto;
+                    break;
+                }
+
+                inc *= 2;
+                nextUpto += inc;
+            }
+
+            while (true)
+            {
+                if (low > high)
+                {
+                    // System.out.println("    break: no match");
+                    upto = low;
+                    break;
+                }
+
+                int mid = (low + high) >>> 1;
+                int cmp = docIDs[mid] - target;
+                if (cmp < 0)
+                {
+                    low = mid + 1;
+                }
+                else if (cmp > 0)
+                {
+                    high = mid - 1;
+                }
+                else
+                {
+                    // Found target
+                    upto = mid;
+                    // System.out.println("    break: match");
+                    break;
+                }
+            }
+
+            if (upto == docIDs.Length)
+            {
+                // System.out.println("    return END");
+                return docID = NO_MORE_DOCS;
+            }
+            else
+            {
+                // System.out.println("    return docID=" + docIDs[upto] + " upto=" + upto);
+                posUpto = -posJump;
+                curPositions = positions[upto];
+                return docID = docIDs[upto];
+            }
+        }
+
+        private readonly BytesRef payload = new BytesRef();
+        public override BytesRef GetPayload()
+        {
+            if (payloads == null)
+            {
+                return null;
+            }
+            else
+            {
+                byte[] payloadBytes = payloads[upto][posUpto / (hasOffsets ? 3 : 1)];
+                if (payloadBytes == null)
+                {
+                    return null;
+                }
+
+                payload.bytes = payloadBytes;
+                payload.length = payloadBytes.Length;
+                payload.offset = 0;
+                return payload;
+            }
+        }
+
+        public override long Cost()
+        {
+            return docIDs.Length;
+        }
+    }
+}

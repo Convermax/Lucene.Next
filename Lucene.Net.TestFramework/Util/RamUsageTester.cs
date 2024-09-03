@@ -1,0 +1,343 @@
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Tests.Util;
+public sealed class RamUsageTester
+{
+    /// <summary>
+    /// An accumulator of object references. This class allows for customizing RAM usage estimation.
+    /// </summary>
+    public class Accumulator
+    {
+        /// <summary>
+        /// Accumulate transitive references for the provided fields of the given object into <code>queue
+        /// </code> and return the shallow size of this object.
+        /// </summary>
+        public virtual long AccumulateObject(object o, long shallowSize, Dictionary<Org.Apache.Lucene.Document.Field, object> fieldValues, Collection<object> queue)
+        {
+            queue.AddAll(fieldValues.Values());
+            return shallowSize;
+        }
+
+        /// <summary>
+        /// Accumulate transitive references for the provided values of the given array into <code>queue
+        /// </code> and return the shallow size of this array.
+        /// </summary>
+        public virtual long AccumulateArray(object array, long shallowSize, IList<object> values, Collection<object> queue)
+        {
+            queue.AddAll(values);
+            return shallowSize;
+        }
+    }
+
+    /// <summary>
+    /// Estimates the RAM usage by the given object. It will walk the object tree and sum up all
+    /// referenced objects.
+    /// 
+    /// <p><b>Resource Usage:</b> This method internally uses a set of every object seen during
+    /// traversals so it does allocate memory (it isn't side effect free). After the method exits, this
+    /// memory should be GCed.
+    /// </summary>
+    public static long RamUsed(object obj, Accumulator accumulator)
+    {
+        return MeasureObjectSize(obj, accumulator);
+    }
+
+    /// <summary>
+    /// Same as calling <code>sizeOf(obj, DEFAULT_FILTER)</code>.
+    /// </summary>
+    public static long RamUsed(object obj)
+    {
+        return RamUsed(obj, new Accumulator());
+    }
+
+    /// <summary>
+    /// Return a human-readable size of a given object.
+    /// </summary>
+    /// <remarks>
+    /// @see#ramUsed(Object)
+    /// @seeRamUsageEstimator#humanReadableUnits(long)
+    /// </remarks>
+    public static string HumanSizeOf(object @object)
+    {
+        return RamUsageEstimator.HumanReadableUnits(RamUsed(@object));
+    }
+
+    /*
+     * Non-recursive version of object descend. This consumes more memory than recursive in-depth
+     * traversal but prevents stack overflows on long chains of objects
+     * or complex graphs (a max. recursion depth on my machine was ~5000 objects linked in a chain
+     * so not too much).
+     */
+    private static long MeasureObjectSize(object root, Accumulator accumulator)
+    {
+        // Objects seen so far.
+        HashSet<object> seen = Collections.NewSetFromMap(new IdentityHashMap());
+        // Class cache with reference Field and precalculated shallow size.
+        IdentityHashMap<Type, ClassCache> classCache = new IdentityHashMap();
+        // Stack of objects pending traversal. Recursion caused stack overflows.
+        List<object> stack = new List();
+        stack.Add(root);
+        long totalSize = 0;
+        while (!stack.IsEmpty())
+        {
+            object ob = stack.Remove(stack.Count - 1);
+            if (ob == null || seen.Contains(ob))
+            {
+                continue;
+            }
+
+            seen.Add(ob);
+            long obSize;
+            Type obClazz = ob.GetType();
+            if (obClazz.IsArray())
+            {
+                obSize = HandleArray(accumulator, stack, ob, obClazz);
+            }
+            else
+            {
+                obSize = HandleOther(accumulator, classCache, stack, ob, obClazz);
+            }
+
+            totalSize += obSize;
+        }
+
+        // Help the GC (?).
+        seen.Clear();
+        stack.Clear();
+        classCache.Clear();
+        return totalSize;
+    }
+
+    private static long HandleOther(Accumulator accumulator, IdentityHashMap<Type, ClassCache> classCache, List<object> stack, object ob, Type obClazz)
+    {
+        // Ignore JDK objects we can't access or handle properly.
+        Predicate<object> isIgnorable = ((clazz) => (clazz is CharsetEncoder) || (clazz is CharsetDecoder) || (clazz is ReentrantReadWriteLock) || (clazz is AtomicReference<object>));
+        if (isIgnorable.Test(ob))
+        {
+            return accumulator.AccumulateObject(ob, 0, Collections.EmptyMap(), stack);
+        }
+
+        /*
+         * Consider an object. Push any references it has to the processing stack
+         * and accumulate this object's shallow size.
+         */
+        try
+        {
+            long alignedShallowInstanceSize = RamUsageEstimator.ShallowSizeOf(ob);
+            Predicate<Type> isJavaModule = ((clazz) => clazz.GetName().StartsWith("java."));
+            // classes:
+            ToLongFunction<object> func = SIMPLE_TYPES[obClazz];
+            if (func != null)
+            {
+                // properties
+                return accumulator.AccumulateObject(ob, alignedShallowInstanceSize + func.ApplyAsLong(ob), Collections.EmptyMap(), stack);
+            }
+            else if (ob is Enum)
+            {
+                return alignedShallowInstanceSize;
+            }
+            else if (ob is ByteBuffer)
+            {
+                // Approximate ByteBuffers with their underlying storage (ignores field overhead).
+                return ByteArraySize(((ByteBuffer)(ob)).Capacity());
+            }
+            else if (isJavaModule.Test(obClazz) && ob is Dictionary)
+            {
+                IList<object> values = ((Dictionary<object, object>)(ob)).EntrySet().Stream().FlatMap(((e) => Stream.Of(e.GetKey(), e.GetValue()))).ToList();
+                return accumulator.AccumulateArray(ob, alignedShallowInstanceSize + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER, values, stack) + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER;
+            }
+            else if (isJavaModule.Test(obClazz) && ob is IEnumerable)
+            {
+                IList<object> values = StreamSupport.Stream(((IEnumerable<object>)(ob)).Spliterator(), false).Collect(Collectors.ToList());
+                return accumulator.AccumulateArray(ob, alignedShallowInstanceSize + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER, values, stack) + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER;
+            }
+
+            ClassCache cachedInfo = classCache[obClazz];
+            if (cachedInfo == null)
+            {
+                classCache.Put(obClazz, cachedInfo = CreateCacheEntry(obClazz));
+            }
+
+            Dictionary<Org.Apache.Lucene.Document.Field, object> fieldValues = new Dictionary();
+            foreach (Org.Apache.Lucene.Document.Field f in cachedInfo.referenceFields)
+            {
+                fieldValues.Put(f, f[ob]);
+            }
+
+            return accumulator.AccumulateObject(ob, cachedInfo.alignedShallowInstanceSize, fieldValues, stack);
+        }
+        catch (IllegalAccessException e)
+        {
+            // this should never happen as we enabled setAccessible().
+            throw new Exception("Reflective field access failed?", e);
+        }
+    }
+
+    private static long HandleArray(Accumulator accumulator, List<object> stack, object ob, Type obClazz)
+    {
+        /*
+         * Consider an array, possibly of primitive types. Push any of its references to
+         * the processing stack and accumulate this array's shallow size.
+         */
+        long shallowSize = RamUsageEstimator.ShallowSizeOf(ob);
+        int len = Array.GetLength(ob);
+        IList<object> values;
+        Type componentClazz = obClazz.GetComponentType();
+        if (componentClazz.IsPrimitive())
+        {
+            values = Collections.EmptyList();
+        }
+        else
+        {
+            values = new AnonymousAbstractList(ob, len);
+        }
+
+        return accumulator.AccumulateArray(ob, shallowSize, values, stack);
+    }
+
+    private sealed class AnonymousAbstractList : AbstractList
+    {
+        public object Get(int index)
+        {
+            return Array.Get(ob, index);
+        }
+
+        public int Size()
+        {
+            return len;
+        }
+
+        private readonly object ob;
+        private readonly int len;
+        public AnonymousAbstractList(object ob, int len)
+        {
+            this.ob = ob;
+            this.len = len;
+        }
+    }
+
+    /// <summary>
+    /// This map contains a function to calculate sizes of some "simple types" like String just from
+    /// their public properties. This is needed for Java 9, which does not allow to look into runtime
+    /// class fields.
+    /// </summary>
+    private static readonly Dictionary<Type, ToLongFunction<object>> SIMPLE_TYPES = Collections.UnmodifiableMap(new AnonymousIdentityHashMap());
+    private sealed class AnonymousIdentityHashMap : IdentityHashMap
+    {
+        AnonymousIdentityHashMap()
+        {
+            Init();
+        }
+
+        private void Init()
+        {
+            // String types:
+            A(typeof(string), ((v) => CharArraySize(v.Length())));
+            A(typeof(StringBuilder), ((v) => CharArraySize(v.Capacity())));
+            A(typeof(StringBuffer), ((v) => CharArraySize(v.Capacity())));
+            // Approximate the underlying long[] buffer.
+            A(typeof(Org.Apache.Lucene.Util.BitSet), ((v) => (v.Count / (sizeof(byte) * 8))));
+            // Types with large buffers:
+            A(typeof(System.IO.MemoryStream), ((v) => ByteArraySize(v.Count)));
+            // approximation:
+            A(typeof(File), ((v) => CharArraySize(v.ToString().Length())));
+            A(typeof(System.IO.DirectoryInfo), ((v) => CharArraySize(v.ToString().Length())));
+            // Ignorable JDK classes.
+            A(typeof(ByteOrder), ((v) => 0));
+        }
+
+        private void A<T>(Type clazz, ToLongFunction<T> func)
+        {
+            Put(clazz, (ToLongFunction<object>)(func));
+        }
+
+        private long CharArraySize(int len)
+        {
+            return RamUsageEstimator.AlignObjectSize((long)(RamUsageEstimator.NUM_BYTES_ARRAY_HEADER) + (long)(Character.BYTES) * len);
+        }
+    }
+
+    /// <summary>
+    /// Cached information about a given class.
+    /// </summary>
+    private sealed class ClassCache
+    {
+        public readonly long alignedShallowInstanceSize;
+        public readonly Org.Apache.Lucene.Document.Field[] referenceFields;
+        public ClassCache(long alignedShallowInstanceSize, Org.Apache.Lucene.Document.Field[] referenceFields)
+        {
+            this.alignedShallowInstanceSize = alignedShallowInstanceSize;
+            this.referenceFields = referenceFields;
+        }
+    }
+
+    /// <summary>
+    /// Create a cached information about shallow size and reference fields for a given class.
+    /// </summary>
+    private static ClassCache CreateCacheEntry(Type clazz)
+    {
+        ClassCache classCache = AccessController.DoPrivileged((PrivilegedAction<ClassCache>)((() =>
+        {
+            ClassCache cachedInfo;
+            long shallowInstanceSize = RamUsageEstimator.NUM_BYTES_OBJECT_HEADER;
+            List<Org.Apache.Lucene.Document.Field> referenceFields = new List(32);
+            for (Type<object> c = clazz; c != null; c = c.GetSuperclass())
+            {
+                if (c == typeof(Type))
+                {
+                    // prevent inspection of Class' fields, throws SecurityException in Java 9!
+                    continue;
+                }
+
+                Org.Apache.Lucene.Document.Field[] fields = c.GetDeclaredFields();
+                foreach (Org.Apache.Lucene.Document.Field f in fields)
+                {
+                    if (!Modifier.IsStatic(f.GetModifiers()))
+                    {
+                        shallowInstanceSize = RamUsageEstimator.AdjustForField(shallowInstanceSize, f);
+                        if (!f.GetType().IsPrimitive())
+                        {
+                            try
+                            {
+                                f.SetAccessible(true);
+                                referenceFields.Add(f);
+                            }
+                            catch (Exception re)
+                            {
+                                throw new Exception(String.Format(Locale.ROOT, "Can't access field '%s' of class '%s' for RAM estimation.", f.GetName(), clazz.GetName()), re);
+                            }
+                        }
+                    }
+                }
+            }
+
+            cachedInfo = new ClassCache(RamUsageEstimator.AlignObjectSize(shallowInstanceSize), referenceFields.ToArray(new Org.Apache.Lucene.Document.Field[0]));
+            return cachedInfo;
+        })));
+        return classCache;
+    }
+
+    private static long ByteArraySize(int len)
+    {
+        return RamUsageEstimator.AlignObjectSize((long)(RamUsageEstimator.NUM_BYTES_ARRAY_HEADER) + len);
+    }
+}

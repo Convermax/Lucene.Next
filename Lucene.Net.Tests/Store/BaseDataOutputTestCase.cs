@@ -1,0 +1,177 @@
+using Org.Apache.Lucene.Tests.Util;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Store;
+public abstract class BaseDataOutputTestCase<T> : LuceneTestCase
+{
+    protected abstract T NewInstance();
+    protected abstract byte[] ToBytes(T instance);
+    private interface ThrowingBiFunction<T, U, R>
+    {
+        R Apply(T t, U u);
+    }
+
+    public virtual void TestRandomizedWrites()
+    {
+        T dst = NewInstance();
+        System.IO.MemoryStream baos = new System.IO.MemoryStream();
+        Org.Apache.Lucene.Store.DataOutput @ref = new OutputStreamDataOutput(baos);
+        long seed = Random().NextLong();
+        int max = 50000;
+        AddRandomData(dst, new Xoroshiro128PlusRandom(seed), max);
+        AddRandomData(@ref, new Xoroshiro128PlusRandom(seed), max);
+        AssertArrayEquals(baos.ToByteArray(), ToBytes(dst));
+    }
+
+    protected static IList<IOConsumer<Org.Apache.Lucene.Store.DataInput>> AddRandomData(Org.Apache.Lucene.Store.DataOutput dst, Random rnd, int maxAddCalls)
+    {
+        try
+        {
+            IList<IOConsumer<Org.Apache.Lucene.Store.DataInput>> reply = new List();
+            for (int i = 0; i < maxAddCalls; i++)
+            {
+                reply.Add(RandomPicks.RandomFrom(rnd, GENERATORS).Apply(dst, rnd));
+            }
+
+            return reply;
+        }
+        catch (Exception e)
+        {
+            throw new System.IO.IOException(e);
+        }
+    }
+
+    private static IList<ThrowingBiFunction<Org.Apache.Lucene.Store.DataOutput, Random, IOConsumer<Org.Apache.Lucene.Store.DataInput>>> GENERATORS;
+    static BaseDataOutputTestCase()
+    {
+        GENERATORS = new List();
+        // writeByte/ readByte
+        GENERATORS.Add(((dst, rnd) =>
+        {
+            byte value = (byte)(rnd.NextInt());
+            dst.WriteByte(value);
+            return ((src) => AssertEquals("readByte()", value, src.ReadByte()));
+        }));
+        // writeBytes/ readBytes (array and buffer version).
+        GENERATORS.Add(((dst, rnd) =>
+        {
+            byte[] bytes = RandomBytes.RandomBytesOfLengthBetween(rnd, 0, 100);
+            ByteBuffersDataOutput rdo = dst is ByteBuffersDataOutput ? (ByteBuffersDataOutput)(dst) : null;
+            if (rnd.NextBoolean() && rdo != null)
+            {
+                rdo.WriteBytes(ByteBuffer.Wrap(bytes));
+            }
+            else
+            {
+                dst.WriteBytes(bytes, bytes.length);
+            }
+
+            bool useBuffersForRead = rnd.NextBoolean();
+            return ((src) =>
+            {
+                byte[] read = new byte[bytes.length];
+                if (useBuffersForRead && src is ByteBuffersDataInput)
+                {
+                    ((ByteBuffersDataInput)(src)).ReadBytes(ByteBuffer.Wrap(read), read.length);
+                    AssertArrayEquals("readBytes(ByteBuffer)", bytes, read);
+                }
+                else
+                {
+                    src.ReadBytes(read, 0, read.length);
+                    AssertArrayEquals("readBytes(byte[])", bytes, read);
+                }
+            });
+        }));
+        // writeBytes/ readBytes (array + offset).
+        GENERATORS.Add(((dst, rnd) =>
+        {
+            byte[] bytes = RandomBytes.RandomBytesOfLengthBetween(rnd, 0, 100);
+            int off = RandomNumbers.RandomIntBetween(rnd, 0, bytes.length);
+            int len = RandomNumbers.RandomIntBetween(rnd, 0, bytes.length - off);
+            dst.WriteBytes(bytes, off, len);
+            return ((src) =>
+            {
+                byte[] read = new byte[bytes.length + off];
+                src.ReadBytes(read, off, len);
+                AssertArrayEquals("readBytes(byte[], off)", ArrayUtil.CopyOfSubArray(bytes, off, len + off), ArrayUtil.CopyOfSubArray(read, off, len + off));
+            });
+        }));
+        GENERATORS.Add(((dst, rnd) =>
+        {
+            int v = rnd.NextInt();
+            dst.WriteInt(v);
+            return ((src) => AssertEquals("readInt()", v, src.ReadInt()));
+        }));
+        GENERATORS.Add(((dst, rnd) =>
+        {
+            long v = rnd.NextLong();
+            dst.WriteLong(v);
+            return ((src) => AssertEquals("readLong()", v, src.ReadLong()));
+        }));
+        GENERATORS.Add(((dst, rnd) =>
+        {
+            short v = (short)(rnd.NextInt());
+            dst.WriteShort(v);
+            return ((src) => AssertEquals("readShort()", v, src.ReadShort()));
+        }));
+        GENERATORS.Add(((dst, rnd) =>
+        {
+            int v = rnd.NextInt();
+            dst.WriteVInt(v);
+            return ((src) => AssertEquals("readVInt()", v, src.ReadVInt()));
+        }));
+        GENERATORS.Add(((dst, rnd) =>
+        {
+            int v = rnd.NextInt();
+            dst.WriteZInt(v);
+            return ((src) => AssertEquals("readZInt()", v, src.ReadZInt()));
+        }));
+        GENERATORS.Add(((dst, rnd) =>
+        {
+            long v = rnd.NextLong() & (-1 >>> 1);
+            dst.WriteVLong(v);
+            return ((src) => AssertEquals("readVLong()", v, src.ReadVLong()));
+        }));
+        GENERATORS.Add(((dst, rnd) =>
+        {
+            long v = rnd.NextLong();
+            dst.WriteZLong(v);
+            return ((src) => AssertEquals("readZLong()", v, src.ReadZLong()));
+        }));
+        GENERATORS.Add(((dst, rnd) =>
+        {
+            string v;
+            if (rnd.NextInt(50) == 0)
+            {
+                // Occasionally a large blob.
+                v = RandomStrings.RandomUnicodeOfLength(rnd, RandomNumbers.RandomIntBetween(rnd, 2048, 4096));
+            }
+            else
+            {
+                v = RandomStrings.RandomUnicodeOfLength(rnd, RandomNumbers.RandomIntBetween(rnd, 0, 10));
+            }
+
+            dst.WriteString(v);
+            return ((src) => AssertEquals("readString()", v, src.ReadString()));
+        }));
+    }
+}

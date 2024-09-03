@@ -1,0 +1,111 @@
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Tests.Mockfile;
+public class TestLeakFS : MockFileSystemTestCase
+{
+    protected override System.IO.DirectoryInfo Wrap(System.IO.DirectoryInfo path)
+    {
+        LeakFS provider = new LeakFS(path.GetFileSystem());
+        return provider.WrapPath(path);
+    }
+
+    /// <summary>
+    /// Test leaks via Files.newInputStream
+    /// </summary>
+    public virtual void TestLeakInputStream()
+    {
+        System.IO.DirectoryInfo dir = Wrap(CreateTempDir());
+        System.IO.Stream file = Files.NewOutputStream(dir.Resolve("stillopen"));
+        file.Write(5);
+        file.Dispose();
+        System.IO.Stream leak = Files.NewInputStream(dir.Resolve("stillopen"));
+        Exception e = ExpectThrows(typeof(Exception), (() => dir.GetFileSystem().Dispose()));
+        AssertTrue(e.GetMessage().Contains("file handle leaks"));
+        leak.Dispose();
+    }
+
+    /// <summary>
+    /// Test leaks via Files.newOutputStream
+    /// </summary>
+    public virtual void TestLeakOutputStream()
+    {
+        System.IO.DirectoryInfo dir = Wrap(CreateTempDir());
+        System.IO.Stream leak = Files.NewOutputStream(dir.Resolve("leaky"));
+        Exception e = ExpectThrows(typeof(Exception), (() => dir.GetFileSystem().Dispose()));
+        AssertTrue(e.GetMessage().Contains("file handle leaks"));
+        leak.Dispose();
+    }
+
+    /// <summary>
+    /// Test leaks via FileChannel.open
+    /// </summary>
+    public virtual void TestLeakFileChannel()
+    {
+        System.IO.DirectoryInfo dir = Wrap(CreateTempDir());
+        System.IO.Stream file = Files.NewOutputStream(dir.Resolve("stillopen"));
+        file.Write(5);
+        file.Dispose();
+        FileChannel leak = FileChannel.Open(dir.Resolve("stillopen"));
+        Exception e = ExpectThrows(typeof(Exception), (() => dir.GetFileSystem().Dispose()));
+        AssertTrue(e.GetMessage().Contains("file handle leaks"));
+        leak.Dispose();
+    }
+
+    /// <summary>
+    /// Test leaks via AsynchronousFileChannel.open
+    /// </summary>
+    public virtual void TestLeakAsyncFileChannel()
+    {
+        System.IO.DirectoryInfo dir = Wrap(CreateTempDir());
+        System.IO.Stream file = Files.NewOutputStream(dir.Resolve("stillopen"));
+        file.Write(5);
+        file.Dispose();
+        ExecutorService executorService = Executors.NewFixedThreadPool(1, new NamedThreadFactory("async-io"));
+        try
+        {
+            AsynchronousFileChannel leak = AsynchronousFileChannel.Open(dir.Resolve("stillopen"), Collections.EmptySet(), executorService);
+            Exception e = ExpectThrows(typeof(Exception), (() => dir.GetFileSystem().Dispose()));
+            AssertTrue(e.GetMessage().Contains("file handle leaks"));
+            leak.Dispose();
+        }
+        finally
+        {
+            executorService.Shutdown();
+            executorService.AwaitTermination(5, TimeUnit.SECONDS);
+        }
+    }
+
+    /// <summary>
+    /// Test leaks via Files.newByteChannel
+    /// </summary>
+    public virtual void TestLeakByteChannel()
+    {
+        System.IO.DirectoryInfo dir = Wrap(CreateTempDir());
+        System.IO.Stream file = Files.NewOutputStream(dir.Resolve("stillopen"));
+        file.Write(5);
+        file.Dispose();
+        SeekableByteChannel leak = Files.NewByteChannel(dir.Resolve("stillopen"));
+        Exception e = ExpectThrows(typeof(Exception), (() => dir.GetFileSystem().Dispose()));
+        AssertTrue(e.GetMessage().Contains("file handle leaks"));
+        leak.Dispose();
+    }
+}

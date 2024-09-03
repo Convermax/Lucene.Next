@@ -1,0 +1,953 @@
+using static Org.Apache.Lucene.Search.DocIdSetIterator;
+using Org.Apache.Lucene.Analysis;
+using Org.Apache.Lucene.Document;
+using Org.Apache.Lucene.Index;
+using Org.Apache.Lucene.Search;
+using Org.Apache.Lucene.Search.Similarities;
+using Org.Apache.Lucene.Store;
+using Org.Apache.Lucene.Tests.Analysis;
+using Org.Apache.Lucene.Tests.Util;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Tests.Index;
+public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
+{
+    /// <summary>
+    /// Whether the codec supports sparse values.
+    /// </summary>
+    protected virtual bool CodecSupportsSparsity()
+    {
+        return true;
+    }
+
+    public virtual void TestByteRange()
+    {
+        int iterations = AtLeast(1);
+        Random r = Random();
+        for (int i = 0; i < iterations; i++)
+        {
+            DoTestNormsVersusDocValues(1, new AnonymousLongSupplier());
+        }
+    }
+
+    private sealed class AnonymousLongSupplier : LongSupplier
+    {
+        public long GetAsLong()
+        {
+            return TestUtil.NextLong(r, byte.MinValue, byte.MaxValue);
+        }
+    }
+
+    public virtual void TestSparseByteRange()
+    {
+        AssumeTrue("Requires sparse norms support", CodecSupportsSparsity());
+        int iterations = AtLeast(1);
+        Random r = Random();
+        for (int i = 0; i < iterations; i++)
+        {
+            DoTestNormsVersusDocValues(Random().NextDouble(), new AnonymousLongSupplier1());
+        }
+    }
+
+    private sealed class AnonymousLongSupplier1 : LongSupplier
+    {
+        public long GetAsLong()
+        {
+            return TestUtil.NextLong(r, byte.MinValue, byte.MaxValue);
+        }
+    }
+
+    public virtual void TestShortRange()
+    {
+        int iterations = AtLeast(1);
+        Random r = Random();
+        for (int i = 0; i < iterations; i++)
+        {
+            DoTestNormsVersusDocValues(1, new AnonymousLongSupplier2());
+        }
+    }
+
+    private sealed class AnonymousLongSupplier2 : LongSupplier
+    {
+        public long GetAsLong()
+        {
+            return TestUtil.NextLong(r, short.MinValue, short.MaxValue);
+        }
+    }
+
+    public virtual void TestSparseShortRange()
+    {
+        AssumeTrue("Requires sparse norms support", CodecSupportsSparsity());
+        int iterations = AtLeast(1);
+        Random r = Random();
+        for (int i = 0; i < iterations; i++)
+        {
+            DoTestNormsVersusDocValues(Random().NextDouble(), new AnonymousLongSupplier3());
+        }
+    }
+
+    private sealed class AnonymousLongSupplier3 : LongSupplier
+    {
+        public long GetAsLong()
+        {
+            return TestUtil.NextLong(r, short.MinValue, short.MaxValue);
+        }
+    }
+
+    public virtual void TestLongRange()
+    {
+        int iterations = AtLeast(1);
+        Random r = Random();
+        for (int i = 0; i < iterations; i++)
+        {
+            DoTestNormsVersusDocValues(1, new AnonymousLongSupplier4());
+        }
+    }
+
+    private sealed class AnonymousLongSupplier4 : LongSupplier
+    {
+        public long GetAsLong()
+        {
+            return TestUtil.NextLong(r, long.MinValue, long.MaxValue);
+        }
+    }
+
+    public virtual void TestSparseLongRange()
+    {
+        AssumeTrue("Requires sparse norms support", CodecSupportsSparsity());
+        int iterations = AtLeast(1);
+        Random r = Random();
+        for (int i = 0; i < iterations; i++)
+        {
+            DoTestNormsVersusDocValues(Random().NextDouble(), new AnonymousLongSupplier5());
+        }
+    }
+
+    private sealed class AnonymousLongSupplier5 : LongSupplier
+    {
+        public long GetAsLong()
+        {
+            return TestUtil.NextLong(r, long.MinValue, long.MaxValue);
+        }
+    }
+
+    public virtual void TestFullLongRange()
+    {
+        int iterations = AtLeast(1);
+        Random r = Random();
+        for (int i = 0; i < iterations; i++)
+        {
+            DoTestNormsVersusDocValues(1, new AnonymousLongSupplier6());
+        }
+    }
+
+    private sealed class AnonymousLongSupplier6 : LongSupplier
+    {
+        public long GetAsLong()
+        {
+            int thingToDo = r.NextInt(3);
+            switch (thingToDo)
+            {
+                case 0:
+                    return long.MinValue;
+                case 1:
+                    return long.MaxValue;
+                default:
+                    return TestUtil.NextLong(r, long.MinValue, long.MaxValue);
+                    break;
+            }
+        }
+    }
+
+    public virtual void TestSparseFullLongRange()
+    {
+        AssumeTrue("Requires sparse norms support", CodecSupportsSparsity());
+        int iterations = AtLeast(1);
+        Random r = Random();
+        for (int i = 0; i < iterations; i++)
+        {
+            DoTestNormsVersusDocValues(Random().NextDouble(), new AnonymousLongSupplier7());
+        }
+    }
+
+    private sealed class AnonymousLongSupplier7 : LongSupplier
+    {
+        public long GetAsLong()
+        {
+            int thingToDo = r.NextInt(3);
+            switch (thingToDo)
+            {
+                case 0:
+                    return long.MinValue;
+                case 1:
+                    return long.MaxValue;
+                default:
+                    return TestUtil.NextLong(r, long.MinValue, long.MaxValue);
+                    break;
+            }
+        }
+    }
+
+    public virtual void TestFewValues()
+    {
+        int iterations = AtLeast(1);
+        Random r = Random();
+        for (int i = 0; i < iterations; i++)
+        {
+            DoTestNormsVersusDocValues(1, new AnonymousLongSupplier8());
+        }
+    }
+
+    private sealed class AnonymousLongSupplier8 : LongSupplier
+    {
+        public long GetAsLong()
+        {
+            return r.NextBoolean() ? 20 : 3;
+        }
+    }
+
+    public virtual void TestFewSparseValues()
+    {
+        AssumeTrue("Requires sparse norms support", CodecSupportsSparsity());
+        int iterations = AtLeast(1);
+        Random r = Random();
+        for (int i = 0; i < iterations; i++)
+        {
+            DoTestNormsVersusDocValues(Random().NextDouble(), new AnonymousLongSupplier9());
+        }
+    }
+
+    private sealed class AnonymousLongSupplier9 : LongSupplier
+    {
+        public long GetAsLong()
+        {
+            return r.NextBoolean() ? 20 : 3;
+        }
+    }
+
+    public virtual void TestFewLargeValues()
+    {
+        int iterations = AtLeast(1);
+        Random r = Random();
+        for (int i = 0; i < iterations; i++)
+        {
+            DoTestNormsVersusDocValues(1, new AnonymousLongSupplier10());
+        }
+    }
+
+    private sealed class AnonymousLongSupplier10 : LongSupplier
+    {
+        public long GetAsLong()
+        {
+            return r.NextBoolean() ? 1000000 : -5000;
+        }
+    }
+
+    public virtual void TestFewSparseLargeValues()
+    {
+        AssumeTrue("Requires sparse norms support", CodecSupportsSparsity());
+        int iterations = AtLeast(1);
+        Random r = Random();
+        for (int i = 0; i < iterations; i++)
+        {
+            DoTestNormsVersusDocValues(Random().NextDouble(), new AnonymousLongSupplier11());
+        }
+    }
+
+    private sealed class AnonymousLongSupplier11 : LongSupplier
+    {
+        public long GetAsLong()
+        {
+            return r.NextBoolean() ? 1000000 : -5000;
+        }
+    }
+
+    public virtual void TestAllZeros()
+    {
+        int iterations = AtLeast(1);
+        for (int i = 0; i < iterations; i++)
+        {
+            DoTestNormsVersusDocValues(1, new AnonymousLongSupplier12());
+        }
+    }
+
+    private sealed class AnonymousLongSupplier12 : LongSupplier
+    {
+        public long GetAsLong()
+        {
+            return 0;
+        }
+    }
+
+    public virtual void TestSparseAllZeros()
+    {
+        AssumeTrue("Requires sparse norms support", CodecSupportsSparsity());
+        int iterations = AtLeast(1);
+        for (int i = 0; i < iterations; i++)
+        {
+            DoTestNormsVersusDocValues(Random().NextDouble(), new AnonymousLongSupplier13());
+        }
+    }
+
+    private sealed class AnonymousLongSupplier13 : LongSupplier
+    {
+        public long GetAsLong()
+        {
+            return 0;
+        }
+    }
+
+    public virtual void TestMostZeros()
+    {
+        int iterations = AtLeast(1);
+        Random r = Random();
+        for (int i = 0; i < iterations; i++)
+        {
+            DoTestNormsVersusDocValues(1, new AnonymousLongSupplier14());
+        }
+    }
+
+    private sealed class AnonymousLongSupplier14 : LongSupplier
+    {
+        public long GetAsLong()
+        {
+            return r.NextInt(100) == 0 ? TestUtil.NextLong(r, byte.MinValue, byte.MaxValue) : 0;
+        }
+    }
+
+    public virtual void TestOutliers()
+    {
+        int iterations = AtLeast(1);
+        Random r = Random();
+        for (int i = 0; i < iterations; i++)
+        {
+            long commonValue = TestUtil.NextLong(r, byte.MinValue, byte.MaxValue);
+            DoTestNormsVersusDocValues(1, new AnonymousLongSupplier15());
+        }
+    }
+
+    private sealed class AnonymousLongSupplier15 : LongSupplier
+    {
+        public long GetAsLong()
+        {
+            return r.NextInt(100) == 0 ? TestUtil.NextLong(r, byte.MinValue, byte.MaxValue) : commonValue;
+        }
+    }
+
+    public virtual void TestSparseOutliers()
+    {
+        AssumeTrue("Requires sparse norms support", CodecSupportsSparsity());
+        int iterations = AtLeast(1);
+        Random r = Random();
+        for (int i = 0; i < iterations; i++)
+        {
+            long commonValue = TestUtil.NextLong(r, byte.MinValue, byte.MaxValue);
+            DoTestNormsVersusDocValues(Random().NextDouble(), new AnonymousLongSupplier16());
+        }
+    }
+
+    private sealed class AnonymousLongSupplier16 : LongSupplier
+    {
+        public long GetAsLong()
+        {
+            return r.NextInt(100) == 0 ? TestUtil.NextLong(r, byte.MinValue, byte.MaxValue) : commonValue;
+        }
+    }
+
+    public virtual void TestOutliers2()
+    {
+        int iterations = AtLeast(1);
+        Random r = Random();
+        for (int i = 0; i < iterations; i++)
+        {
+            long commonValue = TestUtil.NextLong(r, byte.MinValue, byte.MaxValue);
+            long uncommonValue = TestUtil.NextLong(r, byte.MinValue, byte.MaxValue);
+            DoTestNormsVersusDocValues(1, new AnonymousLongSupplier17());
+        }
+    }
+
+    private sealed class AnonymousLongSupplier17 : LongSupplier
+    {
+        public long GetAsLong()
+        {
+            return r.NextInt(100) == 0 ? uncommonValue : commonValue;
+        }
+    }
+
+    public virtual void TestSparseOutliers2()
+    {
+        AssumeTrue("Requires sparse norms support", CodecSupportsSparsity());
+        int iterations = AtLeast(1);
+        Random r = Random();
+        for (int i = 0; i < iterations; i++)
+        {
+            long commonValue = TestUtil.NextLong(r, byte.MinValue, byte.MaxValue);
+            long uncommonValue = TestUtil.NextLong(r, byte.MinValue, byte.MaxValue);
+            DoTestNormsVersusDocValues(Random().NextDouble(), new AnonymousLongSupplier18());
+        }
+    }
+
+    private sealed class AnonymousLongSupplier18 : LongSupplier
+    {
+        public long GetAsLong()
+        {
+            return r.NextInt(100) == 0 ? uncommonValue : commonValue;
+        }
+    }
+
+    public virtual void TestNCommon()
+    {
+        Random r = Random();
+        int N = TestUtil.NextInt(r, 2, 15);
+        long[] commonValues = new long[N];
+        for (int j = 0; j < N; ++j)
+        {
+            commonValues[j] = TestUtil.NextLong(r, byte.MinValue, byte.MaxValue);
+        }
+
+        int numOtherValues = TestUtil.NextInt(r, 2, 256 - N);
+        long[] otherValues = new long[numOtherValues];
+        for (int j = 0; j < numOtherValues; ++j)
+        {
+            otherValues[j] = TestUtil.NextLong(r, byte.MinValue, byte.MaxValue);
+        }
+
+        DoTestNormsVersusDocValues(1, new AnonymousLongSupplier19());
+    }
+
+    private sealed class AnonymousLongSupplier19 : LongSupplier
+    {
+        public long GetAsLong()
+        {
+            return r.NextInt(100) == 0 ? otherValues[r.NextInt(numOtherValues - 1)] : commonValues[r.NextInt(N - 1)];
+        }
+    }
+
+    public virtual void TestSparseNCommon()
+    {
+        AssumeTrue("Requires sparse norms support", CodecSupportsSparsity());
+        Random r = Random();
+        int N = TestUtil.NextInt(r, 2, 15);
+        long[] commonValues = new long[N];
+        for (int j = 0; j < N; ++j)
+        {
+            commonValues[j] = TestUtil.NextLong(r, byte.MinValue, byte.MaxValue);
+        }
+
+        int numOtherValues = TestUtil.NextInt(r, 2, 256 - N);
+        long[] otherValues = new long[numOtherValues];
+        for (int j = 0; j < numOtherValues; ++j)
+        {
+            otherValues[j] = TestUtil.NextLong(r, byte.MinValue, byte.MaxValue);
+        }
+
+        DoTestNormsVersusDocValues(Random().NextDouble(), new AnonymousLongSupplier20());
+    }
+
+    private sealed class AnonymousLongSupplier20 : LongSupplier
+    {
+        public long GetAsLong()
+        {
+            return r.NextInt(100) == 0 ? otherValues[r.NextInt(numOtherValues - 1)] : commonValues[r.NextInt(N - 1)];
+        }
+    }
+
+    /// <summary>
+    /// a more thorough n-common that tests all low bpv
+    /// </summary>
+    public virtual void TestNCommonBig()
+    {
+        int iterations = AtLeast(1);
+        Random r = Random();
+        for (int i = 0; i < iterations; ++i)
+        {
+            // 16 is 4 bpv, the max before we jump to 8bpv
+            for (int n = 2; n < 16; ++n)
+            {
+                int N = n;
+                long[] commonValues = new long[N];
+                for (int j = 0; j < N; ++j)
+                {
+                    commonValues[j] = TestUtil.NextLong(r, byte.MinValue, byte.MaxValue);
+                }
+
+                int numOtherValues = TestUtil.NextInt(r, 2, 256 - N);
+                long[] otherValues = new long[numOtherValues];
+                for (int j = 0; j < numOtherValues; ++j)
+                {
+                    otherValues[j] = TestUtil.NextLong(r, byte.MinValue, byte.MaxValue);
+                }
+
+                DoTestNormsVersusDocValues(1, new AnonymousLongSupplier21());
+            }
+        }
+    }
+
+    private sealed class AnonymousLongSupplier21 : LongSupplier
+    {
+        public long GetAsLong()
+        {
+            return r.NextInt(100) == 0 ? otherValues[r.NextInt(numOtherValues - 1)] : commonValues[r.NextInt(N - 1)];
+        }
+    }
+
+    /// <summary>
+    /// a more thorough n-common that tests all low bpv and sparse docs
+    /// </summary>
+    public virtual void TestSparseNCommonBig()
+    {
+        AssumeTrue("Requires sparse norms support", CodecSupportsSparsity());
+        int iterations = AtLeast(1);
+        Random r = Random();
+        for (int i = 0; i < iterations; ++i)
+        {
+            // 16 is 4 bpv, the max before we jump to 8bpv
+            for (int n = 2; n < 16; ++n)
+            {
+                int N = n;
+                long[] commonValues = new long[N];
+                for (int j = 0; j < N; ++j)
+                {
+                    commonValues[j] = TestUtil.NextLong(r, byte.MinValue, byte.MaxValue);
+                }
+
+                int numOtherValues = TestUtil.NextInt(r, 2, 256 - N);
+                long[] otherValues = new long[numOtherValues];
+                for (int j = 0; j < numOtherValues; ++j)
+                {
+                    otherValues[j] = TestUtil.NextLong(r, byte.MinValue, byte.MaxValue);
+                }
+
+                DoTestNormsVersusDocValues(Random().NextDouble(), new AnonymousLongSupplier22());
+            }
+        }
+    }
+
+    private sealed class AnonymousLongSupplier22 : LongSupplier
+    {
+        public long GetAsLong()
+        {
+            return r.NextInt(100) == 0 ? otherValues[r.NextInt(numOtherValues - 1)] : commonValues[r.NextInt(N - 1)];
+        }
+    }
+
+    private void DoTestNormsVersusDocValues(double density, LongSupplier longs)
+    {
+        int numDocs = AtLeast(500);
+        FixedBitSet docsWithField = new FixedBitSet(numDocs);
+        int numDocsWithField = Math.Max(1, (int)((density * numDocs)));
+        if (numDocsWithField == numDocs)
+        {
+            docsWithField[0] = numDocs;
+        }
+        else
+        {
+            int i = 0;
+            while (i < numDocsWithField)
+            {
+                int doc = Random().NextInt(numDocs);
+                if (docsWithField[doc] == false)
+                {
+                    docsWithField.Set(doc);
+                    ++i;
+                }
+            }
+        }
+
+        long[] norms = new long[numDocsWithField];
+        for (int i = 0; i < numDocsWithField; i++)
+        {
+            norms[i] = longs.GetAsLong();
+        }
+
+        Org.Apache.Lucene.Store.Directory dir = ApplyCreatedVersionMajor(NewDirectory());
+        Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false);
+        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
+        CannedNormSimilarity sim = new CannedNormSimilarity(norms);
+        conf.SetSimilarity(sim);
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Org.Apache.Lucene.Document.Field idField = new StringField("id", "", Field.Store.NO);
+        Org.Apache.Lucene.Document.Field indexedField = new TextField("indexed", "", Field.Store.NO);
+        Org.Apache.Lucene.Document.Field dvField = new NumericDocValuesField("dv", 0);
+        doc.Add(idField);
+        doc.Add(indexedField);
+        doc.Add(dvField);
+        for (int i = 0, j = 0; i < numDocs; i++)
+        {
+            idField.SetStringValue(Convert.ToString(i));
+            if (docsWithField[i] == false)
+            {
+                Org.Apache.Lucene.Document.Document doc2 = new Org.Apache.Lucene.Document.Document();
+                doc2.Add(idField);
+                writer.AddDocument(doc2);
+            }
+            else
+            {
+                long value = norms[j++];
+                dvField.SetLongValue(value);
+                // only empty fields may have 0 as a norm
+                indexedField.SetStringValue(value == 0 ? "" : "a");
+                writer.AddDocument(doc);
+            }
+
+            if (Random().NextInt(31) == 0)
+            {
+                writer.Commit();
+            }
+        }
+
+        // delete some docs
+        int numDeletions = Random().NextInt(numDocs / 20);
+        for (int i = 0; i < numDeletions; i++)
+        {
+            int id = Random().NextInt(numDocs);
+            writer.DeleteDocuments(new Term("id", Convert.ToString(id)));
+        }
+
+        writer.Commit();
+        // compare
+        Org.Apache.Lucene.Index.DirectoryReader ir = MaybeWrapWithMergingReader(DirectoryReader.Open(dir));
+        CheckNormsVsDocValues(ir);
+        ir.Dispose();
+        writer.ForceMerge(1);
+        // compare again
+        ir = MaybeWrapWithMergingReader(DirectoryReader.Open(dir));
+        CheckNormsVsDocValues(ir);
+        writer.Dispose();
+        ir.Dispose();
+        dir.Dispose();
+    }
+
+    private void CheckNormsVsDocValues(IndexReader ir)
+    {
+        foreach (LeafReaderContext context in ir.Leaves())
+        {
+            LeafReader r = context.Reader();
+            NumericDocValues expected = r.GetNumericDocValues("dv");
+            NumericDocValues actual = r.GetNormValues("indexed");
+            AssertEquals(expected == null, actual == null);
+            if (expected != null)
+            {
+                for (int d = expected.NextDoc(); d != DocIdSetIterator.NO_MORE_DOCS; d = expected.NextDoc())
+                {
+                    AssertEquals(d, actual.NextDoc());
+                    AssertEquals("doc " + d, expected.LongValue(), actual.LongValue());
+                }
+
+                AssertEquals(NO_MORE_DOCS, actual.NextDoc());
+            }
+        }
+    }
+
+    internal class CannedNormSimilarity : Similarity
+    {
+        internal readonly long[] norms;
+        internal int index = 0;
+        internal CannedNormSimilarity(long[] norms)
+        {
+            this.norms = norms;
+        }
+
+        public override long ComputeNorm(FieldInvertState state)
+        {
+            while (true)
+            {
+                long norm = norms[index++];
+                if (norm != 0)
+                {
+                    return norm;
+                }
+            }
+        }
+
+        public override Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)
+        {
+            throw new NotSupportedException();
+        }
+    }
+
+    protected override void AddRandomFields(Org.Apache.Lucene.Document.Document doc)
+    {
+        // TODO: improve
+        doc.Add(new TextField("foobar", TestUtil.RandomSimpleString(Random()), Field.Store.NO));
+    }
+
+    public override void TestMergeStability()
+    {
+        // the PFs actually doing that...
+        AssumeTrue("The MockRandom PF randomizes content on the fly, so we can't check it", false);
+    }
+
+    /*
+     * LUCENE-6006: Tests undead norms.
+     *                                 .....
+     *                             C C  /
+     *                            /<   /
+     *             ___ __________/_#__=o
+     *            /(- /(\_\________   \
+     *            \ ) \ )_      \o     \
+     *            /|\ /|\       |'     |
+     *                          |     _|
+     *                          /o   __\
+     *                         / '     |
+     *                        / /      |
+     *                       /_/\______|
+     *                      (   _(    <
+     *                       \    \    \
+     *                        \    \    |
+     *                         \____\____\
+     *                         ____\_\__\_\
+     *                       /`   /`     o\
+     *                       |___ |_______|
+     *
+     */
+    public virtual void TestUndeadNorms()
+    {
+        Org.Apache.Lucene.Store.Directory dir = ApplyCreatedVersionMajor(NewDirectory());
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
+        int numDocs = AtLeast(500);
+        IList<int> toDelete = new List();
+        for (int i = 0; i < numDocs; i++)
+        {
+            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            doc.Add(new StringField("id", "" + i, Field.Store.NO));
+            if (Random().NextInt(5) == 1)
+            {
+                toDelete.Add(i);
+                doc.Add(new TextField("content", "some content", Field.Store.NO));
+            }
+
+            w.AddDocument(doc);
+        }
+
+        foreach (int id in toDelete)
+        {
+            w.DeleteDocuments(new Term("id", "" + id));
+        }
+
+        w.ForceMerge(1);
+        IndexReader r = MaybeWrapWithMergingReader(w.GetReader());
+        AssertFalse(r.HasDeletions());
+        // be undead:
+        NumericDocValues norms = MultiDocValues.GetNormValues(r, "content");
+        AssertNotNull(norms);
+        if (CodecSupportsSparsity())
+        {
+            AssertEquals(DocIdSetIterator.NO_MORE_DOCS, norms.NextDoc());
+        }
+        else
+        {
+            for (int i = 0; i < r.MaxDoc(); i++)
+            {
+                AssertEquals(i, norms.NextDoc());
+                AssertEquals(0, norms.LongValue());
+            }
+        }
+
+        r.Dispose();
+        w.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestThreads()
+    {
+        float density = CodecSupportsSparsity() == false || Random().NextBoolean() ? 1F : Random().NextFloat();
+        int numDocs = AtLeast(500);
+        FixedBitSet docsWithField = new FixedBitSet(numDocs);
+        int numDocsWithField = Math.Max(1, (int)((density * numDocs)));
+        if (numDocsWithField == numDocs)
+        {
+            docsWithField[0] = numDocs;
+        }
+        else
+        {
+            int i = 0;
+            while (i < numDocsWithField)
+            {
+                int doc = Random().NextInt(numDocs);
+                if (docsWithField[doc] == false)
+                {
+                    docsWithField.Set(doc);
+                    ++i;
+                }
+            }
+        }
+
+        long[] norms = new long[numDocsWithField];
+        for (int i = 0; i < numDocsWithField; i++)
+        {
+            norms[i] = Random().NextLong();
+        }
+
+        Org.Apache.Lucene.Store.Directory dir = ApplyCreatedVersionMajor(NewDirectory());
+        Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false);
+        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
+        conf.SetMergePolicy(NoMergePolicy.INSTANCE);
+        conf.SetSimilarity(new CannedNormSimilarity(norms));
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Org.Apache.Lucene.Document.Field idField = new StringField("id", "", Field.Store.NO);
+        Org.Apache.Lucene.Document.Field indexedField = new TextField("indexed", "", Field.Store.NO);
+        Org.Apache.Lucene.Document.Field dvField = new NumericDocValuesField("dv", 0);
+        doc.Add(idField);
+        doc.Add(indexedField);
+        doc.Add(dvField);
+        for (int i = 0, j = 0; i < numDocs; i++)
+        {
+            idField.SetStringValue(Convert.ToString(i));
+            if (docsWithField[i] == false)
+            {
+                Org.Apache.Lucene.Document.Document doc2 = new Org.Apache.Lucene.Document.Document();
+                doc2.Add(idField);
+                writer.AddDocument(doc2);
+            }
+            else
+            {
+                long value = norms[j++];
+                dvField.SetLongValue(value);
+                indexedField.SetStringValue(value == 0 ? "" : "a");
+                writer.AddDocument(doc);
+            }
+
+            if (Random().NextInt(31) == 0)
+            {
+                writer.Commit();
+            }
+        }
+
+        Org.Apache.Lucene.Index.DirectoryReader reader = MaybeWrapWithMergingReader(writer.GetReader());
+        writer.Dispose();
+        int numThreads = TestUtil.NextInt(Random(), 3, 30);
+        ThreadWrapper[] threads = new ThreadWrapper[numThreads];
+        CountDownLatch latch = new CountDownLatch(1);
+        for (int i = 0; i < numThreads; ++i)
+        {
+            threads[i] = new ThreadWrapper(new AnonymousRunnable());
+        }
+
+        foreach (ThreadWrapper thread in threads)
+        {
+            thread.Start();
+        }
+
+        latch.CountDown();
+        foreach (ThreadWrapper thread in threads)
+        {
+            thread.Join();
+        }
+
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    private sealed class AnonymousRunnable : Runnable
+    {
+        public void Run()
+        {
+            try
+            {
+                latch.Await();
+                CheckNormsVsDocValues(reader);
+                TestUtil.CheckReader(reader);
+            }
+            catch (Exception e)
+            {
+                throw new Exception(e);
+            }
+        }
+    }
+
+    public virtual void TestIndependantIterators()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
+        CannedNormSimilarity sim = new CannedNormSimilarity(new long[] { 42, 10, 20 });
+        conf.SetSimilarity(sim);
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Org.Apache.Lucene.Document.Field indexedField = new TextField("indexed", "a", Field.Store.NO);
+        doc.Add(indexedField);
+        for (int i = 0; i < 3; ++i)
+        {
+            writer.AddDocument(doc);
+        }
+
+        writer.ForceMerge(1);
+        LeafReader r = GetOnlyLeafReader(MaybeWrapWithMergingReader(writer.GetReader()));
+        NumericDocValues n1 = r.GetNormValues("indexed");
+        NumericDocValues n2 = r.GetNormValues("indexed");
+        AssertEquals(0, n1.NextDoc());
+        AssertEquals(42, n1.LongValue());
+        AssertEquals(1, n1.NextDoc());
+        AssertEquals(10, n1.LongValue());
+        AssertEquals(0, n2.NextDoc());
+        AssertEquals(42, n2.LongValue());
+        AssertEquals(1, n2.NextDoc());
+        AssertEquals(10, n2.LongValue());
+        AssertEquals(2, n2.NextDoc());
+        AssertEquals(20, n2.LongValue());
+        AssertEquals(2, n1.NextDoc());
+        AssertEquals(20, n1.LongValue());
+        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, n1.NextDoc());
+        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, n2.NextDoc());
+        IOUtils.Dispose(r, writer, dir);
+    }
+
+    public virtual void TestIndependantSparseIterators()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
+        CannedNormSimilarity sim = new CannedNormSimilarity(new long[] { 42, 10, 20 });
+        conf.SetSimilarity(sim);
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Org.Apache.Lucene.Document.Field indexedField = new TextField("indexed", "a", Field.Store.NO);
+        doc.Add(indexedField);
+        Org.Apache.Lucene.Document.Document emptyDoc = new Org.Apache.Lucene.Document.Document();
+        for (int i = 0; i < 3; ++i)
+        {
+            writer.AddDocument(doc);
+            writer.AddDocument(emptyDoc);
+        }
+
+        writer.ForceMerge(1);
+        LeafReader r = GetOnlyLeafReader(MaybeWrapWithMergingReader(writer.GetReader()));
+        NumericDocValues n1 = r.GetNormValues("indexed");
+        NumericDocValues n2 = r.GetNormValues("indexed");
+        AssertEquals(0, n1.NextDoc());
+        AssertEquals(42, n1.LongValue());
+        AssertEquals(2, n1.NextDoc());
+        AssertEquals(10, n1.LongValue());
+        AssertEquals(0, n2.NextDoc());
+        AssertEquals(42, n2.LongValue());
+        AssertEquals(2, n2.NextDoc());
+        AssertEquals(10, n2.LongValue());
+        AssertEquals(4, n2.NextDoc());
+        AssertEquals(20, n2.LongValue());
+        AssertEquals(4, n1.NextDoc());
+        AssertEquals(20, n1.LongValue());
+        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, n1.NextDoc());
+        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, n2.NextDoc());
+        IOUtils.Dispose(r, writer, dir);
+    }
+}

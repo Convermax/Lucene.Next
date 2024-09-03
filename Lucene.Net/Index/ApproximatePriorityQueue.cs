@@ -1,0 +1,143 @@
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Index;
+internal sealed class ApproximatePriorityQueue<T>
+{
+    // higher weight.
+    private readonly IList<T> slots = new List((sizeof(long) * 8));
+    // A bitset where ones indicate that the corresponding index in `slots` is taken.
+    private long usedSlots = 0;
+    internal ApproximatePriorityQueue()
+    {
+        for (int i = 0; i < (sizeof(long) * 8); ++i)
+        {
+            slots.Add(null);
+        }
+    }
+
+    /// <summary>
+    /// Add an entry to this queue that has the provided weight.
+    /// </summary>
+    internal void Add(T entry, long weight)
+    {
+        // ie. the larger the weight, the closer an item is to the start of the array.
+        int expectedSlot = Long.NumberOfLeadingZeros(weight);
+        // free.
+        long freeSlots = ~usedSlots;
+        int destinationSlot = expectedSlot + Long.NumberOfTrailingZeros(freeSlots >>> expectedSlot);
+        if (destinationSlot < (sizeof(long) * 8))
+        {
+            usedSlots |= 1 << destinationSlot;
+            T previous = slots[destinationSlot] = entry;
+        }
+        else
+        {
+            slots.Add(entry);
+        }
+    }
+
+    /// <summary>
+    /// Return an entry matching the predicate. This will usually be one of the available entries that
+    /// have the highest weight, though this is not guaranteed. This method returns {@code null} if no
+    /// free entries are available.
+    /// </summary>
+    internal T Poll(Predicate<T> predicate)
+    {
+        // Look at indexes 0..63 first, which are sparsely populated.
+        int nextSlot = 0;
+        do
+        {
+            int nextUsedSlot = nextSlot + Long.NumberOfTrailingZeros(usedSlots >>> nextSlot);
+            if (nextUsedSlot >= (sizeof(long) * 8))
+            {
+                break;
+            }
+
+            T entry = slots[nextUsedSlot];
+            if (predicate.Test(entry))
+            {
+                usedSlots &= ~(1 << nextUsedSlot);
+                slots[nextUsedSlot] = null;
+                return entry;
+            }
+            else
+            {
+                nextSlot = nextUsedSlot + 1;
+            }
+        }
+        while (nextSlot < (sizeof(long) * 8));
+        // to the end of the list.
+        for (ListIterator<T> lit = slots.ListIterator(slots.Count); lit.PreviousIndex() >= (sizeof(long) * 8);)
+        {
+            T entry = lit.Previous();
+            if (predicate.Test(entry))
+            {
+                lit.Remove();
+                return entry;
+            }
+        }
+
+        // No entry matching the predicate was found.
+        return null;
+    }
+
+    // Only used for assertions
+    internal bool Contains(object o)
+    {
+        if (o == null)
+        {
+            throw new NullReferenceException();
+        }
+
+        return slots.Contains(o);
+    }
+
+    internal bool IsEmpty()
+    {
+        return usedSlots == 0 && slots.Count == (sizeof(long) * 8);
+    }
+
+    internal bool Remove(object o)
+    {
+        if (o == null)
+        {
+            throw new NullReferenceException();
+        }
+
+        int index = slots.IndexOf(o);
+        if (index == -1)
+        {
+            return false;
+        }
+
+        if (index >= (sizeof(long) * 8))
+        {
+            slots.Remove(index);
+        }
+        else
+        {
+            usedSlots &= ~(1 << index);
+            slots[index] = null;
+        }
+
+        return true;
+    }
+}

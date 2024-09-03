@@ -1,0 +1,779 @@
+using Org.Apache.Lucene.Document;
+using Org.Apache.Lucene.Index;
+using Org.Apache.Lucene.Store;
+using Org.Apache.Lucene.Tests.Analysis;
+using Org.Apache.Lucene.Tests.Index;
+using Org.Apache.Lucene.Tests.Search;
+using Org.Apache.Lucene.Tests.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Search;
+public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
+{
+    public virtual void TestSameHitsAsPointRangeQuery()
+    {
+        int iters = AtLeast(10);
+        for (int iter = 0; iter < iters; ++iter)
+        {
+            Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+            Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+            bool reverse = Random().NextBoolean();
+            SortField sortField = new SortedNumericSortField("dv", SortField.Type.LONG, reverse);
+            bool enableMissingValue = Random().NextBoolean();
+            if (enableMissingValue)
+            {
+                long missingValue = Random().NextBoolean() ? TestUtil.NextLong(Random(), -100, 10000) : (Random().NextBoolean() ? long.MinValue : long.MaxValue);
+                sortField.SetMissingValue(missingValue);
+            }
+
+            iwc.SetIndexSort(new Sort(sortField));
+            RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
+            int numDocs = AtLeast(100);
+            for (int i = 0; i < numDocs; ++i)
+            {
+                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                int numValues = TestUtil.NextInt(Random(), 0, 1);
+                for (int j = 0; j < numValues; ++j)
+                {
+                    long value = TestUtil.NextLong(Random(), -100, 10000);
+                    doc.Add(new SortedNumericDocValuesField("dv", value));
+                    doc.Add(new LongPoint("idx", value));
+                }
+
+                iw.AddDocument(doc);
+            }
+
+            if (Random().NextBoolean())
+            {
+                iw.DeleteDocuments(LongPoint.NewRangeQuery("idx", 0, 10));
+            }
+
+            IndexReader reader = iw.GetReader();
+            IndexSearcher searcher = NewSearcher(reader);
+            iw.Dispose();
+            for (int i = 0; i < 100; ++i)
+            {
+                long min = Random().NextBoolean() ? long.MinValue : TestUtil.NextLong(Random(), -100, 10000);
+                long max = Random().NextBoolean() ? long.MaxValue : TestUtil.NextLong(Random(), -100, 10000);
+                Query q1 = LongPoint.NewRangeQuery("idx", min, max);
+                Query q2 = CreateQuery("dv", min, max);
+                AssertSameHits(searcher, q1, q2, false);
+            }
+
+            reader.Dispose();
+            dir.Dispose();
+        }
+    }
+
+    private static void AssertSameHits(IndexSearcher searcher, Query q1, Query q2, bool scores)
+    {
+        int maxDoc = searcher.GetIndexReader().MaxDoc();
+        TopDocs td1 = searcher.Search(q1, maxDoc, scores ? Sort.RELEVANCE : Sort.INDEXORDER);
+        TopDocs td2 = searcher.Search(q2, maxDoc, scores ? Sort.RELEVANCE : Sort.INDEXORDER);
+        AssertEquals(td1.totalHits.value, td2.totalHits.value);
+        for (int i = 0; i < td1.scoreDocs.Length; ++i)
+        {
+            AssertEquals(td1.scoreDocs[i].doc, td2.scoreDocs[i].doc);
+            if (scores)
+            {
+                AssertEquals(td1.scoreDocs[i].score, td2.scoreDocs[i].score, 1E-06);
+            }
+        }
+    }
+
+    public virtual void TestEquals()
+    {
+        Query q1 = CreateQuery("foo", 3, 5);
+        QueryUtils.CheckEqual(q1, CreateQuery("foo", 3, 5));
+        QueryUtils.CheckUnequal(q1, CreateQuery("foo", 3, 6));
+        QueryUtils.CheckUnequal(q1, CreateQuery("foo", 4, 5));
+        QueryUtils.CheckUnequal(q1, CreateQuery("bar", 3, 5));
+    }
+
+    public virtual void TestToString()
+    {
+        Query q1 = CreateQuery("foo", 3, 5);
+        AssertEquals("foo:[3 TO 5]", q1.ToString());
+        AssertEquals("[3 TO 5]", q1.ToString("foo"));
+        AssertEquals("foo:[3 TO 5]", q1.ToString("bar"));
+    }
+
+    public virtual void TestIndexSortDocValuesWithEvenLength()
+    {
+        foreach (SortField.Type type in new SortField.Type[]
+        {
+            SortField.Type.INT,
+            SortField.Type.LONG
+        }
+
+        )
+        {
+            TestIndexSortDocValuesWithEvenLength(true, type);
+            TestIndexSortDocValuesWithEvenLength(false, type);
+        }
+    }
+
+    public virtual void TestIndexSortDocValuesWithEvenLength(bool reverse, SortField.Type type)
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        Sort indexSort = new Sort(new SortedNumericSortField("field", type, reverse));
+        iwc.SetIndexSort(indexSort);
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
+        writer.AddDocument(CreateDocument("field", -80));
+        writer.AddDocument(CreateDocument("field", -5));
+        writer.AddDocument(CreateDocument("field", 0));
+        writer.AddDocument(CreateDocument("field", 0));
+        writer.AddDocument(CreateDocument("field", 30));
+        writer.AddDocument(CreateDocument("field", 35));
+        Org.Apache.Lucene.Index.DirectoryReader reader = writer.GetReader();
+        IndexSearcher searcher = NewSearcher(reader);
+        // Test ranges consisting of one value.
+        AssertNumberOfHits(searcher, CreateQuery("field", -80, -80), 1);
+        AssertNumberOfHits(searcher, CreateQuery("field", -5, -5), 1);
+        AssertNumberOfHits(searcher, CreateQuery("field", 0, 0), 2);
+        AssertNumberOfHits(searcher, CreateQuery("field", 30, 30), 1);
+        AssertNumberOfHits(searcher, CreateQuery("field", 35, 35), 1);
+        AssertNumberOfHits(searcher, CreateQuery("field", -90, -90), 0);
+        AssertNumberOfHits(searcher, CreateQuery("field", 5, 5), 0);
+        AssertNumberOfHits(searcher, CreateQuery("field", 40, 40), 0);
+        // Test the lower end of the document value range.
+        AssertNumberOfHits(searcher, CreateQuery("field", -90, -4), 2);
+        AssertNumberOfHits(searcher, CreateQuery("field", -80, -4), 2);
+        AssertNumberOfHits(searcher, CreateQuery("field", -70, -4), 1);
+        AssertNumberOfHits(searcher, CreateQuery("field", -80, -5), 2);
+        // Test the upper end of the document value range.
+        AssertNumberOfHits(searcher, CreateQuery("field", 25, 34), 1);
+        AssertNumberOfHits(searcher, CreateQuery("field", 25, 35), 2);
+        AssertNumberOfHits(searcher, CreateQuery("field", 25, 36), 2);
+        AssertNumberOfHits(searcher, CreateQuery("field", 30, 35), 2);
+        // Test multiple occurrences of the same value.
+        AssertNumberOfHits(searcher, CreateQuery("field", -4, 4), 2);
+        AssertNumberOfHits(searcher, CreateQuery("field", -4, 0), 2);
+        AssertNumberOfHits(searcher, CreateQuery("field", 0, 4), 2);
+        AssertNumberOfHits(searcher, CreateQuery("field", 0, 30), 3);
+        // Test ranges that span all documents.
+        AssertNumberOfHits(searcher, CreateQuery("field", -80, 35), 6);
+        AssertNumberOfHits(searcher, CreateQuery("field", -90, 40), 6);
+        writer.Dispose();
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    private static void AssertNumberOfHits(IndexSearcher searcher, Query query, int numberOfHits)
+    {
+        AssertEquals(numberOfHits, searcher.Search(query, DummyTotalHitCountCollector.CreateManager()).IntValue());
+        AssertEquals(numberOfHits, searcher.Count(query));
+    }
+
+    public virtual void TestIndexSortDocValuesWithOddLength()
+    {
+        TestIndexSortDocValuesWithOddLength(false);
+        TestIndexSortDocValuesWithOddLength(true);
+    }
+
+    public virtual void TestIndexSortDocValuesWithOddLength(bool reverse)
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        Sort indexSort = new Sort(new SortedNumericSortField("field", SortField.Type.LONG, reverse));
+        iwc.SetIndexSort(indexSort);
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
+        writer.AddDocument(CreateDocument("field", -80));
+        writer.AddDocument(CreateDocument("field", -5));
+        writer.AddDocument(CreateDocument("field", 0));
+        writer.AddDocument(CreateDocument("field", 0));
+        writer.AddDocument(CreateDocument("field", 5));
+        writer.AddDocument(CreateDocument("field", 30));
+        writer.AddDocument(CreateDocument("field", 35));
+        Org.Apache.Lucene.Index.DirectoryReader reader = writer.GetReader();
+        IndexSearcher searcher = NewSearcher(reader);
+        // Test ranges consisting of one value.
+        AssertNumberOfHits(searcher, CreateQuery("field", -80, -80), 1);
+        AssertNumberOfHits(searcher, CreateQuery("field", -5, -5), 1);
+        AssertNumberOfHits(searcher, CreateQuery("field", 0, 0), 2);
+        AssertNumberOfHits(searcher, CreateQuery("field", 5, 5), 1);
+        AssertNumberOfHits(searcher, CreateQuery("field", 30, 30), 1);
+        AssertNumberOfHits(searcher, CreateQuery("field", 35, 35), 1);
+        AssertNumberOfHits(searcher, CreateQuery("field", -90, -90), 0);
+        AssertNumberOfHits(searcher, CreateQuery("field", 6, 6), 0);
+        AssertNumberOfHits(searcher, CreateQuery("field", 40, 40), 0);
+        // Test the lower end of the document value range.
+        AssertNumberOfHits(searcher, CreateQuery("field", -90, -4), 2);
+        AssertNumberOfHits(searcher, CreateQuery("field", -80, -4), 2);
+        AssertNumberOfHits(searcher, CreateQuery("field", -70, -4), 1);
+        AssertNumberOfHits(searcher, CreateQuery("field", -80, -5), 2);
+        // Test the upper end of the document value range.
+        AssertNumberOfHits(searcher, CreateQuery("field", 25, 34), 1);
+        AssertNumberOfHits(searcher, CreateQuery("field", 25, 35), 2);
+        AssertNumberOfHits(searcher, CreateQuery("field", 25, 36), 2);
+        AssertNumberOfHits(searcher, CreateQuery("field", 30, 35), 2);
+        // Test multiple occurrences of the same value.
+        AssertNumberOfHits(searcher, CreateQuery("field", -4, 4), 2);
+        AssertNumberOfHits(searcher, CreateQuery("field", -4, 0), 2);
+        AssertNumberOfHits(searcher, CreateQuery("field", 0, 4), 2);
+        AssertNumberOfHits(searcher, CreateQuery("field", 0, 30), 4);
+        // Test ranges that span all documents.
+        AssertNumberOfHits(searcher, CreateQuery("field", -80, 35), 7);
+        AssertNumberOfHits(searcher, CreateQuery("field", -90, 40), 7);
+        writer.Dispose();
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestIndexSortDocValuesWithSingleValue()
+    {
+        TestIndexSortDocValuesWithSingleValue(false);
+        TestIndexSortDocValuesWithSingleValue(true);
+    }
+
+    private void TestIndexSortDocValuesWithSingleValue(bool reverse)
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        Sort indexSort = new Sort(new SortedNumericSortField("field", SortField.Type.LONG, reverse));
+        iwc.SetIndexSort(indexSort);
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
+        writer.AddDocument(CreateDocument("field", 42));
+        Org.Apache.Lucene.Index.DirectoryReader reader = writer.GetReader();
+        IndexSearcher searcher = NewSearcher(reader);
+        AssertNumberOfHits(searcher, CreateQuery("field", 42, 43), 1);
+        AssertNumberOfHits(searcher, CreateQuery("field", 42, 42), 1);
+        AssertNumberOfHits(searcher, CreateQuery("field", 41, 41), 0);
+        AssertNumberOfHits(searcher, CreateQuery("field", 43, 43), 0);
+        writer.Dispose();
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestIndexSortMissingValues()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        SortField sortField = new SortedNumericSortField("field", SortField.Type.LONG);
+        sortField.SetMissingValue(Random().NextLong());
+        iwc.SetIndexSort(new Sort(sortField));
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
+        writer.AddDocument(CreateDocument("field", -80));
+        writer.AddDocument(CreateDocument("field", -5));
+        writer.AddDocument(CreateDocument("field", 0));
+        writer.AddDocument(CreateDocument("field", 35));
+        writer.AddDocument(CreateDocument("other-field", 0));
+        writer.AddDocument(CreateDocument("other-field", 10));
+        writer.AddDocument(CreateDocument("other-field", 20));
+        Org.Apache.Lucene.Index.DirectoryReader reader = writer.GetReader();
+        IndexSearcher searcher = NewSearcher(reader);
+        AssertNumberOfHits(searcher, CreateQuery("field", -70, 0), 2);
+        AssertNumberOfHits(searcher, CreateQuery("field", -2, 35), 2);
+        AssertNumberOfHits(searcher, CreateQuery("field", -80, 35), 4);
+        AssertNumberOfHits(searcher, CreateQuery("field", long.MinValue, long.MaxValue), 4);
+        writer.Dispose();
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestNoDocuments()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
+        writer.AddDocument(new Org.Apache.Lucene.Document.Document());
+        IndexReader reader = writer.GetReader();
+        IndexSearcher searcher = NewSearcher(reader);
+        Query query = CreateQuery("foo", 2, 4);
+        Weight w = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.COMPLETE, 1);
+        AssertNull(w.Scorer(searcher.GetIndexReader().Leaves()[0]));
+        writer.Dispose();
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestRewriteExhaustiveRange()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
+        writer.AddDocument(new Org.Apache.Lucene.Document.Document());
+        IndexReader reader = writer.GetReader();
+        Query query = CreateQuery("field", long.MinValue, long.MaxValue);
+        Query rewrittenQuery = query.Rewrite(NewSearcher(reader));
+        AssertEquals(new FieldExistsQuery("field"), rewrittenQuery);
+        writer.Dispose();
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestRewriteFallbackQuery()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
+        writer.AddDocument(new Org.Apache.Lucene.Document.Document());
+        IndexReader reader = writer.GetReader();
+        // Create an (unrealistic) fallback query that is sure to be rewritten.
+        Query fallbackQuery = new BooleanQuery.Builder().Build();
+        Query query = new IndexSortSortedNumericDocValuesRangeQuery("field", 1, 42, fallbackQuery);
+        Query rewrittenQuery = query.Rewrite(NewSearcher(reader));
+        AssertNotEquals(query, rewrittenQuery);
+        MatcherAssert.AssertThat(rewrittenQuery, InstanceOf(typeof(IndexSortSortedNumericDocValuesRangeQuery)));
+        IndexSortSortedNumericDocValuesRangeQuery rangeQuery = (IndexSortSortedNumericDocValuesRangeQuery)(rewrittenQuery);
+        AssertEquals(new MatchNoDocsQuery(), rangeQuery.GetFallbackQuery());
+        writer.Dispose();
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    /// <summary>
+    /// Test that the index sort optimization not activated if there is no index sort.
+    /// </summary>
+    public virtual void TestNoIndexSort()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
+        writer.AddDocument(CreateDocument("field", 0));
+        TestIndexSortOptimizationDeactivated(writer);
+        writer.Dispose();
+        dir.Dispose();
+    }
+
+    /// <summary>
+    /// Test that the index sort optimization is not activated when the sort is on the wrong field.
+    /// </summary>
+    public virtual void TestIndexSortOnWrongField()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        Sort indexSort = new Sort(new SortedNumericSortField("other-field", SortField.Type.LONG));
+        iwc.SetIndexSort(indexSort);
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
+        writer.AddDocument(CreateDocument("field", 0));
+        TestIndexSortOptimizationDeactivated(writer);
+        writer.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestOtherSortTypes()
+    {
+        foreach (SortField.Type type in new SortField.Type[]
+        {
+            SortField.Type.FLOAT,
+            SortField.Type.DOUBLE
+        }
+
+        )
+        {
+            Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+            Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+            Sort indexSort = new Sort(new SortedNumericSortField("field", type));
+            iwc.SetIndexSort(indexSort);
+            RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
+            writer.AddDocument(CreateDocument("field", 0));
+            TestIndexSortOptimizationDeactivated(writer);
+            writer.Dispose();
+            dir.Dispose();
+        }
+    }
+
+    /// <summary>
+    /// Test that the index sort optimization is not activated when some documents have multiple
+    /// values.
+    /// </summary>
+    public virtual void TestMultiDocValues()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        Sort indexSort = new Sort(new SortedNumericSortField("field", SortField.Type.LONG));
+        iwc.SetIndexSort(indexSort);
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        doc.Add(new SortedNumericDocValuesField("field", 0));
+        doc.Add(new SortedNumericDocValuesField("field", 10));
+        writer.AddDocument(doc);
+        TestIndexSortOptimizationDeactivated(writer);
+        writer.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestIndexSortOptimizationDeactivated(RandomIndexWriter writer)
+    {
+        Org.Apache.Lucene.Index.DirectoryReader reader = writer.GetReader();
+        IndexSearcher searcher = NewSearcher(reader);
+        Query query = CreateQuery("field", 0, 0);
+        Weight weight = query.CreateWeight(searcher, ScoreMode.TOP_SCORES, 1F);
+        // back to SortedNumericDocValuesField.newSlowRangeQuery.
+        foreach (LeafReaderContext context in searcher.GetIndexReader().Leaves())
+        {
+            Scorer scorer = weight.Scorer(context);
+            AssertNotNull(scorer.TwoPhaseIterator());
+        }
+
+        reader.Dispose();
+    }
+
+    public virtual void TestFallbackCount()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        Sort indexSort = new Sort(new SortedNumericSortField("field", SortField.Type.LONG));
+        iwc.SetIndexSort(indexSort);
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        doc.Add(new SortedNumericDocValuesField("field", 10));
+        writer.AddDocument(doc);
+        IndexReader reader = writer.GetReader();
+        IndexSearcher searcher = NewSearcher(reader);
+        // we use an unrealistic query that exposes its own Weight#count
+        Query fallbackQuery = new MatchNoDocsQuery();
+        // the index is not sorted on this field, the fallback query is used
+        Query query = new IndexSortSortedNumericDocValuesRangeQuery("another", 1, 42, fallbackQuery);
+        Weight weight = query.CreateWeight(searcher, ScoreMode.COMPLETE, 1F);
+        foreach (LeafReaderContext context in searcher.GetLeafContexts())
+        {
+            AssertEquals(0, weight.Count(context));
+        }
+
+        writer.Dispose();
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestCompareCount()
+    {
+        int iters = AtLeast(10);
+        for (int iter = 0; iter < iters; ++iter)
+        {
+            Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+            Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+            SortField sortField = new SortedNumericSortField("field", SortField.Type.LONG);
+            bool enableMissingValue = Random().NextBoolean();
+            if (enableMissingValue)
+            {
+                long missingValue = Random().NextBoolean() ? TestUtil.NextLong(Random(), -100, 10000) : (Random().NextBoolean() ? long.MinValue : long.MaxValue);
+                sortField.SetMissingValue(missingValue);
+            }
+
+            iwc.SetIndexSort(new Sort(sortField));
+            RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
+            int numDocs = AtLeast(100);
+            for (int i = 0; i < numDocs; ++i)
+            {
+                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                int numValues = TestUtil.NextInt(Random(), 0, 1);
+                for (int j = 0; j < numValues; ++j)
+                {
+                    long value = TestUtil.NextLong(Random(), -100, 10000);
+                    doc = CreateSNDVAndPointDocument("field", value);
+                }
+
+                writer.AddDocument(doc);
+            }
+
+            if (Random().NextBoolean())
+            {
+                writer.DeleteDocuments(LongPoint.NewRangeQuery("field", 0, 10));
+            }
+
+            IndexReader reader = writer.GetReader();
+            IndexSearcher searcher = NewSearcher(reader);
+            writer.Dispose();
+            for (int i = 0; i < 100; ++i)
+            {
+                long min = Random().NextBoolean() ? long.MinValue : TestUtil.NextLong(Random(), -100, 10000);
+                long max = Random().NextBoolean() ? long.MaxValue : TestUtil.NextLong(Random(), -100, 10000);
+                Query q1 = LongPoint.NewRangeQuery("field", min, max);
+                Query fallbackQuery = LongPoint.NewRangeQuery("field", min, max);
+                Query q2 = new IndexSortSortedNumericDocValuesRangeQuery("field", min, max, fallbackQuery);
+                Weight weight1 = q1.CreateWeight(searcher, ScoreMode.COMPLETE, 1F);
+                Weight weight2 = q2.CreateWeight(searcher, ScoreMode.COMPLETE, 1F);
+                AssertSameCount(weight1, weight2, searcher);
+            }
+
+            reader.Dispose();
+            dir.Dispose();
+        }
+    }
+
+    private void AssertSameCount(Weight weight1, Weight weight2, IndexSearcher searcher)
+    {
+        foreach (LeafReaderContext context in searcher.GetLeafContexts())
+        {
+            AssertEquals(weight1.Count(context), weight2.Count(context));
+        }
+    }
+
+    public virtual void TestCountBoundary()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        SortField sortField = new SortedNumericSortField("field", SortField.Type.LONG);
+        bool useLower = Random().NextBoolean();
+        long lowerValue = 1;
+        long upperValue = 100;
+        sortField.SetMissingValue(useLower ? lowerValue : upperValue);
+        Sort indexSort = new Sort(sortField);
+        iwc.SetIndexSort(indexSort);
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
+        writer.AddDocument(CreateSNDVAndPointDocument("field", Random().NextLong(lowerValue, upperValue)));
+        writer.AddDocument(CreateSNDVAndPointDocument("field", Random().NextLong(lowerValue, upperValue)));
+        // missingValue
+        writer.AddDocument(CreateMissingValueDocument());
+        IndexReader reader = writer.GetReader();
+        IndexSearcher searcher = NewSearcher(reader);
+        Query fallbackQuery = LongPoint.NewRangeQuery("field", lowerValue, upperValue);
+        Query query = new IndexSortSortedNumericDocValuesRangeQuery("field", lowerValue, upperValue, fallbackQuery);
+        Weight weight = query.CreateWeight(searcher, ScoreMode.COMPLETE, 1F);
+        int count = 0;
+        foreach (LeafReaderContext context in searcher.GetLeafContexts())
+        {
+            count += weight.Count(context);
+        }
+
+        AssertEquals(2, count);
+        writer.Dispose();
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    private Org.Apache.Lucene.Document.Document CreateMissingValueDocument()
+    {
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        doc.Add(new StringField("foo", "fox", Field.Store.YES));
+        return doc;
+    }
+
+    private Org.Apache.Lucene.Document.Document CreateSNDVAndPointDocument(string field, long value)
+    {
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        doc.Add(new SortedNumericDocValuesField(field, value));
+        doc.Add(new LongPoint(field, value));
+        return doc;
+    }
+
+    private Org.Apache.Lucene.Document.Document CreateDocument(string field, long value)
+    {
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        doc.Add(new SortedNumericDocValuesField(field, value));
+        return doc;
+    }
+
+    private Query CreateQuery(string field, long lowerValue, long upperValue)
+    {
+        Query fallbackQuery = SortedNumericDocValuesField.NewSlowRangeQuery(field, lowerValue, upperValue);
+        return new IndexSortSortedNumericDocValuesRangeQuery(field, lowerValue, upperValue, fallbackQuery);
+    }
+
+    public virtual void TestCountWithBkdAsc()
+    {
+        DoTestCountWithBkd(false);
+    }
+
+    public virtual void TestCountWithBkdDesc()
+    {
+        DoTestCountWithBkd(true);
+    }
+
+    public virtual void DoTestCountWithBkd(bool reverse)
+    {
+        string filedName = "field";
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        Sort indexSort = new Sort(new SortedNumericSortField(filedName, SortField.Type.LONG, reverse));
+        iwc.SetIndexSort(indexSort);
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
+        AddDocWithBkd(writer, filedName, 7, 500);
+        AddDocWithBkd(writer, filedName, 5, 600);
+        AddDocWithBkd(writer, filedName, 11, 700);
+        AddDocWithBkd(writer, filedName, 13, 800);
+        AddDocWithBkd(writer, filedName, 9, 900);
+        writer.Flush();
+        writer.ForceMerge(1);
+        IndexReader reader = writer.GetReader();
+        IndexSearcher searcher = NewSearcher(reader);
+        // Both bounds exist in the dataset
+        Query fallbackQuery = LongPoint.NewRangeQuery(filedName, 7, 9);
+        Query query = new IndexSortSortedNumericDocValuesRangeQuery(filedName, 7, 9, fallbackQuery);
+        Weight weight = query.CreateWeight(searcher, ScoreMode.COMPLETE, 1F);
+        foreach (LeafReaderContext context in searcher.GetLeafContexts())
+        {
+            AssertEquals(1400, weight.Count(context));
+        }
+
+        // Both bounds do not exist in the dataset
+        fallbackQuery = LongPoint.NewRangeQuery(filedName, 6, 10);
+        query = new IndexSortSortedNumericDocValuesRangeQuery(filedName, 6, 10, fallbackQuery);
+        weight = query.CreateWeight(searcher, ScoreMode.COMPLETE, 1F);
+        foreach (LeafReaderContext context in searcher.GetLeafContexts())
+        {
+            AssertEquals(1400, weight.Count(context));
+        }
+
+        // Min bound exists in the dataset, not the max
+        fallbackQuery = LongPoint.NewRangeQuery(filedName, 7, 10);
+        query = new IndexSortSortedNumericDocValuesRangeQuery(filedName, 7, 10, fallbackQuery);
+        weight = query.CreateWeight(searcher, ScoreMode.COMPLETE, 1F);
+        foreach (LeafReaderContext context in searcher.GetLeafContexts())
+        {
+            AssertEquals(1400, weight.Count(context));
+        }
+
+        // Min bound doesn't exist in the dataset, max does
+        fallbackQuery = LongPoint.NewRangeQuery(filedName, 6, 9);
+        query = new IndexSortSortedNumericDocValuesRangeQuery(filedName, 6, 9, fallbackQuery);
+        weight = query.CreateWeight(searcher, ScoreMode.COMPLETE, 1F);
+        foreach (LeafReaderContext context in searcher.GetLeafContexts())
+        {
+            AssertEquals(1400, weight.Count(context));
+        }
+
+        // Min bound is the min value of the dataset
+        fallbackQuery = LongPoint.NewRangeQuery(filedName, 5, 8);
+        query = new IndexSortSortedNumericDocValuesRangeQuery(filedName, 5, 8, fallbackQuery);
+        weight = query.CreateWeight(searcher, ScoreMode.COMPLETE, 1F);
+        foreach (LeafReaderContext context in searcher.GetLeafContexts())
+        {
+            AssertEquals(1100, weight.Count(context));
+        }
+
+        // Min bound is less than min value of the dataset
+        fallbackQuery = LongPoint.NewRangeQuery(filedName, 4, 8);
+        query = new IndexSortSortedNumericDocValuesRangeQuery(filedName, 4, 8, fallbackQuery);
+        weight = query.CreateWeight(searcher, ScoreMode.COMPLETE, 1F);
+        foreach (LeafReaderContext context in searcher.GetLeafContexts())
+        {
+            AssertEquals(1100, weight.Count(context));
+        }
+
+        // Max bound is the max value of the dataset
+        fallbackQuery = LongPoint.NewRangeQuery(filedName, 10, 13);
+        query = new IndexSortSortedNumericDocValuesRangeQuery(filedName, 10, 13, fallbackQuery);
+        weight = query.CreateWeight(searcher, ScoreMode.COMPLETE, 1F);
+        foreach (LeafReaderContext context in searcher.GetLeafContexts())
+        {
+            AssertEquals(1500, weight.Count(context));
+        }
+
+        // Max bound is greater than max value of the dataset
+        fallbackQuery = LongPoint.NewRangeQuery(filedName, 10, 14);
+        query = new IndexSortSortedNumericDocValuesRangeQuery(filedName, 10, 14, fallbackQuery);
+        weight = query.CreateWeight(searcher, ScoreMode.COMPLETE, 1F);
+        foreach (LeafReaderContext context in searcher.GetLeafContexts())
+        {
+            AssertEquals(1500, weight.Count(context));
+        }
+
+        // Everything matches
+        fallbackQuery = LongPoint.NewRangeQuery(filedName, 2, 14);
+        query = new IndexSortSortedNumericDocValuesRangeQuery(filedName, 2, 14, fallbackQuery);
+        weight = query.CreateWeight(searcher, ScoreMode.COMPLETE, 1F);
+        foreach (LeafReaderContext context in searcher.GetLeafContexts())
+        {
+            AssertEquals(3500, weight.Count(context));
+        }
+
+        // Bounds equal to min/max values of the dataset, everything matches
+        fallbackQuery = LongPoint.NewRangeQuery(filedName, 2, 14);
+        query = new IndexSortSortedNumericDocValuesRangeQuery(filedName, 2, 14, fallbackQuery);
+        weight = query.CreateWeight(searcher, ScoreMode.COMPLETE, 1F);
+        foreach (LeafReaderContext context in searcher.GetLeafContexts())
+        {
+            AssertEquals(3500, weight.Count(context));
+        }
+
+        // Bounds are less than the min value of the dataset
+        fallbackQuery = LongPoint.NewRangeQuery(filedName, 2, 3);
+        query = new IndexSortSortedNumericDocValuesRangeQuery(filedName, 2, 3, fallbackQuery);
+        weight = query.CreateWeight(searcher, ScoreMode.COMPLETE, 1F);
+        foreach (LeafReaderContext context in searcher.GetLeafContexts())
+        {
+            AssertEquals(0, weight.Count(context));
+        }
+
+        // Bounds are greater than the max value of the dataset
+        fallbackQuery = LongPoint.NewRangeQuery(filedName, 14, 15);
+        query = new IndexSortSortedNumericDocValuesRangeQuery(filedName, 14, 15, fallbackQuery);
+        weight = query.CreateWeight(searcher, ScoreMode.COMPLETE, 1F);
+        foreach (LeafReaderContext context in searcher.GetLeafContexts())
+        {
+            AssertEquals(0, weight.Count(context));
+        }
+
+        writer.Dispose();
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestRandomCountWithBkdAsc()
+    {
+        DoTestRandomCountWithBkd(false);
+    }
+
+    public virtual void TestRandomCountWithBkdDesc()
+    {
+        DoTestRandomCountWithBkd(true);
+    }
+
+    private void DoTestRandomCountWithBkd(bool reverse)
+    {
+        string filedName = "field";
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        Sort indexSort = new Sort(new SortedNumericSortField(filedName, SortField.Type.LONG, reverse));
+        iwc.SetIndexSort(indexSort);
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
+        Random random = Random();
+        for (int i = 0; i < 100; i++)
+        {
+            AddDocWithBkd(writer, filedName, random.NextInt(1000), random.NextInt(1000));
+        }
+
+        writer.Flush();
+        writer.ForceMerge(1);
+        IndexReader reader = writer.GetReader();
+        IndexSearcher searcher = NewSearcher(reader);
+        for (int i = 0; i < 100; i++)
+        {
+            int random1 = random.NextInt(1100);
+            int random2 = random.NextInt(1100);
+            int low = Math.Min(random1, random2);
+            int upper = Math.Max(random1, random2);
+            Query rangeQuery = LongPoint.NewRangeQuery(filedName, low, upper);
+            Query indexSortRangeQuery = new IndexSortSortedNumericDocValuesRangeQuery(filedName, low, upper, rangeQuery);
+            Weight indexSortRangeQueryWeight = indexSortRangeQuery.CreateWeight(searcher, ScoreMode.COMPLETE, 1F);
+            Weight rangeQueryWeight = rangeQuery.CreateWeight(searcher, ScoreMode.COMPLETE, 1F);
+            foreach (LeafReaderContext context in searcher.GetLeafContexts())
+            {
+                AssertEquals(rangeQueryWeight.Count(context), indexSortRangeQueryWeight.Count(context));
+            }
+        }
+
+        writer.Dispose();
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    private void AddDocWithBkd(RandomIndexWriter indexWriter, string field, long value, int repeat)
+    {
+        for (int i = 0; i < repeat; i++)
+        {
+            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            doc.Add(new SortedNumericDocValuesField(field, value));
+            doc.Add(new LongPoint(field, value));
+            indexWriter.AddDocument(doc);
+        }
+    }
+}

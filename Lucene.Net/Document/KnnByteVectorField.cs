@@ -1,0 +1,157 @@
+using Org.Apache.Lucene.Index;
+using Org.Apache.Lucene.Search;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Document;
+public class KnnByteVectorField : Org.Apache.Lucene.Document.Field
+{
+    private static FieldType CreateType(byte[] v, VectorSimilarityFunction similarityFunction)
+    {
+        if (v == null)
+        {
+            throw new ArgumentException("vector value must not be null");
+        }
+
+        int dimension = v.Length;
+        if (dimension == 0)
+        {
+            throw new ArgumentException("cannot index an empty vector");
+        }
+
+        if (similarityFunction == null)
+        {
+            throw new ArgumentException("similarity function must not be null");
+        }
+
+        FieldType type = new FieldType();
+        type.SetVectorAttributes(dimension, VectorEncoding.BYTE, similarityFunction);
+        type.Freeze();
+        return type;
+    }
+
+    /// <summary>
+    /// Create a new vector query for the provided field targeting the byte vector
+    /// </summary>
+    /// <param name = "field">The field to query</param>
+    /// <param name = "queryVector">The byte vector target</param>
+    /// <param name = "k">The number of nearest neighbors to gather</param>
+    /// <returns>A new vector query</returns>
+    public static Query NewVectorQuery(string field, byte[] queryVector, int k)
+    {
+        return new KnnByteVectorQuery(field, queryVector, k);
+    }
+
+    /// <summary>
+    /// A convenience method for creating a vector field type.
+    /// </summary>
+    /// <param name = "dimension">dimension of vectors</param>
+    /// <param name = "similarityFunction">a function defining vector proximity.</param>
+    /// <exception cref = "IllegalArgumentException">if any parameter is null, or has dimension &gt; 1024.</exception>
+    public static FieldType CreateFieldType(int dimension, VectorSimilarityFunction similarityFunction)
+    {
+        FieldType type = new FieldType();
+        type.SetVectorAttributes(dimension, VectorEncoding.BYTE, similarityFunction);
+        type.Freeze();
+        return type;
+    }
+
+    /// <summary>
+    /// Creates a numeric vector field. Fields are single-valued: each document has either one value or
+    /// no value. Vectors of a single field share the same dimension and similarity function. Note that
+    /// some vector similarities (like {@link VectorSimilarityFunction#DOT_PRODUCT}) require values to
+    /// be constant-length.
+    /// </summary>
+    /// <param name = "name">field name</param>
+    /// <param name = "vector">value</param>
+    /// <param name = "similarityFunction">a function defining vector proximity.</param>
+    /// <exception cref = "IllegalArgumentException">if any parameter is null, or the vector is empty or has
+    ///     dimension &gt; 1024.</exception>
+    public KnnByteVectorField(string name, byte[] vector, VectorSimilarityFunction similarityFunction) : base(name, CreateType(vector, similarityFunction))
+    {
+        // null-check done above
+        fieldsData = vector;
+    }
+
+    /// <summary>
+    /// Creates a numeric vector field with the default EUCLIDEAN_HNSW (L2) similarity. Fields are
+    /// single-valued: each document has either one value or no value. Vectors of a single field share
+    /// the same dimension and similarity function.
+    /// </summary>
+    /// <param name = "name">field name</param>
+    /// <param name = "vector">value</param>
+    /// <exception cref = "IllegalArgumentException">if any parameter is null, or the vector is empty or has
+    ///     dimension &gt; 1024.</exception>
+    public KnnByteVectorField(string name, byte[] vector) : this(name, vector, VectorSimilarityFunction.EUCLIDEAN)
+    {
+    }
+
+    /// <summary>
+    /// Creates a numeric vector field. Fields are single-valued: each document has either one value or
+    /// no value. Vectors of a single field share the same dimension and similarity function.
+    /// </summary>
+    /// <param name = "name">field name</param>
+    /// <param name = "vector">value</param>
+    /// <param name = "fieldType">field type</param>
+    /// <exception cref = "IllegalArgumentException">if any parameter is null, or the vector is empty or has
+    ///     dimension &gt; 1024.</exception>
+    public KnnByteVectorField(string name, byte[] vector, FieldType fieldType) : base(name, fieldType)
+    {
+        if (fieldType.VectorEncoding() != VectorEncoding.BYTE)
+        {
+            throw new ArgumentException("Attempt to create a vector for field " + name + " using byte[] but the field encoding is " + fieldType.VectorEncoding());
+        }
+
+        Objects.RequireNonNull(vector, "vector value must not be null");
+        if (vector.Length != fieldType.VectorDimension())
+        {
+            throw new ArgumentException("The number of vector dimensions does not match the field type");
+        }
+
+        fieldsData = vector;
+    }
+
+    /// <summary>
+    /// Return the vector value of this field
+    /// </summary>
+    public virtual byte[] VectorValue()
+    {
+        return (byte[])(fieldsData);
+    }
+
+    /// <summary>
+    /// Set the vector value of this field
+    /// </summary>
+    /// <param name = "value">the value to set; must not be null, and length must match the field type</param>
+    public virtual void SetVectorValue(byte[] value)
+    {
+        if (value == null)
+        {
+            throw new ArgumentException("value must not be null");
+        }
+
+        if (value.Length != type.VectorDimension())
+        {
+            throw new ArgumentException("value length " + value.Length + " must match field dimension " + type.VectorDimension());
+        }
+
+        fieldsData = value;
+    }
+}

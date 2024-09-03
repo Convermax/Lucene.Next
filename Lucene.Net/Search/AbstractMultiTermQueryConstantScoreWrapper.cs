@@ -1,0 +1,330 @@
+using Org.Apache.Lucene.Index;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Search;
+internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, Accountable
+{
+    // mtq that matches 16 terms or less will be executed as a regular disjunction
+    internal static readonly int BOOLEAN_REWRITE_TERM_COUNT_THRESHOLD = 16;
+    protected readonly Q query;
+    protected AbstractMultiTermQueryConstantScoreWrapper(Q query)
+    {
+        this.query = query;
+    }
+
+    public virtual long RamBytesUsed()
+    {
+        if (query is Accountable)
+        {
+            return RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + RamUsageEstimator.NUM_BYTES_OBJECT_REF + ((Accountable)(query)).RamBytesUsed();
+        }
+
+        return RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + RamUsageEstimator.NUM_BYTES_OBJECT_REF + RamUsageEstimator.QUERY_DEFAULT_RAM_BYTES_USED;
+    }
+
+    public override string ToString(string field)
+    {
+        // query.toString should be ok for the filter, too, if the query boost is 1.0f
+        return query.ToString(field);
+    }
+
+    public override bool Equals(object other)
+    {
+        return SameClassAs(other) && query.Equals(((AbstractMultiTermQueryConstantScoreWrapper<object>)(other)).query);
+    }
+
+    public override int GetHashCode()
+    {
+        return 31 * ClassHash() + query.GetHashCode();
+    }
+
+    /// <summary>
+    /// Returns the encapsulated query
+    /// </summary>
+    public virtual Q GetQuery()
+    {
+        return query;
+    }
+
+    /// <summary>
+    /// Returns the field name for this query
+    /// </summary>
+    public virtual string GetField()
+    {
+        return query.GetField();
+    }
+
+    public override void Visit(QueryVisitor visitor)
+    {
+        if (visitor.AcceptField(GetField()))
+        {
+            query.Visit(visitor.GetSubVisitor(BooleanClause.Occur.FILTER, this));
+        }
+    }
+
+    protected sealed class TermAndState
+    {
+        internal readonly BytesRef term;
+        internal readonly TermState state;
+        internal readonly int docFreq;
+        internal readonly long totalTermFreq;
+        internal TermAndState(BytesRef term, TermState state, int docFreq, long totalTermFreq)
+        {
+            this.term = term;
+            this.state = state;
+            this.docFreq = docFreq;
+            this.totalTermFreq = totalTermFreq;
+        }
+    }
+
+    protected sealed class WeightOrDocIdSetIterator
+    {
+        internal readonly Weight weight;
+        internal readonly DocIdSetIterator iterator;
+        internal WeightOrDocIdSetIterator(Weight weight)
+        {
+            this.weight = Objects.RequireNonNull(weight);
+            this.iterator = null;
+        }
+
+        internal WeightOrDocIdSetIterator(DocIdSetIterator iterator)
+        {
+            this.iterator = iterator;
+            this.weight = null;
+        }
+    }
+
+    protected abstract class RewritingWeight : ConstantScoreWeight
+    {
+        private readonly MultiTermQuery q;
+        private readonly ScoreMode scoreMode;
+        private readonly IndexSearcher searcher;
+        protected RewritingWeight(MultiTermQuery q, float boost, ScoreMode scoreMode, IndexSearcher searcher) : base(q, boost)
+        {
+            this.q = q;
+            this.scoreMode = scoreMode;
+            this.searcher = searcher;
+        }
+
+        /// <summary>
+        /// Rewrite the query as either a {@link Weight} or a {@link DocIdSetIterator} wrapped in a
+        /// {@link WeightOrDocIdSetIterator}. Before this is called, the weight will attempt to "collect"
+        /// found terms up to a threshold. If fewer terms than the threshold are found, the query will
+        /// simply be rewritten into a {@link BooleanQuery} and this method will not be called. This will
+        /// only be called if it is determined there are more found terms. At the point this method is
+        /// invoked, {@code termsEnum} will be positioned on the next "uncollected" term. The terms that
+        /// were already collected will be in {@code collectedTerms}.
+        /// </summary>
+        protected abstract WeightOrDocIdSetIterator RewriteInner(LeafReaderContext context, int fieldDocCount, Terms terms, Org.Apache.Lucene.Index.TermsEnum termsEnum, IList<TermAndState> collectedTerms);
+        private IOSupplier<WeightOrDocIdSetIterator> Rewrite(LeafReaderContext context, Terms terms)
+        {
+            int fieldDocCount = terms.GetDocCount();
+            Org.Apache.Lucene.Index.TermsEnum termsEnum = q.GetTermsEnum(terms);
+            IList<TermAndState> collectedTerms = new List();
+            bool collectResult = CollectTerms(fieldDocCount, termsEnum, collectedTerms);
+            if (collectResult && collectedTerms.IsEmpty())
+            {
+                return null;
+            }
+
+            return (() =>
+            {
+                if (collectResult)
+                {
+                    // build a boolean query
+                    BooleanQuery.Builder bq = new BooleanQuery.Builder();
+                    foreach (TermAndState t in collectedTerms)
+                    {
+                        TermStates termStates = new TermStates(searcher.GetTopReaderContext());
+                        termStates.Register(t.state, context.ord, t.docFreq, t.totalTermFreq);
+                        bq.Add(new TermQuery(new Term(q.field, t.term), termStates), BooleanClause.Occur.SHOULD);
+                    }
+
+                    Query q = new ConstantScoreQuery(bq.Build());
+                    Weight weight = searcher.Rewrite(q).CreateWeight(searcher, scoreMode, Score());
+                    return new WeightOrDocIdSetIterator(weight);
+                }
+                else
+                {
+                    // Invoke rewriteInner logic to handle rewriting:
+                    return RewriteInner(context, fieldDocCount, terms, termsEnum, collectedTerms);
+                }
+            });
+        }
+
+        private bool CollectTerms(int fieldDocCount, Org.Apache.Lucene.Index.TermsEnum termsEnum, IList<TermAndState> terms)
+        {
+            int threshold = Math.Min(BOOLEAN_REWRITE_TERM_COUNT_THRESHOLD, IndexSearcher.GetMaxClauseCount());
+            for (int i = 0; i < threshold; i++)
+            {
+                BytesRef term = termsEnum.Next();
+                if (term == null)
+                {
+                    return true;
+                }
+
+                TermState state = termsEnum.TermState();
+                int docFreq = termsEnum.DocFreq();
+                TermAndState termAndState = new TermAndState(BytesRef.DeepCopyOf(term), state, docFreq, termsEnum.TotalTermFreq());
+                if (fieldDocCount == docFreq)
+                {
+                    // other terms:
+                    terms.Clear();
+                    terms.Add(termAndState);
+                    return true;
+                }
+
+                terms.Add(termAndState);
+            }
+
+            return termsEnum.Next() == null;
+        }
+
+        private Scorer ScorerForIterator(DocIdSetIterator iterator)
+        {
+            if (iterator == null)
+            {
+                return null;
+            }
+
+            return new ConstantScoreScorer(Score(), scoreMode, iterator);
+        }
+
+        public override Matches Matches(LeafReaderContext context, int doc)
+        {
+            Terms terms = context.Reader().Terms(q.field);
+            if (terms == null)
+            {
+                return null;
+            }
+
+            return MatchesUtils.ForField(q.field, (() => DisjunctionMatchesIterator.FromTermsEnum(context, doc, q, q.field, q.GetTermsEnum(terms))));
+        }
+
+        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        {
+            Terms terms = context.Reader().Terms(q.GetField());
+            if (terms == null)
+            {
+                return null;
+            }
+
+            long cost = EstimateCost(terms, q.GetTermsCount());
+            IOSupplier<WeightOrDocIdSetIterator> weightOrIteratorSupplier = Rewrite(context, terms);
+            if (weightOrIteratorSupplier == null)
+                return null;
+            return new AnonymousScorerSupplier(this, weightOrIteratorSupplier, context, cost);
+        }
+
+        private sealed class AnonymousScorerSupplier : ScorerSupplier
+        {
+            public override Scorer Get(long leadCost)
+            {
+                WeightOrDocIdSetIterator weightOrIterator = weightOrIteratorSupplier.Get();
+                Scorer scorer;
+                if (weightOrIterator == null)
+                {
+                    scorer = null;
+                }
+                else if (weightOrIterator.weight != null)
+                {
+                    scorer = weightOrIterator.weight.Scorer(context);
+                }
+                else
+                {
+                    scorer = this.pclass.ScorerForIterator(weightOrIterator.iterator);
+                }
+
+                // to null:
+                return Objects.RequireNonNullElseGet(scorer, (() => new ConstantScoreScorer(Score(), scoreMode, DocIdSetIterator.Empty())));
+            }
+
+            public override BulkScorer BulkScorer()
+            {
+                WeightOrDocIdSetIterator weightOrIterator = weightOrIteratorSupplier.Get();
+                BulkScorer bulkScorer;
+                if (weightOrIterator == null)
+                {
+                    bulkScorer = null;
+                }
+                else if (weightOrIterator.weight != null)
+                {
+                    bulkScorer = weightOrIterator.weight.BulkScorer(context);
+                }
+                else
+                {
+                    bulkScorer = new DefaultBulkScorer(new ConstantScoreScorer(this.pclass.pclass.Score(), this.pclass.scoreMode, weightOrIterator.iterator));
+                }
+
+                // to null:
+                return Objects.RequireNonNullElseGet(bulkScorer, (() => new DefaultBulkScorer(new ConstantScoreScorer(Score(), scoreMode, DocIdSetIterator.Empty()))));
+            }
+
+            public override long Cost()
+            {
+                return cost;
+            }
+
+            private readonly RewritingWeight pclass;
+            private readonly IOSupplier<WeightOrDocIdSetIterator> weightOrIteratorSupplier;
+            private readonly LeafReaderContext context;
+            private readonly long cost;
+            public AnonymousScorerSupplier(RewritingWeight pclass, IOSupplier<WeightOrDocIdSetIterator> weightOrIteratorSupplier, LeafReaderContext context, long cost)
+            {
+                this.pclass = pclass;
+                this.weightOrIteratorSupplier = weightOrIteratorSupplier;
+                this.context = context;
+                this.cost = cost;
+            }
+        }
+
+        private static long EstimateCost(Terms terms, long queryTermsCount)
+        {
+            // See: LUCENE-10207
+            long cost;
+            if (queryTermsCount == -1)
+            {
+                cost = terms.GetSumDocFreq();
+            }
+            else
+            {
+                long potentialExtraCost = terms.GetSumDocFreq();
+                long indexedTermCount = terms.Count();
+                if (indexedTermCount != -1)
+                {
+                    potentialExtraCost -= indexedTermCount;
+                }
+
+                cost = queryTermsCount + potentialExtraCost;
+            }
+
+            return cost;
+        }
+
+        public override bool IsCacheable(LeafReaderContext ctx)
+        {
+            return true;
+        }
+
+        private readonly AbstractMultiTermQueryConstantScoreWrapper pclass;
+    }
+}

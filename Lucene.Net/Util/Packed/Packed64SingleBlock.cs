@@ -1,0 +1,549 @@
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Util.Packed;
+internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
+{
+    public static readonly int MAX_SUPPORTED_BITS_PER_VALUE = 32;
+    private static readonly int[] SUPPORTED_BITS_PER_VALUE = new int[]
+    {
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        12,
+        16,
+        21,
+        32
+    };
+    public static bool IsSupported(int bitsPerValue)
+    {
+        return Arrays.BinarySearch(SUPPORTED_BITS_PER_VALUE, bitsPerValue) >= 0;
+    }
+
+    private static int RequiredCapacity(int valueCount, int valuesPerBlock)
+    {
+        return valueCount / valuesPerBlock + (valueCount % valuesPerBlock == 0 ? 0 : 1);
+    }
+
+    internal readonly long[] blocks;
+    internal Packed64SingleBlock(int valueCount, int bitsPerValue) : base(valueCount, bitsPerValue)
+    {
+        int valuesPerBlock = 64 / bitsPerValue;
+        blocks = new long[RequiredCapacity(valueCount, valuesPerBlock)];
+    }
+
+    public override void Clear()
+    {
+        Arrays.Fill(blocks, 0);
+    }
+
+    public virtual long RamBytesUsed()
+    {
+        return RamUsageEstimator.AlignObjectSize(RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + 2 * sizeof(int) + RamUsageEstimator.NUM_BYTES_OBJECT_REF) + RamUsageEstimator.SizeOf(blocks);
+    }
+
+    public virtual int Get(int index, long[] arr, int off, int len)
+    {
+        len = Math.Min(len, valueCount - index);
+        int originalIndex = index;
+        // go to the next block boundary
+        int valuesPerBlock = 64 / bitsPerValue;
+        int offsetInBlock = index % valuesPerBlock;
+        if (offsetInBlock != 0)
+        {
+            for (int i = offsetInBlock; i < valuesPerBlock && len > 0; ++i)
+            {
+                arr[off++] = Get(index++);
+                --len;
+            }
+
+            if (len == 0)
+            {
+                return index - originalIndex;
+            }
+        }
+
+        PackedInts.Decoder decoder = BulkOperation.Of(PackedInts.Format.PACKED_SINGLE_BLOCK, bitsPerValue);
+        int blockIndex = index / valuesPerBlock;
+        int nblocks = (index + len) / valuesPerBlock - blockIndex;
+        decoder.Decode(blocks, blockIndex, arr, off, nblocks);
+        int diff = nblocks * valuesPerBlock;
+        index += diff;
+        len -= diff;
+        if (index > originalIndex)
+        {
+            // stay at the block boundary
+            return index - originalIndex;
+        }
+        else
+        {
+            return base.Get(index, arr, off, len);
+        }
+    }
+
+    public override int Set(int index, long[] arr, int off, int len)
+    {
+        len = Math.Min(len, valueCount - index);
+        int originalIndex = index;
+        // go to the next block boundary
+        int valuesPerBlock = 64 / bitsPerValue;
+        int offsetInBlock = index % valuesPerBlock;
+        if (offsetInBlock != 0)
+        {
+            for (int i = offsetInBlock; i < valuesPerBlock && len > 0; ++i)
+            {
+                Set(index++, arr[off++]);
+                --len;
+            }
+
+            if (len == 0)
+            {
+                return index - originalIndex;
+            }
+        }
+
+        BulkOperation op = BulkOperation.Of(PackedInts.Format.PACKED_SINGLE_BLOCK, bitsPerValue);
+        int blockIndex = index / valuesPerBlock;
+        int nblocks = (index + len) / valuesPerBlock - blockIndex;
+        op.Encode(arr, off, blocks, blockIndex, nblocks);
+        int diff = nblocks * valuesPerBlock;
+        index += diff;
+        len -= diff;
+        if (index > originalIndex)
+        {
+            // stay at the block boundary
+            return index - originalIndex;
+        }
+        else
+        {
+            return base.Set(index, arr, off, len);
+        }
+    }
+
+    public override void Fill(int fromIndex, int toIndex, long val)
+    {
+        int valuesPerBlock = 64 / bitsPerValue;
+        if (toIndex - fromIndex <= valuesPerBlock << 1)
+        {
+            // approach to be worth trying
+            base.Fill(fromIndex, toIndex, val);
+            return;
+        }
+
+        // set values naively until the next block start
+        int fromOffsetInBlock = fromIndex % valuesPerBlock;
+        if (fromOffsetInBlock != 0)
+        {
+            for (int i = fromOffsetInBlock; i < valuesPerBlock; ++i)
+            {
+                Set(fromIndex++, val);
+            }
+        }
+
+        // bulk set of the inner blocks
+        int fromBlock = fromIndex / valuesPerBlock;
+        int toBlock = toIndex / valuesPerBlock;
+        long blockValue = 0;
+        for (int i = 0; i < valuesPerBlock; ++i)
+        {
+            blockValue = blockValue | (val << (i * bitsPerValue));
+        }
+
+        Arrays.Fill(blocks, fromBlock, toBlock, blockValue);
+        // fill the gap
+        for (int i = valuesPerBlock * toBlock; i < toIndex; ++i)
+        {
+            Set(i, val);
+        }
+    }
+
+    public override string ToString()
+    {
+        return GetType().GetSimpleName() + "(bitsPerValue=" + bitsPerValue + ",size=" + Size() + ",blocks=" + blocks.Length + ")";
+    }
+
+    public static Packed64SingleBlock Create(int valueCount, int bitsPerValue)
+    {
+        switch (bitsPerValue)
+        {
+            case 1:
+                return new Packed64SingleBlock1(valueCount);
+            case 2:
+                return new Packed64SingleBlock2(valueCount);
+            case 3:
+                return new Packed64SingleBlock3(valueCount);
+            case 4:
+                return new Packed64SingleBlock4(valueCount);
+            case 5:
+                return new Packed64SingleBlock5(valueCount);
+            case 6:
+                return new Packed64SingleBlock6(valueCount);
+            case 7:
+                return new Packed64SingleBlock7(valueCount);
+            case 8:
+                return new Packed64SingleBlock8(valueCount);
+            case 9:
+                return new Packed64SingleBlock9(valueCount);
+            case 10:
+                return new Packed64SingleBlock10(valueCount);
+            case 12:
+                return new Packed64SingleBlock12(valueCount);
+            case 16:
+                return new Packed64SingleBlock16(valueCount);
+            case 21:
+                return new Packed64SingleBlock21(valueCount);
+            case 32:
+                return new Packed64SingleBlock32(valueCount);
+            default:
+                throw new ArgumentException("Unsupported number of bits per value: " + 32);
+                break;
+        }
+    }
+
+    internal class Packed64SingleBlock1 : Packed64SingleBlock
+    {
+        internal Packed64SingleBlock1(int valueCount) : base(valueCount, 1)
+        {
+        }
+
+        public virtual long Get(int index)
+        {
+            int o = index >>> 6;
+            int b = index & 63;
+            int shift = b << 0;
+            return (blocks[o] >>> shift) & 1;
+        }
+
+        public override void Set(int index, long value)
+        {
+            int o = index >>> 6;
+            int b = index & 63;
+            int shift = b << 0;
+            blocks[o] = (blocks[o] & ~(1 << shift)) | (value << shift);
+        }
+    }
+
+    internal class Packed64SingleBlock2 : Packed64SingleBlock
+    {
+        internal Packed64SingleBlock2(int valueCount) : base(valueCount, 2)
+        {
+        }
+
+        public virtual long Get(int index)
+        {
+            int o = index >>> 5;
+            int b = index & 31;
+            int shift = b << 1;
+            return (blocks[o] >>> shift) & 3;
+        }
+
+        public override void Set(int index, long value)
+        {
+            int o = index >>> 5;
+            int b = index & 31;
+            int shift = b << 1;
+            blocks[o] = (blocks[o] & ~(3 << shift)) | (value << shift);
+        }
+    }
+
+    internal class Packed64SingleBlock3 : Packed64SingleBlock
+    {
+        internal Packed64SingleBlock3(int valueCount) : base(valueCount, 3)
+        {
+        }
+
+        public virtual long Get(int index)
+        {
+            int o = index / 21;
+            int b = index % 21;
+            int shift = b * 3;
+            return (blocks[o] >>> shift) & 7;
+        }
+
+        public override void Set(int index, long value)
+        {
+            int o = index / 21;
+            int b = index % 21;
+            int shift = b * 3;
+            blocks[o] = (blocks[o] & ~(7 << shift)) | (value << shift);
+        }
+    }
+
+    internal class Packed64SingleBlock4 : Packed64SingleBlock
+    {
+        internal Packed64SingleBlock4(int valueCount) : base(valueCount, 4)
+        {
+        }
+
+        public virtual long Get(int index)
+        {
+            int o = index >>> 4;
+            int b = index & 15;
+            int shift = b << 2;
+            return (blocks[o] >>> shift) & 15;
+        }
+
+        public override void Set(int index, long value)
+        {
+            int o = index >>> 4;
+            int b = index & 15;
+            int shift = b << 2;
+            blocks[o] = (blocks[o] & ~(15 << shift)) | (value << shift);
+        }
+    }
+
+    internal class Packed64SingleBlock5 : Packed64SingleBlock
+    {
+        internal Packed64SingleBlock5(int valueCount) : base(valueCount, 5)
+        {
+        }
+
+        public virtual long Get(int index)
+        {
+            int o = index / 12;
+            int b = index % 12;
+            int shift = b * 5;
+            return (blocks[o] >>> shift) & 31;
+        }
+
+        public override void Set(int index, long value)
+        {
+            int o = index / 12;
+            int b = index % 12;
+            int shift = b * 5;
+            blocks[o] = (blocks[o] & ~(31 << shift)) | (value << shift);
+        }
+    }
+
+    internal class Packed64SingleBlock6 : Packed64SingleBlock
+    {
+        internal Packed64SingleBlock6(int valueCount) : base(valueCount, 6)
+        {
+        }
+
+        public virtual long Get(int index)
+        {
+            int o = index / 10;
+            int b = index % 10;
+            int shift = b * 6;
+            return (blocks[o] >>> shift) & 63;
+        }
+
+        public override void Set(int index, long value)
+        {
+            int o = index / 10;
+            int b = index % 10;
+            int shift = b * 6;
+            blocks[o] = (blocks[o] & ~(63 << shift)) | (value << shift);
+        }
+    }
+
+    internal class Packed64SingleBlock7 : Packed64SingleBlock
+    {
+        internal Packed64SingleBlock7(int valueCount) : base(valueCount, 7)
+        {
+        }
+
+        public virtual long Get(int index)
+        {
+            int o = index / 9;
+            int b = index % 9;
+            int shift = b * 7;
+            return (blocks[o] >>> shift) & 127;
+        }
+
+        public override void Set(int index, long value)
+        {
+            int o = index / 9;
+            int b = index % 9;
+            int shift = b * 7;
+            blocks[o] = (blocks[o] & ~(127 << shift)) | (value << shift);
+        }
+    }
+
+    internal class Packed64SingleBlock8 : Packed64SingleBlock
+    {
+        internal Packed64SingleBlock8(int valueCount) : base(valueCount, 8)
+        {
+        }
+
+        public virtual long Get(int index)
+        {
+            int o = index >>> 3;
+            int b = index & 7;
+            int shift = b << 3;
+            return (blocks[o] >>> shift) & 255;
+        }
+
+        public override void Set(int index, long value)
+        {
+            int o = index >>> 3;
+            int b = index & 7;
+            int shift = b << 3;
+            blocks[o] = (blocks[o] & ~(255 << shift)) | (value << shift);
+        }
+    }
+
+    internal class Packed64SingleBlock9 : Packed64SingleBlock
+    {
+        internal Packed64SingleBlock9(int valueCount) : base(valueCount, 9)
+        {
+        }
+
+        public virtual long Get(int index)
+        {
+            int o = index / 7;
+            int b = index % 7;
+            int shift = b * 9;
+            return (blocks[o] >>> shift) & 511;
+        }
+
+        public override void Set(int index, long value)
+        {
+            int o = index / 7;
+            int b = index % 7;
+            int shift = b * 9;
+            blocks[o] = (blocks[o] & ~(511 << shift)) | (value << shift);
+        }
+    }
+
+    internal class Packed64SingleBlock10 : Packed64SingleBlock
+    {
+        internal Packed64SingleBlock10(int valueCount) : base(valueCount, 10)
+        {
+        }
+
+        public virtual long Get(int index)
+        {
+            int o = index / 6;
+            int b = index % 6;
+            int shift = b * 10;
+            return (blocks[o] >>> shift) & 1023;
+        }
+
+        public override void Set(int index, long value)
+        {
+            int o = index / 6;
+            int b = index % 6;
+            int shift = b * 10;
+            blocks[o] = (blocks[o] & ~(1023 << shift)) | (value << shift);
+        }
+    }
+
+    internal class Packed64SingleBlock12 : Packed64SingleBlock
+    {
+        internal Packed64SingleBlock12(int valueCount) : base(valueCount, 12)
+        {
+        }
+
+        public virtual long Get(int index)
+        {
+            int o = index / 5;
+            int b = index % 5;
+            int shift = b * 12;
+            return (blocks[o] >>> shift) & 4095;
+        }
+
+        public override void Set(int index, long value)
+        {
+            int o = index / 5;
+            int b = index % 5;
+            int shift = b * 12;
+            blocks[o] = (blocks[o] & ~(4095 << shift)) | (value << shift);
+        }
+    }
+
+    internal class Packed64SingleBlock16 : Packed64SingleBlock
+    {
+        internal Packed64SingleBlock16(int valueCount) : base(valueCount, 16)
+        {
+        }
+
+        public virtual long Get(int index)
+        {
+            int o = index >>> 2;
+            int b = index & 3;
+            int shift = b << 4;
+            return (blocks[o] >>> shift) & 65535;
+        }
+
+        public override void Set(int index, long value)
+        {
+            int o = index >>> 2;
+            int b = index & 3;
+            int shift = b << 4;
+            blocks[o] = (blocks[o] & ~(65535 << shift)) | (value << shift);
+        }
+    }
+
+    internal class Packed64SingleBlock21 : Packed64SingleBlock
+    {
+        internal Packed64SingleBlock21(int valueCount) : base(valueCount, 21)
+        {
+        }
+
+        public virtual long Get(int index)
+        {
+            int o = index / 3;
+            int b = index % 3;
+            int shift = b * 21;
+            return (blocks[o] >>> shift) & 2097151;
+        }
+
+        public override void Set(int index, long value)
+        {
+            int o = index / 3;
+            int b = index % 3;
+            int shift = b * 21;
+            blocks[o] = (blocks[o] & ~(2097151 << shift)) | (value << shift);
+        }
+    }
+
+    internal class Packed64SingleBlock32 : Packed64SingleBlock
+    {
+        internal Packed64SingleBlock32(int valueCount) : base(valueCount, 32)
+        {
+        }
+
+        public virtual long Get(int index)
+        {
+            int o = index >>> 1;
+            int b = index & 1;
+            int shift = b << 5;
+            return (blocks[o] >>> shift) & 4294967295;
+        }
+
+        public override void Set(int index, long value)
+        {
+            int o = index >>> 1;
+            int b = index & 1;
+            int shift = b << 5;
+            blocks[o] = (blocks[o] & ~(4294967295 << shift)) | (value << shift);
+        }
+    }
+}

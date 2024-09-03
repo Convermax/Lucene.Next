@@ -1,0 +1,53 @@
+using Org.Apache.Lucene.Tests.Store;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Store;
+public class TestFilterDirectory : BaseDirectoryTestCase
+{
+    protected override Org.Apache.Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path)
+    {
+        return new FilterDirectory(new ByteBuffersDirectory());
+    }
+
+    public virtual void TestOverrides()
+    {
+        // except those under the 'exclude' list
+        HashSet<Method> exclude = new HashSet();
+        exclude.Add(typeof(Org.Apache.Lucene.Store.Directory).GetMethod("copyFrom", typeof(Org.Apache.Lucene.Store.Directory), typeof(string), typeof(string), typeof(Org.Apache.Lucene.Store.IOContext)));
+        exclude.Add(typeof(Org.Apache.Lucene.Store.Directory).GetMethod("openChecksumInput", typeof(string)));
+        foreach (Method m in typeof(FilterDirectory).GetMethods())
+        {
+            if (m.GetDeclaringClass() == typeof(Org.Apache.Lucene.Store.Directory))
+            {
+                AssertTrue("method " + m.GetName() + " not overridden!", exclude.Contains(m));
+            }
+        }
+    }
+
+    public virtual void TestUnwrap()
+    {
+        Org.Apache.Lucene.Store.Directory dir = FSDirectory.Open(CreateTempDir());
+        FilterDirectory dir2 = new FilterDirectory(dir);
+        AssertEquals(dir, dir2.GetDelegate());
+        AssertEquals(dir, FilterDirectory.Unwrap(dir2));
+        dir2.Dispose();
+    }
+}

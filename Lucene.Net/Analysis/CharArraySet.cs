@@ -1,0 +1,192 @@
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Analysis;
+public class CharArraySet : AbstractSet<object>
+{
+    /// <summary>
+    /// An empty {@code CharArraySet}.
+    /// </summary>
+    public static readonly CharArraySet EMPTY_SET = new CharArraySet(CharArrayMap.EmptyMap());
+    private static readonly object PLACEHOLDER = new object ();
+    private readonly CharArrayMap<object> map;
+    /// <summary>
+    /// Create set with enough capacity to hold startSize terms
+    /// </summary>
+    /// <param name = "startSize">the initial capacity</param>
+    /// <param name = "ignoreCase"><code>false</code> if and only if the set should be case sensitive otherwise
+    ///     <code>true</code>.</param>
+    public CharArraySet(int startSize, bool ignoreCase) : this(new CharArrayMap(startSize, ignoreCase))
+    {
+    }
+
+    /// <summary>
+    /// Creates a set from a Collection of objects.
+    /// </summary>
+    /// <param name = "c">a collection whose elements to be placed into the set</param>
+    /// <param name = "ignoreCase"><code>false</code> if and only if the set should be case sensitive otherwise
+    ///     <code>true</code>.</param>
+    public CharArraySet(Collection<object> c, bool ignoreCase) : this(c.Count, ignoreCase)
+    {
+        AddAll(c);
+    }
+
+    /// <summary>
+    /// Create set from the specified map (internal only), used also by {@link CharArrayMap#keySet()}
+    /// </summary>
+    internal CharArraySet(CharArrayMap<object> map)
+    {
+        this.map = map;
+    }
+
+    /// <summary>
+    /// Clears all entries in this set. This method is supported for reusing, but not {@link
+    /// Set#remove}.
+    /// </summary>
+    public virtual void Clear()
+    {
+        map.Clear();
+    }
+
+    /// <summary>
+    /// true if the <code>len</code> chars of <code>text</code> starting at <code>off</code> are in the
+    /// set
+    /// </summary>
+    public virtual bool Contains(char[] text, int off, int len)
+    {
+        return map.ContainsKey(text, off, len);
+    }
+
+    /// <summary>
+    /// true if the <code>CharSequence</code> is in the set
+    /// </summary>
+    public virtual bool Contains(CharSequence cs)
+    {
+        return map.ContainsKey(cs);
+    }
+
+    public virtual bool Contains(object o)
+    {
+        return map.ContainsKey(o);
+    }
+
+    public virtual bool Add(object o)
+    {
+        return map.Put(o, PLACEHOLDER) == null;
+    }
+
+    /// <summary>
+    /// Add this CharSequence into the set
+    /// </summary>
+    public virtual bool Add(CharSequence text)
+    {
+        return map.Put(text, PLACEHOLDER) == null;
+    }
+
+    /// <summary>
+    /// Add this String into the set
+    /// </summary>
+    public virtual bool Add(string text)
+    {
+        return map.Put(text, PLACEHOLDER) == null;
+    }
+
+    /// <summary>
+    /// Add this char[] directly to the set. If ignoreCase is true for this Set, the text array will be
+    /// directly modified. The user should never modify this text array after calling this method.
+    /// </summary>
+    public virtual bool Add(char[] text)
+    {
+        return map.Put(text, PLACEHOLDER) == null;
+    }
+
+    public virtual int Size()
+    {
+        return map.Count();
+    }
+
+    /// <summary>
+    /// Returns an unmodifiable {@link CharArraySet}. This allows to provide unmodifiable views of
+    /// internal sets for "read-only" use.
+    /// </summary>
+    /// <param name = "set">a set for which the unmodifiable set is returned.</param>
+    /// <returns>an new unmodifiable {@link CharArraySet}.</returns>
+    /// <exception cref = "NullPointerException">if the given set is <code>null</code>.</exception>
+    public static CharArraySet UnmodifiableSet(CharArraySet set)
+    {
+        if (set == null)
+            throw new NullReferenceException("Given set is null");
+        if (set == EMPTY_SET)
+            return EMPTY_SET;
+        if (set.map is CharArrayMap.UnmodifiableCharArrayMap)
+            return set;
+        return new CharArraySet(CharArrayMap.UnmodifiableMap(set.map));
+    }
+
+    /// <summary>
+    /// Returns a copy of the given set as a {@link CharArraySet}. If the given set is a {@link
+    /// CharArraySet} the ignoreCase property will be preserved.
+    /// </summary>
+    /// <param name = "set">a set to copy</param>
+    /// <returns>a copy of the given set as a {@link CharArraySet}. If the given set is a {@link
+    ///     CharArraySet} the ignoreCase property as well as the matchVersion will be of the given set
+    ///     will be preserved.</returns>
+    public static CharArraySet Copy(HashSet<object> set)
+    {
+        if (set == EMPTY_SET)
+            return EMPTY_SET;
+        if (set is CharArraySet)
+        {
+            CharArraySet source = (CharArraySet)(set);
+            return new CharArraySet(CharArrayMap.Copy(source.map));
+        }
+
+        return new CharArraySet(set, false);
+    }
+
+    /// <summary>
+    /// Returns an {@link Iterator} for {@code char[]} instances in this set.
+    /// </summary>
+    public virtual IEnumerator<object> GetEnumerator()
+    {
+        // use the AbstractSet#keySet()'s iterator (to not produce endless recursion)
+        return map.OriginalKeySet().GetEnumerator();
+    }
+
+    public override string ToString()
+    {
+        StringBuilder sb = new StringBuilder("[");
+        foreach (object item in this)
+        {
+            if (sb.Length() > 1)
+                sb.Append(", ");
+            if (item is char[])
+            {
+                sb.Append((char[])(item));
+            }
+            else
+            {
+                sb.Append(item);
+            }
+        }
+
+        return sb.Append(']').ToString();
+    }
+}

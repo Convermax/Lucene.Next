@@ -1,0 +1,172 @@
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Util;
+public abstract class RollingBuffer<T>
+{
+    /// <summary>
+    /// Implement to reset an instance
+    /// </summary>
+    public interface Resettable
+    {
+        void Reset();
+    }
+
+    private T[] buffer = (T[])(new RollingBuffer.Resettable[8]);
+    // Next array index to write to:
+    private int nextWrite;
+    // Next position to write:
+    private int nextPos;
+    // array:
+    private int count;
+    public RollingBuffer()
+    {
+        for (int idx = 0; idx < buffer.Length; idx++)
+        {
+            buffer[idx] = NewInstance();
+        }
+    }
+
+    protected abstract T NewInstance();
+    public virtual void Reset()
+    {
+        nextWrite--;
+        while (count > 0)
+        {
+            if (nextWrite == -1)
+            {
+                nextWrite = buffer.Length - 1;
+            }
+
+            buffer[nextWrite--].Reset();
+            count--;
+        }
+
+        nextWrite = 0;
+        nextPos = 0;
+        count = 0;
+    }
+
+    // For assert:
+    private bool InBounds(int pos)
+    {
+        return pos < nextPos && pos >= nextPos - count;
+    }
+
+    private int GetIndex(int pos)
+    {
+        int index = nextWrite - (nextPos - pos);
+        if (index < 0)
+        {
+            index += buffer.Length;
+        }
+
+        return index;
+    }
+
+    /// <summary>
+    /// Get T instance for this absolute position; this is allowed to be arbitrarily far "in the
+    /// future" but cannot be before the last freeBefore.
+    /// </summary>
+    public virtual T Get(int pos)
+    {
+        // " count=" + count);
+        while (pos >= nextPos)
+        {
+            if (count == buffer.Length)
+            {
+                T[] newBuffer = (T[])(new Resettable[ArrayUtil.Oversize(1 + count, RamUsageEstimator.NUM_BYTES_OBJECT_REF)]);
+                // System.out.println("  grow length=" + newBuffer.length);
+                Array.Copy(buffer, nextWrite, newBuffer, 0, buffer.Length - nextWrite);
+                Array.Copy(buffer, 0, newBuffer, buffer.Length - nextWrite, nextWrite);
+                for (int i = buffer.Length; i < newBuffer.Length; i++)
+                {
+                    newBuffer[i] = NewInstance();
+                }
+
+                nextWrite = buffer.Length;
+                buffer = newBuffer;
+            }
+
+            if (nextWrite == buffer.Length)
+            {
+                nextWrite = 0;
+            }
+
+            // Should have already been reset:
+            nextWrite++;
+            nextPos++;
+            count++;
+        }
+
+        int index = GetIndex(pos);
+        // assert buffer[index].pos == pos;
+        return buffer[index];
+    }
+
+    /// <summary>
+    /// Returns the maximum position looked up, or -1 if no position has been looked up since
+    /// reset/init.
+    /// </summary>
+    public virtual int GetMaxPos()
+    {
+        return nextPos - 1;
+    }
+
+    /// <summary>
+    /// Returns how many active positions are in the buffer.
+    /// </summary>
+    public virtual int GetBufferSize()
+    {
+        return count;
+    }
+
+    public virtual void FreeBefore(int pos)
+    {
+        int toFree = count - (nextPos - pos);
+        int index = nextWrite - count;
+        if (index < 0)
+        {
+            index += buffer.Length;
+        }
+
+        for (int i = 0; i < toFree; i++)
+        {
+            if (index == buffer.Length)
+            {
+                index = 0;
+            }
+
+            // System.out.println("  fb idx=" + index);
+            buffer[index].Reset();
+            index++;
+        }
+
+        count -= toFree;
+    }
+
+    public Org.Apache.Lucene.Tests.Analysis.TrivialLookaheadFilter.TestPosition this[int pos]
+    {
+        get
+        {
+            return Get(pos);
+        }
+    }
+}

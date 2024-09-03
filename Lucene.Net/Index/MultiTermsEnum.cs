@@ -1,0 +1,454 @@
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Index;
+public sealed class MultiTermsEnum : BaseTermsEnum
+{
+    private static readonly IComparer<TermsEnumWithSlice> INDEX_COMPARATOR = new AnonymousIComparer();
+    private sealed class AnonymousIComparer : IComparer<TermsEnumWithSlice>
+    {
+        public int Compare(TermsEnumWithSlice o1, TermsEnumWithSlice o2)
+        {
+            return o1.subIndex - o2.subIndex;
+        }
+    }
+
+    private readonly TermMergeQueue queue;
+    // all of our subs (one per sub-reader)
+    private readonly TermsEnumWithSlice[] subs;
+    // current subs that have at least one term for this field
+    private readonly TermsEnumWithSlice[] currentSubs;
+    private readonly TermsEnumWithSlice[] top;
+    private readonly MultiPostingsEnum.EnumWithSlice[] subDocs;
+    private BytesRef lastSeek;
+    private bool lastSeekExact;
+    private readonly BytesRefBuilder lastSeekScratch = new BytesRefBuilder();
+    private int numTop;
+    private int numSubs;
+    private BytesRef current;
+    /// <summary>
+    /// Returns how many sub-reader slices contain the current term. @see #getMatchArray
+    /// </summary>
+    public int GetMatchCount()
+    {
+        return numTop;
+    }
+
+    /// <summary>
+    /// Returns sub-reader slices positioned to the current term.
+    /// </summary>
+    public TermsEnumWithSlice[] GetMatchArray()
+    {
+        return top;
+    }
+
+    /// <summary>
+    /// Sole constructor.
+    /// </summary>
+    /// <param name = "slices">Which sub-reader slices we should merge.</param>
+    public MultiTermsEnum(ReaderSlice[] slices)
+    {
+        queue = new TermMergeQueue(slices.Length);
+        top = new TermsEnumWithSlice[slices.Length];
+        subs = new TermsEnumWithSlice[slices.Length];
+        subDocs = new MultiPostingsEnum.EnumWithSlice[slices.Length];
+        for (int i = 0; i < slices.Length; i++)
+        {
+            subs[i] = new TermsEnumWithSlice(i, slices[i]);
+            subDocs[i] = new MultiPostingsEnum.EnumWithSlice();
+            subDocs[i].slice = slices[i];
+        }
+
+        currentSubs = new TermsEnumWithSlice[slices.Length];
+    }
+
+    public override BytesRef Term()
+    {
+        return current;
+    }
+
+    /// <summary>
+    /// The terms array must be newly created TermsEnum, ie {@link TermsEnum#next} has not yet been
+    /// called.
+    /// </summary>
+    public Org.Apache.Lucene.Index.TermsEnum Reset(TermsEnumIndex[] termsEnumsIndex)
+    {
+        numSubs = 0;
+        numTop = 0;
+        queue.Clear();
+        for (int i = 0; i < termsEnumsIndex.Length; i++)
+        {
+            TermsEnumIndex termsEnumIndex = termsEnumsIndex[i];
+            BytesRef term = termsEnumIndex.Next();
+            if (term != null)
+            {
+                TermsEnumWithSlice entry = subs[termsEnumIndex.subIndex];
+                entry.Reset(termsEnumIndex);
+                queue.Add(entry);
+                currentSubs[numSubs++] = entry;
+            }
+            else
+            {
+            }
+        }
+
+        if (queue.Count() == 0)
+        {
+            return TermsEnum.EMPTY;
+        }
+        else
+        {
+            return this;
+        }
+    }
+
+    public override bool SeekExact(BytesRef term)
+    {
+        queue.Clear();
+        numTop = 0;
+        bool seekOpt = false;
+        if (lastSeek != null && lastSeek.CompareTo(term) <= 0)
+        {
+            seekOpt = true;
+        }
+
+        lastSeek = null;
+        lastSeekExact = true;
+        for (int i = 0; i < numSubs; i++)
+        {
+            bool status;
+            // seek to the same spot.
+            if (seekOpt)
+            {
+                BytesRef curTerm = currentSubs[i].Term();
+                if (curTerm != null)
+                {
+                    int cmp = term.CompareTo(curTerm);
+                    if (cmp == 0)
+                    {
+                        status = true;
+                    }
+                    else if (cmp < 0)
+                    {
+                        status = false;
+                    }
+                    else
+                    {
+                        status = currentSubs[i].SeekExact(term);
+                    }
+                }
+                else
+                {
+                    status = false;
+                }
+            }
+            else
+            {
+                status = currentSubs[i].SeekExact(term);
+            }
+
+            if (status)
+            {
+                top[numTop++] = currentSubs[i];
+                current = currentSubs[i].Term();
+            }
+        }
+
+        // term then we found match
+        return numTop > 0;
+    }
+
+    public override Org.Apache.Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef term)
+    {
+        queue.Clear();
+        numTop = 0;
+        lastSeekExact = false;
+        bool seekOpt = false;
+        if (lastSeek != null && lastSeek.CompareTo(term) <= 0)
+        {
+            seekOpt = true;
+        }
+
+        lastSeekScratch.CopyBytes(term);
+        lastSeek = lastSeekScratch.Get();
+        for (int i = 0; i < numSubs; i++)
+        {
+            Org.Apache.Lucene.Index.TermsEnum.SeekStatus status;
+            // seek to the same spot.
+            if (seekOpt)
+            {
+                BytesRef curTerm = currentSubs[i].Term();
+                if (curTerm != null)
+                {
+                    int cmp = term.CompareTo(curTerm);
+                    if (cmp == 0)
+                    {
+                        status = SeekStatus.FOUND;
+                    }
+                    else if (cmp < 0)
+                    {
+                        status = SeekStatus.NOT_FOUND;
+                    }
+                    else
+                    {
+                        status = currentSubs[i].SeekCeil(term);
+                    }
+                }
+                else
+                {
+                    status = SeekStatus.END;
+                }
+            }
+            else
+            {
+                status = currentSubs[i].SeekCeil(term);
+            }
+
+            if (status == SeekStatus.FOUND)
+            {
+                top[numTop++] = currentSubs[i];
+                current = currentSubs[i].Term();
+                queue.Add(currentSubs[i]);
+            }
+            else
+            {
+                if (status == SeekStatus.NOT_FOUND)
+                {
+                    queue.Add(currentSubs[i]);
+                }
+                else
+                {
+                }
+            }
+        }
+
+        if (numTop > 0)
+        {
+            // at least one sub had exact match to the requested term
+            return SeekStatus.FOUND;
+        }
+        else if (queue.Count() > 0)
+        {
+            // next term:
+            PullTop();
+            return SeekStatus.NOT_FOUND;
+        }
+        else
+        {
+            return SeekStatus.END;
+        }
+    }
+
+    public override void SeekExact(long ord)
+    {
+        throw new NotSupportedException();
+    }
+
+    public override long Ord()
+    {
+        throw new NotSupportedException();
+    }
+
+    private void PullTop()
+    {
+        numTop = queue.FillTop(top);
+        current = top[0].Term();
+    }
+
+    private void PushTop()
+    {
+        // call next() on each top, and reorder queue
+        for (int i = 0; i < numTop; i++)
+        {
+            TermsEnumWithSlice top = queue.Top();
+            if (top.Next() == null)
+            {
+                queue.Pop();
+            }
+            else
+            {
+                queue.UpdateTop();
+            }
+        }
+
+        numTop = 0;
+    }
+
+    public override BytesRef Next()
+    {
+        if (lastSeekExact)
+        {
+            // they are already on.
+            Org.Apache.Lucene.Index.TermsEnum.SeekStatus status = SeekCeil(current);
+            lastSeekExact = false;
+        }
+
+        lastSeek = null;
+        // restore queue
+        PushTop();
+        // gather equal top fields
+        if (queue.Count() > 0)
+        {
+            // needs to see the top is invoked (docFreq, postings, etc.)
+            PullTop();
+        }
+        else
+        {
+            current = null;
+        }
+
+        return current;
+    }
+
+    public override int DocFreq()
+    {
+        int sum = 0;
+        for (int i = 0; i < numTop; i++)
+        {
+            sum += top[i].termsEnum.DocFreq();
+        }
+
+        return sum;
+    }
+
+    public override long TotalTermFreq()
+    {
+        long sum = 0;
+        for (int i = 0; i < numTop; i++)
+        {
+            long v = top[i].termsEnum.TotalTermFreq();
+            sum += v;
+        }
+
+        return sum;
+    }
+
+    public override PostingsEnum Postings(PostingsEnum reuse, int flags)
+    {
+        MultiPostingsEnum docsEnum;
+        // Can only reuse if incoming enum is also a MultiDocsEnum
+        if (reuse != null && reuse is MultiPostingsEnum)
+        {
+            docsEnum = (MultiPostingsEnum)(reuse);
+            // ... and was previously created w/ this MultiTermsEnum:
+            if (!docsEnum.CanReuse(this))
+            {
+                docsEnum = new MultiPostingsEnum(this, subs.Length);
+            }
+        }
+        else
+        {
+            docsEnum = new MultiPostingsEnum(this, subs.Length);
+        }
+
+        int upto = 0;
+        ArrayUtil.TimSort(top, 0, numTop, INDEX_COMPARATOR);
+        for (int i = 0; i < numTop; i++)
+        {
+            TermsEnumWithSlice entry = top[i];
+            PostingsEnum subPostingsEnum = entry.termsEnum.Postings(docsEnum.subPostingsEnums[entry.subIndex], flags);
+            docsEnum.subPostingsEnums[entry.subIndex] = subPostingsEnum;
+            subDocs[upto].postingsEnum = subPostingsEnum;
+            subDocs[upto].slice = entry.subSlice;
+            upto++;
+        }
+
+        return docsEnum.Reset(subDocs, upto);
+    }
+
+    public override ImpactsEnum Impacts(int flags)
+    {
+        // implemented to not fail CheckIndex, but you shouldn't be using impacts on a slow reader
+        return new SlowImpactsEnum(Postings(null, flags));
+    }
+
+    internal sealed class TermsEnumWithSlice : TermsEnumIndex
+    {
+        private readonly ReaderSlice subSlice;
+        public TermsEnumWithSlice(int index, ReaderSlice subSlice) : base(null, index)
+        {
+            this.subSlice = subSlice;
+        }
+
+        public override string ToString()
+        {
+            return subSlice.ToString() + ":" + base.ToString();
+        }
+    }
+
+    private sealed class TermMergeQueue : PriorityQueue<TermsEnumWithSlice>
+    {
+        internal readonly int[] stack;
+        internal TermMergeQueue(int size) : base(size)
+        {
+            this.stack = new int[size];
+        }
+
+        protected override bool LessThan(TermsEnumWithSlice termsA, TermsEnumWithSlice termsB)
+        {
+            return termsA.CompareTermTo(termsB) < 0;
+        }
+
+        /// <summary>
+        /// Add the {@link #top()} slice as well as all slices that are positionned on the same term to
+        /// {@code tops} and return how many of them there are.
+        /// </summary>
+        internal int FillTop(TermsEnumWithSlice[] tops)
+        {
+            int size = Size();
+            if (size == 0)
+            {
+                return 0;
+            }
+
+            tops[0] = Top();
+            int numTop = 1;
+            stack[0] = 1;
+            int stackLen = 1;
+            while (stackLen != 0)
+            {
+                int index = stack[--stackLen];
+                int leftChild = index << 1;
+                for (int child = leftChild, end = Math.Min(size, leftChild + 1); child <= end; ++child)
+                {
+                    TermsEnumWithSlice te = Get(child);
+                    if (te.CompareTermTo(tops[0]) == 0)
+                    {
+                        tops[numTop++] = te;
+                        stack[stackLen++] = child;
+                    }
+                }
+            }
+
+            return numTop;
+        }
+
+        private TermsEnumWithSlice Get(int i)
+        {
+            return (TermsEnumWithSlice)(GetHeapArray()[i]);
+        }
+    }
+
+    public override string ToString()
+    {
+        return "MultiTermsEnum(" + Arrays.ToString(subs) + ")";
+    }
+}

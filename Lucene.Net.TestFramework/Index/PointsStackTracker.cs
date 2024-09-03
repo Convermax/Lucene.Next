@@ -1,0 +1,83 @@
+using static Org.Apache.Lucene.Index.PointValues;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Tests.Index;
+public class PointsStackTracker
+{
+    private readonly int numDims;
+    private readonly int bytesPerDim;
+    public readonly IList<Cell> stack = new List();
+    /// <summary>
+    /// Individual BKD stack frame
+    /// </summary>
+    public class Cell
+    {
+        public readonly byte[] minPackedValue;
+        public readonly byte[] maxPackedValue;
+        public Cell(byte[] minPackedValue, byte[] maxPackedValue)
+        {
+            this.minPackedValue = minPackedValue.Clone();
+            this.maxPackedValue = maxPackedValue.Clone();
+        }
+
+        public virtual bool Contains(Cell other)
+        {
+            for (int dim = 0; dim < this.pclass.numDims; dim++)
+            {
+                int offset = dim * this.pclass.bytesPerDim;
+                // other.min < min?
+                if (Arrays.CompareUnsigned(other.minPackedValue, offset, offset + this.pclass.bytesPerDim, minPackedValue, offset, offset + this.pclass.bytesPerDim) < 0)
+                {
+                    return false;
+                }
+
+                // other.max > max?
+                if (Arrays.CompareUnsigned(other.maxPackedValue, offset, offset + this.pclass.bytesPerDim, maxPackedValue, offset, offset + this.pclass.bytesPerDim) > 0)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        private readonly PointsStackTracker pclass;
+    }
+
+    public PointsStackTracker(int numDims, int bytesPerDim)
+    {
+        this.numDims = numDims;
+        this.bytesPerDim = bytesPerDim;
+    }
+
+    public virtual void OnCompare(byte[] minPackedValue, byte[] maxPackedValue)
+    {
+        Cell cell = new Cell(minPackedValue, maxPackedValue);
+        // Pop stack:
+        while (stack.Count > 0 && stack[stack.Count - 1].Contains(cell) == false)
+        {
+            stack.Remove(stack.Count - 1);
+        }
+
+        // Push stack:
+        stack.Add(cell);
+    }
+}

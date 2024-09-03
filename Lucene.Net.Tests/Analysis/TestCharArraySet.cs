@@ -1,0 +1,439 @@
+using Org.Apache.Lucene.Tests.Util;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Analysis;
+public class TestCharArraySet : LuceneTestCase
+{
+    internal static readonly string[] TEST_STOP_WORDS = new[]
+    {
+        "a",
+        "an",
+        "and",
+        "are",
+        "as",
+        "at",
+        "be",
+        "but",
+        "by",
+        "for",
+        "if",
+        "in",
+        "into",
+        "is",
+        "it",
+        "no",
+        "not",
+        "of",
+        "on",
+        "or",
+        "such",
+        "that",
+        "the",
+        "their",
+        "then",
+        "there",
+        "these",
+        "they",
+        "this",
+        "to",
+        "was",
+        "will",
+        "with"
+    };
+    public virtual void TestRehash()
+    {
+        CharArraySet cas = new CharArraySet(0, true);
+        foreach (string stopWord in TEST_STOP_WORDS)
+        {
+            cas.Add(stopWord);
+        }
+
+        AssertEquals(TEST_STOP_WORDS.Length, cas.Count);
+        foreach (string testStopWord in TEST_STOP_WORDS)
+        {
+            AssertTrue(cas.Contains(testStopWord));
+        }
+    }
+
+    public virtual void TestNonZeroOffset()
+    {
+        string[] words = new[]
+        {
+            "Hello",
+            "World",
+            "this",
+            "is",
+            "a",
+            "test"
+        };
+        char[] findme = "xthisy".ToCharArray();
+        CharArraySet set = new CharArraySet(10, true);
+        set.AddAll(Arrays.AsList(words));
+        AssertTrue(set.Contains(findme, 1, 4));
+        AssertTrue(set.Contains(new string (findme, 1, 4)));
+        // test unmodifiable
+        set = CharArraySet.UnmodifiableSet(set);
+        AssertTrue(set.Contains(findme, 1, 4));
+        AssertTrue(set.Contains(new string (findme, 1, 4)));
+    }
+
+    public virtual void TestObjectContains()
+    {
+        CharArraySet set = new CharArraySet(10, true);
+        int val = 1;
+        set.Add(val);
+        AssertTrue(set.Contains(val));
+        AssertTrue(set.Contains("1"));
+        AssertTrue(set.Contains(new char[] { '1' }));
+        // test unmodifiable
+        set = CharArraySet.UnmodifiableSet(set);
+        AssertTrue(set.Contains(val));
+        AssertTrue(set.Contains("1"));
+        AssertTrue(set.Contains(new char[] { '1' }));
+    }
+
+    public virtual void TestClear()
+    {
+        CharArraySet set = new CharArraySet(10, true);
+        set.AddAll(Arrays.AsList(TEST_STOP_WORDS));
+        AssertEquals("Not all words added", TEST_STOP_WORDS.Length, set.Count);
+        set.Clear();
+        AssertEquals("not empty", 0, set.Count);
+        foreach (string testStopWord in TEST_STOP_WORDS)
+        {
+            AssertFalse(set.Contains(testStopWord));
+        }
+
+        set.AddAll(Arrays.AsList(TEST_STOP_WORDS));
+        AssertEquals("Not all words added", TEST_STOP_WORDS.Length, set.Count);
+        foreach (string testStopWord in TEST_STOP_WORDS)
+        {
+            AssertTrue(set.Contains(testStopWord));
+        }
+    }
+
+    // TODO: break this up into simpler test methods, vs "telling a story"
+    public virtual void TestModifyOnUnmodifiable()
+    {
+        CharArraySet set = new CharArraySet(10, true);
+        set.AddAll(Arrays.AsList(TEST_STOP_WORDS));
+        int size = set.Count();
+        CharArraySet unmodifiableSet = CharArraySet.UnmodifiableSet(set);
+        AssertEquals("Set size changed due to unmodifiableSet call", size, unmodifiableSet.Count);
+        string NOT_IN_SET = "SirGallahad";
+        AssertFalse("Test String already exists in set", unmodifiableSet.Contains(NOT_IN_SET));
+        ExpectThrows(typeof(NotSupportedException), (() => unmodifiableSet.Add(NOT_IN_SET.ToCharArray())));
+        AssertFalse("Test String has been added to unmodifiable set", unmodifiableSet.Contains(NOT_IN_SET));
+        AssertEquals("Size of unmodifiable set has changed", size, unmodifiableSet.Count);
+        ExpectThrows(typeof(NotSupportedException), (() => unmodifiableSet.Add(NOT_IN_SET)));
+        AssertFalse("Test String has been added to unmodifiable set", unmodifiableSet.Contains(NOT_IN_SET));
+        AssertEquals("Size of unmodifiable set has changed", size, unmodifiableSet.Count);
+        ExpectThrows(typeof(NotSupportedException), (() => unmodifiableSet.Add(new StringBuilder(NOT_IN_SET))));
+        AssertFalse("Test String has been added to unmodifiable set", unmodifiableSet.Contains(NOT_IN_SET));
+        AssertEquals("Size of unmodifiable set has changed", size, unmodifiableSet.Count);
+        ExpectThrows(typeof(NotSupportedException), unmodifiableSet.Clear());
+        AssertFalse("Changed unmodifiable set", unmodifiableSet.Contains(NOT_IN_SET));
+        AssertEquals("Size of unmodifiable set has changed", size, unmodifiableSet.Count);
+        ExpectThrows(typeof(NotSupportedException), (() => unmodifiableSet.Add((object)(NOT_IN_SET))));
+        AssertFalse("Test String has been added to unmodifiable set", unmodifiableSet.Contains(NOT_IN_SET));
+        AssertEquals("Size of unmodifiable set has changed", size, unmodifiableSet.Count);
+        // remove() on the iterator
+        ExpectThrows(typeof(NotSupportedException), (() => unmodifiableSet.RemoveAll(new CharArraySet(Arrays.AsList(TEST_STOP_WORDS), true))));
+        AssertEquals("Size of unmodifiable set has changed", size, unmodifiableSet.Count);
+        ExpectThrows(typeof(NotSupportedException), (() => unmodifiableSet.RetainAll(new CharArraySet(Arrays.AsList(NOT_IN_SET), true))));
+        AssertEquals("Size of unmodifiable set has changed", size, unmodifiableSet.Count);
+        ExpectThrows(typeof(NotSupportedException), (() => unmodifiableSet.AddAll(Arrays.AsList(NOT_IN_SET))));
+        AssertFalse("Test String has been added to unmodifiable set", unmodifiableSet.Contains(NOT_IN_SET));
+        foreach (string testStopWord in TEST_STOP_WORDS)
+        {
+            AssertTrue(set.Contains(testStopWord));
+            AssertTrue(unmodifiableSet.Contains(testStopWord));
+        }
+    }
+
+    public virtual void TestUnmodifiableSet()
+    {
+        CharArraySet set = new CharArraySet(10, true);
+        set.AddAll(Arrays.AsList(TEST_STOP_WORDS));
+        set.Add(1);
+        int size = set.Count();
+        set = CharArraySet.UnmodifiableSet(set);
+        AssertEquals("Set size changed due to unmodifiableSet call", size, set.Count);
+        foreach (string stopword in TEST_STOP_WORDS)
+        {
+            AssertTrue(set.Contains(stopword));
+        }
+
+        AssertTrue(set.Contains(1));
+        AssertTrue(set.Contains("1"));
+        AssertTrue(set.Contains(new char[] { '1' }));
+        ExpectThrows(typeof(NullReferenceException), (() => CharArraySet.UnmodifiableSet(null)));
+    }
+
+    public virtual void TestSupplementaryChars()
+    {
+        string missing = "Term %s is missing in the set";
+        string falsePos = "Term %s is in the set but shouldn't";
+        // http://unicode.org/cldr/utility/list-unicodeset.jsp?a=[[%3ACase_Sensitive%3DTrue%3A]%26[^[\u0000-\uFFFF]]]&esc=on
+        string[] upperArr = new string[]
+        {
+            "Abc𐐜",
+            "𐐜𐐜CDE",
+            "A𐐜B"
+        };
+        string[] lowerArr = new string[]
+        {
+            "abc𐑄",
+            "𐑄𐑄cde",
+            "a𐑄b"
+        };
+        CharArraySet set = new CharArraySet(Arrays.AsList(TEST_STOP_WORDS), true);
+        Collections.AddAll(set, upperArr);
+        for (int i = 0; i < upperArr.Length; i++)
+        {
+            AssertTrue(String.Format(Locale.ROOT, missing, upperArr[i]), set.Contains(upperArr[i]));
+            AssertTrue(String.Format(Locale.ROOT, missing, lowerArr[i]), set.Contains(lowerArr[i]));
+        }
+
+        set = new CharArraySet(Arrays.AsList(TEST_STOP_WORDS), false);
+        Collections.AddAll(set, upperArr);
+        for (int i = 0; i < upperArr.Length; i++)
+        {
+            AssertTrue(String.Format(Locale.ROOT, missing, upperArr[i]), set.Contains(upperArr[i]));
+            AssertFalse(String.Format(Locale.ROOT, falsePos, lowerArr[i]), set.Contains(lowerArr[i]));
+        }
+    }
+
+    public virtual void TestSingleHighSurrogate()
+    {
+        string missing = "Term %s is missing in the set";
+        string falsePos = "Term %s is in the set but shouldn't";
+        string[] upperArr = new string[]
+        {
+            "ABC\ud800",
+            "ABC\ud800EfG",
+            "\ud800EfG",
+            "\ud800𐐜B"
+        };
+        string[] lowerArr = new string[]
+        {
+            "abc\ud800",
+            "abc\ud800efg",
+            "\ud800efg",
+            "\ud800𐑄b"
+        };
+        CharArraySet set = new CharArraySet(Arrays.AsList(TEST_STOP_WORDS), true);
+        Collections.AddAll(set, upperArr);
+        for (int i = 0; i < upperArr.Length; i++)
+        {
+            AssertTrue(String.Format(Locale.ROOT, missing, upperArr[i]), set.Contains(upperArr[i]));
+            AssertTrue(String.Format(Locale.ROOT, missing, lowerArr[i]), set.Contains(lowerArr[i]));
+        }
+
+        set = new CharArraySet(Arrays.AsList(TEST_STOP_WORDS), false);
+        Collections.AddAll(set, upperArr);
+        for (int i = 0; i < upperArr.Length; i++)
+        {
+            AssertTrue(String.Format(Locale.ROOT, missing, upperArr[i]), set.Contains(upperArr[i]));
+            AssertFalse(String.Format(Locale.ROOT, falsePos, upperArr[i]), set.Contains(lowerArr[i]));
+        }
+    }
+
+    public virtual void TestCopyCharArraySetBWCompat()
+    {
+        CharArraySet setIgnoreCase = new CharArraySet(10, true);
+        CharArraySet setCaseSensitive = new CharArraySet(10, false);
+        IList<string> stopwords = Arrays.AsList(TEST_STOP_WORDS);
+        IList<string> stopwordsUpper = new List();
+        foreach (string @string in stopwords)
+        {
+            stopwordsUpper.Add(@string.ToUpperCase(Locale.ROOT));
+        }
+
+        setIgnoreCase.AddAll(Arrays.AsList(TEST_STOP_WORDS));
+        setIgnoreCase.Add(1);
+        setCaseSensitive.AddAll(Arrays.AsList(TEST_STOP_WORDS));
+        setCaseSensitive.Add(1);
+        CharArraySet copy = CharArraySet.Copy(setIgnoreCase);
+        CharArraySet copyCaseSens = CharArraySet.Copy(setCaseSensitive);
+        AssertEquals(setIgnoreCase.Count, copy.Count);
+        AssertEquals(setCaseSensitive.Count, copy.Count);
+        AssertTrue(copy.ContainsAll(stopwords));
+        AssertTrue(copy.ContainsAll(stopwordsUpper));
+        AssertTrue(copyCaseSens.ContainsAll(stopwords));
+        foreach (string @string in stopwordsUpper)
+        {
+            AssertFalse(copyCaseSens.Contains(@string));
+        }
+
+        // test adding terms to the copy
+        IList<string> newWords = new List();
+        foreach (string @string in stopwords)
+        {
+            newWords.Add(@string + "_1");
+        }
+
+        copy.AddAll(newWords);
+        AssertTrue(copy.ContainsAll(stopwords));
+        AssertTrue(copy.ContainsAll(stopwordsUpper));
+        AssertTrue(copy.ContainsAll(newWords));
+        // new added terms are not in the source set
+        foreach (string @string in newWords)
+        {
+            AssertFalse(setIgnoreCase.Contains(@string));
+            AssertFalse(setCaseSensitive.Contains(@string));
+        }
+    }
+
+    /// <summary>
+    /// Test the static #copy() function with a CharArraySet as a source
+    /// </summary>
+    public virtual void TestCopyCharArraySet()
+    {
+        CharArraySet setIgnoreCase = new CharArraySet(10, true);
+        CharArraySet setCaseSensitive = new CharArraySet(10, false);
+        IList<string> stopwords = Arrays.AsList(TEST_STOP_WORDS);
+        IList<string> stopwordsUpper = new List();
+        foreach (string @string in stopwords)
+        {
+            stopwordsUpper.Add(@string.ToUpperCase(Locale.ROOT));
+        }
+
+        setIgnoreCase.AddAll(Arrays.AsList(TEST_STOP_WORDS));
+        setIgnoreCase.Add(1);
+        setCaseSensitive.AddAll(Arrays.AsList(TEST_STOP_WORDS));
+        setCaseSensitive.Add(1);
+        CharArraySet copy = CharArraySet.Copy(setIgnoreCase);
+        CharArraySet copyCaseSens = CharArraySet.Copy(setCaseSensitive);
+        AssertEquals(setIgnoreCase.Count, copy.Count);
+        AssertEquals(setCaseSensitive.Count, copy.Count);
+        AssertTrue(copy.ContainsAll(stopwords));
+        AssertTrue(copy.ContainsAll(stopwordsUpper));
+        AssertTrue(copyCaseSens.ContainsAll(stopwords));
+        foreach (string @string in stopwordsUpper)
+        {
+            AssertFalse(copyCaseSens.Contains(@string));
+        }
+
+        // test adding terms to the copy
+        IList<string> newWords = new List();
+        foreach (string @string in stopwords)
+        {
+            newWords.Add(@string + "_1");
+        }
+
+        copy.AddAll(newWords);
+        AssertTrue(copy.ContainsAll(stopwords));
+        AssertTrue(copy.ContainsAll(stopwordsUpper));
+        AssertTrue(copy.ContainsAll(newWords));
+        // new added terms are not in the source set
+        foreach (string @string in newWords)
+        {
+            AssertFalse(setIgnoreCase.Contains(@string));
+            AssertFalse(setCaseSensitive.Contains(@string));
+        }
+    }
+
+    /// <summary>
+    /// Test the static #copy() function with a JDK {@link Set} as a source
+    /// </summary>
+    public virtual void TestCopyJDKSet()
+    {
+        IList<string> stopwords = Arrays.AsList(TEST_STOP_WORDS);
+        IList<string> stopwordsUpper = new List();
+        foreach (string @string in stopwords)
+        {
+            stopwordsUpper.Add(@string.ToUpperCase(Locale.ROOT));
+        }
+
+        HashSet<string> set = new HashSet(Arrays.AsList(TEST_STOP_WORDS));
+        CharArraySet copy = CharArraySet.Copy(set);
+        AssertEquals(set.Count, copy.Count);
+        AssertEquals(set.Count, copy.Count);
+        AssertTrue(copy.ContainsAll(stopwords));
+        foreach (string @string in stopwordsUpper)
+        {
+            AssertFalse(copy.Contains(@string));
+        }
+
+        IList<string> newWords = new List();
+        foreach (string @string in stopwords)
+        {
+            newWords.Add(@string + "_1");
+        }
+
+        copy.AddAll(newWords);
+        AssertTrue(copy.ContainsAll(stopwords));
+        AssertTrue(copy.ContainsAll(newWords));
+        // new added terms are not in the source set
+        foreach (string @string in newWords)
+        {
+            AssertFalse(set.Contains(@string));
+        }
+    }
+
+    /// <summary>
+    /// Tests a special case of {@link CharArraySet#copy(Set)} where the set to copy is the {@link
+    /// CharArraySet#EMPTY_SET}
+    /// </summary>
+    public virtual void TestCopyEmptySet()
+    {
+        AssertSame(CharArraySet.EMPTY_SET, CharArraySet.Copy(CharArraySet.EMPTY_SET));
+    }
+
+    /// <summary>
+    /// Smoketests the static empty set
+    /// </summary>
+    public virtual void TestEmptySet()
+    {
+        AssertEquals(0, CharArraySet.EMPTY_SET.Count);
+        AssertTrue(CharArraySet.EMPTY_SET.IsEmpty());
+        foreach (string stopword in TEST_STOP_WORDS)
+        {
+            AssertFalse(CharArraySet.EMPTY_SET.Contains(stopword));
+        }
+
+        AssertFalse(CharArraySet.EMPTY_SET.Contains("foo"));
+        AssertFalse(CharArraySet.EMPTY_SET.Contains((object)("foo")));
+        AssertFalse(CharArraySet.EMPTY_SET.Contains("foo".ToCharArray()));
+        AssertFalse(CharArraySet.EMPTY_SET.Contains("foo".ToCharArray(), 0, 3));
+    }
+
+    /// <summary>
+    /// Test for NPE
+    /// </summary>
+    public virtual void TestContainsWithNull()
+    {
+        CharArraySet set = new CharArraySet(1, true);
+        ExpectThrows(typeof(NullReferenceException), (() => set.Contains(null, 0, 10)));
+        ExpectThrows(typeof(NullReferenceException), (() => set.Contains((CharSequence)(null))));
+        ExpectThrows(typeof(NullReferenceException), (() => set.Contains((object)(null))));
+    }
+
+    public virtual void TestToString()
+    {
+        CharArraySet set = CharArraySet.Copy(Collections.Singleton("test"));
+        AssertEquals("[test]", set.ToString());
+        set.Add("test2");
+        AssertTrue(set.ToString().Contains(", "));
+    }
+}

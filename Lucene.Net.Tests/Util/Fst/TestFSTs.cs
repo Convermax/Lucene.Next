@@ -1,0 +1,1694 @@
+using Org.Apache.Lucene.Tests.Util.Fst.FSTTester;
+using Org.Apache.Lucene.Document;
+using Org.Apache.Lucene.Index;
+using Org.Apache.Lucene.Search;
+using Org.Apache.Lucene.Store;
+using Org.Apache.Lucene.Tests.Analysis;
+using Org.Apache.Lucene.Tests.Index;
+using Org.Apache.Lucene.Tests.Store;
+using Org.Apache.Lucene.Tests.Util;
+using static Org.Apache.Lucene.Tests.Util.LuceneTestCase;
+using Org.Apache.Lucene.Tests.Util.Fst;
+using Org.Apache.Lucene.Util;
+using Org.Apache.Lucene.Util.Automaton;
+using Org.Apache.Lucene.Util.Fst.BytesRefFSTEnum;
+using Org.Apache.Lucene.Util.Fst.FST;
+using Org.Apache.Lucene.Util.Fst.PairOutputs;
+using static Org.Apache.Lucene.Util.Fst.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Util.Fst;
+public class TestFSTs : LuceneTestCase
+{
+    private MockDirectoryWrapper dir;
+    public override void SetUp()
+    {
+        base.SetUp();
+        dir = NewMockDirectory();
+    }
+
+    public override void TearDown()
+    {
+        // can be null if we force simpletext (funky, some kind of bug in test runner maybe)
+        if (dir != null)
+        {
+            dir.Dispose();
+        }
+
+        base.TearDown();
+    }
+
+    public virtual void TestBasicFSA()
+    {
+        string[] strings = new string[]
+        {
+            "station",
+            "commotion",
+            "elation",
+            "elastic",
+            "plastic",
+            "stop",
+            "ftop",
+            "ftation",
+            "stat"
+        };
+        string[] strings2 = new string[]
+        {
+            "station",
+            "commotion",
+            "elation",
+            "elastic",
+            "plastic",
+            "stop",
+            "ftop",
+            "ftation"
+        };
+        IntsRef[] terms = new IntsRef[strings.Length];
+        IntsRef[] terms2 = new IntsRef[strings2.Length];
+        for (int inputMode = 0; inputMode < 2; inputMode++)
+        {
+            if (VERBOSE)
+            {
+                Console.WriteLine("TEST: inputMode=" + InputModeToString(inputMode));
+            }
+
+            for (int idx = 0; idx < strings.Length; idx++)
+            {
+                terms[idx] = ToIntsRef(strings[idx], inputMode);
+            }
+
+            for (int idx = 0; idx < strings2.Length; idx++)
+            {
+                terms2[idx] = ToIntsRef(strings2[idx], inputMode);
+            }
+
+            Arrays.Sort(terms2);
+            DoTest(inputMode, terms);
+            // FSA
+            {
+                Outputs<object> outputs = NoOutputs.GetSingleton();
+                object NO_OUTPUT = outputs.GetNoOutput();
+                IList<FSTTester.InputOutput<object>> pairs = new List(terms2.Length);
+                foreach (IntsRef term in terms2)
+                {
+                    pairs.Add(new FSTTester.InputOutput(term, NO_OUTPUT));
+                }
+
+                FSTTester<object> tester = new FSTTester(Random(), dir, inputMode, pairs, outputs);
+                FST<object> fst = tester.DoTest();
+                AssertNotNull(fst);
+                AssertEquals(22, tester.nodeCount);
+                AssertEquals(27, tester.arcCount);
+            }
+
+            // FST ord pos int
+            {
+                PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
+                IList<FSTTester.InputOutput<long>> pairs = new List(terms2.Length);
+                for (int idx = 0; idx < terms2.Length; idx++)
+                {
+                    pairs.Add(new FSTTester.InputOutput(terms2[idx], (long)(idx)));
+                }
+
+                FSTTester<long> tester = new FSTTester(Random(), dir, inputMode, pairs, outputs);
+                FST<long> fst = tester.DoTest();
+                AssertNotNull(fst);
+                AssertEquals(22, tester.nodeCount);
+                AssertEquals(27, tester.arcCount);
+            }
+
+            // FST byte sequence ord
+            {
+                ByteSequenceOutputs outputs = ByteSequenceOutputs.GetSingleton();
+                IList<FSTTester.InputOutput<BytesRef>> pairs = new List(terms2.Length);
+                for (int idx = 0; idx < terms2.Length; idx++)
+                {
+                    BytesRef output = NewBytesRef(Convert.ToString(idx));
+                    pairs.Add(new FSTTester.InputOutput(terms2[idx], output));
+                }
+
+                FSTTester<BytesRef> tester = new FSTTester(Random(), dir, inputMode, pairs, outputs);
+                FST<BytesRef> fst = tester.DoTest();
+                AssertNotNull(fst);
+                AssertEquals(24, tester.nodeCount);
+                AssertEquals(30, tester.arcCount);
+            }
+        }
+    }
+
+    // given set of terms, test the different outputs for them
+    private void DoTest(int inputMode, IntsRef[] terms)
+    {
+        Arrays.Sort(terms);
+        // NoOutputs (simple FSA)
+        {
+            Outputs<object> outputs = NoOutputs.GetSingleton();
+            object NO_OUTPUT = outputs.GetNoOutput();
+            IList<FSTTester.InputOutput<object>> pairs = new List(terms.Length);
+            foreach (IntsRef term in terms)
+            {
+                pairs.Add(new FSTTester.InputOutput(term, NO_OUTPUT));
+            }
+
+            new FSTTester(Random(), dir, inputMode, pairs, outputs).DoTest();
+        }
+
+        // PositiveIntOutput (ord)
+        {
+            PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
+            IList<FSTTester.InputOutput<long>> pairs = new List(terms.Length);
+            for (int idx = 0; idx < terms.Length; idx++)
+            {
+                pairs.Add(new FSTTester.InputOutput(terms[idx], (long)(idx)));
+            }
+
+            new FSTTester(Random(), dir, inputMode, pairs, outputs).DoTest();
+        }
+
+        // PositiveIntOutput (random monotonically increasing positive number)
+        {
+            PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
+            IList<FSTTester.InputOutput<long>> pairs = new List(terms.Length);
+            long lastOutput = 0;
+            foreach (IntsRef term in terms)
+            {
+                long value = lastOutput + TestUtil.NextInt(Random(), 1, 1000);
+                lastOutput = value;
+                pairs.Add(new FSTTester.InputOutput(term, value));
+            }
+
+            new FSTTester(Random(), dir, inputMode, pairs, outputs).DoTest();
+        }
+
+        // PositiveIntOutput (random positive number)
+        {
+            PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
+            IList<FSTTester.InputOutput<long>> pairs = new List(terms.Length);
+            foreach (IntsRef term in terms)
+            {
+                pairs.Add(new FSTTester.InputOutput(term, TestUtil.NextLong(Random(), 0, long.MaxValue)));
+            }
+
+            new FSTTester(Random(), dir, inputMode, pairs, outputs).DoTest();
+        }
+
+        // Pair<ord, (random monotonically increasing positive number>
+        {
+            PositiveIntOutputs o1 = PositiveIntOutputs.GetSingleton();
+            PositiveIntOutputs o2 = PositiveIntOutputs.GetSingleton();
+            PairOutputs<long, long> outputs = new PairOutputs(o1, o2);
+            IList<FSTTester.InputOutput<PairOutputs.Pair<long, long>>> pairs = new List(terms.Length);
+            long lastOutput = 0;
+            for (int idx = 0; idx < terms.Length; idx++)
+            {
+                long value = lastOutput + TestUtil.NextInt(Random(), 1, 1000);
+                lastOutput = value;
+                pairs.Add(new FSTTester.InputOutput(terms[idx], outputs.NewPair((long)(idx), value)));
+            }
+
+            new FSTTester(Random(), dir, inputMode, pairs, outputs).DoTest();
+        }
+
+        // Sequence-of-bytes
+        {
+            ByteSequenceOutputs outputs = ByteSequenceOutputs.GetSingleton();
+            BytesRef NO_OUTPUT = outputs.GetNoOutput();
+            IList<FSTTester.InputOutput<BytesRef>> pairs = new List(terms.Length);
+            for (int idx = 0; idx < terms.Length; idx++)
+            {
+                BytesRef output = Random().NextInt(30) == 17 ? NO_OUTPUT : NewBytesRef(Convert.ToString(idx));
+                pairs.Add(new FSTTester.InputOutput(terms[idx], output));
+            }
+
+            new FSTTester(Random(), dir, inputMode, pairs, outputs).DoTest();
+        }
+
+        // Sequence-of-ints
+        {
+            IntSequenceOutputs outputs = IntSequenceOutputs.GetSingleton();
+            IList<FSTTester.InputOutput<IntsRef>> pairs = new List(terms.Length);
+            for (int idx = 0; idx < terms.Length; idx++)
+            {
+                string s = Convert.ToString(idx);
+                IntsRef output = new IntsRef(s.Length());
+                output.length = s.Length();
+                for (int idx2 = 0; idx2 < output.length; idx2++)
+                {
+                    output.ints[idx2] = s.CharAt(idx2);
+                }
+
+                pairs.Add(new FSTTester.InputOutput(terms[idx], output));
+            }
+
+            new FSTTester(Random(), dir, inputMode, pairs, outputs).DoTest();
+        }
+    }
+
+    public virtual void TestRandomWords()
+    {
+        if (TEST_NIGHTLY)
+        {
+            TestRandomWords(1000, AtLeast(2));
+        }
+        else
+        {
+            TestRandomWords(100, 1);
+        }
+    }
+
+    internal virtual string InputModeToString(int mode)
+    {
+        if (mode == 0)
+        {
+            return "utf8";
+        }
+        else
+        {
+            return "utf32";
+        }
+    }
+
+    private void TestRandomWords(int maxNumWords, int numIter)
+    {
+        Random random = new Random(Random().NextLong());
+        for (int iter = 0; iter < numIter; iter++)
+        {
+            if (VERBOSE)
+            {
+                Console.WriteLine("\nTEST: iter " + iter);
+            }
+
+            for (int inputMode = 0; inputMode < 2; inputMode++)
+            {
+                int numWords = random.NextInt(maxNumWords + 1);
+                HashSet<IntsRef> termsSet = new HashSet();
+                while (termsSet.Count < numWords)
+                {
+                    string term = GetRandomString(random);
+                    termsSet.Add(ToIntsRef(term, inputMode));
+                }
+
+                DoTest(inputMode, termsSet.ToArray(new IntsRef[0]));
+            }
+        }
+    }
+
+    public virtual void TestBigSet()
+    {
+        TestRandomWords(TestUtil.NextInt(Random(), 50000, 60000), 1);
+    }
+
+    // file, up until a doc limit
+    public virtual void TestRealTerms()
+    {
+        LineFileDocs docs = new LineFileDocs(Random());
+        int numDocs = TEST_NIGHTLY ? AtLeast(1000) : AtLeast(50);
+        MockAnalyzer analyzer = new MockAnalyzer(Random());
+        analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
+        Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(-1).SetRAMBufferSizeMB(64);
+        System.IO.DirectoryInfo tempDir = CreateTempDir("fstlines");
+        Org.Apache.Lucene.Store.Directory dir = NewFSDirectory(tempDir);
+        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);
+        Org.Apache.Lucene.Document.Document doc;
+        int docCount = 0;
+        while ((doc = docs.NextDoc()) != null && docCount < numDocs)
+        {
+            writer.AddDocument(doc);
+            docCount++;
+        }
+
+        IndexReader r = DirectoryReader.Open(writer);
+        writer.Dispose();
+        PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
+        FSTCompiler.Builder<long> builder = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, outputs);
+        double suffixRAMLimitMB;
+        if (Random().NextInt(10) == 4)
+        {
+            // no suffix sharing
+            suffixRAMLimitMB = 0;
+        }
+        else if (Random().NextInt(10) == 7)
+        {
+            // share all suffixes (minimal FST)
+            suffixRAMLimitMB = Double.POSITIVE_INFINITY;
+        }
+        else
+        {
+            suffixRAMLimitMB = (Random().NextDouble() + 0.01) * 10;
+        }
+
+        builder.SuffixRAMLimitMB(suffixRAMLimitMB);
+        FSTCompiler<long> fstCompiler = builder.Build();
+        bool storeOrd = Random().NextBoolean();
+        if (VERBOSE)
+        {
+            if (storeOrd)
+            {
+                Console.WriteLine("FST stores ord");
+            }
+            else
+            {
+                Console.WriteLine("FST stores docFreq");
+            }
+        }
+
+        Terms terms = MultiTerms.GetTerms(r, "body");
+        if (terms != null)
+        {
+            IntsRefBuilder scratchIntsRef = new IntsRefBuilder();
+            Org.Apache.Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+            if (VERBOSE)
+            {
+                Console.WriteLine("TEST: got termsEnum=" + termsEnum);
+            }
+
+            BytesRef term;
+            int ord = 0;
+            Org.Apache.Lucene.Util.Automaton.Automaton automaton = Automata.MakeAnyString();
+            Org.Apache.Lucene.Index.TermsEnum termsEnum2 = terms.Intersect(new CompiledAutomaton(automaton, false, false), null);
+            while ((term = termsEnum.Next()) != null)
+            {
+                BytesRef term2 = termsEnum2.Next();
+                AssertNotNull(term2);
+                AssertEquals(term, term2);
+                AssertEquals(termsEnum.DocFreq(), termsEnum2.DocFreq());
+                AssertEquals(termsEnum.TotalTermFreq(), termsEnum2.TotalTermFreq());
+                if (ord == 0)
+                {
+                    try
+                    {
+                        termsEnum.Ord();
+                    }
+                    catch (NotSupportedException uoe)
+                    {
+                        if (VERBOSE)
+                        {
+                            Console.WriteLine("TEST: codec doesn't support ord; FST stores docFreq");
+                        }
+
+                        storeOrd = false;
+                    }
+                }
+
+                int output;
+                if (storeOrd)
+                {
+                    output = ord;
+                }
+                else
+                {
+                    output = termsEnum.DocFreq();
+                }
+
+                fstCompiler.Add(Util.ToIntsRef(term, scratchIntsRef), (long)(output));
+                ord++;
+                if (VERBOSE && ord % 100000 == 0 && LuceneTestCase.TEST_NIGHTLY)
+                {
+                    Console.WriteLine(ord + " terms...");
+                }
+            }
+
+            FST<long> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+            if (VERBOSE)
+            {
+                Console.WriteLine("FST: " + docCount + " docs; " + ord + " terms; " + fstCompiler.GetNodeCount() + " nodes; " + fstCompiler.GetArcCount() + " arcs;" + " " + fst.RamBytesUsed() + " bytes");
+            }
+
+            if (ord > 0)
+            {
+                Random random = new Random(Random().NextLong());
+                // same:
+                BytesRefFSTEnum<long> fstEnum = new BytesRefFSTEnum(fst);
+                int num = AtLeast(1000);
+                for (int iter = 0; iter < num; iter++)
+                {
+                    BytesRef randomTerm = NewBytesRef(GetRandomString(random));
+                    if (VERBOSE)
+                    {
+                        Console.WriteLine("TEST: seek non-exist " + randomTerm.Utf8ToString() + " " + randomTerm);
+                    }
+
+                    TermsEnum.SeekStatus seekResult = termsEnum.SeekCeil(randomTerm);
+                    InputOutput<long> fstSeekResult = fstEnum.SeekCeil(randomTerm);
+                    if (seekResult == TermsEnum.SeekStatus.END)
+                    {
+                        AssertNull("got " + (fstSeekResult == null ? "null" : fstSeekResult.input.Utf8ToString()) + " but expected null", fstSeekResult);
+                    }
+                    else
+                    {
+                        AssertSame(termsEnum, fstEnum, storeOrd);
+                        for (int nextIter = 0; nextIter < 10; nextIter++)
+                        {
+                            if (VERBOSE)
+                            {
+                                Console.WriteLine("TEST: next");
+                                if (storeOrd)
+                                {
+                                    Console.WriteLine("  ord=" + termsEnum.Ord());
+                                }
+                            }
+
+                            if (termsEnum.Next() != null)
+                            {
+                                if (VERBOSE)
+                                {
+                                    Console.WriteLine("  term=" + termsEnum.Term().Utf8ToString());
+                                }
+
+                                AssertNotNull(fstEnum.Next());
+                                AssertSame(termsEnum, fstEnum, storeOrd);
+                            }
+                            else
+                            {
+                                if (VERBOSE)
+                                {
+                                    Console.WriteLine("  end!");
+                                }
+
+                                BytesRefFSTEnum.InputOutput<long> nextResult = fstEnum.Next();
+                                if (nextResult != null)
+                                {
+                                    Console.WriteLine("expected null but got: input=" + nextResult.input.Utf8ToString() + " output=" + outputs.OutputToString(nextResult.output));
+                                    Fail();
+                                }
+
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        r.Dispose();
+        dir.Dispose();
+    }
+
+    private void AssertSame(Org.Apache.Lucene.Index.TermsEnum termsEnum, BytesRefFSTEnum<object> fstEnum, bool storeOrd)
+    {
+        if (termsEnum.Term() == null)
+        {
+            AssertNull(fstEnum.Current());
+        }
+        else
+        {
+            AssertNotNull(fstEnum.Current());
+            AssertEquals(termsEnum.Term().Utf8ToString() + " != " + fstEnum.Current().input.Utf8ToString(), termsEnum.Term(), fstEnum.Current().input);
+            if (storeOrd)
+            {
+                // fst stored the ord
+                AssertEquals("term=" + termsEnum.Term().Utf8ToString() + " " + termsEnum.Term(), termsEnum.Ord(), ((long)(fstEnum.Current().output)).LongValue());
+            }
+            else
+            {
+                // fst stored the docFreq
+                AssertEquals("term=" + termsEnum.Term().Utf8ToString() + " " + termsEnum.Term(), termsEnum.DocFreq(), (int)((((long)(fstEnum.Current().output)).LongValue())));
+            }
+        }
+    }
+
+    private abstract class VisitTerms<T>
+    {
+        private readonly System.IO.DirectoryInfo dirOut;
+        private readonly System.IO.DirectoryInfo wordsFileIn;
+        private readonly int inputMode;
+        private readonly Outputs<T> outputs;
+        private readonly FSTCompiler<T> fstCompiler;
+        public VisitTerms(System.IO.DirectoryInfo dirOut, System.IO.DirectoryInfo wordsFileIn, int inputMode, Outputs<T> outputs, bool noArcArrays)
+        {
+            this.dirOut = dirOut;
+            this.wordsFileIn = wordsFileIn;
+            this.inputMode = inputMode;
+            this.outputs = outputs;
+            fstCompiler = new FSTCompiler.Builder(inputMode == 0 ? FST.INPUT_TYPE.BYTE1 : FST.INPUT_TYPE.BYTE4, outputs).AllowFixedLengthArcs(!noArcArrays).Build();
+        }
+
+        protected abstract T GetOutput(IntsRef input, int ord);
+        public virtual void Run(int limit, bool verify)
+        {
+            System.IO.StreamReader @is = Files.NewBufferedReader(wordsFileIn, StandardCharsets.UTF_8);
+            try
+            {
+                IntsRefBuilder intsRefBuilder = new IntsRefBuilder();
+                long tStart = System.NanoTime();
+                int ord = 0;
+                while (true)
+                {
+                    string w = @is.ReadLine();
+                    if (w == null)
+                    {
+                        break;
+                    }
+
+                    ToIntsRef(w, inputMode, intsRefBuilder);
+                    fstCompiler.Add(intsRefBuilder.Get(), GetOutput(intsRefBuilder.Get(), ord));
+                    ord++;
+                    if (ord % 500000 == 0)
+                    {
+                        System.@out.Printf(Locale.ROOT, "%6.2fs: %9d...", (System.NanoTime() - tStart) / (double)(TimeUnit.SECONDS.ToNanos(1)), ord);
+                    }
+
+                    if (ord >= limit)
+                    {
+                        break;
+                    }
+                }
+
+                long tMid = System.NanoTime();
+                Console.WriteLine(((tMid - tStart) / (double)(TimeUnit.SECONDS.ToNanos(1))) + " sec to add all terms");
+                FST<T> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+                long tEnd = System.NanoTime();
+                Console.WriteLine(((tEnd - tMid) / (double)(TimeUnit.SECONDS.ToNanos(1))) + " sec to finish/pack");
+                if (dirOut == null)
+                {
+                    return;
+                }
+
+                Console.WriteLine(ord + " terms; " + fstCompiler.GetNodeCount() + " nodes; " + fstCompiler.GetArcCount() + " arcs; tot size " + fst.RamBytesUsed());
+                if (fstCompiler.GetNodeCount() < 100)
+                {
+                    Writer w = Files.NewBufferedWriter(Paths["out.dot"], StandardCharsets.UTF_8);
+                    Util.ToDot(fst, w, false, false);
+                    w.Dispose();
+                    Console.WriteLine("Wrote FST to out.dot");
+                }
+
+                Org.Apache.Lucene.Store.Directory dir = FSDirectory.Open(dirOut);
+                Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput("fst.bin", IOContext.DEFAULT);
+                fst.Save(@out, @out);
+                @out.Dispose();
+                Console.WriteLine("Saved FST to fst.bin.");
+                if (!verify)
+                {
+                    return;
+                }
+
+                Console.WriteLine("\nNow verify...");
+                @is.Dispose();
+                @is = Files.NewBufferedReader(wordsFileIn, StandardCharsets.UTF_8);
+                ord = 0;
+                tStart = System.NanoTime();
+                while (true)
+                {
+                    string w = @is.ReadLine();
+                    if (w == null)
+                    {
+                        break;
+                    }
+
+                    ToIntsRef(w, inputMode, intsRefBuilder);
+                    T expected = GetOutput(intsRefBuilder.Get(), ord);
+                    T actual = Util.Get(fst, intsRefBuilder.Get());
+                    if (actual == null)
+                    {
+                        throw new Exception("unexpected null output on input=" + w);
+                    }
+
+                    if (!actual.Equals(expected))
+                    {
+                        throw new Exception("wrong output (got " + outputs.OutputToString(actual) + " but expected " + outputs.OutputToString(expected) + ") on input=" + w);
+                    }
+
+                    ord++;
+                    if (ord % 500000 == 0)
+                    {
+                        Console.WriteLine((System.NanoTime() - tStart) / (double)(TimeUnit.SECONDS.ToNanos(1)) + "sec: " + ord + "...");
+                    }
+
+                    if (ord >= limit)
+                    {
+                        break;
+                    }
+                }
+
+                double totSec = (System.NanoTime() - tStart) / (double)(TimeUnit.SECONDS.ToNanos(1));
+                Console.WriteLine("Verify took " + totSec + " sec + (" + (int)(((totSec * 1000000000 / ord))) + " nsec per lookup)");
+            }
+            finally
+            {
+                @is.Dispose();
+            }
+        }
+    }
+
+    // ../build/codecs/classes/java:../test-framework/lib/randomizedtesting-runner-*.jar:../build/core/classes/test:../build/core/classes/test-framework:../build/core/classes/java:../build/test-framework/classes/java:../test-framework/lib/junit-4.10.jar org.apache.lucene.util.fst.TestFSTs /xold/tmp/allTerms3.txt out
+    public static void Main(string[] args)
+    {
+        int limit = int.MaxValue;
+        // utf8
+        int inputMode = 0;
+        bool storeOrds = false;
+        bool storeDocFreqs = false;
+        bool verify = true;
+        bool noArcArrays = false;
+        System.IO.DirectoryInfo wordsFileIn = null;
+        System.IO.DirectoryInfo dirOut = null;
+        int idx = 0;
+        while (idx < args.Length)
+        {
+            if (args[idx].Equals("-limit"))
+            {
+                limit = int.Parse(args[1 + idx]);
+                idx++;
+            }
+            else if (args[idx].Equals("-utf8"))
+            {
+                inputMode = 0;
+            }
+            else if (args[idx].Equals("-utf32"))
+            {
+                inputMode = 1;
+            }
+            else if (args[idx].Equals("-docFreq"))
+            {
+                storeDocFreqs = true;
+            }
+            else if (args[idx].Equals("-noArcArrays"))
+            {
+                noArcArrays = true;
+            }
+            else if (args[idx].Equals("-ords"))
+            {
+                storeOrds = true;
+            }
+            else if (args[idx].Equals("-noverify"))
+            {
+                verify = false;
+            }
+            else if (args[idx].StartsWith("-"))
+            {
+                System.err.Println("Unrecognized option: " + args[idx]);
+                System.Exit(-1);
+            }
+            else
+            {
+                if (wordsFileIn == null)
+                {
+                    wordsFileIn = Paths[args[idx]];
+                }
+                else if (dirOut == null)
+                {
+                    dirOut = Paths[args[idx]];
+                }
+                else
+                {
+                    System.err.Println("Too many arguments, expected: input [output]");
+                    System.Exit(-1);
+                }
+            }
+
+            idx++;
+        }
+
+        if (wordsFileIn == null)
+        {
+            System.err.Println("No input file.");
+            System.Exit(-1);
+        }
+
+        if (storeOrds && storeDocFreqs)
+        {
+            // Store both ord & docFreq:
+            PositiveIntOutputs o1 = PositiveIntOutputs.GetSingleton();
+            PositiveIntOutputs o2 = PositiveIntOutputs.GetSingleton();
+            PairOutputs<long, long> outputs = new PairOutputs(o1, o2);
+            new AnonymousVisitTerms(dirOut, wordsFileIn, inputMode, outputs, noArcArrays).Run(limit, verify);
+        }
+        else if (storeOrds)
+        {
+            // Store only ords
+            PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
+            new AnonymousVisitTerms1(dirOut, wordsFileIn, inputMode, outputs, noArcArrays).Run(limit, verify);
+        }
+        else if (storeDocFreqs)
+        {
+            // Store only docFreq
+            PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
+            new AnonymousVisitTerms2(dirOut, wordsFileIn, inputMode, outputs, noArcArrays).Run(limit, verify);
+        }
+        else
+        {
+            // Store nothing
+            NoOutputs outputs = NoOutputs.GetSingleton();
+            object NO_OUTPUT = outputs.GetNoOutput();
+            new AnonymousVisitTerms3(dirOut, wordsFileIn, inputMode, outputs, noArcArrays, NO_OUTPUT).Run(limit, verify);
+        }
+    }
+
+    private sealed class AnonymousVisitTerms : VisitTerms<PairOutputs.Pair<long, long>>
+    {
+        internal Random rand;
+        public override PairOutputs.Pair<long, long> GetOutput(IntsRef input, int ord)
+        {
+            if (ord == 0)
+            {
+                rand = new Random(17);
+            }
+
+            return outputs.NewPair((long)(ord), (long)(TestUtil.NextInt(rand, 1, 5000)));
+        }
+    }
+
+    private sealed class AnonymousVisitTerms1 : VisitTerms<long>
+    {
+        public override long GetOutput(IntsRef input, int ord)
+        {
+            return (long)(ord);
+        }
+    }
+
+    private sealed class AnonymousVisitTerms2 : VisitTerms<long>
+    {
+        internal Random rand;
+        public override long GetOutput(IntsRef input, int ord)
+        {
+            if (ord == 0)
+            {
+                rand = new Random(17);
+            }
+
+            return (long)(TestUtil.NextInt(rand, 1, 5000));
+        }
+    }
+
+    private sealed class AnonymousVisitTerms3 : VisitTerms<object>
+    {
+        public override object GetOutput(IntsRef input, int ord)
+        {
+            return NO_OUTPUT;
+        }
+
+        private readonly System.IO.DirectoryInfo dirOut;
+        private readonly System.IO.DirectoryInfo wordsFileIn;
+        private readonly int inputMode;
+        private readonly Org.Apache.Lucene.Util.Fst.Outputs<object> outputs;
+        private readonly bool noArcArrays;
+        private readonly object NO_OUTPUT;
+        public AnonymousVisitTerms3(System.IO.DirectoryInfo dirOut, System.IO.DirectoryInfo wordsFileIn, int inputMode, Org.Apache.Lucene.Util.Fst.Outputs<object> outputs, bool noArcArrays, object NO_OUTPUT) : base(dirOut, wordsFileIn, inputMode, outputs, noArcArrays)
+        {
+            this.dirOut = dirOut;
+            this.wordsFileIn = wordsFileIn;
+            this.inputMode = inputMode;
+            this.outputs = outputs;
+            this.noArcArrays = noArcArrays;
+            this.NO_OUTPUT = NO_OUTPUT;
+        }
+    }
+
+    public virtual void TestSingleString()
+    {
+        Outputs<object> outputs = NoOutputs.GetSingleton();
+        FSTCompiler<object> fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, outputs).Build();
+        fstCompiler.Add(Util.ToIntsRef(NewBytesRef("foobar"), new IntsRefBuilder()), outputs.GetNoOutput());
+        BytesRefFSTEnum<object> fstEnum = new BytesRefFSTEnum(FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader()));
+        AssertNull(fstEnum.SeekFloor(NewBytesRef("foo")));
+        AssertNull(fstEnum.SeekCeil(NewBytesRef("foobaz")));
+    }
+
+    public virtual void TestDuplicateFSAString()
+    {
+        string str = "foobar";
+        Outputs<object> outputs = NoOutputs.GetSingleton();
+        FSTCompiler<object> fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, outputs).Build();
+        IntsRefBuilder ints = new IntsRefBuilder();
+        for (int i = 0; i < 10; i++)
+        {
+            fstCompiler.Add(Util.ToIntsRef(NewBytesRef(str), ints), outputs.GetNoOutput());
+        }
+
+        FST<object> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+        // count the input paths
+        int count = 0;
+        BytesRefFSTEnum<object> fstEnum = new BytesRefFSTEnum(fst);
+        while (fstEnum.Next() != null)
+        {
+            count++;
+        }
+
+        AssertEquals(1, count);
+        AssertNotNull(Util.Get(fst, NewBytesRef(str)));
+        AssertNull(Util.Get(fst, NewBytesRef("foobaz")));
+    }
+
+    public virtual void TestSimple()
+    {
+        // final size:
+        PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
+        // Build an FST mapping BytesRef -> Long
+        FSTCompiler<long> fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, outputs).Build();
+        BytesRef a = NewBytesRef("a");
+        BytesRef b = NewBytesRef("b");
+        BytesRef c = NewBytesRef("c");
+        fstCompiler.Add(Util.ToIntsRef(a, new IntsRefBuilder()), 17);
+        fstCompiler.Add(Util.ToIntsRef(b, new IntsRefBuilder()), 42);
+        fstCompiler.Add(Util.ToIntsRef(c, new IntsRefBuilder()), 13824324872317238);
+        FST<long> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+        AssertEquals(13824324872317238, (long)(Util.Get(fst, c)));
+        AssertEquals(42, (long)(Util.Get(fst, b)));
+        AssertEquals(17, (long)(Util.Get(fst, a)));
+        BytesRefFSTEnum<long> fstEnum = new BytesRefFSTEnum(fst);
+        BytesRefFSTEnum.InputOutput<long> seekResult;
+        seekResult = fstEnum.SeekFloor(a);
+        AssertNotNull(seekResult);
+        AssertEquals(17, (long)(seekResult.output));
+        // goes to a
+        seekResult = fstEnum.SeekFloor(NewBytesRef("aa"));
+        AssertNotNull(seekResult);
+        AssertEquals(17, (long)(seekResult.output));
+        // goes to b
+        seekResult = fstEnum.SeekCeil(NewBytesRef("aa"));
+        AssertNotNull(seekResult);
+        AssertEquals(b, seekResult.input);
+        AssertEquals(42, (long)(seekResult.output));
+    }
+
+    public virtual void TestPrimaryKeys()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        for (int cycle = 0; cycle < 2; cycle++)
+        {
+            if (VERBOSE)
+            {
+                Console.WriteLine("TEST: cycle=" + cycle);
+            }
+
+            RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(IndexWriterConfig.OpenMode.CREATE));
+            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Org.Apache.Lucene.Document.Field idField = NewStringField("id", "", Field.Store.NO);
+            doc.Add(idField);
+            int NUM_IDS = AtLeast(200);
+            // final int NUM_IDS = (int) (377 * (1.0+random.nextDouble()));
+            if (VERBOSE)
+            {
+                Console.WriteLine("TEST: NUM_IDS=" + NUM_IDS);
+            }
+
+            HashSet<string> allIDs = new HashSet();
+            for (int id = 0; id < NUM_IDS; id++)
+            {
+                string idString;
+                if (cycle == 0)
+                {
+                    // PKs are assigned sequentially
+                    idString = String.Format(Locale.ROOT, "%07d", id);
+                }
+                else
+                {
+                    while (true)
+                    {
+                        string s = Convert.ToString(Random().NextLong());
+                        if (!allIDs.Contains(s))
+                        {
+                            idString = s;
+                            break;
+                        }
+                    }
+                }
+
+                allIDs.Add(idString);
+                idField.SetStringValue(idString);
+                w.AddDocument(doc);
+            }
+
+            // turn writer into reader:
+            IndexReader r = w.GetReader();
+            IndexSearcher s = NewSearcher(r);
+            w.Dispose();
+            IList<string> allIDsList = new List(allIDs);
+            IList<string> sortedAllIDsList = new List(allIDsList);
+            Collections.Sort(sortedAllIDsList);
+            // Sprinkle in some non-existent PKs:
+            HashSet<string> outOfBounds = new HashSet();
+            for (int idx = 0; idx < NUM_IDS / 10; idx++)
+            {
+                string idString;
+                if (cycle == 0)
+                {
+                    idString = String.Format(Locale.ROOT, "%07d", (NUM_IDS + idx));
+                }
+                else
+                {
+                    do
+                    {
+                        idString = Convert.ToString(Random().NextLong());
+                    }
+                    while (allIDs.Contains(idString));
+                }
+
+                outOfBounds.Add(idString);
+                allIDsList.Add(idString);
+            }
+
+            // Verify w/ TermQuery
+            for (int iter = 0; iter < 2 * NUM_IDS; iter++)
+            {
+                string id = allIDsList[Random().NextInt(allIDsList.Count)];
+                bool exists = !outOfBounds.Contains(id);
+                if (VERBOSE)
+                {
+                    Console.WriteLine("TEST: TermQuery " + (exists ? "" : "non-exist ") + " id=" + id);
+                }
+
+                AssertEquals((exists ? "" : "non-exist ") + "id=" + id, exists ? 1 : 0, s.Count(new TermQuery(new Term("id", id))));
+            }
+
+            // Verify w/ MultiTermsEnum
+            Org.Apache.Lucene.Index.TermsEnum termsEnum = MultiTerms.GetTerms(r, "id").GetEnumerator();
+            for (int iter = 0; iter < 2 * NUM_IDS; iter++)
+            {
+                string id;
+                string nextID;
+                bool exists;
+                if (Random().NextBoolean())
+                {
+                    id = allIDsList[Random().NextInt(allIDsList.Count)];
+                    exists = !outOfBounds.Contains(id);
+                    nextID = null;
+                    if (VERBOSE)
+                    {
+                        Console.WriteLine("TEST: exactOnly " + (exists ? "" : "non-exist ") + "id=" + id);
+                    }
+                }
+                else
+                {
+                    // Pick ID between two IDs:
+                    exists = false;
+                    int idv = Random().NextInt(NUM_IDS - 1);
+                    if (cycle == 0)
+                    {
+                        id = String.Format(Locale.ROOT, "%07da", idv);
+                        nextID = String.Format(Locale.ROOT, "%07d", idv + 1);
+                    }
+                    else
+                    {
+                        id = sortedAllIDsList[idv] + "a";
+                        nextID = sortedAllIDsList[idv + 1];
+                    }
+
+                    if (VERBOSE)
+                    {
+                        Console.WriteLine("TEST: not exactOnly id=" + id + " nextID=" + nextID);
+                    }
+                }
+
+                TermsEnum.SeekStatus status;
+                if (nextID == null)
+                {
+                    if (termsEnum.SeekExact(NewBytesRef(id)))
+                    {
+                        status = TermsEnum.SeekStatus.FOUND;
+                    }
+                    else
+                    {
+                        status = TermsEnum.SeekStatus.NOT_FOUND;
+                    }
+                }
+                else
+                {
+                    status = termsEnum.SeekCeil(NewBytesRef(id));
+                }
+
+                if (nextID != null)
+                {
+                    AssertEquals(TermsEnum.SeekStatus.NOT_FOUND, status);
+                    AssertEquals("expected=" + nextID + " actual=" + termsEnum.Term().Utf8ToString(), NewBytesRef(nextID), termsEnum.Term());
+                }
+                else if (!exists)
+                {
+                    AssertEquals(TermsEnum.SeekStatus.NOT_FOUND, status);
+                }
+                else
+                {
+                    AssertEquals(TermsEnum.SeekStatus.FOUND, status);
+                }
+            }
+
+            r.Dispose();
+        }
+
+        dir.Dispose();
+    }
+
+    public virtual void TestRandomTermLookup()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(IndexWriterConfig.OpenMode.CREATE));
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Org.Apache.Lucene.Document.Field f = NewStringField("field", "", Field.Store.NO);
+        doc.Add(f);
+        int NUM_TERMS = (int)((1000 * RANDOM_MULTIPLIER * (1 + Random().NextDouble())));
+        if (VERBOSE)
+        {
+            Console.WriteLine("TEST: NUM_TERMS=" + NUM_TERMS);
+        }
+
+        HashSet<string> allTerms = new HashSet();
+        while (allTerms.Count < NUM_TERMS)
+        {
+            allTerms.Add(SimpleRandomString(Random()));
+        }
+
+        foreach (string term in allTerms)
+        {
+            f.SetStringValue(term);
+            w.AddDocument(doc);
+        }
+
+        // turn writer into reader:
+        if (VERBOSE)
+        {
+            Console.WriteLine("TEST: get reader");
+        }
+
+        IndexReader r = w.GetReader();
+        if (VERBOSE)
+        {
+            Console.WriteLine("TEST: got reader=" + r);
+        }
+
+        IndexSearcher s = NewSearcher(r);
+        w.Dispose();
+        IList<string> allTermsList = new List(allTerms);
+        Collections.Shuffle(allTermsList, Random());
+        // verify exact lookup
+        foreach (string term in allTermsList)
+        {
+            if (VERBOSE)
+            {
+                Console.WriteLine("TEST: term=" + term);
+            }
+
+            AssertEquals("term=" + term, 1, s.Count(new TermQuery(new Term("field", term))));
+        }
+
+        r.Dispose();
+        dir.Dispose();
+    }
+
+    /// <summary>
+    /// Test state expansion (array format) on close-to-root states. Creates synthetic input that has
+    /// one expanded state on each level.
+    /// </summary>
+    /// <remarks>@see<a href="https://issues.apache.org/jira/browse/LUCENE-2933">LUCENE-2933</a></remarks>
+    public virtual void TestExpandedCloseToRoot()
+    {
+        // Sanity check.
+        AssertTrue(FSTCompiler.FIXED_LENGTH_ARC_SHALLOW_NUM_ARCS < FSTCompiler.FIXED_LENGTH_ARC_DEEP_NUM_ARCS);
+        AssertTrue(FSTCompiler.FIXED_LENGTH_ARC_SHALLOW_DEPTH >= 0);
+        SyntheticData s = new SyntheticData();
+        List<string> @out = new List();
+        StringBuilder b = new StringBuilder();
+        s.Generate(@out, b, 'a', 'i', 10);
+        string[] input = @out.ToArray(new string[0]);
+        Arrays.Sort(input);
+        FST<object> fst = s.Compile(input);
+        FST.Arc<object> arc = fst.GetFirstArc(new FST.Arc());
+        s.VerifyStateAndBelow(fst, arc, 1);
+    }
+
+    public virtual void TestFinalOutputOnEndState()
+    {
+        PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
+        FSTCompiler<long> fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE4, outputs).Build();
+        fstCompiler.Add(Util.ToUTF32("slat", new IntsRefBuilder()), 10);
+        fstCompiler.Add(Util.ToUTF32("st", new IntsRefBuilder()), 17);
+        FST<long> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+        // Writer w = new OutputStreamWriter(new FileOutputStream("/x/tmp3/out.dot"));
+        System.IO.StringWriter w = new System.IO.StringWriter();
+        Util.ToDot(fst, w, false, false);
+        w.Dispose();
+        Console.WriteLine(w.ToString());
+        AssertTrue(w.ToString().Contains("label=\"t/[7]\""));
+    }
+
+    public virtual void TestInternalFinalState()
+    {
+        PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
+        FSTCompiler<long> fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, outputs).Build();
+        fstCompiler.Add(Util.ToIntsRef(NewBytesRef("stat"), new IntsRefBuilder()), outputs.GetNoOutput());
+        fstCompiler.Add(Util.ToIntsRef(NewBytesRef("station"), new IntsRefBuilder()), outputs.GetNoOutput());
+        FST<long> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+        System.IO.StringWriter w = new System.IO.StringWriter();
+        // Writer w = new OutputStreamWriter(new FileOutputStream("/x/tmp/out.dot"));
+        Util.ToDot(fst, w, false, false);
+        w.Dispose();
+        // check for accept state at label t
+        AssertTrue(w.ToString().Contains("[label=\"t\" style=\"bold\""));
+        // check for accept state at label n
+        AssertTrue(w.ToString().Contains("[label=\"n\" style=\"bold\""));
+    }
+
+    // Make sure the FST can be saved and loaded with different DataOutput for metadata
+    public virtual void TestSaveDifferentMetaOut()
+    {
+        PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
+        FSTCompiler<long> fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, outputs).Build();
+        // first build the FST from scratch
+        IntsRefBuilder scratch = new IntsRefBuilder();
+        fstCompiler.Add(Util.ToIntsRef(NewBytesRef("aab"), scratch), 22);
+        fstCompiler.Add(Util.ToIntsRef(NewBytesRef("aac"), scratch), 7);
+        fstCompiler.Add(Util.ToIntsRef(NewBytesRef("ax"), scratch), 17);
+        FST<long> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+        // DataOutput for meta or not
+        System.IO.MemoryStream outOS = new System.IO.MemoryStream();
+        OutputStreamDataOutput @out = new OutputStreamDataOutput(outOS);
+        fst.Save(@out, @out);
+        // load the FST, which will force it to use FSTStore instead of BytesStore
+        ByteArrayDataInput @in = new ByteArrayDataInput(outOS.ToByteArray());
+        FST<long> loadedFST = new FST(FST.ReadMetadata(@in, outputs), @in);
+        // now save the FST again, this time to different DataOutput for meta
+        System.IO.MemoryStream metdataOS = new System.IO.MemoryStream();
+        OutputStreamDataOutput metaOut = new OutputStreamDataOutput(metdataOS);
+        System.IO.MemoryStream dataOS = new System.IO.MemoryStream();
+        OutputStreamDataOutput dataOut = new OutputStreamDataOutput(dataOS);
+        loadedFST.Save(metaOut, dataOut);
+        // finally load it again
+        ByteArrayDataInput metaIn = new ByteArrayDataInput(metdataOS.ToByteArray());
+        ByteArrayDataInput dataIn = new ByteArrayDataInput(dataOS.ToByteArray());
+        loadedFST = new FST(FST.ReadMetadata(metaIn, outputs), dataIn);
+        AssertEquals(22, Util.Get(loadedFST, Util.ToIntsRef(NewBytesRef("aab"), scratch)).LongValue());
+        AssertEquals(7, Util.Get(loadedFST, Util.ToIntsRef(NewBytesRef("aac"), scratch)).LongValue());
+        AssertEquals(17, Util.Get(loadedFST, Util.ToIntsRef(NewBytesRef("ax"), scratch)).LongValue());
+    }
+
+    // non-final end nodes
+    public virtual void TestNonFinalStopNode()
+    {
+        PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
+        long nothing = outputs.GetNoOutput();
+        FSTCompiler<long> fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, outputs).Build();
+        FSTCompiler.UnCompiledNode<long> rootNode = new FSTCompiler.UnCompiledNode(fstCompiler, 0);
+        // Add final stop node
+        {
+            FSTCompiler.UnCompiledNode<long> node = new FSTCompiler.UnCompiledNode(fstCompiler, 0);
+            node.isFinal = true;
+            rootNode.AddArc('a', node);
+            FSTCompiler.CompiledNode frozen = new FSTCompiler.CompiledNode();
+            frozen.node = fstCompiler.AddNode(node);
+            rootNode.arcs[0].nextFinalOutput = 17;
+            rootNode.arcs[0].isFinal = true;
+            rootNode.arcs[0].output = nothing;
+            rootNode.arcs[0].target = frozen;
+        }
+
+        // Add non-final stop node
+        {
+            FSTCompiler.UnCompiledNode<long> node = new FSTCompiler.UnCompiledNode(fstCompiler, 0);
+            rootNode.AddArc('b', node);
+            FSTCompiler.CompiledNode frozen = new FSTCompiler.CompiledNode();
+            frozen.node = fstCompiler.AddNode(node);
+            rootNode.arcs[1].nextFinalOutput = nothing;
+            rootNode.arcs[1].output = 42;
+            rootNode.arcs[1].target = frozen;
+        }
+
+        fstCompiler.Finish(fstCompiler.AddNode(rootNode));
+        FST<long> fst = new FST(fstCompiler.fst.metadata, fstCompiler.GetFSTReader());
+        System.IO.StringWriter w = new System.IO.StringWriter();
+        // Writer w = new OutputStreamWriter(new FileOutputStream("/x/tmp3/out.dot"));
+        Util.ToDot(fst, w, false, false);
+        w.Dispose();
+        CheckStopNodes(fst, outputs);
+        // Make sure it still works after save/load:
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput("fst", IOContext.DEFAULT);
+        fst.Save(@out, @out);
+        @out.Dispose();
+        IndexInput @in = dir.OpenInput("fst", IOContext.DEFAULT);
+        FST<long> fst2 = new FST(FST.ReadMetadata(@in, outputs), @in);
+        CheckStopNodes(fst2, outputs);
+        @in.Dispose();
+        dir.Dispose();
+    }
+
+    private void CheckStopNodes(FST<long> fst, PositiveIntOutputs outputs)
+    {
+        long nothing = outputs.GetNoOutput();
+        FST.Arc<long> startArc = fst.GetFirstArc(new FST.Arc());
+        AssertEquals(nothing, startArc.Output());
+        AssertEquals(nothing, startArc.NextFinalOutput());
+        FST.Arc<long> arc = fst.ReadFirstTargetArc(startArc, new FST.Arc(), fst.GetBytesReader());
+        AssertEquals('a', arc.Label());
+        AssertEquals(17, arc.NextFinalOutput().LongValue());
+        AssertTrue(arc.IsFinal());
+        arc = fst.ReadNextArc(arc, fst.GetBytesReader());
+        AssertEquals('b', arc.Label());
+        AssertFalse(arc.IsFinal());
+        AssertEquals(42, arc.Output().LongValue());
+    }
+
+    internal static readonly IComparer<long> minLongComparator = Comparator.NaturalOrder();
+    public virtual void TestShortestPaths()
+    {
+        PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
+        FSTCompiler<long> fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, outputs).Build();
+        IntsRefBuilder scratch = new IntsRefBuilder();
+        fstCompiler.Add(Util.ToIntsRef(NewBytesRef("aab"), scratch), 22);
+        fstCompiler.Add(Util.ToIntsRef(NewBytesRef("aac"), scratch), 7);
+        fstCompiler.Add(Util.ToIntsRef(NewBytesRef("ax"), scratch), 17);
+        FST<long> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+        Util.TopResults<long> res = Util.ShortestPaths(fst, fst.GetFirstArc(new FST.Arc()), outputs.GetNoOutput(), minLongComparator, 3, true);
+        AssertTrue(res.isComplete);
+        AssertEquals(3, res.topN.Count);
+        AssertEquals(Util.ToIntsRef(NewBytesRef("aac"), scratch), res.topN[0].input);
+        AssertEquals(7, res.topN[0].output.LongValue());
+        AssertEquals(Util.ToIntsRef(NewBytesRef("ax"), scratch), res.topN[1].input);
+        AssertEquals(17, res.topN[1].output.LongValue());
+        AssertEquals(Util.ToIntsRef(NewBytesRef("aab"), scratch), res.topN[2].input);
+        AssertEquals(22, res.topN[2].output.LongValue());
+    }
+
+    public virtual void TestRejectNoLimits()
+    {
+        PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
+        FSTCompiler<long> fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, outputs).Build();
+        IntsRefBuilder scratch = new IntsRefBuilder();
+        fstCompiler.Add(Util.ToIntsRef(NewBytesRef("aab"), scratch), 22);
+        fstCompiler.Add(Util.ToIntsRef(NewBytesRef("aac"), scratch), 7);
+        fstCompiler.Add(Util.ToIntsRef(NewBytesRef("adcd"), scratch), 17);
+        fstCompiler.Add(Util.ToIntsRef(NewBytesRef("adcde"), scratch), 17);
+        fstCompiler.Add(Util.ToIntsRef(NewBytesRef("ax"), scratch), 17);
+        FST<long> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+        AtomicInt32 rejectCount = new AtomicInt32();
+        Util.TopNSearcher<long> searcher = new AnonymousTopNSearcher(fst, 2, 6, minLongComparator, rejectCount);
+        searcher.AddStartPaths(fst.GetFirstArc(new FST.Arc()), outputs.GetNoOutput(), true, new IntsRefBuilder());
+        Util.TopResults<long> res = searcher.Search();
+        AssertEquals(rejectCount.Get(), 4);
+        // rejected(4) + topN(2) <= maxQueueSize(6)
+        AssertTrue(res.isComplete);
+        AssertEquals(1, res.topN.Count);
+        AssertEquals(Util.ToIntsRef(NewBytesRef("aac"), scratch), res.topN[0].input);
+        AssertEquals(7, res.topN[0].output.LongValue());
+        rejectCount.Set(0);
+        searcher = new AnonymousTopNSearcher1(fst, 2, 5, minLongComparator, rejectCount);
+        searcher.AddStartPaths(fst.GetFirstArc(new FST.Arc()), outputs.GetNoOutput(), true, new IntsRefBuilder());
+        res = searcher.Search();
+        AssertEquals(rejectCount.Get(), 4);
+        // rejected(4) + topN(2) > maxQueueSize(5)
+        AssertFalse(res.isComplete);
+    }
+
+    private sealed class AnonymousTopNSearcher : Util.TopNSearcher
+    {
+        protected bool AcceptResult(IntsRef input, long output)
+        {
+            bool accept = output.IntValue() == 7;
+            if (!accept)
+            {
+                rejectCount.IncrementAndGet();
+            }
+
+            return accept;
+        }
+
+        private readonly object fst;
+        private readonly object arg1;
+        private readonly object arg2;
+        private readonly object minLongComparator;
+        private readonly AtomicInt32 rejectCount;
+        public AnonymousTopNSearcher(object fst, object arg1, object arg2, object minLongComparator, AtomicInt32 rejectCount) : base(fst, arg1, arg2, minLongComparator)
+        {
+            this.fst = fst;
+            this.minLongComparator = minLongComparator;
+            this.rejectCount = rejectCount;
+        }
+    }
+
+    private sealed class AnonymousTopNSearcher1 : Util.TopNSearcher
+    {
+        protected bool AcceptResult(IntsRef input, long output)
+        {
+            bool accept = output.IntValue() == 7;
+            if (!accept)
+            {
+                rejectCount.IncrementAndGet();
+            }
+
+            return accept;
+        }
+
+        private readonly object fst;
+        private readonly object arg1;
+        private readonly object arg2;
+        private readonly object minLongComparator;
+        private readonly AtomicInt32 rejectCount;
+        public AnonymousTopNSearcher1(object fst, object arg1, object arg2, object minLongComparator, AtomicInt32 rejectCount) : base(fst, arg1, arg2, minLongComparator)
+        {
+            this.fst = fst;
+            this.minLongComparator = minLongComparator;
+            this.rejectCount = rejectCount;
+        }
+    }
+
+    // compares just the weight side of the pair
+    internal static readonly IComparer<Pair<long, long>> minPairWeightComparator = Comparator.Comparing(((left) => left.output1));
+    /// <summary>
+    /// like testShortestPaths, but uses pairoutputs so we have both a weight and an output
+    /// </summary>
+    public virtual void TestShortestPathsWFST()
+    {
+        PairOutputs<long, long> outputs = new PairOutputs(PositiveIntOutputs.GetSingleton(), PositiveIntOutputs.GetSingleton());
+        FSTCompiler<Pair<long, long>> fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, outputs).Build();
+        IntsRefBuilder scratch = new IntsRefBuilder();
+        fstCompiler.Add(Util.ToIntsRef(NewBytesRef("aab"), scratch), outputs.NewPair(22, 57));
+        fstCompiler.Add(Util.ToIntsRef(NewBytesRef("aac"), scratch), outputs.NewPair(7, 36));
+        fstCompiler.Add(Util.ToIntsRef(NewBytesRef("ax"), scratch), outputs.NewPair(17, 85));
+        FST<Pair<long, long>> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+        Util.TopResults<Pair<long, long>> res = Util.ShortestPaths(fst, fst.GetFirstArc(new FST.Arc()), outputs.GetNoOutput(), minPairWeightComparator, 3, true);
+        AssertTrue(res.isComplete);
+        AssertEquals(3, res.topN.Count);
+        AssertEquals(Util.ToIntsRef(NewBytesRef("aac"), scratch), res.topN[0].input);
+        // weight
+        AssertEquals(7, res.topN[0].output.output1.LongValue());
+        // output
+        AssertEquals(36, res.topN[0].output.output2.LongValue());
+        AssertEquals(Util.ToIntsRef(NewBytesRef("ax"), scratch), res.topN[1].input);
+        // weight
+        AssertEquals(17, res.topN[1].output.output1.LongValue());
+        // output
+        AssertEquals(85, res.topN[1].output.output2.LongValue());
+        AssertEquals(Util.ToIntsRef(NewBytesRef("aab"), scratch), res.topN[2].input);
+        // weight
+        AssertEquals(22, res.topN[2].output.output1.LongValue());
+        // output
+        AssertEquals(57, res.topN[2].output.output2.LongValue());
+    }
+
+    public virtual void TestShortestPathsRandom()
+    {
+        Random random = Random();
+        int numWords = AtLeast(1000);
+        TreeMap<string, long> slowCompletor = new TreeMap();
+        TreeSet<string> allPrefixes = new TreeSet();
+        PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
+        FSTCompiler<long> fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, outputs).Build();
+        IntsRefBuilder scratch = new IntsRefBuilder();
+        for (int i = 0; i < numWords; i++)
+        {
+            string s;
+            do
+            {
+                s = TestUtil.RandomSimpleString(random);
+            }
+            while (slowCompletor.ContainsKey(s));
+            for (int j = 1; j < s.Length(); j++)
+            {
+                allPrefixes.Add(s.Substring(0, j));
+            }
+
+            // weights 1..100
+            int weight = TestUtil.NextInt(random, 1, 100);
+            slowCompletor.Put(s, (long)(weight));
+        }
+
+        foreach (KeyValuePair<string, long> e in slowCompletor.EntrySet())
+        {
+            // System.out.println("add: " + e);
+            fstCompiler.Add(Util.ToIntsRef(NewBytesRef(e.GetKey()), scratch), e.GetValue());
+        }
+
+        FST<long> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+        BytesReader reader = fst.GetBytesReader();
+        // System.out.println("testing: " + allPrefixes.size() + " prefixes");
+        foreach (string prefix in allPrefixes)
+        {
+            long prefixOutput = 0;
+            FST.Arc<long> arc = fst.GetFirstArc(new FST.Arc());
+            for (int idx = 0; idx < prefix.Length(); idx++)
+            {
+                if (fst.FindTargetArc(prefix.CharAt(idx), arc, arc, reader) == null)
+                {
+                    Fail();
+                }
+
+                prefixOutput += arc.Output();
+            }
+
+            int topN = TestUtil.NextInt(random, 1, 10);
+            Util.TopResults<long> r = Util.ShortestPaths(fst, arc, fst.outputs.GetNoOutput(), minLongComparator, topN, true);
+            AssertTrue(r.isComplete);
+            // 2. go thru whole treemap (slowCompletor) and check it's actually the best suggestion
+            IList<Result<long>> matches = new List();
+            // TODO: could be faster... but it's slowCompletor for a reason
+            foreach (KeyValuePair<string, long> e in slowCompletor.EntrySet())
+            {
+                if (e.GetKey().StartsWith(prefix))
+                {
+                    // System.out.println("  consider " + e.getKey());
+                    matches.Add(new Result(Util.ToIntsRef(NewBytesRef(e.GetKey().Substring(prefix.Length())), new IntsRefBuilder()), e.GetValue() - prefixOutput));
+                }
+            }
+
+            AssertTrue(matches.Count > 0);
+            matches.Sort(new TieBreakByInputComparator(minLongComparator));
+            if (matches.Count > topN)
+            {
+                matches.SubList(topN, matches.Count).Clear();
+            }
+
+            AssertEquals(matches.Count, r.topN.Count);
+            for (int hit = 0; hit < r.topN.Count; hit++)
+            {
+                // System.out.println("  check hit " + hit);
+                AssertEquals(matches[hit].input, r.topN[hit].input);
+                AssertEquals(matches[hit].output, r.topN[hit].output);
+            }
+        }
+    }
+
+    private class TieBreakByInputComparator<T> : IComparer<Result<T>>
+    {
+        private readonly IComparer<T> comparator;
+        public TieBreakByInputComparator(IComparer<T> comparator)
+        {
+            this.comparator = comparator;
+        }
+
+        public virtual int Compare(Result<T> a, Result<T> b)
+        {
+            int cmp = comparator.Compare(a.output, b.output);
+            if (cmp == 0)
+            {
+                return a.input.CompareTo(b.input);
+            }
+            else
+            {
+                return cmp;
+            }
+        }
+    }
+
+    // used by slowcompletor
+    internal class TwoLongs
+    {
+        internal long a;
+        internal long b;
+        internal TwoLongs(long a, long b)
+        {
+            this.a = a;
+            this.b = b;
+        }
+    }
+
+    /// <summary>
+    /// like testShortestPathsRandom, but uses pairoutputs so we have both a weight and an output
+    /// </summary>
+    public virtual void TestShortestPathsWFSTRandom()
+    {
+        int numWords = AtLeast(1000);
+        TreeMap<string, TwoLongs> slowCompletor = new TreeMap();
+        TreeSet<string> allPrefixes = new TreeSet();
+        PairOutputs<long, long> outputs = new PairOutputs(PositiveIntOutputs.GetSingleton(), PositiveIntOutputs.GetSingleton());
+        FSTCompiler<Pair<long, long>> fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, outputs).Build();
+        IntsRefBuilder scratch = new IntsRefBuilder();
+        Random random = Random();
+        for (int i = 0; i < numWords; i++)
+        {
+            string s;
+            do
+            {
+                s = TestUtil.RandomSimpleString(random);
+            }
+            while (slowCompletor.ContainsKey(s));
+            for (int j = 1; j < s.Length(); j++)
+            {
+                allPrefixes.Add(s.Substring(0, j));
+            }
+
+            // weights 1..100
+            int weight = TestUtil.NextInt(random, 1, 100);
+            // outputs 0..500
+            int output = TestUtil.NextInt(random, 0, 500);
+            slowCompletor.Put(s, new TwoLongs(weight, output));
+        }
+
+        foreach (KeyValuePair<string, TwoLongs> e in slowCompletor.EntrySet())
+        {
+            // System.out.println("add: " + e);
+            long weight = e.GetValue().a;
+            long output = e.GetValue().b;
+            fstCompiler.Add(Util.ToIntsRef(NewBytesRef(e.GetKey()), scratch), outputs.NewPair(weight, output));
+        }
+
+        FST<Pair<long, long>> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+        BytesReader reader = fst.GetBytesReader();
+        // System.out.println("testing: " + allPrefixes.size() + " prefixes");
+        foreach (string prefix in allPrefixes)
+        {
+            Pair<long, long> prefixOutput = outputs.GetNoOutput();
+            FST.Arc<Pair<long, long>> arc = fst.GetFirstArc(new FST.Arc());
+            for (int idx = 0; idx < prefix.Length(); idx++)
+            {
+                if (fst.FindTargetArc(prefix.CharAt(idx), arc, arc, reader) == null)
+                {
+                    Fail();
+                }
+
+                prefixOutput = outputs.Add(prefixOutput, arc.Output());
+            }
+
+            int topN = TestUtil.NextInt(random, 1, 10);
+            Util.TopResults<Pair<long, long>> r = Util.ShortestPaths(fst, arc, fst.outputs.GetNoOutput(), minPairWeightComparator, topN, true);
+            AssertTrue(r.isComplete);
+            // 2. go thru whole treemap (slowCompletor) and check it's actually the best suggestion
+            IList<Result<Pair<long, long>>> matches = new List();
+            // TODO: could be faster... but it's slowCompletor for a reason
+            foreach (KeyValuePair<string, TwoLongs> e in slowCompletor.EntrySet())
+            {
+                if (e.GetKey().StartsWith(prefix))
+                {
+                    // System.out.println("  consider " + e.getKey());
+                    matches.Add(new Result(Util.ToIntsRef(NewBytesRef(e.GetKey().Substring(prefix.Length())), new IntsRefBuilder()), outputs.NewPair(e.GetValue().a - prefixOutput.output1, e.GetValue().b - prefixOutput.output2)));
+                }
+            }
+
+            AssertTrue(matches.Count > 0);
+            matches.Sort(new TieBreakByInputComparator(minPairWeightComparator));
+            if (matches.Count > topN)
+            {
+                matches.SubList(topN, matches.Count).Clear();
+            }
+
+            AssertEquals(matches.Count, r.topN.Count);
+            for (int hit = 0; hit < r.topN.Count; hit++)
+            {
+                // System.out.println("  check hit " + hit);
+                AssertEquals(matches[hit].input, r.topN[hit].input);
+                AssertEquals(matches[hit].output, r.topN[hit].output);
+            }
+        }
+    }
+
+    public virtual void TestLargeOutputsOnArrayArcs()
+    {
+        ByteSequenceOutputs outputs = ByteSequenceOutputs.GetSingleton();
+        FSTCompiler<BytesRef> fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, outputs).Build();
+        byte[] bytes = new byte[300];
+        IntsRefBuilder input = new IntsRefBuilder();
+        input.Append(0);
+        BytesRef output = new BytesRef(bytes);
+        for (int arc = 0; arc < 6; arc++)
+        {
+            input.SetIntAt(0, arc);
+            output.bytes[0] = (byte)(arc);
+            fstCompiler.Add(input.Get(), NewBytesRef(BytesRef.DeepCopyOf(output)));
+        }
+
+        FST<BytesRef> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+        for (int arc = 0; arc < 6; arc++)
+        {
+            input.SetIntAt(0, arc);
+            BytesRef result = Util.Get(fst, input.Get());
+            AssertNotNull(result);
+            AssertEquals(300, result.length);
+            AssertEquals(result.bytes[result.offset], arc);
+            for (int byteIDX = 1; byteIDX < result.length; byteIDX++)
+            {
+                AssertEquals(0, result.bytes[result.offset + byteIDX]);
+            }
+        }
+    }
+
+    public virtual void TestIllegallyModifyRootArc()
+    {
+        AssumeTrue("test relies on assertions", assertsAreEnabled);
+        HashSet<BytesRef> terms = new HashSet();
+        for (int i = 0; i < 100; i++)
+        {
+            string prefix = Character.ToString((char)(('a' + i)));
+            terms.Add(NewBytesRef(prefix));
+            if (prefix.Equals("m") == false)
+            {
+                for (int j = 0; j < 20; j++)
+                {
+                    // Make a big enough FST that the root cache will be created:
+                    string suffix = TestUtil.RandomRealisticUnicodeString(Random(), 10, 20);
+                    terms.Add(NewBytesRef(prefix + suffix));
+                }
+            }
+        }
+
+        IList<BytesRef> termsList = new List(terms);
+        Collections.Sort(termsList);
+        ByteSequenceOutputs outputs = ByteSequenceOutputs.GetSingleton();
+        FSTCompiler<BytesRef> fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, outputs).Build();
+        IntsRefBuilder input = new IntsRefBuilder();
+        foreach (BytesRef term in termsList)
+        {
+            Util.ToIntsRef(term, input);
+            fstCompiler.Add(input.Get(), term);
+        }
+
+        FST<BytesRef> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+        Arc<BytesRef> arc = new FST.Arc();
+        fst.GetFirstArc(arc);
+        FST.BytesReader reader = fst.GetBytesReader();
+        arc = fst.FindTargetArc('m', arc, arc, reader);
+        AssertNotNull(arc);
+        AssertEquals(NewBytesRef("m"), arc.Output());
+        // NOTE: illegal:
+        arc.Output().length = 0;
+        fst.GetFirstArc(arc);
+        try
+        {
+            fst.FindTargetArc((int)('m'), arc, arc, reader);
+        }
+        catch (InvalidOperationException ae)
+        {
+        }
+    }
+
+    public virtual void TestSimpleDepth()
+    {
+        PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
+        FSTCompiler<long> fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, outputs).Build();
+        BytesRef ab = NewBytesRef("ab");
+        BytesRef ac = NewBytesRef("ac");
+        BytesRef bd = NewBytesRef("bd");
+        fstCompiler.Add(Util.ToIntsRef(ab, new IntsRefBuilder()), 3);
+        fstCompiler.Add(Util.ToIntsRef(ac, new IntsRefBuilder()), 5);
+        fstCompiler.Add(Util.ToIntsRef(bd, new IntsRefBuilder()), 7);
+        FST<long> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+        AssertEquals(3, (long)(Util.Get(fst, ab)));
+        AssertEquals(5, (long)(Util.Get(fst, ac)));
+        AssertEquals(7, (long)(Util.Get(fst, bd)));
+    }
+}

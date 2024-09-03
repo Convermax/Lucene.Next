@@ -1,0 +1,262 @@
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Util;
+public class SloppyMath
+{
+    /// <summary>
+    /// Returns the Haversine distance in meters between two points specified in decimal degrees
+    /// (latitude/longitude). This works correctly even if the dateline is between the two points.
+    /// 
+    /// <p>Error is at most 4E-1 (40cm) from the actual haversine distance, but is typically much
+    /// smaller for reasonable distances: around 1E-5 (0.01mm) for distances less than 1000km.
+    /// </summary>
+    /// <param name = "lat1">Latitude of the first point.</param>
+    /// <param name = "lon1">Longitude of the first point.</param>
+    /// <param name = "lat2">Latitude of the second point.</param>
+    /// <param name = "lon2">Longitude of the second point.</param>
+    /// <returns>distance in meters.</returns>
+    public static double HaversinMeters(double lat1, double lon1, double lat2, double lon2)
+    {
+        return HaversinMeters(HaversinSortKey(lat1, lon1, lat2, lon2));
+    }
+
+    /// <summary>
+    /// Returns the Haversine distance in meters between two points given the previous result from
+    /// {@link #haversinSortKey(double, double, double, double)}
+    /// </summary>
+    /// <returns>distance in meters.</returns>
+    public static double HaversinMeters(double sortKey)
+    {
+        return TO_METERS * 2 * Asin(Math.Min(1, Math.Sqrt(sortKey * 0.5)));
+    }
+
+    /// <summary>
+    /// Returns a sort key for distance. This is less expensive to compute than {@link
+    /// #haversinMeters(double, double, double, double)}, but it always compares the same. This can be
+    /// converted into an actual distance with {@link #haversinMeters(double)}, which effectively does
+    /// the second half of the computation.
+    /// </summary>
+    public static double HaversinSortKey(double lat1, double lon1, double lat2, double lon2)
+    {
+        double x1 = Math.ToRadians(lat1);
+        double x2 = Math.ToRadians(lat2);
+        double h1 = 1 - Cos(x1 - x2);
+        double h2 = 1 - Cos(Math.ToRadians(lon1 - lon2));
+        double h = h1 + Cos(x1) * Cos(x2) * h2;
+        // clobber crazy precision so subsequent rounding does not create ties.
+        return Double.LongBitsToDouble(Double.DoubleToRawLongBits(h) & 0xFFFFFFFFFFFFFFF8);
+    }
+
+    /// <summary>
+    /// Returns the trigonometric cosine of an angle.
+    /// 
+    /// <p>Error is around 1E-15.
+    /// 
+    /// <p>Special cases:
+    /// 
+    /// <ul>
+    ///   <li>If the argument is {@code NaN} or an infinity, then the result is {@code NaN}.
+    /// </ul>
+    /// </summary>
+    /// <param name = "a">an angle, in radians.</param>
+    /// <returns>the cosine of the argument.</returns>
+    /// <remarks>@seeMath#cos(double)</remarks>
+    public static double Cos(double a)
+    {
+        if (a < 0)
+        {
+            a = -a;
+        }
+
+        if (a > SIN_COS_MAX_VALUE_FOR_INT_MODULO)
+        {
+            return Math.Cos(a);
+        }
+
+        // index: possibly outside tables range.
+        int index = (int)((a * SIN_COS_INDEXER + 0.5));
+        double delta = (a - index * SIN_COS_DELTA_HI) - index * SIN_COS_DELTA_LO;
+        // index % (SIN_COS_TABS_SIZE-1)
+        index &= (SIN_COS_TABS_SIZE - 2);
+        double indexCos = cosTab[index];
+        double indexSin = sinTab[index];
+        return indexCos + delta * (-indexSin + delta * (-indexCos * ONE_DIV_F2 + delta * (indexSin * ONE_DIV_F3 + delta * indexCos * ONE_DIV_F4)));
+    }
+
+    // for values near +-1, we use code derived from fdlibm.
+    public static double Asin(double a)
+    {
+        bool negateResult;
+        if (a < 0)
+        {
+            a = -a;
+            negateResult = true;
+        }
+        else
+        {
+            negateResult = false;
+        }
+
+        if (a <= ASIN_MAX_VALUE_FOR_TABS)
+        {
+            int index = (int)((a * ASIN_INDEXER + 0.5));
+            double delta = a - index * ASIN_DELTA;
+            double result = asinTab[index] + delta * (asinDer1DivF1Tab[index] + delta * (asinDer2DivF2Tab[index] + delta * (asinDer3DivF3Tab[index] + delta * asinDer4DivF4Tab[index])));
+            return negateResult ? -result : result;
+        }
+        else
+        {
+            // This part is derived from fdlibm.
+            if (a < 1)
+            {
+                double t = (1 - a) * 0.5;
+                double p = t * (ASIN_PS0 + t * (ASIN_PS1 + t * (ASIN_PS2 + t * (ASIN_PS3 + t * (ASIN_PS4 + t * ASIN_PS5)))));
+                double q = 1 + t * (ASIN_QS1 + t * (ASIN_QS2 + t * (ASIN_QS3 + t * ASIN_QS4)));
+                double s = Math.Sqrt(t);
+                double z = s + s * (p / q);
+                double result = ASIN_PIO2_HI - ((z + z) - ASIN_PIO2_LO);
+                return negateResult ? -result : result;
+            }
+            else
+            {
+                // value >= 1.0, or value is NaN
+                if (a == 1)
+                {
+                    return negateResult ? -Math.PI / 2 : Math.PI / 2;
+                }
+                else
+                {
+                    return Double.NaN;
+                }
+            }
+        }
+    }
+
+    // equatorial radius
+    private static readonly double TO_METERS = 6371008.7714;
+    // cos/asin
+    private static readonly double ONE_DIV_F2 = 1 / 2;
+    private static readonly double ONE_DIV_F3 = 1 / 6;
+    private static readonly double ONE_DIV_F4 = 1 / 24;
+    // 1.57079632673412561417e+00 first 33 bits of pi/2
+    private static readonly double PIO2_HI = Double.LongBitsToDouble(0x3FF921FB54400000);
+    // 6.07710050650619224932e-11 pi/2 - PIO2_HI
+    private static readonly double PIO2_LO = Double.LongBitsToDouble(0x3DD0B4611A626331);
+    private static readonly double TWOPI_HI = 4 * PIO2_HI;
+    private static readonly double TWOPI_LO = 4 * PIO2_LO;
+    private static readonly int SIN_COS_TABS_SIZE = (1 << 11) + 1;
+    private static readonly double SIN_COS_DELTA_HI = TWOPI_HI / (SIN_COS_TABS_SIZE - 1);
+    private static readonly double SIN_COS_DELTA_LO = TWOPI_LO / (SIN_COS_TABS_SIZE - 1);
+    private static readonly double SIN_COS_INDEXER = 1 / (SIN_COS_DELTA_HI + SIN_COS_DELTA_LO);
+    private static readonly double[] sinTab = new double[SIN_COS_TABS_SIZE];
+    private static readonly double[] cosTab = new double[SIN_COS_TABS_SIZE];
+    // is about 1e-10.
+    internal static readonly double SIN_COS_MAX_VALUE_FOR_INT_MODULO = ((int.MaxValue >> 9) / SIN_COS_INDEXER) * 0.99;
+    // but seems to work well enough as long as value >= sin(25deg).
+    private static readonly double ASIN_MAX_VALUE_FOR_TABS = StrictMath.Sin(Math.ToRadians(73));
+    private static readonly int ASIN_TABS_SIZE = (1 << 13) + 1;
+    private static readonly double ASIN_DELTA = ASIN_MAX_VALUE_FOR_TABS / (ASIN_TABS_SIZE - 1);
+    private static readonly double ASIN_INDEXER = 1 / ASIN_DELTA;
+    private static readonly double[] asinTab = new double[ASIN_TABS_SIZE];
+    private static readonly double[] asinDer1DivF1Tab = new double[ASIN_TABS_SIZE];
+    private static readonly double[] asinDer2DivF2Tab = new double[ASIN_TABS_SIZE];
+    private static readonly double[] asinDer3DivF3Tab = new double[ASIN_TABS_SIZE];
+    private static readonly double[] asinDer4DivF4Tab = new double[ASIN_TABS_SIZE];
+    // 1.57079632679489655800e+00
+    private static readonly double ASIN_PIO2_HI = Double.LongBitsToDouble(0x3FF921FB54442D18);
+    // 6.12323399573676603587e-17
+    private static readonly double ASIN_PIO2_LO = Double.LongBitsToDouble(0x3C91A62633145C07);
+    //  1.66666666666666657415e-01
+    private static readonly double ASIN_PS0 = Double.LongBitsToDouble(0x3fc5555555555555);
+    // -3.25565818622400915405e-01
+    private static readonly double ASIN_PS1 = Double.LongBitsToDouble(0xbfd4d61203eb6f7d);
+    //  2.01212532134862925881e-01
+    private static readonly double ASIN_PS2 = Double.LongBitsToDouble(0x3fc9c1550e884455);
+    // -4.00555345006794114027e-02
+    private static readonly double ASIN_PS3 = Double.LongBitsToDouble(0xbfa48228b5688f3b);
+    //  7.91534994289814532176e-04
+    private static readonly double ASIN_PS4 = Double.LongBitsToDouble(0x3f49efe07501b288);
+    //  3.47933107596021167570e-05
+    private static readonly double ASIN_PS5 = Double.LongBitsToDouble(0x3f023de10dfdf709);
+    // -2.40339491173441421878e+00
+    private static readonly double ASIN_QS1 = Double.LongBitsToDouble(0xc0033a271c8a2d4b);
+    //  2.02094576023350569471e+00
+    private static readonly double ASIN_QS2 = Double.LongBitsToDouble(0x40002ae59c598ac8);
+    // -6.88283971605453293030e-01
+    private static readonly double ASIN_QS3 = Double.LongBitsToDouble(0xbfe6066c1b8d0159);
+    //  7.70381505559019352791e-02
+    private static readonly double ASIN_QS4 = Double.LongBitsToDouble(0x3fb3b8c5b12e9282);
+    /// <summary>
+    /// Initializes look-up tables.
+    /// </summary>
+    static SloppyMath()
+    {
+        // sin and cos
+        int SIN_COS_PI_INDEX = (SIN_COS_TABS_SIZE - 1) / 2;
+        int SIN_COS_PI_MUL_2_INDEX = 2 * SIN_COS_PI_INDEX;
+        int SIN_COS_PI_MUL_0_5_INDEX = SIN_COS_PI_INDEX / 2;
+        int SIN_COS_PI_MUL_1_5_INDEX = 3 * SIN_COS_PI_INDEX / 2;
+        for (int i = 0; i < SIN_COS_TABS_SIZE; i++)
+        {
+            // angle: in [0,2*PI].
+            double angle = i * SIN_COS_DELTA_HI + i * SIN_COS_DELTA_LO;
+            double sinAngle = StrictMath.Sin(angle);
+            double cosAngle = StrictMath.Cos(angle);
+            // and not an epsilon. This allows for a much better accuracy for results close to zero.
+            if (i == SIN_COS_PI_INDEX)
+            {
+                sinAngle = 0;
+            }
+            else if (i == SIN_COS_PI_MUL_2_INDEX)
+            {
+                sinAngle = 0;
+            }
+            else if (i == SIN_COS_PI_MUL_0_5_INDEX)
+            {
+                cosAngle = 0;
+            }
+            else if (i == SIN_COS_PI_MUL_1_5_INDEX)
+            {
+                cosAngle = 0;
+            }
+
+            sinTab[i] = sinAngle;
+            cosTab[i] = cosAngle;
+        }
+
+        // asin
+        for (int i = 0; i < ASIN_TABS_SIZE; i++)
+        {
+            // x: in [0,ASIN_MAX_VALUE_FOR_TABS].
+            double x = i * ASIN_DELTA;
+            asinTab[i] = StrictMath.Asin(x);
+            double oneMinusXSqInv = 1 / (1 - x * x);
+            double oneMinusXSqInv0_5 = StrictMath.Sqrt(oneMinusXSqInv);
+            double oneMinusXSqInv1_5 = oneMinusXSqInv0_5 * oneMinusXSqInv;
+            double oneMinusXSqInv2_5 = oneMinusXSqInv1_5 * oneMinusXSqInv;
+            double oneMinusXSqInv3_5 = oneMinusXSqInv2_5 * oneMinusXSqInv;
+            asinDer1DivF1Tab[i] = oneMinusXSqInv0_5;
+            asinDer2DivF2Tab[i] = (x * oneMinusXSqInv1_5) * ONE_DIV_F2;
+            asinDer3DivF3Tab[i] = ((1 + 2 * x * x) * oneMinusXSqInv2_5) * ONE_DIV_F3;
+            asinDer4DivF4Tab[i] = ((5 + 2 * x * (2 + x * (5 - 2 * x))) * oneMinusXSqInv3_5) * ONE_DIV_F4;
+        }
+    }
+}

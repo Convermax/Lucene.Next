@@ -1,0 +1,264 @@
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Index;
+public abstract class FilteredTermsEnum : Org.Apache.Lucene.Index.TermsEnum
+{
+    private BytesRef initialSeekTerm;
+    private bool doSeek;
+    /// <summary>
+    /// Which term the enum is currently positioned to.
+    /// </summary>
+    protected BytesRef actualTerm;
+    /// <summary>
+    /// The delegate {@link TermsEnum}.
+    /// </summary>
+    protected readonly Org.Apache.Lucene.Index.TermsEnum tenum;
+    /// <summary>
+    /// Return value, if term should be accepted or the iteration should {@code END}. The {@code
+    /// *_SEEK} values denote, that after handling the current term the enum should call {@link
+    /// #nextSeekTerm} and step forward.
+    /// </summary>
+    /// <remarks>@see#accept(BytesRef)</remarks>
+    protected enum AcceptStatus
+    {
+        /// <summary>
+        /// Accept the term and position the enum at the next term.
+        /// </summary>
+        YES,
+        /// <summary>
+        /// Accept the term and advance ({@link FilteredTermsEnum#nextSeekTerm(BytesRef)}) to the next
+        /// term.
+        /// </summary>
+        YES_AND_SEEK,
+        /// <summary>
+        /// Reject the term and position the enum at the next term.
+        /// </summary>
+        NO,
+        /// <summary>
+        /// Reject the term and advance ({@link FilteredTermsEnum#nextSeekTerm(BytesRef)}) to the next
+        /// term.
+        /// </summary>
+        NO_AND_SEEK,
+        /// <summary>
+        /// Reject the term and stop enumerating.
+        /// </summary>
+        END
+    }
+
+    /// <summary>
+    /// Return if term is accepted, not accepted or the iteration should ended (and possibly seek).
+    /// </summary>
+    protected abstract AcceptStatus Accept(BytesRef term);
+    /// <summary>
+    /// Creates a filtered {@link TermsEnum} on a terms enum.
+    /// </summary>
+    /// <param name = "tenum">the terms enumeration to filter.</param>
+    protected FilteredTermsEnum(Org.Apache.Lucene.Index.TermsEnum tenum) : this(tenum, true)
+    {
+    }
+
+    /// <summary>
+    /// Creates a filtered {@link TermsEnum} on a terms enum.
+    /// </summary>
+    /// <param name = "tenum">the terms enumeration to filter.</param>
+    protected FilteredTermsEnum(Org.Apache.Lucene.Index.TermsEnum tenum, bool startWithSeek)
+    {
+        this.tenum = tenum;
+        doSeek = startWithSeek;
+    }
+
+    /// <summary>
+    /// Use this method to set the initial {@link BytesRef} to seek before iterating. This is a
+    /// convenience method for subclasses that do not override {@link #nextSeekTerm}. If the initial
+    /// seek term is {@code null} (default), the enum is empty.
+    /// 
+    /// <p>You can only use this method, if you keep the default implementation of {@link
+    /// #nextSeekTerm}.
+    /// </summary>
+    protected void SetInitialSeekTerm(BytesRef term)
+    {
+        this.initialSeekTerm = term;
+    }
+
+    /// <summary>
+    /// On the first call to {@link #next} or if {@link #accept} returns {@link
+    /// AcceptStatus#YES_AND_SEEK} or {@link AcceptStatus#NO_AND_SEEK}, this method will be called to
+    /// eventually seek the underlying TermsEnum to a new position. On the first call, {@code
+    /// currentTerm} will be {@code null}, later calls will provide the term the underlying enum is
+    /// positioned at. This method returns per default only one time the initial seek term and then
+    /// {@code null}, so no repositioning is ever done.
+    /// 
+    /// <p>Override this method, if you want a more sophisticated TermsEnum, that repositions the
+    /// iterator during enumeration. If this method always returns {@code null} the enum is empty.
+    /// 
+    /// <p><em>Please note:</em> This method should always provide a greater term than the last
+    /// enumerated term, else the behaviour of this enum violates the contract for TermsEnums.
+    /// </summary>
+    protected virtual BytesRef NextSeekTerm(BytesRef currentTerm)
+    {
+        BytesRef t = initialSeekTerm;
+        initialSeekTerm = null;
+        return t;
+    }
+
+    /// <summary>
+    /// Returns the related attributes, the returned {@link AttributeSource} is shared with the
+    /// delegate {@code TermsEnum}.
+    /// </summary>
+    public override AttributeSource Attributes()
+    {
+        return tenum.Attributes();
+    }
+
+    public override BytesRef Term()
+    {
+        return tenum.Term();
+    }
+
+    public override int DocFreq()
+    {
+        return tenum.DocFreq();
+    }
+
+    public override long TotalTermFreq()
+    {
+        return tenum.TotalTermFreq();
+    }
+
+    /// <summary>
+    /// This enum does not support seeking!
+    /// </summary>
+    /// <exception cref = "UnsupportedOperationException">In general, subclasses do not support seeking.</exception>
+    public override bool SeekExact(BytesRef term)
+    {
+        throw new NotSupportedException(GetType().GetName() + " does not support seeking");
+    }
+
+    /// <summary>
+    /// This enum does not support seeking!
+    /// </summary>
+    /// <exception cref = "UnsupportedOperationException">In general, subclasses do not support seeking.</exception>
+    public override IOBooleanSupplier PrepareSeekExact(BytesRef text)
+    {
+        throw new NotSupportedException(GetType().GetName() + " does not support seeking");
+    }
+
+    /// <summary>
+    /// This enum does not support seeking!
+    /// </summary>
+    /// <exception cref = "UnsupportedOperationException">In general, subclasses do not support seeking.</exception>
+    public override Org.Apache.Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef term)
+    {
+        throw new NotSupportedException(GetType().GetName() + " does not support seeking");
+    }
+
+    /// <summary>
+    /// This enum does not support seeking!
+    /// </summary>
+    /// <exception cref = "UnsupportedOperationException">In general, subclasses do not support seeking.</exception>
+    public override void SeekExact(long ord)
+    {
+        throw new NotSupportedException(GetType().GetName() + " does not support seeking");
+    }
+
+    public override long Ord()
+    {
+        return tenum.Ord();
+    }
+
+    public override PostingsEnum Postings(PostingsEnum reuse, int flags)
+    {
+        return tenum.Postings(reuse, flags);
+    }
+
+    public override ImpactsEnum Impacts(int flags)
+    {
+        return tenum.Impacts(flags);
+    }
+
+    /// <summary>
+    /// This enum does not support seeking!
+    /// </summary>
+    /// <exception cref = "UnsupportedOperationException">In general, subclasses do not support seeking.</exception>
+    public override void SeekExact(BytesRef term, TermState state)
+    {
+        throw new NotSupportedException(GetType().GetName() + " does not support seeking");
+    }
+
+    /// <summary>
+    /// Returns the filtered enums term state
+    /// </summary>
+    public override TermState TermState()
+    {
+        return tenum.TermState();
+    }
+
+    public override BytesRef Next()
+    {
+        // new Throwable().printStackTrace(System.out);
+        for (;;)
+        {
+            // Seek or forward the iterator
+            if (doSeek)
+            {
+                doSeek = false;
+                BytesRef t = NextSeekTerm(actualTerm);
+                if (t == null || tenum.SeekCeil(t) == SeekStatus.END)
+                {
+                    // System.out.println("  return null");
+                    return null;
+                }
+
+                actualTerm = tenum.Term();
+            }
+            else
+            {
+                actualTerm = tenum.Next();
+                if (actualTerm == null)
+                {
+                    // enum exhausted
+                    return null;
+                }
+            }
+
+            // check if term is accepted
+            switch (Accept(actualTerm))
+            {
+                case YES_AND_SEEK:
+                    doSeek = true;
+                case YES:
+                    // term accepted
+                    return actualTerm;
+                case NO_AND_SEEK:
+                    // invalid term, seek next time
+                    doSeek = true;
+                    break;
+                case END:
+                    // we are supposed to end the enum
+                    return null;
+                case NO:
+                    // we just iterate again
+                    break;
+            }
+        }
+    }
+}

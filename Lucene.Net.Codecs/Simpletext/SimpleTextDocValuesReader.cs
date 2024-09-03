@@ -1,0 +1,977 @@
+using static Org.Apache.Lucene.Codecs.Simpletext.SimpleTextDocValuesWriter;
+using Org.Apache.Lucene.Codecs;
+using Org.Apache.Lucene.Index;
+using Org.Apache.Lucene.Search;
+using Org.Apache.Lucene.Store;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Codecs.Simpletext;
+internal class SimpleTextDocValuesReader : DocValuesProducer
+{
+    internal class OneField
+    {
+        internal int docCount;
+        internal long dataStartFilePointer;
+        internal string pattern;
+        internal string ordPattern;
+        internal int maxLength;
+        internal bool fixedLength;
+        internal long origin;
+        internal long minValue;
+        internal long maxValue;
+        internal long numValues;
+    }
+
+    internal readonly int maxDoc;
+    internal readonly IndexInput data;
+    internal readonly BytesRefBuilder scratch = new BytesRefBuilder();
+    internal readonly Dictionary<string, OneField> fields = new Dictionary();
+    public SimpleTextDocValuesReader(SegmentReadState state, string ext)
+    {
+        // IndexFileNames.segmentFileName(state.segmentInfo.name, state.segmentSuffix, ext));
+        data = state.directory.OpenInput(IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, ext), state.context);
+        maxDoc = state.segmentInfo.MaxDoc();
+        while (true)
+        {
+            ReadLine();
+            // System.out.println("READ field=" + scratch.utf8ToString());
+            if (scratch.Get().Equals(END))
+            {
+                break;
+            }
+
+            string fieldName = StripPrefix(FIELD);
+            OneField field = new OneField();
+            fields.Put(fieldName, field);
+            ReadLine();
+            DocValuesType dvType = DocValuesType.ValueOf(StripPrefix(TYPE));
+            if (dvType == DocValuesType.NUMERIC || dvType == DocValuesType.SORTED_NUMERIC)
+            {
+                ReadLine();
+                field.minValue = long.Parse(StripPrefix(MINVALUE));
+                ReadLine();
+                field.maxValue = long.Parse(StripPrefix(MAXVALUE));
+            }
+
+            ReadLine();
+            field.docCount = int.Parse(StripPrefix(DOCCOUNT));
+            if (dvType == DocValuesType.NUMERIC)
+            {
+                ReadLine();
+                field.origin = long.Parse(StripPrefix(ORIGIN));
+                ReadLine();
+                field.pattern = StripPrefix(PATTERN);
+                field.dataStartFilePointer = data.GetFilePointer();
+                data.Seek(data.GetFilePointer() + (1 + field.pattern.Length() + 2) * (long)(maxDoc));
+            }
+            else if (dvType == DocValuesType.BINARY || dvType == DocValuesType.SORTED_NUMERIC)
+            {
+                ReadLine();
+                field.maxLength = int.Parse(StripPrefix(MAXLENGTH));
+                ReadLine();
+                field.pattern = StripPrefix(PATTERN);
+                field.dataStartFilePointer = data.GetFilePointer();
+                data.Seek(data.GetFilePointer() + (9 + field.pattern.Length() + field.maxLength + 2) * (long)(maxDoc));
+            }
+            else if (dvType == DocValuesType.SORTED || dvType == DocValuesType.SORTED_SET)
+            {
+                ReadLine();
+                field.numValues = long.Parse(StripPrefix(NUMVALUES));
+                ReadLine();
+                field.maxLength = int.Parse(StripPrefix(MAXLENGTH));
+                ReadLine();
+                field.pattern = StripPrefix(PATTERN);
+                ReadLine();
+                field.ordPattern = StripPrefix(ORDPATTERN);
+                field.dataStartFilePointer = data.GetFilePointer();
+                data.Seek(data.GetFilePointer() + (9 + field.pattern.Length() + field.maxLength) * field.numValues + (1 + field.ordPattern.Length()) * (long)(maxDoc));
+            }
+            else
+            {
+                throw new InvalidOperationException();
+            }
+        }
+    }
+
+    public override NumericDocValues GetNumeric(FieldInfo fieldInfo)
+    {
+        IntFunction<long> values = GetNumericNonIterator(fieldInfo);
+        if (values == null)
+        {
+            return null;
+        }
+        else
+        {
+            DocValuesIterator docsWithField = GetNumericDocsWithField(fieldInfo);
+            return new AnonymousNumericDocValues(docsWithField, values);
+        }
+    }
+
+    private sealed class AnonymousNumericDocValues : NumericDocValues
+    {
+        public override int NextDoc()
+        {
+            return docsWithField.NextDoc();
+        }
+
+        public override int DocID()
+        {
+            return docsWithField.DocID();
+        }
+
+        public override long Cost()
+        {
+            return docsWithField.Cost();
+        }
+
+        public override int Advance(int target)
+        {
+            return docsWithField.Advance(target);
+        }
+
+        public override bool AdvanceExact(int target)
+        {
+            return docsWithField.AdvanceExact(target);
+        }
+
+        public override long LongValue()
+        {
+            return values.Apply(docsWithField.DocID());
+        }
+
+        private readonly DocValuesIterator docsWithField;
+        private readonly IntFunction<long> values;
+        public AnonymousNumericDocValues(DocValuesIterator docsWithField, IntFunction<long> values)
+        {
+            this.docsWithField = docsWithField;
+            this.values = values;
+        }
+    }
+
+    internal virtual IntFunction<long> GetNumericNonIterator(FieldInfo fieldInfo)
+    {
+        OneField field = fields[fieldInfo.name];
+        IndexInput @in = data.Clone();
+        BytesRefBuilder scratch = new BytesRefBuilder();
+        DecimalFormat decoder = new DecimalFormat(field.pattern, new DecimalFormatSymbols(Locale.ROOT));
+        decoder.SetParseBigDecimal(true);
+        return new AnonymousIntFunction(this, @in, field, decoder);
+    }
+
+    private sealed class AnonymousIntFunction : IntFunction<long>
+    {
+        public long Apply(int docID)
+        {
+            try
+            {
+                // in);
+                if (docID < 0 || docID >= this.pclass.maxDoc)
+                {
+                    throw new IndexOutOfBoundsException("docID must be 0 .. " + (this.pclass.maxDoc - 1) + "; got " + docID);
+                }
+
+                @in.Seek(field.dataStartFilePointer + (1 + field.pattern.Length() + 2) * (long)(docID));
+                SimpleTextUtil.ReadLine(@in, this.pclass.scratch);
+                // System.out.println("parsing delta: " + scratch.utf8ToString());
+                BigDecimal bd;
+                try
+                {
+                    bd = (BigDecimal)(decoder.Parse(this.pclass.scratch.Get().Utf8ToString()));
+                }
+                catch (ParseException pe)
+                {
+                    throw new Org.Apache.Lucene.Index.CorruptIndexException("failed to parse BigDecimal value", @in, pe);
+                }
+
+                // read the line telling us if it's real or not
+                SimpleTextUtil.ReadLine(@in, this.pclass.scratch);
+                return BigInteger.ValueOf(field.origin).Add(bd.ToBigIntegerExact()).LongValue();
+            }
+            catch (System.IO.IOException ioe)
+            {
+                throw new Exception(ioe);
+            }
+        }
+
+        private readonly SimpleTextDocValuesReader pclass;
+        private readonly IndexInput @in;
+        private readonly OneField field;
+        private readonly DecimalFormat decoder;
+        public AnonymousIntFunction(SimpleTextDocValuesReader pclass, IndexInput @in, OneField field, DecimalFormat decoder)
+        {
+            this.pclass = pclass;
+            this.@in = @in;
+            this.field = field;
+            this.decoder = decoder;
+        }
+    }
+
+    private abstract class DocValuesIterator : DocIdSetIterator
+    {
+        internal abstract bool AdvanceExact(int target);
+    }
+
+    private DocValuesIterator GetNumericDocsWithField(FieldInfo fieldInfo)
+    {
+        OneField field = fields[fieldInfo.name];
+        IndexInput @in = data.Clone();
+        BytesRefBuilder scratch = new BytesRefBuilder();
+        return new AnonymousDocValuesIterator(this, @in, field);
+    }
+
+    private sealed class AnonymousDocValuesIterator : DocValuesIterator
+    {
+        internal int doc = -1;
+        public override int NextDoc()
+        {
+            return Advance(DocID() + 1);
+        }
+
+        public override int DocID()
+        {
+            return doc;
+        }
+
+        public override long Cost()
+        {
+            return this.pclass.maxDoc;
+        }
+
+        public override int Advance(int target)
+        {
+            for (int i = target; i < this.pclass.maxDoc; ++i)
+            {
+                @in.Seek(field.dataStartFilePointer + (1 + field.pattern.Length() + 2) * (long)(i));
+                // data
+                SimpleTextUtil.ReadLine(@in, this.pclass.scratch);
+                // 'T' or 'F'
+                SimpleTextUtil.ReadLine(@in, this.pclass.scratch);
+                if (this.pclass.scratch.ByteAt(0) == (byte)('T'))
+                {
+                    return doc = i;
+                }
+            }
+
+            return doc = NO_MORE_DOCS;
+        }
+
+        internal override bool AdvanceExact(int target)
+        {
+            this.doc = target;
+            @in.Seek(field.dataStartFilePointer + (1 + field.pattern.Length() + 2) * (long)(target));
+            // data
+            SimpleTextUtil.ReadLine(@in, this.pclass.scratch);
+            // 'T' or 'F'
+            SimpleTextUtil.ReadLine(@in, this.pclass.scratch);
+            return this.pclass.scratch.ByteAt(0) == (byte)('T');
+        }
+
+        private readonly SimpleTextDocValuesReader pclass;
+        private readonly IndexInput @in;
+        private readonly OneField field;
+        public AnonymousDocValuesIterator(SimpleTextDocValuesReader pclass, IndexInput @in, OneField field)
+        {
+            this.pclass = pclass;
+            this.@in = @in;
+            this.field = field;
+        }
+    }
+
+    public override BinaryDocValues GetBinary(FieldInfo fieldInfo)
+    {
+        lock (this)
+        {
+            OneField field = fields[fieldInfo.name];
+            IndexInput @in = data.Clone();
+            BytesRefBuilder scratch = new BytesRefBuilder();
+            DecimalFormat decoder = new DecimalFormat(field.pattern, new DecimalFormatSymbols(Locale.ROOT));
+            DocValuesIterator docsWithField = GetBinaryDocsWithField(fieldInfo);
+            IntFunction<BytesRef> values = new AnonymousIntFunction1(this, @in, field, decoder);
+            return new AnonymousBinaryDocValues(docsWithField, values);
+        }
+    }
+
+    private sealed class AnonymousIntFunction1 : IntFunction<BytesRef>
+    {
+        internal readonly BytesRefBuilder term = new BytesRefBuilder();
+        internal readonly BytesRefBuilder termByteArray = new BytesRefBuilder();
+        public BytesRef Apply(int docID)
+        {
+            try
+            {
+                if (docID < 0 || docID >= this.pclass.maxDoc)
+                {
+                    throw new IndexOutOfBoundsException("docID must be 0 .. " + (this.pclass.maxDoc - 1) + "; got " + docID);
+                }
+
+                @in.Seek(field.dataStartFilePointer + (9 + field.pattern.Length() + field.maxLength + 2) * (long)(docID));
+                SimpleTextUtil.ReadLine(@in, this.pclass.scratch);
+                int len;
+                try
+                {
+                    len = decoder.Parse(new string (this.pclass.scratch.Bytes(), LENGTH.length, this.pclass.scratch.Length() - LENGTH.length, StandardCharsets.UTF_8)).IntValue();
+                }
+                catch (ParseException pe)
+                {
+                    throw new Org.Apache.Lucene.Index.CorruptIndexException("failed to parse int length", @in, pe);
+                }
+
+                termByteArray.GrowNoCopy(len);
+                termByteArray.SetLength(len);
+                @in.ReadBytes(termByteArray.Bytes(), 0, len);
+                term.CopyBytes(SimpleTextUtil.FromBytesRefString(termByteArray.Get().Utf8ToString()));
+                return term.Get();
+            }
+            catch (System.IO.IOException ioe)
+            {
+                throw new Exception(ioe);
+            }
+        }
+
+        private readonly SimpleTextDocValuesReader pclass;
+        private readonly IndexInput @in;
+        private readonly OneField field;
+        private readonly DecimalFormat decoder;
+        public AnonymousIntFunction1(SimpleTextDocValuesReader pclass, IndexInput @in, OneField field, DecimalFormat decoder)
+        {
+            this.pclass = pclass;
+            this.@in = @in;
+            this.field = field;
+            this.decoder = decoder;
+        }
+    }
+
+    private sealed class AnonymousBinaryDocValues : BinaryDocValues
+    {
+        public override int NextDoc()
+        {
+            return docsWithField.NextDoc();
+        }
+
+        public override int DocID()
+        {
+            return docsWithField.DocID();
+        }
+
+        public override long Cost()
+        {
+            return docsWithField.Cost();
+        }
+
+        public override int Advance(int target)
+        {
+            return docsWithField.Advance(target);
+        }
+
+        public override bool AdvanceExact(int target)
+        {
+            return docsWithField.AdvanceExact(target);
+        }
+
+        public override BytesRef BinaryValue()
+        {
+            return values.Apply(docsWithField.DocID());
+        }
+
+        private readonly DocValuesIterator docsWithField;
+        private readonly IntFunction<BytesRef> values;
+        public AnonymousBinaryDocValues(DocValuesIterator docsWithField, IntFunction<BytesRef> values)
+        {
+            this.docsWithField = docsWithField;
+            this.values = values;
+        }
+    }
+
+    private DocValuesIterator GetBinaryDocsWithField(FieldInfo fieldInfo)
+    {
+        OneField field = fields[fieldInfo.name];
+        IndexInput @in = data.Clone();
+        BytesRefBuilder scratch = new BytesRefBuilder();
+        DecimalFormat decoder = new DecimalFormat(field.pattern, new DecimalFormatSymbols(Locale.ROOT));
+        return new AnonymousDocValuesIterator1(this, @in, field, decoder);
+    }
+
+    private sealed class AnonymousDocValuesIterator1 : DocValuesIterator
+    {
+        internal int doc = -1;
+        public override int NextDoc()
+        {
+            return Advance(DocID() + 1);
+        }
+
+        public override int DocID()
+        {
+            return doc;
+        }
+
+        public override long Cost()
+        {
+            return this.pclass.maxDoc;
+        }
+
+        public override int Advance(int target)
+        {
+            for (int i = target; i < this.pclass.maxDoc; ++i)
+            {
+                @in.Seek(field.dataStartFilePointer + (9 + field.pattern.Length() + field.maxLength + 2) * (long)(i));
+                SimpleTextUtil.ReadLine(@in, this.pclass.scratch);
+                int len;
+                try
+                {
+                    len = decoder.Parse(new string (this.pclass.scratch.Bytes(), LENGTH.length, this.pclass.scratch.Length() - LENGTH.length, StandardCharsets.UTF_8)).IntValue();
+                }
+                catch (ParseException pe)
+                {
+                    throw new Org.Apache.Lucene.Index.CorruptIndexException("failed to parse int length", @in, pe);
+                }
+
+                // skip past bytes
+                byte[] bytes = new byte[len];
+                @in.ReadBytes(bytes, 0, len);
+                // newline
+                SimpleTextUtil.ReadLine(@in, this.pclass.scratch);
+                // 'T' or 'F'
+                SimpleTextUtil.ReadLine(@in, this.pclass.scratch);
+                if (this.pclass.scratch.ByteAt(0) == (byte)('T'))
+                {
+                    return doc = i;
+                }
+            }
+
+            return doc = NO_MORE_DOCS;
+        }
+
+        internal override bool AdvanceExact(int target)
+        {
+            this.doc = target;
+            @in.Seek(field.dataStartFilePointer + (9 + field.pattern.Length() + field.maxLength + 2) * (long)(target));
+            SimpleTextUtil.ReadLine(@in, this.pclass.scratch);
+            int len;
+            try
+            {
+                len = decoder.Parse(new string (this.pclass.scratch.Bytes(), LENGTH.length, this.pclass.scratch.Length() - LENGTH.length, StandardCharsets.UTF_8)).IntValue();
+            }
+            catch (ParseException pe)
+            {
+                throw new Org.Apache.Lucene.Index.CorruptIndexException("failed to parse int length", @in, pe);
+            }
+
+            // skip past bytes
+            byte[] bytes = new byte[len];
+            @in.ReadBytes(bytes, 0, len);
+            // newline
+            SimpleTextUtil.ReadLine(@in, this.pclass.scratch);
+            // 'T' or 'F'
+            SimpleTextUtil.ReadLine(@in, this.pclass.scratch);
+            return this.pclass.scratch.ByteAt(0) == (byte)('T');
+        }
+
+        private readonly SimpleTextDocValuesReader pclass;
+        private readonly IndexInput @in;
+        private readonly OneField field;
+        private readonly DecimalFormat decoder;
+        public AnonymousDocValuesIterator1(SimpleTextDocValuesReader pclass, IndexInput @in, OneField field, DecimalFormat decoder)
+        {
+            this.pclass = pclass;
+            this.@in = @in;
+            this.field = field;
+            this.decoder = decoder;
+        }
+    }
+
+    public override SortedDocValues GetSorted(FieldInfo fieldInfo)
+    {
+        OneField field = fields[fieldInfo.name];
+        IndexInput @in = data.Clone();
+        BytesRefBuilder scratch = new BytesRefBuilder();
+        DecimalFormat decoder = new DecimalFormat(field.pattern, new DecimalFormatSymbols(Locale.ROOT));
+        DecimalFormat ordDecoder = new DecimalFormat(field.ordPattern, new DecimalFormatSymbols(Locale.ROOT));
+        return new AnonymousSortedDocValues(this, @in, field, ordDecoder, decoder);
+    }
+
+    private sealed class AnonymousSortedDocValues : SortedDocValues
+    {
+        internal int doc = -1;
+        public override int NextDoc()
+        {
+            return Advance(DocID() + 1);
+        }
+
+        public override int DocID()
+        {
+            return doc;
+        }
+
+        public override long Cost()
+        {
+            return this.pclass.maxDoc;
+        }
+
+        internal int ord;
+        public override int Advance(int target)
+        {
+            for (int i = target; i < this.pclass.maxDoc; ++i)
+            {
+                @in.Seek(field.dataStartFilePointer + field.numValues * (9 + field.pattern.Length() + field.maxLength) + i * (long)((1 + field.ordPattern.Length())));
+                SimpleTextUtil.ReadLine(@in, this.pclass.scratch);
+                try
+                {
+                    ord = (int)(ordDecoder.Parse(this.pclass.scratch.Get().Utf8ToString()).LongValue()) - 1;
+                }
+                catch (ParseException pe)
+                {
+                    throw new Org.Apache.Lucene.Index.CorruptIndexException("failed to parse ord", @in, pe);
+                }
+
+                if (ord >= 0)
+                {
+                    return doc = i;
+                }
+            }
+
+            return doc = NO_MORE_DOCS;
+        }
+
+        public override bool AdvanceExact(int target)
+        {
+            this.doc = target;
+            @in.Seek(field.dataStartFilePointer + field.numValues * (9 + field.pattern.Length() + field.maxLength) + target * (long)((1 + field.ordPattern.Length())));
+            SimpleTextUtil.ReadLine(@in, this.pclass.scratch);
+            try
+            {
+                ord = (int)(ordDecoder.Parse(this.pclass.scratch.Get().Utf8ToString()).LongValue()) - 1;
+            }
+            catch (ParseException pe)
+            {
+                throw new Org.Apache.Lucene.Index.CorruptIndexException("failed to parse ord", @in, pe);
+            }
+
+            return ord >= 0;
+        }
+
+        public override int OrdValue()
+        {
+            return ord;
+        }
+
+        internal readonly BytesRefBuilder term = new BytesRefBuilder();
+        public override BytesRef LookupOrd(int ord)
+        {
+            if (ord < 0 || ord >= field.numValues)
+            {
+                throw new IndexOutOfBoundsException("ord must be 0 .. " + (field.numValues - 1) + "; got " + ord);
+            }
+
+            @in.Seek(field.dataStartFilePointer + ord * (long)((9 + field.pattern.Length() + field.maxLength)));
+            SimpleTextUtil.ReadLine(@in, this.pclass.scratch);
+            int len;
+            try
+            {
+                len = decoder.Parse(new string (this.pclass.scratch.Bytes(), LENGTH.length, this.pclass.scratch.Length() - LENGTH.length, StandardCharsets.UTF_8)).IntValue();
+            }
+            catch (ParseException pe)
+            {
+                throw new Org.Apache.Lucene.Index.CorruptIndexException("failed to parse int length", @in, pe);
+            }
+
+            term.GrowNoCopy(len);
+            term.SetLength(len);
+            @in.ReadBytes(term.Bytes(), 0, len);
+            return term.Get();
+        }
+
+        public override int GetValueCount()
+        {
+            return (int)(field.numValues);
+        }
+
+        private readonly SimpleTextDocValuesReader pclass;
+        private readonly IndexInput @in;
+        private readonly OneField field;
+        private readonly DecimalFormat ordDecoder;
+        private readonly DecimalFormat decoder;
+        public AnonymousSortedDocValues(SimpleTextDocValuesReader pclass, IndexInput @in, OneField field, DecimalFormat ordDecoder, DecimalFormat decoder)
+        {
+            this.pclass = pclass;
+            this.@in = @in;
+            this.field = field;
+            this.ordDecoder = ordDecoder;
+            this.decoder = decoder;
+        }
+    }
+
+    public override SortedNumericDocValues GetSortedNumeric(FieldInfo field)
+    {
+        BinaryDocValues binary = GetBinary(field);
+        return new AnonymousSortedNumericDocValues(binary);
+    }
+
+    private sealed class AnonymousSortedNumericDocValues : SortedNumericDocValues
+    {
+        public override int NextDoc()
+        {
+            int doc = binary.NextDoc();
+            SetCurrentDoc();
+            return doc;
+        }
+
+        public override int DocID()
+        {
+            return binary.DocID();
+        }
+
+        public override long Cost()
+        {
+            return binary.Cost();
+        }
+
+        public override int Advance(int target)
+        {
+            int doc = binary.Advance(target);
+            SetCurrentDoc();
+            return doc;
+        }
+
+        public override bool AdvanceExact(int target)
+        {
+            if (binary.AdvanceExact(target))
+            {
+                SetCurrentDoc();
+                return true;
+            }
+
+            return false;
+        }
+
+        internal long[] values;
+        internal int index;
+        private void SetCurrentDoc()
+        {
+            if (DocID() == NO_MORE_DOCS)
+            {
+                return;
+            }
+
+            string csv = binary.BinaryValue().Utf8ToString();
+            if (csv.Length() == 0)
+            {
+                values = new long[0];
+            }
+            else
+            {
+                string[] s = csv.Split(",");
+                values = new long[s.Length];
+                for (int i = 0; i < values.Length; i++)
+                {
+                    values[i] = long.Parse(s[i]);
+                }
+            }
+
+            index = 0;
+        }
+
+        public override long NextValue()
+        {
+            return values[index++];
+        }
+
+        public override int DocValueCount()
+        {
+            return values.Length;
+        }
+
+        private readonly BinaryDocValues binary;
+        public AnonymousSortedNumericDocValues(BinaryDocValues binary)
+        {
+            this.binary = binary;
+        }
+    }
+
+    public override SortedSetDocValues GetSortedSet(FieldInfo fieldInfo)
+    {
+        OneField field = fields[fieldInfo.name];
+        IndexInput @in = data.Clone();
+        BytesRefBuilder scratch = new BytesRefBuilder();
+        DecimalFormat decoder = new DecimalFormat(field.pattern, new DecimalFormatSymbols(Locale.ROOT));
+        return new AnonymousSortedSetDocValues(this, @in, field, decoder);
+    }
+
+    private sealed class AnonymousSortedSetDocValues : SortedSetDocValues
+    {
+        internal string[] currentOrds = new string[0];
+        internal int currentIndex = 0;
+        internal readonly BytesRefBuilder term = new BytesRefBuilder();
+        internal int doc = -1;
+        public override int NextDoc()
+        {
+            return Advance(doc + 1);
+        }
+
+        public override int DocID()
+        {
+            return doc;
+        }
+
+        public override long Cost()
+        {
+            return this.pclass.maxDoc;
+        }
+
+        public override int Advance(int target)
+        {
+            for (int i = target; i < this.pclass.maxDoc; ++i)
+            {
+                @in.Seek(field.dataStartFilePointer + field.numValues * (long)((9 + field.pattern.Length() + field.maxLength)) + i * (long)((1 + field.ordPattern.Length())));
+                SimpleTextUtil.ReadLine(@in, this.pclass.scratch);
+                string ordList = this.pclass.scratch.Get().Utf8ToString().Trim();
+                if (ordList.IsEmpty() == false)
+                {
+                    currentOrds = ordList.Split(",");
+                    currentIndex = 0;
+                    return doc = i;
+                }
+            }
+
+            return doc = NO_MORE_DOCS;
+        }
+
+        public override bool AdvanceExact(int target)
+        {
+            @in.Seek(field.dataStartFilePointer + field.numValues * (long)((9 + field.pattern.Length() + field.maxLength)) + target * (long)((1 + field.ordPattern.Length())));
+            SimpleTextUtil.ReadLine(@in, this.pclass.scratch);
+            string ordList = this.pclass.scratch.Get().Utf8ToString().Trim();
+            doc = target;
+            if (ordList.IsEmpty() == false)
+            {
+                currentOrds = ordList.Split(",");
+                currentIndex = 0;
+                return true;
+            }
+
+            return false;
+        }
+
+        public override long NextOrd()
+        {
+            return long.Parse(currentOrds[currentIndex++]);
+        }
+
+        public override int DocValueCount()
+        {
+            return currentOrds.Length;
+        }
+
+        public override BytesRef LookupOrd(long ord)
+        {
+            if (ord < 0 || ord >= field.numValues)
+            {
+                throw new IndexOutOfBoundsException("ord must be 0 .. " + (field.numValues - 1) + "; got " + ord);
+            }
+
+            @in.Seek(field.dataStartFilePointer + ord * (9 + field.pattern.Length() + field.maxLength));
+            SimpleTextUtil.ReadLine(@in, this.pclass.scratch);
+            int len;
+            try
+            {
+                len = decoder.Parse(new string (this.pclass.scratch.Bytes(), LENGTH.length, this.pclass.scratch.Length() - LENGTH.length, StandardCharsets.UTF_8)).IntValue();
+            }
+            catch (ParseException pe)
+            {
+                throw new Org.Apache.Lucene.Index.CorruptIndexException("failed to parse int length", @in, pe);
+            }
+
+            term.GrowNoCopy(len);
+            term.SetLength(len);
+            @in.ReadBytes(term.Bytes(), 0, len);
+            return term.Get();
+        }
+
+        public override long GetValueCount()
+        {
+            return field.numValues;
+        }
+
+        private readonly SimpleTextDocValuesReader pclass;
+        private readonly IndexInput @in;
+        private readonly OneField field;
+        private readonly DecimalFormat decoder;
+        public AnonymousSortedSetDocValues(SimpleTextDocValuesReader pclass, IndexInput @in, OneField field, DecimalFormat decoder)
+        {
+            this.pclass = pclass;
+            this.@in = @in;
+            this.field = field;
+            this.decoder = decoder;
+        }
+    }
+
+    public virtual void Dispose()
+    {
+        data.Dispose();
+    }
+
+    /// <summary>
+    /// Used only in ctor:
+    /// </summary>
+    private void ReadLine()
+    {
+        SimpleTextUtil.ReadLine(data, scratch);
+    }
+
+    /// <summary>
+    /// Used only in ctor:
+    /// </summary>
+    private bool StartsWith(BytesRef prefix)
+    {
+        return StringHelper.StartsWith(scratch.Get(), prefix);
+    }
+
+    /// <summary>
+    /// Used only in ctor:
+    /// </summary>
+    private string StripPrefix(BytesRef prefix)
+    {
+        return new string (scratch.Bytes(), prefix.length, scratch.Length() - prefix.length, StandardCharsets.UTF_8);
+    }
+
+    public override string ToString()
+    {
+        return GetType().GetSimpleName() + "(fields=" + fields.Count + ")";
+    }
+
+    public override void CheckIntegrity()
+    {
+        BytesRefBuilder scratch = new BytesRefBuilder();
+        IndexInput clone = data.Clone();
+        clone.Seek(0);
+        // in SimpleTextUtil.CHECKSUM):
+        long footerStartPos = clone.Length() - (SimpleTextUtil.CHECKSUM.length + 21);
+        Org.Apache.Lucene.Store.ChecksumIndexInput input = new BufferedChecksumIndexInput(clone);
+        while (true)
+        {
+            SimpleTextUtil.ReadLine(input, scratch);
+            if (input.GetFilePointer() >= footerStartPos)
+            {
+                // Make sure we landed at precisely the right location:
+                if (input.GetFilePointer() != footerStartPos)
+                {
+                    throw new Org.Apache.Lucene.Index.CorruptIndexException("SimpleText failure: footer does not start at expected position current=" + input.GetFilePointer() + " vs expected=" + footerStartPos, input);
+                }
+
+                SimpleTextUtil.CheckFooter(input);
+                break;
+            }
+        }
+    }
+
+    public override DocValuesSkipper GetSkipper(FieldInfo fieldInfo)
+    {
+        bool numeric = fieldInfo.GetDocValuesType() == DocValuesType.NUMERIC || fieldInfo.GetDocValuesType() == DocValuesType.SORTED_NUMERIC;
+        OneField field = fields[fieldInfo.name];
+        return new AnonymousDocValuesSkipper(this, numeric, field);
+    }
+
+    private sealed class AnonymousDocValuesSkipper : DocValuesSkipper
+    {
+        internal int doc = -1;
+        public override int NumLevels()
+        {
+            return 1;
+        }
+
+        public override long MinValue(int level)
+        {
+            return MinValue();
+        }
+
+        public override long MaxValue(int level)
+        {
+            return MaxValue();
+        }
+
+        public override int DocCount(int level)
+        {
+            return DocCount();
+        }
+
+        public override long MinValue()
+        {
+            return numeric ? field.minValue : 0;
+        }
+
+        public override long MaxValue()
+        {
+            return numeric ? field.maxValue : field.numValues - 1;
+        }
+
+        public override int DocCount()
+        {
+            return field.docCount;
+        }
+
+        public override int MinDocID(int level)
+        {
+            if (doc == -1)
+            {
+                return -1;
+            }
+            else if (doc >= this.pclass.maxDoc || field.docCount == 0)
+            {
+                return DocIdSetIterator.NO_MORE_DOCS;
+            }
+            else
+            {
+                return 0;
+            }
+        }
+
+        public override int MaxDocID(int level)
+        {
+            if (doc == -1)
+            {
+                return -1;
+            }
+            else if (doc >= this.pclass.maxDoc || field.docCount == 0)
+            {
+                return DocIdSetIterator.NO_MORE_DOCS;
+            }
+            else
+            {
+                return this.pclass.maxDoc;
+            }
+        }
+
+        public override void Advance(int target)
+        {
+            doc = target;
+        }
+
+        private readonly SimpleTextDocValuesReader pclass;
+        private readonly bool numeric;
+        private readonly OneField field;
+        public AnonymousDocValuesSkipper(SimpleTextDocValuesReader pclass, bool numeric, OneField field)
+        {
+            this.pclass = pclass;
+            this.numeric = numeric;
+            this.field = field;
+        }
+    }
+}

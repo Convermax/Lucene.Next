@@ -1,0 +1,345 @@
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Util;
+public abstract class StringHelper
+{
+    /// <summary>
+    /// Compares two {@link BytesRef}, element by element, and returns the number of elements common to
+    /// both arrays (from the start of each). This method assumes currentTerm comes after priorTerm.
+    /// </summary>
+    /// <param name = "priorTerm">The first {@link BytesRef} to compare</param>
+    /// <param name = "currentTerm">The second {@link BytesRef} to compare</param>
+    /// <returns>The number of common elements (from the start of each).</returns>
+    public static int BytesDifference(BytesRef priorTerm, BytesRef currentTerm)
+    {
+        int mismatch = Arrays.Mismatch(priorTerm.bytes, priorTerm.offset, priorTerm.offset + priorTerm.length, currentTerm.bytes, currentTerm.offset, currentTerm.offset + currentTerm.length);
+        if (mismatch < 0)
+        {
+            throw new ArgumentException("terms out of order: priorTerm=" + priorTerm + ",currentTerm=" + currentTerm);
+        }
+
+        return mismatch;
+    }
+
+    /// <summary>
+    /// Returns the length of {@code currentTerm} needed for use as a sort key. so that {@link
+    /// BytesRef#compareTo(BytesRef)} still returns the same result. This method assumes currentTerm
+    /// comes after priorTerm.
+    /// </summary>
+    public static int SortKeyLength(BytesRef priorTerm, BytesRef currentTerm)
+    {
+        return BytesDifference(priorTerm, currentTerm) + 1;
+    }
+
+    private StringHelper()
+    {
+    }
+
+    /// <summary>
+    /// Returns <code>true</code> iff the ref starts with the given prefix. Otherwise <code>false
+    /// </code>.
+    /// </summary>
+    /// <param name = "ref">the {@code byte[]} to test</param>
+    /// <param name = "prefix">the expected prefix</param>
+    /// <returns>Returns <code>true</code> iff the ref starts with the given prefix. Otherwise <code>
+    ///     false</code>.</returns>
+    public static bool StartsWith(byte[] @ref, BytesRef prefix)
+    {
+        // not long enough to start with the prefix
+        if (@ref.Length < prefix.length)
+        {
+            return false;
+        }
+
+        return Arrays.Equals(@ref, 0, prefix.length, prefix.bytes, prefix.offset, prefix.offset + prefix.length);
+    }
+
+    /// <summary>
+    /// Returns <code>true</code> iff the ref starts with the given prefix. Otherwise <code>false
+    /// </code>.
+    /// </summary>
+    /// <param name = "ref">the {@link BytesRef} to test</param>
+    /// <param name = "prefix">the expected prefix</param>
+    /// <returns>Returns <code>true</code> iff the ref starts with the given prefix. Otherwise <code>
+    ///     false</code>.</returns>
+    public static bool StartsWith(BytesRef @ref, BytesRef prefix)
+    {
+        // not long enough to start with the prefix
+        if (@ref.length < prefix.length)
+        {
+            return false;
+        }
+
+        return Arrays.Equals(@ref.bytes, @ref.offset, @ref.offset + prefix.length, prefix.bytes, prefix.offset, prefix.offset + prefix.length);
+    }
+
+    /// <summary>
+    /// Returns <code>true</code> iff the ref ends with the given suffix. Otherwise <code>false</code>.
+    /// </summary>
+    /// <param name = "ref">the {@link BytesRef} to test</param>
+    /// <param name = "suffix">the expected suffix</param>
+    /// <returns>Returns <code>true</code> iff the ref ends with the given suffix. Otherwise <code>false
+    ///     </code>.</returns>
+    public static bool EndsWith(BytesRef @ref, BytesRef suffix)
+    {
+        int startAt = @ref.length - suffix.length;
+        // not long enough to start with the suffix
+        if (startAt < 0)
+        {
+            return false;
+        }
+
+        return Arrays.Equals(@ref.bytes, @ref.offset + startAt, @ref.offset + startAt + suffix.length, suffix.bytes, suffix.offset, suffix.offset + suffix.length);
+    }
+
+    // instances:
+    public static readonly int GOOD_FAST_HASH_SEED;
+    static StringHelper()
+    {
+        string prop = System.GetProperty("tests.seed");
+        if (prop != null)
+        {
+            // order, we remain reproducible based on the test seed:
+            GOOD_FAST_HASH_SEED = prop.GetHashCode();
+        }
+        else
+        {
+            GOOD_FAST_HASH_SEED = (int)(System.CurrentTimeMillis());
+        }
+    }
+
+    /// <summary>
+    /// Returns the MurmurHash3_x86_32 hash. Original source/tests at
+    /// https://github.com/yonik/java_util/
+    /// </summary>
+    public static int Murmurhash3_x86_32(byte[] data, int offset, int len, int seed)
+    {
+        int c1 = 0xcc9e2d51;
+        int c2 = 0x1b873593;
+        int h1 = seed;
+        // round down to 4 byte block
+        int roundedEnd = offset + (len & 0xfffffffc);
+        for (int i = offset; i < roundedEnd; i += 4)
+        {
+            // little endian load order
+            int k1 = (int)(BitUtil.VH_LE_INT.Get(data, i));
+            k1 *= c1;
+            k1 = Integer.RotateLeft(k1, 15);
+            k1 *= c2;
+            h1 ^= k1;
+            h1 = Integer.RotateLeft(h1, 13);
+            h1 = h1 * 5 + 0xe6546b64;
+        }
+
+        // tail
+        int k1 = 0;
+        switch (len & 0x03)
+        {
+            case 3:
+                k1 = (data[roundedEnd + 2] & 0xff) << 16;
+            case 2:
+                k1 |= (data[roundedEnd + 1] & 0xff) << 8;
+            case 1:
+                k1 |= (data[roundedEnd] & 0xff);
+                k1 *= c1;
+                k1 = Integer.RotateLeft(k1, 15);
+                k1 *= c2;
+                h1 ^= k1;
+        }
+
+        // finalization
+        h1 ^= len;
+        // fmix(h1);
+        h1 ^= h1 >>> 16;
+        h1 *= 0x85ebca6b;
+        h1 ^= h1 >>> 13;
+        h1 *= 0xc2b2ae35;
+        h1 ^= h1 >>> 16;
+        return h1;
+    }
+
+    public static int Murmurhash3_x86_32(BytesRef bytes, int seed)
+    {
+        return Murmurhash3_x86_32(bytes.bytes, bytes.offset, bytes.length, seed);
+    }
+
+    // Holds 128 bit unsigned value:
+    private static BigInteger nextId;
+    private static readonly BigInteger mask128;
+    private static readonly object idLock = new object ();
+    static StringHelper()
+    {
+        // 128 bit unsigned mask
+        byte[] maskBytes128 = new byte[16];
+        Arrays.Fill(maskBytes128, (byte)(0xff));
+        mask128 = new BigInteger(1, maskBytes128);
+        string prop = System.GetProperty("tests.seed");
+        // State for xorshift128:
+        long x0;
+        long x1;
+        if (prop != null)
+        {
+            // we remain reproducible based on the test seed:
+            if (prop.Length() > 8)
+            {
+                prop = prop.Substring(prop.Length() - 8);
+            }
+
+            x0 = long.Parse(prop, 16);
+            x1 = x0;
+        }
+        else
+        {
+            // seed from /dev/urandom, if its available
+            try
+            {
+                using (DataInputStream @is = new DataInputStream(Files.NewInputStream(Paths["/dev/urandom"])))
+                {
+                    x0 = @is.ReadLong();
+                    x1 = @is.ReadLong();
+                }
+            }
+            catch (Exception unavailable)
+            {
+                // fall back to lower quality randomness from 3 different sources:
+                x0 = System.NanoTime();
+                x1 = (long)(typeof(StringHelper).GetHashCode()) << 32;
+                StringBuilder sb = new StringBuilder();
+                // Properties can vary across JVM instances:
+                try
+                {
+                    Properties p = System.GetProperties();
+                    foreach (string s in p.StringPropertyNames())
+                    {
+                        sb.Append(s);
+                        sb.Append(p.GetProperty(s));
+                    }
+
+                    x1 |= sb.ToString().GetHashCode();
+                }
+                catch (SecurityException notallowed)
+                {
+                    // getting Properties requires wildcard read-write: may not be allowed
+                    x1 |= typeof(StringBuffer).GetHashCode();
+                }
+            }
+        }
+
+        // nanoTime, since we use ++ (mod 2^128) for full period cycle:
+        for (int i = 0; i < 10; i++)
+        {
+            long s1 = x0;
+            long s0 = x1;
+            x0 = s0;
+            // a
+            s1 ^= s1 << 23;
+            // b, c
+            x1 = s1 ^ s0 ^ (s1 >>> 17) ^ (s0 >>> 26);
+        }
+
+        // 64-bit unsigned mask
+        byte[] maskBytes64 = new byte[8];
+        Arrays.Fill(maskBytes64, (byte)(0xff));
+        BigInteger mask64 = new BigInteger(1, maskBytes64);
+        // First make unsigned versions of x0, x1:
+        BigInteger unsignedX0 = BigInteger.ValueOf(x0).And(mask64);
+        BigInteger unsignedX1 = BigInteger.ValueOf(x1).And(mask64);
+        // Concatentate bits of x0 and x1, as unsigned 128 bit integer:
+        nextId = unsignedX0.ShiftLeft(64).Or(unsignedX1);
+    }
+
+    /// <summary>
+    /// length in bytes of an ID
+    /// </summary>
+    public static readonly int ID_LENGTH = 16;
+    /// <summary>
+    /// Generates a non-cryptographic globally unique id.
+    /// </summary>
+    public static byte[] RandomId()
+    {
+        byte[] bits;
+        lock (idLock)
+        {
+            bits = nextId.ToByteArray();
+            nextId = nextId.Add(BigInteger.ONE).And(mask128);
+        }
+
+        // toByteArray() always returns a sign bit, so it may require an extra byte (always zero)
+        if (bits.Length > ID_LENGTH)
+        {
+            return ArrayUtil.CopyOfSubArray(bits, 1, bits.Length);
+        }
+        else
+        {
+            byte[] result = new byte[ID_LENGTH];
+            Array.Copy(bits, 0, result, result.Length - bits.Length, bits.Length);
+            return result;
+        }
+    }
+
+    /// <summary>
+    /// Helper method to render an ID as a string, for debugging
+    /// 
+    /// <p>Returns the string {@code (null)} if the id is null. Otherwise, returns a string
+    /// representation for debugging. Never throws an exception. The returned string may indicate if
+    /// the id is definitely invalid.
+    /// </summary>
+    public static string IdToString(byte[] id)
+    {
+        if (id == null)
+        {
+            return "(null)";
+        }
+        else
+        {
+            StringBuilder sb = new StringBuilder();
+            sb.Append(new BigInteger(1, id).ToString(Character.MAX_RADIX));
+            if (id.Length != ID_LENGTH)
+            {
+                sb.Append(" (INVALID FORMAT)");
+            }
+
+            return sb.ToString();
+        }
+    }
+
+    /// <summary>
+    /// Just converts each int in the incoming {@link IntsRef} to each byte in the returned {@link
+    /// BytesRef}, throwing {@code IllegalArgumentException} if any int value is out of bounds for a
+    /// byte.
+    /// </summary>
+    public static BytesRef IntsRefToBytesRef(IntsRef ints)
+    {
+        byte[] bytes = new byte[ints.length];
+        for (int i = 0; i < ints.length; i++)
+        {
+            int x = ints.ints[ints.offset + i];
+            if (x < 0 || x > 255)
+            {
+                throw new ArgumentException("int at pos=" + i + " with value=" + x + " is out-of-bounds for byte");
+            }
+
+            bytes[i] = (byte)(x);
+        }
+
+        return new BytesRef(bytes);
+    }
+}

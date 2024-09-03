@@ -1,0 +1,1136 @@
+using Org.Apache.Lucene.Codecs;
+using static Org.Apache.Lucene.Index.MultiDocValues;
+using Org.Apache.Lucene.Search;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Index;
+internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
+{
+    internal static CodecReader Wrap(IList<CodecReader> readers)
+    {
+        switch (readers.Count)
+        {
+            case 0:
+                throw new ArgumentException("Must take at least one reader, got 0");
+            case 1:
+                return readers[0];
+            default:
+                return new SlowCompositeCodecReaderWrapper(readers);
+                break;
+        }
+    }
+
+    private readonly LeafMetaData meta;
+    private readonly CodecReader[] codecReaders;
+    private readonly int[] docStarts;
+    private readonly FieldInfos fieldInfos;
+    private readonly Bits liveDocs;
+    private SlowCompositeCodecReaderWrapper(IList<CodecReader> codecReaders)
+    {
+        this.codecReaders = codecReaders.ToArray<CodecReader[]>();
+        docStarts = new int[codecReaders.Count + 1];
+        int i = 0;
+        int docStart = 0;
+        foreach (CodecReader reader in codecReaders)
+        {
+            i++;
+            docStart += reader.MaxDoc();
+            docStarts[i] = docStart;
+        }
+
+        int majorVersion = -1;
+        Org.Apache.Lucene.Util.Version minVersion = null;
+        bool hasBlocks = false;
+        foreach (CodecReader reader in codecReaders)
+        {
+            LeafMetaData readerMeta = reader.GetMetaData();
+            if (majorVersion == -1)
+            {
+                majorVersion = readerMeta.GetCreatedVersionMajor();
+            }
+            else if (majorVersion != readerMeta.GetCreatedVersionMajor())
+            {
+                throw new ArgumentException("Cannot combine leaf readers created with different major versions");
+            }
+
+            if (minVersion == null)
+            {
+                minVersion = readerMeta.GetMinVersion();
+            }
+            else if (minVersion.OnOrAfter(readerMeta.GetMinVersion()))
+            {
+                minVersion = readerMeta.GetMinVersion();
+            }
+
+            hasBlocks |= readerMeta.HasBlocks();
+        }
+
+        meta = new LeafMetaData(majorVersion, minVersion, null, hasBlocks);
+        MultiReader multiReader = new MultiReader(codecReaders.ToArray<CodecReader[]>());
+        fieldInfos = FieldInfos.GetMergedFieldInfos(multiReader);
+        liveDocs = MultiBits.GetLiveDocs(multiReader);
+    }
+
+    private int DocIdToReaderId(int doc)
+    {
+        Objects.CheckIndex(doc, docStarts[docStarts.Length - 1]);
+        int readerId = Arrays.BinarySearch(docStarts, doc);
+        if (readerId < 0)
+        {
+            readerId = -2 - readerId;
+        }
+
+        return readerId;
+    }
+
+    public override StoredFieldsReader GetFieldsReader()
+    {
+        StoredFieldsReader[] readers = Arrays.Stream(codecReaders).Map(CodecReader.GetFieldsReader()).ToArray<StoredFieldsReader[]>();
+        return new SlowCompositeStoredFieldsReaderWrapper(readers, docStarts);
+    }
+
+    // from individual leaves
+    private FieldInfo Remap(FieldInfo info)
+    {
+        return fieldInfos.FieldInfo(info.name);
+    }
+
+    private class SlowCompositeStoredFieldsReaderWrapper : StoredFieldsReader
+    {
+        private readonly StoredFieldsReader[] readers;
+        private readonly int[] docStarts;
+        internal SlowCompositeStoredFieldsReaderWrapper(StoredFieldsReader[] readers, int[] docStarts)
+        {
+            this.readers = readers;
+            this.docStarts = docStarts;
+        }
+
+        public virtual void Dispose()
+        {
+            IOUtils.Dispose(readers);
+        }
+
+        public override StoredFieldsReader Clone()
+        {
+            return new SlowCompositeStoredFieldsReaderWrapper(Arrays.Stream(readers).Map(this.pclass.StoredFieldsReader.Clone()).ToArray<StoredFieldsReader[]>(), docStarts);
+        }
+
+        public override void CheckIntegrity()
+        {
+            foreach (StoredFieldsReader reader in readers)
+            {
+                if (reader != null)
+                {
+                    reader.CheckIntegrity();
+                }
+            }
+        }
+
+        public override void Prefetch(int docID)
+        {
+            int readerId = this.pclass.DocIdToReaderId(docID);
+            readers[readerId].Prefetch(docID - docStarts[readerId]);
+        }
+
+        public override void Document(int docID, StoredFieldVisitor visitor)
+        {
+            int readerId = this.pclass.DocIdToReaderId(docID);
+            readers[readerId].Document(docID - docStarts[readerId], new AnonymousStoredFieldVisitor());
+        }
+
+        private sealed class AnonymousStoredFieldVisitor : StoredFieldVisitor
+        {
+            public override Status NeedsField(FieldInfo fieldInfo)
+            {
+                return visitor.NeedsField(this.pclass.pclass.Remap(fieldInfo));
+            }
+
+            public override void BinaryField(FieldInfo fieldInfo, byte[] value)
+            {
+                visitor.BinaryField(this.pclass.pclass.Remap(fieldInfo), value);
+            }
+
+            public override void StringField(FieldInfo fieldInfo, string value)
+            {
+                visitor.StringField(this.pclass.pclass.Remap(fieldInfo), value);
+            }
+
+            public override void IntField(FieldInfo fieldInfo, int value)
+            {
+                visitor.IntField(this.pclass.pclass.Remap(fieldInfo), value);
+            }
+
+            public override void LongField(FieldInfo fieldInfo, long value)
+            {
+                visitor.LongField(this.pclass.pclass.Remap(fieldInfo), value);
+            }
+
+            public override void FloatField(FieldInfo fieldInfo, float value)
+            {
+                visitor.FloatField(this.pclass.pclass.Remap(fieldInfo), value);
+            }
+
+            public override void DoubleField(FieldInfo fieldInfo, double value)
+            {
+                visitor.DoubleField(this.pclass.pclass.Remap(fieldInfo), value);
+            }
+        }
+
+        private readonly SlowCompositeCodecReaderWrapper pclass;
+        private readonly SlowCompositeCodecReaderWrapper pclass;
+    }
+
+    public override TermVectorsReader GetTermVectorsReader()
+    {
+        TermVectorsReader[] readers = Arrays.Stream(codecReaders).Map(CodecReader.GetTermVectorsReader()).ToArray<TermVectorsReader[]>();
+        return new SlowCompositeTermVectorsReaderWrapper(readers, docStarts);
+    }
+
+    private class SlowCompositeTermVectorsReaderWrapper : TermVectorsReader
+    {
+        private readonly TermVectorsReader[] readers;
+        private readonly int[] docStarts;
+        internal SlowCompositeTermVectorsReaderWrapper(TermVectorsReader[] readers, int[] docStarts)
+        {
+            this.readers = readers;
+            this.docStarts = docStarts;
+        }
+
+        public virtual void Dispose()
+        {
+            IOUtils.Dispose(readers);
+        }
+
+        public override TermVectorsReader Clone()
+        {
+            return new SlowCompositeTermVectorsReaderWrapper(Arrays.Stream(readers).Map(this.pclass.TermVectorsReader.Clone()).ToArray<TermVectorsReader[]>(), docStarts);
+        }
+
+        public override void CheckIntegrity()
+        {
+            foreach (TermVectorsReader reader in readers)
+            {
+                if (reader != null)
+                {
+                    reader.CheckIntegrity();
+                }
+            }
+        }
+
+        public override Fields Get(int doc)
+        {
+            int readerId = this.pclass.DocIdToReaderId(doc);
+            TermVectorsReader reader = readers[readerId];
+            if (reader == null)
+            {
+                return null;
+            }
+
+            return reader[doc - docStarts[readerId]];
+        }
+
+        private readonly SlowCompositeCodecReaderWrapper pclass;
+    }
+
+    public override NormsProducer GetNormsReader()
+    {
+        return new SlowCompositeNormsProducer(codecReaders);
+    }
+
+    private class SlowCompositeNormsProducer : NormsProducer
+    {
+        private readonly CodecReader[] codecReaders;
+        private readonly NormsProducer[] producers;
+        internal SlowCompositeNormsProducer(CodecReader[] codecReaders)
+        {
+            this.codecReaders = codecReaders;
+            this.producers = Arrays.Stream(codecReaders).Map(this.pclass.CodecReader.GetNormsReader()).ToArray<NormsProducer[]>();
+        }
+
+        public virtual void Dispose()
+        {
+            IOUtils.Dispose(producers);
+        }
+
+        public override NumericDocValues GetNorms(FieldInfo field)
+        {
+            return MultiDocValues.GetNormValues(new MultiReader(codecReaders), field.name);
+        }
+
+        public override void CheckIntegrity()
+        {
+            foreach (NormsProducer producer in producers)
+            {
+                if (producer != null)
+                {
+                    producer.CheckIntegrity();
+                }
+            }
+        }
+
+        private readonly SlowCompositeCodecReaderWrapper pclass;
+    }
+
+    private class DocValuesSub<T>
+    {
+        private readonly T sub;
+        private readonly int docStart;
+        private readonly int docEnd;
+        internal DocValuesSub(T sub, int docStart, int docEnd)
+        {
+            this.sub = sub;
+            this.docStart = docStart;
+            this.docEnd = docEnd;
+        }
+    }
+
+    private class MergedDocIdSetIterator<T> : DocIdSetIterator
+    {
+        internal readonly IEnumerator<DocValuesSub<T>> it;
+        internal readonly long cost;
+        internal DocValuesSub<T> current;
+        internal int currentIndex = 0;
+        internal int doc = -1;
+        internal MergedDocIdSetIterator(IList<DocValuesSub<T>> subs)
+        {
+            long cost = 0;
+            foreach (DocValuesSub<T> sub in subs)
+            {
+                if (sub.sub != null)
+                {
+                    cost += sub.sub.Cost();
+                }
+            }
+
+            this.cost = cost;
+            this.it = subs.GetEnumerator();
+            current = it.Next();
+        }
+
+        private bool AdvanceSub(int target)
+        {
+            while (current.sub == null || current.docEnd <= target)
+            {
+                if (it.HasNext() == false)
+                {
+                    doc = NO_MORE_DOCS;
+                    return false;
+                }
+
+                current = it.Next();
+                currentIndex++;
+            }
+
+            return true;
+        }
+
+        public override int DocID()
+        {
+            return doc;
+        }
+
+        public override int NextDoc()
+        {
+            while (true)
+            {
+                if (current.sub != null)
+                {
+                    int next = current.sub.NextDoc();
+                    if (next != NO_MORE_DOCS)
+                    {
+                        return doc = current.docStart + next;
+                    }
+                }
+
+                if (it.HasNext() == false)
+                {
+                    return doc = NO_MORE_DOCS;
+                }
+
+                current = it.Next();
+                currentIndex++;
+            }
+        }
+
+        public override int Advance(int target)
+        {
+            while (true)
+            {
+                if (AdvanceSub(target) == false)
+                {
+                    return DocIdSetIterator.NO_MORE_DOCS;
+                }
+
+                int next = current.sub.Advance(target - current.docStart);
+                if (next == DocIdSetIterator.NO_MORE_DOCS)
+                {
+                    target = current.docEnd;
+                }
+                else
+                {
+                    return doc = current.docStart + next;
+                }
+            }
+        }
+
+        public override long Cost()
+        {
+            return cost;
+        }
+    }
+
+    public override DocValuesProducer GetDocValuesReader()
+    {
+        return new SlowCompositeDocValuesProducerWrapper(codecReaders, docStarts);
+    }
+
+    private class SlowCompositeDocValuesProducerWrapper : DocValuesProducer
+    {
+        private readonly CodecReader[] codecReaders;
+        private readonly DocValuesProducer[] producers;
+        private readonly int[] docStarts;
+        private readonly Dictionary<string, OrdinalMap> cachedOrdMaps = new Dictionary();
+        internal SlowCompositeDocValuesProducerWrapper(CodecReader[] codecReaders, int[] docStarts)
+        {
+            this.codecReaders = codecReaders;
+            this.producers = Arrays.Stream(codecReaders).Map(this.pclass.CodecReader.GetDocValuesReader()).ToArray<DocValuesProducer[]>();
+            this.docStarts = docStarts;
+        }
+
+        public virtual void Dispose()
+        {
+            IOUtils.Dispose(producers);
+        }
+
+        public override void CheckIntegrity()
+        {
+            foreach (DocValuesProducer producer in producers)
+            {
+                if (producer != null)
+                {
+                    producer.CheckIntegrity();
+                }
+            }
+        }
+
+        public override NumericDocValues GetNumeric(FieldInfo field)
+        {
+            return MultiDocValues.GetNumericValues(new MultiReader(codecReaders), field.name);
+        }
+
+        public override BinaryDocValues GetBinary(FieldInfo field)
+        {
+            return MultiDocValues.GetBinaryValues(new MultiReader(codecReaders), field.name);
+        }
+
+        public override SortedDocValues GetSorted(FieldInfo field)
+        {
+            OrdinalMap map = null;
+            lock (cachedOrdMaps)
+            {
+                map = cachedOrdMaps[field.name];
+                if (map == null)
+                {
+                    // uncached, or not a multi dv
+                    SortedDocValues dv = MultiDocValues.GetSortedValues(new MultiReader(codecReaders), field.name);
+                    if (dv is MultiSortedDocValues)
+                    {
+                        map = ((MultiSortedDocValues)(dv)).mapping;
+                        cachedOrdMaps.Put(field.name, map);
+                    }
+
+                    return dv;
+                }
+            }
+
+            int size = codecReaders.Length;
+            SortedDocValues[] values = new SortedDocValues[size];
+            long totalCost = 0;
+            for (int i = 0; i < size; i++)
+            {
+                LeafReader reader = codecReaders[i];
+                SortedDocValues v = reader.GetSortedDocValues(field.name);
+                if (v == null)
+                {
+                    v = DocValues.EmptySorted();
+                }
+
+                values[i] = v;
+                totalCost += v.Cost();
+            }
+
+            return new MultiSortedDocValues(values, docStarts, map, totalCost);
+        }
+
+        public override SortedNumericDocValues GetSortedNumeric(FieldInfo field)
+        {
+            return MultiDocValues.GetSortedNumericValues(new MultiReader(codecReaders), field.name);
+        }
+
+        public override SortedSetDocValues GetSortedSet(FieldInfo field)
+        {
+            OrdinalMap map = null;
+            lock (cachedOrdMaps)
+            {
+                map = cachedOrdMaps[field.name];
+                if (map == null)
+                {
+                    // uncached, or not a multi dv
+                    SortedSetDocValues dv = MultiDocValues.GetSortedSetValues(new MultiReader(codecReaders), field.name);
+                    if (dv is MultiSortedSetDocValues)
+                    {
+                        map = ((MultiSortedSetDocValues)(dv)).mapping;
+                        cachedOrdMaps.Put(field.name, map);
+                    }
+
+                    return dv;
+                }
+            }
+
+            int size = codecReaders.Length;
+            SortedSetDocValues[] values = new SortedSetDocValues[size];
+            long totalCost = 0;
+            for (int i = 0; i < size; i++)
+            {
+                LeafReader reader = codecReaders[i];
+                SortedSetDocValues v = reader.GetSortedSetDocValues(field.name);
+                if (v == null)
+                {
+                    v = DocValues.EmptySortedSet();
+                }
+
+                values[i] = v;
+                totalCost += v.Cost();
+            }
+
+            return new MultiSortedSetDocValues(values, docStarts, map, totalCost);
+        }
+
+        public override DocValuesSkipper GetSkipper(FieldInfo field)
+        {
+            throw new NotSupportedException("This method is for searching not for merging");
+        }
+
+        private readonly SlowCompositeCodecReaderWrapper pclass;
+    }
+
+    public override FieldsProducer GetPostingsReader()
+    {
+        FieldsProducer[] producers = Arrays.Stream(codecReaders).Map(CodecReader.GetPostingsReader()).ToArray<FieldsProducer[]>();
+        return new SlowCompositeFieldsProducerWrapper(producers, docStarts);
+    }
+
+    private class SlowCompositeFieldsProducerWrapper : FieldsProducer
+    {
+        private readonly FieldsProducer[] producers;
+        private readonly MultiFields fields;
+        internal SlowCompositeFieldsProducerWrapper(FieldsProducer[] producers, int[] docStarts)
+        {
+            this.producers = producers;
+            IList<Fields> subs = new List();
+            IList<ReaderSlice> slices = new List();
+            int i = 0;
+            foreach (FieldsProducer producer in producers)
+            {
+                if (producer != null)
+                {
+                    subs.Add(producer);
+                    slices.Add(new ReaderSlice(docStarts[i], docStarts[i + 1], i));
+                }
+
+                i++;
+            }
+
+            fields = new MultiFields(subs.ToArray<Fields[]>(), slices.ToArray<ReaderSlice[]>());
+        }
+
+        public override void Dispose()
+        {
+            IOUtils.Dispose(producers);
+        }
+
+        public override void CheckIntegrity()
+        {
+            foreach (FieldsProducer producer in producers)
+            {
+                if (producer != null)
+                {
+                    producer.CheckIntegrity();
+                }
+            }
+        }
+
+        public override IEnumerator<string> GetEnumerator()
+        {
+            return fields.GetEnumerator();
+        }
+
+        public override Terms Terms(string field)
+        {
+            return fields.Terms(field);
+        }
+
+        public override int Size()
+        {
+            return fields.Count();
+        }
+    }
+
+    public override PointsReader GetPointsReader()
+    {
+        return new SlowCompositePointsReaderWrapper(codecReaders, docStarts);
+    }
+
+    private class PointValuesSub
+    {
+        private readonly PointValues sub;
+        private readonly int docBase;
+        internal PointValuesSub(PointValues sub, int docBase)
+        {
+            this.sub = Objects.RequireNonNull(sub);
+            this.docBase = docBase;
+        }
+    }
+
+    private class SlowCompositePointsReaderWrapper : PointsReader
+    {
+        private readonly CodecReader[] codecReaders;
+        private readonly PointsReader[] readers;
+        private readonly int[] docStarts;
+        internal SlowCompositePointsReaderWrapper(CodecReader[] codecReaders, int[] docStarts)
+        {
+            this.codecReaders = codecReaders;
+            this.readers = Arrays.Stream(codecReaders).Map(this.pclass.CodecReader.GetPointsReader()).ToArray<PointsReader[]>();
+            this.docStarts = docStarts;
+        }
+
+        public virtual void Dispose()
+        {
+            IOUtils.Dispose(readers);
+        }
+
+        public override void CheckIntegrity()
+        {
+            foreach (PointsReader reader in readers)
+            {
+                if (reader != null)
+                {
+                    reader.CheckIntegrity();
+                }
+            }
+        }
+
+        public override PointValues GetValues(string field)
+        {
+            IList<PointValuesSub> values = new List();
+            for (int i = 0; i < readers.Length; ++i)
+            {
+                FieldInfo fi = codecReaders[i].GetFieldInfos().FieldInfo(field);
+                if (fi != null && fi.GetPointDimensionCount() > 0)
+                {
+                    PointValues v = readers[i].GetValues(field);
+                    if (v != null)
+                    {
+                        // PointValues is null
+                        values.Add(new PointValuesSub(v, docStarts[i]));
+                    }
+                }
+            }
+
+            if (values.IsEmpty())
+            {
+                return null;
+            }
+
+            return new AnonymousPointValues(values);
+        }
+
+        private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+        {
+            public void Visit(int docID, byte[] packedValue)
+            {
+                visitor.Visit(docStart + docID, packedValue);
+            }
+
+            public void Visit(int docID)
+            {
+                visitor.Visit(docStart + docID);
+            }
+
+            public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+            {
+                return visitor.Compare(minPackedValue, maxPackedValue);
+            }
+
+            private readonly Org.Apache.Lucene.Index.PointValues.IntersectVisitor visitor;
+            private readonly int docStart;
+            public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor(Org.Apache.Lucene.Index.PointValues.IntersectVisitor visitor, int docStart)
+            {
+                this.visitor = visitor;
+                this.docStart = docStart;
+            }
+        }
+
+        private sealed class AnonymousOrgApacheLuceneIndexPointValuesPointTree : Org.Apache.Lucene.Index.PointValues.PointTree
+        {
+            public Org.Apache.Lucene.Index.PointValues.PointTree Clone()
+            {
+                return this;
+            }
+
+            public void VisitDocValues(Org.Apache.Lucene.Index.PointValues.IntersectVisitor visitor)
+            {
+                foreach (PointValuesSub sub in values)
+                {
+                    sub.sub.GetPointTree().VisitDocValues(WrapIntersectVisitor(visitor, sub.docBase));
+                }
+            }
+
+            public void VisitDocIDs(Org.Apache.Lucene.Index.PointValues.IntersectVisitor visitor)
+            {
+                foreach (PointValuesSub sub in values)
+                {
+                    sub.sub.GetPointTree().VisitDocIDs(WrapIntersectVisitor(visitor, sub.docBase));
+                }
+            }
+
+            private Org.Apache.Lucene.Index.PointValues.IntersectVisitor WrapIntersectVisitor(Org.Apache.Lucene.Index.PointValues.IntersectVisitor visitor, int docStart)
+            {
+                return new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor(visitor, docStart);
+            }
+
+            public long Size()
+            {
+                long size = 0;
+                foreach (PointValuesSub sub in values)
+                {
+                    size += sub.sub.Count;
+                }
+
+                return size;
+            }
+
+            public bool MoveToSibling()
+            {
+                return false;
+            }
+
+            public bool MoveToParent()
+            {
+                return false;
+            }
+
+            public bool MoveToChild()
+            {
+                return false;
+            }
+
+            public byte[] GetMinPackedValue()
+            {
+                try
+                {
+                    byte[] minPackedValue = null;
+                    foreach (PointValuesSub sub in values)
+                    {
+                        if (minPackedValue == null)
+                        {
+                            minPackedValue = sub.sub.GetMinPackedValue().Clone();
+                        }
+                        else
+                        {
+                            byte[] leafMinPackedValue = sub.sub.GetMinPackedValue();
+                            int numIndexDimensions = sub.sub.GetNumIndexDimensions();
+                            int numBytesPerDimension = sub.sub.GetBytesPerDimension();
+                            ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(numBytesPerDimension);
+                            for (int i = 0; i < numIndexDimensions; ++i)
+                            {
+                                if (comparator.Compare(leafMinPackedValue, i * numBytesPerDimension, minPackedValue, i * numBytesPerDimension) < 0)
+                                {
+                                    Array.Copy(leafMinPackedValue, i * numBytesPerDimension, minPackedValue, i * numBytesPerDimension, numBytesPerDimension);
+                                }
+                            }
+                        }
+                    }
+
+                    return minPackedValue;
+                }
+                catch (System.IO.IOException e)
+                {
+                    throw new System.IO.IOException(e);
+                }
+            }
+
+            public byte[] GetMaxPackedValue()
+            {
+                try
+                {
+                    byte[] maxPackedValue = null;
+                    foreach (PointValuesSub sub in values)
+                    {
+                        if (maxPackedValue == null)
+                        {
+                            maxPackedValue = sub.sub.GetMaxPackedValue().Clone();
+                        }
+                        else
+                        {
+                            byte[] leafMinPackedValue = sub.sub.GetMaxPackedValue();
+                            int numIndexDimensions = sub.sub.GetNumIndexDimensions();
+                            int numBytesPerDimension = sub.sub.GetBytesPerDimension();
+                            ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(numBytesPerDimension);
+                            for (int i = 0; i < numIndexDimensions; ++i)
+                            {
+                                if (comparator.Compare(leafMinPackedValue, i * numBytesPerDimension, maxPackedValue, i * numBytesPerDimension) > 0)
+                                {
+                                    Array.Copy(leafMinPackedValue, i * numBytesPerDimension, maxPackedValue, i * numBytesPerDimension, numBytesPerDimension);
+                                }
+                            }
+                        }
+                    }
+
+                    return maxPackedValue;
+                }
+                catch (System.IO.IOException e)
+                {
+                    throw new System.IO.IOException(e);
+                }
+            }
+
+            object System.ICloneable.Clone()
+            {
+                return Clone();
+            }
+        }
+
+        private sealed class AnonymousPointValues : PointValues
+        {
+            public override Org.Apache.Lucene.Index.PointValues.PointTree GetPointTree()
+            {
+                return new AnonymousOrgApacheLuceneIndexPointValuesPointTree();
+            }
+
+            public override byte[] GetMinPackedValue()
+            {
+                return GetPointTree().GetMinPackedValue();
+            }
+
+            public override byte[] GetMaxPackedValue()
+            {
+                return GetPointTree().GetMaxPackedValue();
+            }
+
+            public override int GetNumDimensions()
+            {
+                return values[0].sub.GetNumDimensions();
+            }
+
+            public override int GetNumIndexDimensions()
+            {
+                return values[0].sub.GetNumIndexDimensions();
+            }
+
+            public override int GetBytesPerDimension()
+            {
+                return values[0].sub.GetBytesPerDimension();
+            }
+
+            public override long Size()
+            {
+                try
+                {
+                    return GetPointTree().Count();
+                }
+                catch (System.IO.IOException e)
+                {
+                    throw new System.IO.IOException(e);
+                }
+            }
+
+            public override int GetDocCount()
+            {
+                int docCount = 0;
+                foreach (PointValuesSub sub in values)
+                {
+                    docCount += sub.sub.GetDocCount();
+                }
+
+                return docCount;
+            }
+
+            private readonly IList<PointValuesSub> values;
+            public AnonymousPointValues(IList<PointValuesSub> values)
+            {
+                this.values = values;
+            }
+        }
+
+        private readonly SlowCompositeCodecReaderWrapper pclass;
+    }
+
+    public override KnnVectorsReader GetVectorReader()
+    {
+        return new SlowCompositeKnnVectorsReaderWrapper(codecReaders, docStarts);
+    }
+
+    private class SlowCompositeKnnVectorsReaderWrapper : KnnVectorsReader
+    {
+        private readonly CodecReader[] codecReaders;
+        private readonly KnnVectorsReader[] readers;
+        private readonly int[] docStarts;
+        internal SlowCompositeKnnVectorsReaderWrapper(CodecReader[] codecReaders, int[] docStarts)
+        {
+            this.codecReaders = codecReaders;
+            this.readers = Arrays.Stream(codecReaders).Map(this.pclass.CodecReader.GetVectorReader()).ToArray<KnnVectorsReader[]>();
+            this.docStarts = docStarts;
+        }
+
+        public virtual void Dispose()
+        {
+            IOUtils.Dispose(readers);
+        }
+
+        public override void CheckIntegrity()
+        {
+            foreach (KnnVectorsReader reader in readers)
+            {
+                if (reader != null)
+                {
+                    reader.CheckIntegrity();
+                }
+            }
+        }
+
+        public override FloatVectorValues GetFloatVectorValues(string field)
+        {
+            IList<DocValuesSub<FloatVectorValues>> subs = new List();
+            int i = 0;
+            int dimension = -1;
+            int size = 0;
+            foreach (CodecReader reader in codecReaders)
+            {
+                FloatVectorValues values = reader.GetFloatVectorValues(field);
+                if (values != null)
+                {
+                    if (dimension == -1)
+                    {
+                        dimension = values.Dimension();
+                    }
+
+                    size += values.Count();
+                }
+
+                subs.Add(new DocValuesSub(values, docStarts[i], docStarts[i + 1]));
+                i++;
+            }
+
+            int finalDimension = dimension;
+            int finalSize = size;
+            MergedDocIdSetIterator<FloatVectorValues> mergedIterator = new MergedDocIdSetIterator(subs);
+            return new AnonymousFloatVectorValues(finalDimension, finalSize, mergedIterator);
+        }
+
+        private sealed class AnonymousFloatVectorValues : FloatVectorValues
+        {
+            public override int Dimension()
+            {
+                return finalDimension;
+            }
+
+            public override int Size()
+            {
+                return finalSize;
+            }
+
+            public override float[] VectorValue()
+            {
+                return mergedIterator.current.sub.VectorValue();
+            }
+
+            public override int DocID()
+            {
+                return mergedIterator.DocID();
+            }
+
+            public override int NextDoc()
+            {
+                return mergedIterator.NextDoc();
+            }
+
+            public override int Advance(int target)
+            {
+                return mergedIterator.Advance(target);
+            }
+
+            public override VectorScorer Scorer(float[] target)
+            {
+                throw new NotSupportedException();
+            }
+
+            private readonly int finalDimension;
+            private readonly int finalSize;
+            private readonly MergedDocIdSetIterator<FloatVectorValues> mergedIterator;
+            public AnonymousFloatVectorValues(int finalDimension, int finalSize, MergedDocIdSetIterator<FloatVectorValues> mergedIterator)
+            {
+                this.finalDimension = finalDimension;
+                this.finalSize = finalSize;
+                this.mergedIterator = mergedIterator;
+            }
+        }
+
+        public override ByteVectorValues GetByteVectorValues(string field)
+        {
+            IList<DocValuesSub<ByteVectorValues>> subs = new List();
+            int i = 0;
+            int dimension = -1;
+            int size = 0;
+            foreach (CodecReader reader in codecReaders)
+            {
+                ByteVectorValues values = reader.GetByteVectorValues(field);
+                if (values != null)
+                {
+                    if (dimension == -1)
+                    {
+                        dimension = values.Dimension();
+                    }
+
+                    size += values.Count();
+                }
+
+                subs.Add(new DocValuesSub(values, docStarts[i], docStarts[i + 1]));
+                i++;
+            }
+
+            int finalDimension = dimension;
+            int finalSize = size;
+            MergedDocIdSetIterator<ByteVectorValues> mergedIterator = new MergedDocIdSetIterator(subs);
+            return new AnonymousByteVectorValues(finalDimension, finalSize, mergedIterator);
+        }
+
+        private sealed class AnonymousByteVectorValues : ByteVectorValues
+        {
+            public override int Dimension()
+            {
+                return finalDimension;
+            }
+
+            public override int Size()
+            {
+                return finalSize;
+            }
+
+            public override byte[] VectorValue()
+            {
+                return mergedIterator.current.sub.VectorValue();
+            }
+
+            public override int DocID()
+            {
+                return mergedIterator.DocID();
+            }
+
+            public override int NextDoc()
+            {
+                return mergedIterator.NextDoc();
+            }
+
+            public override int Advance(int target)
+            {
+                return mergedIterator.Advance(target);
+            }
+
+            public override VectorScorer Scorer(byte[] target)
+            {
+                throw new NotSupportedException();
+            }
+
+            private readonly int finalDimension;
+            private readonly int finalSize;
+            private readonly MergedDocIdSetIterator<ByteVectorValues> mergedIterator;
+            public AnonymousByteVectorValues(int finalDimension, int finalSize, MergedDocIdSetIterator<ByteVectorValues> mergedIterator)
+            {
+                this.finalDimension = finalDimension;
+                this.finalSize = finalSize;
+                this.mergedIterator = mergedIterator;
+            }
+        }
+
+        public override void Search(string field, float[] target, KnnCollector knnCollector, Bits acceptDocs)
+        {
+            throw new NotSupportedException();
+        }
+
+        public override void Search(string field, byte[] target, KnnCollector knnCollector, Bits acceptDocs)
+        {
+            throw new NotSupportedException();
+        }
+
+        private readonly SlowCompositeCodecReaderWrapper pclass;
+    }
+
+    public override CacheHelper GetCoreCacheHelper()
+    {
+        return null;
+    }
+
+    public override FieldInfos GetFieldInfos()
+    {
+        return fieldInfos;
+    }
+
+    public override Bits GetLiveDocs()
+    {
+        return liveDocs;
+    }
+
+    public override LeafMetaData GetMetaData()
+    {
+        return meta;
+    }
+
+    internal int numDocs = -1;
+    public override int NumDocs()
+    {
+        lock (this)
+        {
+            // is called, see BaseCompositeReader#numDocs.
+            if (numDocs == -1)
+            {
+                numDocs = 0;
+                foreach (CodecReader reader in codecReaders)
+                {
+                    numDocs += reader.NumDocs();
+                }
+            }
+
+            return numDocs;
+        }
+    }
+
+    public override int MaxDoc()
+    {
+        return docStarts[docStarts.Length - 1];
+    }
+
+    public override CacheHelper GetReaderCacheHelper()
+    {
+        return null;
+    }
+}

@@ -1,0 +1,712 @@
+using static Org.Apache.Lucene.Index.DocumentsWriterPerThread;
+using Org.Apache.Lucene.Search;
+using Org.Apache.Lucene.Store;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Index;
+internal sealed class DocumentsWriter : IDisposable, Accountable
+{
+    private readonly AtomicInt64 pendingNumDocs;
+    private readonly FlushNotifications flushNotifications;
+    private volatile bool closed;
+    private readonly InfoStream infoStream;
+    private readonly LiveIndexWriterConfig config;
+    private readonly AtomicInt32 numDocsInRAM = new AtomicInt32(0);
+    // TODO: cut over to BytesRefHash in BufferedDeletes
+    internal volatile DocumentsWriterDeleteQueue deleteQueue;
+    private readonly DocumentsWriterFlushQueue ticketQueue = new DocumentsWriterFlushQueue();
+    /*
+     * we preserve changes during a full flush since IW might not check out before
+     * we release all changes. NRT Readers otherwise suddenly return true from
+     * isCurrent while there are actually changes currently committed. See also
+     * #anyChanges() & #flushAllThreads
+     */
+    private volatile bool pendingChangesInCurrentFullFlush;
+    internal readonly DocumentsWriterPerThreadPool perThreadPool;
+    internal readonly DocumentsWriterFlushControl flushControl;
+    internal DocumentsWriter(FlushNotifications flushNotifications, int indexCreatedVersionMajor, AtomicInt64 pendingNumDocs, bool enableTestPoints, Func<string> segmentNameSupplier, LiveIndexWriterConfig config, Org.Apache.Lucene.Store.Directory directoryOrig, Org.Apache.Lucene.Store.Directory directory, FieldInfos.FieldNumbers globalFieldNumberMap)
+    {
+        this.config = config;
+        this.infoStream = config.GetInfoStream();
+        this.deleteQueue = new DocumentsWriterDeleteQueue(infoStream);
+        this.perThreadPool = new DocumentsWriterPerThreadPool((() =>
+        {
+            FieldInfos.Builder infos = new FieldInfos.Builder(globalFieldNumberMap);
+            return new DocumentsWriterPerThread(indexCreatedVersionMajor, segmentNameSupplier.Get(), directoryOrig, directory, config, deleteQueue, infos, pendingNumDocs, enableTestPoints);
+        }));
+        this.pendingNumDocs = pendingNumDocs;
+        flushControl = new DocumentsWriterFlushControl(this, config);
+        this.flushNotifications = flushNotifications;
+    }
+
+    internal long DeleteQueries(params Query[] queries)
+    {
+        return ApplyDeleteOrUpdate(((q) => q.AddDelete(queries)));
+    }
+
+    internal long DeleteTerms(params Term[] terms)
+    {
+        return ApplyDeleteOrUpdate(((q) => q.AddDelete(terms)));
+    }
+
+    internal long UpdateDocValues(params DocValuesUpdate[] updates)
+    {
+        return ApplyDeleteOrUpdate(((q) => q.AddDocValuesUpdates(updates)));
+    }
+
+    private long ApplyDeleteOrUpdate(ToLongFunction<DocumentsWriterDeleteQueue> function)
+    {
+        lock (this)
+        {
+            // otherwise we might lose an update / delete if this happens concurrently to a full flush.
+            DocumentsWriterDeleteQueue deleteQueue = this.deleteQueue;
+            long seqNo = function.ApplyAsLong(deleteQueue);
+            flushControl.DoOnDelete();
+            if (ApplyAllDeletes())
+            {
+                seqNo = -seqNo;
+            }
+
+            return seqNo;
+        }
+    }
+
+    /// <summary>
+    /// If buffered deletes are using too much heap, resolve them and write disk and return true.
+    /// </summary>
+    private bool ApplyAllDeletes()
+    {
+        DocumentsWriterDeleteQueue deleteQueue = this.deleteQueue;
+        // to index.
+        if (flushControl.GetApplyAllDeletes() && flushControl.IsFullFlush() == false && deleteQueue.IsOpen() && flushControl.GetAndResetApplyAllDeletes())
+        {
+            if (ticketQueue.AddTicket((() => MaybeFreezeGlobalBuffer(deleteQueue))) != null)
+            {
+                // apply deletes event forces a purge
+                flushNotifications.OnDeletesApplied();
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    internal void PurgeFlushTickets(bool forced, IOConsumer<DocumentsWriterFlushQueue.FlushTicket> consumer)
+    {
+        if (forced)
+        {
+            ticketQueue.ForcePurge(consumer);
+        }
+        else
+        {
+            ticketQueue.TryPurge(consumer);
+        }
+    }
+
+    /// <summary>
+    /// Returns how many docs are currently buffered in RAM.
+    /// </summary>
+    internal int GetNumDocs()
+    {
+        return numDocsInRAM.Get();
+    }
+
+    private void EnsureOpen()
+    {
+        if (closed)
+        {
+            throw new ObjectDisposedException("this DocumentsWriter is closed");
+        }
+    }
+
+    /// <summary>
+    /// Called if we hit an exception at a bad time (when updating the index files) and must discard
+    /// all currently buffered docs. This resets our state, discarding any docs added since last flush.
+    /// </summary>
+    internal void Abort()
+    {
+        lock (this)
+        {
+            bool success = false;
+            try
+            {
+                deleteQueue.Clear();
+                if (infoStream.IsEnabled("DW"))
+                {
+                    infoStream.Message("DW", "abort");
+                }
+
+                foreach (DocumentsWriterPerThread perThread in perThreadPool.FilterAndLock(((x) => true)))
+                {
+                    try
+                    {
+                        AbortDocumentsWriterPerThread(perThread);
+                    }
+                    finally
+                    {
+                        perThread.Unlock();
+                    }
+                }
+
+                flushControl.AbortPendingFlushes();
+                flushControl.WaitForFlush();
+                success = true;
+            }
+            finally
+            {
+                if (success)
+                {
+                }
+
+                if (infoStream.IsEnabled("DW"))
+                {
+                    infoStream.Message("DW", "done abort success=" + success);
+                }
+            }
+        }
+    }
+
+    internal bool FlushOneDWPT()
+    {
+        if (infoStream.IsEnabled("DW"))
+        {
+            infoStream.Message("DW", "startFlushOneDWPT");
+        }
+
+        if (MaybeFlush() == false)
+        {
+            DocumentsWriterPerThread documentsWriterPerThread = flushControl.CheckoutLargestNonPendingWriter();
+            if (documentsWriterPerThread != null)
+            {
+                DoFlush(documentsWriterPerThread);
+                return true;
+            }
+
+            return false;
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Locks all currently active DWPT and aborts them. The returned Closeable should be closed once
+    /// the locks for the aborted DWPTs can be released.
+    /// </summary>
+    internal IDisposable LockAndAbortAll()
+    {
+        lock (this)
+        {
+            if (infoStream.IsEnabled("DW"))
+            {
+                infoStream.Message("DW", "lockAndAbortAll");
+            }
+
+            // Make sure we move all pending tickets into the flush queue:
+            ticketQueue.ForcePurge(((ticket) =>
+            {
+                if (ticket.GetFlushedSegment() != null)
+                {
+                    pendingNumDocs.AddAndGet(-ticket.GetFlushedSegment().segmentInfo.info.MaxDoc());
+                }
+            }));
+            IList<DocumentsWriterPerThread> writers = new List();
+            AtomicBoolean released = new AtomicBoolean(false);
+            IDisposable release = (() =>
+            {
+                // we can't assign this later otherwise the ref can't be final
+                if (released.CompareAndSet(false, true))
+                {
+                    // only once
+                    if (infoStream.IsEnabled("DW"))
+                    {
+                        infoStream.Message("DW", "unlockAllAbortedThread");
+                    }
+
+                    perThreadPool.UnlockNewWriters();
+                    foreach (DocumentsWriterPerThread writer in writers)
+                    {
+                        writer.Unlock();
+                    }
+                }
+            });
+            try
+            {
+                deleteQueue.Clear();
+                perThreadPool.LockNewWriters();
+                writers.AddAll(perThreadPool.FilterAndLock(((x) => true)));
+                foreach (DocumentsWriterPerThread perThread in writers)
+                {
+                    AbortDocumentsWriterPerThread(perThread);
+                }
+
+                deleteQueue.Clear();
+                // jump over any possible in flight ops:
+                deleteQueue.SkipSequenceNumbers(perThreadPool.Count() + 1);
+                flushControl.AbortPendingFlushes();
+                flushControl.WaitForFlush();
+                if (infoStream.IsEnabled("DW"))
+                {
+                    infoStream.Message("DW", "finished lockAndAbortAll success=true");
+                }
+
+                return release;
+            }
+            catch (Exception t)
+            {
+                if (infoStream.IsEnabled("DW"))
+                {
+                    infoStream.Message("DW", "finished lockAndAbortAll success=false");
+                }
+
+                try
+                {
+                    // if something happens here we unlock all states again
+                    release.Dispose();
+                }
+                catch (Exception t1)
+                {
+                    t.AddSuppressed(t1);
+                }
+
+                throw t;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Returns how many documents were aborted.
+    /// </summary>
+    private void AbortDocumentsWriterPerThread(DocumentsWriterPerThread perThread)
+    {
+        try
+        {
+            SubtractFlushedNumDocs(perThread.GetNumDocsInRAM());
+            perThread.Abort();
+        }
+        finally
+        {
+            flushControl.DoOnAbort(perThread);
+        }
+    }
+
+    /// <summary>
+    /// returns the maximum sequence number for all previously completed operations
+    /// </summary>
+    internal long GetMaxCompletedSequenceNumber()
+    {
+        return deleteQueue.GetMaxCompletedSeqNo();
+    }
+
+    internal bool AnyChanges()
+    {
+        /*
+         * changes are either in a DWPT or in the deleteQueue.
+         * yet if we currently flush deletes and / or dwpt there
+         * could be a window where all changes are in the ticket queue
+         * before they are published to the IW. ie we need to check if the
+         * ticket queue has any tickets.
+         */
+        bool anyChanges = numDocsInRAM.Get() != 0 || AnyDeletions() || ticketQueue.HasTickets() || pendingChangesInCurrentFullFlush;
+        if (infoStream.IsEnabled("DW") && anyChanges)
+        {
+            infoStream.Message("DW", "anyChanges? numDocsInRam=" + numDocsInRAM.Get() + " deletes=" + AnyDeletions() + " hasTickets:" + ticketQueue.HasTickets() + " pendingChangesInFullFlush: " + pendingChangesInCurrentFullFlush);
+        }
+
+        return anyChanges;
+    }
+
+    internal int GetBufferedDeleteTermsSize()
+    {
+        return deleteQueue.GetBufferedUpdatesTermsSize();
+    }
+
+    internal bool AnyDeletions()
+    {
+        return deleteQueue.AnyChanges();
+    }
+
+    public void Dispose()
+    {
+        closed = true;
+        IOUtils.Dispose(flushControl, perThreadPool);
+    }
+
+    private bool PreUpdate()
+    {
+        EnsureOpen();
+        bool hasEvents = false;
+        while (flushControl.AnyStalledThreads() || (config.checkPendingFlushOnUpdate && flushControl.NumQueuedFlushes() > 0))
+        {
+            // no need to loop over the next pending flushes... doFlush will take care of this
+            hasEvents |= MaybeFlush();
+            // block if stalled
+            flushControl.WaitIfStalled();
+        }
+
+        return hasEvents;
+    }
+
+    private bool PostUpdate(DocumentsWriterPerThread flushingDWPT, bool hasEvents)
+    {
+        hasEvents |= ApplyAllDeletes();
+        if (flushingDWPT != null)
+        {
+            DoFlush(flushingDWPT);
+            hasEvents = true;
+        }
+        else if (config.checkPendingFlushOnUpdate)
+        {
+            hasEvents |= MaybeFlush();
+        }
+
+        return hasEvents;
+    }
+
+    internal long UpdateDocuments(IEnumerable<IEnumerable<IndexableField>> docs, DocumentsWriterDeleteQueue.Node<object> delNode)
+    {
+        bool hasEvents = PreUpdate();
+        DocumentsWriterPerThread dwpt = flushControl.ObtainAndLock();
+        DocumentsWriterPerThread flushingDWPT;
+        long seqNo;
+        try
+        {
+            // waits for all DWPT to be released:
+            EnsureOpen();
+            try
+            {
+                seqNo = dwpt.UpdateDocuments(docs, delNode, flushNotifications, numDocsInRAM.IncrementAndGet());
+            }
+            finally
+            {
+                if (dwpt.IsAborted())
+                {
+                    flushControl.DoOnAbort(dwpt);
+                }
+            }
+
+            flushingDWPT = flushControl.DoAfterDocument(dwpt);
+        }
+        finally
+        {
+            if (dwpt.IsFlushPending() || dwpt.IsAborted())
+            {
+                dwpt.Unlock();
+            }
+            else
+            {
+                perThreadPool.MarksAsFreeAndUnlock(dwpt);
+            }
+        }
+
+        if (PostUpdate(flushingDWPT, hasEvents))
+        {
+            seqNo = -seqNo;
+        }
+
+        return seqNo;
+    }
+
+    private bool MaybeFlush()
+    {
+        DocumentsWriterPerThread flushingDWPT = flushControl.NextPendingFlush();
+        if (flushingDWPT != null)
+        {
+            DoFlush(flushingDWPT);
+            return true;
+        }
+
+        return false;
+    }
+
+    private void DoFlush(DocumentsWriterPerThread flushingDWPT)
+    {
+        do
+        {
+            bool success = false;
+            DocumentsWriterFlushQueue.FlushTicket ticket = null;
+            try
+            {
+                /*
+                 * Since with DWPT the flush process is concurrent and several DWPT
+                 * could flush at the same time we must maintain the order of the
+                 * flushes before we can apply the flushed segment and the frozen global
+                 * deletes it is buffering. The reason for this is that the global
+                 * deletes mark a certain point in time where we took a DWPT out of
+                 * rotation and freeze the global deletes.
+                 *
+                 * Example: A flush 'A' starts and freezes the global deletes, then
+                 * flush 'B' starts and freezes all deletes occurred since 'A' has
+                 * started. if 'B' finishes before 'A' we need to wait until 'A' is done
+                 * otherwise the deletes frozen by 'B' are not applied to 'A' and we
+                 * might miss to deletes documents in 'A'.
+                 */
+                try
+                {
+                    DocumentsWriterPerThread dwpt = flushingDWPT;
+                    // Each flush is assigned a ticket in the order they acquire the ticketQueue lock
+                    ticket = ticketQueue.AddTicket((() => new DocumentsWriterFlushQueue.FlushTicket(dwpt.PrepareFlush(), true)));
+                    int flushingDocsInRam = flushingDWPT.GetNumDocsInRAM();
+                    bool dwptSuccess = false;
+                    try
+                    {
+                        // flush concurrently without locking
+                        Org.Apache.Lucene.Index.DocumentsWriterPerThread.FlushedSegment newSegment = flushingDWPT.Flush(flushNotifications);
+                        ticketQueue.AddSegment(ticket, newSegment);
+                        dwptSuccess = true;
+                    }
+                    finally
+                    {
+                        SubtractFlushedNumDocs(flushingDocsInRam);
+                        if (flushingDWPT.PendingFilesToDelete().IsEmpty() == false)
+                        {
+                            HashSet<string> files = flushingDWPT.PendingFilesToDelete();
+                            flushNotifications.DeleteUnusedFiles(files);
+                        }
+
+                        if (dwptSuccess == false)
+                        {
+                            flushNotifications.FlushFailed(flushingDWPT.GetSegmentInfo());
+                        }
+                    }
+
+                    // ticket!
+                    success = true;
+                }
+                finally
+                {
+                    if (!success && ticket != null)
+                    {
+                        // ticket could hold global deletes see FlushTicket#canPublish()
+                        ticketQueue.MarkTicketFailed(ticket);
+                    }
+                }
+
+                /*
+                 * Now we are done and try to flush the ticket queue if the head of the
+                 * queue has already finished the flush.
+                 */
+                if (ticketQueue.GetTicketCount() >= perThreadPool.Count())
+                {
+                    // we forcefully stall the producers.
+                    flushNotifications.OnTicketBacklog();
+                }
+            }
+            finally
+            {
+                flushControl.DoAfterFlush(flushingDWPT);
+            }
+        }
+        while ((flushingDWPT = flushControl.NextPendingFlush()) != null);
+        flushNotifications.AfterSegmentsFlushed();
+    }
+
+    internal long GetNextSequenceNumber()
+    {
+        lock (this)
+        {
+            // this must be synced otherwise the delete queue might change concurrently
+            return deleteQueue.GetNextSequenceNumber();
+        }
+    }
+
+    internal long ResetDeleteQueue(int maxNumPendingOps)
+    {
+        lock (this)
+        {
+            DocumentsWriterDeleteQueue newQueue = deleteQueue.AdvanceQueue(maxNumPendingOps);
+            long oldMaxSeqNo = deleteQueue.GetMaxSeqNo();
+            deleteQueue = newQueue;
+            return oldMaxSeqNo;
+        }
+    }
+
+    public interface FlushNotifications
+    {
+        /// <summary>
+        /// Called when files were written to disk that are not used anymore. It's the implementation's
+        /// responsibility to clean these files up
+        /// </summary>
+        void DeleteUnusedFiles(Collection<string> files);
+        /// <summary>
+        /// Called when a segment failed to flush.
+        /// </summary>
+        void FlushFailed(Org.Apache.Lucene.Index.SegmentInfo info);
+        /// <summary>
+        /// Called after one or more segments were flushed to disk.
+        /// </summary>
+        void AfterSegmentsFlushed();
+        /// <summary>
+        /// Should be called if a flush or an indexing operation caused a tragic / unrecoverable event.
+        /// </summary>
+        void OnTragicEvent(Exception @event, string message);
+        /// <summary>
+        /// Called once deletes have been applied either after a flush or on a deletes call
+        /// </summary>
+        void OnDeletesApplied();
+        /// <summary>
+        /// Called once the DocumentsWriter ticket queue has a backlog. This means there is an inner
+        /// thread that tries to publish flushed segments but can't keep up with the other threads
+        /// flushing new segments. This likely requires other thread to forcefully purge the buffer to
+        /// help publishing. This can't be done in-place since we might hold index writer locks when this
+        /// is called. The caller must ensure that the purge happens without an index writer lock being
+        /// held.
+        /// </summary>
+        /// <remarks>@seeDocumentsWriter#purgeFlushTickets(boolean, IOConsumer)</remarks>
+        void OnTicketBacklog();
+    }
+
+    internal void SubtractFlushedNumDocs(int numFlushed)
+    {
+        int oldValue = numDocsInRAM.Get();
+        while (numDocsInRAM.CompareAndSet(oldValue, oldValue - numFlushed) == false)
+        {
+            oldValue = numDocsInRAM.Get();
+        }
+    }
+
+    // for asserts
+    private volatile DocumentsWriterDeleteQueue currentFullFlushDelQueue = null;
+    // for asserts
+    private bool SetFlushingDeleteQueue(DocumentsWriterDeleteQueue session)
+    {
+        lock (this)
+        {
+            currentFullFlushDelQueue = session;
+            return true;
+        }
+    }
+
+    private bool AssertTicketQueueModification(DocumentsWriterDeleteQueue deleteQueue)
+    {
+        // assign it then we don't need to sync on DW
+        DocumentsWriterDeleteQueue currentFullFlushDelQueue = this.currentFullFlushDelQueue;
+        return true;
+    }
+
+    /*
+     * FlushAllThreads is synced by IW fullFlushLock. Flushing all threads is a
+     * two stage operation; the caller must ensure (in try/finally) that finishFlush
+     * is called after this method, to release the flush lock in DWFlushControl
+     */
+    internal long FlushAllThreads()
+    {
+        DocumentsWriterDeleteQueue flushingDeleteQueue;
+        if (infoStream.IsEnabled("DW"))
+        {
+            infoStream.Message("DW", "startFullFlush");
+        }
+
+        long seqNo;
+        lock (this)
+        {
+            pendingChangesInCurrentFullFlush = AnyChanges();
+            flushingDeleteQueue = deleteQueue;
+            // swaps this.deleteQueue synced on FlushControl
+            seqNo = flushControl.MarkForFullFlush();
+        }
+
+        bool anythingFlushed = false;
+        try
+        {
+            anythingFlushed |= MaybeFlush();
+            // If a concurrent flush is still in flight wait for it
+            flushControl.WaitForFlush();
+            if (anythingFlushed == false && flushingDeleteQueue.AnyChanges())
+            {
+                // apply deletes if we did not flush any document
+                if (infoStream.IsEnabled("DW"))
+                {
+                    infoStream.Message("DW", Thread.CurrentThread().GetName() + ": flush naked frozen global deletes");
+                }
+
+                ticketQueue.AddTicket((() => MaybeFreezeGlobalBuffer(flushingDeleteQueue)));
+            }
+        }
+        finally
+        {
+            flushingDeleteQueue.Dispose();
+        }
+
+        if (anythingFlushed)
+        {
+            return -seqNo;
+        }
+        else
+        {
+            return seqNo;
+        }
+    }
+
+    private DocumentsWriterFlushQueue.FlushTicket MaybeFreezeGlobalBuffer(DocumentsWriterDeleteQueue deleteQueue)
+    {
+        FrozenBufferedUpdates frozenBufferedUpdates = deleteQueue.MaybeFreezeGlobalBuffer();
+        if (frozenBufferedUpdates != null)
+        {
+            // no need to publish anything if we don't have any frozen updates
+            return new DocumentsWriterFlushQueue.FlushTicket(frozenBufferedUpdates, false);
+        }
+
+        return null;
+    }
+
+    internal void FinishFullFlush(bool success)
+    {
+        try
+        {
+            if (infoStream.IsEnabled("DW"))
+            {
+                infoStream.Message("DW", Thread.CurrentThread().GetName() + " finishFullFlush success=" + success);
+            }
+
+            if (success)
+            {
+                // Release the flush lock
+                flushControl.FinishFullFlush();
+            }
+            else
+            {
+                flushControl.AbortFullFlushes();
+            }
+        }
+        finally
+        {
+            pendingChangesInCurrentFullFlush = false;
+            // make sure we do execute this since we block applying deletes during full
+            ApplyAllDeletes();
+        }
+    }
+
+    public long RamBytesUsed()
+    {
+        return flushControl.RamBytesUsed();
+    }
+
+    /// <summary>
+    /// Returns the number of bytes currently being flushed
+    /// 
+    /// <p>This is a subset of the value returned by {@link #ramBytesUsed()}
+    /// </summary>
+    internal long GetFlushingBytes()
+    {
+        return flushControl.GetFlushingBytes();
+    }
+}

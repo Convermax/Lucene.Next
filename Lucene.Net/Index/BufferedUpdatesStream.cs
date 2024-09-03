@@ -1,0 +1,364 @@
+using Org.Apache.Lucene.Internal.Hppc;
+using Org.Apache.Lucene.Store;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Index;
+internal sealed class BufferedUpdatesStream : Accountable
+{
+    private readonly HashSet<FrozenBufferedUpdates> updates = new HashSet();
+    // will be correct:
+    private long nextGen = 1;
+    private readonly FinishedSegments finishedSegments;
+    private readonly InfoStream infoStream;
+    private readonly AtomicInt64 bytesUsed = new AtomicInt64();
+    internal BufferedUpdatesStream(InfoStream infoStream)
+    {
+        this.infoStream = infoStream;
+        this.finishedSegments = new FinishedSegments(infoStream);
+    }
+
+    // setting its generation:
+    internal long Push(FrozenBufferedUpdates packet)
+    {
+        lock (this)
+        {
+            /*
+             * The insert operation must be atomic. If we let threads increment the gen
+             * and push the packet afterwards we risk that packets are out of order.
+             * With DWPT this is possible if two or more flushes are racing for pushing
+             * updates. If the pushed packets get our of order would loose documents
+             * since deletes are applied to the wrong segments.
+             */
+            packet.SetDelGen(nextGen++);
+            updates.Add(packet);
+            bytesUsed.AddAndGet(packet.bytesUsed);
+            if (infoStream.IsEnabled("BD"))
+            {
+                infoStream.Message("BD", String.Format(Locale.ROOT, "push new packet (%s), packetCount=%d, bytesUsed=%.3f MB", packet, updates.Count, bytesUsed.Get() / 1024 / 1024));
+            }
+
+            return packet.DelGen();
+        }
+    }
+
+    internal int GetPendingUpdatesCount()
+    {
+        lock (this)
+        {
+            return updates.Count;
+        }
+    }
+
+    /// <summary>
+    /// Only used by IW.rollback
+    /// </summary>
+    internal void Clear()
+    {
+        lock (this)
+        {
+            updates.Clear();
+            nextGen = 1;
+            finishedSegments.Clear();
+            bytesUsed.Set(0);
+        }
+    }
+
+    internal bool Any()
+    {
+        return bytesUsed.Get() != 0;
+    }
+
+    public long RamBytesUsed()
+    {
+        return bytesUsed.Get();
+    }
+
+    internal class ApplyDeletesResult
+    {
+        // True if any actual deletes took place:
+        internal readonly bool anyDeletes;
+        // If non-null, contains segments that are 100% deleted
+        internal readonly IList<SegmentCommitInfo> allDeleted;
+        internal ApplyDeletesResult(bool anyDeletes, IList<SegmentCommitInfo> allDeleted)
+        {
+            this.anyDeletes = anyDeletes;
+            this.allDeleted = allDeleted;
+        }
+    }
+
+    /// <summary>
+    /// Waits for all in-flight packets, which are already being resolved concurrently by indexing
+    /// threads, to finish. Returns true if there were any new deletes or updates. This is called for
+    /// refresh, commit.
+    /// </summary>
+    internal void WaitApplyAll(Org.Apache.Lucene.Index.IndexWriter writer)
+    {
+        HashSet<FrozenBufferedUpdates> waitFor;
+        lock (this)
+        {
+            waitFor = new HashSet(updates);
+        }
+
+        WaitApply(waitFor, writer);
+    }
+
+    /// <summary>
+    /// Returns true if this delGen is still running.
+    /// </summary>
+    internal bool StillRunning(long delGen)
+    {
+        return finishedSegments.StillRunning(delGen);
+    }
+
+    internal void FinishedSegment(long delGen)
+    {
+        finishedSegments.FinishedSegment(delGen);
+    }
+
+    /// <summary>
+    /// Called by indexing threads once they are fully done resolving all deletes for the provided
+    /// delGen. We track the completed delGens and record the maximum delGen for which all prior
+    /// delGens, inclusive, are completed, so that it's safe for doc values updates to apply and write.
+    /// </summary>
+    internal void Finished(FrozenBufferedUpdates packet)
+    {
+        lock (this)
+        {
+            packet.applied.CountDown();
+            updates.Remove(packet);
+            bytesUsed.AddAndGet(-packet.bytesUsed);
+            FinishedSegment(packet.DelGen());
+        }
+    }
+
+    /// <summary>
+    /// All frozen packets up to and including this del gen are guaranteed to be finished.
+    /// </summary>
+    internal long GetCompletedDelGen()
+    {
+        return finishedSegments.GetCompletedDelGen();
+    }
+
+    /// <summary>
+    /// Waits only for those in-flight packets that apply to these merge segments. This is called when
+    /// a merge needs to finish and must ensure all deletes to the merging segments are resolved.
+    /// </summary>
+    internal void WaitApplyForMerge(IList<SegmentCommitInfo> mergeInfos, Org.Apache.Lucene.Index.IndexWriter writer)
+    {
+        long maxDelGen = long.MinValue;
+        foreach (SegmentCommitInfo info in mergeInfos)
+        {
+            maxDelGen = Math.Max(maxDelGen, info.GetBufferedDeletesGen());
+        }
+
+        HashSet<FrozenBufferedUpdates> waitFor = new HashSet();
+        lock (this)
+        {
+            foreach (FrozenBufferedUpdates packet in updates)
+            {
+                if (packet.DelGen() <= maxDelGen)
+                {
+                    // deletes apply to a subset of the segments being merged:
+                    waitFor.Add(packet);
+                }
+            }
+        }
+
+        if (infoStream.IsEnabled("BD"))
+        {
+            infoStream.Message("BD", "waitApplyForMerge: " + waitFor.Count + " packets, " + mergeInfos.Count + " merging segments");
+        }
+
+        WaitApply(waitFor, writer);
+    }
+
+    private void WaitApply(HashSet<FrozenBufferedUpdates> waitFor, Org.Apache.Lucene.Index.IndexWriter writer)
+    {
+        long startNS = System.NanoTime();
+        int packetCount = waitFor.Count;
+        if (waitFor.IsEmpty())
+        {
+            if (infoStream.IsEnabled("BD"))
+            {
+                infoStream.Message("BD", "waitApply: no deletes to apply");
+            }
+
+            return;
+        }
+
+        if (infoStream.IsEnabled("BD"))
+        {
+            infoStream.Message("BD", "waitApply: " + waitFor.Count + " packets: " + waitFor);
+        }
+
+        List<FrozenBufferedUpdates> pendingPackets = new List();
+        long totalDelCount = 0;
+        foreach (FrozenBufferedUpdates packet in waitFor)
+        {
+            // but if we get here and the packet is not yet resolved, we resolve it now ourselves:
+            if (writer.TryApply(packet) == false)
+            {
+                // if somebody else is currently applying it - move on to the next one and force apply below
+                pendingPackets.Add(packet);
+            }
+
+            totalDelCount += packet.totalDelCount;
+        }
+
+        foreach (FrozenBufferedUpdates packet in pendingPackets)
+        {
+            // we continue.
+            writer.ForceApply(packet);
+        }
+
+        if (infoStream.IsEnabled("BD"))
+        {
+            infoStream.Message("BD", String.Format(Locale.ROOT, "waitApply: done %d packets; totalDelCount=%d; totBytesUsed=%d; took %.2f msec", packetCount, totalDelCount, bytesUsed.Get(), (System.NanoTime() - startNS) / (double)(TimeUnit.MILLISECONDS.ToNanos(1))));
+        }
+    }
+
+    internal long GetNextGen()
+    {
+        lock (this)
+        {
+            return nextGen++;
+        }
+    }
+
+    /// <summary>
+    /// Holds all per-segment internal state used while resolving deletions.
+    /// </summary>
+    internal sealed class SegmentState : IDisposable
+    {
+        internal readonly long delGen;
+        internal readonly ReadersAndUpdates rld;
+        internal readonly SegmentReader reader;
+        internal readonly int startDelCount;
+        private readonly IOConsumer<ReadersAndUpdates> onClose;
+        internal Org.Apache.Lucene.Index.TermsEnum termsEnum;
+        internal PostingsEnum postingsEnum;
+        internal BytesRef term;
+        internal SegmentState(ReadersAndUpdates rld, IOConsumer<ReadersAndUpdates> onClose, SegmentCommitInfo info)
+        {
+            this.rld = rld;
+            reader = rld.GetReader(IOContext.DEFAULT);
+            startDelCount = rld.GetDelCount();
+            delGen = info.GetBufferedDeletesGen();
+            this.onClose = onClose;
+        }
+
+        public override string ToString()
+        {
+            return "SegmentState(" + rld.info + ")";
+        }
+
+        public void Dispose()
+        {
+            IOUtils.Dispose((() => rld.Release(reader)), (() => onClose.Accept(rld)));
+        }
+    }
+
+    // only for assert
+    private bool CheckDeleteStats()
+    {
+        long bytesUsed2 = 0;
+        foreach (FrozenBufferedUpdates packet in updates)
+        {
+            bytesUsed2 += packet.bytesUsed;
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Tracks the contiguous range of packets that have finished resolving. We need this because the
+    /// packets are concurrently resolved, and we can only write to disk the contiguous completed
+    /// packets.
+    /// </summary>
+    private class FinishedSegments
+    {
+        /// <summary>
+        /// Largest del gen, inclusive, for which all prior packets have finished applying.
+        /// </summary>
+        private long completedDelGen;
+        /// <summary>
+        /// This lets us track the "holes" in the current frontier of applying del gens; once the holes
+        /// are filled in we can advance completedDelGen.
+        /// </summary>
+        private readonly LongHashSet finishedDelGens = new LongHashSet();
+        private readonly InfoStream infoStream;
+        internal FinishedSegments(InfoStream infoStream)
+        {
+            this.infoStream = infoStream;
+        }
+
+        internal virtual void Clear()
+        {
+            lock (this)
+            {
+                finishedDelGens.Clear();
+                completedDelGen = 0;
+            }
+        }
+
+        internal virtual bool StillRunning(long delGen)
+        {
+            lock (this)
+            {
+                return delGen > completedDelGen && finishedDelGens.Contains(delGen) == false;
+            }
+        }
+
+        internal virtual long GetCompletedDelGen()
+        {
+            lock (this)
+            {
+                return completedDelGen;
+            }
+        }
+
+        internal virtual void FinishedSegment(long delGen)
+        {
+            lock (this)
+            {
+                finishedDelGens.Add(delGen);
+                while (true)
+                {
+                    if (finishedDelGens.Contains(completedDelGen + 1))
+                    {
+                        finishedDelGens.Remove(completedDelGen + 1);
+                        completedDelGen++;
+                    }
+                    else
+                    {
+                        break;
+                    }
+                }
+
+                if (infoStream.IsEnabled("BD"))
+                {
+                    infoStream.Message("BD", "finished packet delGen=" + delGen + " now completedDelGen=" + completedDelGen);
+                }
+            }
+        }
+    }
+}

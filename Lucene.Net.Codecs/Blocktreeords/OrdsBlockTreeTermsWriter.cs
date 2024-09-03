@@ -1,0 +1,671 @@
+using Org.Apache.Lucene.Codecs;
+using static Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs;
+// javadocs
+using Org.Apache.Lucene.Codecs.Lucene90.Blocktree;
+using Org.Apache.Lucene.Index;
+using Org.Apache.Lucene.Store;
+using Org.Apache.Lucene.Util;
+using Org.Apache.Lucene.Util.Fst;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Codecs.Blocktreeords;
+public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
+{
+    internal static readonly FSTOrdsOutputs FST_OUTPUTS = new FSTOrdsOutputs();
+    internal static readonly Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output NO_OUTPUT = FST_OUTPUTS.GetNoOutput();
+    /// <summary>
+    /// Suggested default value for the {@code minItemsInBlock} parameter to {@link
+    /// #OrdsBlockTreeTermsWriter(SegmentWriteState,PostingsWriterBase,int,int)}.
+    /// </summary>
+    public static readonly int DEFAULT_MIN_BLOCK_SIZE = 25;
+    /// <summary>
+    /// Suggested default value for the {@code maxItemsInBlock} parameter to {@link
+    /// #OrdsBlockTreeTermsWriter(SegmentWriteState,PostingsWriterBase,int,int)}.
+    /// </summary>
+    public static readonly int DEFAULT_MAX_BLOCK_SIZE = 48;
+    internal static readonly int OUTPUT_FLAGS_NUM_BITS = 2;
+    internal static readonly int OUTPUT_FLAGS_MASK = 0x3;
+    internal static readonly int OUTPUT_FLAG_IS_FLOOR = 0x1;
+    internal static readonly int OUTPUT_FLAG_HAS_TERMS = 0x2;
+    /// <summary>
+    /// Extension of terms file
+    /// </summary>
+    internal static readonly string TERMS_EXTENSION = "tio";
+    internal static readonly string TERMS_CODEC_NAME = "OrdsBlockTreeTerms";
+    /// <summary>
+    /// Initial terms format.
+    /// </summary>
+    public static readonly int VERSION_START = 1;
+    /// <summary>
+    /// Current terms format.
+    /// </summary>
+    public static readonly int VERSION_CURRENT = VERSION_START;
+    /// <summary>
+    /// Extension of terms index file
+    /// </summary>
+    internal static readonly string TERMS_INDEX_EXTENSION = "tipo";
+    internal static readonly string TERMS_INDEX_CODEC_NAME = "OrdsBlockTreeIndex";
+    private readonly Org.Apache.Lucene.Store.IndexOutput @out;
+    private readonly Org.Apache.Lucene.Store.IndexOutput indexOut;
+    internal readonly int maxDoc;
+    internal readonly int minItemsInBlock;
+    internal readonly int maxItemsInBlock;
+    internal readonly PostingsWriterBase postingsWriter;
+    internal readonly FieldInfos fieldInfos;
+    private class FieldMetaData
+    {
+        public readonly FieldInfo fieldInfo;
+        public readonly Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output rootCode;
+        public readonly long numTerms;
+        public readonly long indexStartFP;
+        public readonly long sumTotalTermFreq;
+        public readonly long sumDocFreq;
+        public readonly int docCount;
+        public readonly BytesRef minTerm;
+        public readonly BytesRef maxTerm;
+        public FieldMetaData(FieldInfo fieldInfo, Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output rootCode, long numTerms, long indexStartFP, long sumTotalTermFreq, long sumDocFreq, int docCount, BytesRef minTerm, BytesRef maxTerm)
+        {
+            this.fieldInfo = fieldInfo;
+            this.rootCode = rootCode;
+            this.indexStartFP = indexStartFP;
+            this.numTerms = numTerms;
+            this.sumTotalTermFreq = sumTotalTermFreq;
+            this.sumDocFreq = sumDocFreq;
+            this.docCount = docCount;
+            this.minTerm = minTerm;
+            this.maxTerm = maxTerm;
+        }
+    }
+
+    private readonly IList<FieldMetaData> fields = new List();
+    /// <summary>
+    /// Create a new writer. The number of items (terms or sub-blocks) per block will aim to be between
+    /// minItemsPerBlock and maxItemsPerBlock, though in some cases the blocks may be smaller than the
+    /// min.
+    /// </summary>
+    public OrdsBlockTreeTermsWriter(SegmentWriteState state, PostingsWriterBase postingsWriter, int minItemsInBlock, int maxItemsInBlock)
+    {
+        Lucene90BlockTreeTermsWriter.ValidateSettings(minItemsInBlock, maxItemsInBlock);
+        maxDoc = state.segmentInfo.MaxDoc();
+        string termsFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, TERMS_EXTENSION);
+        @out = state.directory.CreateOutput(termsFileName, state.context);
+        bool success = false;
+        Org.Apache.Lucene.Store.IndexOutput indexOut = null;
+        try
+        {
+            fieldInfos = state.fieldInfos;
+            this.minItemsInBlock = minItemsInBlock;
+            this.maxItemsInBlock = maxItemsInBlock;
+            CodecUtil.WriteIndexHeader(@out, TERMS_CODEC_NAME, VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
+            string termsIndexFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, TERMS_INDEX_EXTENSION);
+            indexOut = state.directory.CreateOutput(termsIndexFileName, state.context);
+            CodecUtil.WriteIndexHeader(indexOut, TERMS_INDEX_CODEC_NAME, VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
+            this.postingsWriter = postingsWriter;
+            // have consumer write its format/header
+            postingsWriter.Init(@out, state);
+            success = true;
+        }
+        finally
+        {
+            if (!success)
+            {
+                IOUtils.CloseWhileHandlingException(@out, indexOut);
+            }
+        }
+
+        this.indexOut = indexOut;
+    }
+
+    public override void Write(Fields fields, NormsProducer norms)
+    {
+        string lastField = null;
+        foreach (string field in fields)
+        {
+            lastField = field;
+            Terms terms = fields.Terms(field);
+            if (terms == null)
+            {
+                continue;
+            }
+
+            Org.Apache.Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+            TermsWriter termsWriter = new TermsWriter(fieldInfos.FieldInfo(field));
+            while (true)
+            {
+                BytesRef term = termsEnum.Next();
+                if (term == null)
+                {
+                    break;
+                }
+
+                termsWriter.Write(term, termsEnum, norms);
+            }
+
+            termsWriter.Finish();
+        }
+    }
+
+    internal static long EncodeOutput(long fp, bool hasTerms, bool isFloor)
+    {
+        return (fp << 2) | (hasTerms ? OUTPUT_FLAG_HAS_TERMS : 0) | (isFloor ? OUTPUT_FLAG_IS_FLOOR : 0);
+    }
+
+    private class PendingEntry
+    {
+        public readonly bool isTerm;
+        protected PendingEntry(bool isTerm)
+        {
+            this.isTerm = isTerm;
+        }
+    }
+
+    private sealed class PendingTerm : PendingEntry
+    {
+        public readonly byte[] termBytes;
+        // stats + metadata
+        public readonly BlockTermState state;
+        public PendingTerm(BytesRef term, BlockTermState state) : base(true)
+        {
+            this.termBytes = new byte[term.length];
+            Array.Copy(term.bytes, term.offset, termBytes, 0, term.length);
+            this.state = state;
+        }
+
+        public override string ToString()
+        {
+            return ToStringUtils.BytesRefToString(termBytes);
+        }
+    }
+
+    private sealed class SubIndex
+    {
+        public readonly FST<Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> index;
+        public readonly long termOrdStart;
+        public SubIndex(FST<Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> index, long termOrdStart)
+        {
+            this.index = index;
+            this.termOrdStart = termOrdStart;
+        }
+    }
+
+    private sealed class PendingBlock : PendingEntry
+    {
+        public readonly BytesRef prefix;
+        public readonly long fp;
+        public FST<Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> index;
+        public IList<SubIndex> subIndices;
+        public readonly bool hasTerms;
+        public readonly bool isFloor;
+        public readonly int floorLeadByte;
+        public long totFloorTermCount;
+        private readonly long totalTermCount;
+        public PendingBlock(BytesRef prefix, long fp, bool hasTerms, long totalTermCount, bool isFloor, int floorLeadByte, IList<SubIndex> subIndices) : base(false)
+        {
+            this.prefix = prefix;
+            this.fp = fp;
+            this.hasTerms = hasTerms;
+            this.totalTermCount = totalTermCount;
+            this.isFloor = isFloor;
+            this.floorLeadByte = floorLeadByte;
+            this.subIndices = subIndices;
+        }
+
+        public override string ToString()
+        {
+            return "BLOCK: " + ToStringUtils.BytesRefToString(prefix);
+        }
+
+        public void CompileIndex(IList<PendingBlock> blocks, ByteBuffersDataOutput scratchBytes, IntsRefBuilder scratchIntsRef)
+        {
+            // outputs sharing in the FST
+            long lastSumTotalTermCount = 0;
+            long sumTotalTermCount = totalTermCount;
+            scratchBytes.WriteVLong(EncodeOutput(fp, hasTerms, isFloor));
+            if (isFloor)
+            {
+                scratchBytes.WriteVInt(blocks.Count - 1);
+                for (int i = 1; i < blocks.Count; i++)
+                {
+                    PendingBlock sub = blocks[i];
+                    // }
+                    scratchBytes.WriteByte((byte)(sub.floorLeadByte));
+                    // sumTotalTermCount);
+                    scratchBytes.WriteVLong(sumTotalTermCount - lastSumTotalTermCount);
+                    lastSumTotalTermCount = sumTotalTermCount;
+                    sumTotalTermCount += sub.totalTermCount;
+                    scratchBytes.WriteVLong((sub.fp - fp) << 1 | (sub.hasTerms ? 1 : 0));
+                }
+            }
+
+            FSTCompiler<Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, FST_OUTPUTS).Build();
+            // indexBuilder.DEBUG = false;
+            byte[] bytes = scratchBytes.ToArrayCopy();
+            fstCompiler.Add(Util.ToIntsRef(prefix, scratchIntsRef), FST_OUTPUTS.NewOutput(new BytesRef(bytes, 0, bytes.Length), 0, long.MaxValue - (sumTotalTermCount - 1)));
+            scratchBytes.Reset();
+            long termOrdOffset = 0;
+            foreach (PendingBlock block in blocks)
+            {
+                if (block.subIndices != null)
+                {
+                    foreach (SubIndex subIndex in block.subIndices)
+                    {
+                        Append(fstCompiler, subIndex.index, termOrdOffset + subIndex.termOrdStart, scratchIntsRef);
+                    }
+
+                    block.subIndices = null;
+                }
+
+                termOrdOffset += block.totalTermCount;
+            }
+
+            totFloorTermCount = termOrdOffset;
+            index = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+        }
+
+        // FST.
+        private void Append(FSTCompiler<Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> fstCompiler, FST<Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> subIndex, long termOrdOffset, IntsRefBuilder scratchIntsRef)
+        {
+            BytesRefFSTEnum<Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> subIndexEnum = new BytesRefFSTEnum(subIndex);
+            BytesRefFSTEnum.InputOutput<Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> indexEnt;
+            while ((indexEnt = subIndexEnum.Next()) != null)
+            {
+                // }
+                Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output output = indexEnt.output;
+                // long blockTermCount = output.endOrd - output.startOrd + 1;
+                Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output newOutput = FST_OUTPUTS.NewOutput(output.bytes, termOrdOffset + output.startOrd, output.endOrd - termOrdOffset);
+                // + newOutput  + " endOrd=" + (termOrdOffset+long.MaxValue-output.endOrd));
+                fstCompiler.Add(Util.ToIntsRef(indexEnt.input, scratchIntsRef), newOutput);
+            }
+        }
+    }
+
+    private readonly ByteBuffersDataOutput scratchBytes = ByteBuffersDataOutput.NewResettableInstance();
+    private readonly IntsRefBuilder scratchIntsRef = new IntsRefBuilder();
+    internal class TermsWriter
+    {
+        private readonly FieldInfo fieldInfo;
+        private long numTerms;
+        internal readonly FixedBitSet docsSeen;
+        internal long sumTotalTermFreq;
+        internal long sumDocFreq;
+        internal long indexStartFP;
+        // to write a new block:
+        private readonly BytesRefBuilder lastTerm = new BytesRefBuilder();
+        private int[] prefixStarts = new int[8];
+        // those terms and replace those terms in the stack with a new block:
+        private readonly IList<PendingEntry> pending = new List();
+        // Reused in writeBlocks:
+        private readonly IList<PendingBlock> newBlocks = new List();
+        private PendingTerm firstPendingTerm;
+        private PendingTerm lastPendingTerm;
+        /// <summary>
+        /// Writes the top count entries in pending, using prevTerm to compute the prefix.
+        /// </summary>
+        internal virtual void WriteBlocks(int prefixLength, int count)
+        {
+            int lastSuffixLeadLabel = -1;
+            // to it when we are looking for a term):
+            bool hasTerms = false;
+            bool hasSubBlocks = false;
+            int start = pending.Count - count;
+            int end = pending.Count;
+            int nextBlockStart = start;
+            int nextFloorLeadLabel = -1;
+            for (int i = start; i < end; i++)
+            {
+                PendingEntry ent = pending[i];
+                int suffixLeadLabel;
+                if (ent.isTerm)
+                {
+                    PendingTerm term = (PendingTerm)(ent);
+                    if (term.termBytes.Length == prefixLength)
+                    {
+                        suffixLeadLabel = -1;
+                    }
+                    else
+                    {
+                        suffixLeadLabel = term.termBytes[prefixLength] & 0xff;
+                    }
+                }
+                else
+                {
+                    PendingBlock block = (PendingBlock)(ent);
+                    suffixLeadLabel = block.prefix.bytes[block.prefix.offset + prefixLength] & 0xff;
+                }
+
+                if (suffixLeadLabel != lastSuffixLeadLabel)
+                {
+                    int itemsInBlock = i - nextBlockStart;
+                    if (itemsInBlock >= this.pclass.minItemsInBlock && end - nextBlockStart > this.pclass.maxItemsInBlock)
+                    {
+                        // a too-small block as the final block:
+                        bool isFloor = itemsInBlock < count;
+                        newBlocks.Add(WriteBlock(prefixLength, isFloor, nextFloorLeadLabel, nextBlockStart, i, hasTerms, hasSubBlocks));
+                        hasTerms = false;
+                        hasSubBlocks = false;
+                        nextFloorLeadLabel = suffixLeadLabel;
+                        nextBlockStart = i;
+                    }
+
+                    lastSuffixLeadLabel = suffixLeadLabel;
+                }
+
+                if (ent.isTerm)
+                {
+                    hasTerms = true;
+                }
+                else
+                {
+                    hasSubBlocks = true;
+                }
+            }
+
+            // Write last block, if any:
+            if (nextBlockStart < end)
+            {
+                int itemsInBlock = end - nextBlockStart;
+                bool isFloor = itemsInBlock < count;
+                newBlocks.Add(WriteBlock(prefixLength, isFloor, nextFloorLeadLabel, nextBlockStart, end, hasTerms, hasSubBlocks));
+            }
+
+            PendingBlock firstBlock = newBlocks[0];
+            firstBlock.CompileIndex(newBlocks, this.pclass.scratchBytes, this.pclass.scratchIntsRef);
+            // Remove slice from the top of the pending stack, that we just wrote:
+            pending.SubList(pending.Count - count, pending.Count).Clear();
+            // Append new block
+            pending.Add(firstBlock);
+            newBlocks.Clear();
+        }
+
+        /// <summary>
+        /// Writes the specified slice (start is inclusive, end is exclusive) from pending stack as a new
+        /// block. If isFloor is true, there were too many (more than maxItemsInBlock) entries sharing
+        /// the same prefix, and so we broke it into multiple floor blocks where we record the starting
+        /// label of the suffix of each floor block.
+        /// </summary>
+        private PendingBlock WriteBlock(int prefixLength, bool isFloor, int floorLeadLabel, int start, int end, bool hasTerms, bool hasSubBlocks)
+        {
+            long startFP = this.pclass.@out.GetFilePointer();
+            bool hasFloorLeadLabel = isFloor && floorLeadLabel != -1;
+            BytesRef prefix = new BytesRef(prefixLength + (hasFloorLeadLabel ? 1 : 0));
+            Array.Copy(lastTerm.Bytes(), 0, prefix.bytes, 0, prefixLength);
+            prefix.length = prefixLength;
+            // Write block header:
+            int numEntries = end - start;
+            int code = numEntries << 1;
+            if (end == pending.Count)
+            {
+                // Last block:
+                code |= 1;
+            }
+
+            this.pclass.@out.WriteVInt(code);
+            IList<SubIndex> subIndices;
+            // compact format in this case:
+            bool isLeafBlock = hasSubBlocks == false;
+            // Number of terms in this block and all sub-blocks (recursively)
+            long totalTermCount;
+            bool absolute = true;
+            if (isLeafBlock)
+            {
+                // Only terms:
+                subIndices = null;
+                for (int i = start; i < end; i++)
+                {
+                    PendingEntry ent = pending[i];
+                    PendingTerm term = (PendingTerm)(ent);
+                    BlockTermState state = term.state;
+                    int suffix = term.termBytes.Length - prefixLength;
+                    // For leaf block we write suffix straight
+                    suffixWriter.WriteVInt(suffix);
+                    suffixWriter.WriteBytes(term.termBytes, prefixLength, suffix);
+                    // Write term stats, to separate byte[] blob:
+                    statsWriter.WriteVInt(state.docFreq);
+                    if (fieldInfo.GetIndexOptions() != IndexOptions.DOCS)
+                    {
+                        statsWriter.WriteVLong(state.totalTermFreq - state.docFreq);
+                    }
+
+                    this.pclass.// Write term meta data
+                    postingsWriter.EncodeTerm(metaWriter, fieldInfo, state, absolute);
+                    absolute = false;
+                }
+
+                totalTermCount = end - start;
+            }
+            else
+            {
+                // Mixed terms and sub-blocks:
+                subIndices = new List();
+                totalTermCount = 0;
+                for (int i = start; i < end; i++)
+                {
+                    PendingEntry ent = pending[i];
+                    if (ent.isTerm)
+                    {
+                        PendingTerm term = (PendingTerm)(ent);
+                        BlockTermState state = term.state;
+                        int suffix = term.termBytes.Length - prefixLength;
+                        // if entry is term or sub-block
+                        suffixWriter.WriteVInt(suffix << 1);
+                        suffixWriter.WriteBytes(term.termBytes, prefixLength, suffix);
+                        // Write term stats, to separate byte[] blob:
+                        statsWriter.WriteVInt(state.docFreq);
+                        if (fieldInfo.GetIndexOptions() != IndexOptions.DOCS)
+                        {
+                            statsWriter.WriteVLong(state.totalTermFreq - state.docFreq);
+                        }
+
+                        this.pclass.// Write term meta data
+                        postingsWriter.EncodeTerm(metaWriter, fieldInfo, state, absolute);
+                        absolute = false;
+                        totalTermCount++;
+                    }
+                    else
+                    {
+                        PendingBlock block = (PendingBlock)(ent);
+                        int suffix = block.prefix.length - prefixLength;
+                        // if entry is term or sub-block
+                        suffixWriter.WriteVInt((suffix << 1) | 1);
+                        suffixWriter.WriteBytes(block.prefix.bytes, prefixLength, suffix);
+                        suffixWriter.WriteVLong(startFP - block.fp);
+                        suffixWriter.WriteVLong(block.totFloorTermCount);
+                        subIndices.Add(new SubIndex(block.index, totalTermCount));
+                        totalTermCount += block.totFloorTermCount;
+                    }
+                }
+            }
+
+            this.pclass.// Write suffixes byte[] blob to terms dict output:
+            @out.WriteVInt((int)((suffixWriter.Count() << 1)) | (isLeafBlock ? 1 : 0));
+            suffixWriter.CopyTo(this.pclass.@out);
+            suffixWriter.Reset();
+            this.pclass.// Write term stats byte[] blob
+            @out.WriteVInt((int)(statsWriter.Count));
+            statsWriter.CopyTo(this.pclass.@out);
+            statsWriter.Reset();
+            this.pclass.// Write term meta data byte[] blob
+            @out.WriteVInt((int)(metaWriter.Count));
+            metaWriter.CopyTo(this.pclass.@out);
+            metaWriter.Reset();
+            if (hasFloorLeadLabel)
+            {
+                // We already allocated to length+1 above:
+                prefix.bytes[prefix.length++] = (byte)(floorLeadLabel);
+            }
+
+            return new PendingBlock(prefix, startFP, hasTerms, totalTermCount, isFloor, floorLeadLabel, subIndices);
+        }
+
+        internal TermsWriter(FieldInfo fieldInfo)
+        {
+            this.fieldInfo = fieldInfo;
+            docsSeen = new FixedBitSet(this.pclass.maxDoc);
+            this.pclass.postingsWriter.SetField(fieldInfo);
+        }
+
+        /// <summary>
+        /// Writes one term's worth of postings.
+        /// </summary>
+        public virtual void Write(BytesRef text, Org.Apache.Lucene.Index.TermsEnum termsEnum, NormsProducer norms)
+        {
+            BlockTermState state = this.pclass.postingsWriter.WriteTerm(text, termsEnum, docsSeen, norms);
+            if (state != null)
+            {
+                sumDocFreq += state.docFreq;
+                sumTotalTermFreq += state.totalTermFreq;
+                PushTerm(text);
+                PendingTerm term = new PendingTerm(BytesRef.DeepCopyOf(text), state);
+                pending.Add(term);
+                numTerms++;
+                if (firstPendingTerm == null)
+                {
+                    firstPendingTerm = term;
+                }
+
+                lastPendingTerm = term;
+            }
+        }
+
+        /// <summary>
+        /// Pushes the new term to the top of the stack, and writes new blocks.
+        /// </summary>
+        private void PushTerm(BytesRef text)
+        {
+            int limit = Math.Min(lastTerm.Length(), text.length);
+            // Find common prefix between last term and current term:
+            int pos = 0;
+            while (pos < limit && lastTerm.ByteAt(pos) == text.bytes[text.offset + pos])
+            {
+                pos++;
+            }
+
+            // Close the "abandoned" suffix now:
+            for (int i = lastTerm.Length() - 1; i >= pos; i--)
+            {
+                // we are closing:
+                int prefixTopSize = pending.Count - prefixStarts[i];
+                if (prefixTopSize >= this.pclass.minItemsInBlock)
+                {
+                    // " minItemsInBlock=" + minItemsInBlock);
+                    WriteBlocks(i + 1, prefixTopSize);
+                    prefixStarts[i] -= prefixTopSize - 1;
+                }
+            }
+
+            if (prefixStarts.Length < text.length)
+            {
+                prefixStarts = ArrayUtil.Grow(prefixStarts, text.length);
+            }
+
+            // Init new tail:
+            for (int i = pos; i < text.length; i++)
+            {
+                prefixStarts[i] = pending.Count;
+            }
+
+            lastTerm.CopyBytes(text);
+        }
+
+        // Finishes all terms in this field
+        public virtual void Finish()
+        {
+            if (numTerms > 0)
+            {
+                // fix all the places that assume the root block's prefix is the empty string:
+                WriteBlocks(0, pending.Count);
+                PendingBlock root = (PendingBlock)(pending[0]);
+                // Write FST to index
+                indexStartFP = this.pclass.indexOut.GetFilePointer();
+                root.index.Save(this.pclass.indexOut, this.pclass.indexOut);
+                BytesRef minTerm = new BytesRef(firstPendingTerm.termBytes);
+                BytesRef maxTerm = new BytesRef(lastPendingTerm.termBytes);
+                this.pclass.fields.Add(new FieldMetaData(fieldInfo, ((PendingBlock)(pending[0])).index.GetEmptyOutput(), numTerms, indexStartFP, sumTotalTermFreq, sumDocFreq, docsSeen.Cardinality(), minTerm, maxTerm));
+            }
+            else
+            {
+            }
+        }
+
+        private readonly ByteBuffersDataOutput suffixWriter = ByteBuffersDataOutput.NewResettableInstance();
+        private readonly ByteBuffersDataOutput statsWriter = ByteBuffersDataOutput.NewResettableInstance();
+        private readonly ByteBuffersDataOutput metaWriter = ByteBuffersDataOutput.NewResettableInstance();
+    }
+
+    private bool closed;
+    public override void Dispose()
+    {
+        if (closed)
+        {
+            return;
+        }
+
+        closed = true;
+        bool success = false;
+        try
+        {
+            long dirStart = @out.GetFilePointer();
+            long indexDirStart = indexOut.GetFilePointer();
+            @out.WriteVInt(fields.Count);
+            foreach (FieldMetaData field in fields)
+            {
+                // longsSize=" + field.longsSize);
+                @out.WriteVInt(field.fieldInfo.number);
+                @out.WriteVLong(field.numTerms);
+                @out.WriteVInt(field.rootCode.bytes.length);
+                @out.WriteBytes(field.rootCode.bytes.bytes, field.rootCode.bytes.offset, field.rootCode.bytes.length);
+                if (field.fieldInfo.GetIndexOptions() != IndexOptions.DOCS)
+                {
+                    @out.WriteVLong(field.sumTotalTermFreq);
+                }
+
+                @out.WriteVLong(field.sumDocFreq);
+                @out.WriteVInt(field.docCount);
+                indexOut.WriteVLong(field.indexStartFP);
+                WriteBytesRef(@out, field.minTerm);
+                WriteBytesRef(@out, field.maxTerm);
+            }
+
+            @out.WriteLong(dirStart);
+            CodecUtil.WriteFooter(@out);
+            indexOut.WriteLong(indexDirStart);
+            CodecUtil.WriteFooter(indexOut);
+            success = true;
+        }
+        finally
+        {
+            if (success)
+            {
+                IOUtils.Dispose(@out, indexOut, postingsWriter);
+            }
+            else
+            {
+                IOUtils.CloseWhileHandlingException(@out, indexOut, postingsWriter);
+            }
+        }
+    }
+
+    private static void WriteBytesRef(Org.Apache.Lucene.Store.IndexOutput @out, BytesRef bytes)
+    {
+        @out.WriteVInt(bytes.length);
+        @out.WriteBytes(bytes.bytes, bytes.offset, bytes.length);
+    }
+}

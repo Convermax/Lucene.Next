@@ -1,0 +1,365 @@
+using Org.Apache.Lucene.Document;
+using Org.Apache.Lucene.Index;
+using Org.Apache.Lucene.Store;
+using Org.Apache.Lucene.Tests.Index;
+using Org.Apache.Lucene.Tests.Util;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Search;
+public class TestTaskExecutor : LuceneTestCase
+{
+    private static ExecutorService executorService;
+    public static void CreateExecutor()
+    {
+        executorService = Executors.NewFixedThreadPool(1, new NamedThreadFactory(typeof(TestTaskExecutor).GetSimpleName()));
+    }
+
+    public static void ShutdownExecutor()
+    {
+        executorService.Shutdown();
+    }
+
+    public virtual void TestUnwrapIOExceptionFromExecutionException()
+    {
+        TaskExecutor taskExecutor = new TaskExecutor(executorService);
+        System.IO.IOException ioException = ExpectThrows(typeof(System.IO.IOException), (() => taskExecutor.InvokeAll(Collections.SingletonList((() =>
+        {
+            throw new System.IO.IOException("io exception");
+        })))));
+        AssertEquals("io exception", ioException.GetMessage());
+    }
+
+    public virtual void TestUnwrapRuntimeExceptionFromExecutionException()
+    {
+        TaskExecutor taskExecutor = new TaskExecutor(executorService);
+        Exception runtimeException = ExpectThrows(typeof(Exception), (() => taskExecutor.InvokeAll(Collections.SingletonList((() =>
+        {
+            throw new Exception("runtime");
+        })))));
+        AssertEquals("runtime", runtimeException.GetMessage());
+        AssertNull(runtimeException.GetCause());
+    }
+
+    public virtual void TestUnwrapErrorFromExecutionException()
+    {
+        TaskExecutor taskExecutor = new TaskExecutor(executorService);
+        OutOfMemoryException outOfMemoryError = ExpectThrows(typeof(OutOfMemoryException), (() => taskExecutor.InvokeAll(Collections.SingletonList((() =>
+        {
+            throw new OutOfMemoryException("oom");
+        })))));
+        AssertEquals("oom", outOfMemoryError.GetMessage());
+        AssertNull(outOfMemoryError.GetCause());
+    }
+
+    public virtual void TestUnwrappedExceptions()
+    {
+        TaskExecutor taskExecutor = new TaskExecutor(executorService);
+        Exception runtimeException = ExpectThrows(typeof(Exception), (() => taskExecutor.InvokeAll(Collections.SingletonList((() =>
+        {
+            throw new Exception("exc");
+        })))));
+        AssertEquals("exc", runtimeException.GetCause().GetMessage());
+    }
+
+    public virtual void TestInvokeAllFromTaskDoesNotDeadlockSameSearcher()
+    {
+        DoTestInvokeAllFromTaskDoesNotDeadlockSameSearcher(executorService);
+        DoTestInvokeAllFromTaskDoesNotDeadlockSameSearcher(Runnable.Run());
+        executorService.Submit((() =>
+        {
+            DoTestInvokeAllFromTaskDoesNotDeadlockSameSearcher(executorService);
+            return null;
+        })).Get();
+    }
+
+    private static void DoTestInvokeAllFromTaskDoesNotDeadlockSameSearcher(Executor executor)
+    {
+        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (RandomIndexWriter iw = new RandomIndexWriter(Random(), dir))
+        {
+            for (int i = 0; i < 500; i++)
+            {
+                iw.AddDocument(new Org.Apache.Lucene.Document.Document());
+            }
+
+            using (Org.Apache.Lucene.Index.DirectoryReader reader = iw.GetReader())
+            {
+                IndexSearcher searcher = new AnonymousIndexSearcher(reader, executor);
+                searcher.Search(new MatchAllDocsQuery(), new AnonymousCollectorManager());
+            }
+        }
+    }
+
+    private sealed class AnonymousIndexSearcher : IndexSearcher
+    {
+        protected override LeafSlice[] Slices(IList<LeafReaderContext> leaves)
+        {
+            return Slices(leaves, 1, 1);
+        }
+    }
+
+    private sealed class AnonymousLeafCollector : LeafCollector
+    {
+        public void SetScorer(Scorable scorer)
+        {
+            searcher.GetTaskExecutor().InvokeAll(Collections.SingletonList((() =>
+            {
+                // level deeper
+                searcher.GetTaskExecutor().InvokeAll(Collections.SingletonList((() => null)));
+                return null;
+            })));
+        }
+
+        public void Collect(int doc)
+        {
+        }
+    }
+
+    private sealed class AnonymousCollector : Collector
+    {
+        public LeafCollector GetLeafCollector(LeafReaderContext context)
+        {
+            return new AnonymousLeafCollector();
+        }
+
+        public ScoreMode ScoreMode()
+        {
+            return ScoreMode.COMPLETE;
+        }
+    }
+
+    private sealed class AnonymousCollectorManager : CollectorManager<Collector, DummyVoid>
+    {
+        public Collector NewCollector()
+        {
+            return new AnonymousCollector();
+        }
+
+        public DummyVoid Reduce(Collection<Collector> collectors)
+        {
+            return null;
+        }
+    }
+
+    public virtual void TestInvokeAllFromTaskDoesNotDeadlockMultipleSearchers()
+    {
+        DoTestInvokeAllFromTaskDoesNotDeadlockMultipleSearchers(executorService);
+        DoTestInvokeAllFromTaskDoesNotDeadlockMultipleSearchers(Runnable.Run());
+        executorService.Submit((() =>
+        {
+            DoTestInvokeAllFromTaskDoesNotDeadlockMultipleSearchers(executorService);
+            return null;
+        })).Get();
+    }
+
+    private static void DoTestInvokeAllFromTaskDoesNotDeadlockMultipleSearchers(Executor executor)
+    {
+        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (RandomIndexWriter iw = new RandomIndexWriter(Random(), dir))
+        {
+            for (int i = 0; i < 500; i++)
+            {
+                iw.AddDocument(new Org.Apache.Lucene.Document.Document());
+            }
+
+            using (Org.Apache.Lucene.Index.DirectoryReader reader = iw.GetReader())
+            {
+                IndexSearcher searcher = new AnonymousIndexSearcher1(reader, executor);
+                searcher.Search(new MatchAllDocsQuery(), new AnonymousCollectorManager1());
+            }
+        }
+    }
+
+    private sealed class AnonymousIndexSearcher1 : IndexSearcher
+    {
+        protected override LeafSlice[] Slices(IList<LeafReaderContext> leaves)
+        {
+            return Slices(leaves, 1, 1);
+        }
+    }
+
+    private sealed class AnonymousLeafCollector1 : LeafCollector
+    {
+        public void SetScorer(Scorable scorer)
+        {
+            // the same executor
+            IndexSearcher indexSearcher = new IndexSearcher(reader, executor);
+            indexSearcher.GetTaskExecutor().InvokeAll(Collections.SingletonList((() => null)));
+        }
+
+        public void Collect(int doc)
+        {
+        }
+    }
+
+    private sealed class AnonymousCollector1 : Collector
+    {
+        public LeafCollector GetLeafCollector(LeafReaderContext context)
+        {
+            return new AnonymousLeafCollector1();
+        }
+
+        public ScoreMode ScoreMode()
+        {
+            return ScoreMode.COMPLETE;
+        }
+    }
+
+    private sealed class AnonymousCollectorManager1 : CollectorManager<Collector, DummyVoid>
+    {
+        public Collector NewCollector()
+        {
+            return new AnonymousCollector1();
+        }
+
+        public DummyVoid Reduce(Collection<Collector> collectors)
+        {
+            return null;
+        }
+    }
+
+    public virtual void TestInvokeAllDoesNotLeaveTasksBehind()
+    {
+        AtomicInt32 tasksStarted = new AtomicInt32(0);
+        TaskExecutor taskExecutor = new TaskExecutor(((command) =>
+        {
+            tasksStarted.IncrementAndGet();
+            command.Run();
+        }));
+        AtomicInt32 tasksExecuted = new AtomicInt32(0);
+        IList<Callable<DummyVoid>> callables = new List();
+        callables.Add((() =>
+        {
+            tasksExecuted.IncrementAndGet();
+            throw new Exception();
+        }));
+        int tasksWithNormalExit = 99;
+        for (int i = 0; i < tasksWithNormalExit; i++)
+        {
+            callables.Add((() =>
+            {
+                throw new InvalidOperationException("must not be called since the first task failing cancels all subsequent tasks");
+            }));
+        }
+
+        ExpectThrows(typeof(Exception), (() => taskExecutor.InvokeAll(callables)));
+        AssertEquals(1, tasksExecuted.Get());
+        // the callables are technically all run, but the cancelled ones will be no-op
+        AssertEquals(tasksWithNormalExit, tasksStarted.Get());
+    }
+
+    /// <summary>
+    /// Ensures that all invokeAll catches all exceptions thrown by Callables and adds subsequent ones
+    /// as suppressed exceptions to the first one caught.
+    /// </summary>
+    public virtual void TestInvokeAllCatchesMultipleExceptions()
+    {
+        // threaded executor
+        ExecutorService multiThreadedExecutor = Executors.NewFixedThreadPool(2, new NamedThreadFactory(typeof(TestTaskExecutor).GetSimpleName()));
+        try
+        {
+            TaskExecutor taskExecutor = new TaskExecutor(multiThreadedExecutor);
+            IList<Callable<DummyVoid>> callables = new List();
+            // otherwise there may or may not be a suppressed exception
+            CountDownLatch latchA = new CountDownLatch(1);
+            CountDownLatch latchB = new CountDownLatch(1);
+            callables.Add((() =>
+            {
+                latchA.CountDown();
+                latchB.Await();
+                throw new Exception("exception A");
+            }));
+            callables.Add((() =>
+            {
+                latchB.CountDown();
+                latchA.Await();
+                throw new InvalidOperationException("exception B");
+            }));
+            Exception exc = ExpectThrows(typeof(Exception), (() => taskExecutor.InvokeAll(callables)));
+            Exception[] suppressed = exc.GetSuppressed();
+            AssertEquals(1, suppressed.Length);
+            if (exc.GetMessage().Equals("exception A"))
+            {
+                AssertEquals("exception B", suppressed[0].GetMessage());
+            }
+            else
+            {
+                AssertEquals("exception A", suppressed[0].GetMessage());
+                AssertEquals("exception B", exc.GetMessage());
+            }
+        }
+        finally
+        {
+            TestUtil.ShutdownExecutorService(multiThreadedExecutor);
+        }
+    }
+
+    public virtual void TestCancelTasksOnException()
+    {
+        TaskExecutor taskExecutor = new TaskExecutor(Runnable.Run());
+        int numTasks = Random().NextInt(10, 50);
+        int throwingTask = Random().NextInt(numTasks);
+        bool error = Random().NextBoolean();
+        IList<Callable<DummyVoid>> tasks = new List(numTasks);
+        AtomicInt32 executedTasks = new AtomicInt32(0);
+        for (int i = 0; i < numTasks; i++)
+        {
+            int index = i;
+            tasks.Add((() =>
+            {
+                if (index == throwingTask)
+                {
+                    if (error)
+                    {
+                        throw new OutOfMemoryException();
+                    }
+                    else
+                    {
+                        throw new Exception();
+                    }
+                }
+
+                if (index > throwingTask)
+                {
+                    // following ones must not run
+                    throw new InvalidOperationException("task should not have started");
+                }
+
+                executedTasks.IncrementAndGet();
+                return null;
+            }));
+        }
+
+        Exception throwable;
+        if (error)
+        {
+            throwable = ExpectThrows(typeof(OutOfMemoryException), (() => taskExecutor.InvokeAll(tasks)));
+        }
+        else
+        {
+            throwable = ExpectThrows(typeof(Exception), (() => taskExecutor.InvokeAll(tasks)));
+        }
+
+        AssertEquals(0, throwable.GetSuppressed().length);
+        AssertEquals(throwingTask, executedTasks.Get());
+    }
+}

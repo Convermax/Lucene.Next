@@ -1,0 +1,147 @@
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Util.Packed;
+internal sealed class BulkOperationPacked10 : BulkOperationPacked
+{
+    public BulkOperationPacked10() : base(10)
+    {
+    }
+
+    public override void Decode(long[] blocks, int blocksOffset, int[] values, int valuesOffset, int iterations)
+    {
+        for (int i = 0; i < iterations; ++i)
+        {
+            long block0 = blocks[blocksOffset++];
+            values[valuesOffset++] = (int)((block0 >>> 54));
+            values[valuesOffset++] = (int)(((block0 >>> 44) & 1023));
+            values[valuesOffset++] = (int)(((block0 >>> 34) & 1023));
+            values[valuesOffset++] = (int)(((block0 >>> 24) & 1023));
+            values[valuesOffset++] = (int)(((block0 >>> 14) & 1023));
+            values[valuesOffset++] = (int)(((block0 >>> 4) & 1023));
+            long block1 = blocks[blocksOffset++];
+            values[valuesOffset++] = (int)((((block0 & 15) << 6) | (block1 >>> 58)));
+            values[valuesOffset++] = (int)(((block1 >>> 48) & 1023));
+            values[valuesOffset++] = (int)(((block1 >>> 38) & 1023));
+            values[valuesOffset++] = (int)(((block1 >>> 28) & 1023));
+            values[valuesOffset++] = (int)(((block1 >>> 18) & 1023));
+            values[valuesOffset++] = (int)(((block1 >>> 8) & 1023));
+            long block2 = blocks[blocksOffset++];
+            values[valuesOffset++] = (int)((((block1 & 255) << 2) | (block2 >>> 62)));
+            values[valuesOffset++] = (int)(((block2 >>> 52) & 1023));
+            values[valuesOffset++] = (int)(((block2 >>> 42) & 1023));
+            values[valuesOffset++] = (int)(((block2 >>> 32) & 1023));
+            values[valuesOffset++] = (int)(((block2 >>> 22) & 1023));
+            values[valuesOffset++] = (int)(((block2 >>> 12) & 1023));
+            values[valuesOffset++] = (int)(((block2 >>> 2) & 1023));
+            long block3 = blocks[blocksOffset++];
+            values[valuesOffset++] = (int)((((block2 & 3) << 8) | (block3 >>> 56)));
+            values[valuesOffset++] = (int)(((block3 >>> 46) & 1023));
+            values[valuesOffset++] = (int)(((block3 >>> 36) & 1023));
+            values[valuesOffset++] = (int)(((block3 >>> 26) & 1023));
+            values[valuesOffset++] = (int)(((block3 >>> 16) & 1023));
+            values[valuesOffset++] = (int)(((block3 >>> 6) & 1023));
+            long block4 = blocks[blocksOffset++];
+            values[valuesOffset++] = (int)((((block3 & 63) << 4) | (block4 >>> 60)));
+            values[valuesOffset++] = (int)(((block4 >>> 50) & 1023));
+            values[valuesOffset++] = (int)(((block4 >>> 40) & 1023));
+            values[valuesOffset++] = (int)(((block4 >>> 30) & 1023));
+            values[valuesOffset++] = (int)(((block4 >>> 20) & 1023));
+            values[valuesOffset++] = (int)(((block4 >>> 10) & 1023));
+            values[valuesOffset++] = (int)((block4 & 1023));
+        }
+    }
+
+    public override void Decode(byte[] blocks, int blocksOffset, int[] values, int valuesOffset, int iterations)
+    {
+        for (int i = 0; i < iterations; ++i)
+        {
+            int byte0 = blocks[blocksOffset++] & 0xFF;
+            int byte1 = blocks[blocksOffset++] & 0xFF;
+            values[valuesOffset++] = (byte0 << 2) | (byte1 >>> 6);
+            int byte2 = blocks[blocksOffset++] & 0xFF;
+            values[valuesOffset++] = ((byte1 & 63) << 4) | (byte2 >>> 4);
+            int byte3 = blocks[blocksOffset++] & 0xFF;
+            values[valuesOffset++] = ((byte2 & 15) << 6) | (byte3 >>> 2);
+            int byte4 = blocks[blocksOffset++] & 0xFF;
+            values[valuesOffset++] = ((byte3 & 3) << 8) | byte4;
+        }
+    }
+
+    public override void Decode(long[] blocks, int blocksOffset, long[] values, int valuesOffset, int iterations)
+    {
+        for (int i = 0; i < iterations; ++i)
+        {
+            long block0 = blocks[blocksOffset++];
+            values[valuesOffset++] = block0 >>> 54;
+            values[valuesOffset++] = (block0 >>> 44) & 1023;
+            values[valuesOffset++] = (block0 >>> 34) & 1023;
+            values[valuesOffset++] = (block0 >>> 24) & 1023;
+            values[valuesOffset++] = (block0 >>> 14) & 1023;
+            values[valuesOffset++] = (block0 >>> 4) & 1023;
+            long block1 = blocks[blocksOffset++];
+            values[valuesOffset++] = ((block0 & 15) << 6) | (block1 >>> 58);
+            values[valuesOffset++] = (block1 >>> 48) & 1023;
+            values[valuesOffset++] = (block1 >>> 38) & 1023;
+            values[valuesOffset++] = (block1 >>> 28) & 1023;
+            values[valuesOffset++] = (block1 >>> 18) & 1023;
+            values[valuesOffset++] = (block1 >>> 8) & 1023;
+            long block2 = blocks[blocksOffset++];
+            values[valuesOffset++] = ((block1 & 255) << 2) | (block2 >>> 62);
+            values[valuesOffset++] = (block2 >>> 52) & 1023;
+            values[valuesOffset++] = (block2 >>> 42) & 1023;
+            values[valuesOffset++] = (block2 >>> 32) & 1023;
+            values[valuesOffset++] = (block2 >>> 22) & 1023;
+            values[valuesOffset++] = (block2 >>> 12) & 1023;
+            values[valuesOffset++] = (block2 >>> 2) & 1023;
+            long block3 = blocks[blocksOffset++];
+            values[valuesOffset++] = ((block2 & 3) << 8) | (block3 >>> 56);
+            values[valuesOffset++] = (block3 >>> 46) & 1023;
+            values[valuesOffset++] = (block3 >>> 36) & 1023;
+            values[valuesOffset++] = (block3 >>> 26) & 1023;
+            values[valuesOffset++] = (block3 >>> 16) & 1023;
+            values[valuesOffset++] = (block3 >>> 6) & 1023;
+            long block4 = blocks[blocksOffset++];
+            values[valuesOffset++] = ((block3 & 63) << 4) | (block4 >>> 60);
+            values[valuesOffset++] = (block4 >>> 50) & 1023;
+            values[valuesOffset++] = (block4 >>> 40) & 1023;
+            values[valuesOffset++] = (block4 >>> 30) & 1023;
+            values[valuesOffset++] = (block4 >>> 20) & 1023;
+            values[valuesOffset++] = (block4 >>> 10) & 1023;
+            values[valuesOffset++] = block4 & 1023;
+        }
+    }
+
+    public override void Decode(byte[] blocks, int blocksOffset, long[] values, int valuesOffset, int iterations)
+    {
+        for (int i = 0; i < iterations; ++i)
+        {
+            long byte0 = blocks[blocksOffset++] & 0xFF;
+            long byte1 = blocks[blocksOffset++] & 0xFF;
+            values[valuesOffset++] = (byte0 << 2) | (byte1 >>> 6);
+            long byte2 = blocks[blocksOffset++] & 0xFF;
+            values[valuesOffset++] = ((byte1 & 63) << 4) | (byte2 >>> 4);
+            long byte3 = blocks[blocksOffset++] & 0xFF;
+            values[valuesOffset++] = ((byte2 & 15) << 6) | (byte3 >>> 2);
+            long byte4 = blocks[blocksOffset++] & 0xFF;
+            values[valuesOffset++] = ((byte3 & 3) << 8) | byte4;
+        }
+    }
+}

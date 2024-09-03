@@ -1,0 +1,588 @@
+using Org.Apache.Lucene.Codecs.Simpletext;
+using Org.Apache.Lucene.Codecs;
+using Org.Apache.Lucene.Index;
+using Org.Apache.Lucene.Store;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Codecs.Simpletext;
+public class SimpleTextTermVectorsReader : TermVectorsReader
+{
+    private long[] offsets;
+    /* docid -> offset in .vec file */
+    private IndexInput @in;
+    private BytesRefBuilder scratch = new BytesRefBuilder();
+    private CharsRefBuilder scratchUTF16 = new CharsRefBuilder();
+    public SimpleTextTermVectorsReader(Org.Apache.Lucene.Store.Directory directory, Org.Apache.Lucene.Index.SegmentInfo si, Org.Apache.Lucene.Store.IOContext context)
+    {
+        bool success = false;
+        try
+        {
+            @in = directory.OpenInput(IndexFileNames.SegmentFileName(si.name, "", VECTORS_EXTENSION), context);
+            success = true;
+        }
+        finally
+        {
+            if (!success)
+            {
+                try
+                {
+                    Dispose();
+                }
+                catch (Exception t)
+                {
+                }
+            }
+        }
+
+        ReadIndex(si.MaxDoc());
+    }
+
+    // used by clone
+    internal SimpleTextTermVectorsReader(long[] offsets, IndexInput @in)
+    {
+        this.offsets = offsets;
+        this.@in = @in;
+    }
+
+    // so we can seek to the data later.
+    private void ReadIndex(int maxDoc)
+    {
+        Org.Apache.Lucene.Store.ChecksumIndexInput input = new BufferedChecksumIndexInput(@in);
+        offsets = new long[maxDoc];
+        int upto = 0;
+        while (!scratch.Get().Equals(END))
+        {
+            SimpleTextUtil.ReadLine(input, scratch);
+            if (StringHelper.StartsWith(scratch.Get(), DOC))
+            {
+                offsets[upto] = input.GetFilePointer();
+                upto++;
+            }
+        }
+
+        SimpleTextUtil.CheckFooter(input);
+    }
+
+    public override Fields Get(int doc)
+    {
+        SortedDictionary<string, SimpleTVTerms> fields = new TreeMap();
+        @in.Seek(offsets[doc]);
+        ReadLine();
+        int numFields = ParseIntAt(NUMFIELDS.length);
+        if (numFields == 0)
+        {
+            // no vectors for this doc
+            return null;
+        }
+
+        for (int i = 0; i < numFields; i++)
+        {
+            ReadLine();
+            // skip fieldNumber:
+            ParseIntAt(FIELD.length);
+            ReadLine();
+            string fieldName = ReadString(FIELDNAME.length, scratch);
+            ReadLine();
+            bool positions = bool.Parse(ReadString(FIELDPOSITIONS.length, scratch));
+            ReadLine();
+            bool offsets = bool.Parse(ReadString(FIELDOFFSETS.length, scratch));
+            ReadLine();
+            bool payloads = bool.Parse(ReadString(FIELDPAYLOADS.length, scratch));
+            ReadLine();
+            int termCount = ParseIntAt(FIELDTERMCOUNT.length);
+            SimpleTVTerms terms = new SimpleTVTerms(offsets, positions, payloads);
+            fields.Put(fieldName, terms);
+            BytesRefBuilder term = new BytesRefBuilder();
+            for (int j = 0; j < termCount; j++)
+            {
+                ReadLine();
+                int termLength = scratch.Length() - TERMTEXT.length;
+                term.GrowNoCopy(termLength);
+                term.SetLength(termLength);
+                Array.Copy(scratch.Bytes(), TERMTEXT.length, term.Bytes(), 0, termLength);
+                SimpleTVPostings postings = new SimpleTVPostings();
+                terms.terms.Put(term.ToBytesRef(), postings);
+                ReadLine();
+                postings.freq = ParseIntAt(TERMFREQ.length);
+                if (positions || offsets)
+                {
+                    if (positions)
+                    {
+                        postings.positions = new int[postings.freq];
+                        if (payloads)
+                        {
+                            postings.payloads = new BytesRef[postings.freq];
+                        }
+                    }
+
+                    if (offsets)
+                    {
+                        postings.startOffsets = new int[postings.freq];
+                        postings.endOffsets = new int[postings.freq];
+                    }
+
+                    for (int k = 0; k < postings.freq; k++)
+                    {
+                        if (positions)
+                        {
+                            ReadLine();
+                            postings.positions[k] = ParseIntAt(POSITION.length);
+                            if (payloads)
+                            {
+                                ReadLine();
+                                if (scratch.Length() - PAYLOAD.length == 0)
+                                {
+                                    postings.payloads[k] = null;
+                                }
+                                else
+                                {
+                                    byte[] payloadBytes = new byte[scratch.Length() - PAYLOAD.length];
+                                    Array.Copy(scratch.Bytes(), PAYLOAD.length, payloadBytes, 0, payloadBytes.Length);
+                                    postings.payloads[k] = new BytesRef(payloadBytes);
+                                }
+                            }
+                        }
+
+                        if (offsets)
+                        {
+                            ReadLine();
+                            postings.startOffsets[k] = ParseIntAt(STARTOFFSET.length);
+                            ReadLine();
+                            postings.endOffsets[k] = ParseIntAt(ENDOFFSET.length);
+                        }
+                    }
+                }
+            }
+        }
+
+        return new SimpleTVFields(fields);
+    }
+
+    public override TermVectorsReader Clone()
+    {
+        if (@in == null)
+        {
+            throw new ObjectDisposedException("this TermVectorsReader is closed");
+        }
+
+        return new SimpleTextTermVectorsReader(offsets, @in.Clone());
+    }
+
+    public virtual void Dispose()
+    {
+        try
+        {
+            IOUtils.Dispose(@in);
+        }
+        finally
+        {
+            @in = null;
+            offsets = null;
+        }
+    }
+
+    private void ReadLine()
+    {
+        SimpleTextUtil.ReadLine(@in, scratch);
+    }
+
+    private int ParseIntAt(int offset)
+    {
+        scratchUTF16.CopyUTF8Bytes(scratch.Bytes(), offset, scratch.Length() - offset);
+        return ArrayUtil.ParseInt(scratchUTF16.Chars(), 0, scratchUTF16.Length());
+    }
+
+    private string ReadString(int offset, BytesRefBuilder scratch)
+    {
+        scratchUTF16.CopyUTF8Bytes(scratch.Bytes(), offset, scratch.Length() - offset);
+        return scratchUTF16.ToString();
+    }
+
+    private class SimpleTVFields : Fields
+    {
+        private readonly SortedDictionary<string, SimpleTVTerms> fields;
+        internal SimpleTVFields(SortedDictionary<string, SimpleTVTerms> fields)
+        {
+            this.fields = fields;
+        }
+
+        public override IEnumerator<string> GetEnumerator()
+        {
+            return Collections.UnmodifiableSet(fields.KeySet()).GetEnumerator();
+        }
+
+        public override Terms Terms(string field)
+        {
+            return fields[field];
+        }
+
+        public override int Size()
+        {
+            return fields.Count;
+        }
+    }
+
+    private class SimpleTVTerms : Terms
+    {
+        internal readonly SortedDictionary<BytesRef, SimpleTVPostings> terms;
+        internal readonly bool hasOffsets;
+        internal readonly bool hasPositions;
+        internal readonly bool hasPayloads;
+        internal SimpleTVTerms(bool hasOffsets, bool hasPositions, bool hasPayloads)
+        {
+            this.hasOffsets = hasOffsets;
+            this.hasPositions = hasPositions;
+            this.hasPayloads = hasPayloads;
+            terms = new TreeMap();
+        }
+
+        public override Org.Apache.Lucene.Index.TermsEnum GetEnumerator()
+        {
+            // TODO: reuse
+            return new SimpleTVTermsEnum(terms);
+        }
+
+        public override long Size()
+        {
+            return terms.Count;
+        }
+
+        public override long GetSumTotalTermFreq()
+        {
+            // TODO: make it constant-time
+            long ttf = 0;
+            Org.Apache.Lucene.Index.TermsEnum iterator = GetEnumerator();
+            for (BytesRef b = iterator.Next(); b != null; b = iterator.Next())
+            {
+                ttf += iterator.TotalTermFreq();
+            }
+
+            return ttf;
+        }
+
+        public override long GetSumDocFreq()
+        {
+            return terms.Count;
+        }
+
+        public override int GetDocCount()
+        {
+            return 1;
+        }
+
+        public override bool HasFreqs()
+        {
+            return true;
+        }
+
+        public override bool HasOffsets()
+        {
+            return hasOffsets;
+        }
+
+        public override bool HasPositions()
+        {
+            return hasPositions;
+        }
+
+        public override bool HasPayloads()
+        {
+            return hasPayloads;
+        }
+    }
+
+    private class SimpleTVPostings
+    {
+        private int freq;
+        private int[] positions;
+        private int[] startOffsets;
+        private int[] endOffsets;
+        private BytesRef[] payloads;
+    }
+
+    private class SimpleTVTermsEnum : BaseTermsEnum
+    {
+        internal SortedDictionary<BytesRef, SimpleTVPostings> terms;
+        internal IEnumerator<KeyValuePair<BytesRef, SimpleTextTermVectorsReader.SimpleTVPostings>> iterator;
+        internal KeyValuePair<BytesRef, SimpleTextTermVectorsReader.SimpleTVPostings> current;
+        internal SimpleTVTermsEnum(SortedDictionary<BytesRef, SimpleTVPostings> terms)
+        {
+            this.terms = terms;
+            this.iterator = terms.EntrySet().GetEnumerator();
+        }
+
+        public override Org.Apache.Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
+        {
+            iterator = terms.TailMap(text).EntrySet().GetEnumerator();
+            if (!iterator.HasNext())
+            {
+                return SeekStatus.END;
+            }
+            else
+            {
+                return Next().Equals(text) ? SeekStatus.FOUND : SeekStatus.NOT_FOUND;
+            }
+        }
+
+        public override void SeekExact(long ord)
+        {
+            throw new NotSupportedException();
+        }
+
+        public override BytesRef Next()
+        {
+            if (!iterator.HasNext())
+            {
+                return null;
+            }
+            else
+            {
+                current = iterator.Next();
+                return current.GetKey();
+            }
+        }
+
+        public override BytesRef Term()
+        {
+            return current.GetKey();
+        }
+
+        public override long Ord()
+        {
+            throw new NotSupportedException();
+        }
+
+        public override int DocFreq()
+        {
+            return 1;
+        }
+
+        public override long TotalTermFreq()
+        {
+            return current.GetValue().freq;
+        }
+
+        public override PostingsEnum Postings(PostingsEnum reuse, int flags)
+        {
+            if (PostingsEnum.FeatureRequested(flags, PostingsEnum.POSITIONS))
+            {
+                SimpleTVPostings postings = current.GetValue();
+                if (postings.positions != null || postings.startOffsets != null)
+                {
+                    // TODO: reuse
+                    SimpleTVPostingsEnum e = new SimpleTVPostingsEnum();
+                    e.Reset(postings.positions, postings.startOffsets, postings.endOffsets, postings.payloads);
+                    return e;
+                }
+            }
+
+            // TODO: reuse
+            SimpleTVDocsEnum e = new SimpleTVDocsEnum();
+            e.Reset(PostingsEnum.FeatureRequested(flags, PostingsEnum.FREQS) == false ? 1 : current.GetValue().freq);
+            return e;
+        }
+
+        public override ImpactsEnum Impacts(int flags)
+        {
+            return new SlowImpactsEnum(Postings(null, PostingsEnum.FREQS));
+        }
+    }
+
+    // note: these two enum classes are exactly like the Default impl...
+    private class SimpleTVDocsEnum : PostingsEnum
+    {
+        private bool didNext;
+        private int doc = -1;
+        private int freq;
+        public override int Freq()
+        {
+            return freq;
+        }
+
+        public override int NextPosition()
+        {
+            return -1;
+        }
+
+        public override int StartOffset()
+        {
+            return -1;
+        }
+
+        public override int EndOffset()
+        {
+            return -1;
+        }
+
+        public override BytesRef GetPayload()
+        {
+            return null;
+        }
+
+        public override int DocID()
+        {
+            return doc;
+        }
+
+        public override int NextDoc()
+        {
+            if (!didNext)
+            {
+                didNext = true;
+                return (doc = 0);
+            }
+            else
+            {
+                return (doc = NO_MORE_DOCS);
+            }
+        }
+
+        public override int Advance(int target)
+        {
+            return SlowAdvance(target);
+        }
+
+        public virtual void Reset(int freq)
+        {
+            this.freq = freq;
+            this.doc = -1;
+            didNext = false;
+        }
+
+        public override long Cost()
+        {
+            return 1;
+        }
+    }
+
+    private class SimpleTVPostingsEnum : PostingsEnum
+    {
+        private bool didNext;
+        private int doc = -1;
+        private int nextPos;
+        private int[] positions;
+        private BytesRef[] payloads;
+        private int[] startOffsets;
+        private int[] endOffsets;
+        public override int Freq()
+        {
+            if (positions != null)
+            {
+                return positions.Length;
+            }
+            else
+            {
+                return startOffsets.Length;
+            }
+        }
+
+        public override int DocID()
+        {
+            return doc;
+        }
+
+        public override int NextDoc()
+        {
+            if (!didNext)
+            {
+                didNext = true;
+                return (doc = 0);
+            }
+            else
+            {
+                return (doc = NO_MORE_DOCS);
+            }
+        }
+
+        public override int Advance(int target)
+        {
+            return SlowAdvance(target);
+        }
+
+        public virtual void Reset(int[] positions, int[] startOffsets, int[] endOffsets, BytesRef[] payloads)
+        {
+            this.positions = positions;
+            this.startOffsets = startOffsets;
+            this.endOffsets = endOffsets;
+            this.payloads = payloads;
+            this.doc = -1;
+            didNext = false;
+            nextPos = 0;
+        }
+
+        public override BytesRef GetPayload()
+        {
+            return payloads == null ? null : payloads[nextPos - 1];
+        }
+
+        public override int NextPosition()
+        {
+            if (positions != null)
+            {
+                return positions[nextPos++];
+            }
+            else
+            {
+                nextPos++;
+                return -1;
+            }
+        }
+
+        public override int StartOffset()
+        {
+            if (startOffsets == null)
+            {
+                return -1;
+            }
+            else
+            {
+                return startOffsets[nextPos - 1];
+            }
+        }
+
+        public override int EndOffset()
+        {
+            if (endOffsets == null)
+            {
+                return -1;
+            }
+            else
+            {
+                return endOffsets[nextPos - 1];
+            }
+        }
+
+        public override long Cost()
+        {
+            return 1;
+        }
+    }
+
+    public override string ToString()
+    {
+        return GetType().GetSimpleName();
+    }
+
+    public override void CheckIntegrity()
+    {
+    }
+}

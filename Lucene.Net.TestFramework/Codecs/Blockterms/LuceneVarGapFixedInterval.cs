@@ -1,0 +1,131 @@
+using Org.Apache.Lucene.Codecs;
+using Org.Apache.Lucene.Codecs.Blockterms;
+// javadocs
+using Org.Apache.Lucene.Codecs.Lucene99;
+using Org.Apache.Lucene.Index;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Tests.Codecs.Blockterms;
+public sealed class LuceneVarGapFixedInterval : PostingsFormat
+{
+    internal readonly int termIndexInterval;
+    public LuceneVarGapFixedInterval() : this(FixedGapTermsIndexWriter.DEFAULT_TERM_INDEX_INTERVAL)
+    {
+    }
+
+    public LuceneVarGapFixedInterval(int termIndexInterval) : base("LuceneVarGapFixedInterval")
+    {
+        this.termIndexInterval = termIndexInterval;
+    }
+
+    public override FieldsConsumer FieldsConsumer(SegmentWriteState state)
+    {
+        PostingsWriterBase docs = new Lucene99PostingsWriter(state);
+        // Or... you must make a new Codec for this?
+        TermsIndexWriterBase indexWriter;
+        bool success = false;
+        try
+        {
+            indexWriter = new VariableGapTermsIndexWriter(state, new VariableGapTermsIndexWriter.EveryNTermSelector(termIndexInterval));
+            success = true;
+        }
+        finally
+        {
+            if (!success)
+            {
+                docs.Dispose();
+            }
+        }
+
+        success = false;
+        try
+        {
+            // BlockTree doens't support ords (yet)...
+            FieldsConsumer ret = new BlockTermsWriter(indexWriter, state, docs);
+            success = true;
+            return ret;
+        }
+        finally
+        {
+            if (!success)
+            {
+                try
+                {
+                    docs.Dispose();
+                }
+                finally
+                {
+                    indexWriter.Dispose();
+                }
+            }
+        }
+    }
+
+    public override FieldsProducer FieldsProducer(SegmentReadState state)
+    {
+        PostingsReaderBase postings = new Lucene99PostingsReader(state);
+        TermsIndexReaderBase indexReader;
+        bool success = false;
+        try
+        {
+            indexReader = new VariableGapTermsIndexReader(state);
+            success = true;
+        }
+        finally
+        {
+            if (!success)
+            {
+                postings.Dispose();
+            }
+        }
+
+        success = false;
+        try
+        {
+            FieldsProducer ret = new BlockTermsReader(indexReader, postings, state);
+            success = true;
+            return ret;
+        }
+        finally
+        {
+            if (!success)
+            {
+                try
+                {
+                    postings.Dispose();
+                }
+                finally
+                {
+                    indexReader.Dispose();
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Extension of freq postings file
+    /// </summary>
+    internal static readonly string FREQ_EXTENSION = "frq";
+    /// <summary>
+    /// Extension of prox postings file
+    /// </summary>
+    internal static readonly string PROX_EXTENSION = "prx";
+}

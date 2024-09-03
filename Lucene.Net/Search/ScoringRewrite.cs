@@ -1,0 +1,184 @@
+using Org.Apache.Lucene.Index;
+using static Org.Apache.Lucene.Search.MultiTermQuery;
+using Org.Apache.Lucene.Util;
+using static Org.Apache.Lucene.Util.BytesRefHash;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Search;
+public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
+{
+    /// <summary>
+    /// A rewrite method that first translates each term into {@link BooleanClause.Occur#SHOULD} clause
+    /// in a BooleanQuery, and keeps the scores as computed by the query. Note that typically such
+    /// scores are meaningless to the user, and require non-trivial CPU to compute, so it's almost
+    /// always better to use {@link MultiTermQuery#CONSTANT_SCORE_BLENDED_REWRITE} or {@link
+    /// MultiTermQuery#CONSTANT_SCORE_REWRITE} instead.
+    /// 
+    /// <p><b>NOTE</b>: This rewrite method will hit {@link IndexSearcher.TooManyClauses} if the number
+    /// of terms exceeds {@link IndexSearcher#getMaxClauseCount}.
+    /// </summary>
+    public static readonly ScoringRewrite<BooleanQuery.Builder> SCORING_BOOLEAN_REWRITE = new AnonymousScoringRewrite();
+    private sealed class AnonymousScoringRewrite : ScoringRewrite<BooleanQuery.Builder>
+    {
+        protected override BooleanQuery.Builder GetTopLevelBuilder()
+        {
+            return new BooleanQuery.Builder();
+        }
+
+        protected override Query Build(BooleanQuery.Builder builder)
+        {
+            return builder.Build();
+        }
+
+        protected override void AddClause(BooleanQuery.Builder topLevel, Term term, int docCount, float boost, TermStates states)
+        {
+            TermQuery tq = new TermQuery(term, states);
+            topLevel.Add(new BoostQuery(tq, boost), BooleanClause.Occur.SHOULD);
+        }
+
+        protected override void CheckMaxClauseCount(int count)
+        {
+            if (count > IndexSearcher.GetMaxClauseCount())
+                throw new IndexSearcher.TooManyClauses();
+        }
+    }
+
+    /// <summary>
+    /// Like {@link #SCORING_BOOLEAN_REWRITE} except scores are not computed. Instead, each matching
+    /// document receives a constant score equal to the query's boost.
+    /// 
+    /// <p><b>NOTE</b>: This rewrite method will hit {@link IndexSearcher.TooManyClauses} if the number
+    /// of terms exceeds {@link IndexSearcher#getMaxClauseCount}.
+    /// </summary>
+    public static readonly Org.Apache.Lucene.Search.MultiTermQuery.RewriteMethod CONSTANT_SCORE_BOOLEAN_REWRITE = new AnonymousOrgApacheLuceneSearchMultiTermQueryRewriteMethod();
+    private sealed class AnonymousOrgApacheLuceneSearchMultiTermQueryRewriteMethod : Org.Apache.Lucene.Search.MultiTermQuery.RewriteMethod
+    {
+        public override Query Rewrite(IndexSearcher indexSearcher, MultiTermQuery query)
+        {
+            Query bq = SCORING_BOOLEAN_REWRITE.Rewrite(indexSearcher, query);
+            // strip the scores off
+            return new ConstantScoreQuery(bq);
+        }
+    }
+
+    /// <summary>
+    /// This method is called after every new term to check if the number of max clauses (e.g. in
+    /// BooleanQuery) is not exceeded. Throws the corresponding {@link RuntimeException}.
+    /// </summary>
+    protected abstract void CheckMaxClauseCount(int count);
+    public override Query Rewrite(IndexSearcher indexSearcher, MultiTermQuery query)
+    {
+        IndexReader reader = indexSearcher.GetIndexReader();
+        B builder = GetTopLevelBuilder();
+        ParallelArraysTermCollector col = new ParallelArraysTermCollector();
+        CollectTerms(reader, query, col);
+        int size = col.terms.Count();
+        if (size > 0)
+        {
+            int[] sort = col.terms.Sort();
+            float[] boost = col.array.boost;
+            TermStates[] termStates = col.array.termState;
+            for (int i = 0; i < size; i++)
+            {
+                int pos = sort[i];
+                Term term = new Term(query.GetField(), col.terms.Get(pos, new BytesRef()));
+                AddClause(builder, term, termStates[pos].DocFreq(), boost[pos], termStates[pos]);
+            }
+        }
+
+        return Build(builder);
+    }
+
+    internal sealed class ParallelArraysTermCollector : TermCollector
+    {
+        internal readonly TermFreqBoostByteStart array = new TermFreqBoostByteStart(16);
+        internal readonly BytesRefHash terms = new BytesRefHash(new ByteBlockPool(new ByteBlockPool.DirectAllocator()), 16, array);
+        internal Org.Apache.Lucene.Index.TermsEnum termsEnum;
+        private BoostAttribute boostAtt;
+        public override void SetNextEnum(Org.Apache.Lucene.Index.TermsEnum termsEnum)
+        {
+            this.termsEnum = termsEnum;
+            this.boostAtt = termsEnum.Attributes().AddAttribute(typeof(BoostAttribute));
+        }
+
+        public override bool Collect(BytesRef bytes)
+        {
+            int e = terms.Add(bytes);
+            TermState state = termsEnum.TermState();
+            if (e < 0)
+            {
+                // duplicate term: update docFreq
+                int pos = (-e) - 1;
+                array.termState[pos].Register(state, readerContext.ord, termsEnum.DocFreq(), termsEnum.TotalTermFreq());
+            }
+            else
+            {
+                // new entry: we populate the entry initially
+                array.boost[e] = boostAtt.GetBoost();
+                array.termState[e] = new TermStates(topReaderContext, state, readerContext.ord, termsEnum.DocFreq(), termsEnum.TotalTermFreq());
+                this.CheckMaxClauseCount(terms.Count);
+            }
+
+            return true;
+        }
+    }
+
+    /// <summary>
+    /// Special implementation of BytesStartArray that keeps parallel arrays for boost and docFreq
+    /// </summary>
+    internal sealed class TermFreqBoostByteStart : Org.Apache.Lucene.Util.BytesRefHash.DirectBytesStartArray
+    {
+        internal float[] boost;
+        internal TermStates[] termState;
+        public TermFreqBoostByteStart(int initSize) : base(initSize)
+        {
+        }
+
+        public override int[] Init()
+        {
+            int[] ord = base.Init();
+            boost = new float[ArrayUtil.Oversize(ord.Length, sizeof(float))];
+            termState = new TermStates[ArrayUtil.Oversize(ord.Length, RamUsageEstimator.NUM_BYTES_OBJECT_REF)];
+            return ord;
+        }
+
+        public override int[] Grow()
+        {
+            int[] ord = base.Grow();
+            boost = ArrayUtil.Grow(boost, ord.Length);
+            if (termState.Length < ord.Length)
+            {
+                TermStates[] tmpTermState = new TermStates[ArrayUtil.Oversize(ord.Length, RamUsageEstimator.NUM_BYTES_OBJECT_REF)];
+                Array.Copy(termState, 0, tmpTermState, 0, termState.Length);
+                termState = tmpTermState;
+            }
+
+            return ord;
+        }
+
+        public override int[] Clear()
+        {
+            boost = null;
+            termState = null;
+            return base.Clear();
+        }
+    }
+}

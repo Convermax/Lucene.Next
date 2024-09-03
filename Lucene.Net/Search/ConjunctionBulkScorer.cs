@@ -1,0 +1,195 @@
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Search;
+internal sealed class ConjunctionBulkScorer : BulkScorer
+{
+    private readonly Scorer[] scoringScorers;
+    private readonly DocIdSetIterator lead1, lead2;
+    private readonly IList<DocIdSetIterator> others;
+    private readonly Scorable scorable;
+    internal ConjunctionBulkScorer(IList<Scorer> requiredScoring, IList<Scorer> requiredNoScoring)
+    {
+        int numClauses = requiredScoring.Count + requiredNoScoring.Count;
+        if (numClauses <= 1)
+        {
+            throw new ArgumentException("Expected 2 or more clauses, got " + numClauses);
+        }
+
+        IList<Scorer> allScorers = new List();
+        allScorers.AddAll(requiredScoring);
+        allScorers.AddAll(requiredNoScoring);
+        this.scoringScorers = requiredScoring.ToArray<Scorer[]>();
+        IList<DocIdSetIterator> iterators = new List();
+        foreach (Scorer scorer in allScorers)
+        {
+            iterators.Add(scorer.GetEnumerator());
+        }
+
+        Collections.Sort(iterators, Comparator.ComparingLong(DocIdSetIterator.Cost()));
+        lead1 = iterators[0];
+        lead2 = iterators[1];
+        others = List.CopyOf(iterators.SubList(2, iterators.Count));
+        scorable = new AnonymousScorable(this, allScorers);
+    }
+
+    private sealed class AnonymousScorable : Scorable
+    {
+        public override float Score()
+        {
+            double score = 0;
+            foreach (Scorer scorer in this.pclass.scoringScorers)
+            {
+                score += scorer.Score();
+            }
+
+            return (float)(score);
+        }
+
+        public override Collection<ChildScorable> GetChildren()
+        {
+            List<ChildScorable> children = new List();
+            foreach (Scorer scorer in allScorers)
+            {
+                children.Add(new ChildScorable(scorer, "MUST"));
+            }
+
+            return children;
+        }
+
+        private readonly ConjunctionBulkScorer pclass;
+        private readonly IList<Scorer> allScorers;
+        public AnonymousScorable(ConjunctionBulkScorer pclass, IList<Scorer> allScorers)
+        {
+            this.pclass = pclass;
+            this.allScorers = allScorers;
+        }
+    }
+
+    public override int Score(LeafCollector collector, Bits acceptDocs, int min, int max)
+    {
+        if (lead1.DocID() < min)
+        {
+            lead1.Advance(min);
+        }
+
+        if (lead1.DocID() >= max)
+        {
+            return lead1.DocID();
+        }
+
+        collector.SetScorer(scorable);
+        IList<DocIdSetIterator> otherIterators = this.others;
+        DocIdSetIterator collectorIterator = collector.CompetitiveIterator();
+        if (collectorIterator != null)
+        {
+            otherIterators = new List(otherIterators);
+            otherIterators.Add(collectorIterator);
+        }
+
+        DocIdSetIterator[] others = otherIterators.ToArray<DocIdSetIterator[]>();
+        // scoring window. So we treat this case separately here.
+        if (lead1.DocID() == lead2.DocID())
+        {
+            int doc = lead1.DocID();
+            if (acceptDocs == null || acceptDocs[doc])
+            {
+                bool match = true;
+                foreach (DocIdSetIterator it in others)
+                {
+                    if (it.DocID() < doc)
+                    {
+                        int next = it.Advance(doc);
+                        if (next != doc)
+                        {
+                            lead1.Advance(next);
+                            match = false;
+                            break;
+                        }
+                    }
+                }
+
+                if (match)
+                {
+                    collector.Collect(doc);
+                    lead1.NextDoc();
+                }
+            }
+            else
+            {
+                lead1.NextDoc();
+            }
+        }
+
+        advanceHead:
+            for (int doc = lead1.DocID(); doc < max;)
+            {
+                if (acceptDocs != null && acceptDocs[doc] == false)
+                {
+                    doc = lead1.NextDoc();
+                    continue;
+                }
+
+                // if lead2 is already on the same doc as lead1 here.
+                int next2 = lead2.Advance(doc);
+                if (next2 != doc)
+                {
+                    doc = lead1.Advance(next2);
+                    if (doc != next2)
+                    {
+                        continue;
+                    }
+                    else if (doc >= max)
+                    {
+                        break;
+                    }
+                    else if (acceptDocs != null && acceptDocs[doc] == false)
+                    {
+                        doc = lead1.NextDoc();
+                        continue;
+                    }
+                }
+
+                foreach (DocIdSetIterator it in others)
+                {
+                    if (it.DocID() < doc)
+                    {
+                        int next = it.Advance(doc);
+                        if (next != doc)
+                        {
+                            doc = lead1.Advance(next);
+                            continue;
+                        }
+                    }
+                }
+
+                collector.Collect(doc);
+                doc = lead1.NextDoc();
+            }
+
+        return lead1.DocID();
+    }
+
+    public override long Cost()
+    {
+        return lead1.Cost();
+    }
+}

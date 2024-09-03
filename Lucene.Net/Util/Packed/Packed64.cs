@@ -1,0 +1,269 @@
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Util.Packed;
+internal class Packed64 : PackedInts.MutableImpl
+{
+    // 32 = int, 64 = long
+    internal static readonly int BLOCK_SIZE = 64;
+    // The #bits representing BLOCK_SIZE
+    internal static readonly int BLOCK_BITS = 6;
+    // x % BLOCK_SIZE
+    internal static readonly int MOD_MASK = BLOCK_SIZE - 1;
+    /// <summary>
+    /// Values are stores contiguously in the blocks array.
+    /// </summary>
+    private readonly long[] blocks;
+    /// <summary>
+    /// A right-aligned mask of width BitsPerValue used by {@link #get(int)}.
+    /// </summary>
+    private readonly long maskRight;
+    /// <summary>
+    /// Optimization: Saves one lookup in {@link #get(int)}.
+    /// </summary>
+    private readonly int bpvMinusBlockSize;
+    /// <summary>
+    /// Creates an array with the internal structures adjusted for the given limits and initialized to
+    /// 0.
+    /// </summary>
+    /// <param name = "valueCount">the number of elements.</param>
+    /// <param name = "bitsPerValue">the number of bits available for any given value.</param>
+    public Packed64(int valueCount, int bitsPerValue) : base(valueCount, bitsPerValue)
+    {
+        PackedInts.Format format = PackedInts.Format.PACKED;
+        int longCount = format.LongCount(PackedInts.VERSION_CURRENT, valueCount, bitsPerValue);
+        this.blocks = new long[longCount];
+        maskRight = ~0 << (BLOCK_SIZE - bitsPerValue) >>> (BLOCK_SIZE - bitsPerValue);
+        bpvMinusBlockSize = bitsPerValue - BLOCK_SIZE;
+    }
+
+    /// <summary>
+    /// </summary>
+    /// <param name = "index">the position of the value.</param>
+    /// <returns>the value at the given index.</returns>
+    public virtual long Get(int index)
+    {
+        // The abstract index in a bit stream
+        long majorBitPos = (long)(index) * bitsPerValue;
+        // The index in the backing long-array
+        int elementPos = (int)((majorBitPos >>> BLOCK_BITS));
+        // The number of value-bits in the second long
+        long endBits = (majorBitPos & MOD_MASK) + bpvMinusBlockSize;
+        if (endBits <= 0)
+        {
+            // Single block
+            return (blocks[elementPos] >>> -endBits) & maskRight;
+        }
+
+        // Two blocks
+        return ((blocks[elementPos] << endBits) | (blocks[elementPos + 1] >>> (BLOCK_SIZE - endBits))) & maskRight;
+    }
+
+    public virtual int Get(int index, long[] arr, int off, int len)
+    {
+        len = Math.Min(len, valueCount - index);
+        int originalIndex = index;
+        PackedInts.Decoder decoder = BulkOperation.Of(PackedInts.Format.PACKED, bitsPerValue);
+        // go to the next block where the value does not span across two blocks
+        int offsetInBlocks = index % decoder.LongValueCount();
+        if (offsetInBlocks != 0)
+        {
+            for (int i = offsetInBlocks; i < decoder.LongValueCount() && len > 0; ++i)
+            {
+                arr[off++] = Get(index++);
+                --len;
+            }
+
+            if (len == 0)
+            {
+                return index - originalIndex;
+            }
+        }
+
+        int blockIndex = (int)((((long)(index) * bitsPerValue) >>> BLOCK_BITS));
+        int iterations = len / decoder.LongValueCount();
+        decoder.Decode(blocks, blockIndex, arr, off, iterations);
+        int gotValues = iterations * decoder.LongValueCount();
+        index += gotValues;
+        len -= gotValues;
+        if (index > originalIndex)
+        {
+            // stay at the block boundary
+            return index - originalIndex;
+        }
+        else
+        {
+            return base.Get(index, arr, off, len);
+        }
+    }
+
+    public override void Set(int index, long value)
+    {
+        // The abstract index in a contiguous bit stream
+        long majorBitPos = (long)(index) * bitsPerValue;
+        // / BLOCK_SIZE
+        int elementPos = (int)((majorBitPos >>> BLOCK_BITS));
+        // The number of value-bits in the second long
+        long endBits = (majorBitPos & MOD_MASK) + bpvMinusBlockSize;
+        if (endBits <= 0)
+        {
+            // Single block
+            blocks[elementPos] = blocks[elementPos] & ~(maskRight << -endBits) | (value << -endBits);
+            return;
+        }
+
+        // Two blocks
+        blocks[elementPos] = blocks[elementPos] & ~(maskRight >>> endBits) | (value >>> endBits);
+        blocks[elementPos + 1] = blocks[elementPos + 1] & (~0 >>> endBits) | (value << (BLOCK_SIZE - endBits));
+    }
+
+    public override int Set(int index, long[] arr, int off, int len)
+    {
+        len = Math.Min(len, valueCount - index);
+        int originalIndex = index;
+        PackedInts.Encoder encoder = BulkOperation.Of(PackedInts.Format.PACKED, bitsPerValue);
+        // go to the next block where the value does not span across two blocks
+        int offsetInBlocks = index % encoder.LongValueCount();
+        if (offsetInBlocks != 0)
+        {
+            for (int i = offsetInBlocks; i < encoder.LongValueCount() && len > 0; ++i)
+            {
+                Set(index++, arr[off++]);
+                --len;
+            }
+
+            if (len == 0)
+            {
+                return index - originalIndex;
+            }
+        }
+
+        int blockIndex = (int)((((long)(index) * bitsPerValue) >>> BLOCK_BITS));
+        int iterations = len / encoder.LongValueCount();
+        encoder.Encode(arr, off, blocks, blockIndex, iterations);
+        int setValues = iterations * encoder.LongValueCount();
+        index += setValues;
+        len -= setValues;
+        if (index > originalIndex)
+        {
+            // stay at the block boundary
+            return index - originalIndex;
+        }
+        else
+        {
+            return base.Set(index, arr, off, len);
+        }
+    }
+
+    public override string ToString()
+    {
+        return "Packed64(bitsPerValue=" + bitsPerValue + ",size=" + Size() + ",blocks=" + blocks.Length + ")";
+    }
+
+    public virtual long RamBytesUsed()
+    {
+        return RamUsageEstimator.AlignObjectSize(RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + 3 * sizeof(int) + sizeof(long) + RamUsageEstimator.NUM_BYTES_OBJECT_REF) + RamUsageEstimator.SizeOf(blocks);
+    }
+
+    public override void Fill(int fromIndex, int toIndex, long val)
+    {
+        // minimum number of values that use an exact number of full blocks
+        int nAlignedValues = 64 / Gcd(64, bitsPerValue);
+        int span = toIndex - fromIndex;
+        if (span <= 3 * nAlignedValues)
+        {
+            // block approach to be worth trying
+            base.Fill(fromIndex, toIndex, val);
+            return;
+        }
+
+        // fill the first values naively until the next block start
+        int fromIndexModNAlignedValues = fromIndex % nAlignedValues;
+        if (fromIndexModNAlignedValues != 0)
+        {
+            for (int i = fromIndexModNAlignedValues; i < nAlignedValues; ++i)
+            {
+                Set(fromIndex++, val);
+            }
+        }
+
+        // or shift
+        int nAlignedBlocks = (nAlignedValues * bitsPerValue) >> 6;
+        long[] nAlignedValuesBlocks;
+        {
+            Packed64 values = new Packed64(nAlignedValues, bitsPerValue);
+            for (int i = 0; i < nAlignedValues; ++i)
+            {
+                values[i] = val;
+            }
+
+            nAlignedValuesBlocks = values.blocks;
+        }
+
+        int startBlock = (int)((((long)(fromIndex) * bitsPerValue) >>> 6));
+        int endBlock = (int)((((long)(toIndex) * bitsPerValue) >>> 6));
+        for (int block = startBlock; block < endBlock; ++block)
+        {
+            long blockValue = nAlignedValuesBlocks[block % nAlignedBlocks];
+            blocks[block] = blockValue;
+        }
+
+        // fill the gap
+        for (int i = (int)((((long)(endBlock) << 6) / bitsPerValue)); i < toIndex; ++i)
+        {
+            Set(i, val);
+        }
+    }
+
+    private static int Gcd(int a, int b)
+    {
+        if (a < b)
+        {
+            return Gcd(b, a);
+        }
+        else if (b == 0)
+        {
+            return a;
+        }
+        else
+        {
+            return Gcd(b, a % b);
+        }
+    }
+
+    public override void Clear()
+    {
+        Arrays.Fill(blocks, 0);
+    }
+
+    public long this[int index]
+    {
+        get
+        {
+            return Get(index);
+        }
+
+        set
+        {
+            Set(index, value);
+        }
+    }
+}

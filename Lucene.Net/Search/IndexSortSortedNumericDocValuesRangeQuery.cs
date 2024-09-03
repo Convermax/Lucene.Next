@@ -1,0 +1,741 @@
+using Org.Apache.Lucene.Document;
+using Org.Apache.Lucene.Index;
+using static Org.Apache.Lucene.Index.PointValues;
+using static Org.Apache.Lucene.Search.SortField;
+using Org.Apache.Lucene.Util;
+using static Org.Apache.Lucene.Util.ArrayUtil;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Search;
+public class IndexSortSortedNumericDocValuesRangeQuery : Query
+{
+    private readonly string field;
+    private readonly long lowerValue;
+    private readonly long upperValue;
+    private readonly Query fallbackQuery;
+    /// <summary>
+    /// Creates a new {@link IndexSortSortedNumericDocValuesRangeQuery}.
+    /// </summary>
+    /// <param name = "field">The field name.</param>
+    /// <param name = "lowerValue">The lower end of the range (inclusive).</param>
+    /// <param name = "upperValue">The upper end of the range (exclusive).</param>
+    /// <param name = "fallbackQuery">A query to fall back to if the optimization cannot be applied.</param>
+    public IndexSortSortedNumericDocValuesRangeQuery(string field, long lowerValue, long upperValue, Query fallbackQuery)
+    {
+        this.field = Objects.RequireNonNull(field);
+        this.lowerValue = lowerValue;
+        this.upperValue = upperValue;
+        this.fallbackQuery = fallbackQuery;
+    }
+
+    public virtual Query GetFallbackQuery()
+    {
+        return fallbackQuery;
+    }
+
+    public override bool Equals(object o)
+    {
+        if (this == o)
+            return true;
+        if (o == null || GetType() != o.GetType())
+            return false;
+        IndexSortSortedNumericDocValuesRangeQuery that = (IndexSortSortedNumericDocValuesRangeQuery)(o);
+        return lowerValue == that.lowerValue && upperValue == that.upperValue && Objects.Equals(field, that.field) && Objects.Equals(fallbackQuery, that.fallbackQuery);
+    }
+
+    public override int GetHashCode()
+    {
+        return Objects.Hash(field, lowerValue, upperValue, fallbackQuery);
+    }
+
+    public override void Visit(QueryVisitor visitor)
+    {
+        if (visitor.AcceptField(field))
+        {
+            visitor.VisitLeaf(this);
+            fallbackQuery.Visit(visitor);
+        }
+    }
+
+    public override string ToString(string field)
+    {
+        StringBuilder b = new StringBuilder();
+        if (this.field.Equals(field) == false)
+        {
+            b.Append(this.field).Append(":");
+        }
+
+        return b.Append("[").Append(lowerValue).Append(" TO ").Append(upperValue).Append("]").ToString();
+    }
+
+    public override Query Rewrite(IndexSearcher indexSearcher)
+    {
+        if (lowerValue == long.MinValue && upperValue == long.MaxValue)
+        {
+            return new FieldExistsQuery(field);
+        }
+
+        Query rewrittenFallback = fallbackQuery.Rewrite(indexSearcher);
+        if (rewrittenFallback.GetType() == typeof(MatchAllDocsQuery))
+        {
+            return new MatchAllDocsQuery();
+        }
+
+        if (rewrittenFallback == fallbackQuery)
+        {
+            return this;
+        }
+        else
+        {
+            return new IndexSortSortedNumericDocValuesRangeQuery(field, lowerValue, upperValue, rewrittenFallback);
+        }
+    }
+
+    public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
+    {
+        Weight fallbackWeight = fallbackQuery.CreateWeight(searcher, scoreMode, boost);
+        return new AnonymousConstantScoreWeight(this, boost, this, fallbackWeight);
+    }
+
+    private sealed class AnonymousScorerSupplier : ScorerSupplier
+    {
+        public override Scorer Get(long leadCost)
+        {
+            return new ConstantScoreScorer(Score(), scoreMode, disi);
+        }
+
+        public override long Cost()
+        {
+            return disi.Cost();
+        }
+
+        private readonly DocIdSetIterator disi;
+        public AnonymousScorerSupplier(DocIdSetIterator disi)
+        {
+            this.disi = disi;
+        }
+    }
+
+    private sealed class AnonymousConstantScoreWeight : ConstantScoreWeight
+    {
+        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        {
+            IteratorAndCount itAndCount = this.pclass.GetDocIdSetIteratorOrNull(context);
+            if (itAndCount != null)
+            {
+                DocIdSetIterator disi = itAndCount.it;
+                return new AnonymousScorerSupplier(disi);
+            }
+
+            return fallbackWeight.ScorerSupplier(context);
+        }
+
+        public override bool IsCacheable(LeafReaderContext ctx)
+        {
+            // if the fallback query is cacheable.
+            return fallbackWeight.IsCacheable(ctx);
+        }
+
+        public override int Count(LeafReaderContext context)
+        {
+            if (context.Reader().HasDeletions() == false)
+            {
+                IteratorAndCount itAndCount = this.pclass.GetDocIdSetIteratorOrNull(context);
+                if (itAndCount != null && itAndCount.count != -1)
+                {
+                    return itAndCount.count;
+                }
+            }
+
+            return fallbackWeight.Count(context);
+        }
+
+        private readonly Org.Apache.Lucene.Search.Query query;
+        private readonly float boost;
+        private readonly IndexSortSortedNumericDocValuesRangeQuery pclass;
+        private readonly Weight fallbackWeight;
+        public AnonymousConstantScoreWeight(Org.Apache.Lucene.Search.Query query, float boost, IndexSortSortedNumericDocValuesRangeQuery pclass, Weight fallbackWeight) : base(query, boost)
+        {
+            this.boost = boost;
+            this.pclass = pclass;
+            this.fallbackWeight = fallbackWeight;
+        }
+    }
+
+    private class ValueAndDoc
+    {
+        internal byte[] value;
+        internal int docID;
+        internal bool done;
+    }
+
+    /// <summary>
+    /// Move to the minimum leaf node that has at least one value that is greater than (or equal to if
+    /// {@code allowEqual}) {@code value}, and return the next greater value on this block. Upon
+    /// returning, the {@code pointTree} must be on the leaf node where the value was found.
+    /// </summary>
+    private static ValueAndDoc FindNextValue(Org.Apache.Lucene.Index.PointValues.PointTree pointTree, byte[] value, bool allowEqual, Org.Apache.Lucene.Util.ArrayUtil.ByteArrayComparator comparator, bool lastDoc)
+    {
+        int cmp = comparator.Compare(pointTree.GetMaxPackedValue(), 0, value, 0);
+        if (cmp < 0 || (cmp == 0 && allowEqual == false))
+        {
+            return null;
+        }
+
+        if (pointTree.MoveToChild() == false)
+        {
+            ValueAndDoc vd = new ValueAndDoc();
+            pointTree.VisitDocValues(new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor());
+            if (vd.value != null)
+            {
+                return vd;
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        // Recurse
+        do
+        {
+            ValueAndDoc vd = FindNextValue(pointTree, value, allowEqual, comparator, lastDoc);
+            if (vd != null)
+            {
+                return vd;
+            }
+        }
+        while (pointTree.MoveToSibling());
+        bool moved = pointTree.MoveToParent();
+        return null;
+    }
+
+    private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    {
+        public void Visit(int docID, byte[] packedValue)
+        {
+            if (vd.value == null)
+            {
+                int cmp = comparator.Compare(packedValue, 0, value, 0);
+                if (cmp > 0 || (cmp == 0 && allowEqual))
+                {
+                    vd.value = packedValue.Clone();
+                    vd.docID = docID;
+                }
+            }
+            else if (lastDoc && vd.done == false)
+            {
+                int cmp = comparator.Compare(packedValue, 0, vd.value, 0);
+                if (cmp > 0)
+                {
+                    vd.done = true;
+                }
+                else
+                {
+                    vd.docID = docID;
+                }
+            }
+        }
+
+        public void Visit(int docID)
+        {
+            throw new NotSupportedException();
+        }
+
+        public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        {
+            return Relation.CELL_CROSSES_QUERY;
+        }
+    }
+
+    /// <summary>
+    /// Find the next value that is greater than (or equal to if {@code allowEqual}) and return either
+    /// its first doc ID or last doc ID depending on {@code lastDoc}. This method returns -1 if there
+    /// is no greater value in the dataset.
+    /// </summary>
+    private static int NextDoc(Org.Apache.Lucene.Index.PointValues.PointTree pointTree, byte[] value, bool allowEqual, Org.Apache.Lucene.Util.ArrayUtil.ByteArrayComparator comparator, bool lastDoc)
+    {
+        ValueAndDoc vd = FindNextValue(pointTree, value, allowEqual, comparator, lastDoc);
+        if (vd == null)
+        {
+            return -1;
+        }
+
+        if (lastDoc == false || vd.done)
+        {
+            return vd.docID;
+        }
+
+        // We found the next value, now we need the last doc ID.
+        int doc = LastDoc(pointTree, vd.value, comparator);
+        if (doc == -1)
+        {
+            // vd.docID was actually the last doc ID
+            return vd.docID;
+        }
+        else
+        {
+            return doc;
+        }
+    }
+
+    /// <summary>
+    /// Compute the last doc ID that matches the given value and is stored on a leaf node that compares
+    /// greater than the current leaf node that the provided {@link PointTree} is positioned on. This
+    /// returns -1 if no other leaf node contains the provided {@code value}.
+    /// </summary>
+    private static int LastDoc(Org.Apache.Lucene.Index.PointValues.PointTree pointTree, byte[] value, Org.Apache.Lucene.Util.ArrayUtil.ByteArrayComparator comparator)
+    {
+        // moving back to previous siblings, this effectively performs a binary search.
+        Deque<Org.Apache.Lucene.Index.PointValues.PointTree> stack = new ArrayDeque();
+        outer:
+            while (true)
+            {
+                // Move to the next node
+                while (pointTree.MoveToSibling() == false)
+                {
+                    if (pointTree.MoveToParent() == false)
+                    {
+                        // No next node
+                        break;
+                    }
+                }
+
+                int cmp = comparator.Compare(pointTree.GetMinPackedValue(), 0, value, 0);
+                if (cmp > 0)
+                {
+                    // This node doesn't have `value`, so next nodes can't either
+                    break;
+                }
+
+                stack.Push(pointTree.Clone());
+            }
+
+        while (stack.IsEmpty() == false)
+        {
+            Org.Apache.Lucene.Index.PointValues.PointTree next = stack.Pop();
+            if (next.MoveToChild() == false)
+            {
+                int[] lastDoc = new[]
+                {
+                    -1
+                };
+                next.VisitDocValues(new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor1());
+                if (lastDoc[0] != -1)
+                {
+                    return lastDoc[0];
+                }
+            }
+            else
+            {
+                do
+                {
+                    int cmp = comparator.Compare(next.GetMinPackedValue(), 0, value, 0);
+                    if (cmp > 0)
+                    {
+                        // This node doesn't have `value`, so next nodes can't either
+                        break;
+                    }
+
+                    stack.Push(next.Clone());
+                }
+                while (next.MoveToSibling());
+            }
+        }
+
+        return -1;
+    }
+
+    private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor1 : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    {
+        public void Visit(int docID)
+        {
+            throw new NotSupportedException();
+        }
+
+        public void Visit(int docID, byte[] packedValue)
+        {
+            int cmp = comparator.Compare(value, 0, packedValue, 0);
+            if (cmp == 0)
+            {
+                lastDoc[0] = docID;
+            }
+        }
+
+        public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        {
+            return Relation.CELL_CROSSES_QUERY;
+        }
+    }
+
+    private bool MatchNone(PointValues points, byte[] queryLowerPoint, byte[] queryUpperPoint)
+    {
+        Org.Apache.Lucene.Util.ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(points.GetBytesPerDimension());
+        return comparator.Compare(points.GetMinPackedValue(), 0, queryUpperPoint, 0) > 0 || comparator.Compare(points.GetMaxPackedValue(), 0, queryLowerPoint, 0) < 0;
+    }
+
+    private bool MatchAll(PointValues points, byte[] queryLowerPoint, byte[] queryUpperPoint)
+    {
+        Org.Apache.Lucene.Util.ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(points.GetBytesPerDimension());
+        return comparator.Compare(points.GetMinPackedValue(), 0, queryLowerPoint, 0) >= 0 && comparator.Compare(points.GetMaxPackedValue(), 0, queryUpperPoint, 0) <= 0;
+    }
+
+    private IteratorAndCount GetDocIdSetIteratorOrNullFromBkd(LeafReaderContext context, DocIdSetIterator @delegate)
+    {
+        Sort indexSort = context.Reader().GetMetaData().GetSort();
+        if (indexSort == null || indexSort.GetSort().Length == 0 || indexSort.GetSort()[0].GetField().Equals(field) == false)
+        {
+            return null;
+        }
+
+        bool reverse = indexSort.GetSort()[0].GetReverse();
+        PointValues points = context.Reader().GetPointValues(field);
+        if (points == null)
+        {
+            return null;
+        }
+
+        if (points.GetNumDimensions() != 1)
+        {
+            return null;
+        }
+
+        if (points.GetBytesPerDimension() != sizeof(long) && points.GetBytesPerDimension() != sizeof(int))
+        {
+            return null;
+        }
+
+        if (points.Count() != points.GetDocCount())
+        {
+            return null;
+        }
+
+        byte[] queryLowerPoint;
+        byte[] queryUpperPoint;
+        if (points.GetBytesPerDimension() == sizeof(int))
+        {
+            queryLowerPoint = IntPoint.Pack((int)(lowerValue)).bytes;
+            queryUpperPoint = IntPoint.Pack((int)(upperValue)).bytes;
+        }
+        else
+        {
+            queryLowerPoint = LongPoint.Pack(lowerValue).bytes;
+            queryUpperPoint = LongPoint.Pack(upperValue).bytes;
+        }
+
+        if (MatchNone(points, queryLowerPoint, queryUpperPoint))
+        {
+            return IteratorAndCount.Empty();
+        }
+
+        if (MatchAll(points, queryLowerPoint, queryUpperPoint))
+        {
+            int maxDoc = context.Reader().MaxDoc();
+            if (points.GetDocCount() == maxDoc)
+            {
+                return IteratorAndCount.All(maxDoc);
+            }
+            else
+            {
+                return IteratorAndCount.SparseRange(0, maxDoc, @delegate);
+            }
+        }
+
+        int minDocId, maxDocId;
+        Org.Apache.Lucene.Util.ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(points.GetBytesPerDimension());
+        if (reverse)
+        {
+            minDocId = NextDoc(points.GetPointTree(), queryUpperPoint, false, comparator, true) + 1;
+        }
+        else
+        {
+            minDocId = NextDoc(points.GetPointTree(), queryLowerPoint, true, comparator, false);
+            if (minDocId == -1)
+            {
+                // No matches
+                return IteratorAndCount.Empty();
+            }
+        }
+
+        if (reverse)
+        {
+            maxDocId = NextDoc(points.GetPointTree(), queryLowerPoint, true, comparator, true) + 1;
+            if (maxDocId == 0)
+            {
+                // No matches
+                return IteratorAndCount.Empty();
+            }
+        }
+        else
+        {
+            maxDocId = NextDoc(points.GetPointTree(), queryUpperPoint, false, comparator, false);
+            if (maxDocId == -1)
+            {
+                maxDocId = context.Reader().MaxDoc();
+            }
+        }
+
+        if (minDocId == maxDocId)
+        {
+            return IteratorAndCount.Empty();
+        }
+
+        if ((points.GetDocCount() == context.Reader().MaxDoc()))
+        {
+            return IteratorAndCount.DenseRange(minDocId, maxDocId);
+        }
+        else
+        {
+            return IteratorAndCount.SparseRange(minDocId, maxDocId, @delegate);
+        }
+    }
+
+    private IteratorAndCount GetDocIdSetIteratorOrNull(LeafReaderContext context)
+    {
+        if (lowerValue > upperValue)
+        {
+            return IteratorAndCount.Empty();
+        }
+
+        SortedNumericDocValues sortedNumericValues = DocValues.GetSortedNumeric(context.Reader(), field);
+        NumericDocValues numericValues = DocValues.UnwrapSingleton(sortedNumericValues);
+        if (numericValues != null)
+        {
+            IteratorAndCount itAndCount = GetDocIdSetIteratorOrNullFromBkd(context, numericValues);
+            if (itAndCount != null)
+            {
+                return itAndCount;
+            }
+
+            Sort indexSort = context.Reader().GetMetaData().GetSort();
+            if (indexSort != null && indexSort.GetSort().Length > 0 && indexSort.GetSort()[0].GetField().Equals(field))
+            {
+                SortField sortField = indexSort.GetSort()[0];
+                SortField.Type sortFieldType = GetSortFieldType(sortField);
+                // The index sort optimization is only supported for Type.INT and Type.LONG
+                if (sortFieldType == Type.INT || sortFieldType == Type.LONG)
+                {
+                    return GetDocIdSetIterator(sortField, sortFieldType, context, numericValues);
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Computes the document IDs that lie within the range [lowerValue, upperValue] by performing
+    /// binary search on the field's doc values.
+    /// 
+    /// <p>Because doc values only allow forward iteration, we need to reload the field comparator
+    /// every time the binary search accesses an earlier element.
+    /// 
+    /// <p>We must also account for missing values when performing the binary search. For this reason,
+    /// we load the {@link FieldComparator} instead of checking the docvalues directly. The returned
+    /// {@link DocIdSetIterator} makes sure to wrap the original docvalues to skip over documents with
+    /// no value.
+    /// </summary>
+    private IteratorAndCount GetDocIdSetIterator(SortField sortField, SortField.Type sortFieldType, LeafReaderContext context, DocIdSetIterator @delegate)
+    {
+        long lower = sortField.GetReverse() ? upperValue : lowerValue;
+        long upper = sortField.GetReverse() ? lowerValue : upperValue;
+        int maxDoc = context.Reader().MaxDoc();
+        // Perform a binary search to find the first document with value >= lower.
+        ValueComparator comparator = LoadComparator(sortField, sortFieldType, lower, context);
+        int low = 0;
+        int high = maxDoc - 1;
+        while (low <= high)
+        {
+            int mid = (low + high) >>> 1;
+            if (comparator.Compare(mid) <= 0)
+            {
+                high = mid - 1;
+                comparator = LoadComparator(sortField, sortFieldType, lower, context);
+            }
+            else
+            {
+                low = mid + 1;
+            }
+        }
+
+        int firstDocIdInclusive = high + 1;
+        // of the binary search to the result of the previous search.
+        comparator = LoadComparator(sortField, sortFieldType, upper, context);
+        low = firstDocIdInclusive;
+        high = maxDoc - 1;
+        while (low <= high)
+        {
+            int mid = (low + high) >>> 1;
+            if (comparator.Compare(mid) < 0)
+            {
+                high = mid - 1;
+                comparator = LoadComparator(sortField, sortFieldType, upper, context);
+            }
+            else
+            {
+                low = mid + 1;
+            }
+        }
+
+        int lastDocIdExclusive = high + 1;
+        if (firstDocIdInclusive == lastDocIdExclusive)
+        {
+            return IteratorAndCount.Empty();
+        }
+
+        object missingValue = sortField.GetMissingValue();
+        LeafReader reader = context.Reader();
+        PointValues pointValues = reader.GetPointValues(field);
+        long missingLongValue = missingValue == null ? 0 : (long)(missingValue);
+        // all documents have docValues or missing value falls outside the range
+        if ((pointValues != null && pointValues.GetDocCount() == reader.MaxDoc()) || (missingLongValue < lowerValue || missingLongValue > upperValue))
+        {
+            return IteratorAndCount.DenseRange(firstDocIdInclusive, lastDocIdExclusive);
+        }
+        else
+        {
+            return IteratorAndCount.SparseRange(firstDocIdInclusive, lastDocIdExclusive, @delegate);
+        }
+    }
+
+    /// <summary>
+    /// Compares the given document's value with a stored reference value.
+    /// </summary>
+    private interface ValueComparator
+    {
+        int Compare(int docID);
+    }
+
+    private static ValueComparator LoadComparator(SortField sortField, SortField.Type type, long topValue, LeafReaderContext context)
+    {
+        FieldComparator<Number> fieldComparator = (FieldComparator<Number>)(sortField.GetComparator(1, Pruning.NONE));
+        if (type == Type.INT)
+        {
+            fieldComparator.SetTopValue((int)(topValue));
+        }
+        else
+        {
+            // Since we support only Type.INT and Type.LONG, assuming LONG for all other cases
+            fieldComparator.SetTopValue(topValue);
+        }
+
+        LeafFieldComparator leafFieldComparator = fieldComparator.GetLeafComparator(context);
+        int direction = sortField.GetReverse() ? -1 : 1;
+        return ((doc) =>
+        {
+            int value = leafFieldComparator.CompareTop(doc);
+            return direction * value;
+        });
+    }
+
+    private static SortField.Type GetSortFieldType(SortField sortField)
+    {
+        // We expect the sortField to be SortedNumericSortField
+        if (sortField is SortedNumericSortField)
+        {
+            return ((SortedNumericSortField)(sortField)).GetNumericType();
+        }
+        else
+        {
+            return sortField.GetType();
+        }
+    }
+
+    /// <summary>
+    /// Provides a {@code DocIdSetIterator} along with an accurate count of documents provided by the
+    /// iterator (or {@code -1} if an accurate count is unknown).
+    /// </summary>
+    private record IteratorAndCount(DocIdSetIterator it, int count)
+    {
+        internal static IteratorAndCount Empty()
+        {
+            return new IteratorAndCount(DocIdSetIterator.Empty(), 0);
+        }
+
+        internal static IteratorAndCount All(int maxDoc)
+        {
+            return new IteratorAndCount(DocIdSetIterator.All(maxDoc), maxDoc);
+        }
+
+        internal static IteratorAndCount DenseRange(int minDoc, int maxDoc)
+        {
+            return new IteratorAndCount(DocIdSetIterator.Range(minDoc, maxDoc), maxDoc - minDoc);
+        }
+
+        internal static IteratorAndCount SparseRange(int minDoc, int maxDoc, DocIdSetIterator @delegate)
+        {
+            return new IteratorAndCount(new BoundedDocIdSetIterator(minDoc, maxDoc, @delegate), -1);
+        }
+    }
+
+    /// <summary>
+    /// A doc ID set iterator that wraps a delegate iterator and only returns doc IDs in the range
+    /// [firstDocInclusive, lastDoc).
+    /// </summary>
+    private class BoundedDocIdSetIterator : DocIdSetIterator
+    {
+        private readonly int firstDoc;
+        private readonly int lastDoc;
+        private readonly DocIdSetIterator @delegate;
+        private int docID = -1;
+        internal BoundedDocIdSetIterator(int firstDoc, int lastDoc, DocIdSetIterator @delegate)
+        {
+            this.firstDoc = firstDoc;
+            this.lastDoc = lastDoc;
+            this.@delegate = @delegate;
+        }
+
+        public override int DocID()
+        {
+            return docID;
+        }
+
+        public override int NextDoc()
+        {
+            return Advance(docID + 1);
+        }
+
+        public override int Advance(int target)
+        {
+            if (target < firstDoc)
+            {
+                target = firstDoc;
+            }
+
+            int result = @delegate.Advance(target);
+            if (result < lastDoc)
+            {
+                docID = result;
+            }
+            else
+            {
+                docID = NO_MORE_DOCS;
+            }
+
+            return docID;
+        }
+
+        public override long Cost()
+        {
+            return Math.Min(@delegate.Cost(), lastDoc - firstDoc);
+        }
+    }
+}

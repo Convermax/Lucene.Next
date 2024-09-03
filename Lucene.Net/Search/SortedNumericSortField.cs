@@ -1,0 +1,408 @@
+using Org.Apache.Lucene.Index;
+using Org.Apache.Lucene.Search.Comparators;
+using Org.Apache.Lucene.Store;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Search;
+public class SortedNumericSortField : SortField
+{
+    private readonly SortedNumericSelector.Type selector;
+    private readonly SortField.Type type;
+    /// <summary>
+    /// Creates a sort, by the minimum value in the set for the document.
+    /// </summary>
+    /// <param name = "field">Name of field to sort by. Must not be null.</param>
+    /// <param name = "type">Type of values</param>
+    public SortedNumericSortField(string field, SortField.Type type) : this(field, type, false)
+    {
+    }
+
+    /// <summary>
+    /// Creates a sort, possibly in reverse, by the minimum value in the set for the document.
+    /// </summary>
+    /// <param name = "field">Name of field to sort by. Must not be null.</param>
+    /// <param name = "type">Type of values</param>
+    /// <param name = "reverse">True if natural order should be reversed.</param>
+    public SortedNumericSortField(string field, SortField.Type type, bool reverse) : this(field, type, reverse, SortedNumericSelector.Type.MIN)
+    {
+    }
+
+    /// <summary>
+    /// Creates a sort, possibly in reverse, specifying how the sort value from the document's set is
+    /// selected.
+    /// </summary>
+    /// <param name = "field">Name of field to sort by. Must not be null.</param>
+    /// <param name = "type">Type of values</param>
+    /// <param name = "reverse">True if natural order should be reversed.</param>
+    /// <param name = "selector">custom selector type for choosing the sort value from the set.</param>
+    public SortedNumericSortField(string field, SortField.Type type, bool reverse, SortedNumericSelector.Type selector) : base(field, SortField.Type.CUSTOM, reverse)
+    {
+        if (selector == null)
+        {
+            throw new NullReferenceException();
+        }
+
+        if (type == null)
+        {
+            throw new NullReferenceException();
+        }
+
+        this.selector = selector;
+        this.type = type;
+    }
+
+    /// <summary>
+    /// A SortFieldProvider for this sort field
+    /// </summary>
+    public sealed class Provider : SortFieldProvider
+    {
+        /// <summary>
+        /// The name this provider is registered under
+        /// </summary>
+        public static readonly string NAME = "SortedNumericSortField";
+        /// <summary>
+        /// Creates a new Provider
+        /// </summary>
+        public Provider() : base(NAME)
+        {
+        }
+
+        public override SortField ReadSortField(Org.Apache.Lucene.Store.DataInput @in)
+        {
+            SortedNumericSortField sf = new SortedNumericSortField(@in.ReadString(), ReadType(@in), @in.ReadInt() == 1, ReadSelectorType(@in));
+            if (@in.ReadInt() == 1)
+            {
+                switch (sf.type)
+                {
+                    case INT:
+                        sf.SetMissingValue(@in.ReadInt());
+                        break;
+                    case LONG:
+                        sf.SetMissingValue(@in.ReadLong());
+                        break;
+                    case FLOAT:
+                        sf.SetMissingValue(NumericUtils.SortableIntToFloat(@in.ReadInt()));
+                        break;
+                    case DOUBLE:
+                        sf.SetMissingValue(NumericUtils.SortableLongToDouble(@in.ReadLong()));
+                        break;
+                    case CUSTOM:
+                    case DOC:
+                    case REWRITEABLE:
+                    case STRING_VAL:
+                    case SCORE:
+                    case STRING:
+                    default:
+                        throw new InvalidOperationException();
+                        break;
+                }
+            }
+
+            return sf;
+        }
+
+        public override void WriteSortField(SortField sf, Org.Apache.Lucene.Store.DataOutput @out)
+        {
+            ((SortedNumericSortField)(sf)).Serialize(@out);
+        }
+    }
+
+    private static SortedNumericSelector.Type ReadSelectorType(Org.Apache.Lucene.Store.DataInput @in)
+    {
+        int selectorType = @in.ReadInt();
+        if (selectorType >= SortedNumericSelector.Type.Values().length)
+        {
+            throw new ArgumentException("Can't deserialize SortedNumericSortField - unknown selector type " + selectorType);
+        }
+
+        return SortedNumericSelector.Type.Values()[selectorType];
+    }
+
+    private void Serialize(Org.Apache.Lucene.Store.DataOutput @out)
+    {
+        @out.WriteString(GetField());
+        @out.WriteString(type.ToString());
+        @out.WriteInt(reverse ? 1 : 0);
+        @out.WriteInt(selector.Ordinal());
+        if (missingValue == null)
+        {
+            @out.WriteInt(0);
+        }
+        else
+        {
+            @out.WriteInt(1);
+            // oh for switch expressions...
+            switch (type)
+            {
+                case INT:
+                    @out.WriteInt((int)(missingValue));
+                    break;
+                case LONG:
+                    @out.WriteLong((long)(missingValue));
+                    break;
+                case FLOAT:
+                    @out.WriteInt(NumericUtils.FloatToSortableInt((float)(missingValue)));
+                    break;
+                case DOUBLE:
+                    @out.WriteLong(NumericUtils.DoubleToSortableLong((double)(missingValue)));
+                    break;
+                case CUSTOM:
+                case DOC:
+                case REWRITEABLE:
+                case STRING_VAL:
+                case SCORE:
+                case STRING:
+                default:
+                    throw new InvalidOperationException();
+                    break;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Returns the numeric type in use for this sort
+    /// </summary>
+    public virtual SortField.Type GetNumericType()
+    {
+        return type;
+    }
+
+    /// <summary>
+    /// Returns the selector in use for this sort
+    /// </summary>
+    public virtual SortedNumericSelector.Type GetSelector()
+    {
+        return selector;
+    }
+
+    public override int GetHashCode()
+    {
+        int prime = 31;
+        int result = base.GetHashCode();
+        result = prime * result + selector.GetHashCode();
+        result = prime * result + type.GetHashCode();
+        return result;
+    }
+
+    public override bool Equals(object obj)
+    {
+        if (this == obj)
+            return true;
+        if (!base.Equals(obj))
+            return false;
+        if (GetType() != obj.GetType())
+            return false;
+        SortedNumericSortField other = (SortedNumericSortField)(obj);
+        if (selector != other.selector)
+            return false;
+        if (type != other.type)
+            return false;
+        return true;
+    }
+
+    public override string ToString()
+    {
+        StringBuilder buffer = new StringBuilder();
+        buffer.Append("<sortednumeric" + ": \"").Append(GetField()).Append("\">");
+        if (GetReverse())
+            buffer.Append('!');
+        if (missingValue != null)
+        {
+            buffer.Append(" missingValue=");
+            buffer.Append(missingValue);
+        }
+
+        buffer.Append(" selector=");
+        buffer.Append(selector);
+        buffer.Append(" type=");
+        buffer.Append(type);
+        return buffer.ToString();
+    }
+
+    public override void SetMissingValue(object missingValue)
+    {
+        this.missingValue = missingValue;
+    }
+
+    public override FieldComparator<object> GetComparator(int numHits, Pruning pruning)
+    {
+        FieldComparator<object> fieldComparator;
+        // because we can still build successful iterator over points in this case.
+        bool isMinOrMax = selector == SortedNumericSelector.Type.MAX || selector == SortedNumericSelector.Type.MIN;
+        switch (type)
+        {
+            case INT:
+                fieldComparator = new AnonymousIntComparator(numHits, GetField(), (int)(missingValue), reverse, isMinOrMax ? pruning : Pruning.NONE);
+                break;
+            case FLOAT:
+                fieldComparator = new AnonymousFloatComparator(numHits, GetField(), (float)(missingValue), reverse, isMinOrMax ? pruning : Pruning.NONE);
+                break;
+            case LONG:
+                fieldComparator = new AnonymousLongComparator(numHits, GetField(), (long)(missingValue), reverse, isMinOrMax ? pruning : Pruning.NONE);
+                break;
+            case DOUBLE:
+                fieldComparator = new AnonymousDoubleComparator(numHits, GetField(), (double)(missingValue), reverse, isMinOrMax ? pruning : Pruning.NONE);
+                break;
+            case CUSTOM:
+            case DOC:
+            case REWRITEABLE:
+            case STRING_VAL:
+            case SCORE:
+            case STRING:
+            default:
+                throw new InvalidOperationException();
+                break;
+        }
+
+        if (GetOptimizeSortWithIndexedData() == false)
+        {
+            fieldComparator.DisableSkipping();
+        }
+
+        return fieldComparator;
+    }
+
+    private sealed class AnonymousIntLeafComparator : IntLeafComparator
+    {
+        protected NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
+        {
+            return SortedNumericSelector.Wrap(DocValues.GetSortedNumeric(context.Reader(), field), this.pclass.selector, this.pclass.type);
+        }
+
+        private readonly object context;
+        private readonly AnonymousIntComparator pclass;
+        public AnonymousIntLeafComparator(object context, AnonymousIntComparator pclass) : base(context)
+        {
+            this.context = context;
+            this.pclass = pclass;
+        }
+    }
+
+    private sealed class AnonymousIntComparator : IntComparator
+    {
+        public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
+        {
+            return new AnonymousIntLeafComparator(context, this);
+        }
+    }
+
+    private sealed class AnonymousFloatLeafComparator : FloatLeafComparator
+    {
+        protected NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
+        {
+            return SortedNumericSelector.Wrap(DocValues.GetSortedNumeric(context.Reader(), field), this.pclass.selector, this.pclass.type);
+        }
+
+        private readonly object context;
+        private readonly AnonymousFloatComparator pclass;
+        public AnonymousFloatLeafComparator(object context, AnonymousFloatComparator pclass) : base(context)
+        {
+            this.context = context;
+            this.pclass = pclass;
+        }
+    }
+
+    private sealed class AnonymousFloatComparator : FloatComparator
+    {
+        public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
+        {
+            return new AnonymousFloatLeafComparator(context, this);
+        }
+    }
+
+    private sealed class AnonymousLongLeafComparator : LongLeafComparator
+    {
+        protected NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
+        {
+            return SortedNumericSelector.Wrap(DocValues.GetSortedNumeric(context.Reader(), field), this.pclass.selector, this.pclass.type);
+        }
+
+        private readonly object context;
+        private readonly AnonymousLongComparator pclass;
+        public AnonymousLongLeafComparator(object context, AnonymousLongComparator pclass) : base(context)
+        {
+            this.context = context;
+            this.pclass = pclass;
+        }
+    }
+
+    private sealed class AnonymousLongComparator : LongComparator
+    {
+        public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
+        {
+            return new AnonymousLongLeafComparator(context, this);
+        }
+    }
+
+    private sealed class AnonymousDoubleLeafComparator : DoubleLeafComparator
+    {
+        protected NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
+        {
+            return SortedNumericSelector.Wrap(DocValues.GetSortedNumeric(context.Reader(), field), this.pclass.selector, this.pclass.type);
+        }
+
+        private readonly object context;
+        private readonly AnonymousDoubleComparator pclass;
+        public AnonymousDoubleLeafComparator(object context, AnonymousDoubleComparator pclass) : base(context)
+        {
+            this.context = context;
+            this.pclass = pclass;
+        }
+    }
+
+    private sealed class AnonymousDoubleComparator : DoubleComparator
+    {
+        public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
+        {
+            return new AnonymousDoubleLeafComparator(context, this);
+        }
+    }
+
+    private NumericDocValues GetValue(LeafReader reader)
+    {
+        return SortedNumericSelector.Wrap(DocValues.GetSortedNumeric(reader, GetField()), selector, type);
+    }
+
+    public override Org.Apache.Lucene.Index.IndexSorter GetIndexSorter()
+    {
+        switch (type)
+        {
+            case INT:
+                return new IndexSorter.IntSorter(Provider.NAME, (int)(missingValue), reverse, this.GetValue());
+            case LONG:
+                return new IndexSorter.LongSorter(Provider.NAME, (long)(missingValue), reverse, this.GetValue());
+            case DOUBLE:
+                return new IndexSorter.DoubleSorter(Provider.NAME, (double)(missingValue), reverse, this.GetValue());
+            case FLOAT:
+                return new IndexSorter.FloatSorter(Provider.NAME, (float)(missingValue), reverse, this.GetValue());
+            case CUSTOM:
+            case DOC:
+            case REWRITEABLE:
+            case STRING_VAL:
+            case STRING:
+            case SCORE:
+            default:
+                throw new InvalidOperationException();
+                break;
+        }
+    }
+}

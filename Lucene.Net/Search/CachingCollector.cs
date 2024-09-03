@@ -1,0 +1,357 @@
+using Org.Apache.Lucene.Index;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Search;
+public abstract class CachingCollector : FilterCollector
+{
+    private static readonly int INITIAL_ARRAY_SIZE = 128;
+    private sealed class CachedScorable : Scorable
+    {
+        // members.
+        internal float score;
+        public override float Score()
+        {
+            return score;
+        }
+    }
+
+    private class NoScoreCachingCollector : CachingCollector
+    {
+        internal IList<LeafReaderContext> contexts;
+        internal IList<int[]> docs;
+        internal int maxDocsToCache;
+        internal NoScoreCachingCollector(Collector @in, int maxDocsToCache) : base(@in)
+        {
+            this.maxDocsToCache = maxDocsToCache;
+            contexts = new List();
+            docs = new List();
+        }
+
+        protected virtual NoScoreCachingLeafCollector Wrap(LeafCollector @in, int maxDocsToCache)
+        {
+            return new NoScoreCachingLeafCollector(@in, maxDocsToCache, this);
+        }
+
+        public override LeafCollector GetLeafCollector(LeafReaderContext context)
+        {
+            LeafCollector @in = this.@in.GetLeafCollector(context);
+            if (maxDocsToCache >= 0)
+            {
+                if (contexts != null)
+                {
+                    contexts.Add(context);
+                }
+
+                return Wrap(@in, maxDocsToCache);
+            }
+            else
+            {
+                return @in;
+            }
+        }
+
+        protected virtual void Invalidate()
+        {
+            maxDocsToCache = -1;
+            contexts = null;
+            this.docs = null;
+        }
+
+        protected virtual void Collect(LeafCollector collector, int i)
+        {
+            int[] docs = this.docs[i];
+            foreach (int doc in docs)
+            {
+                collector.Collect(doc);
+            }
+
+            collector.Finish();
+        }
+
+        public override void Replay(Collector other)
+        {
+            if (!IsCached())
+            {
+                throw new InvalidOperationException("cannot replay: cache was cleared because too much RAM was required");
+            }
+
+            for (int i = 0; i < contexts.Count; ++i)
+            {
+                LeafReaderContext context = contexts[i];
+                LeafCollector collector = other.GetLeafCollector(context);
+                Collect(collector, i);
+            }
+        }
+    }
+
+    private class ScoreCachingCollector : NoScoreCachingCollector
+    {
+        internal IList<float[]> scores;
+        internal ScoreCachingCollector(Collector @in, int maxDocsToCache) : base(@in, maxDocsToCache)
+        {
+            scores = new List();
+        }
+
+        protected override NoScoreCachingLeafCollector Wrap(LeafCollector @in, int maxDocsToCache)
+        {
+            return new ScoreCachingLeafCollector(@in, maxDocsToCache, this);
+        }
+
+        /// <summary>
+        /// Ensure the scores are collected so they can be replayed, even if the wrapped collector
+        /// doesn't need them.
+        /// </summary>
+        public override ScoreMode ScoreMode()
+        {
+            return ScoreMode.COMPLETE;
+        }
+
+        protected override void Collect(LeafCollector collector, int i)
+        {
+            int[] docs = this.docs[i];
+            float[] scores = this.scores[i];
+            CachedScorable scorer = new CachedScorable();
+            collector.SetScorer(scorer);
+            for (int j = 0; j < docs.Length; ++j)
+            {
+                scorer.score = scores[j];
+                collector.Collect(docs[j]);
+            }
+        }
+    }
+
+    private class NoScoreCachingLeafCollector : FilterLeafCollector
+    {
+        internal readonly int maxDocsToCache;
+        internal readonly NoScoreCachingCollector collector;
+        internal int[] docs;
+        internal int docCount;
+        internal NoScoreCachingLeafCollector(LeafCollector @in, int maxDocsToCache, NoScoreCachingCollector collector) : base(@in)
+        {
+            this.maxDocsToCache = maxDocsToCache;
+            this.collector = collector;
+            docs = new int[Math.Min(maxDocsToCache, INITIAL_ARRAY_SIZE)];
+            docCount = 0;
+        }
+
+        protected virtual void Grow(int newLen)
+        {
+            docs = ArrayUtil.GrowExact(docs, newLen);
+        }
+
+        protected virtual void Invalidate()
+        {
+            docs = null;
+            docCount = -1;
+            this.pclass.cached = false;
+        }
+
+        protected virtual void Buffer(int doc)
+        {
+            docs[docCount] = doc;
+        }
+
+        public override void Collect(int doc)
+        {
+            if (docs != null)
+            {
+                if (docCount >= docs.Length)
+                {
+                    if (docCount >= maxDocsToCache)
+                    {
+                        Invalidate();
+                    }
+                    else
+                    {
+                        int newLen = Math.Min(ArrayUtil.Oversize(docCount + 1, sizeof(int)), maxDocsToCache);
+                        Grow(newLen);
+                    }
+                }
+
+                if (docs != null)
+                {
+                    Buffer(doc);
+                    ++docCount;
+                }
+            }
+
+            base.Collect(doc);
+        }
+
+        protected virtual void PostCollect()
+        {
+            int[] docs = CachedDocs();
+            collector.maxDocsToCache -= docs.Length;
+            collector.docs.Add(docs);
+        }
+
+        public override void Finish()
+        {
+            if (!HasCache())
+            {
+                collector.Invalidate();
+            }
+            else
+            {
+                PostCollect();
+            }
+        }
+
+        internal virtual bool HasCache()
+        {
+            return docs != null;
+        }
+
+        internal virtual int[] CachedDocs()
+        {
+            return docs == null ? null : ArrayUtil.CopyOfSubArray(docs, 0, docCount);
+        }
+
+        private readonly CachingCollector pclass;
+    }
+
+    private class ScoreCachingLeafCollector : NoScoreCachingLeafCollector
+    {
+        internal Scorable scorer;
+        internal float[] scores;
+        internal ScoreCachingLeafCollector(LeafCollector @in, int maxDocsToCache, ScoreCachingCollector collector) : base(@in, maxDocsToCache, collector)
+        {
+            scores = new float[docs.Length];
+        }
+
+        public override void SetScorer(Scorable scorer)
+        {
+            this.scorer = scorer;
+            base.SetScorer(scorer);
+        }
+
+        protected override void Grow(int newLen)
+        {
+            base.Grow(newLen);
+            scores = ArrayUtil.GrowExact(scores, newLen);
+        }
+
+        protected override void Invalidate()
+        {
+            base.Invalidate();
+            scores = null;
+        }
+
+        protected override void Buffer(int doc)
+        {
+            base.Buffer(doc);
+            scores[docCount] = scorer.Score();
+        }
+
+        internal virtual float[] CachedScores()
+        {
+            return docs == null ? null : ArrayUtil.CopyOfSubArray(scores, 0, docCount);
+        }
+
+        protected override void PostCollect()
+        {
+            base.PostCollect();
+            ((ScoreCachingCollector)(collector)).scores.Add(CachedScores());
+        }
+    }
+
+    /// <summary>
+    /// Creates a {@link CachingCollector} which does not wrap another collector. The cached documents
+    /// and scores can later be {@link #replay(Collector) replayed}.
+    /// </summary>
+    public static CachingCollector Create(bool cacheScores, double maxRAMMB)
+    {
+        Collector other = new AnonymousSimpleCollector();
+        return Create(other, cacheScores, maxRAMMB);
+    }
+
+    private sealed class AnonymousSimpleCollector : SimpleCollector
+    {
+        public override void Collect(int doc)
+        {
+        }
+
+        public override ScoreMode ScoreMode()
+        {
+            return ScoreMode.COMPLETE;
+        }
+    }
+
+    /// <summary>
+    /// Create a new {@link CachingCollector} that wraps the given collector and caches documents and
+    /// scores up to the specified RAM threshold.
+    /// </summary>
+    /// <param name = "other">the Collector to wrap and delegate calls to.</param>
+    /// <param name = "cacheScores">whether to cache scores in addition to document IDs. Note that this
+    ///     increases the RAM consumed per doc</param>
+    /// <param name = "maxRAMMB">the maximum RAM in MB to consume for caching the documents and scores. If the
+    ///     collector exceeds the threshold, no documents and scores are cached.</param>
+    public static CachingCollector Create(Collector other, bool cacheScores, double maxRAMMB)
+    {
+        int bytesPerDoc = sizeof(int);
+        if (cacheScores)
+        {
+            bytesPerDoc += sizeof(float);
+        }
+
+        int maxDocsToCache = (int)(((maxRAMMB * 1024 * 1024) / bytesPerDoc));
+        return Create(other, cacheScores, maxDocsToCache);
+    }
+
+    /// <summary>
+    /// Create a new {@link CachingCollector} that wraps the given collector and caches documents and
+    /// scores up to the specified max docs threshold.
+    /// </summary>
+    /// <param name = "other">the Collector to wrap and delegate calls to.</param>
+    /// <param name = "cacheScores">whether to cache scores in addition to document IDs. Note that this
+    ///     increases the RAM consumed per doc</param>
+    /// <param name = "maxDocsToCache">the maximum number of documents for caching the documents and possible
+    ///     the scores. If the collector exceeds the threshold, no documents and scores are cached.</param>
+    public static CachingCollector Create(Collector other, bool cacheScores, int maxDocsToCache)
+    {
+        return cacheScores ? new ScoreCachingCollector(other, maxDocsToCache) : new NoScoreCachingCollector(other, maxDocsToCache);
+    }
+
+    private bool cached;
+    private CachingCollector(Collector @in) : base(@in)
+    {
+        cached = true;
+    }
+
+    /// <summary>
+    /// Return true is this collector is able to replay collection.
+    /// </summary>
+    public bool IsCached()
+    {
+        return cached;
+    }
+
+    /// <summary>
+    /// Replays the cached doc IDs (and scores) to the given Collector. If this instance does not cache
+    /// scores, then Scorer is not set on {@code other.setScorer} as well as scores are not replayed.
+    /// </summary>
+    /// <exception cref = "IllegalStateException">if this collector is not cached (i.e., if the RAM limits were too
+    ///     low for the number of documents + scores to cache).</exception>
+    /// <exception cref = "IllegalArgumentException">if the given Collect's does not support out-of-order
+    ///     collection, while the collector passed to the ctor does.</exception>
+    public abstract void Replay(Collector other);
+}

@@ -1,0 +1,235 @@
+using Org.Apache.Lucene.Index;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Codecs.Uniformsplit.Sharedterms;
+internal class STMergingTermsEnum : BaseTermsEnum
+{
+    protected readonly string fieldName;
+    protected readonly MultiSegmentsPostingsEnum multiPostingsEnum;
+    protected BytesRef term;
+    /// <summary>
+    /// Constructs a {@link STMergingTermsEnum} for a given field.
+    /// </summary>
+    protected STMergingTermsEnum(string fieldName, int numSegments)
+    {
+        this.fieldName = fieldName;
+        multiPostingsEnum = new MultiSegmentsPostingsEnum(numSegments);
+    }
+
+    /// <summary>
+    /// Resets this {@link STMergingTermsEnum} with a new term and its list of {@link
+    /// STUniformSplitTermsWriter.SegmentPostings} to combine.
+    /// </summary>
+    /// <param name = "segmentPostings">List sorted by segment index.</param>
+    protected virtual void Reset(BytesRef term, IList<STUniformSplitTermsWriter.SegmentPostings> segmentPostings)
+    {
+        this.term = term;
+        multiPostingsEnum.Reset(segmentPostings);
+    }
+
+    public override AttributeSource Attributes()
+    {
+        throw new NotSupportedException();
+    }
+
+    public override Org.Apache.Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
+    {
+        throw new NotSupportedException();
+    }
+
+    public override void SeekExact(long ord)
+    {
+        throw new NotSupportedException();
+    }
+
+    public override void SeekExact(BytesRef term, TermState state)
+    {
+        throw new NotSupportedException();
+    }
+
+    public override BytesRef Term()
+    {
+        return term;
+    }
+
+    public override long Ord()
+    {
+        throw new NotSupportedException();
+    }
+
+    public override int DocFreq()
+    {
+        throw new NotSupportedException();
+    }
+
+    public override long TotalTermFreq()
+    {
+        throw new NotSupportedException();
+    }
+
+    public override PostingsEnum Postings(PostingsEnum reuse, int flags)
+    {
+        multiPostingsEnum.SetPostingFlags(flags);
+        return multiPostingsEnum;
+    }
+
+    public override ImpactsEnum Impacts(int flags)
+    {
+        throw new NotSupportedException();
+    }
+
+    public override TermState TermState()
+    {
+        throw new NotSupportedException();
+    }
+
+    public override BytesRef Next()
+    {
+        throw new NotSupportedException();
+    }
+
+    /// <summary>
+    /// Combines multiple segments {@link PostingsEnum} as a single {@link PostingsEnum}, for one field
+    /// and one term.
+    /// 
+    /// <p>This {@link PostingsEnum} does not extend {@link
+    /// org.apache.lucene.index.FilterLeafReader.FilterPostingsEnum} because it updates the delegate
+    /// for each segment.
+    /// </summary>
+    protected class MultiSegmentsPostingsEnum : PostingsEnum
+    {
+        protected readonly PostingsEnum[] reusablePostingsEnums;
+        protected IList<STUniformSplitTermsWriter.SegmentPostings> segmentPostingsList;
+        protected int segmentIndex;
+        protected PostingsEnum postingsEnum;
+        protected bool postingsEnumExhausted;
+        protected MergeState.DocMap docMap;
+        protected int docId;
+        protected int postingsFlags;
+        protected MultiSegmentsPostingsEnum(int numSegments)
+        {
+            reusablePostingsEnums = new PostingsEnum[numSegments];
+        }
+
+        /// <summary>
+        /// Resets/reuse this {@link PostingsEnum}.
+        /// </summary>
+        /// <param name = "segmentPostingsList">List of segment postings ordered by segment index.</param>
+        protected virtual void Reset(IList<STUniformSplitTermsWriter.SegmentPostings> segmentPostingsList)
+        {
+            this.segmentPostingsList = segmentPostingsList;
+            segmentIndex = -1;
+            postingsEnumExhausted = true;
+            docId = -1;
+        }
+
+        protected virtual void SetPostingFlags(int flags)
+        {
+            this.postingsFlags = flags;
+        }
+
+        public override int Freq()
+        {
+            return postingsEnum.Freq();
+        }
+
+        public override int NextPosition()
+        {
+            return postingsEnum.NextPosition();
+        }
+
+        public override int StartOffset()
+        {
+            return postingsEnum.StartOffset();
+        }
+
+        public override int EndOffset()
+        {
+            return postingsEnum.EndOffset();
+        }
+
+        public override BytesRef GetPayload()
+        {
+            return postingsEnum.GetPayload();
+        }
+
+        public override int DocID()
+        {
+            return docId;
+        }
+
+        public override int NextDoc()
+        {
+            while (true)
+            {
+                if (postingsEnumExhausted)
+                {
+                    if (segmentIndex == segmentPostingsList.Count - 1)
+                    {
+                        return docId = NO_MORE_DOCS;
+                    }
+                    else
+                    {
+                        segmentIndex++;
+                        STUniformSplitTermsWriter.SegmentPostings segmentPostings = segmentPostingsList[segmentIndex];
+                        postingsEnum = GetPostings(segmentPostings);
+                        postingsEnumExhausted = false;
+                        docMap = segmentPostings.docMap;
+                    }
+                }
+
+                int docId = postingsEnum.NextDoc();
+                if (docId == NO_MORE_DOCS)
+                {
+                    postingsEnumExhausted = true;
+                }
+                else
+                {
+                    docId = docMap[docId];
+                    if (docId != -1)
+                    {
+                        return this.docId = docId;
+                    }
+                }
+            }
+        }
+
+        protected virtual PostingsEnum GetPostings(STUniformSplitTermsWriter.SegmentPostings segmentPostings)
+        {
+            // reset() method.
+            return reusablePostingsEnums[segmentPostings.segmentIndex] = segmentPostings.GetPostings(this.pclass.fieldName, reusablePostingsEnums[segmentPostings.segmentIndex], postingsFlags);
+        }
+
+        public override int Advance(int target)
+        {
+            throw new NotSupportedException();
+        }
+
+        public override long Cost()
+        {
+            // Cost is not useful here.
+            return 0;
+        }
+
+        private readonly STMergingTermsEnum pclass;
+    }
+}

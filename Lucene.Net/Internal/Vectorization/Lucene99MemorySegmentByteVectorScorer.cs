@@ -1,0 +1,155 @@
+using Org.Apache.Lucene.Index;
+using Org.Apache.Lucene.Store;
+using Org.Apache.Lucene.Util.Hnsw;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Internal.Vectorization;
+internal abstract class Lucene99MemorySegmentByteVectorScorer : RandomVectorScorer.AbstractRandomVectorScorer
+{
+    internal readonly int vectorByteSize;
+    internal readonly MemorySegmentAccessInput input;
+    internal readonly MemorySegment query;
+    internal byte[] scratch;
+    /// <summary>
+    /// Return an optional whose value, if present, is the scorer. Otherwise, an empty optional is
+    /// returned.
+    /// </summary>
+    public static Optional<Lucene99MemorySegmentByteVectorScorer> Create(VectorSimilarityFunction type, IndexInput input, RandomAccessVectorValues values, byte[] queryVector)
+    {
+        input = FilterIndexInput.UnwrapOnlyTest(input);
+        if (!(input is MemorySegmentAccessInput msInput))
+        {
+            return Optional.Empty();
+        }
+
+        CheckInvariants(values.Count, values.GetVectorByteLength(), input);
+        return type switch
+        {
+            COSINE => Optional.Of(new CosineScorer(msInput, values, queryVector)),
+            DOT_PRODUCT => Optional.Of(new DotProductScorer(msInput, values, queryVector)),
+            EUCLIDEAN => Optional.Of(new EuclideanScorer(msInput, values, queryVector)),
+            MAXIMUM_INNER_PRODUCT => Optional.Of(new MaxInnerProductScorer(msInput, values, queryVector))};
+    }
+
+    internal Lucene99MemorySegmentByteVectorScorer(MemorySegmentAccessInput input, RandomAccessVectorValues values, byte[] queryVector) : base(values)
+    {
+        this.input = input;
+        this.vectorByteSize = values.GetVectorByteLength();
+        this.query = MemorySegment.OfArray(queryVector);
+    }
+
+    internal MemorySegment GetSegment(int ord)
+    {
+        CheckOrdinal(ord);
+        long byteOffset = (long)(ord) * vectorByteSize;
+        MemorySegment seg = input.SegmentSliceOrNull(byteOffset, vectorByteSize);
+        if (seg == null)
+        {
+            if (scratch == null)
+            {
+                scratch = new byte[vectorByteSize];
+            }
+
+            input.ReadBytes(byteOffset, scratch, 0, vectorByteSize);
+            seg = MemorySegment.OfArray(scratch);
+        }
+
+        return seg;
+    }
+
+    internal static void CheckInvariants(int maxOrd, int vectorByteLength, IndexInput input)
+    {
+        if (input.Length() < (long)(vectorByteLength) * maxOrd)
+        {
+            throw new ArgumentException("input length is less than expected vector data");
+        }
+    }
+
+    internal void CheckOrdinal(int ord)
+    {
+        if (ord < 0 || ord >= MaxOrd())
+        {
+            throw new ArgumentException("illegal ordinal: " + ord);
+        }
+    }
+
+    internal sealed class CosineScorer : Lucene99MemorySegmentByteVectorScorer
+    {
+        internal CosineScorer(MemorySegmentAccessInput input, RandomAccessVectorValues values, byte[] query) : base(input, values, query)
+        {
+        }
+
+        public override float Score(int node)
+        {
+            CheckOrdinal(node);
+            float raw = PanamaVectorUtilSupport.Cosine(query, GetSegment(node));
+            return (1 + raw) / 2;
+        }
+    }
+
+    internal sealed class DotProductScorer : Lucene99MemorySegmentByteVectorScorer
+    {
+        internal DotProductScorer(MemorySegmentAccessInput input, RandomAccessVectorValues values, byte[] query) : base(input, values, query)
+        {
+        }
+
+        public override float Score(int node)
+        {
+            CheckOrdinal(node);
+            // divide by 2 * 2^14 (maximum absolute value of product of 2 signed bytes) * len
+            float raw = PanamaVectorUtilSupport.DotProduct(query, GetSegment(node));
+            return 0.5F + raw / (float)((query.ByteSize() * (1 << 15)));
+        }
+    }
+
+    internal sealed class EuclideanScorer : Lucene99MemorySegmentByteVectorScorer
+    {
+        internal EuclideanScorer(MemorySegmentAccessInput input, RandomAccessVectorValues values, byte[] query) : base(input, values, query)
+        {
+        }
+
+        public override float Score(int node)
+        {
+            CheckOrdinal(node);
+            float raw = PanamaVectorUtilSupport.SquareDistance(query, GetSegment(node));
+            return 1 / (1F + raw);
+        }
+    }
+
+    internal sealed class MaxInnerProductScorer : Lucene99MemorySegmentByteVectorScorer
+    {
+        internal MaxInnerProductScorer(MemorySegmentAccessInput input, RandomAccessVectorValues values, byte[] query) : base(input, values, query)
+        {
+        }
+
+        public override float Score(int node)
+        {
+            CheckOrdinal(node);
+            float raw = PanamaVectorUtilSupport.DotProduct(query, GetSegment(node));
+            if (raw < 0)
+            {
+                return 1 / (1 + -1 * raw);
+            }
+
+            return raw + 1;
+        }
+    }
+}

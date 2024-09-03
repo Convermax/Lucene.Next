@@ -1,0 +1,88 @@
+namespace System;
+public class DummyAssert
+{
+    public static void AssertEquals<T>(T a, T b)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static void AssertSame<T>(T a, T b)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static void AssertNotSame<T>(T a, T b)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static void AssertEquals<T>(string message, T a, T b)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static void AssertNotEquals<T>(T a, T b)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static void AssertNotEquals<T>(string message, T a, T b)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static void AssertArrayEquals<T>(T[] a, T[] b)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static void AssertArrayEquals<T>(T[] a, T[] b, T precision)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static void AssertNull<T>(T a)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static void AssertFalse(bool a)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static void AssertTrue(bool a)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static void AssertNull<T>(string message, T a)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static void AssertNotNull<T>(T a)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static void AssertNotNull<T>(string message, T a)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static void AssertFalse(string message, bool a)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static void AssertTrue(string message, bool a)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static void AssertThrows(Type type, Action cb)
+    {
+        throw new NotImplementedException();
+    }
+}

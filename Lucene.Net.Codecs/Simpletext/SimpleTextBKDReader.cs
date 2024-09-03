@@ -1,0 +1,458 @@
+using static Org.Apache.Lucene.Codecs.Simpletext.SimpleTextPointsWriter;
+using Org.Apache.Lucene.Index;
+using Org.Apache.Lucene.Store;
+using Org.Apache.Lucene.Util;
+using Org.Apache.Lucene.Util.Bkd;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Codecs.Simpletext;
+internal sealed class SimpleTextBKDReader : PointValues
+{
+    // Packed array of byte[] holding all split values in the full binary tree:
+    private readonly byte[] splitPackedValues;
+    internal readonly long[] leafBlockFPs;
+    private readonly int leafNodeOffset;
+    internal readonly BKDConfig config;
+    internal readonly int bytesPerIndexEntry;
+    internal readonly IndexInput @in;
+    internal readonly byte[] minPackedValue;
+    internal readonly byte[] maxPackedValue;
+    internal readonly long pointCount;
+    internal readonly int docCount;
+    internal readonly int version;
+    public SimpleTextBKDReader(IndexInput @in, int numDims, int numIndexDims, int maxPointsInLeafNode, int bytesPerDim, long[] leafBlockFPs, byte[] splitPackedValues, byte[] minPackedValue, byte[] maxPackedValue, long pointCount, int docCount)
+    {
+        this.@in = @in;
+        this.config = new BKDConfig(numDims, numIndexDims, bytesPerDim, maxPointsInLeafNode);
+        // no version check here because callers of this API (SimpleText) have no back compat:
+        bytesPerIndexEntry = numIndexDims == 1 ? bytesPerDim : bytesPerDim + 1;
+        this.leafNodeOffset = leafBlockFPs.Length;
+        this.leafBlockFPs = leafBlockFPs;
+        this.splitPackedValues = splitPackedValues;
+        this.minPackedValue = minPackedValue;
+        this.maxPackedValue = maxPackedValue;
+        this.pointCount = pointCount;
+        this.docCount = docCount;
+        this.version = SimpleTextBKDWriter.VERSION_CURRENT;
+    }
+
+    public override Org.Apache.Lucene.Index.PointValues.PointTree GetPointTree()
+    {
+        return new SimpleTextPointTree(@in.Clone(), 1, 1, minPackedValue, maxPackedValue);
+    }
+
+    private class SimpleTextPointTree : Org.Apache.Lucene.Index.PointValues.PointTree
+    {
+        internal readonly int[] scratchDocIDs;
+        internal readonly byte[] scratchPackedValue;
+        internal int nodeID;
+        internal int level;
+        internal readonly int rootNode;
+        // holds the min / max value of the current node.
+        private readonly byte[] minPackedValue, maxPackedValue;
+        // holds the previous value of the split dimension
+        private readonly byte[][] splitDimValueStack;
+        // holds the splitDim for each level:
+        private readonly int[] splitDims;
+        private readonly IndexInput @in;
+        private SimpleTextPointTree(IndexInput @in, int nodeID, int level, byte[] minPackedValue, byte[] maxPackedValue)
+        {
+            this.@in = @in;
+            this.scratchDocIDs = new int[this.pclass.config.maxPointsInLeafNode];
+            this.scratchPackedValue = new byte[this.pclass.config.packedBytesLength];
+            this.nodeID = nodeID;
+            this.rootNode = nodeID;
+            this.level = level;
+            this.maxPackedValue = maxPackedValue.Clone();
+            this.minPackedValue = minPackedValue.Clone();
+            int treeDepth = GetTreeDepth(this.pclass.leafNodeOffset);
+            splitDimValueStack = new byte[treeDepth + 1][];
+            splitDims = new int[treeDepth + 1];
+        }
+
+        private int GetTreeDepth(int numLeaves)
+        {
+            // with 5 leaves you need a depth=4 tree:
+            return MathUtil.Log(numLeaves, 2) + 2;
+        }
+
+        public virtual Org.Apache.Lucene.Index.PointValues.PointTree Clone()
+        {
+            SimpleTextPointTree index = new SimpleTextPointTree(@in.Clone(), nodeID, level, minPackedValue, maxPackedValue);
+            if (IsLeafNode() == false)
+            {
+                // copy node data
+                index.splitDims[level] = splitDims[level];
+                index.splitDimValueStack[level] = splitDimValueStack[level];
+            }
+
+            return index;
+        }
+
+        public virtual bool MoveToChild()
+        {
+            if (IsLeafNode())
+            {
+                return false;
+            }
+
+            PushLeft();
+            return true;
+        }
+
+        private void PushLeft()
+        {
+            int address = nodeID * this.pclass.bytesPerIndexEntry;
+            // final int splitDimPos;
+            if (this.pclass.config.numIndexDims == 1)
+            {
+                splitDims[level] = 0;
+            }
+            else
+            {
+                splitDims[level] = (this.pclass.splitPackedValues[address++] & 0xff);
+            }
+
+            int splitDimPos = splitDims[level] * this.pclass.config.bytesPerDim;
+            if (splitDimValueStack[level] == null)
+            {
+                splitDimValueStack[level] = new byte[this.pclass.config.bytesPerDim];
+            }
+
+            // save the dimension we are going to change
+            Array.Copy(maxPackedValue, splitDimPos, splitDimValueStack[level], 0, this.pclass.config.bytesPerDim);
+            nodeID *= 2;
+            level++;
+            // add the split dim value:
+            Array.Copy(this.pclass.splitPackedValues, address, maxPackedValue, splitDimPos, this.pclass.config.bytesPerDim);
+        }
+
+        public virtual bool MoveToSibling()
+        {
+            if (nodeID != rootNode && (nodeID & 1) == 0)
+            {
+                Pop(true);
+                PushRight();
+                return true;
+            }
+
+            return false;
+        }
+
+        private void PushRight()
+        {
+            int address = nodeID * this.pclass.bytesPerIndexEntry;
+            if (this.pclass.config.numIndexDims == 1)
+            {
+                splitDims[level] = 0;
+            }
+            else
+            {
+                splitDims[level] = (this.pclass.splitPackedValues[address++] & 0xff);
+            }
+
+            int splitDimPos = splitDims[level] * this.pclass.config.bytesPerDim;
+            // save the dimension we are going to change
+            Array.Copy(minPackedValue, splitDimPos, splitDimValueStack[level], 0, this.pclass.config.bytesPerDim);
+            nodeID = 2 * nodeID + 1;
+            level++;
+            // add the split dim value:
+            Array.Copy(this.pclass.splitPackedValues, address, minPackedValue, splitDimPos, this.pclass.config.bytesPerDim);
+        }
+
+        public virtual bool MoveToParent()
+        {
+            if (nodeID == rootNode)
+            {
+                return false;
+            }
+
+            Pop((nodeID & 1) == 0);
+            return true;
+        }
+
+        private void Pop(bool isLeft)
+        {
+            nodeID /= 2;
+            level--;
+            // restore the split dimension
+            if (isLeft)
+            {
+                Array.Copy(splitDimValueStack[level], 0, maxPackedValue, splitDims[level] * this.pclass.config.bytesPerDim, this.pclass.config.bytesPerDim);
+            }
+            else
+            {
+                Array.Copy(splitDimValueStack[level], 0, minPackedValue, splitDims[level] * this.pclass.config.bytesPerDim, this.pclass.config.bytesPerDim);
+            }
+        }
+
+        public virtual byte[] GetMinPackedValue()
+        {
+            return minPackedValue.Clone();
+        }
+
+        public virtual byte[] GetMaxPackedValue()
+        {
+            return maxPackedValue.Clone();
+        }
+
+        public virtual long Size()
+        {
+            int leftMostLeafNode = nodeID;
+            while (leftMostLeafNode < this.pclass.leafNodeOffset)
+            {
+                leftMostLeafNode = leftMostLeafNode * 2;
+            }
+
+            int rightMostLeafNode = nodeID;
+            while (rightMostLeafNode < this.pclass.leafNodeOffset)
+            {
+                rightMostLeafNode = rightMostLeafNode * 2 + 1;
+            }
+
+            int numLeaves;
+            if (rightMostLeafNode >= leftMostLeafNode)
+            {
+                // both are on the same level
+                numLeaves = rightMostLeafNode - leftMostLeafNode + 1;
+            }
+            else
+            {
+                // left is one level deeper than right
+                numLeaves = rightMostLeafNode - leftMostLeafNode + 1 + this.pclass.leafNodeOffset;
+            }
+
+            return SizeFromBalancedTree(leftMostLeafNode, rightMostLeafNode);
+        }
+
+        private long SizeFromBalancedTree(int leftMostLeafNode, int rightMostLeafNode)
+        {
+            // number of points that need to be distributed between leaves, one per leaf
+            int extraPoints = Math.ToIntExact(((long)(this.pclass.config.maxPointsInLeafNode) * this.pclass.leafNodeOffset) - this.pclass.pointCount);
+            // offset where we stop adding one point to the leaves
+            int nodeOffset = this.pclass.leafNodeOffset - extraPoints;
+            long count = 0;
+            for (int node = leftMostLeafNode; node <= rightMostLeafNode; node++)
+            {
+                // offsetPosition provides which extra point will be added to this node
+                if (BalanceTreeNodePosition(0, this.pclass.leafNodeOffset, node - this.pclass.leafNodeOffset, 0, 0) < nodeOffset)
+                {
+                    count += this.pclass.config.maxPointsInLeafNode;
+                }
+                else
+                {
+                    count += this.pclass.config.maxPointsInLeafNode - 1;
+                }
+            }
+
+            return count;
+        }
+
+        private int BalanceTreeNodePosition(int minNode, int maxNode, int node, int position, int level)
+        {
+            if (maxNode - minNode == 1)
+            {
+                return position;
+            }
+
+            int mid = (minNode + maxNode + 1) >>> 1;
+            if (mid > node)
+            {
+                return BalanceTreeNodePosition(minNode, mid, node, position, level + 1);
+            }
+            else
+            {
+                return BalanceTreeNodePosition(mid, maxNode, node, position + (1 << level), level + 1);
+            }
+        }
+
+        private int GetNumLeavesSlow(int node)
+        {
+            if (node >= 2 * this.pclass.leafNodeOffset)
+            {
+                return 0;
+            }
+            else if (node >= this.pclass.leafNodeOffset)
+            {
+                return 1;
+            }
+            else
+            {
+                int leftCount = GetNumLeavesSlow(node * 2);
+                int rightCount = GetNumLeavesSlow(node * 2 + 1);
+                return leftCount + rightCount;
+            }
+        }
+
+        public virtual void VisitDocIDs(PointValues.IntersectVisitor visitor)
+        {
+            AddAll(visitor, false);
+        }
+
+        public virtual void AddAll(PointValues.IntersectVisitor visitor, bool grown)
+        {
+            if (grown == false)
+            {
+                long size = Size();
+                if (size <= int.MaxValue)
+                {
+                    visitor.Grow((int)(size));
+                    grown = true;
+                }
+            }
+
+            if (IsLeafNode())
+            {
+                // Leaf node
+                BytesRefBuilder scratch = new BytesRefBuilder();
+                @in.Seek(this.pclass.leafBlockFPs[nodeID - this.pclass.leafNodeOffset]);
+                ReadLine(@in, scratch);
+                int count = ParseInt(scratch, BLOCK_COUNT);
+                for (int i = 0; i < count; i++)
+                {
+                    ReadLine(@in, scratch);
+                    visitor.Visit(ParseInt(scratch, BLOCK_DOC_ID));
+                }
+            }
+            else
+            {
+                PushLeft();
+                AddAll(visitor, grown);
+                Pop(true);
+                PushRight();
+                AddAll(visitor, grown);
+                Pop(false);
+            }
+        }
+
+        public virtual void VisitDocValues(PointValues.IntersectVisitor visitor)
+        {
+            if (IsLeafNode())
+            {
+                // Leaf node
+                int leafID = nodeID - this.pclass.leafNodeOffset;
+                // Leaf node; scan and filter all points in this block:
+                int count = ReadDocIDs(@in, this.pclass.leafBlockFPs[leafID], scratchDocIDs);
+                // Again, this time reading values and checking with the visitor
+                visitor.Grow(count);
+                BytesRefBuilder scratch = new BytesRefBuilder();
+                for (int i = 0; i < count; i++)
+                {
+                    ReadLine(@in, scratch);
+                    BytesRef br = SimpleTextUtil.FromBytesRefString(StripPrefix(scratch, BLOCK_VALUE));
+                    Array.Copy(br.bytes, br.offset, scratchPackedValue, 0, this.pclass.config.packedBytesLength);
+                    visitor.Visit(scratchDocIDs[i], scratchPackedValue);
+                }
+            }
+            else
+            {
+                PushLeft();
+                VisitDocValues(visitor);
+                Pop(true);
+                PushRight();
+                VisitDocValues(visitor);
+                Pop(false);
+            }
+        }
+
+        internal virtual int ReadDocIDs(IndexInput @in, long blockFP, int[] docIDs)
+        {
+            BytesRefBuilder scratch = new BytesRefBuilder();
+            @in.Seek(blockFP);
+            ReadLine(@in, scratch);
+            int count = ParseInt(scratch, BLOCK_COUNT);
+            for (int i = 0; i < count; i++)
+            {
+                ReadLine(@in, scratch);
+                docIDs[i] = ParseInt(scratch, BLOCK_DOC_ID);
+            }
+
+            return count;
+        }
+
+        public virtual bool IsLeafNode()
+        {
+            return nodeID >= this.pclass.leafNodeOffset;
+        }
+
+        private int ParseInt(BytesRefBuilder scratch, BytesRef prefix)
+        {
+            return int.Parse(StripPrefix(scratch, prefix));
+        }
+
+        private string StripPrefix(BytesRefBuilder scratch, BytesRef prefix)
+        {
+            return new string (scratch.Bytes(), prefix.length, scratch.Length() - prefix.length, StandardCharsets.UTF_8);
+        }
+
+        private bool StartsWith(BytesRefBuilder scratch, BytesRef prefix)
+        {
+            return StringHelper.StartsWith(scratch.Get(), prefix);
+        }
+
+        private void ReadLine(IndexInput @in, BytesRefBuilder scratch)
+        {
+            SimpleTextUtil.ReadLine(@in, scratch);
+        }
+
+        object System.ICloneable.Clone()
+        {
+            return Clone();
+        }
+
+        private readonly SimpleTextBKDReader pclass;
+    }
+
+    public override byte[] GetMinPackedValue()
+    {
+        return minPackedValue.Clone();
+    }
+
+    public override byte[] GetMaxPackedValue()
+    {
+        return maxPackedValue.Clone();
+    }
+
+    public override int GetNumDimensions()
+    {
+        return config.numDims;
+    }
+
+    public override int GetNumIndexDimensions()
+    {
+        return config.numIndexDims;
+    }
+
+    public override int GetBytesPerDimension()
+    {
+        return config.bytesPerDim;
+    }
+
+    public override long Size()
+    {
+        return pointCount;
+    }
+
+    public override int GetDocCount()
+    {
+        return docCount;
+    }
+}

@@ -1,0 +1,124 @@
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Store;
+public abstract class FilterDirectory : Org.Apache.Lucene.Store.Directory
+{
+    /// <summary>
+    /// Get the wrapped instance by <code>dir</code> as long as this reader is an instance of {@link
+    /// FilterDirectory}.
+    /// </summary>
+    public static Org.Apache.Lucene.Store.Directory Unwrap(Org.Apache.Lucene.Store.Directory dir)
+    {
+        while (dir is FilterDirectory)
+        {
+            dir = ((FilterDirectory)(dir)).@in;
+        }
+
+        return dir;
+    }
+
+    protected readonly Org.Apache.Lucene.Store.Directory @in;
+    /// <summary>
+    /// Sole constructor, typically called from sub-classes.
+    /// </summary>
+    protected FilterDirectory(Org.Apache.Lucene.Store.Directory @in)
+    {
+        this.@in = @in;
+    }
+
+    /// <summary>
+    /// Return the wrapped {@link Directory}.
+    /// </summary>
+    public Org.Apache.Lucene.Store.Directory GetDelegate()
+    {
+        return @in;
+    }
+
+    public override string[] ListAll()
+    {
+        return @in.ListAll();
+    }
+
+    public override void DeleteFile(string name)
+    {
+        @in.DeleteFile(name);
+    }
+
+    public override long FileLength(string name)
+    {
+        return @in.FileLength(name);
+    }
+
+    public override Org.Apache.Lucene.Store.IndexOutput CreateOutput(string name, Org.Apache.Lucene.Store.IOContext context)
+    {
+        return @in.CreateOutput(name, context);
+    }
+
+    public override Org.Apache.Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Org.Apache.Lucene.Store.IOContext context)
+    {
+        return @in.CreateTempOutput(prefix, suffix, context);
+    }
+
+    public override void Sync(Collection<string> names)
+    {
+        @in.Sync(names);
+    }
+
+    public override void Rename(string source, string dest)
+    {
+        @in.Rename(source, dest);
+    }
+
+    public override void SyncMetaData()
+    {
+        @in.SyncMetaData();
+    }
+
+    public override IndexInput OpenInput(string name, Org.Apache.Lucene.Store.IOContext context)
+    {
+        return @in.OpenInput(name, context);
+    }
+
+    public override Org.Apache.Lucene.Store.Lock ObtainLock(string name)
+    {
+        return @in.ObtainLock(name);
+    }
+
+    public override void Dispose()
+    {
+        @in.Dispose();
+    }
+
+    public override string ToString()
+    {
+        return GetType().GetSimpleName() + "(" + @in.ToString() + ")";
+    }
+
+    public override HashSet<string> GetPendingDeletions()
+    {
+        return @in.GetPendingDeletions();
+    }
+
+    protected override void EnsureOpen()
+    {
+        @in.EnsureOpen();
+    }
+}

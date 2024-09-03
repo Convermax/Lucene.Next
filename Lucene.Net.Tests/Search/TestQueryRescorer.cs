@@ -1,0 +1,588 @@
+using Org.Apache.Lucene.Document;
+using Org.Apache.Lucene.Index;
+using static Org.Apache.Lucene.Search.BooleanClause;
+using Org.Apache.Lucene.Search.Similarities;
+using Org.Apache.Lucene.Store;
+using Org.Apache.Lucene.Tests.Index;
+using Org.Apache.Lucene.Tests.Search;
+using Org.Apache.Lucene.Tests.Util;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Search;
+public class TestQueryRescorer : LuceneTestCase
+{
+    private IndexSearcher GetSearcher(IndexReader r)
+    {
+        IndexSearcher searcher = NewSearcher(r);
+        // We rely on more tokens = lower score:
+        searcher.SetSimilarity(new ClassicSimilarity());
+        return searcher;
+    }
+
+    public static Org.Apache.Lucene.Index.IndexWriterConfig NewIndexWriterConfig()
+    {
+        // We rely on more tokens = lower score:
+        return LuceneTestCase.NewIndexWriterConfig().SetSimilarity(new ClassicSimilarity());
+    }
+
+    internal static IList<string> dictionary = Arrays.AsList("river", "quick", "brown", "fox", "jumped", "lazy", "fence");
+    internal virtual string RandomSentence()
+    {
+        int length = Random().NextInt(10);
+        StringBuilder sentence = new StringBuilder(dictionary[0] + " ");
+        for (int i = 0; i < length; i++)
+        {
+            sentence.Append(dictionary[Random().NextInt(dictionary.Count - 1)] + " ");
+        }
+
+        return sentence.ToString();
+    }
+
+    private IndexReader PublishDocs(int numDocs, string fieldName, Org.Apache.Lucene.Store.Directory dir)
+    {
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig());
+        for (int i = 0; i < numDocs; i++)
+        {
+            Org.Apache.Lucene.Document.Document d = new Org.Apache.Lucene.Document.Document();
+            d.Add(NewStringField("id", Convert.ToString(i), Field.Store.YES));
+            d.Add(NewTextField(fieldName, RandomSentence(), Field.Store.NO));
+            w.AddDocument(d);
+        }
+
+        IndexReader reader = w.GetReader();
+        w.Dispose();
+        return reader;
+    }
+
+    public virtual void TestRescoreOfASubsetOfHits()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        int numDocs = 100;
+        string fieldName = "field";
+        IndexReader reader = PublishDocs(numDocs, fieldName, dir);
+        // Construct a query that will get numDocs hits.
+        string wordOne = dictionary[0];
+        TermQuery termQuery = new TermQuery(new Term(fieldName, wordOne));
+        IndexSearcher searcher = GetSearcher(reader);
+        searcher.SetSimilarity(new BM25Similarity());
+        TopDocs hits = searcher.Search(termQuery, numDocs);
+        // from the above term query
+        string wordTwo = RandomPicks.RandomFrom(Random(), dictionary);
+        PhraseQuery phraseQuery = new PhraseQuery(1, fieldName, wordOne, wordTwo);
+        // rescore, requesting a smaller topN
+        int topN = Random().NextInt(numDocs - 1);
+        TopDocs phraseQueryHits = QueryRescorer.Rescore(searcher, hits, phraseQuery, 2, topN);
+        AssertEquals(topN, phraseQueryHits.scoreDocs.Length);
+        for (int i = 1; i < phraseQueryHits.scoreDocs.Length; i++)
+        {
+            AssertTrue(phraseQueryHits.scoreDocs[i].score <= phraseQueryHits.scoreDocs[i - 1].score);
+        }
+
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestRescoreIsIdempotent()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        int numDocs = 100;
+        string fieldName = "field";
+        IndexReader reader = PublishDocs(numDocs, fieldName, dir);
+        // Construct a query that will get numDocs hits.
+        string wordOne = dictionary[0];
+        TermQuery termQuery = new TermQuery(new Term(fieldName, wordOne));
+        IndexSearcher searcher = GetSearcher(reader);
+        searcher.SetSimilarity(new BM25Similarity());
+        TopDocs hits1 = searcher.Search(termQuery, numDocs);
+        TopDocs hits2 = searcher.Search(termQuery, numDocs);
+        // from the above term query
+        string wordTwo = RandomPicks.RandomFrom(Random(), dictionary);
+        PhraseQuery phraseQuery = new PhraseQuery(1, fieldName, wordOne, wordTwo);
+        // rescore, requesting the same hits as topN
+        int topN = numDocs;
+        TopDocs firstRescoreHits = QueryRescorer.Rescore(searcher, hits1, phraseQuery, 2, topN);
+        // now rescore again, where topN is less than numDocs
+        topN = Random().NextInt(numDocs - 1);
+        ScoreDoc[] secondRescoreHits = QueryRescorer.Rescore(searcher, hits2, phraseQuery, 2, topN).scoreDocs;
+        ScoreDoc[] expectedTopNScoreDocs = ArrayUtil.CopyOfSubArray(firstRescoreHits.scoreDocs, 0, topN);
+        CheckHits.CheckEqual(phraseQuery, expectedTopNScoreDocs, secondRescoreHits);
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestBasic()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig());
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        doc.Add(NewStringField("id", "0", Field.Store.YES));
+        doc.Add(NewTextField("field", "wizard the the the the the oz", Field.Store.NO));
+        w.AddDocument(doc);
+        doc = new Org.Apache.Lucene.Document.Document();
+        doc.Add(NewStringField("id", "1", Field.Store.YES));
+        // 1 extra token, but wizard and oz are close;
+        doc.Add(NewTextField("field", "wizard oz the the the the the the", Field.Store.NO));
+        w.AddDocument(doc);
+        IndexReader r = w.GetReader();
+        w.Dispose();
+        // Do ordinary BooleanQuery:
+        BooleanQuery.Builder bq = new BooleanQuery.Builder();
+        bq.Add(new TermQuery(new Term("field", "wizard")), Occur.SHOULD);
+        bq.Add(new TermQuery(new Term("field", "oz")), Occur.SHOULD);
+        IndexSearcher searcher = GetSearcher(r);
+        searcher.SetSimilarity(new ClassicSimilarity());
+        TopDocs hits = searcher.Search(bq.Build(), 10);
+        AssertEquals(2, hits.totalHits.value);
+        AssertEquals("0", searcher.StoredFields().Document(hits.scoreDocs[0].doc)["id"]);
+        AssertEquals("1", searcher.StoredFields().Document(hits.scoreDocs[1].doc)["id"]);
+        // Now, resort using PhraseQuery:
+        PhraseQuery pq = new PhraseQuery(5, "field", "wizard", "oz");
+        TopDocs hits2 = QueryRescorer.Rescore(searcher, hits, pq, 2, 10);
+        // Resorting changed the order:
+        AssertEquals(2, hits2.totalHits.value);
+        AssertEquals("1", searcher.StoredFields().Document(hits2.scoreDocs[0].doc)["id"]);
+        AssertEquals("0", searcher.StoredFields().Document(hits2.scoreDocs[1].doc)["id"]);
+        r.Dispose();
+        dir.Dispose();
+    }
+
+    // Test LUCENE-5682
+    public virtual void TestNullScorerTermQuery()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig());
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        doc.Add(NewStringField("id", "0", Field.Store.YES));
+        doc.Add(NewTextField("field", "wizard the the the the the oz", Field.Store.NO));
+        w.AddDocument(doc);
+        doc = new Org.Apache.Lucene.Document.Document();
+        doc.Add(NewStringField("id", "1", Field.Store.YES));
+        // 1 extra token, but wizard and oz are close;
+        doc.Add(NewTextField("field", "wizard oz the the the the the the", Field.Store.NO));
+        w.AddDocument(doc);
+        IndexReader r = w.GetReader();
+        w.Dispose();
+        // Do ordinary BooleanQuery:
+        BooleanQuery.Builder bq = new BooleanQuery.Builder();
+        bq.Add(new TermQuery(new Term("field", "wizard")), Occur.SHOULD);
+        bq.Add(new TermQuery(new Term("field", "oz")), Occur.SHOULD);
+        IndexSearcher searcher = GetSearcher(r);
+        searcher.SetSimilarity(new ClassicSimilarity());
+        TopDocs hits = searcher.Search(bq.Build(), 10);
+        AssertEquals(2, hits.totalHits.value);
+        AssertEquals("0", searcher.StoredFields().Document(hits.scoreDocs[0].doc)["id"]);
+        AssertEquals("1", searcher.StoredFields().Document(hits.scoreDocs[1].doc)["id"]);
+        // Now, resort using TermQuery on term that does not exist.
+        TermQuery tq = new TermQuery(new Term("field", "gold"));
+        TopDocs hits2 = QueryRescorer.Rescore(searcher, hits, tq, 2, 10);
+        // Just testing that null scorer is handled.
+        AssertEquals(2, hits2.totalHits.value);
+        r.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestCustomCombine()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig());
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        doc.Add(NewStringField("id", "0", Field.Store.YES));
+        doc.Add(NewTextField("field", "wizard the the the the the oz", Field.Store.NO));
+        w.AddDocument(doc);
+        doc = new Org.Apache.Lucene.Document.Document();
+        doc.Add(NewStringField("id", "1", Field.Store.YES));
+        // 1 extra token, but wizard and oz are close;
+        doc.Add(NewTextField("field", "wizard oz the the the the the the", Field.Store.NO));
+        w.AddDocument(doc);
+        IndexReader r = w.GetReader();
+        w.Dispose();
+        // Do ordinary BooleanQuery:
+        BooleanQuery.Builder bq = new BooleanQuery.Builder();
+        bq.Add(new TermQuery(new Term("field", "wizard")), Occur.SHOULD);
+        bq.Add(new TermQuery(new Term("field", "oz")), Occur.SHOULD);
+        IndexSearcher searcher = GetSearcher(r);
+        TopDocs hits = searcher.Search(bq.Build(), 10);
+        AssertEquals(2, hits.totalHits.value);
+        AssertEquals("0", searcher.StoredFields().Document(hits.scoreDocs[0].doc)["id"]);
+        AssertEquals("1", searcher.StoredFields().Document(hits.scoreDocs[1].doc)["id"]);
+        // opposite-world combine:
+        PhraseQuery pq = new PhraseQuery(5, "field", "wizard", "oz");
+        TopDocs hits2 = new AnonymousQueryRescorer(pq).Rescore(searcher, hits, 10);
+        // Resorting didn't change the order:
+        AssertEquals(2, hits2.totalHits.value);
+        AssertEquals("0", searcher.StoredFields().Document(hits2.scoreDocs[0].doc)["id"]);
+        AssertEquals("1", searcher.StoredFields().Document(hits2.scoreDocs[1].doc)["id"]);
+        r.Dispose();
+        dir.Dispose();
+    }
+
+    private sealed class AnonymousQueryRescorer : QueryRescorer
+    {
+        protected override float Combine(float firstPassScore, bool secondPassMatches, float secondPassScore)
+        {
+            float score = firstPassScore;
+            if (secondPassMatches)
+            {
+                score -= 2 * secondPassScore;
+            }
+
+            return score;
+        }
+    }
+
+    public virtual void TestExplain()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig());
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        doc.Add(NewStringField("id", "0", Field.Store.YES));
+        doc.Add(NewTextField("field", "wizard the the the the the oz", Field.Store.NO));
+        w.AddDocument(doc);
+        doc = new Org.Apache.Lucene.Document.Document();
+        doc.Add(NewStringField("id", "1", Field.Store.YES));
+        // 1 extra token, but wizard and oz are close;
+        doc.Add(NewTextField("field", "wizard oz the the the the the the", Field.Store.NO));
+        w.AddDocument(doc);
+        IndexReader r = w.GetReader();
+        w.Dispose();
+        // Do ordinary BooleanQuery:
+        BooleanQuery.Builder bq = new BooleanQuery.Builder();
+        bq.Add(new TermQuery(new Term("field", "wizard")), Occur.SHOULD);
+        bq.Add(new TermQuery(new Term("field", "oz")), Occur.SHOULD);
+        IndexSearcher searcher = GetSearcher(r);
+        TopDocs hits = searcher.Search(bq.Build(), 10);
+        AssertEquals(2, hits.totalHits.value);
+        AssertEquals("0", searcher.StoredFields().Document(hits.scoreDocs[0].doc)["id"]);
+        AssertEquals("1", searcher.StoredFields().Document(hits.scoreDocs[1].doc)["id"]);
+        // Now, resort using PhraseQuery:
+        PhraseQuery pq = new PhraseQuery("field", "wizard", "oz");
+        Rescorer rescorer = new AnonymousQueryRescorer1(pq);
+        TopDocs hits2 = rescorer.Rescore(searcher, hits, 10);
+        // Resorting changed the order:
+        AssertEquals(2, hits2.totalHits.value);
+        AssertEquals("1", searcher.StoredFields().Document(hits2.scoreDocs[0].doc)["id"]);
+        AssertEquals("0", searcher.StoredFields().Document(hits2.scoreDocs[1].doc)["id"]);
+        int docID = hits2.scoreDocs[0].doc;
+        Explanation explain = rescorer.Explain(searcher, searcher.Explain(bq.Build(), docID), docID);
+        string s = explain.ToString();
+        AssertTrue(s.Contains("TestQueryRescorer$"));
+        AssertTrue(s.Contains("combined first and second pass score"));
+        AssertTrue(s.Contains("first pass score"));
+        AssertTrue(s.Contains("= second pass score"));
+        AssertEquals(hits2.scoreDocs[0].score, explain.GetValue().DoubleValue(), 0F);
+        docID = hits2.scoreDocs[1].doc;
+        explain = rescorer.Explain(searcher, searcher.Explain(bq.Build(), docID), docID);
+        s = explain.ToString();
+        AssertTrue(s.Contains("TestQueryRescorer$"));
+        AssertTrue(s.Contains("combined first and second pass score"));
+        AssertTrue(s.Contains("first pass score"));
+        AssertTrue(s.Contains("no second pass score"));
+        AssertFalse(s.Contains("= second pass score"));
+        AssertEquals(hits2.scoreDocs[1].score, explain.GetValue().DoubleValue(), 0F);
+        r.Dispose();
+        dir.Dispose();
+    }
+
+    private sealed class AnonymousQueryRescorer1 : QueryRescorer
+    {
+        protected override float Combine(float firstPassScore, bool secondPassMatches, float secondPassScore)
+        {
+            float score = firstPassScore;
+            if (secondPassMatches)
+            {
+                score += 2 * secondPassScore;
+            }
+
+            return score;
+        }
+    }
+
+    public virtual void TestMissingSecondPassScore()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig());
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        doc.Add(NewStringField("id", "0", Field.Store.YES));
+        doc.Add(NewTextField("field", "wizard the the the the the oz", Field.Store.NO));
+        w.AddDocument(doc);
+        doc = new Org.Apache.Lucene.Document.Document();
+        doc.Add(NewStringField("id", "1", Field.Store.YES));
+        // 1 extra token, but wizard and oz are close;
+        doc.Add(NewTextField("field", "wizard oz the the the the the the", Field.Store.NO));
+        w.AddDocument(doc);
+        IndexReader r = w.GetReader();
+        w.Dispose();
+        // Do ordinary BooleanQuery:
+        BooleanQuery.Builder bq = new BooleanQuery.Builder();
+        bq.Add(new TermQuery(new Term("field", "wizard")), Occur.SHOULD);
+        bq.Add(new TermQuery(new Term("field", "oz")), Occur.SHOULD);
+        IndexSearcher searcher = GetSearcher(r);
+        TopDocs hits = searcher.Search(bq.Build(), 10);
+        AssertEquals(2, hits.totalHits.value);
+        AssertEquals("0", searcher.StoredFields().Document(hits.scoreDocs[0].doc)["id"]);
+        AssertEquals("1", searcher.StoredFields().Document(hits.scoreDocs[1].doc)["id"]);
+        // Now, resort using PhraseQuery, no slop:
+        PhraseQuery pq = new PhraseQuery("field", "wizard", "oz");
+        TopDocs hits2 = QueryRescorer.Rescore(searcher, hits, pq, 2, 10);
+        // Resorting changed the order:
+        AssertEquals(2, hits2.totalHits.value);
+        AssertEquals("1", searcher.StoredFields().Document(hits2.scoreDocs[0].doc)["id"]);
+        AssertEquals("0", searcher.StoredFields().Document(hits2.scoreDocs[1].doc)["id"]);
+        r.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestRandom()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        int numDocs = AtLeast(1000);
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig());
+        int[] idToNum = new int[numDocs];
+        int maxValue = TestUtil.NextInt(Random(), 10, 1000000);
+        for (int i = 0; i < numDocs; i++)
+        {
+            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            doc.Add(NewStringField("id", "" + i, Field.Store.YES));
+            int numTokens = TestUtil.NextInt(Random(), 1, 10);
+            StringBuilder b = new StringBuilder();
+            for (int j = 0; j < numTokens; j++)
+            {
+                b.Append("a ");
+            }
+
+            doc.Add(NewTextField("field", b.ToString(), Field.Store.NO));
+            idToNum[i] = Random().NextInt(maxValue);
+            doc.Add(new NumericDocValuesField("num", idToNum[i]));
+            w.AddDocument(doc);
+        }
+
+        IndexReader r = w.GetReader();
+        w.Dispose();
+        IndexSearcher s = NewSearcher(r);
+        int numHits = TestUtil.NextInt(Random(), 1, numDocs);
+        bool reverse = Random().NextBoolean();
+        // System.out.println("numHits=" + numHits + " reverse=" + reverse);
+        TopDocs hits = s.Search(new TermQuery(new Term("field", "a")), numHits);
+        TopDocs hits2 = new AnonymousQueryRescorer2(new FixedScoreQuery(idToNum, reverse)).Rescore(s, hits, numHits);
+        int[] expected = new int[numHits];
+        for (int i = 0; i < numHits; i++)
+        {
+            expected[i] = hits.scoreDocs[i].doc;
+        }
+
+        int reverseInt = reverse ? -1 : 1;
+        Arrays.Sort(expected, new AnonymousIComparer());
+        bool fail = false;
+        for (int i = 0; i < numHits; i++)
+        {
+            // idToNum[Integer.parseInt(r.storedFields().document(expected[i]).get("id"))]);
+            if (expected[i].IntValue() != hits2.scoreDocs[i].doc)
+            {
+                // System.out.println("  diff!");
+                fail = true;
+            }
+        }
+
+        AssertFalse(fail);
+        r.Dispose();
+        dir.Dispose();
+    }
+
+    private sealed class AnonymousQueryRescorer2 : QueryRescorer
+    {
+        protected override float Combine(float firstPassScore, bool secondPassMatches, float secondPassScore)
+        {
+            return secondPassScore;
+        }
+    }
+
+    private sealed class AnonymousIComparer : IComparer<int>
+    {
+        public int Compare(int a, int b)
+        {
+            try
+            {
+                int av = idToNum[int.Parse(r.StoredFields().Document(a)["id"])];
+                int bv = idToNum[int.Parse(r.StoredFields().Document(b)["id"])];
+                if (av < bv)
+                {
+                    return -reverseInt;
+                }
+                else if (bv < av)
+                {
+                    return reverseInt;
+                }
+                else
+                {
+                    // Tie break by docID, ascending
+                    return a - b;
+                }
+            }
+            catch (System.IO.IOException ioe)
+            {
+                throw new Exception(ioe);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Just assigns score == idToNum[doc("id")] for each doc.
+    /// </summary>
+    private class FixedScoreQuery : Query
+    {
+        private readonly int[] idToNum;
+        private readonly bool reverse;
+        public FixedScoreQuery(int[] idToNum, bool reverse)
+        {
+            this.idToNum = idToNum;
+            this.reverse = reverse;
+        }
+
+        public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
+        {
+            return new AnonymousWeight(this);
+        }
+
+        private sealed class AnonymousDocIdSetIterator : DocIdSetIterator
+        {
+            public override int DocID()
+            {
+                return docID;
+            }
+
+            public override long Cost()
+            {
+                return 1;
+            }
+
+            public override int NextDoc()
+            {
+                docID++;
+                if (docID >= context.Reader().MaxDoc())
+                {
+                    return NO_MORE_DOCS;
+                }
+
+                return docID;
+            }
+
+            public override int Advance(int target)
+            {
+                docID = target;
+                return docID;
+            }
+        }
+
+        private sealed class AnonymousScorer : Scorer
+        {
+            internal int docID = -1;
+            public override int DocID()
+            {
+                return docID;
+            }
+
+            public override DocIdSetIterator GetEnumerator()
+            {
+                return new AnonymousDocIdSetIterator();
+            }
+
+            public override float Score()
+            {
+                int num = this.pclass.idToNum[int.Parse(context.Reader().StoredFields().Document(docID)["id"])];
+                if (this.pclass.reverse)
+                {
+                    // System.out.println("score doc=" + docID + " num=" + num);
+                    return num;
+                }
+                else
+                {
+                    // System.out.println("score doc=" + docID + " num=" + -num);
+                    return 1F / (1 + num);
+                }
+            }
+
+            public override float GetMaxScore(int upTo)
+            {
+                return Float.POSITIVE_INFINITY;
+            }
+
+            private readonly AnonymousWeight pclass;
+            private readonly LeafReaderContext context;
+            public AnonymousScorer(AnonymousWeight pclass, LeafReaderContext context)
+            {
+                this.pclass = pclass;
+                this.context = context;
+            }
+        }
+
+        private sealed class AnonymousWeight : Weight
+        {
+            public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+            {
+                var scorer = new AnonymousScorer(this, context);
+                return new DefaultScorerSupplier(scorer);
+            }
+
+            public override bool IsCacheable(LeafReaderContext ctx)
+            {
+                return false;
+            }
+
+            public override Explanation Explain(LeafReaderContext context, int doc)
+            {
+                return null;
+            }
+        }
+
+        public override void Visit(QueryVisitor visitor)
+        {
+        }
+
+        public override string ToString(string field)
+        {
+            return "FixedScoreQuery " + idToNum.Length + " ids; reverse=" + reverse;
+        }
+
+        public override bool Equals(object other)
+        {
+            return SameClassAs(other) && EqualsTo(GetType().Cast(other));
+        }
+
+        private bool EqualsTo(FixedScoreQuery other)
+        {
+            return reverse == other.reverse && Arrays.Equals(idToNum, other.idToNum);
+        }
+
+        public override int GetHashCode()
+        {
+            int hash = ClassHash();
+            hash = 31 * hash + (reverse ? 0 : 1);
+            hash = 31 * hash + Arrays.GetHashCode(idToNum);
+            return hash;
+        }
+
+        public virtual Query Clone()
+        {
+            return new FixedScoreQuery(idToNum, reverse);
+        }
+    }
+}

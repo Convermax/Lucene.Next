@@ -1,0 +1,516 @@
+using Org.Apache.Lucene.Store;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Util;
+public sealed class PagedBytes : Accountable
+{
+    private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(PagedBytes));
+    private byte[][] blocks = new byte[16][];
+    private int numBlocks;
+    // TODO: these are unused?
+    private readonly int blockSize;
+    private readonly int blockBits;
+    private readonly int blockMask;
+    private bool didSkipBytes;
+    private bool frozen;
+    private int upto;
+    private byte[] currentBlock;
+    private readonly long bytesUsedPerBlock;
+    private static readonly byte[] EMPTY_BYTES = new byte[0];
+    /// <summary>
+    /// Provides methods to read BytesRefs from a frozen PagedBytes.
+    /// </summary>
+    /// <remarks>@see#freeze</remarks>
+    public sealed class Reader : Accountable
+    {
+        private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(System.IO.TextReader));
+        private readonly byte[][] blocks;
+        private readonly int blockBits;
+        private readonly int blockMask;
+        private readonly int blockSize;
+        private readonly long bytesUsedPerBlock;
+        private Reader(PagedBytes pagedBytes)
+        {
+            blocks = ArrayUtil.CopyOfSubArray(pagedBytes.blocks, 0, pagedBytes.numBlocks);
+            blockBits = pagedBytes.blockBits;
+            blockMask = pagedBytes.blockMask;
+            blockSize = pagedBytes.blockSize;
+            bytesUsedPerBlock = pagedBytes.bytesUsedPerBlock;
+        }
+
+        /// <summary>
+        /// Gets a slice out of {@link PagedBytes} starting at <i>start</i> with a given length. Iff the
+        /// slice spans across a block border this method will allocate sufficient resources and copy the
+        /// paged data.
+        /// 
+        /// <p>Slices spanning more than two blocks are not supported.
+        /// </summary>
+        /// <remarks>@lucene.internal</remarks>
+        public void FillSlice(BytesRef b, long start, int length)
+        {
+            b.length = length;
+            if (length == 0)
+            {
+                return;
+            }
+
+            int index = (int)((start >> blockBits));
+            int offset = (int)((start & blockMask));
+            if (blockSize - offset >= length)
+            {
+                // Within block
+                b.bytes = blocks[index];
+                b.offset = offset;
+            }
+            else
+            {
+                // Split
+                b.bytes = new byte[length];
+                b.offset = 0;
+                Array.Copy(blocks[index], offset, b.bytes, 0, blockSize - offset);
+                Array.Copy(blocks[1 + index], 0, b.bytes, blockSize - offset, length - (blockSize - offset));
+            }
+        }
+
+        /// <summary>
+        /// Get the byte at the given offset.
+        /// </summary>
+        /// <remarks>@lucene.internal</remarks>
+        public byte GetByte(long o)
+        {
+            int index = (int)((o >> blockBits));
+            int offset = (int)((o & blockMask));
+            return blocks[index][offset];
+        }
+
+        // TODO: this really needs to be refactored into fieldcacheimpl
+        public void Fill(BytesRef b, long start)
+        {
+            int index = (int)((start >> blockBits));
+            int offset = (int)((start & blockMask));
+            byte[] block = b.bytes = blocks[index];
+            if ((block[offset] & 128) == 0)
+            {
+                b.length = block[offset];
+                b.offset = offset + 1;
+            }
+            else
+            {
+                b.length = ((short)(BitUtil.VH_BE_SHORT.Get(block, offset))) & 0x7FFF;
+                b.offset = offset + 2;
+            }
+        }
+
+        public long RamBytesUsed()
+        {
+            long size = BASE_RAM_BYTES_USED + RamUsageEstimator.ShallowSizeOf(blocks);
+            if (blocks.Length > 0)
+            {
+                size += (blocks.Length - 1) * bytesUsedPerBlock;
+                size += RamUsageEstimator.SizeOf(blocks[blocks.Length - 1]);
+            }
+
+            return size;
+        }
+
+        public override string ToString()
+        {
+            return "PagedBytes(blocksize=" + blockSize + ")";
+        }
+    }
+
+    /// <summary>
+    /// 1&lt; &lt;blockBits must be bigger than biggest single BytesRef slice that will be pulled
+    /// </summary>
+    public PagedBytes(int blockBits)
+    {
+        this.blockSize = 1 << blockBits;
+        this.blockBits = blockBits;
+        blockMask = blockSize - 1;
+        upto = blockSize;
+        bytesUsedPerBlock = RamUsageEstimator.AlignObjectSize(blockSize + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER);
+        numBlocks = 0;
+    }
+
+    private void AddBlock(byte[] block)
+    {
+        blocks = ArrayUtil.Grow(blocks, numBlocks + 1);
+        blocks[numBlocks++] = block;
+    }
+
+    /// <summary>
+    /// Read this many bytes from in
+    /// </summary>
+    public void Copy(IndexInput @in, long byteCount)
+    {
+        while (byteCount > 0)
+        {
+            int left = blockSize - upto;
+            if (left == 0)
+            {
+                if (currentBlock != null)
+                {
+                    AddBlock(currentBlock);
+                }
+
+                currentBlock = new byte[blockSize];
+                upto = 0;
+                left = blockSize;
+            }
+
+            if (left < byteCount)
+            {
+                @in.ReadBytes(currentBlock, upto, left, false);
+                upto = blockSize;
+                byteCount -= left;
+            }
+            else
+            {
+                @in.ReadBytes(currentBlock, upto, (int)(byteCount), false);
+                upto += byteCount;
+                break;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Copy BytesRef in, setting BytesRef out to the result. Do not use this if you will use
+    /// freeze(true). This only supports bytes.length &lt;= blockSize
+    /// </summary>
+    public void Copy(BytesRef bytes, BytesRef @out)
+    {
+        int left = blockSize - upto;
+        if (bytes.length > left || currentBlock == null)
+        {
+            if (currentBlock != null)
+            {
+                AddBlock(currentBlock);
+                didSkipBytes = true;
+            }
+
+            currentBlock = new byte[blockSize];
+            upto = 0;
+            left = blockSize;
+        }
+
+        @out.bytes = currentBlock;
+        @out.offset = upto;
+        @out.length = bytes.length;
+        Array.Copy(bytes.bytes, bytes.offset, currentBlock, upto, bytes.length);
+        upto += bytes.length;
+    }
+
+    /// <summary>
+    /// Commits final byte[], trimming it if necessary and if trim=true
+    /// </summary>
+    public System.IO.TextReader Freeze(bool trim)
+    {
+        if (frozen)
+        {
+            throw new InvalidOperationException("already frozen");
+        }
+
+        if (didSkipBytes)
+        {
+            throw new InvalidOperationException("cannot freeze when copy(BytesRef, BytesRef) was used");
+        }
+
+        if (trim && upto < blockSize)
+        {
+            byte[] newBlock = new byte[upto];
+            Array.Copy(currentBlock, 0, newBlock, 0, upto);
+            currentBlock = newBlock;
+        }
+
+        if (currentBlock == null)
+        {
+            currentBlock = EMPTY_BYTES;
+        }
+
+        AddBlock(currentBlock);
+        frozen = true;
+        currentBlock = null;
+        return new PagedBytes.Reader(this);
+    }
+
+    public long GetPointer()
+    {
+        if (currentBlock == null)
+        {
+            return 0;
+        }
+        else
+        {
+            return (numBlocks * ((long)(blockSize))) + upto;
+        }
+    }
+
+    public long RamBytesUsed()
+    {
+        long size = BASE_RAM_BYTES_USED + RamUsageEstimator.ShallowSizeOf(blocks);
+        if (numBlocks > 0)
+        {
+            size += (numBlocks - 1) * bytesUsedPerBlock;
+            size += RamUsageEstimator.SizeOf(blocks[numBlocks - 1]);
+        }
+
+        if (currentBlock != null)
+        {
+            size += RamUsageEstimator.SizeOf(currentBlock);
+        }
+
+        return size;
+    }
+
+    // TODO: this really needs to be refactored into fieldcacheimpl!
+    public long CopyUsingLengthPrefix(BytesRef bytes)
+    {
+        if (bytes.length >= 32768)
+        {
+            throw new ArgumentException("max length is 32767 (got " + bytes.length + ")");
+        }
+
+        if (upto + bytes.length + 2 > blockSize)
+        {
+            if (bytes.length + 2 > blockSize)
+            {
+                throw new ArgumentException("block size " + blockSize + " is too small to store length " + bytes.length + " bytes");
+            }
+
+            if (currentBlock != null)
+            {
+                AddBlock(currentBlock);
+            }
+
+            currentBlock = new byte[blockSize];
+            upto = 0;
+        }
+
+        long pointer = GetPointer();
+        if (bytes.length < 128)
+        {
+            currentBlock[upto++] = (byte)(bytes.length);
+        }
+        else
+        {
+            BitUtil.VH_BE_SHORT.Set(currentBlock, upto, (short)((bytes.length | 0x8000)));
+            upto += 2;
+        }
+
+        Array.Copy(bytes.bytes, bytes.offset, currentBlock, upto, bytes.length);
+        upto += bytes.length;
+        return pointer;
+    }
+
+    /// <summary>
+    /// Input that transparently iterates over pages
+    /// </summary>
+    /// <remarks>@lucene.internal</remarks>
+    public sealed class PagedBytesDataInput : Org.Apache.Lucene.Store.DataInput
+    {
+        private int currentBlockIndex;
+        private int currentBlockUpto;
+        private byte[] currentBlock;
+        internal PagedBytesDataInput()
+        {
+            currentBlock = this.pclass.blocks[0];
+        }
+
+        public override PagedBytesDataInput Clone()
+        {
+            PagedBytesDataInput clone = this.pclass.GetDataInput();
+            clone.SetPosition(GetPosition());
+            return clone;
+        }
+
+        /// <summary>
+        /// Returns the current byte position.
+        /// </summary>
+        public long GetPosition()
+        {
+            return (long)(currentBlockIndex) * this.pclass.blockSize + currentBlockUpto;
+        }
+
+        /// <summary>
+        /// Seek to a position previously obtained from {@link #getPosition}.
+        /// </summary>
+        public void SetPosition(long pos)
+        {
+            currentBlockIndex = (int)((pos >> this.pclass.blockBits));
+            currentBlock = this.pclass.blocks[currentBlockIndex];
+            currentBlockUpto = (int)((pos & this.pclass.blockMask));
+        }
+
+        public override byte ReadByte()
+        {
+            if (currentBlockUpto == this.pclass.blockSize)
+            {
+                NextBlock();
+            }
+
+            return currentBlock[currentBlockUpto++];
+        }
+
+        public override void ReadBytes(byte[] b, int offset, int len)
+        {
+            int offsetEnd = offset + len;
+            while (true)
+            {
+                int blockLeft = this.pclass.blockSize - currentBlockUpto;
+                int left = offsetEnd - offset;
+                if (blockLeft < left)
+                {
+                    Array.Copy(currentBlock, currentBlockUpto, b, offset, blockLeft);
+                    NextBlock();
+                    offset += blockLeft;
+                }
+                else
+                {
+                    // Last block
+                    Array.Copy(currentBlock, currentBlockUpto, b, offset, left);
+                    currentBlockUpto += left;
+                    break;
+                }
+            }
+        }
+
+        public override void SkipBytes(long numBytes)
+        {
+            if (numBytes < 0)
+            {
+                throw new ArgumentException("numBytes must be >= 0, got " + numBytes);
+            }
+
+            long skipTo = GetPosition() + numBytes;
+            SetPosition(skipTo);
+        }
+
+        private void NextBlock()
+        {
+            currentBlockIndex++;
+            currentBlockUpto = 0;
+            currentBlock = this.pclass.blocks[currentBlockIndex];
+        }
+
+        private readonly PagedBytes pclass;
+    }
+
+    /// <summary>
+    /// Output that transparently spills to new pages as necessary
+    /// </summary>
+    /// <remarks>@lucene.internal</remarks>
+    public sealed class PagedBytesDataOutput : Org.Apache.Lucene.Store.DataOutput
+    {
+        public override void WriteByte(byte b)
+        {
+            if (this.pclass.upto == this.pclass.blockSize)
+            {
+                if (this.pclass.currentBlock != null)
+                {
+                    this.pclass.AddBlock(this.pclass.currentBlock);
+                }
+
+                this.pclass.currentBlock = new byte[this.pclass.blockSize];
+                this.pclass.upto = 0;
+            }
+
+            this.pclass.currentBlock[this.pclass.upto++] = b;
+        }
+
+        public override void WriteBytes(byte[] b, int offset, int length)
+        {
+            if (length == 0)
+            {
+                return;
+            }
+
+            if (this.pclass.upto == this.pclass.blockSize)
+            {
+                if (this.pclass.currentBlock != null)
+                {
+                    this.pclass.AddBlock(this.pclass.currentBlock);
+                }
+
+                this.pclass.currentBlock = new byte[this.pclass.blockSize];
+                this.pclass.upto = 0;
+            }
+
+            int offsetEnd = offset + length;
+            while (true)
+            {
+                int left = offsetEnd - offset;
+                int blockLeft = this.pclass.blockSize - this.pclass.upto;
+                if (blockLeft < left)
+                {
+                    Array.Copy(b, offset, this.pclass.currentBlock, this.pclass.upto, blockLeft);
+                    this.pclass.AddBlock(this.pclass.currentBlock);
+                    this.pclass.currentBlock = new byte[this.pclass.blockSize];
+                    this.pclass.upto = 0;
+                    offset += blockLeft;
+                }
+                else
+                {
+                    // Last block
+                    Array.Copy(b, offset, this.pclass.currentBlock, this.pclass.upto, left);
+                    this.pclass.upto += left;
+                    break;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Return the current byte position.
+        /// </summary>
+        public long GetPosition()
+        {
+            return this.pclass.GetPointer();
+        }
+
+        private readonly PagedBytes pclass;
+    }
+
+    /// <summary>
+    /// Returns a DataInput to read values from this PagedBytes instance.
+    /// </summary>
+    public PagedBytesDataInput GetDataInput()
+    {
+        if (!frozen)
+        {
+            throw new InvalidOperationException("must call freeze() before getDataInput");
+        }
+
+        return new PagedBytesDataInput();
+    }
+
+    /// <summary>
+    /// Returns a DataOutput that you may use to write into this PagedBytes instance. If you do this,
+    /// you should not call the other writing methods (eg, copy); results are undefined.
+    /// </summary>
+    public PagedBytesDataOutput GetDataOutput()
+    {
+        if (frozen)
+        {
+            throw new InvalidOperationException("cannot get DataOutput after freeze()");
+        }
+
+        return new PagedBytesDataOutput();
+    }
+}

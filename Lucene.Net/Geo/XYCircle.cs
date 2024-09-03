@@ -1,0 +1,113 @@
+using static Org.Apache.Lucene.Geo.XYEncodingUtils;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Geo;
+public sealed class XYCircle : XYGeometry
+{
+    /// <summary>
+    /// Center x
+    /// </summary>
+    private readonly float x;
+    /// <summary>
+    /// Center y
+    /// </summary>
+    private readonly float y;
+    /// <summary>
+    /// radius
+    /// </summary>
+    private readonly float radius;
+    /// <summary>
+    /// Creates a new circle from the supplied x/y center and radius.
+    /// </summary>
+    public XYCircle(float x, float y, float radius)
+    {
+        if (radius <= 0)
+        {
+            throw new ArgumentException("radius must be bigger than 0, got " + radius);
+        }
+
+        if (Float.IsFinite(radius) == false)
+        {
+            throw new ArgumentException("radius must be finite, got " + radius);
+        }
+
+        this.x = CheckVal(x);
+        this.y = CheckVal(y);
+        this.radius = radius;
+    }
+
+    /// <summary>
+    /// Returns the center's x
+    /// </summary>
+    public float GetX()
+    {
+        return x;
+    }
+
+    /// <summary>
+    /// Returns the center's y
+    /// </summary>
+    public float GetY()
+    {
+        return y;
+    }
+
+    /// <summary>
+    /// Returns the radius
+    /// </summary>
+    public float GetRadius()
+    {
+        return radius;
+    }
+
+    protected override Component2D ToComponent2D()
+    {
+        return Circle2D.Create(this);
+    }
+
+    public override bool Equals(object o)
+    {
+        if (this == o)
+            return true;
+        if (!(o is XYCircle))
+            return false;
+        XYCircle circle = (XYCircle)(o);
+        return Float.Compare(x, circle.x) == 0 && Float.Compare(y, circle.y) == 0 && Float.Compare(radius, circle.radius) == 0;
+    }
+
+    public override int GetHashCode()
+    {
+        int result = Float.GetHashCode(x);
+        result = 31 * result + Float.GetHashCode(y);
+        result = 31 * result + Float.GetHashCode(radius);
+        return result;
+    }
+
+    public override string ToString()
+    {
+        StringBuilder sb = new StringBuilder();
+        sb.Append("XYCircle(");
+        sb.Append("[" + x + "," + y + "]");
+        sb.Append(" radius = " + radius);
+        sb.Append(')');
+        return sb.ToString();
+    }
+}

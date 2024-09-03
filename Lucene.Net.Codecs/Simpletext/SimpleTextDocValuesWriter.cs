@@ -1,0 +1,593 @@
+using Org.Apache.Lucene.Codecs;
+using Org.Apache.Lucene.Index;
+using Org.Apache.Lucene.Search;
+using Org.Apache.Lucene.Store;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Codecs.Simpletext;
+internal class SimpleTextDocValuesWriter : DocValuesConsumer
+{
+    internal static readonly BytesRef END = new BytesRef("END");
+    internal static readonly BytesRef FIELD = new BytesRef("field ");
+    internal static readonly BytesRef TYPE = new BytesRef("  type ");
+    internal static readonly BytesRef DOCCOUNT = new BytesRef("  doccount ");
+    // for deltas
+    internal static readonly BytesRef ORIGIN = new BytesRef("  origin ");
+    internal static readonly BytesRef MINVALUE = new BytesRef("  minalue ");
+    internal static readonly BytesRef MAXVALUE = new BytesRef("  maxvalue ");
+    internal static readonly BytesRef PATTERN = new BytesRef("  pattern ");
+    // used for bytes
+    internal static readonly BytesRef LENGTH = new BytesRef("length ");
+    internal static readonly BytesRef MAXLENGTH = new BytesRef("  maxlength ");
+    // used for sorted bytes
+    internal static readonly BytesRef NUMVALUES = new BytesRef("  numvalues ");
+    internal static readonly BytesRef ORDPATTERN = new BytesRef("  ordpattern ");
+    internal Org.Apache.Lucene.Store.IndexOutput data;
+    internal readonly BytesRefBuilder scratch = new BytesRefBuilder();
+    internal readonly int numDocs;
+    // for asserting
+    private readonly HashSet<string> fieldsSeen = new HashSet();
+    public SimpleTextDocValuesWriter(SegmentWriteState state, string ext)
+    {
+        // state.segmentSuffix, ext) + " " + state.segmentInfo.maxDoc() + " docs");
+        data = state.directory.CreateOutput(IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, ext), state.context);
+        numDocs = state.segmentInfo.MaxDoc();
+    }
+
+    // for asserting
+    private bool FieldSeen(string field)
+    {
+        fieldsSeen.Add(field);
+        return true;
+    }
+
+    public override void AddNumericField(FieldInfo field, DocValuesProducer valuesProducer)
+    {
+        WriteFieldEntry(field, DocValuesType.NUMERIC);
+        // first pass to find min/max
+        long minValue = long.MaxValue;
+        long maxValue = long.MinValue;
+        NumericDocValues values = valuesProducer.GetNumeric(field);
+        int numValues = 0;
+        for (int doc = values.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = values.NextDoc())
+        {
+            long v = values.LongValue();
+            minValue = Math.Min(minValue, v);
+            maxValue = Math.Max(maxValue, v);
+            numValues++;
+        }
+
+        // write absolute min and max for skipper
+        SimpleTextUtil.Write(data, MINVALUE);
+        SimpleTextUtil.Write(data, Convert.ToString(minValue), scratch);
+        SimpleTextUtil.WriteNewline(data);
+        SimpleTextUtil.Write(data, MAXVALUE);
+        SimpleTextUtil.Write(data, Convert.ToString(maxValue), scratch);
+        SimpleTextUtil.WriteNewline(data);
+        SimpleTextUtil.Write(data, DOCCOUNT);
+        SimpleTextUtil.Write(data, Convert.ToString(numValues), scratch);
+        SimpleTextUtil.WriteNewline(data);
+        if (numValues != numDocs)
+        {
+            minValue = Math.Min(minValue, 0);
+            maxValue = Math.Max(maxValue, 0);
+        }
+
+        // write our minimum value to the .dat, all entries are deltas from that
+        SimpleTextUtil.Write(data, ORIGIN);
+        SimpleTextUtil.Write(data, Convert.ToString(minValue), scratch);
+        SimpleTextUtil.WriteNewline(data);
+        // format
+        BigInteger maxBig = BigInteger.ValueOf(maxValue);
+        BigInteger minBig = BigInteger.ValueOf(minValue);
+        BigInteger diffBig = maxBig.Subtract(minBig);
+        int maxBytesPerValue = diffBig.ToString().Length();
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < maxBytesPerValue; i++)
+        {
+            sb.Append('0');
+        }
+
+        // write our pattern to the .dat
+        SimpleTextUtil.Write(data, PATTERN);
+        SimpleTextUtil.Write(data, sb.ToString(), scratch);
+        SimpleTextUtil.WriteNewline(data);
+        string patternString = sb.ToString();
+        DecimalFormat encoder = new DecimalFormat(patternString, new DecimalFormatSymbols(Locale.ROOT));
+        int numDocsWritten = 0;
+        // second pass to write the values
+        values = valuesProducer.GetNumeric(field);
+        for (int i = 0; i < numDocs; ++i)
+        {
+            if (values.DocID() < i)
+            {
+                values.NextDoc();
+            }
+
+            long value = values.DocID() != i ? 0 : values.LongValue();
+            Number delta = BigInteger.ValueOf(value).Subtract(BigInteger.ValueOf(minValue));
+            string s = encoder.Format(delta);
+            SimpleTextUtil.Write(data, s, scratch);
+            SimpleTextUtil.WriteNewline(data);
+            if (values.DocID() != i)
+            {
+                SimpleTextUtil.Write(data, "F", scratch);
+            }
+            else
+            {
+                SimpleTextUtil.Write(data, "T", scratch);
+            }
+
+            SimpleTextUtil.WriteNewline(data);
+            numDocsWritten++;
+        }
+    }
+
+    public override void AddBinaryField(FieldInfo field, DocValuesProducer valuesProducer)
+    {
+        WriteFieldEntry(field, DocValuesType.BINARY);
+        DoAddBinaryField(field, valuesProducer);
+    }
+
+    private void DoAddBinaryField(FieldInfo field, DocValuesProducer valuesProducer)
+    {
+        int maxLength = 0;
+        BinaryDocValues values = valuesProducer.GetBinary(field);
+        int docCount = 0;
+        for (int doc = values.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = values.NextDoc())
+        {
+            ++docCount;
+            maxLength = Math.Max(maxLength, values.BinaryValue().ToString().Length());
+        }
+
+        SimpleTextUtil.Write(data, DOCCOUNT);
+        SimpleTextUtil.Write(data, Convert.ToString(docCount), scratch);
+        SimpleTextUtil.WriteNewline(data);
+        // write maxLength
+        SimpleTextUtil.Write(data, MAXLENGTH);
+        SimpleTextUtil.Write(data, Convert.ToString(maxLength), scratch);
+        SimpleTextUtil.WriteNewline(data);
+        int maxBytesLength = Convert.ToString(maxLength).Length();
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < maxBytesLength; i++)
+        {
+            sb.Append('0');
+        }
+
+        // write our pattern for encoding lengths
+        SimpleTextUtil.Write(data, PATTERN);
+        SimpleTextUtil.Write(data, sb.ToString(), scratch);
+        SimpleTextUtil.WriteNewline(data);
+        DecimalFormat encoder = new DecimalFormat(sb.ToString(), new DecimalFormatSymbols(Locale.ROOT));
+        values = valuesProducer.GetBinary(field);
+        int numDocsWritten = 0;
+        for (int i = 0; i < numDocs; ++i)
+        {
+            if (values.DocID() < i)
+            {
+                values.NextDoc();
+            }
+
+            string stringVal = values.DocID() == i ? values.BinaryValue().ToString() : null;
+            // write length
+            int length = stringVal == null ? 0 : stringVal.Length();
+            SimpleTextUtil.Write(data, LENGTH);
+            SimpleTextUtil.Write(data, encoder.Format(length), scratch);
+            SimpleTextUtil.WriteNewline(data);
+            // write bytes as hex array
+            if (stringVal != null)
+            {
+                SimpleTextUtil.Write(data, stringVal, scratch);
+            }
+
+            // pad to fit
+            for (int j = length; j < maxLength; j++)
+            {
+                data.WriteByte((byte)(' '));
+            }
+
+            SimpleTextUtil.WriteNewline(data);
+            if (stringVal == null)
+            {
+                SimpleTextUtil.Write(data, "F", scratch);
+            }
+            else
+            {
+                SimpleTextUtil.Write(data, "T", scratch);
+            }
+
+            SimpleTextUtil.WriteNewline(data);
+            numDocsWritten++;
+        }
+    }
+
+    public override void AddSortedField(FieldInfo field, DocValuesProducer valuesProducer)
+    {
+        WriteFieldEntry(field, DocValuesType.SORTED);
+        int docCount = 0;
+        SortedDocValues values = valuesProducer.GetSorted(field);
+        for (int doc = values.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = values.NextDoc())
+        {
+            ++docCount;
+        }
+
+        SimpleTextUtil.Write(data, DOCCOUNT);
+        SimpleTextUtil.Write(data, Convert.ToString(docCount), scratch);
+        SimpleTextUtil.WriteNewline(data);
+        int valueCount = 0;
+        int maxLength = -1;
+        Org.Apache.Lucene.Index.TermsEnum terms = valuesProducer.GetSorted(field).TermsEnum();
+        for (BytesRef value = terms.Next(); value != null; value = terms.Next())
+        {
+            maxLength = Math.Max(maxLength, value.length);
+            valueCount++;
+        }
+
+        // write numValues
+        SimpleTextUtil.Write(data, NUMVALUES);
+        SimpleTextUtil.Write(data, Convert.ToString(valueCount), scratch);
+        SimpleTextUtil.WriteNewline(data);
+        // write maxLength
+        SimpleTextUtil.Write(data, MAXLENGTH);
+        SimpleTextUtil.Write(data, Convert.ToString(maxLength), scratch);
+        SimpleTextUtil.WriteNewline(data);
+        int maxBytesLength = Convert.ToString(maxLength).Length();
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < maxBytesLength; i++)
+        {
+            sb.Append('0');
+        }
+
+        // write our pattern for encoding lengths
+        SimpleTextUtil.Write(data, PATTERN);
+        SimpleTextUtil.Write(data, sb.ToString(), scratch);
+        SimpleTextUtil.WriteNewline(data);
+        DecimalFormat encoder = new DecimalFormat(sb.ToString(), new DecimalFormatSymbols(Locale.ROOT));
+        int maxOrdBytes = Convert.ToString(valueCount + 1).Length();
+        sb.SetLength(0);
+        for (int i = 0; i < maxOrdBytes; i++)
+        {
+            sb.Append('0');
+        }
+
+        // write our pattern for ords
+        SimpleTextUtil.Write(data, ORDPATTERN);
+        SimpleTextUtil.Write(data, sb.ToString(), scratch);
+        SimpleTextUtil.WriteNewline(data);
+        DecimalFormat ordEncoder = new DecimalFormat(sb.ToString(), new DecimalFormatSymbols(Locale.ROOT));
+        // for asserts:
+        int valuesSeen = 0;
+        terms = valuesProducer.GetSorted(field).TermsEnum();
+        for (BytesRef value = terms.Next(); value != null; value = terms.Next())
+        {
+            // write length
+            SimpleTextUtil.Write(data, LENGTH);
+            SimpleTextUtil.Write(data, encoder.Format(value.length), scratch);
+            SimpleTextUtil.WriteNewline(data);
+            // because it escapes:
+            data.WriteBytes(value.bytes, value.offset, value.length);
+            // pad to fit
+            for (int i = value.length; i < maxLength; i++)
+            {
+                data.WriteByte((byte)(' '));
+            }
+
+            SimpleTextUtil.WriteNewline(data);
+            valuesSeen++;
+        }
+
+        values = valuesProducer.GetSorted(field);
+        for (int i = 0; i < numDocs; ++i)
+        {
+            if (values.DocID() < i)
+            {
+                values.NextDoc();
+            }
+
+            int ord = -1;
+            if (values.DocID() == i)
+            {
+                ord = values.OrdValue();
+            }
+
+            SimpleTextUtil.Write(data, ordEncoder.Format(ord + 1), scratch);
+            SimpleTextUtil.WriteNewline(data);
+        }
+    }
+
+    public override void AddSortedNumericField(FieldInfo field, DocValuesProducer valuesProducer)
+    {
+        WriteFieldEntry(field, DocValuesType.SORTED_NUMERIC);
+        long minValue = long.MaxValue;
+        long maxValue = long.MinValue;
+        SortedNumericDocValues values = valuesProducer.GetSortedNumeric(field);
+        for (int doc = values.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = values.NextDoc())
+        {
+            for (int i = 0; i < values.DocValueCount(); ++i)
+            {
+                long v = values.NextValue();
+                minValue = Math.Min(minValue, v);
+                maxValue = Math.Max(maxValue, v);
+            }
+        }
+
+        // write absolute min and max for skipper
+        SimpleTextUtil.Write(data, MINVALUE);
+        SimpleTextUtil.Write(data, Convert.ToString(minValue), scratch);
+        SimpleTextUtil.WriteNewline(data);
+        SimpleTextUtil.Write(data, MAXVALUE);
+        SimpleTextUtil.Write(data, Convert.ToString(maxValue), scratch);
+        SimpleTextUtil.WriteNewline(data);
+        DoAddBinaryField(field, new AnonymousEmptyDocValuesProducer());
+    }
+
+    private sealed class AnonymousBinaryDocValues : BinaryDocValues
+    {
+        public override int NextDoc()
+        {
+            int doc = values.NextDoc();
+            SetCurrentDoc();
+            return doc;
+        }
+
+        public override int DocID()
+        {
+            return values.DocID();
+        }
+
+        public override long Cost()
+        {
+            return values.Cost();
+        }
+
+        public override int Advance(int target)
+        {
+            int doc = values.Advance(target);
+            SetCurrentDoc();
+            return doc;
+        }
+
+        public override bool AdvanceExact(int target)
+        {
+            if (values.AdvanceExact(target))
+            {
+                SetCurrentDoc();
+                return true;
+            }
+
+            return false;
+        }
+
+        internal readonly StringBuilder builder = new StringBuilder();
+        internal BytesRef binaryValue;
+        private void SetCurrentDoc()
+        {
+            if (DocID() == NO_MORE_DOCS)
+            {
+                return;
+            }
+
+            builder.SetLength(0);
+            for (int i = 0, count = values.DocValueCount(); i < count; ++i)
+            {
+                if (i > 0)
+                {
+                    builder.Append(',');
+                }
+
+                builder.Append(Convert.ToString(values.NextValue()));
+            }
+
+            binaryValue = new BytesRef(builder.ToString());
+        }
+
+        public override BytesRef BinaryValue()
+        {
+            return binaryValue;
+        }
+
+        private readonly SortedNumericDocValues values;
+        public AnonymousBinaryDocValues(SortedNumericDocValues values)
+        {
+            this.values = values;
+        }
+    }
+
+    private sealed class AnonymousEmptyDocValuesProducer : EmptyDocValuesProducer
+    {
+        public override BinaryDocValues GetBinary(FieldInfo field)
+        {
+            SortedNumericDocValues values = valuesProducer.GetSortedNumeric(field);
+            return new AnonymousBinaryDocValues(values);
+        }
+    }
+
+    public override void AddSortedSetField(FieldInfo field, DocValuesProducer valuesProducer)
+    {
+        WriteFieldEntry(field, DocValuesType.SORTED_SET);
+        int docCount = 0;
+        SortedSetDocValues values = valuesProducer.GetSortedSet(field);
+        for (int doc = values.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = values.NextDoc())
+        {
+            ++docCount;
+        }
+
+        SimpleTextUtil.Write(data, DOCCOUNT);
+        SimpleTextUtil.Write(data, Convert.ToString(docCount), scratch);
+        SimpleTextUtil.WriteNewline(data);
+        long valueCount = 0;
+        int maxLength = 0;
+        Org.Apache.Lucene.Index.TermsEnum terms = valuesProducer.GetSortedSet(field).TermsEnum();
+        for (BytesRef value = terms.Next(); value != null; value = terms.Next())
+        {
+            maxLength = Math.Max(maxLength, value.length);
+            valueCount++;
+        }
+
+        // write numValues
+        SimpleTextUtil.Write(data, NUMVALUES);
+        SimpleTextUtil.Write(data, Convert.ToString(valueCount), scratch);
+        SimpleTextUtil.WriteNewline(data);
+        // write maxLength
+        SimpleTextUtil.Write(data, MAXLENGTH);
+        SimpleTextUtil.Write(data, Convert.ToString(maxLength), scratch);
+        SimpleTextUtil.WriteNewline(data);
+        int maxBytesLength = Convert.ToString(maxLength).Length();
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < maxBytesLength; i++)
+        {
+            sb.Append('0');
+        }
+
+        // write our pattern for encoding lengths
+        SimpleTextUtil.Write(data, PATTERN);
+        SimpleTextUtil.Write(data, sb.ToString(), scratch);
+        SimpleTextUtil.WriteNewline(data);
+        DecimalFormat encoder = new DecimalFormat(sb.ToString(), new DecimalFormatSymbols(Locale.ROOT));
+        // length
+        int maxOrdListLength = 0;
+        StringBuilder sb2 = new StringBuilder();
+        values = valuesProducer.GetSortedSet(field);
+        for (int doc = values.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = values.NextDoc())
+        {
+            sb2.SetLength(0);
+            for (int i = 0; i < values.DocValueCount(); i++)
+            {
+                if (sb2.Length() > 0)
+                {
+                    sb2.Append(",");
+                }
+
+                sb2.Append(Convert.ToString(values.NextOrd()));
+            }
+
+            maxOrdListLength = Math.Max(maxOrdListLength, sb2.Length());
+        }
+
+        sb2.SetLength(0);
+        for (int i = 0; i < maxOrdListLength; i++)
+        {
+            sb2.Append('X');
+        }
+
+        // write our pattern for ord lists
+        SimpleTextUtil.Write(data, ORDPATTERN);
+        SimpleTextUtil.Write(data, sb2.ToString(), scratch);
+        SimpleTextUtil.WriteNewline(data);
+        // for asserts:
+        long valuesSeen = 0;
+        terms = valuesProducer.GetSortedSet(field).TermsEnum();
+        for (BytesRef value = terms.Next(); value != null; value = terms.Next())
+        {
+            // write length
+            SimpleTextUtil.Write(data, LENGTH);
+            SimpleTextUtil.Write(data, encoder.Format(value.length), scratch);
+            SimpleTextUtil.WriteNewline(data);
+            // because it escapes:
+            data.WriteBytes(value.bytes, value.offset, value.length);
+            // pad to fit
+            for (int i = value.length; i < maxLength; i++)
+            {
+                data.WriteByte((byte)(' '));
+            }
+
+            SimpleTextUtil.WriteNewline(data);
+            valuesSeen++;
+        }
+
+        values = valuesProducer.GetSortedSet(field);
+        // write the ords for each doc comma-separated
+        for (int i = 0; i < numDocs; ++i)
+        {
+            if (values.DocID() < i)
+            {
+                values.NextDoc();
+            }
+
+            sb2.SetLength(0);
+            if (values.DocID() == i)
+            {
+                for (int j = 0; j < values.DocValueCount(); j++)
+                {
+                    if (sb2.Length() > 0)
+                    {
+                        sb2.Append(",");
+                    }
+
+                    sb2.Append(Convert.ToString(values.NextOrd()));
+                }
+            }
+
+            // now pad to fit: these are numbers so spaces work well. reader calls trim()
+            int numPadding = maxOrdListLength - sb2.Length();
+            for (int j = 0; j < numPadding; j++)
+            {
+                sb2.Append(' ');
+            }
+
+            SimpleTextUtil.Write(data, sb2.ToString(), scratch);
+            SimpleTextUtil.WriteNewline(data);
+        }
+    }
+
+    /// <summary>
+    /// write the header for this field
+    /// </summary>
+    private void WriteFieldEntry(FieldInfo field, DocValuesType type)
+    {
+        SimpleTextUtil.Write(data, FIELD);
+        SimpleTextUtil.Write(data, field.name, scratch);
+        SimpleTextUtil.WriteNewline(data);
+        SimpleTextUtil.Write(data, TYPE);
+        SimpleTextUtil.Write(data, type.ToString(), scratch);
+        SimpleTextUtil.WriteNewline(data);
+    }
+
+    public virtual void Dispose()
+    {
+        if (data != null)
+        {
+            bool success = false;
+            try
+            {
+                // TODO: sheisty to do this here?
+                SimpleTextUtil.Write(data, END);
+                SimpleTextUtil.WriteNewline(data);
+                SimpleTextUtil.WriteChecksum(data, scratch);
+                success = true;
+            }
+            finally
+            {
+                if (success)
+                {
+                    IOUtils.Dispose(data);
+                }
+                else
+                {
+                    IOUtils.CloseWhileHandlingException(data);
+                }
+
+                data = null;
+            }
+        }
+    }
+}

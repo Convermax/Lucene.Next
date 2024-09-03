@@ -1,0 +1,263 @@
+using Org.Apache.Lucene.Tests.Util;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Store;
+public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffersDataOutput>
+{
+    protected override ByteBuffersDataOutput NewInstance()
+    {
+        return new ByteBuffersDataOutput();
+    }
+
+    protected override byte[] ToBytes(ByteBuffersDataOutput instance)
+    {
+        return instance.ToArrayCopy();
+    }
+
+    public void TestReuse()
+    {
+        AtomicInt32 allocations = new AtomicInt32(0);
+        ByteBuffersDataOutput.ByteBufferRecycler reuser = new ByteBuffersDataOutput.ByteBufferRecycler(((size) =>
+        {
+            allocations.IncrementAndGet();
+            return ByteBuffer.Allocate(size);
+        }));
+        ByteBuffersDataOutput o = new ByteBuffersDataOutput(ByteBuffersDataOutput.DEFAULT_MIN_BITS_PER_BLOCK, ByteBuffersDataOutput.DEFAULT_MAX_BITS_PER_BLOCK, reuser.Allocate(), reuser.Reuse());
+        // Add some random data first.
+        long genSeed = Random().NextLong();
+        int addCount = TestUtil.NextInt(Random(), 1000, 5000);
+        AddRandomData(o, new Random(genSeed), addCount);
+        byte[] data = o.ToArrayCopy();
+        // Use the same sequence over reused instance.
+        int expectedAllocationCount = allocations.Get();
+        o.Reset();
+        AddRandomData(o, new Random(genSeed), addCount);
+        AssertEquals(expectedAllocationCount, allocations.Get());
+        AssertArrayEquals(data, o.ToArrayCopy());
+    }
+
+    public void TestConstructorWithExpectedSize()
+    {
+        {
+            ByteBuffersDataOutput o = new ByteBuffersDataOutput(0);
+            o.WriteByte((byte)(0));
+            AssertEquals(1 << ByteBuffersDataOutput.DEFAULT_MIN_BITS_PER_BLOCK, o.ToBufferList()[0].Capacity());
+        }
+
+        {
+            long MB = 1024 * 1024;
+            long expectedSize = TestUtil.NextLong(Random(), MB, MB * 1024);
+            ByteBuffersDataOutput o = new ByteBuffersDataOutput(expectedSize);
+            o.WriteByte((byte)(0));
+            int cap = o.ToBufferList()[0].Capacity();
+            AssertTrue((cap >> 1) * ByteBuffersDataOutput.MAX_BLOCKS_BEFORE_BLOCK_EXPANSION < expectedSize);
+            AssertTrue("cap=" + cap + ", exp=" + expectedSize, (cap) * ByteBuffersDataOutput.MAX_BLOCKS_BEFORE_BLOCK_EXPANSION >= expectedSize);
+        }
+    }
+
+    public void TestIllegalMinBitsPerBlock()
+    {
+        ExpectThrows(typeof(ArgumentException), (() =>
+        {
+            new ByteBuffersDataOutput(ByteBuffersDataOutput.LIMIT_MIN_BITS_PER_BLOCK - 1, ByteBuffersDataOutput.DEFAULT_MAX_BITS_PER_BLOCK, ByteBuffersDataOutput.ALLOCATE_BB_ON_HEAP, ByteBuffersDataOutput.NO_REUSE);
+        }));
+    }
+
+    public void TestIllegalMaxBitsPerBlock()
+    {
+        ExpectThrows(typeof(ArgumentException), (() =>
+        {
+            new ByteBuffersDataOutput(ByteBuffersDataOutput.DEFAULT_MIN_BITS_PER_BLOCK, ByteBuffersDataOutput.LIMIT_MAX_BITS_PER_BLOCK + 1, ByteBuffersDataOutput.ALLOCATE_BB_ON_HEAP, ByteBuffersDataOutput.NO_REUSE);
+        }));
+    }
+
+    public void TestIllegalBitsPerBlockRange()
+    {
+        ExpectThrows(typeof(ArgumentException), (() =>
+        {
+            new ByteBuffersDataOutput(20, 19, ByteBuffersDataOutput.ALLOCATE_BB_ON_HEAP, ByteBuffersDataOutput.NO_REUSE);
+        }));
+    }
+
+    public void TestNullAllocator()
+    {
+        ExpectThrows(typeof(NullReferenceException), (() =>
+        {
+            new ByteBuffersDataOutput(ByteBuffersDataOutput.DEFAULT_MIN_BITS_PER_BLOCK, ByteBuffersDataOutput.DEFAULT_MAX_BITS_PER_BLOCK, null, ByteBuffersDataOutput.NO_REUSE);
+        }));
+    }
+
+    public void TestNullRecycler()
+    {
+        ExpectThrows(typeof(NullReferenceException), (() =>
+        {
+            new ByteBuffersDataOutput(ByteBuffersDataOutput.DEFAULT_MIN_BITS_PER_BLOCK, ByteBuffersDataOutput.DEFAULT_MAX_BITS_PER_BLOCK, ByteBuffersDataOutput.ALLOCATE_BB_ON_HEAP, null);
+        }));
+    }
+
+    public void TestSanity()
+    {
+        ByteBuffersDataOutput o = NewInstance();
+        AssertEquals(0, o.Count);
+        AssertEquals(0, o.ToArrayCopy().Length);
+        AssertEquals(0, o.RamBytesUsed());
+        o.WriteByte((byte)(1));
+        AssertEquals(1, o.Count);
+        AssertTrue(o.RamBytesUsed() > 0);
+        AssertArrayEquals(new byte[] { 1 }, o.ToArrayCopy());
+        o.WriteBytes(new byte[] { 2, 3, 4 }, 3);
+        AssertEquals(4, o.Count);
+        AssertArrayEquals(new byte[] { 1, 2, 3, 4 }, o.ToArrayCopy());
+    }
+
+    public void TestWriteByteBuffer()
+    {
+        ByteBuffersDataOutput o = new ByteBuffersDataOutput();
+        byte[] bytes = new byte[1024 * 8 + 10];
+        Random().NextBytes(bytes);
+        ByteBuffer src = ByteBuffer.Wrap(bytes);
+        int offset = TestUtil.NextInt(Random(), 0, 100);
+        int len = bytes.Length - offset;
+        src.Position(offset);
+        src.Limit(offset + len);
+        o.WriteBytes(src);
+        AssertEquals(len, o.Count);
+        DummyAssert.AssertArrayEquals(ArrayUtil.CopyOfSubArray(bytes, offset, offset + len), o.ToArrayCopy());
+    }
+
+    public void TestLargeArrayAdd()
+    {
+        ByteBuffersDataOutput o = new ByteBuffersDataOutput();
+        int MB = 1024 * 1024;
+        byte[] bytes;
+        if (LuceneTestCase.TEST_NIGHTLY)
+        {
+            bytes = new byte[TestUtil.NextInt(Random(), 5 * MB, 15 * MB)];
+        }
+        else
+        {
+            bytes = new byte[TestUtil.NextInt(Random(), MB / 2, MB)];
+        }
+
+        Random().NextBytes(bytes);
+        int offset = TestUtil.NextInt(Random(), 0, 100);
+        int len = bytes.Length - offset;
+        o.WriteBytes(bytes, offset, len);
+        AssertEquals(len, o.Count);
+        DummyAssert.AssertArrayEquals(ArrayUtil.CopyOfSubArray(bytes, offset, offset + len), o.ToArrayCopy());
+    }
+
+    public void TestCopyBytesOnHeap()
+    {
+        byte[] bytes = new byte[1024 * 8 + 10];
+        Random().NextBytes(bytes);
+        int offset = TestUtil.NextInt(Random(), 0, 100);
+        int len = bytes.Length - offset;
+        ByteArrayDataInput @in = new ByteArrayDataInput(bytes, offset, len);
+        ByteBuffersDataOutput o = new ByteBuffersDataOutput(ByteBuffersDataOutput.DEFAULT_MIN_BITS_PER_BLOCK, ByteBuffersDataOutput.DEFAULT_MAX_BITS_PER_BLOCK, ByteBuffersDataOutput.ALLOCATE_BB_ON_HEAP, ByteBuffersDataOutput.NO_REUSE);
+        o.CopyBytes(@in, len);
+        DummyAssert.AssertArrayEquals(o.ToArrayCopy(), ArrayUtil.CopyOfSubArray(bytes, offset, offset + len));
+    }
+
+    public void TestCopyBytesOnDirectByteBuffer()
+    {
+        byte[] bytes = new byte[1024 * 8 + 10];
+        Random().NextBytes(bytes);
+        int offset = TestUtil.NextInt(Random(), 0, 100);
+        int len = bytes.Length - offset;
+        ByteArrayDataInput @in = new ByteArrayDataInput(bytes, offset, len);
+        ByteBuffersDataOutput o = new ByteBuffersDataOutput(ByteBuffersDataOutput.DEFAULT_MIN_BITS_PER_BLOCK, ByteBuffersDataOutput.DEFAULT_MAX_BITS_PER_BLOCK, ByteBuffer.AllocateDirect(), ByteBuffersDataOutput.NO_REUSE);
+        o.CopyBytes(@in, len);
+        DummyAssert.AssertArrayEquals(o.ToArrayCopy(), ArrayUtil.CopyOfSubArray(bytes, offset, offset + len));
+    }
+
+    public void TestToBufferListReturnsReadOnlyBuffers()
+    {
+        ByteBuffersDataOutput dst = new ByteBuffersDataOutput();
+        dst.WriteBytes(new byte[100]);
+        foreach (ByteBuffer bb in dst.ToBufferList())
+        {
+            AssertTrue(bb.IsReadOnly());
+        }
+    }
+
+    public void TestToWriteableBufferListReturnsOriginalBuffers()
+    {
+        ByteBuffersDataOutput dst = new ByteBuffersDataOutput();
+        foreach (ByteBuffer bb in dst.ToWriteableBufferList())
+        {
+            AssertTrue(!bb.IsReadOnly());
+            // even the empty buffer should have a backing array.
+            AssertTrue(bb.HasArray());
+        }
+
+        dst.WriteBytes(new byte[100]);
+        foreach (ByteBuffer bb in dst.ToWriteableBufferList())
+        {
+            AssertTrue(!bb.IsReadOnly());
+            // heap-based by default, so array should be there.
+            AssertTrue(bb.HasArray());
+        }
+    }
+
+    public void TestRamBytesUsed()
+    {
+        ByteBuffersDataOutput @out = new ByteBuffersDataOutput();
+        // Empty output requires no RAM
+        AssertEquals(0, @out.RamBytesUsed());
+        // Non-empty buffer requires RAM
+        @out.WriteInt(4);
+        AssertEquals(@out.RamBytesUsed(), ComputeRamBytesUsed(@out));
+        // Make sure this keeps working with multiple backing buffers
+        while (@out.ToBufferList().Count < 2)
+        {
+            @out.WriteLong(42);
+        }
+
+        AssertEquals(@out.RamBytesUsed(), ComputeRamBytesUsed(@out));
+        // Make sure this keeps working when increasing the block size
+        int currentBlockCapacity = @out.ToBufferList()[0].Capacity();
+        do
+        {
+            @out.WriteLong(42);
+        }
+        while (@out.ToBufferList()[0].Capacity() == currentBlockCapacity);
+        AssertEquals(@out.RamBytesUsed(), ComputeRamBytesUsed(@out));
+        // Back to zero after a clear
+        @out.Reset();
+        AssertEquals(0, @out.RamBytesUsed());
+        // And back to non-empty
+        @out.WriteInt(4);
+        AssertEquals(@out.RamBytesUsed(), ComputeRamBytesUsed(@out));
+    }
+
+    private static long ComputeRamBytesUsed(ByteBuffersDataOutput @out)
+    {
+        if (@out.Count() == 0)
+        {
+            return 0;
+        }
+
+        IList<ByteBuffer> buffers = @out.ToBufferList();
+        return buffers.Stream().MapToLong(ByteBuffer.Capacity()).Sum() + buffers.Count * RamUsageEstimator.NUM_BYTES_OBJECT_REF;
+    }
+}

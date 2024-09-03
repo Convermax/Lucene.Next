@@ -1,0 +1,116 @@
+using Org.Apache.Lucene.Tests.Util;
+using Org.Apache.Lucene.Util.SetOnce;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Util;
+public class TestSetOnce : LuceneTestCase
+{
+    private sealed class SetOnceThread : ThreadWrapper
+    {
+        internal SetOnce<int> set;
+        internal bool success = false;
+        internal readonly Random RAND;
+        public SetOnceThread(Random random)
+        {
+            RAND = new Random(random.NextLong());
+        }
+
+        public void Run()
+        {
+            try
+            {
+                // sleep for a short time
+                Sleep(RAND.NextInt(10));
+                set.Set(Integer.ValueOf(GetName().Substring(2)));
+                success = true;
+            }
+            catch (InterruptedException e)
+            {
+            }
+            catch (Exception e)
+            {
+                // expected.
+                success = false;
+            }
+        }
+    }
+
+    public virtual void TestEmptyCtor()
+    {
+        SetOnce<int> set = new SetOnce();
+        AssertNull(set.Get());
+    }
+
+    public virtual void TestSettingCtor()
+    {
+        SetOnce<int> set = new SetOnce(5);
+        AssertEquals(5, set.Get().IntValue());
+        set.Set(7);
+    }
+
+    public virtual void TestSetOnce()
+    {
+        SetOnce<int> set = new SetOnce();
+        set.Set(5);
+        AssertEquals(5, set.Get().IntValue());
+        set.Set(7);
+    }
+
+    public virtual void TestTrySet()
+    {
+        SetOnce<int> set = new SetOnce();
+        AssertTrue(set.TrySet(5));
+        AssertEquals(5, set.Get().IntValue());
+        AssertFalse(set.TrySet(7));
+        AssertEquals(5, set.Get().IntValue());
+    }
+
+    public virtual void TestSetMultiThreaded()
+    {
+        SetOnce<int> set = new SetOnce();
+        SetOnceThread[] threads = new SetOnceThread[10];
+        for (int i = 0; i < threads.Length; i++)
+        {
+            threads[i] = new SetOnceThread(Random());
+            threads[i].SetName("t-" + (i + 1));
+            threads[i].set = set;
+        }
+
+        foreach (ThreadWrapper t in threads)
+        {
+            t.Start();
+        }
+
+        foreach (ThreadWrapper t in threads)
+        {
+            t.Join();
+        }
+
+        foreach (SetOnceThread t in threads)
+        {
+            if (t.success)
+            {
+                int expectedVal = int.Parse(t.GetName().Substring(2));
+                AssertEquals("thread " + t.GetName(), expectedVal, t.set.Get().IntValue());
+            }
+        }
+    }
+}

@@ -1,0 +1,155 @@
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Store;
+public abstract class RateLimiter
+{
+    /// <summary>
+    /// Sets an updated MB per second rate limit. A subclass is allowed to perform dynamic updates of
+    /// the rate limit during use.
+    /// </summary>
+    public abstract void SetMBPerSec(double mbPerSec);
+    /// <summary>
+    /// The current MB per second rate limit.
+    /// </summary>
+    public abstract double GetMBPerSec();
+    /// <summary>
+    /// Pauses, if necessary, to keep the instantaneous IO rate at or below the target.
+    /// 
+    /// <p>Note: the implementation is thread-safe
+    /// </summary>
+    /// <returns>the pause time in nano seconds</returns>
+    public abstract long Pause(long bytes);
+    /// <summary>
+    /// How many bytes caller should add up itself before invoking {@link #pause}. NOTE: The value
+    /// returned by this method may change over time and is not guaranteed to be constant throughout
+    /// the lifetime of the RateLimiter. Users are advised to refresh their local values with calls to
+    /// this method to ensure consistency.
+    /// </summary>
+    public abstract long GetMinPauseCheckBytes();
+    /// <summary>
+    /// Simple class to rate limit IO.
+    /// </summary>
+    public class SimpleRateLimiter : RateLimiter
+    {
+        private static readonly int MIN_PAUSE_CHECK_MSEC = 5;
+        private volatile double mbPerSec;
+        private volatile long minPauseCheckBytes;
+        private long lastNS;
+        /// <summary>
+        /// mbPerSec is the MB/sec max IO rate
+        /// </summary>
+        public SimpleRateLimiter(double mbPerSec)
+        {
+            SetMBPerSec(mbPerSec);
+            lastNS = System.NanoTime();
+        }
+
+        /// <summary>
+        /// Sets an updated mb per second rate limit.
+        /// </summary>
+        public override void SetMBPerSec(double mbPerSec)
+        {
+            this.mbPerSec = mbPerSec;
+            minPauseCheckBytes = (long)(((MIN_PAUSE_CHECK_MSEC / 1000) * mbPerSec * 1024 * 1024));
+        }
+
+        public override long GetMinPauseCheckBytes()
+        {
+            return minPauseCheckBytes;
+        }
+
+        /// <summary>
+        /// The current mb per second rate limit.
+        /// </summary>
+        public override double GetMBPerSec()
+        {
+            return this.mbPerSec;
+        }
+
+        /// <summary>
+        /// Pauses, if necessary, to keep the instantaneous IO rate at or below the target. Be sure to
+        /// only call this method when bytes &gt; {@link #getMinPauseCheckBytes}, otherwise it will pause
+        /// way too long!
+        /// </summary>
+        /// <returns>the pause time in nano seconds</returns>
+        public override long Pause(long bytes)
+        {
+            long startNS = System.NanoTime();
+            double secondsToPause = (bytes / 1024 / 1024) / mbPerSec;
+            long targetNS;
+            // Sync'd to read + write lastNS:
+            lock (this)
+            {
+                // maybe we should also offer decayed recent history one?
+                targetNS = lastNS + (long)((1000000000 * secondsToPause));
+                if (startNS >= targetNS)
+                {
+                    // the "averaaged over all history" rate:
+                    lastNS = startNS;
+                    return 0;
+                }
+
+                lastNS = targetNS;
+            }
+
+            long curNS = startNS;
+            // enough:
+            while (true)
+            {
+                long pauseNS = targetNS - curNS;
+                if (pauseNS > 0)
+                {
+                    try
+                    {
+                        // this up to 1 msec:
+                        int sleepNS;
+                        int sleepMS;
+                        if (pauseNS > 100000 * int.MaxValue)
+                        {
+                            // Not really practical (sleeping for 25 days) but we shouldn't overflow int:
+                            sleepMS = int.MaxValue;
+                            sleepNS = 0;
+                        }
+                        else
+                        {
+                            sleepMS = (int)((pauseNS / 1000000));
+                            sleepNS = (int)((pauseNS % 1000000));
+                        }
+
+                        Thread.Sleep(sleepMS, sleepNS);
+                    }
+                    catch (InterruptedException ie)
+                    {
+                        throw new ThreadInterruptedException(ie);
+                    }
+
+                    curNS = System.NanoTime();
+                    continue;
+                }
+
+                break;
+            }
+
+            return curNS - startNS;
+        }
+    }
+}

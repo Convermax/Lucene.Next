@@ -1,0 +1,661 @@
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Index;
+public abstract class LogMergePolicy : MergePolicy
+{
+    /// <summary>
+    /// Defines the allowed range of log(size) for each level. A level is computed by taking the max
+    /// segment log size, minus LEVEL_LOG_SPAN, and finding all segments falling within that range.
+    /// </summary>
+    public static readonly double LEVEL_LOG_SPAN = 0.75;
+    /// <summary>
+    /// Default merge factor, which is how many segments are merged at a time
+    /// </summary>
+    public static readonly int DEFAULT_MERGE_FACTOR = 10;
+    /// <summary>
+    /// Default maximum segment size. A segment of this size or larger will never be merged. @see
+    /// setMaxMergeDocs
+    /// </summary>
+    public static readonly int DEFAULT_MAX_MERGE_DOCS = int.MaxValue;
+    /// <summary>
+    /// Default noCFSRatio. If a merge's size is {@code >= 10%} of the index, then we disable compound
+    /// file for it.
+    /// </summary>
+    /// <remarks>@seeMergePolicy#setNoCFSRatio</remarks>
+    public static readonly double DEFAULT_NO_CFS_RATIO = 0.1;
+    /// <summary>
+    /// How many segments to merge at a time.
+    /// </summary>
+    protected int mergeFactor = DEFAULT_MERGE_FACTOR;
+    /// <summary>
+    /// Any segments whose size is smaller than this value will be candidates for full-flush merges and
+    /// merged more aggressively.
+    /// </summary>
+    protected long minMergeSize;
+    /// <summary>
+    /// If the size of a segment exceeds this value then it will never be merged.
+    /// </summary>
+    protected long maxMergeSize;
+    /// <summary>
+    /// If the size of a segment exceeds this value then it will never be merged during {@link
+    /// IndexWriter#forceMerge}.
+    /// </summary>
+    protected long maxMergeSizeForForcedMerge = long.MaxValue;
+    /// <summary>
+    /// If a segment has more than this many documents then it will never be merged.
+    /// </summary>
+    protected int maxMergeDocs = DEFAULT_MAX_MERGE_DOCS;
+    /// <summary>
+    /// If true, we pro-rate a segment's size by the percentage of non-deleted documents.
+    /// </summary>
+    protected bool calibrateSizeByDeletes = true;
+    /// <summary>
+    /// Sole constructor. (For invocation by subclass constructors, typically implicit.)
+    /// </summary>
+    public LogMergePolicy() : base(DEFAULT_NO_CFS_RATIO, MergePolicy.DEFAULT_MAX_CFS_SEGMENT_SIZE)
+    {
+    }
+
+    /// <summary>
+    /// Returns the number of segments that are merged at once and also controls the total number of
+    /// segments allowed to accumulate in the index.
+    /// </summary>
+    public virtual int GetMergeFactor()
+    {
+        return mergeFactor;
+    }
+
+    /// <summary>
+    /// Determines how often segment indices are merged by addDocument(). With smaller values, less RAM
+    /// is used while indexing, and searches are faster, but indexing speed is slower. With larger
+    /// values, more RAM is used during indexing, and while searches is slower, indexing is faster.
+    /// Thus larger values ({@code > 10}) are best for batch index creation, and smaller values ({@code
+    /// < 1 0 } ) for  indices  that  are  interactively  maintained.
+    /// </summary>
+    public virtual void SetMergeFactor(int mergeFactor)
+    {
+        if (mergeFactor < 2)
+            throw new ArgumentException("mergeFactor cannot be less than 2");
+        this.mergeFactor = mergeFactor;
+    }
+
+    /// <summary>
+    /// Sets whether the segment size should be calibrated by the number of deletes when choosing
+    /// segments for merge.
+    /// </summary>
+    public virtual void SetCalibrateSizeByDeletes(bool calibrateSizeByDeletes)
+    {
+        this.calibrateSizeByDeletes = calibrateSizeByDeletes;
+    }
+
+    /// <summary>
+    /// Returns true if the segment size should be calibrated by the number of deletes when choosing
+    /// segments for merge.
+    /// </summary>
+    public virtual bool GetCalibrateSizeByDeletes()
+    {
+        return calibrateSizeByDeletes;
+    }
+
+    /// <summary>
+    /// Return the number of documents in the provided {@link SegmentCommitInfo}, pro-rated by
+    /// percentage of non-deleted documents if {@link #setCalibrateSizeByDeletes} is set.
+    /// </summary>
+    protected virtual long SizeDocs(SegmentCommitInfo info, MergeContext mergeContext)
+    {
+        if (calibrateSizeByDeletes)
+        {
+            int delCount = mergeContext.NumDeletesToMerge(info);
+            return (info.info.MaxDoc() - (long)(delCount));
+        }
+        else
+        {
+            return info.info.MaxDoc();
+        }
+    }
+
+    /// <summary>
+    /// Return the byte size of the provided {@link SegmentCommitInfo}, pro-rated by percentage of
+    /// non-deleted documents if {@link #setCalibrateSizeByDeletes} is set.
+    /// </summary>
+    protected virtual long SizeBytes(SegmentCommitInfo info, MergeContext mergeContext)
+    {
+        if (calibrateSizeByDeletes)
+        {
+            return base.Size(info, mergeContext);
+        }
+
+        return info.SizeInBytes();
+    }
+
+    /// <summary>
+    /// Returns true if the number of segments eligible for merging is less than or equal to the
+    /// specified {@code maxNumSegments}.
+    /// </summary>
+    protected virtual bool IsMerged(SegmentInfos infos, int maxNumSegments, Dictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
+    {
+        int numSegments = infos.Count();
+        int numToMerge = 0;
+        SegmentCommitInfo mergeInfo = null;
+        bool segmentIsOriginal = false;
+        for (int i = 0; i < numSegments && numToMerge <= maxNumSegments; i++)
+        {
+            SegmentCommitInfo info = infos.Info(i);
+            bool isOriginal = segmentsToMerge[info];
+            if (isOriginal != null)
+            {
+                segmentIsOriginal = isOriginal;
+                numToMerge++;
+                mergeInfo = info;
+            }
+        }
+
+        return numToMerge <= maxNumSegments && (numToMerge != 1 || !segmentIsOriginal || IsMerged(infos, mergeInfo, mergeContext));
+    }
+
+    protected override long MaxFullFlushMergeSize()
+    {
+        return minMergeSize;
+    }
+
+    /// <summary>
+    /// Returns the merges necessary to merge the index, taking the max merge size or max merge docs
+    /// into consideration. This method attempts to respect the {@code maxNumSegments} parameter,
+    /// however it might be, due to size constraints, that more than that number of segments will
+    /// remain in the index. Also, this method does not guarantee that exactly {@code maxNumSegments}
+    /// will remain, but &lt;= that number.
+    /// </summary>
+    private Org.Apache.Lucene.Index.MergePolicy.MergeSpecification FindForcedMergesSizeLimit(SegmentInfos infos, int last, MergeContext mergeContext)
+    {
+        Org.Apache.Lucene.Index.MergePolicy.MergeSpecification spec = new Org.Apache.Lucene.Index.MergePolicy.MergeSpecification();
+        IList<SegmentCommitInfo> segments = infos.AsList();
+        int start = last - 1;
+        while (start >= 0)
+        {
+            SegmentCommitInfo info = infos.Info(start);
+            if (Size(info, mergeContext) > maxMergeSizeForForcedMerge || SizeDocs(info, mergeContext) > maxMergeDocs)
+            {
+                if (Verbose(mergeContext))
+                {
+                    Message("findForcedMergesSizeLimit: skip segment=" + info + ": size is > maxMergeSize (" + maxMergeSizeForForcedMerge + ") or sizeDocs is > maxMergeDocs (" + maxMergeDocs + ")", mergeContext);
+                }
+
+                // unless there is only 1 which is merged.
+                if (last - start - 1 > 1 || (start != last - 1 && !IsMerged(infos, infos.Info(start + 1), mergeContext)))
+                {
+                    // this one, or a mergeable single segment.
+                    spec.Add(new Org.Apache.Lucene.Index.MergePolicy.OneMerge(segments.SubList(start + 1, last)));
+                }
+
+                last = start;
+            }
+            else if (last - start == mergeFactor)
+            {
+                // mergeFactor eligible segments were found, add them as a merge.
+                spec.Add(new Org.Apache.Lucene.Index.MergePolicy.OneMerge(segments.SubList(start, last)));
+                last = start;
+            }
+
+            --start;
+        }
+
+        // already fully merged
+        if (last > 0 && (++start + 1 < last || !IsMerged(infos, infos.Info(start), mergeContext)))
+        {
+            spec.Add(new Org.Apache.Lucene.Index.MergePolicy.OneMerge(segments.SubList(start, last)));
+        }
+
+        return spec.merges.Count == 0 ? null : spec;
+    }
+
+    /// <summary>
+    /// Returns the merges necessary to forceMerge the index. This method constraints the returned
+    /// merges only by the {@code maxNumSegments} parameter, and guaranteed that exactly that number of
+    /// segments will remain in the index.
+    /// </summary>
+    private Org.Apache.Lucene.Index.MergePolicy.MergeSpecification FindForcedMergesMaxNumSegments(SegmentInfos infos, int maxNumSegments, int last, MergeContext mergeContext)
+    {
+        Org.Apache.Lucene.Index.MergePolicy.MergeSpecification spec = new Org.Apache.Lucene.Index.MergePolicy.MergeSpecification();
+        IList<SegmentCommitInfo> segments = infos.AsList();
+        // mergeFactor) to potentially be run concurrently:
+        while (last - maxNumSegments + 1 >= mergeFactor)
+        {
+            spec.Add(new Org.Apache.Lucene.Index.MergePolicy.OneMerge(segments.SubList(last - mergeFactor, last)));
+            last -= mergeFactor;
+        }
+
+        // add a final partial (< mergeFactor segments) merge:
+        if (0 == spec.merges.Count)
+        {
+            if (maxNumSegments == 1)
+            {
+                // choice is simple:
+                if (last > 1 || !IsMerged(infos, infos.Info(0), mergeContext))
+                {
+                    spec.Add(new Org.Apache.Lucene.Index.MergePolicy.OneMerge(segments.SubList(0, last)));
+                }
+            }
+            else if (last > maxNumSegments)
+            {
+                // forceMerge was first kicked off):
+                int finalMergeSize = last - maxNumSegments + 1;
+                // Consider all possible starting points:
+                long bestSize = 0;
+                int bestStart = 0;
+                for (int i = 0; i < last - finalMergeSize + 1; i++)
+                {
+                    long sumSize = 0;
+                    for (int j = 0; j < finalMergeSize; j++)
+                    {
+                        sumSize += Size(infos.Info(j + i), mergeContext);
+                    }
+
+                    if (i == 0 || (sumSize < 2 * Size(infos.Info(i - 1), mergeContext) && sumSize < bestSize))
+                    {
+                        bestStart = i;
+                        bestSize = sumSize;
+                    }
+                }
+
+                spec.Add(new Org.Apache.Lucene.Index.MergePolicy.OneMerge(segments.SubList(bestStart, bestStart + finalMergeSize)));
+            }
+        }
+
+        return spec.merges.Count == 0 ? null : spec;
+    }
+
+    /// <summary>
+    /// Returns the merges necessary to merge the index down to a specified number of segments. This
+    /// respects the {@link #maxMergeSizeForForcedMerge} setting. By default, and assuming {@code
+    /// maxNumSegments=1}, only one segment will be left in the index, where that segment has no
+    /// deletions pending nor separate norms, and it is in compound file format if the current
+    /// useCompoundFile setting is true. This method returns multiple merges (mergeFactor at a time) so
+    /// the {@link MergeScheduler} in use may make use of concurrency.
+    /// </summary>
+    public override Org.Apache.Lucene.Index.MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos infos, int maxNumSegments, Dictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
+    {
+        if (Verbose(mergeContext))
+        {
+            Message("findForcedMerges: maxNumSegs=" + maxNumSegments + " segsToMerge=" + segmentsToMerge, mergeContext);
+        }
+
+        // there are <maxNumSegments:.
+        if (IsMerged(infos, maxNumSegments, segmentsToMerge, mergeContext))
+        {
+            if (Verbose(mergeContext))
+            {
+                Message("already merged; skip", mergeContext);
+            }
+
+            return null;
+        }
+
+        // since merging started):
+        int last = infos.Count();
+        while (last > 0)
+        {
+            SegmentCommitInfo info = infos.Info(--last);
+            if (segmentsToMerge[info] != null)
+            {
+                last++;
+                break;
+            }
+        }
+
+        if (last == 0)
+        {
+            if (Verbose(mergeContext))
+            {
+                Message("last == 0; skip", mergeContext);
+            }
+
+            return null;
+        }
+
+        // There is only one segment already, and it is merged
+        if (maxNumSegments == 1 && last == 1 && IsMerged(infos, infos.Info(0), mergeContext))
+        {
+            if (Verbose(mergeContext))
+            {
+                Message("already 1 seg; skip", mergeContext);
+            }
+
+            return null;
+        }
+
+        // Check if there are any segments above the threshold
+        bool anyTooLarge = false;
+        for (int i = 0; i < last; i++)
+        {
+            SegmentCommitInfo info = infos.Info(i);
+            if (Size(info, mergeContext) > maxMergeSizeForForcedMerge || SizeDocs(info, mergeContext) > maxMergeDocs)
+            {
+                anyTooLarge = true;
+                break;
+            }
+        }
+
+        if (anyTooLarge)
+        {
+            return FindForcedMergesSizeLimit(infos, last, mergeContext);
+        }
+        else
+        {
+            return FindForcedMergesMaxNumSegments(infos, maxNumSegments, last, mergeContext);
+        }
+    }
+
+    /// <summary>
+    /// Finds merges necessary to force-merge all deletes from the index. We simply merge adjacent
+    /// segments that have deletes, up to mergeFactor at a time.
+    /// </summary>
+    public override Org.Apache.Lucene.Index.MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, MergeContext mergeContext)
+    {
+        IList<SegmentCommitInfo> segments = segmentInfos.AsList();
+        int numSegments = segments.Count;
+        if (Verbose(mergeContext))
+        {
+            Message("findForcedDeleteMerges: " + numSegments + " segments", mergeContext);
+        }
+
+        Org.Apache.Lucene.Index.MergePolicy.MergeSpecification spec = new Org.Apache.Lucene.Index.MergePolicy.MergeSpecification();
+        int firstSegmentWithDeletions = -1;
+        for (int i = 0; i < numSegments; i++)
+        {
+            SegmentCommitInfo info = segmentInfos.Info(i);
+            int delCount = mergeContext.NumDeletesToMerge(info);
+            if (delCount > 0)
+            {
+                if (Verbose(mergeContext))
+                {
+                    Message("  segment " + info.info.name + " has deletions", mergeContext);
+                }
+
+                if (firstSegmentWithDeletions == -1)
+                    firstSegmentWithDeletions = i;
+                else if (i - firstSegmentWithDeletions == mergeFactor)
+                {
+                    // deletions, so force a merge now:
+                    if (Verbose(mergeContext))
+                    {
+                        Message("  add merge " + firstSegmentWithDeletions + " to " + (i - 1) + " inclusive", mergeContext);
+                    }
+
+                    spec.Add(new Org.Apache.Lucene.Index.MergePolicy.OneMerge(segments.SubList(firstSegmentWithDeletions, i)));
+                    firstSegmentWithDeletions = i;
+                }
+            }
+            else if (firstSegmentWithDeletions != -1)
+            {
+                // mergeFactor segments
+                if (Verbose(mergeContext))
+                {
+                    Message("  add merge " + firstSegmentWithDeletions + " to " + (i - 1) + " inclusive", mergeContext);
+                }
+
+                spec.Add(new Org.Apache.Lucene.Index.MergePolicy.OneMerge(segments.SubList(firstSegmentWithDeletions, i)));
+                firstSegmentWithDeletions = -1;
+            }
+        }
+
+        if (firstSegmentWithDeletions != -1)
+        {
+            if (Verbose(mergeContext))
+            {
+                Message("  add merge " + firstSegmentWithDeletions + " to " + (numSegments - 1) + " inclusive", mergeContext);
+            }
+
+            spec.Add(new Org.Apache.Lucene.Index.MergePolicy.OneMerge(segments.SubList(firstSegmentWithDeletions, numSegments)));
+        }
+
+        return spec;
+    }
+
+    private class SegmentInfoAndLevel : IComparable<SegmentInfoAndLevel>
+    {
+        internal readonly SegmentCommitInfo info;
+        internal readonly float level;
+        public SegmentInfoAndLevel(SegmentCommitInfo info, float level)
+        {
+            this.info = info;
+            this.level = level;
+        }
+
+        // Sorts largest to smallest
+        public virtual int CompareTo(SegmentInfoAndLevel other)
+        {
+            return Float.Compare(other.level, level);
+        }
+    }
+
+    /// <summary>
+    /// Checks if any merges are now necessary and returns a {@link MergePolicy.MergeSpecification} if
+    /// so. A merge is necessary when there are more than {@link #setMergeFactor} segments at a given
+    /// level. When multiple levels have too many segments, this method will return multiple merges,
+    /// allowing the {@link MergeScheduler} to use concurrency.
+    /// </summary>
+    public override Org.Apache.Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger mergeTrigger, SegmentInfos infos, MergeContext mergeContext)
+    {
+        int numSegments = infos.Count();
+        if (Verbose(mergeContext))
+        {
+            Message("findMerges: " + numSegments + " segments", mergeContext);
+        }
+
+        // of the size of each segment
+        IList<SegmentInfoAndLevel> levels = new List(numSegments);
+        float norm = (float)(Math.Log(mergeFactor));
+        HashSet<SegmentCommitInfo> mergingSegments = mergeContext.GetMergingSegments();
+        for (int i = 0; i < numSegments; i++)
+        {
+            SegmentCommitInfo info = infos.Info(i);
+            long size = Size(info, mergeContext);
+            // Floor tiny segments
+            if (size < 1)
+            {
+                size = 1;
+            }
+
+            SegmentInfoAndLevel infoLevel = new SegmentInfoAndLevel(info, (float)(Math.Log((double)(size))) / norm);
+            levels.Add(infoLevel);
+            if (Verbose(mergeContext))
+            {
+                long segBytes = SizeBytes(info, mergeContext);
+                string extra = mergingSegments.Contains(info) ? " [merging]" : "";
+                if (size >= maxMergeSize)
+                {
+                    extra += " [skip: too large]";
+                }
+
+                Message("seg=" + SegString(mergeContext, Collections.Singleton(info)) + " level=" + infoLevel.level + " size=" + String.Format(Locale.ROOT, "%.3f MB", segBytes / 1024 / 1024) + extra, mergeContext);
+            }
+        }
+
+        float levelFloor;
+        if (minMergeSize <= 0)
+            levelFloor = (float)(0);
+        else
+            levelFloor = (float)((Math.Log((double)(minMergeSize)) / norm));
+        Org.Apache.Lucene.Index.MergePolicy.MergeSpecification spec = null;
+        int numMergeableSegments = levels.Count;
+        // when numMergeableSegments is 0.
+        float[] maxLevels = new float[numMergeableSegments + 1];
+        // -1 is definitely the minimum value, because Math.log(1) is 0.
+        maxLevels[numMergeableSegments] = -1F;
+        for (int i = numMergeableSegments - 1; i >= 0; i--)
+        {
+            maxLevels[i] = Math.Max(levels[i].level, maxLevels[i + 1]);
+        }
+
+        int start = 0;
+        while (start < numMergeableSegments)
+        {
+            // quantized.
+            float maxLevel = maxLevels[start];
+            // falls into this level:
+            float levelBottom;
+            if (maxLevel > levelFloor)
+            {
+                // that take part of a merge have a size difference of at most 5.6x.
+                levelBottom = (float)((maxLevel - LEVEL_LOG_SPAN));
+            }
+            else
+            {
+                // that take part of a merge have a size difference of at most 31.6x.
+                levelBottom = (float)((maxLevel - 2 * LEVEL_LOG_SPAN));
+            }
+
+            int upto = numMergeableSegments - 1;
+            while (upto >= start)
+            {
+                if (levels[upto].level >= levelBottom)
+                {
+                    break;
+                }
+
+                upto--;
+            }
+
+            if (Verbose(mergeContext))
+            {
+                Message("  level " + levelBottom + " to " + maxLevel + ": " + (1 + upto - start) + " segments", mergeContext);
+            }
+
+            // Finally, record all merges that are viable at this level:
+            int end = start + mergeFactor;
+            while (end <= 1 + upto)
+            {
+                bool anyMerging = false;
+                long mergeSize = 0;
+                long mergeDocs = 0;
+                for (int i = start; i < end; i++)
+                {
+                    SegmentInfoAndLevel segLevel = levels[i];
+                    SegmentCommitInfo info = segLevel.info;
+                    if (mergingSegments.Contains(info))
+                    {
+                        anyMerging = true;
+                        break;
+                    }
+
+                    long segmentSize = Size(info, mergeContext);
+                    long segmentDocs = SizeDocs(info, mergeContext);
+                    if (mergeSize + segmentSize > maxMergeSize || mergeDocs + segmentDocs > maxMergeDocs)
+                    {
+                        // This merge is full, stop adding more segments to it
+                        if (i == start)
+                        {
+                            // This segment alone is too large, return a singleton merge
+                            if (Verbose(mergeContext))
+                            {
+                                Message("    " + i + " is larger than the max merge size/docs; ignoring", mergeContext);
+                            }
+
+                            end = i + 1;
+                        }
+                        else
+                        {
+                            // Previous segments are under the max merge size, return them
+                            end = i;
+                        }
+
+                        break;
+                    }
+
+                    mergeSize += segmentSize;
+                    mergeDocs += segmentDocs;
+                }
+
+                if (anyMerging || end - start <= 1)
+                {
+                }
+                else
+                {
+                    if (spec == null)
+                    {
+                        spec = new Org.Apache.Lucene.Index.MergePolicy.MergeSpecification();
+                    }
+
+                    IList<SegmentCommitInfo> mergeInfos = new List(end - start);
+                    for (int i = start; i < end; i++)
+                    {
+                        mergeInfos.Add(levels[i].info);
+                    }
+
+                    if (Verbose(mergeContext))
+                    {
+                        Message("  add merge=" + SegString(mergeContext, mergeInfos) + " start=" + start + " end=" + end, mergeContext);
+                    }
+
+                    spec.Add(new Org.Apache.Lucene.Index.MergePolicy.OneMerge(mergeInfos));
+                }
+
+                start = end;
+                end = start + mergeFactor;
+            }
+
+            start = 1 + upto;
+        }
+
+        return spec;
+    }
+
+    /// <summary>
+    /// Determines the largest segment (measured by document count) that may be merged with other
+    /// segments. Small values (e.g., less than 10,000) are best for interactive indexing, as this
+    /// limits the length of pauses while indexing to a few seconds. Larger values are best for batched
+    /// indexing and speedier searches.
+    /// 
+    /// <p>The default value is {@link Integer#MAX_VALUE}.
+    /// 
+    /// <p>The default merge policy ({@link LogByteSizeMergePolicy}) also allows you to set this limit
+    /// by net size (in MB) of the segment, using {@link LogByteSizeMergePolicy#setMaxMergeMB}.
+    /// </summary>
+    public virtual void SetMaxMergeDocs(int maxMergeDocs)
+    {
+        this.maxMergeDocs = maxMergeDocs;
+    }
+
+    /// <summary>
+    /// Returns the largest segment (measured by document count) that may be merged with other
+    /// segments.
+    /// </summary>
+    /// <remarks>@see#setMaxMergeDocs</remarks>
+    public virtual int GetMaxMergeDocs()
+    {
+        return maxMergeDocs;
+    }
+
+    public override string ToString()
+    {
+        StringBuilder sb = new StringBuilder("[" + GetType().GetSimpleName() + ": ");
+        sb.Append("minMergeSize=").Append(minMergeSize).Append(", ");
+        sb.Append("mergeFactor=").Append(mergeFactor).Append(", ");
+        sb.Append("maxMergeSize=").Append(maxMergeSize).Append(", ");
+        sb.Append("maxMergeSizeForForcedMerge=").Append(maxMergeSizeForForcedMerge).Append(", ");
+        sb.Append("calibrateSizeByDeletes=").Append(calibrateSizeByDeletes).Append(", ");
+        sb.Append("maxMergeDocs=").Append(maxMergeDocs).Append(", ");
+        sb.Append("maxCFSSegmentSizeMB=").Append(GetMaxCFSSegmentSizeMB()).Append(", ");
+        sb.Append("noCFSRatio=").Append(noCFSRatio);
+        sb.Append("]");
+        return sb.ToString();
+    }
+}

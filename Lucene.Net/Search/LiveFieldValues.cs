@@ -1,0 +1,138 @@
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Search;
+public abstract class LiveFieldValues<S, T> : ReferenceManager.RefreshListener, IDisposable
+{
+    private volatile Dictionary<string, T> current = new ConcurrentDictionary();
+    private volatile Dictionary<string, T> old = new ConcurrentDictionary();
+    private readonly ReferenceManager<S> mgr;
+    private readonly T missingValue;
+    /// <summary>
+    /// The missingValue must be non-null.
+    /// </summary>
+    public LiveFieldValues(ReferenceManager<S> mgr, T missingValue)
+    {
+        this.missingValue = missingValue;
+        this.mgr = mgr;
+        mgr.AddListener(this);
+    }
+
+    public virtual void Dispose()
+    {
+        mgr.RemoveListener(this);
+    }
+
+    public virtual void BeforeRefresh()
+    {
+        old = current;
+        // current searcher:
+        current = new ConcurrentDictionary();
+    }
+
+    public virtual void AfterRefresh(bool didRefresh)
+    {
+        // reader.  So we can safely clear old here:
+        old = new ConcurrentDictionary();
+    }
+
+    /// <summary>
+    /// Call this after you've successfully added a document to the index, to record what value you
+    /// just set the field to.
+    /// </summary>
+    public virtual void Add(string id, T value)
+    {
+        current.Put(id, value);
+    }
+
+    /// <summary>
+    /// Call this after you've successfully deleted a document from the index.
+    /// </summary>
+    public virtual void Delete(string id)
+    {
+        current.Put(id, missingValue);
+    }
+
+    /// <summary>
+    /// Returns the [approximate] number of id/value pairs buffered in RAM.
+    /// </summary>
+    public virtual int Size()
+    {
+        return current.Count + old.Count;
+    }
+
+    /// <summary>
+    /// Returns the current value for this id, or null if the id isn't in the index or was deleted.
+    /// </summary>
+    public virtual T Get(string id)
+    {
+        // First try to get the "live" value:
+        T value = current[id];
+        if (value == missingValue)
+        {
+            // the reader:
+            return null;
+        }
+        else if (value != null)
+        {
+            return value;
+        }
+        else
+        {
+            value = old[id];
+            if (value == missingValue)
+            {
+                // the reader:
+                return null;
+            }
+            else if (value != null)
+            {
+                return value;
+            }
+            else
+            {
+                // segment, so fallback to current searcher:
+                S s = mgr.Acquire();
+                try
+                {
+                    return LookupFromSearcher(s, id);
+                }
+                finally
+                {
+                    mgr.Release(s);
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// This is called when the id/value was already flushed and opened in an NRT IndexSearcher. You
+    /// must implement this to go look up the value (eg, via doc values, field cache, stored fields,
+    /// etc.).
+    /// </summary>
+    protected abstract T LookupFromSearcher(S s, string id);
+    public int this[string id]
+    {
+        get
+        {
+            return Get(id);
+        }
+    }
+}

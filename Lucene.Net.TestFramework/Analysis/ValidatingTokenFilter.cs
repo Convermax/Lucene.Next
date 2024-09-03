@@ -1,0 +1,185 @@
+using Org.Apache.Lucene.Analysis;
+using Org.Apache.Lucene.Analysis.Tokenattributes;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Tests.Analysis;
+public sealed class ValidatingTokenFilter : TokenFilter
+{
+    private static readonly int MAX_DEBUG_TOKENS = 20;
+    private int pos;
+    private int lastStartOffset;
+    // Maps position to the start/end offset:
+    private readonly Dictionary<int, int> posToStartOffset = new Dictionary();
+    private readonly Dictionary<int, int> posToEndOffset = new Dictionary();
+    private readonly PositionIncrementAttribute posIncAtt = GetAttribute(typeof(PositionIncrementAttribute));
+    private readonly PositionLengthAttribute posLenAtt = GetAttribute(typeof(PositionLengthAttribute));
+    private readonly OffsetAttribute offsetAtt = GetAttribute(typeof(OffsetAttribute));
+    private readonly CharTermAttribute termAtt = GetAttribute(typeof(CharTermAttribute));
+    // record the last MAX_DEBUG_TOKENS tokens seen so they can be dumped on failure
+    private readonly IList<Token> tokens = new LinkedList();
+    private readonly string name;
+    /// <summary>
+    /// The name arg is used to identify this stage when throwing exceptions (useful if you have more
+    /// than one instance in your chain).
+    /// </summary>
+    public ValidatingTokenFilter(TokenStream @in, string name) : base(@in)
+    {
+        this.name = name;
+    }
+
+    public override bool IncrementToken()
+    {
+        if (!input.IncrementToken())
+        {
+            return false;
+        }
+
+        int startOffset = 0;
+        int endOffset = 0;
+        int posLen = 0;
+        int posInc = 0;
+        if (posIncAtt != null)
+        {
+            posInc = posIncAtt.GetPositionIncrement();
+        }
+
+        if (offsetAtt != null)
+        {
+            startOffset = offsetAtt.StartOffset();
+            endOffset = offsetAtt.EndOffset();
+        }
+
+        posLen = posLenAtt == null ? 1 : posLenAtt.GetPositionLength();
+        AddToken(startOffset, endOffset, posInc);
+        if (posIncAtt != null)
+        {
+            pos += posInc;
+            if (pos == -1)
+            {
+                DumpValidatingTokenFilters(this, System.err);
+                throw new InvalidOperationException(name + ": first posInc must be > 0");
+            }
+        }
+
+        if (offsetAtt != null)
+        {
+            if (startOffset < lastStartOffset)
+            {
+                DumpValidatingTokenFilters(this, System.err);
+                throw new InvalidOperationException(name + ": offsets must not go backwards startOffset=" + startOffset + " is < lastStartOffset=" + lastStartOffset);
+            }
+
+            lastStartOffset = offsetAtt.StartOffset();
+        }
+
+        if (offsetAtt != null && posIncAtt != null)
+        {
+            if (!posToStartOffset.ContainsKey(pos))
+            {
+                // First time we've seen a token leaving from this position:
+                posToStartOffset.Put(pos, startOffset);
+            }
+            else
+            {
+                // System.out.println(name + "  + vs " + pos + " -> " + startOffset);
+                int oldStartOffset = posToStartOffset[pos];
+                if (oldStartOffset != startOffset)
+                {
+                    DumpValidatingTokenFilters(this, System.err);
+                    throw new InvalidOperationException(name + ": inconsistent startOffset at pos=" + pos + ": " + oldStartOffset + " vs " + startOffset + "; token=" + termAtt);
+                }
+            }
+
+            int endPos = pos + posLen;
+            if (!posToEndOffset.ContainsKey(endPos))
+            {
+                // First time we've seen a token arriving to this position:
+                posToEndOffset.Put(endPos, endOffset);
+            }
+            else
+            {
+                // System.out.println(name + "  + ve " + endPos + " -> " + endOffset);
+                int oldEndOffset = posToEndOffset[endPos];
+                if (oldEndOffset != endOffset)
+                {
+                    DumpValidatingTokenFilters(this, System.err);
+                    throw new InvalidOperationException(name + ": inconsistent endOffset at pos=" + endPos + ": " + oldEndOffset + " vs " + endOffset + "; token=" + termAtt);
+                }
+            }
+        }
+
+        return true;
+    }
+
+    public override void End()
+    {
+        base.End();
+    }
+
+    public override void Reset()
+    {
+        base.Reset();
+        pos = -1;
+        posToStartOffset.Clear();
+        posToEndOffset.Clear();
+        lastStartOffset = 0;
+        tokens.Clear();
+    }
+
+    private void AddToken(int startOffset, int endOffset, int posInc)
+    {
+        if (tokens.Count == MAX_DEBUG_TOKENS)
+        {
+            tokens.Remove(0);
+        }
+
+        tokens.Add(new Token(termAtt.ToString(), posInc, startOffset, endOffset));
+    }
+
+    /// <summary>
+    /// Prints details about consumed tokens stored in any ValidatingTokenFilters in the input chain
+    /// </summary>
+    /// <param name = "in">the input token stream</param>
+    /// <param name = "out">the output print stream</param>
+    public static void DumpValidatingTokenFilters(TokenStream @in, System.IO.Stream @out)
+    {
+        if (@in is TokenFilter)
+        {
+            DumpValidatingTokenFilters(((TokenFilter)(@in)).Unwrap(), @out);
+            if (@in is ValidatingTokenFilter)
+            {
+                @out.Println(((ValidatingTokenFilter)(@in)).Dump());
+            }
+        }
+    }
+
+    public string Dump()
+    {
+        StringBuilder buf = new StringBuilder();
+        buf.Append(name).Append(": ");
+        foreach (Token token in tokens)
+        {
+            buf.Append(String.Format(Locale.ROOT, "%s<[%d-%d] +%d> ", token, token.StartOffset(), token.EndOffset(), token.GetPositionIncrement()));
+        }
+
+        return buf.ToString();
+    }
+}

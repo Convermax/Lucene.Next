@@ -1,0 +1,178 @@
+using Org.Apache.Lucene.Document;
+using static Org.Apache.Lucene.Document.Field;
+using Org.Apache.Lucene.Index;
+using static Org.Apache.Lucene.Search.BooleanClause;
+using Org.Apache.Lucene.Store;
+using Org.Apache.Lucene.Tests.Search;
+using Org.Apache.Lucene.Tests.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Search;
+public class TestIndexOrDocValuesQuery : LuceneTestCase
+{
+    public virtual void TestUseIndexForSelectiveQueries()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec()));
+        for (int i = 0; i < 2000; ++i)
+        {
+            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            if (i == 42)
+            {
+                doc.Add(new StringField("f1", "bar", Store.NO));
+                doc.Add(new LongPoint("f2", 42));
+                doc.Add(new NumericDocValuesField("f2", 42));
+            }
+            else if (i == 100)
+            {
+                doc.Add(new StringField("f1", "foo", Store.NO));
+                doc.Add(new LongPoint("f2", 2));
+                doc.Add(new NumericDocValuesField("f2", 2));
+            }
+            else
+            {
+                doc.Add(new StringField("f1", "bar", Store.NO));
+                doc.Add(new LongPoint("f2", 2));
+                doc.Add(new NumericDocValuesField("f2", 2));
+            }
+
+            w.AddDocument(doc);
+        }
+
+        w.ForceMerge(1);
+        IndexReader reader = DirectoryReader.Open(w);
+        IndexSearcher searcher = NewSearcher(reader);
+        searcher.SetQueryCache(null);
+        // The term query is more selective, so the IndexOrDocValuesQuery should use doc values
+        Query q1 = new BooleanQuery.Builder().Add(new TermQuery(new Term("f1", "foo")), Occur.MUST).Add(new IndexOrDocValuesQuery(LongPoint.NewExactQuery("f2", 2), NumericDocValuesField.NewSlowRangeQuery("f2", 2, 2)), Occur.MUST).Build();
+        QueryUtils.Check(Random(), q1, searcher);
+        Weight w1 = searcher.CreateWeight(searcher.Rewrite(q1), ScoreMode.COMPLETE, 1);
+        Scorer s1 = w1.Scorer(searcher.GetIndexReader().Leaves()[0]);
+        // means we use doc values
+        AssertNotNull(s1.TwoPhaseIterator());
+        // The term query is less selective, so the IndexOrDocValuesQuery should use points
+        Query q2 = new BooleanQuery.Builder().Add(new TermQuery(new Term("f1", "bar")), Occur.MUST).Add(new IndexOrDocValuesQuery(LongPoint.NewExactQuery("f2", 42), NumericDocValuesField.NewSlowRangeQuery("f2", 42, 42)), Occur.MUST).Build();
+        QueryUtils.Check(Random(), q2, searcher);
+        Weight w2 = searcher.CreateWeight(searcher.Rewrite(q2), ScoreMode.COMPLETE, 1);
+        Scorer s2 = w2.Scorer(searcher.GetIndexReader().Leaves()[0]);
+        // means we use points
+        AssertNull(s2.TwoPhaseIterator());
+        reader.Dispose();
+        w.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestUseIndexForSelectiveMultiValueQueries()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec()));
+        int numDocs = AtLeast(1000);
+        for (int i = 0; i < numDocs; ++i)
+        {
+            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            if (i < numDocs / 2)
+            {
+                doc.Add(new StringField("f1", "bar", Store.NO));
+                for (int j = 0; j < 500; j++)
+                {
+                    doc.Add(new LongField("f2", 42, Store.NO));
+                }
+            }
+            else if (i == numDocs / 2)
+            {
+                doc.Add(new StringField("f1", "foo", Store.NO));
+                doc.Add(new LongField("f2", 2, Store.NO));
+            }
+            else
+            {
+                doc.Add(new StringField("f1", "bar", Store.NO));
+                for (int j = 0; j < 100; j++)
+                {
+                    doc.Add(new LongField("f2", 2, Store.NO));
+                }
+            }
+
+            w.AddDocument(doc);
+        }
+
+        w.ForceMerge(1);
+        IndexReader reader = DirectoryReader.Open(w);
+        IndexSearcher searcher = NewSearcher(reader);
+        searcher.SetQueryCache(null);
+        // The term query is less selective, so the IndexOrDocValuesQuery should use points
+        Query q1 = new BooleanQuery.Builder().Add(new TermQuery(new Term("f1", "bar")), Occur.MUST).Add(new IndexOrDocValuesQuery(LongPoint.NewExactQuery("f2", 2), SortedNumericDocValuesField.NewSlowRangeQuery("f2", 2, 2)), Occur.MUST).Build();
+        QueryUtils.Check(Random(), q1, searcher);
+        Weight w1 = searcher.CreateWeight(searcher.Rewrite(q1), ScoreMode.COMPLETE, 1);
+        Scorer s1 = w1.Scorer(searcher.GetIndexReader().Leaves()[0]);
+        // means we use points
+        AssertNull(s1.TwoPhaseIterator());
+        // The term query is less selective, so the IndexOrDocValuesQuery should use points
+        Query q2 = new BooleanQuery.Builder().Add(new TermQuery(new Term("f1", "bar")), Occur.MUST).Add(new IndexOrDocValuesQuery(LongPoint.NewExactQuery("f2", 42), SortedNumericDocValuesField.NewSlowRangeQuery("f2", 42, 42)), Occur.MUST).Build();
+        QueryUtils.Check(Random(), q2, searcher);
+        Weight w2 = searcher.CreateWeight(searcher.Rewrite(q2), ScoreMode.COMPLETE, 1);
+        Scorer s2 = w2.Scorer(searcher.GetIndexReader().Leaves()[0]);
+        // means we use points
+        AssertNull(s2.TwoPhaseIterator());
+        // The term query is more selective, so the IndexOrDocValuesQuery should use doc values
+        Query q3 = new BooleanQuery.Builder().Add(new TermQuery(new Term("f1", "foo")), Occur.MUST).Add(new IndexOrDocValuesQuery(LongPoint.NewExactQuery("f2", 42), SortedNumericDocValuesField.NewSlowRangeQuery("f2", 42, 42)), Occur.MUST).Build();
+        QueryUtils.Check(Random(), q3, searcher);
+        Weight w3 = searcher.CreateWeight(searcher.Rewrite(q3), ScoreMode.COMPLETE, 1);
+        Scorer s3 = w3.Scorer(searcher.GetIndexReader().Leaves()[0]);
+        // means we use doc values
+        AssertNotNull(s3.TwoPhaseIterator());
+        reader.Dispose();
+        w.Dispose();
+        dir.Dispose();
+    }
+
+    // Weight#count is delegated to the inner weight
+    public virtual void TestQueryMatchesCount()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec()));
+        int numDocs = Random().NextInt(5000);
+        for (int i = 0; i < numDocs; ++i)
+        {
+            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            doc.Add(new LongPoint("f2", 42));
+            doc.Add(new SortedNumericDocValuesField("f2", 42));
+            w.AddDocument(doc);
+        }
+
+        w.ForceMerge(1);
+        IndexReader reader = DirectoryReader.Open(w);
+        IndexSearcher searcher = NewSearcher(reader);
+        IndexOrDocValuesQuery query = new IndexOrDocValuesQuery(LongPoint.NewExactQuery("f2", 42), SortedNumericDocValuesField.NewSlowRangeQuery("f2", 42, 42));
+        QueryUtils.Check(Random(), query, searcher);
+        int searchCount = searcher.Count(query);
+        Weight weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1);
+        int weightCount = 0;
+        foreach (LeafReaderContext leafReaderContext in reader.Leaves())
+        {
+            weightCount += weight.Count(leafReaderContext);
+        }
+
+        AssertEquals(searchCount, weightCount);
+        reader.Dispose();
+        w.Dispose();
+        dir.Dispose();
+    }
+}

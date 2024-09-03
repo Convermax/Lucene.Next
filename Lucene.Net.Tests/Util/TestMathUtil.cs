@@ -1,0 +1,200 @@
+using Org.Apache.Lucene.Tests.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Util;
+public class TestMathUtil : LuceneTestCase
+{
+    internal static long[] PRIMES = new long[]
+    {
+        2,
+        3,
+        5,
+        7,
+        11,
+        13,
+        17,
+        19,
+        23,
+        29
+    };
+    internal static long RandomLong()
+    {
+        if (Random().NextBoolean())
+        {
+            long l = 1;
+            if (Random().NextBoolean())
+            {
+                l *= -1;
+            }
+
+            foreach (long i in PRIMES)
+            {
+                int m = Random().NextInt(3);
+                for (int j = 0; j < m; ++j)
+                {
+                    l *= i;
+                }
+            }
+
+            return l;
+        }
+        else if (Random().NextBoolean())
+        {
+            return Random().NextLong();
+        }
+        else
+        {
+            return RandomPicks.RandomFrom(Random(), Arrays.AsList(long.MinValue, long.MaxValue, 0, -1, 1));
+        }
+    }
+
+    // slow version used for testing
+    internal static long Gcd(long l1, long l2)
+    {
+        BigInteger gcd = BigInteger.ValueOf(l1).Gcd(BigInteger.ValueOf(l2));
+        return gcd.LongValue();
+    }
+
+    public virtual void TestGCD()
+    {
+        int iters = AtLeast(100);
+        for (int i = 0; i < iters; ++i)
+        {
+            long l1 = RandomLong();
+            long l2 = RandomLong();
+            long gcd = MathUtil.Gcd(l1, l2);
+            long actualGcd = Gcd(l1, l2);
+            AssertEquals(actualGcd, gcd);
+            if (gcd != 0)
+            {
+                AssertEquals(l1, (l1 / gcd) * gcd);
+                AssertEquals(l2, (l2 / gcd) * gcd);
+            }
+        }
+    }
+
+    // ported test from commons-math
+    public virtual void TestGCD2()
+    {
+        long a = 30;
+        long b = 50;
+        long c = 77;
+        AssertEquals(0, MathUtil.Gcd(0, 0));
+        AssertEquals(b, MathUtil.Gcd(0, b));
+        AssertEquals(a, MathUtil.Gcd(a, 0));
+        AssertEquals(b, MathUtil.Gcd(0, -b));
+        AssertEquals(a, MathUtil.Gcd(-a, 0));
+        AssertEquals(10, MathUtil.Gcd(a, b));
+        AssertEquals(10, MathUtil.Gcd(-a, b));
+        AssertEquals(10, MathUtil.Gcd(a, -b));
+        AssertEquals(10, MathUtil.Gcd(-a, -b));
+        AssertEquals(1, MathUtil.Gcd(a, c));
+        AssertEquals(1, MathUtil.Gcd(-a, c));
+        AssertEquals(1, MathUtil.Gcd(a, -c));
+        AssertEquals(1, MathUtil.Gcd(-a, -c));
+        AssertEquals(3 * (1 << 45), MathUtil.Gcd(3 * (1 << 50), 9 * (1 << 45)));
+        AssertEquals(1 << 45, MathUtil.Gcd(1 << 45, long.MinValue));
+        AssertEquals(long.MaxValue, MathUtil.Gcd(long.MaxValue, 0));
+        AssertEquals(long.MaxValue, MathUtil.Gcd(-long.MaxValue, 0));
+        AssertEquals(1, MathUtil.Gcd(60247241209, 153092023));
+        AssertEquals(long.MinValue, MathUtil.Gcd(long.MinValue, 0));
+        AssertEquals(long.MinValue, MathUtil.Gcd(0, long.MinValue));
+        AssertEquals(long.MinValue, MathUtil.Gcd(long.MinValue, long.MinValue));
+    }
+
+    public virtual void TestAcoshMethod()
+    {
+        // acosh(NaN) == NaN
+        AssertTrue(Double.IsNaN(MathUtil.Acosh(Double.NaN)));
+        // acosh(1) == +0
+        AssertEquals(0, Double.DoubleToLongBits(MathUtil.Acosh(1)));
+        // acosh(POSITIVE_INFINITY) == POSITIVE_INFINITY
+        AssertEquals(Double.DoubleToLongBits(Double.POSITIVE_INFINITY), Double.DoubleToLongBits(MathUtil.Acosh(Double.POSITIVE_INFINITY)));
+        // x < 1
+        AssertTrue(Double.IsNaN(MathUtil.Acosh(0.9)));
+        // x == 0
+        AssertTrue(Double.IsNaN(MathUtil.Acosh(0)));
+        // x == -0
+        AssertTrue(Double.IsNaN(MathUtil.Acosh(-0)));
+        // x < 0
+        AssertTrue(Double.IsNaN(MathUtil.Acosh(-0.9)));
+        // x == -1
+        AssertTrue(Double.IsNaN(MathUtil.Acosh(-1)));
+        // x < -1
+        AssertTrue(Double.IsNaN(MathUtil.Acosh(-10)));
+        // x == -Inf
+        AssertTrue(Double.IsNaN(MathUtil.Acosh(Double.NEGATIVE_INFINITY)));
+        double epsilon = 1E-06;
+        AssertEquals(0, MathUtil.Acosh(1), epsilon);
+        AssertEquals(1.5667992369724109, MathUtil.Acosh(2.5), epsilon);
+        AssertEquals(14.719378760739708, MathUtil.Acosh(1234567.89), epsilon);
+    }
+
+    public virtual void TestAsinhMethod()
+    {
+        // asinh(NaN) == NaN
+        AssertTrue(Double.IsNaN(MathUtil.Asinh(Double.NaN)));
+        // asinh(+0) == +0
+        AssertEquals(0, Double.DoubleToLongBits(MathUtil.Asinh(0)));
+        // asinh(-0) == -0
+        AssertEquals(Double.DoubleToLongBits(-0), Double.DoubleToLongBits(MathUtil.Asinh(-0)));
+        // asinh(POSITIVE_INFINITY) == POSITIVE_INFINITY
+        AssertEquals(Double.DoubleToLongBits(Double.POSITIVE_INFINITY), Double.DoubleToLongBits(MathUtil.Asinh(Double.POSITIVE_INFINITY)));
+        // asinh(NEGATIVE_INFINITY) == NEGATIVE_INFINITY
+        AssertEquals(Double.DoubleToLongBits(Double.NEGATIVE_INFINITY), Double.DoubleToLongBits(MathUtil.Asinh(Double.NEGATIVE_INFINITY)));
+        double epsilon = 1E-06;
+        AssertEquals(-14.719378760740035, MathUtil.Asinh(-1234567.89), epsilon);
+        AssertEquals(-1.6472311463710958, MathUtil.Asinh(-2.5), epsilon);
+        AssertEquals(-0.8813735870195429, MathUtil.Asinh(-1), epsilon);
+        AssertEquals(0, MathUtil.Asinh(0), 0);
+        AssertEquals(0.8813735870195429, MathUtil.Asinh(1), epsilon);
+        AssertEquals(1.6472311463710958, MathUtil.Asinh(2.5), epsilon);
+        AssertEquals(14.719378760740035, MathUtil.Asinh(1234567.89), epsilon);
+    }
+
+    public virtual void TestAtanhMethod()
+    {
+        // atanh(NaN) == NaN
+        AssertTrue(Double.IsNaN(MathUtil.Atanh(Double.NaN)));
+        // atanh(+0) == +0
+        AssertEquals(0, Double.DoubleToLongBits(MathUtil.Atanh(0)));
+        // atanh(-0) == -0
+        AssertEquals(Double.DoubleToLongBits(-0), Double.DoubleToLongBits(MathUtil.Atanh(-0)));
+        // atanh(1) == POSITIVE_INFINITY
+        AssertEquals(Double.DoubleToLongBits(Double.POSITIVE_INFINITY), Double.DoubleToLongBits(MathUtil.Atanh(1)));
+        // atanh(-1) == NEGATIVE_INFINITY
+        AssertEquals(Double.DoubleToLongBits(Double.NEGATIVE_INFINITY), Double.DoubleToLongBits(MathUtil.Atanh(-1)));
+        // x > 1
+        AssertTrue(Double.IsNaN(MathUtil.Atanh(1.1)));
+        // x == Inf
+        AssertTrue(Double.IsNaN(MathUtil.Atanh(Double.POSITIVE_INFINITY)));
+        // x < -1
+        AssertTrue(Double.IsNaN(MathUtil.Atanh(-1.1)));
+        // x == -Inf
+        AssertTrue(Double.IsNaN(MathUtil.Atanh(Double.NEGATIVE_INFINITY)));
+        double epsilon = 1E-06;
+        AssertEquals(Double.NEGATIVE_INFINITY, MathUtil.Atanh(-1), 0);
+        AssertEquals(-0.5493061443340549, MathUtil.Atanh(-0.5), epsilon);
+        AssertEquals(0, MathUtil.Atanh(0), 0);
+        AssertEquals(0.5493061443340549, MathUtil.Atanh(0.5), epsilon);
+        AssertEquals(Double.POSITIVE_INFINITY, MathUtil.Atanh(1), 0);
+    }
+}

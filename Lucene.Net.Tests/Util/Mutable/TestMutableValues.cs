@@ -1,0 +1,227 @@
+using Org.Apache.Lucene.Tests.Util;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Util.Mutable;
+public class TestMutableValues : LuceneTestCase
+{
+    public virtual void TestStr()
+    {
+        MutableValueStr xxx = new MutableValueStr();
+        AssertSanity(xxx);
+        MutableValueStr yyy = new MutableValueStr();
+        AssertSanity(yyy);
+        AssertEquality(xxx, yyy);
+        xxx.exists = false;
+        AssertSanity(xxx);
+        AssertInEquality(xxx, yyy);
+        yyy.exists = false;
+        AssertEquality(xxx, yyy);
+        xxx.value.Clear();
+        xxx.value.CopyChars("zzz");
+        xxx.exists = true;
+        AssertSanity(xxx);
+        AssertInEquality(xxx, yyy);
+        yyy.value.Clear();
+        yyy.value.CopyChars("aaa");
+        yyy.exists = true;
+        AssertSanity(yyy);
+        AssertInEquality(xxx, yyy);
+        AssertTrue(0 < xxx.CompareTo(yyy));
+        AssertTrue(yyy.CompareTo(xxx) < 0);
+        xxx.Copy(yyy);
+        AssertSanity(xxx);
+        AssertEquality(xxx, yyy);
+        xxx.exists = false;
+        // but leave bytes alone
+        xxx.value.Clear();
+        AssertInEquality(xxx, yyy);
+        yyy.exists = false;
+        // but leave bytes alone
+        yyy.value.Clear();
+        AssertEquality(xxx, yyy);
+    }
+
+    public virtual void TestDouble()
+    {
+        MutableValueDouble xxx = new MutableValueDouble();
+        AssertSanity(xxx);
+        MutableValueDouble yyy = new MutableValueDouble();
+        AssertSanity(yyy);
+        AssertEquality(xxx, yyy);
+        xxx.exists = false;
+        AssertSanity(xxx);
+        AssertInEquality(xxx, yyy);
+        yyy.exists = false;
+        AssertEquality(xxx, yyy);
+        xxx.value = 42;
+        xxx.exists = true;
+        AssertSanity(xxx);
+        AssertInEquality(xxx, yyy);
+        yyy.value = -99;
+        yyy.exists = true;
+        AssertSanity(yyy);
+        AssertInEquality(xxx, yyy);
+        AssertTrue(0 < xxx.CompareTo(yyy));
+        AssertTrue(yyy.CompareTo(xxx) < 0);
+        xxx.Copy(yyy);
+        AssertSanity(xxx);
+        AssertEquality(xxx, yyy);
+    }
+
+    public virtual void TestInt()
+    {
+        MutableValueInt xxx = new MutableValueInt();
+        AssertSanity(xxx);
+        MutableValueInt yyy = new MutableValueInt();
+        AssertSanity(yyy);
+        AssertEquality(xxx, yyy);
+        xxx.exists = false;
+        AssertSanity(xxx);
+        AssertInEquality(xxx, yyy);
+        yyy.exists = false;
+        AssertEquality(xxx, yyy);
+        xxx.value = 42;
+        xxx.exists = true;
+        AssertSanity(xxx);
+        AssertInEquality(xxx, yyy);
+        yyy.value = -99;
+        yyy.exists = true;
+        AssertSanity(yyy);
+        AssertInEquality(xxx, yyy);
+        AssertTrue(0 < xxx.CompareTo(yyy));
+        AssertTrue(yyy.CompareTo(xxx) < 0);
+        xxx.Copy(yyy);
+        AssertSanity(xxx);
+        AssertEquality(xxx, yyy);
+    }
+
+    public virtual void TestFloat()
+    {
+        MutableValueFloat xxx = new MutableValueFloat();
+        AssertSanity(xxx);
+        MutableValueFloat yyy = new MutableValueFloat();
+        AssertSanity(yyy);
+        AssertEquality(xxx, yyy);
+        xxx.exists = false;
+        AssertSanity(xxx);
+        AssertInEquality(xxx, yyy);
+        yyy.exists = false;
+        AssertEquality(xxx, yyy);
+        xxx.value = 42F;
+        xxx.exists = true;
+        AssertSanity(xxx);
+        AssertInEquality(xxx, yyy);
+        yyy.value = -99F;
+        yyy.exists = true;
+        AssertSanity(yyy);
+        AssertInEquality(xxx, yyy);
+        AssertTrue(0 < xxx.CompareTo(yyy));
+        AssertTrue(yyy.CompareTo(xxx) < 0);
+        xxx.Copy(yyy);
+        AssertSanity(xxx);
+        AssertEquality(xxx, yyy);
+    }
+
+    public virtual void TestLong()
+    {
+        MutableValueLong xxx = new MutableValueLong();
+        AssertSanity(xxx);
+        MutableValueLong yyy = new MutableValueLong();
+        AssertSanity(yyy);
+        AssertEquality(xxx, yyy);
+        xxx.exists = false;
+        AssertSanity(xxx);
+        AssertInEquality(xxx, yyy);
+        yyy.exists = false;
+        AssertEquality(xxx, yyy);
+        xxx.value = 42;
+        xxx.exists = true;
+        AssertSanity(xxx);
+        AssertInEquality(xxx, yyy);
+        yyy.value = -99;
+        yyy.exists = true;
+        AssertSanity(yyy);
+        AssertInEquality(xxx, yyy);
+        AssertTrue(0 < xxx.CompareTo(yyy));
+        AssertTrue(yyy.CompareTo(xxx) < 0);
+        xxx.Copy(yyy);
+        AssertSanity(xxx);
+        AssertEquality(xxx, yyy);
+    }
+
+    public virtual void TestBool()
+    {
+        MutableValueBool xxx = new MutableValueBool();
+        AssertSanity(xxx);
+        MutableValueBool yyy = new MutableValueBool();
+        AssertSanity(yyy);
+        AssertEquality(xxx, yyy);
+        xxx.exists = false;
+        AssertSanity(xxx);
+        AssertInEquality(xxx, yyy);
+        yyy.exists = false;
+        AssertEquality(xxx, yyy);
+        xxx.value = true;
+        xxx.exists = true;
+        AssertSanity(xxx);
+        AssertInEquality(xxx, yyy);
+        yyy.value = false;
+        yyy.exists = true;
+        AssertSanity(yyy);
+        AssertInEquality(xxx, yyy);
+        AssertTrue(0 < xxx.CompareTo(yyy));
+        AssertTrue(yyy.CompareTo(xxx) < 0);
+        xxx.Copy(yyy);
+        AssertSanity(xxx);
+        AssertEquality(xxx, yyy);
+    }
+
+    private void AssertSanity(MutableValue x)
+    {
+        AssertEquality(x, x);
+        MutableValue y = x.Duplicate();
+        AssertEquality(x, y);
+    }
+
+    private void AssertEquality(MutableValue x, MutableValue y)
+    {
+        AssertEquals(x.GetHashCode(), y.GetHashCode());
+        AssertEquals(x, y);
+        AssertEquals(y, x);
+        AssertTrue(x.EqualsSameType(y));
+        AssertTrue(y.EqualsSameType(x));
+        AssertEquals(0, x.CompareTo(y));
+        AssertEquals(0, y.CompareTo(x));
+        AssertEquals(0, x.CompareSameType(y));
+        AssertEquals(0, y.CompareSameType(x));
+    }
+
+    private void AssertInEquality(MutableValue x, MutableValue y)
+    {
+        AssertFalse(x.Equals(y));
+        AssertFalse(y.Equals(x));
+        AssertFalse(x.EqualsSameType(y));
+        AssertFalse(y.EqualsSameType(x));
+        AssertFalse(0 == x.CompareTo(y));
+        AssertFalse(0 == y.CompareTo(x));
+    }
+}

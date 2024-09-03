@@ -1,0 +1,158 @@
+using Org.Apache.Lucene.Store;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Util.Fst;
+public sealed class CharSequenceOutputs : Outputs<CharsRef>
+{
+    private static readonly CharsRef NO_OUTPUT = new CharsRef();
+    private static readonly CharSequenceOutputs singleton = new CharSequenceOutputs();
+    private CharSequenceOutputs()
+    {
+    }
+
+    public static CharSequenceOutputs GetSingleton()
+    {
+        return singleton;
+    }
+
+    public override CharsRef Common(CharsRef output1, CharsRef output2)
+    {
+        int mismatchPos = Arrays.Mismatch(output1.chars, output1.offset, output1.offset + output1.length, output2.chars, output2.offset, output2.offset + output2.length);
+        if (mismatchPos == 0)
+        {
+            // no common prefix
+            return NO_OUTPUT;
+        }
+        else if (mismatchPos == -1)
+        {
+            // exactly equals
+            return output1;
+        }
+        else if (mismatchPos == output1.length)
+        {
+            // output1 is a prefix of output2
+            return output1;
+        }
+        else if (mismatchPos == output2.length)
+        {
+            // output2 is a prefix of output1
+            return output2;
+        }
+        else
+        {
+            return new CharsRef(output1.chars, output1.offset, mismatchPos);
+        }
+    }
+
+    public override CharsRef Subtract(CharsRef output, CharsRef inc)
+    {
+        if (inc == NO_OUTPUT)
+        {
+            // no prefix removed
+            return output;
+        }
+        else if (inc.length == output.length)
+        {
+            // entire output removed
+            return NO_OUTPUT;
+        }
+        else
+        {
+            return new CharsRef(output.chars, output.offset + inc.length, output.length - inc.length);
+        }
+    }
+
+    public override CharsRef Add(CharsRef prefix, CharsRef output)
+    {
+        if (prefix == NO_OUTPUT)
+        {
+            return output;
+        }
+        else if (output == NO_OUTPUT)
+        {
+            return prefix;
+        }
+        else
+        {
+            CharsRef result = new CharsRef(prefix.length + output.length);
+            Array.Copy(prefix.chars, prefix.offset, result.chars, 0, prefix.length);
+            Array.Copy(output.chars, output.offset, result.chars, prefix.length, output.length);
+            result.length = prefix.length + output.length;
+            return result;
+        }
+    }
+
+    public override void Write(CharsRef prefix, Org.Apache.Lucene.Store.DataOutput @out)
+    {
+        @out.WriteVInt(prefix.length);
+        // TODO: maybe UTF8?
+        for (int idx = 0; idx < prefix.length; idx++)
+        {
+            @out.WriteVInt(prefix.chars[prefix.offset + idx]);
+        }
+    }
+
+    public override CharsRef Read(Org.Apache.Lucene.Store.DataInput @in)
+    {
+        int len = @in.ReadVInt();
+        if (len == 0)
+        {
+            return NO_OUTPUT;
+        }
+        else
+        {
+            CharsRef output = new CharsRef(len);
+            for (int idx = 0; idx < len; idx++)
+            {
+                output.chars[idx] = (char)(@in.ReadVInt());
+            }
+
+            output.length = len;
+            return output;
+        }
+    }
+
+    public override void SkipOutput(Org.Apache.Lucene.Store.DataInput @in)
+    {
+        int len = @in.ReadVInt();
+        for (int idx = 0; idx < len; idx++)
+        {
+            @in.ReadVInt();
+        }
+    }
+
+    public override CharsRef GetNoOutput()
+    {
+        return NO_OUTPUT;
+    }
+
+    public override string OutputToString(CharsRef output)
+    {
+        return output.ToString();
+    }
+
+    private static readonly long BASE_NUM_BYTES = RamUsageEstimator.ShallowSizeOf(NO_OUTPUT);
+    public override long RamBytesUsed(CharsRef output)
+    {
+        return BASE_NUM_BYTES + RamUsageEstimator.SizeOf(output.chars);
+    }
+}

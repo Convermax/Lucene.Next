@@ -1,0 +1,299 @@
+using Org.Apache.Lucene.Geo;
+using Org.Apache.Lucene.Tests.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Tests.Geo;
+public class ShapeTestUtil
+{
+    /// <summary>
+    /// returns next pseudorandom polygon
+    /// </summary>
+    public static XYPolygon NextPolygon()
+    {
+        Random random = Random();
+        if (random.NextBoolean())
+        {
+            return SurpriseMePolygon(random);
+        }
+        else if (LuceneTestCase.TEST_NIGHTLY && random.NextInt(10) == 1)
+        {
+            // this poly is slow to create ... only do it 10% of the time:
+            while (true)
+            {
+                int gons = TestUtil.NextInt(random, 4, 500);
+                // So the poly can cover at most 50% of the earth's surface:
+                double radius = random.NextDouble() * 0.5 * float.MaxValue + 1;
+                try
+                {
+                    return CreateRegularPolygon(NextFloat(random), NextFloat(random), radius, gons);
+                }
+                catch (ArgumentException iae)
+                {
+                }
+            }
+        }
+
+        XYRectangle box = NextBox(random);
+        if (random.NextBoolean())
+        {
+            // box
+            return BoxPolygon(box);
+        }
+        else
+        {
+            // triangle
+            return TrianglePolygon(box);
+        }
+    }
+
+    public static XYPoint NextXYPoint()
+    {
+        Random random = Random();
+        float x = NextFloat(random);
+        float y = NextFloat(random);
+        return new XYPoint(x, y);
+    }
+
+    public static XYLine NextLine()
+    {
+        XYPolygon poly = ShapeTestUtil.NextPolygon();
+        float[] x = new float[poly.NumPoints() - 1];
+        float[] y = new float[x.Length];
+        for (int i = 0; i < x.Length; ++i)
+        {
+            x[i] = poly.GetPolyX(i);
+            y[i] = poly.GetPolyY(i);
+        }
+
+        return new XYLine(x, y);
+    }
+
+    public static XYCircle NextCircle()
+    {
+        Random random = Random();
+        float x = NextFloat(random);
+        float y = NextFloat(random);
+        float radius = 0;
+        while (radius == 0)
+        {
+            radius = Random().NextFloat() * float.MaxValue / 2;
+        }
+
+        return new XYCircle(x, y, radius);
+    }
+
+    private static XYPolygon TrianglePolygon(XYRectangle box)
+    {
+        float[] polyX = new float[4];
+        float[] polyY = new float[4];
+        polyX[0] = box.minX;
+        polyY[0] = box.minY;
+        polyX[1] = box.maxX;
+        polyY[1] = box.minY;
+        polyX[2] = box.maxX;
+        polyY[2] = box.maxY;
+        polyX[3] = box.minX;
+        polyY[3] = box.minY;
+        return new XYPolygon(polyX, polyY);
+    }
+
+    public static XYRectangle NextBox(Random random)
+    {
+        // prevent lines instead of boxes
+        float x0 = NextFloat(random);
+        float x1 = NextFloat(random);
+        while (x0 == x1)
+        {
+            x1 = NextFloat(random);
+        }
+
+        // prevent lines instead of boxes
+        float y0 = NextFloat(random);
+        float y1 = NextFloat(random);
+        while (y0 == y1)
+        {
+            y1 = NextFloat(random);
+        }
+
+        if (x1 < x0)
+        {
+            float x = x0;
+            x0 = x1;
+            x1 = x;
+        }
+
+        if (y1 < y0)
+        {
+            float y = y0;
+            y0 = y1;
+            y1 = y;
+        }
+
+        return new XYRectangle(x0, x1, y0, y1);
+    }
+
+    private static XYPolygon BoxPolygon(XYRectangle box)
+    {
+        float[] polyX = new float[5];
+        float[] polyY = new float[5];
+        polyX[0] = box.minX;
+        polyY[0] = box.minY;
+        polyX[1] = box.maxX;
+        polyY[1] = box.minY;
+        polyX[2] = box.maxX;
+        polyY[2] = box.maxY;
+        polyX[3] = box.minX;
+        polyY[3] = box.maxY;
+        polyX[4] = box.minX;
+        polyY[4] = box.minY;
+        return new XYPolygon(polyX, polyY);
+    }
+
+    private static XYPolygon SurpriseMePolygon(Random random)
+    {
+        while (true)
+        {
+            float centerX = NextFloat(random);
+            float centerY = NextFloat(random);
+            double radius = 0.1 + 20 * random.NextDouble();
+            double radiusDelta = random.NextDouble();
+            List<float> xList = new List();
+            List<float> yList = new List();
+            double angle = 0;
+            while (true)
+            {
+                angle += random.NextDouble() * 40;
+                if (angle > 360)
+                {
+                    break;
+                }
+
+                double len = radius * (1 - radiusDelta + radiusDelta * random.NextDouble());
+                float maxX = StrictMath.Min(StrictMath.Abs(float.MaxValue - centerX), StrictMath.Abs(-float.MaxValue - centerX));
+                float maxY = StrictMath.Min(StrictMath.Abs(float.MaxValue - centerY), StrictMath.Abs(-float.MaxValue - centerY));
+                len = StrictMath.Min(len, StrictMath.Min(maxX, maxY));
+                float x = (float)((centerX + len * Math.Cos(Math.ToRadians(angle))));
+                float y = (float)((centerY + len * Math.Sin(Math.ToRadians(angle))));
+                xList.Add(x);
+                yList.Add(y);
+            }
+
+            // close it
+            xList.Add(xList[0]);
+            yList.Add(yList[0]);
+            float[] xArray = new float[xList.Count];
+            float[] yArray = new float[yList.Count];
+            for (int i = 0; i < xList.Count; i++)
+            {
+                xArray[i] = xList[i];
+                yArray[i] = yList[i];
+            }
+
+            return new XYPolygon(xArray, yArray);
+        }
+    }
+
+    /// <summary>
+    /// Makes an n-gon, centered at the provided x/y, and each vertex approximately distanceMeters away
+    /// from the center.
+    /// 
+    /// <p>Do not invoke me across the dateline or a pole!!
+    /// </summary>
+    public static XYPolygon CreateRegularPolygon(double centerX, double centerY, double radius, int gons)
+    {
+        double maxX = StrictMath.Min(StrictMath.Abs(float.MaxValue - centerX), StrictMath.Abs(-float.MaxValue - centerX));
+        double maxY = StrictMath.Min(StrictMath.Abs(float.MaxValue - centerY), StrictMath.Abs(-float.MaxValue - centerY));
+        radius = StrictMath.Min(radius, StrictMath.Min(maxX, maxY));
+        float[][] result = new float[2][];
+        result[0] = new float[gons + 1];
+        result[1] = new float[gons + 1];
+        // System.out.println("make gon=" + gons);
+        for (int i = 0; i < gons; i++)
+        {
+            double angle = 360 - i * (360 / gons);
+            // System.out.println("  angle " + angle);
+            double x = Math.Cos(StrictMath.ToRadians(angle));
+            double y = Math.Sin(StrictMath.ToRadians(angle));
+            result[0][i] = (float)((centerY + y * radius));
+            result[1][i] = (float)((centerX + x * radius));
+        }
+
+        // close poly
+        result[0][gons] = result[0][0];
+        result[1][gons] = result[1][0];
+        return new XYPolygon(result[0], result[1]);
+    }
+
+    public static float NextFloat(Random random)
+    {
+        return BiasedNumbers.RandomFloatBetween(random, -float.MaxValue, float.MaxValue);
+    }
+
+    /// <summary>
+    /// Keep it simple, we don't need to take arbitrary Random for geo tests
+    /// </summary>
+    private static Random Random()
+    {
+        return RandomizedContext.Current().GetRandom();
+    }
+
+    // IN THE SOFTWARE.
+    public static bool ContainsSlowly(XYPolygon polygon, double x, double y)
+    {
+        if (polygon.GetHoles().Length > 0)
+        {
+            throw new NotSupportedException("this testing method does not support holes");
+        }
+
+        double[] polyXs = XYEncodingUtils.FloatArrayToDoubleArray(polygon.GetPolyX());
+        double[] polyYs = XYEncodingUtils.FloatArrayToDoubleArray(polygon.GetPolyY());
+        // bounding box check required due to rounding errors (we don't solve that problem)
+        if (x < polygon.minX || x > polygon.maxX || y < polygon.minY || y > polygon.maxY)
+        {
+            return false;
+        }
+
+        bool c = false;
+        int i, j;
+        int nvert = polyYs.Length;
+        double[] verty = polyYs;
+        double[] vertx = polyXs;
+        double testy = y;
+        double testx = x;
+        for (i = 0, j = 1; j < nvert; ++i, ++j)
+        {
+            if (testy == verty[j] && testy == verty[i] || ((testy <= verty[j] && testy >= verty[i]) != (testy >= verty[j] && testy <= verty[i])))
+            {
+                if ((testx == vertx[j] && testx == vertx[i]) || ((testx <= vertx[j] && testx >= vertx[i]) != (testx >= vertx[j] && testx <= vertx[i]) && GeoUtils.Orient(vertx[i], verty[i], vertx[j], verty[j], testx, testy) == 0))
+                {
+                    // return true if point is on boundary
+                    return true;
+                }
+                else if (((verty[i] > testy) != (verty[j] > testy)) && (testx < (vertx[j] - vertx[i]) * (testy - verty[i]) / (verty[j] - verty[i]) + vertx[i]))
+                {
+                    c = !c;
+                }
+            }
+        }
+
+        return c;
+    }
+}

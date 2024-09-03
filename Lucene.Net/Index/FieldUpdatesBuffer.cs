@@ -1,0 +1,448 @@
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Index;
+internal sealed class FieldUpdatesBuffer
+{
+    private static readonly long SELF_SHALLOW_SIZE = RamUsageEstimator.ShallowSizeOfInstance(typeof(FieldUpdatesBuffer));
+    private static readonly long STRING_SHALLOW_SIZE = RamUsageEstimator.ShallowSizeOfInstance(typeof(string));
+    private readonly Counter bytesUsed;
+    private int numUpdates = 1;
+    // since by definition we store them in order.
+    private readonly BytesRefArray termValues;
+    private BytesRefArray.SortState termSortState;
+    // this will be null if we are buffering numerics
+    private readonly BytesRefArray byteValues;
+    private int[] docsUpTo;
+    // this will be null if we are buffering binaries
+    private long[] numericValues;
+    private FixedBitSet hasValues;
+    private long maxNumeric = long.MinValue;
+    private long minNumeric = long.MaxValue;
+    private string[] fields;
+    private readonly bool isNumeric;
+    private bool finished = false;
+    private FieldUpdatesBuffer(Counter bytesUsed, DocValuesUpdate initialValue, int docUpTo, bool isNumeric)
+    {
+        this.bytesUsed = bytesUsed;
+        this.bytesUsed.AddAndGet(SELF_SHALLOW_SIZE);
+        termValues = new BytesRefArray(bytesUsed);
+        termValues.Append(initialValue.term.bytes);
+        fields = new string[]
+        {
+            initialValue.term.field
+        };
+        bytesUsed.AddAndGet(SizeOfString(initialValue.term.field));
+        docsUpTo = new int[]
+        {
+            docUpTo
+        };
+        if (initialValue.hasValue == false)
+        {
+            hasValues = new FixedBitSet(1);
+            bytesUsed.AddAndGet(hasValues.RamBytesUsed());
+        }
+
+        this.isNumeric = isNumeric;
+        byteValues = isNumeric ? null : new BytesRefArray(bytesUsed);
+    }
+
+    private static long SizeOfString(string @string)
+    {
+        return STRING_SHALLOW_SIZE + (@string.Length() * (long)(Character.BYTES));
+    }
+
+    internal FieldUpdatesBuffer(Counter bytesUsed, DocValuesUpdate.NumericDocValuesUpdate initialValue, int docUpTo) : this(bytesUsed, initialValue, docUpTo, true)
+    {
+        if (initialValue.HasValue())
+        {
+            numericValues = new long[]
+            {
+                initialValue.GetValue()
+            };
+            maxNumeric = minNumeric = initialValue.GetValue();
+        }
+        else
+        {
+            numericValues = new long[]
+            {
+                0
+            };
+        }
+
+        bytesUsed.AddAndGet(sizeof(long));
+    }
+
+    internal FieldUpdatesBuffer(Counter bytesUsed, DocValuesUpdate.BinaryDocValuesUpdate initialValue, int docUpTo) : this(bytesUsed, initialValue, docUpTo, false)
+    {
+        if (initialValue.HasValue())
+        {
+            byteValues.Append(initialValue.GetValue());
+        }
+    }
+
+    internal long GetMaxNumeric()
+    {
+        if (minNumeric == long.MaxValue && maxNumeric == long.MinValue)
+        {
+            // we don't have any value;
+            return 0;
+        }
+
+        return maxNumeric;
+    }
+
+    internal long GetMinNumeric()
+    {
+        if (minNumeric == long.MaxValue && maxNumeric == long.MinValue)
+        {
+            // we don't have any value
+            return 0;
+        }
+
+        return minNumeric;
+    }
+
+    internal void Add(string field, int docUpTo, int ord, bool hasValue)
+    {
+        if (fields[0].Equals(field) == false || fields.Length != 1)
+        {
+            if (fields.Length <= ord)
+            {
+                string[] array = ArrayUtil.Grow(fields, ord + 1);
+                if (fields.Length == 1)
+                {
+                    Arrays.Fill(array, 1, ord, fields[0]);
+                }
+
+                bytesUsed.AddAndGet((array.Length - fields.Length) * (long)(RamUsageEstimator.NUM_BYTES_OBJECT_REF));
+                fields = array;
+            }
+
+            if (field != fields[0])
+            {
+                // that's an easy win of not accounting if there is an outlier
+                bytesUsed.AddAndGet(SizeOfString(field));
+            }
+
+            fields[ord] = field;
+        }
+
+        if (docsUpTo[0] != docUpTo || docsUpTo.Length != 1)
+        {
+            if (docsUpTo.Length <= ord)
+            {
+                int[] array = ArrayUtil.Grow(docsUpTo, ord + 1);
+                if (docsUpTo.Length == 1)
+                {
+                    Arrays.Fill(array, 1, ord, docsUpTo[0]);
+                }
+
+                bytesUsed.AddAndGet((array.Length - docsUpTo.Length) * (long)(sizeof(int)));
+                docsUpTo = array;
+            }
+
+            docsUpTo[ord] = docUpTo;
+        }
+
+        if (hasValue == false || hasValues != null)
+        {
+            if (hasValues == null)
+            {
+                hasValues = new FixedBitSet(ord + 1);
+                hasValues[0] = ord;
+                bytesUsed.AddAndGet(hasValues.RamBytesUsed());
+            }
+            else if (hasValues.Length() <= ord)
+            {
+                FixedBitSet fixedBitSet = FixedBitSet.EnsureCapacity(hasValues, ArrayUtil.Oversize(ord + 1, 1));
+                bytesUsed.AddAndGet(fixedBitSet.RamBytesUsed() - hasValues.RamBytesUsed());
+                hasValues = fixedBitSet;
+            }
+
+            if (hasValue)
+            {
+                hasValues.Set(ord);
+            }
+        }
+    }
+
+    internal void AddUpdate(Term term, long value, int docUpTo)
+    {
+        int ord = Append(term);
+        string field = term.field;
+        Add(field, docUpTo, ord, true);
+        minNumeric = Math.Min(minNumeric, value);
+        maxNumeric = Math.Max(maxNumeric, value);
+        if (numericValues[0] != value || numericValues.Length != 1)
+        {
+            if (numericValues.Length <= ord)
+            {
+                long[] array = ArrayUtil.Grow(numericValues, ord + 1);
+                if (numericValues.Length == 1)
+                {
+                    Arrays.Fill(array, 1, ord, numericValues[0]);
+                }
+
+                bytesUsed.AddAndGet((array.Length - numericValues.Length) * (long)(sizeof(long)));
+                numericValues = array;
+            }
+
+            numericValues[ord] = value;
+        }
+    }
+
+    internal void AddNoValue(Term term, int docUpTo)
+    {
+        int ord = Append(term);
+        Add(term.field, docUpTo, ord, false);
+    }
+
+    internal void AddUpdate(Term term, BytesRef value, int docUpTo)
+    {
+        int ord = Append(term);
+        byteValues.Append(value);
+        Add(term.field, docUpTo, ord, true);
+    }
+
+    private int Append(Term term)
+    {
+        termValues.Append(term.bytes);
+        return numUpdates++;
+    }
+
+    internal void Finish()
+    {
+        if (finished)
+        {
+            throw new InvalidOperationException("buffer was finished already");
+        }
+
+        finished = true;
+        bool sortedTerms = HasSingleValue() && hasValues == null && fields.Length == 1;
+        if (sortedTerms)
+        {
+            termSortState = termValues.Sort(BytesRefComparator.NATURAL, true);
+            bytesUsed.AddAndGet(termSortState.RamBytesUsed());
+        }
+    }
+
+    private bool AssertTermAndDocInOrder()
+    {
+        try
+        {
+            BytesRefArray.IndexedBytesRefIterator iterator = termValues.GetEnumerator(termSortState);
+            BytesRef last = null;
+            int lastOrd = -1;
+            BytesRef current;
+            while ((current = iterator.Next()) != null)
+            {
+                if (last != null)
+                {
+                    int cmp = current.CompareTo(last);
+                }
+
+                last = BytesRef.DeepCopyOf(current);
+                lastOrd = iterator.Ord();
+            }
+        }
+        catch (System.IO.IOException e)
+        {
+        }
+
+        return true;
+    }
+
+    internal BufferedUpdateIterator GetEnumerator()
+    {
+        if (finished == false)
+        {
+            throw new InvalidOperationException("buffer is not finished yet");
+        }
+
+        return new BufferedUpdateIterator();
+    }
+
+    internal bool IsNumeric()
+    {
+        return isNumeric;
+    }
+
+    internal bool HasSingleValue()
+    {
+        // we only do this optimization for numerics so far.
+        return isNumeric && numericValues.Length == 1;
+    }
+
+    internal long GetNumericValue(int idx)
+    {
+        if (hasValues != null && hasValues[idx] == false)
+        {
+            return 0;
+        }
+
+        return numericValues[GetArrayIndex(numericValues.Length, idx)];
+    }
+
+    /// <summary>
+    /// Struct like class that is used to iterate over all updates in this buffer
+    /// </summary>
+    internal class BufferedUpdate
+    {
+        private BufferedUpdate()
+        {
+        }
+
+        /// <summary>
+        /// the max document ID this update should be applied to
+        /// </summary>
+        internal int docUpTo;
+        /// <summary>
+        /// a numeric value or 0 if this buffer holds binary updates
+        /// </summary>
+        internal long numericValue;
+        /// <summary>
+        /// a binary value or null if this buffer holds numeric updates
+        /// </summary>
+        internal BytesRef binaryValue;
+        /// <summary>
+        /// <code>true</code> if this update has a value
+        /// </summary>
+        internal bool hasValue;
+        /// <summary>
+        /// The update terms field. This will never be null.
+        /// </summary>
+        internal string termField;
+        /// <summary>
+        /// The update terms value. This will never be null.
+        /// </summary>
+        internal BytesRef termValue;
+        public override int GetHashCode()
+        {
+            throw new NotSupportedException("this struct should not be use in map or other data-structures that use hashCode / equals");
+        }
+
+        public override bool Equals(object obj)
+        {
+            throw new NotSupportedException("this struct should not be use in map or other data-structures that use hashCode / equals");
+        }
+    }
+
+    /// <summary>
+    /// An iterator that iterates over all updates in insertion order
+    /// </summary>
+    internal class BufferedUpdateIterator
+    {
+        private readonly BytesRefArray.IndexedBytesRefIterator termValuesIterator;
+        private readonly BytesRefArray.IndexedBytesRefIterator lookAheadTermIterator;
+        private readonly BytesRefIterator byteValuesIterator;
+        private readonly BufferedUpdate bufferedUpdate = new BufferedUpdate();
+        private readonly Bits updatesWithValue;
+        internal BufferedUpdateIterator()
+        {
+            this.termValuesIterator = this.pclass.termValues.GetEnumerator(this.pclass.termSortState);
+            this.lookAheadTermIterator = this.pclass.termSortState != null ? this.pclass.termValues.GetEnumerator(this.pclass.termSortState) : null;
+            this.byteValuesIterator = this.pclass.isNumeric ? null : this.pclass.byteValues.GetEnumerator();
+            updatesWithValue = this.pclass.hasValues == null ? new Bits.MatchAllBits(this.pclass.numUpdates) : this.pclass.hasValues;
+        }
+
+        /// <summary>
+        /// If all updates update a single field to the same value, then we can apply these updates in
+        /// the term order instead of the request order as both will yield the same result. This
+        /// optimization allows us to iterate the term dictionary faster and de-duplicate updates.
+        /// </summary>
+        internal virtual bool IsSortedTerms()
+        {
+            return this.pclass.termSortState != null;
+        }
+
+        /// <summary>
+        /// Moves to the next BufferedUpdate or return null if all updates are consumed. The returned
+        /// instance is a shared instance and must be fully consumed before the next call to this method.
+        /// </summary>
+        internal virtual BufferedUpdate Next()
+        {
+            BytesRef next = NextTerm();
+            if (next != null)
+            {
+                int idx = termValuesIterator.Ord();
+                bufferedUpdate.termValue = next;
+                bufferedUpdate.hasValue = updatesWithValue[idx];
+                bufferedUpdate.termField = this.pclass.fields[GetArrayIndex(this.pclass.fields.length, idx)];
+                bufferedUpdate.docUpTo = this.pclass.docsUpTo[GetArrayIndex(this.pclass.docsUpTo.length, idx)];
+                if (bufferedUpdate.hasValue)
+                {
+                    if (this.pclass.isNumeric)
+                    {
+                        bufferedUpdate.numericValue = this.pclass.numericValues[GetArrayIndex(this.pclass.numericValues.length, idx)];
+                        bufferedUpdate.binaryValue = null;
+                    }
+                    else
+                    {
+                        bufferedUpdate.binaryValue = byteValuesIterator.Next();
+                    }
+                }
+                else
+                {
+                    bufferedUpdate.binaryValue = null;
+                    bufferedUpdate.numericValue = 0;
+                }
+
+                return bufferedUpdate;
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        private BytesRef NextTerm()
+        {
+            if (lookAheadTermIterator != null)
+            {
+                if (bufferedUpdate.termValue == null)
+                {
+                    lookAheadTermIterator.Next();
+                }
+
+                BytesRef lastTerm, aheadTerm;
+                do
+                {
+                    aheadTerm = lookAheadTermIterator.Next();
+                    lastTerm = termValuesIterator.Next();
+                }
+                while (aheadTerm != null && lookAheadTermIterator.Ord() > termValuesIterator.Ord() && aheadTerm.Equals(lastTerm));
+                return lastTerm;
+            }
+            else
+            {
+                return termValuesIterator.Next();
+            }
+        }
+
+        private readonly FieldUpdatesBuffer pclass;
+    }
+
+    private static int GetArrayIndex(int arrayLength, int index)
+    {
+        return Math.Min(arrayLength - 1, index);
+    }
+}

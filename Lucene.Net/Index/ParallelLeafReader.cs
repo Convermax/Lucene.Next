@@ -1,0 +1,495 @@
+using Org.Apache.Lucene.Search;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Index;
+public class ParallelLeafReader : LeafReader
+{
+    private readonly FieldInfos fieldInfos;
+    private readonly LeafReader[] parallelReaders, storedFieldsReaders;
+    private readonly HashSet<LeafReader> completeReaderSet = Collections.NewSetFromMap(new IdentityHashMap<LeafReader, bool>());
+    private readonly bool closeSubReaders;
+    private readonly int maxDoc, numDocs;
+    private readonly bool hasDeletions;
+    private readonly LeafMetaData metaData;
+    private readonly SortedDictionary<string, LeafReader> tvFieldToReader = new TreeMap();
+    // TODO needn't sort?
+    private readonly SortedDictionary<string, LeafReader> fieldToReader = new TreeMap();
+    private readonly Dictionary<string, LeafReader> termsFieldToReader = new Dictionary();
+    /// <summary>
+    /// Create a ParallelLeafReader based on the provided readers; auto-closes the given readers on
+    /// {@link #close()}.
+    /// </summary>
+    public ParallelLeafReader(params LeafReader[] readers) : this(true, readers)
+    {
+    }
+
+    /// <summary>
+    /// Create a ParallelLeafReader based on the provided readers.
+    /// </summary>
+    public ParallelLeafReader(bool closeSubReaders, params LeafReader[] readers) : this(closeSubReaders, readers, readers)
+    {
+    }
+
+    /// <summary>
+    /// Expert: create a ParallelLeafReader based on the provided readers and storedFieldReaders; when
+    /// a document is loaded, only storedFieldsReaders will be used.
+    /// </summary>
+    public ParallelLeafReader(bool closeSubReaders, LeafReader[] readers, LeafReader[] storedFieldsReaders)
+    {
+        this.closeSubReaders = closeSubReaders;
+        if (readers.Length == 0 && storedFieldsReaders.Length > 0)
+            throw new ArgumentException("There must be at least one main reader if storedFieldsReaders are used.");
+        this.parallelReaders = readers.Clone();
+        this.storedFieldsReaders = storedFieldsReaders.Clone();
+        if (parallelReaders.Length > 0)
+        {
+            LeafReader first = parallelReaders[0];
+            this.maxDoc = first.MaxDoc();
+            this.numDocs = first.NumDocs();
+            this.hasDeletions = first.HasDeletions();
+        }
+        else
+        {
+            this.maxDoc = this.numDocs = 0;
+            this.hasDeletions = false;
+        }
+
+        Collections.AddAll(completeReaderSet, this.parallelReaders);
+        Collections.AddAll(completeReaderSet, this.storedFieldsReaders);
+        // check compatibility:
+        foreach (LeafReader reader in completeReaderSet)
+        {
+            if (reader.MaxDoc() != maxDoc)
+            {
+                throw new ArgumentException("All readers must have same maxDoc: " + maxDoc + "!=" + reader.MaxDoc());
+            }
+        }
+
+        string softDeletesField = completeReaderSet.Stream().Map(((r) => r.GetFieldInfos().GetSoftDeletesField())).Filter(Objects.NonNull()).FindAny().OrElse(null);
+        string parentField = completeReaderSet.Stream().Map(((r) => r.GetFieldInfos().GetParentField())).Filter(Objects.NonNull()).FindAny().OrElse(null);
+        // TODO: make this read-only in a cleaner way?
+        FieldInfos.Builder builder = new FieldInfos.Builder(new FieldInfos.FieldNumbers(softDeletesField, parentField));
+        Sort indexSort = null;
+        int createdVersionMajor = -1;
+        // build FieldInfos and fieldToReader map:
+        foreach (LeafReader reader in this.parallelReaders)
+        {
+            LeafMetaData leafMetaData = reader.GetMetaData();
+            Sort leafIndexSort = leafMetaData.GetSort();
+            if (indexSort == null)
+            {
+                indexSort = leafIndexSort;
+            }
+            else if (leafIndexSort != null && indexSort.Equals(leafIndexSort) == false)
+            {
+                throw new ArgumentException("cannot combine LeafReaders that have different index sorts: saw both sort=" + indexSort + " and " + leafIndexSort);
+            }
+
+            if (createdVersionMajor == -1)
+            {
+                createdVersionMajor = leafMetaData.GetCreatedVersionMajor();
+            }
+            else if (createdVersionMajor != leafMetaData.GetCreatedVersionMajor())
+            {
+                throw new ArgumentException("cannot combine LeafReaders that have different creation versions: saw both version=" + createdVersionMajor + " and " + leafMetaData.GetCreatedVersionMajor());
+            }
+
+            FieldInfos readerFieldInfos = reader.GetFieldInfos();
+            foreach (FieldInfo fieldInfo in readerFieldInfos)
+            {
+                // NOTE: first reader having a given field "wins":
+                if (!fieldToReader.ContainsKey(fieldInfo.name))
+                {
+                    builder.Add(fieldInfo, fieldInfo.GetDocValuesGen());
+                    fieldToReader.Put(fieldInfo.name, reader);
+                    // a previous leaf
+                    if (fieldInfo.HasVectors())
+                    {
+                        tvFieldToReader.Put(fieldInfo.name, reader);
+                    }
+
+                    // previous leaf
+                    if (fieldInfo.GetIndexOptions() != IndexOptions.NONE)
+                    {
+                        termsFieldToReader.Put(fieldInfo.name, reader);
+                    }
+                }
+            }
+        }
+
+        if (createdVersionMajor == -1)
+        {
+            // empty reader
+            createdVersionMajor = Version.LATEST.major;
+        }
+
+        Org.Apache.Lucene.Util.Version minVersion = Version.LATEST;
+        bool hasBlocks = false;
+        foreach (LeafReader reader in this.parallelReaders)
+        {
+            Org.Apache.Lucene.Util.Version leafVersion = reader.GetMetaData().GetMinVersion();
+            hasBlocks |= reader.GetMetaData().HasBlocks();
+            if (leafVersion == null)
+            {
+                minVersion = null;
+                break;
+            }
+            else if (minVersion.OnOrAfter(leafVersion))
+            {
+                minVersion = leafVersion;
+            }
+        }
+
+        fieldInfos = builder.Finish();
+        this.metaData = new LeafMetaData(createdVersionMajor, minVersion, indexSort, hasBlocks);
+        // do this finally so any Exceptions occurred before don't affect refcounts:
+        foreach (LeafReader reader in completeReaderSet)
+        {
+            if (!closeSubReaders)
+            {
+                reader.IncRef();
+            }
+
+            reader.RegisterParentReader(this);
+        }
+    }
+
+    public override string ToString()
+    {
+        StringBuilder buffer = new StringBuilder("ParallelLeafReader(");
+        for (IEnumerator<LeafReader> iter = completeReaderSet.GetEnumerator(); iter.HasNext();)
+        {
+            buffer.Append(iter.Next());
+            if (iter.HasNext())
+                buffer.Append(", ");
+        }
+
+        return buffer.Append(')').ToString();
+    }
+
+    // Single instance of this, per ParallelReader instance
+    private sealed class ParallelFields : Fields
+    {
+        internal readonly Dictionary<string, Terms> fields = new TreeMap();
+        internal ParallelFields()
+        {
+        }
+
+        internal void AddField(string fieldName, Terms terms)
+        {
+            fields.Put(fieldName, terms);
+        }
+
+        public override IEnumerator<string> GetEnumerator()
+        {
+            return Collections.UnmodifiableSet(fields.KeySet()).GetEnumerator();
+        }
+
+        public override Terms Terms(string field)
+        {
+            return fields[field];
+        }
+
+        public override int Size()
+        {
+            return fields.Count;
+        }
+    }
+
+    /// <summary>
+    /// {@inheritDoc}
+    /// 
+    /// <p>NOTE: the returned field numbers will likely not correspond to the actual field numbers in
+    /// the underlying readers, and codec metadata ({@link FieldInfo#getAttribute(String)} will be
+    /// unavailable.
+    /// </summary>
+    public override FieldInfos GetFieldInfos()
+    {
+        return fieldInfos;
+    }
+
+    public override Bits GetLiveDocs()
+    {
+        EnsureOpen();
+        return hasDeletions ? parallelReaders[0].GetLiveDocs() : null;
+    }
+
+    public override Terms Terms(string field)
+    {
+        EnsureOpen();
+        LeafReader leafReader = termsFieldToReader[field];
+        return leafReader == null ? null : leafReader.Terms(field);
+    }
+
+    public override int NumDocs()
+    {
+        // Don't call ensureOpen() here (it could affect performance)
+        return numDocs;
+    }
+
+    public override int MaxDoc()
+    {
+        // Don't call ensureOpen() here (it could affect performance)
+        return maxDoc;
+    }
+
+    public override StoredFields StoredFields()
+    {
+        EnsureOpen();
+        StoredFields[] fields = new StoredFields[storedFieldsReaders.Length];
+        for (int i = 0; i < fields.Length; i++)
+        {
+            fields[i] = storedFieldsReaders[i].StoredFields();
+        }
+
+        return new AnonymousStoredFields(fields);
+    }
+
+    private sealed class AnonymousStoredFields : StoredFields
+    {
+        public override void Prefetch(int docID)
+        {
+            foreach (StoredFields reader in fields)
+            {
+                reader.Prefetch(docID);
+            }
+        }
+
+        public override void Document(int docID, StoredFieldVisitor visitor)
+        {
+            foreach (StoredFields reader in fields)
+            {
+                reader.Document(docID, visitor);
+            }
+        }
+
+        private readonly StoredFields[] fields;
+        public AnonymousStoredFields(StoredFields[] fields)
+        {
+            this.fields = fields;
+        }
+    }
+
+    public override CacheHelper GetCoreCacheHelper()
+    {
+        // case we delegate
+        if (parallelReaders.Length == 1 && storedFieldsReaders.Length == 1 && parallelReaders[0] == storedFieldsReaders[0])
+        {
+            return parallelReaders[0].GetCoreCacheHelper();
+        }
+
+        return null;
+    }
+
+    public override CacheHelper GetReaderCacheHelper()
+    {
+        // case we delegate
+        if (parallelReaders.Length == 1 && storedFieldsReaders.Length == 1 && parallelReaders[0] == storedFieldsReaders[0])
+        {
+            return parallelReaders[0].GetReaderCacheHelper();
+        }
+
+        return null;
+    }
+
+    public override TermVectors TermVectors()
+    {
+        EnsureOpen();
+        // TODO: optimize
+        return new AnonymousTermVectors(this);
+    }
+
+    private sealed class AnonymousTermVectors : TermVectors
+    {
+        public override Fields Get(int docID)
+        {
+            ParallelFields fields = null;
+            foreach (KeyValuePair<string, LeafReader> ent in this.pclass.tvFieldToReader.EntrySet())
+            {
+                string fieldName = ent.GetKey();
+                Terms vector = ent.GetValue().TermVectors().Get(docID, fieldName);
+                if (vector != null)
+                {
+                    if (fields == null)
+                    {
+                        fields = new ParallelFields();
+                    }
+
+                    fields.AddField(fieldName, vector);
+                }
+            }
+
+            return fields;
+        }
+
+        private readonly ParallelLeafReader pclass;
+        public AnonymousTermVectors(ParallelLeafReader pclass)
+        {
+            this.pclass = pclass;
+        }
+    }
+
+    protected override void DoClose()
+    {
+        lock (this)
+        {
+            System.IO.IOException ioe = null;
+            foreach (LeafReader reader in completeReaderSet)
+            {
+                try
+                {
+                    if (closeSubReaders)
+                    {
+                        reader.Dispose();
+                    }
+                    else
+                    {
+                        reader.DecRef();
+                    }
+                }
+                catch (System.IO.IOException e)
+                {
+                    if (ioe == null)
+                        ioe = e;
+                }
+            }
+
+            // throw the first exception
+            if (ioe != null)
+                throw ioe;
+        }
+    }
+
+    public override NumericDocValues GetNumericDocValues(string field)
+    {
+        EnsureOpen();
+        LeafReader reader = fieldToReader[field];
+        return reader == null ? null : reader.GetNumericDocValues(field);
+    }
+
+    public override BinaryDocValues GetBinaryDocValues(string field)
+    {
+        EnsureOpen();
+        LeafReader reader = fieldToReader[field];
+        return reader == null ? null : reader.GetBinaryDocValues(field);
+    }
+
+    public override SortedDocValues GetSortedDocValues(string field)
+    {
+        EnsureOpen();
+        LeafReader reader = fieldToReader[field];
+        return reader == null ? null : reader.GetSortedDocValues(field);
+    }
+
+    public override SortedNumericDocValues GetSortedNumericDocValues(string field)
+    {
+        EnsureOpen();
+        LeafReader reader = fieldToReader[field];
+        return reader == null ? null : reader.GetSortedNumericDocValues(field);
+    }
+
+    public override SortedSetDocValues GetSortedSetDocValues(string field)
+    {
+        EnsureOpen();
+        LeafReader reader = fieldToReader[field];
+        return reader == null ? null : reader.GetSortedSetDocValues(field);
+    }
+
+    public override DocValuesSkipper GetDocValuesSkipper(string field)
+    {
+        EnsureOpen();
+        LeafReader reader = fieldToReader[field];
+        return reader == null ? null : reader.GetDocValuesSkipper(field);
+    }
+
+    public override NumericDocValues GetNormValues(string field)
+    {
+        EnsureOpen();
+        LeafReader reader = fieldToReader[field];
+        NumericDocValues values = reader == null ? null : reader.GetNormValues(field);
+        return values;
+    }
+
+    public override PointValues GetPointValues(string fieldName)
+    {
+        EnsureOpen();
+        LeafReader reader = fieldToReader[fieldName];
+        return reader == null ? null : reader.GetPointValues(fieldName);
+    }
+
+    public override FloatVectorValues GetFloatVectorValues(string fieldName)
+    {
+        EnsureOpen();
+        LeafReader reader = fieldToReader[fieldName];
+        return reader == null ? null : reader.GetFloatVectorValues(fieldName);
+    }
+
+    public override ByteVectorValues GetByteVectorValues(string fieldName)
+    {
+        EnsureOpen();
+        LeafReader reader = fieldToReader[fieldName];
+        return reader == null ? null : reader.GetByteVectorValues(fieldName);
+    }
+
+    public override void SearchNearestVectors(string fieldName, float[] target, KnnCollector knnCollector, Bits acceptDocs)
+    {
+        EnsureOpen();
+        LeafReader reader = fieldToReader[fieldName];
+        if (reader != null)
+        {
+            reader.SearchNearestVectors(fieldName, target, knnCollector, acceptDocs);
+        }
+    }
+
+    public override void SearchNearestVectors(string fieldName, byte[] target, KnnCollector knnCollector, Bits acceptDocs)
+    {
+        EnsureOpen();
+        LeafReader reader = fieldToReader[fieldName];
+        if (reader != null)
+        {
+            reader.SearchNearestVectors(fieldName, target, knnCollector, acceptDocs);
+        }
+    }
+
+    public override void CheckIntegrity()
+    {
+        EnsureOpen();
+        foreach (LeafReader reader in completeReaderSet)
+        {
+            reader.CheckIntegrity();
+        }
+    }
+
+    /// <summary>
+    /// Returns the {@link LeafReader}s that were passed on init.
+    /// </summary>
+    public virtual LeafReader[] GetParallelReaders()
+    {
+        EnsureOpen();
+        return parallelReaders;
+    }
+
+    public override LeafMetaData GetMetaData()
+    {
+        return metaData;
+    }
+}

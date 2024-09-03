@@ -1,0 +1,291 @@
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Util.Packed;
+internal sealed class BulkOperationPacked23 : BulkOperationPacked
+{
+    public BulkOperationPacked23() : base(23)
+    {
+    }
+
+    public override void Decode(long[] blocks, int blocksOffset, int[] values, int valuesOffset, int iterations)
+    {
+        for (int i = 0; i < iterations; ++i)
+        {
+            long block0 = blocks[blocksOffset++];
+            values[valuesOffset++] = (int)((block0 >>> 41));
+            values[valuesOffset++] = (int)(((block0 >>> 18) & 8388607));
+            long block1 = blocks[blocksOffset++];
+            values[valuesOffset++] = (int)((((block0 & 262143) << 5) | (block1 >>> 59)));
+            values[valuesOffset++] = (int)(((block1 >>> 36) & 8388607));
+            values[valuesOffset++] = (int)(((block1 >>> 13) & 8388607));
+            long block2 = blocks[blocksOffset++];
+            values[valuesOffset++] = (int)((((block1 & 8191) << 10) | (block2 >>> 54)));
+            values[valuesOffset++] = (int)(((block2 >>> 31) & 8388607));
+            values[valuesOffset++] = (int)(((block2 >>> 8) & 8388607));
+            long block3 = blocks[blocksOffset++];
+            values[valuesOffset++] = (int)((((block2 & 255) << 15) | (block3 >>> 49)));
+            values[valuesOffset++] = (int)(((block3 >>> 26) & 8388607));
+            values[valuesOffset++] = (int)(((block3 >>> 3) & 8388607));
+            long block4 = blocks[blocksOffset++];
+            values[valuesOffset++] = (int)((((block3 & 7) << 20) | (block4 >>> 44)));
+            values[valuesOffset++] = (int)(((block4 >>> 21) & 8388607));
+            long block5 = blocks[blocksOffset++];
+            values[valuesOffset++] = (int)((((block4 & 2097151) << 2) | (block5 >>> 62)));
+            values[valuesOffset++] = (int)(((block5 >>> 39) & 8388607));
+            values[valuesOffset++] = (int)(((block5 >>> 16) & 8388607));
+            long block6 = blocks[blocksOffset++];
+            values[valuesOffset++] = (int)((((block5 & 65535) << 7) | (block6 >>> 57)));
+            values[valuesOffset++] = (int)(((block6 >>> 34) & 8388607));
+            values[valuesOffset++] = (int)(((block6 >>> 11) & 8388607));
+            long block7 = blocks[blocksOffset++];
+            values[valuesOffset++] = (int)((((block6 & 2047) << 12) | (block7 >>> 52)));
+            values[valuesOffset++] = (int)(((block7 >>> 29) & 8388607));
+            values[valuesOffset++] = (int)(((block7 >>> 6) & 8388607));
+            long block8 = blocks[blocksOffset++];
+            values[valuesOffset++] = (int)((((block7 & 63) << 17) | (block8 >>> 47)));
+            values[valuesOffset++] = (int)(((block8 >>> 24) & 8388607));
+            values[valuesOffset++] = (int)(((block8 >>> 1) & 8388607));
+            long block9 = blocks[blocksOffset++];
+            values[valuesOffset++] = (int)((((block8 & 1) << 22) | (block9 >>> 42)));
+            values[valuesOffset++] = (int)(((block9 >>> 19) & 8388607));
+            long block10 = blocks[blocksOffset++];
+            values[valuesOffset++] = (int)((((block9 & 524287) << 4) | (block10 >>> 60)));
+            values[valuesOffset++] = (int)(((block10 >>> 37) & 8388607));
+            values[valuesOffset++] = (int)(((block10 >>> 14) & 8388607));
+            long block11 = blocks[blocksOffset++];
+            values[valuesOffset++] = (int)((((block10 & 16383) << 9) | (block11 >>> 55)));
+            values[valuesOffset++] = (int)(((block11 >>> 32) & 8388607));
+            values[valuesOffset++] = (int)(((block11 >>> 9) & 8388607));
+            long block12 = blocks[blocksOffset++];
+            values[valuesOffset++] = (int)((((block11 & 511) << 14) | (block12 >>> 50)));
+            values[valuesOffset++] = (int)(((block12 >>> 27) & 8388607));
+            values[valuesOffset++] = (int)(((block12 >>> 4) & 8388607));
+            long block13 = blocks[blocksOffset++];
+            values[valuesOffset++] = (int)((((block12 & 15) << 19) | (block13 >>> 45)));
+            values[valuesOffset++] = (int)(((block13 >>> 22) & 8388607));
+            long block14 = blocks[blocksOffset++];
+            values[valuesOffset++] = (int)((((block13 & 4194303) << 1) | (block14 >>> 63)));
+            values[valuesOffset++] = (int)(((block14 >>> 40) & 8388607));
+            values[valuesOffset++] = (int)(((block14 >>> 17) & 8388607));
+            long block15 = blocks[blocksOffset++];
+            values[valuesOffset++] = (int)((((block14 & 131071) << 6) | (block15 >>> 58)));
+            values[valuesOffset++] = (int)(((block15 >>> 35) & 8388607));
+            values[valuesOffset++] = (int)(((block15 >>> 12) & 8388607));
+            long block16 = blocks[blocksOffset++];
+            values[valuesOffset++] = (int)((((block15 & 4095) << 11) | (block16 >>> 53)));
+            values[valuesOffset++] = (int)(((block16 >>> 30) & 8388607));
+            values[valuesOffset++] = (int)(((block16 >>> 7) & 8388607));
+            long block17 = blocks[blocksOffset++];
+            values[valuesOffset++] = (int)((((block16 & 127) << 16) | (block17 >>> 48)));
+            values[valuesOffset++] = (int)(((block17 >>> 25) & 8388607));
+            values[valuesOffset++] = (int)(((block17 >>> 2) & 8388607));
+            long block18 = blocks[blocksOffset++];
+            values[valuesOffset++] = (int)((((block17 & 3) << 21) | (block18 >>> 43)));
+            values[valuesOffset++] = (int)(((block18 >>> 20) & 8388607));
+            long block19 = blocks[blocksOffset++];
+            values[valuesOffset++] = (int)((((block18 & 1048575) << 3) | (block19 >>> 61)));
+            values[valuesOffset++] = (int)(((block19 >>> 38) & 8388607));
+            values[valuesOffset++] = (int)(((block19 >>> 15) & 8388607));
+            long block20 = blocks[blocksOffset++];
+            values[valuesOffset++] = (int)((((block19 & 32767) << 8) | (block20 >>> 56)));
+            values[valuesOffset++] = (int)(((block20 >>> 33) & 8388607));
+            values[valuesOffset++] = (int)(((block20 >>> 10) & 8388607));
+            long block21 = blocks[blocksOffset++];
+            values[valuesOffset++] = (int)((((block20 & 1023) << 13) | (block21 >>> 51)));
+            values[valuesOffset++] = (int)(((block21 >>> 28) & 8388607));
+            values[valuesOffset++] = (int)(((block21 >>> 5) & 8388607));
+            long block22 = blocks[blocksOffset++];
+            values[valuesOffset++] = (int)((((block21 & 31) << 18) | (block22 >>> 46)));
+            values[valuesOffset++] = (int)(((block22 >>> 23) & 8388607));
+            values[valuesOffset++] = (int)((block22 & 8388607));
+        }
+    }
+
+    public override void Decode(byte[] blocks, int blocksOffset, int[] values, int valuesOffset, int iterations)
+    {
+        for (int i = 0; i < iterations; ++i)
+        {
+            int byte0 = blocks[blocksOffset++] & 0xFF;
+            int byte1 = blocks[blocksOffset++] & 0xFF;
+            int byte2 = blocks[blocksOffset++] & 0xFF;
+            values[valuesOffset++] = (byte0 << 15) | (byte1 << 7) | (byte2 >>> 1);
+            int byte3 = blocks[blocksOffset++] & 0xFF;
+            int byte4 = blocks[blocksOffset++] & 0xFF;
+            int byte5 = blocks[blocksOffset++] & 0xFF;
+            values[valuesOffset++] = ((byte2 & 1) << 22) | (byte3 << 14) | (byte4 << 6) | (byte5 >>> 2);
+            int byte6 = blocks[blocksOffset++] & 0xFF;
+            int byte7 = blocks[blocksOffset++] & 0xFF;
+            int byte8 = blocks[blocksOffset++] & 0xFF;
+            values[valuesOffset++] = ((byte5 & 3) << 21) | (byte6 << 13) | (byte7 << 5) | (byte8 >>> 3);
+            int byte9 = blocks[blocksOffset++] & 0xFF;
+            int byte10 = blocks[blocksOffset++] & 0xFF;
+            int byte11 = blocks[blocksOffset++] & 0xFF;
+            values[valuesOffset++] = ((byte8 & 7) << 20) | (byte9 << 12) | (byte10 << 4) | (byte11 >>> 4);
+            int byte12 = blocks[blocksOffset++] & 0xFF;
+            int byte13 = blocks[blocksOffset++] & 0xFF;
+            int byte14 = blocks[blocksOffset++] & 0xFF;
+            values[valuesOffset++] = ((byte11 & 15) << 19) | (byte12 << 11) | (byte13 << 3) | (byte14 >>> 5);
+            int byte15 = blocks[blocksOffset++] & 0xFF;
+            int byte16 = blocks[blocksOffset++] & 0xFF;
+            int byte17 = blocks[blocksOffset++] & 0xFF;
+            values[valuesOffset++] = ((byte14 & 31) << 18) | (byte15 << 10) | (byte16 << 2) | (byte17 >>> 6);
+            int byte18 = blocks[blocksOffset++] & 0xFF;
+            int byte19 = blocks[blocksOffset++] & 0xFF;
+            int byte20 = blocks[blocksOffset++] & 0xFF;
+            values[valuesOffset++] = ((byte17 & 63) << 17) | (byte18 << 9) | (byte19 << 1) | (byte20 >>> 7);
+            int byte21 = blocks[blocksOffset++] & 0xFF;
+            int byte22 = blocks[blocksOffset++] & 0xFF;
+            values[valuesOffset++] = ((byte20 & 127) << 16) | (byte21 << 8) | byte22;
+        }
+    }
+
+    public override void Decode(long[] blocks, int blocksOffset, long[] values, int valuesOffset, int iterations)
+    {
+        for (int i = 0; i < iterations; ++i)
+        {
+            long block0 = blocks[blocksOffset++];
+            values[valuesOffset++] = block0 >>> 41;
+            values[valuesOffset++] = (block0 >>> 18) & 8388607;
+            long block1 = blocks[blocksOffset++];
+            values[valuesOffset++] = ((block0 & 262143) << 5) | (block1 >>> 59);
+            values[valuesOffset++] = (block1 >>> 36) & 8388607;
+            values[valuesOffset++] = (block1 >>> 13) & 8388607;
+            long block2 = blocks[blocksOffset++];
+            values[valuesOffset++] = ((block1 & 8191) << 10) | (block2 >>> 54);
+            values[valuesOffset++] = (block2 >>> 31) & 8388607;
+            values[valuesOffset++] = (block2 >>> 8) & 8388607;
+            long block3 = blocks[blocksOffset++];
+            values[valuesOffset++] = ((block2 & 255) << 15) | (block3 >>> 49);
+            values[valuesOffset++] = (block3 >>> 26) & 8388607;
+            values[valuesOffset++] = (block3 >>> 3) & 8388607;
+            long block4 = blocks[blocksOffset++];
+            values[valuesOffset++] = ((block3 & 7) << 20) | (block4 >>> 44);
+            values[valuesOffset++] = (block4 >>> 21) & 8388607;
+            long block5 = blocks[blocksOffset++];
+            values[valuesOffset++] = ((block4 & 2097151) << 2) | (block5 >>> 62);
+            values[valuesOffset++] = (block5 >>> 39) & 8388607;
+            values[valuesOffset++] = (block5 >>> 16) & 8388607;
+            long block6 = blocks[blocksOffset++];
+            values[valuesOffset++] = ((block5 & 65535) << 7) | (block6 >>> 57);
+            values[valuesOffset++] = (block6 >>> 34) & 8388607;
+            values[valuesOffset++] = (block6 >>> 11) & 8388607;
+            long block7 = blocks[blocksOffset++];
+            values[valuesOffset++] = ((block6 & 2047) << 12) | (block7 >>> 52);
+            values[valuesOffset++] = (block7 >>> 29) & 8388607;
+            values[valuesOffset++] = (block7 >>> 6) & 8388607;
+            long block8 = blocks[blocksOffset++];
+            values[valuesOffset++] = ((block7 & 63) << 17) | (block8 >>> 47);
+            values[valuesOffset++] = (block8 >>> 24) & 8388607;
+            values[valuesOffset++] = (block8 >>> 1) & 8388607;
+            long block9 = blocks[blocksOffset++];
+            values[valuesOffset++] = ((block8 & 1) << 22) | (block9 >>> 42);
+            values[valuesOffset++] = (block9 >>> 19) & 8388607;
+            long block10 = blocks[blocksOffset++];
+            values[valuesOffset++] = ((block9 & 524287) << 4) | (block10 >>> 60);
+            values[valuesOffset++] = (block10 >>> 37) & 8388607;
+            values[valuesOffset++] = (block10 >>> 14) & 8388607;
+            long block11 = blocks[blocksOffset++];
+            values[valuesOffset++] = ((block10 & 16383) << 9) | (block11 >>> 55);
+            values[valuesOffset++] = (block11 >>> 32) & 8388607;
+            values[valuesOffset++] = (block11 >>> 9) & 8388607;
+            long block12 = blocks[blocksOffset++];
+            values[valuesOffset++] = ((block11 & 511) << 14) | (block12 >>> 50);
+            values[valuesOffset++] = (block12 >>> 27) & 8388607;
+            values[valuesOffset++] = (block12 >>> 4) & 8388607;
+            long block13 = blocks[blocksOffset++];
+            values[valuesOffset++] = ((block12 & 15) << 19) | (block13 >>> 45);
+            values[valuesOffset++] = (block13 >>> 22) & 8388607;
+            long block14 = blocks[blocksOffset++];
+            values[valuesOffset++] = ((block13 & 4194303) << 1) | (block14 >>> 63);
+            values[valuesOffset++] = (block14 >>> 40) & 8388607;
+            values[valuesOffset++] = (block14 >>> 17) & 8388607;
+            long block15 = blocks[blocksOffset++];
+            values[valuesOffset++] = ((block14 & 131071) << 6) | (block15 >>> 58);
+            values[valuesOffset++] = (block15 >>> 35) & 8388607;
+            values[valuesOffset++] = (block15 >>> 12) & 8388607;
+            long block16 = blocks[blocksOffset++];
+            values[valuesOffset++] = ((block15 & 4095) << 11) | (block16 >>> 53);
+            values[valuesOffset++] = (block16 >>> 30) & 8388607;
+            values[valuesOffset++] = (block16 >>> 7) & 8388607;
+            long block17 = blocks[blocksOffset++];
+            values[valuesOffset++] = ((block16 & 127) << 16) | (block17 >>> 48);
+            values[valuesOffset++] = (block17 >>> 25) & 8388607;
+            values[valuesOffset++] = (block17 >>> 2) & 8388607;
+            long block18 = blocks[blocksOffset++];
+            values[valuesOffset++] = ((block17 & 3) << 21) | (block18 >>> 43);
+            values[valuesOffset++] = (block18 >>> 20) & 8388607;
+            long block19 = blocks[blocksOffset++];
+            values[valuesOffset++] = ((block18 & 1048575) << 3) | (block19 >>> 61);
+            values[valuesOffset++] = (block19 >>> 38) & 8388607;
+            values[valuesOffset++] = (block19 >>> 15) & 8388607;
+            long block20 = blocks[blocksOffset++];
+            values[valuesOffset++] = ((block19 & 32767) << 8) | (block20 >>> 56);
+            values[valuesOffset++] = (block20 >>> 33) & 8388607;
+            values[valuesOffset++] = (block20 >>> 10) & 8388607;
+            long block21 = blocks[blocksOffset++];
+            values[valuesOffset++] = ((block20 & 1023) << 13) | (block21 >>> 51);
+            values[valuesOffset++] = (block21 >>> 28) & 8388607;
+            values[valuesOffset++] = (block21 >>> 5) & 8388607;
+            long block22 = blocks[blocksOffset++];
+            values[valuesOffset++] = ((block21 & 31) << 18) | (block22 >>> 46);
+            values[valuesOffset++] = (block22 >>> 23) & 8388607;
+            values[valuesOffset++] = block22 & 8388607;
+        }
+    }
+
+    public override void Decode(byte[] blocks, int blocksOffset, long[] values, int valuesOffset, int iterations)
+    {
+        for (int i = 0; i < iterations; ++i)
+        {
+            long byte0 = blocks[blocksOffset++] & 0xFF;
+            long byte1 = blocks[blocksOffset++] & 0xFF;
+            long byte2 = blocks[blocksOffset++] & 0xFF;
+            values[valuesOffset++] = (byte0 << 15) | (byte1 << 7) | (byte2 >>> 1);
+            long byte3 = blocks[blocksOffset++] & 0xFF;
+            long byte4 = blocks[blocksOffset++] & 0xFF;
+            long byte5 = blocks[blocksOffset++] & 0xFF;
+            values[valuesOffset++] = ((byte2 & 1) << 22) | (byte3 << 14) | (byte4 << 6) | (byte5 >>> 2);
+            long byte6 = blocks[blocksOffset++] & 0xFF;
+            long byte7 = blocks[blocksOffset++] & 0xFF;
+            long byte8 = blocks[blocksOffset++] & 0xFF;
+            values[valuesOffset++] = ((byte5 & 3) << 21) | (byte6 << 13) | (byte7 << 5) | (byte8 >>> 3);
+            long byte9 = blocks[blocksOffset++] & 0xFF;
+            long byte10 = blocks[blocksOffset++] & 0xFF;
+            long byte11 = blocks[blocksOffset++] & 0xFF;
+            values[valuesOffset++] = ((byte8 & 7) << 20) | (byte9 << 12) | (byte10 << 4) | (byte11 >>> 4);
+            long byte12 = blocks[blocksOffset++] & 0xFF;
+            long byte13 = blocks[blocksOffset++] & 0xFF;
+            long byte14 = blocks[blocksOffset++] & 0xFF;
+            values[valuesOffset++] = ((byte11 & 15) << 19) | (byte12 << 11) | (byte13 << 3) | (byte14 >>> 5);
+            long byte15 = blocks[blocksOffset++] & 0xFF;
+            long byte16 = blocks[blocksOffset++] & 0xFF;
+            long byte17 = blocks[blocksOffset++] & 0xFF;
+            values[valuesOffset++] = ((byte14 & 31) << 18) | (byte15 << 10) | (byte16 << 2) | (byte17 >>> 6);
+            long byte18 = blocks[blocksOffset++] & 0xFF;
+            long byte19 = blocks[blocksOffset++] & 0xFF;
+            long byte20 = blocks[blocksOffset++] & 0xFF;
+            values[valuesOffset++] = ((byte17 & 63) << 17) | (byte18 << 9) | (byte19 << 1) | (byte20 >>> 7);
+            long byte21 = blocks[blocksOffset++] & 0xFF;
+            long byte22 = blocks[blocksOffset++] & 0xFF;
+            values[valuesOffset++] = ((byte20 & 127) << 16) | (byte21 << 8) | byte22;
+        }
+    }
+}

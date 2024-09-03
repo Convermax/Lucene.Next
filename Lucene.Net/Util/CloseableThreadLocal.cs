@@ -1,0 +1,119 @@
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Util;
+public class CloseableThreadLocal<T> : IDisposable
+{
+    private ThreadLocal<WeakReference<T>> t = new ThreadLocal();
+    // GC'able, its entry may be removed:
+    private Dictionary<ThreadWrapper, T> hardRefs = new WeakHashMap();
+    // Increase this to decrease frequency of purging in get:
+    private static int PURGE_MULTIPLIER = 20;
+    // amortized cost of purging linear.
+    private readonly AtomicInt32 countUntilPurge = new AtomicInt32(PURGE_MULTIPLIER);
+    protected virtual T InitialValue()
+    {
+        return null;
+    }
+
+    public virtual T Get()
+    {
+        WeakReference<T> weakRef = t.Get();
+        if (weakRef == null)
+        {
+            T iv = InitialValue();
+            if (iv != null)
+            {
+                Set(iv);
+                return iv;
+            }
+            else
+            {
+                return null;
+            }
+        }
+        else
+        {
+            MaybePurge();
+            return weakRef.Get();
+        }
+    }
+
+    public virtual void Set(T @object)
+    {
+        t.Set(new WeakReference(@object));
+        lock (hardRefs)
+        {
+            hardRefs.Put(Thread.CurrentThread(), @object);
+            MaybePurge();
+        }
+    }
+
+    private void MaybePurge()
+    {
+        if (countUntilPurge.GetAndDecrement() == 0)
+        {
+            Purge();
+        }
+    }
+
+    // Purge dead threads
+    private void Purge()
+    {
+        lock (hardRefs)
+        {
+            int stillAliveCount = 0;
+            for (IEnumerator<ThreadWrapper> it = hardRefs.KeySet().GetEnumerator(); it.HasNext();)
+            {
+                ThreadWrapper t = it.Next();
+                if (!t.IsAlive())
+                {
+                    it.Remove();
+                }
+                else
+                {
+                    stillAliveCount++;
+                }
+            }
+
+            int nextCount = (1 + stillAliveCount) * PURGE_MULTIPLIER;
+            if (nextCount <= 0)
+            {
+                // defensive: int overflow!
+                nextCount = 1000000;
+            }
+
+            countUntilPurge.Set(nextCount);
+        }
+    }
+
+    public virtual void Dispose()
+    {
+        // else is still using them) and so GC may reclaim them:
+        hardRefs = null;
+        // taken care of via the WeakReferences.
+        if (t != null)
+        {
+            t.Remove();
+        }
+
+        t = null;
+    }
+}

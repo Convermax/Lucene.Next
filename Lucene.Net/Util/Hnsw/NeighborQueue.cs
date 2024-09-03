@@ -1,0 +1,200 @@
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Util.Hnsw;
+public class NeighborQueue
+{
+    private enum Order
+    {
+        // MIN_HEAP {
+        // 
+        //     @Override
+        //     long apply(long v) {
+        //         return v;
+        //     }
+        // }
+        // 
+        MIN_HEAP,
+        // MAX_HEAP {
+        // 
+        //     @Override
+        //     long apply(long v) {
+        //         // This cannot be just `-v` since long.MinValue doesn't have a positive counterpart. It
+        //         // needs a function that returns MAX_VALUE for MIN_VALUE and vice-versa.
+        //         return -1 - v;
+        //     }
+        // }
+        // 
+        MAX_HEAP
+    // --------------------
+    // TODO enum body members
+    // abstract long apply(long v);
+    // --------------------
+    }
+
+    private readonly LongHeap heap;
+    private readonly Order order;
+    // Used to track the number of neighbors visited during a single graph traversal
+    private int visitedCount;
+    // Whether the search stopped early because it reached the visited nodes limit
+    private bool incomplete;
+    public NeighborQueue(int initialSize, bool maxHeap)
+    {
+        this.heap = new LongHeap(initialSize);
+        this.order = maxHeap ? Order.MAX_HEAP : Order.MIN_HEAP;
+    }
+
+    /// <summary>
+    /// </summary>
+    /// <returns>the number of elements in the heap</returns>
+    public virtual int Size()
+    {
+        return heap.Count();
+    }
+
+    /// <summary>
+    /// Adds a new graph arc, extending the storage as needed.
+    /// </summary>
+    /// <param name = "newNode">the neighbor node id</param>
+    /// <param name = "newScore">the score of the neighbor, relative to some other node</param>
+    public virtual void Add(int newNode, float newScore)
+    {
+        heap.Push(Encode(newNode, newScore));
+    }
+
+    /// <summary>
+    /// If the heap is not full (size is less than the initialSize provided to the constructor), adds a
+    /// new node-and-score element. If the heap is full, compares the score against the current top
+    /// score, and replaces the top element if newScore is better than (greater than unless the heap is
+    /// reversed), the current top score.
+    /// </summary>
+    /// <param name = "newNode">the neighbor node id</param>
+    /// <param name = "newScore">the score of the neighbor, relative to some other node</param>
+    public virtual bool InsertWithOverflow(int newNode, float newScore)
+    {
+        return heap.InsertWithOverflow(Encode(newNode, newScore));
+    }
+
+    /// <summary>
+    /// Encodes the node ID and its similarity score as long, preserving the Lucene tie-breaking rule
+    /// that when two scores are equals, the smaller node ID must win.
+    /// 
+    /// <p>The most significant 32 bits represent the float score, encoded as a sortable int.
+    /// 
+    /// <p>The less significant 32 bits represent the node ID.
+    /// 
+    /// <p>The bits representing the node ID are complemented to guarantee the win for the smaller node
+    /// Id.
+    /// 
+    /// <p>The AND with 0xFFFFFFFFL (a long with first 32 bit as 1) is necessary to obtain a long that
+    /// has
+    /// 
+    /// <p>The most significant 32 bits to 0
+    /// 
+    /// <p>The less significant 32 bits represent the node ID.
+    /// </summary>
+    /// <param name = "node">the node ID</param>
+    /// <param name = "score">the node score</param>
+    /// <returns>the encoded score, node ID</returns>
+    private long Encode(int node, float score)
+    {
+        return order.Apply((((long)(NumericUtils.FloatToSortableInt(score))) << 32) | (0xFFFFFFFF & ~node));
+    }
+
+    private float DecodeScore(long heapValue)
+    {
+        return NumericUtils.SortableIntToFloat((int)((order.Apply(heapValue) >> 32)));
+    }
+
+    private int DecodeNodeId(long heapValue)
+    {
+        return (int)(~(order.Apply(heapValue)));
+    }
+
+    /// <summary>
+    /// Removes the top element and returns its node id.
+    /// </summary>
+    public virtual int Pop()
+    {
+        return DecodeNodeId(heap.Pop());
+    }
+
+    public virtual int[] Nodes()
+    {
+        int size = Size();
+        int[] nodes = new int[size];
+        for (int i = 0; i < size; i++)
+        {
+            nodes[i] = DecodeNodeId(heap[i + 1]);
+        }
+
+        return nodes;
+    }
+
+    /// <summary>
+    /// Returns the top element's node id.
+    /// </summary>
+    public virtual int TopNode()
+    {
+        return DecodeNodeId(heap.Top());
+    }
+
+    /// <summary>
+    /// Returns the top element's node score. For the min heap this is the minimum score. For the max
+    /// heap this is the maximum score.
+    /// </summary>
+    public virtual float TopScore()
+    {
+        return DecodeScore(heap.Top());
+    }
+
+    public virtual void Clear()
+    {
+        heap.Clear();
+        visitedCount = 0;
+        incomplete = false;
+    }
+
+    public virtual int VisitedCount()
+    {
+        return visitedCount;
+    }
+
+    public virtual void SetVisitedCount(int visitedCount)
+    {
+        this.visitedCount = visitedCount;
+    }
+
+    public virtual bool Incomplete()
+    {
+        return incomplete;
+    }
+
+    public virtual void MarkIncomplete()
+    {
+        this.incomplete = true;
+    }
+
+    public override string ToString()
+    {
+        return "Neighbors[" + heap.Count() + "]";
+    }
+}

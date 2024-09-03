@@ -1,0 +1,479 @@
+using Org.Apache.Lucene.Search;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Util.Hnsw;
+public class HnswGraphBuilder : HnswBuilder
+{
+    /// <summary>
+    /// Default number of maximum connections per node
+    /// </summary>
+    public static readonly int DEFAULT_MAX_CONN = 16;
+    /// <summary>
+    /// Default number of the size of the queue maintained while searching during a graph construction.
+    /// </summary>
+    public static readonly int DEFAULT_BEAM_WIDTH = 100;
+    /// <summary>
+    /// Default random seed for level generation *
+    /// </summary>
+    private static readonly long DEFAULT_RAND_SEED = 42;
+    /// <summary>
+    /// A name for the HNSW component for the info-stream *
+    /// </summary>
+    public static readonly string HNSW_COMPONENT = "HNSW";
+    /// <summary>
+    /// Random seed for level generation; public to expose for testing *
+    /// </summary>
+    public static long randSeed = DEFAULT_RAND_SEED;
+    // max number of connections on upper layers
+    private readonly int M;
+    private readonly double ml;
+    private readonly SplittableRandom random;
+    private readonly RandomVectorScorerSupplier scorerSupplier;
+    private readonly HnswGraphSearcher graphSearcher;
+    // for upper levels of graph search
+    private readonly GraphBuilderKnnCollector entryCandidates;
+    private readonly GraphBuilderKnnCollector beamCandidates;
+    protected readonly OnHeapHnswGraph hnsw;
+    private InfoStream infoStream = InfoStream.GetDefault();
+    private bool frozen;
+    public static HnswGraphBuilder Create(RandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, long seed)
+    {
+        return new HnswGraphBuilder(scorerSupplier, M, beamWidth, seed, -1);
+    }
+
+    public static HnswGraphBuilder Create(RandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, long seed, int graphSize)
+    {
+        return new HnswGraphBuilder(scorerSupplier, M, beamWidth, seed, graphSize);
+    }
+
+    /// <summary>
+    /// Reads all the vectors from vector values, builds a graph connecting them by their dense
+    /// ordinals, using the given hyperparameter settings, and returns the resulting graph.
+    /// </summary>
+    /// <param name = "scorerSupplier">a supplier to create vector scorer from ordinals.</param>
+    /// <param name = "M">– graph fanout parameter used to calculate the maximum number of connections a node
+    ///     can have – M on upper layers, and M * 2 on the lowest level.</param>
+    /// <param name = "beamWidth">the size of the beam search to use when finding nearest neighbors.</param>
+    /// <param name = "seed">the seed for a random number generator used during graph construction. Provide this
+    ///     to ensure repeatable construction.</param>
+    /// <param name = "graphSize">size of graph, if unknown, pass in -1</param>
+    protected HnswGraphBuilder(RandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, long seed, int graphSize) : this(scorerSupplier, M, beamWidth, seed, new OnHeapHnswGraph(M, graphSize))
+    {
+    }
+
+    protected HnswGraphBuilder(RandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, long seed, OnHeapHnswGraph hnsw) : this(scorerSupplier, M, beamWidth, seed, hnsw, new HnswGraphSearcher(new NeighborQueue(beamWidth, true), new FixedBitSet(hnsw.Count)))
+    {
+    }
+
+    /// <summary>
+    /// Reads all the vectors from vector values, builds a graph connecting them by their dense
+    /// ordinals, using the given hyperparameter settings, and returns the resulting graph.
+    /// </summary>
+    /// <param name = "scorerSupplier">a supplier to create vector scorer from ordinals.</param>
+    /// <param name = "M">– graph fanout parameter used to calculate the maximum number of connections a node
+    ///     can have – M on upper layers, and M * 2 on the lowest level.</param>
+    /// <param name = "beamWidth">the size of the beam search to use when finding nearest neighbors.</param>
+    /// <param name = "seed">the seed for a random number generator used during graph construction. Provide this
+    ///     to ensure repeatable construction.</param>
+    /// <param name = "hnsw">the graph to build, can be previously initialized</param>
+    protected HnswGraphBuilder(RandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, long seed, OnHeapHnswGraph hnsw, HnswGraphSearcher graphSearcher)
+    {
+        if (M <= 0)
+        {
+            throw new ArgumentException("maxConn must be positive");
+        }
+
+        if (beamWidth <= 0)
+        {
+            throw new ArgumentException("beamWidth must be positive");
+        }
+
+        this.M = M;
+        this.scorerSupplier = Objects.RequireNonNull(scorerSupplier, "scorer supplier must not be null");
+        // normalization factor for level generation; currently not configurable
+        this.ml = M == 1 ? 1 : 1 / Math.Log(1 * M);
+        this.random = new SplittableRandom(seed);
+        this.hnsw = hnsw;
+        this.graphSearcher = graphSearcher;
+        entryCandidates = new GraphBuilderKnnCollector(1);
+        beamCandidates = new GraphBuilderKnnCollector(beamWidth);
+    }
+
+    public virtual OnHeapHnswGraph Build(int maxOrd)
+    {
+        if (frozen)
+        {
+            throw new InvalidOperationException("This HnswGraphBuilder is frozen and cannot be updated");
+        }
+
+        if (infoStream.IsEnabled(HNSW_COMPONENT))
+        {
+            infoStream.Message(HNSW_COMPONENT, "build graph from " + maxOrd + " vectors");
+        }
+
+        AddVectors(maxOrd);
+        return GetCompletedGraph();
+    }
+
+    public virtual void SetInfoStream(InfoStream infoStream)
+    {
+        this.infoStream = infoStream;
+    }
+
+    public virtual OnHeapHnswGraph GetCompletedGraph()
+    {
+        frozen = true;
+        return GetGraph();
+    }
+
+    public virtual OnHeapHnswGraph GetGraph()
+    {
+        return hnsw;
+    }
+
+    /// <summary>
+    /// add vectors in range [minOrd, maxOrd)
+    /// </summary>
+    protected virtual void AddVectors(int minOrd, int maxOrd)
+    {
+        if (frozen)
+        {
+            throw new InvalidOperationException("This HnswGraphBuilder is frozen and cannot be updated");
+        }
+
+        long start = System.NanoTime(), t = start;
+        if (infoStream.IsEnabled(HNSW_COMPONENT))
+        {
+            infoStream.Message(HNSW_COMPONENT, "addVectors [" + minOrd + " " + maxOrd + ")");
+        }
+
+        for (int node = minOrd; node < maxOrd; node++)
+        {
+            AddGraphNode(node);
+            if ((node % 10000 == 0) && infoStream.IsEnabled(HNSW_COMPONENT))
+            {
+                t = PrintGraphBuildStatus(node, start, t);
+            }
+        }
+    }
+
+    private void AddVectors(int maxOrd)
+    {
+        AddVectors(0, maxOrd);
+    }
+
+    public virtual void AddGraphNode(int node)
+    {
+        /*
+         Note: this implementation is thread safe when graph size is fixed (e.g. when merging)
+         The process of adding a node is roughly:
+         1. Add the node to all level from top to the bottom, but do not connect it to any other node,
+         nor try to promote itself to an entry node before the connection is done. (Unless the graph is empty
+         and this is the first node, in that case we set the entry node and return)
+         2. Do the search from top to bottom, remember all the possible neighbours on each level the node
+         is on.
+         3. Add the neighbor to the node from bottom to top level, when adding the neighbour,
+         we always add all the outgoing links first before adding incoming link such that
+         when a search visits this node, it can always find a way out
+         4. If the node has level that is less or equal to graph level, then we're done here.
+         If the node has level larger than graph level, then we need to promote the node
+         as the entry node. If, while we add the node to the graph, the entry node has changed
+         (which means the graph level has changed as well), we need to reinsert the node
+         to the newly introduced levels (repeating step 2,3 for new levels) and again try to
+         promote the node to entry node.
+         */
+        if (frozen)
+        {
+            throw new InvalidOperationException("Graph builder is already frozen");
+        }
+
+        RandomVectorScorer scorer = scorerSupplier.Scorer(node);
+        int nodeLevel = GetRandomGraphLevel(ml, random);
+        // first add nodes to all levels
+        for (int level = nodeLevel; level >= 0; level--)
+        {
+            hnsw.AddNode(level, node);
+        }
+
+        // then promote itself as entry node if entry node is not set
+        if (hnsw.TrySetNewEntryNode(node, nodeLevel))
+        {
+            return;
+        }
+
+        int lowestUnsetLevel = 0;
+        int curMaxLevel;
+        do
+        {
+            curMaxLevel = hnsw.NumLevels() - 1;
+            // we ensure that the entry node we get later will always exist on the curMaxLevel
+            int[] eps = new int[]
+            {
+                hnsw.EntryNode()
+            };
+            // for levels > nodeLevel search with topk = 1
+            GraphBuilderKnnCollector candidates = entryCandidates;
+            for (int level = curMaxLevel; level > nodeLevel; level--)
+            {
+                candidates.Clear();
+                graphSearcher.SearchLevel(candidates, scorer, level, eps, hnsw, null);
+                eps[0] = candidates.PopNode();
+            }
+
+            // for levels <= nodeLevel search with topk = beamWidth, and add connections
+            candidates = beamCandidates;
+            NeighborArray[] scratchPerLevel = new NeighborArray[Math.Min(nodeLevel, curMaxLevel) - lowestUnsetLevel + 1];
+            for (int i = scratchPerLevel.Length - 1; i >= 0; i--)
+            {
+                int level = i + lowestUnsetLevel;
+                candidates.Clear();
+                graphSearcher.SearchLevel(candidates, scorer, level, eps, hnsw, null);
+                eps = candidates.PopUntilNearestKNodes();
+                scratchPerLevel[i] = new NeighborArray(Math.Max(beamCandidates.K(), M + 1), false);
+                PopToScratch(candidates, scratchPerLevel[i]);
+            }
+
+            // then do connections from bottom up
+            for (int i = 0; i < scratchPerLevel.Length; i++)
+            {
+                AddDiverseNeighbors(i + lowestUnsetLevel, node, scratchPerLevel[i]);
+            }
+
+            lowestUnsetLevel += scratchPerLevel.Length;
+            if (lowestUnsetLevel > nodeLevel)
+            {
+                return;
+            }
+
+            if (hnsw.TryPromoteNewEntryNode(node, nodeLevel, curMaxLevel))
+            {
+                return;
+            }
+
+            if (hnsw.NumLevels() == curMaxLevel + 1)
+            {
+                // This should never happen if all the calculations are correct
+                throw new InvalidOperationException("We're not able to promote node " + node + " at level " + nodeLevel + " as entry node. But the max graph level " + curMaxLevel + " has not changed while we are inserting the node.");
+            }
+        }
+        while (true);
+    }
+
+    private long PrintGraphBuildStatus(int node, long start, long t)
+    {
+        long now = System.NanoTime();
+        infoStream.Message(HNSW_COMPONENT, String.Format(Locale.ROOT, "built %d in %d/%d ms", node, TimeUnit.NANOSECONDS.ToMillis(now - t), TimeUnit.NANOSECONDS.ToMillis(now - start)));
+        return now;
+    }
+
+    private void AddDiverseNeighbors(int level, int node, NeighborArray candidates)
+    {
+        /* For each of the beamWidth nearest candidates (going from best to worst), select it only if it
+         * is closer to target than it is to any of the already-selected neighbors (ie selected in this method,
+         * since the node is new and has no prior neighbors).
+         */
+        NeighborArray neighbors = hnsw.GetNeighbors(level, node);
+        int maxConnOnLevel = level == 0 ? M * 2 : M;
+        bool[] mask = SelectAndLinkDiverse(neighbors, candidates, maxConnOnLevel);
+        // array being modified. So using local candidates and mask is a safer option.
+        for (int i = 0; i < candidates.Count(); i++)
+        {
+            if (mask[i] == false)
+            {
+                continue;
+            }
+
+            int nbr = candidates.Nodes()[i];
+            NeighborArray nbrsOfNbr = hnsw.GetNeighbors(level, nbr);
+            nbrsOfNbr.rwlock.WriteLock().Lock();
+            try
+            {
+                nbrsOfNbr.AddAndEnsureDiversity(node, candidates.Scores()[i], nbr, scorerSupplier);
+            }
+            finally
+            {
+                nbrsOfNbr.rwlock.WriteLock().Unlock();
+            }
+        }
+    }
+
+    /// <summary>
+    /// This method will select neighbors to add and return a mask telling the caller which candidates
+    /// are selected
+    /// </summary>
+    private bool[] SelectAndLinkDiverse(NeighborArray neighbors, NeighborArray candidates, int maxConnOnLevel)
+    {
+        bool[] mask = new bool[candidates.Count()];
+        // Select the best maxConnOnLevel neighbors of the new node, applying the diversity heuristic
+        for (int i = candidates.Count()() - 1; neighbors.Count()() < maxConnOnLevel && i >= 0; i--)
+        {
+            // only adding it if it is closer to the target than to any of the other selected neighbors
+            int cNode = candidates.Nodes()[i];
+            float cScore = candidates.Scores()[i];
+            if (DiversityCheck(cNode, cScore, neighbors))
+            {
+                mask[i] = true;
+                // discover this node such that no others will modify this neighbor array as well
+                neighbors.AddInOrder(cNode, cScore);
+            }
+        }
+
+        return mask;
+    }
+
+    private static void PopToScratch(GraphBuilderKnnCollector candidates, NeighborArray scratch)
+    {
+        scratch.Clear();
+        int candidateCount = candidates.Count();
+        // sorted from worst to best
+        for (int i = 0; i < candidateCount; i++)
+        {
+            float maxSimilarity = candidates.MinimumScore();
+            scratch.AddInOrder(candidates.PopNode(), maxSimilarity);
+        }
+    }
+
+    /// <summary>
+    /// </summary>
+    /// <param name = "candidate">the vector of a new candidate neighbor of a node n</param>
+    /// <param name = "score">the score of the new candidate and node n, to be compared with scores of the
+    ///     candidate and n's neighbors</param>
+    /// <param name = "neighbors">the neighbors selected so far</param>
+    /// <returns>whether the candidate is diverse given the existing neighbors</returns>
+    private bool DiversityCheck(int candidate, float score, NeighborArray neighbors)
+    {
+        RandomVectorScorer scorer = scorerSupplier.Scorer(candidate);
+        for (int i = 0; i < neighbors.Count(); i++)
+        {
+            float neighborSimilarity = scorer.Score(neighbors.Nodes()[i]);
+            if (neighborSimilarity >= score)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static int GetRandomGraphLevel(double ml, SplittableRandom random)
+    {
+        double randDouble;
+        do
+        {
+            // avoid 0 value, as log(0) is undefined
+            randDouble = random.NextDouble();
+        }
+        while (randDouble == 0);
+        return ((int)((-Log(randDouble) * ml)));
+    }
+
+    /// <summary>
+    /// A restricted, specialized knnCollector that can be used when building a graph.
+    /// 
+    /// <p>Does not support TopDocs
+    /// </summary>
+    public sealed class GraphBuilderKnnCollector : KnnCollector
+    {
+        private readonly NeighborQueue queue;
+        private readonly int k;
+        private long visitedCount;
+        /// <summary>
+        /// </summary>
+        /// <param name = "k">the number of neighbors to collect</param>
+        public GraphBuilderKnnCollector(int k)
+        {
+            this.queue = new NeighborQueue(k, false);
+            this.k = k;
+        }
+
+        public int Size()
+        {
+            return queue.Count();
+        }
+
+        public int PopNode()
+        {
+            return queue.Pop();
+        }
+
+        public int[] PopUntilNearestKNodes()
+        {
+            while (Size() > K())
+            {
+                queue.Pop();
+            }
+
+            return queue.Nodes();
+        }
+
+        internal float MinimumScore()
+        {
+            return queue.TopScore();
+        }
+
+        public void Clear()
+        {
+            this.queue.Clear();
+            this.visitedCount = 0;
+        }
+
+        public bool EarlyTerminated()
+        {
+            return false;
+        }
+
+        public void IncVisitedCount(int count)
+        {
+            this.visitedCount += count;
+        }
+
+        public long VisitedCount()
+        {
+            return visitedCount;
+        }
+
+        public long VisitLimit()
+        {
+            return long.MaxValue;
+        }
+
+        public int K()
+        {
+            return k;
+        }
+
+        public bool Collect(int docId, float similarity)
+        {
+            return queue.InsertWithOverflow(docId, similarity);
+        }
+
+        public float MinCompetitiveSimilarity()
+        {
+            return queue.Count() >= K() ? queue.TopScore() : Float.NEGATIVE_INFINITY;
+        }
+
+        public TopDocs TopDocs()
+        {
+            throw new ArgumentException();
+        }
+    }
+}

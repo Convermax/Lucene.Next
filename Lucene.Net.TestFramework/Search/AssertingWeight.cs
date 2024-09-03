@@ -1,0 +1,115 @@
+using static Org.Apache.Lucene.Tests.Util.LuceneTestCase;
+using Org.Apache.Lucene.Index;
+using Org.Apache.Lucene.Search;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Tests.Search;
+internal class AssertingWeight : FilterWeight
+{
+    internal readonly Random random;
+    internal readonly ScoreMode scoreMode;
+    internal AssertingWeight(Random random, Weight @in, ScoreMode scoreMode) : base(@in)
+    {
+        this.random = random;
+        this.scoreMode = scoreMode;
+    }
+
+    public override int Count(LeafReaderContext context)
+    {
+        int count = @in.Count(context);
+        if (count < -1 || count > context.Reader().NumDocs())
+        {
+            throw new InvalidOperationException("count=" + count + ", numDocs=" + context.Reader().NumDocs());
+        }
+
+        return count;
+    }
+
+    public override Matches Matches(LeafReaderContext context, int doc)
+    {
+        Matches matches = @in.Matches(context, doc);
+        if (matches == null)
+            return null;
+        return new AssertingMatches(matches);
+    }
+
+    public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+    {
+        ScorerSupplier inScorerSupplier = @in.ScorerSupplier(context);
+        if (inScorerSupplier == null)
+        {
+            return null;
+        }
+
+        return new AnonymousScorerSupplier(this, inScorerSupplier, context);
+    }
+
+    private sealed class AnonymousScorerSupplier : ScorerSupplier
+    {
+        private bool getCalled = false;
+        private bool topLevelScoringClause = false;
+        public override Scorer Get(long leadCost)
+        {
+            getCalled = true;
+            return AssertingScorer.Wrap(new Random(this.pclass.random.NextLong()), inScorerSupplier[leadCost], this.pclass.scoreMode, topLevelScoringClause);
+        }
+
+        public override BulkScorer BulkScorer()
+        {
+            BulkScorer inScorer;
+            // This ensures that normal scorers are sometimes tested with an asserting wrapper.
+            if (Usually(this.pclass.random))
+            {
+                getCalled = true;
+                inScorer = inScorerSupplier.BulkScorer();
+            }
+            else
+            {
+                // Don't set getCalled = true, since this calls #get under the hood
+                inScorer = base.BulkScorer();
+            }
+
+            return AssertingBulkScorer.Wrap(new Random(this.pclass.random.NextLong()), inScorer, context.Reader().MaxDoc(), this.pclass.scoreMode);
+        }
+
+        public override long Cost()
+        {
+            long cost = inScorerSupplier.Cost();
+            return cost;
+        }
+
+        public override void SetTopLevelScoringClause()
+        {
+            topLevelScoringClause = true;
+            inScorerSupplier.SetTopLevelScoringClause();
+        }
+
+        private readonly AssertingWeight pclass;
+        private readonly ScorerSupplier inScorerSupplier;
+        private readonly LeafReaderContext context;
+        public AnonymousScorerSupplier(AssertingWeight pclass, ScorerSupplier inScorerSupplier, LeafReaderContext context)
+        {
+            this.pclass = pclass;
+            this.inScorerSupplier = inScorerSupplier;
+            this.context = context;
+        }
+    }
+}

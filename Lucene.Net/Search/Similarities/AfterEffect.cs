@@ -1,0 +1,46 @@
+using Org.Apache.Lucene.Search;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Search.Similarities;
+public abstract class AfterEffect
+{
+    /// <summary>
+    /// Sole constructor. (For invocation by subclass constructors, typically implicit.)
+    /// </summary>
+    public AfterEffect()
+    {
+    }
+
+    /// <summary>
+    /// Returns the product of the after effect with {@code 1+tfn}. This may not depend on the value of
+    /// {@code tfn}.
+    /// </summary>
+    public abstract double ScoreTimes1pTfn(BasicStats stats);
+    /// <summary>
+    /// Returns an explanation for the score.
+    /// </summary>
+    public abstract Explanation Explain(BasicStats stats, double tfn);
+    /// <summary>
+    /// Subclasses must override this method to return the code of the after effect formula. Refer to
+    /// the original paper for the list.
+    /// </summary>
+    public abstract override string ToString();
+}

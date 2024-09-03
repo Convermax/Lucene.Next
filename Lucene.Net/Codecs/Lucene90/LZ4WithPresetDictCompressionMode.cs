@@ -1,0 +1,198 @@
+using Org.Apache.Lucene.Codecs.Compressing;
+using Org.Apache.Lucene.Index;
+using Org.Apache.Lucene.Store;
+using Org.Apache.Lucene.Util;
+using Org.Apache.Lucene.Util.Compress;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Codecs.Lucene90;
+public sealed class LZ4WithPresetDictCompressionMode : CompressionMode
+{
+    // Shoot for 10 sub blocks
+    private static readonly int NUM_SUB_BLOCKS = 10;
+    // And a dictionary whose size is about 2x smaller than sub blocks
+    private static readonly int DICT_SIZE_FACTOR = 2;
+    /// <summary>
+    /// Sole constructor.
+    /// </summary>
+    public LZ4WithPresetDictCompressionMode()
+    {
+    }
+
+    public override Compressor NewCompressor()
+    {
+        return new LZ4WithPresetDictCompressor();
+    }
+
+    public override Decompressor NewDecompressor()
+    {
+        return new LZ4WithPresetDictDecompressor();
+    }
+
+    public override string ToString()
+    {
+        return "BEST_SPEED";
+    }
+
+    private sealed class LZ4WithPresetDictDecompressor : Decompressor
+    {
+        private int[] compressedLengths;
+        private byte[] buffer;
+        internal LZ4WithPresetDictDecompressor()
+        {
+            compressedLengths = new int[0];
+            buffer = new byte[0];
+        }
+
+        private int ReadCompressedLengths(Org.Apache.Lucene.Store.DataInput @in, int originalLength, int dictLength, int blockLength)
+        {
+            // compressed length of the dictionary, unused
+            @in.ReadVInt();
+            int totalLength = dictLength;
+            int i = 0;
+            compressedLengths = ArrayUtil.GrowNoCopy(compressedLengths, originalLength / blockLength + 1);
+            while (totalLength < originalLength)
+            {
+                compressedLengths[i++] = @in.ReadVInt();
+                totalLength += blockLength;
+            }
+
+            return i;
+        }
+
+        public override void Decompress(Org.Apache.Lucene.Store.DataInput @in, int originalLength, int offset, int length, BytesRef bytes)
+        {
+            if (length == 0)
+            {
+                bytes.length = 0;
+                return;
+            }
+
+            int dictLength = @in.ReadVInt();
+            int blockLength = @in.ReadVInt();
+            int numBlocks = ReadCompressedLengths(@in, originalLength, dictLength, blockLength);
+            buffer = ArrayUtil.GrowNoCopy(buffer, dictLength + blockLength);
+            bytes.length = 0;
+            // Read the dictionary
+            if (LZ4.Decompress(@in, dictLength, buffer, 0) != dictLength)
+            {
+                throw new Org.Apache.Lucene.Index.CorruptIndexException("Illegal dict length", @in);
+            }
+
+            int offsetInBlock = dictLength;
+            int offsetInBytesRef = offset;
+            if (offset >= dictLength)
+            {
+                offsetInBytesRef -= dictLength;
+                // Skip unneeded blocks
+                int numBytesToSkip = 0;
+                for (int i = 0; i < numBlocks && offsetInBlock + blockLength < offset; ++i)
+                {
+                    int compressedBlockLength = compressedLengths[i];
+                    numBytesToSkip += compressedBlockLength;
+                    offsetInBlock += blockLength;
+                    offsetInBytesRef -= blockLength;
+                }
+
+                @in.SkipBytes(numBytesToSkip);
+            }
+            else
+            {
+                // The dictionary contains some bytes we need, copy its content to the BytesRef
+                bytes.bytes = ArrayUtil.GrowNoCopy(bytes.bytes, dictLength);
+                Array.Copy(buffer, 0, bytes.bytes, 0, dictLength);
+                bytes.length = dictLength;
+            }
+
+            // Read blocks that intersect with the interval we need
+            if (offsetInBlock < offset + length)
+            {
+                bytes.bytes = ArrayUtil.Grow(bytes.bytes, bytes.length + offset + length - offsetInBlock);
+            }
+
+            while (offsetInBlock < offset + length)
+            {
+                int bytesToDecompress = Math.Min(blockLength, offset + length - offsetInBlock);
+                LZ4.Decompress(@in, bytesToDecompress, buffer, dictLength);
+                Array.Copy(buffer, dictLength, bytes.bytes, bytes.length, bytesToDecompress);
+                bytes.length += bytesToDecompress;
+                offsetInBlock += blockLength;
+            }
+
+            bytes.offset = offsetInBytesRef;
+            bytes.length = length;
+        }
+
+        public override Decompressor Clone()
+        {
+            return new LZ4WithPresetDictDecompressor();
+        }
+    }
+
+    private class LZ4WithPresetDictCompressor : Compressor
+    {
+        internal readonly ByteBuffersDataOutput compressed;
+        internal readonly LZ4.FastCompressionHashTable hashTable;
+        internal byte[] buffer;
+        internal LZ4WithPresetDictCompressor()
+        {
+            compressed = ByteBuffersDataOutput.NewResettableInstance();
+            hashTable = new LZ4.FastCompressionHashTable();
+            buffer = BytesRef.EMPTY_BYTES;
+        }
+
+        private void DoCompress(byte[] bytes, int dictLen, int len, Org.Apache.Lucene.Store.DataOutput @out)
+        {
+            long prevCompressedSize = compressed.Count();
+            LZ4.CompressWithDictionary(bytes, 0, dictLen, len, compressed, hashTable);
+            // Write the number of compressed bytes
+            @out.WriteVInt(Math.ToIntExact(compressed.Count() - prevCompressedSize));
+        }
+
+        public override void Compress(ByteBuffersDataInput buffersInput, Org.Apache.Lucene.Store.DataOutput @out)
+        {
+            int len = (int)((buffersInput.Length() - buffersInput.Position()));
+            int dictLength = Math.Min(LZ4.MAX_DISTANCE, len / (NUM_SUB_BLOCKS * DICT_SIZE_FACTOR));
+            int blockLength = (len - dictLength + NUM_SUB_BLOCKS - 1) / NUM_SUB_BLOCKS;
+            buffer = ArrayUtil.GrowNoCopy(buffer, dictLength + blockLength);
+            @out.WriteVInt(dictLength);
+            @out.WriteVInt(blockLength);
+            compressed.Reset();
+            // Compress the dictionary first
+            buffersInput.ReadBytes(buffer, 0, dictLength);
+            DoCompress(buffer, 0, dictLength, @out);
+            // And then sub blocks
+            for (int start = dictLength; start < len; start += blockLength)
+            {
+                int l = Math.Min(blockLength, len - start);
+                buffersInput.ReadBytes(buffer, dictLength, l);
+                DoCompress(buffer, dictLength, l, @out);
+            }
+
+            // We only wrote lengths so far, now write compressed data
+            compressed.CopyTo(@out);
+        }
+
+        public virtual void Dispose()
+        {
+        }
+    }
+}

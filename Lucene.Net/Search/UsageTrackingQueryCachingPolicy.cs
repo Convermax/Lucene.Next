@@ -1,0 +1,180 @@
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Search;
+public class UsageTrackingQueryCachingPolicy : QueryCachingPolicy
+{
+    // the hash code that we use as a sentinel in the ring buffer.
+    private static readonly int SENTINEL = int.MinValue;
+    private static bool IsPointQuery(Query query)
+    {
+        // sub classes of eg. PointRangeQuery
+        for (Type clazz = query.GetType(); clazz != typeof(Query); clazz = clazz.GetSuperclass())
+        {
+            string simpleName = clazz.GetSimpleName();
+            if (simpleName.StartsWith("Point") && simpleName.EndsWith("Query"))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    internal static bool IsCostly(Query query)
+    {
+        // DocIdSet in the first place
+        return query is MultiTermQuery || query is MultiTermQueryConstantScoreBlendedWrapper || query is MultiTermQueryConstantScoreWrapper || query is TermInSetQuery || IsPointQuery(query);
+    }
+
+    private static bool ShouldNeverCache(Query query)
+    {
+        if (query is TermQuery)
+        {
+            // We do not bother caching term queries since they are already plenty fast.
+            return true;
+        }
+
+        if (query is FieldExistsQuery)
+        {
+            // We do not bother caching FieldExistsQuery queries since they are already plenty fast.
+            return true;
+        }
+
+        if (query is MatchAllDocsQuery)
+        {
+            // MatchAllDocsQuery has an iterator that is faster than what a bit set could do.
+            return true;
+        }
+
+        // we do not bother caching them.
+        if (query is MatchNoDocsQuery)
+        {
+            return true;
+        }
+
+        if (query is BooleanQuery)
+        {
+            BooleanQuery bq = (BooleanQuery)(query);
+            if (bq.Clauses().IsEmpty())
+            {
+                return true;
+            }
+        }
+
+        if (query is DisjunctionMaxQuery)
+        {
+            DisjunctionMaxQuery dmq = (DisjunctionMaxQuery)(query);
+            if (dmq.GetDisjuncts().IsEmpty())
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private readonly FrequencyTrackingRingBuffer recentlyUsedFilters;
+    /// <summary>
+    /// Expert: Create a new instance with a configurable history size. Beware of passing too large
+    /// values for the size of the history, either {@link #minFrequencyToCache} returns low values and
+    /// this means some filters that are rarely used will be cached, which would hurt performance. Or
+    /// {@link #minFrequencyToCache} returns high values that are function of the size of the history
+    /// but then filters will be slow to make it to the cache.
+    /// </summary>
+    /// <param name = "historySize">the number of recently used filters to track</param>
+    public UsageTrackingQueryCachingPolicy(int historySize)
+    {
+        this.recentlyUsedFilters = new FrequencyTrackingRingBuffer(historySize, SENTINEL);
+    }
+
+    /// <summary>
+    /// Create a new instance with an history size of 256. This should be a good default for most
+    /// cases.
+    /// </summary>
+    public UsageTrackingQueryCachingPolicy() : this(256)
+    {
+    }
+
+    /// <summary>
+    /// For a given filter, return how many times it should appear in the history before being cached.
+    /// The default implementation returns 2 for filters that need to evaluate against the entire index
+    /// to build a {@link DocIdSetIterator}, like {@link MultiTermQuery}, point-based queries or {@link
+    /// TermInSetQuery}, and 5 for other filters.
+    /// </summary>
+    protected virtual int MinFrequencyToCache(Query query)
+    {
+        if (IsCostly(query))
+        {
+            return 2;
+        }
+        else
+        {
+            // default: cache after the filter has been seen 5 times
+            int minFrequency = 5;
+            if (query is BooleanQuery || query is DisjunctionMaxQuery)
+            {
+                // we would only cache "A OR B" in that case.
+                minFrequency--;
+            }
+
+            return minFrequency;
+        }
+    }
+
+    public virtual void OnUse(Query query)
+    {
+        if (ShouldNeverCache(query))
+        {
+            return;
+        }
+
+        // in case it's somewhat expensive:
+        int hashCode = query.GetHashCode();
+        // this just means we cache a query that was not in fact used enough:
+        lock (this)
+        {
+            recentlyUsedFilters.Add(hashCode);
+        }
+    }
+
+    internal virtual int Frequency(Query query)
+    {
+        // in case it's somewhat expensive:
+        int hashCode = query.GetHashCode();
+        lock (this)
+        {
+            return recentlyUsedFilters.Frequency(hashCode);
+        }
+    }
+
+    public virtual bool ShouldCache(Query query)
+    {
+        if (ShouldNeverCache(query))
+        {
+            return false;
+        }
+
+        int frequency = Frequency(query);
+        int minFrequency = MinFrequencyToCache(query);
+        return frequency >= minFrequency;
+    }
+}

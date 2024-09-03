@@ -1,0 +1,171 @@
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Tests.Mockfile;
+public class WindowsFS : HandleTrackingFS
+{
+    // the path we rename ie. hardlinks will still resolve to the same key
+    internal readonly Dictionary<object, Dictionary<System.IO.DirectoryInfo, int>> openFiles = new Dictionary();
+    /// <summary>
+    /// Create a new instance, wrapping the delegate filesystem to act like Windows.
+    /// </summary>
+    /// <param name = "delegate">delegate filesystem to wrap.</param>
+    public WindowsFS(FileSystem @delegate) : base("windows://", @delegate)
+    {
+    }
+
+    /// <summary>
+    /// Returns file "key" (e.g. inode) for the specified path
+    /// </summary>
+    private object GetKey(System.IO.DirectoryInfo existing)
+    {
+        BasicFileAttributeView view = Files.GetFileAttributeView(existing, typeof(BasicFileAttributeView));
+        BasicFileAttributes attributes = view.ReadAttributes();
+        return attributes.FileKey();
+    }
+
+    protected override void OnOpen(System.IO.DirectoryInfo path, object stream)
+    {
+        lock (openFiles)
+        {
+            object key = GetKey(path);
+            // if we concurrently delete or move this file.
+            Dictionary<System.IO.DirectoryInfo, int> pathMap = openFiles.ComputeIfAbsent(key, ((k) => new Dictionary()));
+            pathMap.Put(path, pathMap.ComputeIfAbsent(path, ((p) => 0)).IntValue() + 1);
+        }
+    }
+
+    protected override void OnClose(System.IO.DirectoryInfo path, object stream)
+    {
+        // here we can read this outside of the lock
+        object key = GetKey(path);
+        lock (openFiles)
+        {
+            Dictionary<System.IO.DirectoryInfo, int> pathMap = openFiles[key];
+            int v = pathMap[path];
+            if (v != null)
+            {
+                if (v.IntValue() == 1)
+                {
+                    pathMap.Remove(path);
+                }
+                else
+                {
+                    v = Integer.ValueOf(v.IntValue() - 1);
+                    pathMap.Put(path, v);
+                }
+            }
+
+            if (pathMap.IsEmpty())
+            {
+                openFiles.Remove(key);
+            }
+        }
+    }
+
+    private object GetKeyOrNull(System.IO.DirectoryInfo path)
+    {
+        try
+        {
+            return GetKey(path);
+        }
+        catch (Exception ignore)
+        {
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Checks that it's ok to delete {@code Path}. If the file is still open, it throws
+    /// IOException("access denied").
+    /// </summary>
+    private void CheckDeleteAccess(System.IO.DirectoryInfo path)
+    {
+        object key = GetKeyOrNull(path);
+        if (key != null)
+        {
+            lock (openFiles)
+            {
+                if (openFiles.ContainsKey(key))
+                {
+                    throw new System.IO.IOException("access denied: " + path);
+                }
+            }
+        }
+    }
+
+    public override void Delete(System.IO.DirectoryInfo path)
+    {
+        lock (openFiles)
+        {
+            CheckDeleteAccess(path);
+            base.Delete(path);
+        }
+    }
+
+    public override void Move(System.IO.DirectoryInfo source, System.IO.DirectoryInfo target, params CopyOption[] options)
+    {
+        lock (openFiles)
+        {
+            CheckDeleteAccess(source);
+            object key = GetKeyOrNull(target);
+            base.Move(source, target, options);
+            if (key != null)
+            {
+                object newKey = GetKey(target);
+                if (newKey.Equals(key) == false)
+                {
+                    // trip an assert
+                    Dictionary<System.IO.DirectoryInfo, int> map = openFiles[key];
+                    if (map != null)
+                    {
+                        int v = map.Remove(target);
+                        if (v != null)
+                        {
+                            Dictionary<System.IO.DirectoryInfo, int> pathIntegerMap = openFiles.ComputeIfAbsent(newKey, ((k) => new Dictionary()));
+                            int existingValue = pathIntegerMap.GetOrDefault(target, 0);
+                            pathIntegerMap.Put(target, existingValue + v);
+                        }
+
+                        if (map.IsEmpty())
+                        {
+                            openFiles.Remove(key);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    public override bool DeleteIfExists(System.IO.DirectoryInfo path)
+    {
+        lock (openFiles)
+        {
+            CheckDeleteAccess(path);
+            return base.DeleteIfExists(path);
+        }
+    }
+
+    public override FilterPath WrapPath(System.IO.DirectoryInfo path)
+    {
+        return new WindowsPath(path, fileSystem);
+    }
+}

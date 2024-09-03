@@ -1,0 +1,49 @@
+Local class declaration statement ommited class SyntheticData {
+
+    FST<Object> compile(String[] lines) throws IOException {
+        final NoOutputs outputs = NoOutputs.getSingleton();
+        final Object nothing = outputs.getNoOutput();
+        final FSTCompiler<Object> fstCompiler = new FSTCompiler.Builder<>(FST.INPUT_TYPE.BYTE1, outputs).build();
+        int line = 0;
+        final BytesRefBuilder term = new BytesRefBuilder();
+        final IntsRefBuilder scratchIntsRef = new IntsRefBuilder();
+        while (line < lines.length) {
+            String w = lines[line++];
+            if (w == null) {
+                break;
+            }
+            term.copyChars(w);
+            fstCompiler.add(Util.toIntsRef(term.get(), scratchIntsRef), nothing);
+        }
+        return FST.fromFSTReader(fstCompiler.compile(), fstCompiler.getFSTReader());
+    }
+
+    void generate(ArrayList<String> out, StringBuilder b, char from, char to, int depth) {
+        if (depth == 0 || from == to) {
+            String seq = b.toString() + "_" + out.size() + "_end";
+            out.add(seq);
+        } else {
+            for (char c = from; c <= to; c++) {
+                b.append(c);
+                generate(out, b, from, c == to ? to : from, depth - 1);
+                b.deleteCharAt(b.length() - 1);
+            }
+        }
+    }
+
+    public int verifyStateAndBelow(FST<Object> fst, Arc<Object> arc, int depth) throws IOException {
+        if (FST.targetHasArcs(arc)) {
+            int childCount = 0;
+            BytesReader fstReader = fst.getBytesReader();
+            for (arc = fst.readFirstTargetArc(arc, arc, fstReader); ; arc = fst.readNextArc(arc, fstReader), childCount++) {
+                boolean expanded = fst.isExpandedTarget(arc, fstReader);
+                int children = verifyStateAndBelow(fst, new FST.Arc<>().copyFrom(arc), depth + 1);
+                assertEquals((depth <= FSTCompiler.FIXED_LENGTH_ARC_SHALLOW_DEPTH && children >= FSTCompiler.FIXED_LENGTH_ARC_SHALLOW_NUM_ARCS) || children >= FSTCompiler.FIXED_LENGTH_ARC_DEEP_NUM_ARCS, expanded);
+                if (arc.isLast())
+                    break;
+            }
+            return childCount;
+        }
+        return 0;
+    }
+}

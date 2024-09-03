@@ -1,0 +1,259 @@
+using Org.Apache.Lucene.Store;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Util.Packed;
+public sealed class DirectWriter
+{
+    internal readonly int bitsPerValue;
+    internal readonly long numValues;
+    internal readonly Org.Apache.Lucene.Store.DataOutput output;
+    internal long count;
+    internal bool finished;
+    // for now, just use the existing writer under the hood
+    internal int off;
+    internal readonly byte[] nextBlocks;
+    internal readonly long[] nextValues;
+    internal DirectWriter(Org.Apache.Lucene.Store.DataOutput output, long numValues, int bitsPerValue)
+    {
+        this.output = output;
+        this.numValues = numValues;
+        this.bitsPerValue = bitsPerValue;
+        int memoryBudgetInBits = Math.MultiplyExact((sizeof(byte) * 8), PackedInts.DEFAULT_BUFFER_SIZE);
+        // For every value we need 64 bits for the value and bitsPerValue for the encoded value
+        int bufferSize = memoryBudgetInBits / ((sizeof(long) * 8) + bitsPerValue);
+        // Round to the next multiple of 64
+        bufferSize = Math.ToIntExact(bufferSize + 63) & 0xFFFFFFC0;
+        nextValues = new long[bufferSize];
+        // add 7 bytes in the end so that any value could be written as a long
+        nextBlocks = new byte[bufferSize * bitsPerValue / (sizeof(byte) * 8) + sizeof(long)  - 1];
+    }
+
+    /// <summary>
+    /// Adds a value to this writer
+    /// </summary>
+    public void Add(long l)
+    {
+        if (count >= numValues)
+        {
+            throw new System.IO.EndOfStreamException("Writing past end of stream");
+        }
+
+        nextValues[off++] = l;
+        if (off == nextValues.Length)
+        {
+            Flush();
+        }
+
+        count++;
+    }
+
+    private void Flush()
+    {
+        if (off == 0)
+        {
+            return;
+        }
+
+        // Avoid writing bits from values that are outside of the range we need to encode
+        Arrays.Fill(nextValues, off, nextValues.Length, 0);
+        Encode(nextValues, off, nextBlocks, bitsPerValue);
+        int blockCount = (int)(PackedInts.Format.PACKED.ByteCount(PackedInts.VERSION_CURRENT, off, bitsPerValue));
+        output.WriteBytes(nextBlocks, blockCount);
+        off = 0;
+    }
+
+    private static void Encode(long[] nextValues, int upTo, byte[] nextBlocks, int bitsPerValue)
+    {
+        if ((bitsPerValue & 7) == 0)
+        {
+            // bitsPerValue is a multiple of 8: 8, 16, 24, 32, 30, 48, 56, 64
+            int bytesPerValue = bitsPerValue / (sizeof(byte) * 8);
+            for (int i = 0, o = 0; i < upTo; ++i, o += bytesPerValue)
+            {
+                long l = nextValues[i];
+                if (bitsPerValue > (sizeof(int) * 8))
+                {
+                    BitUtil.VH_LE_LONG.Set(nextBlocks, o, l);
+                }
+                else if (bitsPerValue > (sizeof(short) * 8))
+                {
+                    BitUtil.VH_LE_INT.Set(nextBlocks, o, (int)(l));
+                }
+                else if (bitsPerValue > (sizeof(byte) * 8))
+                {
+                    BitUtil.VH_LE_SHORT.Set(nextBlocks, o, (short)(l));
+                }
+                else
+                {
+                    nextBlocks[o] = (byte)(l);
+                }
+            }
+        }
+        else if (bitsPerValue < 8)
+        {
+            // bitsPerValue is 1, 2 or 4
+            int valuesPerLong = (sizeof(long) * 8) / bitsPerValue;
+            for (int i = 0, o = 0; i < upTo; i += valuesPerLong, o += sizeof(long) )
+            {
+                long v = 0;
+                for (int j = 0; j < valuesPerLong; ++j)
+                {
+                    v |= nextValues[i + j] << (bitsPerValue * j);
+                }
+
+                BitUtil.VH_LE_LONG.Set(nextBlocks, o, v);
+            }
+        }
+        else
+        {
+            // Write values 2 by 2
+            int numBytesFor2Values = bitsPerValue * 2 / (sizeof(byte) * 8);
+            for (int i = 0, o = 0; i < upTo; i += 2, o += numBytesFor2Values)
+            {
+                long l1 = nextValues[i];
+                long l2 = nextValues[i + 1];
+                long merged = l1 | (l2 << bitsPerValue);
+                if (bitsPerValue <= (sizeof(int) * 8) / 2)
+                {
+                    BitUtil.VH_LE_INT.Set(nextBlocks, o, (int)(merged));
+                }
+                else
+                {
+                    BitUtil.VH_LE_LONG.Set(nextBlocks, o, merged);
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// finishes writing
+    /// </summary>
+    public void Finish()
+    {
+        if (count != numValues)
+        {
+            throw new InvalidOperationException("Wrong number of values added, expected: " + numValues + ", got: " + count);
+        }
+
+        Flush();
+        // 32 - 20 = 12 bits of padding
+        int paddingBitsNeeded;
+        if (bitsPerValue > (sizeof(int) * 8))
+        {
+            paddingBitsNeeded = (sizeof(long) * 8) - bitsPerValue;
+        }
+        else if (bitsPerValue > (sizeof(short) * 8))
+        {
+            paddingBitsNeeded = (sizeof(int) * 8) - bitsPerValue;
+        }
+        else if (bitsPerValue > (sizeof(byte) * 8))
+        {
+            paddingBitsNeeded = (sizeof(short) * 8) - bitsPerValue;
+        }
+        else
+        {
+            paddingBitsNeeded = 0;
+        }
+
+        int paddingBytesNeeded = (paddingBitsNeeded + (sizeof(byte) * 8) - 1) / (sizeof(byte) * 8);
+        for (int i = 0; i < paddingBytesNeeded; i++)
+        {
+            output.WriteByte((byte)(0));
+        }
+
+        finished = true;
+    }
+
+    /// <summary>
+    /// Returns an instance suitable for encoding {@code numValues} using {@code bitsPerValue}
+    /// </summary>
+    public static DirectWriter GetInstance(Org.Apache.Lucene.Store.DataOutput output, long numValues, int bitsPerValue)
+    {
+        if (Arrays.BinarySearch(SUPPORTED_BITS_PER_VALUE, bitsPerValue) < 0)
+        {
+            throw new ArgumentException("Unsupported bitsPerValue " + bitsPerValue + ". Did you use bitsRequired?");
+        }
+
+        return new DirectWriter(output, numValues, bitsPerValue);
+    }
+
+    /// <summary>
+    /// Round a number of bits per value to the next amount of bits per value that is supported by this
+    /// writer.
+    /// </summary>
+    /// <param name = "bitsRequired">the amount of bits required</param>
+    /// <returns>the next number of bits per value that is gte the provided value and supported by this
+    ///     writer</returns>
+    private static int RoundBits(int bitsRequired)
+    {
+        int index = Arrays.BinarySearch(SUPPORTED_BITS_PER_VALUE, bitsRequired);
+        if (index < 0)
+        {
+            return SUPPORTED_BITS_PER_VALUE[-index - 1];
+        }
+        else
+        {
+            return bitsRequired;
+        }
+    }
+
+    /// <summary>
+    /// Returns how many bits are required to hold values up to and including maxValue
+    /// </summary>
+    /// <param name = "maxValue">the maximum value that should be representable.</param>
+    /// <returns>the amount of bits needed to represent values from 0 to maxValue.</returns>
+    /// <remarks>@seePackedInts#bitsRequired(long)</remarks>
+    public static int BitsRequired(long maxValue)
+    {
+        return RoundBits(PackedInts.BitsRequired(maxValue));
+    }
+
+    /// <summary>
+    /// Returns how many bits are required to hold values up to and including maxValue, interpreted as
+    /// an unsigned value.
+    /// </summary>
+    /// <param name = "maxValue">the maximum value that should be representable.</param>
+    /// <returns>the amount of bits needed to represent values from 0 to maxValue.</returns>
+    /// <remarks>@seePackedInts#unsignedBitsRequired(long)</remarks>
+    public static int UnsignedBitsRequired(long maxValue)
+    {
+        return RoundBits(PackedInts.UnsignedBitsRequired(maxValue));
+    }
+
+    internal static readonly int[] SUPPORTED_BITS_PER_VALUE = new int[]
+    {
+        1,
+        2,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        28,
+        32,
+        40,
+        48,
+        56,
+        64
+    };
+}

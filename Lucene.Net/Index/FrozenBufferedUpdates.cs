@@ -1,0 +1,602 @@
+using Org.Apache.Lucene.Search;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Index;
+internal sealed class FrozenBufferedUpdates
+{
+    /* Query we often undercount (say 24 bytes), plus int. */
+    internal static readonly int BYTES_PER_DEL_QUERY = RamUsageEstimator.NUM_BYTES_OBJECT_REF + sizeof(int) + 24;
+    // Terms, in sorted order:
+    internal readonly PrefixCodedTerms deleteTerms;
+    // Parallel array of deleted query, and the docIDUpto for each
+    internal readonly Query[] deleteQueries;
+    internal readonly int[] deleteQueryLimits;
+    /// <summary>
+    /// Counts down once all deletes/updates have been applied
+    /// </summary>
+    public readonly CountDownLatch applied = new CountDownLatch(1);
+    private readonly ReentrantLock applyLock = new ReentrantLock();
+    private readonly Dictionary<string, FieldUpdatesBuffer> fieldUpdates;
+    /// <summary>
+    /// How many total documents were deleted/updated.
+    /// </summary>
+    public long totalDelCount;
+    private readonly int fieldUpdatesCount;
+    internal readonly int bytesUsed;
+    // assigned by BufferedUpdatesStream once pushed
+    private long delGen = -1;
+    // non-null iff this frozen packet represents
+    internal readonly SegmentCommitInfo privateSegment;
+    // only have Queries and doc values updates
+    private readonly InfoStream infoStream;
+    public FrozenBufferedUpdates(InfoStream infoStream, BufferedUpdates updates, SegmentCommitInfo privateSegment)
+    {
+        this.infoStream = infoStream;
+        this.privateSegment = privateSegment;
+        PrefixCodedTerms.Builder builder = new PrefixCodedTerms.Builder();
+        updates.deleteTerms.ForEachOrdered(((term, doc) => builder.Add(term)));
+        deleteTerms = builder.Finish();
+        deleteQueries = new Query[updates.deleteQueries.Count];
+        deleteQueryLimits = new int[updates.deleteQueries.Count];
+        int upto = 0;
+        foreach (KeyValuePair<Query, int> ent in updates.deleteQueries.EntrySet())
+        {
+            deleteQueries[upto] = ent.GetKey();
+            deleteQueryLimits[upto] = ent.GetValue();
+            upto++;
+        }
+
+        // updated.
+        updates.fieldUpdates.Values().ForEach(FieldUpdatesBuffer.Finish());
+        this.fieldUpdates = Map.CopyOf(updates.fieldUpdates);
+        this.fieldUpdatesCount = updates.numFieldUpdates.Get();
+        bytesUsed = (int)(((deleteTerms.RamBytesUsed() + deleteQueries.Length * (long)(BYTES_PER_DEL_QUERY)) + updates.fieldUpdatesBytesUsed.Get()));
+        if (infoStream != null && infoStream.IsEnabled("BD"))
+        {
+            infoStream.Message("BD", String.Format(Locale.ROOT, "compressed %d to %d bytes (%.2f%%) for deletes/updates; private segment %s", updates.RamBytesUsed(), bytesUsed, 100 * bytesUsed / updates.RamBytesUsed(), privateSegment));
+        }
+    }
+
+    /// <summary>
+    /// Tries to lock this buffered update instance
+    /// </summary>
+    /// <returns>true if the lock was successfully acquired. otherwise false.</returns>
+    internal bool TryLock()
+    {
+        return applyLock.TryLock();
+    }
+
+    /// <summary>
+    /// locks this buffered update instance
+    /// </summary>
+    internal void Lock()
+    {
+        applyLock.Lock();
+    }
+
+    /// <summary>
+    /// Releases the lock of this buffered update instance
+    /// </summary>
+    internal void Unlock()
+    {
+        applyLock.Unlock();
+    }
+
+    /// <summary>
+    /// Returns true iff this buffered updates instance was already applied
+    /// </summary>
+    internal bool IsApplied()
+    {
+        return applied.GetCount() == 0;
+    }
+
+    /// <summary>
+    /// Applies pending delete-by-term, delete-by-query and doc values updates to all segments in the
+    /// index, returning the number of new deleted or updated documents.
+    /// </summary>
+    internal long Apply(BufferedUpdatesStream.SegmentState[] segStates)
+    {
+        if (delGen == -1)
+        {
+            // we were not yet pushed
+            throw new ArgumentException("gen is not yet set; call BufferedUpdatesStream.push first");
+        }
+
+        if (privateSegment != null)
+        {
+        }
+
+        totalDelCount += ApplyTermDeletes(segStates);
+        totalDelCount += ApplyQueryDeletes(segStates);
+        totalDelCount += ApplyDocValuesUpdates(segStates);
+        return totalDelCount;
+    }
+
+    private long ApplyDocValuesUpdates(BufferedUpdatesStream.SegmentState[] segStates)
+    {
+        if (fieldUpdates.IsEmpty())
+        {
+            return 0;
+        }
+
+        long startNS = System.NanoTime();
+        long updateCount = 0;
+        foreach (BufferedUpdatesStream.SegmentState segState in segStates)
+        {
+            if (delGen < segState.delGen)
+            {
+                // segment is newer than this deletes packet
+                continue;
+            }
+
+            if (segState.rld.RefCount() == 1)
+            {
+                // because we will run on the newly merged segment next:
+                continue;
+            }
+
+            bool isSegmentPrivateDeletes = privateSegment != null;
+            if (fieldUpdates.IsEmpty() == false)
+            {
+                updateCount += ApplyDocValuesUpdates(segState, fieldUpdates, delGen, isSegmentPrivateDeletes);
+            }
+        }
+
+        if (infoStream.IsEnabled("BD"))
+        {
+            infoStream.Message("BD", String.Format(Locale.ROOT, "applyDocValuesUpdates %.1f msec for %d segments, %d field updates; %d new updates", (System.NanoTime() - startNS) / (double)(TimeUnit.MILLISECONDS.ToNanos(1)), segStates.Length, fieldUpdatesCount, updateCount));
+        }
+
+        return updateCount;
+    }
+
+    private static long ApplyDocValuesUpdates(BufferedUpdatesStream.SegmentState segState, Dictionary<string, FieldUpdatesBuffer> updates, long delGen, bool segmentPrivateDeletes)
+    {
+        long updateCount = 0;
+        // */
+        IList<DocValuesFieldUpdates> resolvedUpdates = new List();
+        foreach (KeyValuePair<string, FieldUpdatesBuffer> fieldUpdate in updates.EntrySet())
+        {
+            string updateField = fieldUpdate.GetKey();
+            DocValuesFieldUpdates dvUpdates = null;
+            FieldUpdatesBuffer value = fieldUpdate.GetValue();
+            bool isNumeric = value.IsNumeric();
+            FieldUpdatesBuffer.BufferedUpdateIterator iterator = value.GetEnumerator();
+            FieldUpdatesBuffer.BufferedUpdate bufferedUpdate;
+            TermDocsIterator termDocsIterator = new TermDocsIterator(segState.reader, iterator.IsSortedTerms());
+            while ((bufferedUpdate = iterator.Next()) != null)
+            {
+                // TODO: we could at least *collate* by field?
+                DocIdSetIterator docIdSetIterator = termDocsIterator.NextTerm(bufferedUpdate.termField, bufferedUpdate.termValue);
+                if (docIdSetIterator != null)
+                {
+                    int limit;
+                    if (delGen == segState.delGen)
+                    {
+                        limit = bufferedUpdate.docUpTo;
+                    }
+                    else
+                    {
+                        limit = int.MaxValue;
+                    }
+
+                    BytesRef binaryValue;
+                    long longValue;
+                    if (bufferedUpdate.hasValue == false)
+                    {
+                        longValue = -1;
+                        binaryValue = null;
+                    }
+                    else
+                    {
+                        longValue = bufferedUpdate.numericValue;
+                        binaryValue = bufferedUpdate.binaryValue;
+                    }
+
+                    if (dvUpdates == null)
+                    {
+                        if (isNumeric)
+                        {
+                            if (value.HasSingleValue())
+                            {
+                                dvUpdates = new NumericDocValuesFieldUpdates.SingleValueNumericDocValuesFieldUpdates(delGen, updateField, segState.reader.MaxDoc(), value.GetNumericValue(0));
+                            }
+                            else
+                            {
+                                dvUpdates = new NumericDocValuesFieldUpdates(delGen, updateField, value.GetMinNumeric(), value.GetMaxNumeric(), segState.reader.MaxDoc());
+                            }
+                        }
+                        else
+                        {
+                            dvUpdates = new BinaryDocValuesFieldUpdates(delGen, updateField, segState.reader.MaxDoc());
+                        }
+
+                        resolvedUpdates.Add(dvUpdates);
+                    }
+
+                    Action<int> docIdConsumer;
+                    DocValuesFieldUpdates update = dvUpdates;
+                    if (bufferedUpdate.hasValue == false)
+                    {
+                        docIdConsumer = ((doc) => update.Reset(doc));
+                    }
+                    else if (isNumeric)
+                    {
+                        docIdConsumer = ((doc) => update.Add(doc, longValue));
+                    }
+                    else
+                    {
+                        docIdConsumer = ((doc) => update.Add(doc, binaryValue));
+                    }
+
+                    Bits acceptDocs = segState.rld.GetLiveDocs();
+                    if (segState.rld.sortMap != null && segmentPrivateDeletes)
+                    {
+                        // case:
+                        int doc;
+                        while ((doc = docIdSetIterator.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+                        {
+                            if (acceptDocs == null || acceptDocs[doc])
+                            {
+                                // The limit is in the pre-sorted doc space:
+                                if (segState.rld.sortMap.NewToOld(doc) < limit)
+                                {
+                                    docIdConsumer.Accept(doc);
+                                    updateCount++;
+                                }
+                            }
+                        }
+                    }
+                    else
+                    {
+                        int doc;
+                        while ((doc = docIdSetIterator.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+                        {
+                            if (doc >= limit)
+                            {
+                                // no more docs that can be updated for this term
+                                break;
+                            }
+
+                            if (acceptDocs == null || acceptDocs[doc])
+                            {
+                                docIdConsumer.Accept(doc);
+                                updateCount++;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // now freeze & publish:
+        foreach (DocValuesFieldUpdates update in resolvedUpdates)
+        {
+            if (update.Any())
+            {
+                update.Finish();
+                segState.rld.AddDVUpdate(update);
+            }
+        }
+
+        return updateCount;
+    }
+
+    // Delete by query
+    private long ApplyQueryDeletes(BufferedUpdatesStream.SegmentState[] segStates)
+    {
+        if (deleteQueries.Length == 0)
+        {
+            return 0;
+        }
+
+        long startNS = System.NanoTime();
+        long delCount = 0;
+        foreach (BufferedUpdatesStream.SegmentState segState in segStates)
+        {
+            if (delGen < segState.delGen)
+            {
+                // segment is newer than this deletes packet
+                continue;
+            }
+
+            if (segState.rld.RefCount() == 1)
+            {
+                // because we will run on the newly merged segment next:
+                continue;
+            }
+
+            LeafReaderContext readerContext = segState.reader.GetContext();
+            for (int i = 0; i < deleteQueries.Length; i++)
+            {
+                Query query = deleteQueries[i];
+                int limit;
+                if (delGen == segState.delGen)
+                {
+                    limit = deleteQueryLimits[i];
+                }
+                else
+                {
+                    limit = int.MaxValue;
+                }
+
+                IndexSearcher searcher = new IndexSearcher(readerContext.Reader());
+                searcher.SetQueryCache(null);
+                query = searcher.Rewrite(query);
+                Weight weight = searcher.CreateWeight(query, ScoreMode.COMPLETE_NO_SCORES, 1);
+                Scorer scorer = weight.Scorer(readerContext);
+                if (scorer != null)
+                {
+                    DocIdSetIterator it = scorer.GetEnumerator();
+                    if (segState.rld.sortMap != null && limit != int.MaxValue)
+                    {
+                        // case:
+                        int docID;
+                        while ((docID = it.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+                        {
+                            // The limit is in the pre-sorted doc space:
+                            if (segState.rld.sortMap.NewToOld(docID) < limit)
+                            {
+                                if (segState.rld.Delete(docID))
+                                {
+                                    delCount++;
+                                }
+                            }
+                        }
+                    }
+                    else
+                    {
+                        int docID;
+                        while ((docID = it.NextDoc()) < limit)
+                        {
+                            if (segState.rld.Delete(docID))
+                            {
+                                delCount++;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (infoStream.IsEnabled("BD"))
+        {
+            infoStream.Message("BD", String.Format(Locale.ROOT, "applyQueryDeletes took %.2f msec for %d segments and %d queries; %d new deletions", (System.NanoTime() - startNS) / (double)(TimeUnit.MILLISECONDS.ToNanos(1)), segStates.Length, deleteQueries.Length, delCount));
+        }
+
+        return delCount;
+    }
+
+    private long ApplyTermDeletes(BufferedUpdatesStream.SegmentState[] segStates)
+    {
+        if (deleteTerms.Count() == 0)
+        {
+            return 0;
+        }
+
+        long startNS = System.NanoTime();
+        long delCount = 0;
+        foreach (BufferedUpdatesStream.SegmentState segState in segStates)
+        {
+            if (segState.delGen > delGen)
+            {
+                // our deletes don't apply to this segment
+                continue;
+            }
+
+            if (segState.rld.RefCount() == 1)
+            {
+                // because we will run on the newly merged segment next:
+                continue;
+            }
+
+            FieldTermIterator iter = deleteTerms.GetEnumerator();
+            BytesRef delTerm;
+            TermDocsIterator termDocsIterator = new TermDocsIterator(segState.reader, true);
+            while ((delTerm = iter.Next()) != null)
+            {
+                DocIdSetIterator iterator = termDocsIterator.NextTerm(iter.Field(), delTerm);
+                if (iterator != null)
+                {
+                    int docID;
+                    while ((docID = iterator.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+                    {
+                        // against prior segments:
+                        if (segState.rld.Delete(docID))
+                        {
+                            delCount++;
+                        }
+                    }
+                }
+            }
+        }
+
+        if (infoStream.IsEnabled("BD"))
+        {
+            infoStream.Message("BD", String.Format(Locale.ROOT, "applyTermDeletes took %.2f msec for %d segments and %d del terms; %d new deletions", (System.NanoTime() - startNS) / (double)(TimeUnit.MILLISECONDS.ToNanos(1)), segStates.Length, deleteTerms.Count, delCount));
+        }
+
+        return delCount;
+    }
+
+    public void SetDelGen(long delGen)
+    {
+        this.delGen = delGen;
+        deleteTerms.SetDelGen(delGen);
+    }
+
+    public long DelGen()
+    {
+        return delGen;
+    }
+
+    public override string ToString()
+    {
+        string s = "delGen=" + delGen;
+        if (deleteTerms.Count() != 0)
+        {
+            s += " unique deleteTerms=" + deleteTerms.Count();
+        }
+
+        if (deleteQueries.Length != 0)
+        {
+            s += " numDeleteQueries=" + deleteQueries.Length;
+        }
+
+        if (fieldUpdates.Count > 0)
+        {
+            s += " fieldUpdates=" + fieldUpdatesCount;
+        }
+
+        if (bytesUsed != 0)
+        {
+            s += " bytesUsed=" + bytesUsed;
+        }
+
+        if (privateSegment != null)
+        {
+            s += " privateSegment=" + privateSegment;
+        }
+
+        return s;
+    }
+
+    internal bool Any()
+    {
+        return deleteTerms.Count() > 0 || deleteQueries.Length > 0 || fieldUpdatesCount > 0;
+    }
+
+    /// <summary>
+    /// This class helps iterating a term dictionary and consuming all the docs for each terms. It
+    /// accepts a field, value tuple and returns a {@link DocIdSetIterator} if the field has an entry
+    /// for the given value. It has an optimized way of iterating the term dictionary if the terms are
+    /// passed in sorted order and makes sure terms and postings are reused as much as possible.
+    /// </summary>
+    internal sealed class TermDocsIterator
+    {
+        private readonly TermsProvider provider;
+        private string field;
+        private Org.Apache.Lucene.Index.TermsEnum termsEnum;
+        private PostingsEnum postingsEnum;
+        private readonly bool sortedTerms;
+        private BytesRef readerTerm;
+        // only set with asserts
+        private BytesRef lastTerm;
+        public interface TermsProvider
+        {
+            Terms Terms(string field);
+        }
+
+        internal TermDocsIterator(Fields fields, bool sortedTerms) : this(fields.Terms(), sortedTerms)
+        {
+        }
+
+        internal TermDocsIterator(LeafReader reader, bool sortedTerms) : this(reader.Terms(), sortedTerms)
+        {
+        }
+
+        private TermDocsIterator(TermsProvider provider, bool sortedTerms)
+        {
+            this.sortedTerms = sortedTerms;
+            this.provider = provider;
+        }
+
+        private void SetField(string field)
+        {
+            if (this.field == null || this.field.Equals(field) == false)
+            {
+                this.field = field;
+                Terms terms = provider.Terms(field);
+                if (terms != null)
+                {
+                    termsEnum = terms.GetEnumerator();
+                    if (sortedTerms)
+                    {
+                        readerTerm = termsEnum.Next();
+                    }
+                }
+                else
+                {
+                    termsEnum = null;
+                }
+            }
+        }
+
+        internal DocIdSetIterator NextTerm(string field, BytesRef term)
+        {
+            SetField(field);
+            if (termsEnum != null)
+            {
+                if (sortedTerms)
+                {
+                    // which speed up iteration over terms and docs significantly.
+                    int cmp = term.CompareTo(readerTerm);
+                    if (cmp < 0)
+                    {
+                        // requested term does not exist in this segment
+                        return null;
+                    }
+                    else if (cmp == 0)
+                    {
+                        return GetDocs();
+                    }
+                    else
+                    {
+                        TermsEnum.SeekStatus status = termsEnum.SeekCeil(term);
+                        switch (status)
+                        {
+                            case FOUND:
+                                return GetDocs();
+                            case NOT_FOUND:
+                                readerTerm = termsEnum.Term();
+                                return null;
+                            case END:
+                                // no more terms in this segment
+                                termsEnum = null;
+                                return null;
+                            default:
+                                throw new InvalidOperationException("unknown status");
+                                break;
+                        }
+                    }
+                }
+                else if (termsEnum.SeekExact(term))
+                {
+                    return GetDocs();
+                }
+            }
+
+            return null;
+        }
+
+        private bool AssertSorted(BytesRef term)
+        {
+            lastTerm = BytesRef.DeepCopyOf(term);
+            return true;
+        }
+
+        private DocIdSetIterator GetDocs()
+        {
+            return postingsEnum = termsEnum.Postings(postingsEnum, PostingsEnum.NONE);
+        }
+    }
+}

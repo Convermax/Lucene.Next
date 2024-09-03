@@ -1,0 +1,369 @@
+using static Org.Apache.Lucene.Search.DocIdSetIterator;
+using Org.Apache.Lucene.Codecs;
+using static Org.Apache.Lucene.Index.NumericDocValuesWriter;
+using Org.Apache.Lucene.Search;
+using Org.Apache.Lucene.Util;
+using Org.Apache.Lucene.Util.Packed;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Index;
+internal class SortedNumericDocValuesWriter : DocValuesWriter<SortedNumericDocValues>
+{
+    // stream of all values
+    private readonly PackedLongValues.Builder pending;
+    // count of values per doc
+    private PackedLongValues.Builder pendingCounts;
+    private readonly DocsWithFieldSet docsWithField;
+    private readonly Counter iwBytesUsed;
+    // this only tracks differences in 'pending' and 'pendingCounts'
+    private long bytesUsed;
+    private readonly FieldInfo fieldInfo;
+    private int currentDoc = -1;
+    private long[] currentValues = new long[8];
+    private int currentUpto = 0;
+    private PackedLongValues finalValues;
+    private PackedLongValues finalValuesCount;
+    internal SortedNumericDocValuesWriter(FieldInfo fieldInfo, Counter iwBytesUsed)
+    {
+        this.fieldInfo = fieldInfo;
+        this.iwBytesUsed = iwBytesUsed;
+        pending = PackedLongValues.DeltaPackedBuilder(PackedInts.COMPACT);
+        docsWithField = new DocsWithFieldSet();
+        bytesUsed = pending.RamBytesUsed() + docsWithField.RamBytesUsed() + RamUsageEstimator.SizeOf(currentValues);
+        iwBytesUsed.AddAndGet(bytesUsed);
+    }
+
+    public virtual void AddValue(int docID, long value)
+    {
+        if (docID != currentDoc)
+        {
+            FinishCurrentDoc();
+            currentDoc = docID;
+        }
+
+        AddOneValue(value);
+        UpdateBytesUsed();
+    }
+
+    // finalize currentDoc: this sorts the values in the current doc
+    private void FinishCurrentDoc()
+    {
+        if (currentDoc == -1)
+        {
+            return;
+        }
+
+        if (currentUpto > 1)
+        {
+            Arrays.Sort(currentValues, 0, currentUpto);
+        }
+
+        for (int i = 0; i < currentUpto; i++)
+        {
+            pending.Add(currentValues[i]);
+        }
+
+        // record the number of values for this doc
+        if (pendingCounts != null)
+        {
+            pendingCounts.Add(currentUpto);
+        }
+        else if (currentUpto != 1)
+        {
+            pendingCounts = PackedLongValues.DeltaPackedBuilder(PackedInts.COMPACT);
+            for (int i = 0; i < docsWithField.Cardinality(); ++i)
+            {
+                pendingCounts.Add(1);
+            }
+
+            pendingCounts.Add(currentUpto);
+        }
+
+        currentUpto = 0;
+        docsWithField.Add(currentDoc);
+    }
+
+    private void AddOneValue(long value)
+    {
+        if (currentUpto == currentValues.Length)
+        {
+            currentValues = ArrayUtil.Grow(currentValues, currentValues.Length + 1);
+        }
+
+        currentValues[currentUpto] = value;
+        currentUpto++;
+    }
+
+    private void UpdateBytesUsed()
+    {
+        long newBytesUsed = pending.RamBytesUsed() + (pendingCounts == null ? 0 : pendingCounts.RamBytesUsed()) + docsWithField.RamBytesUsed() + RamUsageEstimator.SizeOf(currentValues);
+        iwBytesUsed.AddAndGet(newBytesUsed - bytesUsed);
+        bytesUsed = newBytesUsed;
+    }
+
+    internal override SortedNumericDocValues GetDocValues()
+    {
+        if (finalValues == null)
+        {
+            FinishCurrentDoc();
+            finalValues = pending.Build();
+            finalValuesCount = pendingCounts == null ? null : pendingCounts.Build();
+        }
+
+        return GetValues(finalValues, finalValuesCount, docsWithField);
+    }
+
+    internal sealed class LongValues
+    {
+        internal readonly long[] offsets;
+        internal readonly PackedLongValues values;
+        internal LongValues(int maxDoc, Org.Apache.Lucene.Index.Sorter.DocMap sortMap, SortedNumericDocValues oldValues, float acceptableOverheadRatio)
+        {
+            offsets = new long[maxDoc];
+            PackedLongValues.Builder valuesBuiler = PackedLongValues.PackedBuilder(acceptableOverheadRatio);
+            int docID;
+            // 0 means the doc has no values
+            long offsetIndex = 1;
+            while ((docID = oldValues.NextDoc()) != NO_MORE_DOCS)
+            {
+                int newDocID = sortMap.OldToNew(docID);
+                int numValues = oldValues.DocValueCount();
+                valuesBuiler.Add(numValues);
+                offsets[newDocID] = offsetIndex++;
+                for (int i = 0; i < numValues; i++)
+                {
+                    valuesBuiler.Add(oldValues.NextValue());
+                    offsetIndex++;
+                }
+            }
+
+            values = valuesBuiler.Build();
+        }
+    }
+
+    private SortedNumericDocValues GetValues(PackedLongValues values, PackedLongValues valueCounts, DocsWithFieldSet docsWithField)
+    {
+        if (valueCounts == null)
+        {
+            return DocValues.Singleton(new BufferedNumericDocValues(values, docsWithField.GetEnumerator()));
+        }
+        else
+        {
+            return new BufferedSortedNumericDocValues(values, valueCounts, docsWithField.GetEnumerator());
+        }
+    }
+
+    public override void Flush(SegmentWriteState state, Org.Apache.Lucene.Index.Sorter.DocMap sortMap, DocValuesConsumer dvConsumer)
+    {
+        PackedLongValues values;
+        PackedLongValues valueCounts;
+        if (finalValues == null)
+        {
+            FinishCurrentDoc();
+            values = pending.Build();
+            valueCounts = pendingCounts == null ? null : pendingCounts.Build();
+        }
+        else
+        {
+            values = finalValues;
+            valueCounts = finalValuesCount;
+        }
+
+        if (valueCounts == null)
+        {
+            DocValuesProducer singleValueProducer = NumericDocValuesWriter.GetDocValuesProducer(fieldInfo, values, docsWithField, sortMap);
+            dvConsumer.AddSortedNumericField(fieldInfo, new AnonymousEmptyDocValuesProducer());
+            return;
+        }
+
+        Org.Apache.Lucene.Search.LongValues sorted;
+        if (sortMap != null)
+        {
+            sorted = new Org.Apache.Lucene.Search.LongValues(state.segmentInfo.MaxDoc(), sortMap, GetValues(values, valueCounts, docsWithField), PackedInts.FASTEST);
+        }
+        else
+        {
+            sorted = null;
+        }
+
+        dvConsumer.AddSortedNumericField(fieldInfo, new AnonymousEmptyDocValuesProducer1());
+    }
+
+    private sealed class AnonymousEmptyDocValuesProducer : EmptyDocValuesProducer
+    {
+        public override SortedNumericDocValues GetSortedNumeric(FieldInfo fieldInfo)
+        {
+            return DocValues.Singleton(singleValueProducer.GetNumeric(fieldInfo));
+        }
+    }
+
+    private sealed class AnonymousEmptyDocValuesProducer1 : EmptyDocValuesProducer
+    {
+        public override SortedNumericDocValues GetSortedNumeric(FieldInfo fieldInfoIn)
+        {
+            if (fieldInfoIn != this.pclass.fieldInfo)
+            {
+                throw new ArgumentException("wrong fieldInfo");
+            }
+
+            SortedNumericDocValues buf = GetValues(values, valueCounts, this.pclass.docsWithField);
+            if (sorted == null)
+            {
+                return buf;
+            }
+            else
+            {
+                return new SortingSortedNumericDocValues(buf, sorted);
+            }
+        }
+    }
+
+    private class BufferedSortedNumericDocValues : SortedNumericDocValues
+    {
+        internal readonly PackedLongValues.Iterator valuesIter;
+        internal readonly PackedLongValues.Iterator valueCountsIter;
+        internal readonly DocIdSetIterator docsWithField;
+        private int valueCount;
+        private int valueUpto;
+        internal BufferedSortedNumericDocValues(PackedLongValues values, PackedLongValues valueCounts, DocIdSetIterator docsWithField)
+        {
+            valuesIter = values.GetEnumerator();
+            valueCountsIter = valueCounts.GetEnumerator();
+            this.docsWithField = docsWithField;
+        }
+
+        public override int DocID()
+        {
+            return docsWithField.DocID();
+        }
+
+        public override int NextDoc()
+        {
+            for (int i = valueUpto; i < valueCount; ++i)
+            {
+                valuesIter.Next();
+            }
+
+            int docID = docsWithField.NextDoc();
+            if (docID != NO_MORE_DOCS)
+            {
+                valueCount = Math.ToIntExact(valueCountsIter.Next());
+                valueUpto = 0;
+            }
+
+            return docID;
+        }
+
+        public override int Advance(int target)
+        {
+            throw new NotSupportedException();
+        }
+
+        public override bool AdvanceExact(int target)
+        {
+            throw new NotSupportedException();
+        }
+
+        public override int DocValueCount()
+        {
+            return valueCount;
+        }
+
+        public override long NextValue()
+        {
+            valueUpto++;
+            return valuesIter.Next();
+        }
+
+        public override long Cost()
+        {
+            return docsWithField.Cost();
+        }
+    }
+
+    internal class SortingSortedNumericDocValues : SortedNumericDocValues
+    {
+        private readonly SortedNumericDocValues @in;
+        private readonly Org.Apache.Lucene.Search.LongValues values;
+        private int docID = -1;
+        private long upto;
+        private int numValues = -1;
+        internal SortingSortedNumericDocValues(SortedNumericDocValues @in, Org.Apache.Lucene.Search.LongValues values)
+        {
+            this.@in = @in;
+            this.values = values;
+        }
+
+        public override int DocID()
+        {
+            return docID;
+        }
+
+        public override int NextDoc()
+        {
+            do
+            {
+                docID++;
+                if (docID >= values.offsets.length)
+                {
+                    return docID = NO_MORE_DOCS;
+                }
+            }
+            while (values.offsets[docID] <= 0);
+            upto = values.offsets[docID];
+            numValues = Math.ToIntExact(values.values[upto - 1]);
+            return docID;
+        }
+
+        public override int Advance(int target)
+        {
+            throw new NotSupportedException("use nextDoc instead");
+        }
+
+        public override bool AdvanceExact(int target)
+        {
+            docID = target;
+            upto = values.offsets[docID];
+            if (values.offsets[docID] > 0)
+            {
+                numValues = Math.ToIntExact(values.values[upto - 1]);
+                return true;
+            }
+
+            return false;
+        }
+
+        public override long NextValue()
+        {
+            return values.values[upto++];
+        }
+
+        public override long Cost()
+        {
+            return @in.Cost();
+        }
+
+        public override int DocValueCount()
+        {
+            return numValues;
+        }
+    }
+}

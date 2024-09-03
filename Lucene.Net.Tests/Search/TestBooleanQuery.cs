@@ -1,0 +1,1203 @@
+using Org.Apache.Lucene.Document;
+using static Org.Apache.Lucene.Document.Field;
+using Org.Apache.Lucene.Index;
+using static Org.Apache.Lucene.Search.BooleanClause;
+using Org.Apache.Lucene.Search.Similarities;
+using Org.Apache.Lucene.Store;
+using Org.Apache.Lucene.Tests.Analysis;
+using Org.Apache.Lucene.Tests.Index;
+using Org.Apache.Lucene.Tests.Search;
+using Org.Apache.Lucene.Tests.Util;
+using Org.Apache.Lucene.Util;
+using Org.Apache.Lucene.Util.Automaton;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Search;
+public class TestBooleanQuery : LuceneTestCase
+{
+    public virtual void TestEquality()
+    {
+        BooleanQuery.Builder bq1 = new BooleanQuery.Builder();
+        bq1.Add(new TermQuery(new Term("field", "value1")), BooleanClause.Occur.SHOULD);
+        bq1.Add(new TermQuery(new Term("field", "value2")), BooleanClause.Occur.SHOULD);
+        BooleanQuery.Builder nested1 = new BooleanQuery.Builder();
+        nested1.Add(new TermQuery(new Term("field", "nestedvalue1")), BooleanClause.Occur.SHOULD);
+        nested1.Add(new TermQuery(new Term("field", "nestedvalue2")), BooleanClause.Occur.SHOULD);
+        bq1.Add(nested1.Build(), BooleanClause.Occur.SHOULD);
+        BooleanQuery.Builder bq2 = new BooleanQuery.Builder();
+        bq2.Add(new TermQuery(new Term("field", "value1")), BooleanClause.Occur.SHOULD);
+        bq2.Add(new TermQuery(new Term("field", "value2")), BooleanClause.Occur.SHOULD);
+        BooleanQuery.Builder nested2 = new BooleanQuery.Builder();
+        nested2.Add(new TermQuery(new Term("field", "nestedvalue1")), BooleanClause.Occur.SHOULD);
+        nested2.Add(new TermQuery(new Term("field", "nestedvalue2")), BooleanClause.Occur.SHOULD);
+        bq2.Add(nested2.Build(), BooleanClause.Occur.SHOULD);
+        AssertEquals(bq1.Build(), bq2.Build());
+    }
+
+    public virtual void TestEqualityDoesNotDependOnOrder()
+    {
+        TermQuery[] queries = new TermQuery[]
+        {
+            new TermQuery(new Term("foo", "bar")),
+            new TermQuery(new Term("foo", "baz"))
+        };
+        for (int iter = 0; iter < 10; ++iter)
+        {
+            IList<BooleanClause> clauses = new List();
+            int numClauses = Random().NextInt(20);
+            for (int i = 0; i < numClauses; ++i)
+            {
+                Query query = RandomPicks.RandomFrom(Random(), queries);
+                if (Random().NextBoolean())
+                {
+                    query = new BoostQuery(query, Random().NextFloat());
+                }
+
+                Org.Apache.Lucene.Search.BooleanClause.Occur occur = RandomPicks.RandomFrom(Random(), Occur.Values());
+                clauses.Add(new BooleanClause(query, occur));
+            }
+
+            int minShouldMatch = Random().NextInt(5);
+            BooleanQuery.Builder bq1Builder = new BooleanQuery.Builder();
+            bq1Builder.SetMinimumNumberShouldMatch(minShouldMatch);
+            foreach (BooleanClause clause in clauses)
+            {
+                bq1Builder.Add(clause);
+            }
+
+            BooleanQuery bq1 = bq1Builder.Build();
+            Collections.Shuffle(clauses, Random());
+            BooleanQuery.Builder bq2Builder = new BooleanQuery.Builder();
+            bq2Builder.SetMinimumNumberShouldMatch(minShouldMatch);
+            foreach (BooleanClause clause in clauses)
+            {
+                bq2Builder.Add(clause);
+            }
+
+            BooleanQuery bq2 = bq2Builder.Build();
+            QueryUtils.CheckEqual(bq1, bq2);
+        }
+    }
+
+    public virtual void TestEqualityOnDuplicateShouldClauses()
+    {
+        BooleanQuery bq1 = new BooleanQuery.Builder().SetMinimumNumberShouldMatch(Random().NextInt(2)).Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD).Build();
+        BooleanQuery bq2 = new BooleanQuery.Builder().SetMinimumNumberShouldMatch(bq1.GetMinimumNumberShouldMatch()).Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD).Build();
+        QueryUtils.CheckUnequal(bq1, bq2);
+    }
+
+    public virtual void TestEqualityOnDuplicateMustClauses()
+    {
+        BooleanQuery bq1 = new BooleanQuery.Builder().SetMinimumNumberShouldMatch(Random().NextInt(2)).Add(new TermQuery(new Term("foo", "bar")), Occur.MUST).Build();
+        BooleanQuery bq2 = new BooleanQuery.Builder().SetMinimumNumberShouldMatch(bq1.GetMinimumNumberShouldMatch()).Add(new TermQuery(new Term("foo", "bar")), Occur.MUST).Add(new TermQuery(new Term("foo", "bar")), Occur.MUST).Build();
+        QueryUtils.CheckUnequal(bq1, bq2);
+    }
+
+    public virtual void TestEqualityOnDuplicateFilterClauses()
+    {
+        BooleanQuery bq1 = new BooleanQuery.Builder().SetMinimumNumberShouldMatch(Random().NextInt(2)).Add(new TermQuery(new Term("foo", "bar")), Occur.FILTER).Build();
+        BooleanQuery bq2 = new BooleanQuery.Builder().SetMinimumNumberShouldMatch(bq1.GetMinimumNumberShouldMatch()).Add(new TermQuery(new Term("foo", "bar")), Occur.FILTER).Add(new TermQuery(new Term("foo", "bar")), Occur.FILTER).Build();
+        QueryUtils.CheckEqual(bq1, bq2);
+    }
+
+    public virtual void TestEqualityOnDuplicateMustNotClauses()
+    {
+        BooleanQuery bq1 = new BooleanQuery.Builder().SetMinimumNumberShouldMatch(Random().NextInt(2)).Add(new MatchAllDocsQuery(), Occur.MUST).Add(new TermQuery(new Term("foo", "bar")), Occur.FILTER).Build();
+        BooleanQuery bq2 = new BooleanQuery.Builder().SetMinimumNumberShouldMatch(bq1.GetMinimumNumberShouldMatch()).Add(new MatchAllDocsQuery(), Occur.MUST).Add(new TermQuery(new Term("foo", "bar")), Occur.FILTER).Add(new TermQuery(new Term("foo", "bar")), Occur.FILTER).Build();
+        QueryUtils.CheckEqual(bq1, bq2);
+    }
+
+    public virtual void TestHashCodeIsStable()
+    {
+        BooleanQuery bq = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", TestUtil.RandomSimpleString(Random()))), Occur.SHOULD).Add(new TermQuery(new Term("foo", TestUtil.RandomSimpleString(Random()))), Occur.SHOULD).Build();
+        int hashCode = bq.GetHashCode();
+        AssertEquals(hashCode, bq.GetHashCode());
+    }
+
+    public virtual void TestTooManyClauses()
+    {
+        // full walk of the final result)
+        BooleanQuery.Builder bq = new BooleanQuery.Builder();
+        for (int i = 0; i < IndexSearcher.GetMaxClauseCount(); i++)
+        {
+            bq.Add(new TermQuery(new Term("foo", "bar-" + i)), Occur.SHOULD);
+        }
+
+        ExpectThrows(typeof(IndexSearcher.TooManyClauses), (() =>
+        {
+            bq.Add(new TermQuery(new Term("foo", "bar-MAX")), Occur.SHOULD);
+        }));
+    }
+
+    // LUCENE-1630
+    public virtual void TestNullOrSubScorer()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        doc.Add(NewTextField("field", "a b c d", Field.Store.NO));
+        w.AddDocument(doc);
+        IndexReader r = w.GetReader();
+        IndexSearcher s = NewSearcher(r);
+        // otherwise scores are different!
+        s.SetSimilarity(new ClassicSimilarity());
+        BooleanQuery.Builder q = new BooleanQuery.Builder();
+        q.Add(new TermQuery(new Term("field", "a")), BooleanClause.Occur.SHOULD);
+        // PhraseQuery w/ no terms added returns a null scorer
+        PhraseQuery pq = new PhraseQuery("field", new string[0]);
+        q.Add(pq, BooleanClause.Occur.SHOULD);
+        AssertEquals(1, s.Search(q.Build(), 10).totalHits.value);
+        // IndexSearcher.
+        q = new BooleanQuery.Builder();
+        pq = new PhraseQuery("field", new string[0]);
+        q.Add(new TermQuery(new Term("field", "a")), BooleanClause.Occur.SHOULD);
+        q.Add(pq, BooleanClause.Occur.MUST);
+        AssertEquals(0, s.Search(q.Build(), 10).totalHits.value);
+        DisjunctionMaxQuery dmq = new DisjunctionMaxQuery(Arrays.AsList(new TermQuery(new Term("field", "a")), pq), 1F);
+        AssertEquals(1, s.Search(dmq, 10).totalHits.value);
+        r.Dispose();
+        w.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestDeMorgan()
+    {
+        Org.Apache.Lucene.Store.Directory dir1 = NewDirectory();
+        RandomIndexWriter iw1 = new RandomIndexWriter(Random(), dir1);
+        Org.Apache.Lucene.Document.Document doc1 = new Org.Apache.Lucene.Document.Document();
+        doc1.Add(NewTextField("field", "foo bar", Field.Store.NO));
+        iw1.AddDocument(doc1);
+        IndexReader reader1 = iw1.GetReader();
+        iw1.Dispose();
+        Org.Apache.Lucene.Store.Directory dir2 = NewDirectory();
+        RandomIndexWriter iw2 = new RandomIndexWriter(Random(), dir2);
+        Org.Apache.Lucene.Document.Document doc2 = new Org.Apache.Lucene.Document.Document();
+        doc2.Add(NewTextField("field", "foo baz", Field.Store.NO));
+        iw2.AddDocument(doc2);
+        IndexReader reader2 = iw2.GetReader();
+        iw2.Dispose();
+        // Query: +foo -ba*
+        BooleanQuery.Builder query = new BooleanQuery.Builder();
+        query.Add(new TermQuery(new Term("field", "foo")), BooleanClause.Occur.MUST);
+        WildcardQuery wildcardQuery = new WildcardQuery(new Term("field", "ba*"), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT, MultiTermQuery.SCORING_BOOLEAN_REWRITE);
+        query.Add(wildcardQuery, BooleanClause.Occur.MUST_NOT);
+        MultiReader multireader = new MultiReader(reader1, reader2);
+        IndexSearcher searcher = NewSearcher(multireader);
+        AssertEquals(0, searcher.Search(query.Build(), 10).totalHits.value);
+        ExecutorService es = Executors.NewCachedThreadPool(new NamedThreadFactory("NRT search threads"));
+        searcher = new IndexSearcher(multireader, es);
+        if (VERBOSE)
+            Console.WriteLine("rewritten form: " + searcher.Rewrite(query.Build()));
+        AssertEquals(0, searcher.Search(query.Build(), 10).totalHits.value);
+        es.Shutdown();
+        es.AwaitTermination(1, TimeUnit.SECONDS);
+        multireader.Dispose();
+        reader1.Dispose();
+        reader2.Dispose();
+        dir1.Dispose();
+        dir2.Dispose();
+    }
+
+    public virtual void TestBS2DisjunctionNextVsAdvance()
+    {
+        Org.Apache.Lucene.Store.Directory d = NewDirectory();
+        RandomIndexWriter w = new RandomIndexWriter(Random(), d);
+        int numDocs = AtLeast(300);
+        for (int docUpto = 0; docUpto < numDocs; docUpto++)
+        {
+            string contents = "a";
+            if (Random().NextInt(20) <= 16)
+            {
+                contents += " b";
+            }
+
+            if (Random().NextInt(20) <= 8)
+            {
+                contents += " c";
+            }
+
+            if (Random().NextInt(20) <= 4)
+            {
+                contents += " d";
+            }
+
+            if (Random().NextInt(20) <= 2)
+            {
+                contents += " e";
+            }
+
+            if (Random().NextInt(20) <= 1)
+            {
+                contents += " f";
+            }
+
+            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            doc.Add(new TextField("field", contents, Field.Store.NO));
+            w.AddDocument(doc);
+        }
+
+        w.ForceMerge(1);
+        IndexReader r = w.GetReader();
+        IndexSearcher s = NewSearcher(r);
+        w.Dispose();
+        for (int iter = 0; iter < 10 * RANDOM_MULTIPLIER; iter++)
+        {
+            if (VERBOSE)
+            {
+                Console.WriteLine("iter=" + iter);
+            }
+
+            IList<string> terms = new List(Arrays.AsList("a", "b", "c", "d", "e", "f"));
+            int numTerms = TestUtil.NextInt(Random(), 1, terms.Count);
+            while (terms.Count > numTerms)
+            {
+                terms.Remove(Random().NextInt(terms.Count));
+            }
+
+            if (VERBOSE)
+            {
+                Console.WriteLine("  terms=" + terms);
+            }
+
+            BooleanQuery.Builder q = new BooleanQuery.Builder();
+            foreach (string term in terms)
+            {
+                q.Add(new BooleanClause(new TermQuery(new Term("field", term)), BooleanClause.Occur.SHOULD));
+            }
+
+            Weight weight = s.CreateWeight(s.Rewrite(q.Build()), ScoreMode.COMPLETE, 1);
+            Scorer scorer = weight.Scorer(s.leafContexts[0]);
+            // First pass: just use .nextDoc() to gather all hits
+            IList<ScoreDoc> hits = new List();
+            while (scorer.GetEnumerator().NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
+            {
+                hits.Add(new ScoreDoc(scorer.DocID(), scorer.Score()));
+            }
+
+            if (VERBOSE)
+            {
+                Console.WriteLine("  " + hits.Count + " hits");
+            }
+
+            // verify exact match:
+            for (int iter2 = 0; iter2 < 10; iter2++)
+            {
+                weight = s.CreateWeight(s.Rewrite(q.Build()), ScoreMode.COMPLETE, 1);
+                scorer = weight.Scorer(s.leafContexts[0]);
+                if (VERBOSE)
+                {
+                    Console.WriteLine("  iter2=" + iter2);
+                }
+
+                int upto = -1;
+                while (upto < hits.Count)
+                {
+                    int nextUpto;
+                    int nextDoc;
+                    int left = hits.Count - upto;
+                    if (left == 1 || Random().NextBoolean())
+                    {
+                        // next
+                        nextUpto = 1 + upto;
+                        nextDoc = scorer.GetEnumerator().NextDoc();
+                    }
+                    else
+                    {
+                        // advance
+                        int inc = TestUtil.NextInt(Random(), 1, left - 1);
+                        nextUpto = inc + upto;
+                        nextDoc = scorer.GetEnumerator().Advance(hits[nextUpto].doc);
+                    }
+
+                    if (nextUpto == hits.Count)
+                    {
+                        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, nextDoc);
+                    }
+                    else
+                    {
+                        ScoreDoc hit = hits[nextUpto];
+                        AssertEquals(hit.doc, nextDoc);
+                        // Test for precise float equality:
+                        AssertTrue("doc " + hit.doc + " has wrong score: expected=" + hit.score + " actual=" + scorer.Score(), hit.score == scorer.Score());
+                    }
+
+                    upto = nextUpto;
+                }
+            }
+        }
+
+        r.Dispose();
+        d.Dispose();
+    }
+
+    public virtual void TestMinShouldMatchLeniency()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        doc.Add(NewTextField("field", "a b c d", Field.Store.NO));
+        w.AddDocument(doc);
+        IndexReader r = DirectoryReader.Open(w);
+        IndexSearcher s = NewSearcher(r);
+        BooleanQuery.Builder bq = new BooleanQuery.Builder();
+        bq.Add(new TermQuery(new Term("field", "a")), BooleanClause.Occur.SHOULD);
+        bq.Add(new TermQuery(new Term("field", "b")), BooleanClause.Occur.SHOULD);
+        // No doc can match: BQ has only 2 clauses and we are asking for minShouldMatch=4
+        bq.SetMinimumNumberShouldMatch(4);
+        AssertEquals(0, s.Search(bq.Build(), 1).totalHits.value);
+        r.Dispose();
+        w.Dispose();
+        dir.Dispose();
+    }
+
+    private static FixedBitSet GetMatches(IndexSearcher searcher, Query query)
+    {
+        return searcher.Search(query, FixedBitSetCollector.CreateManager(searcher.reader.MaxDoc()));
+    }
+
+    public virtual void TestFILTERClauseBehavesLikeMUST()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Org.Apache.Lucene.Document.Field f = NewTextField("field", "a b c d", Field.Store.NO);
+        doc.Add(f);
+        w.AddDocument(doc);
+        f.SetStringValue("b d");
+        w.AddDocument(doc);
+        f.SetStringValue("d");
+        w.AddDocument(doc);
+        w.Commit();
+        Org.Apache.Lucene.Index.DirectoryReader reader = w.GetReader();
+        IndexSearcher searcher = new IndexSearcher(reader);
+        foreach (IList<string> requiredTerms in Arrays.AsList(Arrays.AsList("a", "d"), Arrays.AsList("a", "b", "d"), Arrays.AsList("d"), Arrays.AsList("e"), Arrays.AsList()))
+        {
+            BooleanQuery.Builder bq1 = new BooleanQuery.Builder();
+            BooleanQuery.Builder bq2 = new BooleanQuery.Builder();
+            foreach (string term in requiredTerms)
+            {
+                Query q = new TermQuery(new Term("field", term));
+                bq1.Add(q, Occur.MUST);
+                bq2.Add(q, Occur.FILTER);
+            }
+
+            FixedBitSet matches1 = GetMatches(searcher, bq1.Build());
+            FixedBitSet matches2 = GetMatches(searcher, bq2.Build());
+            AssertEquals(matches1, matches2);
+        }
+
+        reader.Dispose();
+        w.Dispose();
+        dir.Dispose();
+    }
+
+    private void AssertSameScoresWithoutFilters(IndexSearcher searcher, BooleanQuery bq)
+    {
+        BooleanQuery.Builder bq2Builder = new BooleanQuery.Builder();
+        foreach (BooleanClause c in bq)
+        {
+            if (c.Occur() != Occur.FILTER)
+            {
+                bq2Builder.Add(c);
+            }
+        }
+
+        bq2Builder.SetMinimumNumberShouldMatch(bq.GetMinimumNumberShouldMatch());
+        BooleanQuery bq2 = bq2Builder.Build();
+        AtomicBoolean matched = new AtomicBoolean();
+        searcher.Search(bq, new AnonymousCollectorManager());
+        AssertTrue(matched.Get());
+    }
+
+    private sealed class AnonymousSimpleCollector : SimpleCollector
+    {
+        internal int docBase;
+        internal Scorable scorer;
+        protected override void DoSetNextReader(LeafReaderContext context)
+        {
+            base.DoSetNextReader(context);
+            docBase = context.docBase;
+        }
+
+        public override ScoreMode ScoreMode()
+        {
+            return ScoreMode.COMPLETE;
+        }
+
+        public override void SetScorer(Scorable scorer)
+        {
+            this.scorer = scorer;
+        }
+
+        public override void Collect(int doc)
+        {
+            float actualScore = scorer.Score();
+            float expectedScore = searcher.Explain(bq2, docBase + doc).GetValue().FloatValue();
+            AssertEquals(expectedScore, actualScore, 0.0001);
+            matched.Set(true);
+        }
+    }
+
+    private sealed class AnonymousCollectorManager : CollectorManager<SimpleCollector, DummyVoid>
+    {
+        public SimpleCollector NewCollector()
+        {
+            return new AnonymousSimpleCollector();
+        }
+
+        public DummyVoid Reduce(Collection<SimpleCollector> collectors)
+        {
+            return null;
+        }
+    }
+
+    public virtual void TestFilterClauseDoesNotImpactScore()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Org.Apache.Lucene.Document.Field f = NewTextField("field", "a b c d", Field.Store.NO);
+        doc.Add(f);
+        w.AddDocument(doc);
+        f.SetStringValue("b d");
+        w.AddDocument(doc);
+        f.SetStringValue("a d");
+        w.AddDocument(doc);
+        w.Commit();
+        Org.Apache.Lucene.Index.DirectoryReader reader = w.GetReader();
+        IndexSearcher searcher = NewSearcher(reader);
+        BooleanQuery.Builder qBuilder = new BooleanQuery.Builder();
+        qBuilder.Add(new TermQuery(new Term("field", "a")), Occur.FILTER);
+        // query. Make sure that it returns null scores
+        AssertSameScoresWithoutFilters(searcher, qBuilder.Build());
+        // Make sure it returns null scores
+        qBuilder.Add(new TermQuery(new Term("field", "b")), Occur.FILTER);
+        BooleanQuery q = qBuilder.Build();
+        AssertSameScoresWithoutFilters(searcher, q);
+        // query
+        qBuilder.Add(new TermQuery(new Term("field", "c")), Occur.SHOULD);
+        q = qBuilder.Build();
+        AssertSameScoresWithoutFilters(searcher, q);
+        // FILTER and empty SHOULD
+        qBuilder = new BooleanQuery.Builder();
+        qBuilder.Add(new TermQuery(new Term("field", "a")), Occur.FILTER);
+        qBuilder.Add(new TermQuery(new Term("field", "e")), Occur.SHOULD);
+        q = qBuilder.Build();
+        AssertSameScoresWithoutFilters(searcher, q);
+        // mix of FILTER and MUST
+        qBuilder = new BooleanQuery.Builder();
+        qBuilder.Add(new TermQuery(new Term("field", "a")), Occur.FILTER);
+        qBuilder.Add(new TermQuery(new Term("field", "d")), Occur.MUST);
+        q = qBuilder.Build();
+        AssertSameScoresWithoutFilters(searcher, q);
+        // FILTER + minShouldMatch
+        qBuilder = new BooleanQuery.Builder();
+        qBuilder.Add(new TermQuery(new Term("field", "b")), Occur.FILTER);
+        qBuilder.Add(new TermQuery(new Term("field", "a")), Occur.SHOULD);
+        qBuilder.Add(new TermQuery(new Term("field", "d")), Occur.SHOULD);
+        qBuilder.SetMinimumNumberShouldMatch(1);
+        q = qBuilder.Build();
+        AssertSameScoresWithoutFilters(searcher, q);
+        reader.Dispose();
+        w.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestConjunctionPropagatesApproximations()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Org.Apache.Lucene.Document.Field f = NewTextField("field", "a b c", Field.Store.NO);
+        doc.Add(f);
+        w.AddDocument(doc);
+        w.Commit();
+        Org.Apache.Lucene.Index.DirectoryReader reader = w.GetReader();
+        // and do instanceof checks
+        IndexSearcher searcher = new IndexSearcher(reader);
+        // to still have approximations
+        searcher.SetQueryCache(null);
+        PhraseQuery pq = new PhraseQuery("field", "a", "b");
+        BooleanQuery.Builder q = new BooleanQuery.Builder();
+        q.Add(pq, Occur.MUST);
+        q.Add(new TermQuery(new Term("field", "c")), Occur.FILTER);
+        Weight weight = searcher.CreateWeight(searcher.Rewrite(q.Build()), ScoreMode.COMPLETE, 1);
+        Scorer scorer = weight.Scorer(searcher.GetIndexReader().Leaves()[0]);
+        AssertTrue(scorer is ConjunctionScorer);
+        AssertNotNull(scorer.TwoPhaseIterator());
+        reader.Dispose();
+        w.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestDisjunctionPropagatesApproximations()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Org.Apache.Lucene.Document.Field f = NewTextField("field", "a b c", Field.Store.NO);
+        doc.Add(f);
+        w.AddDocument(doc);
+        w.Commit();
+        Org.Apache.Lucene.Index.DirectoryReader reader = w.GetReader();
+        IndexSearcher searcher = new IndexSearcher(reader);
+        // to still have approximations
+        searcher.SetQueryCache(null);
+        PhraseQuery pq = new PhraseQuery("field", "a", "b");
+        BooleanQuery.Builder q = new BooleanQuery.Builder();
+        q.Add(pq, Occur.SHOULD);
+        q.Add(new TermQuery(new Term("field", "c")), Occur.SHOULD);
+        Weight weight = searcher.CreateWeight(searcher.Rewrite(q.Build()), ScoreMode.COMPLETE, 1);
+        Scorer scorer = weight.Scorer(reader.Leaves()[0]);
+        AssertTrue(scorer is DisjunctionScorer);
+        AssertNotNull(scorer.TwoPhaseIterator());
+        reader.Dispose();
+        w.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestBoostedScorerPropagatesApproximations()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Org.Apache.Lucene.Document.Field f = NewTextField("field", "a b c", Field.Store.NO);
+        doc.Add(f);
+        w.AddDocument(doc);
+        w.Commit();
+        Org.Apache.Lucene.Index.DirectoryReader reader = w.GetReader();
+        // and do instanceof checks
+        IndexSearcher searcher = new IndexSearcher(reader);
+        // to still have approximations
+        searcher.SetQueryCache(null);
+        PhraseQuery pq = new PhraseQuery("field", "a", "b");
+        BooleanQuery.Builder q = new BooleanQuery.Builder();
+        q.Add(pq, Occur.SHOULD);
+        q.Add(new TermQuery(new Term("field", "d")), Occur.SHOULD);
+        Weight weight = searcher.CreateWeight(searcher.Rewrite(q.Build()), ScoreMode.COMPLETE, 1);
+        Scorer scorer = weight.Scorer(searcher.GetIndexReader().Leaves()[0]);
+        AssertTrue(scorer is PhraseScorer);
+        AssertNotNull(scorer.TwoPhaseIterator());
+        reader.Dispose();
+        w.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestExclusionPropagatesApproximations()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Org.Apache.Lucene.Document.Field f = NewTextField("field", "a b c", Field.Store.NO);
+        doc.Add(f);
+        w.AddDocument(doc);
+        w.Commit();
+        Org.Apache.Lucene.Index.DirectoryReader reader = w.GetReader();
+        IndexSearcher searcher = new IndexSearcher(reader);
+        // to still have approximations
+        searcher.SetQueryCache(null);
+        PhraseQuery pq = new PhraseQuery("field", "a", "b");
+        BooleanQuery.Builder q = new BooleanQuery.Builder();
+        q.Add(pq, Occur.SHOULD);
+        q.Add(new TermQuery(new Term("field", "c")), Occur.MUST_NOT);
+        Weight weight = searcher.CreateWeight(searcher.Rewrite(q.Build()), ScoreMode.COMPLETE, 1);
+        Scorer scorer = weight.Scorer(reader.Leaves()[0]);
+        AssertTrue(scorer is ReqExclScorer);
+        AssertNotNull(scorer.TwoPhaseIterator());
+        reader.Dispose();
+        w.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestReqOptPropagatesApproximations()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        Org.Apache.Lucene.Document.Field f = NewTextField("field", "a b c", Field.Store.NO);
+        doc.Add(f);
+        w.AddDocument(doc);
+        w.Commit();
+        Org.Apache.Lucene.Index.DirectoryReader reader = w.GetReader();
+        IndexSearcher searcher = new IndexSearcher(reader);
+        // to still have approximations
+        searcher.SetQueryCache(null);
+        PhraseQuery pq = new PhraseQuery("field", "a", "b");
+        BooleanQuery.Builder q = new BooleanQuery.Builder();
+        q.Add(pq, Occur.MUST);
+        q.Add(new TermQuery(new Term("field", "c")), Occur.SHOULD);
+        Weight weight = searcher.CreateWeight(searcher.Rewrite(q.Build()), ScoreMode.COMPLETE, 1);
+        Scorer scorer = weight.Scorer(reader.Leaves()[0]);
+        AssertTrue(scorer is ReqOptSumScorer);
+        AssertNotNull(scorer.TwoPhaseIterator());
+        reader.Dispose();
+        w.Dispose();
+        dir.Dispose();
+    }
+
+    // LUCENE-9620 Add Weight#count(LeafReaderContext)
+    public virtual void TestQueryMatchesCount()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
+        int randomNumDocs = TestUtil.NextInt(Random(), 10, 100);
+        int numMatchingDocs = 0;
+        for (int i = 0; i < randomNumDocs; i++)
+        {
+            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            Org.Apache.Lucene.Document.Field f;
+            if (Random().NextBoolean())
+            {
+                f = NewTextField("field", "a b c " + Random().NextInt(), Field.Store.NO);
+                numMatchingDocs++;
+            }
+            else
+            {
+                f = NewTextField("field", String.ValueOf(Random().NextInt()), Field.Store.NO);
+            }
+
+            doc.Add(f);
+            w.AddDocument(doc);
+        }
+
+        w.Commit();
+        Org.Apache.Lucene.Index.DirectoryReader reader = w.GetReader();
+        IndexSearcher searcher = new IndexSearcher(reader);
+        BooleanQuery.Builder q = new BooleanQuery.Builder();
+        q.Add(new PhraseQuery("field", "a", "b"), Occur.SHOULD);
+        q.Add(new TermQuery(new Term("field", "c")), Occur.SHOULD);
+        Query builtQuery = q.Build();
+        AssertEquals(searcher.Count(builtQuery), numMatchingDocs);
+        IOUtils.Dispose(reader, w, dir);
+    }
+
+    public virtual void TestConjunctionMatchesCount()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig());
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        LongPoint longPoint = new LongPoint("long", 3);
+        doc.Add(longPoint);
+        StringField stringField = new StringField("string", "abc", Store.NO);
+        doc.Add(stringField);
+        writer.AddDocument(doc);
+        longPoint.SetLongValue(10);
+        stringField.SetStringValue("xyz");
+        writer.AddDocument(doc);
+        IndexReader reader = DirectoryReader.Open(writer);
+        writer.Dispose();
+        IndexSearcher searcher = new IndexSearcher(reader);
+        Query query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "abc")), Occur.MUST).Add(LongPoint.NewExactQuery("long", 3), Occur.FILTER).Build();
+        Weight weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1F);
+        // Both queries match a single doc, BooleanWeight can't figure out the count of the conjunction
+        AssertEquals(-1, weight.Count(reader.Leaves()[0]));
+        query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "missing")), Occur.MUST).Add(LongPoint.NewExactQuery("long", 3), Occur.FILTER).Build();
+        weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1F);
+        // One query has a count of 0, the conjunction has a count of 0 too
+        AssertEquals(0, weight.Count(reader.Leaves()[0]));
+        query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "abc")), Occur.MUST).Add(LongPoint.NewExactQuery("long", 5), Occur.FILTER).Build();
+        weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1F);
+        // One query has a count of 0, the conjunction has a count of 0 too
+        AssertEquals(0, weight.Count(reader.Leaves()[0]));
+        query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "abc")), Occur.MUST).Add(LongPoint.NewRangeQuery("long", 0, 10), Occur.FILTER).Build();
+        // One query matches all docs, the count of the conjunction is the count of the other query
+        weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1F);
+        AssertEquals(1, weight.Count(reader.Leaves()[0]));
+        query = new BooleanQuery.Builder().Add(new MatchAllDocsQuery(), Occur.MUST).Add(LongPoint.NewRangeQuery("long", 1, 5), Occur.FILTER).Build();
+        // One query matches all docs, the count of the conjunction is the count of the other query
+        weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1F);
+        AssertEquals(1, weight.Count(reader.Leaves()[0]));
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestDisjunctionMatchesCount()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig());
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        LongPoint longPoint = new LongPoint("long", 3);
+        LongPoint longPoint3dim = new LongPoint("long3dim", 3, 4, 5);
+        doc.Add(longPoint);
+        doc.Add(longPoint3dim);
+        StringField stringField = new StringField("string", "abc", Store.NO);
+        doc.Add(stringField);
+        writer.AddDocument(doc);
+        longPoint.SetLongValue(10);
+        longPoint3dim.SetLongValues(10, 11, 12);
+        stringField.SetStringValue("xyz");
+        writer.AddDocument(doc);
+        IndexReader reader = DirectoryReader.Open(writer);
+        writer.Dispose();
+        IndexSearcher searcher = new IndexSearcher(reader);
+        Query query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "abc")), Occur.SHOULD).Add(LongPoint.NewExactQuery("long", 3), Occur.SHOULD).Build();
+        Weight weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1F);
+        // Both queries match a single doc, BooleanWeight can't figure out the count of the disjunction
+        AssertEquals(-1, weight.Count(reader.Leaves()[0]));
+        query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "missing")), Occur.SHOULD).Add(LongPoint.NewExactQuery("long", 3), Occur.SHOULD).Build();
+        weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1F);
+        // One query has a count of 0, the disjunction count is the other count
+        AssertEquals(1, weight.Count(reader.Leaves()[0]));
+        query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "abc")), Occur.SHOULD).Add(LongPoint.NewExactQuery("long", 5), Occur.SHOULD).Build();
+        weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1F);
+        // One query has a count of 0, the disjunction count is the other count
+        AssertEquals(1, weight.Count(reader.Leaves()[0]));
+        query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "abc")), Occur.SHOULD).Add(LongPoint.NewRangeQuery("long", 0, 10), Occur.SHOULD).Build();
+        // One query matches all docs, the count of the disjunction is the number of docs
+        weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1F);
+        AssertEquals(2, weight.Count(reader.Leaves()[0]));
+        query = new BooleanQuery.Builder().Add(new MatchAllDocsQuery(), Occur.SHOULD).Add(LongPoint.NewRangeQuery("long", 1, 5), Occur.SHOULD).Build();
+        // One query matches all docs, the count of the disjunction is the number of docs
+        weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1F);
+        AssertEquals(2, weight.Count(reader.Leaves()[0]));
+        long[] lower = new long[]
+        {
+            4,
+            5,
+            6
+        };
+        long[] upper = new long[]
+        {
+            9,
+            10,
+            11
+        };
+        Query unknownCountQuery = LongPoint.NewRangeQuery("long3dim", lower, upper);
+        query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "xyz")), Occur.MUST).Add(unknownCountQuery, Occur.MUST_NOT).Add(new MatchAllDocsQuery(), Occur.MUST_NOT).Build();
+        weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1F);
+        // docs
+        AssertEquals(0, weight.Count(reader.Leaves()[0]));
+        query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "xyz")), Occur.MUST).Add(unknownCountQuery, Occur.MUST_NOT).Add(new TermQuery(new Term("string", "abc")), Occur.MUST_NOT).Build();
+        weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1F);
+        // docs
+        AssertEquals(-1, weight.Count(reader.Leaves()[0]));
+        // test pure disjunction
+        query = new BooleanQuery.Builder().Add(unknownCountQuery, Occur.SHOULD).Add(new MatchAllDocsQuery(), Occur.SHOULD).Build();
+        weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1F);
+        // count of the first SHOULD clause is unknown, but the second SHOULD clause matches all docs
+        AssertEquals(2, weight.Count(reader.Leaves()[0]));
+        query = new BooleanQuery.Builder().Add(unknownCountQuery, Occur.SHOULD).Add(new TermQuery(new Term("string", "abc")), Occur.SHOULD).Build();
+        weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1F);
+        // docs
+        AssertEquals(-1, weight.Count(reader.Leaves()[0]));
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestTwoClauseTermDisjunctionCountOptimization()
+    {
+        int largerTermCount = RandomNumbers.RandomIntBetween(Random(), 11, 100);
+        int smallerTermCount = RandomNumbers.RandomIntBetween(Random(), 1, (largerTermCount - 1) / 10);
+        IList<string[]> docContent = new List(largerTermCount + smallerTermCount);
+        for (int i = 0; i < largerTermCount; i++)
+        {
+            docContent.Add(new string[] { "large" });
+        }
+
+        for (int i = 0; i < smallerTermCount; i++)
+        {
+            docContent.Add(new string[] { "small", "also small" });
+        }
+
+        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        {
+            using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
+            {
+                foreach (string[] values in docContent)
+                {
+                    Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                    foreach (string value in values)
+                    {
+                        doc.Add(new StringField("foo", value, Field.Store.NO));
+                    }
+
+                    w.AddDocument(doc);
+                }
+
+                w.ForceMerge(1);
+            }
+
+            using (IndexReader reader = DirectoryReader.Open(dir))
+            {
+                int[] countInvocations = new int[]
+                {
+                    0
+                };
+                IndexSearcher countingIndexSearcher = new AnonymousIndexSearcher(reader, countInvocations);
+                {
+                    // Test no matches in either term
+                    countInvocations[0] = 0;
+                    BooleanQuery query = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "no match")), BooleanClause.Occur.SHOULD).Add(new TermQuery(new Term("foo", "also no match")), BooleanClause.Occur.SHOULD).Build();
+                    AssertEquals(0, countingIndexSearcher.Count(query));
+                    AssertEquals(3, countInvocations[0]);
+                }
+
+                {
+                    // Test match no match in first term
+                    countInvocations[0] = 0;
+                    BooleanQuery query = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "no match")), BooleanClause.Occur.SHOULD).Add(new TermQuery(new Term("foo", "small")), BooleanClause.Occur.SHOULD).Build();
+                    AssertEquals(smallerTermCount, countingIndexSearcher.Count(query));
+                    AssertEquals(3, countInvocations[0]);
+                }
+
+                {
+                    // Test match no match in second term
+                    countInvocations[0] = 0;
+                    BooleanQuery query = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "small")), BooleanClause.Occur.SHOULD).Add(new TermQuery(new Term("foo", "no match")), BooleanClause.Occur.SHOULD).Build();
+                    AssertEquals(smallerTermCount, countingIndexSearcher.Count(query));
+                    AssertEquals(3, countInvocations[0]);
+                }
+
+                {
+                    // Test match in both terms that hits optimization threshold with small term first
+                    countInvocations[0] = 0;
+                    BooleanQuery query = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "small")), BooleanClause.Occur.SHOULD).Add(new TermQuery(new Term("foo", "large")), BooleanClause.Occur.SHOULD).Build();
+                    int count = countingIndexSearcher.Count(query);
+                    AssertEquals(largerTermCount + smallerTermCount, count);
+                    AssertEquals(4, countInvocations[0]);
+                    AssertTrue(query.IsTwoClausePureDisjunctionWithTerms());
+                    Query[] queries = query.RewriteTwoClauseDisjunctionWithTermsForCount(countingIndexSearcher);
+                    AssertEquals(queries.Length, 3);
+                    AssertEquals(smallerTermCount, countingIndexSearcher.Count(queries[0]));
+                    AssertEquals(largerTermCount, countingIndexSearcher.Count(queries[1]));
+                }
+
+                {
+                    // Test match in both terms that hits optimization threshold with large term first
+                    countInvocations[0] = 0;
+                    BooleanQuery query = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "large")), BooleanClause.Occur.SHOULD).Add(new TermQuery(new Term("foo", "small")), BooleanClause.Occur.SHOULD).Build();
+                    int count = countingIndexSearcher.Count(query);
+                    AssertEquals(largerTermCount + smallerTermCount, count);
+                    AssertEquals(4, countInvocations[0]);
+                    AssertTrue(query.IsTwoClausePureDisjunctionWithTerms());
+                    Query[] queries = query.RewriteTwoClauseDisjunctionWithTermsForCount(countingIndexSearcher);
+                    AssertEquals(queries.Length, 3);
+                    AssertEquals(largerTermCount, countingIndexSearcher.Count(queries[0]));
+                    AssertEquals(smallerTermCount, countingIndexSearcher.Count(queries[1]));
+                }
+
+                {
+                    // Test match in both terms that doesn't hit optimization threshold
+                    countInvocations[0] = 0;
+                    BooleanQuery query = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "small")), BooleanClause.Occur.SHOULD).Add(new TermQuery(new Term("foo", "also small")), BooleanClause.Occur.SHOULD).Build();
+                    int count = countingIndexSearcher.Count(query);
+                    AssertEquals(smallerTermCount, count);
+                    AssertEquals(3, countInvocations[0]);
+                }
+            }
+        }
+    }
+
+    private sealed class AnonymousIndexSearcher : IndexSearcher
+    {
+        public override int Count(Query query)
+        {
+            countInvocations[0]++;
+            return base.Count(query);
+        }
+
+        private readonly object reader;
+        private readonly int[] countInvocations;
+        public AnonymousIndexSearcher(object reader, int[] countInvocations) : base(reader)
+        {
+            this.reader = reader;
+            this.countInvocations = countInvocations;
+        }
+    }
+
+    // test BlockMaxMaxscoreScorer
+    public virtual void TestDisjunctionTwoClausesMatchesCountAndScore()
+    {
+        IList<string[]> docContent = Arrays.AsList(new string[] { "A", "B" }, new string[] { "A" }, new string[] { }, new string[] { "A", "B", "C" }, new string[] { "B" }, new string[] { "B", "C" });
+        // result sorted by score
+        int[][] matchDocScore = new[]
+        {
+            new[]
+            {
+                0,
+                2 + 1
+            },
+            new[]
+            {
+                3,
+                2 + 1
+            },
+            new[]
+            {
+                1,
+                2
+            },
+            new[]
+            {
+                4,
+                1
+            },
+            new[]
+            {
+                5,
+                1
+            }
+        };
+        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        {
+            using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
+            {
+                foreach (string[] values in docContent)
+                {
+                    Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                    foreach (string value in values)
+                    {
+                        doc.Add(new StringField("foo", value, Field.Store.NO));
+                    }
+
+                    w.AddDocument(doc);
+                }
+
+                w.ForceMerge(1);
+            }
+
+            using (IndexReader reader = DirectoryReader.Open(dir))
+            {
+                IndexSearcher searcher = NewSearcher(reader);
+                Query query = new BooleanQuery.Builder().Add(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "A"))), 2), BooleanClause.Occur.SHOULD).Add(new ConstantScoreQuery(new TermQuery(new Term("foo", "B"))), BooleanClause.Occur.SHOULD).Build();
+                TopDocs topDocs = searcher.Search(query, 10);
+                for (int i = 0; i < topDocs.scoreDocs.Length; i++)
+                {
+                    ScoreDoc scoreDoc = topDocs.scoreDocs[i];
+                    AssertEquals(matchDocScore[i][0], scoreDoc.doc);
+                    AssertEquals(matchDocScore[i][1], scoreDoc.score, 0);
+                }
+            }
+        }
+    }
+
+    public virtual void TestDisjunctionRandomClausesMatchesCount()
+    {
+        int numFieldValue = RandomNumbers.RandomIntBetween(Random(), 1, 10);
+        int[] numDocsPerFieldValue = new int[numFieldValue];
+        int allDocsCount = 0;
+        for (int i = 0; i < numDocsPerFieldValue.Length; i++)
+        {
+            int numDocs = RandomNumbers.RandomIntBetween(Random(), 10, 50);
+            numDocsPerFieldValue[i] = numDocs;
+            allDocsCount += numDocs;
+        }
+
+        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        {
+            using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
+            {
+                for (int i = 0; i < numFieldValue; i++)
+                {
+                    for (int j = 0; j < numDocsPerFieldValue[i]; j++)
+                    {
+                        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                        doc.Add(new StringField("field", String.ValueOf(i), Field.Store.NO));
+                        w.AddDocument(doc);
+                    }
+                }
+
+                w.ForceMerge(1);
+            }
+
+            int matchedDocsCount = 0;
+            using (IndexReader reader = DirectoryReader.Open(dir))
+            {
+                IndexSearcher searcher = NewSearcher(reader);
+                BooleanQuery.Builder builder = new BooleanQuery.Builder();
+                for (int i = 0; i < numFieldValue; i++)
+                {
+                    if (RandomBoolean())
+                    {
+                        matchedDocsCount += numDocsPerFieldValue[i];
+                        builder.Add(new TermQuery(new Term("field", String.ValueOf(i))), BooleanClause.Occur.SHOULD);
+                    }
+                }
+
+                Query query = builder.Build();
+                TopDocs topDocs = searcher.Search(query, allDocsCount);
+                AssertEquals(matchedDocsCount, topDocs.scoreDocs.Length);
+            }
+        }
+    }
+
+    public virtual void TestProhibitedMatchesCount()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig());
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        LongPoint longPoint = new LongPoint("long", 3);
+        doc.Add(longPoint);
+        StringField stringField = new StringField("string", "abc", Store.NO);
+        doc.Add(stringField);
+        writer.AddDocument(doc);
+        longPoint.SetLongValue(10);
+        stringField.SetStringValue("xyz");
+        writer.AddDocument(doc);
+        IndexReader reader = DirectoryReader.Open(writer);
+        writer.Dispose();
+        IndexSearcher searcher = new IndexSearcher(reader);
+        Query query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "abc")), Occur.MUST).Add(LongPoint.NewExactQuery("long", 3), Occur.MUST_NOT).Build();
+        Weight weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1F);
+        // Both queries match a single doc, BooleanWeight can't figure out the count of the query
+        AssertEquals(-1, weight.Count(reader.Leaves()[0]));
+        query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "missing")), Occur.MUST).Add(LongPoint.NewExactQuery("long", 3), Occur.MUST_NOT).Build();
+        weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1F);
+        // the positive clause doesn't match any docs, so the overall query doesn't either
+        AssertEquals(0, weight.Count(reader.Leaves()[0]));
+        query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "abc")), Occur.MUST).Add(LongPoint.NewExactQuery("long", 5), Occur.MUST_NOT).Build();
+        weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1F);
+        // clause
+        AssertEquals(1, weight.Count(reader.Leaves()[0]));
+        query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "abc")), Occur.MUST).Add(LongPoint.NewRangeQuery("long", 0, 10), Occur.MUST_NOT).Build();
+        // the negative clause matches all docs, so the query doesn't match any docs
+        weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1F);
+        AssertEquals(0, weight.Count(reader.Leaves()[0]));
+        query = new BooleanQuery.Builder().Add(LongPoint.NewRangeQuery("long", 0, 10), Occur.MUST).Add(new TermQuery(new Term("string", "abc")), Occur.MUST_NOT).Build();
+        // negative clause
+        weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1F);
+        AssertEquals(1, weight.Count(reader.Leaves()[0]));
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestRandomBooleanQueryMatchesCount()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig());
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        LongPoint longPoint = new LongPoint("long", 3);
+        doc.Add(longPoint);
+        StringField stringField = new StringField("string", "abc", Store.NO);
+        doc.Add(stringField);
+        writer.AddDocument(doc);
+        longPoint.SetLongValue(10);
+        stringField.SetStringValue("xyz");
+        writer.AddDocument(doc);
+        IndexReader reader = DirectoryReader.Open(writer);
+        writer.Dispose();
+        IndexSearcher searcher = new IndexSearcher(reader);
+        for (int iter = 0; iter < 1000; ++iter)
+        {
+            int numClauses = TestUtil.NextInt(Random(), 2, 5);
+            BooleanQuery.Builder builder = new BooleanQuery.Builder();
+            int numShouldClauses = 0;
+            for (int i = 0; i < numClauses; ++i)
+            {
+                Query query;
+                switch (Random().NextInt(6))
+                {
+                    case 0:
+                        query = new TermQuery(new Term("string", "abc"));
+                        break;
+                    case 1:
+                        query = LongPoint.NewExactQuery("long", 3);
+                        break;
+                    case 2:
+                        query = new TermQuery(new Term("string", "missing"));
+                        break;
+                    case 3:
+                        query = LongPoint.NewExactQuery("long", 5);
+                        break;
+                    case 4:
+                        query = new MatchAllDocsQuery();
+                        break;
+                    default:
+                        query = LongPoint.NewRangeQuery("long", 0, 10);
+                        break;
+                }
+
+                Org.Apache.Lucene.Search.BooleanClause.Occur occur = RandomPicks.RandomFrom(Random(), Occur.Values());
+                if (occur == Occur.SHOULD)
+                {
+                    numShouldClauses++;
+                }
+
+                builder.Add(query, occur);
+            }
+
+            builder.SetMinimumNumberShouldMatch(TestUtil.NextInt(Random(), 0, numShouldClauses));
+            Query booleanQuery = builder.Build();
+            AssertEquals((int)(searcher.Search(booleanQuery, DummyTotalHitCountCollector.CreateManager())), searcher.Count(booleanQuery));
+        }
+
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestToString()
+    {
+        BooleanQuery.Builder bq = new BooleanQuery.Builder();
+        bq.Add(new TermQuery(new Term("field", "a")), Occur.SHOULD);
+        bq.Add(new TermQuery(new Term("field", "b")), Occur.MUST);
+        bq.Add(new TermQuery(new Term("field", "c")), Occur.MUST_NOT);
+        bq.Add(new TermQuery(new Term("field", "d")), Occur.FILTER);
+        AssertEquals("a +b -c #d", bq.Build().ToString("field"));
+    }
+
+    public virtual void TestQueryVisitor()
+    {
+        Term a = new Term("f", "a");
+        Term b = new Term("f", "b");
+        Term c = new Term("f", "c");
+        Term d = new Term("f", "d");
+        BooleanQuery.Builder bqBuilder = new BooleanQuery.Builder();
+        bqBuilder.Add(new TermQuery(a), Occur.SHOULD);
+        bqBuilder.Add(new TermQuery(b), Occur.MUST);
+        bqBuilder.Add(new TermQuery(c), Occur.FILTER);
+        bqBuilder.Add(new TermQuery(d), Occur.MUST_NOT);
+        BooleanQuery bq = bqBuilder.Build();
+        bq.Visit(new AnonymousQueryVisitor());
+    }
+
+    private sealed class AnonymousQueryVisitor : QueryVisitor
+    {
+        internal Term expected;
+        public override QueryVisitor GetSubVisitor(Org.Apache.Lucene.Search.BooleanClause.Occur occur, Query parent)
+        {
+            switch (occur)
+            {
+                case SHOULD:
+                    expected = a;
+                    break;
+                case MUST:
+                    expected = b;
+                    break;
+                case FILTER:
+                    expected = c;
+                    break;
+                case MUST_NOT:
+                    expected = d;
+                    break;
+                default:
+                    throw new InvalidOperationException();
+                    break;
+            }
+
+            return this;
+        }
+
+        public override void ConsumeTerms(Query query, params Term[] terms)
+        {
+            AssertEquals(expected, terms[0]);
+        }
+    }
+}

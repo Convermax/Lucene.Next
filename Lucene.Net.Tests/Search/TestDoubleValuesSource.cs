@@ -1,0 +1,351 @@
+using Org.Apache.Lucene.Document;
+using Org.Apache.Lucene.Index;
+using Org.Apache.Lucene.Store;
+using Org.Apache.Lucene.Tests.Index;
+using Org.Apache.Lucene.Tests.Search;
+using Org.Apache.Lucene.Tests.Util;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Search;
+public class TestDoubleValuesSource : LuceneTestCase
+{
+    private static readonly double LEAST_DOUBLE_VALUE = 45.72;
+    private static Org.Apache.Lucene.Store.Directory dir;
+    private static IndexReader reader;
+    private static IndexSearcher searcher;
+    public static void BeforeClass()
+    {
+        dir = NewDirectory();
+        RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
+        int numDocs;
+        if (TEST_NIGHTLY)
+        {
+            numDocs = TestUtil.NextInt(Random(), 2049, 4000);
+        }
+        else
+        {
+            numDocs = AtLeast(546);
+        }
+
+        for (int i = 0; i < numDocs; i++)
+        {
+            Org.Apache.Lucene.Document.Document document = new Org.Apache.Lucene.Document.Document();
+            document.Add(NewTextField("english", English.IntToEnglish(i), Field.Store.NO));
+            document.Add(NewTextField("oddeven", (i % 2 == 0) ? "even" : "odd", Field.Store.NO));
+            document.Add(new NumericDocValuesField("int", Random().NextInt()));
+            document.Add(new NumericDocValuesField("long", Random().NextLong()));
+            document.Add(new FloatDocValuesField("float", Random().NextFloat()));
+            document.Add(new DoubleDocValuesField("double", Random().NextDouble()));
+            if (i == 545)
+                document.Add(new DoubleDocValuesField("onefield", LEAST_DOUBLE_VALUE));
+            iw.AddDocument(document);
+        }
+
+        reader = iw.GetReader();
+        iw.Dispose();
+        searcher = NewSearcher(reader);
+    }
+
+    public static void AfterClass()
+    {
+        reader.Dispose();
+        dir.Dispose();
+        searcher = null;
+        reader = null;
+        dir = null;
+    }
+
+    public virtual void TestSortMissingZeroDefault()
+    {
+        DoubleValuesSource onefield = DoubleValuesSource.FromDoubleField("onefield");
+        // sort decreasing
+        TopDocs results = searcher.Search(new MatchAllDocsQuery(), 1, new Sort(onefield.GetSortField(true)));
+        FieldDoc first = (FieldDoc)(results.scoreDocs[0]);
+        AssertEquals(LEAST_DOUBLE_VALUE, first.fields[0]);
+        // sort increasing
+        results = searcher.Search(new MatchAllDocsQuery(), 1, new Sort(onefield.GetSortField(false)));
+        first = (FieldDoc)(results.scoreDocs[0]);
+        AssertEquals(0, first.fields[0]);
+    }
+
+    public virtual void TestSortMissingExplicit()
+    {
+        DoubleValuesSource onefield = DoubleValuesSource.FromDoubleField("onefield");
+        // sort decreasing, missing last
+        SortField oneFieldSort = onefield.GetSortField(true);
+        oneFieldSort.SetMissingValue(Double.MIN_VALUE);
+        TopDocs results = searcher.Search(new MatchAllDocsQuery(), 1, new Sort(oneFieldSort));
+        FieldDoc first = (FieldDoc)(results.scoreDocs[0]);
+        AssertEquals(LEAST_DOUBLE_VALUE, first.fields[0]);
+        // sort increasing, missing last
+        oneFieldSort = onefield.GetSortField(false);
+        oneFieldSort.SetMissingValue(Double.MAX_VALUE);
+        results = searcher.Search(new MatchAllDocsQuery(), 1, new Sort(oneFieldSort));
+        first = (FieldDoc)(results.scoreDocs[0]);
+        AssertEquals(LEAST_DOUBLE_VALUE, first.fields[0]);
+    }
+
+    public virtual void TestSimpleFieldEquivalences()
+    {
+        CheckSorts(new MatchAllDocsQuery(), new Sort(new SortField("int", SortField.Type.INT, Random().NextBoolean())));
+        CheckSorts(new MatchAllDocsQuery(), new Sort(new SortField("long", SortField.Type.LONG, Random().NextBoolean())));
+        CheckSorts(new MatchAllDocsQuery(), new Sort(new SortField("float", SortField.Type.FLOAT, Random().NextBoolean())));
+        CheckSorts(new MatchAllDocsQuery(), new Sort(new SortField("double", SortField.Type.DOUBLE, Random().NextBoolean())));
+    }
+
+    public virtual void TestHashCodeAndEquals()
+    {
+        DoubleValuesSource vs1 = DoubleValuesSource.FromDoubleField("double");
+        DoubleValuesSource vs2 = DoubleValuesSource.FromDoubleField("double");
+        AssertEquals(vs1, vs2);
+        AssertEquals(vs1.GetHashCode(), vs2.GetHashCode());
+        DoubleValuesSource v3 = DoubleValuesSource.FromLongField("long");
+        AssertFalse(vs1.Equals(v3));
+        AssertEquals(DoubleValuesSource.Constant(5), DoubleValuesSource.Constant(5));
+        AssertEquals(DoubleValuesSource.Constant(5).GetHashCode(), DoubleValuesSource.Constant(5).GetHashCode());
+        AssertFalse((DoubleValuesSource.Constant(5).Equals(DoubleValuesSource.Constant(6))));
+        AssertEquals(DoubleValuesSource.SCORES, DoubleValuesSource.SCORES);
+        AssertFalse(DoubleValuesSource.Constant(5).Equals(DoubleValuesSource.SCORES));
+    }
+
+    public virtual void TestSimpleFieldSortables()
+    {
+        int n = AtLeast(4);
+        for (int i = 0; i < n; i++)
+        {
+            Sort sort = RandomSort();
+            CheckSorts(new MatchAllDocsQuery(), sort);
+            CheckSorts(new TermQuery(new Term("english", "one")), sort);
+        }
+    }
+
+    internal virtual Sort RandomSort()
+    {
+        bool reversed = Random().NextBoolean();
+        SortField[] fields = new SortField[]
+        {
+            new SortField("int", SortField.Type.INT, reversed),
+            new SortField("long", SortField.Type.LONG, reversed),
+            new SortField("float", SortField.Type.FLOAT, reversed),
+            new SortField("double", SortField.Type.DOUBLE, reversed),
+            new SortField("score", SortField.Type.SCORE)
+        };
+        Collections.Shuffle(Arrays.AsList(fields), Random());
+        int numSorts = TestUtil.NextInt(Random(), 1, fields.Length);
+        return new Sort(ArrayUtil.CopyOfSubArray(fields, 0, numSorts));
+    }
+
+    // Take a Sort, and replace any field sorts with Sortables
+    internal virtual Sort ConvertSortToSortable(Sort sort)
+    {
+        SortField[] original = sort.GetSort();
+        SortField[] mutated = new SortField[original.Length];
+        for (int i = 0; i < mutated.Length; i++)
+        {
+            if (Random().NextInt(3) > 0)
+            {
+                SortField s = original[i];
+                bool reverse = s.GetType() == SortField.Type.SCORE || s.GetReverse();
+                switch (s.GetType())
+                {
+                    case INT:
+                        mutated[i] = DoubleValuesSource.FromIntField(s.GetField()).GetSortField(reverse);
+                        break;
+                    case LONG:
+                        mutated[i] = DoubleValuesSource.FromLongField(s.GetField()).GetSortField(reverse);
+                        break;
+                    case FLOAT:
+                        mutated[i] = DoubleValuesSource.FromFloatField(s.GetField()).GetSortField(reverse);
+                        break;
+                    case DOUBLE:
+                        mutated[i] = DoubleValuesSource.FromDoubleField(s.GetField()).GetSortField(reverse);
+                        break;
+                    case SCORE:
+                        mutated[i] = DoubleValuesSource.SCORES.GetSortField(reverse);
+                        break;
+                    case CUSTOM:
+                    case DOC:
+                    case REWRITEABLE:
+                    case STRING:
+                    case STRING_VAL:
+                    default:
+                        mutated[i] = original[i];
+                        break;
+                }
+            }
+            else
+            {
+                mutated[i] = original[i];
+            }
+        }
+
+        return new Sort(mutated);
+    }
+
+    internal virtual void CheckSorts(Query query, Sort sort)
+    {
+        int size = TestUtil.NextInt(Random(), 1, searcher.GetIndexReader().MaxDoc() / 5);
+        TopDocs expected = searcher.Search(query, size, sort, Random().NextBoolean());
+        Sort mutatedSort = ConvertSortToSortable(sort);
+        TopDocs actual = searcher.Search(query, size, mutatedSort, Random().NextBoolean());
+        CheckHits.CheckEqual(query, expected.scoreDocs, actual.scoreDocs);
+        if (size < actual.totalHits.value)
+        {
+            expected = searcher.SearchAfter(expected.scoreDocs[size - 1], query, size, sort);
+            actual = searcher.SearchAfter(actual.scoreDocs[size - 1], query, size, mutatedSort);
+            CheckHits.CheckEqual(query, expected.scoreDocs, actual.scoreDocs);
+        }
+    }
+
+    internal static readonly Query[] testQueries = new Query[]
+    {
+        new MatchAllDocsQuery(),
+        new TermQuery(new Term("oddeven", "odd")),
+        new BooleanQuery.Builder().Add(new TermQuery(new Term("english", "one")), BooleanClause.Occur.MUST).Add(new TermQuery(new Term("english", "two")), BooleanClause.Occur.MUST).Build()
+    };
+    public virtual void TestExplanations()
+    {
+        foreach (Query q in testQueries)
+        {
+            TestExplanations(q, DoubleValuesSource.FromQuery(new TermQuery(new Term("english", "one"))));
+            TestExplanations(q, DoubleValuesSource.FromIntField("int"));
+            TestExplanations(q, DoubleValuesSource.FromLongField("long"));
+            TestExplanations(q, DoubleValuesSource.FromFloatField("float"));
+            TestExplanations(q, DoubleValuesSource.FromDoubleField("double"));
+            TestExplanations(q, DoubleValuesSource.FromDoubleField("onefield"));
+            TestExplanations(q, DoubleValuesSource.Constant(5.45));
+        }
+    }
+
+    private void TestExplanations(Query q, DoubleValuesSource vs)
+    {
+        DoubleValuesSource rewritten = vs.Rewrite(searcher);
+        searcher.Search(q, new AnonymousCollectorManager());
+    }
+
+    private sealed class AnonymousSimpleCollector : SimpleCollector
+    {
+        internal DoubleValues v;
+        internal LeafReaderContext ctx;
+        protected override void DoSetNextReader(LeafReaderContext context)
+        {
+            this.ctx = context;
+        }
+
+        public override void SetScorer(Scorable scorer)
+        {
+            this.v = rewritten.GetValues(this.ctx, DoubleValuesSource.FromScorer(scorer));
+        }
+
+        public override void Collect(int doc)
+        {
+            Explanation scoreExpl = searcher.Explain(q, ctx.docBase + doc);
+            if (this.v.AdvanceExact(doc))
+            {
+                CheckHits.VerifyExplanation("", doc, (float)(v.DoubleValue()), true, rewritten.Explain(ctx, doc, scoreExpl));
+            }
+            else
+            {
+                AssertFalse(rewritten.Explain(ctx, doc, scoreExpl).IsMatch());
+            }
+        }
+
+        public override ScoreMode ScoreMode()
+        {
+            return vs.NeedsScores() ? ScoreMode.COMPLETE : ScoreMode.COMPLETE_NO_SCORES;
+        }
+    }
+
+    private sealed class AnonymousCollectorManager : CollectorManager<SimpleCollector, DummyVoid>
+    {
+        public SimpleCollector NewCollector()
+        {
+            return new AnonymousSimpleCollector();
+        }
+
+        public DummyVoid Reduce(Collection<SimpleCollector> collectors)
+        {
+            return null;
+        }
+    }
+
+    public virtual void TestQueryDoubleValuesSource()
+    {
+        Query iteratingQuery = new TermQuery(new Term("english", "two"));
+        Query approximatingQuery = new PhraseQuery.Builder().Add(new Term("english", "hundred"), 0).Add(new Term("english", "one"), 1).Build();
+        DoTestQueryDoubleValuesSources(iteratingQuery);
+        DoTestQueryDoubleValuesSources(approximatingQuery);
+    }
+
+    public virtual void TestRewriteSame()
+    {
+        SortField doubleField = DoubleValuesSource.Constant(1).GetSortField(false);
+        AssertSame(doubleField, doubleField.Rewrite(searcher));
+    }
+
+    private void DoTestQueryDoubleValuesSources(Query q)
+    {
+        DoubleValuesSource vs = DoubleValuesSource.FromQuery(q).Rewrite(searcher);
+        searcher.Search(q, new AnonymousCollectorManager1());
+    }
+
+    private sealed class AnonymousSimpleCollector1 : SimpleCollector
+    {
+        internal DoubleValues v;
+        internal Scorable scorer;
+        internal LeafReaderContext ctx;
+        protected override void DoSetNextReader(LeafReaderContext context)
+        {
+            this.ctx = context;
+        }
+
+        public override void SetScorer(Scorable scorer)
+        {
+            this.scorer = scorer;
+            this.v = vs.GetValues(this.ctx, DoubleValuesSource.FromScorer(scorer));
+        }
+
+        public override void Collect(int doc)
+        {
+            AssertTrue(v.AdvanceExact(doc));
+            AssertEquals(scorer.Score(), v.DoubleValue(), 1E-05);
+        }
+
+        public override ScoreMode ScoreMode()
+        {
+            return ScoreMode.COMPLETE;
+        }
+    }
+
+    private sealed class AnonymousCollectorManager1 : CollectorManager<SimpleCollector, DummyVoid>
+    {
+        public SimpleCollector NewCollector()
+        {
+            return new AnonymousSimpleCollector1();
+        }
+
+        public DummyVoid Reduce(Collection<SimpleCollector> collectors)
+        {
+            return null;
+        }
+    }
+}

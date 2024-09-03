@@ -1,0 +1,81 @@
+using Org.Apache.Lucene.Analysis;
+using Org.Apache.Lucene.Analysis.Tokenattributes;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Tests.Analysis;
+public sealed class CannedBinaryTokenStream : TokenStream
+{
+    /// <summary>
+    /// Represents a binary token.
+    /// </summary>
+    public sealed class BinaryToken
+    {
+        internal BytesRef term;
+        internal int posInc;
+        internal int posLen;
+        internal int startOffset;
+        internal int endOffset;
+        public BinaryToken(BytesRef term)
+        {
+            this.term = term;
+            this.posInc = 1;
+            this.posLen = 1;
+        }
+
+        public BinaryToken(BytesRef term, int posInc, int posLen)
+        {
+            this.term = term;
+            this.posInc = posInc;
+            this.posLen = posLen;
+        }
+    }
+
+    private readonly BinaryToken[] tokens;
+    private int upto = 0;
+    private readonly BytesTermAttribute termAtt = AddAttribute(typeof(BytesTermAttribute));
+    private readonly PositionIncrementAttribute posIncrAtt = AddAttribute(typeof(PositionIncrementAttribute));
+    private readonly PositionLengthAttribute posLengthAtt = AddAttribute(typeof(PositionLengthAttribute));
+    private readonly OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
+    public CannedBinaryTokenStream(params BinaryToken[] tokens) : base(Token.TOKEN_ATTRIBUTE_FACTORY)
+    {
+        this.tokens = tokens;
+    }
+
+    public override bool IncrementToken()
+    {
+        if (upto < tokens.Length)
+        {
+            BinaryToken token = tokens[upto++];
+            // we get all attrs...?
+            ClearAttributes();
+            termAtt.SetBytesRef(token.term);
+            posIncrAtt.SetPositionIncrement(token.posInc);
+            posLengthAtt.SetPositionLength(token.posLen);
+            offsetAtt.SetOffset(token.startOffset, token.endOffset);
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+    }
+}

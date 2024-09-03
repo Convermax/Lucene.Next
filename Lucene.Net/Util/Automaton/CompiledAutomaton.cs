@@ -1,0 +1,556 @@
+using Org.Apache.Lucene.Index;
+using Org.Apache.Lucene.Internal.Hppc;
+using Org.Apache.Lucene.Search;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Util.Automaton;
+public class CompiledAutomaton : Accountable
+{
+    private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(CompiledAutomaton));
+    /// <summary>
+    /// Automata are compiled into different internal forms for the most efficient execution depending
+    /// upon the language they accept.
+    /// </summary>
+    public enum AUTOMATON_TYPE
+    {
+        /// <summary>
+        /// Automaton that accepts no strings.
+        /// </summary>
+        NONE,
+        /// <summary>
+        /// Automaton that accepts all possible strings.
+        /// </summary>
+        ALL,
+        /// <summary>
+        /// Automaton that accepts only a single fixed string.
+        /// </summary>
+        SINGLE,
+        /// <summary>
+        /// Catch-all for any other automata.
+        /// </summary>
+        NORMAL
+    }
+
+    /// <summary>
+    /// If simplify is true this will be the "simplified" type; else, this is NORMAL
+    /// </summary>
+    public readonly AUTOMATON_TYPE type;
+    /// <summary>
+    /// For {@link AUTOMATON_TYPE#SINGLE} this is the singleton term.
+    /// </summary>
+    public readonly BytesRef term;
+    /// <summary>
+    /// Matcher for quickly determining if a byte[] is accepted. only valid for {@link
+    /// AUTOMATON_TYPE#NORMAL}.
+    /// </summary>
+    public readonly ByteRunAutomaton runAutomaton;
+    /// <summary>
+    /// Two dimensional array of transitions, indexed by state number for traversal. The state
+    /// numbering is consistent with {@link #runAutomaton}. Only valid for {@link
+    /// AUTOMATON_TYPE#NORMAL}.
+    /// </summary>
+    public readonly Org.Apache.Lucene.Util.Automaton.Automaton automaton;
+    /// <summary>
+    /// Matcher directly run on a NFA, it will determinize the state on need and caches it, note that
+    /// this field and {@link #runAutomaton} will not be non-null at the same time
+    /// 
+    /// <p>TODO: merge this with runAutomaton
+    /// </summary>
+    internal readonly NFARunAutomaton nfaRunAutomaton;
+    /// <summary>
+    /// Shared common suffix accepted by the automaton. Only valid for {@link AUTOMATON_TYPE#NORMAL},
+    /// and only when the automaton accepts an infinite language. This will be null if the common
+    /// prefix is length 0.
+    /// </summary>
+    public readonly BytesRef commonSuffixRef;
+    /// <summary>
+    /// Indicates if the automaton accepts a finite set of strings. Only valid for {@link
+    /// AUTOMATON_TYPE#NORMAL}.
+    /// </summary>
+    public readonly bool finite;
+    /// <summary>
+    /// Which state, if any, accepts all suffixes, else -1.
+    /// </summary>
+    public readonly int sinkState;
+    /// <summary>
+    /// Create this, passing simplify=true, so that we try to simplify the automaton.
+    /// </summary>
+    public CompiledAutomaton(Org.Apache.Lucene.Util.Automaton.Automaton automaton) : this(automaton, false, true)
+    {
+    }
+
+    /// <summary>
+    /// Returns sink state, if present, else -1.
+    /// </summary>
+    private static int FindSinkState(Org.Apache.Lucene.Util.Automaton.Automaton automaton)
+    {
+        int numStates = automaton.GetNumStates();
+        Transition t = new Transition();
+        int foundState = -1;
+        for (int s = 0; s < numStates; s++)
+        {
+            if (automaton.IsAccept(s))
+            {
+                int count = automaton.InitTransition(s, t);
+                bool isSinkState = false;
+                for (int i = 0; i < count; i++)
+                {
+                    automaton.GetNextTransition(t);
+                    if (t.dest == s && t.min == 0 && t.max == 0xff)
+                    {
+                        isSinkState = true;
+                        break;
+                    }
+                }
+
+                if (isSinkState)
+                {
+                    foundState = s;
+                    break;
+                }
+            }
+        }
+
+        return foundState;
+    }
+
+    /// <summary>
+    /// Create this. If simplify is true, we run possibly expensive operations to determine if the
+    /// automaton is one the cases in {@link CompiledAutomaton.AUTOMATON_TYPE}. Set finite to true if
+    /// the automaton is finite, otherwise set to false if infinite or you don't know.
+    /// </summary>
+    public CompiledAutomaton(Org.Apache.Lucene.Util.Automaton.Automaton automaton, bool finite, bool simplify) : this(automaton, finite, simplify, false)
+    {
+    }
+
+    /// <summary>
+    /// Create this. If simplify is true, we run possibly expensive operations to determine if the
+    /// automaton is one the cases in {@link CompiledAutomaton.AUTOMATON_TYPE}. Set finite to true if
+    /// the automaton is finite, otherwise set to false if infinite or you don't know.
+    /// </summary>
+    public CompiledAutomaton(Org.Apache.Lucene.Util.Automaton.Automaton automaton, bool finite, bool simplify, bool isBinary)
+    {
+        if (automaton.GetNumStates() == 0)
+        {
+            automaton = new Org.Apache.Lucene.Util.Automaton.Automaton();
+            automaton.CreateState();
+        }
+
+        // simplify requires a DFA
+        if (simplify && automaton.IsDeterministic())
+        {
+            if (Operations.IsEmpty(automaton))
+            {
+                // matches nothing
+                type = AUTOMATON_TYPE.NONE;
+                term = null;
+                commonSuffixRef = null;
+                runAutomaton = null;
+                this.automaton = null;
+                this.finite = true;
+                sinkState = -1;
+                nfaRunAutomaton = null;
+                return;
+            }
+
+            bool isTotal;
+            // NOTE: only approximate, because automaton may not be minimal:
+            if (isBinary)
+            {
+                isTotal = Operations.IsTotal(automaton, 0, 0xff);
+            }
+            else
+            {
+                isTotal = Operations.IsTotal(automaton);
+            }
+
+            if (isTotal)
+            {
+                // matches all possible strings
+                type = AUTOMATON_TYPE.ALL;
+                term = null;
+                commonSuffixRef = null;
+                runAutomaton = null;
+                this.automaton = null;
+                this.finite = false;
+                sinkState = -1;
+                nfaRunAutomaton = null;
+                return;
+            }
+
+            IntsRef singleton = Operations.GetSingleton(automaton);
+            if (singleton != null)
+            {
+                // matches a fixed string
+                type = AUTOMATON_TYPE.SINGLE;
+                commonSuffixRef = null;
+                runAutomaton = null;
+                this.automaton = null;
+                this.finite = true;
+                if (isBinary)
+                {
+                    term = StringHelper.IntsRefToBytesRef(singleton);
+                }
+                else
+                {
+                    term = new BytesRef(UnicodeUtil.NewString(singleton.ints, singleton.offset, singleton.length));
+                }
+
+                sinkState = -1;
+                nfaRunAutomaton = null;
+                return;
+            }
+        }
+
+        type = AUTOMATON_TYPE.NORMAL;
+        term = null;
+        this.finite = finite;
+        Org.Apache.Lucene.Util.Automaton.Automaton binary;
+        if (isBinary)
+        {
+            // UTF8!) term:
+            binary = automaton;
+        }
+        else
+        {
+            // Incoming automaton is unicode, and we must convert to UTF8 to match what's in the index:
+            binary = new UTF32ToUTF8().Convert(automaton);
+        }
+
+        // so don't burn cycles on it if the DFA is finite, or largeish
+        if (this.finite || automaton.GetNumStates() + automaton.GetNumTransitions() > 1000)
+        {
+            commonSuffixRef = null;
+        }
+        else
+        {
+            BytesRef suffix = Operations.GetCommonSuffixBytesRef(binary);
+            if (suffix.length == 0)
+            {
+                commonSuffixRef = null;
+            }
+            else
+            {
+                commonSuffixRef = suffix;
+            }
+        }
+
+        if (automaton.IsDeterministic() == false && binary.IsDeterministic() == false)
+        {
+            this.automaton = null;
+            this.runAutomaton = null;
+            this.sinkState = -1;
+            this.nfaRunAutomaton = new NFARunAutomaton(binary, 0xff);
+        }
+        else
+        {
+            // We already had a DFA (or threw exception), according to mike UTF32toUTF8 won't "blow up"
+            binary = Operations.Determinize(binary, int.MaxValue);
+            runAutomaton = new ByteRunAutomaton(binary, true);
+            this.automaton = runAutomaton.automaton;
+            // to run for those:
+            sinkState = FindSinkState(this.automaton);
+            nfaRunAutomaton = null;
+        }
+    }
+
+    private Transition transition = new Transition();
+    private BytesRef AddTail(int state, BytesRefBuilder term, int idx, int leadLabel)
+    {
+        // TODO: use binary search here
+        int maxIndex = -1;
+        int numTransitions = automaton.InitTransition(state, transition);
+        for (int i = 0; i < numTransitions; i++)
+        {
+            automaton.GetNextTransition(transition);
+            if (transition.min < leadLabel)
+            {
+                maxIndex = i;
+            }
+            else
+            {
+                // Transitions are always sorted
+                break;
+            }
+        }
+
+        automaton.GetTransition(state, maxIndex, transition);
+        // Append floorLabel
+        int floorLabel;
+        if (transition.max > leadLabel - 1)
+        {
+            floorLabel = leadLabel - 1;
+        }
+        else
+        {
+            floorLabel = transition.max;
+        }
+
+        // System.out.println("  floorLabel=" + (char) floorLabel);
+        term.Grow(1 + idx);
+        // if (DEBUG) System.out.println("  add floorLabel=" + (char) floorLabel + " idx=" + idx);
+        term.SetByteAt(idx, (byte)(floorLabel));
+        state = transition.dest;
+        // System.out.println("  dest: " + state);
+        idx++;
+        // Push down to last accept state
+        while (true)
+        {
+            numTransitions = automaton.GetNumTransitions(state);
+            if (numTransitions == 0)
+            {
+                term.SetLength(idx);
+                // if (DEBUG) System.out.println("  return " + term.utf8ToString());
+                return term.Get();
+            }
+            else
+            {
+                // System.out.println("get state=" + state + " numTrans=" + numTransitions);
+                automaton.GetTransition(state, numTransitions - 1, transition);
+                term.Grow(1 + idx);
+                // System.out.println("  add trans dest=" + scratch.dest + " label=" + (char) scratch.max);
+                term.SetByteAt(idx, (byte)(transition.max));
+                state = transition.dest;
+                idx++;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Return a {@link TermsEnum} intersecting the provided {@link Terms} with the terms accepted by
+    /// this automaton.
+    /// </summary>
+    public virtual Org.Apache.Lucene.Index.TermsEnum GetTermsEnum(Terms terms)
+    {
+        switch (type)
+        {
+            case NONE:
+                return TermsEnum.EMPTY;
+            case ALL:
+                return terms.GetEnumerator();
+            case SINGLE:
+                return new SingleTermsEnum(terms.GetEnumerator(), term);
+            case NORMAL:
+                return terms.Intersect(this, null);
+            default:
+                // unreachable
+                throw new Exception("unhandled case");
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Report back to a QueryVisitor how this automaton matches terms
+    /// </summary>
+    public virtual void Visit(QueryVisitor visitor, Query parent, string field)
+    {
+        if (visitor.AcceptField(field))
+        {
+            switch (type)
+            {
+                case NORMAL:
+                    visitor.ConsumeTermsMatching(parent, field, (() => runAutomaton));
+                    break;
+                case NONE:
+                    break;
+                case ALL:
+                    visitor.ConsumeTermsMatching(parent, field, (() => new ByteRunAutomaton(Automata.MakeAnyString())));
+                    break;
+                case SINGLE:
+                    visitor.ConsumeTerms(parent, new Term(field, term));
+                    break;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Finds largest term accepted by this Automaton, that's &lt;= the provided input term. The result
+    /// is placed in output; it's fine for output and input to point to the same bytes. The returned
+    /// result is either the provided output, or null if there is no floor term (ie, the provided input
+    /// term is before the first term accepted by this Automaton).
+    /// </summary>
+    public virtual BytesRef Floor(BytesRef input, BytesRefBuilder output)
+    {
+        int state = 0;
+        // Special case empty string:
+        if (input.length == 0)
+        {
+            if (runAutomaton.IsAccept(state))
+            {
+                output.Clear();
+                return output.Get();
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        IntArrayList stack = new IntArrayList();
+        int idx = 0;
+        while (true)
+        {
+            int label = input.bytes[input.offset + idx] & 0xff;
+            int nextState = runAutomaton.Step(state, label);
+            if (idx == input.length - 1)
+            {
+                if (nextState != -1 && runAutomaton.IsAccept(nextState))
+                {
+                    // Input string is accepted
+                    output.Grow(1 + idx);
+                    output.SetByteAt(idx, (byte)(label));
+                    output.SetLength(input.length);
+                    // output.utf8ToString());
+                    return output.Get();
+                }
+                else
+                {
+                    nextState = -1;
+                }
+            }
+
+            if (nextState == -1)
+            {
+                // <= our label:
+                while (true)
+                {
+                    int numTransitions = automaton.GetNumTransitions(state);
+                    if (numTransitions == 0)
+                    {
+                        output.SetLength(idx);
+                        // if (DEBUG) System.out.println("  return " + output.utf8ToString());
+                        return output.Get();
+                    }
+                    else
+                    {
+                        automaton.GetTransition(state, 0, transition);
+                        if (label - 1 < transition.min)
+                        {
+                            if (runAutomaton.IsAccept(state))
+                            {
+                                output.SetLength(idx);
+                                // if (DEBUG) System.out.println("  return " + output.utf8ToString());
+                                return output.Get();
+                            }
+
+                            // pop
+                            if (stack.Count() == 0)
+                            {
+                                // if (DEBUG) System.out.println("  pop ord=" + idx + " return null");
+                                return null;
+                            }
+                            else
+                            {
+                                state = stack.RemoveLast();
+                                idx--;
+                                // " first trans.min=" + (char) transitions[0].min);
+                                label = input.bytes[input.offset + idx] & 0xff;
+                            }
+                        }
+                        else
+                        {
+                            // (char) transitions[0].min);
+                            break;
+                        }
+                    }
+                }
+
+                return AddTail(state, output, idx, label);
+            }
+            else
+            {
+                output.Grow(1 + idx);
+                output.SetByteAt(idx, (byte)(label));
+                stack.Add(state);
+                state = nextState;
+                idx++;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Get a {@link ByteRunnable} instance, it will be different depending on whether a NFA or DFA is
+    /// passed in, and does not guarantee returning non-null object
+    /// </summary>
+    public virtual ByteRunnable GetByteRunnable()
+    {
+        if (nfaRunAutomaton == null)
+        {
+            return runAutomaton;
+        }
+
+        return nfaRunAutomaton;
+    }
+
+    /// <summary>
+    /// Get a {@link TransitionAccessor} instance, it will be different depending on whether a NFA or
+    /// DFA is passed in, and does not guarantee returning non-null object
+    /// </summary>
+    public virtual TransitionAccessor GetTransitionAccessor()
+    {
+        if (nfaRunAutomaton == null)
+        {
+            return automaton;
+        }
+
+        return nfaRunAutomaton;
+    }
+
+    public override int GetHashCode()
+    {
+        int prime = 31;
+        int result = 1;
+        result = prime * result + ((runAutomaton == null) ? 0 : runAutomaton.GetHashCode());
+        result = prime * result + ((term == null) ? 0 : term.GetHashCode());
+        result = prime * result + ((type == null) ? 0 : type.GetHashCode());
+        return result;
+    }
+
+    public override bool Equals(object obj)
+    {
+        if (this == obj)
+            return true;
+        if (obj == null)
+            return false;
+        if (GetType() != obj.GetType())
+            return false;
+        CompiledAutomaton other = (CompiledAutomaton)(obj);
+        if (type != other.type)
+            return false;
+        if (type == AUTOMATON_TYPE.SINGLE)
+        {
+            if (!term.Equals(other.term))
+                return false;
+        }
+        else if (type == AUTOMATON_TYPE.NORMAL)
+        {
+            return Objects.Equals(runAutomaton, other.runAutomaton) && Objects.Equals(nfaRunAutomaton, other.nfaRunAutomaton);
+        }
+
+        return true;
+    }
+
+    public virtual long RamBytesUsed()
+    {
+        return BASE_RAM_BYTES + RamUsageEstimator.SizeOfObject(automaton) + RamUsageEstimator.SizeOfObject(commonSuffixRef) + RamUsageEstimator.SizeOfObject(runAutomaton) + RamUsageEstimator.SizeOfObject(term) + RamUsageEstimator.SizeOfObject(transition);
+    }
+}

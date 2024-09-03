@@ -1,0 +1,242 @@
+using Org.Apache.Lucene.Index;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Search;
+public class SortedNumericSelector
+{
+    /// <summary>
+    /// Type of selection to perform.
+    /// </summary>
+    public enum Type
+    {
+        /// <summary>
+        /// Selects the minimum value in the set
+        /// </summary>
+        MIN,
+        /// <summary>
+        /// Selects the maximum value in the set
+        /// </summary>
+        MAX
+    }
+
+    /// <summary>
+    /// Wraps a multi-valued SortedNumericDocValues as a single-valued view, using the specified
+    /// selector and numericType.
+    /// </summary>
+    public static NumericDocValues Wrap(SortedNumericDocValues sortedNumeric, Type selector, SortField.Type numericType)
+    {
+        if (numericType != SortField.Type.INT && numericType != SortField.Type.LONG && numericType != SortField.Type.FLOAT && numericType != SortField.Type.DOUBLE)
+        {
+            throw new ArgumentException("numericType must be a numeric type");
+        }
+
+        NumericDocValues view;
+        NumericDocValues singleton = DocValues.UnwrapSingleton(sortedNumeric);
+        if (singleton != null)
+        {
+            // regardless of selector type, this optimization is safe!
+            view = singleton;
+        }
+        else
+        {
+            switch (selector)
+            {
+                case MIN:
+                    view = new MinValue(sortedNumeric);
+                    break;
+                case MAX:
+                    view = new MaxValue(sortedNumeric);
+                    break;
+                default:
+                    throw new InvalidOperationException();
+                    break;
+            }
+        }
+
+        // undo the numericutils sortability
+        switch (numericType)
+        {
+            case FLOAT:
+                return new AnonymousFilterNumericDocValues(view);
+            case DOUBLE:
+                return new AnonymousFilterNumericDocValues1(view);
+            case INT:
+            case LONG:
+            case CUSTOM:
+            case DOC:
+            case REWRITEABLE:
+            case STRING:
+            case STRING_VAL:
+            case SCORE:
+            default:
+                return view;
+                break;
+        }
+    }
+
+    private sealed class AnonymousFilterNumericDocValues : FilterNumericDocValues
+    {
+        public override long LongValue()
+        {
+            return NumericUtils.SortableFloatBits((int)(@in.LongValue()));
+        }
+    }
+
+    private sealed class AnonymousFilterNumericDocValues1 : FilterNumericDocValues
+    {
+        public override long LongValue()
+        {
+            return NumericUtils.SortableDoubleBits(@in.LongValue());
+        }
+    }
+
+    /// <summary>
+    /// Wraps a SortedNumericDocValues and returns the first value (min)
+    /// </summary>
+    internal class MinValue : NumericDocValues
+    {
+        internal readonly SortedNumericDocValues @in;
+        private long value;
+        internal MinValue(SortedNumericDocValues @in)
+        {
+            this.@in = @in;
+        }
+
+        public override int DocID()
+        {
+            return @in.DocID();
+        }
+
+        public override int NextDoc()
+        {
+            int docID = @in.NextDoc();
+            if (docID != NO_MORE_DOCS)
+            {
+                value = @in.NextValue();
+            }
+
+            return docID;
+        }
+
+        public override int Advance(int target)
+        {
+            int docID = @in.Advance(target);
+            if (docID != NO_MORE_DOCS)
+            {
+                value = @in.NextValue();
+            }
+
+            return docID;
+        }
+
+        public override bool AdvanceExact(int target)
+        {
+            if (@in.AdvanceExact(target))
+            {
+                value = @in.NextValue();
+                return true;
+            }
+
+            return false;
+        }
+
+        public override long Cost()
+        {
+            return @in.Cost();
+        }
+
+        public override long LongValue()
+        {
+            return value;
+        }
+    }
+
+    /// <summary>
+    /// Wraps a SortedNumericDocValues and returns the last value (max)
+    /// </summary>
+    internal class MaxValue : NumericDocValues
+    {
+        internal readonly SortedNumericDocValues @in;
+        private long value;
+        internal MaxValue(SortedNumericDocValues @in)
+        {
+            this.@in = @in;
+        }
+
+        public override int DocID()
+        {
+            return @in.DocID();
+        }
+
+        private void SetValue()
+        {
+            int count = @in.DocValueCount();
+            for (int i = 0; i < count; i++)
+            {
+                value = @in.NextValue();
+            }
+        }
+
+        public override int NextDoc()
+        {
+            int docID = @in.NextDoc();
+            if (docID != NO_MORE_DOCS)
+            {
+                SetValue();
+            }
+
+            return docID;
+        }
+
+        public override int Advance(int target)
+        {
+            int docID = @in.Advance(target);
+            if (docID != NO_MORE_DOCS)
+            {
+                SetValue();
+            }
+
+            return docID;
+        }
+
+        public override bool AdvanceExact(int target)
+        {
+            if (@in.AdvanceExact(target))
+            {
+                SetValue();
+                return true;
+            }
+
+            return false;
+        }
+
+        public override long Cost()
+        {
+            return @in.Cost();
+        }
+
+        public override long LongValue()
+        {
+            return value;
+        }
+    }
+}

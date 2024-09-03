@@ -1,0 +1,686 @@
+using Org.Apache.Lucene.Codecs;
+using Org.Apache.Lucene.Document;
+using static Org.Apache.Lucene.Index.DocumentsWriterDeleteQueue;
+using Org.Apache.Lucene.Search;
+using Org.Apache.Lucene.Store;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Index;
+internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.Store.Lock
+{
+    private Exception abortingException;
+    private void OnAbortingException(Exception throwable)
+    {
+        abortingException = throwable;
+    }
+
+    internal bool IsAborted()
+    {
+        return aborted;
+    }
+
+    internal sealed class FlushedSegment
+    {
+        internal readonly SegmentCommitInfo segmentInfo;
+        internal readonly FieldInfos fieldInfos;
+        internal readonly FrozenBufferedUpdates segmentUpdates;
+        internal readonly FixedBitSet liveDocs;
+        internal readonly Org.Apache.Lucene.Index.Sorter.DocMap sortMap;
+        internal readonly int delCount;
+        private FlushedSegment(InfoStream infoStream, SegmentCommitInfo segmentInfo, FieldInfos fieldInfos, BufferedUpdates segmentUpdates, FixedBitSet liveDocs, int delCount, Org.Apache.Lucene.Index.Sorter.DocMap sortMap)
+        {
+            this.segmentInfo = segmentInfo;
+            this.fieldInfos = fieldInfos;
+            this.segmentUpdates = segmentUpdates != null && segmentUpdates.Any() ? new FrozenBufferedUpdates(infoStream, segmentUpdates, segmentInfo) : null;
+            this.liveDocs = liveDocs;
+            this.delCount = delCount;
+            this.sortMap = sortMap;
+        }
+    }
+
+    /// <summary>
+    /// Called if we hit an exception at a bad time (when updating the index files) and must discard
+    /// all currently buffered docs. This resets our state, discarding any docs added since last flush.
+    /// </summary>
+    internal void Abort()
+    {
+        aborted = true;
+        pendingNumDocs.AddAndGet(-numDocsInRAM);
+        try
+        {
+            if (infoStream.IsEnabled("DWPT"))
+            {
+                infoStream.Message("DWPT", "now abort");
+            }
+
+            try
+            {
+                indexingChain.Abort();
+            }
+            finally
+            {
+                pendingUpdates.Clear();
+            }
+        }
+        finally
+        {
+            if (infoStream.IsEnabled("DWPT"))
+            {
+                infoStream.Message("DWPT", "done abort");
+            }
+        }
+    }
+
+    private static readonly bool INFO_VERBOSE = false;
+    internal readonly Codec codec;
+    internal readonly TrackingDirectoryWrapper directory;
+    private readonly IndexingChain indexingChain;
+    // Updates for our still-in-RAM (to be flushed next) segment
+    private readonly BufferedUpdates pendingUpdates;
+    // Current segment we are working on
+    private readonly Org.Apache.Lucene.Index.SegmentInfo segmentInfo;
+    // True if we aborted
+    private bool aborted = false;
+    private SetOnce<bool> flushPending = new SetOnce();
+    private volatile long lastCommittedBytesUsed;
+    private SetOnce<bool> hasFlushed = new SetOnce();
+    private readonly FieldInfos.Builder fieldInfos;
+    private readonly InfoStream infoStream;
+    private int numDocsInRAM;
+    internal readonly DocumentsWriterDeleteQueue deleteQueue;
+    private readonly Org.Apache.Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice deleteSlice;
+    private readonly NumberFormat nf = NumberFormat.GetInstance(Locale.ROOT);
+    private readonly AtomicInt64 pendingNumDocs;
+    private readonly LiveIndexWriterConfig indexWriterConfig;
+    private readonly bool enableTestPoints;
+    private readonly ReentrantLock @lock = new ReentrantLock();
+    private int[] deleteDocIDs = new int[0];
+    private int numDeletedDocIds = 0;
+    private readonly int indexMajorVersionCreated;
+    private readonly IndexingChain.ReservedField<NumericDocValuesField> parentField;
+    internal DocumentsWriterPerThread(int indexMajorVersionCreated, string segmentName, Org.Apache.Lucene.Store.Directory directoryOrig, Org.Apache.Lucene.Store.Directory directory, LiveIndexWriterConfig indexWriterConfig, DocumentsWriterDeleteQueue deleteQueue, FieldInfos.Builder fieldInfos, AtomicInt64 pendingNumDocs, bool enableTestPoints)
+    {
+        this.indexMajorVersionCreated = indexMajorVersionCreated;
+        this.directory = new TrackingDirectoryWrapper(directory);
+        this.fieldInfos = fieldInfos;
+        this.indexWriterConfig = indexWriterConfig;
+        this.infoStream = indexWriterConfig.GetInfoStream();
+        this.codec = indexWriterConfig.GetCodec();
+        this.pendingNumDocs = pendingNumDocs;
+        pendingUpdates = new BufferedUpdates(segmentName);
+        this.deleteQueue = Objects.RequireNonNull(deleteQueue);
+        deleteSlice = deleteQueue.NewSlice();
+        segmentInfo = new Org.Apache.Lucene.Index.SegmentInfo(directoryOrig, Version.LATEST, Version.LATEST, segmentName, -1, false, false, codec, Collections.EmptyMap(), StringHelper.RandomId(), Collections.EmptyMap(), indexWriterConfig.GetIndexSort());
+        if (INFO_VERBOSE && infoStream.IsEnabled("DWPT"))
+        {
+            infoStream.Message("DWPT", Thread.CurrentThread().GetName() + " init seg=" + segmentName + " delQueue=" + deleteQueue);
+        }
+
+        this.enableTestPoints = enableTestPoints;
+        indexingChain = new IndexingChain(indexMajorVersionCreated, segmentInfo, this.directory, fieldInfos, indexWriterConfig, this.OnAbortingException());
+        if (indexWriterConfig.GetParentField() != null)
+        {
+            this.parentField = indexingChain.MarkAsReserved(new NumericDocValuesField(indexWriterConfig.GetParentField(), -1));
+        }
+        else
+        {
+            this.parentField = null;
+        }
+    }
+
+    internal void TestPoint(string message)
+    {
+        if (enableTestPoints)
+        {
+            infoStream.Message("TP", message);
+        }
+    }
+
+    /// <summary>
+    /// Anything that will add N docs to the index should reserve first to make sure it's allowed.
+    /// </summary>
+    private void ReserveOneDoc()
+    {
+        if (pendingNumDocs.IncrementAndGet() > IndexWriter.GetActualMaxDocs())
+        {
+            // Reserve failed: put the one doc back and throw exc:
+            pendingNumDocs.DecrementAndGet();
+            throw new ArgumentException("number of documents in the index cannot exceed " + IndexWriter.GetActualMaxDocs());
+        }
+    }
+
+    internal long UpdateDocuments(IEnumerable<IEnumerable<IndexableField>> docs, DocumentsWriterDeleteQueue.Node<object> deleteNode, DocumentsWriter.FlushNotifications flushNotifications, Runnable onNewDocOnRAM)
+    {
+        try
+        {
+            TestPoint("DocumentsWriterPerThread addDocuments start");
+            if (INFO_VERBOSE && infoStream.IsEnabled("DWPT"))
+            {
+                infoStream.Message("DWPT", Thread.CurrentThread().GetName() + " update delTerm=" + deleteNode + " docID=" + numDocsInRAM + " seg=" + segmentInfo.name);
+            }
+
+            int docsInRamBefore = numDocsInRAM;
+            bool allDocsIndexed = false;
+            try
+            {
+                IEnumerator<IEnumerable<IndexableField>> iterator = docs.GetEnumerator();
+                while (iterator.HasNext())
+                {
+                    IEnumerable<IndexableField> doc = iterator.Next();
+                    if (parentField != null)
+                    {
+                        if (iterator.HasNext() == false)
+                        {
+                            doc = AddParentField(doc, parentField);
+                        }
+                    }
+                    else if (segmentInfo.GetIndexSort() != null && iterator.HasNext() && indexMajorVersionCreated >= Version.LUCENE_10_0_0.major)
+                    {
+                        // behavior was permitted.
+                        throw new ArgumentException("a parent field must be set in order to use document blocks with index sorting; see IndexWriterConfig#setParentField");
+                    }
+
+                    // vs non-aborting exceptions):
+                    ReserveOneDoc();
+                    try
+                    {
+                        indexingChain.ProcessDocument(numDocsInRAM++, doc);
+                    }
+                    finally
+                    {
+                        onNewDocOnRAM.Run();
+                    }
+                }
+
+                int numDocs = numDocsInRAM - docsInRamBefore;
+                if (numDocs > 1)
+                {
+                    segmentInfo.SetHasBlocks();
+                }
+
+                allDocsIndexed = true;
+                return FinishDocuments(deleteNode, docsInRamBefore);
+            }
+            finally
+            {
+                if (!allDocsIndexed && !aborted)
+                {
+                    // go and mark all docs from this block as deleted
+                    DeleteLastDocs(numDocsInRAM - docsInRamBefore);
+                }
+            }
+        }
+        finally
+        {
+            MaybeAbort("updateDocuments", flushNotifications);
+        }
+    }
+
+    private IEnumerable<IndexableField> AddParentField(IEnumerable<IndexableField> doc, IndexableField parentField)
+    {
+        return (() =>
+        {
+            IEnumerator<IndexableField> first = doc.GetEnumerator();
+            return new AnonymousIEnumerator(this, first);
+        });
+    }
+
+    private sealed class AnonymousIEnumerator : IEnumerator
+    {
+        internal IndexableField additionalField = this.pclass.parentField;
+        public bool HasNext()
+        {
+            return additionalField != null || first.HasNext();
+        }
+
+        public IndexableField Next()
+        {
+            if (additionalField != null)
+            {
+                IndexableField field = additionalField;
+                additionalField = null;
+                return field;
+            }
+
+            if (first.HasNext())
+            {
+                return first.Next();
+            }
+
+            throw new NoSuchElementException();
+        }
+
+        private readonly DocumentsWriterPerThread pclass;
+        private readonly IEnumerator<IndexableField> first;
+        public AnonymousIEnumerator(DocumentsWriterPerThread pclass, IEnumerator<IndexableField> first)
+        {
+            this.pclass = pclass;
+            this.first = first;
+        }
+    }
+
+    private long FinishDocuments(DocumentsWriterDeleteQueue.Node<object> deleteNode, int docIdUpTo)
+    {
+        // this batch started:
+        long seqNo;
+        if (deleteNode != null)
+        {
+            seqNo = deleteQueue.Add(deleteNode, deleteSlice);
+            deleteSlice.Apply(pendingUpdates, docIdUpTo);
+            return seqNo;
+        }
+        else
+        {
+            seqNo = deleteQueue.UpdateSlice(deleteSlice);
+            if (seqNo < 0)
+            {
+                seqNo = -seqNo;
+                deleteSlice.Apply(pendingUpdates, docIdUpTo);
+            }
+            else
+            {
+                deleteSlice.Reset();
+            }
+        }
+
+        return seqNo;
+    }
+
+    // during flush
+    private void DeleteLastDocs(int docCount)
+    {
+        int from = numDocsInRAM - docCount;
+        int to = numDocsInRAM;
+        deleteDocIDs = ArrayUtil.Grow(deleteDocIDs, numDeletedDocIds + (to - from));
+        for (int docId = from; docId < to; docId++)
+        {
+            deleteDocIDs[numDeletedDocIds++] = docId;
+        }
+    }
+
+    /// <summary>
+    /// Returns the number of RAM resident documents in this {@link DocumentsWriterPerThread}
+    /// </summary>
+    public int GetNumDocsInRAM()
+    {
+        // public for FlushPolicy
+        return numDocsInRAM;
+    }
+
+    /// <summary>
+    /// Prepares this DWPT for flushing. This method will freeze and return the {@link
+    /// DocumentsWriterDeleteQueue}s global buffer and apply all pending deletes to this DWPT.
+    /// </summary>
+    internal FrozenBufferedUpdates PrepareFlush()
+    {
+        FrozenBufferedUpdates globalUpdates = deleteQueue.FreezeGlobalBuffer(deleteSlice);
+        /* deleteSlice can possibly be null if we have hit non-aborting exceptions during indexing and never succeeded
+         adding a document. */
+        if (deleteSlice != null)
+        {
+            // apply all deletes before we flush and release the delete slice
+            deleteSlice.Apply(pendingUpdates, numDocsInRAM);
+            deleteSlice.Reset();
+        }
+
+        return globalUpdates;
+    }
+
+    /// <summary>
+    /// Flush all pending docs to a new segment
+    /// </summary>
+    internal Org.Apache.Lucene.Index.DocumentsWriterPerThread.FlushedSegment Flush(DocumentsWriter.FlushNotifications flushNotifications)
+    {
+        segmentInfo.SetMaxDoc(numDocsInRAM);
+        SegmentWriteState flushState = new SegmentWriteState(infoStream, directory, segmentInfo, fieldInfos.Finish(), pendingUpdates, new Org.Apache.Lucene.Store.IOContext(new FlushInfo(numDocsInRAM, lastCommittedBytesUsed)));
+        double startMBUsed = lastCommittedBytesUsed / 1024 / 1024;
+        // doc, eg if analyzer has some problem w/ the text):
+        if (numDeletedDocIds > 0)
+        {
+            flushState.liveDocs = new FixedBitSet(numDocsInRAM);
+            flushState.liveDocs[0] = numDocsInRAM;
+            for (int i = 0; i < numDeletedDocIds; i++)
+            {
+                flushState.liveDocs.Clear(deleteDocIDs[i]);
+            }
+
+            flushState.delCountOnFlush = numDeletedDocIds;
+            deleteDocIDs = new int[0];
+        }
+
+        if (aborted)
+        {
+            if (infoStream.IsEnabled("DWPT"))
+            {
+                infoStream.Message("DWPT", "flush: skip because aborting is set");
+            }
+
+            return null;
+        }
+
+        long t0 = System.NanoTime();
+        if (infoStream.IsEnabled("DWPT"))
+        {
+            infoStream.Message("DWPT", "flush postings as segment " + flushState.segmentInfo.name + " numDocs=" + numDocsInRAM);
+        }
+
+        Org.Apache.Lucene.Index.Sorter.DocMap sortMap;
+        try
+        {
+            DocIdSetIterator softDeletedDocs;
+            if (indexWriterConfig.GetSoftDeletesField() != null)
+            {
+                softDeletedDocs = indexingChain.GetHasDocValues(indexWriterConfig.GetSoftDeletesField());
+            }
+            else
+            {
+                softDeletedDocs = null;
+            }
+
+            sortMap = indexingChain.Flush(flushState);
+            if (softDeletedDocs == null)
+            {
+                flushState.softDelCountOnFlush = 0;
+            }
+            else
+            {
+                flushState.softDelCountOnFlush = PendingSoftDeletes.CountSoftDeletes(softDeletedDocs, flushState.liveDocs);
+            }
+
+            // postings:
+            pendingUpdates.ClearDeleteTerms();
+            segmentInfo.SetFiles(new HashSet(directory.GetCreatedFiles()));
+            SegmentCommitInfo segmentInfoPerCommit = new SegmentCommitInfo(segmentInfo, 0, flushState.softDelCountOnFlush, -1, -1, -1, StringHelper.RandomId());
+            if (infoStream.IsEnabled("DWPT"))
+            {
+                infoStream.Message("DWPT", "new segment has " + (flushState.liveDocs == null ? 0 : flushState.delCountOnFlush) + " deleted docs");
+                infoStream.Message("DWPT", "new segment has " + flushState.softDelCountOnFlush + " soft-deleted docs");
+                infoStream.Message("DWPT", "new segment has " + (flushState.fieldInfos.HasVectors() ? "vectors" : "no vectors") + "; " + (flushState.fieldInfos.HasNorms() ? "norms" : "no norms") + "; " + (flushState.fieldInfos.HasDocValues() ? "docValues" : "no docValues") + "; " + (flushState.fieldInfos.HasProx() ? "prox" : "no prox") + "; " + (flushState.fieldInfos.HasFreq() ? "freqs" : "no freqs"));
+                infoStream.Message("DWPT", "flushedFiles=" + segmentInfoPerCommit.Files());
+                infoStream.Message("DWPT", "flushed codec=" + codec);
+            }
+
+            BufferedUpdates segmentDeletes;
+            if (pendingUpdates.deleteQueries.IsEmpty() && pendingUpdates.numFieldUpdates.Get() == 0)
+            {
+                pendingUpdates.Clear();
+                segmentDeletes = null;
+            }
+            else
+            {
+                segmentDeletes = pendingUpdates;
+            }
+
+            if (infoStream.IsEnabled("DWPT"))
+            {
+                double newSegmentSize = segmentInfoPerCommit.SizeInBytes() / 1024 / 1024;
+                infoStream.Message("DWPT", "flushed: segment=" + segmentInfo.name + " ramUsed=" + nf.Format(startMBUsed) + " MB" + " newFlushedSize=" + nf.Format(newSegmentSize) + " MB" + " docs/MB=" + nf.Format(flushState.segmentInfo.MaxDoc() / newSegmentSize));
+            }
+
+            Org.Apache.Lucene.Index.DocumentsWriterPerThread.FlushedSegment fs = new Org.Apache.Lucene.Index.DocumentsWriterPerThread.FlushedSegment(infoStream, segmentInfoPerCommit, flushState.fieldInfos, segmentDeletes, flushState.liveDocs, flushState.delCountOnFlush, sortMap);
+            SealFlushedSegment(fs, sortMap, flushNotifications);
+            if (infoStream.IsEnabled("DWPT"))
+            {
+                infoStream.Message("DWPT", "flush time " + ((System.NanoTime() - t0) / (double)(TimeUnit.MILLISECONDS.ToNanos(1))) + " ms");
+            }
+
+            return fs;
+        }
+        catch (Exception t)
+        {
+            OnAbortingException(t);
+            throw t;
+        }
+        finally
+        {
+            MaybeAbort("flush", flushNotifications);
+            hasFlushed.Set(Boolean.TRUE);
+        }
+    }
+
+    private void MaybeAbort(string location, DocumentsWriter.FlushNotifications flushNotifications)
+    {
+        if (abortingException != null && aborted == false)
+        {
+            // if we are already aborted don't do anything here
+            try
+            {
+                Abort();
+            }
+            finally
+            {
+                // whatever we do here we have to fire this tragic event up.
+                flushNotifications.OnTragicEvent(abortingException, location);
+            }
+        }
+    }
+
+    private readonly HashSet<string> filesToDelete = new HashSet();
+    internal HashSet<string> PendingFilesToDelete()
+    {
+        return filesToDelete;
+    }
+
+    private FixedBitSet SortLiveDocs(Bits liveDocs, Org.Apache.Lucene.Index.Sorter.DocMap sortMap)
+    {
+        FixedBitSet sortedLiveDocs = new FixedBitSet(liveDocs.Length());
+        sortedLiveDocs[0] = liveDocs.Length();
+        for (int i = 0; i < liveDocs.Length(); i++)
+        {
+            if (liveDocs[i] == false)
+            {
+                sortedLiveDocs.Clear(sortMap.OldToNew(i));
+            }
+        }
+
+        return sortedLiveDocs;
+    }
+
+    /// <summary>
+    /// Seals the {@link SegmentInfo} for the new flushed segment and persists the deleted documents
+    /// {@link FixedBitSet}.
+    /// </summary>
+    internal void SealFlushedSegment(Org.Apache.Lucene.Index.DocumentsWriterPerThread.FlushedSegment flushedSegment, Org.Apache.Lucene.Index.Sorter.DocMap sortMap, DocumentsWriter.FlushNotifications flushNotifications)
+    {
+        SegmentCommitInfo newSegment = flushedSegment.segmentInfo;
+        IndexWriter.SetDiagnostics(newSegment.info, IndexWriter.SOURCE_FLUSH);
+        Org.Apache.Lucene.Store.IOContext context = new Org.Apache.Lucene.Store.IOContext(new FlushInfo(newSegment.info.MaxDoc(), newSegment.SizeInBytes()));
+        bool success = false;
+        try
+        {
+            if (indexWriterConfig.GetUseCompoundFile())
+            {
+                HashSet<string> originalFiles = newSegment.info.Files();
+                // TODO: like addIndexes, we are relying on createCompoundFile to successfully cleanup...
+                IndexWriter.CreateCompoundFile(infoStream, new TrackingDirectoryWrapper(directory), newSegment.info, context, flushNotifications.DeleteUnusedFiles());
+                filesToDelete.AddAll(originalFiles);
+                newSegment.info.SetUseCompoundFile(true);
+            }
+
+            // above:
+            codec.SegmentInfoFormat().Write(directory, newSegment.info, context);
+            // slurp the del file into CFS:
+            if (flushedSegment.liveDocs != null)
+            {
+                int delCount = flushedSegment.delCount;
+                if (infoStream.IsEnabled("DWPT"))
+                {
+                    infoStream.Message("DWPT", "flush: write " + delCount + " deletes gen=" + flushedSegment.segmentInfo.GetDelGen());
+                }
+
+                SegmentCommitInfo info = flushedSegment.segmentInfo;
+                Codec codec = info.info.GetCodec();
+                FixedBitSet bits;
+                if (sortMap == null)
+                {
+                    bits = flushedSegment.liveDocs;
+                }
+                else
+                {
+                    bits = SortLiveDocs(flushedSegment.liveDocs, sortMap);
+                }
+
+                codec.LiveDocsFormat().WriteLiveDocs(bits, directory, info, delCount, context);
+                newSegment.SetDelCount(delCount);
+                newSegment.AdvanceDelGen();
+            }
+
+            success = true;
+        }
+        finally
+        {
+            if (!success)
+            {
+                if (infoStream.IsEnabled("DWPT"))
+                {
+                    infoStream.Message("DWPT", "hit exception creating compound file for newly flushed segment " + newSegment.info.name);
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Get current segment info we are writing.
+    /// </summary>
+    internal Org.Apache.Lucene.Index.SegmentInfo GetSegmentInfo()
+    {
+        return segmentInfo;
+    }
+
+    public long RamBytesUsed()
+    {
+        return (deleteDocIDs.Length * (long)(sizeof(int))) + pendingUpdates.RamBytesUsed() + indexingChain.RamBytesUsed();
+    }
+
+    public Collection<Accountable> GetChildResources()
+    {
+        return List.Of(pendingUpdates, indexingChain);
+    }
+
+    public override string ToString()
+    {
+        return "DocumentsWriterPerThread [pendingDeletes=" + pendingUpdates + ", segment=" + segmentInfo.name + ", aborted=" + aborted + ", numDocsInRAM=" + numDocsInRAM + ", deleteQueue=" + deleteQueue + ", " + numDeletedDocIds + " deleted docIds" + "]";
+    }
+
+    /// <summary>
+    /// Returns true iff this DWPT is marked as flush pending
+    /// </summary>
+    internal bool IsFlushPending()
+    {
+        return flushPending.Get() == Boolean.TRUE;
+    }
+
+    /// <summary>
+    /// Sets this DWPT as flush pending. This can only be set once.
+    /// </summary>
+    internal void SetFlushPending()
+    {
+        flushPending.Set(Boolean.TRUE);
+    }
+
+    /// <summary>
+    /// Returns the last committed bytes for this DWPT. This method can be called without acquiring the
+    /// DWPTs lock.
+    /// </summary>
+    internal long GetLastCommittedBytesUsed()
+    {
+        return lastCommittedBytesUsed;
+    }
+
+    /// <summary>
+    /// Commits the current {@link #ramBytesUsed()} and stores it's value for later reuse. The last
+    /// committed bytes used can be retrieved via {@link #getLastCommittedBytesUsed()}
+    /// </summary>
+    internal void CommitLastBytesUsed(long delta)
+    {
+        lastCommittedBytesUsed += delta;
+    }
+
+    /// <summary>
+    /// Calculates the delta between the last committed bytes used and the currently used ram.
+    /// </summary>
+    /// <returns>the delta between the current {@link #ramBytesUsed()} and the current {@link
+    ///     #getLastCommittedBytesUsed()}</returns>
+    /// <remarks>@see#commitLastBytesUsed(long)</remarks>
+    internal long GetCommitLastBytesUsedDelta()
+    {
+        long delta = RamBytesUsed() - lastCommittedBytesUsed;
+        return delta;
+    }
+
+    public void Lock()
+    {
+        @lock.Lock();
+    }
+
+    public void LockInterruptibly()
+    {
+        @lock.LockInterruptibly();
+    }
+
+    public bool TryLock()
+    {
+        return @lock.TryLock();
+    }
+
+    public bool TryLock(long time, TimeUnit unit)
+    {
+        return @lock.TryLock(time, unit);
+    }
+
+    /// <summary>
+    /// Returns true if the DWPT's lock is held by the current thread
+    /// </summary>
+    /// <remarks>@seeReentrantLock#isHeldByCurrentThread()</remarks>
+    internal bool IsHeldByCurrentThread()
+    {
+        return @lock.IsHeldByCurrentThread();
+    }
+
+    public void Unlock()
+    {
+        @lock.Unlock();
+    }
+
+    public Condition NewCondition()
+    {
+        throw new NotSupportedException();
+    }
+
+    /// <summary>
+    /// Returns <code>true</code> iff this DWPT has been flushed
+    /// </summary>
+    internal bool HasFlushed()
+    {
+        return hasFlushed.Get() == Boolean.TRUE;
+    }
+
+    public override void Dispose()
+    {
+        throw new NotImplementedException();
+    }
+
+    public override void EnsureValid()
+    {
+        throw new NotImplementedException();
+    }
+}

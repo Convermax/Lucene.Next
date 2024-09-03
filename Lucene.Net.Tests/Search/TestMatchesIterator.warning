@@ -1,0 +1,51 @@
+Local class declaration statement ommited class CountIterator implements MatchesIterator {
+
+    private int count;
+
+    private int max;
+
+    CountIterator(int count) {
+        this.count = count;
+        this.max = count;
+    }
+
+    @Override
+    public boolean next() throws IOException {
+        if (count == 0) {
+            return false;
+        } else {
+            count--;
+            return true;
+        }
+    }
+
+    @Override
+    public int startPosition() {
+        return max - count;
+    }
+
+    @Override
+    public int endPosition() {
+        return max - count;
+    }
+
+    @Override
+    public int startOffset() throws IOException {
+        throw new AssertionError();
+    }
+
+    @Override
+    public int endOffset() throws IOException {
+        throw new AssertionError();
+    }
+
+    @Override
+    public MatchesIterator getSubMatches() throws IOException {
+        throw new AssertionError();
+    }
+
+    @Override
+    public Query getQuery() {
+        throw new AssertionError();
+    }
+}

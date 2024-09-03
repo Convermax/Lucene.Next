@@ -1,0 +1,1015 @@
+using static Org.Apache.Lucene.Search.DocIdSetIterator;
+using Org.Apache.Lucene.Document;
+using static Org.Apache.Lucene.Index.IndexWriterConfig;
+using Org.Apache.Lucene.Search;
+using Org.Apache.Lucene.Store;
+using Org.Apache.Lucene.Tests.Analysis;
+using Org.Apache.Lucene.Tests.Index;
+using Org.Apache.Lucene.Tests.Store;
+using Org.Apache.Lucene.Tests.Util;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Index;
+public class TestDirectoryReader : LuceneTestCase
+{
+    public virtual void TestDocument()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Org.Apache.Lucene.Document.Document doc1 = new Org.Apache.Lucene.Document.Document();
+        Org.Apache.Lucene.Document.Document doc2 = new Org.Apache.Lucene.Document.Document();
+        DocHelper.SetupDoc(doc1);
+        DocHelper.SetupDoc(doc2);
+        DocHelper.WriteDoc(Random(), dir, doc1);
+        DocHelper.WriteDoc(Random(), dir, doc2);
+        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+        AssertTrue(reader != null);
+        AssertTrue(reader is StandardDirectoryReader);
+        StoredFields storedFields = reader.StoredFields();
+        Org.Apache.Lucene.Document.Document newDoc1 = storedFields.Document(0);
+        AssertTrue(newDoc1 != null);
+        AssertTrue(DocHelper.NumFields(newDoc1) == DocHelper.NumFields(doc1) - DocHelper.unstored.Count);
+        Org.Apache.Lucene.Document.Document newDoc2 = storedFields.Document(1);
+        AssertTrue(newDoc2 != null);
+        AssertTrue(DocHelper.NumFields(newDoc2) == DocHelper.NumFields(doc2) - DocHelper.unstored.Count);
+        Terms vector = reader.TermVectors()[0].Terms(DocHelper.TEXT_FIELD_2_KEY);
+        AssertNotNull(vector);
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestMultiTermDocs()
+    {
+        Org.Apache.Lucene.Store.Directory ramDir1 = NewDirectory();
+        AddDoc(Random(), ramDir1, "test foo", true);
+        Org.Apache.Lucene.Store.Directory ramDir2 = NewDirectory();
+        AddDoc(Random(), ramDir2, "test blah", true);
+        Org.Apache.Lucene.Store.Directory ramDir3 = NewDirectory();
+        AddDoc(Random(), ramDir3, "test wow", true);
+        IndexReader[] readers1 = new IndexReader[]
+        {
+            DirectoryReader.Open(ramDir1),
+            DirectoryReader.Open(ramDir3)
+        };
+        IndexReader[] readers2 = new IndexReader[]
+        {
+            DirectoryReader.Open(ramDir1),
+            DirectoryReader.Open(ramDir2),
+            DirectoryReader.Open(ramDir3)
+        };
+        MultiReader mr2 = new MultiReader(readers1);
+        MultiReader mr3 = new MultiReader(readers2);
+        // test mixing up TermDocs and TermEnums from different readers.
+        Org.Apache.Lucene.Index.TermsEnum te2 = MultiTerms.GetTerms(mr2, "body").GetEnumerator();
+        te2.SeekCeil(new BytesRef("wow"));
+        PostingsEnum td = TestUtil.Docs(Random(), mr2, "body", te2.Term(), null, 0);
+        Org.Apache.Lucene.Index.TermsEnum te3 = MultiTerms.GetTerms(mr3, "body").GetEnumerator();
+        te3.SeekCeil(new BytesRef("wow"));
+        td = TestUtil.Docs(Random(), te3, td, 0);
+        int ret = 0;
+        // reader as the TermDocs.
+        while (td.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
+            ret += td.DocID();
+        // nothing is eliminated by hotspot
+        AssertTrue(ret > 0);
+        readers1[0].Dispose();
+        readers1[1].Dispose();
+        readers2[0].Dispose();
+        readers2[1].Dispose();
+        readers2[2].Dispose();
+        ramDir1.Dispose();
+        ramDir2.Dispose();
+        ramDir3.Dispose();
+    }
+
+    private void AddDoc(Random random, Org.Apache.Lucene.Store.Directory ramDir1, string s, bool create)
+    {
+        Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(ramDir1, NewIndexWriterConfig(new MockAnalyzer(random)).SetOpenMode(create ? OpenMode.CREATE : OpenMode.APPEND));
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        doc.Add(NewTextField("body", s, Field.Store.NO));
+        iw.AddDocument(doc);
+        iw.Dispose();
+    }
+
+    public virtual void TestIsCurrent()
+    {
+        Org.Apache.Lucene.Store.Directory d = NewDirectory();
+        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(d, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        AddDocumentWithFields(writer);
+        writer.Dispose();
+        // set up reader:
+        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(d);
+        AssertTrue(reader.IsCurrent());
+        // modify index by adding another document:
+        writer = new Org.Apache.Lucene.Index.IndexWriter(d, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND));
+        AddDocumentWithFields(writer);
+        writer.Dispose();
+        AssertFalse(reader.IsCurrent());
+        // re-create index:
+        writer = new Org.Apache.Lucene.Index.IndexWriter(d, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE));
+        AddDocumentWithFields(writer);
+        writer.Dispose();
+        AssertFalse(reader.IsCurrent());
+        reader.Dispose();
+        d.Dispose();
+    }
+
+    /// <summary>
+    /// Tests the IndexReader.getFieldNames implementation
+    /// </summary>
+    /// <exception cref = "Exception">on error</exception>
+    public virtual void TestGetFieldNames()
+    {
+        Org.Apache.Lucene.Store.Directory d = NewDirectory();
+        // set up writer
+        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(d, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        FieldType customType3 = new FieldType();
+        customType3.SetStored(true);
+        doc.Add(new StringField("keyword", "test1", Field.Store.YES));
+        doc.Add(new TextField("text", "test1", Field.Store.YES));
+        doc.Add(new Org.Apache.Lucene.Document.Field("unindexed", "test1", customType3));
+        doc.Add(new TextField("unstored", "test1", Field.Store.NO));
+        writer.AddDocument(doc);
+        writer.Dispose();
+        // set up reader
+        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(d);
+        FieldInfos fieldInfos = FieldInfos.GetMergedFieldInfos(reader);
+        AssertNotNull(fieldInfos.FieldInfo("keyword"));
+        AssertNotNull(fieldInfos.FieldInfo("text"));
+        AssertNotNull(fieldInfos.FieldInfo("unindexed"));
+        AssertNotNull(fieldInfos.FieldInfo("unstored"));
+        reader.Dispose();
+        // add more documents
+        writer = new Org.Apache.Lucene.Index.IndexWriter(d, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetMergePolicy(NewLogMergePolicy()));
+        // want to get some more segments here
+        int mergeFactor = ((LogMergePolicy)(writer.GetConfig().GetMergePolicy())).GetMergeFactor();
+        for (int i = 0; i < 5 * mergeFactor; i++)
+        {
+            doc = new Org.Apache.Lucene.Document.Document();
+            doc.Add(new StringField("keyword", "test1", Field.Store.YES));
+            doc.Add(new TextField("text", "test1", Field.Store.YES));
+            doc.Add(new Org.Apache.Lucene.Document.Field("unindexed", "test1", customType3));
+            doc.Add(new TextField("unstored", "test1", Field.Store.NO));
+            writer.AddDocument(doc);
+        }
+
+        // new fields are in some different segments (we hope)
+        for (int i = 0; i < 5 * mergeFactor; i++)
+        {
+            doc = new Org.Apache.Lucene.Document.Document();
+            doc.Add(new StringField("keyword2", "test1", Field.Store.YES));
+            doc.Add(new TextField("text2", "test1", Field.Store.YES));
+            doc.Add(new Org.Apache.Lucene.Document.Field("unindexed2", "test1", customType3));
+            doc.Add(new TextField("unstored2", "test1", Field.Store.NO));
+            writer.AddDocument(doc);
+        }
+
+        FieldType customType5 = new FieldType(TextField.TYPE_STORED);
+        customType5.SetStoreTermVectors(true);
+        FieldType customType6 = new FieldType(TextField.TYPE_STORED);
+        customType6.SetStoreTermVectors(true);
+        customType6.SetStoreTermVectorOffsets(true);
+        FieldType customType7 = new FieldType(TextField.TYPE_STORED);
+        customType7.SetStoreTermVectors(true);
+        customType7.SetStoreTermVectorPositions(true);
+        FieldType customType8 = new FieldType(TextField.TYPE_STORED);
+        customType8.SetStoreTermVectors(true);
+        customType8.SetStoreTermVectorOffsets(true);
+        customType8.SetStoreTermVectorPositions(true);
+        for (int i = 0; i < 5 * mergeFactor; i++)
+        {
+            doc = new Org.Apache.Lucene.Document.Document();
+            doc.Add(new TextField("tvnot", "tvnot", Field.Store.YES));
+            doc.Add(new Org.Apache.Lucene.Document.Field("termvector", "termvector", customType5));
+            doc.Add(new Org.Apache.Lucene.Document.Field("tvoffset", "tvoffset", customType6));
+            doc.Add(new Org.Apache.Lucene.Document.Field("tvposition", "tvposition", customType7));
+            doc.Add(new Org.Apache.Lucene.Document.Field("tvpositionoffset", "tvpositionoffset", customType8));
+            writer.AddDocument(doc);
+        }
+
+        writer.Dispose();
+        // verify fields again
+        reader = DirectoryReader.Open(d);
+        fieldInfos = FieldInfos.GetMergedFieldInfos(reader);
+        Collection<string> allFieldNames = new HashSet();
+        Collection<string> indexedFieldNames = new HashSet();
+        Collection<string> notIndexedFieldNames = new HashSet();
+        Collection<string> tvFieldNames = new HashSet();
+        foreach (FieldInfo fieldInfo in fieldInfos)
+        {
+            string name = fieldInfo.name;
+            allFieldNames.Add(name);
+            if (fieldInfo.GetIndexOptions() != IndexOptions.NONE)
+            {
+                indexedFieldNames.Add(name);
+            }
+            else
+            {
+                notIndexedFieldNames.Add(name);
+            }
+
+            if (fieldInfo.HasVectors())
+            {
+                tvFieldNames.Add(name);
+            }
+        }
+
+        AssertTrue(allFieldNames.Contains("keyword"));
+        AssertTrue(allFieldNames.Contains("text"));
+        AssertTrue(allFieldNames.Contains("unindexed"));
+        AssertTrue(allFieldNames.Contains("unstored"));
+        AssertTrue(allFieldNames.Contains("keyword2"));
+        AssertTrue(allFieldNames.Contains("text2"));
+        AssertTrue(allFieldNames.Contains("unindexed2"));
+        AssertTrue(allFieldNames.Contains("unstored2"));
+        AssertTrue(allFieldNames.Contains("tvnot"));
+        AssertTrue(allFieldNames.Contains("termvector"));
+        AssertTrue(allFieldNames.Contains("tvposition"));
+        AssertTrue(allFieldNames.Contains("tvoffset"));
+        AssertTrue(allFieldNames.Contains("tvpositionoffset"));
+        // 6 original + the 5 termvector fields
+        AssertEquals(11, indexedFieldNames.Count);
+        AssertTrue(indexedFieldNames.Contains("keyword"));
+        AssertTrue(indexedFieldNames.Contains("text"));
+        AssertTrue(indexedFieldNames.Contains("unstored"));
+        AssertTrue(indexedFieldNames.Contains("keyword2"));
+        AssertTrue(indexedFieldNames.Contains("text2"));
+        AssertTrue(indexedFieldNames.Contains("unstored2"));
+        AssertTrue(indexedFieldNames.Contains("tvnot"));
+        AssertTrue(indexedFieldNames.Contains("termvector"));
+        AssertTrue(indexedFieldNames.Contains("tvposition"));
+        AssertTrue(indexedFieldNames.Contains("tvoffset"));
+        AssertTrue(indexedFieldNames.Contains("tvpositionoffset"));
+        // the following fields
+        AssertEquals(2, notIndexedFieldNames.Count);
+        AssertTrue(notIndexedFieldNames.Contains("unindexed"));
+        AssertTrue(notIndexedFieldNames.Contains("unindexed2"));
+        // 4 field has term vector only
+        AssertEquals(tvFieldNames.ToString(), 4, tvFieldNames.Count);
+        AssertTrue(tvFieldNames.Contains("termvector"));
+        reader.Dispose();
+        d.Dispose();
+    }
+
+    public virtual void TestTermVectors()
+    {
+        Org.Apache.Lucene.Store.Directory d = NewDirectory();
+        // set up writer
+        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(d, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
+        // new termvector fields
+        int mergeFactor = ((LogMergePolicy)(writer.GetConfig().GetMergePolicy())).GetMergeFactor();
+        FieldType customType5 = new FieldType(TextField.TYPE_STORED);
+        customType5.SetStoreTermVectors(true);
+        FieldType customType6 = new FieldType(TextField.TYPE_STORED);
+        customType6.SetStoreTermVectors(true);
+        customType6.SetStoreTermVectorOffsets(true);
+        FieldType customType7 = new FieldType(TextField.TYPE_STORED);
+        customType7.SetStoreTermVectors(true);
+        customType7.SetStoreTermVectorPositions(true);
+        FieldType customType8 = new FieldType(TextField.TYPE_STORED);
+        customType8.SetStoreTermVectors(true);
+        customType8.SetStoreTermVectorOffsets(true);
+        customType8.SetStoreTermVectorPositions(true);
+        for (int i = 0; i < 5 * mergeFactor; i++)
+        {
+            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            doc.Add(new TextField("tvnot", "one two two three three three", Field.Store.YES));
+            doc.Add(new Org.Apache.Lucene.Document.Field("termvector", "one two two three three three", customType5));
+            doc.Add(new Org.Apache.Lucene.Document.Field("tvoffset", "one two two three three three", customType6));
+            doc.Add(new Org.Apache.Lucene.Document.Field("tvposition", "one two two three three three", customType7));
+            doc.Add(new Org.Apache.Lucene.Document.Field("tvpositionoffset", "one two two three three three", customType8));
+            writer.AddDocument(doc);
+        }
+
+        writer.Dispose();
+        d.Dispose();
+    }
+
+    internal virtual void AssertTermDocsCount(string msg, IndexReader reader, Term term, int expected)
+    {
+        PostingsEnum tdocs = TestUtil.Docs(Random(), reader, term.Field(), new BytesRef(term.Text()), null, 0);
+        int count = 0;
+        if (tdocs != null)
+        {
+            while (tdocs.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
+            {
+                count++;
+            }
+        }
+
+        AssertEquals(msg + ", count mismatch", expected, count);
+    }
+
+    public virtual void TestBinaryFields()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        byte[] bin = new byte[]
+        {
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+        };
+        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
+        for (int i = 0; i < 10; i++)
+        {
+            AddDoc(writer, "document number " + (i + 1));
+            AddDocumentWithFields(writer);
+            AddDocumentWithDifferentFields(writer);
+            AddDocumentWithTermVectorFields(writer);
+        }
+
+        writer.Dispose();
+        writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetMergePolicy(NewLogMergePolicy()));
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        doc.Add(new StoredField("bin1", bin));
+        doc.Add(new TextField("junk", "junk text", Field.Store.NO));
+        writer.AddDocument(doc);
+        writer.Dispose();
+        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+        Org.Apache.Lucene.Document.Document doc2 = reader.StoredFields().Document(reader.MaxDoc() - 1);
+        IndexableField[] fields = doc2.GetFields("bin1");
+        AssertNotNull(fields);
+        AssertEquals(1, fields.Length);
+        IndexableField b1 = fields[0];
+        AssertTrue(b1.BinaryValue() != null);
+        BytesRef bytesRef = b1.BinaryValue();
+        AssertEquals(bin.Length, bytesRef.length);
+        for (int i = 0; i < bin.Length; i++)
+        {
+            AssertEquals(bin[i], bytesRef.bytes[i + bytesRef.offset]);
+        }
+
+        reader.Dispose();
+        writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetMergePolicy(NewLogMergePolicy()));
+        writer.ForceMerge(1);
+        writer.Dispose();
+        reader = DirectoryReader.Open(dir);
+        doc2 = reader.StoredFields().Document(reader.MaxDoc() - 1);
+        fields = doc2.GetFields("bin1");
+        AssertNotNull(fields);
+        AssertEquals(1, fields.Length);
+        b1 = fields[0];
+        AssertTrue(b1.BinaryValue() != null);
+        bytesRef = b1.BinaryValue();
+        AssertEquals(bin.Length, bytesRef.length);
+        for (int i = 0; i < bin.Length; i++)
+        {
+            AssertEquals(bin[i], bytesRef.bytes[i + bytesRef.offset]);
+        }
+
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestFilesOpenClose()
+    {
+        // Create initial data set
+        System.IO.DirectoryInfo dirFile = CreateTempDir("TestIndexReader.testFilesOpenClose");
+        Org.Apache.Lucene.Store.Directory dir = NewFSDirectory(dirFile);
+        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        AddDoc(writer, "test");
+        writer.Dispose();
+        dir.Dispose();
+        // Try to erase the data - this ensures that the writer closed all files
+        IOUtils.Rm(dirFile);
+        dir = NewFSDirectory(dirFile);
+        // Now create the data set again, just as before
+        writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE));
+        AddDoc(writer, "test");
+        writer.Dispose();
+        dir.Dispose();
+        // Now open existing directory and test that reader closes all files
+        dir = NewFSDirectory(dirFile);
+        Org.Apache.Lucene.Index.DirectoryReader reader1 = DirectoryReader.Open(dir);
+        reader1.Dispose();
+        dir.Dispose();
+        // all files
+        IOUtils.Rm(dirFile);
+    }
+
+    public virtual void TestOpenReaderAfterDelete()
+    {
+        System.IO.DirectoryInfo dirFile = CreateTempDir("deletetest");
+        BaseDirectoryWrapper dir = NewFSDirectory(dirFile);
+        // we will hit NoSuchFileException in MDW since we nuked it!
+        dir.SetCheckIndexOnClose(false);
+        ExpectThrowsAnyOf(Arrays.AsList(typeof(FileNotFoundException), typeof(System.IO.FileNotFoundException)), (() => DirectoryReader.Open(dir)));
+        IOUtils.Rm(dirFile);
+        // Make sure we still get a CorruptIndexException (not NPE):
+        ExpectThrowsAnyOf(Arrays.AsList(typeof(FileNotFoundException), typeof(System.IO.FileNotFoundException)), (() => DirectoryReader.Open(dir)));
+        dir.Dispose();
+    }
+
+    internal static void AddDocumentWithFields(Org.Apache.Lucene.Index.IndexWriter writer)
+    {
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        FieldType customType3 = new FieldType();
+        customType3.SetStored(true);
+        doc.Add(NewStringField("keyword", "test1", Field.Store.YES));
+        doc.Add(NewTextField("text", "test1", Field.Store.YES));
+        doc.Add(NewField("unindexed", "test1", customType3));
+        doc.Add(new TextField("unstored", "test1", Field.Store.NO));
+        writer.AddDocument(doc);
+    }
+
+    internal static void AddDocumentWithDifferentFields(Org.Apache.Lucene.Index.IndexWriter writer)
+    {
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        FieldType customType3 = new FieldType();
+        customType3.SetStored(true);
+        doc.Add(NewStringField("keyword2", "test1", Field.Store.YES));
+        doc.Add(NewTextField("text2", "test1", Field.Store.YES));
+        doc.Add(NewField("unindexed2", "test1", customType3));
+        doc.Add(new TextField("unstored2", "test1", Field.Store.NO));
+        writer.AddDocument(doc);
+    }
+
+    internal static void AddDocumentWithTermVectorFields(Org.Apache.Lucene.Index.IndexWriter writer)
+    {
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        FieldType customType5 = new FieldType(TextField.TYPE_STORED);
+        customType5.SetStoreTermVectors(true);
+        FieldType customType6 = new FieldType(TextField.TYPE_STORED);
+        customType6.SetStoreTermVectors(true);
+        customType6.SetStoreTermVectorOffsets(true);
+        FieldType customType7 = new FieldType(TextField.TYPE_STORED);
+        customType7.SetStoreTermVectors(true);
+        customType7.SetStoreTermVectorPositions(true);
+        FieldType customType8 = new FieldType(TextField.TYPE_STORED);
+        customType8.SetStoreTermVectors(true);
+        customType8.SetStoreTermVectorOffsets(true);
+        customType8.SetStoreTermVectorPositions(true);
+        doc.Add(NewTextField("tvnot", "tvnot", Field.Store.YES));
+        doc.Add(NewField("termvector", "termvector", customType5));
+        doc.Add(NewField("tvoffset", "tvoffset", customType6));
+        doc.Add(NewField("tvposition", "tvposition", customType7));
+        doc.Add(NewField("tvpositionoffset", "tvpositionoffset", customType8));
+        writer.AddDocument(doc);
+    }
+
+    internal static void AddDoc(Org.Apache.Lucene.Index.IndexWriter writer, string value)
+    {
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        doc.Add(NewTextField("content", value, Field.Store.NO));
+        writer.AddDocument(doc);
+    }
+
+    // TODO: maybe this can reuse the logic of test dueling codecs?
+    public static void AssertIndexEquals(Org.Apache.Lucene.Index.DirectoryReader index1, Org.Apache.Lucene.Index.DirectoryReader index2)
+    {
+        AssertEquals("IndexReaders have different values for numDocs.", index1.NumDocs(), index2.NumDocs());
+        AssertEquals("IndexReaders have different values for maxDoc.", index1.MaxDoc(), index2.MaxDoc());
+        AssertEquals("Only one IndexReader has deletions.", index1.HasDeletions(), index2.HasDeletions());
+        AssertEquals("Single segment test differs.", index1.Leaves().Count == 1, index2.Leaves().Count == 1);
+        // check field names
+        FieldInfos fieldInfos1 = FieldInfos.GetMergedFieldInfos(index1);
+        FieldInfos fieldInfos2 = FieldInfos.GetMergedFieldInfos(index2);
+        AssertEquals("IndexReaders have different numbers of fields.", fieldInfos1.Count, fieldInfos2.Count);
+        int numFields = fieldInfos1.Count();
+        for (int fieldID = 0; fieldID < numFields; fieldID++)
+        {
+            FieldInfo fieldInfo1 = fieldInfos1.FieldInfo(fieldID);
+            FieldInfo fieldInfo2 = fieldInfos2.FieldInfo(fieldID);
+            AssertEquals("Different field names.", fieldInfo1.name, fieldInfo2.name);
+        }
+
+        // check norms
+        foreach (FieldInfo fieldInfo in fieldInfos1)
+        {
+            string curField = fieldInfo.name;
+            NumericDocValues norms1 = MultiDocValues.GetNormValues(index1, curField);
+            NumericDocValues norms2 = MultiDocValues.GetNormValues(index2, curField);
+            if (norms1 != null && norms2 != null)
+            {
+                // todo: generalize this (like TestDuelingCodecs assert)
+                while (true)
+                {
+                    int docID = norms1.NextDoc();
+                    AssertEquals(docID, norms2.NextDoc());
+                    if (docID == NO_MORE_DOCS)
+                    {
+                        break;
+                    }
+
+                    AssertEquals("Norm different for doc " + docID + " and field '" + curField + "'.", norms1.LongValue(), norms2.LongValue());
+                }
+            }
+            else
+            {
+                AssertNull(norms1);
+                AssertNull(norms2);
+            }
+        }
+
+        // check deletions
+        Bits liveDocs1 = MultiBits.GetLiveDocs(index1);
+        Bits liveDocs2 = MultiBits.GetLiveDocs(index2);
+        for (int i = 0; i < index1.MaxDoc(); i++)
+        {
+            AssertEquals("Doc " + i + " only deleted in one index.", liveDocs1 == null || !liveDocs1[i], liveDocs2 == null || !liveDocs2[i]);
+        }
+
+        // check stored fields
+        StoredFields storedFields1 = index1.StoredFields();
+        StoredFields storedFields2 = index2.StoredFields();
+        for (int i = 0; i < index1.MaxDoc(); i++)
+        {
+            if (liveDocs1 == null || liveDocs1[i])
+            {
+                Org.Apache.Lucene.Document.Document doc1 = storedFields1.Document(i);
+                Org.Apache.Lucene.Document.Document doc2 = storedFields2.Document(i);
+                IList<IndexableField> field1 = doc1.GetFields();
+                IList<IndexableField> field2 = doc2.GetFields();
+                AssertEquals("Different numbers of fields for doc " + i + ".", field1.Count, field2.Count);
+                IEnumerator<IndexableField> itField1 = field1.GetEnumerator();
+                IEnumerator<IndexableField> itField2 = field2.GetEnumerator();
+                while (itField1.HasNext())
+                {
+                    Org.Apache.Lucene.Document.Field curField1 = (Org.Apache.Lucene.Document.Field)(itField1.Next());
+                    Org.Apache.Lucene.Document.Field curField2 = (Org.Apache.Lucene.Document.Field)(itField2.Next());
+                    AssertEquals("Different fields names for doc " + i + ".", curField1.Name(), curField2.Name());
+                    AssertEquals("Different field values for doc " + i + ".", curField1.StringValue(), curField2.StringValue());
+                }
+            }
+        }
+
+        // check dictionary and posting lists
+        TreeSet<string> fields1 = new TreeSet(FieldInfos.GetIndexedFields(index1));
+        TreeSet<string> fields2 = new TreeSet(FieldInfos.GetIndexedFields(index2));
+        IEnumerator<string> fenum2 = fields2.GetEnumerator();
+        foreach (string field1 in fields1)
+        {
+            AssertEquals("Different fields", field1, fenum2.Next());
+            Terms terms1 = MultiTerms.GetTerms(index1, field1);
+            if (terms1 == null)
+            {
+                AssertNull(MultiTerms.GetTerms(index2, field1));
+                continue;
+            }
+
+            Org.Apache.Lucene.Index.TermsEnum enum1 = terms1.GetEnumerator();
+            Terms terms2 = MultiTerms.GetTerms(index2, field1);
+            AssertNotNull(terms2);
+            Org.Apache.Lucene.Index.TermsEnum enum2 = terms2.GetEnumerator();
+            while (enum1.Next() != null)
+            {
+                AssertEquals("Different terms", enum1.Term(), enum2.Next());
+                PostingsEnum tp1 = enum1.Postings(null, PostingsEnum.ALL);
+                PostingsEnum tp2 = enum2.Postings(null, PostingsEnum.ALL);
+                while (tp1.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
+                {
+                    AssertTrue(tp2.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
+                    AssertEquals("Different doc id in postinglist of term " + enum1.Term() + ".", tp1.DocID(), tp2.DocID());
+                    AssertEquals("Different term frequence in postinglist of term " + enum1.Term() + ".", tp1.Freq(), tp2.Freq());
+                    for (int i = 0; i < tp1.Freq(); i++)
+                    {
+                        AssertEquals("Different positions in postinglist of term " + enum1.Term() + ".", tp1.NextPosition(), tp2.NextPosition());
+                    }
+                }
+            }
+        }
+
+        AssertFalse(fenum2.HasNext());
+    }
+
+    public virtual void TestGetIndexCommit()
+    {
+        Org.Apache.Lucene.Store.Directory d = NewDirectory();
+        // set up writer
+        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(d, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy(10)));
+        for (int i = 0; i < 27; i++)
+            AddDocumentWithFields(writer);
+        writer.Dispose();
+        SegmentInfos sis = SegmentInfos.ReadLatestCommit(d);
+        Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(d);
+        IndexCommit c = r.GetIndexCommit();
+        AssertEquals(sis.GetSegmentsFileName(), c.GetSegmentsFileName());
+        AssertEquals(c, r.GetIndexCommit());
+        // Change the index
+        writer = new Org.Apache.Lucene.Index.IndexWriter(d, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy(10)));
+        for (int i = 0; i < 7; i++)
+            AddDocumentWithFields(writer);
+        writer.Dispose();
+        Org.Apache.Lucene.Index.DirectoryReader r2 = DirectoryReader.OpenIfChanged(r);
+        AssertNotNull(r2);
+        AssertNotEquals(c, r2.GetIndexCommit());
+        AssertNotEquals(1, r2.GetIndexCommit().GetSegmentCount());
+        r2.Dispose();
+        writer = new Org.Apache.Lucene.Index.IndexWriter(d, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND));
+        writer.ForceMerge(1);
+        writer.Dispose();
+        r2 = DirectoryReader.OpenIfChanged(r);
+        AssertNotNull(r2);
+        AssertNull(DirectoryReader.OpenIfChanged(r2));
+        AssertEquals(1, r2.GetIndexCommit().GetSegmentCount());
+        r.Dispose();
+        r2.Dispose();
+        d.Dispose();
+    }
+
+    internal static Org.Apache.Lucene.Document.Document CreateDocument(string id)
+    {
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        FieldType customType = new FieldType(TextField.TYPE_STORED);
+        customType.SetTokenized(false);
+        customType.SetOmitNorms(true);
+        doc.Add(NewField("id", id, customType));
+        return doc;
+    }
+
+    // good exception
+    public virtual void TestNoDir()
+    {
+        System.IO.DirectoryInfo tempDir = CreateTempDir("doesnotexist");
+        Org.Apache.Lucene.Store.Directory dir = NewFSDirectory(tempDir);
+        ExpectThrows(typeof(IndexNotFoundException), (() => DirectoryReader.Open(dir)));
+        dir.Dispose();
+    }
+
+    // LUCENE-1509
+    public virtual void TestNoDupCommitFileNames()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2));
+        writer.AddDocument(CreateDocument("a"));
+        writer.AddDocument(CreateDocument("a"));
+        writer.AddDocument(CreateDocument("a"));
+        writer.Dispose();
+        Collection<IndexCommit> commits = DirectoryReader.ListCommits(dir);
+        foreach (IndexCommit commit in commits)
+        {
+            Collection<string> files = commit.GetFileNames();
+            HashSet<string> seen = new HashSet();
+            foreach (string fileName in files)
+            {
+                AssertFalse("file " + fileName + " was duplicated", seen.Contains(fileName));
+                seen.Add(fileName);
+            }
+        }
+
+        dir.Dispose();
+    }
+
+    // LUCENE-1586: getUniqueTermCount
+    public virtual void TestUniqueTermCount()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        doc.Add(NewTextField("field", "a b c d e f g h i j k l m n o p q r s t u v w x y z", Field.Store.NO));
+        doc.Add(NewTextField("number", "0 1 2 3 4 5 6 7 8 9", Field.Store.NO));
+        writer.AddDocument(doc);
+        writer.AddDocument(doc);
+        writer.Commit();
+        Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir);
+        LeafReader r1 = GetOnlyLeafReader(r);
+        AssertEquals(26, r1.Terms("field").Count);
+        AssertEquals(10, r1.Terms("number").Count);
+        writer.AddDocument(doc);
+        writer.Commit();
+        Org.Apache.Lucene.Index.DirectoryReader r2 = DirectoryReader.OpenIfChanged(r);
+        AssertNotNull(r2);
+        r.Dispose();
+        foreach (LeafReaderContext s in r2.Leaves())
+        {
+            AssertEquals(26, s.Reader().Terms("field").Count);
+            AssertEquals(10, s.Reader().Terms("number").Count);
+        }
+
+        r2.Dispose();
+        writer.Dispose();
+        dir.Dispose();
+    }
+
+    // LUCENE-2046
+    public virtual void TestPrepareCommitIsCurrent()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        writer.Commit();
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        writer.AddDocument(doc);
+        Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir);
+        AssertTrue(r.IsCurrent());
+        writer.AddDocument(doc);
+        writer.PrepareCommit();
+        AssertTrue(r.IsCurrent());
+        Org.Apache.Lucene.Index.DirectoryReader r2 = DirectoryReader.OpenIfChanged(r);
+        AssertNull(r2);
+        writer.Commit();
+        AssertFalse(r.IsCurrent());
+        writer.Dispose();
+        r.Dispose();
+        dir.Dispose();
+    }
+
+    // LUCENE-2753
+    public virtual void TestListCommits()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null).SetIndexDeletionPolicy(new SnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy())));
+        SnapshotDeletionPolicy sdp = (SnapshotDeletionPolicy)(writer.GetConfig().GetIndexDeletionPolicy());
+        writer.AddDocument(new Org.Apache.Lucene.Document.Document());
+        writer.Commit();
+        sdp.Snapshot();
+        writer.AddDocument(new Org.Apache.Lucene.Document.Document());
+        writer.Commit();
+        sdp.Snapshot();
+        writer.AddDocument(new Org.Apache.Lucene.Document.Document());
+        writer.Commit();
+        sdp.Snapshot();
+        writer.Dispose();
+        long currentGen = 0;
+        foreach (IndexCommit ic in DirectoryReader.ListCommits(dir))
+        {
+            AssertTrue("currentGen=" + currentGen + " commitGen=" + ic.GetGeneration(), currentGen < ic.GetGeneration());
+            currentGen = ic.GetGeneration();
+        }
+
+        dir.Dispose();
+    }
+
+    // dict cache
+    public virtual void TestTotalTermFreqCached()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Org.Apache.Lucene.Document.Document d = new Org.Apache.Lucene.Document.Document();
+        d.Add(NewTextField("f", "a a b", Field.Store.NO));
+        writer.AddDocument(d);
+        Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(writer);
+        writer.Dispose();
+        try
+        {
+            // Make sure codec impls totalTermFreq (eg PreFlex doesn't)
+            Assume.AssumeTrue(r.TotalTermFreq(new Term("f", new BytesRef("b"))) != -1);
+            AssertEquals(1, r.TotalTermFreq(new Term("f", new BytesRef("b"))));
+            AssertEquals(2, r.TotalTermFreq(new Term("f", new BytesRef("a"))));
+            AssertEquals(1, r.TotalTermFreq(new Term("f", new BytesRef("b"))));
+        }
+        finally
+        {
+            r.Dispose();
+            dir.Dispose();
+        }
+    }
+
+    public virtual void TestGetSumDocFreq()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Org.Apache.Lucene.Document.Document d = new Org.Apache.Lucene.Document.Document();
+        d.Add(NewTextField("f", "a", Field.Store.NO));
+        writer.AddDocument(d);
+        d = new Org.Apache.Lucene.Document.Document();
+        d.Add(NewTextField("f", "b", Field.Store.NO));
+        writer.AddDocument(d);
+        Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(writer);
+        writer.Dispose();
+        try
+        {
+            // Make sure codec impls getSumDocFreq (eg PreFlex doesn't)
+            Assume.AssumeTrue(r.GetSumDocFreq("f") != -1);
+            AssertEquals(2, r.GetSumDocFreq("f"));
+        }
+        finally
+        {
+            r.Dispose();
+            dir.Dispose();
+        }
+    }
+
+    public virtual void TestGetDocCount()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Org.Apache.Lucene.Document.Document d = new Org.Apache.Lucene.Document.Document();
+        d.Add(NewTextField("f", "a", Field.Store.NO));
+        writer.AddDocument(d);
+        d = new Org.Apache.Lucene.Document.Document();
+        d.Add(NewTextField("f", "a", Field.Store.NO));
+        writer.AddDocument(d);
+        Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(writer);
+        writer.Dispose();
+        try
+        {
+            // Make sure codec impls getSumDocFreq (eg PreFlex doesn't)
+            Assume.AssumeTrue(r.GetDocCount("f") != -1);
+            AssertEquals(2, r.GetDocCount("f"));
+        }
+        finally
+        {
+            r.Dispose();
+            dir.Dispose();
+        }
+    }
+
+    public virtual void TestGetSumTotalTermFreq()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Org.Apache.Lucene.Document.Document d = new Org.Apache.Lucene.Document.Document();
+        d.Add(NewTextField("f", "a b b", Field.Store.NO));
+        writer.AddDocument(d);
+        d = new Org.Apache.Lucene.Document.Document();
+        d.Add(NewTextField("f", "a a b", Field.Store.NO));
+        writer.AddDocument(d);
+        Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(writer);
+        writer.Dispose();
+        try
+        {
+            // Make sure codec impls getSumDocFreq (eg PreFlex doesn't)
+            Assume.AssumeTrue(r.GetSumTotalTermFreq("f") != -1);
+            AssertEquals(6, r.GetSumTotalTermFreq("f"));
+        }
+        finally
+        {
+            r.Dispose();
+            dir.Dispose();
+        }
+    }
+
+    // LUCENE-2474
+    public virtual void TestReaderFinishedListener()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
+        ((LogMergePolicy)(writer.GetConfig().GetMergePolicy())).SetMergeFactor(3);
+        writer.AddDocument(new Org.Apache.Lucene.Document.Document());
+        writer.Commit();
+        writer.AddDocument(new Org.Apache.Lucene.Document.Document());
+        writer.Commit();
+        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
+        int[] closeCount = new int[1];
+        IndexReader.ClosedListener listener = ((key) => closeCount[0]++);
+        reader.GetReaderCacheHelper().AddClosedListener(listener);
+        reader.Dispose();
+        // Close the top reader, it's the only one that should be closed
+        AssertEquals(1, closeCount[0]);
+        writer.Dispose();
+        Org.Apache.Lucene.Index.DirectoryReader reader2 = DirectoryReader.Open(dir);
+        reader2.GetReaderCacheHelper().AddClosedListener(listener);
+        closeCount[0] = 0;
+        reader2.Dispose();
+        AssertEquals(1, closeCount[0]);
+        dir.Dispose();
+    }
+
+    public virtual void TestOOBDocID()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        writer.AddDocument(new Org.Apache.Lucene.Document.Document());
+        Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(writer);
+        writer.Dispose();
+        r.StoredFields().Document(0);
+        ExpectThrows(typeof(ArgumentException), (() => r.StoredFields().Document(1)));
+        r.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestTryIncRef()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        writer.AddDocument(new Org.Apache.Lucene.Document.Document());
+        writer.Commit();
+        Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir);
+        AssertTrue(r.TryIncRef());
+        r.DecRef();
+        r.Dispose();
+        AssertFalse(r.TryIncRef());
+        writer.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestStressTryIncRef()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        writer.AddDocument(new Org.Apache.Lucene.Document.Document());
+        writer.Commit();
+        Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir);
+        int numThreads = AtLeast(2);
+        IncThread[] threads = new IncThread[numThreads];
+        for (int i = 0; i < threads.Length; i++)
+        {
+            threads[i] = new IncThread(r, Random());
+            threads[i].Start();
+        }
+
+        Thread.Sleep(100);
+        AssertTrue(r.TryIncRef());
+        r.DecRef();
+        r.Dispose();
+        foreach (IncThread thread in threads)
+        {
+            thread.Join();
+            AssertNull(thread.failed);
+        }
+
+        AssertFalse(r.TryIncRef());
+        writer.Dispose();
+        dir.Dispose();
+    }
+
+    internal class IncThread : ThreadWrapper
+    {
+        internal readonly IndexReader toInc;
+        internal readonly Random random;
+        internal Exception failed;
+        internal IncThread(IndexReader toInc, Random random)
+        {
+            this.toInc = toInc;
+            this.random = random;
+        }
+
+        public virtual void Run()
+        {
+            try
+            {
+                while (toInc.TryIncRef())
+                {
+                    AssertFalse(toInc.HasDeletions());
+                    toInc.DecRef();
+                }
+
+                AssertFalse(toInc.TryIncRef());
+            }
+            catch (Exception e)
+            {
+                failed = e;
+            }
+        }
+    }
+
+    public virtual void TestLoadCertainFields()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        doc.Add(NewStringField("field1", "foobar", Field.Store.YES));
+        doc.Add(NewStringField("field2", "foobaz", Field.Store.YES));
+        writer.AddDocument(doc);
+        Org.Apache.Lucene.Index.DirectoryReader r = writer.GetReader();
+        writer.Dispose();
+        HashSet<string> fieldsToLoad = new HashSet();
+        AssertEquals(0, r.StoredFields().Document(0, fieldsToLoad).GetFields().Count);
+        fieldsToLoad.Add("field1");
+        Org.Apache.Lucene.Document.Document doc2 = r.StoredFields().Document(0, fieldsToLoad);
+        AssertEquals(1, doc2.GetFields().Count);
+        AssertEquals("foobar", doc2["field1"]);
+        r.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestIndexExistsOnNonExistentDirectory()
+    {
+        System.IO.DirectoryInfo tempDir = CreateTempDir("testIndexExistsOnNonExistentDirectory");
+        Org.Apache.Lucene.Store.Directory dir = NewFSDirectory(tempDir);
+        AssertFalse(DirectoryReader.IndexExists(dir));
+        dir.Dispose();
+    }
+
+    public virtual void TestOpenWithInvalidMinCompatVersion()
+    {
+        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+        {
+            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            doc.Add(NewStringField("field1", "foobar", Field.Store.YES));
+            doc.Add(NewStringField("field2", "foobaz", Field.Store.YES));
+            writer.AddDocument(doc);
+            writer.Commit();
+            IndexCommit commit = DirectoryReader.ListCommits(dir)[0];
+            ExpectThrows(typeof(ArgumentException), (() => DirectoryReader.Open(commit, -1, null)));
+            DirectoryReader.Open(commit, Random().NextInt(Version.LATEST.major + 1), null).Dispose();
+        }
+    }
+}

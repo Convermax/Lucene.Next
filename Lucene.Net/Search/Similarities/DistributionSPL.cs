@@ -1,0 +1,63 @@
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Search.Similarities;
+public class DistributionSPL : Distribution
+{
+    /// <summary>
+    /// Sole constructor: parameter-free
+    /// </summary>
+    public DistributionSPL()
+    {
+    }
+
+    public override double Score(BasicStats stats, double tfn, double lambda)
+    {
+        // tfn/(tfn+1) -> 1 - 1/(tfn+1), guaranteed to be non decreasing when tfn increases
+        double q = 1 - 1 / (tfn + 1);
+        if (q == 1)
+        {
+            q = Math.NextDown(1);
+        }
+
+        double pow = Math.Pow(lambda, q);
+        if (pow == lambda)
+        {
+            // that pow is different from lambda
+            if (lambda < 1)
+            {
+                // x^y > x when x < 1 and y < 1
+                pow = Math.NextUp(lambda);
+            }
+            else
+            {
+                // x^y < x when x > 1 and y < 1
+                pow = Math.NextDown(lambda);
+            }
+        }
+
+        return -Math.Log((pow - lambda) / (1 - lambda));
+    }
+
+    public override string ToString()
+    {
+        return "SPL";
+    }
+}

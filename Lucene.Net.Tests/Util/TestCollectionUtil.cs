@@ -1,0 +1,103 @@
+using Org.Apache.Lucene.Tests.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Util;
+public class TestCollectionUtil : LuceneTestCase
+{
+    private IList<int> CreateRandomList(int maxSize)
+    {
+        Random rnd = Random();
+        int[] a = new int[rnd.NextInt(maxSize) + 1];
+        for (int i = 0; i < a.Length; i++)
+        {
+            a[i] = Integer.ValueOf(rnd.NextInt(a.Length));
+        }
+
+        return Arrays.AsList(a);
+    }
+
+    public virtual void TestIntroSort()
+    {
+        for (int i = 0, c = AtLeast(100); i < c; i++)
+        {
+            IList<int> list1 = CreateRandomList(2000), list2 = new List(list1);
+            CollectionUtil.IntroSort(list1);
+            Collections.Sort(list2);
+            AssertEquals(list2, list1);
+            list1 = CreateRandomList(2000);
+            list2 = new List(list1);
+            CollectionUtil.IntroSort(list1, Collections.ReverseOrder());
+            Collections.Sort(list2, Collections.ReverseOrder());
+            AssertEquals(list2, list1);
+            // working:
+            CollectionUtil.IntroSort(list1);
+            Collections.Sort(list2);
+            AssertEquals(list2, list1);
+        }
+    }
+
+    public virtual void TestTimSort()
+    {
+        for (int i = 0, c = AtLeast(100); i < c; i++)
+        {
+            IList<int> list1 = CreateRandomList(2000), list2 = new List(list1);
+            CollectionUtil.TimSort(list1);
+            Collections.Sort(list2);
+            AssertEquals(list2, list1);
+            list1 = CreateRandomList(2000);
+            list2 = new List(list1);
+            CollectionUtil.TimSort(list1, Collections.ReverseOrder());
+            Collections.Sort(list2, Collections.ReverseOrder());
+            AssertEquals(list2, list1);
+            // working:
+            CollectionUtil.TimSort(list1);
+            Collections.Sort(list2);
+            AssertEquals(list2, list1);
+        }
+    }
+
+    public virtual void TestEmptyListSort()
+    {
+        // LUCENE-2989
+        IList<int> list = Arrays.AsList(new int[0]);
+        CollectionUtil.IntroSort(list);
+        CollectionUtil.TimSort(list);
+        CollectionUtil.IntroSort(list, Collections.ReverseOrder());
+        CollectionUtil.TimSort(list, Collections.ReverseOrder());
+        // check that empty non-random access lists pass sorting without ex (as sorting is not needed)
+        list = new LinkedList();
+        CollectionUtil.IntroSort(list);
+        CollectionUtil.TimSort(list);
+        CollectionUtil.IntroSort(list, Collections.ReverseOrder());
+        CollectionUtil.TimSort(list, Collections.ReverseOrder());
+    }
+
+    public virtual void TestOneElementListSort()
+    {
+        // needed)
+        IList<int> list = new LinkedList();
+        list.Add(1);
+        CollectionUtil.IntroSort(list);
+        CollectionUtil.TimSort(list);
+        CollectionUtil.IntroSort(list, Collections.ReverseOrder());
+        CollectionUtil.TimSort(list, Collections.ReverseOrder());
+    }
+}

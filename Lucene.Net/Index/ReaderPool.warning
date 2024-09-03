@@ -1,0 +1,11 @@
+Local class declaration statement ommited class RamRecordingHolder {
+
+    final ReadersAndUpdates updates;
+
+    final long ramBytesUsed;
+
+    RamRecordingHolder(ReadersAndUpdates updates) {
+        this.updates = updates;
+        this.ramBytesUsed = updates.ramBytesUsed.get();
+    }
+}

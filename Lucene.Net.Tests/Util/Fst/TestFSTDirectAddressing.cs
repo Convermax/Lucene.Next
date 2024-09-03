@@ -1,0 +1,290 @@
+using Org.Apache.Lucene.Util.Fst.FST;
+using Org.Apache.Lucene.Store;
+using Org.Apache.Lucene.Tests.Util;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Util.Fst;
+public class TestFSTDirectAddressing : LuceneTestCase
+{
+    public virtual void TestDenseWithGap()
+    {
+        IList<string> words = Arrays.AsList("ah", "bi", "cj", "dk", "fl", "gm");
+        IList<BytesRef> entries = new List();
+        foreach (string word in words)
+        {
+            entries.Add(new BytesRef(word.GetBytes(StandardCharsets.US_ASCII)));
+        }
+
+        BytesRefFSTEnum<object> fstEnum = new BytesRefFSTEnum(BuildFST(entries));
+        foreach (BytesRef entry in entries)
+        {
+            AssertNotNull(entry.Utf8ToString() + " not found", fstEnum.SeekExact(entry));
+        }
+    }
+
+    public virtual void TestDeDupTails()
+    {
+        IList<BytesRef> entries = new List();
+        for (int i = 0; i < 1000000; i += 4)
+        {
+            byte[] b = new byte[3];
+            int val = i;
+            for (int j = b.Length - 1; j >= 0; --j)
+            {
+                b[j] = (byte)((val & 0xff));
+                val >>= 8;
+            }
+
+            entries.Add(new BytesRef(b));
+        }
+
+        long size = BuildFST(entries).NumBytes();
+        // This test will fail if there is more than 1% size increase with direct addressing.
+        AssertTrue("FST size = " + size + " B", size <= 1648 * 1.01);
+    }
+
+    public virtual void TestWorstCaseForDirectAddressing()
+    {
+        // worst case.
+        double MEMORY_INCREASE_LIMIT_PERCENT = 1;
+        int NUM_WORDS = 1000000;
+        // Generate words with specially crafted bytes.
+        HashSet<BytesRef> wordSet = new HashSet();
+        for (int i = 0; i < NUM_WORDS; ++i)
+        {
+            byte[] b = new byte[5];
+            Random().NextBytes(b);
+            for (int j = 0; j < b.Length; ++j)
+            {
+                // Make this byte a multiple of 4.
+                b[j] &= 0xfc;
+            }
+
+            wordSet.Add(new BytesRef(b));
+        }
+
+        IList<BytesRef> wordList = new List(wordSet);
+        Collections.Sort(wordList);
+        // Disable direct addressing and measure the FST size.
+        FSTCompiler<object> fstCompiler = CreateFSTCompiler(-1F);
+        FST<object> fst = BuildFST(wordList, fstCompiler);
+        long ramBytesUsedNoDirectAddressing = fst.RamBytesUsed();
+        // Enable direct addressing and measure the FST size.
+        fstCompiler = CreateFSTCompiler(FSTCompiler.DIRECT_ADDRESSING_MAX_OVERSIZING_FACTOR);
+        fst = BuildFST(wordList, fstCompiler);
+        long ramBytesUsed = fst.RamBytesUsed();
+        // Compute the size increase in percents.
+        double directAddressingMemoryIncreasePercent = ((double)(ramBytesUsed) / ramBytesUsedNoDirectAddressing - 1) * 100;
+        // Verify the FST size does not exceed the limit.
+        AssertTrue("FST size exceeds limit, size = " + ramBytesUsed + ", increase = " + directAddressingMemoryIncreasePercent + " %" + ", limit = " + MEMORY_INCREASE_LIMIT_PERCENT + " %", directAddressingMemoryIncreasePercent < MEMORY_INCREASE_LIMIT_PERCENT);
+    }
+
+    private static void PrintStats(FSTCompiler<object> fstCompiler, long ramBytesUsed, double directAddressingMemoryIncreasePercent)
+    {
+        Console.WriteLine("directAddressingMaxOversizingFactor = " + fstCompiler.GetDirectAddressingMaxOversizingFactor());
+        Console.WriteLine("ramBytesUsed = " + String.Format(Locale.ENGLISH, "%.2f MB", ramBytesUsed / 1024 / 1024) + String.Format(Locale.ENGLISH, " (%.2f %% increase with direct addressing)", directAddressingMemoryIncreasePercent));
+        Console.WriteLine("num nodes = " + fstCompiler.nodeCount);
+        long fixedLengthArcNodeCount = fstCompiler.directAddressingNodeCount + fstCompiler.binarySearchNodeCount + fstCompiler.continuousNodeCount;
+        Console.WriteLine("num fixed-length-arc nodes = " + fixedLengthArcNodeCount + String.Format(Locale.ENGLISH, " (%.2f %% of all nodes)", ((double)(fixedLengthArcNodeCount) / fstCompiler.nodeCount * 100)));
+        Console.WriteLine("num binary-search nodes = " + (fstCompiler.binarySearchNodeCount) + String.Format(Locale.ENGLISH, " (%.2f %% of fixed-length-arc nodes)", ((double)((fstCompiler.binarySearchNodeCount)) / fixedLengthArcNodeCount * 100)));
+        Console.WriteLine("num direct-addressing nodes = " + (fstCompiler.directAddressingNodeCount) + String.Format(Locale.ENGLISH, " (%.2f %% of fixed-length-arc nodes)", ((double)((fstCompiler.directAddressingNodeCount)) / fixedLengthArcNodeCount * 100)));
+        Console.WriteLine("num continuous-arcs nodes = " + (fstCompiler.continuousNodeCount) + String.Format(Locale.ENGLISH, " (%.2f %% of fixed-length-arc nodes)", ((double)((fstCompiler.continuousNodeCount)) / fixedLengthArcNodeCount * 100)));
+    }
+
+    private static FSTCompiler<object> CreateFSTCompiler(float directAddressingMaxOversizingFactor)
+    {
+        return new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, NoOutputs.GetSingleton()).DirectAddressingMaxOversizingFactor(directAddressingMaxOversizingFactor).Build();
+    }
+
+    private FST<object> BuildFST(IList<BytesRef> entries)
+    {
+        return BuildFST(entries, CreateFSTCompiler(FSTCompiler.DIRECT_ADDRESSING_MAX_OVERSIZING_FACTOR));
+    }
+
+    private static FST<object> BuildFST(IList<BytesRef> entries, FSTCompiler<object> fstCompiler)
+    {
+        BytesRef last = null;
+        foreach (BytesRef entry in entries)
+        {
+            if (entry.Equals(last) == false)
+            {
+                fstCompiler.Add(Util.ToIntsRef(entry, new IntsRefBuilder()), NoOutputs.GetSingleton().GetNoOutput());
+            }
+
+            last = entry;
+        }
+
+        return FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+    }
+
+    public static void Main(params string[] args)
+    {
+        if (args.Length < 2)
+        {
+            throw new ArgumentException("Missing argument");
+        }
+
+        switch (args[0])
+        {
+            case "-countFSTArcs":
+                CountFSTArcs(args[1]);
+                break;
+            case "-measureFSTOversizing":
+                MeasureFSTOversizing(args[1]);
+                break;
+            case "-recompileAndWalk":
+                RecompileAndWalk(args[1]);
+                break;
+            default:
+                throw new ArgumentException("Invalid argument " + args[0]);
+                break;
+        }
+    }
+
+    private static void CountFSTArcs(string fstFilePath)
+    {
+        byte[] buf = Files.ReadAllBytes(Paths[fstFilePath]);
+        Org.Apache.Lucene.Store.DataInput @in = new ByteArrayDataInput(buf);
+        FST<BytesRef> fst = new FST(ReadMetadata(@in, ByteSequenceOutputs.GetSingleton()), @in);
+        BytesRefFSTEnum<BytesRef> fstEnum = new BytesRefFSTEnum(fst);
+        int binarySearchArcCount = 0, directAddressingArcCount = 0, listArcCount = 0, continuousArcCount = 0;
+        while (fstEnum.Next() != null)
+        {
+            if (fstEnum.arcs[fstEnum.upto].BytesPerArc() == 0)
+            {
+                listArcCount++;
+            }
+            else if (fstEnum.arcs[fstEnum.upto].NodeFlags() == FST.ARCS_FOR_DIRECT_ADDRESSING)
+            {
+                directAddressingArcCount++;
+            }
+            else if (fstEnum.arcs[fstEnum.upto].NodeFlags() == FST.ARCS_FOR_CONTINUOUS)
+            {
+                continuousArcCount++;
+            }
+            else
+            {
+                binarySearchArcCount++;
+            }
+        }
+
+        Console.WriteLine("continuous arcs = " + continuousArcCount + ", direct addressing arcs = " + directAddressingArcCount + ", binary search arcs = " + binarySearchArcCount + " list arcs = " + listArcCount);
+    }
+
+    private static void MeasureFSTOversizing(string wordsFilePath)
+    {
+        int MAX_NUM_WORDS = 1000000;
+        // Read real english words.
+        IList<BytesRef> wordList = new List();
+        using (System.IO.StreamReader reader = Files.NewBufferedReader(Paths[wordsFilePath]))
+        {
+            while (wordList.Count < MAX_NUM_WORDS)
+            {
+                string word = reader.ReadLine();
+                if (word == null)
+                {
+                    break;
+                }
+
+                wordList.Add(new BytesRef(word));
+            }
+        }
+
+        Collections.Sort(wordList);
+        // Disable direct addressing and measure the FST size.
+        FSTCompiler<object> fstCompiler = CreateFSTCompiler(-1F);
+        FST<object> fst = BuildFST(wordList, fstCompiler);
+        long ramBytesUsedNoDirectAddressing = fst.RamBytesUsed();
+        // Enable direct addressing and measure the FST size.
+        fstCompiler = CreateFSTCompiler(FSTCompiler.DIRECT_ADDRESSING_MAX_OVERSIZING_FACTOR);
+        fst = BuildFST(wordList, fstCompiler);
+        long ramBytesUsed = fst.RamBytesUsed();
+        // Compute the size increase in percents.
+        double directAddressingMemoryIncreasePercent = ((double)(ramBytesUsed) / ramBytesUsedNoDirectAddressing - 1) * 100;
+        PrintStats(fstCompiler, ramBytesUsed, directAddressingMemoryIncreasePercent);
+    }
+
+    private static void RecompileAndWalk(string fstFilePath)
+    {
+        using (InputStreamDataInput @in = new InputStreamDataInput(NewInputStream(Paths[fstFilePath])))
+        {
+            Console.WriteLine("Reading FST");
+            long startTimeMs = System.NanoTime();
+            FST<CharsRef> originalFst = new FST(ReadMetadata(@in, CharSequenceOutputs.GetSingleton()), @in);
+            long endTimeMs = System.NanoTime();
+            Console.WriteLine("time = " + TimeUnit.NANOSECONDS.ToMillis(endTimeMs - startTimeMs) + " ms");
+            foreach (float oversizingFactor in List.Of(0F, 0F, 0F, 1F, 1F, 1F))
+            {
+                Console.WriteLine("\nFST construction (oversizingFactor=" + oversizingFactor + ")");
+                startTimeMs = System.NanoTime();
+                FST<CharsRef> fst = Recompile(originalFst, oversizingFactor);
+                endTimeMs = System.NanoTime();
+                Console.WriteLine("time = " + TimeUnit.NANOSECONDS.ToMillis(endTimeMs - startTimeMs) + " ms");
+                Console.WriteLine("FST RAM = " + fst.RamBytesUsed() + " B");
+                Console.WriteLine("FST enum");
+                startTimeMs = System.NanoTime();
+                Walk(fst);
+                endTimeMs = System.NanoTime();
+                Console.WriteLine("time = " + TimeUnit.NANOSECONDS.ToMillis(endTimeMs - startTimeMs) + " ms");
+            }
+        }
+    }
+
+    private static System.IO.Stream NewInputStream(System.IO.DirectoryInfo path)
+    {
+        System.IO.Stream @in = Files.NewInputStream(path);
+        string fileName = path.GetFileName().ToString();
+        if (fileName.EndsWith("gz") || fileName.EndsWith("zip"))
+        {
+            @in = new GZIPInputStream(@in);
+        }
+
+        return @in;
+    }
+
+    private static FST<CharsRef> Recompile(FST<CharsRef> fst, float oversizingFactor)
+    {
+        FSTCompiler<CharsRef> fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE4, CharSequenceOutputs.GetSingleton()).DirectAddressingMaxOversizingFactor(oversizingFactor).Build();
+        IntsRefFSTEnum<CharsRef> fstEnum = new IntsRefFSTEnum(fst);
+        IntsRefFSTEnum.InputOutput<CharsRef> inputOutput;
+        while ((inputOutput = fstEnum.Next()) != null)
+        {
+            fstCompiler.Add(inputOutput.input, CharsRef.DeepCopyOf(inputOutput.output));
+        }
+
+        return FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+    }
+
+    private static int Walk(FST<CharsRef> read)
+    {
+        IntsRefFSTEnum<CharsRef> fstEnum = new IntsRefFSTEnum(read);
+        IntsRefFSTEnum.InputOutput<CharsRef> inputOutput;
+        int terms = 0;
+        while ((inputOutput = fstEnum.Next()) != null)
+        {
+            terms += inputOutput.input.length;
+            terms += inputOutput.output.length;
+        }
+
+        return terms;
+    }
+}

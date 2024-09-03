@@ -1,0 +1,350 @@
+using Org.Apache.Lucene.Codecs;
+using Org.Apache.Lucene.Search;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Index;
+public abstract class CodecReader : LeafReader
+{
+    /// <summary>
+    /// Sole constructor. (For invocation by subclass constructors, typically implicit.)
+    /// </summary>
+    protected CodecReader()
+    {
+    }
+
+    /// <summary>
+    /// Expert: retrieve underlying StoredFieldsReader
+    /// </summary>
+    /// <remarks>@lucene.internal</remarks>
+    public abstract StoredFieldsReader GetFieldsReader();
+    /// <summary>
+    /// Expert: retrieve underlying TermVectorsReader
+    /// </summary>
+    /// <remarks>@lucene.internal</remarks>
+    public abstract TermVectorsReader GetTermVectorsReader();
+    /// <summary>
+    /// Expert: retrieve underlying NormsProducer
+    /// </summary>
+    /// <remarks>@lucene.internal</remarks>
+    public abstract NormsProducer GetNormsReader();
+    /// <summary>
+    /// Expert: retrieve underlying DocValuesProducer
+    /// </summary>
+    /// <remarks>@lucene.internal</remarks>
+    public abstract DocValuesProducer GetDocValuesReader();
+    /// <summary>
+    /// Expert: retrieve underlying FieldsProducer
+    /// </summary>
+    /// <remarks>@lucene.internal</remarks>
+    public abstract FieldsProducer GetPostingsReader();
+    /// <summary>
+    /// Expert: retrieve underlying PointsReader
+    /// </summary>
+    /// <remarks>@lucene.internal</remarks>
+    public abstract PointsReader GetPointsReader();
+    /// <summary>
+    /// Expert: retrieve underlying VectorReader
+    /// </summary>
+    /// <remarks>@lucene.internal</remarks>
+    public abstract KnnVectorsReader GetVectorReader();
+    public override StoredFields StoredFields()
+    {
+        StoredFields reader = GetFieldsReader();
+        return new AnonymousStoredFields(this, reader);
+    }
+
+    private sealed class AnonymousStoredFields : StoredFields
+    {
+        public override void Prefetch(int docID)
+        {
+            // Don't trust the codec to do proper checks
+            Objects.CheckIndex(docID, this.pclass.MaxDoc());
+            reader.Prefetch(docID);
+        }
+
+        public override void Document(int docID, StoredFieldVisitor visitor)
+        {
+            // Don't trust the codec to do proper checks
+            Objects.CheckIndex(docID, this.pclass.MaxDoc());
+            reader.Document(docID, visitor);
+        }
+
+        private readonly CodecReader pclass;
+        private readonly StoredFields reader;
+        public AnonymousStoredFields(CodecReader pclass, StoredFields reader)
+        {
+            this.pclass = pclass;
+            this.reader = reader;
+        }
+    }
+
+    public override TermVectors TermVectors()
+    {
+        TermVectorsReader reader = GetTermVectorsReader();
+        if (reader == null)
+        {
+            return TermVectors.EMPTY;
+        }
+        else
+        {
+            return reader;
+        }
+    }
+
+    public override Terms Terms(string field)
+    {
+        EnsureOpen();
+        FieldInfo fi = GetFieldInfos().FieldInfo(field);
+        if (fi == null || fi.GetIndexOptions() == IndexOptions.NONE)
+        {
+            // Field does not exist or does not index postings
+            return null;
+        }
+
+        return GetPostingsReader().Terms(field);
+    }
+
+    // DovDocValuesType.
+    private FieldInfo GetDVField(string field, DocValuesType type)
+    {
+        FieldInfo fi = GetFieldInfos().FieldInfo(field);
+        if (fi == null)
+        {
+            // Field does not exist
+            return null;
+        }
+
+        if (fi.GetDocValuesType() == DocValuesType.NONE)
+        {
+            // Field was not indexed with doc values
+            return null;
+        }
+
+        if (fi.GetDocValuesType() != type)
+        {
+            // Field DocValues are different than requested type
+            return null;
+        }
+
+        return fi;
+    }
+
+    public override NumericDocValues GetNumericDocValues(string field)
+    {
+        EnsureOpen();
+        FieldInfo fi = GetDVField(field, DocValuesType.NUMERIC);
+        if (fi == null)
+        {
+            return null;
+        }
+
+        return GetDocValuesReader().GetNumeric(fi);
+    }
+
+    public override BinaryDocValues GetBinaryDocValues(string field)
+    {
+        EnsureOpen();
+        FieldInfo fi = GetDVField(field, DocValuesType.BINARY);
+        if (fi == null)
+        {
+            return null;
+        }
+
+        return GetDocValuesReader().GetBinary(fi);
+    }
+
+    public override SortedDocValues GetSortedDocValues(string field)
+    {
+        EnsureOpen();
+        FieldInfo fi = GetDVField(field, DocValuesType.SORTED);
+        if (fi == null)
+        {
+            return null;
+        }
+
+        return GetDocValuesReader().GetSorted(fi);
+    }
+
+    public override SortedNumericDocValues GetSortedNumericDocValues(string field)
+    {
+        EnsureOpen();
+        FieldInfo fi = GetDVField(field, DocValuesType.SORTED_NUMERIC);
+        if (fi == null)
+        {
+            return null;
+        }
+
+        return GetDocValuesReader().GetSortedNumeric(fi);
+    }
+
+    public override SortedSetDocValues GetSortedSetDocValues(string field)
+    {
+        EnsureOpen();
+        FieldInfo fi = GetDVField(field, DocValuesType.SORTED_SET);
+        if (fi == null)
+        {
+            return null;
+        }
+
+        return GetDocValuesReader().GetSortedSet(fi);
+    }
+
+    public override DocValuesSkipper GetDocValuesSkipper(string field)
+    {
+        EnsureOpen();
+        FieldInfo fi = GetFieldInfos().FieldInfo(field);
+        if (fi == null || fi.HasDocValuesSkipIndex() == false)
+        {
+            return null;
+        }
+
+        return GetDocValuesReader().GetSkipper(fi);
+    }
+
+    public override NumericDocValues GetNormValues(string field)
+    {
+        EnsureOpen();
+        FieldInfo fi = GetFieldInfos().FieldInfo(field);
+        if (fi == null || fi.HasNorms() == false)
+        {
+            // Field does not exist or does not index norms
+            return null;
+        }
+
+        return GetNormsReader().GetNorms(fi);
+    }
+
+    public override PointValues GetPointValues(string field)
+    {
+        EnsureOpen();
+        FieldInfo fi = GetFieldInfos().FieldInfo(field);
+        if (fi == null || fi.GetPointDimensionCount() == 0)
+        {
+            // Field does not exist or does not index points
+            return null;
+        }
+
+        return GetPointsReader().GetValues(field);
+    }
+
+    public override FloatVectorValues GetFloatVectorValues(string field)
+    {
+        EnsureOpen();
+        FieldInfo fi = GetFieldInfos().FieldInfo(field);
+        if (fi == null || fi.GetVectorDimension() == 0 || fi.GetVectorEncoding() != VectorEncoding.FLOAT32)
+        {
+            // Field does not exist or does not index vectors
+            return null;
+        }
+
+        return GetVectorReader().GetFloatVectorValues(field);
+    }
+
+    public override ByteVectorValues GetByteVectorValues(string field)
+    {
+        EnsureOpen();
+        FieldInfo fi = GetFieldInfos().FieldInfo(field);
+        if (fi == null || fi.GetVectorDimension() == 0 || fi.GetVectorEncoding() != VectorEncoding.BYTE)
+        {
+            // Field does not exist or does not index vectors
+            return null;
+        }
+
+        return GetVectorReader().GetByteVectorValues(field);
+    }
+
+    public override void SearchNearestVectors(string field, float[] target, KnnCollector knnCollector, Bits acceptDocs)
+    {
+        EnsureOpen();
+        FieldInfo fi = GetFieldInfos().FieldInfo(field);
+        if (fi == null || fi.GetVectorDimension() == 0 || fi.GetVectorEncoding() != VectorEncoding.FLOAT32)
+        {
+            // Field does not exist or does not index vectors
+            return;
+        }
+
+        GetVectorReader().Search(field, target, knnCollector, acceptDocs);
+    }
+
+    public override void SearchNearestVectors(string field, byte[] target, KnnCollector knnCollector, Bits acceptDocs)
+    {
+        EnsureOpen();
+        FieldInfo fi = GetFieldInfos().FieldInfo(field);
+        if (fi == null || fi.GetVectorDimension() == 0 || fi.GetVectorEncoding() != VectorEncoding.BYTE)
+        {
+            // Field does not exist or does not index vectors
+            return;
+        }
+
+        GetVectorReader().Search(field, target, knnCollector, acceptDocs);
+    }
+
+    protected override void DoClose()
+    {
+    }
+
+    public override void CheckIntegrity()
+    {
+        EnsureOpen();
+        // terms/postings
+        if (GetPostingsReader() != null)
+        {
+            GetPostingsReader().CheckIntegrity();
+        }
+
+        // norms
+        if (GetNormsReader() != null)
+        {
+            GetNormsReader().CheckIntegrity();
+        }
+
+        // docvalues
+        if (GetDocValuesReader() != null)
+        {
+            GetDocValuesReader().CheckIntegrity();
+        }
+
+        // stored fields
+        if (GetFieldsReader() != null)
+        {
+            GetFieldsReader().CheckIntegrity();
+        }
+
+        // term vectors
+        if (GetTermVectorsReader() != null)
+        {
+            GetTermVectorsReader().CheckIntegrity();
+        }
+
+        // points
+        if (GetPointsReader() != null)
+        {
+            GetPointsReader().CheckIntegrity();
+        }
+
+        // vectors
+        if (GetVectorReader() != null)
+        {
+            GetVectorReader().CheckIntegrity();
+        }
+    }
+}

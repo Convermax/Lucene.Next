@@ -1,0 +1,154 @@
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Search;
+public sealed class ConstantScoreScorer : Scorer
+{
+    private class DocIdSetIteratorWrapper : DocIdSetIterator
+    {
+        internal int doc = -1;
+        internal DocIdSetIterator @delegate;
+        internal DocIdSetIteratorWrapper(DocIdSetIterator @delegate)
+        {
+            this.@delegate = @delegate;
+        }
+
+        public override int DocID()
+        {
+            return doc;
+        }
+
+        public override int NextDoc()
+        {
+            return doc = @delegate.NextDoc();
+        }
+
+        public override int Advance(int target)
+        {
+            return doc = @delegate.Advance(target);
+        }
+
+        public override long Cost()
+        {
+            return @delegate.Cost();
+        }
+    }
+
+    private readonly float score;
+    private readonly ScoreMode scoreMode;
+    private readonly DocIdSetIterator approximation;
+    private readonly TwoPhaseIterator twoPhaseIterator;
+    private readonly DocIdSetIterator disi;
+    /// <summary>
+    /// Constructor based on a {@link DocIdSetIterator} which will be used to drive iteration. Two
+    /// phase iteration will not be supported.
+    /// </summary>
+    /// <param name = "score">the score to return on each document</param>
+    /// <param name = "scoreMode">the score mode</param>
+    /// <param name = "disi">the iterator that defines matching documents</param>
+    public ConstantScoreScorer(float score, ScoreMode scoreMode, DocIdSetIterator disi)
+    {
+        this.score = score;
+        this.scoreMode = scoreMode;
+        // ScorerSupplier#setTopLevelScoringClause
+        this.approximation = scoreMode == ScoreMode.TOP_SCORES ? new DocIdSetIteratorWrapper(disi) : disi;
+        this.twoPhaseIterator = null;
+        this.disi = this.approximation;
+    }
+
+    /// <summary>
+    /// Constructor based on a {@link TwoPhaseIterator}. In that case the {@link Scorer} will support
+    /// two-phase iteration.
+    /// </summary>
+    /// <param name = "score">the score to return on each document</param>
+    /// <param name = "scoreMode">the score mode</param>
+    /// <param name = "twoPhaseIterator">the iterator that defines matching documents</param>
+    public ConstantScoreScorer(float score, ScoreMode scoreMode, TwoPhaseIterator twoPhaseIterator)
+    {
+        this.score = score;
+        this.scoreMode = scoreMode;
+        if (scoreMode == ScoreMode.TOP_SCORES)
+        {
+            // ScorerSupplier#setTopLevelScoringClause
+            this.approximation = new DocIdSetIteratorWrapper(twoPhaseIterator.Approximation());
+            this.twoPhaseIterator = new AnonymousTwoPhaseIterator(this.approximation, this);
+        }
+        else
+        {
+            this.approximation = twoPhaseIterator.Approximation();
+            this.twoPhaseIterator = twoPhaseIterator;
+        }
+
+        this.disi = TwoPhaseIterator.AsDocIdSetIterator(this.twoPhaseIterator);
+    }
+
+    private sealed class AnonymousTwoPhaseIterator : TwoPhaseIterator
+    {
+        public override bool Matches()
+        {
+            return this.pclass.twoPhaseIterator.Matches();
+        }
+
+        public override float MatchCost()
+        {
+            return this.pclass.twoPhaseIterator.MatchCost();
+        }
+
+        private readonly Org.Apache.Lucene.Search.DocIdSetIterator approximation;
+        private readonly ConstantScoreScorer pclass;
+        public AnonymousTwoPhaseIterator(Org.Apache.Lucene.Search.DocIdSetIterator approximation, ConstantScoreScorer pclass) : base(approximation)
+        {
+            this.pclass = pclass;
+        }
+    }
+
+    public override float GetMaxScore(int upTo)
+    {
+        return score;
+    }
+
+    public override void SetMinCompetitiveScore(float minScore)
+    {
+        if (scoreMode == ScoreMode.TOP_SCORES && minScore > score)
+        {
+            ((DocIdSetIteratorWrapper)(approximation)).@delegate = DocIdSetIterator.Empty();
+        }
+    }
+
+    public override DocIdSetIterator GetEnumerator()
+    {
+        return disi;
+    }
+
+    public override TwoPhaseIterator TwoPhaseIterator()
+    {
+        return twoPhaseIterator;
+    }
+
+    public override int DocID()
+    {
+        return disi.DocID();
+    }
+
+    public override float Score()
+    {
+        return score;
+    }
+}

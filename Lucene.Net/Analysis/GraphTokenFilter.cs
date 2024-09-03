@@ -1,0 +1,303 @@
+using Org.Apache.Lucene.Analysis.Tokenattributes;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Analysis;
+public abstract class GraphTokenFilter : TokenFilter
+{
+    private readonly Deque<Token> tokenPool = new ArrayDeque();
+    private readonly IList<Token> currentGraph = new List();
+    /// <summary>
+    /// The maximum permitted number of routes through a graph
+    /// </summary>
+    public static readonly int MAX_GRAPH_STACK_SIZE = 1000;
+    /// <summary>
+    /// The maximum permitted read-ahead in the token stream
+    /// </summary>
+    public static readonly int MAX_TOKEN_CACHE_SIZE = 100;
+    private Token baseToken;
+    private int graphDepth;
+    private int graphPos;
+    private int trailingPositions = -1;
+    private int finalOffsets = -1;
+    private int stackSize;
+    private int cacheSize;
+    private readonly PositionIncrementAttribute posIncAtt;
+    private readonly OffsetAttribute offsetAtt;
+    /// <summary>
+    /// Create a new GraphTokenFilter
+    /// </summary>
+    public GraphTokenFilter(TokenStream input) : base(input)
+    {
+        this.posIncAtt = input.AddAttribute(typeof(PositionIncrementAttribute));
+        this.offsetAtt = input.AddAttribute(typeof(OffsetAttribute));
+    }
+
+    /// <summary>
+    /// Move the root of the graph to the next token in the wrapped TokenStream
+    /// </summary>
+    /// <returns>{@code false} if the underlying stream is exhausted</returns>
+    protected bool IncrementBaseToken()
+    {
+        stackSize = 0;
+        graphDepth = 0;
+        graphPos = 0;
+        Token oldBase = baseToken;
+        baseToken = NextTokenInStream(baseToken);
+        if (baseToken == null)
+        {
+            return false;
+        }
+
+        currentGraph.Clear();
+        currentGraph.Add(baseToken);
+        baseToken.attSource.CopyTo(this);
+        RecycleToken(oldBase);
+        return true;
+    }
+
+    /// <summary>
+    /// Move to the next token in the current route through the graph
+    /// </summary>
+    /// <returns>{@code false} if there are not more tokens in the current graph</returns>
+    protected bool IncrementGraphToken()
+    {
+        if (graphPos < graphDepth)
+        {
+            graphPos++;
+            currentGraph[graphPos].attSource.CopyTo(this);
+            return true;
+        }
+
+        Token token = NextTokenInGraph(currentGraph[graphDepth]);
+        if (token == null)
+        {
+            return false;
+        }
+
+        graphDepth++;
+        graphPos++;
+        currentGraph.Add(graphDepth, token);
+        token.attSource.CopyTo(this);
+        return true;
+    }
+
+    /// <summary>
+    /// Reset to the root token again, and move down the next route through the graph
+    /// </summary>
+    /// <returns>false if there are no more routes through the graph</returns>
+    protected bool IncrementGraph()
+    {
+        if (baseToken == null)
+        {
+            return false;
+        }
+
+        graphPos = 0;
+        for (int i = graphDepth; i >= 1; i--)
+        {
+            if (LastInStack(currentGraph[i]) == false)
+            {
+                currentGraph[i] = NextTokenInStream(currentGraph[i]);
+                for (int j = i + 1; j < graphDepth; j++)
+                {
+                    currentGraph[j] = NextTokenInGraph(currentGraph[j]);
+                }
+
+                if (stackSize++ > MAX_GRAPH_STACK_SIZE)
+                {
+                    throw new InvalidOperationException("Too many graph paths (> " + MAX_GRAPH_STACK_SIZE + ")");
+                }
+
+                currentGraph[0].attSource.CopyTo(this);
+                graphDepth = i;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Return the number of trailing positions at the end of the graph
+    /// 
+    /// <p>NB this should only be called after {@link #incrementGraphToken()} has returned {@code
+    /// false}
+    /// </summary>
+    public virtual int GetTrailingPositions()
+    {
+        return trailingPositions;
+    }
+
+    public override void End()
+    {
+        if (trailingPositions == -1)
+        {
+            input.End();
+            trailingPositions = posIncAtt.GetPositionIncrement();
+            finalOffsets = offsetAtt.EndOffset();
+        }
+        else
+        {
+            EndAttributes();
+            this.posIncAtt.SetPositionIncrement(trailingPositions);
+            this.offsetAtt.SetOffset(finalOffsets, finalOffsets);
+        }
+    }
+
+    public override void Reset()
+    {
+        input.Reset();
+        // token objects from a previous run
+        tokenPool.Clear();
+        cacheSize = 0;
+        graphDepth = 0;
+        trailingPositions = -1;
+        finalOffsets = -1;
+        baseToken = null;
+    }
+
+    internal virtual int CachedTokenCount()
+    {
+        return cacheSize;
+    }
+
+    private Token NewToken()
+    {
+        if (tokenPool.Count() == 0)
+        {
+            cacheSize++;
+            if (cacheSize > MAX_TOKEN_CACHE_SIZE)
+            {
+                throw new InvalidOperationException("Too many cached tokens (> " + MAX_TOKEN_CACHE_SIZE + ")");
+            }
+
+            return new Token(this.CloneAttributes());
+        }
+
+        Token token = tokenPool.RemoveFirst();
+        token.Reset(input);
+        return token;
+    }
+
+    private void RecycleToken(Token token)
+    {
+        if (token == null)
+            return;
+        token.nextToken = null;
+        tokenPool.Add(token);
+    }
+
+    private Token NextTokenInGraph(Token token)
+    {
+        int remaining = token.Length();
+        do
+        {
+            token = NextTokenInStream(token);
+            if (token == null)
+            {
+                return null;
+            }
+
+            remaining -= token.PosInc();
+        }
+        while (remaining > 0);
+        return token;
+    }
+
+    // check if the next token in the tokenstream is at the same position as this one
+    private bool LastInStack(Token token)
+    {
+        Token next = NextTokenInStream(token);
+        return next == null || next.PosInc() != 0;
+    }
+
+    private Token NextTokenInStream(Token token)
+    {
+        if (token != null && token.nextToken != null)
+        {
+            return token.nextToken;
+        }
+
+        if (this.trailingPositions != -1)
+        {
+            // already hit the end
+            return null;
+        }
+
+        if (input.IncrementToken() == false)
+        {
+            input.End();
+            trailingPositions = posIncAtt.GetPositionIncrement();
+            finalOffsets = offsetAtt.EndOffset();
+            return null;
+        }
+
+        if (token == null)
+        {
+            return NewToken();
+        }
+
+        token.nextToken = NewToken();
+        return token.nextToken;
+    }
+
+    private class Token
+    {
+        internal readonly AttributeSource attSource;
+        internal readonly PositionIncrementAttribute posIncAtt;
+        internal readonly PositionLengthAttribute lengthAtt;
+        internal Token nextToken;
+        internal Token(AttributeSource attSource)
+        {
+            this.attSource = attSource;
+            this.posIncAtt = attSource.AddAttribute(typeof(PositionIncrementAttribute));
+            bool hasLengthAtt = attSource.HasAttribute(typeof(PositionLengthAttribute));
+            this.lengthAtt = hasLengthAtt ? attSource.AddAttribute(typeof(PositionLengthAttribute)) : null;
+        }
+
+        internal virtual int PosInc()
+        {
+            return this.posIncAtt.GetPositionIncrement();
+        }
+
+        internal virtual int Length()
+        {
+            if (this.lengthAtt == null)
+            {
+                return 1;
+            }
+
+            return this.lengthAtt.GetPositionLength();
+        }
+
+        internal virtual void Reset(AttributeSource attSource)
+        {
+            attSource.CopyTo(this.attSource);
+            this.nextToken = null;
+        }
+
+        public override string ToString()
+        {
+            return attSource.ToString();
+        }
+    }
+}

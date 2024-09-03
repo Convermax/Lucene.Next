@@ -1,0 +1,333 @@
+using Org.Apache.Lucene.Store;
+using Org.Apache.Lucene.Tests.Util;
+using static Org.Apache.Lucene.Tests.Util.LuceneTestCase;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Util.Fst;
+public class Test2BFSTOffHeap : LuceneTestCase
+{
+    private static long LIMIT = 3 * 1024 * 1024 * 1024;
+    public virtual void Test()
+    {
+        int[] ints = new int[7];
+        IntsRef input = new IntsRef(ints, 0, ints.Length);
+        long seed = Random().NextLong();
+        Org.Apache.Lucene.Store.Directory dir = new MMapDirectory(CreateTempDir("2BFSTOffHeap"));
+        // Build FST w/ NoOutputs and stop when nodeCount > 2.2B
+        {
+            Console.WriteLine("\nTEST: ~2.2B nodes; output=NO_OUTPUTS");
+            Outputs<object> outputs = NoOutputs.GetSingleton();
+            object NO_OUTPUT = outputs.GetNoOutput();
+            Org.Apache.Lucene.Store.IndexOutput indexOutput = dir.CreateOutput("fst", IOContext.DEFAULT);
+            FSTCompiler<object> fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, outputs).DataOutput(indexOutput).Build();
+            int count = 0;
+            Random r = new Random(seed);
+            int[] ints2 = new int[200];
+            IntsRef input2 = new IntsRef(ints2, 0, ints2.Length);
+            long startTime = System.NanoTime();
+            while (true)
+            {
+                // System.out.println("add: " + input + " -> " + output);
+                for (int i = 10; i < ints2.Length; i++)
+                {
+                    ints2[i] = r.NextInt(256);
+                }
+
+                fstCompiler.Add(input2, NO_OUTPUT);
+                count++;
+                if (count % 100000 == 0)
+                {
+                    Console.WriteLine(count + ": " + fstCompiler.FstRamBytesUsed() + " RAM bytes used; " + fstCompiler.FstSizeInBytes() + " FST bytes; " + fstCompiler.GetNodeCount() + " nodes; took " + (long)(((System.NanoTime() - startTime) / 1000000000)) + " seconds");
+                }
+
+                if (fstCompiler.GetNodeCount() > int.MaxValue + 100 * 1024 * 1024)
+                {
+                    break;
+                }
+
+                NextInput(r, ints2);
+            }
+
+            FST.FSTMetadata<object> fstMetadata = fstCompiler.Compile();
+            indexOutput.Dispose();
+            try
+            {
+                using (IndexInput indexInput = dir.OpenInput("fst", IOContext.DEFAULT))
+                {
+                    FST<object> fst = FST.FromFSTReader(fstMetadata, new OffHeapFSTStore(indexInput, indexInput.GetFilePointer(), fstMetadata));
+                    for (int verify = 0; verify < 2; verify++)
+                    {
+                        Console.WriteLine("\nTEST: now verify [fst size=" + fst.NumBytes() + "; nodeCount=" + fstCompiler.GetNodeCount() + "; arcCount=" + fstCompiler.GetArcCount() + "]");
+                        Arrays.Fill(ints2, 0);
+                        r = new Random(seed);
+                        startTime = System.NanoTime();
+                        for (int i = 0; i < count; i++)
+                        {
+                            if (i % 1000000 == 0)
+                            {
+                                Console.WriteLine(i + "...: took " + (long)(((System.NanoTime() - startTime) / 1000000000)) + " seconds");
+                            }
+
+                            for (int j = 10; j < ints2.Length; j++)
+                            {
+                                ints2[j] = r.NextInt(256);
+                            }
+
+                            AssertEquals(NO_OUTPUT, Util.Get(fst, input2));
+                            NextInput(r, ints2);
+                        }
+
+                        Console.WriteLine("\nTEST: enum all input/outputs");
+                        IntsRefFSTEnum<object> fstEnum = new IntsRefFSTEnum(fst);
+                        Arrays.Fill(ints2, 0);
+                        r = new Random(seed);
+                        int upto = 0;
+                        while (true)
+                        {
+                            IntsRefFSTEnum.InputOutput<object> pair = fstEnum.Next();
+                            if (pair == null)
+                            {
+                                break;
+                            }
+
+                            for (int j = 10; j < ints2.Length; j++)
+                            {
+                                ints2[j] = r.NextInt(256);
+                            }
+
+                            AssertEquals(input2, pair.input);
+                            AssertEquals(NO_OUTPUT, pair.output);
+                            upto++;
+                            NextInput(r, ints2);
+                        }
+
+                        AssertEquals(count, upto);
+                    }
+                }
+            }
+            finally
+            {
+                dir.DeleteFile("fst");
+            }
+        }
+
+        // size = 3GB
+        {
+            Console.WriteLine("\nTEST: 3 GB size; outputs=bytes");
+            Org.Apache.Lucene.Store.IndexOutput indexOutput = dir.CreateOutput("fst", IOContext.DEFAULT);
+            Outputs<BytesRef> outputs = ByteSequenceOutputs.GetSingleton();
+            FSTCompiler<BytesRef> fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, outputs).DataOutput(indexOutput).Build();
+            byte[] outputBytes = new byte[20];
+            BytesRef output = new BytesRef(outputBytes);
+            Arrays.Fill(ints, 0);
+            int count = 0;
+            Random r = new Random(seed);
+            while (true)
+            {
+                r.NextBytes(outputBytes);
+                // System.out.println("add: " + input + " -> " + output);
+                fstCompiler.Add(input, BytesRef.DeepCopyOf(output));
+                count++;
+                if (count % 10000 == 0)
+                {
+                    long size = fstCompiler.FstSizeInBytes();
+                    if (count % 1000000 == 0)
+                    {
+                        Console.WriteLine(count + "...: " + size + " bytes");
+                    }
+
+                    if (size > LIMIT)
+                    {
+                        break;
+                    }
+                }
+
+                NextInput(r, ints);
+            }
+
+            FST.FSTMetadata<BytesRef> fstMetadata = fstCompiler.Compile();
+            indexOutput.Dispose();
+            try
+            {
+                using (IndexInput indexInput = dir.OpenInput("fst", IOContext.DEFAULT))
+                {
+                    FST<BytesRef> fst = FST.FromFSTReader(fstMetadata, new OffHeapFSTStore(indexInput, indexInput.GetFilePointer(), fstMetadata));
+                    for (int verify = 0; verify < 2; verify++)
+                    {
+                        Console.WriteLine("\nTEST: now verify [fst size=" + fst.NumBytes() + "; nodeCount=" + fstCompiler.GetNodeCount() + "; arcCount=" + fstCompiler.GetArcCount() + "]");
+                        r = new Random(seed);
+                        Arrays.Fill(ints, 0);
+                        long startTime = System.NanoTime();
+                        for (int i = 0; i < count; i++)
+                        {
+                            if (i % 1000000 == 0)
+                            {
+                                Console.WriteLine(i + "...: took " + (long)(((System.NanoTime() - startTime) / 1000000000)) + " seconds");
+                            }
+
+                            r.NextBytes(outputBytes);
+                            AssertEquals(output, Util.Get(fst, input));
+                            NextInput(r, ints);
+                        }
+
+                        Console.WriteLine("\nTEST: enum all input/outputs");
+                        IntsRefFSTEnum<BytesRef> fstEnum = new IntsRefFSTEnum(fst);
+                        Arrays.Fill(ints, 0);
+                        r = new Random(seed);
+                        int upto = 0;
+                        while (true)
+                        {
+                            IntsRefFSTEnum.InputOutput<BytesRef> pair = fstEnum.Next();
+                            if (pair == null)
+                            {
+                                break;
+                            }
+
+                            AssertEquals(input, pair.input);
+                            r.NextBytes(outputBytes);
+                            AssertEquals(output, pair.output);
+                            upto++;
+                            NextInput(r, ints);
+                        }
+
+                        AssertEquals(count, upto);
+                    }
+                }
+            }
+            finally
+            {
+                dir.DeleteFile("fst");
+            }
+        }
+
+        // size = 3GB
+        {
+            Org.Apache.Lucene.Store.IndexOutput indexOutput = dir.CreateOutput("fst", IOContext.DEFAULT);
+            Console.WriteLine("\nTEST: 3 GB size; outputs=long");
+            Outputs<long> outputs = PositiveIntOutputs.GetSingleton();
+            FSTCompiler<long> fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, outputs).DataOutput(indexOutput).Build();
+            long output = 1;
+            Arrays.Fill(ints, 0);
+            int count = 0;
+            Random r = new Random(seed);
+            while (true)
+            {
+                // System.out.println("add: " + input + " -> " + output);
+                fstCompiler.Add(input, output);
+                output += 1 + r.NextInt(10);
+                count++;
+                if (count % 10000 == 0)
+                {
+                    long size = fstCompiler.FstSizeInBytes();
+                    if (count % 1000000 == 0)
+                    {
+                        Console.WriteLine(count + "...: " + size + " bytes");
+                    }
+
+                    if (size > LIMIT)
+                    {
+                        break;
+                    }
+                }
+
+                NextInput(r, ints);
+            }
+
+            FST.FSTMetadata<long> fstMetadata = fstCompiler.Compile();
+            indexOutput.Dispose();
+            try
+            {
+                using (IndexInput indexInput = dir.OpenInput("fst", IOContext.DEFAULT))
+                {
+                    FST<long> fst = FST.FromFSTReader(fstMetadata, new OffHeapFSTStore(indexInput, indexInput.GetFilePointer(), fstMetadata));
+                    for (int verify = 0; verify < 2; verify++)
+                    {
+                        Console.WriteLine("\nTEST: now verify [fst size=" + fst.NumBytes() + "; nodeCount=" + fstCompiler.GetNodeCount() + "; arcCount=" + fstCompiler.GetArcCount() + "]");
+                        Arrays.Fill(ints, 0);
+                        output = 1;
+                        r = new Random(seed);
+                        long startTime = System.NanoTime();
+                        for (int i = 0; i < count; i++)
+                        {
+                            if (i % 1000000 == 0)
+                            {
+                                Console.WriteLine(i + "...: took " + (long)(((System.NanoTime() - startTime) / 1000000000)) + " seconds");
+                            }
+
+                            AssertEquals(output, Util.Get(fst, input).LongValue());
+                            output += 1 + r.NextInt(10);
+                            NextInput(r, ints);
+                        }
+
+                        Console.WriteLine("\nTEST: enum all input/outputs");
+                        IntsRefFSTEnum<long> fstEnum = new IntsRefFSTEnum(fst);
+                        Arrays.Fill(ints, 0);
+                        r = new Random(seed);
+                        int upto = 0;
+                        output = 1;
+                        while (true)
+                        {
+                            IntsRefFSTEnum.InputOutput<long> pair = fstEnum.Next();
+                            if (pair == null)
+                            {
+                                break;
+                            }
+
+                            AssertEquals(input, pair.input);
+                            AssertEquals(output, pair.output.LongValue());
+                            output += 1 + r.NextInt(10);
+                            upto++;
+                            NextInput(r, ints);
+                        }
+
+                        AssertEquals(count, upto);
+                    }
+                }
+            }
+            finally
+            {
+                dir.DeleteFile("fst");
+            }
+        }
+
+        dir.Dispose();
+    }
+
+    private void NextInput(Random r, int[] ints)
+    {
+        int downTo = 6;
+        while (downTo >= 0)
+        {
+            // otherwise FST outsmarts us and remains tiny:
+            ints[downTo] += 1 + r.NextInt(10);
+            if (ints[downTo] < 256)
+            {
+                break;
+            }
+            else
+            {
+                ints[downTo] = 0;
+                downTo--;
+            }
+        }
+    }
+}

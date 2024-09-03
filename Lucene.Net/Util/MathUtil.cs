@@ -1,0 +1,216 @@
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Util;
+public sealed class MathUtil
+{
+    // No instance:
+    private MathUtil()
+    {
+    }
+
+    /// <summary>
+    /// Returns {@code x <  =  0 ? 0 :  Math.floor ( Math.log ( x ) / Math.log ( base ) ) } 
+    /// </summary>
+    /// <param name = "base">must be {@code > 1}</param>
+    public static int Log(long x, int @base)
+    {
+        if (@base == 2)
+        {
+            // This specialized method is 30x faster.
+            return x <= 0 ? 0 : 63 - Long.NumberOfLeadingZeros(x);
+        }
+        else if (@base <= 1)
+        {
+            throw new ArgumentException("base must be > 1");
+        }
+
+        int ret = 0;
+        while (x >= @base)
+        {
+            x /= @base;
+            ret++;
+        }
+
+        return ret;
+    }
+
+    /// <summary>
+    /// Calculates logarithm in a given base with doubles.
+    /// </summary>
+    public static double Log(double @base, double x)
+    {
+        return Math.Log(x) / Math.Log(@base);
+    }
+
+    // http://en.wikipedia.org/wiki/Binary_GCD_algorithm#Iterative_version_in_C.2B.2B_using_ctz_.28count_trailing_zeros.29
+    public static long Gcd(long a, long b)
+    {
+        a = Math.Abs(a);
+        b = Math.Abs(b);
+        if (a == 0)
+        {
+            return b;
+        }
+        else if (b == 0)
+        {
+            return a;
+        }
+
+        int commonTrailingZeros = Long.NumberOfTrailingZeros(a | b);
+        a >>>= Long.NumberOfTrailingZeros(a);
+        while (true)
+        {
+            b >>>= Long.NumberOfTrailingZeros(b);
+            if (a == b)
+            {
+                break;
+            }
+            else if (a > b || a == long.MinValue)
+            {
+                // MIN_VALUE is treated as 2^64
+                long tmp = a;
+                a = b;
+                b = tmp;
+            }
+
+            if (a == 1)
+            {
+                break;
+            }
+
+            b -= a;
+        }
+
+        return a << commonTrailingZeros;
+    }
+
+    /// <summary>
+    /// Calculates inverse hyperbolic sine of a {@code double} value.
+    /// 
+    /// <p>Special cases:
+    /// 
+    /// <ul>
+    ///   <li>If the argument is NaN, then the result is NaN.
+    ///   <li>If the argument is zero, then the result is a zero with the same sign as the argument.
+    ///   <li>If the argument is infinite, then the result is infinity with the same sign as the
+    ///       argument.
+    /// </ul>
+    /// </summary>
+    public static double Asinh(double a)
+    {
+        double sign;
+        // check the sign bit of the raw representation to handle -0
+        if (Double.DoubleToRawLongBits(a) < 0)
+        {
+            a = Math.Abs(a);
+            sign = -1;
+        }
+        else
+        {
+            sign = 1;
+        }
+
+        return sign * Math.Log(Math.Sqrt(a * a + 1) + a);
+    }
+
+    /// <summary>
+    /// Calculates inverse hyperbolic cosine of a {@code double} value.
+    /// 
+    /// <p>Special cases:
+    /// 
+    /// <ul>
+    ///   <li>If the argument is NaN, then the result is NaN.
+    ///   <li>If the argument is +1, then the result is a zero.
+    ///   <li>If the argument is positive infinity, then the result is positive infinity.
+    ///   <li>If the argument is less than 1, then the result is NaN.
+    /// </ul>
+    /// </summary>
+    public static double Acosh(double a)
+    {
+        return Math.Log(Math.Sqrt(a * a - 1) + a);
+    }
+
+    /// <summary>
+    /// Calculates inverse hyperbolic tangent of a {@code double} value.
+    /// 
+    /// <p>Special cases:
+    /// 
+    /// <ul>
+    ///   <li>If the argument is NaN, then the result is NaN.
+    ///   <li>If the argument is zero, then the result is a zero with the same sign as the argument.
+    ///   <li>If the argument is +1, then the result is positive infinity.
+    ///   <li>If the argument is -1, then the result is negative infinity.
+    ///   <li>If the argument's absolute value is greater than 1, then the result is NaN.
+    /// </ul>
+    /// </summary>
+    public static double Atanh(double a)
+    {
+        double mult;
+        // check the sign bit of the raw representation to handle -0
+        if (Double.DoubleToRawLongBits(a) < 0)
+        {
+            a = Math.Abs(a);
+            mult = -0.5;
+        }
+        else
+        {
+            mult = 0.5;
+        }
+
+        return mult * Math.Log((1 + a) / (1 - a));
+    }
+
+    /// <summary>
+    /// Return a relative error bound for a sum of {@code numValues} positive doubles, computed using
+    /// recursive summation, ie. sum = x1 + ... + xn. NOTE: This only works if all values are POSITIVE
+    /// so that Σ |xi| == |Σ xi|. This uses formula 3.5 from Higham, Nicholas J. (1993), "The accuracy
+    /// of floating point summation", SIAM Journal on Scientific Computing.
+    /// </summary>
+    public static double SumRelativeErrorBound(int numValues)
+    {
+        if (numValues <= 1)
+        {
+            return 0;
+        }
+
+        // u = unit roundoff in the paper, also called machine precision or machine epsilon
+        double u = Math.Scalb(1, -52);
+        return (numValues - 1) * u;
+    }
+
+    /// <summary>
+    /// Return the maximum possible sum across {@code numValues} non-negative doubles, assuming one sum
+    /// yielded {@code sum}.
+    /// </summary>
+    /// <remarks>@see#sumRelativeErrorBound(int)</remarks>
+    public static double SumUpperBound(double sum, int numValues)
+    {
+        if (numValues <= 2)
+        {
+            // of the order.
+            return sum;
+        }
+
+        // cancelled by the float cast.
+        double b = MathUtil.SumRelativeErrorBound(numValues);
+        return (1 + 2 * b) * sum;
+    }
+}

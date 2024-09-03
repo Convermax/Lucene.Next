@@ -1,0 +1,126 @@
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Tests.Mockfile;
+public abstract class FilterFileChannel : FileChannel
+{
+    /// <summary>
+    /// The underlying {@code FileChannel} instance.
+    /// </summary>
+    protected readonly FileChannel @delegate;
+    /// <summary>
+    /// Construct a {@code FilterFileChannel} based on the specified base channel.
+    /// 
+    /// <p>Note that base channel is closed if this channel is closed.
+    /// </summary>
+    /// <param name = "delegate">specified base channel.</param>
+    public FilterFileChannel(FileChannel @delegate)
+    {
+        this.@delegate = Objects.RequireNonNull(@delegate);
+    }
+
+    public override int Read(ByteBuffer dst)
+    {
+        return @delegate.Read(dst);
+    }
+
+    public override long Read(ByteBuffer[] dsts, int offset, int length)
+    {
+        return @delegate.Read(dsts, offset, length);
+    }
+
+    public override int Write(ByteBuffer src)
+    {
+        return @delegate.Write(src);
+    }
+
+    public override long Write(ByteBuffer[] srcs, int offset, int length)
+    {
+        return @delegate.Write(srcs, offset, length);
+    }
+
+    public virtual long Position()
+    {
+        return @delegate.Position();
+    }
+
+    public virtual FileChannel Position(long newPosition)
+    {
+        @delegate.Position(newPosition);
+        return this;
+    }
+
+    public virtual long Size()
+    {
+        return @delegate.Count();
+    }
+
+    public virtual FileChannel Truncate(long size)
+    {
+        @delegate.Truncate(size);
+        return this;
+    }
+
+    public virtual void Force(bool metaData)
+    {
+        @delegate.Force(metaData);
+    }
+
+    public virtual long TransferTo(long position, long count, WritableByteChannel target)
+    {
+        return @delegate.TransferTo(position, count, target);
+    }
+
+    public virtual long TransferFrom(ReadableByteChannel src, long position, long count)
+    {
+        return @delegate.TransferFrom(src, position, count);
+    }
+
+    public override int Read(ByteBuffer dst, long position)
+    {
+        return @delegate.Read(dst, position);
+    }
+
+    public override int Write(ByteBuffer src, long position)
+    {
+        return @delegate.Write(src, position);
+    }
+
+    public virtual MappedByteBuffer Map(MapMode mode, long position, long size)
+    {
+        return @delegate.Map(mode, position, size);
+    }
+
+    public virtual FileLock Lock(long position, long size, bool shared)
+    {
+        return @delegate.Lock(position, size, shared);
+    }
+
+    public virtual FileLock TryLock(long position, long size, bool shared)
+    {
+        return @delegate.TryLock(position, size, shared);
+    }
+
+    protected virtual void ImplCloseChannel()
+    {
+        // http://mail.openjdk.java.net/pipermail/nio-dev/2015-September/003322.html
+        @delegate.Dispose();
+    }
+}

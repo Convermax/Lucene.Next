@@ -1,0 +1,718 @@
+using static Org.Apache.Lucene.Search.BoostAttribute;
+using Org.Apache.Lucene.Analysis;
+using Org.Apache.Lucene.Analysis.Tokenattributes;
+using Org.Apache.Lucene.Index;
+using Org.Apache.Lucene.Search;
+using Org.Apache.Lucene.Util.Graph;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Util;
+public class QueryBuilder
+{
+    protected Analyzer analyzer;
+    protected bool enablePositionIncrements = true;
+    protected bool enableGraphQueries = true;
+    protected bool autoGenerateMultiTermSynonymsPhraseQuery = false;
+    /// <summary>
+    /// Wraps a term and boost
+    /// </summary>
+    public class TermAndBoost
+    {
+        /// <summary>
+        /// the term
+        /// </summary>
+        public readonly BytesRef term;
+        /// <summary>
+        /// the boost
+        /// </summary>
+        public readonly float boost;
+        /// <summary>
+        /// Creates a new TermAndBoost
+        /// </summary>
+        public TermAndBoost(BytesRef term, float boost)
+        {
+            this.term = BytesRef.DeepCopyOf(term);
+            this.boost = boost;
+        }
+    }
+
+    /// <summary>
+    /// Creates a new QueryBuilder using the given analyzer.
+    /// </summary>
+    public QueryBuilder(Analyzer analyzer)
+    {
+        this.analyzer = analyzer;
+    }
+
+    /// <summary>
+    /// Creates a boolean query from the query text.
+    /// 
+    /// <p>This is equivalent to {@code createBooleanQuery(field, queryText, Occur.SHOULD)}
+    /// </summary>
+    /// <param name = "field">field name</param>
+    /// <param name = "queryText">text to be passed to the analyzer</param>
+    /// <returns>{@code TermQuery} or {@code BooleanQuery}, based on the analysis of {@code queryText}</returns>
+    public virtual Query CreateBooleanQuery(string field, string queryText)
+    {
+        return CreateBooleanQuery(field, queryText, BooleanClause.Occur.SHOULD);
+    }
+
+    /// <summary>
+    /// Creates a boolean query from the query text.
+    /// </summary>
+    /// <param name = "field">field name</param>
+    /// <param name = "queryText">text to be passed to the analyzer</param>
+    /// <param name = "operator">operator used for clauses between analyzer tokens.</param>
+    /// <returns>{@code TermQuery} or {@code BooleanQuery}, based on the analysis of {@code queryText}</returns>
+    public virtual Query CreateBooleanQuery(string field, string queryText, BooleanClause.Occur @operator)
+    {
+        if (@operator != BooleanClause.Occur.SHOULD && @operator != BooleanClause.Occur.MUST)
+        {
+            throw new ArgumentException("invalid operator: only SHOULD or MUST are allowed");
+        }
+
+        return CreateFieldQuery(analyzer, @operator, field, queryText, false, 0);
+    }
+
+    /// <summary>
+    /// Creates a phrase query from the query text.
+    /// 
+    /// <p>This is equivalent to {@code createPhraseQuery(field, queryText, 0)}
+    /// </summary>
+    /// <param name = "field">field name</param>
+    /// <param name = "queryText">text to be passed to the analyzer</param>
+    /// <returns>{@code TermQuery}, {@code BooleanQuery}, {@code PhraseQuery}, or {@code
+    ///     MultiPhraseQuery}, based on the analysis of {@code queryText}</returns>
+    public virtual Query CreatePhraseQuery(string field, string queryText)
+    {
+        return CreatePhraseQuery(field, queryText, 0);
+    }
+
+    /// <summary>
+    /// Creates a phrase query from the query text.
+    /// </summary>
+    /// <param name = "field">field name</param>
+    /// <param name = "queryText">text to be passed to the analyzer</param>
+    /// <param name = "phraseSlop">number of other words permitted between words in query phrase</param>
+    /// <returns>{@code TermQuery}, {@code BooleanQuery}, {@code PhraseQuery}, or {@code
+    ///     MultiPhraseQuery}, based on the analysis of {@code queryText}</returns>
+    public virtual Query CreatePhraseQuery(string field, string queryText, int phraseSlop)
+    {
+        return CreateFieldQuery(analyzer, BooleanClause.Occur.MUST, field, queryText, true, phraseSlop);
+    }
+
+    /// <summary>
+    /// Creates a minimum-should-match query from the query text.
+    /// </summary>
+    /// <param name = "field">field name</param>
+    /// <param name = "queryText">text to be passed to the analyzer</param>
+    /// <param name = "fraction">of query terms {@code [0..1]} that should match</param>
+    /// <returns>{@code TermQuery} or {@code BooleanQuery}, based on the analysis of {@code queryText}</returns>
+    public virtual Query CreateMinShouldMatchQuery(string field, string queryText, float fraction)
+    {
+        if (Float.IsNaN(fraction) || fraction < 0 || fraction > 1)
+        {
+            throw new ArgumentException("fraction should be >= 0 and <= 1");
+        }
+
+        // TODO: weird that BQ equals/rewrite/scorer doesn't handle this?
+        if (fraction == 1)
+        {
+            return CreateBooleanQuery(field, queryText, BooleanClause.Occur.MUST);
+        }
+
+        Query query = CreateFieldQuery(analyzer, BooleanClause.Occur.SHOULD, field, queryText, false, 0);
+        if (query is BooleanQuery)
+        {
+            query = AddMinShouldMatchToBoolean((BooleanQuery)(query), fraction);
+        }
+
+        return query;
+    }
+
+    /// <summary>
+    /// Rebuilds a boolean query and sets a new minimum number should match value.
+    /// </summary>
+    private BooleanQuery AddMinShouldMatchToBoolean(BooleanQuery query, float fraction)
+    {
+        BooleanQuery.Builder builder = new BooleanQuery.Builder();
+        builder.SetMinimumNumberShouldMatch((int)((fraction * query.Clauses().Count)));
+        foreach (BooleanClause clause in query)
+        {
+            builder.Add(clause);
+        }
+
+        return builder.Build();
+    }
+
+    /// <summary>
+    /// Returns the analyzer.
+    /// </summary>
+    /// <remarks>@see#setAnalyzer(Analyzer)</remarks>
+    public virtual Analyzer GetAnalyzer()
+    {
+        return analyzer;
+    }
+
+    /// <summary>
+    /// Sets the analyzer used to tokenize text.
+    /// </summary>
+    public virtual void SetAnalyzer(Analyzer analyzer)
+    {
+        this.analyzer = analyzer;
+    }
+
+    /// <summary>
+    /// Returns true if position increments are enabled.
+    /// </summary>
+    /// <remarks>@see#setEnablePositionIncrements(boolean)</remarks>
+    public virtual bool GetEnablePositionIncrements()
+    {
+        return enablePositionIncrements;
+    }
+
+    /// <summary>
+    /// Set to <code>true</code> to enable position increments in result query.
+    /// 
+    /// <p>When set, result phrase and multi-phrase queries will be aware of position increments.
+    /// Useful when e.g. a StopFilter increases the position increment of the token that follows an
+    /// omitted token.
+    /// 
+    /// <p>Default: true.
+    /// </summary>
+    public virtual void SetEnablePositionIncrements(bool enable)
+    {
+        this.enablePositionIncrements = enable;
+    }
+
+    /// <summary>
+    /// Returns true if phrase query should be automatically generated for multi terms synonyms.
+    /// </summary>
+    /// <remarks>@see#setAutoGenerateMultiTermSynonymsPhraseQuery(boolean)</remarks>
+    public virtual bool GetAutoGenerateMultiTermSynonymsPhraseQuery()
+    {
+        return autoGenerateMultiTermSynonymsPhraseQuery;
+    }
+
+    /// <summary>
+    /// Set to <code>true</code> if phrase queries should be automatically generated for multi terms
+    /// synonyms. Default: false.
+    /// </summary>
+    public virtual void SetAutoGenerateMultiTermSynonymsPhraseQuery(bool enable)
+    {
+        this.autoGenerateMultiTermSynonymsPhraseQuery = enable;
+    }
+
+    /// <summary>
+    /// Creates a query from the analysis chain.
+    /// 
+    /// <p>Expert: this is more useful for subclasses such as queryparsers. If using this class
+    /// directly, just use {@link #createBooleanQuery(String, String)} and {@link
+    /// #createPhraseQuery(String, String)}. This is a complex method and it is usually not necessary
+    /// to override it in a subclass; instead, override methods like {@link #newBooleanQuery}, etc., if
+    /// possible.
+    /// </summary>
+    /// <param name = "analyzer">analyzer used for this query</param>
+    /// <param name = "operator">default boolean operator used for this query</param>
+    /// <param name = "field">field to create queries against</param>
+    /// <param name = "queryText">text to be passed to the analysis chain</param>
+    /// <param name = "quoted">true if phrases should be generated when terms occur at more than one position</param>
+    /// <param name = "phraseSlop">slop factor for phrase/multiphrase queries</param>
+    protected virtual Query CreateFieldQuery(Analyzer analyzer, BooleanClause.Occur @operator, string field, string queryText, bool quoted, int phraseSlop)
+    {
+        // query based on the analysis chain.
+        try
+        {
+            using (TokenStream source = analyzer.TokenStream(field, queryText))
+            {
+                return CreateFieldQuery(source, @operator, field, quoted, phraseSlop);
+            }
+        }
+        catch (System.IO.IOException e)
+        {
+            throw new Exception("Error analyzing query text", e);
+        }
+    }
+
+    /// <summary>
+    /// Enable or disable graph TokenStream processing (enabled by default).
+    /// </summary>
+    /// <remarks>@lucene.experimental</remarks>
+    public virtual void SetEnableGraphQueries(bool v)
+    {
+        enableGraphQueries = v;
+    }
+
+    /// <summary>
+    /// Returns true if graph TokenStream processing is enabled (default).
+    /// </summary>
+    /// <remarks>@lucene.experimental</remarks>
+    public virtual bool GetEnableGraphQueries()
+    {
+        return enableGraphQueries;
+    }
+
+    /// <summary>
+    /// Creates a query from a token stream.
+    /// </summary>
+    /// <param name = "source">the token stream to create the query from</param>
+    /// <param name = "operator">default boolean operator used for this query</param>
+    /// <param name = "field">field to create queries against</param>
+    /// <param name = "quoted">true if phrases should be generated when terms occur at more than one position</param>
+    /// <param name = "phraseSlop">slop factor for phrase/multiphrase queries</param>
+    protected virtual Query CreateFieldQuery(TokenStream source, BooleanClause.Occur @operator, string field, bool quoted, int phraseSlop)
+    {
+        // Build an appropriate query based on the analysis chain.
+        try
+        {
+            using (CachingTokenFilter stream = new CachingTokenFilter(source))
+            {
+                TermToBytesRefAttribute termAtt = stream.GetAttribute(typeof(TermToBytesRefAttribute));
+                PositionIncrementAttribute posIncAtt = stream.AddAttribute(typeof(PositionIncrementAttribute));
+                PositionLengthAttribute posLenAtt = stream.AddAttribute(typeof(PositionLengthAttribute));
+                if (termAtt == null)
+                {
+                    return null;
+                }
+
+                int numTokens = 0;
+                int positionCount = 0;
+                bool hasSynonyms = false;
+                bool isGraph = false;
+                stream.Reset();
+                while (stream.IncrementToken())
+                {
+                    numTokens++;
+                    int positionIncrement = posIncAtt.GetPositionIncrement();
+                    if (positionIncrement != 0)
+                    {
+                        positionCount += positionIncrement;
+                    }
+                    else
+                    {
+                        hasSynonyms = true;
+                    }
+
+                    int positionLength = posLenAtt.GetPositionLength();
+                    if (enableGraphQueries && positionLength > 1)
+                    {
+                        isGraph = true;
+                    }
+                }
+
+                if (numTokens == 0)
+                {
+                    return null;
+                }
+                else if (numTokens == 1)
+                {
+                    // single term
+                    return AnalyzeTerm(field, stream);
+                }
+                else if (isGraph)
+                {
+                    // graph
+                    if (quoted)
+                    {
+                        return AnalyzeGraphPhrase(stream, field, phraseSlop);
+                    }
+                    else
+                    {
+                        return AnalyzeGraphBoolean(field, stream, @operator);
+                    }
+                }
+                else if (quoted && positionCount > 1)
+                {
+                    // phrase
+                    if (hasSynonyms)
+                    {
+                        // complex phrase with synonyms
+                        return AnalyzeMultiPhrase(field, stream, phraseSlop);
+                    }
+                    else
+                    {
+                        // simple phrase
+                        return AnalyzePhrase(field, stream, phraseSlop);
+                    }
+                }
+                else
+                {
+                    // boolean
+                    if (positionCount == 1)
+                    {
+                        // only one position, with synonyms
+                        return AnalyzeBoolean(field, stream);
+                    }
+                    else
+                    {
+                        // complex case: multiple positions
+                        return AnalyzeMultiBoolean(field, stream, @operator);
+                    }
+                }
+            }
+        }
+        catch (System.IO.IOException e)
+        {
+            throw new Exception("Error analyzing query text", e);
+        }
+    }
+
+    /// <summary>
+    /// Creates simple term query from the cached tokenstream contents
+    /// </summary>
+    protected virtual Query AnalyzeTerm(string field, TokenStream stream)
+    {
+        TermToBytesRefAttribute termAtt = stream.GetAttribute(typeof(TermToBytesRefAttribute));
+        BoostAttribute boostAtt = stream.AddAttribute(typeof(BoostAttribute));
+        stream.Reset();
+        if (!stream.IncrementToken())
+        {
+            throw new InvalidOperationException();
+        }
+
+        return NewTermQuery(new Term(field, termAtt.GetBytesRef()), boostAtt.GetBoost());
+    }
+
+    /// <summary>
+    /// Creates simple boolean query from the cached tokenstream contents
+    /// </summary>
+    protected virtual Query AnalyzeBoolean(string field, TokenStream stream)
+    {
+        TermToBytesRefAttribute termAtt = stream.GetAttribute(typeof(TermToBytesRefAttribute));
+        BoostAttribute boostAtt = stream.AddAttribute(typeof(BoostAttribute));
+        stream.Reset();
+        IList<TermAndBoost> terms = new List();
+        while (stream.IncrementToken())
+        {
+            terms.Add(new TermAndBoost(termAtt.GetBytesRef(), boostAtt.GetBoost()));
+        }
+
+        return NewSynonymQuery(field, terms.ToArray<TermAndBoost[]>());
+    }
+
+    protected virtual void Add(string field, BooleanQuery.Builder q, IList<TermAndBoost> current, BooleanClause.Occur @operator)
+    {
+        if (current.IsEmpty())
+        {
+            return;
+        }
+
+        if (current.Count == 1)
+        {
+            q.Add(NewTermQuery(new Term(field, current[0].term), current[0].boost), @operator);
+        }
+        else
+        {
+            q.Add(NewSynonymQuery(field, current.ToArray<TermAndBoost[]>()), @operator);
+        }
+    }
+
+    /// <summary>
+    /// Creates complex boolean query from the cached tokenstream contents
+    /// </summary>
+    protected virtual Query AnalyzeMultiBoolean(string field, TokenStream stream, BooleanClause.Occur @operator)
+    {
+        BooleanQuery.Builder q = NewBooleanQuery();
+        IList<TermAndBoost> currentQuery = new List();
+        TermToBytesRefAttribute termAtt = stream.GetAttribute(typeof(TermToBytesRefAttribute));
+        PositionIncrementAttribute posIncrAtt = stream.GetAttribute(typeof(PositionIncrementAttribute));
+        BoostAttribute boostAtt = stream.AddAttribute(typeof(BoostAttribute));
+        stream.Reset();
+        while (stream.IncrementToken())
+        {
+            if (posIncrAtt.GetPositionIncrement() != 0)
+            {
+                Add(field, q, currentQuery, @operator);
+                currentQuery.Clear();
+            }
+
+            currentQuery.Add(new TermAndBoost(termAtt.GetBytesRef(), boostAtt.GetBoost()));
+        }
+
+        Add(field, q, currentQuery, @operator);
+        return q.Build();
+    }
+
+    /// <summary>
+    /// Creates simple phrase query from the cached tokenstream contents
+    /// </summary>
+    protected virtual Query AnalyzePhrase(string field, TokenStream stream, int slop)
+    {
+        PhraseQuery.Builder builder = new PhraseQuery.Builder();
+        builder.SetSlop(slop);
+        TermToBytesRefAttribute termAtt = stream.GetAttribute(typeof(TermToBytesRefAttribute));
+        BoostAttribute boostAtt = stream.AddAttribute(typeof(BoostAttribute));
+        PositionIncrementAttribute posIncrAtt = stream.GetAttribute(typeof(PositionIncrementAttribute));
+        int position = -1;
+        float phraseBoost = DEFAULT_BOOST;
+        stream.Reset();
+        while (stream.IncrementToken())
+        {
+            if (enablePositionIncrements)
+            {
+                position += posIncrAtt.GetPositionIncrement();
+            }
+            else
+            {
+                position += 1;
+            }
+
+            builder.Add(new Term(field, termAtt.GetBytesRef()), position);
+            phraseBoost *= boostAtt.GetBoost();
+        }
+
+        PhraseQuery query = builder.Build();
+        if (phraseBoost == DEFAULT_BOOST)
+        {
+            return query;
+        }
+
+        return new BoostQuery(query, phraseBoost);
+    }
+
+    /// <summary>
+    /// Creates complex phrase query from the cached tokenstream contents
+    /// </summary>
+    protected virtual Query AnalyzeMultiPhrase(string field, TokenStream stream, int slop)
+    {
+        MultiPhraseQuery.Builder mpqb = NewMultiPhraseQueryBuilder();
+        mpqb.SetSlop(slop);
+        TermToBytesRefAttribute termAtt = stream.GetAttribute(typeof(TermToBytesRefAttribute));
+        PositionIncrementAttribute posIncrAtt = stream.GetAttribute(typeof(PositionIncrementAttribute));
+        int position = -1;
+        IList<Term> multiTerms = new List();
+        stream.Reset();
+        while (stream.IncrementToken())
+        {
+            int positionIncrement = posIncrAtt.GetPositionIncrement();
+            if (positionIncrement > 0 && multiTerms.Count > 0)
+            {
+                if (enablePositionIncrements)
+                {
+                    mpqb.Add(multiTerms.ToArray(new Term[0]), position);
+                }
+                else
+                {
+                    mpqb.Add(multiTerms.ToArray(new Term[0]));
+                }
+
+                multiTerms.Clear();
+            }
+
+            position += positionIncrement;
+            multiTerms.Add(new Term(field, termAtt.GetBytesRef()));
+        }
+
+        if (enablePositionIncrements)
+        {
+            mpqb.Add(multiTerms.ToArray(new Term[0]), position);
+        }
+        else
+        {
+            mpqb.Add(multiTerms.ToArray(new Term[0]));
+        }
+
+        return mpqb.Build();
+    }
+
+    /// <summary>
+    /// Creates a boolean query from a graph token stream. The articulation points of the graph are
+    /// visited in order and the queries created at each point are merged in the returned boolean
+    /// query.
+    /// </summary>
+    protected virtual Query AnalyzeGraphBoolean(string field, TokenStream source, BooleanClause.Occur @operator)
+    {
+        source.Reset();
+        GraphTokenStreamFiniteStrings graph = new GraphTokenStreamFiniteStrings(source);
+        BooleanQuery.Builder builder = new BooleanQuery.Builder();
+        int[] articulationPoints = graph.ArticulationPoints();
+        int lastState = 0;
+        for (int i = 0; i <= articulationPoints.Length; i++)
+        {
+            int start = lastState;
+            int end = -1;
+            if (i < articulationPoints.Length)
+            {
+                end = articulationPoints[i];
+            }
+
+            lastState = end;
+            Query positionalQuery;
+            if (graph.HasSidePath(start))
+            {
+                IEnumerator<TokenStream> sidePathsIterator = graph.GetFiniteStrings(start, end);
+                IEnumerator<Query> queries = new AnonymousIEnumerator(this, sidePathsIterator, field);
+                positionalQuery = NewGraphSynonymQuery(queries);
+            }
+            else
+            {
+                IList<AttributeSource> attributes = graph.GetTerms(start);
+                TermAndBoost[] terms = attributes.Stream().Map(((s) =>
+                {
+                    TermToBytesRefAttribute t = s.AddAttribute(typeof(TermToBytesRefAttribute));
+                    BoostAttribute b = s.AddAttribute(typeof(BoostAttribute));
+                    return new TermAndBoost(t.GetBytesRef(), b.GetBoost());
+                })).ToArray<TermAndBoost[]>();
+                if (terms.Length == 1)
+                {
+                    positionalQuery = NewTermQuery(new Term(field, terms[0].term), terms[0].boost);
+                }
+                else
+                {
+                    positionalQuery = NewSynonymQuery(field, terms);
+                }
+            }
+
+            if (positionalQuery != null)
+            {
+                builder.Add(positionalQuery, @operator);
+            }
+        }
+
+        return builder.Build();
+    }
+
+    private sealed class AnonymousIEnumerator : IEnumerator
+    {
+        public bool HasNext()
+        {
+            return sidePathsIterator.HasNext();
+        }
+
+        public Query Next()
+        {
+            TokenStream sidePath = sidePathsIterator.Next();
+            return CreateFieldQuery(sidePath, BooleanClause.Occur.MUST, field, this.pclass.GetAutoGenerateMultiTermSynonymsPhraseQuery(), 0);
+        }
+
+        private readonly QueryBuilder pclass;
+        private readonly IEnumerator<TokenStream> sidePathsIterator;
+        private readonly string field;
+        public AnonymousIEnumerator(QueryBuilder pclass, IEnumerator<TokenStream> sidePathsIterator, string field)
+        {
+            this.pclass = pclass;
+            this.sidePathsIterator = sidePathsIterator;
+            this.field = field;
+        }
+    }
+
+    /// <summary>
+    /// Creates graph phrase query from the tokenstream contents
+    /// </summary>
+    protected virtual Query AnalyzeGraphPhrase(TokenStream source, string field, int phraseSlop)
+    {
+        source.Reset();
+        GraphTokenStreamFiniteStrings graph = new GraphTokenStreamFiniteStrings(source);
+        // the appropriate slop.
+        BooleanQuery.Builder builder = new BooleanQuery.Builder();
+        IEnumerator<TokenStream> it = graph.GetFiniteStrings();
+        while (it.HasNext())
+        {
+            Query query = CreateFieldQuery(it.Next(), BooleanClause.Occur.MUST, field, true, phraseSlop);
+            if (query != null)
+            {
+                builder.Add(query, BooleanClause.Occur.SHOULD);
+            }
+        }
+
+        return builder.Build();
+    }
+
+    /// <summary>
+    /// Builds a new BooleanQuery instance.
+    /// 
+    /// <p>This is intended for subclasses that wish to customize the generated queries.
+    /// </summary>
+    /// <returns>new BooleanQuery instance</returns>
+    protected virtual BooleanQuery.Builder NewBooleanQuery()
+    {
+        return new BooleanQuery.Builder();
+    }
+
+    /// <summary>
+    /// Builds a new SynonymQuery instance.
+    /// 
+    /// <p>This is intended for subclasses that wish to customize the generated queries.
+    /// </summary>
+    /// <returns>new Query instance</returns>
+    protected virtual Query NewSynonymQuery(string field, TermAndBoost[] terms)
+    {
+        SynonymQuery.Builder builder = new SynonymQuery.Builder(field);
+        foreach (TermAndBoost t in terms)
+        {
+            builder.AddTerm(t.term, t.boost);
+        }
+
+        return builder.Build();
+    }
+
+    /// <summary>
+    /// Builds a new GraphQuery for multi-terms synonyms.
+    /// 
+    /// <p>This is intended for subclasses that wish to customize the generated queries.
+    /// </summary>
+    /// <returns>new Query instance</returns>
+    protected virtual Query NewGraphSynonymQuery(IEnumerator<Query> queries)
+    {
+        BooleanQuery.Builder builder = new BooleanQuery.Builder();
+        while (queries.HasNext())
+        {
+            builder.Add(queries.Next(), BooleanClause.Occur.SHOULD);
+        }
+
+        BooleanQuery bq = builder.Build();
+        if (bq.Clauses().Count == 1)
+        {
+            return bq.Clauses()[0].Query();
+        }
+
+        return bq;
+    }
+
+    /// <summary>
+    /// Builds a new TermQuery instance.
+    /// 
+    /// <p>This is intended for subclasses that wish to customize the generated queries.
+    /// </summary>
+    /// <param name = "term">term</param>
+    /// <returns>new TermQuery instance</returns>
+    protected virtual Query NewTermQuery(Term term, float boost)
+    {
+        Query q = new TermQuery(term);
+        if (boost == DEFAULT_BOOST)
+        {
+            return q;
+        }
+
+        return new BoostQuery(q, boost);
+    }
+
+    /// <summary>
+    /// Builds a new MultiPhraseQuery instance.
+    /// 
+    /// <p>This is intended for subclasses that wish to customize the generated queries.
+    /// </summary>
+    /// <returns>new MultiPhraseQuery instance</returns>
+    protected virtual MultiPhraseQuery.Builder NewMultiPhraseQueryBuilder()
+    {
+        return new MultiPhraseQuery.Builder();
+    }
+}

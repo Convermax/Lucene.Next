@@ -1,0 +1,282 @@
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Search;
+internal sealed class BlockMaxConjunctionScorer : Scorer
+{
+    internal readonly Scorer[] scorers;
+    internal readonly DocIdSetIterator[] approximations;
+    internal readonly TwoPhaseIterator[] twoPhases;
+    internal float minScore;
+    /// <summary>
+    /// Create a new {@link BlockMaxConjunctionScorer} from scoring clauses.
+    /// </summary>
+    internal BlockMaxConjunctionScorer(Collection<Scorer> scorersList)
+    {
+        this.scorers = scorersList.ToArray(new Scorer[scorersList.Count]);
+        // Sort scorer by cost
+        Arrays.Sort(this.scorers, Comparator.ComparingLong(((s) => s.GetEnumerator().Cost())));
+        this.approximations = new DocIdSetIterator[scorers.Length];
+        IList<TwoPhaseIterator> twoPhaseList = new List();
+        for (int i = 0; i < scorers.Length; i++)
+        {
+            Scorer scorer = scorers[i];
+            TwoPhaseIterator twoPhase = scorer.TwoPhaseIterator();
+            if (twoPhase != null)
+            {
+                twoPhaseList.Add(twoPhase);
+                approximations[i] = twoPhase.Approximation();
+            }
+            else
+            {
+                approximations[i] = scorer.GetEnumerator();
+            }
+
+            scorer.AdvanceShallow(0);
+        }
+
+        this.twoPhases = twoPhaseList.ToArray(new TwoPhaseIterator[twoPhaseList.Count]);
+        Arrays.Sort(this.twoPhases, Comparator.ComparingDouble(TwoPhaseIterator.MatchCost()));
+    }
+
+    public override TwoPhaseIterator TwoPhaseIterator()
+    {
+        if (twoPhases.Length == 0)
+        {
+            return null;
+        }
+
+        float matchCost = (float)(Arrays.Stream(twoPhases).MapToDouble(TwoPhaseIterator.MatchCost()).Sum());
+        DocIdSetIterator approx = Approximation();
+        return new AnonymousTwoPhaseIterator(approx, this, matchCost);
+    }
+
+    private sealed class AnonymousTwoPhaseIterator : TwoPhaseIterator
+    {
+        public override bool Matches()
+        {
+            foreach (TwoPhaseIterator twoPhase in this.pclass.twoPhases)
+            {
+                if (twoPhase.Matches() == false)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        public override float MatchCost()
+        {
+            return matchCost;
+        }
+
+        private readonly Org.Apache.Lucene.Search.DocIdSetIterator approx;
+        private readonly BlockMaxConjunctionScorer pclass;
+        private readonly float matchCost;
+        public AnonymousTwoPhaseIterator(Org.Apache.Lucene.Search.DocIdSetIterator approx, BlockMaxConjunctionScorer pclass, float matchCost) : base(approx)
+        {
+            this.approx = approx;
+            this.pclass = pclass;
+            this.matchCost = matchCost;
+        }
+    }
+
+    public override DocIdSetIterator GetEnumerator()
+    {
+        return twoPhases.Length == 0 ? Approximation() : TwoPhaseIterator.AsDocIdSetIterator(TwoPhaseIterator());
+    }
+
+    private DocIdSetIterator Approximation()
+    {
+        DocIdSetIterator lead = approximations[0];
+        return new AnonymousDocIdSetIterator(this, lead);
+    }
+
+    private sealed class AnonymousDocIdSetIterator : DocIdSetIterator
+    {
+        internal float maxScore;
+        internal int upTo = -1;
+        public override int DocID()
+        {
+            return lead.DocID();
+        }
+
+        public override long Cost()
+        {
+            return lead.Cost();
+        }
+
+        private void MoveToNextBlock(int target)
+        {
+            if (this.pclass.minScore == 0)
+            {
+                upTo = target;
+                maxScore = Float.POSITIVE_INFINITY;
+            }
+            else
+            {
+                upTo = this.pclass.AdvanceShallow(target);
+                maxScore = this.pclass.GetMaxScore(upTo);
+            }
+        }
+
+        private int AdvanceTarget(int target)
+        {
+            if (target > upTo)
+            {
+                MoveToNextBlock(target);
+            }
+
+            while (true)
+            {
+                if (maxScore >= this.pclass.minScore)
+                {
+                    return target;
+                }
+
+                if (upTo == NO_MORE_DOCS)
+                {
+                    return NO_MORE_DOCS;
+                }
+
+                target = upTo + 1;
+                MoveToNextBlock(target);
+            }
+        }
+
+        public override int NextDoc()
+        {
+            return Advance(DocID() + 1);
+        }
+
+        public override int Advance(int target)
+        {
+            return DoNext(lead.Advance(AdvanceTarget(target)));
+        }
+
+        private int DoNext(int doc)
+        {
+            advanceHead:
+                for (;;)
+                {
+                    if (doc == NO_MORE_DOCS)
+                    {
+                        return NO_MORE_DOCS;
+                    }
+
+                    if (doc > upTo)
+                    {
+                        // lead.advance(advanceTarget(some_doc_id))
+                        int nextTarget = AdvanceTarget(doc);
+                        if (nextTarget != doc)
+                        {
+                            doc = lead.Advance(nextTarget);
+                            continue;
+                        }
+                    }
+
+                    // then find agreement with other iterators
+                    for (int i = 1; i < this.pclass.approximations.length; ++i)
+                    {
+                        DocIdSetIterator other = this.pclass.approximations[i];
+                        // on the previous iteration and the advance on the lead scorer exactly matched.
+                        if (other.DocID() < doc)
+                        {
+                            int next = other.Advance(doc);
+                            if (next > doc)
+                            {
+                                // doc.
+                                doc = lead.Advance(AdvanceTarget(next));
+                                continue;
+                            }
+                        }
+                    }
+
+                    // success - all iterators are on the same doc and the score is competitive
+                    return doc;
+                }
+        }
+
+        private readonly BlockMaxConjunctionScorer pclass;
+        private readonly DocIdSetIterator lead;
+        public AnonymousDocIdSetIterator(BlockMaxConjunctionScorer pclass, DocIdSetIterator lead)
+        {
+            this.pclass = pclass;
+            this.lead = lead;
+        }
+    }
+
+    public override int DocID()
+    {
+        return scorers[0].DocID();
+    }
+
+    public override float Score()
+    {
+        double score = 0;
+        foreach (Scorer scorer in scorers)
+        {
+            score += scorer.Score();
+        }
+
+        return (float)(score);
+    }
+
+    public override int AdvanceShallow(int target)
+    {
+        // the score, but then there is a risk of not progressing fast enough.
+        int result = scorers[0].AdvanceShallow(target);
+        // better score upper bounds
+        for (int i = 1; i < scorers.Length; ++i)
+        {
+            scorers[i].AdvanceShallow(target);
+        }
+
+        return result;
+    }
+
+    public override float GetMaxScore(int upTo)
+    {
+        double sum = 0;
+        foreach (Scorer scorer in scorers)
+        {
+            sum += scorer.GetMaxScore(upTo);
+        }
+
+        return (float)(sum);
+    }
+
+    public override void SetMinCompetitiveScore(float score)
+    {
+        minScore = score;
+    }
+
+    public override Collection<ChildScorable> GetChildren()
+    {
+        List<ChildScorable> children = new List();
+        foreach (Scorer scorer in scorers)
+        {
+            children.Add(new ChildScorable(scorer, "MUST"));
+        }
+
+        return children;
+    }
+}

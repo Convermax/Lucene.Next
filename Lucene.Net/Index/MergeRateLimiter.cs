@@ -1,0 +1,173 @@
+using static Org.Apache.Lucene.Index.MergePolicy;
+using static Org.Apache.Lucene.Index.MergePolicy.OneMergeProgress;
+using Org.Apache.Lucene.Store;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Index;
+public class MergeRateLimiter : RateLimiter
+{
+    private static readonly int MIN_PAUSE_CHECK_MSEC = 25;
+    private static readonly long MIN_PAUSE_NS = TimeUnit.MILLISECONDS.ToNanos(2);
+    private static readonly long MAX_PAUSE_NS = TimeUnit.MILLISECONDS.ToNanos(250);
+    private volatile double mbPerSec;
+    private volatile long minPauseCheckBytes;
+    private AtomicInt64 lastNS = new AtomicInt64(0);
+    private AtomicInt64 totalBytesWritten = new AtomicInt64();
+    private readonly Org.Apache.Lucene.Index.MergePolicy.OneMergeProgress mergeProgress;
+    /// <summary>
+    /// Sole constructor.
+    /// </summary>
+    public MergeRateLimiter(Org.Apache.Lucene.Index.MergePolicy.OneMergeProgress mergeProgress)
+    {
+        // Initially no IO limit; use setter here so minPauseCheckBytes is set:
+        this.mergeProgress = mergeProgress;
+        SetMBPerSec(Double.POSITIVE_INFINITY);
+    }
+
+    public override void SetMBPerSec(double mbPerSec)
+    {
+        // Synchronized to make updates to mbPerSec and minPauseCheckBytes atomic.
+        lock (this)
+        {
+            // 0.0 is allowed: it means the merge is paused
+            if (mbPerSec < 0)
+            {
+                throw new ArgumentException("mbPerSec must be positive; got: " + mbPerSec);
+            }
+
+            this.mbPerSec = mbPerSec;
+            // NOTE: Double.POSITIVE_INFINITY casts to long.MaxValue
+            this.minPauseCheckBytes = Math.Min(1024 * 1024, (long)(((MIN_PAUSE_CHECK_MSEC / 1000) * mbPerSec * 1024 * 1024)));
+        }
+
+        mergeProgress.Wakeup();
+    }
+
+    public override double GetMBPerSec()
+    {
+        return mbPerSec;
+    }
+
+    /// <summary>
+    /// Returns total bytes written by this merge.
+    /// </summary>
+    public virtual long GetTotalBytesWritten()
+    {
+        return totalBytesWritten.Get();
+    }
+
+    public override long Pause(long bytes)
+    {
+        totalBytesWritten.AddAndGet(bytes);
+        // is changed while we were pausing:
+        long paused = 0;
+        long delta;
+        while ((delta = MaybePause(bytes)) >= 0)
+        {
+            // Keep waiting.
+            paused += delta;
+        }
+
+        return paused;
+    }
+
+    /// <summary>
+    /// Total NS merge was stopped.
+    /// </summary>
+    public virtual long GetTotalStoppedNS()
+    {
+        return mergeProgress.GetPauseTimes()[PauseReason.STOPPED];
+    }
+
+    /// <summary>
+    /// Total NS merge was paused to rate limit IO.
+    /// </summary>
+    public virtual long GetTotalPausedNS()
+    {
+        return mergeProgress.GetPauseTimes()[PauseReason.PAUSED];
+    }
+
+    /// <summary>
+    /// Returns the number of nanoseconds spent in a paused state or <code>-1</code> if no pause was
+    /// applied. If the thread needs pausing, this method delegates to the linked {@link
+    /// OneMergeProgress}.
+    /// </summary>
+    private long MaybePause(long bytes)
+    {
+        // Now is a good time to abort the merge:
+        if (mergeProgress.IsAborted())
+        {
+            throw new MergePolicy.MergeAbortedException("Merge aborted.");
+        }
+
+        // read from volatile rate once.
+        double rate = mbPerSec;
+        double secondsToPause = (bytes / 1024 / 1024) / rate;
+        AtomicInt64 curPauseNSSetter = new AtomicInt64();
+        // is using multiple intra-threads, they will all be paused independently.
+        lastNS.UpdateAndGet(((last) =>
+        {
+            long curNS = System.NanoTime();
+            // maybe we should also offer decayed recent history one?
+            long targetNS = last + (long)((1000000000 * secondsToPause));
+            long curPauseNS = targetNS - curNS;
+            // We don't bother with thread pausing if the pause is smaller than 2 msec.
+            if (curPauseNS <= MIN_PAUSE_NS)
+            {
+                // the "averaged over all history" rate:
+                curPauseNSSetter.Set(0);
+                return curNS;
+            }
+
+            curPauseNSSetter.Set(curPauseNS);
+            return last;
+        }));
+        if (curPauseNSSetter.Get() == 0)
+        {
+            return -1;
+        }
+
+        long curPauseNS = curPauseNSSetter.Get();
+        // we should keep sleeping and the rate may be adjusted in between.
+        if (curPauseNS > MAX_PAUSE_NS)
+        {
+            curPauseNS = MAX_PAUSE_NS;
+        }
+
+        long start = System.NanoTime();
+        try
+        {
+            mergeProgress.PauseNanos(curPauseNS, rate == 0 ? PauseReason.STOPPED : PauseReason.PAUSED, (() => rate == mbPerSec));
+        }
+        catch (InterruptedException ie)
+        {
+            throw new ThreadInterruptedException(ie);
+        }
+
+        return System.NanoTime() - start;
+    }
+
+    public override long GetMinPauseCheckBytes()
+    {
+        return minPauseCheckBytes;
+    }
+}

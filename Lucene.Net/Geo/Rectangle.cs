@@ -1,0 +1,224 @@
+using static Org.Apache.Lucene.Geo.GeoUtils;
+using static Org.Apache.Lucene.Util.SloppyMath;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Geo;
+public class Rectangle : LatLonGeometry
+{
+    /// <summary>
+    /// maximum longitude value (in degrees)
+    /// </summary>
+    public readonly double minLat;
+    /// <summary>
+    /// minimum longitude value (in degrees)
+    /// </summary>
+    public readonly double minLon;
+    /// <summary>
+    /// maximum latitude value (in degrees)
+    /// </summary>
+    public readonly double maxLat;
+    /// <summary>
+    /// minimum latitude value (in degrees)
+    /// </summary>
+    public readonly double maxLon;
+    /// <summary>
+    /// Constructs a bounding box by first validating the provided latitude and longitude coordinates
+    /// </summary>
+    public Rectangle(double minLat, double maxLat, double minLon, double maxLon)
+    {
+        GeoUtils.CheckLatitude(minLat);
+        GeoUtils.CheckLatitude(maxLat);
+        GeoUtils.CheckLongitude(minLon);
+        GeoUtils.CheckLongitude(maxLon);
+        this.minLon = minLon;
+        this.maxLon = maxLon;
+        this.minLat = minLat;
+        this.maxLat = maxLat;
+    }
+
+    protected override Component2D ToComponent2D()
+    {
+        return Rectangle2D.Create(this);
+    }
+
+    public override string ToString()
+    {
+        StringBuilder b = new StringBuilder();
+        b.Append("Rectangle(lat=");
+        b.Append(minLat);
+        b.Append(" TO ");
+        b.Append(maxLat);
+        b.Append(" lon=");
+        b.Append(minLon);
+        b.Append(" TO ");
+        b.Append(maxLon);
+        if (maxLon < minLon)
+        {
+            b.Append(" [crosses dateline!]");
+        }
+
+        b.Append(")");
+        return b.ToString();
+    }
+
+    /// <summary>
+    /// Returns true if this bounding box crosses the dateline
+    /// </summary>
+    public virtual bool CrossesDateline()
+    {
+        return maxLon < minLon;
+    }
+
+    /// <summary>
+    /// returns true if rectangle (defined by minLat, maxLat, minLon, maxLon) contains the lat lon
+    /// point
+    /// </summary>
+    public static bool ContainsPoint(double lat, double lon, double minLat, double maxLat, double minLon, double maxLon)
+    {
+        return lat >= minLat && lat <= maxLat && lon >= minLon && lon <= maxLon;
+    }
+
+    /// <summary>
+    /// Compute Bounding Box for a circle using WGS-84 parameters
+    /// </summary>
+    public static Rectangle FromPointDistance(double centerLat, double centerLon, double radiusMeters)
+    {
+        CheckLatitude(centerLat);
+        CheckLongitude(centerLon);
+        double radLat = Math.ToRadians(centerLat);
+        double radLon = Math.ToRadians(centerLon);
+        // LUCENE-7143
+        double radDistance = (radiusMeters + 0.07) / EARTH_MEAN_RADIUS_METERS;
+        double minLat = radLat - radDistance;
+        double maxLat = radLat + radDistance;
+        double minLon;
+        double maxLon;
+        if (minLat > MIN_LAT_RADIANS && maxLat < MAX_LAT_RADIANS)
+        {
+            double deltaLon = Asin(SloppySin(radDistance) / Cos(radLat));
+            minLon = radLon - deltaLon;
+            if (minLon < MIN_LON_RADIANS)
+            {
+                minLon += 2 * PI;
+            }
+
+            maxLon = radLon + deltaLon;
+            if (maxLon > MAX_LON_RADIANS)
+            {
+                maxLon -= 2 * PI;
+            }
+        }
+        else
+        {
+            // a pole is within the distance
+            minLat = Max(minLat, MIN_LAT_RADIANS);
+            maxLat = Min(maxLat, MAX_LAT_RADIANS);
+            minLon = MIN_LON_RADIANS;
+            maxLon = MAX_LON_RADIANS;
+        }
+
+        return new Rectangle(Math.ToDegrees(minLat), Math.ToDegrees(maxLat), Math.ToDegrees(minLon), Math.ToDegrees(maxLon));
+    }
+
+    /// <summary>
+    /// maximum error from {@link #axisLat(double, double)}. logic must be prepared to handle this
+    /// </summary>
+    public static readonly double AXISLAT_ERROR = Math.ToDegrees(0.1 / EARTH_MEAN_RADIUS_METERS);
+    /// <summary>
+    /// Calculate the latitude of a circle's intersections with its bbox meridians.
+    /// 
+    /// <p><b>NOTE:</b> the returned value will be +/- {@link #AXISLAT_ERROR} of the actual value.
+    /// </summary>
+    /// <param name = "centerLat">The latitude of the circle center</param>
+    /// <param name = "radiusMeters">The radius of the circle in meters</param>
+    /// <returns>A latitude</returns>
+    public static double AxisLat(double centerLat, double radiusMeters)
+    {
+        // the argument to arc cosine, resulting in a range (0, PI/2].
+        double PIO2 = Math.PI / 2;
+        double l1 = Math.ToRadians(centerLat);
+        double r = (radiusMeters + 0.07) / EARTH_MEAN_RADIUS_METERS;
+        // if we are within radius range of a pole, the lat is the pole itself
+        if (Math.Abs(l1) + r >= MAX_LAT_RADIANS)
+        {
+            return centerLat >= 0 ? MAX_LAT_INCL : MIN_LAT_INCL;
+        }
+
+        // and ensure it is in the range (0, PI/2]
+        l1 = centerLat >= 0 ? PIO2 - l1 : l1 + PIO2;
+        double l2 = Math.Acos(Math.Cos(l1) / Math.Cos(r));
+        // now adjust back to range [-pi/2, pi/2], ie latitude in radians
+        l2 = centerLat >= 0 ? PIO2 - l2 : l2 - PIO2;
+        return Math.ToDegrees(l2);
+    }
+
+    /// <summary>
+    /// Returns the bounding box over an array of polygons
+    /// </summary>
+    public static Rectangle FromPolygon(Polygon[] polygons)
+    {
+        // compute bounding box
+        double minLat = Double.POSITIVE_INFINITY;
+        double maxLat = Double.NEGATIVE_INFINITY;
+        double minLon = Double.POSITIVE_INFINITY;
+        double maxLon = Double.NEGATIVE_INFINITY;
+        for (int i = 0; i < polygons.Length; i++)
+        {
+            minLat = Math.Min(polygons[i].minLat, minLat);
+            maxLat = Math.Max(polygons[i].maxLat, maxLat);
+            minLon = Math.Min(polygons[i].minLon, minLon);
+            maxLon = Math.Max(polygons[i].maxLon, maxLon);
+        }
+
+        return new Rectangle(minLat, maxLat, minLon, maxLon);
+    }
+
+    public override bool Equals(object o)
+    {
+        if (this == o)
+            return true;
+        if (o == null || GetType() != o.GetType())
+            return false;
+        Rectangle rectangle = (Rectangle)(o);
+        if (Double.Compare(rectangle.minLat, minLat) != 0)
+            return false;
+        if (Double.Compare(rectangle.minLon, minLon) != 0)
+            return false;
+        if (Double.Compare(rectangle.maxLat, maxLat) != 0)
+            return false;
+        return Double.Compare(rectangle.maxLon, maxLon) == 0;
+    }
+
+    public override int GetHashCode()
+    {
+        int result;
+        long temp;
+        temp = Double.DoubleToLongBits(minLat);
+        result = (int)((temp ^ (temp >>> 32)));
+        temp = Double.DoubleToLongBits(minLon);
+        result = 31 * result + (int)((temp ^ (temp >>> 32)));
+        temp = Double.DoubleToLongBits(maxLat);
+        result = 31 * result + (int)((temp ^ (temp >>> 32)));
+        temp = Double.DoubleToLongBits(maxLon);
+        result = 31 * result + (int)((temp ^ (temp >>> 32)));
+        return result;
+    }
+}

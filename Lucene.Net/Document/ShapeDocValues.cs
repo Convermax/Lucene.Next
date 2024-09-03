@@ -1,0 +1,1092 @@
+using static Org.Apache.Lucene.Document.ShapeField.DecodedTriangle;
+using static Org.Apache.Lucene.Document.SpatialQuery;
+using Org.Apache.Lucene.Geo;
+using static Org.Apache.Lucene.Index.PointValues;
+using Org.Apache.Lucene.Search;
+using Org.Apache.Lucene.Store;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Document;
+internal abstract class ShapeDocValues
+{
+    /// <summary>
+    /// doc value format version; used to support bwc for any encoding changes
+    /// </summary>
+    protected static readonly byte VERSION = 0;
+    /// <summary>
+    /// the binary doc value
+    /// </summary>
+    private readonly BytesRef data;
+    /// <summary>
+    /// the geometry comparator used to check relations
+    /// </summary>
+    protected readonly ShapeComparator shapeComparator;
+    /// <summary>
+    /// the centroid of the shape docvalue
+    /// </summary>
+    protected readonly Geometry centroid;
+    /// <summary>
+    /// the bounding box of the shape docvalue
+    /// </summary>
+    protected readonly Geometry boundingBox;
+    /// <summary>
+    /// Creates a {@ShapeDocValues} instance from a shape tessellation
+    /// </summary>
+    /// <param name = "tessellation">The tessellation (must not be null)</param>
+    internal ShapeDocValues(IList<ShapeField.DecodedTriangle> tessellation)
+    {
+        this.data = ComputeBinaryValue(tessellation);
+        try
+        {
+            this.shapeComparator = new ShapeComparator(this.data);
+        }
+        catch (System.IO.IOException e)
+        {
+            throw new ArgumentException("unable to read binary shape doc value field. ", e);
+        }
+
+        this.centroid = ComputeCentroid();
+        this.boundingBox = ComputeBoundingBox();
+    }
+
+    /// <summary>
+    /// Creates a {@code ShapeDocValues} instance from a given serialized value
+    /// </summary>
+    internal ShapeDocValues(BytesRef binaryValue)
+    {
+        this.data = binaryValue;
+        try
+        {
+            this.shapeComparator = new ShapeComparator(this.data);
+        }
+        catch (System.IO.IOException e)
+        {
+            throw new ArgumentException("unable to read binary shape doc value field. ", e);
+        }
+
+        this.centroid = ComputeCentroid();
+        this.boundingBox = ComputeBoundingBox();
+    }
+
+    /// <summary>
+    /// returns the encoded doc values field as a {@link BytesRef}
+    /// </summary>
+    protected virtual BytesRef BinaryValue()
+    {
+        return this.data;
+    }
+
+    /// <summary>
+    /// Returns the number of terms (tessellated triangles) for this shape
+    /// </summary>
+    public virtual int NumberOfTerms()
+    {
+        return shapeComparator.NumberOfTerms();
+    }
+
+    /// <summary>
+    /// returns the min x value for the shape's bounding box
+    /// </summary>
+    public virtual int GetEncodedMinX()
+    {
+        return shapeComparator.GetMinX();
+    }
+
+    /// <summary>
+    /// returns the min y value for the shape's bounding box
+    /// </summary>
+    public virtual int GetEncodedMinY()
+    {
+        return shapeComparator.GetMinY();
+    }
+
+    /// <summary>
+    /// returns the max x value for the shape's bounding box
+    /// </summary>
+    public virtual int GetEncodedMaxX()
+    {
+        return shapeComparator.GetMaxX();
+    }
+
+    /// <summary>
+    /// returns the max y value for the shape's bounding box
+    /// </summary>
+    public virtual int GetEncodedMaxY()
+    {
+        return shapeComparator.GetMaxY();
+    }
+
+    /// <summary>
+    /// Retrieves the encoded x centroid location for the geometry(s)
+    /// </summary>
+    protected virtual int GetEncodedCentroidX()
+    {
+        return shapeComparator.GetCentroidX();
+    }
+
+    /// <summary>
+    /// Retrieves the encoded y centroid location for the geometry(s)
+    /// </summary>
+    protected virtual int GetEncodedCentroidY()
+    {
+        return shapeComparator.GetCentroidY();
+    }
+
+    /// <summary>
+    /// Retrieves the highest dimensional type (POINT, LINE, TRIANGLE) for computing the geometry(s)
+    /// centroid
+    /// </summary>
+    public virtual Org.Apache.Lucene.Document.ShapeField.DecodedTriangle.TYPE GetHighestDimension()
+    {
+        return shapeComparator.GetHighestDimension();
+    }
+
+    private BytesRef ComputeBinaryValue(IList<ShapeField.DecodedTriangle> tessellation)
+    {
+        try
+        {
+            // dfs order serialization
+            IList<TreeNode> dfsSerialized = new List(tessellation.Count);
+            BuildTree(tessellation, dfsSerialized);
+            Writer w = new Writer(dfsSerialized);
+            return w.GetBytesRef();
+        }
+        catch (System.IO.IOException e)
+        {
+            throw new Exception("Internal error building LatLonShapeDocValues. Got ", e);
+        }
+    }
+
+    /// <summary>
+    /// Creates a geometry query for shape docvalues
+    /// </summary>
+    public static Query NewGeometryQuery(string field, ShapeField.QueryRelation relation, params object[] geometries)
+    {
+        return null;
+    }
+
+    public virtual Org.Apache.Lucene.Index.PointValues.Relation Relate(Component2D component)
+    {
+        return shapeComparator.Relate(component);
+    }
+
+    protected interface Encoder
+    {
+        int EncodeX(double x);
+        int EncodeY(double y);
+        double DecodeX(int encoded);
+        double DecodeY(int encoded);
+    }
+
+    protected abstract Encoder GetEncoder();
+    protected abstract Geometry ComputeCentroid();
+    protected abstract Geometry ComputeBoundingBox();
+    public abstract Geometry GetCentroid();
+    public abstract Geometry GetBoundingBox();
+    /// <summary>
+    /// main entry point to build the tessellation tree *
+    /// </summary>
+    private TreeNode BuildTree(IList<ShapeField.DecodedTriangle> tessellation, IList<TreeNode> dfsSerialized)
+    {
+        if (tessellation.Count == 1)
+        {
+            ShapeField.DecodedTriangle t = tessellation[0];
+            TreeNode node = new TreeNode(t);
+            if (t.type == TYPE.LINE)
+            {
+                if (node.length != 0)
+                {
+                    node.midX /= node.length;
+                    node.midY /= node.length;
+                }
+            }
+            else if (t.type == TYPE.TRIANGLE)
+            {
+                if (node.signedArea != 0)
+                {
+                    node.midX /= node.signedArea;
+                    node.midY /= node.signedArea;
+                }
+            }
+
+            node.highestType = t.type;
+            dfsSerialized.Add(node);
+            return node;
+        }
+
+        TreeNode[] triangles = new TreeNode[tessellation.Count];
+        int i = 0;
+        int minY = int.MaxValue;
+        int minX = int.MaxValue;
+        int maxY = int.MinValue;
+        int maxX = int.MinValue;
+        // running stats for computing centroid
+        double totalSignedArea = 0;
+        double totalLength = 0;
+        double numXPnt = 0;
+        double numYPnt = 0;
+        double numXLin = 0;
+        double numYLin = 0;
+        double numXPly = 0;
+        double numYPly = 0;
+        Org.Apache.Lucene.Document.ShapeField.DecodedTriangle.TYPE highestType = TYPE.POINT;
+        foreach (ShapeField.DecodedTriangle t in tessellation)
+        {
+            TreeNode node = new TreeNode(t);
+            triangles[i++] = node;
+            // compute the bbox values up front
+            minY = Math.Min(minY, node.minY);
+            minX = Math.Min(minX, node.minX);
+            maxY = Math.Max(maxY, node.maxY);
+            maxX = Math.Max(maxX, node.maxX);
+            // non-zero if any components are triangles
+            totalSignedArea += node.signedArea;
+            // non-zero if any components are line segments
+            totalLength += node.length;
+            if (t.type == TYPE.POINT)
+            {
+                numXPnt += node.midX;
+                numYPnt += node.midY;
+            }
+            else if (t.type == TYPE.LINE)
+            {
+                if (highestType == TYPE.POINT)
+                {
+                    highestType = TYPE.LINE;
+                }
+
+                numXLin += node.midX;
+                numYLin += node.midY;
+            }
+            else
+            {
+                if (highestType != TYPE.TRIANGLE)
+                {
+                    highestType = TYPE.TRIANGLE;
+                }
+
+                numXPly += node.midX;
+                numYPly += node.midY;
+            }
+        }
+
+        TreeNode root = CreateTree(triangles, 0, triangles.Length - 1, false, null, dfsSerialized);
+        // pull up min values for the root node so the bbox is consistent
+        root.minY = minY;
+        root.minX = minX;
+        // set the highest dimensional type
+        root.highestType = highestType;
+        // compute centroid values for the root node so the centroid is consistent
+        if (highestType == TYPE.POINT)
+        {
+            root.midX = numXPnt / i;
+            root.midY = numYPnt / i;
+        }
+        else if (highestType == TYPE.LINE)
+        {
+            // https://www.ae.msstate.edu/vlsm/shape/centroid_of_a_line/straight.htm
+            root.midX = numXLin;
+            root.midY = numYLin;
+            if (totalLength != 0)
+            {
+                root.midX /= totalLength;
+                root.midY /= totalLength;
+            }
+        }
+        else
+        {
+            // divide by total signed area per http://www.faqs.org/faqs/graphics/algorithms-faq/
+            root.midX = numXPly;
+            root.midY = numYPly;
+            if (totalSignedArea != 0)
+            {
+                root.midX /= totalSignedArea;
+                root.midY /= totalSignedArea;
+            }
+        }
+
+        return root;
+    }
+
+    /// <summary>
+    /// creates the tree
+    /// </summary>
+    private TreeNode CreateTree(TreeNode[] triangles, int low, int high, bool splitX, TreeNode parent, IList<TreeNode> dfsSerialized)
+    {
+        if (low > high)
+        {
+            return null;
+        }
+
+        // add midpoint
+        int mid = (low + high) >>> 1;
+        if (low < high)
+        {
+            IComparer<TreeNode> comparator = splitX ? Comparator.ComparingInt(((TreeNode left) => left.minX)).ThenComparingInt(((left) => left.maxX)) : Comparator.ComparingInt(((TreeNode left) => left.minY)).ThenComparingInt(((left) => left.maxY));
+            ArrayUtil.Select(triangles, low, high + 1, mid, comparator);
+        }
+
+        TreeNode newNode = triangles[mid];
+        dfsSerialized.Add(newNode);
+        // set parent
+        newNode.parent = parent;
+        // add children
+        newNode.left = CreateTree(triangles, low, mid - 1, !splitX, newNode, dfsSerialized);
+        newNode.right = CreateTree(triangles, mid + 1, high, !splitX, newNode, dfsSerialized);
+        // pull up values to this node
+        if (newNode.left != null)
+        {
+            newNode.minX = Math.Min(newNode.minX, newNode.left.minX);
+            newNode.minY = Math.Min(newNode.minY, newNode.left.minY);
+            newNode.maxX = Math.Max(newNode.maxX, newNode.left.maxX);
+            newNode.maxY = Math.Max(newNode.maxY, newNode.left.maxY);
+        }
+
+        if (newNode.right != null)
+        {
+            newNode.minX = Math.Min(newNode.minX, newNode.right.minX);
+            newNode.minY = Math.Min(newNode.minY, newNode.right.minY);
+            newNode.maxX = Math.Max(newNode.maxX, newNode.right.maxX);
+            newNode.maxY = Math.Max(newNode.maxY, newNode.right.maxY);
+        }
+
+        // adjust byteSize based on new parent bbox values
+        if (newNode.left != null)
+        {
+            // bounding box size
+            newNode.left.byteSize += VLongSize((long)(newNode.maxX) - newNode.left.minX);
+            newNode.left.byteSize += VLongSize((long)(newNode.maxY) - newNode.left.minY);
+            newNode.left.byteSize += VLongSize((long)(newNode.maxX) - newNode.left.maxX);
+            newNode.left.byteSize += VLongSize((long)(newNode.maxY) - newNode.left.maxY);
+            // component size
+            newNode.left.byteSize += ComputeComponentSize(newNode.left, newNode.maxX, newNode.maxY);
+            // include byte size (if needed to be skipped)
+            newNode.byteSize += VIntSize(newNode.left.byteSize) + newNode.left.byteSize;
+        }
+
+        if (newNode.right != null)
+        {
+            // bounding box size
+            newNode.right.byteSize += VLongSize((long)(newNode.maxX) - newNode.right.minX);
+            newNode.right.byteSize += VLongSize((long)(newNode.maxY) - newNode.right.minY);
+            newNode.right.byteSize += VLongSize((long)(newNode.maxX) - newNode.right.maxX);
+            newNode.right.byteSize += VLongSize((long)(newNode.maxY) - newNode.right.maxY);
+            // component size
+            newNode.right.byteSize += ComputeComponentSize(newNode.right, newNode.maxX, newNode.maxY);
+            // include byte size (if needed to be skipped)
+            newNode.byteSize += VIntSize(newNode.right.byteSize) + newNode.right.byteSize;
+        }
+
+        return newNode;
+    }
+
+    private int ComputeComponentSize(TreeNode node, int maxX, int maxY)
+    {
+        int size = 0;
+        ShapeField.DecodedTriangle t = node.triangle;
+        size += VLongSize((long)(maxX) - t.aX);
+        size += VLongSize((long)(maxY) - t.aY);
+        if (t.type == TYPE.LINE || t.type == TYPE.TRIANGLE)
+        {
+            size += VLongSize((long)(maxX) - t.bX);
+            size += VLongSize((long)(maxY) - t.bY);
+        }
+
+        if (t.type == TYPE.TRIANGLE)
+        {
+            size += VLongSize((long)(maxX) - t.cX);
+            size += VLongSize((long)(maxY) - t.cY);
+        }
+
+        return size;
+    }
+
+    /// <summary>
+    /// Builds an in memory binary tree of tessellated triangles. This logic comes from {@code
+    /// org.apache.lucene.geo.ComponentTree} which originated from {@code
+    /// org.apache.lucene.geo.EdgeTree}
+    /// 
+    /// <p>The tree is serialized on disk in a variable format which becomes a compressed
+    /// representation of the doc value format for the Geometry Component Tree
+    /// </summary>
+    private sealed class TreeNode
+    {
+        /// <summary>
+        /// the triangle for this tree node
+        /// </summary>
+        private readonly ShapeField.DecodedTriangle triangle;
+        /// <summary>
+        /// centroid running stats (in encoded space) for this tree node
+        /// </summary>
+        private double midX;
+        private double midY;
+        private readonly double signedArea;
+        // Units are encoded space. This is only used to compute centroid
+        private readonly double length;
+        // the highest dimensional type
+        private Org.Apache.Lucene.Document.ShapeField.DecodedTriangle.TYPE highestType;
+        /// <summary>
+        /// the bounding box for the tree
+        /// </summary>
+        private int minX;
+        private int maxX;
+        private int minY;
+        private int maxY;
+        // left and right branch
+        private TreeNode left;
+        private TreeNode right;
+        private TreeNode parent;
+        // header size is one byte; remaining is accumulated on construction
+        private int byteSize = 1;
+        private TreeNode(ShapeField.DecodedTriangle t)
+        {
+            this.minX = StrictMath.Min(StrictMath.Min(t.aX, t.bX), t.cX);
+            this.minY = StrictMath.Min(StrictMath.Min(t.aY, t.bY), t.cY);
+            this.maxX = StrictMath.Max(StrictMath.Max(t.aX, t.bX), t.cX);
+            this.maxY = StrictMath.Max(StrictMath.Max(t.aY, t.bY), t.cY);
+            this.triangle = t;
+            this.left = null;
+            this.right = null;
+            // compute the component level centroid, encoded area, or length based on type
+            Encoder encoder = this.pclass.GetEncoder();
+            double ax = encoder.DecodeX(t.aX);
+            double ay = encoder.DecodeY(t.aY);
+            if (t.type == TYPE.POINT)
+            {
+                this.midX = ax;
+                this.midY = ay;
+                this.signedArea = 0;
+                this.length = 0;
+            }
+            else if (t.type == TYPE.LINE || t.type == TYPE.TRIANGLE)
+            {
+                double bx = encoder.DecodeX(t.bX);
+                double by = encoder.DecodeY(t.bY);
+                if (t.type == TYPE.LINE)
+                {
+                    this.length = Math.Hypot(ax - bx, ay - by);
+                    // weight by length
+                    this.midX = (0.5 * (ax + bx)) * length;
+                    // weight by length
+                    this.midY = (0.5 * (ay + by)) * length;
+                    this.signedArea = 0;
+                }
+                else
+                {
+                    double cx = encoder.DecodeX(t.cX);
+                    double cy = encoder.DecodeY(t.cY);
+                    this.signedArea = Math.Abs(0.5 * ((bx - ax) * (cy - ay) - (cx - ax) * (by - ay)));
+                    // weight by signed area
+                    this.midX = ((ax + bx + cx) / 3) * signedArea;
+                    // weight by signed area
+                    this.midY = ((ay + by + cy) / 3) * signedArea;
+                    this.length = 0;
+                }
+            }
+            else
+            {
+                throw new ArgumentException("invalid type [" + t.type + "] found");
+            }
+        }
+
+        private readonly ShapeDocValues pclass;
+    }
+
+    /// <summary>
+    /// Writes data from a ShapeDocValues field to a data output array
+    /// </summary>
+    private sealed class Writer
+    {
+        private readonly ByteBuffersDataOutput output;
+        private BytesRef bytesRef;
+        internal Writer(IList<TreeNode> dfsSerialized)
+        {
+            this.output = new ByteBuffersDataOutput();
+            WriteTree(dfsSerialized);
+            this.bytesRef = new BytesRef(output.ToArrayCopy(), 0, Math.ToIntExact(output.Count));
+        }
+
+        internal BytesRef GetBytesRef()
+        {
+            return bytesRef;
+        }
+
+        private void WriteTree(IList<TreeNode> dfsSerialized)
+        {
+            // write encoding version
+            output.WriteByte(VERSION);
+            // write number of terms (triangles)
+            output.WriteVInt(dfsSerialized.Count);
+            // write root
+            TreeNode root = dfsSerialized.Remove(0);
+            // write bounding box; convert to variable long by translating
+            Encoder encoder = this.pclass.GetEncoder();
+            output.WriteVLong((long)(root.minX) - int.MinValue);
+            output.WriteVLong((long)(root.maxX) - int.MinValue);
+            output.WriteVLong((long)(root.minY) - int.MinValue);
+            output.WriteVLong((long)(root.maxY) - int.MinValue);
+            // write centroid
+            output.WriteVLong((long)(encoder.EncodeX(root.midX)) - int.MinValue);
+            output.WriteVLong((long)(encoder.EncodeY(root.midY)) - int.MinValue);
+            // write highest dimensional type
+            output.WriteVInt(root.highestType.Ordinal());
+            // write header
+            WriteHeader(root);
+            // write component
+            WriteComponent(root, root.maxX, root.maxY);
+            foreach (TreeNode t in dfsSerialized)
+            {
+                // write each node
+                WriteNode(t);
+            }
+        }
+
+        /// <summary>
+        /// Serializes a node in the most compact way possible
+        /// </summary>
+        private void WriteNode(TreeNode node)
+        {
+            // variable
+            output.WriteVInt(node.byteSize);
+            // variable
+            WriteBounds(node);
+            // 1 byte
+            WriteHeader(node);
+            // variable
+            WriteComponent(node, node.parent.maxX, node.parent.maxY);
+        }
+
+        /// <summary>
+        /// Serializes a component (POINT, LINE, or TRIANGLE) in the most compact way possible
+        /// </summary>
+        private void WriteComponent(TreeNode node, int pMaxX, int pMaxY)
+        {
+            ShapeField.DecodedTriangle t = node.triangle;
+            output.WriteVLong((long)(pMaxX) - t.aX);
+            output.WriteVLong((long)(pMaxY) - t.aY);
+            if (t.type == TYPE.LINE || t.type == TYPE.TRIANGLE)
+            {
+                output.WriteVLong((long)(pMaxX) - t.bX);
+                output.WriteVLong((long)(pMaxY) - t.bY);
+            }
+
+            if (t.type == TYPE.TRIANGLE)
+            {
+                output.WriteVLong((long)(pMaxX) - t.cX);
+                output.WriteVLong((long)(pMaxY) - t.cY);
+            }
+        }
+
+        /// <summary>
+        /// Writes the header metadata in the most compact way possible
+        /// </summary>
+        private void WriteHeader(TreeNode node)
+        {
+            int header = 0x00;
+            // write left / right subtree
+            if (node.right != null)
+            {
+                header |= 0x01;
+            }
+
+            if (node.left != null)
+            {
+                header |= 0x02;
+            }
+
+            // write type
+            if (node.triangle.type == TYPE.POINT)
+            {
+                header |= 0x04;
+            }
+            else if (node.triangle.type == TYPE.LINE)
+            {
+                header |= 0x08;
+            }
+
+            // write edge member of original shape
+            if (node.triangle.ab == true)
+            {
+                header |= 0x10;
+            }
+
+            if (node.triangle.bc == true)
+            {
+                header |= 0x20;
+            }
+
+            if (node.triangle.ca == true)
+            {
+                header |= 0x40;
+            }
+
+            output.WriteVInt(header);
+        }
+
+        private void WriteBounds(TreeNode node)
+        {
+            output.WriteVLong((long)(node.parent.maxX) - node.minX);
+            output.WriteVLong((long)(node.parent.maxY) - node.minY);
+            output.WriteVLong((long)(node.parent.maxX) - node.maxX);
+            output.WriteVLong((long)(node.parent.maxY) - node.maxY);
+        }
+
+        private readonly ShapeDocValues pclass;
+    }
+
+    /// <summary>
+    /// Reads values from a ShapeDocValues Field
+    /// </summary>
+    private sealed class Reader : Org.Apache.Lucene.Store.DataInput
+    {
+        /// <summary>
+        /// data input array to read the docvalue data
+        /// </summary>
+        private readonly ByteArrayDataInput data;
+        // scratch bbox instance
+        private readonly BBox bbox;
+        /// <summary>
+        /// creates the docvalue reader from the binary value
+        /// </summary>
+        internal Reader(BytesRef binaryValue)
+        {
+            this.data = new ByteArrayDataInput(binaryValue.bytes, binaryValue.offset, binaryValue.length);
+            // initialize scratch instances
+            this.bbox = new BBox(int.MaxValue, -int.MaxValue, int.MaxValue, -int.MaxValue);
+        }
+
+        public override System.IO.TextReader Clone()
+        {
+            return new System.IO.TextReader(this.data);
+        }
+
+        /// <summary>
+        /// rewinds the buffer to the beginning
+        /// </summary>
+        protected void Rewind()
+        {
+            this.data.Rewind();
+        }
+
+        /// <summary>
+        /// reads the component bounding box
+        /// </summary>
+        private SpatialQuery.EncodedRectangle ReadBBox()
+        {
+            return bbox.Reset(Math.ToIntExact(data.ReadVLong() + int.MinValue), Math.ToIntExact(data.ReadVLong() + int.MinValue), Math.ToIntExact(data.ReadVLong() + int.MinValue), Math.ToIntExact(data.ReadVLong() + int.MinValue));
+        }
+
+        /// <summary>
+        /// resets the scratch bounding box
+        /// </summary>
+        private SpatialQuery.EncodedRectangle ResetBBox(int minX, int maxX, int minY, int maxY)
+        {
+            return bbox.Reset(minX, maxX, minY, maxY);
+        }
+
+        public override byte ReadByte()
+        {
+            return data.ReadByte();
+        }
+
+        public override void ReadBytes(byte[] b, int offset, int len)
+        {
+            data.ReadBytes(b, offset, len);
+        }
+
+        public override void SkipBytes(long numBytes)
+        {
+            data.SkipBytes(numBytes);
+        }
+
+        private sealed class Header
+        {
+            /// <summary>
+            /// reads the component type (POINT, LINE, TRIANGLE) such that triangle gives the highest
+            /// variable compression
+            /// </summary>
+            private static Org.Apache.Lucene.Document.ShapeField.DecodedTriangle.TYPE ReadType(int bits)
+            {
+                if ((bits & 0x04) == 0x04)
+                {
+                    // _____1__ : indicates a point type
+                    return TYPE.POINT;
+                }
+
+                if ((bits & 0x08) == 0x08)
+                {
+                    // ____1___ : indicates a line type
+                    return TYPE.LINE;
+                }
+
+                // ________ : indicates a triangle type
+                return TYPE.TRIANGLE;
+            }
+
+            /// <summary>
+            /// reads if the left subtree is null
+            /// </summary>
+            private static bool ReadHasLeftSubtree(int bits)
+            {
+                // ______1_ : indicates left subtree is not null
+                return (bits & 0x02) == 0x02;
+            }
+
+            /// <summary>
+            /// reads if the right subtree is null
+            /// </summary>
+            private static bool ReadHasRightSubtree(int bits)
+            {
+                // _______1 : indicates right subtree is not null
+                return (bits & 0x01) == 0x01;
+            }
+        }
+
+        private sealed class BBox : SpatialQuery.EncodedRectangle
+        {
+            internal BBox(int minX, int maxX, int minY, int maxY) : base(minX, maxX, minY, maxY, false)
+            {
+            }
+
+            /// <summary>
+            /// resets bounding box values
+            /// </summary>
+            internal BBox Reset(int minX, int maxX, int minY, int maxY)
+            {
+                this.minX = minX;
+                this.maxX = maxX;
+                this.minY = minY;
+                this.maxY = maxY;
+                this.wrapsCoordinateSystem = false;
+                return this;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Shape Comparator class provides tree traversal relation methods
+    /// </summary>
+    private sealed class ShapeComparator
+    {
+        private System.IO.TextReader dvReader;
+        private readonly Encoder encoder;
+        private readonly byte version;
+        private readonly int numberOfTerms;
+        private readonly SpatialQuery.EncodedRectangle boundingBox;
+        private readonly int centroidX;
+        private readonly int centroidY;
+        private readonly Org.Apache.Lucene.Document.ShapeField.DecodedTriangle.TYPE highestDimension;
+        internal ShapeComparator(BytesRef binaryValue)
+        {
+            this.dvReader = new System.IO.TextReader(binaryValue);
+            this.encoder = this.pclass.GetEncoder();
+            this.version = dvReader.ReadByte();
+            this.numberOfTerms = Math.ToIntExact(dvReader.ReadVInt());
+            this.boundingBox = dvReader.ReadBBox();
+            this.centroidX = Math.ToIntExact(dvReader.ReadVLong() + int.MinValue);
+            this.centroidY = Math.ToIntExact(dvReader.ReadVLong() + int.MinValue);
+            this.highestDimension = TYPE.Values()[dvReader.ReadVInt()];
+            this.dvReader.Rewind();
+        }
+
+        private int NumberOfTerms()
+        {
+            return this.numberOfTerms;
+        }
+
+        private int GetMinX()
+        {
+            return this.boundingBox.minX;
+        }
+
+        private int GetMinY()
+        {
+            return this.boundingBox.minY;
+        }
+
+        private int GetMaxX()
+        {
+            return this.boundingBox.maxX;
+        }
+
+        private int GetMaxY()
+        {
+            return this.boundingBox.maxY;
+        }
+
+        public Org.Apache.Lucene.Document.ShapeField.DecodedTriangle.TYPE GetHighestDimension()
+        {
+            return this.highestDimension;
+        }
+
+        private int GetCentroidX()
+        {
+            return this.centroidX;
+        }
+
+        private int GetCentroidY()
+        {
+            return this.centroidY;
+        }
+
+        private void SkipCentroid()
+        {
+            dvReader.ReadVLong();
+            dvReader.ReadVLong();
+        }
+
+        private void SkipHighestDimension()
+        {
+            dvReader.ReadVInt();
+        }
+
+        /// <summary>
+        /// Computes a query component relation with the doc value shape; main entry point to the root of
+        /// the binary tree
+        /// </summary>
+        public Org.Apache.Lucene.Index.PointValues.Relation Relate(Component2D query)
+        {
+            try
+            {
+                // skip version
+                dvReader.ReadByte();
+                // skip number of terms
+                dvReader.ReadVInt();
+                // read bbox
+                SpatialQuery.EncodedRectangle bbox = dvReader.ReadBBox();
+                int tMinX = bbox.minX;
+                int tMaxX = bbox.maxX;
+                int tMaxY = bbox.maxY;
+                // relate the query to the shape bounding box
+                Org.Apache.Lucene.Index.PointValues.Relation r;
+                if ((r = query.Relate(encoder.DecodeX(bbox.minX), encoder.DecodeX(bbox.maxX), encoder.DecodeY(bbox.minY), encoder.DecodeY(bbox.maxY))) != Relation.CELL_CROSSES_QUERY)
+                {
+                    return r;
+                }
+
+                // skip the centroid & highest dimension
+                SkipCentroid();
+                SkipHighestDimension();
+                // get the header
+                int headerBits = Math.ToIntExact(dvReader.ReadVInt());
+                int x = Math.ToIntExact(tMaxX - dvReader.ReadVLong());
+                // relate the component
+                if (RelateComponent(Reader.Header.ReadType(headerBits), bbox, tMaxX, tMaxY, encoder.DecodeX(x), query) == Relation.CELL_CROSSES_QUERY)
+                {
+                    return Relation.CELL_CROSSES_QUERY;
+                }
+
+                r = Relation.CELL_OUTSIDE_QUERY;
+                // recurse the left subtree
+                if (Reader.Header.ReadHasLeftSubtree(headerBits))
+                {
+                    if ((r = Relate(query, false, tMaxX, tMaxY, Math.ToIntExact(dvReader.ReadVInt()))) == Relation.CELL_CROSSES_QUERY)
+                    {
+                        return Relation.CELL_CROSSES_QUERY;
+                    }
+                }
+
+                // recurse the right subtree
+                if (Reader.Header.ReadHasRightSubtree(headerBits))
+                {
+                    if (query.GetMaxX() >= encoder.DecodeX(tMinX))
+                    {
+                        if ((r = Relate(query, false, tMaxX, tMaxY, Math.ToIntExact(dvReader.ReadVInt()))) == Relation.CELL_CROSSES_QUERY)
+                        {
+                            return Relation.CELL_CROSSES_QUERY;
+                        }
+                    }
+                }
+
+                return r;
+            }
+            finally
+            {
+                dvReader.Rewind();
+            }
+        }
+
+        /// <summary>
+        /// recursive traversal method recurses through tree nodes to compute relation with the query
+        /// component
+        /// </summary>
+        private Org.Apache.Lucene.Index.PointValues.Relation Relate(Component2D queryComponent2D, bool splitX, int pMaxX, int pMaxY, int nodeSize)
+        {
+            // bytesize
+            int prePos = dvReader.data.GetPosition();
+            // read the minX and minY
+            int tMinX = Math.ToIntExact(pMaxX - dvReader.ReadVLong());
+            int tMinY = Math.ToIntExact(pMaxY - dvReader.ReadVLong());
+            // read the maxX and maxY
+            int tMaxX = Math.ToIntExact(pMaxX - dvReader.ReadVLong());
+            int tMaxY = Math.ToIntExact(pMaxY - dvReader.ReadVLong());
+            // read the header
+            int headerBits = Math.ToIntExact(dvReader.ReadVInt());
+            // subtract the bbox and header byteSize to get remaining node byteSize
+            nodeSize -= dvReader.data.GetPosition() - prePos;
+            // base case query is disjoint
+            if (queryComponent2D.GetMinX() > encoder.DecodeX(tMaxX) || queryComponent2D.GetMinY() > encoder.DecodeY(tMaxY))
+            {
+                // now skip the entire subtree
+                dvReader.SkipBytes(nodeSize);
+                return Relation.CELL_OUTSIDE_QUERY;
+            }
+
+            // traverse the tessellation tree
+            int x = Math.ToIntExact(pMaxX - dvReader.ReadVLong());
+            // minY is set in relate component
+            SpatialQuery.EncodedRectangle bbox = dvReader.ResetBBox(tMinX, tMaxX, tMinY, tMaxY);
+            // relate the component
+            if (RelateComponent(Reader.Header.ReadType(headerBits), bbox, pMaxX, pMaxY, encoder.DecodeX(x), queryComponent2D) == Relation.CELL_CROSSES_QUERY)
+            {
+                return Relation.CELL_CROSSES_QUERY;
+            }
+
+            // traverse left subtree
+            if (Reader.Header.ReadHasLeftSubtree(headerBits) == true)
+            {
+                if (Relate(queryComponent2D, !splitX, tMaxX, tMaxY, Math.ToIntExact(dvReader.ReadVInt())) == Relation.CELL_CROSSES_QUERY)
+                {
+                    return Relation.CELL_CROSSES_QUERY;
+                }
+            }
+
+            // traverse right subtree
+            if (Reader.Header.ReadHasRightSubtree(headerBits) == true)
+            {
+                int size = Math.ToIntExact(dvReader.ReadVInt());
+                if ((splitX == false && queryComponent2D.GetMaxY() >= encoder.DecodeY(tMinY)) || (splitX == true && queryComponent2D.GetMaxX() >= encoder.DecodeX(tMinX)))
+                {
+                    if (Relate(queryComponent2D, !splitX, tMaxX, tMaxY, size) == Relation.CELL_CROSSES_QUERY)
+                    {
+                        return Relation.CELL_CROSSES_QUERY;
+                    }
+                }
+                else
+                {
+                    // skip the subtree if the bbox doesn't match
+                    dvReader.SkipBytes(size);
+                }
+            }
+
+            return Relation.CELL_OUTSIDE_QUERY;
+        }
+
+        /// <summary>
+        /// relates the component based on type (POINT, LINE, TRIANGLE)
+        /// </summary>
+        private Org.Apache.Lucene.Index.PointValues.Relation RelateComponent(Org.Apache.Lucene.Document.ShapeField.DecodedTriangle.TYPE type, SpatialQuery.EncodedRectangle bbox, int pMaxX, int pMaxY, double x, Component2D queryComponent2D)
+        {
+            Org.Apache.Lucene.Index.PointValues.Relation r = Relation.CELL_OUTSIDE_QUERY;
+            if (type == TYPE.POINT)
+            {
+                r = RelatePoint(bbox, pMaxY, x, queryComponent2D);
+            }
+            else if (type == TYPE.LINE)
+            {
+                r = RelateLine(bbox, pMaxX, pMaxY, x, queryComponent2D);
+            }
+            else if (type == TYPE.TRIANGLE)
+            {
+                r = RelateTriangle(bbox, pMaxX, pMaxY, x, queryComponent2D);
+            }
+
+            if (r == Relation.CELL_CROSSES_QUERY)
+            {
+                return Relation.CELL_CROSSES_QUERY;
+            }
+
+            return Relation.CELL_OUTSIDE_QUERY;
+        }
+
+        private Org.Apache.Lucene.Index.PointValues.Relation RelatePoint(SpatialQuery.EncodedRectangle bbox, int pMaxY, double ax, Component2D query)
+        {
+            int y = Math.ToIntExact(pMaxY - dvReader.ReadVLong());
+            if (query.Contains(ax, encoder.DecodeY(y)))
+            {
+                return Relation.CELL_CROSSES_QUERY;
+            }
+
+            return Relation.CELL_OUTSIDE_QUERY;
+        }
+
+        private Org.Apache.Lucene.Index.PointValues.Relation RelateLine(Org.Apache.Lucene.Document.SpatialQuery.EncodedRectangle bbox, int pMaxX, int pMaxY, double ax, Component2D query)
+        {
+            int ay = Math.ToIntExact(pMaxY - dvReader.ReadVLong());
+            double bx = encoder.DecodeX(Math.ToIntExact(pMaxX - dvReader.ReadVLong()));
+            int by = Math.ToIntExact(pMaxY - dvReader.ReadVLong());
+            if (query.IntersectsLine(ax, encoder.DecodeY(ay), bx, encoder.DecodeY(by)))
+            {
+                return Relation.CELL_CROSSES_QUERY;
+            }
+
+            return Relation.CELL_OUTSIDE_QUERY;
+        }
+
+        private Org.Apache.Lucene.Index.PointValues.Relation RelateTriangle(SpatialQuery.EncodedRectangle bbox, int pMaxX, int pMaxY, double ax, Component2D queryComponent2D)
+        {
+            int ay = Math.ToIntExact(pMaxY - dvReader.ReadVLong());
+            double bx = encoder.DecodeX(Math.ToIntExact(pMaxX - dvReader.ReadVLong()));
+            int by = Math.ToIntExact(pMaxY - dvReader.ReadVLong());
+            double cx = encoder.DecodeX(Math.ToIntExact(pMaxX - dvReader.ReadVLong()));
+            int cy = Math.ToIntExact(pMaxY - dvReader.ReadVLong());
+            if (queryComponent2D.IntersectsTriangle(ax, encoder.DecodeY(ay), bx, encoder.DecodeY(by), cx, encoder.DecodeY(cy)))
+            {
+                return Relation.CELL_CROSSES_QUERY;
+            }
+
+            return Relation.CELL_OUTSIDE_QUERY;
+        }
+
+        private readonly ShapeDocValues pclass;
+    }
+
+    /// <summary>
+    /// Computes the variable Long size in bytes
+    /// </summary>
+    protected static int VLongSize(long i)
+    {
+        int size = 0;
+        while ((i & ~0x7F) != 0)
+        {
+            i >>>= 7;
+            ++size;
+        }
+
+        return ++size;
+    }
+
+    /// <summary>
+    /// Computes the variable Integer size in bytes
+    /// </summary>
+    protected static int VIntSize(int i)
+    {
+        int size = 0;
+        while ((i & ~0x7F) != 0)
+        {
+            i >>>= 7;
+            ++size;
+        }
+
+        return ++size;
+    }
+}

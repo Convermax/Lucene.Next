@@ -1,0 +1,158 @@
+using static Org.Apache.Lucene.Tests.Util.LuceneTestCase;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Tests.Util;
+public abstract class WithNestedTests
+{
+    public abstract class AbstractNestedTest : LuceneTestCase, TestRuleIgnoreTestSuites.NestedTestSuite
+    {
+        protected static bool IsRunningNested()
+        {
+            return TestRuleIgnoreTestSuites.IsRunningNested();
+        }
+    }
+
+    private readonly bool suppressOutputStreams;
+    protected WithNestedTests(bool suppressOutputStreams)
+    {
+        this.suppressOutputStreams = suppressOutputStreams;
+    }
+
+    protected System.IO.Stream prevSysErr;
+    protected System.IO.Stream prevSysOut;
+    private System.IO.MemoryStream sysout;
+    private System.IO.MemoryStream syserr;
+    public static readonly TestRule classRules = RuleChain.OuterRule(new AnonymousTestRuleAdapter());
+    private sealed class AnonymousTestRuleAdapter : TestRuleAdapter
+    {
+        private TestRuleIgnoreAfterMaxFailures prevRule;
+        protected void Before()
+        {
+            if (!IsPropertyEmpty(SysGlobals.SYSPROP_TESTFILTER()) || !IsPropertyEmpty(SysGlobals.SYSPROP_TESTCLASS()) || !IsPropertyEmpty(SysGlobals.SYSPROP_TESTMETHOD()) || !IsPropertyEmpty(SysGlobals.SYSPROP_ITERATIONS()))
+            {
+                // We thus always skip execution if any filtering is detected.
+                Assume.AssumeTrue(false);
+            }
+
+            // Check zombie threads from previous suites. Don't run if zombies are around.
+            RandomizedTest.AssumeFalse(RandomizedRunner.HasZombieThreads());
+            TestRuleIgnoreAfterMaxFailures newRule = new TestRuleIgnoreAfterMaxFailures(int.MaxValue);
+            prevRule = LuceneTestCase.ReplaceMaxFailureRule(newRule);
+            RandomizedTest.AssumeFalse(FailureMarker.HadFailures());
+        }
+
+        protected void AfterAlways(IList<Exception> errors)
+        {
+            if (prevRule != null)
+            {
+                LuceneTestCase.ReplaceMaxFailureRule(prevRule);
+            }
+
+            FailureMarker.ResetFailures();
+        }
+
+        private bool IsPropertyEmpty(string propertyName)
+        {
+            string value = System.GetProperty(propertyName);
+            return value == null || value.Trim().IsEmpty();
+        }
+    }
+
+    /// <summary>
+    /// Restore properties after test.
+    /// </summary>
+    public readonly TestRule rules;
+    WithNestedTests()
+    {
+        TestRuleMarkFailure marker = new TestRuleMarkFailure();
+        rules = RuleChain.OuterRule(new TestRuleRestoreSystemProperties(TestRuleIgnoreTestSuites.PROPERTY_RUN_NESTED)).Around(new AnonymousTestRuleAdapter1()).Around(marker);
+    }
+
+    private sealed class AnonymousTestRuleAdapter1 : TestRuleAdapter
+    {
+        protected void AfterAlways(IList<Exception> errors)
+        {
+            if (marker.HadFailures() && this.pclass.suppressOutputStreams)
+            {
+                Console.WriteLine("sysout from nested test: " + this.pclass.GetSysOut() + "\n");
+                Console.WriteLine("syserr from nested test: " + this.pclass.GetSysErr());
+            }
+        }
+    }
+
+    public void Before()
+    {
+        if (suppressOutputStreams)
+        {
+            prevSysOut = System.@out;
+            prevSysErr = System.err;
+            sysout = new System.IO.MemoryStream();
+            System.SetOut(new System.IO.Stream(sysout, true, UTF_8));
+            syserr = new System.IO.MemoryStream();
+            System.SetErr(new System.IO.Stream(syserr, true, UTF_8));
+        }
+
+        FailureMarker.ResetFailures();
+        System.SetProperty(TestRuleIgnoreTestSuites.PROPERTY_RUN_NESTED, "true");
+    }
+
+    public void After()
+    {
+        if (suppressOutputStreams)
+        {
+            System.@out.Flush();
+            System.err.Flush();
+            System.SetOut(prevSysOut);
+            System.SetErr(prevSysErr);
+        }
+    }
+
+    protected virtual void AssertFailureCount(int expected, Result result)
+    {
+        if (result.GetFailureCount() != expected)
+        {
+            StringBuilder b = new StringBuilder();
+            foreach (Org.Apache.Lucene.Tests.Store.MockDirectoryWrapper.Failure f in result.GetFailures())
+            {
+                b.Append("\n\n");
+                b.Append(f.GetMessage());
+                b.Append("\n");
+                b.Append(f.GetTrace());
+            }
+
+            DummyAssert.AssertFalse("Expected failures: " + expected + " but was " + result.GetFailureCount() + ", failures below: " + b, true);
+        }
+    }
+
+    protected virtual string GetSysOut()
+    {
+        DummyAssert.AssertTrue(suppressOutputStreams);
+        System.@out.Flush();
+        return sysout.ToString(UTF_8);
+    }
+
+    protected virtual string GetSysErr()
+    {
+        DummyAssert.AssertTrue(suppressOutputStreams);
+        System.err.Flush();
+        return syserr.ToString(UTF_8);
+    }
+}

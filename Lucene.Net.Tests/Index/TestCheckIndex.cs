@@ -1,0 +1,263 @@
+using Org.Apache.Lucene.Document;
+using Org.Apache.Lucene.Search;
+using Org.Apache.Lucene.Store;
+using Org.Apache.Lucene.Tests.Analysis;
+using Org.Apache.Lucene.Tests.Index;
+using Org.Apache.Lucene.Tests.Store;
+using Org.Apache.Lucene.Tests.Util;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Index;
+public class TestCheckIndex : BaseTestCheckIndex
+{
+    private Org.Apache.Lucene.Store.Directory directory;
+    public override void SetUp()
+    {
+        base.SetUp();
+        directory = NewDirectory();
+    }
+
+    public override void TearDown()
+    {
+        directory.Dispose();
+        base.TearDown();
+    }
+
+    public virtual void TestDeletedDocs()
+    {
+        TestDeletedDocs(directory);
+    }
+
+    public virtual void TestChecksumsOnly()
+    {
+        TestChecksumsOnly(directory);
+    }
+
+    public virtual void TestChecksumsOnlyVerbose()
+    {
+        TestChecksumsOnlyVerbose(directory);
+    }
+
+    public virtual void TestObtainsLock()
+    {
+        TestObtainsLock(directory);
+    }
+
+    public virtual void TestCheckIndexAllValid()
+    {
+        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        {
+            int liveDocCount = 1 + Random().NextInt(10);
+            Org.Apache.Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig();
+            config.SetIndexSort(new Sort(new SortField("sort_field", SortField.Type.INT, true)));
+            config.SetSoftDeletesField("soft_delete");
+            // preserves soft-deletes across merges
+            config.SetMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", MatchAllDocsQuery.New(), config.GetMergePolicy()));
+            using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, config))
+            {
+                for (int i = 0; i < liveDocCount; i++)
+                {
+                    Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                    // stored field
+                    doc.Add(new StringField("id", Convert.ToString(Random().NextInt()), Field.Store.YES));
+                    doc.Add(new StoredField("field", "value" + TestUtil.RandomSimpleString(Random())));
+                    // vector
+                    doc.Add(new KnnFloatVectorField("v1", RandomVector(3)));
+                    doc.Add(new KnnFloatVectorField("v2", RandomVector(3)));
+                    // doc value
+                    doc.Add(new NumericDocValuesField("dv", Random().NextLong()));
+                    // doc value with skip index
+                    doc.Add(NumericDocValuesField.IndexedField("dv_skip", Random().NextLong()));
+                    // point value
+                    byte[] point = new byte[4];
+                    NumericUtils.IntToSortableBytes(Random().NextInt(), point, 0);
+                    doc.Add(new BinaryPoint("point", point));
+                    // term vector
+                    Token token1 = new AnonymousToken("bar", 0, 3);
+                    Token token2 = new AnonymousToken1("bar", 4, 8);
+                    FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
+                    ft.SetStoreTermVectors(true);
+                    ft.SetStoreTermVectorPositions(true);
+                    ft.SetStoreTermVectorPayloads(true);
+                    doc.Add(new Org.Apache.Lucene.Document.Field("termvector", new CannedTokenStream(token1, token2), ft));
+                    w.AddDocument(doc);
+                }
+
+                Org.Apache.Lucene.Document.Document tombstone = new Org.Apache.Lucene.Document.Document();
+                tombstone.Add(new NumericDocValuesField("soft_delete", 1));
+                w.SoftUpdateDocument(new Term("id", "1"), tombstone, new NumericDocValuesField("soft_delete", 1));
+                w.ForceMerge(1);
+            }
+
+            System.IO.MemoryStream output = new System.IO.MemoryStream();
+            CheckIndex.Status status = TestUtil.CheckIndex(dir, CheckIndex.Level.MIN_LEVEL_FOR_INTEGRITY_CHECKS, true, true, output);
+            AssertEquals(1, status.segmentInfos.Count);
+            CheckIndex.Status.SegmentInfoStatus segStatus = status.segmentInfos[0];
+            // confirm live docs testing status
+            AssertEquals(0, segStatus.liveDocStatus.numDeleted);
+            AssertTrue(output.ToString(UTF_8).Contains("test: check live docs"));
+            AssertNull(segStatus.liveDocStatus.error);
+            // confirm field infos testing status
+            AssertEquals(9, segStatus.fieldInfoStatus.totFields);
+            AssertTrue(output.ToString(UTF_8).Contains("test: field infos"));
+            AssertNull(segStatus.fieldInfoStatus.error);
+            // confirm field norm (from term vector) testing status
+            AssertEquals(1, segStatus.fieldNormStatus.totFields);
+            AssertTrue(output.ToString(UTF_8).Contains("test: field norms"));
+            AssertNull(segStatus.fieldNormStatus.error);
+            // confirm term index testing status
+            AssertTrue(segStatus.termIndexStatus.termCount > 0);
+            AssertTrue(segStatus.termIndexStatus.totFreq > 0);
+            AssertTrue(segStatus.termIndexStatus.totPos > 0);
+            AssertTrue(output.ToString(UTF_8).Contains("test: terms, freq, prox"));
+            AssertNull(segStatus.termIndexStatus.error);
+            // add storedField from tombstone doc
+            AssertEquals(liveDocCount + 1, segStatus.storedFieldStatus.docCount);
+            AssertEquals(2 * liveDocCount, segStatus.storedFieldStatus.totFields);
+            AssertTrue(output.ToString(UTF_8).Contains("test: stored fields"));
+            AssertNull(segStatus.storedFieldStatus.error);
+            // confirm term vector testing status
+            AssertEquals(liveDocCount, segStatus.termVectorStatus.docCount);
+            AssertEquals(liveDocCount, segStatus.termVectorStatus.totVectors);
+            AssertTrue(output.ToString(UTF_8).Contains("test: term vectors"));
+            AssertNull(segStatus.termVectorStatus.error);
+            // confirm doc values testing status
+            AssertEquals(3, segStatus.docValuesStatus.totalNumericFields);
+            AssertEquals(1, segStatus.docValuesStatus.totalSkippingIndex);
+            AssertTrue(output.ToString(UTF_8).Contains("test: docvalues"));
+            AssertNull(segStatus.docValuesStatus.error);
+            // confirm point values testing status
+            AssertEquals(1, segStatus.pointsStatus.totalValueFields);
+            AssertEquals(liveDocCount, segStatus.pointsStatus.totalValuePoints);
+            AssertTrue(output.ToString(UTF_8).Contains("test: points"));
+            AssertNull(segStatus.pointsStatus.error);
+            // confirm vector testing status
+            AssertEquals(2 * liveDocCount, segStatus.vectorValuesStatus.totalVectorValues);
+            AssertEquals(2, segStatus.vectorValuesStatus.totalKnnVectorFields);
+            AssertTrue(output.ToString(UTF_8).Contains("test: vectors"));
+            AssertNull(segStatus.vectorValuesStatus.error);
+            // confirm index sort testing status
+            AssertTrue(output.ToString(UTF_8).Contains("test: index sort"));
+            AssertNull(segStatus.indexSortStatus.error);
+            // confirm soft deletes testing status
+            AssertTrue(output.ToString(UTF_8).Contains("test: check soft deletes"));
+            AssertNull(segStatus.softDeletesStatus.error);
+        }
+    }
+
+    private sealed class AnonymousToken : Token
+    {
+        AnonymousToken()
+        {
+            SetPayload(new BytesRef("pay1"));
+        }
+    }
+
+    private sealed class AnonymousToken1 : Token
+    {
+        AnonymousToken1()
+        {
+            SetPayload(new BytesRef("pay2"));
+        }
+    }
+
+    public virtual void TestInvalidThreadCountArgument()
+    {
+        string[] args = new string[]
+        {
+            "-threadCount",
+            "0"
+        };
+        ExpectThrows(typeof(ArgumentException), (() => CheckIndex.ParseOptions(args)));
+    }
+
+    private float[] RandomVector(int dim)
+    {
+        float[] v = new float[dim];
+        for (int i = 0; i < dim; i++)
+        {
+            v[i] = Random().NextFloat();
+        }
+
+        VectorUtil.L2normalize(v);
+        return v;
+    }
+
+    // Never deletes any commit points!  Do not use in production!!
+    private class DeleteNothingIndexDeletionPolicy : IndexDeletionPolicy
+    {
+        public static readonly IndexDeletionPolicy INSTANCE = new DeleteNothingIndexDeletionPolicy();
+        private DeleteNothingIndexDeletionPolicy()
+        {
+        }
+
+        public override void OnInit(IList<IndexCommit> commits)
+        {
+        }
+
+        public override void OnCommit(IList<IndexCommit> commits)
+        {
+        }
+    }
+
+    // loads all commit points on init
+    public virtual void TestPriorBrokenCommitPoint()
+    {
+        using (MockDirectoryWrapper dir = NewMockDirectory())
+        {
+            // indices:
+            dir.SetCheckIndexOnClose(false);
+            Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE).SetIndexDeletionPolicy(DeleteNothingIndexDeletionPolicy.INSTANCE);
+            using (Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc))
+            {
+                // create first segment, and commit point referencing only segment 0
+                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                doc.Add(new StringField("id", "a", Field.Store.NO));
+                iw.AddDocument(doc);
+                iw.Commit();
+                // behaviour changes, this may need fixing:
+                AssertTrue(SlowFileExists(dir, "_0.si"));
+                // create second segment, and another commit point referencing only segment 1
+                doc.Add(new StringField("id", "a", Field.Store.NO));
+                iw.UpdateDocument(new Term("id", "a"), doc);
+                iw.Commit();
+                // behaviour changes, this may need fixing:
+                AssertTrue(SlowFileExists(dir, "_0.si"));
+                AssertTrue(SlowFileExists(dir, "_1.si"));
+            }
+
+            using (CheckIndex checkers = new CheckIndex(dir))
+            {
+                CheckIndex.Status checkIndexStatus = checkers.CheckIndex();
+                AssertTrue(checkIndexStatus.clean);
+            }
+
+            // .si file (_0.si)
+            dir.DeleteFile("_0.si");
+            using (CheckIndex checkers = new CheckIndex(dir))
+            {
+                CheckIndex.Status checkIndexStatus = checkers.CheckIndex();
+                AssertFalse(checkIndexStatus.clean);
+            }
+        }
+    }
+}

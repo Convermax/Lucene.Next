@@ -1,0 +1,66 @@
+using Org.Apache.Lucene.Index;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Codecs.Compressing;
+public class MatchingReaders
+{
+    /// <summary>
+    /// {@link SegmentReader}s that have identical field name/number mapping, so their stored fields
+    /// and term vectors may be bulk merged.
+    /// </summary>
+    public readonly bool[] matchingReaders;
+    /// <summary>
+    /// How many {@link #matchingReaders} are set.
+    /// </summary>
+    internal readonly int count;
+    public MatchingReaders(MergeState mergeState)
+    {
+        // array will be non-null at position i:
+        int numReaders = mergeState.maxDocs.Length;
+        int matchedCount = 0;
+        matchingReaders = new bool[numReaders];
+        nextReader:
+            for (int i = 0; i < numReaders; i++)
+            {
+                foreach (FieldInfo fi in mergeState.fieldInfos[i])
+                {
+                    FieldInfo other = mergeState.mergeFieldInfos.FieldInfo(fi.number);
+                    if (other == null || !other.name.Equals(fi.name))
+                    {
+                        continue;
+                    }
+                }
+
+                matchingReaders[i] = true;
+                matchedCount++;
+            }
+
+        this.count = matchedCount;
+        if (mergeState.infoStream.IsEnabled("SM"))
+        {
+            mergeState.infoStream.Message("SM", "merge store matchedCount=" + count + " vs " + numReaders);
+            if (count != numReaders)
+            {
+                mergeState.infoStream.Message("SM", "" + (numReaders - count) + " non-bulk merges");
+            }
+        }
+    }
+}

@@ -1,0 +1,467 @@
+using Org.Apache.Lucene.Analysis;
+using Org.Apache.Lucene.Codecs;
+using Org.Apache.Lucene.Codecs.Perfield;
+using Org.Apache.Lucene.Document;
+using static Org.Apache.Lucene.Index.IndexWriterConfig;
+using Org.Apache.Lucene.Store;
+using Org.Apache.Lucene.Tests.Analysis;
+using Org.Apache.Lucene.Tests.Store;
+using Org.Apache.Lucene.Tests.Util;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Index;
+public class TestIndexWriterForceMerge : LuceneTestCase
+{
+    public virtual void TestPartialMerge()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        doc.Add(NewStringField("content", "aaa", Field.Store.NO));
+        int incrMin = TEST_NIGHTLY ? 15 : 40;
+        for (int numDocs = 10; numDocs < 500; numDocs += TestUtil.NextInt(Random(), incrMin, 5 * incrMin))
+        {
+            LogDocMergePolicy ldmp = new LogDocMergePolicy();
+            ldmp.SetMinMergeDocs(1);
+            ldmp.SetMergeFactor(5);
+            Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(2).SetMergePolicy(ldmp));
+            for (int j = 0; j < numDocs; j++)
+                writer.AddDocument(doc);
+            writer.Dispose();
+            SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
+            int segCount = sis.Count();
+            ldmp = new LogDocMergePolicy();
+            ldmp.SetMergeFactor(5);
+            writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(ldmp));
+            writer.ForceMerge(3);
+            writer.Dispose();
+            sis = SegmentInfos.ReadLatestCommit(dir);
+            int optSegCount = sis.Count();
+            if (segCount < 3)
+                AssertEquals(segCount, optSegCount);
+            else
+                AssertEquals(3, optSegCount);
+        }
+
+        dir.Dispose();
+    }
+
+    public virtual void TestMaxNumSegments2()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        doc.Add(NewStringField("content", "aaa", Field.Store.NO));
+        LogDocMergePolicy ldmp = new LogDocMergePolicy();
+        ldmp.SetMinMergeDocs(1);
+        ldmp.SetMergeFactor(4);
+        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergePolicy(ldmp).SetMergeScheduler(new ConcurrentMergeScheduler()));
+        for (int iter = 0; iter < 10; iter++)
+        {
+            for (int i = 0; i < 19; i++)
+                writer.AddDocument(doc);
+            writer.Commit();
+            writer.WaitForMerges();
+            writer.Commit();
+            SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
+            int segCount = sis.Count();
+            writer.ForceMerge(7);
+            writer.Commit();
+            writer.WaitForMerges();
+            sis = SegmentInfos.ReadLatestCommit(dir);
+            int optSegCount = sis.Count();
+            if (segCount < 7)
+                AssertEquals(segCount, optSegCount);
+            else
+                AssertEquals("seg: " + segCount, 7, optSegCount);
+        }
+
+        writer.Dispose();
+        dir.Dispose();
+    }
+
+    /// <summary>
+    /// Make sure forceMerge doesn't use any more than 1X starting index size as its temporary free
+    /// space required.
+    /// </summary>
+    public virtual void TestForceMergeTempSpaceUsage()
+    {
+        MockDirectoryWrapper dir = NewMockDirectory();
+        // (it might have other problems too)
+        Analyzer analyzer = new AnonymousAnalyzer();
+        Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(10).SetMergePolicy(NewLogMergePolicy()));
+        if (VERBOSE)
+        {
+            Console.WriteLine("TEST: config1=" + writer.GetConfig());
+        }
+
+        for (int j = 0; j < 500; j++)
+        {
+            TestIndexWriter.AddDocWithIndex(writer, j);
+        }
+
+        // we see the doc stores get merged
+        writer.Commit();
+        TestIndexWriter.AddDocWithIndex(writer, 500);
+        writer.Dispose();
+        long startDiskUsage = 0;
+        foreach (string f in dir.ListAll())
+        {
+            startDiskUsage += dir.FileLength(f);
+            if (VERBOSE)
+            {
+                Console.WriteLine(f + ": " + dir.FileLength(f));
+            }
+        }
+
+        if (VERBOSE)
+        {
+            Console.WriteLine("TEST: start disk usage = " + startDiskUsage);
+        }
+
+        string startListing = ListFiles(dir);
+        dir.ResetMaxUsedSizeInBytes();
+        dir.SetTrackDiskUsage(true);
+        writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetMergePolicy(NewLogMergePolicy()));
+        if (VERBOSE)
+        {
+            Console.WriteLine("TEST: config2=" + writer.GetConfig());
+        }
+
+        writer.ForceMerge(1);
+        writer.Dispose();
+        long finalDiskUsage = 0;
+        foreach (string f in dir.ListAll())
+        {
+            finalDiskUsage += dir.FileLength(f);
+            if (VERBOSE)
+            {
+                Console.WriteLine(f + ": " + dir.FileLength(f));
+            }
+        }
+
+        if (VERBOSE)
+        {
+            Console.WriteLine("TEST: final disk usage = " + finalDiskUsage);
+        }
+
+        // size
+        long maxStartFinalDiskUsage = Math.Max(startDiskUsage, finalDiskUsage);
+        long maxDiskUsage = dir.GetMaxUsedSizeInBytes();
+        AssertTrue("forceMerge used too much temporary space: starting usage was " + startDiskUsage + " bytes; final usage was " + finalDiskUsage + " bytes; max temp usage was " + maxDiskUsage + " but should have been at most " + (4 * maxStartFinalDiskUsage) + " (= 4X starting usage), BEFORE=" + startListing + "AFTER=" + ListFiles(dir), maxDiskUsage <= 4 * maxStartFinalDiskUsage);
+        dir.Dispose();
+    }
+
+    private sealed class AnonymousAnalyzer : Analyzer
+    {
+        protected override TokenStreamComponents CreateComponents(string fieldName)
+        {
+            return new TokenStreamComponents(new MockTokenizer(MockTokenizer.WHITESPACE, true));
+        }
+    }
+
+    // print out listing of files and sizes, but recurse into CFS to debug nested files there.
+    private string ListFiles(Org.Apache.Lucene.Store.Directory dir)
+    {
+        SegmentInfos infos = SegmentInfos.ReadLatestCommit(dir);
+        StringBuilder sb = new StringBuilder();
+        sb.Append(System.LineSeparator());
+        foreach (SegmentCommitInfo info in infos)
+        {
+            foreach (string file in info.Files())
+            {
+                sb.Append(String.Format(Locale.ROOT, "%-20s%d%n", file, dir.FileLength(file)));
+            }
+
+            if (info.info.GetUseCompoundFile())
+            {
+                using (Org.Apache.Lucene.Store.Directory cfs = info.info.GetCodec().CompoundFormat().GetCompoundReader(dir, info.info, IOContext.DEFAULT))
+                {
+                    foreach (string file in cfs.ListAll())
+                    {
+                        sb.Append(String.Format(Locale.ROOT, " |- (inside compound file) %-20s%d%n", file, cfs.FileLength(file)));
+                    }
+                }
+            }
+        }
+
+        sb.Append(System.LineSeparator());
+        return sb.ToString();
+    }
+
+    // writer.close()) does wait
+    public virtual void TestBackgroundForceMerge()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        for (int pass = 0; pass < 2; pass++)
+        {
+            Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy(51)));
+            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            doc.Add(NewStringField("field", "aaa", Field.Store.NO));
+            for (int i = 0; i < 100; i++)
+            {
+                writer.AddDocument(doc);
+            }
+
+            writer.ForceMerge(1, false);
+            if (0 == pass)
+            {
+                writer.Dispose();
+                Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+                AssertEquals(1, reader.Leaves().Count);
+                reader.Dispose();
+            }
+            else
+            {
+                // NOT included in the merging
+                writer.AddDocument(doc);
+                writer.AddDocument(doc);
+                writer.Dispose();
+                Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+                AssertTrue(reader.Leaves().Count > 1);
+                reader.Dispose();
+                SegmentInfos infos = SegmentInfos.ReadLatestCommit(dir);
+                AssertEquals(2, infos.Count);
+            }
+        }
+
+        dir.Dispose();
+    }
+
+    public virtual void TestMergePerField()
+    {
+        Org.Apache.Lucene.Index.IndexWriterConfig config = new Org.Apache.Lucene.Index.IndexWriterConfig();
+        ConcurrentMergeScheduler mergeScheduler = new AnonymousConcurrentMergeScheduler();
+        mergeScheduler.SetMaxMergesAndThreads(4, 4);
+        config.SetMergeScheduler(mergeScheduler);
+        Codec codec = TestUtil.GetDefaultCodec();
+        CyclicBarrier barrier = new CyclicBarrier(2);
+        config.SetCodec(new AnonymousFilterCodec(codec.GetName(), codec));
+        using (Org.Apache.Lucene.Store.Directory directory = NewDirectory())
+        using (Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(directory, config))
+        {
+            int numDocs = 50 + Random().NextInt(100);
+            int numFields = 5 + Random().NextInt(5);
+            for (int d = 0; d < numDocs; d++)
+            {
+                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                for (int f = 0; f < numFields * 2; f++)
+                {
+                    string field = "f" + f;
+                    string value = "v-" + Random().NextInt(100);
+                    if (f % 2 == 0)
+                    {
+                        doc.Add(new StringField(field, value, Field.Store.NO));
+                    }
+                    else
+                    {
+                        doc.Add(new BinaryDocValuesField(field, new BytesRef(value)));
+                    }
+
+                    doc.Add(new LongPoint("p" + f, Random().NextInt(10000)));
+                }
+
+                writer.AddDocument(doc);
+                if (Random().NextInt(100) < 10)
+                {
+                    writer.Flush();
+                }
+            }
+
+            writer.ForceMerge(1);
+            using (Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
+            {
+                AssertEquals(numDocs, reader.NumDocs());
+            }
+        }
+    }
+
+    private sealed class AnonymousConcurrentMergeScheduler : ConcurrentMergeScheduler
+    {
+        public override Executor GetIntraMergeExecutor(MergePolicy.OneMerge merge)
+        {
+            // always enable parallel merges
+            return intraMergeExecutor;
+        }
+    }
+
+    private sealed class AnonymousPerFieldPostingsFormat : PerFieldPostingsFormat
+    {
+        public override PostingsFormat GetPostingsFormatForField(string field)
+        {
+            return new BlockingOnMergePostingsFormat(TestUtil.GetDefaultPostingsFormat(), barrier);
+        }
+    }
+
+    private sealed class AnonymousPerFieldDocValuesFormat : PerFieldDocValuesFormat
+    {
+        public override DocValuesFormat GetDocValuesFormatForField(string field)
+        {
+            return new BlockingOnMergeDocValuesFormat(TestUtil.GetDefaultDocValuesFormat(), barrier);
+        }
+    }
+
+    private sealed class AnonymousFilterCodec : FilterCodec
+    {
+        public override PostingsFormat PostingsFormat()
+        {
+            return new AnonymousPerFieldPostingsFormat();
+        }
+
+        public override DocValuesFormat DocValuesFormat()
+        {
+            return new AnonymousPerFieldDocValuesFormat();
+        }
+    }
+
+    internal class BlockingOnMergePostingsFormat : PostingsFormat
+    {
+        private readonly PostingsFormat postingsFormat;
+        private readonly CyclicBarrier barrier;
+        internal BlockingOnMergePostingsFormat(PostingsFormat postingsFormat, CyclicBarrier barrier) : base(postingsFormat.GetName())
+        {
+            this.postingsFormat = postingsFormat;
+            this.barrier = barrier;
+        }
+
+        public override FieldsConsumer FieldsConsumer(SegmentWriteState state)
+        {
+            var @in = postingsFormat.FieldsConsumer(state);
+            return new AnonymousFieldsConsumer(this, @in);
+        }
+
+        private sealed class AnonymousFieldsConsumer : FieldsConsumer
+        {
+            public override void Write(Fields fields, NormsProducer norms)
+            {
+                @in.Write(fields, norms);
+            }
+
+            public override void Merge(MergeState mergeState, NormsProducer norms)
+            {
+                try
+                {
+                    this.pclass.barrier.Await(1, TimeUnit.SECONDS);
+                }
+                catch (Exception e)
+                {
+                    throw new InvalidOperationException("broken barrier", e);
+                }
+
+                @in.Merge(mergeState, norms);
+            }
+
+            public override void Dispose()
+            {
+                @in.Dispose();
+            }
+
+            private readonly BlockingOnMergePostingsFormat pclass;
+            private readonly var @in;
+            public AnonymousFieldsConsumer(BlockingOnMergePostingsFormat pclass, var @in)
+            {
+                this.pclass = pclass;
+                this.@in = @in;
+            }
+        }
+
+        public override FieldsProducer FieldsProducer(SegmentReadState state)
+        {
+            return postingsFormat.FieldsProducer(state);
+        }
+    }
+
+    internal class BlockingOnMergeDocValuesFormat : DocValuesFormat
+    {
+        private readonly DocValuesFormat docValuesFormat;
+        private readonly CyclicBarrier barrier;
+        internal BlockingOnMergeDocValuesFormat(DocValuesFormat docValuesFormat, CyclicBarrier barrier) : base(docValuesFormat.GetName())
+        {
+            this.docValuesFormat = docValuesFormat;
+            this.barrier = barrier;
+        }
+
+        public override DocValuesConsumer FieldsConsumer(SegmentWriteState state)
+        {
+            DocValuesConsumer @in = docValuesFormat.FieldsConsumer(state);
+            return new AnonymousDocValuesConsumer(this, @in);
+        }
+
+        private sealed class AnonymousDocValuesConsumer : DocValuesConsumer
+        {
+            public override void AddNumericField(FieldInfo field, DocValuesProducer valuesProducer)
+            {
+                @in.AddNumericField(field, valuesProducer);
+            }
+
+            public override void AddBinaryField(FieldInfo field, DocValuesProducer valuesProducer)
+            {
+                @in.AddBinaryField(field, valuesProducer);
+            }
+
+            public override void AddSortedField(FieldInfo field, DocValuesProducer valuesProducer)
+            {
+                @in.AddSortedField(field, valuesProducer);
+            }
+
+            public override void AddSortedNumericField(FieldInfo field, DocValuesProducer valuesProducer)
+            {
+                @in.AddSortedNumericField(field, valuesProducer);
+            }
+
+            public override void AddSortedSetField(FieldInfo field, DocValuesProducer valuesProducer)
+            {
+                @in.AddSortedSetField(field, valuesProducer);
+            }
+
+            public override void Merge(MergeState mergeState)
+            {
+                try
+                {
+                    this.pclass.barrier.Await(1, TimeUnit.SECONDS);
+                }
+                catch (Exception e)
+                {
+                    throw new InvalidOperationException("broken barrier", e);
+                }
+
+                @in.Merge(mergeState);
+            }
+
+            public void Dispose()
+            {
+                @in.Dispose();
+            }
+
+            private readonly BlockingOnMergeDocValuesFormat pclass;
+            private readonly DocValuesConsumer @in;
+            public AnonymousDocValuesConsumer(BlockingOnMergeDocValuesFormat pclass, DocValuesConsumer @in)
+            {
+                this.pclass = pclass;
+                this.@in = @in;
+            }
+        }
+
+        public override DocValuesProducer FieldsProducer(SegmentReadState state)
+        {
+            return docValuesFormat.FieldsProducer(state);
+        }
+    }
+}

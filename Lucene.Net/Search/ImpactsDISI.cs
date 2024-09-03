@@ -1,0 +1,123 @@
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Search;
+public sealed class ImpactsDISI : DocIdSetIterator
+{
+    private readonly DocIdSetIterator @in;
+    private readonly MaxScoreCache maxScoreCache;
+    private float minCompetitiveScore = 0;
+    private int upTo = DocIdSetIterator.NO_MORE_DOCS;
+    private float maxScore = float.MaxValue;
+    /// <summary>
+    /// Sole constructor.
+    /// </summary>
+    /// <param name = "in">the iterator, typically an ImpactsEnum</param>
+    /// <param name = "maxScoreCache">the cache of maximum scores, typically computed from the same ImpactsEnum</param>
+    public ImpactsDISI(DocIdSetIterator @in, MaxScoreCache maxScoreCache)
+    {
+        this.@in = @in;
+        this.maxScoreCache = maxScoreCache;
+    }
+
+    /// <summary>
+    /// Get the {@link MaxScoreCache}.
+    /// </summary>
+    public MaxScoreCache GetMaxScoreCache()
+    {
+        return maxScoreCache;
+    }
+
+    /// <summary>
+    /// Set the minimum competitive score.
+    /// </summary>
+    /// <remarks>@seeScorer#setMinCompetitiveScore(float)</remarks>
+    public void SetMinCompetitiveScore(float minCompetitiveScore)
+    {
+        if (minCompetitiveScore > this.minCompetitiveScore)
+        {
+            this.minCompetitiveScore = minCompetitiveScore;
+            // competitive score actually increased
+            upTo = -1;
+        }
+    }
+
+    private int AdvanceTarget(int target)
+    {
+        if (target <= upTo)
+        {
+            // according to impacts, no skipping
+            return target;
+        }
+
+        upTo = maxScoreCache.AdvanceShallow(target);
+        maxScore = maxScoreCache.GetMaxScoreForLevelZero();
+        while (true)
+        {
+            if (maxScore >= minCompetitiveScore)
+            {
+                return target;
+            }
+
+            if (upTo == NO_MORE_DOCS)
+            {
+                return NO_MORE_DOCS;
+            }
+
+            int skipUpTo = maxScoreCache.GetSkipUpTo(minCompetitiveScore);
+            if (skipUpTo == -1)
+            {
+                // no further skipping
+                target = upTo + 1;
+            }
+            else if (skipUpTo == NO_MORE_DOCS)
+            {
+                return NO_MORE_DOCS;
+            }
+            else
+            {
+                target = skipUpTo + 1;
+            }
+
+            upTo = maxScoreCache.AdvanceShallow(target);
+            maxScore = maxScoreCache.GetMaxScoreForLevelZero();
+        }
+    }
+
+    public override int Advance(int target)
+    {
+        return @in.Advance(AdvanceTarget(target));
+    }
+
+    public override int NextDoc()
+    {
+        return Advance(@in.DocID() + 1);
+    }
+
+    public override int DocID()
+    {
+        return @in.DocID();
+    }
+
+    public override long Cost()
+    {
+        return @in.Cost();
+    }
+}

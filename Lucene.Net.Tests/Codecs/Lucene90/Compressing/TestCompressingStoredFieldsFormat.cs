@@ -1,0 +1,300 @@
+using Org.Apache.Lucene.Codecs;
+using Org.Apache.Lucene.Document;
+using Org.Apache.Lucene.Index;
+using Org.Apache.Lucene.Store;
+using Org.Apache.Lucene.Tests.Analysis;
+using Org.Apache.Lucene.Tests.Codecs.Compressing;
+using Org.Apache.Lucene.Tests.Index;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Codecs.Lucene90.Compressing;
+public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
+{
+    internal static readonly long SECOND = 1000;
+    internal static readonly long HOUR = 60 * 60 * SECOND;
+    internal static readonly long DAY = 24 * HOUR;
+    protected override Codec GetCodec()
+    {
+        if (TEST_NIGHTLY)
+        {
+            return CompressingCodec.RandomInstance(Random());
+        }
+        else
+        {
+            return CompressingCodec.ReasonableInstance(Random());
+        }
+    }
+
+    public virtual void TestZFloat()
+    {
+        // we never need more than 5 bytes
+        byte[] buffer = new byte[5];
+        ByteArrayDataOutput @out = new ByteArrayDataOutput(buffer);
+        ByteArrayDataInput @in = new ByteArrayDataInput(buffer);
+        // round-trip small integer values
+        for (int i = short.MinValue; i < short.MaxValue; i++)
+        {
+            float f = (float)(i);
+            Lucene90CompressingStoredFieldsWriter.WriteZFloat(@out, f);
+            @in.Reset(buffer, 0, @out.GetPosition());
+            float g = Lucene90CompressingStoredFieldsReader.ReadZFloat(@in);
+            AssertTrue(@in.Eof());
+            AssertEquals(Float.FloatToIntBits(f), Float.FloatToIntBits(g));
+            // check that compression actually works
+            if (i >= -1 && i <= 123)
+            {
+                // single byte compression
+                AssertEquals(1, @out.GetPosition());
+            }
+
+            @out.Reset(buffer);
+        }
+
+        // round-trip special values
+        float[] special = new[]
+        {
+            -0F,
+            +0F,
+            Float.NEGATIVE_INFINITY,
+            Float.POSITIVE_INFINITY,
+            float.MinValue,
+            float.MaxValue,
+            Float.NaN
+        };
+        foreach (float f in special)
+        {
+            Lucene90CompressingStoredFieldsWriter.WriteZFloat(@out, f);
+            @in.Reset(buffer, 0, @out.GetPosition());
+            float g = Lucene90CompressingStoredFieldsReader.ReadZFloat(@in);
+            AssertTrue(@in.Eof());
+            AssertEquals(Float.FloatToIntBits(f), Float.FloatToIntBits(g));
+            @out.Reset(buffer);
+        }
+
+        // round-trip random values
+        Random r = Random();
+        for (int i = 0; i < 100000; i++)
+        {
+            float f = r.NextFloat() * (Random().NextInt(100) - 50);
+            Lucene90CompressingStoredFieldsWriter.WriteZFloat(@out, f);
+            AssertTrue("length=" + @out.GetPosition() + ", f=" + f, @out.GetPosition() <= ((Float.FloatToIntBits(f) >>> 31) == 1 ? 5 : 4));
+            @in.Reset(buffer, 0, @out.GetPosition());
+            float g = Lucene90CompressingStoredFieldsReader.ReadZFloat(@in);
+            AssertTrue(@in.Eof());
+            AssertEquals(Float.FloatToIntBits(f), Float.FloatToIntBits(g));
+            @out.Reset(buffer);
+        }
+    }
+
+    public virtual void TestZDouble()
+    {
+        // we never need more than 9 bytes
+        byte[] buffer = new byte[9];
+        ByteArrayDataOutput @out = new ByteArrayDataOutput(buffer);
+        ByteArrayDataInput @in = new ByteArrayDataInput(buffer);
+        // round-trip small integer values
+        for (int i = short.MinValue; i < short.MaxValue; i++)
+        {
+            double x = (double)(i);
+            Lucene90CompressingStoredFieldsWriter.WriteZDouble(@out, x);
+            @in.Reset(buffer, 0, @out.GetPosition());
+            double y = Lucene90CompressingStoredFieldsReader.ReadZDouble(@in);
+            AssertTrue(@in.Eof());
+            AssertEquals(Double.DoubleToLongBits(x), Double.DoubleToLongBits(y));
+            // check that compression actually works
+            if (i >= -1 && i <= 124)
+            {
+                // single byte compression
+                AssertEquals(1, @out.GetPosition());
+            }
+
+            @out.Reset(buffer);
+        }
+
+        // round-trip special values
+        double[] special = new[]
+        {
+            -0,
+            +0,
+            Double.NEGATIVE_INFINITY,
+            Double.POSITIVE_INFINITY,
+            Double.MIN_VALUE,
+            Double.MAX_VALUE,
+            Double.NaN
+        };
+        foreach (double x in special)
+        {
+            Lucene90CompressingStoredFieldsWriter.WriteZDouble(@out, x);
+            @in.Reset(buffer, 0, @out.GetPosition());
+            double y = Lucene90CompressingStoredFieldsReader.ReadZDouble(@in);
+            AssertTrue(@in.Eof());
+            AssertEquals(Double.DoubleToLongBits(x), Double.DoubleToLongBits(y));
+            @out.Reset(buffer);
+        }
+
+        // round-trip random values
+        Random r = Random();
+        for (int i = 0; i < 100000; i++)
+        {
+            double x = r.NextDouble() * (Random().NextInt(100) - 50);
+            Lucene90CompressingStoredFieldsWriter.WriteZDouble(@out, x);
+            AssertTrue("length=" + @out.GetPosition() + ", d=" + x, @out.GetPosition() <= (x < 0 ? 9 : 8));
+            @in.Reset(buffer, 0, @out.GetPosition());
+            double y = Lucene90CompressingStoredFieldsReader.ReadZDouble(@in);
+            AssertTrue(@in.Eof());
+            AssertEquals(Double.DoubleToLongBits(x), Double.DoubleToLongBits(y));
+            @out.Reset(buffer);
+        }
+
+        // same with floats
+        for (int i = 0; i < 100000; i++)
+        {
+            double x = (double)((r.NextFloat() * (Random().NextInt(100) - 50)));
+            Lucene90CompressingStoredFieldsWriter.WriteZDouble(@out, x);
+            AssertTrue("length=" + @out.GetPosition() + ", d=" + x, @out.GetPosition() <= 5);
+            @in.Reset(buffer, 0, @out.GetPosition());
+            double y = Lucene90CompressingStoredFieldsReader.ReadZDouble(@in);
+            AssertTrue(@in.Eof());
+            AssertEquals(Double.DoubleToLongBits(x), Double.DoubleToLongBits(y));
+            @out.Reset(buffer);
+        }
+    }
+
+    public virtual void TestTLong()
+    {
+        // we never need more than 10 bytes
+        byte[] buffer = new byte[10];
+        ByteArrayDataOutput @out = new ByteArrayDataOutput(buffer);
+        ByteArrayDataInput @in = new ByteArrayDataInput(buffer);
+        // round-trip small integer values
+        for (int i = short.MinValue; i < short.MaxValue; i++)
+        {
+            foreach (long mul in new long[]
+            {
+                SECOND,
+                HOUR,
+                DAY
+            }
+
+            )
+            {
+                long l1 = (long)(i) * mul;
+                Lucene90CompressingStoredFieldsWriter.WriteTLong(@out, l1);
+                @in.Reset(buffer, 0, @out.GetPosition());
+                long l2 = Lucene90CompressingStoredFieldsReader.ReadTLong(@in);
+                AssertTrue(@in.Eof());
+                AssertEquals(l1, l2);
+                // check that compression actually works
+                if (i >= -16 && i <= 15)
+                {
+                    // single byte compression
+                    AssertEquals(1, @out.GetPosition());
+                }
+
+                @out.Reset(buffer);
+            }
+        }
+
+        // round-trip random values
+        Random r = Random();
+        for (int i = 0; i < 100000; i++)
+        {
+            int numBits = r.NextInt(65);
+            long l1 = r.NextLong() & ((1 << numBits) - 1);
+            switch (r.NextInt(4))
+            {
+                case 0:
+                    l1 *= SECOND;
+                    break;
+                case 1:
+                    l1 *= HOUR;
+                    break;
+                case 2:
+                    l1 *= DAY;
+                    break;
+                default:
+                    break;
+            }
+
+            Lucene90CompressingStoredFieldsWriter.WriteTLong(@out, l1);
+            @in.Reset(buffer, 0, @out.GetPosition());
+            long l2 = Lucene90CompressingStoredFieldsReader.ReadTLong(@in);
+            AssertTrue(@in.Eof());
+            AssertEquals(l1, l2);
+            @out.Reset(buffer);
+        }
+    }
+
+    /// <summary>
+    /// writes some tiny segments with incomplete compressed blocks, and ensures merge recompresses
+    /// them.
+    /// </summary>
+    public virtual void TestChunkCleanup()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Org.Apache.Lucene.Index.IndexWriterConfig iwConf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwConf.SetMergePolicy(NoMergePolicy.INSTANCE);
+        // by this test.
+        iwConf.SetCodec(CompressingCodec.RandomInstance(Random(), 4 * 1024, 4, false, 8));
+        Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, iwConf);
+        Org.Apache.Lucene.Index.DirectoryReader ir = DirectoryReader.Open(iw);
+        for (int i = 0; i < 5; i++)
+        {
+            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            doc.Add(new StoredField("text", "not very long at all"));
+            iw.AddDocument(doc);
+            // force flush
+            Org.Apache.Lucene.Index.DirectoryReader ir2 = DirectoryReader.OpenIfChanged(ir);
+            AssertNotNull(ir2);
+            ir.Dispose();
+            ir = ir2;
+            // examine dirty counts:
+            foreach (LeafReaderContext leaf in ir2.Leaves())
+            {
+                CodecReader sr = (CodecReader)(leaf.Reader());
+                Lucene90CompressingStoredFieldsReader reader = (Lucene90CompressingStoredFieldsReader)(sr.GetFieldsReader());
+                AssertTrue(reader.GetNumDirtyDocs() > 0);
+                // can't be gte the number of docs per chunk
+                AssertTrue(reader.GetNumDirtyDocs() < 100);
+                AssertEquals(1, reader.GetNumDirtyChunks());
+            }
+        }
+
+        iw.GetConfig().SetMergePolicy(NewLogMergePolicy());
+        iw.ForceMerge(1);
+        // add a single doc and merge again
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        doc.Add(new StoredField("text", "not very long at all"));
+        iw.AddDocument(doc);
+        iw.ForceMerge(1);
+        Org.Apache.Lucene.Index.DirectoryReader ir2 = DirectoryReader.OpenIfChanged(ir);
+        AssertNotNull(ir2);
+        ir.Dispose();
+        ir = ir2;
+        CodecReader sr = (CodecReader)(GetOnlyLeafReader(ir));
+        Lucene90CompressingStoredFieldsReader reader = (Lucene90CompressingStoredFieldsReader)(sr.GetFieldsReader());
+        // at most 2: the 5 chunks from 5 doc segment will be collapsed into a single chunk
+        AssertTrue(reader.GetNumDirtyChunks() <= 2);
+        ir.Dispose();
+        iw.Dispose();
+        dir.Dispose();
+    }
+}

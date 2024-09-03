@@ -1,0 +1,770 @@
+using Org.Apache.Lucene.Internal.Hppc;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Internal.Hppc;
+public class IntHashSet : IEnumerable<IntCursor>, Accountable, ICloneable
+{
+    private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(IntHashSet));
+    /// <summary>
+    /// The hash array holding keys.
+    /// </summary>
+    public int[] keys;
+    /// <summary>
+    /// The number of stored keys (assigned key slots), excluding the special "empty" key, if any.
+    /// </summary>
+    /// <remarks>
+    /// @see#size()
+    /// @see#hasEmptyKey
+    /// </remarks>
+    protected int assigned;
+    /// <summary>
+    /// Mask for slot scans in {@link #keys}.
+    /// </summary>
+    protected int mask;
+    /// <summary>
+    /// Expand (rehash) {@link #keys} when {@link #assigned} hits this value.
+    /// </summary>
+    protected int resizeAt;
+    /// <summary>
+    /// Special treatment for the "empty slot" key marker.
+    /// </summary>
+    protected bool hasEmptyKey;
+    /// <summary>
+    /// The load factor for {@link #keys}.
+    /// </summary>
+    protected double loadFactor;
+    /// <summary>
+    /// Seed used to ensure the hash iteration order is different from an iteration to another.
+    /// </summary>
+    protected int iterationSeed;
+    /// <summary>
+    /// New instance with sane defaults.
+    /// </summary>
+    public IntHashSet() : this(DEFAULT_EXPECTED_ELEMENTS)
+    {
+    }
+
+    /// <summary>
+    /// New instance with sane defaults.
+    /// </summary>
+    /// <param name = "expectedElements">The expected number of elements guaranteed not to cause a rehash
+    ///     (inclusive).</param>
+    public IntHashSet(int expectedElements) : this(expectedElements, DEFAULT_LOAD_FACTOR)
+    {
+    }
+
+    /// <summary>
+    /// New instance with the provided defaults.
+    /// </summary>
+    /// <param name = "expectedElements">The expected number of elements guaranteed not to cause a rehash
+    ///     (inclusive).</param>
+    /// <param name = "loadFactor">The load factor for internal buffers. Insane load factors (zero, full
+    ///     capacity) are rejected by {@link #verifyLoadFactor(double)}.</param>
+    public IntHashSet(int expectedElements, double loadFactor)
+    {
+        this.loadFactor = VerifyLoadFactor(loadFactor);
+        iterationSeed = ITERATION_SEED.IncrementAndGet();
+        EnsureCapacity(expectedElements);
+    }
+
+    /// <summary>
+    /// New instance copying elements from another set.
+    /// </summary>
+    public IntHashSet(IntHashSet set) : this(set.Count)
+    {
+        AddAll(set);
+    }
+
+    /// <summary>
+    /// New instance copying elements from another collection.
+    /// </summary>
+    public IntHashSet(Collection<int> collection) : this(collection.Count)
+    {
+        AddAll(collection);
+    }
+
+    public virtual bool Add(int key)
+    {
+        if (((key) == 0))
+        {
+            bool added = !hasEmptyKey;
+            hasEmptyKey = true;
+            return added;
+        }
+        else
+        {
+            int[] keys = this.keys;
+            int mask = this.mask;
+            int slot = HashKey(key) & mask;
+            int existing;
+            while (!((existing = keys[slot]) == 0))
+            {
+                if (((key) == (existing)))
+                {
+                    return false;
+                }
+
+                slot = (slot + 1) & mask;
+            }
+
+            if (assigned == resizeAt)
+            {
+                AllocateThenInsertThenRehash(slot, key);
+            }
+            else
+            {
+                keys[slot] = key;
+            }
+
+            assigned++;
+            return true;
+        }
+    }
+
+    /// <summary>
+    /// Adds all elements from the given list (vararg) to this set.
+    /// </summary>
+    /// <returns>Returns the number of elements actually added as a result of this call (not previously
+    ///     present in the set).</returns>
+    public int AddAll(params int[] elements)
+    {
+        EnsureCapacity(elements.Length);
+        int count = 0;
+        foreach (int e in elements)
+        {
+            if (Add(e))
+            {
+                count++;
+            }
+        }
+
+        return count;
+    }
+
+    /// <summary>
+    /// Adds all elements from the given set to this set.
+    /// </summary>
+    /// <returns>Returns the number of elements actually added as a result of this call (not previously
+    ///     present in the set).</returns>
+    public virtual int AddAll(IntHashSet set)
+    {
+        EnsureCapacity(set.Count);
+        return AddAll((IEnumerable<IntCursor>)(set));
+    }
+
+    /// <summary>
+    /// Adds all elements from the given iterable to this set.
+    /// </summary>
+    /// <returns>Returns the number of elements actually added as a result of this call (not previously
+    ///     present in the set).</returns>
+    public virtual int AddAll(IEnumerable<IntCursor> iterable)
+    {
+        int count = 0;
+        foreach (IntCursor cursor in iterable)
+        {
+            if (Add(cursor.value))
+            {
+                count++;
+            }
+        }
+
+        return count;
+    }
+
+    public virtual int AddAll(Collection<int> collection)
+    {
+        int count = 0;
+        foreach (int element in collection)
+        {
+            if (Add(element))
+            {
+                count++;
+            }
+        }
+
+        return count;
+    }
+
+    public virtual int[] ToArray()
+    {
+        int[] cloned = (new int[Size()]);
+        int j = 0;
+        if (hasEmptyKey)
+        {
+            cloned[j++] = 0;
+        }
+
+        int[] keys = this.keys;
+        int seed = NextIterationSeed();
+        int inc = IterationIncrement(seed);
+        for (int i = 0, mask = this.mask, slot = seed & mask; i <= mask; i++, slot = (slot + inc) & mask)
+        {
+            int existing;
+            if (!((existing = keys[slot]) == 0))
+            {
+                cloned[j++] = existing;
+            }
+        }
+
+        return cloned;
+    }
+
+    /// <summary>
+    /// An alias for the (preferred) {@link #removeAll}.
+    /// </summary>
+    public virtual bool Remove(int key)
+    {
+        if (((key) == 0))
+        {
+            bool hadEmptyKey = hasEmptyKey;
+            hasEmptyKey = false;
+            return hadEmptyKey;
+        }
+        else
+        {
+            int[] keys = this.keys;
+            int mask = this.mask;
+            int slot = HashKey(key) & mask;
+            int existing;
+            while (!((existing = keys[slot]) == 0))
+            {
+                if (((key) == (existing)))
+                {
+                    ShiftConflictingKeys(slot);
+                    return true;
+                }
+
+                slot = (slot + 1) & mask;
+            }
+
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Removes all keys present in a given container.
+    /// </summary>
+    /// <returns>Returns the number of elements actually removed as a result of this call.</returns>
+    public virtual int RemoveAll(IntHashSet other)
+    {
+        int before = Size();
+        if (other.Count() >= Size())
+        {
+            if (hasEmptyKey && other.Contains(0))
+            {
+                hasEmptyKey = false;
+            }
+
+            int[] keys = this.keys;
+            for (int slot = 0, max = this.mask; slot <= max;)
+            {
+                int existing;
+                if (!((existing = keys[slot]) == 0) && other.Contains(existing))
+                {
+                    // Shift, do not increment slot.
+                    ShiftConflictingKeys(slot);
+                }
+                else
+                {
+                    slot++;
+                }
+            }
+        }
+        else
+        {
+            foreach (IntCursor c in other)
+            {
+                Remove(c.value);
+            }
+        }
+
+        return before - Size();
+    }
+
+    public virtual bool Contains(int key)
+    {
+        if (((key) == 0))
+        {
+            return hasEmptyKey;
+        }
+        else
+        {
+            int[] keys = this.keys;
+            int mask = this.mask;
+            int slot = HashKey(key) & mask;
+            int existing;
+            while (!((existing = keys[slot]) == 0))
+            {
+                if (((key) == (existing)))
+                {
+                    return true;
+                }
+
+                slot = (slot + 1) & mask;
+            }
+
+            return false;
+        }
+    }
+
+    public virtual void Clear()
+    {
+        assigned = 0;
+        hasEmptyKey = false;
+        Arrays.Fill(keys, 0);
+    }
+
+    public virtual void Release()
+    {
+        assigned = 0;
+        hasEmptyKey = false;
+        keys = null;
+        EnsureCapacity(DEFAULT_EXPECTED_ELEMENTS);
+    }
+
+    public virtual bool IsEmpty()
+    {
+        return Size() == 0;
+    }
+
+    /// <summary>
+    /// Ensure this container can hold at least the given number of elements without resizing its
+    /// buffers.
+    /// </summary>
+    /// <param name = "expectedElements">The total number of elements, inclusive.</param>
+    public virtual void EnsureCapacity(int expectedElements)
+    {
+        if (expectedElements > resizeAt || keys == null)
+        {
+            int[] prevKeys = this.keys;
+            AllocateBuffers(MinBufferSize(expectedElements, loadFactor));
+            if (prevKeys != null && !IsEmpty())
+            {
+                Rehash(prevKeys);
+            }
+        }
+    }
+
+    public virtual int Size()
+    {
+        return assigned + (hasEmptyKey ? 1 : 0);
+    }
+
+    public virtual int GetHashCode()
+    {
+        int h = hasEmptyKey ? 0xDEADBEEF : 0;
+        int[] keys = this.keys;
+        for (int slot = mask; slot >= 0; slot--)
+        {
+            int existing;
+            if (!((existing = keys[slot]) == 0))
+            {
+                h += BitMixer.Mix(existing);
+            }
+        }
+
+        return h;
+    }
+
+    public virtual bool Equals(object obj)
+    {
+        return (this == obj) || (obj != null && GetType() == obj.GetType() && SameKeys(GetType().Cast(obj)));
+    }
+
+    /// <summary>
+    /// Return true if all keys of some other container exist in this container.
+    /// </summary>
+    private bool SameKeys(IntHashSet other)
+    {
+        if (other.Count() != Size())
+        {
+            return false;
+        }
+
+        foreach (IntCursor c in other)
+        {
+            if (!Contains(c.value))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    public virtual IntHashSet Clone()
+    {
+        try
+        {
+            /*  */
+            IntHashSet cloned = (IntHashSet)(base.Clone());
+            cloned.keys = keys.Clone();
+            cloned.hasEmptyKey = hasEmptyKey;
+            cloned.iterationSeed = ITERATION_SEED.IncrementAndGet();
+            return cloned;
+        }
+        catch (CloneNotSupportedException e)
+        {
+            throw new Exception(e);
+        }
+    }
+
+    public virtual IEnumerator<IntCursor> GetEnumerator()
+    {
+        return new EntryIterator();
+    }
+
+    public virtual long RamBytesUsed()
+    {
+        return BASE_RAM_BYTES_USED + RamUsageEstimator.SizeOf(keys);
+    }
+
+    /// <summary>
+    /// Provides the next iteration seed used to build the iteration starting slot and offset
+    /// increment. This method does not need to be synchronized, what matters is that each thread gets
+    /// a sequence of varying seeds.
+    /// </summary>
+    protected virtual int NextIterationSeed()
+    {
+        return iterationSeed = BitMixer.MixPhi(iterationSeed);
+    }
+
+    /// <summary>
+    /// An iterator implementation for {@link #iterator}.
+    /// </summary>
+    protected sealed class EntryIterator : AbstractIterator<IntCursor>
+    {
+        private readonly IntCursor cursor;
+        private readonly int increment;
+        private int index;
+        private int slot;
+        public EntryIterator()
+        {
+            cursor = new IntCursor();
+            int seed = this.pclass.NextIterationSeed();
+            increment = IterationIncrement(seed);
+            slot = seed & this.pclass.mask;
+        }
+
+        protected override IntCursor Fetch()
+        {
+            int mask = this.mask;
+            while (index <= mask)
+            {
+                int existing;
+                index++;
+                slot = (slot + increment) & mask;
+                if (!((existing = this.pclass.keys[slot]) == 0))
+                {
+                    cursor.index = slot;
+                    cursor.value = existing;
+                    return cursor;
+                }
+            }
+
+            if (index == mask + 1 && this.pclass.hasEmptyKey)
+            {
+                cursor.index = index++;
+                cursor.value = 0;
+                return cursor;
+            }
+
+            return Done();
+        }
+    }
+
+    /*  */
+    public static IntHashSet From(params int[] elements)
+    {
+        IntHashSet set = new IntHashSet(elements.Length);
+        set.AddAll(elements);
+        return set;
+    }
+
+    /// <summary>
+    /// Returns a hash code for the given key.
+    /// 
+    /// <p>The output from this function should evenly distribute keys across the entire integer range.
+    /// </summary>
+    protected virtual int HashKey(int key)
+    {
+        return BitMixer.MixPhi(key);
+    }
+
+    /// <summary>
+    /// Returns a logical "index" of a given key that can be used to speed up follow-up logic in
+    /// certain scenarios (conditional logic).
+    /// 
+    /// <p>The semantics of "indexes" are not strictly defined. Indexes may (and typically won't be)
+    /// contiguous.
+    /// 
+    /// <p>The index is valid only between modifications (it will not be affected by read-only
+    /// operations).
+    /// </summary>
+    /// <param name = "key">The key to locate in the set.</param>
+    /// <returns>A non-negative value of the logical "index" of the key in the set or a negative value
+    ///     if the key did not exist.</returns>
+    /// <remarks>
+    /// @see#indexExists
+    /// @see#indexGet
+    /// @see#indexInsert
+    /// @see#indexReplace
+    /// </remarks>
+    public virtual int IndexOf(int key)
+    {
+        int mask = this.mask;
+        if (((key) == 0))
+        {
+            return hasEmptyKey ? mask + 1 : ~(mask + 1);
+        }
+        else
+        {
+            int[] keys = this.keys;
+            int slot = HashKey(key) & mask;
+            int existing;
+            while (!((existing = keys[slot]) == 0))
+            {
+                if (((key) == (existing)))
+                {
+                    return slot;
+                }
+
+                slot = (slot + 1) & mask;
+            }
+
+            return ~slot;
+        }
+    }
+
+    /// <summary>
+    /// </summary>
+    /// <param name = "index">The index of a given key, as returned from {@link #indexOf}.</param>
+    /// <returns>Returns <code>true</code> if the index corresponds to an existing key or false
+    ///     otherwise. This is equivalent to checking whether the index is a positive value (existing
+    ///     keys) or a negative value (non-existing keys).</returns>
+    /// <remarks>@see#indexOf</remarks>
+    public virtual bool IndexExists(int index)
+    {
+        return index >= 0;
+    }
+
+    /// <summary>
+    /// Returns the exact value of the existing key. This method makes sense for sets of objects which
+    /// define custom key-equality relationship.
+    /// </summary>
+    /// <param name = "index">The index of an existing key.</param>
+    /// <returns>Returns the equivalent key currently stored in the set.</returns>
+    /// <exception cref = "AssertionError">If assertions are enabled and the index does not correspond to an
+    ///     existing key.</exception>
+    /// <remarks>@see#indexOf</remarks>
+    public virtual int IndexGet(int index)
+    {
+        return keys[index];
+    }
+
+    /// <summary>
+    /// Replaces the existing equivalent key with the given one and returns any previous value stored
+    /// for that key.
+    /// </summary>
+    /// <param name = "index">The index of an existing key.</param>
+    /// <param name = "equivalentKey">The key to put in the set as a replacement. Must be equivalent to the key
+    ///     currently stored at the provided index.</param>
+    /// <returns>Returns the previous key stored in the set.</returns>
+    /// <exception cref = "AssertionError">If assertions are enabled and the index does not correspond to an
+    ///     existing key.</exception>
+    /// <remarks>@see#indexOf</remarks>
+    public virtual int IndexReplace(int index, int equivalentKey)
+    {
+        int previousValue = keys[index];
+        keys[index] = equivalentKey;
+        return previousValue;
+    }
+
+    /// <summary>
+    /// Inserts a key for an index that is not present in the set. This method may help in avoiding
+    /// double recalculation of the key's hash.
+    /// </summary>
+    /// <param name = "index">The index of a previously non-existing key, as returned from {@link #indexOf}.</param>
+    /// <exception cref = "AssertionError">If assertions are enabled and the index does not correspond to an
+    ///     existing key.</exception>
+    /// <remarks>@see#indexOf</remarks>
+    public virtual void IndexInsert(int index, int key)
+    {
+        index = ~index;
+        if (((key) == 0))
+        {
+            hasEmptyKey = true;
+        }
+        else
+        {
+            if (assigned == resizeAt)
+            {
+                AllocateThenInsertThenRehash(index, key);
+            }
+            else
+            {
+                keys[index] = key;
+            }
+
+            assigned++;
+        }
+    }
+
+    /// <summary>
+    /// Removes a key at an index previously acquired from {@link #indexOf}.
+    /// </summary>
+    /// <param name = "index">The index of the key to remove, as returned from {@link #indexOf}.</param>
+    /// <exception cref = "AssertionError">If assertions are enabled and the index does not correspond to an
+    ///     existing key.</exception>
+    /// <remarks>@see#indexOf</remarks>
+    public virtual void IndexRemove(int index)
+    {
+        if (index > mask)
+        {
+            hasEmptyKey = false;
+        }
+        else
+        {
+            ShiftConflictingKeys(index);
+        }
+    }
+
+    /// <summary>
+    /// Validate load factor range and return it. Override and suppress if you need insane load
+    /// factors.
+    /// </summary>
+    protected virtual double VerifyLoadFactor(double loadFactor)
+    {
+        CheckLoadFactor(loadFactor, MIN_LOAD_FACTOR, MAX_LOAD_FACTOR);
+        return loadFactor;
+    }
+
+    /// <summary>
+    /// Rehash from old buffers to new buffers.
+    /// </summary>
+    protected virtual void Rehash(int[] fromKeys)
+    {
+        // Rehash all stored keys into the new buffers.
+        int[] keys = this.keys;
+        int mask = this.mask;
+        int existing;
+        for (int i = fromKeys.Length - 1; --i >= 0;)
+        {
+            if (!((existing = fromKeys[i]) == 0))
+            {
+                int slot = HashKey(existing) & mask;
+                while (!((keys[slot]) == 0))
+                {
+                    slot = (slot + 1) & mask;
+                }
+
+                keys[slot] = existing;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Allocate new internal buffers. This method attempts to allocate and assign internal buffers
+    /// atomically (either allocations succeed or not).
+    /// </summary>
+    protected virtual void AllocateBuffers(int arraySize)
+    {
+        // Ensure no change is done if we hit an OOM.
+        int[] prevKeys = this.keys;
+        try
+        {
+            int emptyElementSlot = 1;
+            this.keys = (new int[arraySize + emptyElementSlot]);
+        }
+        catch (OutOfMemoryException e)
+        {
+            this.keys = prevKeys;
+            throw new BufferAllocationException("Not enough memory to allocate buffers for rehashing: %,d -> %,d", e, this.keys == null ? 0 : Size(), arraySize);
+        }
+
+        this.resizeAt = ExpandAtCount(arraySize, loadFactor);
+        this.mask = arraySize - 1;
+    }
+
+    /// <summary>
+    /// This method is invoked when there is a new key to be inserted into the buffer but there is not
+    /// enough empty slots to do so.
+    /// 
+    /// <p>New buffers are allocated. If this succeeds, we know we can proceed with rehashing so we
+    /// assign the pending element to the previous buffer (possibly violating the invariant of having
+    /// at least one empty slot) and rehash all keys, substituting new buffers at the end.
+    /// </summary>
+    protected virtual void AllocateThenInsertThenRehash(int slot, int pendingKey)
+    {
+        // Try to allocate new buffers first. If we OOM, we leave in a consistent state.
+        int[] prevKeys = this.keys;
+        AllocateBuffers(NextBufferSize(mask + 1, Size(), loadFactor));
+        // the free slot in the old arrays before rehashing.
+        prevKeys[slot] = pendingKey;
+        // Rehash old keys, including the pending key.
+        Rehash(prevKeys);
+    }
+
+    /// <summary>
+    /// Shift all the slot-conflicting keys allocated to (and including) <code>slot</code>.
+    /// </summary>
+    protected virtual void ShiftConflictingKeys(int gapSlot)
+    {
+        int[] keys = this.keys;
+        int mask = this.mask;
+        // Perform shifts of conflicting keys to fill in the gap.
+        int distance = 0;
+        while (true)
+        {
+            int slot = (gapSlot + (++distance)) & mask;
+            int existing = keys[slot];
+            if (((existing) == 0))
+            {
+                break;
+            }
+
+            int idealSlot = HashKey(existing);
+            int shift = (slot - idealSlot) & mask;
+            if (shift >= distance)
+            {
+                // as the new gap.
+                keys[gapSlot] = existing;
+                gapSlot = slot;
+                distance = 0;
+            }
+        }
+
+        // Mark the last found gap slot without a conflict as empty.
+        keys[gapSlot] = 0;
+        assigned--;
+    }
+
+    object System.ICloneable.Clone()
+    {
+        return Clone();
+    }
+
+    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
+    {
+        return GetEnumerator();
+    }
+}

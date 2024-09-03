@@ -1,0 +1,192 @@
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Store;
+public sealed class NativeFSLockFactory : FSLockFactory
+{
+    /// <summary>
+    /// Singleton instance
+    /// </summary>
+    public static readonly NativeFSLockFactory INSTANCE = new NativeFSLockFactory();
+    private static readonly HashSet<string> LOCK_HELD = Collections.SynchronizedSet(new HashSet<string>());
+    private NativeFSLockFactory()
+    {
+    }
+
+    protected override Org.Apache.Lucene.Store.Lock ObtainFSLock(FSDirectory dir, string lockName)
+    {
+        System.IO.DirectoryInfo lockDir = dir.GetDirectory();
+        // note: this will fail if lockDir is a symlink
+        Files.CreateDirectories(lockDir);
+        System.IO.DirectoryInfo lockFile = lockDir.Resolve(lockName);
+        System.IO.IOException creationException = null;
+        try
+        {
+            Files.CreateFile(lockFile);
+        }
+        catch (System.IO.IOException ignore)
+        {
+            // if it's already created, we don't care. if it cant be created, it will fail below.
+            creationException = ignore;
+        }
+
+        // fails if the lock file does not exist
+        System.IO.DirectoryInfo realPath;
+        try
+        {
+            realPath = lockFile.ToRealPath();
+        }
+        catch (System.IO.IOException e)
+        {
+            // so append any exception from createFile as a suppressed exception, in case its useful
+            if (creationException != null)
+            {
+                e.AddSuppressed(creationException);
+            }
+
+            throw e;
+        }
+
+        // used as a best-effort check, to see if the underlying file has changed
+        FileTime creationTime = Files.ReadAttributes(realPath, typeof(BasicFileAttributes)).CreationTime();
+        if (LOCK_HELD.Add(realPath.ToString()))
+        {
+            FileChannel channel = null;
+            FileLock @lock = null;
+            try
+            {
+                channel = FileChannel.Open(realPath, StandardOpenOption.CREATE, StandardOpenOption.WRITE);
+                @lock = channel.TryLock();
+                if (@lock != null)
+                {
+                    return new NativeFSLock(@lock, channel, realPath, creationTime);
+                }
+                else
+                {
+                    throw new LockObtainFailedException("Lock held by another program: " + realPath);
+                }
+            }
+            finally
+            {
+                if (@lock == null)
+                {
+                    // TODO: addSuppressed
+                    IOUtils.CloseWhileHandlingException(channel);
+                    // clear LOCK_HELD last
+                    ClearLockHeld(realPath);
+                }
+            }
+        }
+        else
+        {
+            throw new LockObtainFailedException("Lock held by this virtual machine: " + realPath);
+        }
+    }
+
+    private static void ClearLockHeld(System.IO.DirectoryInfo path)
+    {
+        bool remove = LOCK_HELD.Remove(path.ToString());
+        if (remove == false)
+        {
+            throw new ObjectDisposedException("Lock path was cleared but never marked as held: " + path);
+        }
+    }
+
+    internal sealed class NativeFSLock : Org.Apache.Lucene.Store.Lock
+    {
+        internal readonly FileLock @lock;
+        internal readonly FileChannel channel;
+        internal readonly System.IO.DirectoryInfo path;
+        internal readonly FileTime creationTime;
+        internal volatile bool closed;
+        internal NativeFSLock(FileLock @lock, FileChannel channel, System.IO.DirectoryInfo path, FileTime creationTime)
+        {
+            this.@lock = @lock;
+            this.channel = channel;
+            this.path = path;
+            this.creationTime = creationTime;
+        }
+
+        public override void EnsureValid()
+        {
+            if (closed)
+            {
+                throw new ObjectDisposedException("Lock instance already released: " + this);
+            }
+
+            // check we are still in the locks map (some debugger or something crazy didn't remove us)
+            if (!LOCK_HELD.Contains(path.ToString()))
+            {
+                throw new ObjectDisposedException("Lock path unexpectedly cleared from map: " + this);
+            }
+
+            // check our lock wasn't invalidated.
+            if (!@lock.IsValid())
+            {
+                throw new ObjectDisposedException("FileLock invalidated by an external force: " + this);
+            }
+
+            // this will throw IOException if something is wrong.
+            long size = channel.Count();
+            if (size != 0)
+            {
+                throw new ObjectDisposedException("Unexpected lock file size: " + size + ", (lock=" + this + ")");
+            }
+
+            // if it differs, someone deleted our lock file (and we are ineffective)
+            FileTime ctime = Files.ReadAttributes(path, typeof(BasicFileAttributes)).CreationTime();
+            if (!creationTime.Equals(ctime))
+            {
+                throw new ObjectDisposedException("Underlying file changed by an external force at " + ctime + ", (lock=" + this + ")");
+            }
+        }
+
+        public override void Dispose()
+        {
+            lock (this)
+            {
+                if (closed)
+                {
+                    return;
+                }
+
+                // first release the lock, then the channel
+                try
+                {
+                    using (FileChannel channel = this.channel)
+                    using (FileLock @lock = this.@lock)
+                    {
+                    }
+                }
+                finally
+                {
+                    closed = true;
+                    ClearLockHeld(path);
+                }
+            }
+        }
+
+        public override string ToString()
+        {
+            return "NativeFSLock(path=" + path + ",impl=" + @lock + ",creationTime=" + creationTime + ")";
+        }
+    }
+}

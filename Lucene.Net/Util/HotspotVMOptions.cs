@@ -1,0 +1,113 @@
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Util;
+internal sealed class HotspotVMOptions
+{
+    // can't construct
+    private HotspotVMOptions()
+    {
+    }
+
+    /// <summary>
+    /// True iff the Java VM is based on Hotspot and has the Hotspot MX bean readable by Lucene
+    /// </summary>
+    public static readonly bool IS_HOTSPOT_VM;
+    /// <summary>
+    /// Returns an optional with the value of a Hotspot VM option. If the VM option does not exist or
+    /// is not readable, returns an empty optional.
+    /// </summary>
+    public static Optional<string> Get(string name)
+    {
+        return ACCESSOR.Apply(Objects.RequireNonNull(name, "name"));
+    }
+
+    private static readonly string MANAGEMENT_FACTORY_CLASS = "java.lang.management.ManagementFactory";
+    private static readonly string HOTSPOT_BEAN_CLASS = "com.sun.management.HotSpotDiagnosticMXBean";
+    private static readonly Func<string, Optional<string>> ACCESSOR;
+    static HotspotVMOptions()
+    {
+        bool isHotspot = false;
+        Func<string, Optional<string>> accessor = ((name) => Optional.Empty());
+        try
+        {
+            Type beanClazz = Class.ForName(HOTSPOT_BEAN_CLASS);
+            // of java.base module:
+            object hotSpotBean = Class.ForName(MANAGEMENT_FACTORY_CLASS).GetMethod("getPlatformMXBean", typeof(Type)).Invoke(null, beanClazz);
+            if (hotSpotBean != null)
+            {
+                Method getVMOptionMethod = beanClazz.GetMethod("getVMOption", typeof(string));
+                Method getValueMethod = getVMOptionMethod.GetReturnType().GetMethod("getValue");
+                isHotspot = true;
+                accessor = ((name) =>
+                {
+                    try
+                    {
+                        object vmOption = getVMOptionMethod.Invoke(hotSpotBean, name);
+                        return Optional.Of(getValueMethod.Invoke(vmOption).ToString());
+                    }
+                    catch (ReflectiveOperationException e)
+                    {
+                        return Optional.Empty();
+                    }
+                    catch (Exception e)
+                    {
+                        return Optional.Empty();
+                    }
+                });
+            }
+        }
+        catch (ReflectiveOperationException e)
+        {
+            isHotspot = false;
+            Logger log = Logger.GetLogger(typeof(HotspotVMOptions).GetName());
+            Module module = typeof(HotspotVMOptions).GetModule();
+            ModuleLayer layer = module.GetLayer();
+            // classpath / unnamed module has no layer, so we need to check:
+            if (layer != null && layer.FindModule("jdk.management").Map(module.CanRead()).OrElse(false) == false)
+            {
+                log.Warning("Lucene cannot access JVM internals to optimize algorithms or calculate object sizes, unless the 'jdk.management' Java module " + "is readable [please add 'jdk.management' to modular application either by command line or its module descriptor].");
+            }
+            else
+            {
+                log.Warning("Lucene cannot optimize algorithms or calculate object sizes for JVMs that are not based on Hotspot or a compatible implementation.");
+            }
+        }
+        catch (Exception e)
+        {
+            isHotspot = false;
+            Logger log = Logger.GetLogger(typeof(HotspotVMOptions).GetName());
+            Module module = typeof(HotspotVMOptions).GetModule();
+            ModuleLayer layer = module.GetLayer();
+            // classpath / unnamed module has no layer, so we need to check:
+            if (layer != null && layer.FindModule("jdk.management").Map(module.CanRead()).OrElse(false) == false)
+            {
+                log.Warning("Lucene cannot access JVM internals to optimize algorithms or calculate object sizes, unless the 'jdk.management' Java module " + "is readable [please add 'jdk.management' to modular application either by command line or its module descriptor].");
+            }
+            else
+            {
+                log.Warning("Lucene cannot optimize algorithms or calculate object sizes for JVMs that are not based on Hotspot or a compatible implementation.");
+            }
+        }
+
+        IS_HOTSPOT_VM = isHotspot;
+        ACCESSOR = accessor;
+    }
+}

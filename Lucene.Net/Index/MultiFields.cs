@@ -1,0 +1,80 @@
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Index;
+public sealed class MultiFields : Fields
+{
+    private readonly Fields[] subs;
+    private readonly ReaderSlice[] subSlices;
+    private readonly Dictionary<string, Terms> terms = new ConcurrentDictionary();
+    /// <summary>
+    /// Sole constructor.
+    /// </summary>
+    public MultiFields(Fields[] subs, ReaderSlice[] subSlices)
+    {
+        this.subs = subs;
+        this.subSlices = subSlices;
+    }
+
+    public override IEnumerator<string> GetEnumerator()
+    {
+        IEnumerator<string>[] subIterators = new IEnumerator[subs.Length];
+        for (int i = 0; i < subs.Length; i++)
+        {
+            subIterators[i] = subs[i].GetEnumerator();
+        }
+
+        return new MergedIterator(subIterators);
+    }
+
+    public override Terms Terms(string field)
+    {
+        Terms result = terms[field];
+        if (result != null)
+            return result;
+        // create & add to terms:
+        IList<Terms> subs2 = new List();
+        IList<ReaderSlice> slices2 = new List();
+        // Gather all sub-readers that share this field
+        for (int i = 0; i < subs.Length; i++)
+        {
+            Terms terms = subs[i].Terms(field);
+            if (terms != null)
+            {
+                subs2.Add(terms);
+                slices2.Add(subSlices[i]);
+            }
+        }
+
+        if (subs2.Count != 0)
+        {
+            result = new MultiTerms(subs2.ToArray(Terms.EMPTY_ARRAY), slices2.ToArray(ReaderSlice.EMPTY_ARRAY));
+            terms.Put(field, result);
+        }
+
+        return result;
+    }
+
+    public override int Size()
+    {
+        return -1;
+    }
+}

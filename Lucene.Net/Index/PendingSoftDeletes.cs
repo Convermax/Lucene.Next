@@ -1,0 +1,269 @@
+using Org.Apache.Lucene.Codecs;
+using Org.Apache.Lucene.Search;
+using Org.Apache.Lucene.Store;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Index;
+internal sealed class PendingSoftDeletes : PendingDeletes
+{
+    private readonly string field;
+    private long dvGeneration = -2;
+    private readonly PendingDeletes hardDeletes;
+    internal PendingSoftDeletes(string field, SegmentCommitInfo info) : base(info, null, info.GetDelCount(true) == 0)
+    {
+        this.field = field;
+        hardDeletes = new PendingDeletes(info);
+    }
+
+    internal PendingSoftDeletes(string field, SegmentReader reader, SegmentCommitInfo info) : base(reader, info)
+    {
+        this.field = field;
+        hardDeletes = new PendingDeletes(reader, info);
+    }
+
+    internal override bool Delete(int docID)
+    {
+        // we need to fetch this first it might be a shared instance with
+        FixedBitSet mutableBits = GetMutableBits();
+        // hardDeletes
+        if (hardDeletes.Delete(docID))
+        {
+            if (mutableBits.GetAndClear(docID))
+            {
+            }
+            else
+            {
+                // if it was deleted subtract the delCount
+                pendingDeleteCount--;
+            }
+
+            return true;
+        }
+
+        return false;
+    }
+
+    protected override int NumPendingDeletes()
+    {
+        return base.NumPendingDeletes() + hardDeletes.NumPendingDeletes();
+    }
+
+    internal override void OnNewReader(CodecReader reader, SegmentCommitInfo info)
+    {
+        base.OnNewReader(reader, info);
+        hardDeletes.OnNewReader(reader, info);
+        // only re-calculate this if we haven't seen this generation
+        if (dvGeneration < info.GetDocValuesGen())
+        {
+            DocIdSetIterator iterator = FieldExistsQuery.GetDocValuesDocIdSetIterator(field, reader);
+            int newDelCount;
+            if (iterator != null)
+            {
+                newDelCount = ApplySoftDeletes(iterator, GetMutableBits());
+            }
+            else
+            {
+                newDelCount = 0;
+            }
+
+            dvGeneration = info.GetDocValuesGen();
+        }
+    }
+
+    internal override bool WriteLiveDocs(Org.Apache.Lucene.Store.Directory dir)
+    {
+        // soft-delete but now hard-deleted
+        this.info.SetSoftDelCount(this.info.GetSoftDelCount() + pendingDeleteCount);
+        base.DropChanges();
+        // delegate the write to the hard deletes - it will only write if somebody used it.
+        if (hardDeletes.WriteLiveDocs(dir))
+        {
+            return true;
+        }
+
+        return false;
+    }
+
+    internal override void DropChanges()
+    {
+        // deletes
+        hardDeletes.DropChanges();
+    }
+
+    /// <summary>
+    /// Clears all bits in the given bitset that are set and are also in the given DocIdSetIterator.
+    /// </summary>
+    /// <param name = "iterator">the doc ID set iterator for apply</param>
+    /// <param name = "bits">the bit set to apply the deletes to</param>
+    /// <returns>the number of bits changed by this function</returns>
+    internal static int ApplySoftDeletes(DocIdSetIterator iterator, FixedBitSet bits)
+    {
+        int newDeletes = 0;
+        int docID;
+        DocValuesFieldUpdates.Iterator hasValue = iterator is DocValuesFieldUpdates.Iterator ? (DocValuesFieldUpdates.Iterator)(iterator) : null;
+        while ((docID = iterator.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+        {
+            if (hasValue == null || hasValue.HasValue())
+            {
+                if (bits.GetAndClear(docID))
+                {
+                    // doc is live - clear it
+                    newDeletes++;
+                }
+            }
+            else
+            {
+                if (bits.GetAndSet(docID) == false)
+                {
+                    newDeletes--;
+                }
+            }
+        }
+
+        return newDeletes;
+    }
+
+    internal override void OnDocValuesUpdate(FieldInfo info, DocValuesFieldUpdates.Iterator iterator)
+    {
+        if (this.field.Equals(info.name))
+        {
+            pendingDeleteCount += ApplySoftDeletes(iterator, GetMutableBits());
+            this.info.SetSoftDelCount(this.info.GetSoftDelCount() + pendingDeleteCount);
+            base.DropChanges();
+        }
+
+        dvGeneration = info.GetDocValuesGen();
+    }
+
+    private bool AssertPendingDeletes()
+    {
+        return true;
+    }
+
+    public override string ToString()
+    {
+        StringBuilder sb = new StringBuilder();
+        sb.Append("PendingSoftDeletes(seg=").Append(info);
+        sb.Append(" numPendingDeletes=").Append(pendingDeleteCount);
+        sb.Append(" field=").Append(field);
+        sb.Append(" dvGeneration=").Append(dvGeneration);
+        sb.Append(" hardDeletes=").Append(hardDeletes);
+        return sb.ToString();
+    }
+
+    internal override int NumDeletesToMerge(MergePolicy policy, IOSupplier<CodecReader> readerIOSupplier)
+    {
+        // initialize to ensure we have accurate counts
+        EnsureInitialized(readerIOSupplier);
+        return base.NumDeletesToMerge(policy, readerIOSupplier);
+    }
+
+    private void EnsureInitialized(IOSupplier<CodecReader> readerIOSupplier)
+    {
+        if (dvGeneration == -2)
+        {
+            FieldInfos fieldInfos = ReadFieldInfos();
+            FieldInfo fieldInfo = fieldInfos.FieldInfo(field);
+            // enough to look at the FieldInfo for the field and check if the field has DocValues
+            if (fieldInfo != null && fieldInfo.GetDocValuesType() != DocValuesType.NONE)
+            {
+                // in order to get accurate numbers we need to have at least one reader see here.
+                OnNewReader(readerIOSupplier.Get(), info);
+            }
+            else
+            {
+                // no need to open a new reader
+                dvGeneration = fieldInfo == null ? -1 : fieldInfo.GetDocValuesGen();
+            }
+        }
+    }
+
+    internal override bool IsFullyDeleted(IOSupplier<CodecReader> readerIOSupplier)
+    {
+        EnsureInitialized(readerIOSupplier);
+        // soft-delete case
+        return base.IsFullyDeleted(readerIOSupplier);
+    }
+
+    private FieldInfos ReadFieldInfos()
+    {
+        Org.Apache.Lucene.Index.SegmentInfo segInfo = info.info;
+        Org.Apache.Lucene.Store.Directory dir = segInfo.dir;
+        if (info.HasFieldUpdates() == false)
+        {
+            // updates always outside of CFS
+            IDisposable toClose;
+            if (segInfo.GetUseCompoundFile())
+            {
+                toClose = dir = segInfo.GetCodec().CompoundFormat().GetCompoundReader(segInfo.dir, segInfo, IOContext.READONCE);
+            }
+            else
+            {
+                toClose = null;
+                dir = segInfo.dir;
+            }
+
+            try
+            {
+                return segInfo.GetCodec().FieldInfosFormat().Read(dir, segInfo, "", IOContext.READONCE);
+            }
+            finally
+            {
+                IOUtils.Dispose(toClose);
+            }
+        }
+        else
+        {
+            FieldInfosFormat fisFormat = segInfo.GetCodec().FieldInfosFormat();
+            string segmentSuffix = Convert.ToString(info.GetFieldInfosGen(), Character.MAX_RADIX);
+            return fisFormat.Read(dir, segInfo, segmentSuffix, IOContext.READONCE);
+        }
+    }
+
+    internal override Bits GetHardLiveDocs()
+    {
+        return hardDeletes.GetLiveDocs();
+    }
+
+    internal override bool MustInitOnDelete()
+    {
+        return liveDocsInitialized == false;
+    }
+
+    internal static int CountSoftDeletes(DocIdSetIterator softDeletedDocs, Bits hardDeletes)
+    {
+        int count = 0;
+        if (softDeletedDocs != null)
+        {
+            int doc;
+            while ((doc = softDeletedDocs.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+            {
+                if (hardDeletes == null || hardDeletes[doc])
+                {
+                    count++;
+                }
+            }
+        }
+
+        return count;
+    }
+}

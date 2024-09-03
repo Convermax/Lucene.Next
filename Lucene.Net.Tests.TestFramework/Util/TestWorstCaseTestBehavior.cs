@@ -1,0 +1,110 @@
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Tests.Util;
+public class TestWorstCaseTestBehavior : LuceneTestCase
+{
+    public virtual void TestThreadLeak()
+    {
+        ThreadWrapper t = new AnonymousThreadWrapper();
+        t.Start();
+        while (!t.IsAlive())
+        {
+            Thread.Yield();
+        }
+    }
+
+    private sealed class AnonymousThreadWrapper : ThreadWrapper
+    {
+        public void Run()
+        {
+            try
+            {
+                Thread.Sleep(10000);
+            }
+            catch (InterruptedException ignored)
+            {
+            }
+        }
+    }
+
+    public virtual void TestLaaaaaargeOutput()
+    {
+        string message = "I will not OOM on large output";
+        int howMuch = 250 * 1024 * 1024;
+        for (int i = 0; i < howMuch; i++)
+        {
+            if (i > 0)
+                System.@out.Print(",\n");
+            System.@out.Print(message);
+            // approximately.
+            howMuch -= message.Length();
+        }
+
+        Console.WriteLine(".");
+    }
+
+    public virtual void TestProgressiveOutput()
+    {
+        for (int i = 0; i < 20; i++)
+        {
+            Console.WriteLine("Emitting sysout line: " + i);
+            System.err.Println("Emitting syserr line: " + i);
+            System.@out.Flush();
+            System.err.Flush();
+            RandomizedTest.Sleep(1000);
+        }
+    }
+
+    public virtual void TestUncaughtException()
+    {
+        ThreadWrapper t = new AnonymousThreadWrapper1();
+        t.Start();
+        t.Join();
+    }
+
+    private sealed class AnonymousThreadWrapper1 : ThreadWrapper
+    {
+        public void Run()
+        {
+            throw new Exception("foobar");
+        }
+    }
+
+    public virtual void TestTimeout()
+    {
+        Thread.Sleep(5000);
+    }
+
+    public virtual void TestZombie()
+    {
+        while (true)
+        {
+            try
+            {
+                Thread.Sleep(1000);
+            }
+            catch (InterruptedException ignored)
+            {
+            }
+        }
+    }
+}

@@ -1,0 +1,6655 @@
+using static Org.Apache.Lucene.Search.DocIdSetIterator;
+using static Org.Apache.Lucene.Util.ByteBlockPool;
+using Org.Apache.Lucene.Analysis;
+using Org.Apache.Lucene.Codecs;
+using Org.Apache.Lucene.Document;
+using static Org.Apache.Lucene.Index.DocValuesUpdate;
+using static Org.Apache.Lucene.Index.FieldInfos;
+using static Org.Apache.Lucene.Index.IndexWriterConfig;
+using static Org.Apache.Lucene.Index.MergePolicy;
+using static Org.Apache.Lucene.Index.Sorter;
+using Org.Apache.Lucene.Internal.Hppc;
+using Org.Apache.Lucene.Internal.Tests;
+using Org.Apache.Lucene.Search;
+using Org.Apache.Lucene.Store;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Index;
+public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy.MergeContext
+{
+    // ArrayUtil.MAX_ARRAY_LENGTH here because this can vary across JVMs:
+    public static readonly int MAX_DOCS = int.MaxValue - 128;
+    /// <summary>
+    /// Maximum value of the token position in an indexed field.
+    /// </summary>
+    public static readonly int MAX_POSITION = int.MaxValue - 128;
+    // can use less electricity:
+    private static int actualMaxDocs = MAX_DOCS;
+    /// <summary>
+    /// Used only for testing.
+    /// </summary>
+    internal static void SetMaxDocs(int maxDocs)
+    {
+        if (maxDocs > MAX_DOCS)
+        {
+            // Cannot go higher than the hard max:
+            throw new ArgumentException("maxDocs must be <= IndexWriter.MAX_DOCS=" + MAX_DOCS + "; got: " + maxDocs);
+        }
+
+        IndexWriter.actualMaxDocs = maxDocs;
+    }
+
+    internal static int GetActualMaxDocs()
+    {
+        return IndexWriter.actualMaxDocs;
+    }
+
+    /// <summary>
+    /// Used only for testing.
+    /// </summary>
+    private readonly bool enableTestPoints;
+    private static readonly int UNBOUNDED_MAX_MERGE_SEGMENTS = -1;
+    /// <summary>
+    /// Name of the write lock in the index.
+    /// </summary>
+    public static readonly string WRITE_LOCK_NAME = "write.lock";
+    /// <summary>
+    /// Key for the source of a segment in the {@link SegmentInfo#getDiagnostics() diagnostics}.
+    /// </summary>
+    public static readonly string SOURCE = "source";
+    /// <summary>
+    /// Source of a segment which results from a merge of other segments.
+    /// </summary>
+    public static readonly string SOURCE_MERGE = "merge";
+    /// <summary>
+    /// Source of a segment which results from a flush.
+    /// </summary>
+    public static readonly string SOURCE_FLUSH = "flush";
+    /// <summary>
+    /// Source of a segment which results from a call to {@link #addIndexes(CodecReader...)}.
+    /// </summary>
+    public static readonly string SOURCE_ADDINDEXES_READERS = "addIndexes(CodecReader...)";
+    /// <summary>
+    /// Absolute hard maximum length for a term, in bytes once encoded as UTF8. If a term arrives from
+    /// the analyzer longer than this length, an <code>IllegalArgumentException</code> is thrown and a
+    /// message is printed to infoStream, if set (see {@link
+    /// IndexWriterConfig#setInfoStream(InfoStream)}).
+    /// </summary>
+    public static readonly int MAX_TERM_LENGTH = BYTE_BLOCK_SIZE - 2;
+    /// <summary>
+    /// Maximum length string for a stored field.
+    /// </summary>
+    public static readonly int MAX_STORED_STRING_LENGTH = ArrayUtil.MAX_ARRAY_LENGTH / UnicodeUtil.MAX_UTF8_BYTES_PER_CHAR;
+    // IndexWriter
+    private readonly AtomicReference<Exception> tragedy = new AtomicReference(null);
+    // original user directory
+    private readonly Org.Apache.Lucene.Store.Directory directoryOrig;
+    // wrapped with additional checks
+    private readonly Org.Apache.Lucene.Store.Directory directory;
+    // increments every time a change is completed
+    private readonly AtomicInt64 changeCount = new AtomicInt64();
+    // last changeCount that was committed
+    private volatile long lastCommitChangeCount;
+    // list of segmentInfo we will fallback to if the commit fails
+    private IList<SegmentCommitInfo> rollbackSegments;
+    // set when a commit is pending (after prepareCommit() & before commit())
+    private volatile SegmentInfos pendingCommit;
+    private volatile long pendingSeqNo;
+    private volatile long pendingCommitChangeCount;
+    private Collection<string> filesToCommit;
+    private readonly SegmentInfos segmentInfos;
+    internal readonly Org.Apache.Lucene.Index.FieldInfos.FieldNumbers globalFieldNumberMap;
+    internal readonly DocumentsWriter docWriter;
+    private readonly EventQueue eventQueue = new EventQueue(this);
+    private readonly MergeScheduler.MergeSource mergeSource = new IndexWriterMergeSource(this);
+    private readonly AddIndexesMergeSource addIndexesMergeSource = new AddIndexesMergeSource(this);
+    private readonly ReentrantLock writeDocValuesLock = new ReentrantLock();
+    internal sealed class EventQueue : IDisposable
+    {
+        private volatile bool closed;
+        // for a certain thread are processed once the thread returns from IW
+        private readonly Semaphore prmits = new Semaphore(int.MaxValue);
+        private readonly Queue<Event> queue = new ConcurrentQueue();
+        private readonly Org.Apache.Lucene.Index.IndexWriter writer;
+        internal EventQueue(Org.Apache.Lucene.Index.IndexWriter writer)
+        {
+            this.writer = writer;
+        }
+
+        private void Acquire()
+        {
+            if (prmits.TryAcquire() == false)
+            {
+                throw new ObjectDisposedException("queue is closed");
+            }
+
+            if (closed)
+            {
+                prmits.Release();
+                throw new ObjectDisposedException("queue is closed");
+            }
+        }
+
+        internal bool Add(Event @event)
+        {
+            Acquire();
+            try
+            {
+                return queue.Add(@event);
+            }
+            finally
+            {
+                prmits.Release();
+            }
+        }
+
+        internal void ProcessEvents()
+        {
+            Acquire();
+            try
+            {
+                ProcessEventsInternal();
+            }
+            finally
+            {
+                prmits.Release();
+            }
+        }
+
+        private void ProcessEventsInternal()
+        {
+            Event @event;
+            while ((@event = queue.Poll()) != null)
+            {
+                @event.Process(writer);
+            }
+        }
+
+        public void Dispose()
+        {
+            lock (this)
+            {
+                closed = true;
+                // it's possible that we close this queue while we are in a processEvents call
+                if (writer.GetTragicException() != null)
+                {
+                    // we are already handling a tragic exception let's drop it all on the floor and return
+                    queue.Clear();
+                }
+                else
+                {
+                    // now we acquire all the prmits to ensure we are the only one processing the queue
+                    try
+                    {
+                        prmits.Acquire(int.MaxValue);
+                    }
+                    catch (InterruptedException e)
+                    {
+                        throw new ThreadInterruptedException(e);
+                    }
+
+                    try
+                    {
+                        ProcessEventsInternal();
+                    }
+                    finally
+                    {
+                        prmits.Release(int.MaxValue);
+                    }
+                }
+            }
+        }
+    }
+
+    private readonly IndexFileDeleter deleter;
+    // used by forceMerge to note those needing merging
+    private readonly Dictionary<SegmentCommitInfo, bool> segmentsToMerge = new Dictionary();
+    private int mergeMaxNumSegments;
+    private Org.Apache.Lucene.Store.Lock writeLock;
+    private volatile bool closed;
+    private volatile bool closing;
+    private readonly AtomicBoolean maybeMerge = new AtomicBoolean();
+    private IEnumerable<KeyValuePair<string, string>> commitUserData;
+    // merges
+    private readonly HashSet<SegmentCommitInfo> mergingSegments = new HashSet();
+    private readonly MergeScheduler mergeScheduler;
+    private readonly HashSet<SegmentMerger> runningAddIndexesMerges = new HashSet();
+    private readonly Deque<MergePolicy.OneMerge> pendingMerges = new ArrayDeque();
+    private readonly HashSet<MergePolicy.OneMerge> runningMerges = new HashSet();
+    private readonly IList<MergePolicy.OneMerge> mergeExceptions = new List();
+    private readonly Merges merges = new Merges();
+    private long mergeGen;
+    private bool didMessageState;
+    private readonly AtomicInt32 flushCount = new AtomicInt32();
+    private readonly AtomicInt32 flushDeletesCount = new AtomicInt32();
+    private readonly ReaderPool readerPool;
+    private readonly BufferedUpdatesStream bufferedUpdatesStream;
+    private readonly IndexWriterEventListener eventListener;
+    /// <summary>
+    /// Counts how many merges have completed; this is used by {@link
+    /// #forceApply(FrozenBufferedUpdates)} to handle concurrently apply deletes/updates with merges
+    /// completing.
+    /// </summary>
+    private readonly AtomicInt64 mergeFinishedGen = new AtomicInt64();
+    // to allow users to query an IndexWriter settings.
+    private readonly LiveIndexWriterConfig config;
+    /// <summary>
+    /// System.nanoTime() when commit started; used to write an infoStream message about how long
+    /// commit took.
+    /// </summary>
+    private long startCommitTime;
+    /// <summary>
+    /// How many documents are in the index, or are in the process of being added (reserved). E.g.,
+    /// operations like addIndexes will first reserve the right to add N docs, before they actually
+    /// change the index, much like how hotels place an "authorization hold" on your credit card to
+    /// make sure they can later charge you when you check out.
+    /// </summary>
+    private readonly AtomicInt64 pendingNumDocs = new AtomicInt64();
+    private readonly bool softDeletesEnabled;
+    private readonly DocumentsWriter.FlushNotifications flushNotifications = new AnonymousFlushNotifications(this);
+    private sealed class AnonymousFlushNotifications : DocumentsWriter.FlushNotifications
+    {
+        public void DeleteUnusedFiles(Collection<string> files)
+        {
+            this.pclass.eventQueue.Add(((w) => w.DeleteNewFiles(files)));
+        }
+
+        public void FlushFailed(Org.Apache.Lucene.Index.SegmentInfo info)
+        {
+            this.pclass.eventQueue.Add(((w) => w.FlushFailed(info)));
+        }
+
+        public void AfterSegmentsFlushed()
+        {
+            this.pclass.PublishFlushedSegments(false);
+        }
+
+        public void OnTragicEvent(Exception @event, string message)
+        {
+            this.OnTragicEvent(@event, message);
+        }
+
+        public void OnDeletesApplied()
+        {
+            this.pclass.eventQueue.Add(((w) =>
+            {
+                try
+                {
+                    w.PublishFlushedSegments(true);
+                }
+                finally
+                {
+                    flushCount.IncrementAndGet();
+                }
+            }));
+        }
+
+        public void OnTicketBacklog()
+        {
+            this.pclass.eventQueue.Add(((w) => w.PublishFlushedSegments(true)));
+        }
+
+        private readonly IndexWriter pclass;
+        public AnonymousFlushNotifications(IndexWriter pclass)
+        {
+            this.pclass = pclass;
+        }
+    }
+
+    /// <summary>
+    /// Expert: returns a readonly reader, covering all committed as well as un-committed changes to
+    /// the index. This provides "near real-time" searching, in that changes made during an IndexWriter
+    /// session can be quickly made available for searching without closing the writer nor calling
+    /// {@link #commit}.
+    /// 
+    /// <p>Note that this is functionally equivalent to calling {#flush} and then opening a new reader.
+    /// But the turnaround time of this method should be faster since it avoids the potentially costly
+    /// {@link #commit}.
+    /// 
+    /// <p>You must close the {@link IndexReader} returned by this method once you are done using it.
+    /// 
+    /// <p>It's <i>near</i> real-time because there is no hard guarantee on how quickly you can get a
+    /// new reader after making changes with IndexWriter. You'll have to experiment in your situation
+    /// to determine if it's fast enough. As this is a new and experimental feature, please report back
+    /// on your findings so we can learn, improve and iterate.
+    /// 
+    /// <p>The resulting reader supports {@link DirectoryReader#openIfChanged}, but that call will
+    /// simply forward back to this method (though this may change in the future).
+    /// 
+    /// <p>The very first time this method is called, this writer instance will make every effort to
+    /// pool the readers that it opens for doing merges, applying deletes, etc. This means additional
+    /// resources (RAM, file descriptors, CPU time) will be consumed.
+    /// 
+    /// <p>For lower latency on reopening a reader, you should call {@link
+    /// IndexWriterConfig#setMergedSegmentWarmer} to pre-warm a newly merged segment before it's
+    /// committed to the index. This is important for minimizing index-to-search delay after a large
+    /// merge.
+    /// 
+    /// <p>If an addIndexes* call is running in another thread, then this reader will only search those
+    /// segments from the foreign index that have been successfully copied over, so far.
+    /// 
+    /// <p><b>NOTE</b>: Once the writer is closed, any outstanding readers may continue to be used.
+    /// However, if you attempt to reopen any of those readers, you'll hit an {@link
+    /// AlreadyClosedException}.
+    /// </summary>
+    /// <returns>IndexReader that covers entire index plus all changes made so far by this IndexWriter
+    ///     instance</returns>
+    /// <exception cref = "IOException">If there is a low-level I/O error</exception>
+    /// <remarks>@lucene.experimental</remarks>
+    internal virtual Org.Apache.Lucene.Index.DirectoryReader GetReader(bool applyAllDeletes, bool writeAllDeletes)
+    {
+        EnsureOpen();
+        if (writeAllDeletes && applyAllDeletes == false)
+        {
+            throw new ArgumentException("applyAllDeletes must be true when writeAllDeletes=true");
+        }
+
+        long tStart = System.CurrentTimeMillis();
+        if (infoStream.IsEnabled("IW"))
+        {
+            infoStream.Message("IW", "flush at getReader");
+        }
+
+        // this method is called:
+        readerPool.EnableReaderPooling();
+        StandardDirectoryReader r = null;
+        DoBeforeFlush();
+        bool anyChanges;
+        long maxFullFlushMergeWaitMillis = config.GetMaxFullFlushMergeWaitMillis();
+        /*
+         * for releasing a NRT reader we must ensure that
+         * DW doesn't add any segments or deletes until we are
+         * done with creating the NRT DirectoryReader.
+         * We release the two stage full flush after we are done opening the
+         * directory reader!
+         */
+        MergePolicy.MergeSpecification onGetReaderMerges = null;
+        AtomicBoolean stopCollectingMergedReaders = new AtomicBoolean(false);
+        Dictionary<string, SegmentReader> mergedReaders = new Dictionary();
+        Dictionary<string, SegmentReader> openedReadOnlyClones = new Dictionary();
+        // and to reuse them in the case we wait for merges in this getReader call.
+        IOFunction<SegmentCommitInfo, SegmentReader> readerFactory = ((sci) =>
+        {
+            ReadersAndUpdates rld = GetPooledInstance(sci, true);
+            try
+            {
+                SegmentReader segmentReader = rld.GetReadOnlyClone(IOContext.DEFAULT);
+                // only track this if we actually do fullFlush merges
+                if (maxFullFlushMergeWaitMillis > 0)
+                {
+                    openedReadOnlyClones.Put(sci.info.name, segmentReader);
+                }
+
+                return segmentReader;
+            }
+            finally
+            {
+                Release(rld);
+            }
+        });
+        IDisposable onGetReaderMergeResources = null;
+        SegmentInfos openingSegmentInfos = null;
+        bool success2 = false;
+        try
+        {
+            /* This is the essential part of the getReader method. We need to take care of the following things:
+             *  - flush all currently in-memory DWPTs to disk
+             *  - apply all deletes & updates to new and to the existing DWPTs
+             *  - prevent flushes and applying deletes of concurrently indexing DWPTs to be applied
+             *  - open a SDR on the updated SIS
+             *
+             * in order to prevent concurrent flushes we call DocumentsWriter#flushAllThreads that swaps out the deleteQueue
+             *  (this enforces a happens before relationship between this and the subsequent full flush) and informs the
+             * FlushControl (#markForFullFlush()) that it should prevent any new DWPTs from flushing until we are \
+             * done (DocumentsWriter#finishFullFlush(boolean)). All this is guarded by the fullFlushLock to prevent multiple
+             * full flushes from happening concurrently. Once the DocWriter has initiated a full flush we can sequentially flush
+             * and apply deletes & updates to the written segments without worrying about concurrently indexing DWPTs. The important
+             * aspect is that it all happens between DocumentsWriter#flushAllThread() and DocumentsWriter#finishFullFlush(boolean)
+             * since once the flush is marked as done deletes start to be applied to the segments on disk without guarantees that
+             * the corresponding added documents (in the update case) are flushed and visible when opening a SDR.
+             */
+            bool success = false;
+            lock (fullFlushLock)
+            {
+                try
+                {
+                    // TODO: should we somehow make the seqNo available in the returned NRT reader?
+                    anyChanges = docWriter.FlushAllThreads() < 0;
+                    if (anyChanges == false)
+                    {
+                        // if we flushed anything.
+                        flushCount.IncrementAndGet();
+                    }
+
+                    PublishFlushedSegments(true);
+                    ProcessEvents(false);
+                    if (applyAllDeletes)
+                    {
+                        ApplyAllDeletesAndUpdates();
+                    }
+
+                    lock (this)
+                    {
+                        // failing to write its DV updates:
+                        WriteReaderPool(writeAllDeletes);
+                        // just like we do when loading segments_N
+                        r = StandardDirectoryReader.Open(this, readerFactory, segmentInfos, applyAllDeletes, writeAllDeletes);
+                        if (infoStream.IsEnabled("IW"))
+                        {
+                            infoStream.Message("IW", "return reader version=" + r.GetVersion() + " reader=" + r);
+                        }
+
+                        if (maxFullFlushMergeWaitMillis > 0)
+                        {
+                            // yield wrong results because deletes might sneak in during the merge
+                            openingSegmentInfos = r.GetSegmentInfos().Clone();
+                            onGetReaderMerges = PreparePointInTimeMerge(openingSegmentInfos, stopCollectingMergedReaders.Get(), MergeTrigger.GET_READER, ((sci) =>
+                            {
+                                SegmentReader apply = readerFactory.Apply(sci);
+                                mergedReaders.Put(sci.info.name, apply);
+                                // removes the segment before we pass it on to the SDR
+                                deleter.IncRef(sci.Files());
+                            }));
+                            onGetReaderMergeResources = (() =>
+                            {
+                                // mergedReaders and release elsewhere
+                                lock (this)
+                                {
+                                    stopCollectingMergedReaders.Set(true);
+                                    IOUtils.Dispose(mergedReaders.Values().Stream().Map(((sr) => (IDisposable)((() =>
+                                    {
+                                        try
+                                        {
+                                            deleter.DecRef(sr.GetSegmentInfo().Files());
+                                        }
+                                        finally
+                                        {
+                                            sr.Dispose();
+                                        }
+                                    })))).ToList());
+                                }
+                            });
+                        }
+                    }
+
+                    success = true;
+                }
+                finally
+                {
+                    docWriter.FinishFullFlush(success);
+                    if (success)
+                    {
+                        ProcessEvents(false);
+                        DoAfterFlush();
+                    }
+                    else
+                    {
+                        if (infoStream.IsEnabled("IW"))
+                        {
+                            infoStream.Message("IW", "hit exception during NRT reader");
+                        }
+                    }
+                }
+            }
+
+            if (onGetReaderMerges != null)
+            {
+                // only relevant if we do merge on getReader
+                StandardDirectoryReader mergedReader = FinishGetReaderMerge(stopCollectingMergedReaders, mergedReaders, openedReadOnlyClones, openingSegmentInfos, applyAllDeletes, writeAllDeletes, onGetReaderMerges, maxFullFlushMergeWaitMillis);
+                if (mergedReader != null)
+                {
+                    try
+                    {
+                        r.Dispose();
+                    }
+                    finally
+                    {
+                        r = mergedReader;
+                    }
+                }
+            }
+
+            anyChanges |= maybeMerge.GetAndSet(false);
+            if (anyChanges)
+            {
+                MaybeMerge(config.GetMergePolicy(), MergeTrigger.FULL_FLUSH, UNBOUNDED_MAX_MERGE_SEGMENTS);
+            }
+
+            if (infoStream.IsEnabled("IW"))
+            {
+                infoStream.Message("IW", "getReader took " + (System.CurrentTimeMillis() - tStart) + " ms");
+            }
+
+            success2 = true;
+        }
+        catch (Exception tragedy)
+        {
+            TragicEvent(tragedy, "getReader");
+            throw tragedy;
+        }
+        finally
+        {
+            if (!success2)
+            {
+                try
+                {
+                    IOUtils.CloseWhileHandlingException(r, onGetReaderMergeResources);
+                }
+                finally
+                {
+                    MaybeCloseOnTragicEvent();
+                }
+            }
+            else
+            {
+                IOUtils.Dispose(onGetReaderMergeResources);
+            }
+        }
+
+        return r;
+    }
+
+    private StandardDirectoryReader FinishGetReaderMerge(AtomicBoolean stopCollectingMergedReaders, Dictionary<string, SegmentReader> mergedReaders, Dictionary<string, SegmentReader> openedReadOnlyClones, SegmentInfos openingSegmentInfos, bool applyAllDeletes, bool writeAllDeletes, MergePolicy.MergeSpecification pointInTimeMerges, long maxCommitMergeWaitMillis)
+    {
+        mergeScheduler.Merge(mergeSource, MergeTrigger.GET_READER);
+        pointInTimeMerges.Await(maxCommitMergeWaitMillis, TimeUnit.MILLISECONDS);
+        lock (this)
+        {
+            stopCollectingMergedReaders.Set(true);
+            StandardDirectoryReader reader = MaybeReopenMergedNRTReader(mergedReaders, openedReadOnlyClones, openingSegmentInfos, applyAllDeletes, writeAllDeletes);
+            IOUtils.Dispose(mergedReaders.Values());
+            mergedReaders.Clear();
+            return reader;
+        }
+    }
+
+    private StandardDirectoryReader MaybeReopenMergedNRTReader(Dictionary<string, SegmentReader> mergedReaders, Dictionary<string, SegmentReader> openedReadOnlyClones, SegmentInfos openingSegmentInfos, bool applyAllDeletes, bool writeAllDeletes)
+    {
+        if (mergedReaders.IsEmpty() == false)
+        {
+            Collection<string> files = new List();
+            try
+            {
+                return StandardDirectoryReader.Open(this, ((sci) =>
+                {
+                    // mergedReaders map and close them.
+                    SegmentReader remove = mergedReaders.Remove(sci.info.name);
+                    if (remove == null)
+                    {
+                        remove = openedReadOnlyClones.Remove(sci.info.name);
+                        // since we reuse them but don't have an implicit incRef in the SDR:open call
+                        remove.IncRef();
+                    }
+                    else
+                    {
+                        files.AddAll(remove.GetSegmentInfo().Files());
+                    }
+
+                    return remove;
+                }), openingSegmentInfos, applyAllDeletes, writeAllDeletes);
+            }
+            finally
+            {
+                // now the SDR#open call has incRef'd the files so we can let them go
+                deleter.DecRef(files);
+            }
+        }
+
+        return null;
+    }
+
+    public long RamBytesUsed()
+    {
+        EnsureOpen();
+        return docWriter.RamBytesUsed();
+    }
+
+    /// <summary>
+    /// Returns the number of bytes currently being flushed
+    /// </summary>
+    public long GetFlushingBytes()
+    {
+        EnsureOpen();
+        return docWriter.GetFlushingBytes();
+    }
+
+    internal void WriteSomeDocValuesUpdates()
+    {
+        if (writeDocValuesLock.TryLock())
+        {
+            try
+            {
+                double ramBufferSizeMB = config.GetRAMBufferSizeMB();
+                // If the reader pool is > 50% of our IW buffer, then write the updates:
+                if (ramBufferSizeMB != IndexWriterConfig.DISABLE_AUTO_FLUSH)
+                {
+                    long startNS = System.NanoTime();
+                    long ramBytesUsed = readerPool.RamBytesUsed();
+                    if (ramBytesUsed > 0.5 * ramBufferSizeMB * 1024 * 1024)
+                    {
+                        if (infoStream.IsEnabled("BD"))
+                        {
+                            infoStream.Message("BD", String.Format(Locale.ROOT, "now write some pending DV updates: %.2f MB used vs IWC Buffer %.2f MB", ramBytesUsed / 1024 / 1024, ramBufferSizeMB));
+                        }
+
+                        // Sort by largest ramBytesUsed:
+                        IList<ReadersAndUpdates> list = readerPool.GetReadersByRam();
+                        int count = 0;
+                        foreach (ReadersAndUpdates rld in list)
+                        {
+                            if (ramBytesUsed <= 0.5 * ramBufferSizeMB * 1024 * 1024)
+                            {
+                                break;
+                            }
+
+                            // not all of those bytes can be written here:
+                            long bytesUsedBefore = rld.ramBytesUsed.Get();
+                            if (bytesUsedBefore == 0)
+                            {
+                                // nothing to do here - lets not acquire the lock
+                                continue;
+                            }
+
+                            // other threads get a chance to run in between our writes.
+                            lock (this)
+                            {
+                                // which wins and then if readerPooling is off this rld will be dropped.
+                                if (readerPool.Get(rld.info, false) == null)
+                                {
+                                    continue;
+                                }
+
+                                if (rld.WriteFieldUpdates(directory, globalFieldNumberMap, bufferedUpdatesStream.GetCompletedDelGen(), infoStream))
+                                {
+                                    CheckpointNoSIS();
+                                }
+                            }
+
+                            long bytesUsedAfter = rld.ramBytesUsed.Get();
+                            ramBytesUsed -= bytesUsedBefore - bytesUsedAfter;
+                            count++;
+                        }
+
+                        if (infoStream.IsEnabled("BD"))
+                        {
+                            infoStream.Message("BD", String.Format(Locale.ROOT, "done write some DV updates for %d segments: now %.2f MB used vs IWC Buffer %.2f MB; took %.2f sec", count, readerPool.RamBytesUsed() / 1024 / 1024, ramBufferSizeMB, ((System.NanoTime() - startNS) / (double)(TimeUnit.SECONDS.ToNanos(1)))));
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                writeDocValuesLock.Unlock();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Obtain the number of deleted docs for a pooled reader. If the reader isn't being pooled, the
+    /// segmentInfo's delCount is returned.
+    /// </summary>
+    public virtual int NumDeletedDocs(SegmentCommitInfo info)
+    {
+        EnsureOpen(false);
+        Validate(info);
+        ReadersAndUpdates rld = GetPooledInstance(info, false);
+        if (rld != null)
+        {
+            // get the full count from here since SCI might change concurrently
+            return rld.GetDelCount();
+        }
+        else
+        {
+            int delCount = info.GetDelCount(softDeletesEnabled);
+            return delCount;
+        }
+    }
+
+    /// <summary>
+    /// Used internally to throw an {@link AlreadyClosedException} if this IndexWriter has been closed
+    /// or is in the process of closing.
+    /// </summary>
+    /// <param name = "failIfClosing">if true, also fail when {@code IndexWriter} is in the process of closing
+    ///     ({@code closing=true}) but not yet done closing ( {@code closed=false})</param>
+    /// <exception cref = "AlreadyClosedException">if this IndexWriter is closed or in the process of closing</exception>
+    protected void EnsureOpen(bool failIfClosing)
+    {
+        if (closed || (failIfClosing && closing))
+        {
+            throw new ObjectDisposedException("this IndexWriter is closed", tragedy.Get());
+        }
+    }
+
+    /// <summary>
+    /// Used internally to throw an {@link AlreadyClosedException} if this IndexWriter has been closed
+    /// ({@code closed=true}) or is in the process of closing ({@code closing=true}).
+    /// 
+    /// <p>Calls {@link #ensureOpen(boolean) ensureOpen(true)}.
+    /// </summary>
+    /// <exception cref = "AlreadyClosedException">if this IndexWriter is closed</exception>
+    protected void EnsureOpen()
+    {
+        EnsureOpen(true);
+    }
+
+    /// <summary>
+    /// Constructs a new IndexWriter per the settings given in <code>conf</code>. If you want to make
+    /// "live" changes to this writer instance, use {@link #getConfig()}.
+    /// 
+    /// <p><b>NOTE:</b> after ths writer is created, the given configuration instance cannot be passed
+    /// to another writer.
+    /// </summary>
+    /// <param name = "d">the index directory. The index is either created or appended according <code>
+    ///     conf.getOpenMode()</code>.</param>
+    /// <param name = "conf">the configuration settings according to which IndexWriter should be initialized.</param>
+    /// <exception cref = "IOException">if the directory cannot be read/written to, or if it does not exist and
+    ///     <code>conf.getOpenMode()</code> is <code>OpenMode.APPEND</code> or if there is any other
+    ///     low-level IO error</exception>
+    public IndexWriter(Org.Apache.Lucene.Store.Directory d, Org.Apache.Lucene.Index.IndexWriterConfig conf)
+    {
+        enableTestPoints = IsEnableTestPoints();
+        // prevent reuse by other instances
+        conf.SetIndexWriter(this);
+        config = conf;
+        infoStream = config.GetInfoStream();
+        softDeletesEnabled = config.GetSoftDeletesField() != null;
+        eventListener = config.GetIndexWriterEventListener();
+        // we wrap with a sleeper and this might take some time.
+        writeLock = d.ObtainLock(WRITE_LOCK_NAME);
+        bool success = false;
+        try
+        {
+            directoryOrig = d;
+            directory = new LockValidatingDirectoryWrapper(d, writeLock);
+            mergeScheduler = config.GetMergeScheduler();
+            mergeScheduler.Initialize(infoStream, directoryOrig);
+            Org.Apache.Lucene.Index.IndexWriterConfig.OpenMode mode = config.GetOpenMode();
+            bool indexExists;
+            bool create;
+            if (mode == OpenMode.CREATE)
+            {
+                indexExists = DirectoryReader.IndexExists(directory);
+                create = true;
+            }
+            else if (mode == OpenMode.APPEND)
+            {
+                indexExists = true;
+                create = false;
+            }
+            else
+            {
+                // CREATE_OR_APPEND - create only if an index does not exist
+                indexExists = DirectoryReader.IndexExists(directory);
+                create = !indexExists;
+            }
+
+            string[] files = directory.ListAll();
+            // Set up our initial SegmentInfos:
+            IndexCommit commit = config.GetIndexCommit();
+            // Set up our initial SegmentInfos:
+            StandardDirectoryReader reader;
+            if (commit == null)
+            {
+                reader = null;
+            }
+            else
+            {
+                reader = commit.GetReader();
+            }
+
+            if (create)
+            {
+                if (config.GetIndexCommit() != null)
+                {
+                    // We cannot both open from a commit point and create:
+                    if (mode == OpenMode.CREATE)
+                    {
+                        throw new ArgumentException("cannot use IndexWriterConfig.setIndexCommit() with OpenMode.CREATE");
+                    }
+                    else
+                    {
+                        throw new ArgumentException("cannot use IndexWriterConfig.setIndexCommit() when index has no commit");
+                    }
+                }
+
+                // segments_N file with no segments:
+                SegmentInfos sis = new SegmentInfos(config.GetIndexCreatedVersionMajor());
+                if (indexExists)
+                {
+                    SegmentInfos previous = SegmentInfos.ReadLatestCommit(directory);
+                    sis.UpdateGenerationVersionAndCounter(previous);
+                }
+
+                segmentInfos = sis;
+                rollbackSegments = segmentInfos.CreateBackupSegmentInfos();
+                // segments) pending:
+                Changed();
+            }
+            else if (reader != null)
+            {
+                if (reader.segmentInfos.GetIndexCreatedVersionMajor() < Version.MIN_SUPPORTED_MAJOR)
+                {
+                    // second line of defence in the case somebody tries to trick us.
+                    throw new ArgumentException("createdVersionMajor must be >= " + Version.MIN_SUPPORTED_MAJOR + ", got: " + reader.segmentInfos.GetIndexCreatedVersionMajor());
+                }
+
+                if (reader.Directory() != commit.GetDirectory())
+                {
+                    throw new ArgumentException("IndexCommit's reader must have the same directory as the IndexCommit");
+                }
+
+                if (reader.Directory() != directoryOrig)
+                {
+                    throw new ArgumentException("IndexCommit's reader must have the same directory passed to IndexWriter");
+                }
+
+                if (reader.segmentInfos.GetLastGeneration() == 0)
+                {
+                    // TODO: maybe we could allow this?  It's tricky...
+                    throw new ArgumentException("index must already have an initial commit to open from reader");
+                }
+
+                // now makes:
+                segmentInfos = reader.segmentInfos.Clone();
+                SegmentInfos lastCommit;
+                try
+                {
+                    lastCommit = SegmentInfos.ReadCommit(directoryOrig, segmentInfos.GetSegmentsFileName());
+                }
+                catch (System.IO.IOException ioe)
+                {
+                    throw new ArgumentException("the provided reader is stale: its prior commit file \"" + segmentInfos.GetSegmentsFileName() + "\" is missing from index", ioe);
+                }
+
+                if (reader.writer != null)
+                {
+                    // update SIS metadata so we remain write-once:
+                    segmentInfos.UpdateGenerationVersionAndCounter(reader.writer.segmentInfos);
+                    lastCommit.UpdateGenerationVersionAndCounter(reader.writer.segmentInfos);
+                }
+
+                rollbackSegments = lastCommit.CreateBackupSegmentInfos();
+            }
+            else
+            {
+                string lastSegmentsFile = SegmentInfos.GetLastCommitSegmentsFileName(files);
+                if (lastSegmentsFile == null)
+                {
+                    throw new IndexNotFoundException("no segments* file found in " + directory + ": files: " + Arrays.ToString(files));
+                }
+
+                // retrying it does is not necessary here (we hold the write lock):
+                segmentInfos = SegmentInfos.ReadCommit(directoryOrig, lastSegmentsFile);
+                if (commit != null)
+                {
+                    // points.
+                    if (commit.GetDirectory() != directoryOrig)
+                    {
+                        throw new ArgumentException("IndexCommit's directory doesn't match my directory, expected=" + directoryOrig + ", got=" + commit.GetDirectory());
+                    }
+
+                    SegmentInfos oldInfos = SegmentInfos.ReadCommit(directoryOrig, commit.GetSegmentsFileName());
+                    segmentInfos.Replace(oldInfos);
+                    Changed();
+                    if (infoStream.IsEnabled("IW"))
+                    {
+                        infoStream.Message("IW", "init: loaded commit \"" + commit.GetSegmentsFileName() + "\"");
+                    }
+                }
+
+                rollbackSegments = segmentInfos.CreateBackupSegmentInfos();
+            }
+
+            commitUserData = new Dictionary(segmentInfos.GetUserData()).EntrySet();
+            pendingNumDocs.Set(segmentInfos.TotalMaxDoc());
+            // un-committed segments:
+            globalFieldNumberMap = GetFieldNumberMap();
+            if (create == false && conf.GetParentField() != null && globalFieldNumberMap.GetFieldNames().IsEmpty() == false && globalFieldNumberMap.GetFieldNames().Contains(conf.GetParentField()) == false)
+            {
+                throw new ArgumentException("can't add a parent field to an already existing index without a parent field");
+            }
+
+            ValidateIndexSort();
+            config.GetFlushPolicy().Init(config);
+            bufferedUpdatesStream = new BufferedUpdatesStream(infoStream);
+            docWriter = new DocumentsWriter(flushNotifications, segmentInfos.GetIndexCreatedVersionMajor(), pendingNumDocs, enableTestPoints, this.NewSegmentName(), config, directoryOrig, directory, globalFieldNumberMap);
+            readerPool = new ReaderPool(directory, directoryOrig, segmentInfos, globalFieldNumberMap, bufferedUpdatesStream.GetCompletedDelGen(), infoStream, conf.GetSoftDeletesField(), reader);
+            if (config.GetReaderPooling())
+            {
+                readerPool.EnableReaderPooling();
+            }
+
+            // Sync'd is silly here, but IFD asserts we sync'd on the IW instance:
+            lock (this)
+            {
+                deleter = new IndexFileDeleter(files, directoryOrig, directory, config.GetIndexDeletionPolicy(), segmentInfos, infoStream, this, indexExists, reader != null);
+            }
+
+            if (deleter.startingCommitDeleted)
+            {
+                // segments_N file.
+                Changed();
+            }
+
+            if (reader != null)
+            {
+                // We always assume we are carrying over incoming changes when opening from reader:
+                segmentInfos.Changed();
+                Changed();
+            }
+
+            if (infoStream.IsEnabled("IW"))
+            {
+                infoStream.Message("IW", "init: create=" + create + " reader=" + reader);
+                MessageState();
+            }
+
+            success = true;
+        }
+        finally
+        {
+            if (!success)
+            {
+                if (infoStream.IsEnabled("IW"))
+                {
+                    infoStream.Message("IW", "init: hit exception on init; releasing write lock");
+                }
+
+                IOUtils.CloseWhileHandlingException(writeLock);
+                writeLock = null;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Confirms that the incoming index sort (if any) matches the existing index sort (if any).
+    /// </summary>
+    private void ValidateIndexSort()
+    {
+        Sort indexSort = config.GetIndexSort();
+        if (indexSort != null)
+        {
+            foreach (SegmentCommitInfo info in segmentInfos)
+            {
+                Sort segmentIndexSort = info.info.GetIndexSort();
+                if (segmentIndexSort == null || IsCongruentSort(indexSort, segmentIndexSort) == false)
+                {
+                    throw new ArgumentException("cannot change previous indexSort=" + segmentIndexSort + " (from segment=" + info + ") to new indexSort=" + indexSort);
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Returns true if <code>indexSort</code> is a prefix of <code>otherSort</code>.
+    /// </summary>
+    internal static bool IsCongruentSort(Sort indexSort, Sort otherSort)
+    {
+        SortField[] fields1 = indexSort.GetSort();
+        SortField[] fields2 = otherSort.GetSort();
+        if (fields1.Length > fields2.Length)
+        {
+            return false;
+        }
+
+        return Arrays.AsList(fields1).Equals(Arrays.AsList(fields2).SubList(0, fields1.Length));
+    }
+
+    // TODO: fix tests abusing this method!
+    internal static FieldInfos ReadFieldInfos(SegmentCommitInfo si)
+    {
+        Codec codec = si.info.GetCodec();
+        FieldInfosFormat reader = codec.FieldInfosFormat();
+        if (si.HasFieldUpdates())
+        {
+            // there are updates, we read latest (always outside of CFS)
+            string segmentSuffix = Convert.ToString(si.GetFieldInfosGen(), Character.MAX_RADIX);
+            return reader.Read(si.info.dir, si.info, segmentSuffix, IOContext.READONCE);
+        }
+        else if (si.info.GetUseCompoundFile())
+        {
+            // cfs
+            using (Org.Apache.Lucene.Store.Directory cfs = codec.CompoundFormat().GetCompoundReader(si.info.dir, si.info, IOContext.DEFAULT))
+            {
+                return reader.Read(cfs, si.info, "", IOContext.READONCE);
+            }
+        }
+        else
+        {
+            // no cfs
+            return reader.Read(si.info.dir, si.info, "", IOContext.READONCE);
+        }
+    }
+
+    /// <summary>
+    /// Loads or returns the already loaded the global field number map for this {@link SegmentInfos}.
+    /// If this {@link SegmentInfos} has no global field number map the returned instance is empty
+    /// </summary>
+    private Org.Apache.Lucene.Index.FieldInfos.FieldNumbers GetFieldNumberMap()
+    {
+        Org.Apache.Lucene.Index.FieldInfos.FieldNumbers map = new Org.Apache.Lucene.Index.FieldInfos.FieldNumbers(config.GetSoftDeletesField(), config.GetParentField());
+        foreach (SegmentCommitInfo info in segmentInfos)
+        {
+            FieldInfos fis = ReadFieldInfos(info);
+            foreach (FieldInfo fi in fis)
+            {
+                map.AddOrGet(fi);
+            }
+        }
+
+        return map;
+    }
+
+    /// <summary>
+    /// Returns a {@link LiveIndexWriterConfig}, which can be used to query the IndexWriter current
+    /// settings, as well as modify "live" ones.
+    /// </summary>
+    public virtual LiveIndexWriterConfig GetConfig()
+    {
+        EnsureOpen(false);
+        return config;
+    }
+
+    private void MessageState()
+    {
+        if (infoStream.IsEnabled("IW") && didMessageState == false)
+        {
+            didMessageState = true;
+            infoStream.Message("IW", "\ndir=" + directoryOrig + "\n" + "index=" + SegString() + "\n" + "version=" + Version.LATEST.ToString() + "\n" + config.ToString());
+        }
+    }
+
+    /// <summary>
+    /// Gracefully closes (commits, waits for merges), but calls rollback if there's an exc so the
+    /// IndexWriter is always closed. This is called from {@link #close} when {@link
+    /// IndexWriterConfig#commitOnClose} is {@code true}.
+    /// </summary>
+    private void Shutdown()
+    {
+        if (pendingCommit != null)
+        {
+            throw new InvalidOperationException("cannot close: prepareCommit was already called with no corresponding call to commit");
+        }
+
+        // closing
+        if (ShouldClose(true))
+        {
+            try
+            {
+                if (infoStream.IsEnabled("IW"))
+                {
+                    infoStream.Message("IW", "now flush at close");
+                }
+
+                Flush(true, true);
+                WaitForMerges();
+                CommitInternal(config.GetMergePolicy());
+            }
+            catch (Exception t)
+            {
+                // Be certain to close the index on any exception
+                try
+                {
+                    RollbackInternal();
+                }
+                catch (Exception t1)
+                {
+                    t.AddSuppressed(t1);
+                }
+
+                throw t;
+            }
+
+            // if we got that far lets rollback and close
+            RollbackInternal();
+        }
+    }
+
+    /// <summary>
+    /// Closes all open resources and releases the write lock.
+    /// 
+    /// <p>If {@link IndexWriterConfig#commitOnClose} is <code>true</code>, this will attempt to
+    /// gracefully shut down by writing any changes, waiting for any running merges, committing, and
+    /// closing. In this case, note that:
+    /// 
+    /// <ul>
+    ///   <li>If you called prepareCommit but failed to call commit, this method will throw {@code
+    ///       IllegalStateException} and the {@code IndexWriter} will not be closed.
+    ///   <li>If this method throws any other exception, the {@code IndexWriter} will be closed, but
+    ///       changes may have been lost.
+    /// </ul>
+    /// 
+    /// <p>Note that this may be a costly operation, so, try to re-use a single writer instead of
+    /// closing and opening a new one. See {@link #commit()} for caveats about write caching done by
+    /// some IO devices.
+    /// 
+    /// <p><b>NOTE</b>: You must ensure no other threads are still making changes at the same time that
+    /// this method is invoked.
+    /// </summary>
+    public virtual void Dispose()
+    {
+        if (config.GetCommitOnClose())
+        {
+            Shutdown();
+        }
+        else
+        {
+            Rollback();
+        }
+    }
+
+    // waits until another thread finishes closing
+    private bool ShouldClose(bool waitForClose)
+    {
+        lock (this)
+        {
+            while (true)
+            {
+                if (closed == false)
+                {
+                    if (closing == false)
+                    {
+                        // We get to close
+                        closing = true;
+                        return true;
+                    }
+                    else if (waitForClose == false)
+                    {
+                        return false;
+                    }
+                    else
+                    {
+                        // successfully) or another (fails to close)
+                        DoWait();
+                    }
+                }
+                else
+                {
+                    return false;
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Returns the Directory used by this index.
+    /// </summary>
+    public virtual Org.Apache.Lucene.Store.Directory GetDirectory()
+    {
+        // return the original directory the user supplied, unwrapped.
+        return directoryOrig;
+    }
+
+    public virtual InfoStream GetInfoStream()
+    {
+        return infoStream;
+    }
+
+    /// <summary>
+    /// Returns the analyzer used by this index.
+    /// </summary>
+    public virtual Analyzer GetAnalyzer()
+    {
+        EnsureOpen();
+        return config.GetAnalyzer();
+    }
+
+    /// <summary>
+    /// If {@link SegmentInfos#getVersion} is below {@code newVersion} then update it to this value.
+    /// </summary>
+    /// <remarks>@lucene.internal</remarks>
+    public virtual void AdvanceSegmentInfosVersion(long newVersion)
+    {
+        lock (this)
+        {
+            EnsureOpen();
+            if (segmentInfos.GetVersion() < newVersion)
+            {
+                segmentInfos.SetVersion(newVersion);
+            }
+
+            Changed();
+        }
+    }
+
+    /// <summary>
+    /// Returns true if this index has deletions (including buffered deletions). Note that this will
+    /// return true if there are buffered Term/Query deletions, even if it turns out those buffered
+    /// deletions don't match any documents.
+    /// </summary>
+    public virtual bool HasDeletions()
+    {
+        lock (this)
+        {
+            EnsureOpen();
+            if (bufferedUpdatesStream.Any() || docWriter.AnyDeletions() || readerPool.AnyDeletions())
+            {
+                return true;
+            }
+
+            foreach (SegmentCommitInfo info in segmentInfos)
+            {
+                if (info.HasDeletions())
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Adds a document to this index.
+    /// 
+    /// <p>Note that if an Exception is hit (for example disk full) then the index will be consistent,
+    /// but this document may not have been added. Furthermore, it's possible the index will have one
+    /// segment in non-compound format even when using compound files (when a merge has partially
+    /// succeeded).
+    /// 
+    /// <p>This method periodically flushes pending documents to the Directory (see <a 
+    ///href="#flush">above</a>), and also periodically triggers segment merges in the index according
+    /// to the {@link MergePolicy} in use.
+    /// 
+    /// <p>Merges temporarily consume space in the directory. The amount of space required is up to 1X
+    /// the size of all segments being merged, when no readers/searchers are open against the index,
+    /// and up to 2X the size of all segments being merged when readers/searchers are open against the
+    /// index (see {@link #forceMerge(int)} for details). The sequence of primitive merge operations
+    /// performed is governed by the merge policy.
+    /// 
+    /// <p>Note that each term in the document can be no longer than {@link #MAX_TERM_LENGTH} in bytes,
+    /// otherwise an IllegalArgumentException will be thrown.
+    /// 
+    /// <p>Note that it's possible to create an invalid Unicode string in java if a UTF16 surrogate
+    /// pair is malformed. In this case, the invalid characters are silently replaced with the Unicode
+    /// replacement character U+FFFD.
+    /// </summary>
+    /// <returns>The <a href="#sequence_number">sequence number</a> for this operation</returns>
+    /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
+    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    public virtual long AddDocument(IEnumerable<IndexableField> doc)
+    {
+        return UpdateDocument(null, doc);
+    }
+
+    /// <summary>
+    /// Atomically adds a block of documents with sequentially assigned document IDs, such that an
+    /// external reader will see all or none of the documents.
+    /// 
+    /// <p><b>WARNING</b>: the index does not currently record which documents were added as a block.
+    /// Today this is fine, because merging will preserve a block. The order of documents within a
+    /// segment will be preserved, even when child documents within a block are deleted. Most search
+    /// features (like result grouping and block joining) require you to mark documents; when these
+    /// documents are deleted these search features will not work as expected. Obviously adding
+    /// documents to an existing block will require you the reindex the entire block.
+    /// 
+    /// <p>However it's possible that in the future Lucene may merge more aggressively re-order
+    /// documents (for example, perhaps to obtain better index compression), in which case you may need
+    /// to fully re-index your documents at that time.
+    /// 
+    /// <p>See {@link #addDocument(Iterable)} for details on index and IndexWriter state after an
+    /// Exception, and flushing/merging temporary free space requirements.
+    /// 
+    /// <p><b>NOTE</b>: tools that do offline splitting of an index (for example, IndexSplitter in
+    /// contrib) or re-sorting of documents (for example, IndexSorter in contrib) are not aware of
+    /// these atomically added documents and will likely break them up. Use such tools at your own
+    /// risk!
+    /// </summary>
+    /// <returns>The <a href="#sequence_number">sequence number</a> for this operation</returns>
+    /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
+    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    /// <remarks>@lucene.experimental</remarks>
+    public virtual long AddDocuments(IEnumerable<IEnumerable<IndexableField>> docs)
+    {
+        return UpdateDocuments((DocumentsWriterDeleteQueue.Node<object>)(null), docs);
+    }
+
+    /// <summary>
+    /// Atomically deletes documents matching the provided delTerm and adds a block of documents with
+    /// sequentially assigned document IDs, such that an external reader will see all or none of the
+    /// documents.
+    /// 
+    /// <p>See {@link #addDocuments(Iterable)}.
+    /// </summary>
+    /// <returns>The <a href="#sequence_number">sequence number</a> for this operation</returns>
+    /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
+    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    /// <remarks>@lucene.experimental</remarks>
+    public virtual long UpdateDocuments(Term delTerm, IEnumerable<IEnumerable<IndexableField>> docs)
+    {
+        return UpdateDocuments(delTerm == null ? null : DocumentsWriterDeleteQueue.NewNode(delTerm), docs);
+    }
+
+    /// <summary>
+    /// Similar to {@link #updateDocuments(Term, Iterable)}, but take a query instead of a term to
+    /// identify the documents to be updated
+    /// </summary>
+    /// <remarks>@lucene.experimental</remarks>
+    public virtual long UpdateDocuments(Query delQuery, IEnumerable<IEnumerable<IndexableField>> docs)
+    {
+        return UpdateDocuments(delQuery == null ? null : DocumentsWriterDeleteQueue.NewNode(delQuery), docs);
+    }
+
+    private long UpdateDocuments(DocumentsWriterDeleteQueue.Node<object> delNode, IEnumerable<IEnumerable<IndexableField>> docs)
+    {
+        EnsureOpen();
+        bool success = false;
+        try
+        {
+            long seqNo = MaybeProcessEvents(docWriter.UpdateDocuments(docs, delNode));
+            success = true;
+            return seqNo;
+        }
+        catch (Exception tragedy)
+        {
+            TragicEvent(tragedy, "updateDocuments");
+            throw tragedy;
+        }
+        finally
+        {
+            if (success == false)
+            {
+                if (infoStream.IsEnabled("IW"))
+                {
+                    infoStream.Message("IW", "hit exception updating document");
+                }
+
+                MaybeCloseOnTragicEvent();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Expert: Atomically updates documents matching the provided term with the given doc-values
+    /// fields and adds a block of documents with sequentially assigned document IDs, such that an
+    /// external reader will see all or none of the documents.
+    /// 
+    /// <p>One use of this API is to retain older versions of documents instead of replacing them. The
+    /// existing documents can be updated to reflect they are no longer current while atomically adding
+    /// new documents at the same time.
+    /// 
+    /// <p>In contrast to {@link #updateDocuments(Term, Iterable)} this method will not delete
+    /// documents in the index matching the given term but instead update them with the given
+    /// doc-values fields which can be used as a soft-delete mechanism.
+    /// 
+    /// <p>See {@link #addDocuments(Iterable)} and {@link #updateDocuments(Term, Iterable)}.
+    /// </summary>
+    /// <returns>The <a href="#sequence_number">sequence number</a> for this operation</returns>
+    /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
+    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    /// <remarks>@lucene.experimental</remarks>
+    public virtual long SoftUpdateDocuments(Term term, IEnumerable<IEnumerable<IndexableField>> docs, params Org.Apache.Lucene.Document.Field[] softDeletes)
+    {
+        if (term == null)
+        {
+            throw new ArgumentException("term must not be null");
+        }
+
+        if (softDeletes == null || softDeletes.Length == 0)
+        {
+            throw new ArgumentException("at least one soft delete must be present");
+        }
+
+        return UpdateDocuments(DocumentsWriterDeleteQueue.NewNode(BuildDocValuesUpdate(term, softDeletes)), docs);
+    }
+
+    /// <summary>
+    /// Expert: attempts to delete by document ID, as long as the provided reader is a near-real-time
+    /// reader (from {@link DirectoryReader#open(IndexWriter)}). If the provided reader is an NRT
+    /// reader obtained from this writer, and its segment has not been merged away, then the delete
+    /// succeeds and this method returns a valid (&gt; 0) sequence number; else, it returns -1 and the
+    /// caller must then separately delete by Term or Query.
+    /// 
+    /// <p><b>NOTE</b>: this method can only delete documents visible to the currently open NRT reader.
+    /// If you need to delete documents indexed after opening the NRT reader you must use {@link
+    /// #deleteDocuments(Term...)}).
+    /// </summary>
+    public virtual long TryDeleteDocument(IndexReader readerIn, int docID)
+    {
+        lock (this)
+        {
+            // NOTE: DON'T use docID inside the closure
+            return TryModifyDocument(readerIn, docID, ((leafDocId, rld) =>
+            {
+                if (rld.Delete(leafDocId))
+                {
+                    if (IsFullyDeleted(rld))
+                    {
+                        DropDeletedSegment(rld.info);
+                        Checkpoint();
+                    }
+
+                    // happened, we still commit this change:
+                    Changed();
+                }
+            }));
+        }
+    }
+
+    /// <summary>
+    /// Expert: attempts to update doc values by document ID, as long as the provided reader is a
+    /// near-real-time reader (from {@link DirectoryReader#open(IndexWriter)}). If the provided reader
+    /// is an NRT reader obtained from this writer, and its segment has not been merged away, then the
+    /// update succeeds and this method returns a valid (&gt; 0) sequence number; else, it returns -1
+    /// and the caller must then either retry the update and resolve the document again. If a doc
+    /// values fields data is <code>null</code> the existing value is removed from all documents
+    /// matching the term. This can be used to un-delete a soft-deleted document since this method will
+    /// apply the field update even if the document is marked as deleted.
+    /// 
+    /// <p><b>NOTE</b>: this method can only updates documents visible to the currently open NRT
+    /// reader. If you need to update documents indexed after opening the NRT reader you must use
+    /// {@link #updateDocValues(Term, Field...)}.
+    /// </summary>
+    public virtual long TryUpdateDocValue(IndexReader readerIn, int docID, params Org.Apache.Lucene.Document.Field[] fields)
+    {
+        lock (this)
+        {
+            // NOTE: DON'T use docID inside the closure
+            DocValuesUpdate[] dvUpdates = BuildDocValuesUpdate(null, fields);
+            return TryModifyDocument(readerIn, docID, ((leafDocId, rld) =>
+            {
+                long nextGen = bufferedUpdatesStream.GetNextGen();
+                try
+                {
+                    Dictionary<string, DocValuesFieldUpdates> fieldUpdatesMap = new Dictionary();
+                    foreach (DocValuesUpdate update in dvUpdates)
+                    {
+                        DocValuesFieldUpdates docValuesFieldUpdates = fieldUpdatesMap.ComputeIfAbsent(update.field, ((k) =>
+                        {
+                            switch (update.type)
+                            {
+                                case NUMERIC:
+                                    return new NumericDocValuesFieldUpdates(nextGen, k, rld.info.info.MaxDoc());
+                                case BINARY:
+                                    return new BinaryDocValuesFieldUpdates(nextGen, k, rld.info.info.MaxDoc());
+                                case NONE:
+                                case SORTED:
+                                case SORTED_NUMERIC:
+                                case SORTED_SET:
+                                default:
+                                    throw new InvalidOperationException("type: " + update.type + " is not supported");
+                                    break;
+                            }
+                        }));
+                        if (update.HasValue())
+                        {
+                            switch (update.type)
+                            {
+                                case NUMERIC:
+                                    docValuesFieldUpdates.Add(leafDocId, ((Org.Apache.Lucene.Index.DocValuesUpdate.NumericDocValuesUpdate)(update)).GetValue());
+                                    break;
+                                case BINARY:
+                                    docValuesFieldUpdates.Add(leafDocId, ((Org.Apache.Lucene.Index.DocValuesUpdate.BinaryDocValuesUpdate)(update)).GetValue());
+                                    break;
+                                case NONE:
+                                case SORTED:
+                                case SORTED_SET:
+                                case SORTED_NUMERIC:
+                                default:
+                                    throw new InvalidOperationException("type: " + update.type + " is not supported");
+                                    break;
+                            }
+                        }
+                        else
+                        {
+                            docValuesFieldUpdates.Reset(leafDocId);
+                        }
+                    }
+
+                    foreach (DocValuesFieldUpdates updates in fieldUpdatesMap.Values())
+                    {
+                        updates.Finish();
+                        rld.AddDVUpdate(updates);
+                    }
+                }
+                finally
+                {
+                    bufferedUpdatesStream.FinishedSegment(nextGen);
+                }
+
+                // happened, we still commit this change:
+                Changed();
+            }));
+        }
+    }
+
+    private interface DocModifier
+    {
+        void Run(int docId, ReadersAndUpdates readersAndUpdates);
+    }
+
+    private long TryModifyDocument(IndexReader readerIn, int docID, DocModifier toApply)
+    {
+        lock (this)
+        {
+            LeafReader reader;
+            if (readerIn is LeafReader)
+            {
+                // Reader is already atomic: use the incoming docID:
+                reader = (LeafReader)(readerIn);
+            }
+            else
+            {
+                // Composite reader: lookup sub-reader and re-base docID:
+                IList<LeafReaderContext> leaves = readerIn.Leaves();
+                int subIndex = ReaderUtil.SubIndex(docID, leaves);
+                reader = leaves[subIndex].Reader();
+                docID -= leaves[subIndex].docBase;
+            }
+
+            if (!(reader is SegmentReader))
+            {
+                throw new ArgumentException("the reader must be a SegmentReader or composite reader containing only SegmentReaders");
+            }
+
+            SegmentCommitInfo info = ((SegmentReader)(reader)).GetOriginalSegmentInfo();
+            if (segmentInfos.IndexOf(info) != -1)
+            {
+                ReadersAndUpdates rld = GetPooledInstance(info, false);
+                if (rld != null)
+                {
+                    lock (bufferedUpdatesStream)
+                    {
+                        toApply.Run(docID, rld);
+                        return docWriter.GetNextSequenceNumber();
+                    }
+                }
+            }
+
+            return -1;
+        }
+    }
+
+    /// <summary>
+    /// Drops a segment that has 100% deleted documents.
+    /// </summary>
+    private void DropDeletedSegment(SegmentCommitInfo info)
+    {
+        lock (this)
+        {
+            // it once it's done:
+            if (mergingSegments.Contains(info) == false)
+            {
+                // we must only remove the docs once!
+                bool dropPendingDocs = segmentInfos.Remove(info);
+                try
+                {
+                    // therefore we execute the adjustPendingNumDocs in a finally block to account for that.
+                    dropPendingDocs |= readerPool.Drop(info);
+                }
+                finally
+                {
+                    if (dropPendingDocs)
+                    {
+                        AdjustPendingNumDocs(-info.info.MaxDoc());
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Deletes the document(s) containing any of the terms. All given deletes are applied and flushed
+    /// atomically at the same time.
+    /// </summary>
+    /// <returns>The <a href="#sequence_number">sequence number</a> for this operation</returns>
+    /// <param name = "terms">array of terms to identify the documents to be deleted</param>
+    /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
+    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    public virtual long DeleteDocuments(params Term[] terms)
+    {
+        EnsureOpen();
+        try
+        {
+            return MaybeProcessEvents(docWriter.DeleteTerms(terms));
+        }
+        catch (Exception tragedy)
+        {
+            TragicEvent(tragedy, "deleteDocuments(Term..)");
+            throw tragedy;
+        }
+    }
+
+    /// <summary>
+    /// Deletes the document(s) matching any of the provided queries. All given deletes are applied and
+    /// flushed atomically at the same time.
+    /// </summary>
+    /// <returns>The <a href="#sequence_number">sequence number</a> for this operation</returns>
+    /// <param name = "queries">array of queries to identify the documents to be deleted</param>
+    /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
+    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    public virtual long DeleteDocuments(params Query[] queries)
+    {
+        EnsureOpen();
+        // LUCENE-6379: Specialize MatchAllDocsQuery
+        foreach (Query query in queries)
+        {
+            if (query.GetType() == typeof(MatchAllDocsQuery))
+            {
+                return DeleteAll();
+            }
+        }
+
+        try
+        {
+            return MaybeProcessEvents(docWriter.DeleteQueries(queries));
+        }
+        catch (Exception tragedy)
+        {
+            TragicEvent(tragedy, "deleteDocuments(Query..)");
+            throw tragedy;
+        }
+    }
+
+    /// <summary>
+    /// Updates a document by first deleting the document(s) containing <code>term</code> and then
+    /// adding the new document. The delete and then add are atomic as seen by a reader on the same
+    /// index (flush may happen only after the add).
+    /// </summary>
+    /// <returns>The <a href="#sequence_number">sequence number</a> for this operation</returns>
+    /// <param name = "term">the term to identify the document(s) to be deleted</param>
+    /// <param name = "doc">the document to be added</param>
+    /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
+    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    public virtual long UpdateDocument(Term term, IEnumerable<IndexableField> doc)
+    {
+        return UpdateDocuments(term == null ? null : DocumentsWriterDeleteQueue.NewNode(term), List.Of(doc));
+    }
+
+    /// <summary>
+    /// Expert: Updates a document by first updating the document(s) containing <code>term</code> with
+    /// the given doc-values fields and then adding the new document. The doc-values update and then
+    /// add are atomic as seen by a reader on the same index (flush may happen only after the add).
+    /// 
+    /// <p>One use of this API is to retain older versions of documents instead of replacing them. The
+    /// existing documents can be updated to reflect they are no longer current while atomically adding
+    /// new documents at the same time.
+    /// 
+    /// <p>In contrast to {@link #updateDocument(Term, Iterable)} this method will not delete documents
+    /// in the index matching the given term but instead update them with the given doc-values fields
+    /// which can be used as a soft-delete mechanism.
+    /// 
+    /// <p>See {@link #addDocuments(Iterable)} and {@link #updateDocuments(Term, Iterable)}.
+    /// </summary>
+    /// <returns>The <a href="#sequence_number">sequence number</a> for this operation</returns>
+    /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
+    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    /// <remarks>@lucene.experimental</remarks>
+    public virtual long SoftUpdateDocument(Term term, IEnumerable<IndexableField> doc, params Org.Apache.Lucene.Document.Field[] softDeletes)
+    {
+        if (term == null)
+        {
+            throw new ArgumentException("term must not be null");
+        }
+
+        if (softDeletes == null || softDeletes.Length == 0)
+        {
+            throw new ArgumentException("at least one soft delete must be present");
+        }
+
+        return UpdateDocuments(DocumentsWriterDeleteQueue.NewNode(BuildDocValuesUpdate(term, softDeletes)), List.Of(doc));
+    }
+
+    /// <summary>
+    /// Updates a document's {@link NumericDocValues} for <code>field</code> to the given <code>value
+    /// </code>. You can only update fields that already exist in the index, not add new fields through
+    /// this method. You can only update fields that were indexed with doc values only.
+    /// </summary>
+    /// <param name = "term">the term to identify the document(s) to be updated</param>
+    /// <param name = "field">field name of the {@link NumericDocValues} field</param>
+    /// <param name = "value">new value for the field</param>
+    /// <returns>The <a href="#sequence_number">sequence number</a> for this operation</returns>
+    /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
+    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    public virtual long UpdateNumericDocValue(Term term, string field, long value)
+    {
+        EnsureOpen();
+        globalFieldNumberMap.VerifyOrCreateDvOnlyField(field, DocValuesType.NUMERIC, true);
+        if (config.GetIndexSortFields().Contains(field))
+        {
+            throw new ArgumentException("cannot update docvalues field involved in the index sort, field=" + field + ", sort=" + config.GetIndexSort());
+        }
+
+        try
+        {
+            return MaybeProcessEvents(docWriter.UpdateDocValues(new Org.Apache.Lucene.Index.DocValuesUpdate.NumericDocValuesUpdate(term, field, value)));
+        }
+        catch (Exception tragedy)
+        {
+            TragicEvent(tragedy, "updateNumericDocValue");
+            throw tragedy;
+        }
+    }
+
+    /// <summary>
+    /// Updates a document's {@link BinaryDocValues} for <code>field</code> to the given <code>value
+    /// </code>. You can only update fields that already exist in the index, not add new fields through
+    /// this method. You can only update fields that were indexed only with doc values.
+    /// 
+    /// <p><b>NOTE:</b> this method currently replaces the existing value of all affected documents
+    /// with the new value.
+    /// </summary>
+    /// <param name = "term">the term to identify the document(s) to be updated</param>
+    /// <param name = "field">field name of the {@link BinaryDocValues} field</param>
+    /// <param name = "value">new value for the field</param>
+    /// <returns>The <a href="#sequence_number">sequence number</a> for this operation</returns>
+    /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
+    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    public virtual long UpdateBinaryDocValue(Term term, string field, BytesRef value)
+    {
+        EnsureOpen();
+        if (value == null)
+        {
+            throw new ArgumentException("cannot update a field to a null value: " + field);
+        }
+
+        globalFieldNumberMap.VerifyOrCreateDvOnlyField(field, DocValuesType.BINARY, true);
+        try
+        {
+            return MaybeProcessEvents(docWriter.UpdateDocValues(new Org.Apache.Lucene.Index.DocValuesUpdate.BinaryDocValuesUpdate(term, field, value)));
+        }
+        catch (Exception tragedy)
+        {
+            TragicEvent(tragedy, "updateBinaryDocValue");
+            throw tragedy;
+        }
+    }
+
+    /// <summary>
+    /// Updates documents' DocValues fields to the given values. Each field update is applied to the
+    /// set of documents that are associated with the {@link Term} to the same value. All updates are
+    /// atomically applied and flushed together. If a doc values fields data is <code>null</code> the
+    /// existing value is removed from all documents matching the term.
+    /// </summary>
+    /// <param name = "updates">the updates to apply</param>
+    /// <returns>The <a href="#sequence_number">sequence number</a> for this operation</returns>
+    /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
+    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    public virtual long UpdateDocValues(Term term, params Org.Apache.Lucene.Document.Field[] updates)
+    {
+        EnsureOpen();
+        DocValuesUpdate[] dvUpdates = BuildDocValuesUpdate(term, updates);
+        try
+        {
+            return MaybeProcessEvents(docWriter.UpdateDocValues(dvUpdates));
+        }
+        catch (Exception tragedy)
+        {
+            TragicEvent(tragedy, "updateDocValues");
+            throw tragedy;
+        }
+    }
+
+    private DocValuesUpdate[] BuildDocValuesUpdate(Term term, Org.Apache.Lucene.Document.Field[] updates)
+    {
+        DocValuesUpdate[] dvUpdates = new DocValuesUpdate[updates.Length];
+        for (int i = 0; i < updates.Length; i++)
+        {
+            Org.Apache.Lucene.Document.Field f = updates[i];
+            DocValuesType dvType = f.FieldType().DocValuesType();
+            if (dvType == null)
+            {
+                throw new NullReferenceException("DocValuesType must not be null (field: \"" + f.Name() + "\")");
+            }
+
+            if (dvType == DocValuesType.NONE)
+            {
+                throw new ArgumentException("can only update NUMERIC or BINARY fields! field=" + f.Name());
+            }
+
+            // we will get an error.
+            globalFieldNumberMap.VerifyOrCreateDvOnlyField(f.Name(), dvType, false);
+            if (config.GetIndexSortFields().Contains(f.Name()))
+            {
+                throw new ArgumentException("cannot update docvalues field involved in the index sort, field=" + f.Name() + ", sort=" + config.GetIndexSort());
+            }
+
+            switch (dvType)
+            {
+                case NUMERIC:
+                    long value = (long)(f.NumericValue());
+                    dvUpdates[i] = new Org.Apache.Lucene.Index.DocValuesUpdate.NumericDocValuesUpdate(term, f.Name(), value);
+                    break;
+                case BINARY:
+                    dvUpdates[i] = new Org.Apache.Lucene.Index.DocValuesUpdate.BinaryDocValuesUpdate(term, f.Name(), f.BinaryValue());
+                    break;
+                case NONE:
+                case SORTED:
+                case SORTED_NUMERIC:
+                case SORTED_SET:
+                default:
+                    throw new ArgumentException("can only update NUMERIC or BINARY fields: field=" + f.Name() + ", type=" + dvType);
+                    break;
+            }
+        }
+
+        return dvUpdates;
+    }
+
+    /// <summary>
+    /// Return an unmodifiable set of all field names as visible from this IndexWriter, across all
+    /// segments of the index.
+    /// </summary>
+    /// <remarks>@lucene.experimental</remarks>
+    public virtual HashSet<string> GetFieldNames()
+    {
+        // FieldNumbers#getFieldNames() returns an unmodifiableSet
+        return globalFieldNumberMap.GetFieldNames();
+    }
+
+    // for test purpose
+    internal int GetSegmentCount()
+    {
+        lock (this)
+        {
+            return segmentInfos.Count();
+        }
+    }
+
+    // for test purpose
+    internal int GetNumBufferedDocuments()
+    {
+        lock (this)
+        {
+            return docWriter.GetNumDocs();
+        }
+    }
+
+    // for test purpose
+    internal int MaxDoc(int i)
+    {
+        lock (this)
+        {
+            if (i >= 0 && i < segmentInfos.Count())
+            {
+                return segmentInfos.Info(i).info.MaxDoc();
+            }
+            else
+            {
+                return -1;
+            }
+        }
+    }
+
+    // for test purpose
+    internal int GetFlushCount()
+    {
+        return flushCount.Get();
+    }
+
+    // for test purpose
+    internal int GetFlushDeletesCount()
+    {
+        return flushDeletesCount.Get();
+    }
+
+    private string NewSegmentName()
+    {
+        // deadlock
+        lock (segmentInfos)
+        {
+            // problems at least with ConcurrentMergeScheduler.
+            changeCount.IncrementAndGet();
+            segmentInfos.Changed();
+            return "_" + Convert.ToString(segmentInfos.counter++, Character.MAX_RADIX);
+        }
+    }
+
+    /// <summary>
+    /// If enabled, information about merges will be printed to this.
+    /// </summary>
+    private readonly InfoStream infoStream;
+    /// <summary>
+    /// Forces merge policy to merge segments until there are {@code <  =  maxNumSegments } . The  actual / / / merges  to  be  executed  are  determined  by  the { @ link  MergePolicy } .   
+    /// 
+    /// <p>This is a horribly costly operation, especially when you pass a small {@code
+    /// maxNumSegments}; usually you should only call this if the index is static (will no longer be
+    /// changed).
+    /// 
+    /// <p>Note that this requires free space that is proportional to the size of the index in your
+    /// Directory: 2X if you are not using compound file format, and 3X if you are. For example, if
+    /// your index size is 10 MB then you need an additional 20 MB free for this to complete (30 MB if
+    /// you're using compound file format). This is also affected by the {@link Codec} that is used to
+    /// execute the merge, and may result in even a bigger index. Also, it's best to call {@link
+    /// #commit()} afterwards, to allow IndexWriter to free up disk space.
+    /// 
+    /// <p>If some but not all readers re-open while merging is underway, this will cause {@code > 2X}
+    /// temporary space to be consumed as those new readers will then hold open the temporary segments
+    /// at that time. It is best not to re-open readers while merging is running.
+    /// 
+    /// <p>The actual temporary usage could be much less than these figures (it depends on many
+    /// factors).
+    /// 
+    /// <p>In general, once this completes, the total size of the index will be less than the size of
+    /// the starting index. It could be quite a bit smaller (if there were many pending deletes) or
+    /// just slightly smaller.
+    /// 
+    /// <p>If an Exception is hit, for example due to disk full, the index will not be corrupted and no
+    /// documents will be lost. However, it may have been partially merged (some segments were merged
+    /// but not all), and it's possible that one of the segments in the index will be in non-compound
+    /// format even when using compound file format. This will occur when the Exception is hit during
+    /// conversion of the segment into compound format.
+    /// 
+    /// <p>This call will merge those segments present in the index when the call started. If other
+    /// threads are still adding documents and flushing segments, those newly created segments will not
+    /// be merged unless you call forceMerge again.
+    /// </summary>
+    /// <param name = "maxNumSegments">maximum number of segments left in the index after merging finishes</param>
+    /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
+    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    /// <remarks>@seeMergePolicy#findMerges</remarks>
+    public virtual void ForceMerge(int maxNumSegments)
+    {
+        ForceMerge(maxNumSegments, true);
+    }
+
+    /// <summary>
+    /// Just like {@link #forceMerge(int)}, except you can specify whether the call should block until
+    /// all merging completes. This is only meaningful with a {@link MergeScheduler} that is able to
+    /// run merges in background threads.
+    /// </summary>
+    public virtual void ForceMerge(int maxNumSegments, bool doWait)
+    {
+        EnsureOpen();
+        if (maxNumSegments < 1)
+        {
+            throw new ArgumentException("maxNumSegments must be >= 1; got " + maxNumSegments);
+        }
+
+        if (infoStream.IsEnabled("IW"))
+        {
+            infoStream.Message("IW", "forceMerge: index now " + SegString());
+            infoStream.Message("IW", "now flush at forceMerge");
+        }
+
+        Flush(true, true);
+        lock (this)
+        {
+            ResetMergeExceptions();
+            segmentsToMerge.Clear();
+            foreach (SegmentCommitInfo info in segmentInfos)
+            {
+                segmentsToMerge.Put(info, Boolean.TRUE);
+            }
+
+            mergeMaxNumSegments = maxNumSegments;
+            // merge:
+            foreach (MergePolicy.OneMerge merge in pendingMerges)
+            {
+                merge.maxNumSegments = maxNumSegments;
+                if (merge.info != null)
+                {
+                    // set the merge.info in _mergeInit
+                    segmentsToMerge.Put(merge.info, Boolean.TRUE);
+                }
+            }
+
+            foreach (MergePolicy.OneMerge merge in runningMerges)
+            {
+                merge.maxNumSegments = maxNumSegments;
+                if (merge.info != null)
+                {
+                    // set the merge.info in _mergeInit
+                    segmentsToMerge.Put(merge.info, Boolean.TRUE);
+                }
+            }
+        }
+
+        MaybeMerge(config.GetMergePolicy(), MergeTrigger.EXPLICIT, maxNumSegments);
+        if (doWait)
+        {
+            lock (this)
+            {
+                while (true)
+                {
+                    if (tragedy.Get() != null)
+                    {
+                        throw new InvalidOperationException("this writer hit an unrecoverable error; cannot complete forceMerge", tragedy.Get());
+                    }
+
+                    if (mergeExceptions.Count > 0)
+                    {
+                        // threads to the current thread:
+                        int size = mergeExceptions.Count;
+                        for (int i = 0; i < size; i++)
+                        {
+                            MergePolicy.OneMerge merge = mergeExceptions[i];
+                            if (merge.maxNumSegments != UNBOUNDED_MAX_MERGE_SEGMENTS)
+                            {
+                                throw new System.IO.IOException("background merge hit exception: " + merge.SegString(), merge.GetException());
+                            }
+                        }
+                    }
+
+                    if (MaxNumSegmentsMergesPending())
+                    {
+                        TestPoint("forceMergeBeforeWait");
+                        DoWait();
+                    }
+                    else
+                    {
+                        break;
+                    }
+                }
+            }
+
+            // complete
+            EnsureOpen();
+        }
+    }
+
+    /// <summary>
+    /// Returns true if any merges in pendingMerges or runningMerges are maxNumSegments merges.
+    /// </summary>
+    private bool MaxNumSegmentsMergesPending()
+    {
+        lock (this)
+        {
+            foreach (MergePolicy.OneMerge merge in pendingMerges)
+            {
+                if (merge.maxNumSegments != UNBOUNDED_MAX_MERGE_SEGMENTS)
+                    return true;
+            }
+
+            foreach (MergePolicy.OneMerge merge in runningMerges)
+            {
+                if (merge.maxNumSegments != UNBOUNDED_MAX_MERGE_SEGMENTS)
+                    return true;
+            }
+
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Just like {@link #forceMergeDeletes()}, except you can specify whether the call should block
+    /// until the operation completes. This is only meaningful with a {@link MergeScheduler} that is
+    /// able to run merges in background threads.
+    /// </summary>
+    public virtual void ForceMergeDeletes(bool doWait)
+    {
+        EnsureOpen();
+        Flush(true, true);
+        if (infoStream.IsEnabled("IW"))
+        {
+            infoStream.Message("IW", "forceMergeDeletes: index now " + SegString());
+        }
+
+        MergePolicy mergePolicy = config.GetMergePolicy();
+        CachingMergeContext cachingMergeContext = new CachingMergeContext(this);
+        MergePolicy.MergeSpecification spec;
+        bool newMergesFound = false;
+        lock (this)
+        {
+            spec = mergePolicy.FindForcedDeletesMerges(segmentInfos, cachingMergeContext);
+            newMergesFound = spec != null;
+            if (newMergesFound)
+            {
+                int numMerges = spec.merges.Count;
+                for (int i = 0; i < numMerges; i++)
+                    RegisterMerge(spec.merges[i]);
+            }
+        }
+
+        mergeScheduler.Merge(mergeSource, MergeTrigger.EXPLICIT);
+        if (spec != null && doWait)
+        {
+            int numMerges = spec.merges.Count;
+            lock (this)
+            {
+                bool running = true;
+                while (running)
+                {
+                    if (tragedy.Get() != null)
+                    {
+                        throw new InvalidOperationException("this writer hit an unrecoverable error; cannot complete forceMergeDeletes", tragedy.Get());
+                    }
+
+                    // if any of them have hit an exception.
+                    running = false;
+                    for (int i = 0; i < numMerges; i++)
+                    {
+                        MergePolicy.OneMerge merge = spec.merges[i];
+                        if (pendingMerges.Contains(merge) || runningMerges.Contains(merge))
+                        {
+                            running = true;
+                        }
+
+                        Exception t = merge.GetException();
+                        if (t != null)
+                        {
+                            throw new System.IO.IOException("background merge hit exception: " + merge.SegString(), t);
+                        }
+                    }
+
+                    // If any of our merges are still running, wait:
+                    if (running)
+                        DoWait();
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Forces merging of all segments that have deleted documents. The actual merges to be executed
+    /// are determined by the {@link MergePolicy}. For example, the default {@link TieredMergePolicy}
+    /// will only pick a segment if the percentage of deleted docs is over 10%.
+    /// 
+    /// <p>This is often a horribly costly operation; rarely is it warranted.
+    /// 
+    /// <p>To see how many deletions you have pending in your index, call {@link
+    /// IndexReader#numDeletedDocs}.
+    /// 
+    /// <p><b>NOTE</b>: this method first flushes a new segment (if there are indexed documents), and
+    /// applies all buffered deletes.
+    /// </summary>
+    public virtual void ForceMergeDeletes()
+    {
+        ForceMergeDeletes(true);
+    }
+
+    /// <summary>
+    /// Expert: asks the mergePolicy whether any merges are necessary now and if so, runs the requested
+    /// merges and then iterate (test again if merges are needed) until no more merges are returned by
+    /// the mergePolicy.
+    /// 
+    /// <p>Explicit calls to maybeMerge() are usually not necessary. The most common case is when merge
+    /// policy parameters have changed.
+    /// 
+    /// <p>This method will call the {@link MergePolicy} with {@link MergeTrigger#EXPLICIT}.
+    /// </summary>
+    public void MaybeMerge()
+    {
+        MaybeMerge(config.GetMergePolicy(), MergeTrigger.EXPLICIT, UNBOUNDED_MAX_MERGE_SEGMENTS);
+    }
+
+    private void MaybeMerge(MergePolicy mergePolicy, MergeTrigger trigger, int maxNumSegments)
+    {
+        EnsureOpen(false);
+        if (UpdatePendingMerges(mergePolicy, trigger, maxNumSegments) != null)
+        {
+            ExecuteMerge(trigger);
+        }
+    }
+
+    internal void ExecuteMerge(MergeTrigger trigger)
+    {
+        mergeScheduler.Merge(mergeSource, trigger);
+    }
+
+    private MergePolicy.MergeSpecification UpdatePendingMerges(MergePolicy mergePolicy, MergeTrigger trigger, int maxNumSegments)
+    {
+        lock (this)
+        {
+            // point, try again to log the config here:
+            MessageState();
+            if (merges.AreEnabled() == false)
+            {
+                return null;
+            }
+
+            // Do not start new merges if disaster struck
+            if (tragedy.Get() != null)
+            {
+                return null;
+            }
+
+            MergePolicy.MergeSpecification spec;
+            CachingMergeContext cachingMergeContext = new CachingMergeContext(this);
+            if (maxNumSegments != UNBOUNDED_MAX_MERGE_SEGMENTS)
+            {
+                spec = mergePolicy.FindForcedMerges(segmentInfos, maxNumSegments, Collections.UnmodifiableMap(segmentsToMerge), cachingMergeContext);
+                if (spec != null)
+                {
+                    int numMerges = spec.merges.Count;
+                    for (int i = 0; i < numMerges; i++)
+                    {
+                        MergePolicy.OneMerge merge = spec.merges[i];
+                        merge.maxNumSegments = maxNumSegments;
+                    }
+                }
+            }
+            else
+            {
+                switch (trigger)
+                {
+                    case GET_READER:
+                    case COMMIT:
+                        spec = mergePolicy.FindFullFlushMerges(trigger, segmentInfos, cachingMergeContext);
+                        break;
+                    case ADD_INDEXES:
+                        throw new InvalidOperationException("Merges with ADD_INDEXES trigger should be " + "called from within the addIndexes() API flow");
+                    case EXPLICIT:
+                    case FULL_FLUSH:
+                    case MERGE_FINISHED:
+                    case SEGMENT_FLUSH:
+                    case CLOSING:
+                    default:
+                        spec = mergePolicy.FindMerges(trigger, segmentInfos, cachingMergeContext);
+                        break;
+                }
+            }
+
+            if (spec != null)
+            {
+                int numMerges = spec.merges.Count;
+                for (int i = 0; i < numMerges; i++)
+                {
+                    RegisterMerge(spec.merges[i]);
+                }
+            }
+
+            return spec;
+        }
+    }
+
+    /// <summary>
+    /// Expert: to be used by a {@link MergePolicy} to avoid selecting merges for segments already
+    /// being merged. The returned collection is not cloned, and thus is only safe to access if you
+    /// hold IndexWriter's lock (which you do when IndexWriter invokes the MergePolicy).
+    /// 
+    /// <p>The Set is unmodifiable.
+    /// </summary>
+    public virtual HashSet<SegmentCommitInfo> GetMergingSegments()
+    {
+        lock (this)
+        {
+            return Collections.UnmodifiableSet(mergingSegments);
+        }
+    }
+
+    /// <summary>
+    /// Expert: the {@link MergeScheduler} calls this method to retrieve the next merge requested by
+    /// the MergePolicy
+    /// </summary>
+    /// <remarks>@lucene.experimental</remarks>
+    private MergePolicy.OneMerge GetNextMerge()
+    {
+        lock (this)
+        {
+            if (tragedy.Get() != null)
+            {
+                throw new InvalidOperationException("this writer hit an unrecoverable error; cannot merge", tragedy.Get());
+            }
+
+            if (pendingMerges.Count() == 0)
+            {
+                return null;
+            }
+            else
+            {
+                // Advance the merge from pending to running
+                MergePolicy.OneMerge merge = pendingMerges.RemoveFirst();
+                runningMerges.Add(merge);
+                return merge;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Expert: returns true if there are merges waiting to be scheduled.
+    /// </summary>
+    /// <remarks>@lucene.experimental</remarks>
+    public virtual bool HasPendingMerges()
+    {
+        lock (this)
+        {
+            if (tragedy.Get() != null)
+            {
+                throw new InvalidOperationException("this writer hit an unrecoverable error; cannot merge", tragedy.Get());
+            }
+
+            return pendingMerges.Count() != 0;
+        }
+    }
+
+    /// <summary>
+    /// Close the <code>IndexWriter</code> without committing any changes that have occurred since the
+    /// last commit (or since it was opened, if commit hasn't been called). This removes any temporary
+    /// files that had been created, after which the state of the index will be the same as it was when
+    /// commit() was last called or when this writer was first opened. This also clears a previous call
+    /// to {@link #prepareCommit}.
+    /// </summary>
+    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    public virtual void Rollback()
+    {
+        // closing, and make sure no commit is also in progress:
+        if (ShouldClose(true))
+        {
+            RollbackInternal();
+        }
+    }
+
+    private void RollbackInternal()
+    {
+        // fsync'ing:
+        lock (commitLock)
+        {
+            RollbackInternalNoCommit();
+        }
+    }
+
+    private void RollbackInternalNoCommit()
+    {
+        if (infoStream.IsEnabled("IW"))
+        {
+            infoStream.Message("IW", "rollback");
+        }
+
+        IDisposable cleanupAndNotify = (() =>
+        {
+            writeLock = null;
+            closed = true;
+            closing = false;
+            // completed:
+            NotifyAll();
+        });
+        try
+        {
+            lock (this)
+            {
+                // this disables merges forever since we are closing and can't reenable them
+                AbortMerges();
+            }
+
+            if (infoStream.IsEnabled("IW"))
+            {
+                infoStream.Message("IW", "rollback: done finish merges");
+            }
+
+            // set it to false before calling rollbackInternal
+            mergeScheduler.Dispose();
+            // mark it as closed first to prevent subsequent indexing actions/flushes
+            docWriter.Dispose();
+            // don't sync on IW here
+            docWriter.Abort();
+            // wait for all concurrently running flushes
+            docWriter.flushControl.WaitForFlush();
+            PublishFlushedSegments(true);
+            // resources
+            eventQueue.Dispose();
+            lock (this)
+            {
+                if (pendingCommit != null)
+                {
+                    pendingCommit.RollbackCommit(directory);
+                    try
+                    {
+                        deleter.DecRef(pendingCommit);
+                    }
+                    finally
+                    {
+                        pendingCommit = null;
+                        NotifyAll();
+                    }
+                }
+
+                int totalMaxDoc = segmentInfos.TotalMaxDoc();
+                // any segments we flushed since the last commit:
+                segmentInfos.RollbackSegmentInfos(rollbackSegments);
+                int rollbackMaxDoc = segmentInfos.TotalMaxDoc();
+                // otherwise we might hide internal bugsf
+                AdjustPendingNumDocs(-(totalMaxDoc - rollbackMaxDoc));
+                if (infoStream.IsEnabled("IW"))
+                {
+                    infoStream.Message("IW", "rollback: infos=" + SegString(segmentInfos));
+                }
+
+                TestPoint("rollback before checkpoint");
+                // these methods throw ACE:
+                if (tragedy.Get() == null)
+                {
+                    deleter.Checkpoint(segmentInfos, false);
+                    deleter.Refresh();
+                    deleter.Dispose();
+                }
+
+                lastCommitChangeCount = changeCount.Get();
+                // Don't bother saving any changes in our segmentInfos
+                readerPool.Dispose();
+                // below that sets closed:
+                closed = true;
+                IOUtils.Dispose(writeLock, cleanupAndNotify);
+            }
+        }
+        catch (Exception throwable)
+        {
+            try
+            {
+                // e.g. TestIW.testThreadInterruptDeadlock
+                IOUtils.CloseWhileHandlingException(mergeScheduler, (() =>
+                {
+                    lock (this)
+                    {
+                        // don't leak a segments_N file if there is a pending commit
+                        if (pendingCommit != null)
+                        {
+                            try
+                            {
+                                pendingCommit.RollbackCommit(directory);
+                                deleter.DecRef(pendingCommit);
+                            }
+                            catch (Exception t)
+                            {
+                                throwable.AddSuppressed(t);
+                            }
+
+                            pendingCommit = null;
+                        }
+
+                        // prevent leaks)
+                        IOUtils.CloseWhileHandlingException(readerPool, deleter, writeLock, cleanupAndNotify);
+                    }
+                }));
+            }
+            catch (Exception t)
+            {
+                throwable.AddSuppressed(t);
+            }
+            finally
+            {
+                if (throwable is Exception)
+                {
+                    try
+                    {
+                        TragicEvent(throwable, "rollbackInternal");
+                    }
+                    catch (Exception t1)
+                    {
+                        throwable.AddSuppressed(t1);
+                    }
+                }
+            }
+
+            throw throwable;
+        }
+    }
+
+    /// <summary>
+    /// Delete all documents in the index.
+    /// 
+    /// <p>This method will drop all buffered documents and will remove all segments from the index.
+    /// This change will not be visible until a {@link #commit()} has been called. This method can be
+    /// rolled back using {@link #rollback()}.
+    /// 
+    /// <p>NOTE: this method is much faster than using deleteDocuments( new MatchAllDocsQuery() ). Yet,
+    /// this method also has different semantics compared to {@link #deleteDocuments(Query...)} since
+    /// internal data-structures are cleared as well as all segment information is forcefully dropped
+    /// anti-viral semantics like omitting norms are reset or doc value types are cleared. Essentially
+    /// a call to {@link #deleteAll()} is equivalent to creating a new {@link IndexWriter} with {@link
+    /// OpenMode#CREATE} which a delete query only marks documents as deleted.
+    /// 
+    /// <p>NOTE: this method will forcefully abort all merges in progress. If other threads are running
+    /// {@link #forceMerge}, {@link #addIndexes(CodecReader[])} or {@link #forceMergeDeletes} methods,
+    /// they may receive {@link MergePolicy.MergeAbortedException}s.
+    /// </summary>
+    /// <returns>The <a href="#sequence_number">sequence number</a> for this operation</returns>
+    public virtual long DeleteAll()
+    {
+        EnsureOpen();
+        // Remove any buffered docs
+        bool success = false;
+        /*
+         * We first abort and trash everything we have in-memory
+         * and keep the thread-states locked, the lockAndAbortAll operation
+         * also guarantees "point in time semantics" ie. the checkpoint that we need in terms
+         * of logical happens-before relationship in the DW. So we do
+         * abort all in memory structures
+         * We also drop global field numbering before during abort to make
+         * sure it's just like a fresh index.
+         */
+        try
+        {
+            lock (fullFlushLock)
+            {
+                using (IDisposable finalizer = docWriter.LockAndAbortAll())
+                {
+                    ProcessEvents(false);
+                    lock (this)
+                    {
+                        try
+                        {
+                            // Abort any running merges
+                            try
+                            {
+                                AbortMerges();
+                            }
+                            finally
+                            {
+                                // lets re-enable merges anyway.
+                                merges.Enable();
+                            }
+
+                            AdjustPendingNumDocs(-segmentInfos.TotalMaxDoc());
+                            // Remove all segments
+                            segmentInfos.Clear();
+                            // Ask deleter to locate unreferenced files & remove them:
+                            deleter.Checkpoint(segmentInfos, false);
+                            // Don't bother saving any changes in our segmentInfos
+                            readerPool.DropAll();
+                            // Mark that the index has changed
+                            changeCount.IncrementAndGet();
+                            segmentInfos.Changed();
+                            globalFieldNumberMap.Clear();
+                            success = true;
+                            long seqNo = docWriter.GetNextSequenceNumber();
+                            return seqNo;
+                        }
+                        finally
+                        {
+                            if (success == false)
+                            {
+                                if (infoStream.IsEnabled("IW"))
+                                {
+                                    infoStream.Message("IW", "hit exception during deleteAll");
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        catch (Exception tragedy)
+        {
+            TragicEvent(tragedy, "deleteAll");
+            throw tragedy;
+        }
+    }
+
+    /// <summary>
+    /// Aborts running merges. Be careful when using this method: when you abort a long-running merge,
+    /// you lose a lot of work that must later be redone.
+    /// </summary>
+    private void AbortMerges()
+    {
+        lock (this)
+        {
+            merges.Disable();
+            // Abort all pending & running merges:
+            IOUtils.ApplyToAll(pendingMerges, ((merge) =>
+            {
+                if (infoStream.IsEnabled("IW"))
+                {
+                    infoStream.Message("IW", "now abort pending merge " + SegString(merge.segments));
+                }
+
+                AbortOneMerge(merge);
+                MergeFinish(merge);
+            }));
+            pendingMerges.Clear();
+            // abort any merges pending from addIndexes(CodecReader...)
+            addIndexesMergeSource.AbortPendingMerges();
+            foreach (MergePolicy.OneMerge merge in runningMerges)
+            {
+                if (infoStream.IsEnabled("IW"))
+                {
+                    infoStream.Message("IW", "now abort running merge " + SegString(merge.segments));
+                }
+
+                merge.SetAborted();
+            }
+
+            // they are aborted.
+            while (runningMerges.Count + runningAddIndexesMerges.Count != 0)
+            {
+                if (infoStream.IsEnabled("IW"))
+                {
+                    infoStream.Message("IW", "now wait for " + runningMerges.Count + " running merge/s to abort; currently running addIndexes: " + runningAddIndexesMerges.Count);
+                }
+
+                DoWait();
+            }
+
+            NotifyAll();
+            if (infoStream.IsEnabled("IW"))
+            {
+                infoStream.Message("IW", "all running merges have aborted");
+            }
+        }
+    }
+
+    /// <summary>
+    /// Wait for any currently outstanding merges to finish.
+    /// 
+    /// <p>It is guaranteed that any merges started prior to calling this method will have completed
+    /// once this method completes.
+    /// </summary>
+    internal virtual void WaitForMerges()
+    {
+        // when going into merge because it can lead to deadlock.
+        mergeScheduler.Merge(mergeSource, MergeTrigger.CLOSING);
+        lock (this)
+        {
+            EnsureOpen(false);
+            if (infoStream.IsEnabled("IW"))
+            {
+                infoStream.Message("IW", "waitForMerges");
+            }
+
+            while (pendingMerges.Count() > 0 || runningMerges.Count() > 0)
+            {
+                DoWait();
+            }
+
+            if (infoStream.IsEnabled("IW"))
+            {
+                infoStream.Message("IW", "waitForMerges done");
+            }
+        }
+    }
+
+    /// <summary>
+    /// Called whenever the SegmentInfos has been updated and the index files referenced exist
+    /// (correctly) in the index directory.
+    /// </summary>
+    private void Checkpoint()
+    {
+        lock (this)
+        {
+            Changed();
+            deleter.Checkpoint(segmentInfos, false);
+        }
+    }
+
+    /// <summary>
+    /// Checkpoints with IndexFileDeleter, so it's aware of new files, and increments changeCount, so
+    /// on close/commit we will write a new segments file, but does NOT bump segmentInfos.version.
+    /// </summary>
+    private void CheckpointNoSIS()
+    {
+        lock (this)
+        {
+            changeCount.IncrementAndGet();
+            deleter.Checkpoint(segmentInfos, false);
+        }
+    }
+
+    /// <summary>
+    /// Called internally if any index state has changed.
+    /// </summary>
+    private void Changed()
+    {
+        lock (this)
+        {
+            changeCount.IncrementAndGet();
+            segmentInfos.Changed();
+        }
+    }
+
+    private long PublishFrozenUpdates(FrozenBufferedUpdates packet)
+    {
+        lock (this)
+        {
+            long nextGen = bufferedUpdatesStream.Push(packet);
+            // DocumentsWriterFlushQueue.purgeLock:
+            eventQueue.Add(((w) =>
+            {
+                try
+                {
+                    // packet. The flush will retry this packet anyway to ensure all of them are applied
+                    TryApply(packet);
+                }
+                catch (Exception t)
+                {
+                    try
+                    {
+                        w.OnTragicEvent(t, "applyUpdatesPacket");
+                    }
+                    catch (Exception t1)
+                    {
+                        t.AddSuppressed(t1);
+                    }
+
+                    throw t;
+                }
+
+                w.flushDeletesCount.IncrementAndGet();
+            }));
+            return nextGen;
+        }
+    }
+
+    /// <summary>
+    /// Atomically adds the segment private delete packet and publishes the flushed segments
+    /// SegmentInfo to the index writer.
+    /// </summary>
+    private void PublishFlushedSegment(SegmentCommitInfo newSegment, FieldInfos fieldInfos, FrozenBufferedUpdates packet, FrozenBufferedUpdates globalPacket, Org.Apache.Lucene.Index.Sorter.DocMap sortMap)
+    {
+        lock (this)
+        {
+            bool published = false;
+            try
+            {
+                // Lock order IW -> BDS
+                EnsureOpen(false);
+                if (infoStream.IsEnabled("IW"))
+                {
+                    infoStream.Message("IW", "publishFlushedSegment " + newSegment);
+                }
+
+                if (globalPacket != null && globalPacket.Any())
+                {
+                    PublishFrozenUpdates(globalPacket);
+                }
+
+                // that no merge prunes away the seg. private delete packet
+                long nextGen;
+                if (packet != null && packet.Any())
+                {
+                    nextGen = PublishFrozenUpdates(packet);
+                }
+                else
+                {
+                    // generation right away
+                    nextGen = bufferedUpdatesStream.GetNextGen();
+                    // No deletes/updates here, so marked finished immediately:
+                    bufferedUpdatesStream.FinishedSegment(nextGen);
+                }
+
+                if (infoStream.IsEnabled("IW"))
+                {
+                    infoStream.Message("IW", "publish sets newSegment delGen=" + nextGen + " seg=" + SegString(newSegment));
+                }
+
+                newSegment.SetBufferedDeletesGen(nextGen);
+                segmentInfos.Add(newSegment);
+                published = true;
+                Checkpoint();
+                if (packet != null && packet.Any() && sortMap != null)
+                {
+                    // but it only applies if you are using sorted indices and updating doc values:
+                    ReadersAndUpdates rld = GetPooledInstance(newSegment, true);
+                    rld.sortMap = sortMap;
+                }
+
+                FieldInfo fieldInfo = fieldInfos.FieldInfo(config.softDeletesField);
+                // if we have seen updates the update code checks if the segment is fully deleted.
+                bool hasInitialSoftDeleted = (fieldInfo != null && fieldInfo.GetDocValuesGen() == -1 && fieldInfo.GetDocValuesType() != DocValuesType.NONE);
+                bool isFullyHardDeleted = newSegment.GetDelCount() == newSegment.info.MaxDoc();
+                // for the soft delete right after we flushed to disk.
+                if (hasInitialSoftDeleted || isFullyHardDeleted)
+                {
+                    // if we deleted all docs in this newly flushed segment.
+                    ReadersAndUpdates rld = GetPooledInstance(newSegment, true);
+                    try
+                    {
+                        if (IsFullyDeleted(rld))
+                        {
+                            DropDeletedSegment(newSegment);
+                            Checkpoint();
+                        }
+                    }
+                    finally
+                    {
+                        Release(rld);
+                    }
+                }
+            }
+            finally
+            {
+                if (published == false)
+                {
+                    AdjustPendingNumDocs(-newSegment.info.MaxDoc());
+                }
+
+                flushCount.IncrementAndGet();
+                DoAfterFlush();
+            }
+        }
+    }
+
+    private void ResetMergeExceptions()
+    {
+        lock (this)
+        {
+            mergeExceptions.Clear();
+            mergeGen++;
+        }
+    }
+
+    private void NoDupDirs(params Org.Apache.Lucene.Store.Directory[] dirs)
+    {
+        HashSet<Org.Apache.Lucene.Store.Directory> dups = new HashSet();
+        for (int i = 0; i < dirs.Length; i++)
+        {
+            if (dups.Contains(dirs[i]))
+                throw new ArgumentException("Directory " + dirs[i] + " appears more than once");
+            if (dirs[i] == directoryOrig)
+                throw new ArgumentException("Cannot add directory to itself");
+            dups.Add(dirs[i]);
+        }
+    }
+
+    /// <summary>
+    /// Acquires write locks on all the directories; be sure to match with a call to {@link
+    /// IOUtils#close} in a finally clause.
+    /// </summary>
+    private IList<Org.Apache.Lucene.Store.Lock> AcquireWriteLocks(params Org.Apache.Lucene.Store.Directory[] dirs)
+    {
+        IList<Org.Apache.Lucene.Store.Lock> locks = new List(dirs.Length);
+        for (int i = 0; i < dirs.Length; i++)
+        {
+            bool success = false;
+            try
+            {
+                Org.Apache.Lucene.Store.Lock @lock = dirs[i].ObtainLock(WRITE_LOCK_NAME);
+                locks.Add(@lock);
+                success = true;
+            }
+            finally
+            {
+                if (success == false)
+                {
+                    // TODO: addSuppressed? it could be many...
+                    IOUtils.CloseWhileHandlingException(locks);
+                }
+            }
+        }
+
+        return locks;
+    }
+
+    /// <summary>
+    /// Adds all segments from an array of indexes into this index.
+    /// 
+    /// <p>This may be used to parallelize batch indexing. A large document collection can be broken
+    /// into sub-collections. Each sub-collection can be indexed in parallel, on a different thread,
+    /// process or machine. The complete index can then be created by merging sub-collection indexes
+    /// with this method.
+    /// 
+    /// <p><b>NOTE:</b> this method acquires the write lock in each directory, to ensure that no {@code
+    /// IndexWriter} is currently open or tries to open while this is running.
+    /// 
+    /// <p>This method is transactional in how Exceptions are handled: it does not commit a new
+    /// segments_N file until all indexes are added. This means if an Exception occurs (for example
+    /// disk full), then either no indexes will have been added or they all will have been.
+    /// 
+    /// <p>Note that this requires temporary free space in the {@link Directory} up to 2X the sum of
+    /// all input indexes (including the starting index). If readers/searchers are open against the
+    /// starting index, then temporary free space required will be higher by the size of the starting
+    /// index (see {@link #forceMerge(int)} for details).
+    /// 
+    /// <p>This requires this index not be among those to be added.
+    /// 
+    /// <p>All added indexes must have been created by the same Lucene version as this index.
+    /// </summary>
+    /// <returns>The <a href="#sequence_number">sequence number</a> for this operation</returns>
+    /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
+    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    /// <exception cref = "IllegalArgumentException">if addIndexes would cause the index to exceed {@link
+    ///     #MAX_DOCS}, or if the indoming index sort does not match this index's index sort</exception>
+    public virtual long AddIndexes(params Org.Apache.Lucene.Store.Directory[] dirs)
+    {
+        EnsureOpen();
+        NoDupDirs(dirs);
+        IList<Org.Apache.Lucene.Store.Lock> locks = AcquireWriteLocks(dirs);
+        Sort indexSort = config.GetIndexSort();
+        bool successTop = false;
+        long seqNo;
+        try
+        {
+            if (infoStream.IsEnabled("IW"))
+            {
+                infoStream.Message("IW", "flush at addIndexes(Directory...)");
+            }
+
+            Flush(false, true);
+            IList<SegmentCommitInfo> infos = new List();
+            // long so we can detect int overflow:
+            long totalMaxDoc = 0;
+            IList<SegmentInfos> commits = new List(dirs.Length);
+            foreach (Org.Apache.Lucene.Store.Directory dir in dirs)
+            {
+                if (infoStream.IsEnabled("IW"))
+                {
+                    infoStream.Message("IW", "addIndexes: process directory " + dir);
+                }
+
+                // read infos from dir
+                SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
+                if (segmentInfos.GetIndexCreatedVersionMajor() != sis.GetIndexCreatedVersionMajor())
+                {
+                    throw new ArgumentException("Cannot use addIndexes(Directory) with indexes that have been created " + "by a different Lucene version. The current index was generated by Lucene " + segmentInfos.GetIndexCreatedVersionMajor() + " while one of the directories contains an index that was generated with Lucene " + sis.GetIndexCreatedVersionMajor());
+                }
+
+                totalMaxDoc += sis.TotalMaxDoc();
+                commits.Add(sis);
+            }
+
+            // Best-effort up front check:
+            TestReserveDocs(totalMaxDoc);
+            bool success = false;
+            try
+            {
+                foreach (SegmentInfos sis in commits)
+                {
+                    foreach (SegmentCommitInfo info in sis)
+                    {
+                        Sort segmentIndexSort = info.info.GetIndexSort();
+                        if (indexSort != null && (segmentIndexSort == null || IsCongruentSort(indexSort, segmentIndexSort) == false))
+                        {
+                            throw new ArgumentException("cannot change index sort from " + segmentIndexSort + " to " + indexSort);
+                        }
+
+                        string newSegName = NewSegmentName();
+                        if (infoStream.IsEnabled("IW"))
+                        {
+                            infoStream.Message("IW", "addIndexes: process segment origName=" + info.info.name + " newName=" + newSegName + " info=" + info);
+                        }
+
+                        Org.Apache.Lucene.Store.IOContext context = new Org.Apache.Lucene.Store.IOContext(new FlushInfo(info.info.MaxDoc(), info.SizeInBytes()));
+                        FieldInfos fis = ReadFieldInfos(info);
+                        foreach (FieldInfo fi in fis)
+                        {
+                            // has an illegal schema change
+                            globalFieldNumberMap.AddOrGet(fi);
+                        }
+
+                        infos.Add(CopySegmentAsIs(info, newSegName, context));
+                    }
+                }
+
+                success = true;
+            }
+            finally
+            {
+                if (!success)
+                {
+                    foreach (SegmentCommitInfo sipc in infos)
+                    {
+                        // Safe: these files must exist
+                        DeleteNewFiles(sipc.Files());
+                    }
+                }
+            }
+
+            lock (this)
+            {
+                success = false;
+                try
+                {
+                    EnsureOpen();
+                    // Now reserve the docs, just before we update SIS:
+                    ReserveDocs(totalMaxDoc);
+                    seqNo = docWriter.GetNextSequenceNumber();
+                    success = true;
+                }
+                finally
+                {
+                    if (!success)
+                    {
+                        foreach (SegmentCommitInfo sipc in infos)
+                        {
+                            // Safe: these files must exist
+                            DeleteNewFiles(sipc.Files());
+                        }
+                    }
+                }
+
+                segmentInfos.AddAll(infos);
+                Checkpoint();
+            }
+
+            successTop = true;
+        }
+        catch (Exception tragedy)
+        {
+            TragicEvent(tragedy, "addIndexes(Directory...)");
+            throw tragedy;
+        }
+        finally
+        {
+            if (successTop)
+            {
+                IOUtils.Dispose(locks);
+            }
+            else
+            {
+                IOUtils.CloseWhileHandlingException(locks);
+            }
+        }
+
+        MaybeMerge();
+        return seqNo;
+    }
+
+    private void ValidateMergeReader(CodecReader leaf)
+    {
+        LeafMetaData segmentMeta = leaf.GetMetaData();
+        if (segmentInfos.GetIndexCreatedVersionMajor() != segmentMeta.GetCreatedVersionMajor())
+        {
+            throw new ArgumentException("Cannot merge a segment that has been created with major version " + segmentMeta.GetCreatedVersionMajor() + " into this index which has been created by major version " + segmentInfos.GetIndexCreatedVersionMajor());
+        }
+
+        if (segmentInfos.GetIndexCreatedVersionMajor() >= 7 && segmentMeta.GetMinVersion() == null)
+        {
+            throw new InvalidOperationException("Indexes created on or after Lucene 7 must record the created version major, but " + leaf + " hides it");
+        }
+
+        Sort leafIndexSort = segmentMeta.GetSort();
+        if (config.GetIndexSort() != null && (leafIndexSort == null || IsCongruentSort(config.GetIndexSort(), leafIndexSort) == false))
+        {
+            throw new ArgumentException("cannot change index sort from " + leafIndexSort + " to " + config.GetIndexSort());
+        }
+    }
+
+    /// <summary>
+    /// Merges the provided indexes into this index.
+    /// 
+    /// <p>The provided IndexReaders are not closed.
+    /// 
+    /// <p>See {@link #addIndexes} for details on transactional semantics, temporary free space
+    /// required in the Directory, and non-CFS segments on an Exception.
+    /// 
+    /// <p><b>NOTE:</b> empty segments are dropped by this method and not added to this index.
+    /// 
+    /// <p><b>NOTE:</b> provided {@link LeafReader}s are merged as specified by the {@link
+    /// MergePolicy#findMerges(CodecReader...)} API. Default behavior is to merge all provided readers
+    /// into a single segment. You can modify this by overriding the <code>findMerge</code> API in your
+    /// custom merge policy.
+    /// </summary>
+    /// <returns>The <a href="#sequence_number">sequence number</a> for this operation</returns>
+    /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
+    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    /// <exception cref = "IllegalArgumentException">if addIndexes would cause the index to exceed {@link
+    ///     #MAX_DOCS}</exception>
+    public virtual long AddIndexes(params CodecReader[] readers)
+    {
+        EnsureOpen();
+        // long so we can detect int overflow:
+        long numDocs = 0;
+        long seqNo;
+        try
+        {
+            // Best effort up front validations
+            foreach (CodecReader leaf in readers)
+            {
+                ValidateMergeReader(leaf);
+                foreach (FieldInfo fi in leaf.GetFieldInfos())
+                {
+                    globalFieldNumberMap.VerifyFieldInfo(fi);
+                }
+
+                numDocs += leaf.NumDocs();
+            }
+
+            TestReserveDocs(numDocs);
+            lock (this)
+            {
+                EnsureOpen();
+                if (merges.AreEnabled() == false)
+                {
+                    throw new ObjectDisposedException("this IndexWriter is closed. Cannot execute addIndexes(CodecReaders...) API");
+                }
+            }
+
+            MergePolicy mergePolicy = config.GetMergePolicy();
+            MergePolicy.MergeSpecification spec = mergePolicy.FindMerges(readers);
+            bool mergeSuccess = false;
+            if (spec != null && spec.merges.Count > 0)
+            {
+                try
+                {
+                    spec.merges.ForEach(addIndexesMergeSource.RegisterMerge());
+                    mergeScheduler.Merge(addIndexesMergeSource, MergeTrigger.ADD_INDEXES);
+                    spec.Await();
+                    mergeSuccess = spec.merges.Stream().AllMatch(((m) => m.HasCompletedSuccessfully().OrElse(false)));
+                }
+                finally
+                {
+                    if (mergeSuccess == false)
+                    {
+                        foreach (MergePolicy.OneMerge merge in spec.merges)
+                        {
+                            if (merge.GetMergeInfo() != null)
+                            {
+                                DeleteNewFiles(merge.GetMergeInfo().Files());
+                            }
+                        }
+                    }
+                }
+            }
+            else
+            {
+                if (infoStream.IsEnabled("IW"))
+                {
+                    if (spec == null)
+                    {
+                        infoStream.Message("addIndexes(CodecReaders...)", "received null mergeSpecification from MergePolicy. No indexes to add, returning..");
+                    }
+                    else
+                    {
+                        infoStream.Message("addIndexes(CodecReaders...)", "received empty mergeSpecification from MergePolicy. No indexes to add, returning..");
+                    }
+                }
+
+                return docWriter.GetNextSequenceNumber();
+            }
+
+            if (mergeSuccess)
+            {
+                IList<SegmentCommitInfo> infos = new List();
+                long totalDocs = 0;
+                foreach (MergePolicy.OneMerge merge in spec.merges)
+                {
+                    totalDocs += merge.totalMaxDoc;
+                    if (merge.GetMergeInfo() != null)
+                    {
+                        infos.Add(merge.GetMergeInfo());
+                    }
+                }
+
+                lock (this)
+                {
+                    if (infos.IsEmpty() == false)
+                    {
+                        bool registerSegmentSuccess = false;
+                        try
+                        {
+                            EnsureOpen();
+                            // Reserve the docs, just before we update SIS:
+                            ReserveDocs(totalDocs);
+                            registerSegmentSuccess = true;
+                        }
+                        finally
+                        {
+                            if (registerSegmentSuccess == false)
+                            {
+                                foreach (SegmentCommitInfo sipc in infos)
+                                {
+                                    // Safe: these files must exist
+                                    DeleteNewFiles(sipc.Files());
+                                }
+                            }
+                        }
+
+                        segmentInfos.AddAll(infos);
+                        Checkpoint();
+                    }
+
+                    seqNo = docWriter.GetNextSequenceNumber();
+                }
+            }
+            else
+            {
+                if (infoStream.IsEnabled("IW"))
+                {
+                    infoStream.Message("addIndexes(CodecReaders...)", "failed to successfully merge all provided readers.");
+                }
+
+                foreach (MergePolicy.OneMerge merge in spec.merges)
+                {
+                    if (merge.IsAborted())
+                    {
+                        throw new MergePolicy.MergeAbortedException("merge was aborted.");
+                    }
+
+                    Exception t = merge.GetException();
+                    if (t != null)
+                    {
+                        IOUtils.RethrowAlways(t);
+                    }
+                }
+
+                // indexes, fail the API
+                throw new Exception("failed to successfully merge all provided readers in addIndexes(CodecReader...)");
+            }
+        }
+        catch (Exception tragedy)
+        {
+            TragicEvent(tragedy, "addIndexes(CodecReader...)");
+            throw tragedy;
+        }
+
+        MaybeMerge();
+        return seqNo;
+    }
+
+    private class AddIndexesMergeSource : MergeScheduler.MergeSource
+    {
+        private readonly Queue<MergePolicy.OneMerge> pendingAddIndexesMerges = new ArrayDeque();
+        private readonly Org.Apache.Lucene.Index.IndexWriter writer;
+        public AddIndexesMergeSource(Org.Apache.Lucene.Index.IndexWriter writer)
+        {
+            this.writer = writer;
+        }
+
+        public virtual void RegisterMerge(MergePolicy.OneMerge merge)
+        {
+            lock (this)
+            {
+                pendingAddIndexesMerges.Add(merge);
+            }
+        }
+
+        public virtual MergePolicy.OneMerge GetNextMerge()
+        {
+            lock (this)
+            {
+                if (HasPendingMerges() == false)
+                {
+                    return null;
+                }
+
+                MergePolicy.OneMerge merge = pendingAddIndexesMerges.Remove();
+                this.pclass.runningMerges.Add(merge);
+                return merge;
+            }
+        }
+
+        public virtual void OnMergeFinished(MergePolicy.OneMerge merge)
+        {
+            lock (this)
+            {
+                this.pclass.runningMerges.Remove(merge);
+            }
+        }
+
+        public virtual bool HasPendingMerges()
+        {
+            return pendingAddIndexesMerges.Count > 0;
+        }
+
+        public virtual void AbortPendingMerges()
+        {
+            lock (this)
+            {
+                IOUtils.ApplyToAll(pendingAddIndexesMerges, ((merge) =>
+                {
+                    if (infoStream.IsEnabled("IW"))
+                    {
+                        infoStream.Message("IW", "now abort pending addIndexes merge");
+                    }
+
+                    merge.SetAborted();
+                    merge.Dispose(false, false, ((mr) =>
+                    {
+                    }));
+                    OnMergeFinished(merge);
+                }));
+                pendingAddIndexesMerges.Clear();
+            }
+        }
+
+        public virtual void Merge(MergePolicy.OneMerge merge)
+        {
+            bool success = false;
+            try
+            {
+                writer.AddIndexesReaderMerge(merge);
+                success = true;
+            }
+            catch (Exception t)
+            {
+                this.pclass.HandleMergeException(t, merge);
+            }
+            finally
+            {
+                lock (this)
+                {
+                    merge.Dispose(success, false, ((mr) =>
+                    {
+                    }));
+                    OnMergeFinished(merge);
+                }
+            }
+        }
+
+        private readonly IndexWriter pclass;
+    }
+
+    /// <summary>
+    /// Runs a single merge operation for {@link IndexWriter#addIndexes(CodecReader...)}.
+    /// 
+    /// <p>Merges and creates a SegmentInfo, for the readers grouped together in provided OneMerge.
+    /// </summary>
+    /// <param name = "merge">OneMerge object initialized from readers.</param>
+    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    public virtual void AddIndexesReaderMerge(MergePolicy.OneMerge merge)
+    {
+        merge.MergeInit();
+        merge.CheckAborted();
+        // long so we can detect int overflow:
+        long numDocs = 0;
+        if (infoStream.IsEnabled("IW"))
+        {
+            infoStream.Message("IW", "flush at addIndexes(CodecReader...)");
+        }
+
+        Flush(false, true);
+        string mergedName = NewSegmentName();
+        Org.Apache.Lucene.Store.Directory mergeDirectory = mergeScheduler.WrapForMerge(merge, directory);
+        int numSoftDeleted = 0;
+        bool hasBlocks = false;
+        foreach (MergePolicy.MergeReader reader in merge.GetMergeReader())
+        {
+            CodecReader leaf = reader.codecReader;
+            numDocs += leaf.NumDocs();
+            foreach (LeafReaderContext context in reader.codecReader.Leaves())
+            {
+                hasBlocks |= context.Reader().GetMetaData().HasBlocks();
+            }
+
+            if (softDeletesEnabled)
+            {
+                Bits liveDocs = reader.hardLiveDocs;
+                numSoftDeleted += PendingSoftDeletes.CountSoftDeletes(FieldExistsQuery.GetDocValuesDocIdSetIterator(config.GetSoftDeletesField(), leaf), liveDocs);
+            }
+        }
+
+        // Best-effort up front check:
+        TestReserveDocs(numDocs);
+        Org.Apache.Lucene.Store.IOContext context = new Org.Apache.Lucene.Store.IOContext(new MergeInfo(Math.ToIntExact(numDocs), -1, false, UNBOUNDED_MAX_MERGE_SEGMENTS));
+        TrackingDirectoryWrapper trackingDir = new TrackingDirectoryWrapper(mergeDirectory);
+        Codec codec = config.GetCodec();
+        // We set the min version to null for now, it will be set later by SegmentMerger
+        Org.Apache.Lucene.Index.SegmentInfo segInfo = new Org.Apache.Lucene.Index.SegmentInfo(directoryOrig, Version.LATEST, null, mergedName, -1, false, hasBlocks, codec, Collections.EmptyMap(), StringHelper.RandomId(), Collections.EmptyMap(), config.GetIndexSort());
+        IList<CodecReader> readers = new List();
+        foreach (MergeReader mr in merge.GetMergeReader())
+        {
+            CodecReader reader = merge.WrapForMerge(mr.codecReader);
+            readers.Add(reader);
+        }
+
+        // Don't reorder if an explicit sort is configured.
+        bool hasIndexSort = config.GetIndexSort() != null;
+        // Don't reorder if blocks can't be identified using the parent field.
+        bool hasBlocksButNoParentField = readers.Stream().Map(LeafReader.GetMetaData()).AnyMatch(LeafMetaData.HasBlocks()) && readers.Stream().Map(CodecReader.GetFieldInfos()).Map(FieldInfos.GetParentField()).AnyMatch(Objects.IsNull());
+        if (hasIndexSort == false && hasBlocksButNoParentField == false && readers.IsEmpty() == false)
+        {
+            CodecReader mergedReader = SlowCompositeCodecReaderWrapper.Wrap(readers);
+            DocMap docMap = merge.Reorder(mergedReader, directory);
+            if (docMap != null)
+            {
+                readers = Collections.SingletonList(SortingCodecReader.Wrap(mergedReader, docMap, null));
+            }
+        }
+
+        SegmentMerger merger = new SegmentMerger(readers, segInfo, infoStream, trackingDir, globalFieldNumberMap, context, mergeScheduler.GetIntraMergeExecutor(merge));
+        if (!merger.ShouldMerge())
+        {
+            return;
+        }
+
+        merge.CheckAborted();
+        lock (this)
+        {
+            runningAddIndexesMerges.Add(merger);
+        }
+
+        merge.mergeStartNS = System.NanoTime();
+        try
+        {
+            // merge 'em
+            merger.Merge();
+        }
+        finally
+        {
+            lock (this)
+            {
+                runningAddIndexesMerges.Remove(merger);
+                NotifyAll();
+            }
+        }
+
+        merge.SetMergeInfo(new SegmentCommitInfo(segInfo, 0, numSoftDeleted, -1, -1, -1, StringHelper.RandomId()));
+        merge.GetMergeInfo().info.SetFiles(new HashSet(trackingDir.GetCreatedFiles()));
+        trackingDir.ClearCreatedFiles();
+        SetDiagnostics(merge.GetMergeInfo().info, SOURCE_ADDINDEXES_READERS);
+        MergePolicy mergePolicy = config.GetMergePolicy();
+        bool useCompoundFile;
+        lock (this)
+        {
+            merge.CheckAborted();
+            useCompoundFile = mergePolicy.UseCompoundFile(segmentInfos, merge.GetMergeInfo(), this);
+        }
+
+        // Now create the compound file if needed
+        if (useCompoundFile)
+        {
+            Collection<string> filesToDelete = merge.GetMergeInfo().Files();
+            TrackingDirectoryWrapper trackingCFSDir = new TrackingDirectoryWrapper(mergeDirectory);
+            // createCompoundFile tries to cleanup, but it might not always be able to...
+            CreateCompoundFile(infoStream, trackingCFSDir, merge.GetMergeInfo().info, context, this.DeleteNewFiles());
+            // delete the non cfs files directly as they are not tracked anymore.
+            DeleteNewFiles(filesToDelete);
+            merge.GetMergeInfo().info.SetUseCompoundFile(true);
+        }
+
+        merge.SetMergeInfo(merge.info);
+        // above:
+        codec.SegmentInfoFormat().Write(trackingDir, merge.GetMergeInfo().info, context);
+        merge.GetMergeInfo().info.AddFiles(trackingDir.GetCreatedFiles());
+    }
+
+    /// <summary>
+    /// Copies the segment files as-is into the IndexWriter's directory.
+    /// </summary>
+    private SegmentCommitInfo CopySegmentAsIs(SegmentCommitInfo info, string segName, Org.Apache.Lucene.Store.IOContext context)
+    {
+        // Same SI as before but we change directory and name
+        Org.Apache.Lucene.Index.SegmentInfo newInfo = new Org.Apache.Lucene.Index.SegmentInfo(directoryOrig, info.info.GetVersion(), info.info.GetMinVersion(), segName, info.info.MaxDoc(), info.info.GetUseCompoundFile(), info.info.GetHasBlocks(), info.info.GetCodec(), info.info.GetDiagnostics(), info.info.GetId(), info.info.GetAttributes(), info.info.GetIndexSort());
+        SegmentCommitInfo newInfoPerCommit = new SegmentCommitInfo(newInfo, info.GetDelCount(), info.GetSoftDelCount(), info.GetDelGen(), info.GetFieldInfosGen(), info.GetDocValuesGen(), info.GetId());
+        newInfo.SetFiles(info.info.Files());
+        newInfoPerCommit.SetFieldInfosFiles(info.GetFieldInfosFiles());
+        newInfoPerCommit.SetDocValuesUpdatesFiles(info.GetDocValuesUpdatesFiles());
+        bool success = false;
+        HashSet<string> copiedFiles = new HashSet();
+        try
+        {
+            // Copy the segment's files
+            foreach (string file in info.Files())
+            {
+                string newFileName = newInfo.NamedForThisSegment(file);
+                directory.CopyFrom(info.info.dir, file, newFileName, context);
+                copiedFiles.Add(newFileName);
+            }
+
+            success = true;
+        }
+        finally
+        {
+            if (!success)
+            {
+                // Safe: these files must exist
+                DeleteNewFiles(copiedFiles);
+            }
+        }
+
+        return newInfoPerCommit;
+    }
+
+    /// <summary>
+    /// A hook for extending classes to execute operations after pending added and deleted documents
+    /// have been flushed to the Directory but before the change is committed (new segments_N file
+    /// written).
+    /// </summary>
+    protected virtual void DoAfterFlush()
+    {
+    }
+
+    /// <summary>
+    /// A hook for extending classes to execute operations before pending added and deleted documents
+    /// are flushed to the Directory.
+    /// </summary>
+    protected virtual void DoBeforeFlush()
+    {
+    }
+
+    /// <summary>
+    /// Expert: prepare for commit. This does the first phase of 2-phase commit. This method does all
+    /// steps necessary to commit changes since this writer was opened: flushes pending added and
+    /// deleted docs, syncs the index files, writes most of next segments_N file. After calling this
+    /// you must call either {@link #commit()} to finish the commit, or {@link #rollback()} to revert
+    /// the commit and undo all changes done since the writer was opened.
+    /// 
+    /// <p>You can also just call {@link #commit()} directly without prepareCommit first in which case
+    /// that method will internally call prepareCommit.
+    /// </summary>
+    /// <returns>The <a href="#sequence_number">sequence number</a> of the last operation in the commit.
+    ///     All sequence numbers &lt;= this value will be reflected in the commit, and all others will
+    ///     not.</returns>
+    public long PrepareCommit()
+    {
+        EnsureOpen();
+        pendingSeqNo = PrepareCommitInternal();
+        // we must do this outside of the commitLock else we can deadlock:
+        if (maybeMerge.GetAndSet(false))
+        {
+            MaybeMerge(config.GetMergePolicy(), MergeTrigger.FULL_FLUSH, UNBOUNDED_MAX_MERGE_SEGMENTS);
+        }
+
+        return pendingSeqNo;
+    }
+
+    /// <summary>
+    /// Expert: Flushes the next pending writer per thread buffer if available or the largest active
+    /// non-pending writer per thread buffer in the calling thread. This can be used to flush documents
+    /// to disk outside of an indexing thread. In contrast to {@link #flush()} this won't mark all
+    /// currently active indexing buffers as flush-pending.
+    /// 
+    /// <p>Note: this method is best-effort and might not flush any segments to disk. If there is a
+    /// full flush happening concurrently multiple segments might have been flushed. Users of this API
+    /// can access the IndexWriters current memory consumption via {@link #ramBytesUsed()}
+    /// </summary>
+    /// <returns><code>true</code> iff this method flushed at least on segment to disk.</returns>
+    /// <remarks>@lucene.experimental</remarks>
+    public bool FlushNextBuffer()
+    {
+        try
+        {
+            if (docWriter.FlushOneDWPT())
+            {
+                ProcessEvents(true);
+                // we wrote a segment
+                return true;
+            }
+
+            return false;
+        }
+        catch (Exception tragedy)
+        {
+            TragicEvent(tragedy, "flushNextBuffer");
+            throw tragedy;
+        }
+        finally
+        {
+            MaybeCloseOnTragicEvent();
+        }
+    }
+
+    private long PrepareCommitInternal()
+    {
+        startCommitTime = System.NanoTime();
+        lock (commitLock)
+        {
+            EnsureOpen(false);
+            if (infoStream.IsEnabled("IW"))
+            {
+                infoStream.Message("IW", "prepareCommit: flush");
+                infoStream.Message("IW", "  index before flush " + SegString());
+            }
+
+            if (tragedy.Get() != null)
+            {
+                throw new InvalidOperationException("this writer hit an unrecoverable error; cannot commit", tragedy.Get());
+            }
+
+            if (pendingCommit != null)
+            {
+                throw new InvalidOperationException("prepareCommit was already called with no corresponding call to commit");
+            }
+
+            DoBeforeFlush();
+            TestPoint("startDoFlush");
+            SegmentInfos toCommit = null;
+            bool anyChanges = false;
+            long seqNo;
+            MergePolicy.MergeSpecification pointInTimeMerges = null;
+            AtomicBoolean stopAddingMergedSegments = new AtomicBoolean(false);
+            long maxCommitMergeWaitMillis = config.GetMaxFullFlushMergeWaitMillis();
+            try
+            {
+                lock (fullFlushLock)
+                {
+                    bool flushSuccess = false;
+                    bool success = false;
+                    try
+                    {
+                        seqNo = docWriter.FlushAllThreads();
+                        if (seqNo < 0)
+                        {
+                            anyChanges = true;
+                            seqNo = -seqNo;
+                        }
+
+                        if (anyChanges == false)
+                        {
+                            // if we flushed anything.
+                            flushCount.IncrementAndGet();
+                        }
+
+                        PublishFlushedSegments(true);
+                        // cannot pass triggerMerges=true here else it can lead to deadlock:
+                        ProcessEvents(false);
+                        flushSuccess = true;
+                        ApplyAllDeletesAndUpdates();
+                        lock (this)
+                        {
+                            WriteReaderPool(true);
+                            if (changeCount.Get() != lastCommitChangeCount)
+                            {
+                                // and segments version so a future NRT reopen will see the change:
+                                changeCount.IncrementAndGet();
+                                segmentInfos.Changed();
+                            }
+
+                            if (commitUserData != null)
+                            {
+                                Dictionary<string, string> userData = new Dictionary();
+                                foreach (KeyValuePair<string, string> ent in commitUserData)
+                                {
+                                    userData.Put(ent.GetKey(), ent.GetValue());
+                                }
+
+                                segmentInfos.SetUserData(userData, false);
+                            }
+
+                            // sneak into the commit point:
+                            toCommit = segmentInfos.Clone();
+                            pendingCommitChangeCount = changeCount.Get();
+                            // removed the files we are now syncing.
+                            deleter.IncRef(toCommit.Files(false));
+                            if (maxCommitMergeWaitMillis > 0)
+                            {
+                                // necessary files to disk and checkpointed them.
+                                pointInTimeMerges = PreparePointInTimeMerge(toCommit, stopAddingMergedSegments.Get(), MergeTrigger.COMMIT, ((sci) =>
+                                {
+                                }));
+                            }
+                        }
+
+                        success = true;
+                    }
+                    finally
+                    {
+                        if (!success)
+                        {
+                            if (infoStream.IsEnabled("IW"))
+                            {
+                                infoStream.Message("IW", "hit exception during prepareCommit");
+                            }
+                        }
+
+                        // Done: finish the full flush!
+                        docWriter.FinishFullFlush(flushSuccess);
+                        DoAfterFlush();
+                    }
+                }
+            }
+            catch (Exception tragedy)
+            {
+                TragicEvent(tragedy, "prepareCommit");
+                throw tragedy;
+            }
+            finally
+            {
+                MaybeCloseOnTragicEvent();
+            }
+
+            if (pointInTimeMerges != null)
+            {
+                if (infoStream.IsEnabled("IW"))
+                {
+                    infoStream.Message("IW", "now run merges during commit: " + pointInTimeMerges.SegString(directory));
+                }
+
+                eventListener.BeginMergeOnFullFlush(pointInTimeMerges);
+                mergeScheduler.Merge(mergeSource, MergeTrigger.COMMIT);
+                pointInTimeMerges.Await(maxCommitMergeWaitMillis, TimeUnit.MILLISECONDS);
+                if (infoStream.IsEnabled("IW"))
+                {
+                    infoStream.Message("IW", "done waiting for merges during commit");
+                }
+
+                eventListener.EndMergeOnFullFlush(pointInTimeMerges);
+                lock (this)
+                {
+                    // lock
+                    stopAddingMergedSegments.Set(true);
+                }
+            }
+
+            // did complete
+            filesToCommit = toCommit.Files(false);
+            try
+            {
+                if (anyChanges)
+                {
+                    maybeMerge.Set(true);
+                }
+
+                StartCommit(toCommit);
+                if (pendingCommit == null)
+                {
+                    return -1;
+                }
+                else
+                {
+                    return seqNo;
+                }
+            }
+            catch (Exception t)
+            {
+                lock (this)
+                {
+                    if (filesToCommit != null)
+                    {
+                        try
+                        {
+                            deleter.DecRef(filesToCommit);
+                        }
+                        catch (Exception t1)
+                        {
+                            t.AddSuppressed(t1);
+                        }
+                        finally
+                        {
+                            filesToCommit = null;
+                        }
+                    }
+                }
+
+                throw t;
+            }
+        }
+    }
+
+    /// <summary>
+    /// This optimization allows a commit/getReader to wait for merges on smallish segments to reduce
+    /// the eventual number of tiny segments in the commit point / NRT Reader. We wrap a {@code
+    /// OneMerge} to update the {@code mergingSegmentInfos} once the merge has finished. We replace the
+    /// source segments in the SIS that we are going to commit / open the reader on with the freshly
+    /// merged segment, but ignore all deletions and updates that are made to documents in the merged
+    /// segment while it was merging. The updates that are made do not belong to the point-in-time
+    /// commit point / NRT READER and should therefore not be included. See the clone call in {@code
+    /// onMergeComplete} below. We also ensure that we pull the merge readers while holding {@code
+    /// IndexWriter}'s lock. Otherwise we could see concurrent deletions/updates applied that do not
+    /// belong to the segment.
+    /// </summary>
+    private MergePolicy.MergeSpecification PreparePointInTimeMerge(SegmentInfos mergingSegmentInfos, Func<boolean> stopCollectingMergeResults, MergeTrigger trigger, IOConsumer<SegmentCommitInfo> mergeFinished)
+    {
+        MergePolicy.MergeSpecification pointInTimeMerges = UpdatePendingMerges(new OneMergeWrappingMergePolicy(config.GetMergePolicy(), ((toWrap) => new AnonymousOrgApacheLuceneIndexMergePolicyOneMerge(toWrap, this, stopCollectingMergeResults, trigger, mergingSegmentInfos, mergeFinished))), trigger, UNBOUNDED_MAX_MERGE_SEGMENTS);
+        if (pointInTimeMerges != null)
+        {
+            bool closeReaders = true;
+            try
+            {
+                foreach (MergePolicy.OneMerge merge in pointInTimeMerges.merges)
+                {
+                    Org.Apache.Lucene.Store.IOContext context = new Org.Apache.Lucene.Store.IOContext(merge.GetStoreMergeInfo());
+                    merge.InitMergeReaders(((sci) =>
+                    {
+                        ReadersAndUpdates rld = GetPooledInstance(sci, true);
+                        // in a separate map in order to be applied to the merged segment after it's done
+                        rld.SetIsMerging();
+                        return rld.GetReaderForMerge(context, ((mr) => deleter.IncRef(mr.reader.GetSegmentInfo().Files())));
+                    }));
+                }
+
+                closeReaders = false;
+            }
+            finally
+            {
+                if (closeReaders)
+                {
+                    IOUtils.ApplyToAll(pointInTimeMerges.merges, ((merge) =>
+                    {
+                        // IW lock to do this
+                        bool removed = pendingMerges.Remove(merge);
+                        try
+                        {
+                            AbortOneMerge(merge);
+                        }
+                        finally
+                        {
+                            MergeFinish(merge);
+                        }
+                    }));
+                }
+            }
+        }
+
+        return pointInTimeMerges;
+    }
+
+    private sealed class AnonymousOrgApacheLuceneIndexMergePolicyOneMerge : MergePolicy.OneMerge
+    {
+        internal SegmentCommitInfo origInfo;
+        internal readonly AtomicBoolean onlyOnce = new AtomicBoolean(false);
+        public override void MergeFinished(bool committed, bool segmentDropped)
+        {
+            // and will not commit our merge to the to-be-committed SegmentInfos
+            if (segmentDropped == false && committed && stopCollectingMergeResults.GetAsBoolean() == false)
+            {
+                if (this.pclass.infoStream.IsEnabled("IW"))
+                {
+                    this.pclass.infoStream.Message("IW", "now apply merge during commit: " + toWrap.SegString());
+                }
+
+                if (trigger == MergeTrigger.COMMIT)
+                {
+                    this.pclass.// incRef'd these files
+                    deleter.IncRef(origInfo.Files());
+                }
+
+                HashSet<string> mergedSegmentNames = new HashSet();
+                foreach (SegmentCommitInfo sci in segments)
+                {
+                    mergedSegmentNames.Add(sci.info.name);
+                }
+
+                IList<SegmentCommitInfo> toCommitMergedAwaySegments = new List();
+                foreach (SegmentCommitInfo sci in mergingSegmentInfos)
+                {
+                    if (mergedSegmentNames.Contains(sci.info.name))
+                    {
+                        toCommitMergedAwaySegments.Add(sci);
+                        if (trigger == MergeTrigger.COMMIT)
+                        {
+                            this.pclass.// incRef'd these files and will decRef them when it's closed
+                            deleter.DecRef(sci.Files());
+                        }
+                    }
+                }
+
+                // Construct a OneMerge that applies to toCommit
+                MergePolicy.OneMerge applicableMerge = new MergePolicy.OneMerge(toCommitMergedAwaySegments);
+                applicableMerge.info = origInfo;
+                long segmentCounter = long.Parse(origInfo.info.name.Substring(1), Character.MAX_RADIX);
+                mergingSegmentInfos.counter = Math.Max(mergingSegmentInfos.counter, segmentCounter + 1);
+                mergingSegmentInfos.ApplyMergeChanges(applicableMerge, false);
+            }
+            else
+            {
+                if (this.pclass.infoStream.IsEnabled("IW"))
+                {
+                    this.pclass.infoStream.Message("IW", "skip apply merge during commit: " + toWrap.SegString());
+                }
+            }
+
+            toWrap.MergeFinished(committed, segmentDropped);
+            base.MergeFinished(committed, segmentDropped);
+        }
+
+        internal override void OnMergeComplete()
+        {
+            if (stopCollectingMergeResults.GetAsBoolean() == false && IsAborted() == false && info.info.MaxDoc() > 0)
+            /* never do this if the segment if dropped / empty */
+            {
+                mergeFinished.Accept(info);
+                // the updated del and update gens
+                origInfo = info.Clone();
+            }
+
+            toWrap.OnMergeComplete();
+            base.OnMergeComplete();
+        }
+
+        internal override void InitMergeReaders(IOFunction<SegmentCommitInfo, MergePolicy.MergeReader> readerFactory)
+        {
+            if (onlyOnce.CompareAndSet(false, true))
+            {
+                // we try to update
+                base.InitMergeReaders(readerFactory);
+            }
+        }
+
+        public override CodecReader WrapForMerge(CodecReader reader)
+        {
+            // must delegate
+            return toWrap.WrapForMerge(reader);
+        }
+
+        public override Org.Apache.Lucene.Index.Sorter.DocMap Reorder(CodecReader reader, Org.Apache.Lucene.Store.Directory dir)
+        {
+            // must delegate
+            return toWrap.Reorder(reader, dir);
+        }
+
+        public override void SetMergeInfo(SegmentCommitInfo info)
+        {
+            base.SetMergeInfo(info);
+            toWrap.SetMergeInfo(info);
+        }
+
+        private readonly object toWrap;
+        private readonly IndexWriter pclass;
+        private readonly Func<boolean> stopCollectingMergeResults;
+        private readonly MergeTrigger trigger;
+        private readonly SegmentInfos mergingSegmentInfos;
+        private readonly IOConsumer<SegmentCommitInfo> mergeFinished;
+        public AnonymousOrgApacheLuceneIndexMergePolicyOneMerge(object toWrap, IndexWriter pclass, Func<boolean> stopCollectingMergeResults, MergeTrigger trigger, SegmentInfos mergingSegmentInfos, IOConsumer<SegmentCommitInfo> mergeFinished) : base(toWrap)
+        {
+            this.toWrap = toWrap;
+            this.pclass = pclass;
+            this.stopCollectingMergeResults = stopCollectingMergeResults;
+            this.trigger = trigger;
+            this.mergingSegmentInfos = mergingSegmentInfos;
+            this.mergeFinished = mergeFinished;
+        }
+    }
+
+    /// <summary>
+    /// Ensures that all changes in the reader-pool are written to disk.
+    /// </summary>
+    /// <param name = "writeDeletes">if <code>true</code> if deletes should be written to disk too.</param>
+    private void WriteReaderPool(bool writeDeletes)
+    {
+        if (writeDeletes)
+        {
+            if (readerPool.Commit(segmentInfos))
+            {
+                CheckpointNoSIS();
+            }
+        }
+        else
+        {
+            // only write the docValues
+            if (readerPool.WriteAllDocValuesUpdates())
+            {
+                Checkpoint();
+            }
+        }
+
+        // don't modify segmentInfos in-place
+        IList<SegmentCommitInfo> toDrop = new List();
+        foreach (SegmentCommitInfo info in segmentInfos)
+        {
+            ReadersAndUpdates readersAndUpdates = readerPool.Get(info, false);
+            if (readersAndUpdates != null)
+            {
+                if (IsFullyDeleted(readersAndUpdates))
+                {
+                    toDrop.Add(info);
+                }
+            }
+        }
+
+        foreach (SegmentCommitInfo info in toDrop)
+        {
+            DropDeletedSegment(info);
+        }
+
+        if (toDrop.IsEmpty() == false)
+        {
+            Checkpoint();
+        }
+    }
+
+    /// <summary>
+    /// Sets the iterator to provide the commit user data map at commit time. Calling this method is
+    /// considered a committable change and will be {@link #commit() committed} even if there are no
+    /// other changes this writer. Note that you must call this method before {@link #prepareCommit()}.
+    /// Otherwise it won't be included in the follow-on {@link #commit()}.
+    /// 
+    /// <p><b>NOTE:</b> the iterator is late-binding: it is only visited once all documents for the
+    /// commit have been written to their segments, before the next segments_N file is written
+    /// </summary>
+    public void SetLiveCommitData(IEnumerable<KeyValuePair<string, string>> commitUserData)
+    {
+        lock (this)
+        {
+            SetLiveCommitData(commitUserData, true);
+        }
+    }
+
+    /// <summary>
+    /// Sets the commit user data iterator, controlling whether to advance the {@link
+    /// SegmentInfos#getVersion}.
+    /// </summary>
+    /// <remarks>
+    /// @see#setLiveCommitData(Iterable)
+    /// @lucene.internal
+    /// </remarks>
+    public void SetLiveCommitData(IEnumerable<KeyValuePair<string, string>> commitUserData, bool doIncrementVersion)
+    {
+        lock (this)
+        {
+            this.commitUserData = commitUserData;
+            if (doIncrementVersion)
+            {
+                segmentInfos.Changed();
+            }
+
+            changeCount.IncrementAndGet();
+        }
+    }
+
+    /// <summary>
+    /// Returns the commit user data iterable previously set with {@link #setLiveCommitData(Iterable)},
+    /// or null if nothing has been set yet.
+    /// </summary>
+    public IEnumerable<KeyValuePair<string, string>> GetLiveCommitData()
+    {
+        lock (this)
+        {
+            return commitUserData;
+        }
+    }
+
+    // order is commitLock -> IW
+    private readonly object commitLock = new object ();
+    /// <summary>
+    /// Commits all pending changes (added and deleted documents, segment merges, added indexes, etc.)
+    /// to the index, and syncs all referenced index files, such that a reader will see the changes and
+    /// the index updates will survive an OS or machine crash or power loss. Note that this does not
+    /// wait for any running background merges to finish. This may be a costly operation, so you should
+    /// test the cost in your application and do it only when really necessary.
+    /// 
+    /// <p>Note that this operation calls Directory.sync on the index files. That call should not
+    /// return until the file contents and metadata are on stable storage. For FSDirectory, this calls
+    /// the OS's fsync. But, beware: some hardware devices may in fact cache writes even during fsync,
+    /// and return before the bits are actually on stable storage, to give the appearance of faster
+    /// performance. If you have such a device, and it does not have a battery backup (for example)
+    /// then on power loss it may still lose data. Lucene cannot guarantee consistency on such devices.
+    /// 
+    /// <p>If nothing was committed, because there were no pending changes, this returns -1. Otherwise,
+    /// it returns the sequence number such that all indexing operations prior to this sequence will be
+    /// included in the commit point, and all other operations will not.
+    /// </summary>
+    /// <returns>The <a href="#sequence_number">sequence number</a> of the last operation in the commit.
+    ///     All sequence numbers &lt;= this value will be reflected in the commit, and all others will
+    ///     not.</returns>
+    /// <remarks>@see#prepareCommit</remarks>
+    public long Commit()
+    {
+        EnsureOpen();
+        return CommitInternal(config.GetMergePolicy());
+    }
+
+    /// <summary>
+    /// Returns true if there may be changes that have not been committed. There are cases where this
+    /// may return true when there are no actual "real" changes to the index, for example if you've
+    /// deleted by Term or Query but that Term or Query does not match any documents. Also, if a merge
+    /// kicked off as a result of flushing a new segment during {@link #commit}, or a concurrent merged
+    /// finished, this method may return true right after you had just called {@link #commit}.
+    /// </summary>
+    public bool HasUncommittedChanges()
+    {
+        return changeCount.Get() != lastCommitChangeCount || HasChangesInRam();
+    }
+
+    /// <summary>
+    /// Returns true if there are any changes or deletes that are not flushed or applied.
+    /// </summary>
+    internal virtual bool HasChangesInRam()
+    {
+        return docWriter.AnyChanges() || bufferedUpdatesStream.Any();
+    }
+
+    private long CommitInternal(MergePolicy mergePolicy)
+    {
+        if (infoStream.IsEnabled("IW"))
+        {
+            infoStream.Message("IW", "commit: start");
+        }
+
+        long seqNo;
+        lock (commitLock)
+        {
+            EnsureOpen(false);
+            if (infoStream.IsEnabled("IW"))
+            {
+                infoStream.Message("IW", "commit: enter lock");
+            }
+
+            if (pendingCommit == null)
+            {
+                if (infoStream.IsEnabled("IW"))
+                {
+                    infoStream.Message("IW", "commit: now prepare");
+                }
+
+                seqNo = PrepareCommitInternal();
+            }
+            else
+            {
+                if (infoStream.IsEnabled("IW"))
+                {
+                    infoStream.Message("IW", "commit: already prepared");
+                }
+
+                seqNo = pendingSeqNo;
+            }
+
+            FinishCommit();
+        }
+
+        // we must do this outside of the commitLock else we can deadlock:
+        if (maybeMerge.GetAndSet(false))
+        {
+            MaybeMerge(mergePolicy, MergeTrigger.FULL_FLUSH, UNBOUNDED_MAX_MERGE_SEGMENTS);
+        }
+
+        return seqNo;
+    }
+
+    private void FinishCommit()
+    {
+        bool commitCompleted = false;
+        string committedSegmentsFileName = null;
+        try
+        {
+            lock (this)
+            {
+                EnsureOpen(false);
+                if (tragedy.Get() != null)
+                {
+                    throw new InvalidOperationException("this writer hit an unrecoverable error; cannot complete commit", tragedy.Get());
+                }
+
+                if (pendingCommit != null)
+                {
+                    Collection<string> commitFiles = this.filesToCommit;
+                    try
+                    {
+                        using (IDisposable finalizer = (() => deleter.DecRef(commitFiles)))
+                        {
+                            if (infoStream.IsEnabled("IW"))
+                            {
+                                infoStream.Message("IW", "commit: pendingCommit != null");
+                            }
+
+                            committedSegmentsFileName = pendingCommit.FinishCommit(directory);
+                            // we committed, if anything goes wrong after this, we are screwed and it's a tragedy:
+                            commitCompleted = true;
+                            if (infoStream.IsEnabled("IW"))
+                            {
+                                infoStream.Message("IW", "commit: done writing segments file \"" + committedSegmentsFileName + "\"");
+                            }
+
+                            // we do not want to increment changeCount:
+                            deleter.Checkpoint(pendingCommit, true);
+                            // Carry over generation to our master SegmentInfos:
+                            segmentInfos.UpdateGeneration(pendingCommit);
+                            lastCommitChangeCount = pendingCommitChangeCount;
+                            rollbackSegments = pendingCommit.CreateBackupSegmentInfos();
+                        }
+                    }
+                    finally
+                    {
+                        NotifyAll();
+                        pendingCommit = null;
+                        this.filesToCommit = null;
+                    }
+                }
+                else
+                {
+                    if (infoStream.IsEnabled("IW"))
+                    {
+                        infoStream.Message("IW", "commit: pendingCommit == null; skip");
+                    }
+                }
+            }
+        }
+        catch (Exception t)
+        {
+            if (infoStream.IsEnabled("IW"))
+            {
+                infoStream.Message("IW", "hit exception during finishCommit: " + t.GetMessage());
+            }
+
+            if (commitCompleted)
+            {
+                TragicEvent(t, "finishCommit");
+            }
+
+            throw t;
+        }
+
+        if (infoStream.IsEnabled("IW"))
+        {
+            infoStream.Message("IW", String.Format(Locale.ROOT, "commit: took %.1f msec", (System.NanoTime() - startCommitTime) / (double)(TimeUnit.MILLISECONDS.ToNanos(1))));
+            infoStream.Message("IW", "commit: done");
+        }
+    }
+
+    // at a time:
+    private readonly object fullFlushLock = new object ();
+    /// <summary>
+    /// Moves all in-memory segments to the {@link Directory}, but does not commit (fsync) them (call
+    /// {@link #commit} for that).
+    /// </summary>
+    public void Flush()
+    {
+        Flush(true, true);
+    }
+
+    /// <summary>
+    /// Flush all in-memory buffered updates (adds and deletes) to the Directory.
+    /// </summary>
+    /// <param name = "triggerMerge">if true, we may merge segments (if deletes or docs were flushed) if
+    ///     necessary</param>
+    /// <param name = "applyAllDeletes">whether pending deletes should also</param>
+    internal void Flush(bool triggerMerge, bool applyAllDeletes)
+    {
+        // We can be called during close, when closing==true, so we must pass false to ensureOpen:
+        EnsureOpen(false);
+        if (DoFlush(applyAllDeletes) && triggerMerge)
+        {
+            MaybeMerge(config.GetMergePolicy(), MergeTrigger.FULL_FLUSH, UNBOUNDED_MAX_MERGE_SEGMENTS);
+        }
+    }
+
+    /// <summary>
+    /// Returns true a segment was flushed or deletes were applied.
+    /// </summary>
+    private bool DoFlush(bool applyAllDeletes)
+    {
+        if (tragedy.Get() != null)
+        {
+            throw new InvalidOperationException("this writer hit an unrecoverable error; cannot flush", tragedy.Get());
+        }
+
+        DoBeforeFlush();
+        TestPoint("startDoFlush");
+        bool success = false;
+        try
+        {
+            if (infoStream.IsEnabled("IW"))
+            {
+                infoStream.Message("IW", "  start flush: applyAllDeletes=" + applyAllDeletes);
+                infoStream.Message("IW", "  index before flush " + SegString());
+            }
+
+            bool anyChanges;
+            lock (fullFlushLock)
+            {
+                bool flushSuccess = false;
+                try
+                {
+                    anyChanges = (docWriter.FlushAllThreads() < 0);
+                    if (!anyChanges)
+                    {
+                        // flushCount is incremented in flushAllThreads
+                        flushCount.IncrementAndGet();
+                    }
+
+                    PublishFlushedSegments(true);
+                    flushSuccess = true;
+                }
+                finally
+                {
+                    docWriter.FinishFullFlush(flushSuccess);
+                    ProcessEvents(false);
+                }
+            }
+
+            if (applyAllDeletes)
+            {
+                ApplyAllDeletesAndUpdates();
+            }
+
+            anyChanges |= maybeMerge.GetAndSet(false);
+            lock (this)
+            {
+                WriteReaderPool(applyAllDeletes);
+                DoAfterFlush();
+                success = true;
+                return anyChanges;
+            }
+        }
+        catch (Exception tragedy)
+        {
+            TragicEvent(tragedy, "doFlush");
+            throw tragedy;
+        }
+        finally
+        {
+            if (!success)
+            {
+                if (infoStream.IsEnabled("IW"))
+                {
+                    infoStream.Message("IW", "hit exception during flush");
+                }
+
+                MaybeCloseOnTragicEvent();
+            }
+        }
+    }
+
+    private void ApplyAllDeletesAndUpdates()
+    {
+        flushDeletesCount.IncrementAndGet();
+        if (infoStream.IsEnabled("IW"))
+        {
+            infoStream.Message("IW", "now apply all deletes for all segments buffered updates bytesUsed=" + bufferedUpdatesStream.RamBytesUsed() + " reader pool bytesUsed=" + readerPool.RamBytesUsed());
+        }
+
+        bufferedUpdatesStream.WaitApplyAll(this);
+    }
+
+    // for testing only
+    internal virtual DocumentsWriter GetDocsWriter()
+    {
+        return docWriter;
+    }
+
+    /// <summary>
+    /// Expert: Return the number of documents currently buffered in RAM.
+    /// </summary>
+    public int NumRamDocs()
+    {
+        lock (this)
+        {
+            EnsureOpen();
+            return docWriter.GetNumDocs();
+        }
+    }
+
+    private void EnsureValidMerge(MergePolicy.OneMerge merge)
+    {
+        lock (this)
+        {
+            foreach (SegmentCommitInfo info in merge.segments)
+            {
+                if (!segmentInfos.Contains(info))
+                {
+                    throw new MergePolicy.MergeException("MergePolicy selected a segment (" + info.info.name + ") that is not in the current index " + SegString());
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Carefully merges deletes and updates for the segments we just merged. This is tricky because,
+    /// although merging will clear all deletes (compacts the documents) and compact all the updates,
+    /// new deletes and updates may have been flushed to the segments since the merge was started. This
+    /// method "carries over" such new deletes and updates onto the newly merged segment, and saves the
+    /// resulting deletes and updates files (incrementing the delete and DV generations for
+    /// merge.info). If no deletes were flushed, no new deletes file is saved.
+    /// </summary>
+    private ReadersAndUpdates CommitMergedDeletesAndUpdates(MergePolicy.OneMerge merge, MergeState.DocMap[] docMaps)
+    {
+        lock (this)
+        {
+            mergeFinishedGen.IncrementAndGet();
+            TestPoint("startCommitMergeDeletes");
+            IList<SegmentCommitInfo> sourceSegments = merge.segments;
+            if (infoStream.IsEnabled("IW"))
+            {
+                infoStream.Message("IW", "commitMergeDeletes " + SegString(merge.segments));
+            }
+
+            // started merging:
+            long minGen = long.MaxValue;
+            // Lazy init (only when we find a delete or update to carry over):
+            ReadersAndUpdates mergedDeletesAndUpdates = GetPooledInstance(merge.info, true);
+            int numDeletesBefore = mergedDeletesAndUpdates.GetDelCount();
+            // field -> delGen -> dv field updates
+            Dictionary<string, LongObjectHashMap<DocValuesFieldUpdates>> mappedDVUpdates = new Dictionary();
+            bool anyDVUpdates = false;
+            for (int i = 0; i < sourceSegments.Count; i++)
+            {
+                SegmentCommitInfo info = sourceSegments[i];
+                minGen = Math.Min(info.GetBufferedDeletesGen(), minGen);
+                int maxDoc = info.info.MaxDoc();
+                ReadersAndUpdates rld = GetPooledInstance(info, false);
+                MergeState.DocMap segDocMap = docMaps[i];
+                CarryOverHardDeletes(mergedDeletesAndUpdates, maxDoc, merge.GetMergeReader()[i].hardLiveDocs, rld.GetHardLiveDocs(), segDocMap);
+                // and re-resolve against the newly merged segment:
+                Dictionary<string, IList<DocValuesFieldUpdates>> mergingDVUpdates = rld.GetMergingDVUpdates();
+                foreach (KeyValuePair<string, IList<DocValuesFieldUpdates>> ent in mergingDVUpdates.EntrySet())
+                {
+                    string field = ent.GetKey();
+                    LongObjectHashMap<DocValuesFieldUpdates> mappedField = mappedDVUpdates[field];
+                    if (mappedField == null)
+                    {
+                        mappedField = new LongObjectHashMap();
+                        mappedDVUpdates.Put(field, mappedField);
+                    }
+
+                    foreach (DocValuesFieldUpdates updates in ent.GetValue())
+                    {
+                        if (bufferedUpdatesStream.StillRunning(updates.delGen))
+                        {
+                            continue;
+                        }
+
+                        DocValuesFieldUpdates mappedUpdates = mappedField[updates.delGen];
+                        if (mappedUpdates == null)
+                        {
+                            switch (updates.type)
+                            {
+                                case NUMERIC:
+                                    mappedUpdates = new NumericDocValuesFieldUpdates(updates.delGen, updates.field, merge.info.info.MaxDoc());
+                                    break;
+                                case BINARY:
+                                    mappedUpdates = new BinaryDocValuesFieldUpdates(updates.delGen, updates.field, merge.info.info.MaxDoc());
+                                    break;
+                                case NONE:
+                                case SORTED:
+                                case SORTED_SET:
+                                case SORTED_NUMERIC:
+                                default:
+                                    throw new InvalidOperationException();
+                                    break;
+                            }
+
+                            mappedField.Put(updates.delGen, mappedUpdates);
+                        }
+
+                        DocValuesFieldUpdates.Iterator it = updates.GetEnumerator();
+                        int doc;
+                        while ((doc = it.NextDoc()) != NO_MORE_DOCS)
+                        {
+                            int mappedDoc = segDocMap[doc];
+                            if (mappedDoc != -1)
+                            {
+                                if (it.HasValue())
+                                {
+                                    // not deleted
+                                    mappedUpdates.Add(mappedDoc, it);
+                                }
+                                else
+                                {
+                                    mappedUpdates.Reset(mappedDoc);
+                                }
+
+                                anyDVUpdates = true;
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (anyDVUpdates)
+            {
+                // Persist the merged DV updates onto the RAU for the merged segment:
+                foreach (LongObjectHashMap<DocValuesFieldUpdates> d in mappedDVUpdates.Values())
+                {
+                    foreach (ObjectCursor<DocValuesFieldUpdates> updates in d.Values())
+                    {
+                        updates.value.Finish();
+                        mergedDeletesAndUpdates.AddDVUpdate(updates.value);
+                    }
+                }
+            }
+
+            if (infoStream.IsEnabled("IW"))
+            {
+                string msg = mergedDeletesAndUpdates.GetDelCount() - numDeletesBefore + " new deletes";
+                if (anyDVUpdates)
+                {
+                    msg += " and " + mergedDeletesAndUpdates.GetNumDVUpdates() + " new field updates";
+                    msg += " (" + mergedDeletesAndUpdates.ramBytesUsed.Get() + ") bytes";
+                }
+
+                msg += " since merge started";
+                infoStream.Message("IW", msg);
+            }
+
+            merge.info.SetBufferedDeletesGen(minGen);
+            return mergedDeletesAndUpdates;
+        }
+    }
+
+    /// <summary>
+    /// This method carries over hard-deleted documents that are applied to the source segment during a
+    /// merge.
+    /// </summary>
+    private static void CarryOverHardDeletes(ReadersAndUpdates mergedReadersAndUpdates, int maxDoc, Bits prevHardLiveDocs, Bits currentHardLiveDocs, MergeState.DocMap segDocMap)
+    {
+        // what the segDocMap is build on.
+        Func<int, bool> carryOverDelete = ((docId) => segDocMap[docId] != -1 && currentHardLiveDocs[docId] == false);
+        if (prevHardLiveDocs != null)
+        {
+            // doc at a time:
+            if (currentHardLiveDocs != prevHardLiveDocs)
+            {
+                // must merge them:
+                for (int j = 0; j < maxDoc; j++)
+                {
+                    if (prevHardLiveDocs[j] == false)
+                    {
+                    }
+                    else if (carryOverDelete.Test(j))
+                    {
+                        // the document was deleted while we were merging:
+                        mergedReadersAndUpdates.Delete(segDocMap[j]);
+                    }
+                }
+            }
+        }
+        else if (currentHardLiveDocs != null)
+        {
+            // does:
+            for (int j = 0; j < maxDoc; j++)
+            {
+                if (carryOverDelete.Test(j))
+                {
+                    mergedReadersAndUpdates.Delete(segDocMap[j]);
+                }
+            }
+        }
+    }
+
+    private bool CommitMerge(MergePolicy.OneMerge merge, MergeState.DocMap[] docMaps)
+    {
+        lock (this)
+        {
+            merge.OnMergeComplete();
+            TestPoint("startCommitMerge");
+            if (tragedy.Get() != null)
+            {
+                throw new InvalidOperationException("this writer hit an unrecoverable error; cannot complete merge", tragedy.Get());
+            }
+
+            if (infoStream.IsEnabled("IW"))
+            {
+                infoStream.Message("IW", "commitMerge: " + SegString(merge.segments) + " index=" + SegString());
+            }
+
+            // abort this merge
+            if (merge.IsAborted())
+            {
+                if (infoStream.IsEnabled("IW"))
+                {
+                    infoStream.Message("IW", "commitMerge: skip: it was aborted");
+                }
+
+                // TestNRTThreads (LUCENE-5434):
+                readerPool.Drop(merge.info);
+                // Safe: these files must exist:
+                DeleteNewFiles(merge.info.Files());
+                return false;
+            }
+
+            ReadersAndUpdates mergedUpdates = merge.info.info.MaxDoc() == 0 ? null : CommitMergedDeletesAndUpdates(merge, docMaps);
+            bool allDeleted = merge.segments.Count == 0 || merge.info.info.MaxDoc() == 0 || (mergedUpdates != null && IsFullyDeleted(mergedUpdates));
+            if (infoStream.IsEnabled("IW"))
+            {
+                if (allDeleted)
+                {
+                    infoStream.Message("IW", "merged segment " + merge.info + " is 100% deleted; skipping insert");
+                }
+            }
+
+            bool dropSegment = allDeleted;
+            if (mergedUpdates != null)
+            {
+                bool success = false;
+                try
+                {
+                    if (dropSegment)
+                    {
+                        mergedUpdates.DropChanges();
+                    }
+
+                    // to the segmentInfos):
+                    Release(mergedUpdates, false);
+                    success = true;
+                }
+                finally
+                {
+                    if (!success)
+                    {
+                        mergedUpdates.DropChanges();
+                        readerPool.Drop(merge.info);
+                    }
+                }
+            }
+
+            // merge:
+            segmentInfos.ApplyMergeChanges(merge, dropSegment);
+            // merge:
+            int delDocCount;
+            if (dropSegment)
+            {
+                // the docs when we apply deletes if the segment is currently merged.
+                delDocCount = merge.totalMaxDoc;
+            }
+            else
+            {
+                delDocCount = merge.totalMaxDoc - merge.info.info.MaxDoc();
+            }
+
+            AdjustPendingNumDocs(-delDocCount);
+            if (dropSegment)
+            {
+                readerPool.Drop(merge.info);
+                // Safe: these files must exist
+                DeleteNewFiles(merge.info.Files());
+            }
+
+            using (IDisposable finalizer = this.Checkpoint())
+            {
+                // readers:
+                CloseMergeReaders(merge, false, dropSegment);
+            }
+
+            if (infoStream.IsEnabled("IW"))
+            {
+                infoStream.Message("IW", "after commitMerge: " + SegString());
+            }
+
+            if (merge.maxNumSegments != UNBOUNDED_MAX_MERGE_SEGMENTS && !dropSegment)
+            {
+                // cascade the forceMerge:
+                if (!segmentsToMerge.ContainsKey(merge.info))
+                {
+                    segmentsToMerge.Put(merge.info, Boolean.FALSE);
+                }
+            }
+
+            return true;
+        }
+    }
+
+    private void HandleMergeException(Exception t, MergePolicy.OneMerge merge)
+    {
+        if (infoStream.IsEnabled("IW"))
+        {
+            infoStream.Message("IW", "handleMergeException: merge=" + SegString(merge.segments) + " exc=" + t);
+        }
+
+        // cause exception:
+        merge.SetException(t);
+        AddMergeException(merge);
+        if (t is MergePolicy.MergeAbortedException)
+        {
+            // executed.
+            if (merge.isExternal)
+            {
+                // simplify this a lot
+                throw (MergePolicy.MergeAbortedException)(t);
+            }
+        }
+        else
+        {
+            throw IOUtils.RethrowAlways(t);
+        }
+    }
+
+    /// <summary>
+    /// Merges the indicated segments, replacing them in the stack with a single segment.
+    /// </summary>
+    /// <remarks>@lucene.experimental</remarks>
+    protected virtual void Merge(MergePolicy.OneMerge merge)
+    {
+        bool success = false;
+        long t0 = System.CurrentTimeMillis();
+        MergePolicy mergePolicy = config.GetMergePolicy();
+        try
+        {
+            try
+            {
+                try
+                {
+                    MergeInit(merge);
+                    if (infoStream.IsEnabled("IW"))
+                    {
+                        infoStream.Message("IW", "now merge\n  merge=" + SegString(merge.segments) + "\n  index=" + SegString());
+                    }
+
+                    MergeMiddle(merge, mergePolicy);
+                    MergeSuccess(merge);
+                    success = true;
+                }
+                catch (Exception t)
+                {
+                    HandleMergeException(t, merge);
+                }
+            }
+            finally
+            {
+                lock (this)
+                {
+                    // an exc:
+                    if (success == false)
+                    {
+                        CloseMergeReaders(merge, true, false);
+                    }
+
+                    MergeFinish(merge);
+                    if (success == false)
+                    {
+                        if (infoStream.IsEnabled("IW"))
+                        {
+                            infoStream.Message("IW", "hit exception during merge");
+                        }
+                    }
+                    else if (!merge.IsAborted() && (merge.maxNumSegments != UNBOUNDED_MAX_MERGE_SEGMENTS || (!closed && !closing)))
+                    {
+                        // merge policy & update pending merges.
+                        UpdatePendingMerges(mergePolicy, MergeTrigger.MERGE_FINISHED, merge.maxNumSegments);
+                    }
+                }
+            }
+        }
+        catch (Exception t)
+        {
+            // waiting for our merge thread to be removed from runningMerges:
+            TragicEvent(t, "merge");
+            throw t;
+        }
+
+        if (merge.info != null && merge.IsAborted() == false)
+        {
+            if (infoStream.IsEnabled("IW"))
+            {
+                infoStream.Message("IW", "merge time " + (System.CurrentTimeMillis() - t0) + " ms for " + merge.info.info.MaxDoc() + " docs");
+            }
+        }
+    }
+
+    /// <summary>
+    /// Hook that's called when the specified merge is complete.
+    /// </summary>
+    protected virtual void MergeSuccess(MergePolicy.OneMerge merge)
+    {
+    }
+
+    private void AbortOneMerge(MergePolicy.OneMerge merge)
+    {
+        merge.SetAborted();
+        CloseMergeReaders(merge, true, false);
+    }
+
+    /// <summary>
+    /// Checks whether this merge involves any segments already participating in a merge. If not, this
+    /// merge is "registered", meaning we record that its segments are now participating in a merge,
+    /// and true is returned. Else (the merge conflicts) false is returned.
+    /// </summary>
+    private bool RegisterMerge(MergePolicy.OneMerge merge)
+    {
+        lock (this)
+        {
+            if (merge.registerDone)
+            {
+                return true;
+            }
+
+            if (merges.AreEnabled() == false)
+            {
+                AbortOneMerge(merge);
+                throw new MergePolicy.MergeAbortedException("merge is aborted: " + SegString(merge.segments));
+            }
+
+            bool isExternal = false;
+            foreach (SegmentCommitInfo info in merge.segments)
+            {
+                if (mergingSegments.Contains(info))
+                {
+                    if (infoStream.IsEnabled("IW"))
+                    {
+                        infoStream.Message("IW", "reject merge " + SegString(merge.segments) + ": segment " + SegString(info) + " is already marked for merge");
+                    }
+
+                    return false;
+                }
+
+                if (!segmentInfos.Contains(info))
+                {
+                    if (infoStream.IsEnabled("IW"))
+                    {
+                        infoStream.Message("IW", "reject merge " + SegString(merge.segments) + ": segment " + SegString(info) + " does not exist in live infos");
+                    }
+
+                    return false;
+                }
+
+                if (info.info.dir != directoryOrig)
+                {
+                    isExternal = true;
+                }
+
+                if (segmentsToMerge.ContainsKey(info))
+                {
+                    merge.maxNumSegments = mergeMaxNumSegments;
+                }
+            }
+
+            EnsureValidMerge(merge);
+            pendingMerges.Add(merge);
+            if (infoStream.IsEnabled("IW"))
+            {
+                infoStream.Message("IW", "add merge to pendingMerges: " + SegString(merge.segments) + " [total " + pendingMerges.Count() + " pending]");
+            }
+
+            merge.mergeGen = mergeGen;
+            merge.isExternal = isExternal;
+            // threads, start
+            if (infoStream.IsEnabled("IW"))
+            {
+                StringBuilder builder = new StringBuilder("registerMerge merging= [");
+                foreach (SegmentCommitInfo info in mergingSegments)
+                {
+                    builder.Append(info.info.name).Append(", ");
+                }
+
+                builder.Append("]");
+                // since merge updates the segments FieldInfos
+                if (infoStream.IsEnabled("IW"))
+                {
+                    infoStream.Message("IW", builder.ToString());
+                }
+            }
+
+            foreach (SegmentCommitInfo info in merge.segments)
+            {
+                if (infoStream.IsEnabled("IW"))
+                {
+                    infoStream.Message("IW", "registerMerge info=" + SegString(info));
+                }
+
+                mergingSegments.Add(info);
+            }
+
+            foreach (SegmentCommitInfo info in merge.segments)
+            {
+                if (info.info.MaxDoc() > 0)
+                {
+                    int delCount = NumDeletedDocs(info);
+                    double delRatio = ((double)(delCount)) / info.info.MaxDoc();
+                    merge.estimatedMergeBytes += (long)((info.SizeInBytes() * (1 - delRatio)));
+                    merge.totalMergeBytes += info.SizeInBytes();
+                }
+            }
+
+            // Merge is now registered
+            merge.registerDone = true;
+            return true;
+        }
+    }
+
+    /// <summary>
+    /// Does initial setup for a merge, which is fast but holds the synchronized lock on IndexWriter
+    /// instance.
+    /// </summary>
+    internal void MergeInit(MergePolicy.OneMerge merge)
+    {
+        // Make sure any deletes that must be resolved before we commit the merge are complete:
+        bufferedUpdatesStream.WaitApplyForMerge(merge.segments, this);
+        bool success = false;
+        try
+        {
+            _mergeInit(merge);
+            success = true;
+        }
+        finally
+        {
+            if (!success)
+            {
+                if (infoStream.IsEnabled("IW"))
+                {
+                    infoStream.Message("IW", "hit exception in mergeInit");
+                }
+
+                MergeFinish(merge);
+            }
+        }
+    }
+
+    private void _mergeInit(MergePolicy.OneMerge merge)
+    {
+        lock (this)
+        {
+            TestPoint("startMergeInit");
+            if (tragedy.Get() != null)
+            {
+                throw new InvalidOperationException("this writer hit an unrecoverable error; cannot merge", tragedy.Get());
+            }
+
+            if (merge.info != null)
+            {
+                // mergeInit already done
+                return;
+            }
+
+            merge.MergeInit();
+            if (merge.IsAborted())
+            {
+                return;
+            }
+
+            if (infoStream.IsEnabled("IW"))
+            {
+                infoStream.Message("IW", "now apply deletes for " + merge.segments.Count + " merging segments");
+            }
+
+            // in memory:
+            if (readerPool.WriteDocValuesUpdatesForMerge(merge.segments))
+            {
+                Checkpoint();
+            }
+
+            bool hasBlocks = false;
+            foreach (SegmentCommitInfo info in merge.segments)
+            {
+                if (info.info.GetHasBlocks())
+                {
+                    hasBlocks = true;
+                    break;
+                }
+            }
+
+            // names.
+            string mergeSegmentName = NewSegmentName();
+            // We set the min version to null for now, it will be set later by SegmentMerger
+            Org.Apache.Lucene.Index.SegmentInfo si = new Org.Apache.Lucene.Index.SegmentInfo(directoryOrig, Version.LATEST, null, mergeSegmentName, -1, false, hasBlocks, config.GetCodec(), Collections.EmptyMap(), StringHelper.RandomId(), Collections.EmptyMap(), config.GetIndexSort());
+            Dictionary<string, string> details = new Dictionary();
+            details.Put("mergeMaxNumSegments", "" + merge.maxNumSegments);
+            details.Put("mergeFactor", Convert.ToString(merge.segments.Count));
+            SetDiagnostics(si, SOURCE_MERGE, details);
+            merge.SetMergeInfo(new SegmentCommitInfo(si, 0, 0, -1, -1, -1, StringHelper.RandomId()));
+            if (infoStream.IsEnabled("IW"))
+            {
+                infoStream.Message("IW", "merge seg=" + merge.info.info.name + " " + SegString(merge.segments));
+            }
+        }
+    }
+
+    internal static void SetDiagnostics(Org.Apache.Lucene.Index.SegmentInfo info, string source)
+    {
+        SetDiagnostics(info, source, null);
+    }
+
+    private static void SetDiagnostics(Org.Apache.Lucene.Index.SegmentInfo info, string source, Dictionary<string, string> details)
+    {
+        Dictionary<string, string> diagnostics = new Dictionary();
+        diagnostics.Put("source", source);
+        diagnostics.Put("lucene.version", Version.LATEST.ToString());
+        diagnostics.Put("os", Constants.OS_NAME);
+        diagnostics.Put("os.arch", Constants.OS_ARCH);
+        diagnostics.Put("os.version", Constants.OS_VERSION);
+        diagnostics.Put("java.runtime.version", Runtime.Version().ToString());
+        diagnostics.Put("java.vendor", Constants.JAVA_VENDOR);
+        diagnostics.Put("timestamp", Convert.ToString(Instant.Now().ToEpochMilli()));
+        if (details != null)
+        {
+            diagnostics.PutAll(details);
+        }
+
+        info.SetDiagnostics(diagnostics);
+    }
+
+    /// <summary>
+    /// Does finishing for a merge, which is fast but holds the synchronized lock on IndexWriter
+    /// instance.
+    /// </summary>
+    private void MergeFinish(MergePolicy.OneMerge merge)
+    {
+        lock (this)
+        {
+            // on merges to finish.
+            NotifyAll();
+            // exception inside mergeInit
+            if (merge.registerDone)
+            {
+                IList<SegmentCommitInfo> sourceSegments = merge.segments;
+                foreach (SegmentCommitInfo info in sourceSegments)
+                {
+                    mergingSegments.Remove(info);
+                }
+
+                merge.registerDone = false;
+            }
+
+            runningMerges.Remove(merge);
+        }
+    }
+
+    private void CloseMergeReaders(MergePolicy.OneMerge merge, bool suppressExceptions, bool droppedSegment)
+    {
+        lock (this)
+        {
+            if (merge.HasFinished() == false)
+            {
+                bool drop = suppressExceptions == false;
+                // first call mergeFinished before we potentially drop the reader and the last reference.
+                merge.Dispose(suppressExceptions == false, droppedSegment, ((mr) =>
+                {
+                    if (merge.usesPooledReaders)
+                    {
+                        SegmentReader sr = mr.reader;
+                        ReadersAndUpdates rld = GetPooledInstance(sr.GetOriginalSegmentInfo(), false);
+                        if (drop)
+                        {
+                            rld.DropChanges();
+                        }
+                        else
+                        {
+                            rld.DropMergingUpdates();
+                        }
+
+                        rld.Release(sr);
+                        Release(rld);
+                        if (drop)
+                        {
+                            readerPool.Drop(rld.info);
+                        }
+                    }
+
+                    deleter.DecRef(mr.reader.GetSegmentInfo().Files());
+                }));
+            }
+            else
+            {
+            }
+        }
+    }
+
+    private void CountSoftDeletes(CodecReader reader, Bits wrappedLiveDocs, Bits hardLiveDocs, Counter softDeleteCounter, Counter hardDeleteCounter)
+    {
+        int hardDeleteCount = 0;
+        int softDeletesCount = 0;
+        DocIdSetIterator softDeletedDocs = FieldExistsQuery.GetDocValuesDocIdSetIterator(config.GetSoftDeletesField(), reader);
+        if (softDeletedDocs != null)
+        {
+            int docId;
+            while ((docId = softDeletedDocs.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
+            {
+                if (wrappedLiveDocs == null || wrappedLiveDocs[docId])
+                {
+                    if (hardLiveDocs == null || hardLiveDocs[docId])
+                    {
+                        softDeletesCount++;
+                    }
+                    else
+                    {
+                        hardDeleteCount++;
+                    }
+                }
+            }
+        }
+
+        softDeleteCounter.AddAndGet(softDeletesCount);
+        hardDeleteCounter.AddAndGet(hardDeleteCount);
+    }
+
+    private bool AssertSoftDeletesCount(CodecReader reader, int expectedCount)
+    {
+        Counter count = Counter.NewCounter(false);
+        Counter hardDeletes = Counter.NewCounter(false);
+        CountSoftDeletes(reader, reader.GetLiveDocs(), null, count, hardDeletes);
+        return true;
+    }
+
+    /// <summary>
+    /// Does the actual (time-consuming) work of the merge, but without holding synchronized lock on
+    /// IndexWriter instance
+    /// </summary>
+    private int MergeMiddle(MergePolicy.OneMerge merge, MergePolicy mergePolicy)
+    {
+        TestPoint("mergeMiddleStart");
+        merge.CheckAborted();
+        Org.Apache.Lucene.Store.Directory mergeDirectory = mergeScheduler.WrapForMerge(merge, directory);
+        Org.Apache.Lucene.Store.IOContext context = new Org.Apache.Lucene.Store.IOContext(merge.GetStoreMergeInfo());
+        TrackingDirectoryWrapper dirWrapper = new TrackingDirectoryWrapper(mergeDirectory);
+        if (infoStream.IsEnabled("IW"))
+        {
+            infoStream.Message("IW", "merging " + SegString(merge.segments));
+        }
+
+        // closed:
+        bool success = false;
+        try
+        {
+            merge.InitMergeReaders(((sci) =>
+            {
+                ReadersAndUpdates rld = GetPooledInstance(sci, true);
+                rld.SetIsMerging();
+                lock (this)
+                {
+                    return rld.GetReaderForMerge(context, ((mr) => deleter.IncRef(mr.reader.GetSegmentInfo().Files())));
+                }
+            }));
+            // Let the merge wrap readers
+            IList<CodecReader> mergeReaders = new List();
+            Counter softDeleteCount = Counter.NewCounter(false);
+            foreach (MergePolicy.MergeReader mergeReader in merge.GetMergeReader())
+            {
+                SegmentReader reader = mergeReader.reader;
+                CodecReader wrappedReader = merge.WrapForMerge(reader);
+                ValidateMergeReader(wrappedReader);
+                if (softDeletesEnabled)
+                {
+                    if (reader != wrappedReader)
+                    {
+                        // soft-deletes
+                        Bits hardLiveDocs = mergeReader.hardLiveDocs;
+                        // we only need to do this accounting if we have mixed deletes
+                        if (hardLiveDocs != null)
+                        {
+                            Bits wrappedLiveDocs = wrappedReader.GetLiveDocs();
+                            Counter hardDeleteCounter = Counter.NewCounter(false);
+                            CountSoftDeletes(wrappedReader, wrappedLiveDocs, hardLiveDocs, softDeleteCount, hardDeleteCounter);
+                            int hardDeleteCount = Math.ToIntExact(hardDeleteCounter.Get());
+                            // Wrap the wrapped reader again if we have excluded some hard-deleted docs
+                            if (hardDeleteCount > 0)
+                            {
+                                Bits liveDocs = wrappedLiveDocs == null ? hardLiveDocs : new AnonymousBits(hardLiveDocs, wrappedLiveDocs);
+                                wrappedReader = FilterCodecReader.WrapLiveDocs(wrappedReader, liveDocs, wrappedReader.NumDocs() - hardDeleteCount);
+                            }
+                        }
+                        else
+                        {
+                            int carryOverSoftDeletes = reader.GetSegmentInfo().GetSoftDelCount() - wrappedReader.NumDeletedDocs();
+                            softDeleteCount.AddAndGet(carryOverSoftDeletes);
+                        }
+                    }
+                }
+
+                mergeReaders.Add(wrappedReader);
+            }
+
+            MergeState.DocMap[] reorderDocMaps = null;
+            // Don't reorder if an explicit sort is configured.
+            bool hasIndexSort = config.GetIndexSort() != null;
+            // Don't reorder if blocks can't be identified using the parent field.
+            bool hasBlocksButNoParentField = mergeReaders.Stream().Map(LeafReader.GetMetaData()).AnyMatch(LeafMetaData.HasBlocks()) && mergeReaders.Stream().Map(CodecReader.GetFieldInfos()).Map(FieldInfos.GetParentField()).AnyMatch(Objects.IsNull());
+            if (hasIndexSort == false && hasBlocksButNoParentField == false)
+            {
+                // Create a merged view of the input segments. This effectively does the merge.
+                CodecReader mergedView = SlowCompositeCodecReaderWrapper.Wrap(mergeReaders);
+                Org.Apache.Lucene.Index.Sorter.DocMap docMap = merge.Reorder(mergedView, directory);
+                if (docMap != null)
+                {
+                    reorderDocMaps = new MergeState.DocMap[mergeReaders.Count];
+                    int docBase = 0;
+                    int i = 0;
+                    foreach (CodecReader reader in mergeReaders)
+                    {
+                        int currentDocBase = docBase;
+                        reorderDocMaps[i] = ((docID) =>
+                        {
+                            Objects.CheckIndex(docID, reader.MaxDoc());
+                            return docMap.OldToNew(currentDocBase + docID);
+                        });
+                        i++;
+                        docBase += reader.MaxDoc();
+                    }
+
+                    // only do this if a non-null DocMap is returned.
+                    mergeReaders = Collections.SingletonList(SortingCodecReader.Wrap(mergedView, docMap, null));
+                }
+            }
+
+            SegmentMerger merger = new SegmentMerger(mergeReaders, merge.info.info, infoStream, dirWrapper, globalFieldNumberMap, context, mergeScheduler.GetIntraMergeExecutor(merge));
+            merge.info.SetSoftDelCount(Math.ToIntExact(softDeleteCount.Get()));
+            merge.CheckAborted();
+            MergeState mergeState = merger.mergeState;
+            MergeState.DocMap[] docMaps;
+            if (reorderDocMaps == null)
+            {
+                docMaps = mergeState.docMaps;
+            }
+            else
+            {
+                MergeState.DocMap compactionDocMap = mergeState.docMaps[0];
+                docMaps = new MergeState.DocMap[reorderDocMaps.Length];
+                for (int i = 0; i < docMaps.Length; ++i)
+                {
+                    MergeState.DocMap reorderDocMap = reorderDocMaps[i];
+                    docMaps[i] = ((docID) => compactionDocMap[reorderDocMap[docID]]);
+                }
+            }
+
+            merge.mergeStartNS = System.NanoTime();
+            // This is where all the work happens:
+            if (merger.ShouldMerge())
+            {
+                merger.Merge();
+            }
+
+            merge.info.info.SetFiles(new HashSet(dirWrapper.GetCreatedFiles()));
+            Codec codec = config.GetCodec();
+            if (infoStream.IsEnabled("IW"))
+            {
+                if (merger.ShouldMerge())
+                {
+                    string pauseInfo = merge.GetMergeProgress().GetPauseTimes().EntrySet().Stream().Filter(((e) => e.GetValue() > 0)).Map(((e) => String.Format(Locale.ROOT, "%.1f sec %s", e.GetValue() / (double)(TimeUnit.SECONDS.ToNanos(1)), e.GetKey().Name().ToLowerCase(Locale.ROOT)))).Collect(Collectors.Joining(", "));
+                    if (!pauseInfo.IsEmpty())
+                    {
+                        pauseInfo = " (" + pauseInfo + ")";
+                    }
+
+                    long t1 = System.NanoTime();
+                    double sec = (t1 - merge.mergeStartNS) / (double)(TimeUnit.SECONDS.ToNanos(1));
+                    double segmentMB = (merge.info.SizeInBytes() / 1024 / 1024);
+                    infoStream.Message("IW", ("merge codec=" + codec) + (" maxDoc=" + merge.info.info.MaxDoc()) + ("; merged segment has " + (mergeState.mergeFieldInfos.HasVectors() ? "vectors" : "no vectors")) + ("; " + (mergeState.mergeFieldInfos.HasNorms() ? "norms" : "no norms")) + ("; " + (mergeState.mergeFieldInfos.HasDocValues() ? "docValues" : "no docValues")) + ("; " + (mergeState.mergeFieldInfos.HasProx() ? "prox" : "no prox")) + ("; " + (mergeState.mergeFieldInfos.HasFreq() ? "freqs" : "no freqs")) + ("; " + (mergeState.mergeFieldInfos.HasPointValues() ? "points" : "no points")) + ("; " + String.Format(Locale.ROOT, "%.1f sec%s to merge segment [%.2f MB, %.2f MB/sec]", sec, pauseInfo, segmentMB, segmentMB / sec)));
+                }
+                else
+                {
+                    infoStream.Message("IW", "skip merging fully deleted segments");
+                }
+            }
+
+            if (merger.ShouldMerge() == false)
+            {
+                success = CommitMerge(merge, docMaps);
+                return 0;
+            }
+
+            // this segment:
+            bool useCompoundFile;
+            lock (this)
+            {
+                // Guard segmentInfos
+                useCompoundFile = mergePolicy.UseCompoundFile(segmentInfos, merge.info, this);
+            }
+
+            if (useCompoundFile)
+            {
+                success = false;
+                Collection<string> filesToRemove = merge.info.Files();
+                // subject to merge throttling.
+                TrackingDirectoryWrapper trackingCFSDir = new TrackingDirectoryWrapper(directory);
+                try
+                {
+                    CreateCompoundFile(infoStream, trackingCFSDir, merge.info.info, context, this.DeleteNewFiles());
+                    success = true;
+                }
+                catch (Exception t)
+                {
+                    lock (this)
+                    {
+                        if (merge.IsAborted())
+                        {
+                            // merged files:
+                            if (infoStream.IsEnabled("IW"))
+                            {
+                                infoStream.Message("IW", "hit merge abort exception creating compound file during merge");
+                            }
+
+                            return 0;
+                        }
+                        else
+                        {
+                            HandleMergeException(t, merge);
+                        }
+                    }
+                }
+                finally
+                {
+                    if (success == false)
+                    {
+                        if (infoStream.IsEnabled("IW"))
+                        {
+                            infoStream.Message("IW", "hit exception creating compound file during merge");
+                        }
+
+                        // Safe: these files must exist
+                        DeleteNewFiles(merge.info.Files());
+                    }
+                }
+
+                // per-segment readers in the finally clause below:
+                success = false;
+                lock (this)
+                {
+                    // registered with IFD
+                    DeleteNewFiles(filesToRemove);
+                    if (merge.IsAborted())
+                    {
+                        if (infoStream.IsEnabled("IW"))
+                        {
+                            infoStream.Message("IW", "abort merge after building CFS");
+                        }
+
+                        // Safe: these files must exist
+                        DeleteNewFiles(merge.info.Files());
+                        return 0;
+                    }
+                }
+
+                merge.info.info.SetUseCompoundFile(true);
+            }
+            else
+            {
+                // clause below:
+                success = false;
+            }
+
+            merge.SetMergeInfo(merge.info);
+            // above:
+            bool success2 = false;
+            try
+            {
+                codec.SegmentInfoFormat().Write(directory, merge.info.info, context);
+                success2 = true;
+            }
+            finally
+            {
+                if (!success2)
+                {
+                    // Safe: these files must exist
+                    DeleteNewFiles(merge.info.Files());
+                }
+            }
+
+            if (infoStream.IsEnabled("IW"))
+            {
+                infoStream.Message("IW", String.Format(Locale.ROOT, "merged segment size=%.3f MB vs estimate=%.3f MB", merge.info.SizeInBytes() / 1024 / 1024, merge.estimatedMergeBytes / 1024 / 1024));
+            }
+
+            Org.Apache.Lucene.Index.IndexWriter.IndexReaderWarmer mergedSegmentWarmer = config.GetMergedSegmentWarmer();
+            if (readerPool.IsReaderPoolingEnabled() && mergedSegmentWarmer != null)
+            {
+                ReadersAndUpdates rld = GetPooledInstance(merge.info, true);
+                SegmentReader sr = rld.GetReader(IOContext.DEFAULT);
+                try
+                {
+                    mergedSegmentWarmer.Warm(sr);
+                }
+                finally
+                {
+                    lock (this)
+                    {
+                        rld.Release(sr);
+                        Release(rld);
+                    }
+                }
+            }
+
+            if (!CommitMerge(merge, docMaps))
+            {
+                // aborted
+                return 0;
+            }
+
+            success = true;
+        }
+        finally
+        {
+            // an exc:
+            if (success == false)
+            {
+                CloseMergeReaders(merge, true, false);
+            }
+        }
+
+        return merge.info.info.MaxDoc();
+    }
+
+    private sealed class AnonymousBits : Bits
+    {
+        public bool Get(int index)
+        {
+            return hardLiveDocs[index] && wrappedLiveDocs[index];
+        }
+
+        public int Length()
+        {
+            return hardLiveDocs.Length();
+        }
+
+        private readonly // soft-deletes
+        Bits hardLiveDocs;
+        private readonly Bits wrappedLiveDocs;
+        public AnonymousBits(// soft-deletes
+        Bits hardLiveDocs, Bits wrappedLiveDocs)
+        {
+            this.hardLiveDocs = hardLiveDocs;
+            this.wrappedLiveDocs = wrappedLiveDocs;
+        }
+    }
+
+    private void AddMergeException(MergePolicy.OneMerge merge)
+    {
+        lock (this)
+        {
+            if (!mergeExceptions.Contains(merge) && mergeGen == merge.mergeGen)
+            {
+                mergeExceptions.Add(merge);
+            }
+        }
+    }
+
+    // For test purposes.
+    internal int GetBufferedDeleteTermsSize()
+    {
+        return docWriter.GetBufferedDeleteTermsSize();
+    }
+
+    // utility routines for tests
+    internal virtual SegmentCommitInfo NewestSegment()
+    {
+        lock (this)
+        {
+            return segmentInfos.Count()() > 0 ? segmentInfos.Info(segmentInfos.Count()() - 1) : null;
+        }
+    }
+
+    /// <summary>
+    /// Returns a string description of all segments, for debugging.
+    /// </summary>
+    /// <remarks>@lucene.internal</remarks>
+    internal virtual string SegString()
+    {
+        lock (this)
+        {
+            return SegString(segmentInfos);
+        }
+    }
+
+    internal virtual string SegString(IEnumerable<SegmentCommitInfo> infos)
+    {
+        lock (this)
+        {
+            return StreamSupport.Stream(infos.Spliterator(), false).Map(this.SegString()).Collect(Collectors.Joining(" "));
+        }
+    }
+
+    /// <summary>
+    /// Returns a string description of the specified segment, for debugging.
+    /// </summary>
+    /// <remarks>@lucene.internal</remarks>
+    private string SegString(SegmentCommitInfo info)
+    {
+        lock (this)
+        {
+            return info.ToString(NumDeletedDocs(info) - info.GetDelCount(softDeletesEnabled));
+        }
+    }
+
+    private void DoWait()
+    {
+        lock (this)
+        {
+            // conditions are satisfied:
+            try
+            {
+                Wait(1000);
+            }
+            catch (InterruptedException ie)
+            {
+                throw new ThreadInterruptedException(ie);
+            }
+        }
+    }
+
+    // called only from assert
+    private bool FilesExist(SegmentInfos toSync)
+    {
+        Collection<string> files = toSync.Files(false);
+        foreach (string fileName in files)
+        {
+        }
+
+        return true;
+    }
+
+    // For infoStream output
+    internal virtual SegmentInfos ToLiveInfos(SegmentInfos sis)
+    {
+        lock (this)
+        {
+            SegmentInfos newSIS = new SegmentInfos(sis.GetIndexCreatedVersionMajor());
+            Dictionary<SegmentCommitInfo, SegmentCommitInfo> liveSIS = new Dictionary();
+            foreach (SegmentCommitInfo info in segmentInfos)
+            {
+                liveSIS.Put(info, info);
+            }
+
+            foreach (SegmentCommitInfo info in sis)
+            {
+                SegmentCommitInfo liveInfo = liveSIS[info];
+                if (liveInfo != null)
+                {
+                    info = liveInfo;
+                }
+
+                newSIS.Add(info);
+            }
+
+            return newSIS;
+        }
+    }
+
+    /// <summary>
+    /// Walk through all files referenced by the current segmentInfos and ask the Directory to sync
+    /// each file, if it wasn't already. If that succeeds, then we prepare a new segments_N file but do
+    /// not fully commit it.
+    /// </summary>
+    private void StartCommit(SegmentInfos toSync)
+    {
+        TestPoint("startStartCommit");
+        if (tragedy.Get() != null)
+        {
+            throw new InvalidOperationException("this writer hit an unrecoverable error; cannot commit", tragedy.Get());
+        }
+
+        try
+        {
+            if (infoStream.IsEnabled("IW"))
+            {
+                infoStream.Message("IW", "startCommit(): start");
+            }
+
+            lock (this)
+            {
+                if (lastCommitChangeCount > changeCount.Get())
+                {
+                    throw new InvalidOperationException("lastCommitChangeCount=" + lastCommitChangeCount + ",changeCount=" + changeCount);
+                }
+
+                if (pendingCommitChangeCount == lastCommitChangeCount)
+                {
+                    if (infoStream.IsEnabled("IW"))
+                    {
+                        infoStream.Message("IW", "  skip startCommit(): no changes pending");
+                    }
+
+                    try
+                    {
+                        deleter.DecRef(filesToCommit);
+                    }
+                    finally
+                    {
+                        filesToCommit = null;
+                    }
+
+                    return;
+                }
+
+                if (infoStream.IsEnabled("IW"))
+                {
+                    infoStream.Message("IW", "startCommit index=" + SegString(ToLiveInfos(toSync)) + " changeCount=" + changeCount);
+                }
+            }
+
+            TestPoint("midStartCommit");
+            bool pendingCommitSet = false;
+            try
+            {
+                TestPoint("midStartCommit2");
+                lock (this)
+                {
+                    // an exception)
+                    toSync.PrepareCommit(directory);
+                    if (infoStream.IsEnabled("IW"))
+                    {
+                        infoStream.Message("IW", "startCommit: wrote pending segments file \"" + IndexFileNames.FileNameFromGeneration(IndexFileNames.PENDING_SEGMENTS, "", toSync.GetGeneration()) + "\"");
+                    }
+
+                    pendingCommitSet = true;
+                    pendingCommit = toSync;
+                }
+
+                // or more.  We do it without syncing on this:
+                bool success = false;
+                Collection<string> filesToSync;
+                try
+                {
+                    filesToSync = toSync.Files(false);
+                    directory.Sync(filesToSync);
+                    success = true;
+                }
+                finally
+                {
+                    if (!success)
+                    {
+                        pendingCommitSet = false;
+                        pendingCommit = null;
+                        toSync.RollbackCommit(directory);
+                    }
+                }
+
+                if (infoStream.IsEnabled("IW"))
+                {
+                    infoStream.Message("IW", "done all syncs: " + filesToSync);
+                }
+
+                TestPoint("midStartCommitSuccess");
+            }
+            catch (Exception t)
+            {
+                lock (this)
+                {
+                    if (!pendingCommitSet)
+                    {
+                        if (infoStream.IsEnabled("IW"))
+                        {
+                            infoStream.Message("IW", "hit exception committing segments file");
+                        }
+
+                        try
+                        {
+                            // Hit exception
+                            deleter.DecRef(filesToCommit);
+                        }
+                        catch (Exception t1)
+                        {
+                            t.AddSuppressed(t1);
+                        }
+                        finally
+                        {
+                            filesToCommit = null;
+                        }
+                    }
+                }
+
+                throw t;
+            }
+            finally
+            {
+                lock (this)
+                {
+                    // double-write a segments_N file.
+                    segmentInfos.UpdateGeneration(toSync);
+                }
+            }
+        }
+        catch (Exception tragedy)
+        {
+            TragicEvent(tragedy, "startCommit");
+            throw tragedy;
+        }
+
+        TestPoint("finishStartCommit");
+    }
+
+    /// <summary>
+    /// If {@link DirectoryReader#open(IndexWriter)} has been called (ie, this writer is in near
+    /// real-time mode), then after a merge completes, this class can be invoked to warm the reader on
+    /// the newly merged segment, before the merge commits. This is not required for near real-time
+    /// search, but will reduce search latency on opening a new near real-time reader after a merge
+    /// completes.
+    /// </summary>
+    /// <remarks>
+    /// @lucene.experimental
+    ///     <p><b>NOTE</b>: {@link #warm(LeafReader)} is called before any deletes have been carried
+    ///     over to the merged segment.
+    /// </remarks>
+    public interface IndexReaderWarmer
+    {
+        /// <summary>
+        /// Invoked on the {@link LeafReader} for the newly merged segment, before that segment is made
+        /// visible to near-real-time readers.
+        /// </summary>
+        void Warm(LeafReader reader);
+    }
+
+    /// <summary>
+    /// This method should be called on a tragic event ie. if a downstream class of the writer hits an
+    /// unrecoverable exception. This method does not rethrow the tragic event exception.
+    /// 
+    /// <p>Note: This method will not close the writer but can be called from any location without
+    /// respecting any lock order
+    /// </summary>
+    /// <remarks>@lucene.internal</remarks>
+    public virtual void OnTragicEvent(Exception tragedy, string location)
+    {
+        if (infoStream.IsEnabled("IW"))
+        {
+            infoStream.Message("IW", "hit tragic " + tragedy.GetType().GetSimpleName() + " inside " + location);
+        }
+
+        // only set it once
+        this.tragedy.CompareAndSet(null, tragedy);
+    }
+
+    /// <summary>
+    /// This method set the tragic exception unless it's already set and closes the writer if
+    /// necessary. Note this method will not rethrow the throwable passed to it.
+    /// </summary>
+    private void TragicEvent(Exception tragedy, string location)
+    {
+        try
+        {
+            OnTragicEvent(tragedy, location);
+        }
+        finally
+        {
+            MaybeCloseOnTragicEvent();
+        }
+    }
+
+    private void MaybeCloseOnTragicEvent()
+    {
+        // if we are already closed (e.g. called by rollback), this will be a no-op.
+        if (this.tragedy.Get() != null && ShouldClose(false))
+        {
+            RollbackInternal();
+        }
+    }
+
+    /// <summary>
+    /// If this {@code IndexWriter} was closed as a side-effect of a tragic exception, e.g. disk full
+    /// while flushing a new segment, this returns the root cause exception. Otherwise (no tragic
+    /// exception has occurred) it returns null.
+    /// </summary>
+    public virtual Exception GetTragicException()
+    {
+        return tragedy.Get();
+    }
+
+    /// <summary>
+    /// Returns {@code true} if this {@code IndexWriter} is still open.
+    /// </summary>
+    public virtual bool IsOpen()
+    {
+        return closing == false && closed == false;
+    }
+
+    //   DocumentsWriterPerThread addDocuments start
+    private void TestPoint(string message)
+    {
+        if (enableTestPoints)
+        {
+            infoStream.Message("TP", message);
+        }
+    }
+
+    internal virtual bool NrtIsCurrent(SegmentInfos infos)
+    {
+        lock (this)
+        {
+            EnsureOpen();
+            bool isCurrent = infos.GetVersion() == segmentInfos.GetVersion() && docWriter.AnyChanges() == false && bufferedUpdatesStream.Any() == false && readerPool.AnyDocValuesChanges() == false;
+            if (infoStream.IsEnabled("IW"))
+            {
+                if (isCurrent == false)
+                {
+                    infoStream.Message("IW", "nrtIsCurrent: infoVersion matches: " + (infos.GetVersion() == segmentInfos.GetVersion()) + "; DW changes: " + docWriter.AnyChanges() + "; BD changes: " + bufferedUpdatesStream.Any());
+                }
+            }
+
+            return isCurrent;
+        }
+    }
+
+    internal virtual bool IsClosed()
+    {
+        lock (this)
+        {
+            return closed;
+        }
+    }
+
+    internal virtual bool IsDeleterClosed()
+    {
+        return deleter.IsClosed();
+    }
+
+    /// <summary>
+    /// Expert: remove any index files that are no longer used.
+    /// 
+    /// <p>IndexWriter normally deletes unused files itself, during indexing. However, on Windows,
+    /// which disallows deletion of open files, if there is a reader open on the index then those files
+    /// cannot be deleted. This is fine, because IndexWriter will periodically retry the deletion.
+    /// 
+    /// <p>However, IndexWriter doesn't try that often: only on open, close, flushing a new segment,
+    /// and finishing a merge. If you don't do any of these actions with your IndexWriter, you'll see
+    /// the unused files linger. If that's a problem, call this method to delete them (once you've
+    /// closed the open readers that were preventing their deletion).
+    /// 
+    /// <p>In addition, you can call this method to delete unreferenced index commits. This might be
+    /// useful if you are using an {@link IndexDeletionPolicy} which holds onto index commits until
+    /// some criteria are met, but those commits are no longer needed. Otherwise, those commits will be
+    /// deleted the next time commit() is called.
+    /// </summary>
+    public virtual void DeleteUnusedFiles()
+    {
+        lock (this)
+        {
+            // it's still needed?
+            EnsureOpen(false);
+            deleter.RevisitPolicy();
+        }
+    }
+
+    /// <summary>
+    /// NOTE: this method creates a compound file for all files returned by info.files(). While,
+    /// generally, this may include separate norms and deletion files, this SegmentInfo must not
+    /// reference such files when this method is called, because they are not allowed within a compound
+    /// file.
+    /// </summary>
+    internal static void CreateCompoundFile(InfoStream infoStream, TrackingDirectoryWrapper directory, Org.Apache.Lucene.Index.SegmentInfo info, Org.Apache.Lucene.Store.IOContext context, IOConsumer<Collection<string>> deleteFiles)
+    {
+        // maybe this check is not needed, but why take the risk?
+        if (!directory.GetCreatedFiles().IsEmpty())
+        {
+            throw new InvalidOperationException("pass a clean trackingdir for CFS creation");
+        }
+
+        if (infoStream.IsEnabled("IW"))
+        {
+            infoStream.Message("IW", "create compound file");
+        }
+
+        // Now merge all added files
+        bool success = false;
+        try
+        {
+            info.GetCodec().CompoundFormat().Write(directory, info, context);
+            success = true;
+        }
+        finally
+        {
+            if (!success)
+            {
+                // Safe: these files must exist
+                deleteFiles.Accept(directory.GetCreatedFiles());
+            }
+        }
+
+        // Replace all previous files with the CFS/CFE files:
+        info.SetFiles(new HashSet(directory.GetCreatedFiles()));
+    }
+
+    /// <summary>
+    /// Tries to delete the given files if unreferenced
+    /// </summary>
+    /// <param name = "files">the files to delete</param>
+    /// <exception cref = "IOException">if an {@link IOException} occurs</exception>
+    /// <remarks>@seeIndexFileDeleter#deleteNewFiles(Collection)</remarks>
+    private void DeleteNewFiles(Collection<string> files)
+    {
+        lock (this)
+        {
+            deleter.DeleteNewFiles(files);
+        }
+    }
+
+    /// <summary>
+    /// Cleans up residuals from a segment that could not be entirely flushed due to an error
+    /// </summary>
+    private void FlushFailed(Org.Apache.Lucene.Index.SegmentInfo info)
+    {
+        lock (this)
+        {
+            // TODO: this really should be a tragic
+            Collection<string> files;
+            try
+            {
+                files = info.Files();
+            }
+            catch (InvalidOperationException ise)
+            {
+                // OK
+                files = null;
+            }
+
+            if (files != null)
+            {
+                deleter.DeleteNewFiles(files);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Publishes the flushed segment, segment-private deletes (if any) and its associated global
+    /// delete (if present) to IndexWriter. The actual publishing operation is synced on {@code IW ->
+    /// BDS} so that the {@link SegmentInfo}'s delete generation is always
+    /// GlobalPacket_deleteGeneration + 1
+    /// </summary>
+    /// <param name = "forced">if <code>true</code> this call will block on the ticket queue if the lock is held
+    ///     by another thread. if <code>false</code> the call will try to acquire the queue lock and
+    ///     exits if it's held by another thread.</param>
+    private void PublishFlushedSegments(bool forced)
+    {
+        docWriter.PurgeFlushTickets(forced, ((ticket) =>
+        {
+            DocumentsWriterPerThread.FlushedSegment newSegment = ticket.GetFlushedSegment();
+            FrozenBufferedUpdates bufferedUpdates = ticket.GetFrozenUpdates();
+            ticket.MarkPublished();
+            if (newSegment == null)
+            {
+                // this is a flushed global deletes package - not a segments
+                if (bufferedUpdates != null && bufferedUpdates.Any())
+                {
+                    // TODO why can this be null?
+                    PublishFrozenUpdates(bufferedUpdates);
+                    if (infoStream.IsEnabled("IW"))
+                    {
+                        infoStream.Message("IW", "flush: push buffered updates: " + bufferedUpdates);
+                    }
+                }
+            }
+            else
+            {
+                if (infoStream.IsEnabled("IW"))
+                {
+                    infoStream.Message("IW", "publishFlushedSegment seg-private updates=" + newSegment.segmentUpdates);
+                }
+
+                if (newSegment.segmentUpdates != null && infoStream.IsEnabled("DW"))
+                {
+                    infoStream.Message("IW", "flush: push buffered seg private updates: " + newSegment.segmentUpdates);
+                }
+
+                // now publish!
+                PublishFlushedSegment(newSegment.segmentInfo, newSegment.fieldInfos, newSegment.segmentUpdates, bufferedUpdates, newSegment.sortMap);
+            }
+        }));
+    }
+
+    /// <summary>
+    /// Record that the files referenced by this {@link SegmentInfos} are still in use.
+    /// </summary>
+    /// <remarks>@lucene.internal</remarks>
+    public virtual void IncRefDeleter(SegmentInfos segmentInfos)
+    {
+        lock (this)
+        {
+            EnsureOpen();
+            deleter.IncRef(segmentInfos, false);
+            if (infoStream.IsEnabled("IW"))
+            {
+                infoStream.Message("IW", "incRefDeleter for NRT reader version=" + segmentInfos.GetVersion() + " segments=" + SegString(segmentInfos));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Record that the files referenced by this {@link SegmentInfos} are no longer in use. Only call
+    /// this if you are sure you previously called {@link #incRefDeleter}.
+    /// </summary>
+    /// <remarks>@lucene.internal</remarks>
+    public virtual void DecRefDeleter(SegmentInfos segmentInfos)
+    {
+        lock (this)
+        {
+            EnsureOpen();
+            deleter.DecRef(segmentInfos);
+            if (infoStream.IsEnabled("IW"))
+            {
+                infoStream.Message("IW", "decRefDeleter for NRT reader version=" + segmentInfos.GetVersion() + " segments=" + SegString(segmentInfos));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Processes all events and might trigger a merge if the given seqNo is negative
+    /// </summary>
+    /// <param name = "seqNo">if the seqNo is less than 0 this method will process events otherwise it's a
+    ///     no-op.</param>
+    /// <returns>the given seqId inverted if negative.</returns>
+    private long MaybeProcessEvents(long seqNo)
+    {
+        if (seqNo < 0)
+        {
+            seqNo = -seqNo;
+            ProcessEvents(true);
+        }
+
+        return seqNo;
+    }
+
+    private void ProcessEvents(bool triggerMerge)
+    {
+        if (tragedy.Get() == null)
+        {
+            eventQueue.ProcessEvents();
+        }
+
+        if (triggerMerge)
+        {
+            MaybeMerge(GetConfig().GetMergePolicy(), MergeTrigger.SEGMENT_FLUSH, UNBOUNDED_MAX_MERGE_SEGMENTS);
+        }
+    }
+
+    /// <summary>
+    /// Interface for internal atomic events. See {@link DocumentsWriter} for details. Events are
+    /// executed concurrently and no order is guaranteed. Each event should only rely on the
+    /// serializeability within its process method. All actions that must happen before or after a
+    /// certain action must be encoded inside the {@link #process(IndexWriter)} method.
+    /// </summary>
+    public interface Event
+    {
+        /// <summary>
+        /// Processes the event. This method is called by the {@link IndexWriter} passed as the first
+        /// argument.
+        /// </summary>
+        /// <param name = "writer">the {@link IndexWriter} that executes the event.</param>
+        /// <exception cref = "IOException">if an {@link IOException} occurs</exception>
+        void Process(Org.Apache.Lucene.Index.IndexWriter writer);
+    }
+
+    /// <summary>
+    /// Anything that will add N docs to the index should reserve first to make sure it's allowed. This
+    /// will throw {@code IllegalArgumentException} if it's not allowed.
+    /// </summary>
+    private void ReserveDocs(long addedNumDocs)
+    {
+        if (AdjustPendingNumDocs(addedNumDocs) > actualMaxDocs)
+        {
+            // Reserve failed: put the docs back and throw exc:
+            AdjustPendingNumDocs(-addedNumDocs);
+            TooManyDocs(addedNumDocs);
+        }
+    }
+
+    /// <summary>
+    /// Does a best-effort check, that the current index would accept this many additional docs, but
+    /// does not actually reserve them.
+    /// </summary>
+    /// <exception cref = "IllegalArgumentException">if there would be too many docs</exception>
+    private void TestReserveDocs(long addedNumDocs)
+    {
+        if (pendingNumDocs.Get() + addedNumDocs > actualMaxDocs)
+        {
+            TooManyDocs(addedNumDocs);
+        }
+    }
+
+    private void TooManyDocs(long addedNumDocs)
+    {
+        throw new ArgumentException("number of documents in the index cannot exceed " + actualMaxDocs + " (current document count is " + pendingNumDocs.Get() + "; added numDocs is " + addedNumDocs + ")");
+    }
+
+    /// <summary>
+    /// Returns the number of documents in the index including documents are being added (i.e.,
+    /// reserved).
+    /// </summary>
+    /// <remarks>@lucene.experimental</remarks>
+    public virtual long GetPendingNumDocs()
+    {
+        return pendingNumDocs.Get();
+    }
+
+    /// <summary>
+    /// Returns the highest <a href="#sequence_number">sequence number</a> across all completed
+    /// operations, or 0 if no operations have finished yet. Still in-flight operations (in other
+    /// threads) are not counted until they finish.
+    /// </summary>
+    /// <remarks>@lucene.experimental</remarks>
+    public virtual long GetMaxCompletedSequenceNumber()
+    {
+        EnsureOpen();
+        return docWriter.GetMaxCompletedSequenceNumber();
+    }
+
+    private long AdjustPendingNumDocs(long numDocs)
+    {
+        long count = pendingNumDocs.AddAndGet(numDocs);
+        return count;
+    }
+
+    internal bool IsFullyDeleted(ReadersAndUpdates readersAndUpdates)
+    {
+        if (readersAndUpdates.IsFullyDeleted())
+        {
+            return readersAndUpdates.KeepFullyDeletedSegment(config.GetMergePolicy()) == false;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Returns the number of deletes a merge would claim back if the given segment is merged.
+    /// </summary>
+    /// <param name = "info">the segment to get the number of deletes for</param>
+    /// <remarks>
+    /// @seeMergePolicy#numDeletesToMerge(SegmentCommitInfo, int, org.apache.lucene.util.IOSupplier)
+    /// @lucene.experimental
+    /// </remarks>
+    public int NumDeletesToMerge(SegmentCommitInfo info)
+    {
+        EnsureOpen(false);
+        Validate(info);
+        MergePolicy mergePolicy = config.GetMergePolicy();
+        ReadersAndUpdates rld = GetPooledInstance(info, false);
+        int numDeletesToMerge;
+        if (rld != null)
+        {
+            numDeletesToMerge = rld.NumDeletesToMerge(mergePolicy);
+        }
+        else
+        {
+            // if we don't have a  pooled instance lets just return the hard deletes, this is safe!
+            numDeletesToMerge = info.GetDelCount();
+        }
+
+        return numDeletesToMerge;
+    }
+
+    internal virtual void Release(ReadersAndUpdates readersAndUpdates)
+    {
+        Release(readersAndUpdates, true);
+    }
+
+    private void Release(ReadersAndUpdates readersAndUpdates, bool assertLiveInfo)
+    {
+        if (readerPool.Release(readersAndUpdates, assertLiveInfo))
+        {
+            CheckpointNoSIS();
+        }
+    }
+
+    internal virtual ReadersAndUpdates GetPooledInstance(SegmentCommitInfo info, bool create)
+    {
+        EnsureOpen(false);
+        return readerPool.Get(info, create);
+    }
+
+    /// <summary>
+    /// Translates a frozen packet of delete term/query, or doc values updates, into their actual
+    /// docIDs in the index, and applies the change. This is a heavy operation and is done concurrently
+    /// by incoming indexing threads. This method will return immediately without blocking if another
+    /// thread is currently applying the package. In order to ensure the packet has been applied,
+    /// {@link IndexWriter#forceApply(FrozenBufferedUpdates)} must be called.
+    /// </summary>
+    internal bool TryApply(FrozenBufferedUpdates updates)
+    {
+        if (updates.TryLock())
+        {
+            try
+            {
+                ForceApply(updates);
+                return true;
+            }
+            finally
+            {
+                updates.Unlock();
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Translates a frozen packet of delete term/query, or doc values updates, into their actual
+    /// docIDs in the index, and applies the change. This is a heavy operation and is done concurrently
+    /// by incoming indexing threads.
+    /// </summary>
+    internal void ForceApply(FrozenBufferedUpdates updates)
+    {
+        updates.Lock();
+        try
+        {
+            if (updates.IsApplied())
+            {
+                // already done
+                return;
+            }
+
+            long startNS = System.NanoTime();
+            HashSet<SegmentCommitInfo> seenSegments = new HashSet();
+            int iter = 0;
+            int totalSegmentCount = 0;
+            long totalDelCount = 0;
+            bool finished = false;
+            // running and we are done.
+            while (true)
+            {
+                string messagePrefix;
+                if (iter == 0)
+                {
+                    messagePrefix = "";
+                }
+                else
+                {
+                    messagePrefix = "iter " + iter;
+                }
+
+                long iterStartNS = System.NanoTime();
+                long mergeGenStart = mergeFinishedGen.Get();
+                HashSet<string> delFiles = new HashSet();
+                BufferedUpdatesStream.SegmentState[] segStates;
+                lock (this)
+                {
+                    IList<SegmentCommitInfo> infos = GetInfosToApply(updates);
+                    if (infos == null)
+                    {
+                        break;
+                    }
+
+                    foreach (SegmentCommitInfo info in infos)
+                    {
+                        delFiles.AddAll(info.Files());
+                    }
+
+                    // away, dropped from 100% deletions, etc., before we can open the readers
+                    segStates = OpenSegmentStates(infos, seenSegments, updates.DelGen());
+                    if (segStates.Length == 0)
+                    {
+                        if (infoStream.IsEnabled("BD"))
+                        {
+                            infoStream.Message("BD", "packet matches no segments");
+                        }
+
+                        break;
+                    }
+
+                    if (infoStream.IsEnabled("BD"))
+                    {
+                        infoStream.Message("BD", String.Format(Locale.ROOT, messagePrefix + "now apply del packet (%s) to %d segments, mergeGen %d", this, segStates.Length, mergeGenStart));
+                    }
+
+                    totalSegmentCount += segStates.Length;
+                    // if e.g. a merge finishes on some of the segments we are resolving on:
+                    deleter.IncRef(delFiles);
+                }
+
+                AtomicBoolean success = new AtomicBoolean();
+                long delCount;
+                using (IDisposable finalizer = (() => FinishApply(segStates, success.Get(), delFiles)))
+                {
+                    // deletes/updates:
+                    delCount = updates.Apply(segStates);
+                    success.Set(true);
+                }
+
+                // Since we just resolved some more deletes/updates, now is a good time to write them:
+                WriteSomeDocValuesUpdates();
+                // deleted documents, on the segments we didn't already do in previous iterations:
+                totalDelCount += delCount;
+                if (infoStream.IsEnabled("BD"))
+                {
+                    infoStream.Message("BD", String.Format(Locale.ROOT, messagePrefix + "done inner apply del packet (%s) to %d segments; %d new deletes/updates; took %.3f sec", this, segStates.Length, delCount, (System.NanoTime() - iterStartNS) / (double)(TimeUnit.SECONDS.ToNanos(1))));
+                }
+
+                if (updates.privateSegment != null)
+                {
+                    break;
+                }
+
+                // in pulling all our delGens into a merge:
+                lock (this)
+                {
+                    long mergeGenCur = mergeFinishedGen.Get();
+                    if (mergeGenCur == mergeGenStart)
+                    {
+                        // Record that this packet is finished:
+                        bufferedUpdatesStream.Finished(updates);
+                        finished = true;
+                        // No merge finished while we were applying, so we are done!
+                        break;
+                    }
+                }
+
+                if (infoStream.IsEnabled("BD"))
+                {
+                    infoStream.Message("BD", messagePrefix + "concurrent merges finished; move to next iter");
+                }
+
+                iter++;
+            }
+
+            if (finished == false)
+            {
+                // Record that this packet is finished:
+                bufferedUpdatesStream.Finished(updates);
+            }
+
+            if (infoStream.IsEnabled("BD"))
+            {
+                string message = String.Format(Locale.ROOT, "done apply del packet (%s) to %d segments; %d new deletes/updates; took %.3f sec", this, totalSegmentCount, totalDelCount, (System.NanoTime() - startNS) / (double)(TimeUnit.SECONDS.ToNanos(1)));
+                if (iter > 0)
+                {
+                    message += "; " + (iter + 1) + " iters due to concurrent merges";
+                }
+
+                message += "; " + bufferedUpdatesStream.GetPendingUpdatesCount() + " packets remain";
+                infoStream.Message("BD", message);
+            }
+        }
+        finally
+        {
+            updates.Unlock();
+        }
+    }
+
+    /// <summary>
+    /// Returns the {@link SegmentCommitInfo} that this packet is supposed to apply its deletes to, or
+    /// null if the private segment was already merged away.
+    /// </summary>
+    private IList<SegmentCommitInfo> GetInfosToApply(FrozenBufferedUpdates updates)
+    {
+        lock (this)
+        {
+            IList<SegmentCommitInfo> infos;
+            if (updates.privateSegment != null)
+            {
+                if (segmentInfos.Contains(updates.privateSegment))
+                {
+                    infos = Collections.SingletonList(updates.privateSegment);
+                }
+                else
+                {
+                    if (infoStream.IsEnabled("BD"))
+                    {
+                        infoStream.Message("BD", "private segment already gone; skip processing updates");
+                    }
+
+                    infos = null;
+                }
+            }
+            else
+            {
+                infos = segmentInfos.AsList();
+            }
+
+            return infos;
+        }
+    }
+
+    private void FinishApply(BufferedUpdatesStream.SegmentState[] segStates, bool success, HashSet<string> delFiles)
+    {
+        lock (this)
+        {
+            BufferedUpdatesStream.ApplyDeletesResult result;
+            try
+            {
+                result = CloseSegmentStates(segStates, success);
+            }
+            finally
+            {
+                // IFD can't delete still-open files
+                deleter.DecRef(delFiles);
+            }
+
+            if (result.anyDeletes)
+            {
+                maybeMerge.Set(true);
+                Checkpoint();
+            }
+
+            if (result.allDeleted != null)
+            {
+                if (infoStream.IsEnabled("IW"))
+                {
+                    infoStream.Message("IW", "drop 100% deleted segments: " + SegString(result.allDeleted));
+                }
+
+                foreach (SegmentCommitInfo info in result.allDeleted)
+                {
+                    DropDeletedSegment(info);
+                }
+
+                Checkpoint();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Close segment states previously opened with openSegmentStates.
+    /// </summary>
+    private BufferedUpdatesStream.ApplyDeletesResult CloseSegmentStates(BufferedUpdatesStream.SegmentState[] segStates, bool success)
+    {
+        IList<SegmentCommitInfo> allDeleted = null;
+        long totDelCount = 0;
+        try
+        {
+            foreach (BufferedUpdatesStream.SegmentState segState in segStates)
+            {
+                if (success)
+                {
+                    totDelCount += segState.rld.GetDelCount() - segState.startDelCount;
+                    int fullDelCount = segState.rld.GetDelCount();
+                    if (segState.rld.IsFullyDeleted() && GetConfig().GetMergePolicy().KeepFullyDeletedSegment((() => segState.reader)) == false)
+                    {
+                        if (allDeleted == null)
+                        {
+                            allDeleted = new List();
+                        }
+
+                        allDeleted.Add(segState.reader.GetOriginalSegmentInfo());
+                    }
+                }
+            }
+        }
+        finally
+        {
+            IOUtils.Dispose(segStates);
+        }
+
+        if (infoStream.IsEnabled("BD"))
+        {
+            infoStream.Message("BD", "closeSegmentStates: " + totDelCount + " new deleted documents; pool " + bufferedUpdatesStream.GetPendingUpdatesCount() + " packets; bytesUsed=" + readerPool.RamBytesUsed());
+        }
+
+        return new BufferedUpdatesStream.ApplyDeletesResult(totDelCount > 0, allDeleted);
+    }
+
+    /// <summary>
+    /// Opens SegmentReader and inits SegmentState for each segment.
+    /// </summary>
+    private BufferedUpdatesStream.SegmentState[] OpenSegmentStates(IList<SegmentCommitInfo> infos, HashSet<SegmentCommitInfo> alreadySeenSegments, long delGen)
+    {
+        IList<BufferedUpdatesStream.SegmentState> segStates = new List();
+        try
+        {
+            foreach (SegmentCommitInfo info in infos)
+            {
+                if (info.GetBufferedDeletesGen() <= delGen && alreadySeenSegments.Contains(info) == false)
+                {
+                    segStates.Add(new BufferedUpdatesStream.SegmentState(GetPooledInstance(info, true), this.Release(), info));
+                    alreadySeenSegments.Add(info);
+                }
+            }
+        }
+        catch (Exception t)
+        {
+            try
+            {
+                IOUtils.Dispose(segStates);
+            }
+            catch (Exception t1)
+            {
+                t.AddSuppressed(t1);
+            }
+
+            throw t;
+        }
+
+        return segStates.ToArray(new BufferedUpdatesStream.SegmentState[0]);
+    }
+
+    /// <summary>
+    /// Tests should override this to enable test points. Default is <code>false</code>.
+    /// </summary>
+    protected virtual bool IsEnableTestPoints()
+    {
+        return false;
+    }
+
+    private void Validate(SegmentCommitInfo info)
+    {
+        if (info.info.dir != directoryOrig)
+        {
+            throw new ArgumentException("SegmentCommitInfo must be from the same directory");
+        }
+    }
+
+    /// <summary>
+    /// Tests should use this method to snapshot the current segmentInfos to have a consistent view
+    /// </summary>
+    internal SegmentInfos CloneSegmentInfos()
+    {
+        lock (this)
+        {
+            return segmentInfos.Clone();
+        }
+    }
+
+    /// <summary>
+    /// Returns accurate {@link DocStats} for this writer. The numDoc for instance can change after
+    /// maxDoc is fetched that causes numDocs to be greater than maxDoc which makes it hard to get
+    /// accurate document stats from IndexWriter.
+    /// </summary>
+    public virtual DocStats GetDocStats()
+    {
+        lock (this)
+        {
+            EnsureOpen();
+            int numDocs = docWriter.GetNumDocs();
+            int maxDoc = numDocs;
+            foreach (SegmentCommitInfo info in segmentInfos)
+            {
+                maxDoc += info.info.MaxDoc();
+                numDocs += info.info.MaxDoc() - NumDeletedDocs(info);
+            }
+
+            return new DocStats(maxDoc, numDocs);
+        }
+    }
+
+    /// <summary>
+    /// DocStats for this index
+    /// </summary>
+    public sealed class DocStats
+    {
+        /// <summary>
+        /// The total number of docs in this index, counting docs not yet flushed (still in the RAM
+        /// buffer), and also counting deleted docs. <b>NOTE:</b> buffered deletions are not counted. If
+        /// you really need these to be counted you should call {@link IndexWriter#commit()} first.
+        /// </summary>
+        public readonly int maxDoc;
+        /// <summary>
+        /// The total number of docs in this index, counting docs not yet flushed (still in the RAM
+        /// buffer), but not counting deleted docs.
+        /// </summary>
+        public readonly int numDocs;
+        private DocStats(int maxDoc, int numDocs)
+        {
+            this.maxDoc = maxDoc;
+            this.numDocs = numDocs;
+        }
+    }
+
+    private class IndexWriterMergeSource : MergeScheduler.MergeSource
+    {
+        private readonly Org.Apache.Lucene.Index.IndexWriter writer;
+        private IndexWriterMergeSource(Org.Apache.Lucene.Index.IndexWriter writer)
+        {
+            this.writer = writer;
+        }
+
+        public virtual MergePolicy.OneMerge GetNextMerge()
+        {
+            MergePolicy.OneMerge nextMerge = writer.GetNextMerge();
+            if (nextMerge != null)
+            {
+                if (writer.mergeScheduler.Verbose())
+                {
+                    writer.mergeScheduler.Message("  checked out merge " + writer.SegString(nextMerge.segments));
+                }
+            }
+
+            return nextMerge;
+        }
+
+        public virtual void OnMergeFinished(MergePolicy.OneMerge merge)
+        {
+            writer.MergeFinish(merge);
+        }
+
+        public virtual bool HasPendingMerges()
+        {
+            return writer.HasPendingMerges();
+        }
+
+        public virtual void Merge(MergePolicy.OneMerge merge)
+        {
+            writer.Merge(merge);
+        }
+
+        public override string ToString()
+        {
+            return writer.SegString();
+        }
+    }
+
+    private class Merges
+    {
+        private bool mergesEnabled = true;
+        internal virtual bool AreEnabled()
+        {
+            return mergesEnabled;
+        }
+
+        internal virtual void Disable()
+        {
+            mergesEnabled = false;
+        }
+
+        internal virtual void Enable()
+        {
+            this.pclass.EnsureOpen();
+            mergesEnabled = true;
+        }
+
+        private readonly IndexWriter pclass;
+    }
+
+    static IndexWriter()
+    {
+        TestSecrets.SetIndexWriterAccess(new AnonymousIndexWriterAccess());
+        // Piggyback general package-scope accessors.
+        TestSecrets.SetIndexPackageAccess(new AnonymousIndexPackageAccess());
+    }
+
+    private sealed class AnonymousIndexWriterAccess : IndexWriterAccess
+    {
+        public string SegString(Org.Apache.Lucene.Index.IndexWriter iw)
+        {
+            return iw.SegString();
+        }
+
+        public int GetSegmentCount(Org.Apache.Lucene.Index.IndexWriter iw)
+        {
+            return iw.GetSegmentCount();
+        }
+
+        public bool IsClosed(Org.Apache.Lucene.Index.IndexWriter iw)
+        {
+            return iw.IsClosed();
+        }
+
+        public Org.Apache.Lucene.Index.DirectoryReader GetReader(Org.Apache.Lucene.Index.IndexWriter iw, bool applyDeletions, bool writeAllDeletes)
+        {
+            return iw.GetReader(applyDeletions, writeAllDeletes);
+        }
+
+        public int GetDocWriterThreadPoolSize(Org.Apache.Lucene.Index.IndexWriter iw)
+        {
+            return iw.docWriter.perThreadPool.Count();
+        }
+
+        public bool IsDeleterClosed(Org.Apache.Lucene.Index.IndexWriter iw)
+        {
+            return iw.IsDeleterClosed();
+        }
+
+        public SegmentCommitInfo NewestSegment(Org.Apache.Lucene.Index.IndexWriter iw)
+        {
+            return iw.NewestSegment();
+        }
+    }
+
+    private sealed class AnonymousFieldInfosBuilder : FieldInfosBuilder
+    {
+        private readonly FieldInfos.Builder builder = new FieldInfos.Builder(new FieldInfos.FieldNumbers(softDeletesFieldName, parentFieldName));
+        public FieldInfosBuilder Add(FieldInfo fi)
+        {
+            builder.Add(fi);
+            return this;
+        }
+
+        public FieldInfos Finish()
+        {
+            return builder.Finish();
+        }
+
+        private readonly string softDeletesFieldName;
+        private readonly string parentFieldName;
+        public AnonymousFieldInfosBuilder(string softDeletesFieldName, string parentFieldName)
+        {
+            this.softDeletesFieldName = softDeletesFieldName;
+            this.parentFieldName = parentFieldName;
+        }
+    }
+
+    private sealed class AnonymousIndexPackageAccess : IndexPackageAccess
+    {
+        public IndexReader.CacheKey NewCacheKey()
+        {
+            return new IndexReader.CacheKey();
+        }
+
+        public void SetIndexWriterMaxDocs(int limit)
+        {
+            IndexWriter.SetMaxDocs(limit);
+        }
+
+        public FieldInfosBuilder NewFieldInfosBuilder(string softDeletesFieldName, string parentFieldName)
+        {
+            return new AnonymousFieldInfosBuilder(softDeletesFieldName, parentFieldName);
+        }
+
+        public void CheckImpacts(Impacts impacts, int max)
+        {
+            CheckIndex.CheckImpacts(impacts, max);
+        }
+
+        Org.Apache.Lucene.Internal.Tests.IndexPackageAccess.FieldInfosBuilder Org.Apache.Lucene.Internal.Tests.IndexPackageAccess.NewFieldInfosBuilder(string softDeletesFieldName, string parentFieldName)
+        {
+            return NewFieldInfosBuilder(softDeletesFieldName, parentFieldName);
+        }
+    }
+}

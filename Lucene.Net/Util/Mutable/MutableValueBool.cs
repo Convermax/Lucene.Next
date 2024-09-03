@@ -1,0 +1,65 @@
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Util.Mutable;
+public class MutableValueBool : MutableValue
+{
+    public bool value;
+    public override object ToObject()
+    {
+        return exists ? value : null;
+    }
+
+    public override void Copy(MutableValue source)
+    {
+        MutableValueBool s = (MutableValueBool)(source);
+        value = s.value;
+        exists = s.exists;
+    }
+
+    public override MutableValue Duplicate()
+    {
+        MutableValueBool v = new MutableValueBool();
+        v.value = this.value;
+        v.exists = this.exists;
+        return v;
+    }
+
+    public override bool EqualsSameType(object other)
+    {
+        MutableValueBool b = (MutableValueBool)(other);
+        return value == b.value && exists == b.exists;
+    }
+
+    public override int CompareSameType(object other)
+    {
+        MutableValueBool b = (MutableValueBool)(other);
+        if (value != b.value)
+            return value ? 1 : -1;
+        if (exists == b.exists)
+            return 0;
+        return exists ? 1 : -1;
+    }
+
+    public override int GetHashCode()
+    {
+        return value ? 2 : (exists ? 1 : 0);
+    }
+}

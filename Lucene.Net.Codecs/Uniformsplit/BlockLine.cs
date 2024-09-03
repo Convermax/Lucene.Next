@@ -1,0 +1,217 @@
+using Org.Apache.Lucene.Codecs;
+using Org.Apache.Lucene.Index;
+using Org.Apache.Lucene.Store;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Codecs.Uniformsplit;
+public class BlockLine : Accountable
+{
+    private static readonly long BASE_RAM_USAGE = RamUsageEstimator.ShallowSizeOfInstance(typeof(BlockLine));
+    protected TermBytes termBytes;
+    protected int termStateRelativeOffset;
+    /// <summary>
+    /// Only used for writing.
+    /// </summary>
+    protected readonly BlockTermState termState;
+    /// <summary>
+    /// Constructor used for writing a {@link BlockLine}.
+    /// </summary>
+    protected BlockLine(TermBytes termBytes, BlockTermState termState) : this(termBytes, -1, termState)
+    {
+    }
+
+    /// <summary>
+    /// Constructor used for reading a {@link BlockLine}.
+    /// </summary>
+    protected BlockLine(TermBytes termBytes, int termStateRelativeOffset) : this(termBytes, termStateRelativeOffset, null)
+    {
+    }
+
+    private BlockLine(TermBytes termBytes, int termStateRelativeOffset, BlockTermState termState)
+    {
+        Reset(termBytes, termStateRelativeOffset);
+        this.termState = termState;
+    }
+
+    /// <summary>
+    /// Resets this {@link BlockLine} to reuse it when reading.
+    /// </summary>
+    protected virtual BlockLine Reset(TermBytes termBytes, int termStateRelativeOffset)
+    {
+        this.termBytes = termBytes;
+        this.termStateRelativeOffset = termStateRelativeOffset;
+        return this;
+    }
+
+    public virtual TermBytes GetTermBytes()
+    {
+        return termBytes;
+    }
+
+    /// <summary>
+    /// </summary>
+    /// <returns>The offset of the {@link org.apache.lucene.index.TermState} bytes in the block,
+    ///     relatively to the term states base offset.</returns>
+    public virtual int GetTermStateRelativeOffset()
+    {
+        return termStateRelativeOffset;
+    }
+
+    public virtual long RamBytesUsed()
+    {
+        return BASE_RAM_USAGE + termBytes.RamBytesUsed() + RamUsageUtil.RamBytesUsed(termState);
+    }
+
+    /// <summary>
+    /// Reads/writes block lines with terms encoded incrementally inside a block. This class keeps a
+    /// state of the previous term read to decode the next term.
+    /// </summary>
+    public class Serializer : Accountable
+    {
+        private static readonly long BASE_RAM_USAGE = RamUsageEstimator.ShallowSizeOfInstance(typeof(Serializer));
+        protected readonly BytesRef currentTerm;
+        public Serializer()
+        {
+            currentTerm = new BytesRef(64);
+        }
+
+        /// <summary>
+        /// Reads the current line.
+        /// </summary>
+        /// <param name = "isIncrementalEncodingSeed">Whether the term is a seed of the incremental encoding.
+        ///     {@code true} for the first and middle term, {@code false} for other terms.</param>
+        /// <param name = "reuse">A {@link BlockLine} instance to reuse; or null if none.</param>
+        public virtual BlockLine ReadLine(Org.Apache.Lucene.Store.DataInput blockInput, bool isIncrementalEncodingSeed, BlockLine reuse)
+        {
+            int termStateRelativeOffset = blockInput.ReadVInt();
+            if (termStateRelativeOffset < 0)
+            {
+                throw new Org.Apache.Lucene.Index.CorruptIndexException("Illegal termStateRelativeOffset= " + termStateRelativeOffset, blockInput);
+            }
+
+            return reuse == null ? new BlockLine(ReadIncrementallyEncodedTerm(blockInput, isIncrementalEncodingSeed, null), termStateRelativeOffset) : reuse.Reset(ReadIncrementallyEncodedTerm(blockInput, isIncrementalEncodingSeed, reuse.termBytes), termStateRelativeOffset);
+        }
+
+        /// <summary>
+        /// Writes a line and its offset to the corresponding term state details in the details region.
+        /// </summary>
+        /// <param name = "blockOutput">The output pointing to the block terms region.</param>
+        /// <param name = "termStateRelativeOffset">The offset to the corresponding term state details in the
+        ///     details region.</param>
+        /// <param name = "isIncrementalEncodingSeed">Whether the term is a seed of the incremental encoding.
+        ///     {@code true} for the first and middle term, {@code false} for other terms.</param>
+        public virtual void WriteLine(Org.Apache.Lucene.Store.DataOutput blockOutput, BlockLine line, BlockLine previousLine, int termStateRelativeOffset, bool isIncrementalEncodingSeed)
+        {
+            blockOutput.WriteVInt(termStateRelativeOffset);
+            WriteIncrementallyEncodedTerm(line.GetTermBytes(), previousLine == null ? null : previousLine.GetTermBytes(), isIncrementalEncodingSeed, blockOutput);
+        }
+
+        /// <summary>
+        /// Writes the term state details of a line in the details region.
+        /// </summary>
+        /// <param name = "termStatesOutput">The output pointing to the details region.</param>
+        protected virtual void WriteLineTermState(Org.Apache.Lucene.Store.DataOutput termStatesOutput, BlockLine line, FieldInfo fieldInfo, DeltaBaseTermStateSerializer encoder)
+        {
+            encoder.WriteTermState(termStatesOutput, fieldInfo, line.termState);
+        }
+
+        protected virtual void WriteIncrementallyEncodedTerm(TermBytes termBytes, TermBytes previousTermBytes, bool isIncrementalEncodingSeed, Org.Apache.Lucene.Store.DataOutput blockOutput)
+        {
+            BytesRef term = termBytes.GetTerm();
+            if (isIncrementalEncodingSeed)
+            {
+                // Mdp length is always 1 for an incremental encoding seed.
+                blockOutput.WriteVLong(term.length);
+                blockOutput.WriteBytes(term.bytes, 0, term.length);
+                return;
+            }
+
+            if (term.length == 0)
+            {
+                // Empty term.
+                blockOutput.WriteVLong(0);
+                return;
+            }
+
+            int numMdpBits = NumBitsToEncode(previousTermBytes.GetTerm().length);
+            long mdpAndSuffixLengths = (((long)(termBytes.GetSuffixLength())) << numMdpBits) | (termBytes.GetMdpLength() - 1);
+            blockOutput.WriteVLong(mdpAndSuffixLengths);
+            blockOutput.WriteBytes(term.bytes, termBytes.GetSuffixOffset(), termBytes.GetSuffixLength());
+        }
+
+        protected virtual TermBytes ReadIncrementallyEncodedTerm(Org.Apache.Lucene.Store.DataInput blockInput, bool isIncrementalEncodingSeed, TermBytes reuse)
+        {
+            int mdpLength;
+            if (isIncrementalEncodingSeed)
+            {
+                int length = (int)(blockInput.ReadVLong());
+                mdpLength = length == 0 ? 0 : 1;
+                ReadBytes(blockInput, currentTerm, 0, length);
+            }
+            else
+            {
+                long mdpAndSuffixLengths = blockInput.ReadVLong();
+                if (mdpAndSuffixLengths == 0)
+                {
+                    // Empty term.
+                    mdpLength = 0;
+                    currentTerm.length = 0;
+                }
+                else
+                {
+                    int numMdpBits = NumBitsToEncode(currentTerm.length);
+                    mdpLength = (int)((mdpAndSuffixLengths & ((1 << numMdpBits) - 1))) + 1;
+                    // Get remaining left bits.
+                    int suffixLength = (int)((mdpAndSuffixLengths >>> numMdpBits));
+                    ReadBytes(blockInput, currentTerm, mdpLength - 1, suffixLength);
+                }
+            }
+
+            return reuse == null ? new TermBytes(mdpLength, currentTerm) : reuse.Reset(mdpLength, currentTerm);
+        }
+
+        /// <summary>
+        /// Reads {@code length} bytes from the given {@link DataInput} and stores them at {@code offset}
+        /// in {@code bytes.bytes}.
+        /// </summary>
+        protected virtual void ReadBytes(Org.Apache.Lucene.Store.DataInput input, BytesRef bytes, int offset, int length)
+        {
+            bytes.length = offset + length;
+            bytes.bytes = ArrayUtil.Grow(bytes.bytes, bytes.length);
+            input.ReadBytes(bytes.bytes, offset, length);
+        }
+
+        public virtual long RamBytesUsed()
+        {
+            return BASE_RAM_USAGE + RamUsageUtil.RamBytesUsed(currentTerm);
+        }
+
+        /// <summary>
+        /// Gets the number of bits required to encode the value of the provided int. Returns 0 for int
+        /// value 0. Equivalent to (log2(i) + 1).
+        /// </summary>
+        protected static int NumBitsToEncode(int i)
+        {
+            return 32 - Integer.NumberOfLeadingZeros(i);
+        }
+    }
+}

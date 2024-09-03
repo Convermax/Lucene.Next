@@ -1,0 +1,286 @@
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Index;
+public abstract class BaseCompositeReader<R> : CompositeReader
+{
+    private readonly R[] subReaders;
+    /// <summary>
+    /// A comparator for sorting sub-readers
+    /// </summary>
+    protected readonly IComparer<R> subReadersSorter;
+    // 1st docno for each reader
+    private readonly int[] starts;
+    private readonly int maxDoc;
+    // computed lazily
+    private AtomicInt32 numDocs = new AtomicInt32(-1);
+    /// <summary>
+    /// List view solely for {@link #getSequentialSubReaders()}, for effectiveness the array is used
+    /// internally.
+    /// </summary>
+    private readonly IList<R> subReadersList;
+    /// <summary>
+    /// Constructs a {@code BaseCompositeReader} on the given subReaders.
+    /// </summary>
+    /// <param name = "subReaders">the wrapped sub-readers. This array is returned by {@link
+    ///     #getSequentialSubReaders} and used to resolve the correct subreader for docID-based
+    ///     methods. <b>Please note:</b> This array is <b>not</b> cloned and not protected for
+    ///     modification, the subclass is responsible to do this.</param>
+    /// <param name = "subReadersSorter">– a comparator for sorting sub readers. If not {@code null}, this
+    ///     comparator is used to sort sub readers, before using the for resolving doc IDs.</param>
+    protected BaseCompositeReader(R[] subReaders, IComparer<R> subReadersSorter)
+    {
+        if (subReadersSorter != null)
+        {
+            Arrays.Sort(subReaders, subReadersSorter);
+        }
+
+        this.subReaders = subReaders;
+        this.subReadersSorter = subReadersSorter;
+        this.subReadersList = Collections.UnmodifiableList(Arrays.AsList(subReaders));
+        // build starts array
+        starts = new int[subReaders.Length + 1];
+        long maxDoc = 0;
+        for (int i = 0; i < subReaders.Length; i++)
+        {
+            starts[i] = (int)(maxDoc);
+            IndexReader r = subReaders[i];
+            // compute maxDocs
+            maxDoc += r.MaxDoc();
+            r.RegisterParentReader(this);
+        }
+
+        if (maxDoc > IndexWriter.GetActualMaxDocs())
+        {
+            if (this is Org.Apache.Lucene.Index.DirectoryReader)
+            {
+                // LUCENE-6299)
+                throw new Org.Apache.Lucene.Index.CorruptIndexException("Too many documents: an index cannot exceed " + IndexWriter.GetActualMaxDocs() + " but readers have total maxDoc=" + maxDoc, Arrays.ToString(subReaders));
+            }
+            else
+            {
+                // arguments:
+                throw new ArgumentException("Too many documents: composite IndexReaders cannot exceed " + IndexWriter.GetActualMaxDocs() + " but readers have total maxDoc=" + maxDoc);
+            }
+        }
+
+        this.maxDoc = Math.ToIntExact(maxDoc);
+        starts[subReaders.Length] = this.maxDoc;
+    }
+
+    public override TermVectors TermVectors()
+    {
+        EnsureOpen();
+        TermVectors[] subVectors = new TermVectors[subReaders.Length];
+        return new AnonymousTermVectors(this, subVectors);
+    }
+
+    private sealed class AnonymousTermVectors : TermVectors
+    {
+        public override Fields Get(int docID)
+        {
+            // find subreader num
+            int i = this.pclass.ReaderIndex(docID);
+            // dispatch to subreader, reusing if possible
+            if (subVectors[i] == null)
+            {
+                subVectors[i] = this.pclass.subReaders[i].TermVectors();
+            }
+
+            return subVectors[i][docID - this.pclass.starts[i]];
+        }
+
+        private readonly BaseCompositeReader pclass;
+        private readonly TermVectors[] subVectors;
+        public AnonymousTermVectors(BaseCompositeReader pclass, TermVectors[] subVectors)
+        {
+            this.pclass = pclass;
+            this.subVectors = subVectors;
+        }
+    }
+
+    public override int NumDocs()
+    {
+        // http://gee.cs.oswego.edu/dl/html/j9mm.html#opaquesec.
+        int numDocs = this.numDocs.GetOpaque();
+        if (numDocs == -1)
+        {
+            numDocs = 0;
+            foreach (IndexReader r in subReaders)
+            {
+                numDocs += r.NumDocs();
+            }
+
+            this.numDocs.Set(numDocs);
+        }
+
+        return numDocs;
+    }
+
+    public override int MaxDoc()
+    {
+        // Don't call ensureOpen() here (it could affect performance)
+        return maxDoc;
+    }
+
+    public override StoredFields StoredFields()
+    {
+        EnsureOpen();
+        StoredFields[] subFields = new StoredFields[subReaders.Length];
+        return new AnonymousStoredFields(this, subFields);
+    }
+
+    private sealed class AnonymousStoredFields : StoredFields
+    {
+        public override void Prefetch(int docID)
+        {
+            // find subreader num
+            int i = this.pclass.ReaderIndex(docID);
+            if (subFields[i] == null)
+            {
+                subFields[i] = this.pclass.subReaders[i].StoredFields();
+            }
+
+            subFields[i].Prefetch(docID - this.pclass.starts[i]);
+        }
+
+        public override void Document(int docID, StoredFieldVisitor visitor)
+        {
+            // find subreader num
+            int i = this.pclass.ReaderIndex(docID);
+            // dispatch to subreader, reusing if possible
+            if (subFields[i] == null)
+            {
+                subFields[i] = this.pclass.subReaders[i].StoredFields();
+            }
+
+            subFields[i].Document(docID - this.pclass.starts[i], visitor);
+        }
+
+        private readonly BaseCompositeReader pclass;
+        private readonly StoredFields[] subFields;
+        public AnonymousStoredFields(BaseCompositeReader pclass, StoredFields[] subFields)
+        {
+            this.pclass = pclass;
+            this.subFields = subFields;
+        }
+    }
+
+    public override int DocFreq(Term term)
+    {
+        EnsureOpen();
+        // sum freqs in subreaders
+        int total = 0;
+        for (int i = 0; i < subReaders.Length; i++)
+        {
+            int sub = subReaders[i].DocFreq(term);
+            total += sub;
+        }
+
+        return total;
+    }
+
+    public override long TotalTermFreq(Term term)
+    {
+        EnsureOpen();
+        // sum freqs in subreaders
+        long total = 0;
+        for (int i = 0; i < subReaders.Length; i++)
+        {
+            long sub = subReaders[i].TotalTermFreq(term);
+            total += sub;
+        }
+
+        return total;
+    }
+
+    public override long GetSumDocFreq(string field)
+    {
+        EnsureOpen();
+        // sum doc freqs in subreaders
+        long total = 0;
+        foreach (R reader in subReaders)
+        {
+            long sub = reader.GetSumDocFreq(field);
+            total += sub;
+        }
+
+        return total;
+    }
+
+    public override int GetDocCount(string field)
+    {
+        EnsureOpen();
+        // sum doc counts in subreaders
+        int total = 0;
+        foreach (R reader in subReaders)
+        {
+            int sub = reader.GetDocCount(field);
+            total += sub;
+        }
+
+        return total;
+    }
+
+    public override long GetSumTotalTermFreq(string field)
+    {
+        EnsureOpen();
+        // sum doc total term freqs in subreaders
+        long total = 0;
+        foreach (R reader in subReaders)
+        {
+            long sub = reader.GetSumTotalTermFreq(field);
+            total += sub;
+        }
+
+        return total;
+    }
+
+    /// <summary>
+    /// Helper method for subclasses to get the corresponding reader for a doc ID
+    /// </summary>
+    protected int ReaderIndex(int docID)
+    {
+        if (docID < 0 || docID >= maxDoc)
+        {
+            throw new ArgumentException("docID must be >= 0 and < maxDoc=" + maxDoc + " (got docID=" + docID + ")");
+        }
+
+        return ReaderUtil.SubIndex(docID, this.starts);
+    }
+
+    /// <summary>
+    /// Helper method for subclasses to get the docBase of the given sub-reader index.
+    /// </summary>
+    protected int ReaderBase(int readerIndex)
+    {
+        if (readerIndex < 0 || readerIndex >= subReaders.Length)
+        {
+            throw new ArgumentException("readerIndex must be >= 0 and < getSequentialSubReaders().size()");
+        }
+
+        return this.starts[readerIndex];
+    }
+
+    protected override IList<R> GetSequentialSubReaders()
+    {
+        return subReadersList;
+    }
+}

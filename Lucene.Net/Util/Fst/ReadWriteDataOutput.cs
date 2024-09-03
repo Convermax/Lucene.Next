@@ -1,0 +1,131 @@
+using static Org.Apache.Lucene.Store.ByteBuffersDataOutput;
+using Org.Apache.Lucene.Store;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Util.Fst;
+internal sealed class ReadWriteDataOutput : Org.Apache.Lucene.Store.DataOutput, FSTReader
+{
+    private readonly ByteBuffersDataOutput dataOutput;
+    private readonly int blockBits;
+    private readonly int blockSize;
+    private readonly int blockMask;
+    private IList<ByteBuffer> byteBuffers;
+    // whether this DataOutput is already frozen
+    private bool frozen;
+    public ReadWriteDataOutput(int blockBits)
+    {
+        this.dataOutput = new ByteBuffersDataOutput(blockBits, blockBits, ALLOCATE_BB_ON_HEAP, NO_REUSE);
+        this.blockBits = blockBits;
+        this.blockSize = 1 << blockBits;
+        this.blockMask = blockSize - 1;
+    }
+
+    public override void WriteByte(byte b)
+    {
+        dataOutput.WriteByte(b);
+    }
+
+    public override void WriteBytes(byte[] b, int offset, int length)
+    {
+        dataOutput.WriteBytes(b, offset, length);
+    }
+
+    public long RamBytesUsed()
+    {
+        return dataOutput.RamBytesUsed();
+    }
+
+    public void Freeze()
+    {
+        frozen = true;
+        // this operation is costly, so we want to compute it once and cache
+        this.byteBuffers = dataOutput.ToWriteableBufferList();
+    }
+
+    public FST.BytesReader GetReverseBytesReader()
+    {
+        if (byteBuffers.Count == 1)
+        {
+            // use a faster implementation for single-block case
+            return new ReverseBytesReader(byteBuffers[0].Array());
+        }
+
+        return new AnonymousBytesReader(this);
+    }
+
+    private sealed class AnonymousBytesReader : FST.BytesReader
+    {
+        private byte[] current = this.pclass.byteBuffers[0].Array();
+        private int nextBuffer = -1;
+        private int nextRead;
+        public byte ReadByte()
+        {
+            if (nextRead == -1)
+            {
+                current = this.pclass.byteBuffers[nextBuffer--].Array();
+                nextRead = this.pclass.blockSize - 1;
+            }
+
+            return current[nextRead--];
+        }
+
+        public void SkipBytes(long count)
+        {
+            SetPosition(GetPosition() - count);
+        }
+
+        public void ReadBytes(byte[] b, int offset, int len)
+        {
+            for (int i = 0; i < len; i++)
+            {
+                b[offset + i] = ReadByte();
+            }
+        }
+
+        public long GetPosition()
+        {
+            return ((long)(nextBuffer) + 1) * this.pclass.blockSize + nextRead;
+        }
+
+        public void SetPosition(long pos)
+        {
+            int bufferIndex = (int)((pos >> this.pclass.blockBits));
+            if (nextBuffer != bufferIndex - 1)
+            {
+                nextBuffer = bufferIndex - 1;
+                current = this.pclass.byteBuffers[bufferIndex].Array();
+            }
+
+            nextRead = (int)((pos & this.pclass.blockMask));
+        }
+
+        private readonly ReadWriteDataOutput pclass;
+        public AnonymousBytesReader(ReadWriteDataOutput pclass)
+        {
+            this.pclass = pclass;
+        }
+    }
+
+    public void WriteTo(Org.Apache.Lucene.Store.DataOutput @out)
+    {
+        dataOutput.CopyTo(@out);
+    }
+}

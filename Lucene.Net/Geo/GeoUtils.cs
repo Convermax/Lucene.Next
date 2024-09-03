@@ -1,0 +1,268 @@
+using static Org.Apache.Lucene.Util.SloppyMath;
+using Org.Apache.Lucene.Index;
+using static Org.Apache.Lucene.Index.PointValues;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Geo;
+public sealed class GeoUtils
+{
+    /// <summary>
+    /// Minimum longitude value.
+    /// </summary>
+    public static readonly double MIN_LON_INCL = -180;
+    /// <summary>
+    /// Maximum longitude value.
+    /// </summary>
+    public static readonly double MAX_LON_INCL = 180;
+    /// <summary>
+    /// Minimum latitude value.
+    /// </summary>
+    public static readonly double MIN_LAT_INCL = -90;
+    /// <summary>
+    /// Maximum latitude value.
+    /// </summary>
+    public static readonly double MAX_LAT_INCL = 90;
+    /// <summary>
+    /// min longitude value in radians
+    /// </summary>
+    public static readonly double MIN_LON_RADIANS = Math.ToRadians(MIN_LON_INCL);
+    /// <summary>
+    /// min latitude value in radians
+    /// </summary>
+    public static readonly double MIN_LAT_RADIANS = Math.ToRadians(MIN_LAT_INCL);
+    /// <summary>
+    /// max longitude value in radians
+    /// </summary>
+    public static readonly double MAX_LON_RADIANS = Math.ToRadians(MAX_LON_INCL);
+    /// <summary>
+    /// max latitude value in radians
+    /// </summary>
+    public static readonly double MAX_LAT_RADIANS = Math.ToRadians(MAX_LAT_INCL);
+    // see http://earth-info.nga.mil/GandG/publications/tr8350.2/wgs84fin.pdf
+    public static readonly double EARTH_MEAN_RADIUS_METERS = 6371008.7714;
+    // No instance:
+    private GeoUtils()
+    {
+    }
+
+    /// <summary>
+    /// validates latitude value is within standard +/-90 coordinate bounds
+    /// </summary>
+    public static void CheckLatitude(double latitude)
+    {
+        if (Double.IsNaN(latitude) || latitude < MIN_LAT_INCL || latitude > MAX_LAT_INCL)
+        {
+            throw new ArgumentException("invalid latitude " + latitude + "; must be between " + MIN_LAT_INCL + " and " + MAX_LAT_INCL);
+        }
+    }
+
+    /// <summary>
+    /// validates longitude value is within standard +/-180 coordinate bounds
+    /// </summary>
+    public static void CheckLongitude(double longitude)
+    {
+        if (Double.IsNaN(longitude) || longitude < MIN_LON_INCL || longitude > MAX_LON_INCL)
+        {
+            throw new ArgumentException("invalid longitude " + longitude + "; must be between " + MIN_LON_INCL + " and " + MAX_LON_INCL);
+        }
+    }
+
+    // unless it is performance sensitive, we should try to remove.
+    private static readonly double PIO2 = Math.PI / 2;
+    // TODO: deprecate/remove this? at least its no longer public.
+    public static double SloppySin(double a)
+    {
+        return Cos(a - PIO2);
+    }
+
+    /// <summary>
+    /// binary search to find the exact sortKey needed to match the specified radius any sort key lte
+    /// this is a query match.
+    /// </summary>
+    public static double DistanceQuerySortKey(double radius)
+    {
+        // effectively infinite
+        if (radius >= HaversinMeters(Double.MAX_VALUE))
+        {
+            return HaversinMeters(Double.MAX_VALUE);
+        }
+
+        // this is a search through non-negative long space only
+        long lo = 0;
+        long hi = Double.DoubleToRawLongBits(Double.MAX_VALUE);
+        while (lo <= hi)
+        {
+            long mid = (lo + hi) >>> 1;
+            double sortKey = Double.LongBitsToDouble(mid);
+            double midRadius = HaversinMeters(sortKey);
+            if (midRadius == radius)
+            {
+                return sortKey;
+            }
+            else if (midRadius > radius)
+            {
+                hi = mid - 1;
+            }
+            else
+            {
+                lo = mid + 1;
+            }
+        }
+
+        // calculate exactly via our haversin method.
+        double ceil = Double.LongBitsToDouble(lo);
+        return ceil;
+    }
+
+    /// <summary>
+    /// Compute the relation between the provided box and distance query. This only works for boxes
+    /// that do not cross the dateline.
+    /// </summary>
+    public static PointValues.Relation Relate(double minLat, double maxLat, double minLon, double maxLon, double lat, double lon, double distanceSortKey, double axisLat)
+    {
+        if (minLon > maxLon)
+        {
+            throw new ArgumentException("Box crosses the dateline");
+        }
+
+        if ((lon < minLon || lon > maxLon) && (axisLat + Rectangle.AXISLAT_ERROR < minLat || axisLat - Rectangle.AXISLAT_ERROR > maxLat))
+        {
+            // circle not fully inside / crossing axis
+            if (SloppyMath.HaversinSortKey(lat, lon, minLat, minLon) > distanceSortKey && SloppyMath.HaversinSortKey(lat, lon, minLat, maxLon) > distanceSortKey && SloppyMath.HaversinSortKey(lat, lon, maxLat, minLon) > distanceSortKey && SloppyMath.HaversinSortKey(lat, lon, maxLat, maxLon) > distanceSortKey)
+            {
+                // no points inside
+                return Relation.CELL_OUTSIDE_QUERY;
+            }
+        }
+
+        if (Within90LonDegrees(lon, minLon, maxLon) && SloppyMath.HaversinSortKey(lat, lon, minLat, minLon) <= distanceSortKey && SloppyMath.HaversinSortKey(lat, lon, minLat, maxLon) <= distanceSortKey && SloppyMath.HaversinSortKey(lat, lon, maxLat, minLon) <= distanceSortKey && SloppyMath.HaversinSortKey(lat, lon, maxLat, maxLon) <= distanceSortKey)
+        {
+            // we are fully enclosed, collect everything within this subtree
+            return Relation.CELL_INSIDE_QUERY;
+        }
+
+        return Relation.CELL_CROSSES_QUERY;
+    }
+
+    /// <summary>
+    /// Return whether all points of {@code [minLon,maxLon]} are within 90 degrees of {@code lon}.
+    /// </summary>
+    internal static bool Within90LonDegrees(double lon, double minLon, double maxLon)
+    {
+        if (maxLon <= lon - 180)
+        {
+            lon -= 360;
+        }
+        else if (minLon >= lon + 180)
+        {
+            lon += 360;
+        }
+
+        return maxLon - lon < 90 && lon - minLon < 90;
+    }
+
+    // Note that this one does not yet have the floating point tricks to be exact!
+    public static int Orient(double ax, double ay, double bx, double by, double cx, double cy)
+    {
+        double v1 = (bx - ax) * (cy - ay);
+        double v2 = (cx - ax) * (by - ay);
+        if (v1 > v2)
+        {
+            return 1;
+        }
+        else if (v1 < v2)
+        {
+            return -1;
+        }
+        else
+        {
+            return 0;
+        }
+    }
+
+    /// <summary>
+    /// uses orient method to compute whether two line segments cross
+    /// </summary>
+    public static bool LineCrossesLine(double a1x, double a1y, double b1x, double b1y, double a2x, double a2y, double b2x, double b2y)
+    {
+        return Orient(a2x, a2y, b2x, b2y, a1x, a1y) * Orient(a2x, a2y, b2x, b2y, b1x, b1y) < 0 && Orient(a1x, a1y, b1x, b1y, a2x, a2y) * Orient(a1x, a1y, b1x, b1y, b2x, b2y) < 0;
+    }
+
+    /// <summary>
+    /// uses orient method to compute whether two line overlap each other
+    /// </summary>
+    public static bool LineOverlapLine(double a1x, double a1y, double b1x, double b1y, double a2x, double a2y, double b2x, double b2y)
+    {
+        return Orient(a2x, a2y, b2x, b2y, a1x, a1y) == 0 && Orient(a2x, a2y, b2x, b2y, b1x, b1y) == 0 && Orient(a1x, a1y, b1x, b1y, a2x, a2y) == 0 && Orient(a1x, a1y, b1x, b1y, b2x, b2y) == 0;
+    }
+
+    /// <summary>
+    /// uses orient method to compute whether two line segments cross; boundaries included - returning
+    /// true for lines that terminate on each other.
+    /// 
+    /// <p>e.g., (plus sign) + == true, and (capital 't') T == true
+    /// 
+    /// <p>Use {@link #lineCrossesLine} to exclude lines that terminate on each other from the truth
+    /// table
+    /// </summary>
+    public static bool LineCrossesLineWithBoundary(double a1x, double a1y, double b1x, double b1y, double a2x, double a2y, double b2x, double b2y)
+    {
+        if (Orient(a2x, a2y, b2x, b2y, a1x, a1y) * Orient(a2x, a2y, b2x, b2y, b1x, b1y) <= 0 && Orient(a1x, a1y, b1x, b1y, a2x, a2y) * Orient(a1x, a1y, b1x, b1y, b2x, b2y) <= 0)
+        {
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// used to define the orientation of 3 points -1 = Clockwise 0 = Colinear 1 = Counter-clockwise
+    /// </summary>
+    public enum WindingOrder
+    {
+        // CW(-1)
+        CW,
+        // COLINEAR(0)
+        COLINEAR,
+        // CCW(1)
+        CCW
+    // --------------------
+    // TODO enum body members
+    // private final int sign;
+    // WindingOrder(int sign) {
+    //     this.sign = sign;
+    // }
+    // public int sign() {
+    //     return sign;
+    // }
+    // public static WindingOrder fromSign(final int sign) {
+    //     if (sign == CW.sign)
+    //         return CW;
+    //     if (sign == COLINEAR.sign)
+    //         return COLINEAR;
+    //     if (sign == CCW.sign)
+    //         return CCW;
+    //     throw new IllegalArgumentException("Invalid WindingOrder sign: " + sign);
+    // }
+    // --------------------
+    }
+}

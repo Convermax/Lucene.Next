@@ -1,0 +1,599 @@
+using Org.Apache.Lucene.Store;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Util.Compress;
+public sealed class LZ4
+{
+    private LZ4()
+    {
+    }
+
+    // maximum distance of a reference
+    public static readonly int MAX_DISTANCE = 1 << 16;
+    internal static readonly int MEMORY_USAGE = 14;
+    // minimum length of a match
+    internal static readonly int MIN_MATCH = 4;
+    // the last 5 bytes must be encoded as literals
+    internal static readonly int LAST_LITERALS = 5;
+    // log size of the dictionary for compressHC
+    internal static readonly int HASH_LOG_HC = 15;
+    internal static readonly int HASH_TABLE_SIZE_HC = 1 << HASH_LOG_HC;
+    private static int Hash(int i, int hashBits)
+    {
+        return (i * -1640531535) >>> (32 - hashBits);
+    }
+
+    private static int HashHC(int i)
+    {
+        return Hash(i, HASH_LOG_HC);
+    }
+
+    private static int ReadInt(byte[] buf, int i)
+    {
+        // According to LZ4's algorithm the endianness does not matter at all:
+        return (int)(BitUtil.VH_NATIVE_INT.Get(buf, i));
+    }
+
+    private static int CommonBytes(byte[] b, int o1, int o2, int limit)
+    {
+        // never -1 because lengths always differ
+        return Arrays.Mismatch(b, o1, limit, b, o2, limit);
+    }
+
+    /// <summary>
+    /// Decompress at least {@code decompressedLen} bytes into {@code dest[dOff:]}. Please note that
+    /// {@code dest} must be large enough to be able to hold <b>all</b> decompressed data (meaning that
+    /// you need to know the total decompressed length). If the given bytes were compressed using a
+    /// preset dictionary then the same dictionary must be provided in {@code dest[dOff-dictLen:dOff]}.
+    /// </summary>
+    public static int Decompress(Org.Apache.Lucene.Store.DataInput compressed, int decompressedLen, byte[] dest, int dOff)
+    {
+        int destEnd = dOff + decompressedLen;
+        do
+        {
+            // literals
+            int token = compressed.ReadByte() & 0xFF;
+            int literalLen = token >>> 4;
+            if (literalLen != 0)
+            {
+                if (literalLen == 0x0F)
+                {
+                    byte len;
+                    while ((len = compressed.ReadByte()) == (byte)(0xFF))
+                    {
+                        literalLen += 0xFF;
+                    }
+
+                    literalLen += len & 0xFF;
+                }
+
+                compressed.ReadBytes(dest, dOff, literalLen);
+                dOff += literalLen;
+            }
+
+            if (dOff >= destEnd)
+            {
+                break;
+            }
+
+            // matchs
+            int matchDec = compressed.ReadShort() & 0xFFFF;
+            int matchLen = token & 0x0F;
+            if (matchLen == 0x0F)
+            {
+                int len;
+                while ((len = compressed.ReadByte()) == (byte)(0xFF))
+                {
+                    matchLen += 0xFF;
+                }
+
+                matchLen += len & 0xFF;
+            }
+
+            matchLen += MIN_MATCH;
+            // copying a multiple of 8 bytes can make decompression from 5% to 10% faster
+            int fastLen = (matchLen + 7) & 0xFFFFFFF8;
+            if (matchDec < matchLen || dOff + fastLen > destEnd)
+            {
+                // overlap -> naive incremental copy
+                for (int @ref = dOff - matchDec, end = dOff + matchLen; dOff < end; ++@ref, ++dOff)
+                {
+                    dest[dOff] = dest[@ref];
+                }
+            }
+            else
+            {
+                // no overlap -> arraycopy
+                Array.Copy(dest, dOff - matchDec, dest, dOff, fastLen);
+                dOff += matchLen;
+            }
+        }
+        while (dOff < destEnd);
+        return dOff;
+    }
+
+    private static void EncodeLen(int l, Org.Apache.Lucene.Store.DataOutput @out)
+    {
+        while (l >= 0xFF)
+        {
+            @out.WriteByte((byte)(0xFF));
+            l -= 0xFF;
+        }
+
+        @out.WriteByte((byte)(l));
+    }
+
+    private static void EncodeLiterals(byte[] bytes, int token, int anchor, int literalLen, Org.Apache.Lucene.Store.DataOutput @out)
+    {
+        @out.WriteByte((byte)(token));
+        // encode literal length
+        if (literalLen >= 0x0F)
+        {
+            EncodeLen(literalLen - 0x0F, @out);
+        }
+
+        // encode literals
+        @out.WriteBytes(bytes, anchor, literalLen);
+    }
+
+    private static void EncodeLastLiterals(byte[] bytes, int anchor, int literalLen, Org.Apache.Lucene.Store.DataOutput @out)
+    {
+        int token = Math.Min(literalLen, 0x0F) << 4;
+        EncodeLiterals(bytes, token, anchor, literalLen, @out);
+    }
+
+    private static void EncodeSequence(byte[] bytes, int anchor, int matchRef, int matchOff, int matchLen, Org.Apache.Lucene.Store.DataOutput @out)
+    {
+        int literalLen = matchOff - anchor;
+        // encode token
+        int token = (Math.Min(literalLen, 0x0F) << 4) | Math.Min(matchLen - 4, 0x0F);
+        EncodeLiterals(bytes, token, anchor, literalLen, @out);
+        // encode match dec
+        int matchDec = matchOff - matchRef;
+        @out.WriteShort((short)(matchDec));
+        // encode match len
+        if (matchLen >= MIN_MATCH + 0x0F)
+        {
+            EncodeLen(matchLen - 0x0F - MIN_MATCH, @out);
+        }
+    }
+
+    /// <summary>
+    /// A record of previous occurrences of sequences of 4 bytes.
+    /// </summary>
+    internal abstract class HashTable
+    {
+        /// <summary>
+        /// Reset this hash table in order to compress the given content.
+        /// </summary>
+        internal abstract void Reset(byte[] b, int off, int len);
+        /// <summary>
+        /// Init {@code dictLen} bytes to be used as a dictionary.
+        /// </summary>
+        internal abstract void InitDictionary(int dictLen);
+        /// <summary>
+        /// Advance the cursor to {@code off} and return an index that stored the same 4 bytes as {@code
+        /// b[o:o+4)}. This may only be called on strictly increasing sequences of offsets. A return
+        /// value of {@code -1} indicates that no other index could be found.
+        /// </summary>
+        internal abstract int Get(int off);
+        /// <summary>
+        /// Return an index that less than {@code off} and stores the same 4 bytes. Unlike {@link #get},
+        /// it doesn't need to be called on increasing offsets. A return value of {@code -1} indicates
+        /// that no other index could be found.
+        /// </summary>
+        internal abstract int Previous(int off);
+        // For testing
+        internal abstract bool AssertReset();
+        public int this[int off]
+        {
+            get
+            {
+                return Get(off);
+            }
+        }
+    }
+
+    private abstract class Table
+    {
+        internal abstract void Set(int offset, int value);
+        internal abstract int GetAndSet(int offset, int value);
+        internal abstract int GetBitsPerValue();
+        internal abstract int Size();
+    }
+
+    /// <summary>
+    /// 16 bits per offset. This is by far the most commonly used table since it gets used whenever
+    /// compressing inputs whose size is <  =  6 4 kB.  
+    /// </summary>
+    private class Table16 : Table
+    {
+        private readonly short[] table;
+        internal Table16(int size)
+        {
+            this.table = new short[size];
+        }
+
+        internal override void Set(int index, int value)
+        {
+            table[index] = (short)(value);
+        }
+
+        internal override int GetAndSet(int index, int value)
+        {
+            int prev = Short.ToUnsignedInt(table[index]);
+            Set(index, value);
+            return prev;
+        }
+
+        internal override int GetBitsPerValue()
+        {
+            return (sizeof(short) * 8);
+        }
+
+        internal override int Size()
+        {
+            return table.Length;
+        }
+    }
+
+    /// <summary>
+    /// 32 bits per value, only used when inputs exceed 64kB, e.g. very large stored fields.
+    /// </summary>
+    private class Table32 : Table
+    {
+        private readonly int[] table;
+        internal Table32(int size)
+        {
+            this.table = new int[size];
+        }
+
+        internal override void Set(int index, int value)
+        {
+            table[index] = value;
+        }
+
+        internal override int GetAndSet(int index, int value)
+        {
+            int prev = table[index];
+            Set(index, value);
+            return prev;
+        }
+
+        internal override int GetBitsPerValue()
+        {
+            return (sizeof(int) * 8);
+        }
+
+        internal override int Size()
+        {
+            return table.Length;
+        }
+    }
+
+    /// <summary>
+    /// Simple lossy {@link HashTable} that only stores the last ocurrence for each hash on {@code
+    /// 2^14} bytes of memory.
+    /// </summary>
+    public sealed class FastCompressionHashTable : Org.Apache.Lucene.Util.Compress.LZ4.HashTable
+    {
+        private byte[] bytes;
+        private int @base;
+        private int lastOff;
+        private int end;
+        private int hashLog;
+        private Table hashTable;
+        /// <summary>
+        /// Sole constructor
+        /// </summary>
+        public FastCompressionHashTable()
+        {
+        }
+
+        internal override void Reset(byte[] bytes, int off, int len)
+        {
+            Objects.CheckFromIndexSize(off, len, bytes.Length);
+            this.bytes = bytes;
+            this.@base = off;
+            this.end = off + len;
+            int bitsPerOffset;
+            if (len - LAST_LITERALS < 1 << (sizeof(short) * 8))
+            {
+                bitsPerOffset = (sizeof(short) * 8);
+            }
+            else
+            {
+                bitsPerOffset = (sizeof(int) * 8);
+            }
+
+            int bitsPerOffsetLog = 32 - Integer.NumberOfLeadingZeros(bitsPerOffset - 1);
+            hashLog = MEMORY_USAGE + 3 - bitsPerOffsetLog;
+            if (hashTable == null || hashTable.Count() < 1 << hashLog || hashTable.GetBitsPerValue() < bitsPerOffset)
+            {
+                if (bitsPerOffset > (sizeof(short) * 8))
+                {
+                    hashTable = new Table32(1 << hashLog);
+                }
+                else
+                {
+                    hashTable = new Table16(1 << hashLog);
+                }
+            }
+            else
+            {
+            }
+
+            this.lastOff = off - 1;
+        }
+
+        internal override void InitDictionary(int dictLen)
+        {
+            for (int i = 0; i < dictLen; ++i)
+            {
+                int v = ReadInt(bytes, @base + i);
+                int h = Hash(v, hashLog);
+                hashTable[h] = i;
+            }
+
+            lastOff += dictLen;
+        }
+
+        internal override int Get(int off)
+        {
+            int v = ReadInt(bytes, off);
+            int h = Hash(v, hashLog);
+            int @ref = @base + hashTable.GetAndSet(h, off - @base);
+            lastOff = off;
+            if (@ref < off && off - @ref < MAX_DISTANCE && ReadInt(bytes, @ref) == v)
+            {
+                return @ref;
+            }
+            else
+            {
+                return -1;
+            }
+        }
+
+        public override int Previous(int off)
+        {
+            return -1;
+        }
+
+        internal override bool AssertReset()
+        {
+            return true;
+        }
+    }
+
+    /// <summary>
+    /// A higher-precision {@link HashTable}. It stores up to 256 occurrences of 4-bytes sequences in
+    /// the last {@code 2^16} bytes, which makes it much more likely to find matches than {@link
+    /// FastCompressionHashTable}.
+    /// </summary>
+    public sealed class HighCompressionHashTable : Org.Apache.Lucene.Util.Compress.LZ4.HashTable
+    {
+        private static readonly int MAX_ATTEMPTS = 256;
+        private static readonly int MASK = MAX_DISTANCE - 1;
+        private byte[] bytes;
+        private int @base;
+        private int next;
+        private int end;
+        private readonly int[] hashTable;
+        private readonly short[] chainTable;
+        private int attempts = 0;
+        /// <summary>
+        /// Sole constructor
+        /// </summary>
+        public HighCompressionHashTable()
+        {
+            hashTable = new int[HASH_TABLE_SIZE_HC];
+            Arrays.Fill(hashTable, -1);
+            chainTable = new short[MAX_DISTANCE];
+            Arrays.Fill(chainTable, (short)(0xFFFF));
+        }
+
+        internal override void Reset(byte[] bytes, int off, int len)
+        {
+            Objects.CheckFromIndexSize(off, len, bytes.Length);
+            if (end - @base < chainTable.Length)
+            {
+                // inputs.
+                int startOffset = @base & MASK;
+                int endOffset = end == 0 ? 0 : ((end - 1) & MASK) + 1;
+                if (startOffset < endOffset)
+                {
+                    Arrays.Fill(chainTable, startOffset, endOffset, (short)(0xFFFF));
+                }
+                else
+                {
+                    Arrays.Fill(chainTable, 0, endOffset, (short)(0xFFFF));
+                    Arrays.Fill(chainTable, startOffset, chainTable.Length, (short)(0xFFFF));
+                }
+            }
+            else
+            {
+                // that it's fine to reset both tables
+                Arrays.Fill(hashTable, -1);
+                Arrays.Fill(chainTable, (short)(0xFFFF));
+            }
+
+            this.bytes = bytes;
+            this.@base = off;
+            this.next = off;
+            this.end = off + len;
+        }
+
+        internal override void InitDictionary(int dictLen)
+        {
+            for (int i = 0; i < dictLen; ++i)
+            {
+                AddHash(@base + i);
+            }
+
+            next += dictLen;
+        }
+
+        internal override int Get(int off)
+        {
+            for (; next < off; next++)
+            {
+                AddHash(next);
+            }
+
+            int v = ReadInt(bytes, off);
+            int h = HashHC(v);
+            attempts = 0;
+            int @ref = hashTable[h];
+            if (@ref >= off)
+            {
+                // remainder from a previous call to compress()
+                return -1;
+            }
+
+            for (int min = Math.Max(@base, off - MAX_DISTANCE + 1); @ref >= min && attempts < MAX_ATTEMPTS; @ref -= chainTable[@ref & MASK] & 0xFFFF, attempts++)
+            {
+                if (ReadInt(bytes, @ref) == v)
+                {
+                    return @ref;
+                }
+            }
+
+            return -1;
+        }
+
+        private void AddHash(int off)
+        {
+            int v = ReadInt(bytes, off);
+            int h = HashHC(v);
+            int delta = off - hashTable[h];
+            if (delta <= 0 || delta >= MAX_DISTANCE)
+            {
+                delta = MAX_DISTANCE - 1;
+            }
+
+            chainTable[off & MASK] = (short)(delta);
+            hashTable[h] = off;
+        }
+
+        internal override int Previous(int off)
+        {
+            int v = ReadInt(bytes, off);
+            for (int @ref = off - (chainTable[off & MASK] & 0xFFFF); @ref >= @base && attempts < MAX_ATTEMPTS; @ref -= chainTable[@ref & MASK] & 0xFFFF, attempts++)
+            {
+                if (ReadInt(bytes, @ref) == v)
+                {
+                    return @ref;
+                }
+            }
+
+            return -1;
+        }
+
+        internal override bool AssertReset()
+        {
+            for (int i = 0; i < chainTable.Length; ++i)
+            {
+            }
+
+            return true;
+        }
+    }
+
+    /// <summary>
+    /// Compress {@code bytes[off:off+len]} into {@code out} using at most 16kB of memory. {@code ht}
+    /// shouldn't be shared across threads but can safely be reused.
+    /// </summary>
+    public static void Compress(byte[] bytes, int off, int len, Org.Apache.Lucene.Store.DataOutput @out, Org.Apache.Lucene.Util.Compress.LZ4.HashTable ht)
+    {
+        CompressWithDictionary(bytes, off, 0, len, @out, ht);
+    }
+
+    /// <summary>
+    /// Compress {@code bytes[dictOff+dictLen:dictOff+dictLen+len]} into {@code out} using at most 16kB
+    /// of memory. {@code bytes[dictOff:dictOff+dictLen]} will be used as a dictionary. {@code dictLen}
+    /// must not be greater than {@link LZ4#MAX_DISTANCE 64kB}, the maximum window size.
+    /// 
+    /// <p>{@code ht} shouldn't be shared across threads but can safely be reused.
+    /// </summary>
+    public static void CompressWithDictionary(byte[] bytes, int dictOff, int dictLen, int len, Org.Apache.Lucene.Store.DataOutput @out, Org.Apache.Lucene.Util.Compress.LZ4.HashTable ht)
+    {
+        Objects.CheckFromIndexSize(dictOff, dictLen, bytes.Length);
+        Objects.CheckFromIndexSize(dictOff + dictLen, len, bytes.Length);
+        if (dictLen > MAX_DISTANCE)
+        {
+            throw new ArgumentException("dictLen must not be greater than 64kB, but got " + dictLen);
+        }
+
+        int end = dictOff + dictLen + len;
+        int off = dictOff + dictLen;
+        int anchor = off;
+        if (len > LAST_LITERALS + MIN_MATCH)
+        {
+            int limit = end - LAST_LITERALS;
+            int matchLimit = limit - MIN_MATCH;
+            ht.Reset(bytes, dictOff, dictLen + len);
+            ht.InitDictionary(dictLen);
+            main:
+                while (off <= limit)
+                {
+                    // find a match
+                    int @ref;
+                    while (true)
+                    {
+                        if (off >= matchLimit)
+                        {
+                            break;
+                        }
+
+                        @ref = ht[off];
+                        if (@ref != -1)
+                        {
+                            break;
+                        }
+
+                        ++off;
+                    }
+
+                    // compute match length
+                    int matchLen = MIN_MATCH + CommonBytes(bytes, @ref + MIN_MATCH, off + MIN_MATCH, limit);
+                    // try to find a better match
+                    for (int r = ht.Previous(@ref), min = Math.Max(off - MAX_DISTANCE + 1, dictOff); r >= min; r = ht.Previous(r))
+                    {
+                        int rMatchLen = MIN_MATCH + CommonBytes(bytes, r + MIN_MATCH, off + MIN_MATCH, limit);
+                        if (rMatchLen > matchLen)
+                        {
+                            @ref = r;
+                            matchLen = rMatchLen;
+                        }
+                    }
+
+                    EncodeSequence(bytes, anchor, @ref, off, matchLen, @out);
+                    off += matchLen;
+                    anchor = off;
+                }
+        }
+
+        // last literals
+        int literalLen = end - anchor;
+        EncodeLastLiterals(bytes, anchor, end - anchor, @out);
+    }
+}

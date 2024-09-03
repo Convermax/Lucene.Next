@@ -1,0 +1,113 @@
+using static Org.Apache.Lucene.Store.RateLimiter;
+using Org.Apache.Lucene.Tests.Util;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Store;
+public sealed class TestRateLimiter : LuceneTestCase
+{
+    // LUCENE-6075
+    public void TestOverflowInt()
+    {
+        ThreadWrapper t = new AnonymousThreadWrapper();
+        t.Start();
+        Thread.Sleep(10);
+        t.Interrupt();
+    }
+
+    private sealed class AnonymousThreadWrapper : ThreadWrapper
+    {
+        public void Run()
+        {
+            ExpectThrows(typeof(ThreadInterruptedException), (() =>
+            {
+                new SimpleRateLimiter(1).Pause((long)((1.5 * int.MaxValue * 1024 * 1024 / 1000)));
+            }));
+        }
+    }
+
+    public void TestThreads()
+    {
+        double targetMBPerSec = 10 + 20 * Random().NextDouble();
+        SimpleRateLimiter limiter = new SimpleRateLimiter(targetMBPerSec);
+        CountDownLatch startingGun = new CountDownLatch(1);
+        ThreadWrapper[] threads = new ThreadWrapper[TestUtil.NextInt(Random(), 3, 6)];
+        AtomicInt64 totBytes = new AtomicInt64();
+        for (int i = 0; i < threads.Length; i++)
+        {
+            threads[i] = new AnonymousThreadWrapper1(startingGun, totBytes, limiter);
+            threads[i].Start();
+        }
+
+        long startNS = System.NanoTime();
+        startingGun.CountDown();
+        foreach (ThreadWrapper thread in threads)
+        {
+            thread.Join();
+        }
+
+        long endNS = System.NanoTime();
+        double actualMBPerSec = (totBytes.Get() / 1024 / 1024) / ((endNS - startNS) / (double)(TimeUnit.SECONDS.ToNanos(1)));
+        // slow jenkins doesn't trip:
+        double ratio = actualMBPerSec / targetMBPerSec;
+        // sleep properly) then it may falsely be too slow:
+        AssumeTrue("actualMBPerSec=" + actualMBPerSec + " targetMBPerSec=" + targetMBPerSec, 0.9 <= ratio);
+        AssertTrue("targetMBPerSec=" + targetMBPerSec + " actualMBPerSec=" + actualMBPerSec, ratio <= 1.1);
+    }
+
+    private sealed class AnonymousThreadWrapper1 : ThreadWrapper
+    {
+        public void Run()
+        {
+            try
+            {
+                startingGun.Await();
+            }
+            catch (InterruptedException ie)
+            {
+                throw new ThreadInterruptedException(ie);
+            }
+
+            long bytesSinceLastPause = 0;
+            for (int i = 0; i < 500; i++)
+            {
+                long numBytes = TestUtil.NextInt(Random(), 1000, 10000);
+                totBytes.AddAndGet(numBytes);
+                bytesSinceLastPause += numBytes;
+                if (bytesSinceLastPause > limiter.GetMinPauseCheckBytes())
+                {
+                    limiter.Pause(bytesSinceLastPause);
+                    bytesSinceLastPause = 0;
+                }
+            }
+        }
+
+        private readonly CountDownLatch startingGun;
+        private readonly AtomicInt64 totBytes;
+        private readonly SimpleRateLimiter limiter;
+        public AnonymousThreadWrapper1(CountDownLatch startingGun, AtomicInt64 totBytes, SimpleRateLimiter limiter)
+        {
+            this.startingGun = startingGun;
+            this.totBytes = totBytes;
+            this.limiter = limiter;
+        }
+    }
+}

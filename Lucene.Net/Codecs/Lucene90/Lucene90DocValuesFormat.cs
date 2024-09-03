@@ -1,0 +1,82 @@
+using Org.Apache.Lucene.Codecs;
+using Org.Apache.Lucene.Index;
+using Org.Apache.Lucene.Store;
+using Org.Apache.Lucene.Util;
+using Org.Apache.Lucene.Util.Packed;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Codecs.Lucene90;
+public sealed class Lucene90DocValuesFormat : DocValuesFormat
+{
+    private readonly int skipIndexIntervalSize;
+    /// <summary>
+    /// Default constructor.
+    /// </summary>
+    public Lucene90DocValuesFormat() : this(DEFAULT_SKIP_INDEX_INTERVAL_SIZE)
+    {
+    }
+
+    /// <summary>
+    /// Doc values fields format with specified skipIndexIntervalSize.
+    /// </summary>
+    public Lucene90DocValuesFormat(int skipIndexIntervalSize) : base("Lucene90")
+    {
+        if (skipIndexIntervalSize < 2)
+        {
+            throw new ArgumentException("skipIndexIntervalSize must be > 1, got [" + skipIndexIntervalSize + "]");
+        }
+
+        this.skipIndexIntervalSize = skipIndexIntervalSize;
+    }
+
+    public override DocValuesConsumer FieldsConsumer(SegmentWriteState state)
+    {
+        return new Lucene90DocValuesConsumer(state, skipIndexIntervalSize, DATA_CODEC, DATA_EXTENSION, META_CODEC, META_EXTENSION);
+    }
+
+    public override DocValuesProducer FieldsProducer(SegmentReadState state)
+    {
+        return new Lucene90DocValuesProducer(state, DATA_CODEC, DATA_EXTENSION, META_CODEC, META_EXTENSION);
+    }
+
+    internal static readonly string DATA_CODEC = "Lucene90DocValuesData";
+    internal static readonly string DATA_EXTENSION = "dvd";
+    internal static readonly string META_CODEC = "Lucene90DocValuesMetadata";
+    internal static readonly string META_EXTENSION = "dvm";
+    internal static readonly int VERSION_START = 0;
+    internal static readonly int VERSION_CURRENT = VERSION_START;
+    // indicates docvalues type
+    internal static readonly byte NUMERIC = 0;
+    internal static readonly byte BINARY = 1;
+    internal static readonly byte SORTED = 2;
+    internal static readonly byte SORTED_SET = 3;
+    internal static readonly byte SORTED_NUMERIC = 4;
+    internal static readonly int DIRECT_MONOTONIC_BLOCK_SHIFT = 16;
+    internal static readonly int NUMERIC_BLOCK_SHIFT = 14;
+    internal static readonly int NUMERIC_BLOCK_SIZE = 1 << NUMERIC_BLOCK_SHIFT;
+    internal static readonly int TERMS_DICT_BLOCK_LZ4_SHIFT = 6;
+    internal static readonly int TERMS_DICT_BLOCK_LZ4_SIZE = 1 << TERMS_DICT_BLOCK_LZ4_SHIFT;
+    internal static readonly int TERMS_DICT_BLOCK_LZ4_MASK = TERMS_DICT_BLOCK_LZ4_SIZE - 1;
+    internal static readonly int TERMS_DICT_REVERSE_INDEX_SHIFT = 10;
+    internal static readonly int TERMS_DICT_REVERSE_INDEX_SIZE = 1 << TERMS_DICT_REVERSE_INDEX_SHIFT;
+    internal static readonly int TERMS_DICT_REVERSE_INDEX_MASK = TERMS_DICT_REVERSE_INDEX_SIZE - 1;
+    private static readonly int DEFAULT_SKIP_INDEX_INTERVAL_SIZE = 4096;
+}

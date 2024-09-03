@@ -1,0 +1,845 @@
+using static Org.Apache.Lucene.Search.DocIdSetIterator;
+using Org.Apache.Lucene.Codecs;
+using Org.Apache.Lucene.Index;
+using Org.Apache.Lucene.Search;
+using Org.Apache.Lucene.Store;
+using Org.Apache.Lucene.Tests.Analysis;
+using Org.Apache.Lucene.Tests.Index;
+using Org.Apache.Lucene.Tests.Util;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Document;
+public class TestField : LuceneTestCase
+{
+    public virtual void TestDoublePoint()
+    {
+        Org.Apache.Lucene.Document.Field field = new DoublePoint("foo", 5);
+        TrySetByteValue(field);
+        TrySetBytesValue(field);
+        TrySetBytesRefValue(field);
+        // ok
+        field.SetDoubleValue(6);
+        TrySetIntValue(field);
+        TrySetFloatValue(field);
+        TrySetLongValue(field);
+        TrySetReaderValue(field);
+        TrySetShortValue(field);
+        TrySetStringValue(field);
+        TrySetTokenStreamValue(field);
+        AssertEquals(6, field.NumericValue().DoubleValue(), 0);
+        AssertEquals("DoublePoint <foo:6.0>", field.ToString());
+    }
+
+    public virtual void TestDoublePoint2D()
+    {
+        DoublePoint field = new DoublePoint("foo", 5, 4);
+        TrySetByteValue(field);
+        TrySetBytesValue(field);
+        TrySetBytesRefValue(field);
+        TrySetDoubleValue(field);
+        // ok
+        field.SetDoubleValues(6, 7);
+        TrySetIntValue(field);
+        TrySetFloatValue(field);
+        TrySetLongValue(field);
+        TrySetReaderValue(field);
+        TrySetShortValue(field);
+        TrySetStringValue(field);
+        TrySetTokenStreamValue(field);
+        InvalidOperationException expected = ExpectThrows(typeof(InvalidOperationException), (() =>
+        {
+            field.NumericValue();
+        }));
+        AssertTrue(expected.GetMessage().Contains("cannot convert to a single numeric value"));
+        AssertEquals("DoublePoint <foo:6.0,7.0>", field.ToString());
+    }
+
+    public virtual void TestDoubleDocValuesField()
+    {
+        DoubleDocValuesField field = new DoubleDocValuesField("foo", 5);
+        TrySetByteValue(field);
+        TrySetBytesValue(field);
+        TrySetBytesRefValue(field);
+        // ok
+        field.SetDoubleValue(6);
+        TrySetIntValue(field);
+        TrySetFloatValue(field);
+        TrySetLongValue(field);
+        TrySetReaderValue(field);
+        TrySetShortValue(field);
+        TrySetStringValue(field);
+        TrySetTokenStreamValue(field);
+        AssertEquals(6, Double.LongBitsToDouble(field.NumericValue().LongValue()), 0);
+    }
+
+    public virtual void TestFloatDocValuesField()
+    {
+        FloatDocValuesField field = new FloatDocValuesField("foo", 5F);
+        TrySetByteValue(field);
+        TrySetBytesValue(field);
+        TrySetBytesRefValue(field);
+        TrySetDoubleValue(field);
+        TrySetIntValue(field);
+        // ok
+        field.SetFloatValue(6F);
+        TrySetLongValue(field);
+        TrySetReaderValue(field);
+        TrySetShortValue(field);
+        TrySetStringValue(field);
+        TrySetTokenStreamValue(field);
+        AssertEquals(6F, Float.IntBitsToFloat(field.NumericValue().IntValue()), 0F);
+    }
+
+    public virtual void TestFloatPoint()
+    {
+        Org.Apache.Lucene.Document.Field field = new FloatPoint("foo", 5F);
+        TrySetByteValue(field);
+        TrySetBytesValue(field);
+        TrySetBytesRefValue(field);
+        TrySetDoubleValue(field);
+        TrySetIntValue(field);
+        // ok
+        field.SetFloatValue(6F);
+        TrySetLongValue(field);
+        TrySetReaderValue(field);
+        TrySetShortValue(field);
+        TrySetStringValue(field);
+        TrySetTokenStreamValue(field);
+        AssertEquals(6F, field.NumericValue().FloatValue(), 0F);
+        AssertEquals("FloatPoint <foo:6.0>", field.ToString());
+    }
+
+    public virtual void TestFloatPoint2D()
+    {
+        FloatPoint field = new FloatPoint("foo", 5F, 4F);
+        TrySetByteValue(field);
+        TrySetBytesValue(field);
+        TrySetBytesRefValue(field);
+        TrySetDoubleValue(field);
+        TrySetIntValue(field);
+        TrySetFloatValue(field);
+        // ok
+        field.SetFloatValues(6F, 7F);
+        TrySetLongValue(field);
+        TrySetReaderValue(field);
+        TrySetShortValue(field);
+        TrySetStringValue(field);
+        TrySetTokenStreamValue(field);
+        InvalidOperationException expected = ExpectThrows(typeof(InvalidOperationException), (() =>
+        {
+            field.NumericValue();
+        }));
+        AssertTrue(expected.GetMessage().Contains("cannot convert to a single numeric value"));
+        AssertEquals("FloatPoint <foo:6.0,7.0>", field.ToString());
+    }
+
+    public virtual void TestIntPoint()
+    {
+        Org.Apache.Lucene.Document.Field field = new IntPoint("foo", 5);
+        TrySetByteValue(field);
+        TrySetBytesValue(field);
+        TrySetBytesRefValue(field);
+        TrySetDoubleValue(field);
+        // ok
+        field.SetIntValue(6);
+        TrySetFloatValue(field);
+        TrySetLongValue(field);
+        TrySetReaderValue(field);
+        TrySetShortValue(field);
+        TrySetStringValue(field);
+        TrySetTokenStreamValue(field);
+        AssertEquals(6, field.NumericValue().IntValue());
+        AssertEquals("IntPoint <foo:6>", field.ToString());
+    }
+
+    public virtual void TestIntPoint2D()
+    {
+        IntPoint field = new IntPoint("foo", 5, 4);
+        TrySetByteValue(field);
+        TrySetBytesValue(field);
+        TrySetBytesRefValue(field);
+        TrySetDoubleValue(field);
+        TrySetIntValue(field);
+        // ok
+        field.SetIntValues(6, 7);
+        TrySetFloatValue(field);
+        TrySetLongValue(field);
+        TrySetReaderValue(field);
+        TrySetShortValue(field);
+        TrySetStringValue(field);
+        TrySetTokenStreamValue(field);
+        InvalidOperationException expected = ExpectThrows(typeof(InvalidOperationException), (() =>
+        {
+            field.NumericValue();
+        }));
+        AssertTrue(expected.GetMessage().Contains("cannot convert to a single numeric value"));
+        AssertEquals("IntPoint <foo:6,7>", field.ToString());
+    }
+
+    public virtual void TestIntField()
+    {
+        Org.Apache.Lucene.Document.Field[] fields = new Org.Apache.Lucene.Document.Field[]
+        {
+            new IntField("foo", 12, Field.Store.NO),
+            new IntField("foo", 12, Field.Store.YES)
+        };
+        foreach (Org.Apache.Lucene.Document.Field field in fields)
+        {
+            TrySetByteValue(field);
+            TrySetBytesValue(field);
+            TrySetBytesRefValue(field);
+            TrySetDoubleValue(field);
+            field.SetIntValue(6);
+            TrySetLongValue(field);
+            TrySetFloatValue(field);
+            TrySetLongValue(field);
+            TrySetReaderValue(field);
+            TrySetShortValue(field);
+            TrySetStringValue(field);
+            TrySetTokenStreamValue(field);
+            AssertEquals(6, field.NumericValue().IntValue());
+            AssertEquals(6, NumericUtils.SortableBytesToInt(field.BinaryValue().bytes, 0));
+            AssertEquals("IntField <foo:6>", field.ToString());
+            if (field.FieldType().Stored())
+            {
+                AssertEquals(6, field.StoredValue().GetIntValue());
+            }
+            else
+            {
+                AssertNull(field.StoredValue());
+            }
+        }
+    }
+
+    public virtual void TestLongField()
+    {
+        Org.Apache.Lucene.Document.Field[] fields = new Org.Apache.Lucene.Document.Field[]
+        {
+            new LongField("foo", 12, Field.Store.NO),
+            new LongField("foo", 12, Field.Store.YES)
+        };
+        foreach (Org.Apache.Lucene.Document.Field field in fields)
+        {
+            TrySetByteValue(field);
+            TrySetBytesValue(field);
+            TrySetBytesRefValue(field);
+            TrySetDoubleValue(field);
+            TrySetIntValue(field);
+            field.SetLongValue(6);
+            TrySetFloatValue(field);
+            TrySetReaderValue(field);
+            TrySetShortValue(field);
+            TrySetStringValue(field);
+            TrySetTokenStreamValue(field);
+            AssertEquals(6, field.NumericValue().LongValue());
+            AssertEquals(6, NumericUtils.SortableBytesToLong(field.BinaryValue().bytes, 0));
+            AssertEquals("LongField <foo:6>", field.ToString());
+            if (field.FieldType().Stored())
+            {
+                AssertEquals(6, field.StoredValue().GetLongValue());
+            }
+            else
+            {
+                AssertNull(field.StoredValue());
+            }
+        }
+    }
+
+    public virtual void TestFloatField()
+    {
+        Org.Apache.Lucene.Document.Field[] fields = new Org.Apache.Lucene.Document.Field[]
+        {
+            new FloatField("foo", 12.6F, Field.Store.NO),
+            new FloatField("foo", 12.6F, Field.Store.YES)
+        };
+        foreach (Org.Apache.Lucene.Document.Field field in fields)
+        {
+            AssertEquals(12.6F, NumericUtils.SortableIntToFloat(field.NumericValue().IntValue()), 0F);
+            AssertEquals(12.6F, FloatPoint.DecodeDimension(field.BinaryValue().bytes, 0), 0F);
+            AssertEquals("FloatField <foo:12.6>", field.ToString());
+            TrySetByteValue(field);
+            TrySetBytesValue(field);
+            TrySetBytesRefValue(field);
+            TrySetDoubleValue(field);
+            TrySetIntValue(field);
+            TrySetLongValue(field);
+            field.SetFloatValue(-28.8F);
+            TrySetReaderValue(field);
+            TrySetShortValue(field);
+            TrySetStringValue(field);
+            TrySetTokenStreamValue(field);
+            AssertEquals(-28.8F, NumericUtils.SortableIntToFloat(field.NumericValue().IntValue()), 0F);
+            AssertEquals(-28.8F, FloatPoint.DecodeDimension(field.BinaryValue().bytes, 0), 0F);
+            AssertEquals("FloatField <foo:-28.8>", field.ToString());
+            if (field.FieldType().Stored())
+            {
+                AssertEquals(-28.8F, field.StoredValue().GetFloatValue(), 0F);
+            }
+            else
+            {
+                AssertNull(field.StoredValue());
+            }
+        }
+    }
+
+    public virtual void TestDoubleField()
+    {
+        Org.Apache.Lucene.Document.Field[] fields = new Org.Apache.Lucene.Document.Field[]
+        {
+            new DoubleField("foo", 12.7, Field.Store.NO),
+            new DoubleField("foo", 12.7, Field.Store.YES)
+        };
+        foreach (Org.Apache.Lucene.Document.Field field in fields)
+        {
+            AssertEquals(12.7, NumericUtils.SortableLongToDouble(field.NumericValue().LongValue()), 0F);
+            AssertEquals(12.7, DoublePoint.DecodeDimension(field.BinaryValue().bytes, 0), 0F);
+            AssertEquals("DoubleField <foo:12.7>", field.ToString());
+            TrySetByteValue(field);
+            TrySetBytesValue(field);
+            TrySetBytesRefValue(field);
+            TrySetIntValue(field);
+            TrySetLongValue(field);
+            TrySetFloatValue(field);
+            field.SetDoubleValue(-28.8);
+            TrySetReaderValue(field);
+            TrySetShortValue(field);
+            TrySetStringValue(field);
+            TrySetTokenStreamValue(field);
+            AssertEquals(-28.8, NumericUtils.SortableLongToDouble(field.NumericValue().LongValue()), 0F);
+            AssertEquals(-28.8, DoublePoint.DecodeDimension(field.BinaryValue().bytes, 0), 0F);
+            AssertEquals("DoubleField <foo:-28.8>", field.ToString());
+            if (field.FieldType().Stored())
+            {
+                AssertEquals(-28.8, field.StoredValue().GetDoubleValue(), 0);
+            }
+            else
+            {
+                AssertNull(field.StoredValue());
+            }
+        }
+    }
+
+    public virtual void TestNumericDocValuesField()
+    {
+        NumericDocValuesField field = new NumericDocValuesField("foo", 5);
+        TrySetByteValue(field);
+        TrySetBytesValue(field);
+        TrySetBytesRefValue(field);
+        TrySetDoubleValue(field);
+        TrySetIntValue(field);
+        TrySetFloatValue(field);
+        // ok
+        field.SetLongValue(6);
+        TrySetReaderValue(field);
+        TrySetShortValue(field);
+        TrySetStringValue(field);
+        TrySetTokenStreamValue(field);
+        AssertEquals(6, field.NumericValue().LongValue());
+    }
+
+    public virtual void TestLongPoint()
+    {
+        Org.Apache.Lucene.Document.Field field = new LongPoint("foo", 5);
+        TrySetByteValue(field);
+        TrySetBytesValue(field);
+        TrySetBytesRefValue(field);
+        TrySetDoubleValue(field);
+        TrySetIntValue(field);
+        TrySetFloatValue(field);
+        // ok
+        field.SetLongValue(6);
+        TrySetReaderValue(field);
+        TrySetShortValue(field);
+        TrySetStringValue(field);
+        TrySetTokenStreamValue(field);
+        AssertEquals(6, field.NumericValue().IntValue());
+        AssertEquals("LongPoint <foo:6>", field.ToString());
+    }
+
+    public virtual void TestLongPoint2D()
+    {
+        LongPoint field = new LongPoint("foo", 5, 4);
+        TrySetByteValue(field);
+        TrySetBytesValue(field);
+        TrySetBytesRefValue(field);
+        TrySetDoubleValue(field);
+        TrySetIntValue(field);
+        TrySetFloatValue(field);
+        TrySetLongValue(field);
+        // ok
+        field.SetLongValues(6, 7);
+        TrySetReaderValue(field);
+        TrySetShortValue(field);
+        TrySetStringValue(field);
+        TrySetTokenStreamValue(field);
+        InvalidOperationException expected = ExpectThrows(typeof(InvalidOperationException), (() =>
+        {
+            field.NumericValue();
+        }));
+        AssertTrue(expected.GetMessage().Contains("cannot convert to a single numeric value"));
+        AssertEquals("LongPoint <foo:6,7>", field.ToString());
+    }
+
+    public virtual void TestSortedBytesDocValuesField()
+    {
+        SortedDocValuesField field = new SortedDocValuesField("foo", NewBytesRef("bar"));
+        TrySetByteValue(field);
+        field.SetBytesValue("fubar".GetBytes(StandardCharsets.UTF_8));
+        field.SetBytesValue(NewBytesRef("baz"));
+        TrySetDoubleValue(field);
+        TrySetIntValue(field);
+        TrySetFloatValue(field);
+        TrySetLongValue(field);
+        TrySetReaderValue(field);
+        TrySetShortValue(field);
+        TrySetStringValue(field);
+        TrySetTokenStreamValue(field);
+        AssertEquals(NewBytesRef("baz"), field.BinaryValue());
+    }
+
+    public virtual void TestBinaryDocValuesField()
+    {
+        BinaryDocValuesField field = new BinaryDocValuesField("foo", NewBytesRef("bar"));
+        TrySetByteValue(field);
+        field.SetBytesValue("fubar".GetBytes(StandardCharsets.UTF_8));
+        field.SetBytesValue(NewBytesRef("baz"));
+        TrySetDoubleValue(field);
+        TrySetIntValue(field);
+        TrySetFloatValue(field);
+        TrySetLongValue(field);
+        TrySetReaderValue(field);
+        TrySetShortValue(field);
+        TrySetStringValue(field);
+        TrySetTokenStreamValue(field);
+        AssertEquals(NewBytesRef("baz"), field.BinaryValue());
+    }
+
+    public virtual void TestStringField()
+    {
+        Org.Apache.Lucene.Document.Field[] fields = new Org.Apache.Lucene.Document.Field[]
+        {
+            new StringField("foo", "bar", Field.Store.NO),
+            new StringField("foo", "bar", Field.Store.YES)
+        };
+        foreach (Org.Apache.Lucene.Document.Field field in fields)
+        {
+            TrySetByteValue(field);
+            TrySetBytesValue(field);
+            TrySetBytesRefValue(field);
+            TrySetDoubleValue(field);
+            TrySetIntValue(field);
+            TrySetFloatValue(field);
+            TrySetLongValue(field);
+            TrySetReaderValue(field);
+            TrySetShortValue(field);
+            field.SetStringValue("baz");
+            TrySetTokenStreamValue(field);
+            AssertEquals("baz", field.StringValue());
+            if (field.FieldType().Stored())
+            {
+                AssertEquals("baz", field.StoredValue().GetStringValue());
+            }
+            else
+            {
+                AssertNull(field.StoredValue());
+            }
+        }
+    }
+
+    public virtual void TestBinaryStringField()
+    {
+        Org.Apache.Lucene.Document.Field[] fields = new Org.Apache.Lucene.Document.Field[]
+        {
+            new StringField("foo", new BytesRef("bar"), Field.Store.NO),
+            new StringField("foo", new BytesRef("bar"), Field.Store.YES)
+        };
+        foreach (Org.Apache.Lucene.Document.Field field in fields)
+        {
+            TrySetByteValue(field);
+            field.SetBytesValue("baz".GetBytes(StandardCharsets.UTF_8));
+            AssertEquals(new BytesRef("baz"), field.BinaryValue());
+            field.SetBytesValue(new BytesRef("baz"));
+            TrySetDoubleValue(field);
+            TrySetIntValue(field);
+            TrySetFloatValue(field);
+            TrySetLongValue(field);
+            TrySetReaderValue(field);
+            TrySetShortValue(field);
+            TrySetStringValue(field);
+            TrySetTokenStreamValue(field);
+            AssertEquals(new BytesRef("baz"), field.BinaryValue());
+            if (field.FieldType().Stored())
+            {
+                AssertEquals(new BytesRef("baz"), field.StoredValue().GetBinaryValue());
+            }
+            else
+            {
+                AssertNull(field.StoredValue());
+            }
+        }
+    }
+
+    public virtual void TestTextFieldString()
+    {
+        Org.Apache.Lucene.Document.Field[] fields = new Org.Apache.Lucene.Document.Field[]
+        {
+            new TextField("foo", "bar", Field.Store.NO),
+            new TextField("foo", "bar", Field.Store.YES)
+        };
+        foreach (Org.Apache.Lucene.Document.Field field in fields)
+        {
+            TrySetByteValue(field);
+            TrySetBytesValue(field);
+            TrySetBytesRefValue(field);
+            TrySetDoubleValue(field);
+            TrySetIntValue(field);
+            TrySetFloatValue(field);
+            TrySetLongValue(field);
+            TrySetReaderValue(field);
+            TrySetShortValue(field);
+            field.SetStringValue("baz");
+            TrySetTokenStreamValue(field);
+            AssertEquals("baz", field.StringValue());
+            if (field.FieldType().Stored())
+            {
+                AssertEquals("baz", field.StoredValue().GetStringValue());
+            }
+            else
+            {
+                AssertNull(field.StoredValue());
+            }
+        }
+    }
+
+    public virtual void TestTextFieldReader()
+    {
+        Org.Apache.Lucene.Document.Field field = new TextField("foo", new System.IO.StringReader("bar"));
+        TrySetByteValue(field);
+        TrySetBytesValue(field);
+        TrySetBytesRefValue(field);
+        TrySetDoubleValue(field);
+        TrySetIntValue(field);
+        TrySetFloatValue(field);
+        TrySetLongValue(field);
+        field.SetReaderValue(new System.IO.StringReader("foobar"));
+        TrySetShortValue(field);
+        TrySetStringValue(field);
+        TrySetTokenStreamValue(field);
+        AssertNotNull(field.ReaderValue());
+        AssertNull(field.StoredValue());
+    }
+
+    public virtual void TestStoredFieldBytes()
+    {
+        Org.Apache.Lucene.Document.Field[] fields = new Org.Apache.Lucene.Document.Field[]
+        {
+            new StoredField("foo", "bar".GetBytes(StandardCharsets.UTF_8)),
+            new StoredField("foo", "bar".GetBytes(StandardCharsets.UTF_8), 0, 3),
+            new StoredField("foo", NewBytesRef("bar"))
+        };
+        foreach (Org.Apache.Lucene.Document.Field field in fields)
+        {
+            TrySetByteValue(field);
+            field.SetBytesValue("baz".GetBytes(StandardCharsets.UTF_8));
+            field.SetBytesValue(NewBytesRef("baz"));
+            TrySetDoubleValue(field);
+            TrySetIntValue(field);
+            TrySetFloatValue(field);
+            TrySetLongValue(field);
+            TrySetReaderValue(field);
+            TrySetShortValue(field);
+            TrySetStringValue(field);
+            TrySetTokenStreamValue(field);
+            AssertEquals(NewBytesRef("baz"), field.BinaryValue());
+        }
+    }
+
+    public virtual void TestStoredFieldString()
+    {
+        Org.Apache.Lucene.Document.Field field = new StoredField("foo", "bar");
+        TrySetByteValue(field);
+        TrySetBytesValue(field);
+        TrySetBytesRefValue(field);
+        TrySetDoubleValue(field);
+        TrySetIntValue(field);
+        TrySetFloatValue(field);
+        TrySetLongValue(field);
+        TrySetReaderValue(field);
+        TrySetShortValue(field);
+        field.SetStringValue("baz");
+        TrySetTokenStreamValue(field);
+        AssertEquals("baz", field.StringValue());
+    }
+
+    public virtual void TestStoredFieldInt()
+    {
+        Org.Apache.Lucene.Document.Field field = new StoredField("foo", 1);
+        TrySetByteValue(field);
+        TrySetBytesValue(field);
+        TrySetBytesRefValue(field);
+        TrySetDoubleValue(field);
+        field.SetIntValue(5);
+        TrySetFloatValue(field);
+        TrySetLongValue(field);
+        TrySetReaderValue(field);
+        TrySetShortValue(field);
+        TrySetStringValue(field);
+        TrySetTokenStreamValue(field);
+        AssertEquals(5, field.NumericValue().IntValue());
+    }
+
+    public virtual void TestStoredFieldDouble()
+    {
+        Org.Apache.Lucene.Document.Field field = new StoredField("foo", 1);
+        TrySetByteValue(field);
+        TrySetBytesValue(field);
+        TrySetBytesRefValue(field);
+        field.SetDoubleValue(5);
+        TrySetIntValue(field);
+        TrySetFloatValue(field);
+        TrySetLongValue(field);
+        TrySetReaderValue(field);
+        TrySetShortValue(field);
+        TrySetStringValue(field);
+        TrySetTokenStreamValue(field);
+        AssertEquals(5, field.NumericValue().DoubleValue(), 0);
+    }
+
+    public virtual void TestStoredFieldFloat()
+    {
+        Org.Apache.Lucene.Document.Field field = new StoredField("foo", 1F);
+        TrySetByteValue(field);
+        TrySetBytesValue(field);
+        TrySetBytesRefValue(field);
+        TrySetDoubleValue(field);
+        TrySetIntValue(field);
+        field.SetFloatValue(5F);
+        TrySetLongValue(field);
+        TrySetReaderValue(field);
+        TrySetShortValue(field);
+        TrySetStringValue(field);
+        TrySetTokenStreamValue(field);
+        AssertEquals(5F, field.NumericValue().FloatValue(), 0F);
+    }
+
+    public virtual void TestStoredFieldLong()
+    {
+        Org.Apache.Lucene.Document.Field field = new StoredField("foo", 1);
+        TrySetByteValue(field);
+        TrySetBytesValue(field);
+        TrySetBytesRefValue(field);
+        TrySetDoubleValue(field);
+        TrySetIntValue(field);
+        TrySetFloatValue(field);
+        field.SetLongValue(5);
+        TrySetReaderValue(field);
+        TrySetShortValue(field);
+        TrySetStringValue(field);
+        TrySetTokenStreamValue(field);
+        AssertEquals(5, field.NumericValue().LongValue());
+    }
+
+    public virtual void TestIndexedBinaryField()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        BytesRef br = NewBytesRef(new byte[5]);
+        Org.Apache.Lucene.Document.Field field = new StringField("binary", br, Field.Store.YES);
+        AssertEquals(br, field.BinaryValue());
+        doc.Add(field);
+        w.AddDocument(doc);
+        IndexReader r = w.GetReader();
+        IndexSearcher s = NewSearcher(r);
+        TopDocs hits = s.Search(new TermQuery(new Term("binary", br)), 1);
+        AssertEquals(1, hits.totalHits.value);
+        Org.Apache.Lucene.Document.Document storedDoc = s.StoredFields().Document(hits.scoreDocs[0].doc);
+        AssertEquals(br, storedDoc.GetField("binary").BinaryValue());
+        r.Dispose();
+        w.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestKnnVectorField()
+    {
+        if (Codec.GetDefault().GetName().Equals("SimpleText"))
+        {
+            return;
+        }
+
+        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+        {
+            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            byte[] b = new byte[5];
+            KnnByteVectorField field = new KnnByteVectorField("binary", b, VectorSimilarityFunction.EUCLIDEAN);
+            AssertNull(field.BinaryValue());
+            AssertArrayEquals(b, field.VectorValue());
+            ExpectThrows(typeof(ArgumentException), (() => new KnnFloatVectorField("bogus", new float[] { 1 }, (FieldType)(field.FieldType()))));
+            float[] vector = new float[]
+            {
+                1,
+                2
+            };
+            Org.Apache.Lucene.Document.Field field2 = new KnnFloatVectorField("float", vector);
+            AssertNull(field2.BinaryValue());
+            doc.Add(field);
+            doc.Add(field2);
+            w.AddDocument(doc);
+            using (IndexReader r = DirectoryReader.Open(w))
+            {
+                ByteVectorValues binary = r.Leaves()[0].Reader().GetByteVectorValues("binary");
+                AssertEquals(1, binary.Count);
+                AssertNotEquals(NO_MORE_DOCS, binary.NextDoc());
+                AssertNotNull(binary.VectorValue());
+                AssertArrayEquals(b, binary.VectorValue());
+                AssertEquals(NO_MORE_DOCS, binary.NextDoc());
+                FloatVectorValues floatValues = r.Leaves()[0].Reader().GetFloatVectorValues("float");
+                AssertEquals(1, floatValues.Count);
+                AssertNotEquals(NO_MORE_DOCS, floatValues.NextDoc());
+                AssertEquals(vector.Length, floatValues.VectorValue().Length);
+                AssertEquals(vector[0], floatValues.VectorValue()[0], 0);
+                AssertEquals(NO_MORE_DOCS, floatValues.NextDoc());
+            }
+        }
+    }
+
+    private void TrySetByteValue(Org.Apache.Lucene.Document.Field f)
+    {
+        ExpectThrows(typeof(ArgumentException), (() =>
+        {
+            f.SetByteValue((byte)(10));
+        }));
+    }
+
+    private void TrySetBytesValue(Org.Apache.Lucene.Document.Field f)
+    {
+        ExpectThrows(typeof(ArgumentException), (() =>
+        {
+            f.SetBytesValue(new byte[] { 5, 5 });
+        }));
+    }
+
+    private void TrySetBytesRefValue(Org.Apache.Lucene.Document.Field f)
+    {
+        ExpectThrows(typeof(ArgumentException), (() =>
+        {
+            f.SetBytesValue(NewBytesRef("bogus"));
+        }));
+    }
+
+    private void TrySetDoubleValue(Org.Apache.Lucene.Document.Field f)
+    {
+        ExpectThrows(typeof(ArgumentException), (() =>
+        {
+            f.SetDoubleValue(Double.MAX_VALUE);
+        }));
+    }
+
+    private void TrySetIntValue(Org.Apache.Lucene.Document.Field f)
+    {
+        ExpectThrows(typeof(ArgumentException), (() =>
+        {
+            f.SetIntValue(int.MaxValue);
+        }));
+    }
+
+    private void TrySetLongValue(Org.Apache.Lucene.Document.Field f)
+    {
+        ExpectThrows(typeof(ArgumentException), (() =>
+        {
+            f.SetLongValue(long.MaxValue);
+        }));
+    }
+
+    private void TrySetFloatValue(Org.Apache.Lucene.Document.Field f)
+    {
+        ExpectThrows(typeof(ArgumentException), (() =>
+        {
+            f.SetFloatValue(float.MaxValue);
+        }));
+    }
+
+    private void TrySetReaderValue(Org.Apache.Lucene.Document.Field f)
+    {
+        ExpectThrows(typeof(ArgumentException), (() =>
+        {
+            f.SetReaderValue(new System.IO.StringReader("BOO!"));
+        }));
+    }
+
+    private void TrySetShortValue(Org.Apache.Lucene.Document.Field f)
+    {
+        ExpectThrows(typeof(ArgumentException), (() =>
+        {
+            f.SetShortValue(short.MaxValue);
+        }));
+    }
+
+    private void TrySetStringValue(Org.Apache.Lucene.Document.Field f)
+    {
+        ExpectThrows(typeof(ArgumentException), (() =>
+        {
+            f.SetStringValue("BOO!");
+        }));
+    }
+
+    private void TrySetTokenStreamValue(Org.Apache.Lucene.Document.Field f)
+    {
+        ExpectThrows(typeof(ArgumentException), (() =>
+        {
+            f.SetTokenStream(new CannedTokenStream(new Token("foo", 0, 3)));
+        }));
+    }
+
+    public virtual void TestDisabledField()
+    {
+        // neither indexed nor stored
+        FieldType ft = new FieldType();
+        ExpectThrows(typeof(ArgumentException), (() => new Org.Apache.Lucene.Document.Field("name", "", ft)));
+    }
+
+    public virtual void TestTokenizedBinaryField()
+    {
+        FieldType ft = new FieldType();
+        ft.SetTokenized(true);
+        ft.SetIndexOptions(IndexOptions.DOCS);
+        ExpectThrows(typeof(ArgumentException), (() => new Org.Apache.Lucene.Document.Field("name", new BytesRef(), ft)));
+    }
+
+    public virtual void TestOffsetsBinaryField()
+    {
+        FieldType ft = new FieldType();
+        ft.SetTokenized(false);
+        ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
+        ExpectThrows(typeof(ArgumentException), (() => new Org.Apache.Lucene.Document.Field("name", new BytesRef(), ft)));
+    }
+
+    public virtual void TestTermVectorsOffsetsBinaryField()
+    {
+        FieldType ft = new FieldType();
+        ft.SetTokenized(false);
+        ft.SetStoreTermVectors(true);
+        ft.SetStoreTermVectorOffsets(true);
+        ExpectThrows(typeof(ArgumentException), (() => new Org.Apache.Lucene.Document.Field("name", new BytesRef(), ft)));
+    }
+}

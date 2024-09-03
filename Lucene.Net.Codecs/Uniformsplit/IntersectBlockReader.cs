@@ -1,0 +1,656 @@
+using Org.Apache.Lucene.Codecs;
+using Org.Apache.Lucene.Index;
+using Org.Apache.Lucene.Store;
+using Org.Apache.Lucene.Util;
+using Org.Apache.Lucene.Util.Automaton;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Codecs.Uniformsplit;
+public class IntersectBlockReader : BlockReader
+{
+    /// <summary>
+    /// Block iteration order. Whether to move next block, jump to a block away, or end the iteration.
+    /// </summary>
+    protected enum BlockIteration
+    {
+        NEXT,
+        SEEK,
+        END
+    }
+
+    /// <summary>
+    /// Threshold that controls when to attempt to jump to a block away.
+    /// 
+    /// <p>This counter is 0 when entering a block. It is incremented each time a term is rejected by
+    /// the automaton. When the counter is greater than or equal to this threshold, then we compute the
+    /// next term accepted by the automaton, with {@link AutomatonNextTermCalculator}, and we jump to a
+    /// block away if the next term accepted is greater than the immediate next term in the block.
+    /// 
+    /// <p>A low value, for example 1, improves the performance of automatons requiring many jumps, for
+    /// example {@link org.apache.lucene.search.FuzzyQuery} and most {@link
+    /// org.apache.lucene.search.WildcardQuery}. A higher value improves the performance of automatons
+    /// with less or no jump, for example {@link org.apache.lucene.search.PrefixQuery}. A threshold of
+    /// 4 seems to be a good balance.
+    /// </summary>
+    protected readonly int NUM_CONSECUTIVELY_REJECTED_TERMS_THRESHOLD = 4;
+    protected readonly TransitionAccessor transitionAccessor;
+    protected readonly ByteRunnable byteRunnable;
+    protected readonly bool finite;
+    // maybe null
+    protected readonly BytesRef commonSuffix;
+    protected readonly int minTermLength;
+    protected readonly AutomatonNextTermCalculator nextStringCalculator;
+    /// <summary>
+    /// Set this when our current mode is seeking to this term. Set to null after.
+    /// </summary>
+    protected BytesRef seekTerm;
+    /// <summary>
+    /// Number of bytes accepted by the automaton when validating the current term.
+    /// </summary>
+    protected int numMatchedBytes;
+    /// <summary>
+    /// Automaton states reached when validating the current term, from 0 to {@link #numMatchedBytes} -
+    /// 1.
+    /// </summary>
+    protected int[] states;
+    /// <summary>
+    /// Block iteration order determined when scanning the terms in the current block.
+    /// </summary>
+    protected BlockIteration blockIteration;
+    /// <summary>
+    /// Counter of the number of consecutively rejected terms. Depending on {@link
+    /// #NUM_CONSECUTIVELY_REJECTED_TERMS_THRESHOLD}, this may trigger a jump to a block away.
+    /// </summary>
+    protected int numConsecutivelyRejectedTerms;
+    protected IntersectBlockReader(CompiledAutomaton compiled, BytesRef startTerm, IndexDictionary.BrowserSupplier dictionaryBrowserSupplier, IndexInput blockInput, PostingsReaderBase postingsReader, FieldMetadata fieldMetadata, BlockDecoder blockDecoder) : base(dictionaryBrowserSupplier, blockInput, postingsReader, fieldMetadata, blockDecoder)
+    {
+        this.byteRunnable = compiled.GetByteRunnable();
+        this.transitionAccessor = compiled.GetTransitionAccessor();
+        finite = compiled.finite;
+        commonSuffix = compiled.commonSuffixRef;
+        minTermLength = GetMinTermLength();
+        nextStringCalculator = new AutomatonNextTermCalculator(compiled);
+        seekTerm = startTerm;
+    }
+
+    /// <summary>
+    /// Computes the minimal length of the terms accepted by the automaton. This speeds up the term
+    /// scanning for automatons accepting a finite language.
+    /// </summary>
+    protected virtual int GetMinTermLength()
+    {
+        // mainly boosts FuzzyQuery.
+        int commonSuffixLength = commonSuffix == null ? 0 : commonSuffix.length;
+        if (!finite)
+        {
+            return commonSuffixLength;
+        }
+
+        // Since we are only dealing with finite language, there is no loop to detect.
+        int commonPrefixLength = 0;
+        int state = 0;
+        Transition t = null;
+        while (true)
+        {
+            if (byteRunnable.IsAccept(state))
+            {
+                // Min term length is the max between common prefix and common suffix lengths.
+                return Math.Max(commonPrefixLength, commonSuffixLength);
+            }
+
+            if (transitionAccessor.GetNumTransitions(state) == 1)
+            {
+                if (t == null)
+                {
+                    t = new Transition();
+                }
+
+                transitionAccessor.GetTransition(state, 0, t);
+                if (t.min == t.max)
+                {
+                    state = t.dest;
+                    commonPrefixLength++;
+                    continue;
+                }
+            }
+
+            break;
+        }
+
+        // Min term length is the sum of common prefix and common suffix lengths.
+        return commonPrefixLength + commonSuffixLength;
+    }
+
+    public override BytesRef Next()
+    {
+        if (blockHeader == null)
+        {
+            if (!SeekFirstBlock())
+            {
+                return null;
+            }
+
+            states = new int[32];
+            blockIteration = BlockIteration.NEXT;
+        }
+
+        termState = null;
+        do
+        {
+            BytesRef term = NextTermInBlockMatching();
+            if (term != null)
+            {
+                return term;
+            }
+        }
+        while (NextBlock());
+        return null;
+    }
+
+    protected virtual bool SeekFirstBlock()
+    {
+        seekTerm = nextStringCalculator.NextSeekTerm(seekTerm);
+        if (seekTerm == null)
+        {
+            return false;
+        }
+
+        long blockStartFP = GetOrCreateDictionaryBrowser().SeekBlock(seekTerm);
+        if (blockStartFP == -1)
+        {
+            blockStartFP = fieldMetadata.GetFirstBlockStartFP();
+        }
+        else if (IsBeyondLastTerm(seekTerm, blockStartFP))
+        {
+            return false;
+        }
+
+        InitializeHeader(seekTerm, blockStartFP);
+        return blockHeader != null;
+    }
+
+    /// <summary>
+    /// Finds the next block line that matches (accepted by the automaton), or null when at end of
+    /// block.
+    /// </summary>
+    /// <returns>The next term in the current block that is accepted by the automaton; or null if none.</returns>
+    protected virtual BytesRef NextTermInBlockMatching()
+    {
+        if (seekTerm == null)
+        {
+            if (ReadLineInBlock() == null)
+            {
+                return null;
+            }
+        }
+        else
+        {
+            Org.Apache.Lucene.Index.TermsEnum.SeekStatus seekStatus = SeekInBlock(seekTerm);
+            seekTerm = null;
+            if (seekStatus == SeekStatus.END)
+            {
+                return null;
+            }
+        }
+
+        while (true)
+        {
+            TermBytes lineTermBytes = blockLine.GetTermBytes();
+            BytesRef lineTerm = lineTermBytes.GetTerm();
+            if (states.Length <= lineTerm.length)
+            {
+                states = ArrayUtil.GrowExact(states, ArrayUtil.Oversize(lineTerm.length + 1, sizeof(byte)));
+            }
+
+            // by the previous term.
+            int index = Math.Min(lineTermBytes.GetSuffixOffset(), numMatchedBytes);
+            // accepted by the automaton.
+            if (lineTerm.length >= minTermLength && (commonSuffix == null || EndsWithCommonSuffix(lineTerm.bytes, lineTerm.length)))
+            {
+                int state = states[index];
+                while (true)
+                {
+                    if (index == lineTerm.length)
+                    {
+                        if (byteRunnable.IsAccept(state))
+                        {
+                            numMatchedBytes = index;
+                            if (numConsecutivelyRejectedTerms > 0)
+                            {
+                                numConsecutivelyRejectedTerms = 0;
+                            }
+
+                            return lineTerm;
+                        }
+
+                        break;
+                    }
+
+                    state = byteRunnable.Step(state, lineTerm.bytes[index] & 0xff);
+                    if (state == -1)
+                    {
+                        // The automaton rejects the current term.
+                        break;
+                    }
+
+                    // Record the reached automaton state.
+                    states[++index] = state;
+                }
+            }
+
+            numMatchedBytes = index;
+            // then determine whether it is worthwhile to jump to a block away.
+            if (++numConsecutivelyRejectedTerms >= NUM_CONSECUTIVELY_REJECTED_TERMS_THRESHOLD && lineIndexInBlock < blockHeader.GetLinesCount() - 1 && !nextStringCalculator.IsLinearState(lineTerm))
+            {
+                // Compute the next term accepted by the automaton after the current term.
+                if ((seekTerm = nextStringCalculator.NextSeekTerm(lineTerm)) == null)
+                {
+                    blockIteration = BlockIteration.END;
+                    return null;
+                }
+
+                // Actually the block away may be the current block, but this is a good heuristic.
+                ReadLineInBlock();
+                if (seekTerm.CompareTo(blockLine.GetTermBytes().GetTerm()) > 0)
+                {
+                    // seeking seekTerm.
+                    blockIteration = BlockIteration.SEEK;
+                    return null;
+                }
+
+                seekTerm = null;
+                // block.
+                numConsecutivelyRejectedTerms = int.MinValue;
+            }
+            else if (ReadLineInBlock() == null)
+            {
+                return null;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Indicates whether the given term ends with the automaton common suffix. This allows to quickly
+    /// skip terms that the automaton would reject eventually.
+    /// </summary>
+    protected virtual bool EndsWithCommonSuffix(byte[] termBytes, int termLength)
+    {
+        byte[] suffixBytes = commonSuffix.bytes;
+        int suffixLength = commonSuffix.length;
+        int offset = termLength - suffixLength;
+        for (int i = 0; i < suffixLength; i++)
+        {
+            if (termBytes[offset + i] != suffixBytes[i])
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Opens the next block. Depending on the {@link #blockIteration} order, it may be the very next
+    /// block, or a block away that may contain {@link #seekTerm}.
+    /// </summary>
+    /// <returns>true if the next block is opened; false if there is no blocks anymore and the iteration
+    ///     is over.</returns>
+    protected virtual bool NextBlock()
+    {
+        long blockStartFP;
+        switch (blockIteration)
+        {
+            case NEXT:
+                blockStartFP = blockInput.GetFilePointer();
+                break;
+            case SEEK:
+                blockStartFP = GetOrCreateDictionaryBrowser().SeekBlock(seekTerm);
+                if (IsBeyondLastTerm(seekTerm, blockStartFP))
+                {
+                    return false;
+                }
+
+                blockIteration = BlockIteration.NEXT;
+                break;
+            case END:
+                return false;
+            default:
+                throw new NotSupportedException("Unsupported " + typeof(BlockIteration).GetSimpleName());
+                break;
+        }
+
+        numMatchedBytes = 0;
+        numConsecutivelyRejectedTerms = 0;
+        InitializeHeader(seekTerm, blockStartFP);
+        return blockHeader != null;
+    }
+
+    public override bool SeekExact(BytesRef text)
+    {
+        throw new NotSupportedException();
+    }
+
+    public override void SeekExact(long ord)
+    {
+        throw new NotSupportedException();
+    }
+
+    public override void SeekExact(BytesRef term, TermState state)
+    {
+        throw new NotSupportedException();
+    }
+
+    public override Org.Apache.Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
+    {
+        throw new NotSupportedException();
+    }
+
+    /// <summary>
+    /// This is mostly a copy of AutomatonTermsEnum. Since it's an inner class, the outer class can
+    /// call methods that ATE does not expose. It'd be nice if ATE's logic could be more extensible.
+    /// </summary>
+    protected class AutomatonNextTermCalculator
+    {
+        // visited the state; we use gens to avoid having to clear
+        protected short[] visited;
+        protected short curGen;
+        // the reference used for seeking forwards through the term dictionary
+        protected readonly BytesRefBuilder seekBytesRef = new BytesRefBuilder();
+        // of terms where we should simply do sequential reads instead.
+        protected bool linear;
+        protected readonly BytesRef linearUpperBound = new BytesRef();
+        protected readonly Transition transition = new Transition();
+        protected readonly IntsRefBuilder savedStates = new IntsRefBuilder();
+        protected AutomatonNextTermCalculator(CompiledAutomaton compiled)
+        {
+            visited = compiled.finite ? null : new short[this.pclass.byteRunnable.GetSize()];
+        }
+
+        /// <summary>
+        /// Records the given state has been visited.
+        /// </summary>
+        private void SetVisited(int state)
+        {
+            if (this.pclass.finite == false)
+            {
+                if (state >= visited.Length)
+                {
+                    visited = ArrayUtil.Grow(visited, state + 1);
+                }
+
+                visited[state] = curGen;
+            }
+        }
+
+        /// <summary>
+        /// Indicates whether the given state has been visited.
+        /// </summary>
+        private bool IsVisited(int state)
+        {
+            return !this.pclass.finite && state < visited.Length && visited[state] == curGen;
+        }
+
+        /// <summary>
+        /// True if the current state of the automata is best iterated linearly (without seeking).
+        /// </summary>
+        protected virtual bool IsLinearState(BytesRef term)
+        {
+            return linear && term.CompareTo(linearUpperBound) < 0;
+        }
+
+        /// <summary>
+        /// </summary>
+        /// <remarks>@seeorg.apache.lucene.index.FilteredTermsEnum#nextSeekTerm(BytesRef)</remarks>
+        protected virtual BytesRef NextSeekTerm(BytesRef term)
+        {
+            // System.out.println("ATE.nextSeekTerm term=" + term);
+            if (term == null)
+            {
+                // return the empty term, as it's valid
+                if (this.pclass.byteRunnable.IsAccept(0))
+                {
+                    return seekBytesRef.Get();
+                }
+            }
+            else
+            {
+                seekBytesRef.CopyBytes(term);
+            }
+
+            // seek to the next possible string;
+            if (NextString())
+            {
+                // reposition
+                return seekBytesRef.Get();
+            }
+            else
+            {
+                // no more possible strings can match
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Sets the enum to operate in linear fashion, as we have found a looping transition at
+        /// position: we set an upper bound and act like a TermRangeQuery for this portion of the term
+        /// space.
+        /// </summary>
+        protected virtual void SetLinear(int position)
+        {
+            int state = 0;
+            int maxInterval = 0xff;
+            // System.out.println("setLinear pos=" + position + " seekbytesRef=" + seekBytesRef);
+            for (int i = 0; i < position; i++)
+            {
+                state = this.pclass.byteRunnable.Step(state, seekBytesRef.ByteAt(i) & 0xff);
+            }
+
+            int numTransitions = this.pclass.transitionAccessor.GetNumTransitions(state);
+            this.pclass.transitionAccessor.InitTransition(state, transition);
+            for (int i = 0; i < numTransitions; i++)
+            {
+                this.pclass.transitionAccessor.GetNextTransition(transition);
+                if (transition.min <= (seekBytesRef.ByteAt(position) & 0xff) && (seekBytesRef.ByteAt(position) & 0xff) <= transition.max)
+                {
+                    maxInterval = transition.max;
+                    break;
+                }
+            }
+
+            // 0xff terms don't get the optimization... not worth the trouble.
+            if (maxInterval != 0xff)
+                maxInterval++;
+            int length = position + 1;
+            /* position + maxTransition */
+            if (linearUpperBound.bytes.Length < length)
+            {
+                linearUpperBound.bytes = new byte[ArrayUtil.Oversize(length, sizeof(byte))];
+            }
+
+            Array.Copy(seekBytesRef.Bytes(), 0, linearUpperBound.bytes, 0, position);
+            linearUpperBound.bytes[position] = (byte)(maxInterval);
+            linearUpperBound.length = length;
+            linear = true;
+        }
+
+        /// <summary>
+        /// Increments the byte buffer to the next String in binary order after s that will not put the
+        /// machine into a reject state. If such a string does not exist, returns false.
+        /// 
+        /// <p>The correctness of this method depends upon the automaton being deterministic, and having
+        /// no transitions to dead states.
+        /// </summary>
+        /// <returns>true if more possible solutions exist for the DFA</returns>
+        protected virtual bool NextString()
+        {
+            int state;
+            int pos = 0;
+            savedStates.Grow(seekBytesRef.Length() + 1);
+            savedStates.SetIntAt(0, 0);
+            while (true)
+            {
+                if (!this.pclass.finite && ++curGen == 0)
+                {
+                    // average perf).
+                    Arrays.Fill(visited, (short)(-1));
+                }
+
+                linear = false;
+                // walk the automaton until a character is rejected.
+                for (state = savedStates.IntAt(pos); pos < seekBytesRef.Length(); pos++)
+                {
+                    SetVisited(state);
+                    int nextState = this.pclass.byteRunnable.Step(state, seekBytesRef.ByteAt(pos) & 0xff);
+                    if (nextState == -1)
+                        break;
+                    savedStates.SetIntAt(pos + 1, nextState);
+                    // we found a loop, record it for faster enumeration
+                    if (!linear && IsVisited(nextState))
+                    {
+                        SetLinear(pos);
+                    }
+
+                    state = nextState;
+                }
+
+                // append characters that will match.
+                if (NextString(state, pos))
+                {
+                    return true;
+                }
+                else
+                {
+                    /* no more solutions exist from this useful portion, backtrack */
+                    if ((pos = Backtrack(pos)) < 0)
+                        /* no more solutions at all */
+                        return false;
+                    int newState = this.pclass.byteRunnable.Step(savedStates.IntAt(pos), seekBytesRef.ByteAt(pos) & 0xff);
+                    if (newState >= 0 && this.pclass.byteRunnable.IsAccept(newState))
+                        /* String is good to go as-is */
+                        return true;
+                    // for now, restart from scratch for all infinite DFAs
+                    if (!this.pclass.finite)
+                        pos = 0;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Returns the next String in lexicographic order that will not put the machine into a reject
+        /// state.
+        /// 
+        /// <p>This method traverses the DFA from the given position in the String, starting at the given
+        /// state.
+        /// 
+        /// <p>If this cannot satisfy the machine, returns false. This method will walk the minimal path,
+        /// in lexicographic order, as long as possible.
+        /// 
+        /// <p>If this method returns false, then there might still be more solutions, it is necessary to
+        /// backtrack to find out.
+        /// </summary>
+        /// <param name = "state">current non-reject state</param>
+        /// <param name = "position">useful portion of the string</param>
+        /// <returns>true if more possible solutions exist for the DFA from this position</returns>
+        protected virtual bool NextString(int state, int position)
+        {
+            /*
+             * the next lexicographic character must be greater than the existing
+             * character, if it exists.
+             */
+            int c = 0;
+            if (position < seekBytesRef.Length())
+            {
+                c = seekBytesRef.ByteAt(position) & 0xff;
+                // path is dead. there cannot be any higher transitions. backtrack.
+                if (c++ == 0xff)
+                    return false;
+            }
+
+            seekBytesRef.SetLength(position);
+            SetVisited(state);
+            int numTransitions = this.pclass.transitionAccessor.GetNumTransitions(state);
+            this.pclass.transitionAccessor.InitTransition(state, transition);
+            for (int i = 0; i < numTransitions; i++)
+            {
+                this.pclass.transitionAccessor.GetNextTransition(transition);
+                if (transition.max >= c)
+                {
+                    int nextChar = Math.Max(c, transition.min);
+                    // append either the next sequential char, or the minimum transition
+                    seekBytesRef.Append((byte)(nextChar));
+                    state = transition.dest;
+                    /*
+                     * as long as is possible, continue down the minimal path in
+                     * lexicographic order. if a loop or accept state is encountered, stop.
+                     */
+                    while (!IsVisited(state) && !this.pclass.byteRunnable.IsAccept(state))
+                    {
+                        SetVisited(state);
+                        this.pclass./*
+                         * Note: we work with a DFA with no transitions to dead states.
+                         * so the below is ok, if it is not an accept state,
+                         * then there MUST be at least one transition.
+                         */
+                        transitionAccessor.InitTransition(state, transition);
+                        this.pclass.transitionAccessor.GetNextTransition(transition);
+                        state = transition.dest;
+                        // append the minimum transition
+                        seekBytesRef.Append((byte)(transition.min));
+                        // we found a loop, record it for faster enumeration
+                        if (!linear && IsVisited(state))
+                        {
+                            SetLinear(seekBytesRef.Length() - 1);
+                        }
+                    }
+
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Attempts to backtrack thru the string after encountering a dead end at some given position.
+        /// Returns false if no more possible strings can match.
+        /// </summary>
+        /// <param name = "position">current position in the input String</param>
+        /// <returns>{@code position >= 0} if more possible solutions exist for the DFA</returns>
+        protected virtual int Backtrack(int position)
+        {
+            while (position-- > 0)
+            {
+                int nextChar = seekBytesRef.ByteAt(position) & 0xff;
+                // because there is no higher character in binary sort order.
+                if (nextChar++ != 0xff)
+                {
+                    seekBytesRef.SetByteAt(position, (byte)(nextChar));
+                    seekBytesRef.SetLength(position + 1);
+                    return position;
+                }
+            }
+
+            return -1;
+        }
+
+        private readonly IntersectBlockReader pclass;
+    }
+}

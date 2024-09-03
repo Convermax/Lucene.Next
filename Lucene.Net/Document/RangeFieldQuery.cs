@@ -1,0 +1,500 @@
+using Org.Apache.Lucene.Index;
+using static Org.Apache.Lucene.Index.PointValues;
+using Org.Apache.Lucene.Search;
+using Org.Apache.Lucene.Util;
+using static Org.Apache.Lucene.Util.ArrayUtil;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Document;
+public abstract class RangeFieldQuery : Query
+{
+    /// <summary>
+    /// field name
+    /// </summary>
+    internal readonly string field;
+    /// <summary>
+    /// query relation intersects: {@code CELL_CROSSES_QUERY}, contains: {@code CELL_CONTAINS_QUERY},
+    /// within: {@code CELL_WITHIN_QUERY}
+    /// </summary>
+    internal readonly Org.Apache.Lucene.Document.RangeFieldQuery.QueryType queryType;
+    /// <summary>
+    /// number of dimensions - max 4
+    /// </summary>
+    internal readonly int numDims;
+    /// <summary>
+    /// ranges encoded as a sortable byte array
+    /// </summary>
+    internal readonly byte[] ranges;
+    /// <summary>
+    /// number of bytes per dimension
+    /// </summary>
+    internal readonly int bytesPerDim;
+    /// <summary>
+    /// ByteArrayComparator selected by bytesPerDim
+    /// </summary>
+    internal readonly Org.Apache.Lucene.Util.ArrayUtil.ByteArrayComparator comparator;
+    /// <summary>
+    /// Used by {@code RangeFieldQuery} to check how each internal or leaf node relates to the query.
+    /// </summary>
+    public enum QueryType
+    {
+        /// <summary>
+        /// Use this for intersects queries.
+        /// </summary>
+         // /**
+        //  * Use this for intersects queries.
+        //  */
+        // INTERSECTS {
+        // 
+        //     @Override
+        //     Relation compare(byte[] queryPackedValue, byte[] minPackedValue, byte[] maxPackedValue, int numDims, int bytesPerDim, int dim, ByteArrayComparator comparator) {
+        //         int minOffset = dim * bytesPerDim;
+        //         int maxOffset = minOffset + bytesPerDim * numDims;
+        //         if (comparator.compare(queryPackedValue, maxOffset, minPackedValue, minOffset) < 0 || comparator.compare(queryPackedValue, minOffset, maxPackedValue, maxOffset) > 0) {
+        //             // disjoint
+        //             return Relation.CELL_OUTSIDE_QUERY;
+        //         }
+        //         if (comparator.compare(queryPackedValue, maxOffset, maxPackedValue, minOffset) >= 0 && comparator.compare(queryPackedValue, minOffset, minPackedValue, maxOffset) <= 0) {
+        //             return Relation.CELL_INSIDE_QUERY;
+        //         }
+        //         return Relation.CELL_CROSSES_QUERY;
+        //     }
+        // 
+        //     @Override
+        //     boolean matches(byte[] queryPackedValue, byte[] packedValue, int numDims, int bytesPerDim, int dim, ByteArrayComparator comparator) {
+        //         int minOffset = dim * bytesPerDim;
+        //         int maxOffset = minOffset + bytesPerDim * numDims;
+        //         return comparator.compare(queryPackedValue, maxOffset, packedValue, minOffset) >= 0 && comparator.compare(queryPackedValue, minOffset, packedValue, maxOffset) <= 0;
+        //     }
+        // }
+        // 
+        INTERSECTS,
+        /// <summary>
+        /// Use this for within queries.
+        /// </summary>
+         // /**
+        //  * Use this for within queries.
+        //  */
+        // WITHIN {
+        // 
+        //     @Override
+        //     Relation compare(byte[] queryPackedValue, byte[] minPackedValue, byte[] maxPackedValue, int numDims, int bytesPerDim, int dim, ByteArrayComparator comparator) {
+        //         int minOffset = dim * bytesPerDim;
+        //         int maxOffset = minOffset + bytesPerDim * numDims;
+        //         if (comparator.compare(queryPackedValue, maxOffset, minPackedValue, maxOffset) < 0 || comparator.compare(queryPackedValue, minOffset, maxPackedValue, minOffset) > 0) {
+        //             // all ranges have at least one point outside of the query
+        //             return Relation.CELL_OUTSIDE_QUERY;
+        //         }
+        //         if (comparator.compare(queryPackedValue, maxOffset, maxPackedValue, maxOffset) >= 0 && comparator.compare(queryPackedValue, minOffset, minPackedValue, minOffset) <= 0) {
+        //             return Relation.CELL_INSIDE_QUERY;
+        //         }
+        //         return Relation.CELL_CROSSES_QUERY;
+        //     }
+        // 
+        //     @Override
+        //     boolean matches(byte[] queryPackedValue, byte[] packedValue, int numDims, int bytesPerDim, int dim, ByteArrayComparator comparator) {
+        //         int minOffset = dim * bytesPerDim;
+        //         int maxOffset = minOffset + bytesPerDim * numDims;
+        //         return comparator.compare(queryPackedValue, minOffset, packedValue, minOffset) <= 0 && comparator.compare(queryPackedValue, maxOffset, packedValue, maxOffset) >= 0;
+        //     }
+        // }
+        // 
+        WITHIN,
+        /// <summary>
+        /// Use this for contains
+        /// </summary>
+         // /**
+        //  * Use this for contains
+        //  */
+        // CONTAINS {
+        // 
+        //     @Override
+        //     Relation compare(byte[] queryPackedValue, byte[] minPackedValue, byte[] maxPackedValue, int numDims, int bytesPerDim, int dim, ByteArrayComparator comparator) {
+        //         int minOffset = dim * bytesPerDim;
+        //         int maxOffset = minOffset + bytesPerDim * numDims;
+        //         if (comparator.compare(queryPackedValue, maxOffset, maxPackedValue, maxOffset) > 0 || comparator.compare(queryPackedValue, minOffset, minPackedValue, minOffset) < 0) {
+        //             // all ranges are either less than the query max or greater than the query min
+        //             return Relation.CELL_OUTSIDE_QUERY;
+        //         }
+        //         if (comparator.compare(queryPackedValue, maxOffset, minPackedValue, maxOffset) <= 0 && comparator.compare(queryPackedValue, minOffset, maxPackedValue, minOffset) >= 0) {
+        //             return Relation.CELL_INSIDE_QUERY;
+        //         }
+        //         return Relation.CELL_CROSSES_QUERY;
+        //     }
+        // 
+        //     @Override
+        //     boolean matches(byte[] queryPackedValue, byte[] packedValue, int numDims, int bytesPerDim, int dim, ByteArrayComparator comparator) {
+        //         int minOffset = dim * bytesPerDim;
+        //         int maxOffset = minOffset + bytesPerDim * numDims;
+        //         return comparator.compare(queryPackedValue, minOffset, packedValue, minOffset) >= 0 && comparator.compare(queryPackedValue, maxOffset, packedValue, maxOffset) <= 0;
+        //     }
+        // }
+        // 
+        CONTAINS,
+        /// <summary>
+        /// Use this for crosses queries
+        /// </summary>
+         // /**
+        //  * Use this for crosses queries
+        //  */
+        // CROSSES {
+        // 
+        //     @Override
+        //     Relation compare(byte[] queryPackedValue, byte[] minPackedValue, byte[] maxPackedValue, int numDims, int bytesPerDim, int dim, ByteArrayComparator comparator) {
+        //         throw new UnsupportedOperationException();
+        //     }
+        // 
+        //     @Override
+        //     boolean matches(byte[] queryPackedValue, byte[] packedValue, int numDims, int bytesPerDim, int dim, ByteArrayComparator comparator) {
+        //         throw new UnsupportedOperationException();
+        //     }
+        // 
+        //     @Override
+        //     Relation compare(byte[] queryPackedValue, byte[] minPackedValue, byte[] maxPackedValue, int numDims, int bytesPerDim, ByteArrayComparator comparator) {
+        //         Relation intersectRelation = QueryType.INTERSECTS.compare(queryPackedValue, minPackedValue, maxPackedValue, numDims, bytesPerDim, comparator);
+        //         if (intersectRelation == Relation.CELL_OUTSIDE_QUERY) {
+        //             return Relation.CELL_OUTSIDE_QUERY;
+        //         }
+        //         Relation withinRelation = QueryType.WITHIN.compare(queryPackedValue, minPackedValue, maxPackedValue, numDims, bytesPerDim, comparator);
+        //         if (withinRelation == Relation.CELL_INSIDE_QUERY) {
+        //             return Relation.CELL_OUTSIDE_QUERY;
+        //         }
+        //         if (intersectRelation == Relation.CELL_INSIDE_QUERY && withinRelation == Relation.CELL_OUTSIDE_QUERY) {
+        //             return Relation.CELL_INSIDE_QUERY;
+        //         }
+        //         return Relation.CELL_CROSSES_QUERY;
+        //     }
+        // 
+        //     @Override
+        //     public boolean matches(byte[] queryPackedValue, byte[] packedValue, int numDims, int bytesPerDim, ByteArrayComparator comparator) {
+        //         return INTERSECTS.matches(queryPackedValue, packedValue, numDims, bytesPerDim, comparator) && WITHIN.matches(queryPackedValue, packedValue, numDims, bytesPerDim, comparator) == false;
+        //     }
+        // }
+        // 
+        CROSSES
+    // --------------------
+    // TODO enum body members
+    // abstract Relation compare(byte[] queryPackedValue, byte[] minPackedValue, byte[] maxPackedValue, int numDims, int bytesPerDim, int dim, ByteArrayComparator comparator);
+    // Relation compare(byte[] queryPackedValue, byte[] minPackedValue, byte[] maxPackedValue, int numDims, int bytesPerDim, ByteArrayComparator comparator) {
+    //     boolean inside = true;
+    //     for (int dim = 0; dim < numDims; ++dim) {
+    //         Relation relation = compare(queryPackedValue, minPackedValue, maxPackedValue, numDims, bytesPerDim, dim, comparator);
+    //         if (relation == Relation.CELL_OUTSIDE_QUERY) {
+    //             return Relation.CELL_OUTSIDE_QUERY;
+    //         } else if (relation != Relation.CELL_INSIDE_QUERY) {
+    //             inside = false;
+    //         }
+    //     }
+    //     return inside ? Relation.CELL_INSIDE_QUERY : Relation.CELL_CROSSES_QUERY;
+    // }
+    // abstract boolean matches(byte[] queryPackedValue, byte[] packedValue, int numDims, int bytesPerDim, int dim, ByteArrayComparator comparator);
+    // /**
+    //  * Compares every dim for 2 encoded ranges and returns true if all dims match. Matching
+    //  * implementation is based on the QueryType.
+    //  */
+    // public boolean matches(byte[] queryPackedValue, byte[] packedValue, int numDims, int bytesPerDim, ByteArrayComparator comparator) {
+    //     for (int dim = 0; dim < numDims; ++dim) {
+    //         if (matches(queryPackedValue, packedValue, numDims, bytesPerDim, dim, comparator) == false) {
+    //             return false;
+    //         }
+    //     }
+    //     return true;
+    // }
+    // --------------------
+    }
+
+    /// <summary>
+    /// Create a query for searching indexed ranges that match the provided relation.
+    /// </summary>
+    /// <param name = "field">field name. must not be null.</param>
+    /// <param name = "ranges">encoded range values; this is done by the {@code RangeField} implementation</param>
+    /// <param name = "queryType">the query relation</param>
+    protected RangeFieldQuery(string field, byte[] ranges, int numDims, Org.Apache.Lucene.Document.RangeFieldQuery.QueryType queryType)
+    {
+        CheckArgs(field, ranges, numDims);
+        if (queryType == null)
+        {
+            throw new ArgumentException("Query type cannot be null");
+        }
+
+        this.field = field;
+        this.queryType = queryType;
+        this.numDims = numDims;
+        this.ranges = ranges;
+        this.bytesPerDim = ranges.Length / (2 * numDims);
+        this.comparator = ArrayUtil.GetUnsignedComparator(bytesPerDim);
+    }
+
+    /// <summary>
+    /// check input arguments
+    /// </summary>
+    private static void CheckArgs(string field, byte[] ranges, int numDims)
+    {
+        if (field == null)
+        {
+            throw new ArgumentException("field must not be null");
+        }
+
+        if (numDims > 4)
+        {
+            throw new ArgumentException("dimension size cannot be greater than 4");
+        }
+
+        if (ranges == null || ranges.Length == 0)
+        {
+            throw new ArgumentException("encoded ranges cannot be null or empty");
+        }
+    }
+
+    /// <summary>
+    /// Check indexed field info against the provided query data.
+    /// </summary>
+    private void CheckFieldInfo(FieldInfo fieldInfo)
+    {
+        if (fieldInfo.GetPointDimensionCount() / 2 != numDims)
+        {
+            throw new ArgumentException("field=\"" + field + "\" was indexed with numDims=" + fieldInfo.GetPointDimensionCount() / 2 + " but this query has numDims=" + numDims);
+        }
+    }
+
+    public override void Visit(QueryVisitor visitor)
+    {
+        if (visitor.AcceptField(field))
+        {
+            visitor.VisitLeaf(this);
+        }
+    }
+
+    public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
+    {
+        return new AnonymousConstantScoreWeight(this, boost, this);
+    }
+
+    private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    {
+        internal DocIdSetBuilder.BulkAdder adder;
+        public void Grow(int count)
+        {
+            adder = result.Grow(count);
+        }
+
+        public void Visit(int docID)
+        {
+            adder.Add(docID);
+        }
+
+        public void Visit(DocIdSetIterator iterator)
+        {
+            adder.Add(iterator);
+        }
+
+        public void Visit(int docID, byte[] leaf)
+        {
+            if (this.pclass.queryType.Matches(this.pclass.ranges, leaf, this.pclass.numDims, this.pclass.bytesPerDim, this.pclass.comparator))
+            {
+                Visit(docID);
+            }
+        }
+
+        public void Visit(DocIdSetIterator iterator, byte[] leaf)
+        {
+            if (this.pclass.queryType.Matches(this.pclass.ranges, leaf, this.pclass.numDims, this.pclass.bytesPerDim, this.pclass.comparator))
+            {
+                adder.Add(iterator);
+            }
+        }
+
+        public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        {
+            return this.pclass.queryType.Compare(this.pclass.ranges, minPackedValue, maxPackedValue, this.pclass.numDims, this.pclass.bytesPerDim, this.pclass.comparator);
+        }
+
+        private readonly AnonymousConstantScoreWeight pclass;
+        private readonly DocIdSetBuilder result;
+        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor(AnonymousConstantScoreWeight pclass, DocIdSetBuilder result)
+        {
+            this.pclass = pclass;
+            this.result = result;
+        }
+    }
+
+    private sealed class AnonymousScorerSupplier : ScorerSupplier
+    {
+        public override Scorer Get(long leadCost)
+        {
+            return new ConstantScoreScorer(Score(), scoreMode, DocIdSetIterator.All(reader.MaxDoc()));
+        }
+
+        public override long Cost()
+        {
+            return reader.MaxDoc();
+        }
+
+        private readonly LeafReader reader;
+        public AnonymousScorerSupplier(LeafReader reader)
+        {
+            this.reader = reader;
+        }
+    }
+
+    private sealed class AnonymousScorerSupplier1 : ScorerSupplier
+    {
+        internal readonly DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc(), values, this.pclass.field);
+        internal readonly Org.Apache.Lucene.Index.PointValues.IntersectVisitor visitor = GetIntersectVisitor(result);
+        internal long cost = -1;
+        public override Scorer Get(long leadCost)
+        {
+            values.Intersect(visitor);
+            DocIdSetIterator iterator = result.Build().GetEnumerator();
+            return new ConstantScoreScorer(Score(), scoreMode, iterator);
+        }
+
+        public override long Cost()
+        {
+            if (cost == -1)
+            {
+                // Computing the cost may be expensive, so only do it if necessary
+                cost = values.EstimateDocCount(visitor);
+            }
+
+            return cost;
+        }
+
+        private readonly AnonymousConstantScoreWeight pclass;
+        private readonly LeafReader reader;
+        private readonly PointValues values;
+        public AnonymousScorerSupplier1(AnonymousConstantScoreWeight pclass, LeafReader reader, PointValues values)
+        {
+            this.pclass = pclass;
+            this.reader = reader;
+            this.values = values;
+        }
+    }
+
+    private sealed class AnonymousConstantScoreWeight : ConstantScoreWeight
+    {
+        private Org.Apache.Lucene.Index.PointValues.IntersectVisitor GetIntersectVisitor(DocIdSetBuilder result)
+        {
+            return new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor(this, result);
+        }
+
+        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        {
+            LeafReader reader = context.Reader();
+            PointValues values = reader.GetPointValues(this.pclass.field);
+            if (values == null)
+            {
+                // no docs in this segment indexed any ranges
+                return null;
+            }
+
+            FieldInfo fieldInfo = reader.GetFieldInfos().FieldInfo(this.pclass.field);
+            if (fieldInfo == null)
+            {
+                // no docs in this segment indexed this field
+                return null;
+            }
+
+            this.pclass.CheckFieldInfo(fieldInfo);
+            bool allDocsMatch = false;
+            if (values.GetDocCount() == reader.MaxDoc() && this.pclass.queryType.Compare(this.pclass.ranges, values.GetMinPackedValue(), values.GetMaxPackedValue(), this.pclass.numDims, this.pclass.bytesPerDim, this.pclass.comparator) == Relation.CELL_INSIDE_QUERY)
+            {
+                allDocsMatch = true;
+            }
+
+            if (allDocsMatch)
+            {
+                return new AnonymousScorerSupplier(reader);
+            }
+            else
+            {
+                return new AnonymousScorerSupplier1(this, reader, values);
+            }
+        }
+
+        public override bool IsCacheable(LeafReaderContext ctx)
+        {
+            return true;
+        }
+
+        private readonly Org.Apache.Lucene.Search.Query query;
+        private readonly float boost;
+        private readonly RangeFieldQuery pclass;
+        public AnonymousConstantScoreWeight(Org.Apache.Lucene.Search.Query query, float boost, RangeFieldQuery pclass) : base(query, boost)
+        {
+            this.boost = boost;
+            this.pclass = pclass;
+        }
+    }
+
+    public override int GetHashCode()
+    {
+        int hash = ClassHash();
+        hash = 31 * hash + field.GetHashCode();
+        hash = 31 * hash + numDims;
+        hash = 31 * hash + queryType.GetHashCode();
+        hash = 31 * hash + Arrays.GetHashCode(ranges);
+        return hash;
+    }
+
+    public override bool Equals(object o)
+    {
+        return SameClassAs(o) && EqualsTo(GetType().Cast(o));
+    }
+
+    /// <summary>
+    /// Check equality of two RangeFieldQuery objects
+    /// </summary>
+    protected virtual bool EqualsTo(RangeFieldQuery other)
+    {
+        return Objects.Equals(field, other.field) && numDims == other.numDims && Arrays.Equals(ranges, other.ranges) && other.queryType == queryType;
+    }
+
+    public override string ToString(string field)
+    {
+        StringBuilder sb = new StringBuilder();
+        if (this.field.Equals(field) == false)
+        {
+            sb.Append(this.field);
+            sb.Append(':');
+        }
+
+        sb.Append("<ranges:");
+        sb.Append(ToString(ranges, 0));
+        for (int d = 1; d < numDims; ++d)
+        {
+            sb.Append(' ');
+            sb.Append(ToString(ranges, d));
+        }
+
+        sb.Append('>');
+        return sb.ToString();
+    }
+
+    /// <summary>
+    /// Returns a string of a single value in a human-readable format for debugging. This is used by
+    /// {@link #toString()}.
+    /// </summary>
+    /// <param name = "dimension">dimension of the particular value</param>
+    /// <param name = "ranges">encoded ranges, never null</param>
+    /// <returns>human readable value for debugging</returns>
+    protected abstract string ToString(byte[] ranges, int dimension);
+}

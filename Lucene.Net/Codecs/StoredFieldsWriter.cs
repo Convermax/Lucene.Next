@@ -1,0 +1,247 @@
+using static Org.Apache.Lucene.Search.DocIdSetIterator;
+using Org.Apache.Lucene.Document;
+using Org.Apache.Lucene.Index;
+using Org.Apache.Lucene.Store;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Codecs;
+public abstract class StoredFieldsWriter : IDisposable, Accountable
+{
+    /// <summary>
+    /// Sole constructor. (For invocation by subclass constructors, typically implicit.)
+    /// </summary>
+    protected StoredFieldsWriter()
+    {
+    }
+
+    /// <summary>
+    /// Called before writing the stored fields of the document. {@code writeField} will be called for
+    /// each stored field. Note that this is called even if the document has no stored fields.
+    /// </summary>
+    public abstract void StartDocument();
+    /// <summary>
+    /// Called when a document and all its fields have been added.
+    /// </summary>
+    public virtual void FinishDocument()
+    {
+    }
+
+    /// <summary>
+    /// Writes a stored int value.
+    /// </summary>
+    public abstract void WriteField(FieldInfo info, int value);
+    /// <summary>
+    /// Writes a stored long value.
+    /// </summary>
+    public abstract void WriteField(FieldInfo info, long value);
+    /// <summary>
+    /// Writes a stored float value.
+    /// </summary>
+    public abstract void WriteField(FieldInfo info, float value);
+    /// <summary>
+    /// Writes a stored double value.
+    /// </summary>
+    public abstract void WriteField(FieldInfo info, double value);
+    /// <summary>
+    /// Writes a stored binary value from a {@link DataInput} and a {@code length}.
+    /// </summary>
+    public virtual void WriteField(FieldInfo info, Org.Apache.Lucene.Store.DataInput value, int length)
+    {
+        byte[] bytes = new byte[length];
+        value.ReadBytes(bytes, 0, length);
+        WriteField(info, new BytesRef(bytes, 0, length));
+    }
+
+    /// <summary>
+    /// Writes a stored binary value.
+    /// </summary>
+    public abstract void WriteField(FieldInfo info, BytesRef value);
+    /// <summary>
+    /// Writes a stored String value.
+    /// </summary>
+    public abstract void WriteField(FieldInfo info, string value);
+    /// <summary>
+    /// Called before {@link #close()}, passing in the number of documents that were written. Note that
+    /// this is intentionally redundant (equivalent to the number of calls to {@link #startDocument()},
+    /// but a Codec should check that this is the case to detect the JRE bug described in LUCENE-1282.
+    /// </summary>
+    public abstract void Finish(int numDocs);
+    private class StoredFieldsMergeSub : DocIDMerger.Sub
+    {
+        private readonly StoredFieldsReader reader;
+        private readonly int maxDoc;
+        private readonly MergeVisitor visitor;
+        internal int docID = -1;
+        public StoredFieldsMergeSub(MergeVisitor visitor, MergeState.DocMap docMap, StoredFieldsReader reader, int maxDoc) : base(docMap)
+        {
+            this.maxDoc = maxDoc;
+            this.reader = reader;
+            this.visitor = visitor;
+        }
+
+        public override int NextDoc()
+        {
+            docID++;
+            if (docID == maxDoc)
+            {
+                return NO_MORE_DOCS;
+            }
+            else
+            {
+                return docID;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Merges in the stored fields from the readers in <code>mergeState</code>. The default
+    /// implementation skips over deleted documents, and uses {@link #startDocument()}, {@code
+    /// writeField}, and {@link #finish(int)}, returning the number of documents that were written.
+    /// Implementations can override this method for more sophisticated merging (bulk-byte copying,
+    /// etc).
+    /// </summary>
+    public virtual int Merge(MergeState mergeState)
+    {
+        IList<StoredFieldsMergeSub> subs = new List();
+        for (int i = 0; i < mergeState.storedFieldsReaders.Length; i++)
+        {
+            StoredFieldsReader storedFieldsReader = mergeState.storedFieldsReaders[i];
+            storedFieldsReader.CheckIntegrity();
+            subs.Add(new StoredFieldsMergeSub(new MergeVisitor(mergeState, i), mergeState.docMaps[i], storedFieldsReader, mergeState.maxDocs[i]));
+        }
+
+        DocIDMerger<StoredFieldsMergeSub> docIDMerger = DocIDMerger.Of(subs, mergeState.needsIndexSort);
+        int docCount = 0;
+        while (true)
+        {
+            StoredFieldsMergeSub sub = docIDMerger.Next();
+            if (sub == null)
+            {
+                break;
+            }
+
+            StartDocument();
+            sub.reader.Document(sub.docID, sub.visitor);
+            FinishDocument();
+            docCount++;
+        }
+
+        Finish(docCount);
+        return docCount;
+    }
+
+    /// <summary>
+    /// A visitor that adds every field it sees.
+    /// 
+    /// <p>Use like this:
+    /// 
+    /// <pre>
+    /// MergeVisitor visitor = new MergeVisitor(mergeState, readerIndex);
+    /// for (...) {
+    ///   startDocument();
+    ///   storedFieldsReader.document(docID, visitor);
+    ///   finishDocument();
+    /// }
+    /// </pre>
+    /// </summary>
+    protected class MergeVisitor : StoredFieldVisitor
+    {
+        internal StoredValue storedValue;
+        internal FieldInfo currentField;
+        internal FieldInfos remapper;
+        /// <summary>
+        /// Create new merge visitor.
+        /// </summary>
+        public MergeVisitor(MergeState mergeState, int readerIndex)
+        {
+            // fieldname each time, and remap to a new number.
+            foreach (FieldInfo fi in mergeState.fieldInfos[readerIndex])
+            {
+                FieldInfo other = mergeState.mergeFieldInfos.FieldInfo(fi.number);
+                if (other == null || !other.name.Equals(fi.name))
+                {
+                    remapper = mergeState.mergeFieldInfos;
+                    break;
+                }
+            }
+        }
+
+        public override void BinaryField(FieldInfo fieldInfo, Org.Apache.Lucene.Store.DataInput value, int length)
+        {
+            this.pclass.WriteField(Remap(fieldInfo), value, length);
+        }
+
+        public override void BinaryField(FieldInfo fieldInfo, byte[] value)
+        {
+            this.pclass.// TODO: can we avoid new BR here?
+            WriteField(Remap(fieldInfo), new BytesRef(value));
+        }
+
+        public override void StringField(FieldInfo fieldInfo, string value)
+        {
+            this.pclass.WriteField(Remap(fieldInfo), Objects.RequireNonNull(value, "String value should not be null"));
+        }
+
+        public override void IntField(FieldInfo fieldInfo, int value)
+        {
+            this.pclass.WriteField(Remap(fieldInfo), value);
+        }
+
+        public override void LongField(FieldInfo fieldInfo, long value)
+        {
+            this.pclass.WriteField(Remap(fieldInfo), value);
+        }
+
+        public override void FloatField(FieldInfo fieldInfo, float value)
+        {
+            this.pclass.WriteField(Remap(fieldInfo), value);
+        }
+
+        public override void DoubleField(FieldInfo fieldInfo, double value)
+        {
+            this.pclass.WriteField(Remap(fieldInfo), value);
+        }
+
+        public override Status NeedsField(FieldInfo fieldInfo)
+        {
+            return Status.YES;
+        }
+
+        private FieldInfo Remap(FieldInfo field)
+        {
+            if (remapper != null)
+            {
+                // field numbers are not aligned, we need to remap to the new field number
+                return remapper.FieldInfo(field.name);
+            }
+            else
+            {
+                return field;
+            }
+        }
+
+        private readonly StoredFieldsWriter pclass;
+    }
+
+    public abstract void Dispose();
+    public abstract long RamBytesUsed();
+}

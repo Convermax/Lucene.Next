@@ -1,0 +1,241 @@
+using Org.Apache.Lucene.Codecs;
+using Org.Apache.Lucene.Search;
+using Org.Apache.Lucene.Store;
+using Org.Apache.Lucene.Tests.Mockfile;
+using Org.Apache.Lucene.Tests.Store;
+using Org.Apache.Lucene.Tests.Util;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Index;
+public class TestSegmentInfos : LuceneTestCase
+{
+    public virtual void TestIllegalCreatedVersion()
+    {
+        ArgumentException e = ExpectThrows(typeof(ArgumentException), (() => new SegmentInfos(5)));
+        AssertEquals("indexCreatedVersionMajor must be >= 6, got: 5", e.GetMessage());
+        e = ExpectThrows(typeof(ArgumentException), (() => new SegmentInfos(Version.LATEST.major + 1)));
+        AssertEquals("indexCreatedVersionMajor is in the future: " + (Version.LATEST.major + 1), e.GetMessage());
+    }
+
+    // LUCENE-5954
+    public virtual void TestVersionsNoSegments()
+    {
+        SegmentInfos sis = new SegmentInfos(Version.LATEST.major);
+        BaseDirectoryWrapper dir = NewDirectory();
+        dir.SetCheckIndexOnClose(false);
+        sis.Commit(dir);
+        sis = SegmentInfos.ReadLatestCommit(dir);
+        AssertNull(sis.GetMinSegmentLuceneVersion());
+        AssertEquals(Version.LATEST, sis.GetCommitLuceneVersion());
+        dir.Dispose();
+    }
+
+    // LUCENE-5954
+    public virtual void TestVersionsOneSegment()
+    {
+        BaseDirectoryWrapper dir = NewDirectory();
+        dir.SetCheckIndexOnClose(false);
+        byte[] id = StringHelper.RandomId();
+        Codec codec = Codec.GetDefault();
+        SegmentInfos sis = new SegmentInfos(Version.LATEST.major);
+        Org.Apache.Lucene.Index.SegmentInfo info = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LUCENE_10_0_0, Version.LUCENE_10_0_0, "_0", 1, false, false, Codec.GetDefault(), Collections.EmptyMap(), id, Collections.EmptyMap(), null);
+        info.SetFiles(Collections.EmptySet());
+        codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
+        SegmentCommitInfo commitInfo = new SegmentCommitInfo(info, 0, 0, -1, -1, -1, StringHelper.RandomId());
+        sis.Add(commitInfo);
+        sis.Commit(dir);
+        sis = SegmentInfos.ReadLatestCommit(dir);
+        AssertEquals(Version.LUCENE_10_0_0, sis.GetMinSegmentLuceneVersion());
+        AssertEquals(Version.LATEST, sis.GetCommitLuceneVersion());
+        dir.Dispose();
+    }
+
+    // LUCENE-5954
+    public virtual void TestVersionsTwoSegments()
+    {
+        BaseDirectoryWrapper dir = NewDirectory();
+        dir.SetCheckIndexOnClose(false);
+        byte[] id = StringHelper.RandomId();
+        Codec codec = Codec.GetDefault();
+        SegmentInfos sis = new SegmentInfos(Version.LATEST.major);
+        Org.Apache.Lucene.Index.SegmentInfo info = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LUCENE_10_0_0, Version.LUCENE_10_0_0, "_0", 1, false, false, Codec.GetDefault(), Collections.EmptyMap(), id, Collections.EmptyMap(), null);
+        info.SetFiles(Collections.EmptySet());
+        codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
+        SegmentCommitInfo commitInfo = new SegmentCommitInfo(info, 0, 0, -1, -1, -1, StringHelper.RandomId());
+        sis.Add(commitInfo);
+        info = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LUCENE_10_0_0, Version.LUCENE_10_0_0, "_1", 1, false, false, Codec.GetDefault(), Collections.EmptyMap(), id, Collections.EmptyMap(), null);
+        info.SetFiles(Collections.EmptySet());
+        codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
+        commitInfo = new SegmentCommitInfo(info, 0, 0, -1, -1, -1, StringHelper.RandomId());
+        sis.Add(commitInfo);
+        sis.Commit(dir);
+        byte[] commitInfoId0 = sis.Info(0).GetId();
+        byte[] commitInfoId1 = sis.Info(1).GetId();
+        sis = SegmentInfos.ReadLatestCommit(dir);
+        AssertEquals(Version.LUCENE_10_0_0, sis.GetMinSegmentLuceneVersion());
+        AssertEquals(Version.LATEST, sis.GetCommitLuceneVersion());
+        AssertEquals(StringHelper.IdToString(commitInfoId0), StringHelper.IdToString(sis.Info(0).GetId()));
+        AssertEquals(StringHelper.IdToString(commitInfoId1), StringHelper.IdToString(sis.Info(1).GetId()));
+        dir.Dispose();
+    }
+
+    /// <summary>
+    /// Test toString method
+    /// </summary>
+    public virtual void TestToString()
+    {
+        Org.Apache.Lucene.Index.SegmentInfo si;
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Codec codec = Codec.GetDefault();
+        // diagnostics map
+        Dictionary<string, string> diagnostics = Map.Of("key1", "value1", "key2", "value2");
+        // attributes map
+        Dictionary<string, string> attributes = Map.Of("akey1", "value1", "akey2", "value2");
+        // diagnostics X, attributes X
+        si = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "TEST", 10000, false, false, codec, Collections.EmptyMap(), StringHelper.RandomId(), new Dictionary(), Sort.INDEXORDER);
+        AssertEquals("TEST(" + Version.LATEST.ToString() + ")" + ":C10000" + ":[indexSort=<doc>]", si.ToString());
+        // diagnostics O, attributes X
+        si = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "TEST", 10000, false, false, codec, diagnostics, StringHelper.RandomId(), new Dictionary(), Sort.INDEXORDER);
+        AssertEquals("TEST(" + Version.LATEST.ToString() + ")" + ":C10000" + ":[indexSort=<doc>]" + ":[diagnostics=" + diagnostics + "]", si.ToString());
+        // diagnostics X, attributes O
+        si = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "TEST", 10000, false, false, codec, Collections.EmptyMap(), StringHelper.RandomId(), attributes, Sort.INDEXORDER);
+        AssertEquals("TEST(" + Version.LATEST.ToString() + ")" + ":C10000" + ":[indexSort=<doc>]" + ":[attributes=" + attributes + "]", si.ToString());
+        // diagnostics O, attributes O
+        si = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "TEST", 10000, false, false, codec, diagnostics, StringHelper.RandomId(), attributes, Sort.INDEXORDER);
+        AssertEquals("TEST(" + Version.LATEST.ToString() + ")" + ":C10000" + ":[indexSort=<doc>]" + ":[diagnostics=" + diagnostics + "]" + ":[attributes=" + attributes + "]", si.ToString());
+        dir.Dispose();
+    }
+
+    public virtual void TestIDChangesOnAdvance()
+    {
+        using (BaseDirectoryWrapper dir = NewDirectory())
+        {
+            dir.SetCheckIndexOnClose(false);
+            byte[] id = StringHelper.RandomId();
+            Org.Apache.Lucene.Index.SegmentInfo info = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LUCENE_9_0_0, Version.LUCENE_9_0_0, "_0", 1, false, false, Codec.GetDefault(), Collections.EmptyMap(), StringHelper.RandomId(), Collections.EmptyMap(), null);
+            SegmentCommitInfo commitInfo = new SegmentCommitInfo(info, 0, 0, -1, -1, -1, id);
+            AssertEquals(StringHelper.IdToString(id), StringHelper.IdToString(commitInfo.GetId()));
+            commitInfo.AdvanceDelGen();
+            AssertNotEquals(StringHelper.IdToString(id), StringHelper.IdToString(commitInfo.GetId()));
+            id = commitInfo.GetId();
+            commitInfo.AdvanceDocValuesGen();
+            AssertNotEquals(StringHelper.IdToString(id), StringHelper.IdToString(commitInfo.GetId()));
+            id = commitInfo.GetId();
+            commitInfo.AdvanceFieldInfosGen();
+            AssertNotEquals(StringHelper.IdToString(id), StringHelper.IdToString(commitInfo.GetId()));
+            SegmentCommitInfo clone = commitInfo.Clone();
+            id = commitInfo.GetId();
+            AssertEquals(StringHelper.IdToString(id), StringHelper.IdToString(commitInfo.GetId()));
+            AssertEquals(StringHelper.IdToString(id), StringHelper.IdToString(clone.GetId()));
+            commitInfo.AdvanceFieldInfosGen();
+            AssertNotEquals(StringHelper.IdToString(id), StringHelper.IdToString(commitInfo.GetId()));
+            AssertEquals("clone changed but shouldn't", StringHelper.IdToString(id), StringHelper.IdToString(clone.GetId()));
+        }
+    }
+
+    public virtual void TestBitFlippedTriggersCorruptIndexException()
+    {
+        BaseDirectoryWrapper dir = NewDirectory();
+        dir.SetCheckIndexOnClose(false);
+        byte[] id = StringHelper.RandomId();
+        Codec codec = Codec.GetDefault();
+        SegmentInfos sis = new SegmentInfos(Version.LATEST.major);
+        Org.Apache.Lucene.Index.SegmentInfo info = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "_0", 1, false, false, Codec.GetDefault(), Collections.EmptyMap(), id, Collections.EmptyMap(), null);
+        info.SetFiles(Collections.EmptySet());
+        codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
+        SegmentCommitInfo commitInfo = new SegmentCommitInfo(info, 0, 0, -1, -1, -1, StringHelper.RandomId());
+        sis.Add(commitInfo);
+        info = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "_1", 1, false, false, Codec.GetDefault(), Collections.EmptyMap(), id, Collections.EmptyMap(), null);
+        info.SetFiles(Collections.EmptySet());
+        codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
+        commitInfo = new SegmentCommitInfo(info, 0, 0, -1, -1, -1, StringHelper.RandomId());
+        sis.Add(commitInfo);
+        sis.Commit(dir);
+        BaseDirectoryWrapper corruptDir = NewDirectory();
+        corruptDir.SetCheckIndexOnClose(false);
+        bool corrupt = false;
+        foreach (string file in dir.ListAll())
+        {
+            if (file.StartsWith(IndexFileNames.SEGMENTS))
+            {
+                using (IndexInput @in = dir.OpenInput(file, IOContext.DEFAULT))
+                using (Org.Apache.Lucene.Store.IndexOutput @out = corruptDir.CreateOutput(file, IOContext.DEFAULT))
+                {
+                    long corruptIndex = TestUtil.NextLong(Random(), 0, @in.Length() - 1);
+                    @out.CopyBytes(@in, corruptIndex);
+                    int b = Byte.ToUnsignedInt(@in.ReadByte()) + TestUtil.NextInt(Random(), 0x01, 0xff);
+                    @out.WriteByte((byte)(b));
+                    @out.CopyBytes(@in, @in.Length() - @in.GetFilePointer());
+                }
+
+                try
+                {
+                    using (IndexInput @in = corruptDir.OpenInput(file, IOContext.DEFAULT))
+                    {
+                        CodecUtil.ChecksumEntireFile(@in);
+                        if (VERBOSE)
+                        {
+                            Console.WriteLine("TEST: Altering the file did not update the checksum, aborting...");
+                        }
+
+                        return;
+                    }
+                }
+                catch (Org.Apache.Lucene.Index.CorruptIndexException e)
+                {
+                }
+
+                corrupt = true;
+            }
+            else if (ExtrasFS.IsExtra(file) == false)
+            {
+                corruptDir.CopyFrom(dir, file, file, IOContext.DEFAULT);
+            }
+        }
+
+        AssertTrue("No segments file found", corrupt);
+        ExpectThrowsAnyOf(Arrays.AsList(typeof(Org.Apache.Lucene.Index.CorruptIndexException), typeof(IndexFormatTooOldException), typeof(IndexFormatTooNewException)), (() => SegmentInfos.ReadLatestCommit(corruptDir)));
+        dir.Dispose();
+        corruptDir.Dispose();
+    }
+
+    /// <summary>
+    /// Test addDiagnostics method
+    /// </summary>
+    public virtual void TestAddDiagnostics()
+    {
+        Org.Apache.Lucene.Index.SegmentInfo si;
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        Codec codec = Codec.GetDefault();
+        // diagnostics map
+        Dictionary<string, string> diagnostics = Map.Of("key1", "value1", "key2", "value2");
+        // adds an additional key/value pair
+        si = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "TEST", 10000, false, false, codec, diagnostics, StringHelper.RandomId(), new Dictionary(), Sort.INDEXORDER);
+        si.AddDiagnostics(Map.Of("key3", "value3"));
+        AssertEquals(Map.Of("key1", "value1", "key2", "value2", "key3", "value3"), si.GetDiagnostics());
+        // modifies an existing key/value pair
+        si = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "TEST", 10000, false, false, codec, diagnostics, StringHelper.RandomId(), new Dictionary(), Sort.INDEXORDER);
+        si.AddDiagnostics(Map.Of("key2", "foo"));
+        AssertEquals(Map.Of("key1", "value1", "key2", "foo"), si.GetDiagnostics());
+        dir.Dispose();
+    }
+}

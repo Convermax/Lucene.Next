@@ -1,0 +1,268 @@
+using Org.Apache.Lucene.Internal.Tests;
+using Org.Apache.Lucene.Store;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Tests.Store;
+public class MockIndexInputWrapper : FilterIndexInput
+{
+    static MockIndexInputWrapper()
+    {
+        TestSecrets.GetFilterInputIndexAccess().AddTestFilterType(typeof(MockIndexInputWrapper));
+    }
+
+    private MockDirectoryWrapper dir;
+    internal readonly string name;
+    private volatile bool closed;
+    // Which MockIndexInputWrapper we were cloned from, or null if we are not a clone:
+    private readonly MockIndexInputWrapper parent;
+    private readonly bool confined;
+    private readonly ThreadWrapper thread;
+    /// <summary>
+    /// Sole constructor
+    /// </summary>
+    public MockIndexInputWrapper(MockDirectoryWrapper dir, string name, IndexInput @delegate, MockIndexInputWrapper parent, bool confined) : base("MockIndexInputWrapper(name=" + name + " delegate=" + @delegate + ")", @delegate)
+    {
+        this.parent = parent;
+        this.name = name;
+        this.dir = dir;
+        this.confined = confined;
+        this.thread = Thread.CurrentThread();
+    }
+
+    public override void Dispose()
+    {
+        if (closed)
+        {
+            // don't mask double-close bugs
+            @in.Dispose();
+            return;
+        }
+
+        closed = true;
+        using (IDisposable @delegate = @in)
+        {
+            if (parent == null)
+            {
+                dir.RemoveIndexInput(this, name);
+            }
+
+            dir.MaybeThrowDeterministicException();
+        }
+    }
+
+    private void EnsureOpen()
+    {
+        // SwitchPoint to avoid this
+        if (closed)
+        {
+            throw new Exception("Abusing closed IndexInput!");
+        }
+
+        if (parent != null && parent.closed)
+        {
+            throw new Exception("Abusing clone of a closed IndexInput!");
+        }
+    }
+
+    private void EnsureAccessible()
+    {
+        if (confined && thread != Thread.CurrentThread())
+        {
+            throw new Exception("Abusing from another thread!");
+        }
+    }
+
+    public override MockIndexInputWrapper Clone()
+    {
+        EnsureOpen();
+        if (dir.verboseClone)
+        {
+            new Exception("clone: " + this).PrintStackTrace(System.@out);
+        }
+
+        dir.inputCloneCount.IncrementAndGet();
+        IndexInput iiclone = @in.Clone();
+        MockIndexInputWrapper clone = new MockIndexInputWrapper(dir, name, iiclone, parent != null ? parent : this, confined);
+        /*
+         synchronized(dir.openFiles) {
+         if (dir.openFiles.containsKey(name)) {
+         Integer v = (Integer) dir.openFiles.get(name);
+         v = Integer.valueOf(v.intValue()+1);
+         dir.openFiles.put(name, v);
+         } else {
+         throw new RuntimeException("BUG: cloned file was not open?");
+         }
+         }
+         */
+        return clone;
+    }
+
+    public override IndexInput Slice(string sliceDescription, long offset, long length)
+    {
+        EnsureOpen();
+        if (dir.verboseClone)
+        {
+            new Exception("slice: " + this).PrintStackTrace(System.@out);
+        }
+
+        dir.inputCloneCount.IncrementAndGet();
+        IndexInput slice = @in.Slice(sliceDescription, offset, length);
+        MockIndexInputWrapper clone = new MockIndexInputWrapper(dir, sliceDescription, slice, parent != null ? parent : this, confined);
+        return clone;
+    }
+
+    public override long GetFilePointer()
+    {
+        EnsureOpen();
+        EnsureAccessible();
+        return @in.GetFilePointer();
+    }
+
+    public override void Seek(long pos)
+    {
+        EnsureOpen();
+        EnsureAccessible();
+        @in.Seek(pos);
+    }
+
+    public override void Prefetch(long offset, long length)
+    {
+        EnsureOpen();
+        EnsureAccessible();
+        @in.Prefetch(offset, length);
+    }
+
+    public override long Length()
+    {
+        EnsureOpen();
+        return @in.Length();
+    }
+
+    public override byte ReadByte()
+    {
+        EnsureOpen();
+        EnsureAccessible();
+        return @in.ReadByte();
+    }
+
+    public override void ReadBytes(byte[] b, int offset, int len)
+    {
+        EnsureOpen();
+        EnsureAccessible();
+        @in.ReadBytes(b, offset, len);
+    }
+
+    public override void ReadBytes(byte[] b, int offset, int len, bool useBuffer)
+    {
+        EnsureOpen();
+        EnsureAccessible();
+        @in.ReadBytes(b, offset, len, useBuffer);
+    }
+
+    public override void ReadFloats(float[] floats, int offset, int len)
+    {
+        EnsureOpen();
+        EnsureAccessible();
+        @in.ReadFloats(floats, offset, len);
+    }
+
+    public override short ReadShort()
+    {
+        EnsureOpen();
+        EnsureAccessible();
+        return @in.ReadShort();
+    }
+
+    public override int ReadInt()
+    {
+        EnsureOpen();
+        EnsureAccessible();
+        return @in.ReadInt();
+    }
+
+    public override long ReadLong()
+    {
+        EnsureOpen();
+        EnsureAccessible();
+        return @in.ReadLong();
+    }
+
+    public override string ReadString()
+    {
+        EnsureOpen();
+        EnsureAccessible();
+        return @in.ReadString();
+    }
+
+    public override int ReadVInt()
+    {
+        EnsureOpen();
+        EnsureAccessible();
+        return @in.ReadVInt();
+    }
+
+    public override long ReadVLong()
+    {
+        EnsureOpen();
+        EnsureAccessible();
+        return @in.ReadVLong();
+    }
+
+    public override int ReadZInt()
+    {
+        EnsureOpen();
+        EnsureAccessible();
+        return @in.ReadZInt();
+    }
+
+    public override long ReadZLong()
+    {
+        EnsureOpen();
+        EnsureAccessible();
+        return @in.ReadZLong();
+    }
+
+    public override void SkipBytes(long numBytes)
+    {
+        EnsureOpen();
+        EnsureAccessible();
+        base.SkipBytes(numBytes);
+    }
+
+    public override Dictionary<string, string> ReadMapOfStrings()
+    {
+        EnsureOpen();
+        EnsureAccessible();
+        return @in.ReadMapOfStrings();
+    }
+
+    public override HashSet<string> ReadSetOfStrings()
+    {
+        EnsureOpen();
+        EnsureAccessible();
+        return @in.ReadSetOfStrings();
+    }
+
+    public override string ToString()
+    {
+        return "MockIndexInputWrapper(" + @in + ")";
+    }
+}

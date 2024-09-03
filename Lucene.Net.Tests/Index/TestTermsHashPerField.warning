@@ -1,0 +1,6 @@
+Local class declaration statement ommited class Posting {
+
+    int termId = -1;
+
+    final TreeMap<Integer, Integer> docAndFreq = new TreeMap<>();
+}

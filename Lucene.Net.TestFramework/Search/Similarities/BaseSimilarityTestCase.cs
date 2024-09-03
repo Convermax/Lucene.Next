@@ -1,0 +1,533 @@
+using Org.Apache.Lucene.Document;
+using Org.Apache.Lucene.Index;
+using Org.Apache.Lucene.Search;
+using Org.Apache.Lucene.Search.Similarities;
+using static Org.Apache.Lucene.Search.Similarities.Similarity;
+using Org.Apache.Lucene.Store;
+using Org.Apache.Lucene.Tests.Index;
+using Org.Apache.Lucene.Tests.Search;
+using Org.Apache.Lucene.Tests.Util;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Tests.Search.Similarities;
+public abstract class BaseSimilarityTestCase : LuceneTestCase
+{
+    internal static LeafReader READER;
+    internal static Org.Apache.Lucene.Store.Directory DIR;
+    public static void BeforeClass()
+    {
+        // with norms
+        DIR = NewDirectory();
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), DIR);
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        FieldType fieldType = new FieldType(TextField.TYPE_NOT_STORED);
+        fieldType.SetOmitNorms(true);
+        doc.Add(NewField("field", "value", fieldType));
+        writer.AddDocument(doc);
+        READER = GetOnlyLeafReader(writer.GetReader());
+        writer.Dispose();
+    }
+
+    public static void AfterClass()
+    {
+        IOUtils.Dispose(READER, DIR);
+        READER = null;
+        DIR = null;
+    }
+
+    /// <summary>
+    /// Return a new similarity with all parameters randomized within valid ranges.
+    /// </summary>
+    protected abstract Similarity GetSimilarity(Random random);
+    internal static readonly long MAXDOC_FORTESTING = 1 << 48;
+    // must be at least MAXDOC_FORTESTING + int.MaxValue
+    internal static readonly long MAXTOKENS_FORTESTING = 1 << 49;
+    /// <summary>
+    /// returns a random corpus that is at least possible given the norm value for a single document.
+    /// </summary>
+    internal static CollectionStatistics NewCorpus(Random random, int norm)
+    {
+        // lower bound of tokens in the collection (you produced this norm somehow)
+        int lowerBound;
+        if (norm == 0)
+        {
+            // norms are omitted, but there must have been at least one token to produce that norm
+            lowerBound = 1;
+        }
+        else
+        {
+            // minimum value that would decode to such a norm
+            lowerBound = SmallFloat.Byte4ToInt((byte)(norm));
+        }
+
+        long maxDoc;
+        switch (random.NextInt(6))
+        {
+            case 0:
+                // 1 doc collection
+                maxDoc = 1;
+                break;
+            case 1:
+                // 2 doc collection
+                maxDoc = 2;
+                break;
+            case 2:
+                // tiny collection
+                maxDoc = TestUtil.NextLong(random, 3, 16);
+                break;
+            case 3:
+                // small collection
+                maxDoc = TestUtil.NextLong(random, 16, 100000);
+                break;
+            case 4:
+                // big collection
+                maxDoc = TestUtil.NextLong(random, 100000, MAXDOC_FORTESTING);
+                break;
+            default:
+                // yuge collection
+                maxDoc = MAXDOC_FORTESTING;
+                break;
+        }
+
+        long docCount;
+        switch (random.NextInt(3))
+        {
+            case 0:
+                // sparsest field
+                docCount = 1;
+                break;
+            case 1:
+                // sparse field
+                docCount = TestUtil.NextLong(random, 1, maxDoc);
+                break;
+            default:
+                // fully populated
+                docCount = maxDoc;
+                break;
+        }
+
+        // random docsize: but can't require docs to have > 2B tokens
+        long upperBound;
+        try
+        {
+            upperBound = Math.Min(MAXTOKENS_FORTESTING, Math.MultiplyExact(docCount, int.MaxValue));
+        }
+        catch (ArithmeticException overflow)
+        {
+            upperBound = MAXTOKENS_FORTESTING;
+        }
+
+        long sumDocFreq;
+        switch (random.NextInt(3))
+        {
+            case 0:
+                // shortest possible docs
+                sumDocFreq = docCount;
+                break;
+            case 1:
+                // biggest possible docs
+                sumDocFreq = upperBound + 1 - lowerBound;
+                break;
+            default:
+                // random docsize
+                sumDocFreq = TestUtil.NextLong(random, docCount, upperBound + 1 - lowerBound);
+                break;
+        }
+
+        long sumTotalTermFreq;
+        switch (random.NextInt(4))
+        {
+            case 0:
+                // term frequencies were omitted
+                sumTotalTermFreq = sumDocFreq;
+                break;
+            case 1:
+                // no repetition of terms (except to satisfy this norm)
+                sumTotalTermFreq = sumDocFreq - 1 + lowerBound;
+                break;
+            case 2:
+                // maximum repetition of terms
+                sumTotalTermFreq = upperBound;
+                break;
+            default:
+                sumTotalTermFreq = TestUtil.NextLong(random, sumDocFreq - 1 + lowerBound, upperBound);
+                break;
+        }
+
+        return new CollectionStatistics("field", maxDoc, docCount, sumTotalTermFreq, sumDocFreq);
+    }
+
+    private static readonly BytesRef TERM = new BytesRef("term");
+    /// <summary>
+    /// returns new random term, that fits within the bounds of the corpus
+    /// </summary>
+    internal static TermStatistics NewTerm(Random random, CollectionStatistics corpus)
+    {
+        long docFreq;
+        switch (random.NextInt(3))
+        {
+            case 0:
+                // rare term
+                docFreq = 1;
+                break;
+            case 1:
+                // common term
+                docFreq = corpus.DocCount();
+                break;
+            default:
+                // random specificity
+                docFreq = TestUtil.NextLong(random, 1, corpus.DocCount());
+                break;
+        }
+
+        long totalTermFreq;
+        // can't require docs to have > 2B tokens
+        long upperBound;
+        try
+        {
+            upperBound = Math.Min(corpus.SumTotalTermFreq(), Math.MultiplyExact(docFreq, int.MaxValue));
+        }
+        catch (ArithmeticException overflow)
+        {
+            upperBound = corpus.SumTotalTermFreq();
+        }
+
+        if (corpus.SumTotalTermFreq() == corpus.SumDocFreq())
+        {
+            // omitTF
+            totalTermFreq = docFreq;
+        }
+        else
+        {
+            switch (random.NextInt(3))
+            {
+                case 0:
+                    // no repetition
+                    totalTermFreq = docFreq;
+                    break;
+                case 1:
+                    // maximum repetition
+                    totalTermFreq = upperBound;
+                    break;
+                default:
+                    // random repetition
+                    totalTermFreq = TestUtil.NextLong(random, docFreq, upperBound);
+                    break;
+            }
+        }
+
+        return new TermStatistics(TERM, docFreq, totalTermFreq);
+    }
+
+    /// <summary>
+    /// Tests scoring across a bunch of random terms/corpora/frequencies for each possible document
+    /// length. It does the following checks:
+    /// 
+    /// <ul>
+    ///   <li>scores are non-negative and finite.
+    ///   <li>score matches the explanation exactly.
+    ///   <li>internal explanations calculations are sane (e.g. sum of: and so on actually compute
+    ///       sums)
+    ///   <li>scores don't decrease as term frequencies increase: e.g. score(freq=N + 1) &gt;=
+    ///       score(freq=N)
+    ///   <li>scores don't decrease as documents get shorter, e.g. score(len=M) &gt;= score(len=M+1)
+    ///   <li>scores don't decrease as terms get rarer, e.g. score(term=N) &gt;= score(term=N+1)
+    ///   <li>scoring works for floating point frequencies (e.g. sloppy phrase and span queries will
+    ///       work)
+    ///   <li>scoring works for reasonably large 64-bit statistic values (e.g. distributed search will
+    ///       work)
+    ///   <li>scoring works for reasonably large boost values (0 .. int.MaxValue, e.g. query
+    ///       boosts will work)
+    ///   <li>scoring works for parameters randomized within valid ranges (see {@link
+    ///       #getSimilarity(Random)})
+    /// </ul>
+    /// </summary>
+    public virtual void TestRandomScoring()
+    {
+        Random random = Random();
+        int iterations = AtLeast(1);
+        for (int i = 0; i < iterations; i++)
+        {
+            // pull a new similarity to switch up parameters
+            Similarity similarity = GetSimilarity(random);
+            for (int j = 0; j < 3; j++)
+            {
+                // for each norm value...
+                for (int k = 1; k < 256; k++)
+                {
+                    CollectionStatistics corpus = NewCorpus(random, k);
+                    for (int l = 0; l < 10; l++)
+                    {
+                        TermStatistics term = NewTerm(random, corpus);
+                        float freq;
+                        if (term.TotalTermFreq() == term.DocFreq())
+                        {
+                            // omit TF
+                            freq = 1;
+                        }
+                        else if (term.DocFreq() == 1)
+                        {
+                            // only one document, all the instances must be here.
+                            freq = Math.ToIntExact(term.TotalTermFreq());
+                        }
+                        else
+                        {
+                            // there is at least one other document, and those must have at least 1 instance each.
+                            int upperBound = Math.ToIntExact(Math.Min(term.TotalTermFreq() - term.DocFreq() + 1, int.MaxValue));
+                            if (random.NextBoolean())
+                            {
+                                // integer freq
+                                switch (random.NextInt(3))
+                                {
+                                    case 0:
+                                        // smallest freq
+                                        freq = 1;
+                                        break;
+                                    case 1:
+                                        // largest freq
+                                        freq = upperBound;
+                                        break;
+                                    default:
+                                        // random freq
+                                        freq = TestUtil.NextInt(random, 1, upperBound);
+                                        break;
+                                }
+                            }
+                            else
+                            {
+                                // float freq
+                                float freqCandidate;
+                                switch (random.NextInt(2))
+                                {
+                                    case 0:
+                                        // smallest freq
+                                        freqCandidate = float.MinValue;
+                                        break;
+                                    default:
+                                        // random freq
+                                        freqCandidate = upperBound * random.NextFloat();
+                                        break;
+                                }
+
+                                // computeSlopFactor etc)
+                                if (freqCandidate <= float.MinValue)
+                                {
+                                    freqCandidate = Math.NextUp(float.MinValue);
+                                }
+
+                                freq = freqCandidate;
+                            }
+                        }
+
+                        // computation with reasonable inputs.
+                        float boost;
+                        switch (random.NextInt(5))
+                        {
+                            case 0:
+                                // minimum value (not enforced)
+                                boost = 0F;
+                                break;
+                            case 1:
+                                // tiny value
+                                boost = float.MinValue;
+                                break;
+                            case 2:
+                                // no-op value (sometimes treated special in explanations)
+                                boost = 1F;
+                                break;
+                            case 3:
+                                // maximum value (not enforceD)
+                                boost = int.MaxValue;
+                                break;
+                            default:
+                                // random value
+                                boost = random.NextFloat() * int.MaxValue;
+                                break;
+                        }
+
+                        DoTestScoring(similarity, corpus, term, boost, freq, k);
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// runs for a single test case, so that if you hit a test failure you can write a reproducer just
+    /// for that scenario
+    /// </summary>
+    private static void DoTestScoring(Similarity similarity, CollectionStatistics corpus, TermStatistics term, float boost, float freq, int norm)
+    {
+        bool success = false;
+        Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer scorer = similarity.Scorer(boost, corpus, term);
+        try
+        {
+            float maxScore = scorer.Score(float.MaxValue, 1);
+            AssertFalse("maxScore is NaN", Float.IsNaN(maxScore));
+            float score = scorer.Score(freq, norm);
+            // check that score isn't infinite or negative
+            AssertTrue("infinite/NaN score: " + score, Float.IsFinite(score));
+            if (!(similarity is IndriDirichletSimilarity))
+            {
+                AssertTrue("negative score: " + score, score >= 0);
+            }
+
+            AssertTrue("greater than maxScore: " + score + ">" + maxScore, score <= maxScore);
+            // check explanation matches
+            Explanation explanation = scorer.Explain(Explanation.Match(freq, "freq, occurrences of term within document"), norm);
+            if (score != explanation.GetValue().DoubleValue())
+            {
+                Fail("expected: " + score + ", got: " + explanation);
+            }
+
+            if (Rarely())
+            {
+                CheckHits.VerifyExplanation("<test query>", 0, score, true, explanation);
+            }
+
+            // for more term occurrences]
+            float prevFreq;
+            if (Random().NextBoolean() && freq == (int)(freq) && freq > 1 && term.DocFreq() > 1)
+            {
+                // previous in integer space
+                prevFreq = freq - 1;
+            }
+            else
+            {
+                // previous in float space (e.g. for sloppyPhrase)
+                prevFreq = Math.NextDown(freq);
+            }
+
+            float prevScore = scorer.Score(prevFreq, norm);
+            // check that score isn't infinite or negative
+            AssertTrue(Float.IsFinite(prevScore));
+            if (!(similarity is IndriDirichletSimilarity))
+            {
+                AssertTrue(prevScore >= 0);
+            }
+
+            // check explanation matches
+            Explanation prevExplanation = scorer.Explain(Explanation.Match(prevFreq, "freq, occurrences of term within document"), norm);
+            if (prevScore != prevExplanation.GetValue().DoubleValue())
+            {
+                Fail("expected: " + prevScore + ", got: " + prevExplanation);
+            }
+
+            if (Rarely())
+            {
+                CheckHits.VerifyExplanation("test query (prevFreq)", 0, prevScore, true, prevExplanation);
+            }
+
+            if (prevScore > score)
+            {
+                Console.WriteLine(prevExplanation);
+                Console.WriteLine(explanation);
+                Fail("score(" + prevFreq + ")=" + prevScore + " > score(" + freq + ")=" + score);
+            }
+
+            // as docs get shorter]
+            if (norm > 1)
+            {
+                float prevNormScore = scorer.Score(freq, norm - 1);
+                // check that score isn't infinite or negative
+                AssertTrue(Float.IsFinite(prevNormScore));
+                if (!(similarity is IndriDirichletSimilarity))
+                {
+                    AssertTrue(prevNormScore >= 0);
+                }
+
+                // check explanation matches
+                Explanation prevNormExplanation = scorer.Explain(Explanation.Match(freq, "freq, occurrences of term within document"), norm - 1);
+                if (prevNormScore != prevNormExplanation.GetValue().DoubleValue())
+                {
+                    Fail("expected: " + prevNormScore + ", got: " + prevNormExplanation);
+                }
+
+                if (Rarely())
+                {
+                    CheckHits.VerifyExplanation("test query (prevNorm)", 0, prevNormScore, true, prevNormExplanation);
+                }
+
+                if (prevNormScore < score)
+                {
+                    Console.WriteLine(prevNormExplanation);
+                    Console.WriteLine(explanation);
+                    Fail("score(" + freq + "," + (norm - 1) + ")=" + prevNormScore + " < score(" + freq + "," + norm + ")=" + score);
+                }
+            }
+
+            // non-decreasing as terms get rarer]
+            if (term.DocFreq() > 1 && freq < term.TotalTermFreq())
+            {
+                TermStatistics prevTerm = new TermStatistics(term.Term(), term.DocFreq() - 1, term.TotalTermFreq() - 1);
+                Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer prevTermScorer = similarity.Scorer(boost, corpus, term);
+                float prevTermScore = prevTermScorer.Score(freq, norm);
+                // check that score isn't infinite or negative
+                AssertTrue(Float.IsFinite(prevTermScore));
+                if (!(similarity is IndriDirichletSimilarity))
+                {
+                    AssertTrue(prevTermScore >= 0);
+                }
+
+                // check explanation matches
+                Explanation prevTermExplanation = prevTermScorer.Explain(Explanation.Match(freq, "freq, occurrences of term within document"), norm);
+                if (prevTermScore != prevTermExplanation.GetValue().DoubleValue())
+                {
+                    Fail("expected: " + prevTermScore + ", got: " + prevTermExplanation);
+                }
+
+                if (Rarely())
+                {
+                    CheckHits.VerifyExplanation("test query (prevTerm)", 0, prevTermScore, true, prevTermExplanation);
+                }
+
+                if (prevTermScore < score)
+                {
+                    Console.WriteLine(prevTermExplanation);
+                    Console.WriteLine(explanation);
+                    Fail("score(" + freq + "," + (prevTerm) + ")=" + prevTermScore + " < score(" + freq + "," + term + ")=" + score);
+                }
+            }
+
+            success = true;
+        }
+        finally
+        {
+            if (!success)
+            {
+                Console.WriteLine(similarity);
+                Console.WriteLine(corpus);
+                Console.WriteLine(term);
+                if (norm == 0)
+                {
+                    Console.WriteLine("norms=omitted");
+                }
+                else
+                {
+                    Console.WriteLine("norm=" + norm + " (doc length ~ " + SmallFloat.Byte4ToInt((byte)(norm)) + ")");
+                }
+
+                Console.WriteLine("freq=" + freq);
+            }
+        }
+    }
+}

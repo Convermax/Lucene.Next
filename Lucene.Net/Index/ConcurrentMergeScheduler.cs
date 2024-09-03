@@ -1,0 +1,1112 @@
+using static Org.Apache.Lucene.Index.MergePolicy;
+using Org.Apache.Lucene.Internal.Tests;
+using Org.Apache.Lucene.Store;
+using Org.Apache.Lucene.Util;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Index;
+public class ConcurrentMergeScheduler : MergeScheduler
+{
+    /// <summary>
+    /// Dynamic default for {@code maxThreadCount} and {@code maxMergeCount}, based on CPU core count.
+    /// {@code maxThreadCount} is set to {@code max(1, min(4, cpuCoreCount/2))}. {@code maxMergeCount}
+    /// is set to {@code maxThreadCount + 5}.
+    /// </summary>
+    public static readonly int AUTO_DETECT_MERGES_AND_THREADS = -1;
+    /// <summary>
+    /// Used for testing.
+    /// </summary>
+    /// <remarks>@lucene.internal</remarks>
+    public static readonly string DEFAULT_CPU_CORE_COUNT_PROPERTY = "lucene.cms.override_core_count";
+    /// <summary>
+    /// List of currently active {@link MergeThread}s.
+    /// </summary>
+    protected readonly IList<MergeThread> mergeThreads = new List();
+    // are the ones causing so much merging).
+    private int maxThreadCount = AUTO_DETECT_MERGES_AND_THREADS;
+    // throttling the incoming threads
+    private int maxMergeCount = AUTO_DETECT_MERGES_AND_THREADS;
+    /// <summary>
+    /// How many {@link MergeThread}s have kicked off (this is use to name them).
+    /// </summary>
+    protected int mergeThreadCount;
+    /// <summary>
+    /// Floor for IO write rate limit (we will never go any lower than this)
+    /// </summary>
+    private static readonly double MIN_MERGE_MB_PER_SEC = 5;
+    /// <summary>
+    /// Ceiling for IO write rate limit (we will never go any higher than this)
+    /// </summary>
+    private static readonly double MAX_MERGE_MB_PER_SEC = 10240;
+    /// <summary>
+    /// Initial value for IO write rate limit when doAutoIOThrottle is true
+    /// </summary>
+    private static readonly double START_MB_PER_SEC = 20;
+    /// <summary>
+    /// Merges below this size are not counted in the maxThreadCount, i.e. they can freely run in their
+    /// own thread (up until maxMergeCount).
+    /// </summary>
+    private static readonly double MIN_BIG_MERGE_MB = 50;
+    /// <summary>
+    /// Current IO writes throttle rate
+    /// </summary>
+    protected double targetMBPerSec = START_MB_PER_SEC;
+    /// <summary>
+    /// true if we should rate-limit writes for each merge
+    /// </summary>
+    private bool doAutoIOThrottle = false;
+    private double forceMergeMBPerSec = Double.POSITIVE_INFINITY;
+    /// <summary>
+    /// The executor provided for intra-merge parallelization
+    /// </summary>
+    protected CachedExecutor intraMergeExecutor;
+    /// <summary>
+    /// Sole constructor, with all settings set to default values.
+    /// </summary>
+    public ConcurrentMergeScheduler()
+    {
+    }
+
+    /// <summary>
+    /// Expert: directly set the maximum number of merge threads and simultaneous merges allowed.
+    /// </summary>
+    /// <param name = "maxMergeCount">the max # simultaneous merges that are allowed. If a merge is necessary
+    ///     yet we already have this many threads running, the incoming thread (that is calling
+    ///     add/updateDocument) will block until a merge thread has completed. Note that we will only
+    ///     run the smallest <code>maxThreadCount</code> merges at a time.</param>
+    /// <param name = "maxThreadCount">the max # simultaneous merge threads that should be running at once. This
+    ///     must be &lt;= <code>maxMergeCount</code></param>
+    public virtual void SetMaxMergesAndThreads(int maxMergeCount, int maxThreadCount)
+    {
+        lock (this)
+        {
+            if (maxMergeCount == AUTO_DETECT_MERGES_AND_THREADS && maxThreadCount == AUTO_DETECT_MERGES_AND_THREADS)
+            {
+                // OK
+                this.maxMergeCount = AUTO_DETECT_MERGES_AND_THREADS;
+                this.maxThreadCount = AUTO_DETECT_MERGES_AND_THREADS;
+            }
+            else if (maxMergeCount == AUTO_DETECT_MERGES_AND_THREADS)
+            {
+                throw new ArgumentException("both maxMergeCount and maxThreadCount must be AUTO_DETECT_MERGES_AND_THREADS");
+            }
+            else if (maxThreadCount == AUTO_DETECT_MERGES_AND_THREADS)
+            {
+                throw new ArgumentException("both maxMergeCount and maxThreadCount must be AUTO_DETECT_MERGES_AND_THREADS");
+            }
+            else
+            {
+                if (maxThreadCount < 1)
+                {
+                    throw new ArgumentException("maxThreadCount should be at least 1");
+                }
+
+                if (maxMergeCount < 1)
+                {
+                    throw new ArgumentException("maxMergeCount should be at least 1");
+                }
+
+                if (maxThreadCount > maxMergeCount)
+                {
+                    throw new ArgumentException("maxThreadCount should be <= maxMergeCount (= " + maxMergeCount + ")");
+                }
+
+                this.maxThreadCount = maxThreadCount;
+                this.maxMergeCount = maxMergeCount;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Sets max merges and threads to proper defaults for rotational or non-rotational storage.
+    /// </summary>
+    /// <param name = "spins">true to set defaults best for traditional rotatational storage (spinning disks),
+    ///     else false (e.g. for solid-state disks)</param>
+    public virtual void SetDefaultMaxMergesAndThreads(bool spins)
+    {
+        lock (this)
+        {
+            if (spins)
+            {
+                maxThreadCount = 1;
+                maxMergeCount = 6;
+            }
+            else
+            {
+                int coreCount = Runtime.GetRuntime().AvailableProcessors();
+                // core count than the one where the test originally failed:
+                try
+                {
+                    string value = System.GetProperty(DEFAULT_CPU_CORE_COUNT_PROPERTY);
+                    if (value != null)
+                    {
+                        coreCount = int.Parse(value);
+                    }
+                }
+                catch (Exception ignored)
+                {
+                }
+
+                maxThreadCount = Math.Max(1, coreCount / 2);
+                maxMergeCount = maxThreadCount + 5;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Set the per-merge IO throttle rate for forced merges (default: {@code
+    /// Double.POSITIVE_INFINITY}).
+    /// </summary>
+    public virtual void SetForceMergeMBPerSec(double v)
+    {
+        lock (this)
+        {
+            forceMergeMBPerSec = v;
+            UpdateMergeThreads();
+        }
+    }
+
+    /// <summary>
+    /// Get the per-merge IO throttle rate for forced merges.
+    /// </summary>
+    public virtual double GetForceMergeMBPerSec()
+    {
+        lock (this)
+        {
+            return forceMergeMBPerSec;
+        }
+    }
+
+    /// <summary>
+    /// Turn on dynamic IO throttling, to adaptively rate limit writes bytes/sec to the minimal rate
+    /// necessary so merges do not fall behind. By default this is disabled and writes are not
+    /// rate-limited.
+    /// </summary>
+    public virtual void EnableAutoIOThrottle()
+    {
+        lock (this)
+        {
+            doAutoIOThrottle = true;
+            targetMBPerSec = START_MB_PER_SEC;
+            UpdateMergeThreads();
+        }
+    }
+
+    /// <summary>
+    /// Turn off auto IO throttling.
+    /// </summary>
+    /// <remarks>@see#enableAutoIOThrottle</remarks>
+    public virtual void DisableAutoIOThrottle()
+    {
+        lock (this)
+        {
+            doAutoIOThrottle = false;
+            UpdateMergeThreads();
+        }
+    }
+
+    /// <summary>
+    /// Returns true if auto IO throttling is currently enabled.
+    /// </summary>
+    public virtual bool GetAutoIOThrottle()
+    {
+        lock (this)
+        {
+            return doAutoIOThrottle;
+        }
+    }
+
+    /// <summary>
+    /// Returns the currently set per-merge IO writes rate limit, if {@link #enableAutoIOThrottle} was
+    /// called, else {@code Double.POSITIVE_INFINITY}.
+    /// </summary>
+    public virtual double GetIORateLimitMBPerSec()
+    {
+        lock (this)
+        {
+            if (doAutoIOThrottle)
+            {
+                return targetMBPerSec;
+            }
+            else
+            {
+                return Double.POSITIVE_INFINITY;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Returns {@code maxThreadCount}.
+    /// </summary>
+    /// <remarks>@see#setMaxMergesAndThreads(int, int)</remarks>
+    public virtual int GetMaxThreadCount()
+    {
+        lock (this)
+        {
+            return maxThreadCount;
+        }
+    }
+
+    /// <summary>
+    /// See {@link #setMaxMergesAndThreads}.
+    /// </summary>
+    public virtual int GetMaxMergeCount()
+    {
+        lock (this)
+        {
+            return maxMergeCount;
+        }
+    }
+
+    /// <summary>
+    /// Removes the calling thread from the active merge threads.
+    /// </summary>
+    internal virtual void RemoveMergeThread()
+    {
+        lock (this)
+        {
+            ThreadWrapper currentThread = Thread.CurrentThread();
+            // Paranoia: don't trust Thread.equals:
+            for (int i = 0; i < mergeThreads.Count; i++)
+            {
+                if (mergeThreads[i] == currentThread)
+                {
+                    mergeThreads.Remove(i);
+                    return;
+                }
+            }
+        }
+    }
+
+    public override Executor GetIntraMergeExecutor(Org.Apache.Lucene.Index.MergePolicy.OneMerge merge)
+    {
+        // don't do multithreaded merges for small merges
+        if (merge.estimatedMergeBytes < MIN_BIG_MERGE_MB * 1024 * 1024)
+        {
+            return base.GetIntraMergeExecutor(merge);
+        }
+
+        return intraMergeExecutor;
+    }
+
+    public override Org.Apache.Lucene.Store.Directory WrapForMerge(Org.Apache.Lucene.Index.MergePolicy.OneMerge merge, Org.Apache.Lucene.Store.Directory @in)
+    {
+        ThreadWrapper mergeThread = Thread.CurrentThread();
+        if (!typeof(MergeThread).IsInstance(mergeThread))
+        {
+            throw new InvalidOperationException("wrapForMerge should be called from MergeThread. Current thread: " + mergeThread);
+        }
+
+        // The implication of this, is that the total IO rate could be higher than the target rate.
+        RateLimiter rateLimiter = ((MergeThread)(mergeThread)).rateLimiter;
+        return new AnonymousFilterDirectory(@in, rateLimiter);
+    }
+
+    private sealed class AnonymousFilterDirectory : FilterDirectory
+    {
+        public override Org.Apache.Lucene.Store.IndexOutput CreateOutput(string name, Org.Apache.Lucene.Store.IOContext context)
+        {
+            EnsureOpen();
+            return new RateLimitedIndexOutput(rateLimiter, @in.CreateOutput(name, context));
+        }
+
+        private readonly Org.Apache.Lucene.Store.Directory @in;
+        private readonly // The implication of this, is that the total IO rate could be higher than the target rate.
+        RateLimiter rateLimiter;
+        public AnonymousFilterDirectory(Org.Apache.Lucene.Store.Directory @in, // The implication of this, is that the total IO rate could be higher than the target rate.
+        RateLimiter rateLimiter) : base(@in)
+        {
+            this.@in = @in;
+            this.rateLimiter = rateLimiter;
+        }
+    }
+
+    /// <summary>
+    /// Called whenever the running merges have changed, to set merge IO limits. This method sorts the
+    /// merge threads by their merge size in descending order and then pauses/unpauses threads from
+    /// first to last -- that way, smaller merges are guaranteed to run before larger ones.
+    /// </summary>
+    protected virtual void UpdateMergeThreads()
+    {
+        lock (this)
+        {
+            // process of stopping (ie have an active merge):
+            IList<MergeThread> activeMerges = new List();
+            int threadIdx = 0;
+            while (threadIdx < mergeThreads.Count)
+            {
+                MergeThread mergeThread = mergeThreads[threadIdx];
+                if (!mergeThread.IsAlive())
+                {
+                    // Prune any dead threads
+                    mergeThreads.Remove(threadIdx);
+                    continue;
+                }
+
+                activeMerges.Add(mergeThread);
+                threadIdx++;
+            }
+
+            // Sort the merge threads, largest first:
+            CollectionUtil.TimSort(activeMerges);
+            int activeMergeCount = activeMerges.Count;
+            int bigMergeCount = 0;
+            for (threadIdx = activeMergeCount - 1; threadIdx >= 0; threadIdx--)
+            {
+                MergeThread mergeThread = activeMerges[threadIdx];
+                if (mergeThread.merge.estimatedMergeBytes > MIN_BIG_MERGE_MB * 1024 * 1024)
+                {
+                    bigMergeCount = 1 + threadIdx;
+                    break;
+                }
+            }
+
+            long now = System.NanoTime();
+            StringBuilder message;
+            if (Verbose())
+            {
+                message = new StringBuilder();
+                message.Append(String.Format(Locale.ROOT, "updateMergeThreads ioThrottle=%s targetMBPerSec=%.1f MB/sec", doAutoIOThrottle, targetMBPerSec));
+            }
+            else
+            {
+                message = null;
+            }
+
+            for (threadIdx = 0; threadIdx < activeMergeCount; threadIdx++)
+            {
+                MergeThread mergeThread = activeMerges[threadIdx];
+                Org.Apache.Lucene.Index.MergePolicy.OneMerge merge = mergeThread.merge;
+                // pause the thread if maxThreadCount is smaller than the number of merge threads.
+                bool doPause = threadIdx < bigMergeCount - maxThreadCount;
+                double newMBPerSec;
+                if (doPause)
+                {
+                    newMBPerSec = 0;
+                }
+                else if (merge.maxNumSegments != -1)
+                {
+                    newMBPerSec = forceMergeMBPerSec;
+                }
+                else if (doAutoIOThrottle == false)
+                {
+                    newMBPerSec = Double.POSITIVE_INFINITY;
+                }
+                else if (merge.estimatedMergeBytes < MIN_BIG_MERGE_MB * 1024 * 1024)
+                {
+                    // Don't rate limit small merges:
+                    newMBPerSec = Double.POSITIVE_INFINITY;
+                }
+                else
+                {
+                    newMBPerSec = targetMBPerSec;
+                }
+
+                MergeRateLimiter rateLimiter = mergeThread.rateLimiter;
+                double curMBPerSec = rateLimiter.GetMBPerSec();
+                if (Verbose())
+                {
+                    long mergeStartNS = merge.mergeStartNS;
+                    if (mergeStartNS == -1)
+                    {
+                        // IndexWriter didn't start the merge yet:
+                        mergeStartNS = now;
+                    }
+
+                    message.Append('\n');
+                    message.Append(String.Format(Locale.ROOT, "merge thread %s estSize=%.1f MB (written=%.1f MB) runTime=%.1fs (stopped=%.1fs, paused=%.1fs) rate=%s\n", mergeThread.GetName(), BytesToMB(merge.estimatedMergeBytes), BytesToMB(rateLimiter.GetTotalBytesWritten()), NsToSec(now - mergeStartNS), NsToSec(rateLimiter.GetTotalStoppedNS()), NsToSec(rateLimiter.GetTotalPausedNS()), RateToString(rateLimiter.GetMBPerSec())));
+                    if (newMBPerSec != curMBPerSec)
+                    {
+                        if (newMBPerSec == 0)
+                        {
+                            message.Append("  now stop");
+                        }
+                        else if (curMBPerSec == 0)
+                        {
+                            if (newMBPerSec == Double.POSITIVE_INFINITY)
+                            {
+                                message.Append("  now resume");
+                            }
+                            else
+                            {
+                                message.Append(String.Format(Locale.ROOT, "  now resume to %.1f MB/sec", newMBPerSec));
+                            }
+                        }
+                        else
+                        {
+                            message.Append(String.Format(Locale.ROOT, "  now change from %.1f MB/sec to %.1f MB/sec", curMBPerSec, newMBPerSec));
+                        }
+                    }
+                    else if (curMBPerSec == 0)
+                    {
+                        message.Append("  leave stopped");
+                    }
+                    else
+                    {
+                        message.Append(String.Format(Locale.ROOT, "  leave running at %.1f MB/sec", curMBPerSec));
+                    }
+                }
+
+                rateLimiter.SetMBPerSec(newMBPerSec);
+            }
+
+            if (Verbose())
+            {
+                Message(message.ToString());
+            }
+        }
+    }
+
+    private void InitDynamicDefaults(Org.Apache.Lucene.Store.Directory directory)
+    {
+        lock (this)
+        {
+            if (maxThreadCount == AUTO_DETECT_MERGES_AND_THREADS)
+            {
+                SetDefaultMaxMergesAndThreads(false);
+                if (Verbose())
+                {
+                    Message("initDynamicDefaults maxThreadCount=" + maxThreadCount + " maxMergeCount=" + maxMergeCount);
+                }
+            }
+        }
+    }
+
+    private static string RateToString(double mbPerSec)
+    {
+        if (mbPerSec == 0)
+        {
+            return "stopped";
+        }
+        else if (mbPerSec == Double.POSITIVE_INFINITY)
+        {
+            return "unlimited";
+        }
+        else
+        {
+            return String.Format(Locale.ROOT, "%.1f MB/sec", mbPerSec);
+        }
+    }
+
+    public override void Dispose()
+    {
+        base.Dispose();
+        try
+        {
+            Sync();
+        }
+        finally
+        {
+            if (intraMergeExecutor != null)
+            {
+                intraMergeExecutor.Shutdown();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Wait for any running merge threads to finish. This call is not interruptible as used by {@link
+    /// #close()}.
+    /// </summary>
+    public virtual void Sync()
+    {
+        bool interrupted = false;
+        try
+        {
+            while (true)
+            {
+                MergeThread toSync = null;
+                lock (this)
+                {
+                    foreach (MergeThread t in mergeThreads)
+                    {
+                        // itself, since that will never finish!
+                        if (t.IsAlive() && t != Thread.CurrentThread())
+                        {
+                            toSync = t;
+                            break;
+                        }
+                    }
+                }
+
+                if (toSync != null)
+                {
+                    try
+                    {
+                        toSync.Join();
+                    }
+                    catch (InterruptedException ie)
+                    {
+                        // ignore this Exception, we will retry until all threads are dead
+                        interrupted = true;
+                    }
+                }
+                else
+                {
+                    break;
+                }
+            }
+        }
+        finally
+        {
+            // finally, restore interrupt status:
+            if (interrupted)
+                Thread.CurrentThread().Interrupt();
+        }
+    }
+
+    /// <summary>
+    /// Returns the number of merge threads that are alive, ignoring the calling thread if it is a
+    /// merge thread. Note that this number is &le; {@link #mergeThreads} size.
+    /// </summary>
+    /// <remarks>@lucene.internal</remarks>
+    public virtual int MergeThreadCount()
+    {
+        lock (this)
+        {
+            ThreadWrapper currentThread = Thread.CurrentThread();
+            int count = 0;
+            foreach (MergeThread mergeThread in mergeThreads)
+            {
+                if (currentThread != mergeThread && mergeThread.IsAlive() && mergeThread.merge.IsAborted() == false)
+                {
+                    count++;
+                }
+            }
+
+            return count;
+        }
+    }
+
+    internal override void Initialize(InfoStream infoStream, Org.Apache.Lucene.Store.Directory directory)
+    {
+        base.Initialize(infoStream, directory);
+        InitDynamicDefaults(directory);
+        if (intraMergeExecutor == null)
+        {
+            intraMergeExecutor = new CachedExecutor();
+        }
+    }
+
+    public override void Merge(MergeSource mergeSource, MergeTrigger trigger)
+    {
+        lock (this)
+        {
+            if (trigger == MergeTrigger.CLOSING)
+            {
+                // Disable throttling on close:
+                targetMBPerSec = MAX_MERGE_MB_PER_SEC;
+                UpdateMergeThreads();
+            }
+
+            if (Verbose())
+            {
+                Message("now merge");
+                Message("  index(source): " + mergeSource.ToString());
+            }
+
+            // pending merges, until it's empty:
+            while (true)
+            {
+                if (MaybeStall(mergeSource) == false)
+                {
+                    break;
+                }
+
+                Org.Apache.Lucene.Index.MergePolicy.OneMerge merge = mergeSource.GetNextMerge();
+                if (merge == null)
+                {
+                    if (Verbose())
+                    {
+                        Message("  no more merges pending; now return");
+                    }
+
+                    return;
+                }
+
+                bool success = false;
+                try
+                {
+                    // merge:
+                    MergeThread newMergeThread = GetMergeThread(mergeSource, merge);
+                    mergeThreads.Add(newMergeThread);
+                    UpdateIOThrottle(newMergeThread.merge, newMergeThread.rateLimiter);
+                    if (Verbose())
+                    {
+                        Message("    launch new thread [" + newMergeThread.GetName() + "]");
+                    }
+
+                    newMergeThread.Start();
+                    UpdateMergeThreads();
+                    success = true;
+                }
+                finally
+                {
+                    if (!success)
+                    {
+                        mergeSource.OnMergeFinished(merge);
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// This is invoked by {@link #merge} to possibly stall the incoming thread when there are too many
+    /// merges running or pending. The default behavior is to force this thread, which is producing too
+    /// many segments for merging to keep up, to wait until merges catch up. Applications that can take
+    /// other less drastic measures, such as limiting how many threads are allowed to index, can do
+    /// nothing here and throttle elsewhere.
+    /// 
+    /// <p>If this method wants to stall but the calling thread is a merge thread, it should return
+    /// false to tell caller not to kick off any new merges.
+    /// </summary>
+    protected virtual bool MaybeStall(MergeSource mergeSource)
+    {
+        lock (this)
+        {
+            long startStallTime = 0;
+            while (mergeSource.HasPendingMerges() && MergeThreadCount() >= maxMergeCount)
+            {
+                if (mergeThreads.Contains(Thread.CurrentThread()))
+                {
+                    // accomplishes nothing anyway (it's not really a segment producer):
+                    return false;
+                }
+
+                if (startStallTime == 0)
+                {
+                    startStallTime = System.CurrentTimeMillis();
+                    if (Verbose())
+                    {
+                        Message("    too many merges; stalling...");
+                    }
+                }
+
+                DoStall();
+            }
+
+            if (Verbose() && startStallTime != 0)
+            {
+                Message("  stalled for " + (System.CurrentTimeMillis() - startStallTime) + " ms");
+            }
+
+            return true;
+        }
+    }
+
+    /// <summary>
+    /// Called from {@link #maybeStall} to pause the calling thread for a bit.
+    /// </summary>
+    protected virtual void DoStall()
+    {
+        lock (this)
+        {
+            try
+            {
+                // Defensively wait for only .25 seconds in case we are missing a .notify/All somewhere:
+                Wait(250);
+            }
+            catch (InterruptedException ie)
+            {
+                throw new ThreadInterruptedException(ie);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Does the actual merge, by calling {@link
+    /// org.apache.lucene.index.MergeScheduler.MergeSource#merge}
+    /// </summary>
+    protected virtual void DoMerge(MergeSource mergeSource, Org.Apache.Lucene.Index.MergePolicy.OneMerge merge)
+    {
+        mergeSource.Merge(merge);
+    }
+
+    /// <summary>
+    /// Create and return a new MergeThread
+    /// </summary>
+    protected virtual MergeThread GetMergeThread(MergeSource mergeSource, Org.Apache.Lucene.Index.MergePolicy.OneMerge merge)
+    {
+        lock (this)
+        {
+            MergeThread thread = new MergeThread(mergeSource, merge);
+            thread.SetDaemon(true);
+            thread.SetName("Lucene Merge Thread #" + mergeThreadCount++);
+            return thread;
+        }
+    }
+
+    internal virtual void RunOnMergeFinished(MergeSource mergeSource)
+    {
+        lock (this)
+        {
+            // Let CMS run new merges if necessary:
+            try
+            {
+                Merge(mergeSource, MergeTrigger.MERGE_FINISHED);
+            }
+            catch (ObjectDisposedException ace)
+            {
+            }
+            catch (System.IO.IOException ioe)
+            {
+                throw new System.IO.IOException(ioe);
+            }
+            finally
+            {
+                RemoveMergeThread();
+                UpdateMergeThreads();
+                // and possibly unstall:
+                NotifyAll();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Runs a merge thread to execute a single merge, then exits.
+    /// </summary>
+    protected class MergeThread : ThreadWrapper, IComparable<MergeThread>
+    {
+        internal readonly MergeSource mergeSource;
+        internal readonly Org.Apache.Lucene.Index.MergePolicy.OneMerge merge;
+        internal readonly MergeRateLimiter rateLimiter;
+        /// <summary>
+        /// Sole constructor.
+        /// </summary>
+        public MergeThread(MergeSource mergeSource, Org.Apache.Lucene.Index.MergePolicy.OneMerge merge)
+        {
+            this.mergeSource = mergeSource;
+            this.merge = merge;
+            this.rateLimiter = new MergeRateLimiter(merge.GetMergeProgress());
+        }
+
+        public virtual int CompareTo(MergeThread other)
+        {
+            // Larger merges sort first:
+            return Long.Compare(other.merge.estimatedMergeBytes, merge.estimatedMergeBytes);
+        }
+
+        public virtual void Run()
+        {
+            try
+            {
+                if (this.pclass.Verbose())
+                {
+                    this.pclass.Message(String.Format(Locale.ROOT, "merge thread %s start", this.GetName()));
+                }
+
+                this.pclass.DoMerge(mergeSource, merge);
+                if (this.pclass.Verbose())
+                {
+                    this.pclass.Message(String.Format(Locale.ROOT, "merge thread %s merge segment [%s] done estSize=%.1f MB (written=%.1f MB) runTime=%.1fs (stopped=%.1fs, paused=%.1fs) rate=%s", this.GetName(), GetSegmentName(merge), BytesToMB(merge.estimatedMergeBytes), BytesToMB(rateLimiter.GetTotalBytesWritten()), NsToSec(System.NanoTime() - merge.mergeStartNS), NsToSec(rateLimiter.GetTotalStoppedNS()), NsToSec(rateLimiter.GetTotalPausedNS()), RateToString(rateLimiter.GetMBPerSec())));
+                }
+
+                this.pclass.RunOnMergeFinished(mergeSource);
+                if (this.pclass.Verbose())
+                {
+                    this.pclass.Message(String.Format(Locale.ROOT, "merge thread %s end", this.GetName()));
+                }
+            }
+            catch (Exception exc)
+            {
+                if (exc is MergePolicy.MergeAbortedException)
+                {
+                }
+                else if (this.pclass.suppressExceptions == false)
+                {
+                    this.pclass.// testing.
+                    HandleMergeException(exc);
+                }
+            }
+        }
+
+        private readonly ConcurrentMergeScheduler pclass;
+    }
+
+    /// <summary>
+    /// Called when an exception is hit in a background merge thread
+    /// </summary>
+    protected virtual void HandleMergeException(Exception exc)
+    {
+        throw new MergePolicy.MergeException(exc);
+    }
+
+    private bool suppressExceptions;
+    /// <summary>
+    /// Used for testing
+    /// </summary>
+    internal virtual void SetSuppressExceptions()
+    {
+        if (Verbose())
+        {
+            Message("will suppress merge exceptions");
+        }
+
+        suppressExceptions = true;
+    }
+
+    /// <summary>
+    /// Used for testing
+    /// </summary>
+    internal virtual void ClearSuppressExceptions()
+    {
+        if (Verbose())
+        {
+            Message("will not suppress merge exceptions");
+        }
+
+        suppressExceptions = false;
+    }
+
+    public override string ToString()
+    {
+        return GetType().GetSimpleName() + ": " + "maxThreadCount=" + maxThreadCount + ", " + "maxMergeCount=" + maxMergeCount + ", " + "ioThrottle=" + doAutoIOThrottle;
+    }
+
+    private bool IsBacklog(long now, Org.Apache.Lucene.Index.MergePolicy.OneMerge merge)
+    {
+        double mergeMB = BytesToMB(merge.estimatedMergeBytes);
+        foreach (MergeThread mergeThread in mergeThreads)
+        {
+            long mergeStartNS = mergeThread.merge.mergeStartNS;
+            if (mergeThread.IsAlive() && mergeThread.merge != merge && mergeStartNS != -1 && mergeThread.merge.estimatedMergeBytes >= MIN_BIG_MERGE_MB * 1024 * 1024 && NsToSec(now - mergeStartNS) > 3)
+            {
+                double otherMergeMB = BytesToMB(mergeThread.merge.estimatedMergeBytes);
+                double ratio = otherMergeMB / mergeMB;
+                if (ratio > 0.3 && ratio < 3)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Tunes IO throttle when a new merge starts.
+    /// </summary>
+    private void UpdateIOThrottle(Org.Apache.Lucene.Index.MergePolicy.OneMerge newMerge, MergeRateLimiter rateLimiter)
+    {
+        lock (this)
+        {
+            if (doAutoIOThrottle == false)
+            {
+                return;
+            }
+
+            double mergeMB = BytesToMB(newMerge.estimatedMergeBytes);
+            if (mergeMB < MIN_BIG_MERGE_MB)
+            {
+                // have to do larger merges:
+                return;
+            }
+
+            long now = System.NanoTime();
+            // IO throttle, else we lower it:
+            bool newBacklog = IsBacklog(now, newMerge);
+            bool curBacklog = false;
+            if (newBacklog == false)
+            {
+                if (mergeThreads.Count > maxThreadCount)
+                {
+                    // If there are already more than the maximum merge threads allowed, count that as backlog:
+                    curBacklog = true;
+                }
+                else
+                {
+                    // Now see if any still-running merges are backlog'd:
+                    foreach (MergeThread mergeThread in mergeThreads)
+                    {
+                        if (IsBacklog(now, mergeThread.merge))
+                        {
+                            curBacklog = true;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            double curMBPerSec = targetMBPerSec;
+            if (newBacklog)
+            {
+                // This new merge adds to the backlog: increase IO throttle by 20%
+                targetMBPerSec *= 1.2;
+                if (targetMBPerSec > MAX_MERGE_MB_PER_SEC)
+                {
+                    targetMBPerSec = MAX_MERGE_MB_PER_SEC;
+                }
+
+                if (Verbose())
+                {
+                    if (curMBPerSec == targetMBPerSec)
+                    {
+                        Message(String.Format(Locale.ROOT, "io throttle: new merge backlog; leave IO rate at ceiling %.1f MB/sec", targetMBPerSec));
+                    }
+                    else
+                    {
+                        Message(String.Format(Locale.ROOT, "io throttle: new merge backlog; increase IO rate to %.1f MB/sec", targetMBPerSec));
+                    }
+                }
+            }
+            else if (curBacklog)
+            {
+                // We still have an existing backlog; leave the rate as is:
+                if (Verbose())
+                {
+                    Message(String.Format(Locale.ROOT, "io throttle: current merge backlog; leave IO rate at %.1f MB/sec", targetMBPerSec));
+                }
+            }
+            else
+            {
+                // We are not falling behind: decrease IO throttle by 10%
+                targetMBPerSec /= 1.1;
+                if (targetMBPerSec < MIN_MERGE_MB_PER_SEC)
+                {
+                    targetMBPerSec = MIN_MERGE_MB_PER_SEC;
+                }
+
+                if (Verbose())
+                {
+                    if (curMBPerSec == targetMBPerSec)
+                    {
+                        Message(String.Format(Locale.ROOT, "io throttle: no merge backlog; leave IO rate at floor %.1f MB/sec", targetMBPerSec));
+                    }
+                    else
+                    {
+                        Message(String.Format(Locale.ROOT, "io throttle: no merge backlog; decrease IO rate to %.1f MB/sec", targetMBPerSec));
+                    }
+                }
+            }
+
+            double rate;
+            if (newMerge.maxNumSegments != -1)
+            {
+                rate = forceMergeMBPerSec;
+            }
+            else
+            {
+                rate = targetMBPerSec;
+            }
+
+            rateLimiter.SetMBPerSec(rate);
+            TargetMBPerSecChanged();
+        }
+    }
+
+    /// <summary>
+    /// Subclass can override to tweak targetMBPerSec.
+    /// </summary>
+    protected virtual void TargetMBPerSecChanged()
+    {
+    }
+
+    private static double NsToSec(long ns)
+    {
+        return ns / (double)(TimeUnit.SECONDS.ToNanos(1));
+    }
+
+    private static double BytesToMB(long bytes)
+    {
+        return bytes / 1024 / 1024;
+    }
+
+    private static string GetSegmentName(MergePolicy.OneMerge merge)
+    {
+        return merge.info != null ? merge.info.info.name : "_na_";
+    }
+
+    static ConcurrentMergeScheduler()
+    {
+        TestSecrets.SetConcurrentMergeSchedulerAccess(ConcurrentMergeScheduler.SetSuppressExceptions());
+    }
+
+    /// <summary>
+    /// This executor provides intra-merge threads for parallel execution of merge tasks. It provides a
+    /// limited number of threads to execute merge tasks. In particular, if the number of
+    /// `mergeThreads` is equal to `maxThreadCount`, then the executor will execute the merge task in
+    /// the calling thread.
+    /// </summary>
+    private class CachedExecutor : Executor
+    {
+        private readonly AtomicInt32 activeCount = new AtomicInt32(0);
+        private readonly ThreadPoolExecutor executor;
+        public CachedExecutor()
+        {
+            this.executor = new ThreadPoolExecutor(0, 1024, 1, TimeUnit.MINUTES, new SynchronousQueue());
+        }
+
+        internal virtual void Shutdown()
+        {
+            executor.Shutdown();
+        }
+
+        public virtual void Execute(Runnable command)
+        {
+            bool isThreadAvailable;
+            // synchronize on CMS to get an accurate count of current threads
+            lock (this)
+            {
+                int max = this.pclass.maxThreadCount - this.pclass.mergeThreads.Count - 1;
+                int value = activeCount.Get();
+                if (value < max)
+                {
+                    activeCount.IncrementAndGet();
+                    isThreadAvailable = true;
+                }
+                else
+                {
+                    isThreadAvailable = false;
+                }
+            }
+
+            if (isThreadAvailable)
+            {
+                executor.Execute((() =>
+                {
+                    try
+                    {
+                        command.Run();
+                    }
+                    catch (Exception exc)
+                    {
+                        if (suppressExceptions == false)
+                        {
+                            // testing.
+                            HandleMergeException(exc);
+                        }
+                    }
+                    finally
+                    {
+                        activeCount.DecrementAndGet();
+                    }
+                }));
+            }
+            else
+            {
+                command.Run();
+            }
+        }
+
+        private readonly ConcurrentMergeScheduler pclass;
+    }
+}

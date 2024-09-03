@@ -1,0 +1,801 @@
+using Org.Apache.Lucene.Index;
+using Org.Apache.Lucene.Search.Comparators;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Search;
+public abstract class DoubleValuesSource : SegmentCacheable
+{
+    /// <summary>
+    /// Returns a {@link DoubleValues} instance for the passed-in LeafReaderContext and scores
+    /// 
+    /// <p>If scores are not needed to calculate the values (ie {@link #needsScores() returns false},
+    /// callers may safely pass {@code null} for the {@code scores} parameter.
+    /// </summary>
+    public abstract DoubleValues GetValues(LeafReaderContext ctx, DoubleValues scores);
+    /// <summary>
+    /// Return true if document scores are needed to calculate values
+    /// </summary>
+    public abstract bool NeedsScores();
+    /// <summary>
+    /// An explanation of the value for the named document.
+    /// </summary>
+    /// <param name = "ctx">the readers context to create the {@link Explanation} for.</param>
+    /// <param name = "docId">the document's id relative to the given context's reader</param>
+    /// <returns>an Explanation for the value</returns>
+    /// <exception cref = "IOException">if an {@link IOException} occurs</exception>
+    public virtual Explanation Explain(LeafReaderContext ctx, int docId, Explanation scoreExplanation)
+    {
+        DoubleValues dv = GetValues(ctx, DoubleValuesSource.Constant(scoreExplanation.GetValue().DoubleValue()).GetValues(ctx, null));
+        if (dv.AdvanceExact(docId))
+            return Explanation.Match(dv.DoubleValue(), this.ToString());
+        return Explanation.NoMatch(this.ToString());
+    }
+
+    /// <summary>
+    /// Return a DoubleValuesSource specialised for the given IndexSearcher
+    /// 
+    /// <p>Implementations should assume that this will only be called once. IndexReader-independent
+    /// implementations can just return {@code this}
+    /// 
+    /// <p>Queries that use DoubleValuesSource objects should call rewrite() during {@link
+    /// Query#createWeight(IndexSearcher, ScoreMode, float)} rather than during {@link
+    /// Query#rewrite(IndexSearcher)} to avoid IndexReader reference leakage.
+    /// 
+    /// <p>For the same reason, implementations that cache references to the IndexSearcher should
+    /// return a new object from this method.
+    /// </summary>
+    public abstract DoubleValuesSource Rewrite(IndexSearcher reader);
+    /// <summary>
+    /// Create a sort field based on the value of this producer
+    /// </summary>
+    /// <param name = "reverse">true if the sort should be decreasing</param>
+    public virtual SortField GetSortField(bool reverse)
+    {
+        return new DoubleValuesSortField(this, reverse);
+    }
+
+    public abstract override int GetHashCode();
+    public abstract override bool Equals(object obj);
+    public abstract override string ToString();
+    /// <summary>
+    /// Convert to a LongValuesSource by casting the double values to longs
+    /// </summary>
+    public LongValuesSource ToLongValuesSource()
+    {
+        return new LongDoubleValuesSource(this);
+    }
+
+    private class LongDoubleValuesSource : LongValuesSource
+    {
+        private readonly DoubleValuesSource inner;
+        private LongDoubleValuesSource(DoubleValuesSource inner)
+        {
+            this.inner = inner;
+        }
+
+        public override Org.Apache.Lucene.Search.LongValues GetValues(LeafReaderContext ctx, DoubleValues scores)
+        {
+            DoubleValues @in = inner.GetValues(ctx, scores);
+            return new AnonymousOrgApacheLuceneSearchLongValues(@in);
+        }
+
+        private sealed class AnonymousOrgApacheLuceneSearchLongValues : Org.Apache.Lucene.Search.LongValues
+        {
+            public override long LongValue()
+            {
+                return (long)(@in.DoubleValue());
+            }
+
+            public override bool AdvanceExact(int doc)
+            {
+                return @in.AdvanceExact(doc);
+            }
+
+            private readonly DoubleValues @in;
+            public AnonymousOrgApacheLuceneSearchLongValues(DoubleValues @in)
+            {
+                this.@in = @in;
+            }
+        }
+
+        public override bool IsCacheable(LeafReaderContext ctx)
+        {
+            return inner.IsCacheable(ctx);
+        }
+
+        public override bool NeedsScores()
+        {
+            return inner.NeedsScores();
+        }
+
+        public override bool Equals(object o)
+        {
+            if (this == o)
+                return true;
+            if (o == null || GetType() != o.GetType())
+                return false;
+            LongDoubleValuesSource that = (LongDoubleValuesSource)(o);
+            return Objects.Equals(inner, that.inner);
+        }
+
+        public override int GetHashCode()
+        {
+            return Objects.Hash(inner);
+        }
+
+        public override string ToString()
+        {
+            return "long(" + inner.ToString() + ")";
+        }
+
+        public override LongValuesSource Rewrite(IndexSearcher searcher)
+        {
+            return inner.Rewrite(searcher).ToLongValuesSource();
+        }
+    }
+
+    /// <summary>
+    /// Returns a DoubleValues instance for computing the vector similarity score per document against
+    /// the byte query vector
+    /// </summary>
+    /// <param name = "ctx">the context for which to return the DoubleValues</param>
+    /// <param name = "queryVector">byte query vector</param>
+    /// <param name = "vectorField">knn byte field name</param>
+    /// <returns>DoubleValues instance</returns>
+    /// <exception cref = "IOException">if an {@link IOException} occurs</exception>
+    public static DoubleValues SimilarityToQueryVector(LeafReaderContext ctx, byte[] queryVector, string vectorField)
+    {
+        if (ctx.Reader().GetFieldInfos().FieldInfo(vectorField).GetVectorEncoding() != VectorEncoding.BYTE)
+        {
+            throw new ArgumentException("Field " + vectorField + " does not have the expected vector encoding: " + VectorEncoding.BYTE);
+        }
+
+        return new ByteVectorSimilarityValuesSource(queryVector, vectorField).GetValues(ctx, null);
+    }
+
+    /// <summary>
+    /// Returns a DoubleValues instance for computing the vector similarity score per document against
+    /// the float query vector
+    /// </summary>
+    /// <param name = "ctx">the context for which to return the DoubleValues</param>
+    /// <param name = "queryVector">float query vector</param>
+    /// <param name = "vectorField">knn float field name</param>
+    /// <returns>DoubleValues instance</returns>
+    /// <exception cref = "IOException">if an {@link IOException} occurs</exception>
+    public static DoubleValues SimilarityToQueryVector(LeafReaderContext ctx, float[] queryVector, string vectorField)
+    {
+        if (ctx.Reader().GetFieldInfos().FieldInfo(vectorField).GetVectorEncoding() != VectorEncoding.FLOAT32)
+        {
+            throw new ArgumentException("Field " + vectorField + " does not have the expected vector encoding: " + VectorEncoding.FLOAT32);
+        }
+
+        return new FloatVectorSimilarityValuesSource(queryVector, vectorField).GetValues(ctx, null);
+    }
+
+    /// <summary>
+    /// Creates a DoubleValuesSource that wraps a generic NumericDocValues field
+    /// </summary>
+    /// <param name = "field">the field to wrap, must have NumericDocValues</param>
+    /// <param name = "decoder">a function to convert the long-valued doc values to doubles</param>
+    public static DoubleValuesSource FromField(string field, Func<long, double> decoder)
+    {
+        return new FieldValuesSource(field, decoder);
+    }
+
+    /// <summary>
+    /// Creates a DoubleValuesSource that wraps a double-valued field
+    /// </summary>
+    public static DoubleValuesSource FromDoubleField(string field)
+    {
+        return FromField(field, @double.LongBitsToDouble());
+    }
+
+    /// <summary>
+    /// Creates a DoubleValuesSource that wraps a float-valued field
+    /// </summary>
+    public static DoubleValuesSource FromFloatField(string field)
+    {
+        return FromField(field, ((v) => (double)(Float.IntBitsToFloat((int)(v)))));
+    }
+
+    /// <summary>
+    /// Creates a DoubleValuesSource that wraps a long-valued field
+    /// </summary>
+    public static DoubleValuesSource FromLongField(string field)
+    {
+        return FromField(field, ((v) => (double)(v)));
+    }
+
+    /// <summary>
+    /// Creates a DoubleValuesSource that wraps an int-valued field
+    /// </summary>
+    public static DoubleValuesSource FromIntField(string field)
+    {
+        return FromLongField(field);
+    }
+
+    /// <summary>
+    /// A DoubleValuesSource that exposes a document's score
+    /// 
+    /// <p>If this source is used as part of a values calculation, then callers must not pass {@code
+    /// null} as the {@link DoubleValues} parameter on {@link #getValues(LeafReaderContext,
+    /// DoubleValues)}
+    /// </summary>
+    public static readonly DoubleValuesSource SCORES = new AnonymousDoubleValuesSource(this);
+    private sealed class AnonymousDoubleValuesSource : DoubleValuesSource
+    {
+        public override DoubleValues GetValues(LeafReaderContext ctx, DoubleValues scores)
+        {
+            return scores;
+        }
+
+        public override bool NeedsScores()
+        {
+            return true;
+        }
+
+        public override bool IsCacheable(LeafReaderContext ctx)
+        {
+            return false;
+        }
+
+        public override Explanation Explain(LeafReaderContext ctx, int docId, Explanation scoreExplanation)
+        {
+            return scoreExplanation;
+        }
+
+        public override int GetHashCode()
+        {
+            return 0;
+        }
+
+        public override bool Equals(object obj)
+        {
+            return obj == this;
+        }
+
+        public override string ToString()
+        {
+            return "scores";
+        }
+
+        public override DoubleValuesSource Rewrite(IndexSearcher searcher)
+        {
+            return this;
+        }
+    }
+
+    /// <summary>
+    /// Creates a DoubleValuesSource that always returns a constant value
+    /// </summary>
+    public static DoubleValuesSource Constant(double value)
+    {
+        return new ConstantValuesSource(value);
+    }
+
+    private class ConstantValuesSource : DoubleValuesSource
+    {
+        private readonly DoubleValues doubleValues;
+        private readonly double value;
+        private ConstantValuesSource(double value)
+        {
+            this.value = value;
+            this.doubleValues = new AnonymousDoubleValues();
+        }
+
+        private sealed class AnonymousDoubleValues : DoubleValues
+        {
+            public override double DoubleValue()
+            {
+                return this.pclass.value;
+            }
+
+            public override bool AdvanceExact(int doc)
+            {
+                return true;
+            }
+
+            private readonly DoubleValuesSource pclass;
+            public AnonymousDoubleValues(DoubleValuesSource pclass)
+            {
+                this.pclass = pclass;
+            }
+        }
+
+        public override DoubleValuesSource Rewrite(IndexSearcher searcher)
+        {
+            return this;
+        }
+
+        public override DoubleValues GetValues(LeafReaderContext ctx, DoubleValues scores)
+        {
+            return doubleValues;
+        }
+
+        public override bool NeedsScores()
+        {
+            return false;
+        }
+
+        public override bool IsCacheable(LeafReaderContext ctx)
+        {
+            return true;
+        }
+
+        public override Explanation Explain(LeafReaderContext ctx, int docId, Explanation scoreExplanation)
+        {
+            return Explanation.Match(value, "constant(" + value + ")");
+        }
+
+        public override int GetHashCode()
+        {
+            return Objects.Hash(value);
+        }
+
+        public override bool Equals(object o)
+        {
+            if (this == o)
+                return true;
+            if (o == null || GetType() != o.GetType())
+                return false;
+            ConstantValuesSource that = (ConstantValuesSource)(o);
+            return Double.Compare(that.value, value) == 0;
+        }
+
+        public override string ToString()
+        {
+            return "constant(" + value + ")";
+        }
+    }
+
+    /// <summary>
+    /// Returns a DoubleValues instance that wraps scores returned by a Scorer.
+    /// 
+    /// <p>Note: If you intend to call {@link Scorable#score()} on the provided {@code scorer}
+    /// separately, you may want to consider wrapping the collector with {@link
+    /// ScoreCachingWrappingScorer#wrap(LeafCollector)} to avoid computing the actual score multiple
+    /// times.
+    /// </summary>
+    public static DoubleValues FromScorer(Scorable scorer)
+    {
+        return new AnonymousDoubleValues1(scorer);
+    }
+
+    private sealed class AnonymousDoubleValues1 : DoubleValues
+    {
+        public override double DoubleValue()
+        {
+            return scorer.Score();
+        }
+
+        public override bool AdvanceExact(int doc)
+        {
+            return true;
+        }
+
+        private readonly Scorable scorer;
+        public AnonymousDoubleValues1(Scorable scorer)
+        {
+            this.scorer = scorer;
+        }
+    }
+
+    private class FieldValuesSource : DoubleValuesSource
+    {
+        internal readonly string field;
+        internal readonly Func<long, double> decoder;
+        private FieldValuesSource(string field, Func<long, double> decoder)
+        {
+            this.field = field;
+            this.decoder = decoder;
+        }
+
+        public override bool Equals(object o)
+        {
+            if (this == o)
+                return true;
+            if (o == null || GetType() != o.GetType())
+                return false;
+            FieldValuesSource that = (FieldValuesSource)(o);
+            return Objects.Equals(field, that.field) && Objects.Equals(decoder, that.decoder);
+        }
+
+        public override string ToString()
+        {
+            return "double(" + field + ")";
+        }
+
+        public override int GetHashCode()
+        {
+            return Objects.Hash(field, decoder);
+        }
+
+        public override DoubleValues GetValues(LeafReaderContext ctx, DoubleValues scores)
+        {
+            NumericDocValues values = DocValues.GetNumeric(ctx.Reader(), field);
+            return new AnonymousDoubleValues2(this, values);
+        }
+
+        private sealed class AnonymousDoubleValues2 : DoubleValues
+        {
+            public override double DoubleValue()
+            {
+                return this.pclass.decoder.ApplyAsDouble(values.LongValue());
+            }
+
+            public override bool AdvanceExact(int target)
+            {
+                return values.AdvanceExact(target);
+            }
+
+            private readonly FieldValuesSource pclass;
+            private readonly NumericDocValues values;
+            public AnonymousDoubleValues2(FieldValuesSource pclass, NumericDocValues values)
+            {
+                this.pclass = pclass;
+                this.values = values;
+            }
+        }
+
+        public override bool NeedsScores()
+        {
+            return false;
+        }
+
+        public override bool IsCacheable(LeafReaderContext ctx)
+        {
+            return DocValues.IsCacheable(ctx, field);
+        }
+
+        public override Explanation Explain(LeafReaderContext ctx, int docId, Explanation scoreExplanation)
+        {
+            DoubleValues values = GetValues(ctx, null);
+            if (values.AdvanceExact(docId))
+                return Explanation.Match(values.DoubleValue(), this.ToString());
+            else
+                return Explanation.NoMatch(this.ToString());
+        }
+
+        public override DoubleValuesSource Rewrite(IndexSearcher searcher)
+        {
+            return this;
+        }
+    }
+
+    private class DoubleValuesSortField : SortField
+    {
+        internal readonly DoubleValuesSource producer;
+        internal DoubleValuesSortField(DoubleValuesSource producer, bool reverse) : base(producer.ToString(), new DoubleValuesComparatorSource(producer), reverse)
+        {
+            this.producer = producer;
+        }
+
+        public override void SetMissingValue(object missingValue)
+        {
+            if (missingValue is Number)
+            {
+                this.missingValue = missingValue;
+                ((DoubleValuesComparatorSource)(GetComparatorSource())).SetMissingValue(((Number)(missingValue)).DoubleValue());
+            }
+            else
+            {
+                base.SetMissingValue(missingValue);
+            }
+        }
+
+        public override bool NeedsScores()
+        {
+            return producer.NeedsScores();
+        }
+
+        public override string ToString()
+        {
+            StringBuilder buffer = new StringBuilder("<");
+            buffer.Append(GetField()).Append(">");
+            if (reverse)
+                buffer.Append("!");
+            return buffer.ToString();
+        }
+
+        public override SortField Rewrite(IndexSearcher searcher)
+        {
+            DoubleValuesSource rewrittenSource = producer.Rewrite(searcher);
+            if (rewrittenSource == producer)
+            {
+                return this;
+            }
+
+            DoubleValuesSortField rewritten = new DoubleValuesSortField(rewrittenSource, reverse);
+            if (missingValue != null)
+            {
+                rewritten.SetMissingValue(missingValue);
+            }
+
+            return rewritten;
+        }
+    }
+
+    private class DoubleValuesHolder
+    {
+        internal DoubleValues values;
+    }
+
+    private class DoubleValuesComparatorSource : FieldComparatorSource
+    {
+        private readonly DoubleValuesSource producer;
+        private double missingValue;
+        internal DoubleValuesComparatorSource(DoubleValuesSource producer)
+        {
+            this.producer = producer;
+            this.missingValue = 0;
+        }
+
+        internal virtual void SetMissingValue(double missingValue)
+        {
+            this.missingValue = missingValue;
+        }
+
+        public override FieldComparator<double> NewComparator(string fieldname, int numHits, Pruning pruning, bool reversed)
+        {
+            return new AnonymousDoubleComparator(numHits, fieldname, missingValue, reversed, Pruning.NONE);
+        }
+
+        private sealed class AnonymousDoubleLeafComparator : DoubleComparator.DoubleLeafComparator
+        {
+            internal LeafReaderContext ctx;
+            protected override NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
+            {
+                ctx = context;
+                return AsNumericDocValues(holder, @double.DoubleToLongBits());
+            }
+
+            public override void SetScorer(Scorable scorer)
+            {
+                holder.values = this.pclass.producer.GetValues(ctx, FromScorer(scorer));
+                base.SetScorer(scorer);
+            }
+
+            private readonly Org.Apache.Lucene.Index.LeafReaderContext context;
+            private readonly AnonymousDoubleComparator pclass;
+            private readonly DoubleValuesHolder holder;
+            public AnonymousDoubleLeafComparator(Org.Apache.Lucene.Index.LeafReaderContext context, AnonymousDoubleComparator pclass, DoubleValuesHolder holder) : base(context)
+            {
+                this.context = context;
+                this.pclass = pclass;
+                this.holder = holder;
+            }
+        }
+
+        private sealed class AnonymousDoubleComparator : DoubleComparator
+        {
+            public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
+            {
+                DoubleValuesHolder holder = new DoubleValuesHolder();
+                return new AnonymousDoubleLeafComparator(context, this, holder);
+            }
+        }
+    }
+
+    private static NumericDocValues AsNumericDocValues(DoubleValuesHolder @in, DoubleToLongFunction converter)
+    {
+        return new AnonymousNumericDocValues(converter, @in);
+    }
+
+    private sealed class AnonymousNumericDocValues : NumericDocValues
+    {
+        public override long LongValue()
+        {
+            return converter.ApplyAsLong(@in.values.DoubleValue());
+        }
+
+        public override bool AdvanceExact(int target)
+        {
+            return @in.values.AdvanceExact(target);
+        }
+
+        public override int DocID()
+        {
+            throw new NotSupportedException();
+        }
+
+        public override int NextDoc()
+        {
+            throw new NotSupportedException();
+        }
+
+        public override int Advance(int target)
+        {
+            throw new NotSupportedException();
+        }
+
+        public override long Cost()
+        {
+            throw new NotSupportedException();
+        }
+
+        private readonly DoubleToLongFunction converter;
+        private readonly DoubleValuesHolder @in;
+        public AnonymousNumericDocValues(DoubleToLongFunction converter, DoubleValuesHolder @in)
+        {
+            this.converter = converter;
+            this.@in = @in;
+        }
+    }
+
+    /// <summary>
+    /// Create a DoubleValuesSource that returns the score of a particular query
+    /// </summary>
+    public static DoubleValuesSource FromQuery(Query query)
+    {
+        return new QueryDoubleValuesSource(query);
+    }
+
+    private class QueryDoubleValuesSource : DoubleValuesSource
+    {
+        private readonly Query query;
+        private QueryDoubleValuesSource(Query query)
+        {
+            this.query = query;
+        }
+
+        public override bool Equals(object o)
+        {
+            if (this == o)
+                return true;
+            if (o == null || GetType() != o.GetType())
+                return false;
+            QueryDoubleValuesSource that = (QueryDoubleValuesSource)(o);
+            return Objects.Equals(query, that.query);
+        }
+
+        public override int GetHashCode()
+        {
+            return Objects.Hash(query);
+        }
+
+        public override DoubleValues GetValues(LeafReaderContext ctx, DoubleValues scores)
+        {
+            throw new NotSupportedException("This DoubleValuesSource must be rewritten");
+        }
+
+        public override bool NeedsScores()
+        {
+            return false;
+        }
+
+        public override DoubleValuesSource Rewrite(IndexSearcher searcher)
+        {
+            return new WeightDoubleValuesSource(searcher.Rewrite(query).CreateWeight(searcher, ScoreMode.COMPLETE, 1F));
+        }
+
+        public override string ToString()
+        {
+            return "score(" + query.ToString() + ")";
+        }
+
+        public override bool IsCacheable(LeafReaderContext ctx)
+        {
+            return false;
+        }
+    }
+
+    private class WeightDoubleValuesSource : DoubleValuesSource
+    {
+        private readonly Weight weight;
+        private WeightDoubleValuesSource(Weight weight)
+        {
+            this.weight = weight;
+        }
+
+        public override DoubleValues GetValues(LeafReaderContext ctx, DoubleValues scores)
+        {
+            Scorer scorer = weight.Scorer(ctx);
+            if (scorer == null)
+                return DoubleValues.EMPTY;
+            return new AnonymousDoubleValues3(scorer);
+        }
+
+        private sealed class AnonymousDoubleValues3 : DoubleValues
+        {
+            private readonly TwoPhaseIterator tpi = scorer.TwoPhaseIterator();
+            private readonly DocIdSetIterator disi = (tpi == null) ? scorer.GetEnumerator() : tpi.Approximation();
+            // cache tpi.matches()
+            private bool tpiMatch = null;
+            public override double DoubleValue()
+            {
+                return scorer.Score();
+            }
+
+            public override bool AdvanceExact(int doc)
+            {
+                if (disi.DocID() < doc)
+                {
+                    disi.Advance(doc);
+                    tpiMatch = null;
+                }
+
+                if (disi.DocID() == doc)
+                {
+                    if (tpi == null)
+                    {
+                        return true;
+                    }
+                    else if (tpiMatch == null)
+                    {
+                        tpiMatch = tpi.Matches();
+                    }
+
+                    return tpiMatch;
+                }
+
+                return false;
+            }
+
+            private readonly Scorer scorer;
+            public AnonymousDoubleValues3(Scorer scorer)
+            {
+                this.scorer = scorer;
+            }
+        }
+
+        public override Explanation Explain(LeafReaderContext ctx, int docId, Explanation scoreExplanation)
+        {
+            return weight.Explain(ctx, docId);
+        }
+
+        public override bool NeedsScores()
+        {
+            return false;
+        }
+
+        public override DoubleValuesSource Rewrite(IndexSearcher searcher)
+        {
+            return this;
+        }
+
+        public override bool Equals(object o)
+        {
+            if (this == o)
+                return true;
+            if (o == null || GetType() != o.GetType())
+                return false;
+            WeightDoubleValuesSource that = (WeightDoubleValuesSource)(o);
+            return Objects.Equals(weight, that.weight);
+        }
+
+        public override int GetHashCode()
+        {
+            return Objects.Hash(weight);
+        }
+
+        public override string ToString()
+        {
+            return "score(" + weight.parentQuery.ToString() + ")";
+        }
+
+        public override bool IsCacheable(LeafReaderContext ctx)
+        {
+            return false;
+        }
+    }
+
+    public abstract bool IsCacheable(Org.Apache.Lucene.Index.LeafReaderContext ctx);
+}

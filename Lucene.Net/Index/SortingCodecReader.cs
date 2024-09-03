@@ -1,0 +1,814 @@
+using static Org.Apache.Lucene.Search.DocIdSetIterator;
+using Org.Apache.Lucene.Codecs;
+using Org.Apache.Lucene.Search;
+using Org.Apache.Lucene.Util;
+using Org.Apache.Lucene.Util.Packed;
+using J2N;
+using J2N.IO;
+using J2N.Collections;
+using J2N.Numerics;
+using J2N.Text;
+using J2N.Threading.Atomic;
+using J2N.Threading;
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Net;
+using System.Collections.ObjectModel;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Org.Apache.Lucene.Index;
+public sealed class SortingCodecReader : FilterCodecReader
+{
+    private class SortingBits : Bits
+    {
+        private readonly Bits @in;
+        private readonly Org.Apache.Lucene.Index.Sorter.DocMap docMap;
+        internal SortingBits(Bits @in, Org.Apache.Lucene.Index.Sorter.DocMap docMap)
+        {
+            this.@in = @in;
+            this.docMap = docMap;
+        }
+
+        public virtual bool Get(int index)
+        {
+            return @in[docMap.NewToOld(index)];
+        }
+
+        public virtual int Length()
+        {
+            return @in.Length();
+        }
+    }
+
+    private class SortingPointValues : PointValues
+    {
+        private readonly PointValues @in;
+        private readonly Org.Apache.Lucene.Index.Sorter.DocMap docMap;
+        internal SortingPointValues(PointValues @in, Org.Apache.Lucene.Index.Sorter.DocMap docMap)
+        {
+            this.@in = Objects.RequireNonNull(@in);
+            this.docMap = docMap;
+        }
+
+        public override Org.Apache.Lucene.Index.PointValues.PointTree GetPointTree()
+        {
+            return new SortingPointTree(@in.GetPointTree(), docMap);
+        }
+
+        public override byte[] GetMinPackedValue()
+        {
+            return @in.GetMinPackedValue();
+        }
+
+        public override byte[] GetMaxPackedValue()
+        {
+            return @in.GetMaxPackedValue();
+        }
+
+        public override int GetNumDimensions()
+        {
+            return @in.GetNumDimensions();
+        }
+
+        public override int GetNumIndexDimensions()
+        {
+            return @in.GetNumIndexDimensions();
+        }
+
+        public override int GetBytesPerDimension()
+        {
+            return @in.GetBytesPerDimension();
+        }
+
+        public override long Size()
+        {
+            return @in.Count();
+        }
+
+        public override int GetDocCount()
+        {
+            return @in.GetDocCount();
+        }
+    }
+
+    private class SortingPointTree : PointValues.PointTree
+    {
+        private readonly PointValues.PointTree indexTree;
+        private readonly Org.Apache.Lucene.Index.Sorter.DocMap docMap;
+        private readonly SortingIntersectVisitor sortingIntersectVisitor;
+        internal SortingPointTree(PointValues.PointTree indexTree, Org.Apache.Lucene.Index.Sorter.DocMap docMap)
+        {
+            this.indexTree = indexTree;
+            this.docMap = docMap;
+            this.sortingIntersectVisitor = new SortingIntersectVisitor(docMap);
+        }
+
+        public virtual PointValues.PointTree Clone()
+        {
+            return new SortingPointTree(indexTree.Clone(), docMap);
+        }
+
+        public virtual bool MoveToChild()
+        {
+            return indexTree.MoveToChild();
+        }
+
+        public virtual bool MoveToSibling()
+        {
+            return indexTree.MoveToSibling();
+        }
+
+        public virtual bool MoveToParent()
+        {
+            return indexTree.MoveToParent();
+        }
+
+        public virtual byte[] GetMinPackedValue()
+        {
+            return indexTree.GetMinPackedValue();
+        }
+
+        public virtual byte[] GetMaxPackedValue()
+        {
+            return indexTree.GetMaxPackedValue();
+        }
+
+        public virtual long Size()
+        {
+            return indexTree.Count();
+        }
+
+        public virtual void VisitDocIDs(PointValues.IntersectVisitor visitor)
+        {
+            sortingIntersectVisitor.SetIntersectVisitor(visitor);
+            indexTree.VisitDocIDs(sortingIntersectVisitor);
+        }
+
+        public virtual void VisitDocValues(PointValues.IntersectVisitor visitor)
+        {
+            sortingIntersectVisitor.SetIntersectVisitor(visitor);
+            indexTree.VisitDocValues(sortingIntersectVisitor);
+        }
+
+        object System.ICloneable.Clone()
+        {
+            return Clone();
+        }
+    }
+
+    private class SortingIntersectVisitor : PointValues.IntersectVisitor
+    {
+        private readonly Org.Apache.Lucene.Index.Sorter.DocMap docMap;
+        private PointValues.IntersectVisitor visitor;
+        internal SortingIntersectVisitor(Org.Apache.Lucene.Index.Sorter.DocMap docMap)
+        {
+            this.docMap = docMap;
+        }
+
+        private void SetIntersectVisitor(PointValues.IntersectVisitor visitor)
+        {
+            this.visitor = visitor;
+        }
+
+        public virtual void Visit(int docID)
+        {
+            visitor.Visit(docMap.OldToNew(docID));
+        }
+
+        public virtual void Visit(int docID, byte[] packedValue)
+        {
+            visitor.Visit(docMap.OldToNew(docID), packedValue);
+        }
+
+        public virtual PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        {
+            return visitor.Compare(minPackedValue, maxPackedValue);
+        }
+    }
+
+    /// <summary>
+    /// Sorting FloatVectorValues that iterate over documents in the order of the provided sortMap
+    /// </summary>
+    private class SortingFloatVectorValues : FloatVectorValues
+    {
+        internal readonly int size;
+        internal readonly int dimension;
+        internal readonly FixedBitSet docsWithField;
+        internal readonly float[][] vectors;
+        private int docId = -1;
+        internal SortingFloatVectorValues(FloatVectorValues @delegate, Org.Apache.Lucene.Index.Sorter.DocMap sortMap)
+        {
+            this.size = @delegate.Count();
+            this.dimension = @delegate.Dimension();
+            docsWithField = new FixedBitSet(sortMap.Count);
+            vectors = new float[sortMap.Count()][];
+            for (int doc = @delegate.NextDoc(); doc != NO_MORE_DOCS; doc = @delegate.NextDoc())
+            {
+                int newDocID = sortMap.OldToNew(doc);
+                docsWithField.Set(newDocID);
+                vectors[newDocID] = @delegate.VectorValue().Clone();
+            }
+        }
+
+        public override int DocID()
+        {
+            return docId;
+        }
+
+        public override int NextDoc()
+        {
+            return Advance(docId + 1);
+        }
+
+        public override float[] VectorValue()
+        {
+            return vectors[docId];
+        }
+
+        public override int Dimension()
+        {
+            return dimension;
+        }
+
+        public override int Size()
+        {
+            return size;
+        }
+
+        public override int Advance(int target)
+        {
+            if (target >= docsWithField.Length())
+            {
+                return NO_MORE_DOCS;
+            }
+
+            return docId = docsWithField.NextSetBit(target);
+        }
+
+        public override VectorScorer Scorer(float[] target)
+        {
+            throw new NotSupportedException();
+        }
+    }
+
+    private class SortingByteVectorValues : ByteVectorValues
+    {
+        internal readonly int size;
+        internal readonly int dimension;
+        internal readonly FixedBitSet docsWithField;
+        internal readonly byte[][] vectors;
+        private int docId = -1;
+        internal SortingByteVectorValues(ByteVectorValues @delegate, Org.Apache.Lucene.Index.Sorter.DocMap sortMap)
+        {
+            this.size = @delegate.Count();
+            this.dimension = @delegate.Dimension();
+            docsWithField = new FixedBitSet(sortMap.Count);
+            vectors = new byte[sortMap.Count()][];
+            for (int doc = @delegate.NextDoc(); doc != NO_MORE_DOCS; doc = @delegate.NextDoc())
+            {
+                int newDocID = sortMap.OldToNew(doc);
+                docsWithField.Set(newDocID);
+                vectors[newDocID] = @delegate.VectorValue().Clone();
+            }
+        }
+
+        public override int DocID()
+        {
+            return docId;
+        }
+
+        public override int NextDoc()
+        {
+            return Advance(docId + 1);
+        }
+
+        public override byte[] VectorValue()
+        {
+            return vectors[docId];
+        }
+
+        public override int Dimension()
+        {
+            return dimension;
+        }
+
+        public override int Size()
+        {
+            return size;
+        }
+
+        public override int Advance(int target)
+        {
+            if (target >= docsWithField.Length())
+            {
+                return NO_MORE_DOCS;
+            }
+
+            return docId = docsWithField.NextSetBit(target);
+        }
+
+        public override VectorScorer Scorer(byte[] target)
+        {
+            throw new NotSupportedException();
+        }
+    }
+
+    /// <summary>
+    /// Return a sorted view of <code>reader</code> according to the order defined by <code>sort</code>
+    /// . If the reader is already sorted, this method might return the reader as-is.
+    /// </summary>
+    public static CodecReader Wrap(CodecReader reader, Sort sort)
+    {
+        return Wrap(reader, new Org.Apache.Lucene.Index.Sorter(sort).Sort(reader), sort);
+    }
+
+    /// <summary>
+    /// Expert: same as {@link #wrap(org.apache.lucene.index.CodecReader, Sort)} but operates directly
+    /// on a {@link Sorter.DocMap}.
+    /// </summary>
+    public static CodecReader Wrap(CodecReader reader, Org.Apache.Lucene.Index.Sorter.DocMap docMap, Sort sort)
+    {
+        LeafMetaData metaData = reader.GetMetaData();
+        LeafMetaData newMetaData = new LeafMetaData(metaData.GetCreatedVersionMajor(), metaData.GetMinVersion(), sort, metaData.HasBlocks());
+        if (docMap == null)
+        {
+            // the reader is already sorted
+            return new AnonymousFilterCodecReader(reader, newMetaData);
+        }
+
+        if (reader.MaxDoc() != docMap.Count())
+        {
+            throw new ArgumentException("reader.maxDoc() should be equal to docMap.size(), got " + reader.MaxDoc() + " != " + docMap.Count());
+        }
+
+        return new SortingCodecReader(reader, docMap, newMetaData);
+    }
+
+    private sealed class AnonymousFilterCodecReader : FilterCodecReader
+    {
+        public override CacheHelper GetCoreCacheHelper()
+        {
+            return null;
+        }
+
+        public override CacheHelper GetReaderCacheHelper()
+        {
+            return null;
+        }
+
+        public override LeafMetaData GetMetaData()
+        {
+            return newMetaData;
+        }
+
+        public override string ToString()
+        {
+            return "SortingCodecReader(" + @in + ")";
+        }
+
+        private readonly Org.Apache.Lucene.Index.CodecReader reader;
+        private readonly LeafMetaData newMetaData;
+        public AnonymousFilterCodecReader(Org.Apache.Lucene.Index.CodecReader reader, LeafMetaData newMetaData) : base(reader)
+        {
+            this.reader = reader;
+            this.newMetaData = newMetaData;
+        }
+    }
+
+    // pkg-protected to avoid synthetic accessor methods
+    internal readonly Org.Apache.Lucene.Index.Sorter.DocMap docMap;
+    internal readonly LeafMetaData metaData;
+    private SortingCodecReader(CodecReader @in, Org.Apache.Lucene.Index.Sorter.DocMap docMap, LeafMetaData metaData) : base(@in)
+    {
+        this.docMap = docMap;
+        this.metaData = metaData;
+    }
+
+    public override FieldsProducer GetPostingsReader()
+    {
+        FieldsProducer postingsReader = @in.GetPostingsReader();
+        return new AnonymousFieldsProducer(this, postingsReader);
+    }
+
+    private sealed class AnonymousFieldsProducer : FieldsProducer
+    {
+        public override void Dispose()
+        {
+            postingsReader.Dispose();
+        }
+
+        public override void CheckIntegrity()
+        {
+            postingsReader.CheckIntegrity();
+        }
+
+        public override IEnumerator<string> GetEnumerator()
+        {
+            return postingsReader.GetEnumerator();
+        }
+
+        public override Terms Terms(string field)
+        {
+            Terms terms = postingsReader.Terms(field);
+            return terms == null ? null : new FreqProxTermsWriter.SortingTerms(terms, this.pclass.@in.GetFieldInfos().FieldInfo(field).GetIndexOptions(), this.pclass.docMap);
+        }
+
+        public override int Size()
+        {
+            return postingsReader.Count();
+        }
+
+        private readonly SortingCodecReader pclass;
+        private readonly FieldsProducer postingsReader;
+        public AnonymousFieldsProducer(SortingCodecReader pclass, FieldsProducer postingsReader)
+        {
+            this.pclass = pclass;
+            this.postingsReader = postingsReader;
+        }
+    }
+
+    public override StoredFieldsReader GetFieldsReader()
+    {
+        StoredFieldsReader @delegate = @in.GetFieldsReader();
+        return NewStoredFieldsReader(@delegate);
+    }
+
+    private StoredFieldsReader NewStoredFieldsReader(StoredFieldsReader @delegate)
+    {
+        return new AnonymousStoredFieldsReader(this, @delegate);
+    }
+
+    private sealed class AnonymousStoredFieldsReader : StoredFieldsReader
+    {
+        public override void Prefetch(int docID)
+        {
+            @delegate.Prefetch(this.pclass.docMap.NewToOld(docID));
+        }
+
+        public override void Document(int docID, StoredFieldVisitor visitor)
+        {
+            @delegate.Document(this.pclass.docMap.NewToOld(docID), visitor);
+        }
+
+        public override StoredFieldsReader Clone()
+        {
+            return NewStoredFieldsReader(@delegate.Clone());
+        }
+
+        public override void CheckIntegrity()
+        {
+            @delegate.CheckIntegrity();
+        }
+
+        public void Dispose()
+        {
+            @delegate.Dispose();
+        }
+
+        private readonly SortingCodecReader pclass;
+        private readonly StoredFieldsReader @delegate;
+        public AnonymousStoredFieldsReader(SortingCodecReader pclass, StoredFieldsReader @delegate)
+        {
+            this.pclass = pclass;
+            this.@delegate = @delegate;
+        }
+    }
+
+    public override Bits GetLiveDocs()
+    {
+        Bits inLiveDocs = @in.GetLiveDocs();
+        if (inLiveDocs == null)
+        {
+            return null;
+        }
+        else
+        {
+            return new SortingBits(inLiveDocs, docMap);
+        }
+    }
+
+    public override PointsReader GetPointsReader()
+    {
+        PointsReader @delegate = @in.GetPointsReader();
+        return new AnonymousPointsReader(this, @delegate);
+    }
+
+    private sealed class AnonymousPointsReader : PointsReader
+    {
+        public override void CheckIntegrity()
+        {
+            @delegate.CheckIntegrity();
+        }
+
+        public override PointValues GetValues(string field)
+        {
+            var values = @delegate.GetValues(field);
+            if (values == null)
+            {
+                return null;
+            }
+
+            return new SortingPointValues(@delegate.GetValues(field), this.pclass.docMap);
+        }
+
+        public void Dispose()
+        {
+            @delegate.Dispose();
+        }
+
+        private readonly SortingCodecReader pclass;
+        private readonly PointsReader @delegate;
+        public AnonymousPointsReader(SortingCodecReader pclass, PointsReader @delegate)
+        {
+            this.pclass = pclass;
+            this.@delegate = @delegate;
+        }
+    }
+
+    public override KnnVectorsReader GetVectorReader()
+    {
+        KnnVectorsReader @delegate = @in.GetVectorReader();
+        return new AnonymousKnnVectorsReader(this, @delegate);
+    }
+
+    private sealed class AnonymousKnnVectorsReader : KnnVectorsReader
+    {
+        public override void CheckIntegrity()
+        {
+            @delegate.CheckIntegrity();
+        }
+
+        public override FloatVectorValues GetFloatVectorValues(string field)
+        {
+            return new SortingFloatVectorValues(@delegate.GetFloatVectorValues(field), this.pclass.docMap);
+        }
+
+        public override ByteVectorValues GetByteVectorValues(string field)
+        {
+            return new SortingByteVectorValues(@delegate.GetByteVectorValues(field), this.pclass.docMap);
+        }
+
+        public override void Search(string field, float[] target, KnnCollector knnCollector, Bits acceptDocs)
+        {
+            throw new NotSupportedException();
+        }
+
+        public override void Search(string field, byte[] target, KnnCollector knnCollector, Bits acceptDocs)
+        {
+            throw new NotSupportedException();
+        }
+
+        public void Dispose()
+        {
+            @delegate.Dispose();
+        }
+
+        private readonly SortingCodecReader pclass;
+        private readonly KnnVectorsReader @delegate;
+        public AnonymousKnnVectorsReader(SortingCodecReader pclass, KnnVectorsReader @delegate)
+        {
+            this.pclass = pclass;
+            this.@delegate = @delegate;
+        }
+    }
+
+    public override NormsProducer GetNormsReader()
+    {
+        NormsProducer @delegate = @in.GetNormsReader();
+        return new AnonymousNormsProducer(@delegate);
+    }
+
+    private sealed class AnonymousNormsProducer : NormsProducer
+    {
+        public override NumericDocValues GetNorms(FieldInfo field)
+        {
+            return new NumericDocValuesWriter.SortingNumericDocValues(GetOrCreateNorms(field.name, (() => GetNumericDocValues(@delegate.GetNorms(field)))));
+        }
+
+        public override void CheckIntegrity()
+        {
+            @delegate.CheckIntegrity();
+        }
+
+        public void Dispose()
+        {
+            @delegate.Dispose();
+        }
+
+        private readonly NormsProducer @delegate;
+        public AnonymousNormsProducer(NormsProducer @delegate)
+        {
+            this.@delegate = @delegate;
+        }
+    }
+
+    public override DocValuesProducer GetDocValuesReader()
+    {
+        DocValuesProducer @delegate = @in.GetDocValuesReader();
+        return new AnonymousDocValuesProducer(@delegate);
+    }
+
+    private sealed class AnonymousDocValuesProducer : DocValuesProducer
+    {
+        public override NumericDocValues GetNumeric(FieldInfo field)
+        {
+            return new NumericDocValuesWriter.SortingNumericDocValues(GetOrCreateDV(field.name, (() => GetNumericDocValues(@delegate.GetNumeric(field)))));
+        }
+
+        public override BinaryDocValues GetBinary(FieldInfo field)
+        {
+            return new BinaryDocValuesWriter.SortingBinaryDocValues(GetOrCreateDV(field.name, (() => new BinaryDocValuesWriter.BinaryDVs(MaxDoc(), docMap, @delegate.GetBinary(field)))));
+        }
+
+        public override SortedDocValues GetSorted(FieldInfo field)
+        {
+            SortedDocValues oldDocValues = @delegate.GetSorted(field);
+            return new SortedDocValuesWriter.SortingSortedDocValues(oldDocValues, GetOrCreateDV(field.name, (() =>
+            {
+                int[] ords = new int[MaxDoc()];
+                Arrays.Fill(ords, -1);
+                int docID;
+                while ((docID = oldDocValues.NextDoc()) != NO_MORE_DOCS)
+                {
+                    int newDocID = docMap.OldToNew(docID);
+                    ords[newDocID] = oldDocValues.OrdValue();
+                }
+
+                return ords;
+            })));
+        }
+
+        public override SortedNumericDocValues GetSortedNumeric(FieldInfo field)
+        {
+            SortedNumericDocValues oldDocValues = @delegate.GetSortedNumeric(field);
+            return new SortedNumericDocValuesWriter.SortingSortedNumericDocValues(oldDocValues, GetOrCreateDV(field.name, (() => new SortedNumericDocValuesWriter.LongValues(MaxDoc(), docMap, oldDocValues, PackedInts.FAST))));
+        }
+
+        public override SortedSetDocValues GetSortedSet(FieldInfo field)
+        {
+            SortedSetDocValues oldDocValues = @delegate.GetSortedSet(field);
+            return new SortedSetDocValuesWriter.SortingSortedSetDocValues(oldDocValues, GetOrCreateDV(field.name, (() => new SortedSetDocValuesWriter.DocOrds(MaxDoc(), docMap, oldDocValues, PackedInts.FAST, SortedSetDocValuesWriter.DocOrds.START_BITS_PER_VALUE))));
+        }
+
+        public override void CheckIntegrity()
+        {
+            @delegate.CheckIntegrity();
+        }
+
+        public void Dispose()
+        {
+            @delegate.Dispose();
+        }
+
+        public override DocValuesSkipper GetSkipper(FieldInfo field)
+        {
+            // We can hardly return information about min/max values if doc IDs have been reordered.
+            return null;
+        }
+
+        private readonly DocValuesProducer @delegate;
+        public AnonymousDocValuesProducer(DocValuesProducer @delegate)
+        {
+            this.@delegate = @delegate;
+        }
+    }
+
+    private NumericDocValuesWriter.NumericDVs GetNumericDocValues(NumericDocValues oldNumerics)
+    {
+        FixedBitSet docsWithField = new FixedBitSet(MaxDoc());
+        long[] values = new long[MaxDoc()];
+        int docID;
+        while ((docID = oldNumerics.NextDoc()) != NO_MORE_DOCS)
+        {
+            int newDocID = docMap.OldToNew(docID);
+            docsWithField.Set(newDocID);
+            values[newDocID] = oldNumerics.LongValue();
+        }
+
+        return new NumericDocValuesWriter.NumericDVs(values, docsWithField);
+    }
+
+    public override TermVectorsReader GetTermVectorsReader()
+    {
+        return NewTermVectorsReader(@in.GetTermVectorsReader());
+    }
+
+    private TermVectorsReader NewTermVectorsReader(TermVectorsReader @delegate)
+    {
+        return new AnonymousTermVectorsReader(this, @delegate);
+    }
+
+    private sealed class AnonymousTermVectorsReader : TermVectorsReader
+    {
+        public override Fields Get(int doc)
+        {
+            return @delegate[this.pclass.docMap.NewToOld(doc)];
+        }
+
+        public override void CheckIntegrity()
+        {
+            @delegate.CheckIntegrity();
+        }
+
+        public override TermVectorsReader Clone()
+        {
+            return NewTermVectorsReader(@delegate.Clone());
+        }
+
+        public void Dispose()
+        {
+            @delegate.Dispose();
+        }
+
+        private readonly SortingCodecReader pclass;
+        private readonly TermVectorsReader @delegate;
+        public AnonymousTermVectorsReader(SortingCodecReader pclass, TermVectorsReader @delegate)
+        {
+            this.pclass = pclass;
+            this.@delegate = @delegate;
+        }
+    }
+
+    public override string ToString()
+    {
+        return "SortingCodecReader(" + @in + ")";
+    }
+
+    // no caching on sorted views
+    public override CacheHelper GetCoreCacheHelper()
+    {
+        return null;
+    }
+
+    public override CacheHelper GetReaderCacheHelper()
+    {
+        return null;
+    }
+
+    public override LeafMetaData GetMetaData()
+    {
+        return metaData;
+    }
+
+    // also cache the fields that are used for sorting since we do the work twice for these fields
+    private string cachedField;
+    private object cachedObject;
+    private bool cacheIsNorms;
+    private T GetOrCreateNorms<T>(string field, IOSupplier<T> supplier)
+    {
+        return GetOrCreate(field, true, supplier);
+    }
+
+    private T GetOrCreate<T>(string field, bool norms, IOSupplier<T> supplier)
+    {
+        lock (this)
+        {
+            if ((field.Equals(cachedField) && cacheIsNorms == norms) == false)
+            {
+                cachedObject = supplier.Get();
+                cachedField = field;
+                cacheIsNorms = norms;
+            }
+
+            return (T)(cachedObject);
+        }
+    }
+
+    // only with assertions enabled
+    private readonly Dictionary<string, int> cacheStats = new Dictionary();
+    private bool AssertCreatedOnlyOnce(string field, bool norms)
+    {
+        // this is mainly there to make sure we change anything in the way we merge we realize it early
+        int timesCached = cacheStats.Compute(field + "N:" + norms, ((s, i) => i == null ? 1 : i + 1));
+        if (timesCached > 1)
+        {
+            bool isSortField = false;
+            // In the event that we accidentally cache twice, its better not to throw an NPE
+            if (metaData.GetSort() != null)
+            {
+                foreach (SortField sf in metaData.GetSort().GetSort())
+                {
+                    if (field.Equals(sf.GetField()))
+                    {
+                        isSortField = true;
+                        break;
+                    }
+                }
+            }
+        }
+
+        return true;
+    }
+
+    private T GetOrCreateDV<T>(string field, IOSupplier<T> supplier)
+    {
+        return GetOrCreate(field, false, supplier);
+    }
+}
