@@ -22,7 +22,7 @@ using Xunit.Abstractions;
 namespace Lucene.Util;
 public class CloseableThreadLocal<T> : IDisposable
 {
-    private ThreadLocal<WeakReference<T>> t = new ThreadLocal();
+    private ThreadLocal<WeakReference<T>> tl = new ThreadLocal();
     // Use a WeakHashMap so that if a Thread exits and is
     // GC'able, its entry may be removed:
     private Dictionary<ThreadWrapper, T> hardRefs = new WeakHashMap();
@@ -40,7 +40,7 @@ public class CloseableThreadLocal<T> : IDisposable
 
     public virtual T Get()
     {
-        WeakReference<T> weakRef = t.Get();
+        WeakReference<T> weakRef = tl.Get();
         if (weakRef == null)
         {
             T iv = InitialValue();
@@ -63,7 +63,7 @@ public class CloseableThreadLocal<T> : IDisposable
 
     public virtual void Set(T @object)
     {
-        t.Set(new WeakReference(@object));
+        tl.Set(new WeakReference(@object));
         lock (hardRefs)
         {
             hardRefs.Put(Thread.CurrentThread(), @object);
@@ -117,11 +117,11 @@ public class CloseableThreadLocal<T> : IDisposable
         hardRefs = null;
         // Take care of the current thread right now; others will be
         // taken care of via the WeakReferences.
-        if (t != null)
+        if (tl != null)
         {
-            t.Remove();
+            tl.Remove();
         }
 
-        t = null;
+        tl = null;
     }
 }

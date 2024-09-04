@@ -166,7 +166,7 @@ public sealed class BytesRefArray : SortableBytesRefArray
             Array.Copy(tmp, i, orderedEntries, i, j - i);
         }
 
-        protected void Swap(int i, int j)
+        protected override void Swap(int i, int j)
         {
             int o = orderedEntries[i];
             orderedEntries[i] = orderedEntries[j];
@@ -189,7 +189,7 @@ public sealed class BytesRefArray : SortableBytesRefArray
             this.SetBytesRef(builder, result, orderedEntries[i]);
         }
 
-        protected void Swap(int i, int j)
+        protected override void Swap(int i, int j)
         {
             int o = orderedEntries[i];
             orderedEntries[i] = orderedEntries[j];

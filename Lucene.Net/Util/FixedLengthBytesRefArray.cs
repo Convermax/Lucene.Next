@@ -145,7 +145,7 @@ public sealed class FixedLengthBytesRefArray : SortableBytesRefArray
             result.offset = (index % this.pclass.valuesPerBlock) * this.pclass.valueLength;
         }
 
-        protected void Swap(int i, int j)
+        protected override void Swap(int i, int j)
         {
             int o = orderedEntries[i];
             orderedEntries[i] = orderedEntries[j];

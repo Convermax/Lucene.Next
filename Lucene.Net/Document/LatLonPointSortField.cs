@@ -44,9 +44,14 @@ internal sealed class LatLonPointSortField : SortField
         return new LatLonPointDistanceComparator(GetField(), latitude, longitude, numHits);
     }
 
-    public override double GetMissingValue()
+    public override object GetMissingValue()
     {
-        return (double)(base.GetMissingValue());
+        return GetMissingValue();
+    }
+
+    public new double GetMissingValueD()
+    {
+        return (double)(base.GetMissingValueD());
     }
 
     public override int GetHashCode()
@@ -90,7 +95,7 @@ internal sealed class LatLonPointSortField : SortField
         builder.Append(longitude);
         if (double.PositiveInfinity != GetMissingValue())
         {
-            builder.Append(" missingValue=").Append(GetMissingValue());
+            builder.Append(" missingValue=").Append(GetMissingValueD());
         }
 
         builder.Append('>');

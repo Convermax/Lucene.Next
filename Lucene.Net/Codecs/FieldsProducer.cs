@@ -30,7 +30,7 @@ public abstract class FieldsProducer : Fields, IDisposable
     {
     }
 
-    public abstract virtual void Dispose();
+    public abstract void Dispose();
     /// <summary>
     /// Checks consistency of this reader.
     /// 

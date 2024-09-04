@@ -1470,8 +1470,8 @@ public sealed class Tessellator
     /// </summary>
     public interface Monitor
     {
-        internal string FAILED = "FAILED";
-        internal string COMPLETED = "COMPLETED";
+        internal static string FAILED = "FAILED";
+        internal static string COMPLETED = "COMPLETED";
         /// <summary>
         /// Each loop of the main earclip algorithm will call this with the current state
         /// </summary>

@@ -72,7 +72,7 @@ internal abstract class DocValuesFieldUpdates : Accountable
         /// <summary>
         /// Wraps the given iterator as a BinaryDocValues instance.
         /// </summary>
-        internal static BinaryDocValues AsBinaryDocValues(IEnumerator iterator)
+        internal static BinaryDocValues AsBinaryDocValues(Iterator iterator)
         {
             return new AnonymousBinaryDocValues(iterator);
         }
@@ -109,8 +109,8 @@ internal abstract class DocValuesFieldUpdates : Accountable
                 return iterator.Cost();
             }
 
-            private readonly IEnumerator iterator;
-            public AnonymousBinaryDocValues(IEnumerator iterator)
+            private readonly Iterator iterator;
+            public AnonymousBinaryDocValues(Iterator iterator)
             {
                 this.iterator = iterator;
             }
@@ -119,7 +119,7 @@ internal abstract class DocValuesFieldUpdates : Accountable
         /// <summary>
         /// Wraps the given iterator as a NumericDocValues instance.
         /// </summary>
-        internal static NumericDocValues AsNumericDocValues(IEnumerator iterator)
+        internal static NumericDocValues AsNumericDocValues(Iterator iterator)
         {
             return new AnonymousNumericDocValues(iterator);
         }
@@ -156,8 +156,8 @@ internal abstract class DocValuesFieldUpdates : Accountable
                 return iterator.Cost();
             }
 
-            private readonly IEnumerator iterator;
-            public AnonymousNumericDocValues(IEnumerator iterator)
+            private readonly Iterator iterator;
+            public AnonymousNumericDocValues(Iterator iterator)
             {
                 this.iterator = iterator;
             }
@@ -168,7 +168,7 @@ internal abstract class DocValuesFieldUpdates : Accountable
     /// Merge-sorts multiple iterators, one per delGen, favoring the largest delGen that has updates
     /// for a given docID.
     /// </summary>
-    public static IEnumerator MergedIterator(IEnumerator[] subs)
+    public static Iterator MergedIterator(Iterator[] subs)
     {
         if (subs.Length == 1)
         {
@@ -190,13 +190,13 @@ internal abstract class DocValuesFieldUpdates : Accountable
             return null;
         }
 
-        return new AnonymousIEnumerator(queue);
+        return new AnonymousIterator(queue);
     }
 
     private sealed class AnonymousIEnumerator : IEnumerator
     {
         private int doc = -1;
-        public int NextDoc()
+        public override int NextDoc()
         {
             // Advance all sub iterators past current doc
             while (true)
@@ -229,27 +229,27 @@ internal abstract class DocValuesFieldUpdates : Accountable
             return doc;
         }
 
-        public int DocID()
+        public override int DocID()
         {
             return doc;
         }
 
-        internal long LongValue()
+        internal override long LongValue()
         {
             return queue.Top().LongValue();
         }
 
-        internal BytesRef BinaryValue()
+        internal override BytesRef BinaryValue()
         {
             return queue.Top().BinaryValue();
         }
 
-        public long DelGen()
+        internal override long DelGen()
         {
             throw new NotSupportedException();
         }
 
-        internal bool HasValue()
+        internal override bool HasValue()
         {
             return queue.Top().HasValue();
         }
@@ -298,12 +298,12 @@ internal abstract class DocValuesFieldUpdates : Accountable
     /// Iterator#longValue()} or {@link Iterator#binaryValue()} since the implementation knows if it's
     /// a long value iterator or binary value
     /// </summary>
-    internal abstract void Add(int docId, IEnumerator iterator);
+    internal abstract void Add(int docId, Iterator iterator);
     /// <summary>
     /// Returns an {@link Iterator} over the updated documents and their values.
     /// </summary>
      // TODO: also use this for merging, instead of having to write through to disk first
-    internal abstract IEnumerator GetEnumerator();
+    internal abstract Iterator GetEnumerator();
     /// <summary>
     /// Freezes internal data structures and sorts updates by docID for efficient iteration.
     /// </summary>
@@ -343,7 +343,7 @@ internal abstract class DocValuesFieldUpdates : Accountable
 
     private sealed class AnonymousIntroSorter : IntroSorter
     {
-        protected void Swap(int i, int j)
+        protected override void Swap(int i, int j)
         {
             long tmpOrd = ords[i];
             ords[i] = ords[j];

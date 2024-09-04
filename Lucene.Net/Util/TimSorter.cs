@@ -20,7 +20,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Util;
-public abstract class TimSorter : Lucene.Index.Sorter
+public abstract class TimSorter : Lucene.Util.Sorter
 {
     internal static readonly int MINRUN = 32;
     internal static readonly int THRESHOLD = 64;
@@ -218,7 +218,7 @@ public abstract class TimSorter : Lucene.Index.Sorter
         }
     }
 
-    public virtual void Sort(int from, int to)
+    public override void Sort(int from, int to)
     {
         CheckRange(from, to);
         if (to - from <= 1)
@@ -238,7 +238,7 @@ public abstract class TimSorter : Lucene.Index.Sorter
             Debug.Fail("RunEnd(0)==to");
     }
 
-    internal virtual void DoRotate(int lo, int mid, int hi)
+    internal override void DoRotate(int lo, int mid, int hi)
     {
         int len1 = mid - lo;
         int len2 = hi - mid;

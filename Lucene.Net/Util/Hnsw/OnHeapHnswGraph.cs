@@ -28,7 +28,7 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
     // shallow estimate of the statically used on-heap memory.
     private static readonly long RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(OnHeapHnswGraph));
     private static readonly int INIT_SIZE = 128;
-    private readonly AtomicReference<EntryNode> entryNode;
+    private readonly AtomicReference<EntryNodeRecord> entryNode;
     // the internal graph representation where the first dimension is node id and second dimension is
     // level
     // e.g. graph[1][2] is all the neighbours of node 1 at level 2
@@ -58,7 +58,7 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
     ///     growing itself (you cannot add a node with id >= numNodes)</param>
     internal OnHeapHnswGraph(int M, int numNodes)
     {
-        this.entryNode = new AtomicReference(new EntryNode(-1, 1));
+        this.entryNode = new AtomicReference(new EntryNodeRecord(-1, 1));
         // Neighbours' size on upper levels (nsize) and level 0 (nsize0)
         // We allocate extra space for neighbours, but then prune them to keep allowed maximum
         this.nsize = M + 1;
@@ -214,10 +214,10 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
     ///     exists</returns>
     public bool TrySetNewEntryNode(int node, int level)
     {
-        EntryNode current = entryNode.Get();
+        EntryNodeRecord current = entryNode.Get();
         if (current.node == -1)
         {
-            return entryNode.CompareAndSet(current, new EntryNode(node, level));
+            return entryNode.CompareAndSet(current, new EntryNodeRecord(node, level));
         }
 
         return false;
@@ -237,10 +237,10 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
     {
         if (!(level > expectOldLevel))
             Debug.Fail("level>expectOldLevel");
-        EntryNode currentEntry = entryNode.Get();
+        EntryNodeRecord currentEntry = entryNode.Get();
         if (currentEntry.level == expectOldLevel)
         {
-            return entryNode.CompareAndSet(currentEntry, new EntryNode(node, level));
+            return entryNode.CompareAndSet(currentEntry, new EntryNodeRecord(node, level));
         }
 
         return false;
@@ -325,7 +325,7 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
         return "OnHeapHnswGraph(size=" + Size() + ", numLevels=" + NumLevels() + ", entryNode=" + EntryNode() + ")";
     }
 
-    private record EntryNode(int node, int level)
+    private record EntryNodeRecord(int node, int level)
     {
     }
 }

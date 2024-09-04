@@ -34,8 +34,8 @@ public sealed class VirtualMethod<C>
             return Integer.ValueOf(this.pclass.ReflectImplementationDistance(subclazz));
         }
 
-        private readonly VirtualMethod pclass;
-        public AnonymousClassValue(VirtualMethod pclass)
+        private readonly VirtualMethod<C> pclass;
+        public AnonymousClassValue(VirtualMethod<C> pclass)
         {
             this.pclass = pclass;
         }

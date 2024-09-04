@@ -18,6 +18,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Collections;
 
 namespace Lucene.Internal.Hppc;
 public abstract class AbstractIterator<E> : IEnumerator<E>
@@ -33,6 +34,11 @@ public abstract class AbstractIterator<E> : IEnumerator<E>
     /// The next element to be returned from {@link #next()} if fetched.
     /// </summary>
     private E nextElement;
+
+    public E Current => throw new NotImplementedException();
+
+    object IEnumerator.Current => throw new NotImplementedException();
+
     public virtual bool HasNext()
     {
         if (state == NOT_CACHED)
@@ -79,11 +85,18 @@ public abstract class AbstractIterator<E> : IEnumerator<E>
         return null;
     }
 
-    public abstract E System.Collections.Generic.IEnumerator<E>.Current { get; }
+    public bool MoveNext()
+    {
+        throw new NotImplementedException();
+    }
 
-    public abstract bool MoveNext();
-    public abstract void Reset();
-    public abstract object System.Collections.IEnumerator.Current { get; }
+    public void Reset()
+    {
+        throw new NotImplementedException();
+    }
 
-    public abstract void Dispose();
+    public void Dispose()
+    {
+        throw new NotImplementedException();
+    }
 }

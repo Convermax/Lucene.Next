@@ -26,18 +26,18 @@ public sealed class ByteBuffersDirectory : BaseDirectory
     public static readonly Func<string, ByteBuffersDataOutput, IndexInput> OUTPUT_AS_MANY_BUFFERS = ((fileName, output) =>
     {
         ByteBuffersDataInput dataInput = output.ToDataInput();
-        string inputName = String.Format(Locale.ROOT, "%s (file=%s, buffers=%s)", typeof(ByteBuffersIndexInput).GetSimpleName(), fileName, dataInput.ToString());
+        string inputName = String.Format(Locale.ROOT, "%s (file=%s, buffers=%s)", nameof(ByteBuffersIndexInput), fileName, dataInput.ToString());
         return new ByteBuffersIndexInput(dataInput, inputName);
     });
     public static readonly Func<string, ByteBuffersDataOutput, IndexInput> OUTPUT_AS_ONE_BUFFER = ((fileName, output) =>
     {
         ByteBuffersDataInput dataInput = new ByteBuffersDataInput(DummyArrays.AsList(ByteBuffer.Wrap(output.ToArrayCopy()).Order(ByteOrder.LittleEndian)));
-        string inputName = String.Format(Locale.ROOT, "%s (file=%s, buffers=%s)", typeof(ByteBuffersIndexInput).GetSimpleName(), fileName, dataInput.ToString());
+        string inputName = String.Format(Locale.ROOT, "%s (file=%s, buffers=%s)", nameof(ByteBuffersIndexInput), fileName, dataInput.ToString());
         return new ByteBuffersIndexInput(dataInput, inputName);
     });
     public static readonly Func<string, ByteBuffersDataOutput, IndexInput> OUTPUT_AS_BYTE_ARRAY = OUTPUT_AS_ONE_BUFFER;
-    private readonly Func<string, string> tempFileName = new AnonymousFunc();
-    private sealed class AnonymousFunc : Func
+    private readonly Func<string, string> tempFileName = new AnonymousFunc().Apply;
+    private sealed class AnonymousFunc
     {
         private readonly AtomicInt64 counter = new AtomicInt64();
         public string Apply(string suffix)
@@ -46,7 +46,7 @@ public sealed class ByteBuffersDirectory : BaseDirectory
         }
     }
 
-    private readonly ConcurrentDictionary<string, FileEntry> files = new ConcurrentDictionary();
+    private readonly ConcurrentDictionary<string, FileEntry> files = new ConcurrentDictionary<string, FileEntry>();
     /// <summary>
     /// Conversion between a buffered index output and the corresponding index input for a given file.
     /// </summary>
@@ -192,7 +192,7 @@ public sealed class ByteBuffersDirectory : BaseDirectory
     {
         private readonly string fileName;
         private volatile IndexInput content;
-        private volatile long cachedLength;
+        private/*volatile*/ long cachedLength;
         public FileEntry(string name)
         {
             this.fileName = name;
@@ -201,7 +201,7 @@ public sealed class ByteBuffersDirectory : BaseDirectory
         public long Length()
         {
             // We return 0 length until the IndexOutput is closed and flushed.
-            return cachedLength;
+            return Volatile.Read(ref cachedLength);
         }
 
         public IndexInput OpenInput()
@@ -222,12 +222,12 @@ public sealed class ByteBuffersDirectory : BaseDirectory
                 throw new System.IO.IOException("Can only write to a file once: " + fileName);
             }
 
-            string clazzName = typeof(ByteBuffersDirectory).GetSimpleName();
+            string clazzName = nameof(ByteBuffersDirectory);
             string outputName = String.Format(Locale.ROOT, "%s output (file=%s)", clazzName, fileName);
-            return new ByteBuffersIndexOutput(this.pclass.bbOutputSupplier.Get(), outputName, fileName, new CRC32(), ((output) =>
+            return new ByteBuffersIndexOutput(this.pclass.bbOutputSupplier(), outputName, fileName, new CRC32(), ((output) =>
             {
                 content = outputToInput.Apply(fileName, output);
-                cachedLength = output.Count();
+               Volatile.Write(ref cachedLength, output.Count());
             }));
         }
 

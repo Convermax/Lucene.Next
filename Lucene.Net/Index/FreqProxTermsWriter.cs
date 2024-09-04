@@ -339,12 +339,12 @@ internal sealed class FreqProxTermsWriter : TermsHash
                 this.offsets = offsets;
             }
 
-            protected int Compare(int i, int j)
+            protected override int Compare(int i, int j)
             {
                 return docs[i] - docs[j];
             }
 
-            protected void Swap(int i, int j)
+            protected override void Swap(int i, int j)
             {
                 int tmpDoc = docs[i];
                 docs[i] = docs[j];

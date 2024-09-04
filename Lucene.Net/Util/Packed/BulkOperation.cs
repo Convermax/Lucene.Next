@@ -199,10 +199,6 @@ internal abstract class BulkOperation : PackedInts.Decoder, PackedInts.Encoder
     public abstract void Encode(long[] values, int valuesOffset, byte[] blocks, int blocksOffset, int iterations);
     public abstract void Encode(int[] values, int valuesOffset, long[] blocks, int blocksOffset, int iterations);
     public abstract void Encode(int[] values, int valuesOffset, byte[] blocks, int blocksOffset, int iterations);
-    public abstract int LongBlockCount();
-    public abstract int LongValueCount();
-    public abstract int ByteBlockCount();
-    public abstract int ByteValueCount();
     public abstract void Decode(long[] blocks, int blocksOffset, long[] values, int valuesOffset, int iterations);
     public abstract void Decode(byte[] blocks, int blocksOffset, long[] values, int valuesOffset, int iterations);
     public abstract void Decode(long[] blocks, int blocksOffset, int[] values, int valuesOffset, int iterations);

@@ -50,12 +50,12 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
 
     public override KnnVectorsWriter FieldsWriter(SegmentWriteState state)
     {
-        return new FieldsWriter(state);
+        return new FieldsWriterClass(state);
     }
 
     public override KnnVectorsReader FieldsReader(SegmentReadState state)
     {
-        return new FieldsReader(state);
+        return new FieldsReaderClass(state);
     }
 
     public override int GetMaxDimensions(string fieldName)
@@ -71,12 +71,12 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
     /// writing, not when reading.
     /// </summary>
     public abstract KnnVectorsFormat GetKnnVectorsFormatForField(string field);
-    private class FieldsWriter : KnnVectorsWriter
+    private class FieldsWriterClass : KnnVectorsWriter
     {
         private readonly Dictionary<KnnVectorsFormat, WriterAndSuffix> formats;
         private readonly Dictionary<string, int> suffixes = new Dictionary();
         private readonly SegmentWriteState segmentWriteState;
-        internal FieldsWriter(SegmentWriteState segmentWriteState)
+        internal FieldsWriterClass(SegmentWriteState segmentWriteState)
         {
             this.segmentWriteState = segmentWriteState;
             formats = new Dictionary();
@@ -169,7 +169,7 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
     /// <summary>
     /// VectorReader that can wrap multiple delegate readers, selected by field.
     /// </summary>
-    private class FieldsReader : KnnVectorsReader, HnswGraphProvider
+    public class FieldsReader : KnnVectorsReader, HnswGraphProvider
     {
         private readonly IntObjectHashMap<KnnVectorsReader> fields = new IntObjectHashMap();
         private readonly FieldInfos fieldInfos;
@@ -179,7 +179,7 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
         /// </summary>
         /// <param name = "readState">defines the fields</param>
         /// <exception cref = "IOException">if one of the delegate readers throws</exception>
-        public FieldsReader(SegmentReadState readState)
+        public FieldsReaderClass(SegmentReadState readState)
         {
             this.fieldInfos = readState.fieldInfos;
             // Init each unique format:

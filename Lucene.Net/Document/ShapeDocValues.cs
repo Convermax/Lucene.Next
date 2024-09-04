@@ -691,9 +691,9 @@ internal abstract class ShapeDocValues
             this.bbox = new BBox(int.MaxValue, -int.MaxValue, int.MaxValue, -int.MaxValue);
         }
 
-        public override System.IO.TextReader Clone()
+        public override DataInput Clone()
         {
-            return new System.IO.TextReader(this.data);
+            return new Reader(this.data);
         }
 
         /// <summary>

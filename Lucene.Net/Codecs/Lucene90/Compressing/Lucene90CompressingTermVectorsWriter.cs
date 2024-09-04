@@ -1070,7 +1070,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
         return false;
     }
 
-    private class CompressingTermVectorsSub : DocIDMerger.Sub
+    private class CompressingTermVectorsSub : DocIDMerger<CompressingTermVectorsSub>.Sub
     {
         internal readonly int maxDoc;
         internal readonly int readerIndex;

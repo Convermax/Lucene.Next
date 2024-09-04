@@ -109,12 +109,10 @@ internal abstract class BinaryRangeFieldRangeQuery : Query
             return this.pclass.queryPackedValue.length;
         }
 
-        private readonly Lucene.Search.DocIdSetIterator values;
         private readonly AnonymousConstantScoreWeight pclass;
         private readonly BinaryRangeDocValues values;
-        public AnonymousTwoPhaseIterator(Lucene.Search.DocIdSetIterator values, AnonymousConstantScoreWeight pclass, BinaryRangeDocValues values) : base(values)
+        public AnonymousTwoPhaseIterator( AnonymousConstantScoreWeight pclass, BinaryRangeDocValues values) : base(values)
         {
-            this.values = values;
             this.pclass = pclass;
             this.values = values;
         }
@@ -131,7 +129,7 @@ internal abstract class BinaryRangeFieldRangeQuery : Query
             }
 
             TwoPhaseIterator iterator;
-            iterator = new AnonymousTwoPhaseIterator(values, this, values);
+            iterator = new AnonymousTwoPhaseIterator(this, values);
             var scorer = new ConstantScoreScorer(Score(), scoreMode, iterator);
             return new DefaultScorerSupplier(scorer);
         }

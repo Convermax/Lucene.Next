@@ -299,7 +299,6 @@ public class TermQuery : Query
         }
 
         private readonly TermQuery pclass;
-        private readonly TermQuery pclass;
     }
 
     /// <summary>

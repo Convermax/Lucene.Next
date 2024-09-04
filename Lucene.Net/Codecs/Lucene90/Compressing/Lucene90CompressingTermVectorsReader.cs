@@ -25,6 +25,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Collections;
 
 namespace Lucene.Codecs.Lucene90.Compressing;
 public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
@@ -944,7 +945,6 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             return fieldNumOffs.Length;
         }
 
-        private readonly Lucene90CompressingTermVectorsReader pclass;
         private readonly Lucene90CompressingTermVectorsReader pclass;
     }
 

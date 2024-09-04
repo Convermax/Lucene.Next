@@ -18,6 +18,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Collections;
 
 namespace Lucene.Util;
 public class PriorityQueue<T> : IEnumerable<T>
@@ -451,7 +452,7 @@ public class PriorityQueue<T> : IEnumerable<T>
         }
 
         private readonly PriorityQueue pclass;
-        public AnonymousIEnumerator(PriorityQueue pclass)
+        public AnonymousIEnumerator(PriorityQueue<T> pclass)
         {
             this.pclass = pclass;
         }

@@ -97,7 +97,7 @@ internal sealed class LatLonDocValuesBoxQuery : Query
 
     public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
     {
-        return new AnonymousConstantScoreWeight(this, boost, this, boost, scoreMode);
+        return new AnonymousConstantScoreWeight(this, boost, this, scoreMode);
     }
 
     private sealed class AnonymousTwoPhaseIterator : TwoPhaseIterator
@@ -144,12 +144,10 @@ internal sealed class LatLonDocValuesBoxQuery : Query
             return 5;
         }
 
-        private readonly Lucene.Search.DocIdSetIterator values;
         private readonly AnonymousConstantScoreWeight pclass;
         private readonly SortedNumericDocValues values;
-        public AnonymousTwoPhaseIterator(Lucene.Search.DocIdSetIterator values, AnonymousConstantScoreWeight pclass, SortedNumericDocValues values) : base(values)
+        public AnonymousTwoPhaseIterator(AnonymousConstantScoreWeight pclass, SortedNumericDocValues values) : base(values)
         {
-            this.values = values;
             this.pclass = pclass;
             this.values = values;
         }
@@ -165,7 +163,7 @@ internal sealed class LatLonDocValuesBoxQuery : Query
                 return null;
             }
 
-            TwoPhaseIterator iterator = new AnonymousTwoPhaseIterator(values, this, values);
+            TwoPhaseIterator iterator = new AnonymousTwoPhaseIterator(this, values);
             var scorer = new ConstantScoreScorer(boost, scoreMode, iterator);
             return new DefaultScorerSupplier(scorer);
         }
@@ -178,13 +176,11 @@ internal sealed class LatLonDocValuesBoxQuery : Query
         private readonly Lucene.Search.Query query;
         private readonly float boost;
         private readonly LatLonDocValuesBoxQuery pclass;
-        private readonly float boost;
         private readonly ScoreMode scoreMode;
-        public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, LatLonDocValuesBoxQuery pclass, float boost, ScoreMode scoreMode) : base(query, boost)
+        public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, LatLonDocValuesBoxQuery pclass, ScoreMode scoreMode) : base(query, boost)
         {
             this.boost = boost;
             this.pclass = pclass;
-            this.boost = boost;
             this.scoreMode = scoreMode;
         }
     }

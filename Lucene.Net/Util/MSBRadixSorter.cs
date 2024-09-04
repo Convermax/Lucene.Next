@@ -20,7 +20,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Util;
-public abstract class MSBRadixSorter : Lucene.Index.Sorter
+public abstract class MSBRadixSorter : Lucene.Util.Sorter
 {
     // after that many levels of recursion we fall back to introsort anyway
     // this is used as a protection against the fact that radix sort performs
@@ -63,7 +63,7 @@ public abstract class MSBRadixSorter : Lucene.Index.Sorter
 
     private sealed class AnonymousIntroSorter : IntroSorter
     {
-        protected void Swap(int i, int j)
+        protected override void Swap(int i, int j)
         {
             this.Swap(i, j);
         }
@@ -132,12 +132,12 @@ public abstract class MSBRadixSorter : Lucene.Index.Sorter
         }
     }
 
-    protected virtual int Compare(int i, int j)
+    protected override int Compare(int i, int j)
     {
         throw new NotSupportedException("unused: not a comparison-based sort");
     }
 
-    public virtual void Sort(int from, int to)
+    public override void Sort(int from, int to)
     {
         CheckRange(from, to);
         Sort(from, to, 0, 0);

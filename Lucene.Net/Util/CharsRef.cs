@@ -20,7 +20,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Util;
-public sealed class CharsRef : IComparable<CharsRef>, CharSequence, ICloneable
+public sealed class CharsRef : IComparable<CharsRef>, ICharSequence, ICloneable
 {
     /// <summary>
     /// An empty character array for convenience
@@ -151,7 +151,7 @@ public sealed class CharsRef : IComparable<CharsRef>, CharSequence, ICloneable
         return chars[offset + index];
     }
 
-    public CharSequence SubSequence(int start, int end)
+    public ICharSequence SubSequence(int start, int end)
     {
         // NOTE: must do a real check here to meet the specs of CharSequence
         Objects.CheckFromToIndex(start, end, length);

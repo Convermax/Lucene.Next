@@ -58,7 +58,7 @@ public sealed class MutablePointTreeReaderUtils
 
     private sealed class AnonymousStableMSBRadixSorter : StableMSBRadixSorter
     {
-        protected void Swap(int i, int j)
+        protected override void Swap(int i, int j)
         {
             reader.Swap(i, j);
         }
@@ -120,7 +120,7 @@ public sealed class MutablePointTreeReaderUtils
     {
         internal readonly BytesRef pivot = scratch1;
         internal int pivotDoc = -1;
-        protected void Swap(int i, int j)
+        protected override void Swap(int i, int j)
         {
             reader.Swap(i, j);
         }

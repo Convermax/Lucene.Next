@@ -48,7 +48,7 @@ public class InetAddressPoint : Lucene.Document.Field
         -1
     };
     private static readonly FieldType TYPE;
-    static InetAddressPoint()
+    static void InetAddressPointBase()
     {
         TYPE = new FieldType();
         TYPE.SetDimensions(1, BYTES);
@@ -65,6 +65,7 @@ public class InetAddressPoint : Lucene.Document.Field
     public static readonly IPAddress MAX_VALUE;
     static InetAddressPoint()
     {
+        InetAddressPointBase();
         MIN_VALUE = Decode(new byte[BYTES]);
         byte[] maxValueBytes = new byte[BYTES];
         DummyArrays.Fill(maxValueBytes, (byte)(0xFF));

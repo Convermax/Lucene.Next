@@ -153,7 +153,7 @@ public abstract class TermVectorsWriter : IDisposable, Accountable
         }
     }
 
-    private class TermVectorsMergeSub : DocIDMerger.Sub
+    private class TermVectorsMergeSub : DocIDMerger<TermVectorsMergeSub>.Sub
     {
         private readonly TermVectorsReader reader;
         private readonly int maxDoc;

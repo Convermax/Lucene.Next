@@ -597,7 +597,6 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
         }
 
         private readonly Lucene90CompressingStoredFieldsReader pclass;
-        private readonly Lucene90CompressingStoredFieldsReader pclass;
     }
 
     public override void Prefetch(int docID)

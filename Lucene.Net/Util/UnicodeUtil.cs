@@ -109,7 +109,7 @@ public sealed class UnicodeUtil
     /// Encode characters from this String, starting at offset for length characters. It is the
     /// responsibility of the caller to make sure that the destination array is large enough.
     /// </summary>
-    public static int UTF16toUTF8(CharSequence s, int offset, int length, byte[] @out)
+    public static int UTF16toUTF8(ICharSequence s, int offset, int length, byte[] @out)
     {
         return UTF16toUTF8(s, offset, length, @out, 0);
     }
@@ -121,7 +121,7 @@ public sealed class UnicodeUtil
     /// 
     /// <p>note this method returns the final output offset (outOffset + number of bytes written)
     /// </summary>
-    public static int UTF16toUTF8(CharSequence s, int offset, int length, byte[] @out, int outOffset)
+    public static int UTF16toUTF8(ICharSequence s, int offset, int length, byte[] @out, int outOffset)
     {
         int end = offset + length;
         int upto = outOffset;
@@ -177,7 +177,7 @@ public sealed class UnicodeUtil
     /// Calculates the number of UTF8 bytes necessary to write a UTF16 string.
     /// </summary>
     /// <returns>the number of bytes written</returns>
-    public static int CalcUTF16toUTF8Length(CharSequence s, int offset, int len)
+    public static int CalcUTF16toUTF8Length(ICharSequence s, int offset, int len)
     {
         int end = offset + len;
         int res = 0;
@@ -272,7 +272,7 @@ public sealed class UnicodeUtil
      }
      }
      */
-    public static bool ValidUTF16String(CharSequence s)
+    public static bool ValidUTF16String(ICharSequence s)
     {
         int size = s.length();
         for (int i = 0; i < size; i++)

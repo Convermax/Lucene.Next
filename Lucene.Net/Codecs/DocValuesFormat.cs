@@ -22,7 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Codecs;
-public abstract class DocValuesFormat : NamedSPILoader.NamedSPI
+public abstract class DocValuesFormat : NamedSPILoader<DocValuesFormat>.NamedSPI
 {
     /// <summary>
     /// This static holder class prevents classloading deadlock by delaying init of doc values formats
@@ -30,7 +30,7 @@ public abstract class DocValuesFormat : NamedSPILoader.NamedSPI
     /// </summary>
     private sealed class Holder
     {
-        private static readonly NamedSPILoader<DocValuesFormat> LOADER = new NamedSPILoader(typeof(DocValuesFormat));
+        private static readonly NamedSPILoader<DocValuesFormat> LOADER = new NamedSPILoader<DocValuesFormat>(typeof(DocValuesFormat));
         private Holder()
         {
         }

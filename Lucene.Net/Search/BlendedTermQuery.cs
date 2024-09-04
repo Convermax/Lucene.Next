@@ -218,7 +218,7 @@ public sealed class BlendedTermQuery : Query
 
     private sealed class AnonymousInPlaceMergeSorter : InPlaceMergeSorter
     {
-        protected void Swap(int i, int j)
+        protected override void Swap(int i, int j)
         {
             Term tmpTerm = this.pclass.terms[i];
             this.pclass.terms[i] = this.pclass.terms[j];
@@ -231,7 +231,7 @@ public sealed class BlendedTermQuery : Query
             this.pclass.boosts[j] = tmpBoost;
         }
 
-        protected int Compare(int i, int j)
+        protected override int Compare(int i, int j)
         {
             return this.pclass.terms[i].CompareTo(this.pclass.terms[j]);
         }

@@ -1,5 +1,5 @@
-using Lucene.Util.Fst.FST.Arc;
-using Lucene.Util.Fst.FSTCompiler;
+using static Lucene.Util.Fst.FST<object>.Arc<object>;
+using static Lucene.Util.Fst.FSTCompiler<object>;
 using Lucene.Codecs;
 using Lucene.Index;
 using Lucene.Store;
@@ -39,63 +39,63 @@ public sealed class FST<T> : Accountable
         BYTE4
     }
 
-    private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(FST));
-    internal static readonly int BIT_FINAL_ARC = 1 << 0;
-    internal static readonly int BIT_LAST_ARC = 1 << 1;
-    internal static readonly int BIT_TARGET_NEXT = 1 << 2;
+    private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(FST<T>));
+    internal const int BIT_FINAL_ARC = 1 << 0;
+    internal const int BIT_LAST_ARC = 1 << 1;
+    internal const int BIT_TARGET_NEXT = 1 << 2;
     // TODO: we can free up a bit if we can nuke this:
-    internal static readonly int BIT_STOP_NODE = 1 << 3;
+    internal const int BIT_STOP_NODE = 1 << 3;
     /// <summary>
     /// This flag is set if the arc has an output.
     /// </summary>
-    public static readonly int BIT_ARC_HAS_OUTPUT = 1 << 4;
-    internal static readonly int BIT_ARC_HAS_FINAL_OUTPUT = 1 << 5;
+    public const int BIT_ARC_HAS_OUTPUT = 1 << 4;
+    internal const int BIT_ARC_HAS_FINAL_OUTPUT = 1 << 5;
     /// <summary>
     /// Value of the arc flags to declare a node with fixed length (sparse) arcs designed for binary
     /// search.
     /// </summary>
      // We use this as a marker because this one flag is illegal by itself.
-    public static readonly byte ARCS_FOR_BINARY_SEARCH = BIT_ARC_HAS_FINAL_OUTPUT;
+    public const byte ARCS_FOR_BINARY_SEARCH = BIT_ARC_HAS_FINAL_OUTPUT;
     /// <summary>
     /// Value of the arc flags to declare a node with fixed length dense arcs and bit table designed
     /// for direct addressing.
     /// </summary>
-    internal static readonly byte ARCS_FOR_DIRECT_ADDRESSING = 1 << 6;
+    internal const byte ARCS_FOR_DIRECT_ADDRESSING = 1 << 6;
     /// <summary>
     /// Value of the arc flags to declare a node with continuous arcs designed for pos the arc directly
     /// with labelToPos - firstLabel. like {@link #ARCS_FOR_BINARY_SEARCH} we use flag combinations
     /// that will not occur at the same time.
     /// </summary>
-    internal static readonly byte ARCS_FOR_CONTINUOUS = ARCS_FOR_DIRECT_ADDRESSING + ARCS_FOR_BINARY_SEARCH;
+    internal const byte ARCS_FOR_CONTINUOUS = ARCS_FOR_DIRECT_ADDRESSING + ARCS_FOR_BINARY_SEARCH;
     // Increment version to change it
-    private static readonly string FILE_FORMAT_NAME = "FST";
+    private const string FILE_FORMAT_NAME = "FST";
     /// <summary>
     /// First supported version, this is the version that was used when releasing Lucene 7.0.
     /// </summary>
-    public static readonly int VERSION_START = 6;
-    private static readonly int VERSION_LITTLE_ENDIAN = 8;
+    public const int VERSION_START = 6;
+    private const int VERSION_LITTLE_ENDIAN = 8;
     /// <summary>
     /// Version that started storing continuous arcs.
     /// </summary>
-    public static readonly int VERSION_CONTINUOUS_ARCS = 9;
+    public const int VERSION_CONTINUOUS_ARCS = 9;
     /// <summary>
     /// Current version.
     /// </summary>
-    public static readonly int VERSION_CURRENT = VERSION_CONTINUOUS_ARCS;
+    public const int VERSION_CURRENT = VERSION_CONTINUOUS_ARCS;
     /// <summary>
     /// Version that was used when releasing Lucene 9.0.
     /// </summary>
-    public static readonly int VERSION_90 = VERSION_LITTLE_ENDIAN;
+    public const int VERSION_90 = VERSION_LITTLE_ENDIAN;
     // Never serialized; just used to represent the virtual
     // final node w/ no arcs:
-    internal static readonly long FINAL_END_NODE = -1;
+    internal const long FINAL_END_NODE = -1;
     // Never serialized; just used to represent the virtual
     // non-final node w/ no arcs:
-    internal static readonly long NON_FINAL_END_NODE = 0;
+    internal const long NON_FINAL_END_NODE = 0;
     /// <summary>
     /// If arc has this label then that arc is final/accepted
     /// </summary>
-    public static readonly int END_LABEL = -1;
+    public const int END_LABEL = -1;
     /// <summary>
     /// The reader of the FST, used to read bytes from the underlying FST storage
     /// </summary>
@@ -1453,5 +1453,13 @@ public sealed class FST<T> : Accountable
             metaOut.WriteVLong(startNode);
             metaOut.WriteVLong(numBytes);
         }
+    }
+}
+
+public sealed class FST
+{
+    public abstract class BytesReader: FST<object>.BytesReader
+    {
+
     }
 }

@@ -20,7 +20,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Util;
-public abstract class IntroSorter : Lucene.Index.Sorter
+public abstract class IntroSorter : Lucene.Util.Sorter
 {
     /// <summary>
     /// Below this size threshold, the partition selection is simplified to a single median.
@@ -33,7 +33,7 @@ public abstract class IntroSorter : Lucene.Index.Sorter
     {
     }
 
-    public virtual void Sort(int from, int to)
+    public override void Sort(int from, int to)
     {
         CheckRange(from, to);
         Sort(from, to, 2 * MathUtil.Log(to - from, 2));
@@ -172,9 +172,9 @@ public abstract class IntroSorter : Lucene.Index.Sorter
         return Compare(i, k) < 0 ? i : k;
     }
 
-    protected abstract virtual void SetPivot(int i);
-    protected abstract virtual int ComparePivot(int j);
-    protected virtual int Compare(int i, int j)
+    protected abstract void SetPivot(int i);
+    protected abstract int ComparePivot(int j);
+    protected override int Compare(int i, int j)
     {
         SetPivot(i);
         return ComparePivot(j);

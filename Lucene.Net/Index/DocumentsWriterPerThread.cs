@@ -26,7 +26,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Index;
-internal sealed class DocumentsWriterPerThread : Accountable, Lucene.Store.Lock
+internal sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable 
 {
     private Exception abortingException;
     private void OnAbortingException(Exception throwable)
@@ -106,7 +106,7 @@ internal sealed class DocumentsWriterPerThread : Accountable, Lucene.Store.Lock
     // True if we aborted
     private bool aborted = false;
     private SetOnce<bool> flushPending = new SetOnce();
-    private volatile long lastCommittedBytesUsed;
+    private /*volatile*/ long lastCommittedBytesUsed;
     private SetOnce<bool> hasFlushed = new SetOnce();
     private readonly FieldInfos.Builder fieldInfos;
     private readonly InfoStream infoStream;
@@ -430,7 +430,7 @@ internal sealed class DocumentsWriterPerThread : Accountable, Lucene.Store.Lock
             Debug.Fail("all deletes must be applied in prepareFlush");
         segmentInfo.SetMaxDoc(numDocsInRAM);
         SegmentWriteState flushState = new SegmentWriteState(infoStream, directory, segmentInfo, fieldInfos.Finish(), pendingUpdates, IOContext.Flush(new FlushInfo(numDocsInRAM, lastCommittedBytesUsed)));
-        double startMBUsed = lastCommittedBytesUsed / 1024. / 1024.;
+        double startMBUsed = Interlocked.Read(ref lastCommittedBytesUsed) / 1024. / 1024.;
         // Apply delete-by-docID now (delete-byDocID only
         // happens when an exception is hit processing that
         // doc, eg if analyzer has some problem w/ the text):
@@ -706,7 +706,7 @@ internal sealed class DocumentsWriterPerThread : Accountable, Lucene.Store.Lock
     /// </summary>
     internal long GetLastCommittedBytesUsed()
     {
-        return lastCommittedBytesUsed;
+        return Interlocked.Read(ref lastCommittedBytesUsed);
     }
 
     /// <summary>
@@ -719,7 +719,7 @@ internal sealed class DocumentsWriterPerThread : Accountable, Lucene.Store.Lock
             Debug.Fail("IsHeldByCurrentThread()");
         if (!(GetCommitLastBytesUsedDelta() == delta))
             Debug.Fail("delta has changed");
-        lastCommittedBytesUsed += delta;
+        Interlocked.Add(ref lastCommittedBytesUsed, delta);
     }
 
     /// <summary>
@@ -732,7 +732,7 @@ internal sealed class DocumentsWriterPerThread : Accountable, Lucene.Store.Lock
     {
         if (!(IsHeldByCurrentThread()))
             Debug.Fail("IsHeldByCurrentThread()");
-        long delta = RamBytesUsed() - lastCommittedBytesUsed;
+        long delta = RamBytesUsed() - Interlocked.Read(ref lastCommittedBytesUsed);
         return delta;
     }
 

@@ -114,7 +114,7 @@ public class TermInSetQuery : MultiTermQuery, Accountable
             result.bytes = term.bytes;
         }
 
-        protected void Swap(int i, int j)
+        protected override void Swap(int i, int j)
         {
             BytesRef b = sortedTerms[i];
             sortedTerms[i] = sortedTerms[j];

@@ -50,10 +50,6 @@ public abstract class StringHelper
         return BytesDifference(priorTerm, currentTerm) + 1;
     }
 
-    private StringHelper()
-    {
-    }
-
     /// <summary>
     /// Returns <code>true</code> iff the ref starts with the given prefix. Otherwise <code>false
     /// </code>.
@@ -120,7 +116,7 @@ public abstract class StringHelper
     // somehow rely on hash function/order across JVM
     // instances:
     public static readonly int GOOD_FAST_HASH_SEED;
-    static StringHelper()
+    static void StringHelperBaseInit()
     {
         string prop = System.GetProperty("tests.seed");
         if (prop != null)
@@ -340,6 +336,7 @@ public abstract class StringHelper
     private static readonly BigInteger mask128;
     static StringHelper()
     {
+        StringHelperBaseInit();
         // 128 bit unsigned mask
         byte[] maskBytes128 = new byte[16];
         DummyArrays.Fill(maskBytes128, (byte)(0xff));

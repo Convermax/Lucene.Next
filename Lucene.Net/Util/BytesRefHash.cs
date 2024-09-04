@@ -250,7 +250,7 @@ public sealed class BytesRefHash : Accountable
             return new AnonymousMSBStringRadixSorter(cmp);
         }
 
-        protected void Swap(int i, int j)
+        protected override void Swap(int i, int j)
         {
             int tmp = compact[i];
             compact[i] = compact[j];

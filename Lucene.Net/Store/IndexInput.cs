@@ -41,7 +41,7 @@ public abstract class IndexInput : Lucene.Store.DataInput, IDisposable
     /// <summary>
     /// Closes the stream to further operations.
     /// </summary>
-    public abstract virtual void Dispose();
+    public abstract void Dispose();
     /// <summary>
     /// Returns the current position in this file, where the next read will occur.
     /// </summary>

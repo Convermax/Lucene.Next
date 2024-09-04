@@ -112,7 +112,7 @@ public abstract class AnalyzerWrapper : Analyzer
         return GetWrappedAnalyzer(fieldName).GetOffsetGap(fieldName);
     }
 
-    public override System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
+    protected override System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
     {
         return GetWrappedAnalyzer(fieldName).InitReader(fieldName, WrapReader(fieldName, reader));
     }

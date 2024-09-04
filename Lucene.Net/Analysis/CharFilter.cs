@@ -41,7 +41,7 @@ public abstract class CharFilter : System.IO.TextReader
     /// <p><b>NOTE:</b> The default implementation closes the input Reader, so be sure to call <code>
     /// super.close()</code> when overriding this method.
     /// </summary>
-    public override void Dispose()
+    public new void Dispose()
     {
         input.Dispose();
     }

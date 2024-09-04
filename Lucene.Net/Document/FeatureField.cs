@@ -605,7 +605,7 @@ public sealed class FeatureField : Lucene.Document.Field
     /// <exception cref = "IllegalArgumentException">if weight is not in (0,64] or pivot is not in (0, +Infinity)</exception>
     public static Query NewSaturationQuery(string fieldName, string featureName, float weight, float pivot)
     {
-        return NewSaturationQuery(fieldName, featureName, weight, Float.ValueOf(pivot));
+        return NewSaturationQuery(fieldName, featureName, weight,(float?)(pivot));
     }
 
     /// <summary>
@@ -621,14 +621,14 @@ public sealed class FeatureField : Lucene.Document.Field
         return NewSaturationQuery(fieldName, featureName, 1F, null);
     }
 
-    private static Query NewSaturationQuery(string fieldName, string featureName, float weight, float pivot)
+    private static Query NewSaturationQuery(string fieldName, string featureName, float weight, float? pivot)
     {
         if (weight <= 0 || weight > MAX_WEIGHT)
         {
             throw new ArgumentException("weight must be in (0, " + MAX_WEIGHT + "], got: " + weight);
         }
 
-        if (pivot != null && (pivot <= 0 || Float.IsFinite(pivot) == false))
+        if (pivot != null && (pivot <= 0 || pivot is float fl && float.IsNaN(fl)))
         {
             throw new ArgumentException("pivot must be > 0, got: " + pivot);
         }

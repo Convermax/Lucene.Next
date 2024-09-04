@@ -22,6 +22,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Collections;
 
 namespace Lucene.Codecs;
 public abstract class DocValuesConsumer : IDisposable
@@ -261,7 +262,7 @@ public abstract class DocValuesConsumer : IDisposable
     /// <summary>
     /// Tracks state of one binary sub-reader that we are merging
     /// </summary>
-    private class BinaryDocValuesSub : DocIDMerger.Sub
+    private class BinaryDocValuesSub : DocIDMerger<BinaryDocValuesSub>.Sub
     {
         internal readonly BinaryDocValues values;
         public BinaryDocValuesSub(MergeState.DocMap docMap, BinaryDocValues values) : base(docMap)
@@ -390,7 +391,7 @@ public abstract class DocValuesConsumer : IDisposable
     /// <summary>
     /// Tracks state of one sorted numeric sub-reader that we are merging
     /// </summary>
-    private class SortedNumericDocValuesSub : DocIDMerger.Sub
+    private class SortedNumericDocValuesSub : DocIDMerger<SortedNumericDocValuesSub>.Sub
     {
         internal readonly SortedNumericDocValues values;
         public SortedNumericDocValuesSub(MergeState.DocMap docMap, SortedNumericDocValues values) : base(docMap)
@@ -641,7 +642,7 @@ public abstract class DocValuesConsumer : IDisposable
     /// <summary>
     /// Tracks state of one sorted sub-reader that we are merging
     /// </summary>
-    private class SortedDocValuesSub : DocIDMerger.Sub
+    private class SortedDocValuesSub : DocIDMerger<SortedDocValuesSub>.Sub
     {
         internal readonly SortedDocValues values;
         internal readonly Lucene.Util.LongValues map;
@@ -887,7 +888,7 @@ public abstract class DocValuesConsumer : IDisposable
     /// <summary>
     /// Tracks state of one sorted set sub-reader that we are merging
     /// </summary>
-    private class SortedSetDocValuesSub : DocIDMerger.Sub
+    private class SortedSetDocValuesSub : DocIDMerger<SortedSetDocValuesSub>.Sub
     {
         internal readonly SortedSetDocValues values;
         internal readonly Lucene.Util.LongValues map;

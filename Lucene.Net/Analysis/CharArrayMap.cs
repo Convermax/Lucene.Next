@@ -19,6 +19,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Collections;
 
 namespace Lucene.Analysis;
 public class CharArrayMap<V> : AbstractMap<object, V>
@@ -96,7 +97,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     /// <summary>
     /// true if the <code>CharSequence</code> is in the {@link #keySet()}
     /// </summary>
-    public virtual bool ContainsKey(CharSequence cs)
+    public virtual bool ContainsKey(ICharSequence cs)
     {
         return keys[GetSlot(cs)] != null;
     }
@@ -123,7 +124,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     /// <summary>
     /// returns the value of the mapping of the chars inside this {@code CharSequence}
     /// </summary>
-    public virtual V Get(CharSequence cs)
+    public virtual V Get(ICharSequence cs)
     {
         return values[GetSlot(cs)];
     }
@@ -161,7 +162,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     /// <summary>
     /// Returns true if the String is in the set
     /// </summary>
-    private int GetSlot(CharSequence text)
+    private int GetSlot(ICharSequence text)
     {
         int code = GetHashCode(text);
         int pos = code & (keys.Length - 1);
@@ -184,7 +185,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     /// <summary>
     /// Add the given mapping.
     /// </summary>
-    public virtual V Put(CharSequence text, V value)
+    public virtual V Put(ICharSequence text, V value)
     {
         // could be more efficient
         return Put(text.ToString(), value);
@@ -287,7 +288,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         return true;
     }
 
-    private bool Equals(CharSequence text1, char[] text2)
+    private bool Equals(ICharSequence text1, char[] text2)
     {
         int len = text1.length();
         if (len != text2.Length)
@@ -335,7 +336,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         return CharsRef.StringHashCode(text, offset, len);
     }
 
-    private int GetHashCode(CharSequence text)
+    private int GetHashCode(ICharSequence text)
     {
         if (text == null)
             throw new NullReferenceException();
@@ -429,7 +430,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
             throw new NotSupportedException();
         }
 
-        public override bool Add(CharSequence text)
+        public override bool Add(ICharSequence text)
         {
             throw new NotSupportedException();
         }
@@ -554,7 +555,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
             throw new NotImplementedException();
         }
 
-        private readonly CharArrayMap pclass;
+        private readonly CharArrayMap<V> pclass;
     }
 
     private sealed class MapEntry : KeyValuePair<object, V>
@@ -593,7 +594,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
             return String.ValueOf(this.pclass.keys[pos]) + '=' + ((this.pclass.values[pos] == this) ? "(this Map)" : this.pclass.values[pos]);
         }
 
-        private readonly CharArrayMap pclass;
+        private readonly CharArrayMap<V> pclass;
     }
 
     /// <summary>
@@ -640,7 +641,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
             this.Clear();
         }
 
-        private readonly CharArrayMap pclass;
+        private readonly CharArrayMap<V> pclass;
     }
 
     /// <summary>
@@ -721,7 +722,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
             throw new NotSupportedException();
         }
 
-        public override V Put(CharSequence text, V val)
+        public override V Put(ICharSequence text, V val)
         {
             throw new NotSupportedException();
         }
@@ -759,7 +760,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
             return false;
         }
 
-        public override bool ContainsKey(CharSequence cs)
+        public override bool ContainsKey(ICharSequence cs)
         {
             if (cs == null)
                 throw new NullReferenceException();
@@ -780,7 +781,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
             return null;
         }
 
-        public override V Get(CharSequence cs)
+        public override V Get(ICharSequence cs)
         {
             if (cs == null)
                 throw new NullReferenceException();
@@ -795,7 +796,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         }
     }
 
-    public int this[System.CharSequence cs]
+    public int this[ICharSequence cs]
     {
         get
         {

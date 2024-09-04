@@ -1,4 +1,4 @@
-using Lucene.Util.Fst.FST;
+using static Lucene.Util.Fst.FST;
 using Lucene.Store;
 using Lucene.Util;
 using J2N;
@@ -212,7 +212,7 @@ public class FSTCompiler<T>
         /// 
         /// <p>Default = {@code 32.0} MB.
         /// </summary>
-        public virtual Lucene.Search.BooleanQuery.Builder<T> SuffixRAMLimitMB(double mb)
+        public virtual Builder<T> SuffixRAMLimitMB(double mb)
         {
             if (mb < 0)
             {
@@ -230,7 +230,7 @@ public class FSTCompiler<T>
         /// 
         /// <p>Default = {@code true}.
         /// </summary>
-        public virtual Lucene.Search.BooleanQuery.Builder<T> AllowFixedLengthArcs(bool allowFixedLengthArcs)
+        public virtual Builder<T> AllowFixedLengthArcs(bool allowFixedLengthArcs)
         {
             this.allowFixedLengthArcs = allowFixedLengthArcs;
             return this;
@@ -246,7 +246,7 @@ public class FSTCompiler<T>
         /// <param name = "dataOutput">the DataOutput</param>
         /// <returns>this builder</returns>
         /// <remarks>@seeFSTCompiler#getOnHeapReaderWriter(int)</remarks>
-        public virtual Lucene.Search.BooleanQuery.Builder<T> DataOutput(Lucene.Store.DataOutput dataOutput)
+        public virtual Builder<T> DataOutput(Lucene.Store.DataOutput dataOutput)
         {
             this.dataOutput = Objects.RequireNonNull(dataOutput, "DataOutput cannot be null");
             return this;
@@ -265,7 +265,7 @@ public class FSTCompiler<T>
         /// 
         /// <p>Default = 1.
         /// </summary>
-        public virtual Lucene.Search.BooleanQuery.Builder<T> DirectAddressingMaxOversizingFactor(float factor)
+        public virtual Builder<T> DirectAddressingMaxOversizingFactor(float factor)
         {
             this.directAddressingMaxOversizingFactor = factor;
             return this;
@@ -274,7 +274,7 @@ public class FSTCompiler<T>
         /// <summary>
         /// Expert: Set the codec version. *
         /// </summary>
-        public virtual Lucene.Search.BooleanQuery.Builder<T> SetVersion(int version)
+        public virtual Builder<T> SetVersion(int version)
         {
             if (version < FST.VERSION_90 || version > FST.VERSION_CURRENT)
             {
@@ -356,7 +356,7 @@ public class FSTCompiler<T>
 
     // serializes new node by appending its bytes to the end
     // of the current byte[]
-    internal virtual long AddNode(FSTCompiler.UnCompiledNode<T> nodeIn)
+    internal virtual long AddNode(FSTCompiler<T>.UnCompiledNode<T> nodeIn)
     {
         // System.out.println("FST.addNode pos=" + bytes.getPosition() + " numArcs=" + nodeIn.numArcs);
         if (nodeIn.numArcs == 0)
@@ -548,7 +548,7 @@ public class FSTCompiler<T>
     /// number of bytes, but they allow either binary search or direct addressing on the arcs (instead
     /// of linear scan) on lookup by arc label.
     /// </summary>
-    private bool ShouldExpandNodeWithFixedLengthArcs(FSTCompiler.UnCompiledNode<T> node)
+    private bool ShouldExpandNodeWithFixedLengthArcs(FSTCompiler<T>.UnCompiledNode<T> node)
     {
         return allowFixedLengthArcs && ((node.depth <= FIXED_LENGTH_ARC_SHALLOW_DEPTH && node.numArcs >= FIXED_LENGTH_ARC_SHALLOW_NUM_ARCS) || node.numArcs >= FIXED_LENGTH_ARC_DEEP_NUM_ARCS);
     }
@@ -561,7 +561,7 @@ public class FSTCompiler<T>
     /// much, so that the arcs can be directly addressed by label.
     /// </summary>
     /// <remarks>@seeFSTCompiler#getDirectAddressingMaxOversizingFactor()</remarks>
-    private bool ShouldExpandNodeWithDirectAddressing(FSTCompiler.UnCompiledNode<T> nodeIn, int numBytesPerArc, int maxBytesPerArcWithoutLabel, int labelRange)
+    private bool ShouldExpandNodeWithDirectAddressing(FSTCompiler<T>.UnCompiledNode<T> nodeIn, int numBytesPerArc, int maxBytesPerArcWithoutLabel, int labelRange)
     {
         // Anticipate precisely the size of the encodings.
         int sizeForBinarySearch = numBytesPerArc * nodeIn.numArcs;
@@ -587,7 +587,7 @@ public class FSTCompiler<T>
         return false;
     }
 
-    private void WriteNodeForBinarySearch(FSTCompiler.UnCompiledNode<T> nodeIn, int maxBytesPerArc)
+    private void WriteNodeForBinarySearch(FSTCompiler<T>.UnCompiledNode<T> nodeIn, int maxBytesPerArc)
     {
         // Build the header in a buffer.
         // It is a false/special arc which is in fact a node header with node flags followed by node
@@ -655,7 +655,7 @@ public class FSTCompiler<T>
         Array.Copy(bytes, offset, scratchBytes.GetBytes(), destPos, length);
     }
 
-    private void WriteNodeForDirectAddressingOrContinuous(FSTCompiler.UnCompiledNode<T> nodeIn, int maxBytesPerArcWithoutLabel, int labelRange, bool continuous)
+    private void WriteNodeForDirectAddressingOrContinuous(FSTCompiler<T>.UnCompiledNode<T> nodeIn, int maxBytesPerArcWithoutLabel, int labelRange, bool continuous)
     {
         // Expand the arcs backwards in a buffer because we remove the labels.
         // So the obtained arcs might occupy less space. This is the reason why this
@@ -716,7 +716,7 @@ public class FSTCompiler<T>
             Debug.Fail("scratchBytes.GetPosition()==headerLen+numPresenceBytes+totalArcBytes");
     }
 
-    private void WritePresenceBits(FSTCompiler.UnCompiledNode<T> nodeIn)
+    private void WritePresenceBits(FSTCompiler<T>.UnCompiledNode<T> nodeIn)
     {
         // The first arc is always present.
         byte presenceBits = 1;

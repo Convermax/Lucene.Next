@@ -42,5 +42,5 @@ public interface Accountable
     /// <summary>
     /// An accountable that always returns 0
     /// </summary>
-    internal Accountable NULL_ACCOUNTABLE = (() => 0);
+    internal static Accountable NULL_ACCOUNTABLE = (() => 0);
 }

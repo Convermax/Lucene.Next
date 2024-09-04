@@ -44,14 +44,14 @@ public class OrdinalMap : Accountable
 
         private sealed class AnonymousInPlaceMergeSorter : InPlaceMergeSorter
         {
-            protected void Swap(int i, int j)
+            protected override void Swap(int i, int j)
             {
                 int tmp = this.pclass.newToOld[i];
                 this.pclass.newToOld[i] = this.pclass.newToOld[j];
                 this.pclass.newToOld[j] = tmp;
             }
 
-            protected int Compare(int i, int j)
+            protected override int Compare(int i, int j)
             {
                 // j first since we actually want higher weights first
                 return Long.Compare(weights[this.pclass.newToOld[j]], weights[this.pclass.newToOld[i]]);

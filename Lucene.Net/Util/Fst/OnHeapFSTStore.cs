@@ -1,4 +1,4 @@
-using Lucene.Util.Fst.FSTCompiler;
+using static Lucene.Util.Fst.FSTCompiler<object>;
 using Lucene.Store;
 using Lucene.Util;
 using J2N;

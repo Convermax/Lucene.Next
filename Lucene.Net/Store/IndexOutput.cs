@@ -59,7 +59,7 @@ public abstract class IndexOutput : Lucene.Store.DataOutput, IDisposable
     /// <summary>
     /// Closes this stream to further operations.
     /// </summary>
-    public abstract virtual void Dispose();
+    public abstract void Dispose();
     /// <summary>
     /// Returns the current position in this file, where the next write will occur.
     /// </summary>

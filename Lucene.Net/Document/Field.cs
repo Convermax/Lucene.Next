@@ -228,7 +228,7 @@ public class Field : IndexableField
     /// <exception cref = "IllegalArgumentException">if either the name, value or type is null, or if the field's
     ///     type is neither indexed() nor stored(), or if indexed() is false but storeTermVectors() is
     ///     true.</exception>
-    public Field(string name, CharSequence value, IndexableFieldType type)
+    public Field(string name, ICharSequence value, IndexableFieldType type)
     {
         if (name == null)
         {
@@ -261,7 +261,7 @@ public class Field : IndexableField
     /// </summary>
     public virtual string StringValue()
     {
-        if (fieldsData is CharSequence || fieldsData is Number)
+        if (fieldsData is ICharSequence || fieldsData is Number)
         {
             return fieldsData.ToString();
         }
@@ -271,9 +271,9 @@ public class Field : IndexableField
         }
     }
 
-    public virtual CharSequence GetCharSequenceValue()
+    public virtual ICharSequence GetCharSequenceValue()
     {
-        return fieldsData is CharSequence ? (CharSequence)(fieldsData) : StringValue();
+        return fieldsData is ICharSequence ? (ICharSequence)(fieldsData) : StringValue();
     }
 
     /// <summary>

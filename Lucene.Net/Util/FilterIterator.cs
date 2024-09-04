@@ -18,6 +18,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Collections;
 
 namespace Lucene.Util;
 public abstract class FilterIterator<T, InnerT> : IEnumerator<T>
@@ -25,6 +26,11 @@ public abstract class FilterIterator<T, InnerT> : IEnumerator<T>
     private readonly IEnumerator<InnerT> iterator;
     private T next = null;
     private bool nextIsSet = false;
+
+    public T Current => throw new NotImplementedException();
+
+    object IEnumerator.Current => throw new NotImplementedException();
+
     /// <summary>
     /// returns true, if this element should be returned by {@link #next()}.
     /// </summary>
@@ -80,11 +86,18 @@ public abstract class FilterIterator<T, InnerT> : IEnumerator<T>
         return false;
     }
 
-    public abstract T System.Collections.Generic.IEnumerator<T>.Current { get; }
+    public bool MoveNext()
+    {
+        throw new NotImplementedException();
+    }
 
-    public abstract bool MoveNext();
-    public abstract void Reset();
-    public abstract object System.Collections.IEnumerator.Current { get; }
+    public void Reset()
+    {
+        throw new NotImplementedException();
+    }
 
-    public abstract void Dispose();
+    public void Dispose()
+    {
+        throw new NotImplementedException();
+    }
 }

@@ -159,7 +159,7 @@ internal abstract class DocValuesUpdate
         {
         }
 
-        internal NumericDocValuesUpdate(Term term, string field, long value) : this(term, field, value != null ? value : -1, BufferedUpdates.MAX_INT, value != null)
+        internal NumericDocValuesUpdate(Term term, string field, long? value) : this(term, field, value != null ? value.Value : -1, BufferedUpdates.MAX_INT, value != null)
         {
         }
 

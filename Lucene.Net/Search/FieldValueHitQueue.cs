@@ -203,3 +203,14 @@ public class FieldValueHitQueue<T> : PriorityQueue<T>
         return fields;
     }
 }
+
+public class FieldValueHitQueue
+{
+    public abstract class Entry: FieldValueHitQueue<object>.Entry
+    {
+        public Entry(int slot, int doc) : base(slot, doc)
+        {
+        }
+
+    }
+}

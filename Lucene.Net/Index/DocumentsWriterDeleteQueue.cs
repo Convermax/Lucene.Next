@@ -45,7 +45,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
     /// </summary>
     private readonly AtomicInt64 nextSeqNo;
     private readonly InfoStream infoStream;
-    private volatile long maxSeqNo = long.MaxValue;
+    private /*volatile*/ long maxSeqNo = long.MaxValue;
     private readonly long startSeqNo;
     private readonly LongSupplier previousMaxSeqId;
     private bool advanced;
@@ -339,7 +339,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
                 long seqNo = nextSeqNo.Get();
                 if (!(seqNo <= maxSeqNo))
                     Debug.Fail("maxSeqNo must be greater or equal to " + seqNo + " but was " + maxSeqNo);
-                nextSeqNo.Set(maxSeqNo + 1);
+                nextSeqNo.Set(Volatile.Read(ref maxSeqNo) + 1);
             }
             finally
             {
@@ -690,7 +690,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
 
             advanced = true;
             long seqNo = GetLastSequenceNumber() + maxNumPendingOps + 1;
-            maxSeqNo = seqNo;
+            Volatile.Write(ref maxSeqNo, seqNo);
             return new DocumentsWriterDeleteQueue(infoStream, generation + 1, seqNo + 1, GetPrevMaxSeqIdSupplier(nextSeqNo));
         }
     }
@@ -701,7 +701,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
     /// </summary>
     internal long GetMaxSeqNo()
     {
-        return maxSeqNo;
+        return Volatile.Read(ref maxSeqNo);
     }
 
     /// <summary>

@@ -114,8 +114,8 @@ internal sealed class MultiTermQueryConstantScoreBlendedWrapper<Q> : AbstractMul
         private readonly float boost;
         private readonly Lucene.Search.ScoreMode scoreMode;
         private readonly Lucene.Search.IndexSearcher searcher;
-        private readonly MultiTermQueryConstantScoreBlendedWrapper pclass;
-        public AnonymousRewritingWeight(Lucene.Search.MultiTermQuery query, float boost, Lucene.Search.ScoreMode scoreMode, Lucene.Search.IndexSearcher searcher, MultiTermQueryConstantScoreBlendedWrapper pclass) : base(query, boost, scoreMode, searcher)
+        private readonly MultiTermQueryConstantScoreBlendedWrapper<Q> pclass;
+        public AnonymousRewritingWeight(Lucene.Search.MultiTermQuery query, float boost, Lucene.Search.ScoreMode scoreMode, Lucene.Search.IndexSearcher searcher, MultiTermQueryConstantScoreBlendedWrapper<Q> pclass) : base(query, boost, scoreMode, searcher)
         {
             this.query = query;
             this.boost = boost;

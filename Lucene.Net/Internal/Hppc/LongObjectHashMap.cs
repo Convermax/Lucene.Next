@@ -22,9 +22,9 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Internal.Hppc;
-public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap.LongObjectCursor<VType>>, Accountable, ICloneable
+public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap<VType>.LongObjectCursor<VType>>, Accountable, ICloneable
 {
-    private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(LongObjectHashMap));
+    private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(LongObjectHashMap<VType>));
     /// <summary>
     /// The array holding keys.
     /// </summary>
@@ -671,7 +671,7 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap.LongObject
             throw new NotImplementedException();
         }
 
-        private readonly LongObjectHashMap pclass;
+        private readonly LongObjectHashMap<VType> pclass;
     }
 
     /// <summary>
@@ -760,7 +760,7 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap.LongObject
             throw new NotImplementedException();
         }
 
-        private readonly LongObjectHashMap pclass;
+        private readonly LongObjectHashMap<VType> pclass;
     }
 
     public virtual LongObjectHashMap<VType> Clone()
@@ -1004,7 +1004,7 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap.LongObject
         return Clone();
     }
 
-    System.Collections.Generic.IEnumerator<Lucene.Internal.Hppc.LongObjectHashMap.LongObjectCursor<VType>> System.Collections.Generic.IEnumerable<Lucene.Internal.Hppc.LongObjectHashMap.LongObjectCursor<VType>>.GetEnumerator()
+    System.Collections.Generic.IEnumerator<Lucene.Internal.Hppc.LongObjectHashMap<VType>.LongObjectCursor<VType>> System.Collections.Generic.IEnumerable<Lucene.Internal.Hppc.LongObjectHashMap<VType>.LongObjectCursor<VType>>.GetEnumerator()
     {
         return GetEnumerator();
     }

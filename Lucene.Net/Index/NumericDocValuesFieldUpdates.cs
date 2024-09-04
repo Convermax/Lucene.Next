@@ -76,7 +76,7 @@ internal sealed class NumericDocValuesFieldUpdates : DocValuesFieldUpdates
         throw new NotSupportedException();
     }
 
-    internal void Add(int docId, DocValuesFieldUpdates.Iterator iterator)
+    internal override void Add(int docId, DocValuesFieldUpdates.Iterator iterator)
     {
         Add(docId, iterator.LongValue());
     }

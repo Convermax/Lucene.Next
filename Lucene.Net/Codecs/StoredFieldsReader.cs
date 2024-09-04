@@ -30,7 +30,7 @@ public abstract class StoredFieldsReader : StoredFields, ICloneable, IDisposable
     {
     }
 
-    public abstract virtual StoredFieldsReader Clone();
+    public abstract StoredFieldsReader Clone();
     /// <summary>
     /// Checks consistency of this reader.
     /// 

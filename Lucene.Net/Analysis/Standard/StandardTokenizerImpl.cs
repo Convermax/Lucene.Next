@@ -255,7 +255,7 @@ public sealed class StandardTokenizerImpl
     /// <summary>
     /// Input device.
     /// </summary>
-    private java.io.Reader zzReader;
+    private TextReader zzReader;
     /// <summary>
     /// Current state of the DFA.
     /// </summary>
@@ -387,7 +387,7 @@ public sealed class StandardTokenizerImpl
     /// Creates a new scanner
     /// </summary>
     /// <param name = "in">the java.io.Reader to read input from.</param>
-    public StandardTokenizerImpl(java.io.Reader @in)
+    public StandardTokenizerImpl(TextReader @in)
     {
         this.zzReader = @in;
     }
@@ -517,7 +517,7 @@ public sealed class StandardTokenizerImpl
     /// <p>Internal scan buffer is resized down to its initial length, if it has grown.
     /// </summary>
     /// <param name = "reader">The new input stream.</param>
-    public void Yyreset(java.io.Reader reader)
+    public void Yyreset(TextReader reader)
     {
         zzReader = reader;
         zzEOFDone = false;

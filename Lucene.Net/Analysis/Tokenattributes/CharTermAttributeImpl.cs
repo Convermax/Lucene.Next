@@ -105,20 +105,20 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
         return termBuffer[index];
     }
 
-    public virtual CharSequence SubSequence(int start, int end)
+    public virtual ICharSequence SubSequence(int start, int end)
     {
         Objects.CheckFromToIndex(start, end, termLength);
         return new string (termBuffer, start, end - start);
     }
 
-    public virtual CharTermAttribute Append(CharSequence csq)
+    public virtual CharTermAttribute Append(ICharSequence csq)
     {
         if (csq == null)
             return AppendNull();
         return Append(csq, 0, csq.length());
     }
 
-    public virtual CharTermAttribute Append(CharSequence csq, int start, int end)
+    public virtual CharTermAttribute Append(ICharSequence csq, int start, int end)
     {
         if (csq == null)
             csq = "null";

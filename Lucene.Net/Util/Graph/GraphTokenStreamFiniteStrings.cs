@@ -25,6 +25,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Collections;
 
 namespace Lucene.Util.Graph;
 public sealed class GraphTokenStreamFiniteStrings
@@ -140,7 +141,7 @@ public sealed class GraphTokenStreamFiniteStrings
         return new AnonymousIEnumerator(it);
     }
 
-    private sealed class AnonymousIEnumerator : IEnumerator
+    private sealed class AnonymousIEnumerator : IEnumerator<TokenStream>
     {
         internal IntsRef current;
         internal bool finished = false;
@@ -170,7 +171,27 @@ public sealed class GraphTokenStreamFiniteStrings
             return next;
         }
 
+        public bool MoveNext()
+        {
+            throw new NotImplementedException();
+        }
+
+        public void Reset()
+        {
+            throw new NotImplementedException();
+        }
+
+        public void Dispose()
+        {
+            throw new NotImplementedException();
+        }
+
         private readonly FiniteStringsIterator it;
+
+        public TokenStream Current => throw new NotImplementedException();
+
+        object IEnumerator.Current => throw new NotImplementedException();
+
         public AnonymousIEnumerator(FiniteStringsIterator it)
         {
             this.it = it;

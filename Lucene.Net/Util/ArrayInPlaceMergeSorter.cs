@@ -33,12 +33,12 @@ internal sealed class ArrayInPlaceMergeSorter<T> : InPlaceMergeSorter
         this.comparator = comparator;
     }
 
-    protected int Compare(int i, int j)
+    protected override int Compare(int i, int j)
     {
         return comparator.Compare(arr[i], arr[j]);
     }
 
-    protected void Swap(int i, int j)
+    protected override void Swap(int i, int j)
     {
         ArrayUtil.Swap(arr, i, j);
     }

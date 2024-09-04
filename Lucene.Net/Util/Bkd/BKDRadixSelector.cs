@@ -481,7 +481,7 @@ public sealed class BKDRadixSelector
 
     private sealed class AnonymousIntroSorter : IntroSorter
     {
-        protected void Swap(int i, int j)
+        protected override void Swap(int i, int j)
         {
             points.Swap(i, j);
         }
@@ -544,7 +544,7 @@ public sealed class BKDRadixSelector
             return points.ByteAt(i, k < dimCmpBytes ? dimOffset + k : dataOffset + k);
         }
 
-        protected void Swap(int i, int j)
+        protected override void Swap(int i, int j)
         {
             points.Swap(i, j);
         }

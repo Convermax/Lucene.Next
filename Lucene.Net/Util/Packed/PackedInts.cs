@@ -558,7 +558,7 @@ public class PackedInts
             this.valueCount = valueCount;
         }
 
-        public abstract virtual long Get(int index);
+        public abstract long Get(int index);
         public virtual int Size()
         {
             return valueCount;

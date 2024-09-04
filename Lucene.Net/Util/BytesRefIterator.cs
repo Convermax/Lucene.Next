@@ -35,5 +35,5 @@ public interface BytesRefIterator
     /// <summary>
     /// Singleton BytesRefIterator that iterates over 0 BytesRefs.
     /// </summary>
-    internal BytesRefIterator EMPTY = (() => null);
+    internal static BytesRefIterator EMPTY = (() => null);
 }

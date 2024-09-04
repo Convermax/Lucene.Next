@@ -78,7 +78,7 @@ public sealed class RamUsageEstimator
     /// Sizes of primitive classes.
     /// </summary>
     public static readonly Dictionary<Type, int> primitiveSizes;
-    static RamUsageEstimator()
+    static void RamUsageEstimatorBase()
     {
         Dictionary<Type, int> primitiveSizesMap = new IdentityHashMap();
         primitiveSizesMap.Put(typeof(bool), 1);
@@ -100,6 +100,7 @@ public sealed class RamUsageEstimator
     /* Initialize constants and try to collect information about the JVM internals. */
     static RamUsageEstimator()
     {
+        RamUsageEstimatorBase();
         if (Constants.JRE_IS_64BIT)
         {
             JVM_IS_HOTSPOT_64BIT = HotspotVMOptions.IS_HOTSPOT_VM;

@@ -730,7 +730,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
         }
     }
 
-    private class CompressingStoredFieldsMergeSub : DocIDMerger.Sub
+    private class CompressingStoredFieldsMergeSub : DocIDMerger<CompressingStoredFieldsMergeSub>.Sub
     {
         private readonly int readerIndex;
         private readonly int maxDoc;

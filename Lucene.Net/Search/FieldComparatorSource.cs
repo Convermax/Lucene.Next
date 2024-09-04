@@ -20,12 +20,12 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Search;
-public abstract class FieldComparatorSource
+public interface FieldComparatorSource
 {
     /// <summary>
     /// Creates a comparator for the field in the given index.
     /// </summary>
     /// <param name = "fieldname">Name of the field to create comparator for.</param>
     /// <returns>FieldComparator.</returns>
-    public abstract FieldComparator<object> NewComparator(string fieldname, int numHits, Pruning pruning, bool reversed);
+    FieldComparator<object> NewComparator(string fieldname, int numHits, Pruning pruning, bool reversed);
 }

@@ -134,7 +134,7 @@ public abstract class FilterCodecReader : CodecReader
     /// </summary>
     internal static FilterCodecReader WrapLiveDocs(CodecReader reader, Bits liveDocs, int numDocs)
     {
-        return new AnonymousFilterCodecReader(reader, reader, liveDocs, numDocs);
+        return new AnonymousFilterCodecReader(reader, liveDocs, numDocs);
     }
 
     private sealed class AnonymousFilterCodecReader : FilterCodecReader
@@ -161,12 +161,10 @@ public abstract class FilterCodecReader : CodecReader
         }
 
         private readonly Lucene.Index.CodecReader reader;
-        private readonly CodecReader reader;
         private readonly Bits liveDocs;
         private readonly int numDocs;
-        public AnonymousFilterCodecReader(Lucene.Index.CodecReader reader, CodecReader reader, Bits liveDocs, int numDocs) : base(reader)
+        public AnonymousFilterCodecReader(Lucene.Index.CodecReader reader, Bits liveDocs, int numDocs) : base(reader)
         {
-            this.reader = reader;
             this.reader = reader;
             this.liveDocs = liveDocs;
             this.numDocs = numDocs;

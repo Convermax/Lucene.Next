@@ -77,7 +77,7 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
         {
             lock (this.pclass.waitingRoom)
             {
-                this.pclass.searchingGen = refreshStartGen;
+                Volatile.Write(ref this.pclass.searchingGen, refreshStartGen);
                 this.pclass.waitingRoom.NotifyAll();
             }
         }
@@ -103,7 +103,7 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
         }
 
         // Max it out so any waiting search threads will return:
-        searchingGen = long.MaxValue;
+        Volatile.Write(ref searchingGen, long.MaxValue);
         // Wake up waiters.
         lock (waitingRoom)
         {
@@ -142,7 +142,7 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
     {
         lock (waitingRoom)
         {
-            if (targetGen > searchingGen)
+            if (targetGen > Volatile.Read(ref searchingGen))
             {
                 waitingGen.UpdateAndGet(((v) => Math.Max(v, targetGen)));
                 // Notify the reopen thread that the waitingGen has
@@ -150,7 +150,7 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
                 // not sleep for much or any longer before reopening:
                 reloadRequests.Release();
                 long startNS = DummySystem.NanoTime();
-                while (targetGen > searchingGen)
+                while (targetGen > Volatile.Read(ref searchingGen))
                 {
                     if (maxMS < 0)
                     {
@@ -182,7 +182,7 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
         {
             // TODO: try to guesstimate how long reopen might take based on past data?
             // True if we have someone waiting for reopened searcher:
-            bool hasWaiting = waitingGen.Get() > searchingGen;
+            bool hasWaiting = waitingGen.Get() > Volatile.Read(ref searchingGen);
             long nextReopenStartNS = lastReopenStartNS + (hasWaiting ? targetMinStaleNS : targetMaxStaleNS);
             long sleepNS = nextReopenStartNS - DummySystem.NanoTime();
             if (sleepNS > 0)
@@ -217,6 +217,6 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
     /// </summary>
     public virtual long GetSearchingGen()
     {
-        return searchingGen;
+        return Volatile.Read(ref searchingGen);
     }
 }

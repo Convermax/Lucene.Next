@@ -80,7 +80,7 @@ public class CharsRefBuilder : IAppendable
         @ref.length = 0;
     }
 
-    public virtual CharsRefBuilder Append(CharSequence csq)
+    public virtual IAppendable Append(ICharSequence csq)
     {
         if (csq == null)
         {
@@ -90,7 +90,7 @@ public class CharsRefBuilder : IAppendable
         return Append(csq, 0, csq.length());
     }
 
-    public virtual CharsRefBuilder Append(CharSequence csq, int start, int end)
+    public virtual IAppendable Append(ICharSequence csq, int start, int end)
     {
         if (csq == null)
         {
@@ -159,12 +159,13 @@ public class CharsRefBuilder : IAppendable
     /// <summary>
     /// Appends the given array to this CharsRef
     /// </summary>
-    public virtual void Append(char[] otherChars, int otherOffset, int otherLength)
+    public virtual J2N.Text.IAppendable Append(char[] otherChars, int otherOffset, int otherLength)
     {
         int newLen = @ref.length + otherLength;
         Grow(newLen);
         Array.Copy(otherChars, otherOffset, @ref.chars, @ref.length, otherLength);
         @ref.length = newLen;
+        return this;
     }
 
     /// <summary>

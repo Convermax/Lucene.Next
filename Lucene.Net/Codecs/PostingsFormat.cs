@@ -23,7 +23,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Codecs;
-public abstract class PostingsFormat : NamedSPILoader.NamedSPI
+public abstract class PostingsFormat : NamedSPILoader<PostingsFormat>.NamedSPI
 {
     /// <summary>
     /// This static holder class prevents classloading deadlock by delaying init of postings formats
@@ -31,7 +31,7 @@ public abstract class PostingsFormat : NamedSPILoader.NamedSPI
     /// </summary>
     private sealed class Holder
     {
-        private static readonly NamedSPILoader<PostingsFormat> LOADER = new NamedSPILoader(typeof(PostingsFormat));
+        private static readonly NamedSPILoader<PostingsFormat> LOADER = new NamedSPILoader<PostingsFormat>(typeof(PostingsFormat));
         private Holder()
         {
         }

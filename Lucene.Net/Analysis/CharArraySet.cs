@@ -78,7 +78,7 @@ public class CharArraySet : AbstractSet<object>
     /// <summary>
     /// true if the <code>CharSequence</code> is in the set
     /// </summary>
-    public virtual bool Contains(CharSequence cs)
+    public virtual bool Contains(ICharSequence cs)
     {
         return map.ContainsKey(cs);
     }
@@ -96,7 +96,7 @@ public class CharArraySet : AbstractSet<object>
     /// <summary>
     /// Add this CharSequence into the set
     /// </summary>
-    public virtual bool Add(CharSequence text)
+    public virtual bool Add(ICharSequence text)
     {
         return map.Put(text, PLACEHOLDER) == null;
     }

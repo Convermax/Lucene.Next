@@ -121,9 +121,9 @@ public abstract class BaseCompositeReader<R> : CompositeReader
             return subVectors[i][docID - this.pclass.starts[i]];
         }
 
-        private readonly BaseCompositeReader pclass;
+        private readonly BaseCompositeReader<R> pclass;
         private readonly TermVectors[] subVectors;
-        public AnonymousTermVectors(BaseCompositeReader pclass, TermVectors[] subVectors)
+        public AnonymousTermVectors(BaseCompositeReader<R> pclass, TermVectors[] subVectors)
         {
             this.pclass = pclass;
             this.subVectors = subVectors;
@@ -198,9 +198,9 @@ public abstract class BaseCompositeReader<R> : CompositeReader
             subFields[i].Document(docID - this.pclass.starts[i], visitor);
         }
 
-        private readonly BaseCompositeReader pclass;
+        private readonly BaseCompositeReader<R> pclass;
         private readonly StoredFields[] subFields;
-        public AnonymousStoredFields(BaseCompositeReader pclass, StoredFields[] subFields)
+        public AnonymousStoredFields(BaseCompositeReader<R> pclass, StoredFields[] subFields)
         {
             this.pclass = pclass;
             this.subFields = subFields;
@@ -323,7 +323,7 @@ public abstract class BaseCompositeReader<R> : CompositeReader
         return this.starts[readerIndex];
     }
 
-    protected override IList<R> GetSequentialSubReaders()
+    protected override IList<IndexReader> GetSequentialSubReaders()
     {
         return subReadersList;
     }

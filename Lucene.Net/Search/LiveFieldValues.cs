@@ -20,10 +20,10 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Search;
-public abstract class LiveFieldValues<S, T> : ReferenceManager.RefreshListener, IDisposable
+public abstract class LiveFieldValues<S, T> : ReferenceManager<S>.RefreshListener, IDisposable
 {
-    private volatile Dictionary<string, T> current = new ConcurrentDictionary();
-    private volatile Dictionary<string, T> old = new ConcurrentDictionary();
+    private volatile IDictionary<string, T> current = new ConcurrentDictionary<string, T>();
+    private volatile IDictionary<string, T> old = new ConcurrentDictionary<string, T>();
     private readonly ReferenceManager<S> mgr;
     private readonly T missingValue;
     /// <summary>

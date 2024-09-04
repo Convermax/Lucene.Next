@@ -277,7 +277,6 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
         }
 
         private readonly DisjunctionMaxQuery pclass;
-        private readonly DisjunctionMaxQuery pclass;
     }
 
     // end of DisjunctionMaxWeight inner class

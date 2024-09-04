@@ -175,7 +175,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     }
 
     // pkg-private for testing
-    internal class MinSegmentSizePredicate : Predicate<LeafReaderContext>
+    internal class MinSegmentSizePredicate
     {
         private readonly int minSize;
         internal MinSegmentSizePredicate(int minSize)

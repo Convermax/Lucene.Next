@@ -25,7 +25,7 @@ public interface IndexWriterEventListener
     /// <summary>
     /// A no-op listener that helps to save null checks
     /// </summary>
-    internal IndexWriterEventListener NO_OP_LISTENER = new AnonymousIndexWriterEventListener();
+    internal static IndexWriterEventListener NO_OP_LISTENER = new AnonymousIndexWriterEventListener();
     /// <summary>
     /// Invoked at the start of merge on commit
     /// </summary>

@@ -20,7 +20,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Util;
-public abstract class InPlaceMergeSorter : Lucene.Index.Sorter
+public abstract class InPlaceMergeSorter : Lucene.Util.Sorter
 {
     /// <summary>
     /// Create a new {@link InPlaceMergeSorter}
@@ -29,7 +29,7 @@ public abstract class InPlaceMergeSorter : Lucene.Index.Sorter
     {
     }
 
-    public virtual void Sort(int from, int to)
+    public override void Sort(int from, int to)
     {
         CheckRange(from, to);
         MergeSort(from, to);

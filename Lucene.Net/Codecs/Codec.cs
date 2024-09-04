@@ -22,7 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Codecs;
-public abstract class Codec : NamedSPILoader.NamedSPI
+public abstract class Codec : NamedSPILoader<Codec>.NamedSPI
 {
     /// <summary>
     /// This static holder class prevents classloading deadlock by delaying init of default codecs and
@@ -30,7 +30,7 @@ public abstract class Codec : NamedSPILoader.NamedSPI
     /// </summary>
     private sealed class Holder
     {
-        private static readonly NamedSPILoader<Codec> LOADER = new NamedSPILoader(typeof(Codec));
+        private static readonly NamedSPILoader<Codec> LOADER = new NamedSPILoader<Codec>(typeof(Codec));
         private Holder()
         {
         }
@@ -59,7 +59,7 @@ public abstract class Codec : NamedSPILoader.NamedSPI
     /// <param name = "name">must be all ascii alphanumeric, and less than 128 characters in length.</param>
     protected Codec(string name)
     {
-        NamedSPILoader.CheckServiceName(name);
+        NamedSPILoader<Codec>.CheckServiceName(name);
         this.name = name;
     }
 

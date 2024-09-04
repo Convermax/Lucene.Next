@@ -21,7 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Analysis.Tokenattributes;
-public interface CharTermAttribute : Lucene.Util.Attribute, CharSequence, IAppendable
+public interface CharTermAttribute : Lucene.Util.Attribute, ICharSequence, IAppendable
 {
     /// <summary>
     /// Copies the contents of buffer, starting at offset for length characters, into the termBuffer
@@ -59,9 +59,9 @@ public interface CharTermAttribute : Lucene.Util.Attribute, CharSequence, IAppen
     /// </summary>
     CharTermAttribute SetEmpty();
     // the following methods are redefined to get rid of IOException declaration:
-    CharTermAttribute Append(CharSequence csq);
-    CharTermAttribute Append(CharSequence csq, int start, int end);
-    CharTermAttribute Append(char c);
+    new CharTermAttribute Append(ICharSequence csq);
+    new CharTermAttribute Append(ICharSequence csq, int start, int end);
+    new CharTermAttribute Append(char c);
     /// <summary>
     /// Appends the specified {@code String} to this character sequence.
     /// 
@@ -69,7 +69,7 @@ public interface CharTermAttribute : Lucene.Util.Attribute, CharSequence, IAppen
     /// of this sequence by the length of the argument. If argument is {@code null}, then the four
     /// characters {@code "null"} are appended.
     /// </summary>
-    CharTermAttribute Append(string s);
+    new CharTermAttribute Append(string s);
     /// <summary>
     /// Appends the specified {@code StringBuilder} to this character sequence.
     /// 
@@ -77,7 +77,7 @@ public interface CharTermAttribute : Lucene.Util.Attribute, CharSequence, IAppen
     /// length of this sequence by the length of the argument. If argument is {@code null}, then the
     /// four characters {@code "null"} are appended.
     /// </summary>
-    CharTermAttribute Append(StringBuilder sb);
+    new CharTermAttribute Append(StringBuilder sb);
     /// <summary>
     /// Appends the contents of the other {@code CharTermAttribute} to this character sequence.
     /// 

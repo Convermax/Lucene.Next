@@ -29,7 +29,7 @@ internal class ByteVectorSimilarityValuesSource : VectorSimilarityValuesSource
         this.queryVector = vector;
     }
 
-    public override VectorScorer GetScorer(LeafReaderContext ctx)
+    protected override VectorScorer GetScorer(LeafReaderContext ctx)
     {
         ByteVectorValues vectorValues = ctx.Reader().GetByteVectorValues(fieldName);
         if (vectorValues == null)

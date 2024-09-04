@@ -20,7 +20,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Util;
-public abstract class StringSorter : Lucene.Index.Sorter
+public abstract class StringSorter : Lucene.Util.Sorter
 {
     private readonly IComparer<BytesRef> cmp;
     protected readonly BytesRefBuilder scratch1 = new BytesRefBuilder();
@@ -35,14 +35,14 @@ public abstract class StringSorter : Lucene.Index.Sorter
     }
 
     protected abstract void Get(BytesRefBuilder builder, BytesRef result, int i);
-    protected virtual int Compare(int i, int j)
+    protected override int Compare(int i, int j)
     {
         Get(scratch1, scratchBytes1, i);
         Get(scratch2, scratchBytes2, j);
         return cmp.Compare(scratchBytes1, scratchBytes2);
     }
 
-    public virtual void Sort(int from, int to)
+    public override void Sort(int from, int to)
     {
         if (cmp is BytesRefComparator bCmp)
         {
@@ -65,7 +65,7 @@ public abstract class StringSorter : Lucene.Index.Sorter
             this.cmp = cmp;
         }
 
-        protected virtual void Swap(int i, int j)
+        protected override void Swap(int i, int j)
         {
             this.Swap(i, j);
         }
@@ -96,7 +96,7 @@ public abstract class StringSorter : Lucene.Index.Sorter
 
     private sealed class AnonymousIntroSorter : IntroSorter
     {
-        protected void Swap(int i, int j)
+        protected override void Swap(int i, int j)
         {
             this.Swap(i, j);
         }

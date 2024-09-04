@@ -41,7 +41,11 @@ internal sealed class XYPointSortField : SortField
         return new XYPointDistanceComparator(GetField(), x, y, numHits);
     }
 
-    public override double GetMissingValue()
+    public override object GetMissingValue()
+    {
+        return GetMissingValue();
+    }
+    public override double GetMissingValueD()
     {
         return (double)(base.GetMissingValue());
     }
@@ -85,7 +89,7 @@ internal sealed class XYPointSortField : SortField
         builder.Append(y);
         if (double.PositiveInfinity != GetMissingValue())
         {
-            builder.Append(" missingValue=").Append(GetMissingValue());
+            builder.Append(" missingValue=").Append(GetMissingValueD());
         }
 
         builder.Append('>');

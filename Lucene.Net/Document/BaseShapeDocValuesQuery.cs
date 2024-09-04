@@ -58,7 +58,7 @@ internal abstract class BaseShapeDocValuesQuery : SpatialQuery
             return null;
         }
 
-        TwoPhaseIterator iterator = new AnonymousTwoPhaseIterator(values, this, values);
+        TwoPhaseIterator iterator = new AnonymousTwoPhaseIterator(this, values);
         return new AnonymousScorerSupplier(boost, scoreMode, iterator, reader);
     }
 
@@ -66,7 +66,7 @@ internal abstract class BaseShapeDocValuesQuery : SpatialQuery
     {
         public override bool Matches()
         {
-            return this.pclass.Match(GetShapeDocValues(values.BinaryValue()));
+            return this.pclass.Match(this.pclass.GetShapeDocValues(values.BinaryValue()));
         }
 
         public override float MatchCost()
@@ -74,12 +74,10 @@ internal abstract class BaseShapeDocValuesQuery : SpatialQuery
             return this.MatchCost();
         }
 
-        private readonly Lucene.Search.DocIdSetIterator values;
         private readonly BaseShapeDocValuesQuery pclass;
         private readonly BinaryDocValues values;
-        public AnonymousTwoPhaseIterator(Lucene.Search.DocIdSetIterator values, BaseShapeDocValuesQuery pclass, BinaryDocValues values) : base(values)
+        public AnonymousTwoPhaseIterator(BaseShapeDocValuesQuery pclass, BinaryDocValues values) : base(values)
         {
-            this.values = values;
             this.pclass = pclass;
             this.values = values;
         }

@@ -61,7 +61,7 @@ public class TokenStreamToAutomaton
         this.unicodeArcs = unicodeArcs;
     }
 
-    private class Position : RollingBuffer.Resettable
+    private class Position : RollingBuffer<Position>.Resettable
     {
         // Any tokens that ended at our position arrive to this state:
         internal int arriving = -1;

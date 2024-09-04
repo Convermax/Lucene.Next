@@ -56,7 +56,7 @@ public class NumericDocValuesField : Lucene.Document.Field
     /// <param name = "name">field name</param>
     /// <param name = "value">64-bit long value</param>
     /// <exception cref = "IllegalArgumentException">if the field name is null</exception>
-    public NumericDocValuesField(string name, long value) : this(name, Long.ValueOf(value))
+    public NumericDocValuesField(string name, long value) : this(name, (long?)value)
     {
     }
 
@@ -67,11 +67,11 @@ public class NumericDocValuesField : Lucene.Document.Field
     /// <param name = "value">64-bit long value or <code>null</code> if the existing fields value should be
     ///     removed on update</param>
     /// <exception cref = "IllegalArgumentException">if the field name is null</exception>
-    public NumericDocValuesField(string name, long value) : this(name, value, TYPE)
+    public NumericDocValuesField(string name, long? value) : this(name, value, TYPE)
     {
     }
 
-    private NumericDocValuesField(string name, long value, FieldType fieldType) : base(name, fieldType)
+    private NumericDocValuesField(string name, long? value, FieldType fieldType) : base(name, fieldType)
     {
         fieldsData = value;
     }

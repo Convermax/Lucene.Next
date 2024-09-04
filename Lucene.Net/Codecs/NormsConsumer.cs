@@ -65,7 +65,7 @@ public abstract class NormsConsumer : IDisposable
     /// <summary>
     /// Tracks state of one numeric sub-reader that we are merging
     /// </summary>
-    private class NumericDocValuesSub : DocIDMerger.Sub
+    private class NumericDocValuesSub : DocIDMerger<NumericDocValuesSub>.Sub
     {
         private readonly NumericDocValues values;
         public NumericDocValuesSub(MergeState.DocMap docMap, NumericDocValues values) : base(docMap)

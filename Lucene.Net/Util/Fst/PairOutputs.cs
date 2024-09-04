@@ -22,7 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Util.Fst;
-public class PairOutputs<A, B> : Outputs<PairOutputs.Pair<A, B>>
+public class PairOutputs<A, B> : Outputs<PairOutputs<A, B>.Pair<A, B>>
 {
     private readonly Pair<A, B> NO_OUTPUT;
     private readonly Outputs<A> outputs1;
@@ -72,7 +72,7 @@ public class PairOutputs<A, B> : Outputs<PairOutputs.Pair<A, B>>
     {
         this.outputs1 = outputs1;
         this.outputs2 = outputs2;
-        NO_OUTPUT = new Pair(outputs1.GetNoOutput(), outputs2.GetNoOutput());
+        NO_OUTPUT = new Pair<A, B>(outputs1.GetNoOutput(), outputs2.GetNoOutput());
     }
 
     /// <summary>
@@ -135,7 +135,7 @@ public class PairOutputs<A, B> : Outputs<PairOutputs.Pair<A, B>>
         }
     }
 
-    public virtual Pair<A, B> Common(Pair<A, B> pair1, Pair<A, B> pair2)
+    public override Pair<A, B> Common(Pair<A, B> pair1, Pair<A, B> pair2)
     {
         if (!(Valid(pair1)))
             Debug.Fail("Valid(pair1)");
@@ -144,7 +144,7 @@ public class PairOutputs<A, B> : Outputs<PairOutputs.Pair<A, B>>
         return NewPair(outputs1.Common(pair1.output1, pair2.output1), outputs2.Common(pair1.output2, pair2.output2));
     }
 
-    public virtual Pair<A, B> Subtract(Pair<A, B> output, Pair<A, B> inc)
+    public override Pair<A, B> Subtract(Pair<A, B> output, Pair<A, B> inc)
     {
         if (!(Valid(output)))
             Debug.Fail("Valid(output)");
@@ -153,7 +153,7 @@ public class PairOutputs<A, B> : Outputs<PairOutputs.Pair<A, B>>
         return NewPair(outputs1.Subtract(output.output1, inc.output1), outputs2.Subtract(output.output2, inc.output2));
     }
 
-    public virtual Pair<A, B> Add(Pair<A, B> prefix, Pair<A, B> output)
+    public override Pair<A, B> Add(Pair<A, B> prefix, Pair<A, B> output)
     {
         if (!(Valid(prefix)))
             Debug.Fail("Valid(prefix)");
@@ -162,7 +162,7 @@ public class PairOutputs<A, B> : Outputs<PairOutputs.Pair<A, B>>
         return NewPair(outputs1.Add(prefix.output1, output.output1), outputs2.Add(prefix.output2, output.output2));
     }
 
-    public virtual void Write(Pair<A, B> output, Lucene.Store.DataOutput writer)
+    public override void Write(Pair<A, B> output, Lucene.Store.DataOutput writer)
     {
         if (!(Valid(output)))
             Debug.Fail("Valid(output)");
@@ -176,7 +176,6 @@ public class PairOutputs<A, B> : Outputs<PairOutputs.Pair<A, B>>
         B output2 = outputs2.Read(@in);
         return NewPair(output1, output2);
     }
-
     public override void SkipOutput(Lucene.Store.DataInput @in)
     {
         outputs1.SkipOutput(@in);

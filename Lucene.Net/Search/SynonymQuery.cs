@@ -450,7 +450,6 @@ public sealed class SynonymQuery : Query
         }
 
         private readonly SynonymQuery pclass;
-        private readonly SynonymQuery pclass;
     }
 
     /// <summary>

@@ -198,7 +198,6 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
         }
 
         private readonly SlowCompositeCodecReaderWrapper pclass;
-        private readonly SlowCompositeCodecReaderWrapper pclass;
     }
 
     public override TermVectorsReader GetTermVectorsReader()

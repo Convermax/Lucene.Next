@@ -8,6 +8,11 @@ using System.Threading.Tasks;
 namespace System.Collections.Generic;
 public class Collections
 {
+    public static void Swap<T>(IList<T> list, int i, int j)
+    {
+        throw new NotImplementedException();
+    }
+
     internal static Collection<T> EmptyList<T>()
     {
         throw new NotImplementedException();

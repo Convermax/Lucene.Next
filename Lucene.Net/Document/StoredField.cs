@@ -146,7 +146,7 @@ public class StoredField : Lucene.Document.Field
     /// <param name = "value">CharSequence value</param>
     /// <param name = "type">custom {@link FieldType} for this field</param>
     /// <exception cref = "IllegalArgumentException">if the field name, value or type is null.</exception>
-    public StoredField(string name, CharSequence value, FieldType type) : base(name, value, type)
+    public StoredField(string name, ICharSequence value, FieldType type) : base(name, value, type)
     {
     }
 

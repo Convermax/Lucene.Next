@@ -53,12 +53,12 @@ public abstract class StableMSBRadixSorter : MSBRadixSorter
             this.Restore(i, j);
         }
 
-        protected void Swap(int i, int j)
+        protected override void Swap(int i, int j)
         {
             this.Swap(i, j);
         }
 
-        protected int Compare(int i, int j)
+        protected override int Compare(int i, int j)
         {
             for (int o = k; o < this.pclass.maxLength; ++o)
             {
@@ -111,9 +111,9 @@ public abstract class StableMSBRadixSorter : MSBRadixSorter
     /// <summary>
     /// A MergeSorter taking advantage of temporary storage.
     /// </summary>
-    protected abstract class MergeSorter : Lucene.Index.Sorter
+    internal abstract class MergeSorter : Lucene.Util.Sorter
     {
-        public virtual void Sort(int from, int to)
+        public override void Sort(int from, int to)
         {
             CheckRange(from, to);
             MergeSort(from, to);

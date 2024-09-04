@@ -322,4 +322,11 @@ public abstract class OffHeapFloatVectorValues : FloatVectorValues, HasIndexSlic
             return null;
         }
     }
+
+    public abstract Org.Apache.Lucene.Util.Hnsw.RandomAccessVectorValues.Floats Copy();
+    
+    Org.Apache.Lucene.Util.Hnsw.RandomAccessVectorValues RandomAccessVectorValues.Copy()
+    {
+        return Copy();
+    }
 }

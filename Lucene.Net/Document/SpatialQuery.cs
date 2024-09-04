@@ -226,7 +226,7 @@ internal abstract class SpatialQuery : Query
     {
         SpatialQuery query = this;
         SpatialVisitor spatialVisitor = GetSpatialVisitor();
-        return new AnonymousConstantScoreWeight(query, boost, this, spatialVisitor, scoreMode, boost);
+        return new AnonymousConstantScoreWeight(query, boost, this, spatialVisitor, scoreMode);
     }
 
     private sealed class AnonymousConstantScoreWeight : ConstantScoreWeight
@@ -234,7 +234,7 @@ internal abstract class SpatialQuery : Query
         public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
         {
             LeafReader reader = context.Reader();
-            return GetScorerSupplier(reader, spatialVisitor, scoreMode, boost, Score());
+            return this.pclass.GetScorerSupplier(reader, spatialVisitor, scoreMode, boost, Score());
         }
 
         public override bool IsCacheable(LeafReaderContext ctx)
@@ -247,15 +247,13 @@ internal abstract class SpatialQuery : Query
         private readonly SpatialQuery pclass;
         private readonly SpatialVisitor spatialVisitor;
         private readonly ScoreMode scoreMode;
-        private readonly float boost;
-        public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, SpatialQuery pclass, SpatialVisitor spatialVisitor, ScoreMode scoreMode, float boost) : base(query, boost)
+        public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, SpatialQuery pclass, SpatialVisitor spatialVisitor, ScoreMode scoreMode) : base(query, boost)
         {
             this.query = query;
             this.boost = boost;
             this.pclass = pclass;
             this.spatialVisitor = spatialVisitor;
             this.scoreMode = scoreMode;
-            this.boost = boost;
         }
     }
 

@@ -51,7 +51,7 @@ internal abstract class StableStringSorter : StringSorter
             this.Restore(i, j);
         }
 
-        protected void Swap(int i, int j)
+        protected override void Swap(int i, int j)
         {
             this.Swap(i, j);
         }

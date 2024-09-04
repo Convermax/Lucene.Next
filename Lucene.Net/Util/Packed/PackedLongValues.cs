@@ -136,9 +136,9 @@ public class PackedLongValues : Lucene.Util.LongValues, Accountable
     /// <summary>
     /// Return an iterator over the values of this array.
     /// </summary>
-    public virtual IEnumerator GetEnumerator()
+    public virtual Iterator GetEnumerator()
     {
-        return new IEnumerator();
+        return new Iterator();
     }
 
     /// <summary>

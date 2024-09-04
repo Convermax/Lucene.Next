@@ -86,7 +86,7 @@ public abstract class StoredFieldsWriter : IDisposable, Accountable
     /// but a Codec should check that this is the case to detect the JRE bug described in LUCENE-1282.
     /// </summary>
     public abstract void Finish(int numDocs);
-    private class StoredFieldsMergeSub : DocIDMerger.Sub
+    private class StoredFieldsMergeSub : DocIDMerger<StoredFieldsMergeSub>.Sub
     {
         private readonly StoredFieldsReader reader;
         private readonly int maxDoc;

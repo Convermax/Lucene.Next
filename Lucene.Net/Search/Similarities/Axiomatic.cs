@@ -98,7 +98,7 @@ public abstract class Axiomatic : SimilarityBase
     {
     }
 
-    public override double Score(BasicStats stats, double freq, double docLen)
+    protected override double Score(BasicStats stats, double freq, double docLen)
     {
         double score = Tf(stats, freq, docLen) * Ln(stats, freq, docLen) * Tfln(stats, freq, docLen) * Idf(stats, freq, docLen) - Gamma(stats, freq, docLen);
         score *= stats.boost;

@@ -18,6 +18,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Collections;
 
 namespace Lucene.Util;
 public sealed class MergedIterator<T> : IEnumerator<T>
@@ -27,6 +28,11 @@ public sealed class MergedIterator<T> : IEnumerator<T>
     private readonly SubIterator<T>[] top;
     private readonly bool removeDuplicates;
     private int numTop;
+
+    public T Current => throw new NotImplementedException();
+
+    object IEnumerator.Current => throw new NotImplementedException();
+
     public MergedIterator(params IEnumerator<T>[] iterators) : this(true, iterators)
     {
     }
@@ -130,6 +136,21 @@ public sealed class MergedIterator<T> : IEnumerator<T>
         }
 
         numTop = 0;
+    }
+
+    public bool MoveNext()
+    {
+        throw new NotImplementedException();
+    }
+
+    public void Reset()
+    {
+        throw new NotImplementedException();
+    }
+
+    public void Dispose()
+    {
+        throw new NotImplementedException();
     }
 
     private class SubIterator<I>

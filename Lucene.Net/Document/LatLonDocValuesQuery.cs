@@ -115,7 +115,7 @@ internal class LatLonDocValuesQuery : Query
     public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
     {
         GeoEncodingUtils.Component2DPredicate component2DPredicate = queryRelation == ShapeField.QueryRelation.CONTAINS ? null : GeoEncodingUtils.CreateComponentPredicate(component2D);
-        return new AnonymousConstantScoreWeight(this, boost, this, component2DPredicate, boost, scoreMode);
+        return new AnonymousConstantScoreWeight(this, boost, this, component2DPredicate, scoreMode);
     }
 
     private sealed class AnonymousConstantScoreWeight : ConstantScoreWeight
@@ -161,21 +161,19 @@ internal class LatLonDocValuesQuery : Query
         private readonly float boost;
         private readonly LatLonDocValuesQuery pclass;
         private readonly GeoEncodingUtils.Component2DPredicate component2DPredicate;
-        private readonly float boost;
         private readonly ScoreMode scoreMode;
-        public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, LatLonDocValuesQuery pclass, GeoEncodingUtils.Component2DPredicate component2DPredicate, float boost, ScoreMode scoreMode) : base(query, boost)
+        public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, LatLonDocValuesQuery pclass, GeoEncodingUtils.Component2DPredicate component2DPredicate, ScoreMode scoreMode) : base(query, boost)
         {
             this.boost = boost;
             this.pclass = pclass;
             this.component2DPredicate = component2DPredicate;
-            this.boost = boost;
             this.scoreMode = scoreMode;
         }
     }
 
     private TwoPhaseIterator Intersects(SortedNumericDocValues values, GeoEncodingUtils.Component2DPredicate component2DPredicate)
     {
-        return new AnonymousTwoPhaseIterator(values, values, component2DPredicate);
+        return new AnonymousTwoPhaseIterator(values, component2DPredicate);
     }
 
     private sealed class AnonymousTwoPhaseIterator : TwoPhaseIterator
@@ -202,12 +200,10 @@ internal class LatLonDocValuesQuery : Query
             return 1000F;
         }
 
-        private readonly Lucene.Search.DocIdSetIterator values;
         private readonly SortedNumericDocValues values;
         private readonly GeoEncodingUtils.Component2DPredicate component2DPredicate;
-        public AnonymousTwoPhaseIterator(Lucene.Search.DocIdSetIterator values, SortedNumericDocValues values, GeoEncodingUtils.Component2DPredicate component2DPredicate) : base(values)
+        public AnonymousTwoPhaseIterator(SortedNumericDocValues values, GeoEncodingUtils.Component2DPredicate component2DPredicate) : base(values)
         {
-            this.values = values;
             this.values = values;
             this.component2DPredicate = component2DPredicate;
         }
@@ -215,7 +211,7 @@ internal class LatLonDocValuesQuery : Query
 
     private TwoPhaseIterator Within(SortedNumericDocValues values, GeoEncodingUtils.Component2DPredicate component2DPredicate)
     {
-        return new AnonymousTwoPhaseIterator1(values, values, component2DPredicate);
+        return new AnonymousTwoPhaseIterator1(values, component2DPredicate);
     }
 
     private sealed class AnonymousTwoPhaseIterator1 : TwoPhaseIterator
@@ -242,12 +238,10 @@ internal class LatLonDocValuesQuery : Query
             return 1000F;
         }
 
-        private readonly Lucene.Search.DocIdSetIterator values;
         private readonly SortedNumericDocValues values;
         private readonly GeoEncodingUtils.Component2DPredicate component2DPredicate;
-        public AnonymousTwoPhaseIterator1(Lucene.Search.DocIdSetIterator values, SortedNumericDocValues values, GeoEncodingUtils.Component2DPredicate component2DPredicate) : base(values)
+        public AnonymousTwoPhaseIterator1(SortedNumericDocValues values, GeoEncodingUtils.Component2DPredicate component2DPredicate) : base(values)
         {
-            this.values = values;
             this.values = values;
             this.component2DPredicate = component2DPredicate;
         }
@@ -255,7 +249,7 @@ internal class LatLonDocValuesQuery : Query
 
     private TwoPhaseIterator Disjoint(SortedNumericDocValues values, GeoEncodingUtils.Component2DPredicate component2DPredicate)
     {
-        return new AnonymousTwoPhaseIterator2(values, values, component2DPredicate);
+        return new AnonymousTwoPhaseIterator2(values, component2DPredicate);
     }
 
     private sealed class AnonymousTwoPhaseIterator2 : TwoPhaseIterator
@@ -282,12 +276,10 @@ internal class LatLonDocValuesQuery : Query
             return 1000F;
         }
 
-        private readonly Lucene.Search.DocIdSetIterator values;
         private readonly SortedNumericDocValues values;
         private readonly GeoEncodingUtils.Component2DPredicate component2DPredicate;
-        public AnonymousTwoPhaseIterator2(Lucene.Search.DocIdSetIterator values, SortedNumericDocValues values, GeoEncodingUtils.Component2DPredicate component2DPredicate) : base(values)
+        public AnonymousTwoPhaseIterator2(SortedNumericDocValues values, GeoEncodingUtils.Component2DPredicate component2DPredicate) : base(values)
         {
-            this.values = values;
             this.values = values;
             this.component2DPredicate = component2DPredicate;
         }
@@ -301,7 +293,7 @@ internal class LatLonDocValuesQuery : Query
             component2Ds.Add(LatLonGeometry.Create(geometries[i]));
         }
 
-        return new AnonymousTwoPhaseIterator3(values, values, component2Ds);
+        return new AnonymousTwoPhaseIterator3(values, component2Ds);
     }
 
     private sealed class AnonymousTwoPhaseIterator3 : TwoPhaseIterator
@@ -337,12 +329,10 @@ internal class LatLonDocValuesQuery : Query
             return 1000F;
         }
 
-        private readonly Lucene.Search.DocIdSetIterator values;
         private readonly SortedNumericDocValues values;
         private readonly IList<Component2D> component2Ds;
-        public AnonymousTwoPhaseIterator3(Lucene.Search.DocIdSetIterator values, SortedNumericDocValues values, IList<Component2D> component2Ds) : base(values)
+        public AnonymousTwoPhaseIterator3(SortedNumericDocValues values, IList<Component2D> component2Ds) : base(values)
         {
-            this.values = values;
             this.values = values;
             this.component2Ds = component2Ds;
         }

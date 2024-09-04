@@ -25,6 +25,7 @@ using Xunit.Abstractions;
 
 namespace Lucene.Index;
 public abstract class DocIDMerger<T>
+    where T: DocIDMerger<T>.Sub
 {
     /// <summary>
     /// Represents one sub-reader being merged
@@ -114,7 +115,7 @@ public abstract class DocIDMerger<T>
     {
     }
 
-    private class SequentialDocIDMerger<T> : DocIDMerger<T>
+    private class SequentialDocIDMerger : DocIDMerger<T>
     {
         private readonly IList<T> subs;
         private T current;
@@ -157,7 +158,7 @@ public abstract class DocIDMerger<T>
         }
     }
 
-    private class SortedDocIDMerger<T> : DocIDMerger<T>
+    private class SortedDocIDMerger : DocIDMerger<T>
     {
         private readonly IList<T> subs;
         private T current;

@@ -36,7 +36,7 @@ internal sealed class FSTSuffixNodeCache<T>
     // (compared to e.g. LinkedHashMap) LRU behaviour.  fallbackTable is read-only.
     private PagedGrowableHash fallbackTable;
     private readonly FSTCompiler<T> fstCompiler;
-    private readonly FST.Arc<T> scratchArc = new FST.Arc();
+    private readonly FST<T>.Arc<T> scratchArc = new FST.Arc();
     // store the last fallback table node length in getFallback()
     private int lastFallbackNodeLength;
     // store the last fallback table hashtable slot in getFallback()
@@ -68,7 +68,7 @@ internal sealed class FSTSuffixNodeCache<T>
         this.fstCompiler = fstCompiler;
     }
 
-    private long GetFallback(FSTCompiler.UnCompiledNode<T> nodeIn, long hash)
+    private long GetFallback(FSTCompiler<T>.UnCompiledNode<T> nodeIn, long hash)
     {
         this.lastFallbackNodeLength = -1;
         this.lastFallbackHashSlot = -1;
@@ -106,7 +106,7 @@ internal sealed class FSTSuffixNodeCache<T>
         }
     }
 
-    public long Add(FSTCompiler.UnCompiledNode<T> nodeIn)
+    public long Add(FSTCompiler<T>.UnCompiledNode<T> nodeIn)
     {
         long hash = Hash(nodeIn);
         long hashSlot = hash & primaryTable.mask;
@@ -189,16 +189,16 @@ internal sealed class FSTSuffixNodeCache<T>
 
     // hash code for an unfrozen node.  This must be identical
     // to the frozen case (below)!!
-    private long Hash(FSTCompiler.UnCompiledNode<T> node)
+    private long Hash(FSTCompiler<T>.UnCompiledNode<T> node)
     {
         int PRIME = 31;
         long h = 0;
         // TODO: maybe if number of arcs is high we can safely subsample?
         for (int arcIdx = 0; arcIdx < node.numArcs; arcIdx++)
         {
-            FSTCompiler.Arc<T> arc = node.arcs[arcIdx];
+            FSTCompiler<T>.Arc<T> arc = node.arcs[arcIdx];
             h = PRIME * h + arc.label;
-            long n = ((FSTCompiler.CompiledNode)(arc.target)).node;
+            long n = ((FSTCompiler<T>.CompiledNode)(arc.target)).node;
             h = PRIME * h + (int)((n ^ (n >> 32)));
             h = PRIME * h + arc.output.GetHashCode();
             h = PRIME * h + arc.nextFinalOutput.GetHashCode();
@@ -368,7 +368,7 @@ internal sealed class FSTSuffixNodeCache<T>
         // node!
         private long Hash(long nodeAddress, long hashSlot)
         {
-            FST.BytesReader @in = GetBytesReader(nodeAddress, hashSlot);
+            FST<T>.BytesReader @in = GetBytesReader(nodeAddress, hashSlot);
             int PRIME = 31;
             long h = 0;
             this.pclass.fstCompiler.fst.ReadFirstRealTargetArc(nodeAddress, this.pclass.scratchArc, @in);
@@ -401,7 +401,7 @@ internal sealed class FSTSuffixNodeCache<T>
         /// <p>The node length will be used to promote the node from the fallback table to the primary
         /// table
         /// </summary>
-        private int NodesEqual(FSTCompiler.UnCompiledNode<T> node, long address, long hashSlot)
+        private int NodesEqual(FSTCompiler<T>.UnCompiledNode<T> node, long address, long hashSlot)
         {
             FST.BytesReader @in = GetBytesReader(address, hashSlot);
             this.pclass.fstCompiler.fst.ReadFirstRealTargetArc(address, this.pclass.scratchArc, @in);
@@ -414,7 +414,7 @@ internal sealed class FSTSuffixNodeCache<T>
                 // sparse or dense
                 switch (this.pclass.scratchArc.NodeFlags())
                 {
-                    case FST.ARCS_FOR_BINARY_SEARCH:
+                    case FST<T>.ARCS_FOR_BINARY_SEARCH:
                         // sparse
                         if (node.numArcs != this.pclass.scratchArc.NumArcs())
                         {
@@ -422,7 +422,7 @@ internal sealed class FSTSuffixNodeCache<T>
                         }
 
                         break;
-                    case FST.ARCS_FOR_DIRECT_ADDRESSING:
+                    case FST<T>.ARCS_FOR_DIRECT_ADDRESSING:
                         // dense -- compare both the number of labels allocated in the array (some of which may
                         // not actually be arcs), and the number of arcs
                         if ((node.arcs[node.numArcs - 1].label - node.arcs[0].label + 1) != this.pclass.scratchArc.NumArcs() || node.numArcs != FST.Arc.BitTable.CountBits(this.pclass.scratchArc, @in))
@@ -431,7 +431,7 @@ internal sealed class FSTSuffixNodeCache<T>
                         }
 
                         break;
-                    case FST.ARCS_FOR_CONTINUOUS:
+                    case FST<T>.ARCS_FOR_CONTINUOUS:
                         if ((node.arcs[node.numArcs - 1].label - node.arcs[0].label + 1) != this.pclass.scratchArc.NumArcs())
                         {
                             return -1;

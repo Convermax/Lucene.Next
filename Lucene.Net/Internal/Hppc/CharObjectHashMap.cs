@@ -22,9 +22,9 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Internal.Hppc;
-public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap.CharObjectCursor<VType>>, Accountable, ICloneable
+public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.CharObjectCursor<VType>>, Accountable, ICloneable
 {
-    private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(CharObjectHashMap));
+    private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(CharObjectHashMap<VType>));
     private static readonly char EMPTY_KEY = (char)(0);
     /// <summary>
     /// The array holding keys.
@@ -1001,7 +1001,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap.CharObject
         return Clone();
     }
 
-    System.Collections.Generic.IEnumerator<Lucene.Internal.Hppc.CharObjectHashMap.CharObjectCursor<VType>> System.Collections.Generic.IEnumerable<Lucene.Internal.Hppc.CharObjectHashMap.CharObjectCursor<VType>>.GetEnumerator()
+    System.Collections.Generic.IEnumerator<Lucene.Internal.Hppc.CharObjectHashMap<VType>.CharObjectCursor<VType>> System.Collections.Generic.IEnumerable<Lucene.Internal.Hppc.CharObjectHashMap<VType>.CharObjectCursor<VType>>.GetEnumerator()
     {
         return GetEnumerator();
     }

@@ -420,7 +420,7 @@ public class Automaton : Accountable, TransitionAccessor
             this.pclass.transitions[j] = x;
         }
 
-        protected void Swap(int i, int j)
+        protected override void Swap(int i, int j)
         {
             int iStart = 3 * i;
             int jStart = 3 * j;
@@ -429,7 +429,7 @@ public class Automaton : Accountable, TransitionAccessor
             SwapOne(iStart + 2, jStart + 2);
         }
 
-        protected int Compare(int i, int j)
+        protected override int Compare(int i, int j)
         {
             int iStart = 3 * i;
             int jStart = 3 * j;
@@ -492,7 +492,7 @@ public class Automaton : Accountable, TransitionAccessor
             this.pclass.transitions[j] = x;
         }
 
-        protected void Swap(int i, int j)
+        protected override void Swap(int i, int j)
         {
             int iStart = 3 * i;
             int jStart = 3 * j;
@@ -501,7 +501,7 @@ public class Automaton : Accountable, TransitionAccessor
             SwapOne(iStart + 2, jStart + 2);
         }
 
-        protected int Compare(int i, int j)
+        protected override int Compare(int i, int j)
         {
             int iStart = 3 * i;
             int jStart = 3 * j;
@@ -973,7 +973,7 @@ public class Automaton : Accountable, TransitionAccessor
                 this.pclass.transitions[j] = x;
             }
 
-            protected void Swap(int i, int j)
+            protected override void Swap(int i, int j)
             {
                 int iStart = 4 * i;
                 int jStart = 4 * j;
@@ -983,7 +983,7 @@ public class Automaton : Accountable, TransitionAccessor
                 SwapOne(iStart + 3, jStart + 3);
             }
 
-            protected int Compare(int i, int j)
+            protected override int Compare(int i, int j)
             {
                 int iStart = 4 * i;
                 int jStart = 4 * j;

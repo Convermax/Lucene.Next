@@ -157,7 +157,7 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
     /// Tracks state of one sub-reader of float vectors that we are merging.
     /// </summary>
     /// <remarks>@lucene.internal</remarks>
-    internal class FloatVectorValuesSub : DocIDMerger.Sub
+    internal class FloatVectorValuesSub : DocIDMerger<FloatVectorValuesSub>.Sub
     {
         internal readonly FloatVectorValues values;
         internal readonly KnnVectorValues.DocIndexIterator iterator;
@@ -189,7 +189,7 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
     /// Tracks state of one sub-reader of byte vectors that we are merging.
     /// </summary>
     /// <remarks>@lucene.internal</remarks>
-    internal class ByteVectorValuesSub : DocIDMerger.Sub
+    internal class ByteVectorValuesSub : DocIDMerger<ByteVectorValuesSub>.Sub
     {
         internal readonly ByteVectorValues values;
         internal readonly KnnVectorValues.DocIndexIterator iterator;

@@ -45,7 +45,7 @@ public sealed class CollectionUtil
             pivot = list[i];
         }
 
-        protected void Swap(int i, int j)
+        protected override void Swap(int i, int j)
         {
             Collections.Swap(list, i, j);
         }
@@ -82,7 +82,7 @@ public sealed class CollectionUtil
             }
         }
 
-        protected void Swap(int i, int j)
+        protected override void Swap(int i, int j)
         {
             Collections.Swap(list, i, j);
         }
@@ -105,7 +105,7 @@ public sealed class CollectionUtil
             list[j] = tmp[i];
         }
 
-        protected int Compare(int i, int j)
+        protected override int Compare(int i, int j)
         {
             return comp.Compare(list[i], list[j]);
         }

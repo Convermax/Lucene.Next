@@ -98,12 +98,10 @@ internal sealed class SortedNumericDocValuesSetQuery : Query, Accountable
             return 5;
         }
 
-        private readonly Lucene.Search.DocIdSetIterator singleton;
         private readonly AnonymousConstantScoreWeight pclass;
         private readonly NumericDocValues singleton;
-        public AnonymousTwoPhaseIterator(Lucene.Search.DocIdSetIterator singleton, AnonymousConstantScoreWeight pclass, NumericDocValues singleton) : base(singleton)
+        public AnonymousTwoPhaseIterator(AnonymousConstantScoreWeight pclass, NumericDocValues singleton) : base(singleton)
         {
-            this.singleton = singleton;
             this.pclass = pclass;
             this.singleton = singleton;
         }
@@ -141,12 +139,10 @@ internal sealed class SortedNumericDocValuesSetQuery : Query, Accountable
             return 5;
         }
 
-        private readonly Lucene.Search.DocIdSetIterator values;
         private readonly AnonymousConstantScoreWeight pclass;
         private readonly SortedNumericDocValues values;
-        public AnonymousTwoPhaseIterator1(Lucene.Search.DocIdSetIterator values, AnonymousConstantScoreWeight pclass, SortedNumericDocValues values) : base(values)
+        public AnonymousTwoPhaseIterator1(AnonymousConstantScoreWeight pclass, SortedNumericDocValues values) : base(values)
         {
-            this.values = values;
             this.pclass = pclass;
             this.values = values;
         }
@@ -171,11 +167,11 @@ internal sealed class SortedNumericDocValuesSetQuery : Query, Accountable
             TwoPhaseIterator iterator;
             if (singleton != null)
             {
-                iterator = new AnonymousTwoPhaseIterator(singleton, this, singleton);
+                iterator = new AnonymousTwoPhaseIterator(this, singleton);
             }
             else
             {
-                iterator = new AnonymousTwoPhaseIterator1(values, this, values);
+                iterator = new AnonymousTwoPhaseIterator1(this, values);
             }
 
             var scorer = new ConstantScoreScorer(Score(), scoreMode, iterator);

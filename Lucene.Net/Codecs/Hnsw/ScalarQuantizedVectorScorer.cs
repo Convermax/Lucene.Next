@@ -156,7 +156,6 @@ public class ScalarQuantizedVectorScorer : FlatVectorsScorer
             private readonly byte[] queryVector;
             public AnonymousAbstractUpdateableRandomVectorScorer(Lucene.Index.KnnVectorValues vectorsCopy, ScalarQuantizedRandomVectorScorerSupplier pclass, LegacyQuantizedByteVectorValues vectorsCopy, byte[] queryVector) : base(vectorsCopy)
             {
-                this.vectorsCopy = vectorsCopy;
                 this.pclass = pclass;
                 this.vectorsCopy = vectorsCopy;
                 this.queryVector = queryVector;

@@ -57,7 +57,7 @@ public interface IndexableField
     /// <summary>
     /// Non-null if this field has a string value
     /// </summary>
-    CharSequence GetCharSequenceValue()
+    ICharSequence GetCharSequenceValue()
     {
         return StringValue();
     }

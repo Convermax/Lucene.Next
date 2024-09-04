@@ -98,7 +98,7 @@ public class XYDocValuesPointInGeometryQuery : Query
 
     public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
     {
-        return new AnonymousConstantScoreWeight(this, boost, this, boost, scoreMode);
+        return new AnonymousConstantScoreWeight(this, boost, this, scoreMode);
     }
 
     private sealed class AnonymousTwoPhaseIterator : TwoPhaseIterator
@@ -125,11 +125,9 @@ public class XYDocValuesPointInGeometryQuery : Query
             return 1000F;
         }
 
-        private readonly Lucene.Search.DocIdSetIterator values;
         private readonly SortedNumericDocValues values;
-        public AnonymousTwoPhaseIterator(Lucene.Search.DocIdSetIterator values, SortedNumericDocValues values) : base(values)
+        public AnonymousTwoPhaseIterator(SortedNumericDocValues values) : base(values)
         {
-            this.values = values;
             this.values = values;
         }
     }
@@ -145,7 +143,7 @@ public class XYDocValuesPointInGeometryQuery : Query
                 return null;
             }
 
-            TwoPhaseIterator iterator = new AnonymousTwoPhaseIterator(values, values);
+            TwoPhaseIterator iterator = new AnonymousTwoPhaseIterator(values);
             var scorer = new ConstantScoreScorer(boost, scoreMode, iterator);
             return new DefaultScorerSupplier(scorer);
         }
@@ -158,13 +156,11 @@ public class XYDocValuesPointInGeometryQuery : Query
         private readonly Lucene.Search.Query query;
         private readonly float boost;
         private readonly XYDocValuesPointInGeometryQuery pclass;
-        private readonly float boost;
         private readonly ScoreMode scoreMode;
-        public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, XYDocValuesPointInGeometryQuery pclass, float boost, ScoreMode scoreMode) : base(query, boost)
+        public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, XYDocValuesPointInGeometryQuery pclass, ScoreMode scoreMode) : base(query, boost)
         {
             this.boost = boost;
             this.pclass = pclass;
-            this.boost = boost;
             this.scoreMode = scoreMode;
         }
     }

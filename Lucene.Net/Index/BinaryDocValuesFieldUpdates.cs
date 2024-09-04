@@ -25,7 +25,7 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 internal sealed class BinaryDocValuesFieldUpdates : DocValuesFieldUpdates
 {
-    internal sealed class Iterator : DocValuesFieldUpdates.AbstractIterator
+    private sealed new class Iterator : DocValuesFieldUpdates.AbstractIterator
     {
         private readonly PagedGrowableWriter offsets;
         private readonly PagedGrowableWriter lengths;
@@ -66,17 +66,17 @@ internal sealed class BinaryDocValuesFieldUpdates : DocValuesFieldUpdates
         values = new BytesRefBuilder();
     }
 
-    public override void Add(int doc, long value)
+    internal override void Add(int doc, long value)
     {
         throw new NotSupportedException();
     }
 
-    public void Add(int docId, DocValuesFieldUpdates.Iterator iterator)
+    internal override void Add(int docId, DocValuesFieldUpdates.Iterator iterator)
     {
         Add(docId, iterator.BinaryValue());
     }
 
-    public override void Add(int doc, BytesRef value)
+    internal override void Add(int doc, BytesRef value)
     {
         lock (this)
         {
@@ -112,10 +112,10 @@ internal sealed class BinaryDocValuesFieldUpdates : DocValuesFieldUpdates
         lengths = lengths.Resize(size);
     }
 
-    public override IEnumerator GetEnumerator()
+    internal override DocValuesFieldUpdates.Iterator GetEnumerator()
     {
         EnsureFinished();
-        return new IEnumerator(size, offsets, lengths, docs, values.Get(), delGen);
+        return new BinaryDocValuesFieldUpdates.Iterator(size, offsets, lengths, docs, values.Get(), delGen);
     }
 
     public override long RamBytesUsed()

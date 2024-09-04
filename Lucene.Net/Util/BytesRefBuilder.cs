@@ -165,7 +165,7 @@ public class BytesRefBuilder
     /// Replace the content of this buffer with UTF-8 encoded bytes that would represent the provided
     /// text.
     /// </summary>
-    public virtual void CopyChars(CharSequence text)
+    public virtual void CopyChars(ICharSequence text)
     {
         CopyChars(text, 0, text.length());
     }
@@ -174,7 +174,7 @@ public class BytesRefBuilder
     /// Replace the content of this buffer with UTF-8 encoded bytes that would represent the provided
     /// text.
     /// </summary>
-    public virtual void CopyChars(CharSequence text, int off, int len)
+    public virtual void CopyChars(ICharSequence text, int off, int len)
     {
         GrowNoCopy(UnicodeUtil.MaxUTF8Length(len));
         @ref.length = UnicodeUtil.UTF16toUTF8(text, off, len, @ref.bytes);
