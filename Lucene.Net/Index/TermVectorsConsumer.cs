@@ -149,7 +149,7 @@ internal class TermVectorsConsumer : TermsHash
         numVectorFields = 0;
     }
 
-    public override TermsHashPerField AddField(FieldInvertState invertState, FieldInfo fieldInfo)
+    internal override TermsHashPerField AddField(FieldInvertState invertState, FieldInfo fieldInfo)
     {
         return new TermVectorsConsumerPerField(invertState, this, fieldInfo);
     }

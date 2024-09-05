@@ -112,11 +112,11 @@ internal sealed class LatLonPointDistanceQuery : Query
                 };
                 values.Intersect(GetInverseIntersectVisitor(result, cost));
                 DocIdSetIterator iterator = new BitSetIterator(result, cost[0]);
-                return new ConstantScoreScorer(Score(), scoreMode, iterator);
+                return new ConstantScoreScorer(ScoreClass(), scoreMode, iterator);
             }
 
             values.Intersect(visitor);
-            return new ConstantScoreScorer(Score(), scoreMode, result.Build().GetEnumerator());
+            return new ConstantScoreScorer(ScoreClass(), scoreMode, result.Build().GetEnumerator());
         }
 
         public override long Cost()

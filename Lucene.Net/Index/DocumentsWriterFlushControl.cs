@@ -26,7 +26,7 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
 {
     private readonly long hardMaxBytesPerDWPT;
     private long activeBytes = 0;
-    private volatile long flushBytes = 0;
+    private /*volatile*/ long flushBytes = 0;
     private volatile int numPending = 0;
     // only with assert
     private int numDocsSinceStalled = 0;
@@ -88,14 +88,14 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
 
     internal long GetFlushingBytes()
     {
-        return flushBytes;
+        return Interlocked.Read(ref flushBytes);
     }
 
     internal long NetBytes()
     {
         lock (this)
         {
-            return flushBytes + activeBytes;
+            return Interlocked.Read(ref flushBytes) + activeBytes;
         }
     }
 
@@ -116,7 +116,7 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
         {
             // for this assert we must be tolerant to ram buffer changes!
             maxConfiguredRamBuffer = Math.Max(maxRamMB, maxConfiguredRamBuffer);
-            long ram = flushBytes + activeBytes;
+            long ram = Interlocked.Read(ref flushBytes) + activeBytes;
             long ramBufferBytes = (long)((maxConfiguredRamBuffer * 1024 * 1024));
             // take peakDelta into account - worst case is that all flushing, pending and blocked DWPT had
             // maxMem and the last doc had the peakDelta
@@ -159,7 +159,7 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
     private bool UpdatePeaks(long delta)
     {
         peakActiveBytes = Math.Max(peakActiveBytes, activeBytes);
-        peakFlushBytes = Math.Max(peakFlushBytes, flushBytes);
+        peakFlushBytes = Math.Max(peakFlushBytes, Interlocked.Read(ref flushBytes));
         peakNetBytes = Math.Max(peakNetBytes, NetBytes());
         peakDelta = Math.Max(peakDelta, delta);
         return true;
@@ -215,7 +215,7 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
                  */
                 if (perThread.IsFlushPending())
                 {
-                    flushBytes += delta;
+                    Interlocked.Add(ref flushBytes, delta);
                     if (!(UpdatePeaks(delta)))
                         Debug.Fail("UpdatePeaks(delta)");
                 }
@@ -304,7 +304,7 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
             try
             {
                 flushingWriters.Remove(dwpt);
-                flushBytes -= dwpt.GetLastCommittedBytesUsed();
+                Interlocked.Add(ref flushBytes, -dwpt.GetLastCommittedBytesUsed());
                 if (!(AssertMemory()))
                     Debug.Fail("AssertMemory()");
             }
@@ -335,7 +335,7 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
          * that we don't stall/block if an ongoing or pending flush can
          * not free up enough memory to release the stall lock.
          */
-        bool stall = (activeBytes + flushBytes) > limit && activeBytes < limit && !closed;
+        bool stall = (activeBytes + Interlocked.Read(ref flushBytes)) > limit && activeBytes < limit && !closed;
         if (infoStream.IsEnabled("DWFC"))
         {
             if (stall != stallControl.AnyStalledThreads())
@@ -390,7 +390,7 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
                 // write access synced
                 perThread.SetFlushPending();
                 long bytes = perThread.GetLastCommittedBytesUsed();
-                flushBytes += bytes;
+                Interlocked.Add(ref flushBytes, bytes);
                 activeBytes -= bytes;
                 // write access synced
                 numPending++;
@@ -413,7 +413,7 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
                     Debug.Fail("perThread.IsHeldByCurrentThread()");
                 if (perThread.IsFlushPending())
                 {
-                    flushBytes -= perThread.GetLastCommittedBytesUsed();
+                    Interlocked.Add(ref flushBytes, -perThread.GetLastCommittedBytesUsed());
                 }
                 else
                 {
@@ -495,7 +495,7 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
 
     public override string ToString()
     {
-        return "DocumentsWriterFlushControl [activeBytes=" + activeBytes + ", flushBytes=" + flushBytes + "]";
+        return "DocumentsWriterFlushControl [activeBytes=" + activeBytes + ", flushBytes=" + Interlocked.Read(ref flushBytes) + "]";
     }
 
     internal DocumentsWriterPerThread NextPendingFlush()

@@ -41,7 +41,7 @@ internal sealed class BooleanWeight : Weight
         }
     }
 
-    internal readonly List<WeightedBooleanClause> weightedClauses;
+    private readonly List<WeightedBooleanClause> weightedClauses;
     internal readonly ScoreMode scoreMode;
     internal BooleanWeight(BooleanQuery query, IndexSearcher searcher, ScoreMode scoreMode, float boost) : base(query)
     {

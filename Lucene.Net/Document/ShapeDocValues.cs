@@ -27,7 +27,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Document;
-internal abstract class ShapeDocValues
+public abstract class ShapeDocValues
 {
     /// <summary>
     /// doc value format version; used to support bwc for any encoding changes
@@ -804,7 +804,7 @@ internal abstract class ShapeDocValues
     /// <summary>
     /// Shape Comparator class provides tree traversal relation methods
     /// </summary>
-    private sealed class ShapeComparator
+    public sealed class ShapeComparator
     {
         private System.IO.TextReader dvReader;
         private readonly Encoder encoder;

@@ -30,7 +30,7 @@ public class LambdaDF : Lambda
     {
     }
 
-    public override float Lambda(BasicStats stats)
+    public override float DoLambda(BasicStats stats)
     {
         float lambda = (float)(((stats.GetDocFreq() + 1.0) / (stats.GetNumberOfDocuments() + 1.0)));
         if (lambda == 1)
@@ -44,7 +44,7 @@ public class LambdaDF : Lambda
 
     public override Explanation Explain(BasicStats stats)
     {
-        return Explanation.Match(Lambda(stats), GetType().GetSimpleName() + ", computed as (n + 1) / (N + 1) from:", Explanation.Match(stats.GetDocFreq(), "n, number of documents containing term"), Explanation.Match(stats.GetNumberOfDocuments(), "N, total number of documents with field"));
+        return Explanation.Match(DoLambda(stats), GetType().GetSimpleName() + ", computed as (n + 1) / (N + 1) from:", Explanation.Match(stats.GetDocFreq(), "n, number of documents containing term"), Explanation.Match(stats.GetNumberOfDocuments(), "N, total number of documents with field"));
     }
 
     public override string ToString()

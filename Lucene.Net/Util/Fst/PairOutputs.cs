@@ -35,7 +35,7 @@ public class PairOutputs<A, B> : Outputs<PairOutputs<A, B>.Pair<A, B>>
         public readonly A output1;
         public readonly B output2;
         // use newPair
-        private Pair(A output1, B output2)
+        public Pair(A output1, B output2)
         {
             this.output1 = output1;
             this.output2 = output2;
@@ -96,7 +96,7 @@ public class PairOutputs<A, B> : Outputs<PairOutputs<A, B>.Pair<A, B>>
         }
         else
         {
-            Pair<A, B> p = new Pair(a, b);
+            Pair<A, B> p = new Pair<A, B>(a, b);
             if (!(Valid(p)))
                 Debug.Fail("Valid(p)");
             return p;
@@ -187,7 +187,7 @@ public class PairOutputs<A, B> : Outputs<PairOutputs<A, B>.Pair<A, B>>
         return NO_OUTPUT;
     }
 
-    public virtual string OutputToString(Pair<A, B> output)
+    public override string OutputToString(Pair<A, B> output)
     {
         if (!(Valid(output)))
             Debug.Fail("Valid(output)");
@@ -200,7 +200,7 @@ public class PairOutputs<A, B> : Outputs<PairOutputs<A, B>.Pair<A, B>>
     }
 
     private static readonly long BASE_NUM_BYTES = RamUsageEstimator.ShallowSizeOf(new Pair(null, null));
-    public virtual long RamBytesUsed(Pair<A, B> output)
+    public override long RamBytesUsed(Pair<A, B> output)
     {
         long ramBytesUsed = BASE_NUM_BYTES;
         if (output.output1 != null)

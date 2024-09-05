@@ -23,7 +23,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Codecs;
-public abstract class KnnVectorsFormat : NamedSPILoader.NamedSPI
+public abstract class KnnVectorsFormat : NamedSPILoader<KnnVectorsFormat>.NamedSPI
 {
     /// <summary>
     /// The maximum number of vector dimensions
@@ -35,7 +35,7 @@ public abstract class KnnVectorsFormat : NamedSPILoader.NamedSPI
     /// </summary>
     private sealed class Holder
     {
-        private static readonly NamedSPILoader<KnnVectorsFormat> LOADER = new NamedSPILoader(typeof(KnnVectorsFormat));
+        private static readonly NamedSPILoader<KnnVectorsFormat> LOADER = new NamedSPILoader<KnnVectorsFormat>(typeof(KnnVectorsFormat));
         private Holder()
         {
         }
@@ -57,7 +57,7 @@ public abstract class KnnVectorsFormat : NamedSPILoader.NamedSPI
     /// </summary>
     protected KnnVectorsFormat(string name)
     {
-        NamedSPILoader.CheckServiceName(name);
+        NamedSPILoader<KnnVectorsFormat>.CheckServiceName(name);
         this.name = name;
     }
 
@@ -156,6 +156,10 @@ public abstract class KnnVectorsFormat : NamedSPILoader.NamedSPI
 
     private sealed class AnonymousKnnVectorsFormat : KnnVectorsFormat
     {
+        public AnonymousKnnVectorsFormat(string arg) : base(arg)
+        {
+
+        }
         public override KnnVectorsWriter FieldsWriter(SegmentWriteState state)
         {
             throw new NotSupportedException("Attempt to write EMPTY vector values");

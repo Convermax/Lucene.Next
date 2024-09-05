@@ -21,6 +21,7 @@ using Xunit.Abstractions;
 
 namespace Lucene.Util;
 public class CloseableThreadLocal<T> : IDisposable
+    where T: class
 {
     private ThreadLocal<WeakReference<T>> tl = new ThreadLocal();
     // Use a WeakHashMap so that if a Thread exits and is

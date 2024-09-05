@@ -22,16 +22,9 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Search;
-public abstract class FieldComparator<T>
+public abstract class FieldComparator<T>: FieldComparator
 {
-    /// <summary>
-    /// Compare hit at slot1 with hit at slot2.
-    /// </summary>
-    /// <param name = "slot1">first slot to compare</param>
-    /// <param name = "slot2">second slot to compare</param>
-    /// <returns>any {@code N < 0 } if  slot2 ' s  value  is  sorted  after  slot1 , any { @ code  N> 0} if the
-    ///     slot2's value is sorted before slot1 and {@code 0} if they are equal</returns>
-    public abstract int Compare(int slot1, int slot2);
+
     /// <summary>
     /// Record the top value, for future calls to {@link LeafFieldComparator#compareTop}. This is only
     /// called for searches that use searchAfter (deep paging), and is called before any calls to
@@ -44,16 +37,6 @@ public abstract class FieldComparator<T>
     /// <param name = "slot">the value</param>
     /// <returns>value in this slot</returns>
     public abstract T Value(int slot);
-    /// <summary>
-    /// Get a per-segment {@link LeafFieldComparator} to collect the given {@link
-    /// org.apache.lucene.index.LeafReaderContext}. All docIDs supplied to this {@link
-    /// LeafFieldComparator} are relative to the current reader (you must add docBase if you need to
-    /// map it to a top-level docID).
-    /// </summary>
-    /// <param name = "context">current reader context</param>
-    /// <returns>the comparator to use for this segment</returns>
-    /// <exception cref = "IOException">if there is a low-level IO error</exception>
-    public abstract LeafFieldComparator GetLeafComparator(LeafReaderContext context);
     /// <summary>
     /// Returns a negative integer if first is less than second, 0 if they are equal and a positive
     /// integer otherwise. Default impl to assume the type implements Comparable and invoke .compareTo;
@@ -82,6 +65,27 @@ public abstract class FieldComparator<T>
             return ((IComparable<T>)(first)).CompareTo(second);
         }
     }
+}
+public abstract class FieldComparator
+{
+    /// <summary>
+    /// Compare hit at slot1 with hit at slot2.
+    /// </summary>
+    /// <param name = "slot1">first slot to compare</param>
+    /// <param name = "slot2">second slot to compare</param>
+    /// <returns>any {@code N < 0 } if  slot2 ' s  value  is  sorted  after  slot1 , any { @ code  N> 0} if the
+    ///     slot2's value is sorted before slot1 and {@code 0} if they are equal</returns>
+    public abstract int Compare(int slot1, int slot2);
+    /// <summary>
+    /// Get a per-segment {@link LeafFieldComparator} to collect the given {@link
+    /// org.apache.lucene.index.LeafReaderContext}. All docIDs supplied to this {@link
+    /// LeafFieldComparator} are relative to the current reader (you must add docBase if you need to
+    /// map it to a top-level docID).
+    /// </summary>
+    /// <param name = "context">current reader context</param>
+    /// <returns>the comparator to use for this segment</returns>
+    /// <exception cref = "IOException">if there is a low-level IO error</exception>
+    public abstract LeafFieldComparator GetLeafComparator(LeafReaderContext context);
 
     /// <summary>
     /// Informs the comparator that sort is done on this single field. This is useful to enable some

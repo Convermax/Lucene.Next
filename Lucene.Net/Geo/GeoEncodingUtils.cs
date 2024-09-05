@@ -272,7 +272,7 @@ public sealed class GeoEncodingUtils
         }
     }
 
-    private class Grid
+    public class Grid
     {
         internal static readonly int ARITY = 64;
         internal readonly int latShift, lonShift;

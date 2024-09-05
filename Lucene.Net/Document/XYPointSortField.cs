@@ -45,7 +45,7 @@ internal sealed class XYPointSortField : SortField
     {
         return GetMissingValue();
     }
-    public override double GetMissingValueD()
+    public double GetMissingValueD()
     {
         return (double)(base.GetMissingValue());
     }

@@ -23,7 +23,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Index;
-internal class BufferedUpdates : Accountable
+public class BufferedUpdates : Accountable
 {
     /* Rough logic: HashMap has an array[Entry] w/ varying
      load factor (say 2 * POINTER).  Entry is object w/

@@ -385,14 +385,14 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         return sb.Append('}').ToString();
     }
 
-    private EntrySet entrySet = null;
+    private EntrySetClass entrySet = null;
     private CharArraySet keySet = null;
-    internal virtual EntrySet CreateEntrySet()
+    internal virtual EntrySetClass CreateEntrySet()
     {
-        return new EntrySet(true);
+        return new EntrySetClass(true);
     }
 
-    public virtual EntrySet EntrySet()
+    public virtual EntrySetClass EntrySet()
     {
         if (entrySet == null)
         {
@@ -449,7 +449,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     /// <summary>
     /// public iterator class so efficient methods are exposed to users
     /// </summary>
-    public class EntryIterator : IEnumerator<KeyValuePair<object, V>>
+    public class EntryIterator : IEnumerator<MapEntry/*KeyValuePair<object, V>*/>
     {
         private int pos = -1;
         private int lastPos;
@@ -513,7 +513,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         /// <summary>
         /// use nextCharArray() + currentValue() for better efficiency.
         /// </summary>
-        public virtual KeyValuePair<object, V> Next()
+        public virtual MapEntry Next()
         {
             GoNext();
             return new MapEntry(lastPos, allowModify);
@@ -558,11 +558,11 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         private readonly CharArrayMap<V> pclass;
     }
 
-    private sealed class MapEntry : KeyValuePair<object, V>
+    public sealed class MapEntry/* : KeyValuePair<object, V>*/
     {
         private readonly int pos;
         private readonly bool allowModify;
-        private MapEntry(int pos, bool allowModify)
+        internal MapEntry(int pos, bool allowModify)
         {
             this.pos = pos;
             this.allowModify = allowModify;
@@ -600,10 +600,10 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     /// <summary>
     /// public EntrySet class so efficient methods are exposed to users
     /// </summary>
-    public sealed class EntrySet : AbstractSet<KeyValuePair<object, V>>
+    public sealed class EntrySetClass : AbstractSet<KeyValuePair<object, V>>
     {
         private readonly bool allowModify;
-        private EntrySet(bool allowModify)
+        private EntrySetClass(bool allowModify)
         {
             this.allowModify = allowModify;
         }
@@ -615,7 +615,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
 
         public bool Contains(object o)
         {
-            if (!(o is KeyValuePair))
+            if (!(o is KeyValuePair<object, V>))
                 return false;
             KeyValuePair<object, V> e = (KeyValuePair<object, V>)(o);
             object key = e.GetKey();
@@ -737,9 +737,9 @@ public class CharArrayMap<V> : AbstractMap<object, V>
             throw new NotSupportedException();
         }
 
-        internal override EntrySet CreateEntrySet()
+        internal override EntrySetClass CreateEntrySet()
         {
-            return new EntrySet(false);
+            return new EntrySetClass(false);
         }
     }
 

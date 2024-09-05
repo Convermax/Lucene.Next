@@ -27,5 +27,5 @@ public interface FieldComparatorSource
     /// </summary>
     /// <param name = "fieldname">Name of the field to create comparator for.</param>
     /// <returns>FieldComparator.</returns>
-    FieldComparator<object> NewComparator(string fieldname, int numHits, Pruning pruning, bool reversed);
+    FieldComparator NewComparator(string fieldname, int numHits, Pruning pruning, bool reversed);
 }

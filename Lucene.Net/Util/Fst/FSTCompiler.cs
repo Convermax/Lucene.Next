@@ -95,7 +95,7 @@ public class FSTCompiler<T>
         return new ReadWriteDataOutput(blockBits);
     }
 
-    private FSTCompiler(FST.INPUT_TYPE inputType, double suffixRAMLimitMB, Outputs<T> outputs, bool allowFixedLengthArcs, Lucene.Store.DataOutput dataOutput, float directAddressingMaxOversizingFactor, int version)
+    private FSTCompiler(FST<T>.INPUT_TYPE inputType, double suffixRAMLimitMB, Outputs<T> outputs, bool allowFixedLengthArcs, Lucene.Store.DataOutput dataOutput, float directAddressingMaxOversizingFactor, int version)
     {
         this.allowFixedLengthArcs = allowFixedLengthArcs;
         this.directAddressingMaxOversizingFactor = directAddressingMaxOversizingFactor;
@@ -105,7 +105,7 @@ public class FSTCompiler<T>
         numBytesWritten++;
         paddingBytePending = true;
         this.dataOutput = dataOutput;
-        fst = new FST(new FST.FSTMetadata(inputType, outputs, null, -1, version, 0), NULL_FST_READER);
+        fst = new FST<T>(new FST<T>.FSTMetadata(inputType, outputs, null, -1, version, 0), NULL_FST_READER);
         if (suffixRAMLimitMB < 0)
         {
             throw new ArgumentException("ramLimitMB must be >= 0; got: " + suffixRAMLimitMB);
@@ -190,7 +190,7 @@ public class FSTCompiler<T>
         /// <param name = "outputs">The output type for each input sequence. Applies only if building an FST. For
         ///     FSA, use {@link NoOutputs#getSingleton()} and {@link NoOutputs#getNoOutput()} as the
         ///     singleton output object.</param>
-        public Builder(FST.INPUT_TYPE inputType, Outputs<T> outputs)
+        public Builder(FST<T>.INPUT_TYPE inputType, Outputs<T> outputs)
         {
             this.inputType = inputType;
             this.outputs = outputs;
@@ -956,7 +956,7 @@ public class FSTCompiler<T>
     ///     fst = new FST&lt; &gt;(fstMetadata, dataInput, new OffHeapFSTStore());
     /// </code></pre>
     /// </summary>
-    public virtual FST.FSTMetadata<T> Compile()
+    public virtual FST<T>.FSTMetadata<T> Compile()
     {
         UnCompiledNode<T> root = frontier[0];
         // minimize nodes in the last word's suffix

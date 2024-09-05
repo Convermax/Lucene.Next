@@ -452,7 +452,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
                 double curMBPerSec = rateLimiter.GetMBPerSec();
                 if (Verbose())
                 {
-                    long mergeStartNS = merge.mergeStartNS;
+                    long mergeStartNS = Interlocked.Read(ref merge.mergeStartNS);
                     if (mergeStartNS == -1)
                     {
                         // IndexWriter didn't start the merge yet:
@@ -927,7 +927,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
         double mergeMB = BytesToMB(merge.estimatedMergeBytes);
         foreach (MergeThread mergeThread in mergeThreads)
         {
-            long mergeStartNS = mergeThread.merge.mergeStartNS;
+            long mergeStartNS = Interlocked.Read(ref mergeThread.merge.mergeStartNS);
             if (mergeThread.IsAlive() && mergeThread.merge != merge && mergeStartNS != -1 && mergeThread.merge.estimatedMergeBytes >= MIN_BIG_MERGE_MB * 1024 * 1024 && NsToSec(now - mergeStartNS) > 3.0)
             {
                 double otherMergeMB = BytesToMB(mergeThread.merge.estimatedMergeBytes);
@@ -1089,7 +1089,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
     /// `mergeThreads` is equal to `maxThreadCount`, then the executor will execute the merge task in
     /// the calling thread.
     /// </summary>
-    private class CachedExecutor : Executor
+    protected class CachedExecutor : Executor
     {
         private readonly AtomicInt32 activeCount = new AtomicInt32(0);
         private readonly ThreadPoolExecutor executor;

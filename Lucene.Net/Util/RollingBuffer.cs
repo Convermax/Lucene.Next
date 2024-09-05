@@ -21,6 +21,7 @@ using Xunit.Abstractions;
 
 namespace Lucene.Util;
 public abstract class RollingBuffer<T>
+    where T: RollingBuffer<T>.Resettable
 {
     /// <summary>
     /// Implement to reset an instance

@@ -47,7 +47,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
     private readonly Bits liveDocs;
     private SlowCompositeCodecReaderWrapper(IList<CodecReader> codecReaders)
     {
-        this.codecReaders = codecReaders.ToArray<CodecReader[]>();
+        this.codecReaders = codecReaders.ToArray<CodecReader>();
         docStarts = new int[codecReaders.Count + 1];
         int i = 0;
         int docStart = 0;
@@ -86,7 +86,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
         }
 
         meta = new LeafMetaData(majorVersion, minVersion, null, hasBlocks);
-        MultiReader multiReader = new MultiReader(codecReaders.ToArray<CodecReader[]>());
+        MultiReader multiReader = new MultiReader(codecReaders.ToArray<CodecReader>());
         fieldInfos = FieldInfos.GetMergedFieldInfos(multiReader);
         liveDocs = MultiBits.GetLiveDocs(multiReader);
     }
@@ -546,7 +546,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
                 i++;
             }
 
-            fields = new MultiFields(subs.ToArray<Fields[]>(), slices.ToArray<ReaderSlice[]>());
+            fields = new MultiFields(subs.ToArray<Fields>(), slices.ToArray<ReaderSlice>());
         }
 
         public override void Dispose()
@@ -760,7 +760,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
                 }
                 catch (System.IO.IOException e)
                 {
-                    throw new System.IO.IOException(e);
+                    throw;
                 }
             }
 
@@ -845,7 +845,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
                 }
                 catch (System.IO.IOException e)
                 {
-                    throw new System.IO.IOException(e);
+                    throw;
                 }
             }
 

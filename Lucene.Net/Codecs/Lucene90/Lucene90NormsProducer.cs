@@ -89,7 +89,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
         Lucene90NormsProducer clone;
         try
         {
-            clone = (Lucene90NormsProducer)(base.Clone());
+            clone = (Lucene90NormsProducer)(base.MemberwiseClone());
         }
         catch (CloneNotSupportedException e)
         {

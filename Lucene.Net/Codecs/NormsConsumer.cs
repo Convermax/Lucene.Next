@@ -93,6 +93,8 @@ public abstract class NormsConsumer : IDisposable
         AddNormsField(mergeFieldInfo, new AnonymousNormsProducer());
     }
 
+    public abstract void Dispose();
+
     private sealed class AnonymousNumericDocValues : NumericDocValues
     {
         private int docID = -1;

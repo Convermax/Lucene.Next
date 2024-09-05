@@ -255,7 +255,7 @@ public class TestCheckIndex : BaseTestCheckIndex
 
             using (CheckIndex checkers = new CheckIndex(dir))
             {
-                CheckIndex.Status checkIndexStatus = checkers.CheckIndex();
+                CheckIndex.Status checkIndexStatus = checkers.CheckIndexMethod();
                 AssertTrue(checkIndexStatus.clean);
             }
 
@@ -264,7 +264,7 @@ public class TestCheckIndex : BaseTestCheckIndex
             dir.DeleteFile("_0.si");
             using (CheckIndex checkers = new CheckIndex(dir))
             {
-                CheckIndex.Status checkIndexStatus = checkers.CheckIndex();
+                CheckIndex.Status checkIndexStatus = checkers.CheckIndexMethod();
                 AssertFalse(checkIndexStatus.clean);
             }
         }

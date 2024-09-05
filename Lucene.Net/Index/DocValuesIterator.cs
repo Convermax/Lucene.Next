@@ -21,7 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Index;
-internal abstract class DocValuesIterator : DocIdSetIterator
+public abstract class DocValuesIterator : DocIdSetIterator
 {
     /// <summary>
     /// Advance the iterator to exactly {@code target} and return whether {@code target} has a value.

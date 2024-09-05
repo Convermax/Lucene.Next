@@ -74,7 +74,7 @@ public class TopDocs
     /// Use the tie breaker if provided. If tie breaker returns 0 signifying equal values, we use hit
     /// indices to tie break intra shard ties
     /// </summary>
-    internal static bool TieBreakLessThan(ShardRef first, ScoreDoc firstDoc, ShardRef second, ScoreDoc secondDoc, IComparer<ScoreDoc> tieBreaker)
+    private static bool TieBreakLessThan(ShardRef first, ScoreDoc firstDoc, ShardRef second, ScoreDoc secondDoc, IComparer<ScoreDoc> tieBreaker)
     {
         if (!(tieBreaker != null))
             Debug.Fail("tieBreaker!=null");
@@ -109,7 +109,7 @@ public class TopDocs
         }
 
         // Returns true if first is < second
-        public virtual bool LessThan(ShardRef first, ShardRef second)
+        public override bool LessThan(ShardRef first, ShardRef second)
         {
             if (!(first != second))
                 Debug.Fail("first!=second");
@@ -178,7 +178,7 @@ public class TopDocs
         }
 
         // Returns true if first is < second
-        public virtual bool LessThan(ShardRef first, ShardRef second)
+        public override bool LessThan(ShardRef first, ShardRef second)
         {
             if (!(first != second))
                 Debug.Fail("first!=second");

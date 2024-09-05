@@ -52,8 +52,8 @@ public abstract class RateLimiter
     public class SimpleRateLimiter : RateLimiter
     {
         private static readonly int MIN_PAUSE_CHECK_MSEC = 5;
-        private volatile double mbPerSec;
-        private volatile long minPauseCheckBytes;
+        private /*volatile*/ double mbPerSec;
+        private /*volatile*/ long minPauseCheckBytes;
         private long lastNS;
         /// <summary>
         /// mbPerSec is the MB/sec max IO rate
@@ -69,13 +69,13 @@ public abstract class RateLimiter
         /// </summary>
         public override void SetMBPerSec(double mbPerSec)
         {
-            this.mbPerSec = mbPerSec;
-            minPauseCheckBytes = (long)(((MIN_PAUSE_CHECK_MSEC / 1000.0) * mbPerSec * 1024 * 1024));
+            Volatile.Write(ref this.mbPerSec, mbPerSec);
+            Volatile.Write(ref minPauseCheckBytes , (long)(((MIN_PAUSE_CHECK_MSEC / 1000.0) * mbPerSec * 1024 * 1024)));
         }
 
         public override long GetMinPauseCheckBytes()
         {
-            return minPauseCheckBytes;
+            return Volatile.Read(ref minPauseCheckBytes);
         }
 
         /// <summary>
@@ -83,7 +83,7 @@ public abstract class RateLimiter
         /// </summary>
         public override double GetMBPerSec()
         {
-            return this.mbPerSec;
+            return Volatile.Read(ref this.mbPerSec);
         }
 
         /// <summary>
@@ -96,7 +96,7 @@ public abstract class RateLimiter
         public override long Pause(long bytes)
         {
             long startNS = DummySystem.NanoTime();
-            double secondsToPause = (bytes / 1024. / 1024.) / mbPerSec;
+            double secondsToPause = (bytes / 1024. / 1024.) / Volatile.Read(ref mbPerSec);
             long targetNS;
             // Sync'd to read + write lastNS:
             lock (this)

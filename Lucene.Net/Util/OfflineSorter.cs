@@ -384,7 +384,7 @@ public class OfflineSorter
     /// <summary>
     /// Merge the most recent {@code maxTempFile} partitions into a new partition.
     /// </summary>
-    internal virtual void MergePartitions(Lucene.Store.Directory trackingDir, IList<Future<Partition>> segments)
+    protected virtual void MergePartitions(Lucene.Store.Directory trackingDir, IList<Future<Partition>> segments)
     {
         IList<Future<Partition>> segmentsToMerge;
         if (segments.Count > maxTempFiles)
@@ -406,7 +406,7 @@ public class OfflineSorter
     /// <summary>
     /// Holds one partition of items, either loaded into memory or based on a file.
     /// </summary>
-    private class Partition
+    protected class Partition
     {
         public readonly SortableBytesRefArray buffer;
         public readonly bool exhausted;
@@ -438,7 +438,7 @@ public class OfflineSorter
     /// <summary>
     /// Read in a single partition of data, setting isExhausted[0] to true if there are no more items.
     /// </summary>
-    internal virtual Partition ReadPartition(Lucene.Util.OfflineSorter.ByteSequencesReader reader)
+    protected virtual Partition ReadPartition(Lucene.Util.OfflineSorter.ByteSequencesReader reader)
     {
         if (partitionsInRAM != null)
         {

@@ -287,7 +287,7 @@ public sealed class TestUtil
                 checker.SetThreadCount(1);
             }
 
-            CheckIndex.Status indexStatus = checker.CheckIndex(null);
+            CheckIndex.Status indexStatus = checker.DoCheckIndex(null);
             if (indexStatus == null || indexStatus.clean == false)
             {
                 System.@out.Println("CheckIndex failed");

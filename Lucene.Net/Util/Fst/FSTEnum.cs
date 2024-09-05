@@ -22,7 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Util.Fst;
-internal abstract class FSTEnum<T>
+public abstract class FSTEnum<T>
 {
     protected readonly FST<T> fst;
     protected FST<T>.Arc<T>[] arcs = new FST<T>.Arc<T>[10];

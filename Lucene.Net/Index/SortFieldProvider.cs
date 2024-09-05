@@ -23,11 +23,11 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Index;
-public abstract class SortFieldProvider : NamedSPILoader.NamedSPI
+public abstract class SortFieldProvider : NamedSPILoader<SortFieldProvider>.NamedSPI
 {
     private class Holder
     {
-        private static readonly NamedSPILoader<SortFieldProvider> LOADER = new NamedSPILoader(typeof(SortFieldProvider));
+        private static readonly NamedSPILoader<SortFieldProvider> LOADER = new NamedSPILoader<SortFieldProvider>(typeof(SortFieldProvider));
         internal static NamedSPILoader<SortFieldProvider> GetLoader()
         {
             if (LOADER == null)

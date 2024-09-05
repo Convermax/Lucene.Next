@@ -21,7 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Index;
-internal abstract class FieldTermIterator : BytesRefIterator
+public abstract class FieldTermIterator : BytesRefIterator
 {
     /// <summary>
     /// Returns current field. This method should not be called after iteration is done. Note that you

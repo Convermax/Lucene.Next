@@ -1330,7 +1330,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         System.IO.MemoryStream bos = new System.IO.MemoryStream(1024);
         CheckIndex checker = new CheckIndex(dir);
         checker.SetInfoStream(new System.IO.Stream(bos, false, UTF_8), false);
-        CheckIndex.Status indexStatus = checker.CheckIndex(null);
+        CheckIndex.Status indexStatus = checker.DoCheckIndex(null);
         AssertTrue(indexStatus.clean);
         checker.Dispose();
         string s = bos.ToString(UTF_8);
@@ -1343,7 +1343,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         bos = new System.IO.MemoryStream(1024);
         checker = new CheckIndex(dir);
         checker.SetInfoStream(new System.IO.Stream(bos, false, UTF_8), false);
-        indexStatus = checker.CheckIndex(null);
+        indexStatus = checker.DoCheckIndex(null);
         AssertTrue(indexStatus.clean);
         checker.Dispose();
         s = bos.ToString(UTF_8);

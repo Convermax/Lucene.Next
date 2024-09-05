@@ -347,7 +347,7 @@ public sealed class FeatureField : Lucene.Document.Field
             this.pivot = pivot;
         }
 
-        public override Lucene.Document.FeatureField.FeatureFunction Rewrite(IndexSearcher indexSearcher)
+        internal override Lucene.Document.FeatureField.FeatureFunction Rewrite(IndexSearcher indexSearcher)
         {
             if (pivot != null)
             {

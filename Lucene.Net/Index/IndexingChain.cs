@@ -2242,7 +2242,7 @@ internal sealed class IndexingChain : Accountable
         }
 
         private void AssertSame<T>(string label, T expected, T given)
-            where T : Enum<object>
+            where T : Enum
         {
             if (expected != given)
             {

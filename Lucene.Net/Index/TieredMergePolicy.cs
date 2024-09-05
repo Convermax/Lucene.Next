@@ -640,12 +640,12 @@ public class TieredMergePolicy : MergePolicy
 
     private sealed class AnonymousMergeScore : MergeScore
     {
-        public override double GetScore()
+        internal override double GetScore()
         {
             return finalMergeScore;
         }
 
-        public override string GetExplanation()
+        internal override string GetExplanation()
         {
             return "skew=" + String.Format(Locale.ROOT, "%.3f", skew) + " nonDelRatio=" + String.Format(Locale.ROOT, "%.3f", nonDelRatio);
         }

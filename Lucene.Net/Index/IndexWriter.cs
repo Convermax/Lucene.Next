@@ -118,13 +118,13 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     // increments every time a change is completed
     private readonly AtomicInt64 changeCount = new AtomicInt64();
     // last changeCount that was committed
-    private volatile long lastCommitChangeCount;
+    private /*volatile*/ long lastCommitChangeCount;
     // list of segmentInfo we will fallback to if the commit fails
     private IList<SegmentCommitInfo> rollbackSegments;
     // set when a commit is pending (after prepareCommit() & before commit())
     private volatile SegmentInfos pendingCommit;
-    private volatile long pendingSeqNo;
-    private volatile long pendingCommitChangeCount;
+    private /*volatile*/ long pendingSeqNo;
+    private /*volatile*/ long pendingCommitChangeCount;
     private Collection<string> filesToCommit;
     private readonly SegmentInfos segmentInfos;
     internal readonly Lucene.Index.FieldInfos.FieldNumbers globalFieldNumberMap;
@@ -2654,7 +2654,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                     deleter.Dispose();
                 }
 
-                lastCommitChangeCount = changeCount.Get();
+                Interlocked.Exchange(ref lastCommitChangeCount, changeCount.Get());
                 // Don't bother saving any changes in our segmentInfos
                 readerPool.Dispose();
                 // Must set closed while inside the same sync block where we call deleter.refresh, else
@@ -3797,14 +3797,14 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     public long PrepareCommit()
     {
         EnsureOpen();
-        pendingSeqNo = PrepareCommitInternal();
+        Interlocked.Exchange(ref pendingSeqNo, PrepareCommitInternal());
         // we must do this outside of the commitLock else we can deadlock:
         if (maybeMerge.GetAndSet(false))
         {
             MaybeMerge(config.GetMergePolicy(), MergeTrigger.FULL_FLUSH, UNBOUNDED_MAX_MERGE_SEGMENTS);
         }
 
-        return pendingSeqNo;
+        return Interlocked.Read(ref pendingSeqNo);
     }
 
     /// <summary>
@@ -3902,7 +3902,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                         lock (this)
                         {
                             WriteReaderPool(true);
-                            if (changeCount.Get() != lastCommitChangeCount)
+                            if (changeCount.Get() != Interlocked.Read(ref lastCommitChangeCount))
                             {
                                 // There are changes to commit, so we will write a new segments_N in startCommit.
                                 // The act of committing is itself an NRT-visible change (an NRT reader that was
@@ -3929,7 +3929,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                             // corresponding add from an updateDocument) can
                             // sneak into the commit point:
                             toCommit = segmentInfos.Clone();
-                            pendingCommitChangeCount = changeCount.Get();
+                            Interlocked.Exchange(ref pendingCommitChangeCount, changeCount.Get());
                             // This protects the segmentInfos we are now going
                             // to commit.  This is important in case, eg, while
                             // we are trying to sync all referenced files, a
@@ -4059,7 +4059,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// IndexWriter}'s lock. Otherwise we could see concurrent deletions/updates applied that do not
     /// belong to the segment.
     /// </summary>
-    private MergePolicy.MergeSpecification PreparePointInTimeMerge(SegmentInfos mergingSegmentInfos, Func<boolean> stopCollectingMergeResults, MergeTrigger trigger, IOConsumer<SegmentCommitInfo> mergeFinished)
+    private MergePolicy.MergeSpecification PreparePointInTimeMerge(SegmentInfos mergingSegmentInfos, Func<bool> stopCollectingMergeResults, MergeTrigger trigger, IOConsumer<SegmentCommitInfo> mergeFinished)
     {
         if (!(Thread.HoldsLock(this)))
             Debug.Fail("Thread.HoldsLock(this)");
@@ -4234,11 +4234,11 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
         private readonly object toWrap;
         private readonly IndexWriter pclass;
-        private readonly Func<boolean> stopCollectingMergeResults;
+        private readonly Func<bool> stopCollectingMergeResults;
         private readonly MergeTrigger trigger;
         private readonly SegmentInfos mergingSegmentInfos;
         private readonly IOConsumer<SegmentCommitInfo> mergeFinished;
-        public AnonymousLuceneIndexMergePolicyOneMerge(object toWrap, IndexWriter pclass, Func<boolean> stopCollectingMergeResults, MergeTrigger trigger, SegmentInfos mergingSegmentInfos, IOConsumer<SegmentCommitInfo> mergeFinished) : base(toWrap)
+        public AnonymousLuceneIndexMergePolicyOneMerge(object toWrap, IndexWriter pclass, Func<bool> stopCollectingMergeResults, MergeTrigger trigger, SegmentInfos mergingSegmentInfos, IOConsumer<SegmentCommitInfo> mergeFinished) : base(toWrap)
         {
             this.toWrap = toWrap;
             this.pclass = pclass;
@@ -4391,7 +4391,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// </summary>
     public bool HasUncommittedChanges()
     {
-        return changeCount.Get() != lastCommitChangeCount || HasChangesInRam();
+        return changeCount.Get() != Interlocked.Read(ref lastCommitChangeCount) || HasChangesInRam();
     }
 
     /// <summary>
@@ -4434,7 +4434,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                     infoStream.Message("IW", "commit: already prepared");
                 }
 
-                seqNo = pendingSeqNo;
+                seqNo = Interlocked.Read(ref pendingSeqNo);
             }
 
             FinishCommit();
@@ -4488,7 +4488,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                             deleter.Checkpoint(pendingCommit, true);
                             // Carry over generation to our master SegmentInfos:
                             segmentInfos.UpdateGeneration(pendingCommit);
-                            lastCommitChangeCount = pendingCommitChangeCount;
+                            Interlocked.Exchange(ref lastCommitChangeCount, Interlocked.Read(ref pendingCommitChangeCount));
                             rollbackSegments = pendingCommit.CreateBackupSegmentInfos();
                         }
                     }
@@ -5691,7 +5691,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                     }
 
                     long t1 = DummySystem.NanoTime();
-                    double sec = (t1 - merge.mergeStartNS) / (double)(TimeUnit.SECONDS.ToNanos(1));
+                    double sec = (t1 - Interlocked.Read(ref merge.mergeStartNS)) / (double)(TimeUnit.SECONDS.ToNanos(1));
                     double segmentMB = (merge.info.SizeInBytes() / 1024. / 1024.);
                     infoStream.Message("IW", ("merge codec=" + codec) + (" maxDoc=" + merge.info.info.MaxDoc()) + ("; merged segment has " + (mergeState.mergeFieldInfos.HasTermVectors() ? "vectors" : "no vectors")) + ("; " + (mergeState.mergeFieldInfos.HasNorms() ? "norms" : "no norms")) + ("; " + (mergeState.mergeFieldInfos.HasDocValues() ? "docValues" : "no docValues")) + ("; " + (mergeState.mergeFieldInfos.HasProx() ? "prox" : "no prox")) + ("; " + (mergeState.mergeFieldInfos.HasFreq() ? "freqs" : "no freqs")) + ("; " + (mergeState.mergeFieldInfos.HasPointValues() ? "points" : "no points")) + ("; " + String.Format(Locale.ROOT, "%.1f sec%s to merge segment [%.2f MB, %.2f MB/sec]", sec, pauseInfo, segmentMB, segmentMB / sec)));
                 }
@@ -6043,12 +6043,12 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
             lock (this)
             {
-                if (lastCommitChangeCount > changeCount.Get())
+                if (Interlocked.Read(ref lastCommitChangeCount) > changeCount.Get())
                 {
                     throw new InvalidOperationException("lastCommitChangeCount=" + lastCommitChangeCount + ",changeCount=" + changeCount);
                 }
 
-                if (pendingCommitChangeCount == lastCommitChangeCount)
+                if (Interlocked.Read(ref pendingCommitChangeCount) == Interlocked.Read(ref lastCommitChangeCount))
                 {
                     if (infoStream.IsEnabled("IW"))
                     {

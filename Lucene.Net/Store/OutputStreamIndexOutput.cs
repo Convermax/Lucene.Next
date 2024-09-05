@@ -106,7 +106,7 @@ public class OutputStreamIndexOutput : Lucene.Store.IndexOutput
     /// <summary>
     /// This subclass is an optimization for writing primitives. Don't use outside of this class!
     /// </summary>
-    private sealed class XBufferedOutputStream : System.IO.BufferedStream
+    private sealed class XBufferedOutputStream : DummyBufferedStream
     {
         internal XBufferedOutputStream(System.IO.Stream @out, int size) : base(@out, size)
         {

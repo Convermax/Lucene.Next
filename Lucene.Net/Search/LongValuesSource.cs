@@ -349,9 +349,9 @@ public abstract class LongValuesSource : SegmentCacheable
             this.missingValue = missingValue;
         }
 
-        public override FieldComparator<long> NewComparator(string fieldname, int numHits, Pruning pruning, bool reversed)
+        public virtual FieldComparator NewComparator(string fieldname, int numHits, Pruning pruning, bool reversed)
         {
-            return new AnonymousLongComparator(numHits, fieldname, missingValue, reversed, Pruning.NONE);
+            return new AnonymousLongComparator(numHits, fieldname, missingValue, reversed);
         }
 
         private sealed class AnonymousLongLeafComparator : LongComparator.LongLeafComparator
@@ -382,6 +382,10 @@ public abstract class LongValuesSource : SegmentCacheable
 
         private sealed class AnonymousLongComparator : LongComparator
         {
+            public AnonymousLongComparator(int numHits,string fieldname,long missingValue,bool reversed) : base(numHits, fieldname, missingValue, reversed, Pruning.NONE)
+            {
+
+            }
             public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
             {
                 LongValuesHolder holder = new LongValuesHolder();

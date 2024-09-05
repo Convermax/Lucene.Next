@@ -33,7 +33,7 @@ public abstract class Lambda
     /// <summary>
     /// Computes the lambda parameter.
     /// </summary>
-    public abstract float Lambda(BasicStats stats);
+    public abstract float DoLambda(BasicStats stats);
     /// <summary>
     /// Explains the lambda parameter.
     /// </summary>

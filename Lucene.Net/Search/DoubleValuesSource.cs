@@ -620,9 +620,9 @@ public abstract class DoubleValuesSource : SegmentCacheable
             this.missingValue = missingValue;
         }
 
-        public override FieldComparator<double> NewComparator(string fieldname, int numHits, Pruning pruning, bool reversed)
+        public virtual FieldComparator NewComparator(string fieldname, int numHits, Pruning pruning, bool reversed)
         {
-            return new AnonymousDoubleComparator(numHits, fieldname, missingValue, reversed, Pruning.NONE);
+            return new AnonymousDoubleComparator(numHits, fieldname, missingValue, reversed);
         }
 
         private sealed class AnonymousDoubleLeafComparator : DoubleComparator.DoubleLeafComparator
@@ -653,6 +653,10 @@ public abstract class DoubleValuesSource : SegmentCacheable
 
         private sealed class AnonymousDoubleComparator : DoubleComparator
         {
+            public AnonymousDoubleComparator(int numHits, string fieldname, double missingValue, bool reversed):base(numHits, fieldname, missingValue, reversed, Pruning.NONE)
+            {
+
+            }
             public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
             {
                 DoubleValuesHolder holder = new DoubleValuesHolder();

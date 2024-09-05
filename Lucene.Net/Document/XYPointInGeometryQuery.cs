@@ -138,7 +138,7 @@ internal sealed class XYPointInGeometryQuery : Query
         public override Scorer Get(long leadCost)
         {
             values.Intersect(visitor);
-            return new ConstantScoreScorer(Score(), scoreMode, result.Build().GetEnumerator());
+            return new ConstantScoreScorer(ScoreClass(), scoreMode, result.Build().GetEnumerator());
         }
 
         public override long Cost()

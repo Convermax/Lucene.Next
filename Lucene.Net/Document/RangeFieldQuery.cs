@@ -346,7 +346,7 @@ public abstract class RangeFieldQuery : Query
     {
         public override Scorer Get(long leadCost)
         {
-            return new ConstantScoreScorer(Score(), scoreMode, DocIdSetIterator.All(reader.MaxDoc()));
+            return new ConstantScoreScorer(ScoreClass(), scoreMode, DocIdSetIterator.All(reader.MaxDoc()));
         }
 
         public override long Cost()
@@ -370,7 +370,7 @@ public abstract class RangeFieldQuery : Query
         {
             values.Intersect(visitor);
             DocIdSetIterator iterator = result.Build().GetEnumerator();
-            return new ConstantScoreScorer(Score(), scoreMode, iterator);
+            return new ConstantScoreScorer(ScoreClass(), scoreMode, iterator);
         }
 
         public override long Cost()

@@ -260,7 +260,7 @@ public sealed class WeakIdentityMap<K, V>
 
     // we keep a hard reference to our NULL key, so map supports null keys that never get GCed:
     internal static readonly object NULL = new object ();
-    private sealed class IdentityWeakReference : WeakReference<object>
+    private sealed class IdentityWeakReference : DummyWeakReference<object>
     {
         private readonly int hash;
         internal IdentityWeakReference(object obj, ReferenceQueue<object> queue) : base(obj == null ? NULL : obj, queue)

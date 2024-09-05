@@ -587,4 +587,5 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
 
     public abstract void Dispose();
     public abstract long RamBytesUsed();
+    public abstract void Dispose();
 }

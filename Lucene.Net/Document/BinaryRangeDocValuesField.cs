@@ -21,7 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Document;
-internal abstract class BinaryRangeDocValuesField : BinaryDocValuesField
+public abstract class BinaryRangeDocValuesField : BinaryDocValuesField
 {
     internal readonly string field;
     internal readonly byte[] packedValue;

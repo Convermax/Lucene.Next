@@ -42,6 +42,8 @@ public abstract class TermVectorsReader : TermVectors, ICloneable, IDisposable
     /// Create a clone that one caller at a time may use to read term vectors.
     /// </summary>
     public abstract TermVectorsReader Clone();
+    public abstract void Dispose();
+
     /// <summary>
     /// Returns an instance optimized for merging. This instance may only be consumed in the thread
     /// that called {@link #getMergeInstance()}.

@@ -123,7 +123,7 @@ public abstract class MergePolicy
         ///     method is needed. Other threads can wake up any sleeping thread by calling {@link
         ///     #wakeup}, but it'd fall to sleep for the remainder of the requested time if this
         ///     condition</param>
-        public virtual void PauseNanos(long pauseNanos, PauseReason reason, Func<boolean> condition)
+        public virtual void PauseNanos(long pauseNanos, PauseReason reason, Func<bool> condition)
         {
             long start = DummySystem.NanoTime();
             AtomicInt64 timeUpdate = pauseTimesNS[reason];
@@ -199,10 +199,11 @@ public abstract class MergePolicy
         /// <summary>
         /// Estimated size in bytes of the merged segment.
         /// </summary>
-         // used by IndexWriter
-        public volatile long estimatedMergeBytes;
+        // used by IndexWriter
+        private /*volatile*/ long _estimatedMergeBytes;
+        public long estimatedMergeBytes { get { return Interlocked.Read(ref _estimatedMergeBytes); } }
         // Sum of sizeInBytes of all SegmentInfos; set by IW.mergeInit
-        internal volatile long totalMergeBytes;
+        internal /*volatile*/ long totalMergeBytes;
         // used by IndexWriter
         private IList<MergeReader> mergeReaders;
         /// <summary>
@@ -213,7 +214,7 @@ public abstract class MergePolicy
         /// Control used to pause/stop/resume the merge thread.
         /// </summary>
         private readonly Lucene.Index.MergePolicy.OneMergeProgress mergeProgress;
-        internal volatile long mergeStartNS = -1;
+        internal /*volatile*/ long mergeStartNS = -1;
         /// <summary>
         /// Total number of documents in segments to be merged, not accounting for deletions.
         /// </summary>

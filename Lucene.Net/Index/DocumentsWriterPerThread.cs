@@ -24,6 +24,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Collections;
 
 namespace Lucene.Index;
 internal sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable 

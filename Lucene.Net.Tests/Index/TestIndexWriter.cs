@@ -2697,7 +2697,7 @@ public class TestIndexWriter : LuceneTestCase
         CheckIndex checker = new CheckIndex(d);
         checker.SetLevel(CheckIndex.Level.MIN_LEVEL_FOR_INTEGRITY_CHECKS);
         checker.SetInfoStream(new System.IO.Stream(bos, false, UTF_8), false);
-        CheckIndex.Status indexStatus = checker.CheckIndex(null);
+        CheckIndex.Status indexStatus = checker.DoCheckIndex(null);
         string s = bos.ToString(UTF_8);
         checker.Dispose();
         // Make sure CheckIndex didn't fail

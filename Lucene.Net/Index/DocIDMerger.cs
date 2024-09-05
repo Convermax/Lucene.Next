@@ -81,7 +81,7 @@ public abstract class DocIDMerger<T>
     /// Construct this from the provided subs, specifying the maximum sub count
     /// </summary>
     public static DocIDMerger<T> Of<T>(IList<T> subs, int maxCount, bool indexIsSorted)
-        where T : DocIDMerger.Sub
+        where T : DocIDMerger<T>.Sub
     {
         if (indexIsSorted && maxCount > 1)
         {
@@ -97,7 +97,7 @@ public abstract class DocIDMerger<T>
     /// Construct this from the provided subs
     /// </summary>
     public static DocIDMerger<T> Of<T>(IList<T> subs, bool indexIsSorted)
-        where T : DocIDMerger.Sub
+        where T : DocIDMerger<T>.Sub
     {
         return Of(subs, subs.Count, indexIsSorted);
     }

@@ -60,7 +60,7 @@ internal sealed class ReusableStringReader : System.IO.TextReader
         }
     }
 
-    public override void Dispose()
+    public new void Dispose()
     {
         // this prevents NPE when reading after close!
         pos = size;

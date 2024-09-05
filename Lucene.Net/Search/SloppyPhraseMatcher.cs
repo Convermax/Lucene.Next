@@ -246,7 +246,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
         leadEndOffset = pp.postings.EndOffset();
     }
 
-    public override int StartPosition()
+    internal override int StartPosition()
     {
         // when a match is detected, the top postings is advanced until it has moved
         // beyond its successor, to ensure that the match is of minimal width.  This
@@ -263,7 +263,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
         return leadPosition;
     }
 
-    public override int EndPosition()
+    internal override int EndPosition()
     {
         int endPosition = leadPosition;
         foreach (PhrasePositions pp in phrasePositions)
@@ -277,7 +277,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
         return endPosition;
     }
 
-    public override int StartOffset()
+    internal override int StartOffset()
     {
         // when a match is detected, the top postings is advanced until it has moved
         // beyond its successor, to ensure that the match is of minimal width.  This
@@ -294,7 +294,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
         return leadOffset;
     }
 
-    public override int EndOffset()
+    internal override int EndOffset()
     {
         int endOffset = leadEndOffset;
         foreach (PhrasePositions pp in phrasePositions)

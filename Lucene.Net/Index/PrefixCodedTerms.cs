@@ -168,7 +168,7 @@ public class PrefixCodedTerms : Accountable
         /// Returns current field. This method should not be called after iteration is done. Note that
         /// you may use == to detect a change in field.
         /// </summary>
-        public override string Field()
+        internal override string Field()
         {
             return field;
         }

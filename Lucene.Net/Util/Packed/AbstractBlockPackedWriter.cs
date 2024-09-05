@@ -22,7 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Util.Packed;
-internal abstract class AbstractBlockPackedWriter
+public abstract class AbstractBlockPackedWriter
 {
     internal static readonly int MIN_BLOCK_SIZE = 64;
     internal static readonly int MAX_BLOCK_SIZE = 1 << (30 - 3);

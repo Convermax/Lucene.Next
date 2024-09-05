@@ -162,6 +162,13 @@ public sealed class CharsRef : IComparable<CharsRef>, ICharSequence, ICloneable
     /// </summary>
     /// <remarks>@deprecatedThis comparator is only a transition mechanism</remarks>
     private static readonly IComparer<CharsRef> utf16SortedAsUTF8SortOrder = new UTF16SortedAsUTF8Comparator();
+
+    public bool HasValue => throw new NotImplementedException();
+
+    int ICharSequence.Length => throw new NotImplementedException();
+
+    public char this[int index] => throw new NotImplementedException();
+
     /// <summary>
     /// </summary>
     /// <remarks>@deprecatedThis comparator is only a transition mechanism</remarks>
@@ -278,5 +285,10 @@ public sealed class CharsRef : IComparable<CharsRef>, ICharSequence, ICloneable
     object System.ICloneable.Clone()
     {
         return Clone();
+    }
+
+    public ICharSequence Subsequence(int startIndex, int length)
+    {
+        throw new NotImplementedException();
     }
 }

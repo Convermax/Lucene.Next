@@ -171,11 +171,11 @@ public sealed class ConstantScoreQuery : Query
             TwoPhaseIterator twoPhaseIterator = innerScorer.TwoPhaseIterator();
             if (twoPhaseIterator == null)
             {
-                return new ConstantScoreScorer(Score(), scoreMode, innerScorer.GetEnumerator());
+                return new ConstantScoreScorer(ScoreClass(), scoreMode, innerScorer.GetEnumerator());
             }
             else
             {
-                return new ConstantScoreScorer(Score(), scoreMode, twoPhaseIterator);
+                return new ConstantScoreScorer(ScoreClass(), scoreMode, twoPhaseIterator);
             }
         }
 
@@ -192,7 +192,7 @@ public sealed class ConstantScoreQuery : Query
                 return null;
             }
 
-            return new ConstantBulkScorer(innerScorer, innerWeight, Score());
+            return new ConstantBulkScorer(innerScorer, innerWeight, ScoreClass());
         }
 
         public override long Cost()

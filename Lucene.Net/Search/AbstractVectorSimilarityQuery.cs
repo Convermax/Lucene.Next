@@ -23,7 +23,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Search;
-internal abstract class AbstractVectorSimilarityQuery : Query
+public abstract class AbstractVectorSimilarityQuery : Query
 {
     /// <summary>
     /// Default search strategy used by similarity-threshold vector queries. Uses {@code

@@ -22,7 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Search;
-internal abstract class TermCollectingRewrite<B> : MultiTermQuery.RewriteMethod
+public abstract class TermCollectingRewrite<B> : MultiTermQuery.RewriteMethod
 {
     /// <summary>
     /// Return a suitable builder for the top-level Query for holding all expanded terms.

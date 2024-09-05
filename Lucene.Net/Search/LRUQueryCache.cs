@@ -506,7 +506,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
             ramBytesUsed += this.lruQueryCachePartition[i].ramBytesUsed;
         }
 
-        return ramBytesUsed;
+        return Interlocked.Read(ref ramBytesUsed);
     }
 
     public virtual Collection<Accountable> GetChildResources()
@@ -681,13 +681,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     /// </remarks>
     public long GetCacheSize()
     {
-        long cacheSize = 0;
-        for (int i = 0; i < this.numberOfPartitions; i++)
-        {
-            cacheSize += this.lruQueryCachePartition[i].cacheSize;
-        }
-
-        return cacheSize;
+        return Interlocked.Read(ref cacheSize);
     }
 
     /// <summary>
@@ -702,13 +696,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     /// </remarks>
     public long GetCacheCount()
     {
-        long cacheCount = 0;
-        for (int i = 0; i < this.numberOfPartitions; i++)
-        {
-            cacheCount += this.lruQueryCachePartition[i].cacheCount;
-        }
-
-        return cacheCount;
+        return Interlocked.Read(ref cacheCount);
     }
 
     /// <summary>

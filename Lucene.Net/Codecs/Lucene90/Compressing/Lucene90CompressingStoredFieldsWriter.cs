@@ -506,7 +506,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     {
         if (!(reader.GetVersion() == VERSION_CURRENT))
             Debug.Fail("reader.GetVersion()==VERSION_CURRENT");
-        SerializedDocument doc = reader.SerializedDocument(docID);
+        SerializedDocument doc = reader.DoSerializedDocument(docID);
         StartDocument();
         bufferedDocs.CopyBytes(doc.@in, doc.length);
         numStoredFieldsInDoc = doc.numStoredFields;

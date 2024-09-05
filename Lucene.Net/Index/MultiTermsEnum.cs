@@ -413,7 +413,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
         return new SlowImpactsEnum(Postings(null, flags));
     }
 
-    internal sealed class TermsEnumWithSlice : TermsEnumIndex
+    public sealed class TermsEnumWithSlice : TermsEnumIndex
     {
         private readonly ReaderSlice subSlice;
         public TermsEnumWithSlice(int index, ReaderSlice subSlice) : base(null, index)

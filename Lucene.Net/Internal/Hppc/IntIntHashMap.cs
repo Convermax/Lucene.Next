@@ -20,6 +20,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Collections;
 
 namespace Lucene.Internal.Hppc;
 public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountable, ICloneable
@@ -701,6 +702,8 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
     /// </summary>
     public abstract class IntContainer : IEnumerable<IntCursor>
     {
+        public abstract IEnumerator<IntCursor> GetEnumerator();
+
         public virtual int Size()
         {
             return this.Count();
@@ -718,8 +721,10 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
             return array;
         }
 
-        public abstract System.Collections.Generic.IEnumerator<Lucene.Internal.Hppc.IntCursor> GetEnumerator();
-        public abstract System.Collections.IEnumerator GetEnumerator();
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            throw new NotImplementedException();
+        }
     }
 
     /// <summary>

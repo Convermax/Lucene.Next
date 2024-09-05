@@ -503,7 +503,7 @@ internal abstract class DocValuesFieldUpdates : Accountable
     }
 
     // TODO: can't this just be NumericDocValues now?  avoid boxing the long value...
-    protected abstract class AbstractIterator : DocValuesFieldUpdates.Iterator
+    internal abstract class AbstractIterator : DocValuesFieldUpdates.Iterator
     {
         private readonly int size;
         private readonly PagedMutable docs;

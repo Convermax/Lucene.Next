@@ -29,8 +29,8 @@ public class MergeRateLimiter : RateLimiter
     private static readonly int MIN_PAUSE_CHECK_MSEC = 25;
     private static readonly long MIN_PAUSE_NS = TimeUnit.MILLISECONDS.ToNanos(2);
     private static readonly long MAX_PAUSE_NS = TimeUnit.MILLISECONDS.ToNanos(250);
-    private volatile double mbPerSec;
-    private volatile long minPauseCheckBytes;
+    private /*volatile*/ double mbPerSec;
+    private /*volatile*/ long minPauseCheckBytes;
     private AtomicInt64 lastNS = new AtomicInt64(0);
     private AtomicInt64 totalBytesWritten = new AtomicInt64();
     private readonly Lucene.Index.MergePolicy.OneMergeProgress mergeProgress;
@@ -57,7 +57,7 @@ public class MergeRateLimiter : RateLimiter
 
             this.mbPerSec = mbPerSec;
             // NOTE: double.PositiveInfinity casts to long.MaxValue
-            this.minPauseCheckBytes = Math.Min(1024 * 1024, (long)(((MIN_PAUSE_CHECK_MSEC / 1000.0) * mbPerSec * 1024 * 1024)));
+            Volatile.Write(ref this.minPauseCheckBytes, Math.Min(1024 * 1024, (long)(((MIN_PAUSE_CHECK_MSEC / 1000.0) * mbPerSec * 1024 * 1024))));
             if (!(minPauseCheckBytes >= 0))
                 Debug.Fail("minPauseCheckBytes>=0");
         }
@@ -67,7 +67,7 @@ public class MergeRateLimiter : RateLimiter
 
     public override double GetMBPerSec()
     {
-        return mbPerSec;
+        return Volatile.Read(ref mbPerSec);
     }
 
     /// <summary>
@@ -124,7 +124,7 @@ public class MergeRateLimiter : RateLimiter
         }
 
         // read from volatile rate once.
-        double rate = mbPerSec;
+        double rate = Volatile.Read(ref mbPerSec);
         double secondsToPause = (bytes / 1024. / 1024.) / rate;
         AtomicInt64 curPauseNSSetter = new AtomicInt64();
         // While we use updateAndGet to avoid a race condition between multiple threads, this doesn't
@@ -169,7 +169,7 @@ public class MergeRateLimiter : RateLimiter
         long start = DummySystem.NanoTime();
         try
         {
-            mergeProgress.PauseNanos(curPauseNS, rate == 0.0 ? PauseReason.STOPPED : PauseReason.PAUSED, (() => rate == mbPerSec));
+            mergeProgress.PauseNanos(curPauseNS, rate == 0.0 ? PauseReason.STOPPED : PauseReason.PAUSED, (() => rate == Volatile.Read(ref mbPerSec)));
         }
         catch (InterruptedException ie)
         {
@@ -181,6 +181,6 @@ public class MergeRateLimiter : RateLimiter
 
     public override long GetMinPauseCheckBytes()
     {
-        return minPauseCheckBytes;
+        return Volatile.Read(ref minPauseCheckBytes);
     }
 }

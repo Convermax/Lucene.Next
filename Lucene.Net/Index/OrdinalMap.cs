@@ -177,7 +177,7 @@ public class OrdinalMap : Accountable
     // for every segment, segmentOrd -> globalOrd
     internal readonly Lucene.Util.LongValues[] segmentToGlobalOrds;
     // the map from/to segment ids
-    internal readonly SegmentMap segmentMap;
+    private readonly SegmentMap segmentMap;
     // ram usage
     internal readonly long ramBytesUsed;
     /// <summary>
@@ -223,7 +223,7 @@ public class OrdinalMap : Accountable
     ///     segment index to their position in newToOld</param>
     /// <param name = "acceptableOverheadRatio">Acceptable overhead memory usage for some packed data structures</param>
     /// <exception cref = "IOException">throws IOException</exception>
-    internal OrdinalMap(IndexReader.CacheKey owner, Lucene.Index.TermsEnum[] subs, SegmentMap segmentMap, float acceptableOverheadRatio)
+    private OrdinalMap(IndexReader.CacheKey owner, Lucene.Index.TermsEnum[] subs, SegmentMap segmentMap, float acceptableOverheadRatio)
     {
         // create the ordinal mappings by pulling a termsenum over each sub's
         // unique terms, and walking a multitermsenum over those

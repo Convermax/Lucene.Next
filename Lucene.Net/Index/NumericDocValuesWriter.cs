@@ -135,7 +135,7 @@ internal class NumericDocValuesWriter : DocValuesWriter<NumericDocValues>
         return new NumericDVs(values, docsWithField);
     }
 
-    public override void Flush(SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap, DocValuesConsumer dvConsumer)
+    internal override void Flush(SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap, DocValuesConsumer dvConsumer)
     {
         if (finalValues == null)
         {

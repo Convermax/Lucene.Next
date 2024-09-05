@@ -96,6 +96,6 @@ public sealed class SetOnce<T> : ICloneable
 
     public object Clone()
     {
-        throw new NotImplementedException();
+        return MemberwiseClone();
     }
 }

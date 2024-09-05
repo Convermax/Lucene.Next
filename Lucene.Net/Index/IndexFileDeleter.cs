@@ -453,7 +453,7 @@ internal sealed class IndexFileDeleter : IDisposable
         }
     }
 
-    internal bool AssertCommitsAreNotDeleted(IList<CommitPoint> commits)
+    private bool AssertCommitsAreNotDeleted(IList<CommitPoint> commits)
     {
         foreach (CommitPoint commit in commits)
         {

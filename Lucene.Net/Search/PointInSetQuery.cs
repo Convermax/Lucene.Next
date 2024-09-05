@@ -143,7 +143,7 @@ public abstract class PointInSetQuery : Query, Accountable
             DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc(), values);
             values.Intersect(new MergePointVisitor(this.pclass.sortedPackedPoints.GetEnumerator(), result));
             DocIdSetIterator iterator = result.Build().GetEnumerator();
-            return new ConstantScoreScorer(Score(), scoreMode, iterator);
+            return new ConstantScoreScorer(ScoreClass(), scoreMode, iterator);
         }
 
         public override long Cost()
@@ -193,7 +193,7 @@ public abstract class PointInSetQuery : Query, Accountable
                 values.Intersect(visitor);
             }
 
-            return new ConstantScoreScorer(Score(), scoreMode, result.Build().GetEnumerator());
+            return new ConstantScoreScorer(ScoreClass(), scoreMode, result.Build().GetEnumerator());
         }
 
         public override long Cost()
@@ -556,16 +556,36 @@ public abstract class PointInSetQuery : Query, Accountable
 
     private sealed class AnonymousAbstractCollection : AbstractCollection
     {
-        public IEnumerator<byte[]> GetEnumerator()
+        public override IEnumerator<byte[]> GetEnumerator()
         {
             int size = (int)(this.pclass.sortedPackedPoints.Count);
             PrefixCodedTerms.TermIterator iterator = this.pclass.sortedPackedPoints.GetEnumerator();
             return new AnonymousIEnumerator(size, iterator);
         }
 
-        public int Size()
+        public override int Size()
         {
             return (int)(this.pclass.sortedPackedPoints.Count);
+        }
+
+        public override void Clear()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override bool Add(byte[] e)
+        {
+            throw new NotImplementedException();
+        }
+
+        public override bool Remove(object o)
+        {
+            throw new NotImplementedException();
+        }
+
+        public override bool Contains(object o)
+        {
+            throw new NotImplementedException();
         }
 
         private readonly PointInSetQuery pclass;

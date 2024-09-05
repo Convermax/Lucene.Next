@@ -648,9 +648,9 @@ public sealed class CheckIndex : IDisposable
     /// 
     /// <p><b>WARNING</b>: make sure you only call this when the index is not opened by any writer.
     /// </summary>
-    public Status CheckIndex()
+    public Status DoCheckIndex()
     {
-        return CheckIndex(null);
+        return DoCheckIndex(null);
     }
 
     /// <summary>
@@ -659,7 +659,7 @@ public sealed class CheckIndex : IDisposable
     /// <param name = "onlySegments">list of specific segment names to check
     ///     <p>As this method checks every byte in the specified segments, on a large index it can take
     ///     quite a long time to run.</param>
-    public Status CheckIndex(IList<string> onlySegments)
+    public Status DoCheckIndex(IList<string> onlySegments)
     {
         ExecutorService executorService = null;
         // if threadCount == 1, then no executor is created and use the main thread to do index checking
@@ -672,7 +672,7 @@ public sealed class CheckIndex : IDisposable
         Msg(infoStream, "Checking index with threadCount: " + threadCount);
         try
         {
-            return CheckIndex(onlySegments, executorService);
+            return DoCheckIndex(onlySegments, executorService);
         }
         finally
         {
@@ -704,7 +704,7 @@ public sealed class CheckIndex : IDisposable
     /// 
     /// <p><b>WARNING</b>: make sure you only call this when the index is not opened by any writer.
     /// </summary>
-    public Status CheckIndex(IList<string> onlySegments, ExecutorService executorService)
+    public Status DoCheckIndex(IList<string> onlySegments, ExecutorService executorService)
     {
         EnsureOpen();
         long startNS = DummySystem.NanoTime();
@@ -4520,7 +4520,7 @@ public sealed class CheckIndex : IDisposable
             SetThreadCount(opts.threadCount);
         }
 
-        Status result = CheckIndex(opts.onlySegments);
+        Status result = DoCheckIndex(opts.onlySegments);
         if (result.missingSegments)
         {
             return 1;

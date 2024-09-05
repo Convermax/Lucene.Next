@@ -68,7 +68,7 @@ public interface Component2D
     /// Used by withinTriangle to check the within relationship between a triangle and the query shape
     /// (e.g. if the query shape is within the triangle).
     /// </summary>
-    internal enum WithinRelation
+    public enum WithinRelation
     {
         /// <summary>
         /// If the shape is a candidate for within. Typically this is return if the query shape is fully

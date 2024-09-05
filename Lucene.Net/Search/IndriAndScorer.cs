@@ -26,7 +26,7 @@ public class IndriAndScorer : IndriDisjunctionScorer
     {
     }
 
-    public override float Score(IList<Scorer> subScorers)
+    internal override float Score(IList<Scorer> subScorers)
     {
         int docId = this.DocID();
         return ScoreDoc(subScorers, docId);

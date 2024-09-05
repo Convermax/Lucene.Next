@@ -6,7 +6,7 @@ using static Lucene.Index.IndexWriter;
 using Lucene.Search;
 using Lucene.Search.Similarities;
 using Lucene.Util;
-using Lucene.Util.SetOnce;
+using static Lucene.Util.SetOnce<object>;
 using J2N;
 using J2N.IO;
 using J2N.Collections;

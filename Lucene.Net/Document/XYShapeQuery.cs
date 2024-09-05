@@ -39,7 +39,7 @@ internal sealed class XYShapeQuery : SpatialQuery
         return XYGeometry.Create((XYGeometry[])(geometries));
     }
 
-    internal static SpatialVisitor GetSpatialVisitor(Component2D component2D)
+    protected static SpatialVisitor GetSpatialVisitor(Component2D component2D)
     {
         return new AnonymousSpatialVisitor(component2D);
     }

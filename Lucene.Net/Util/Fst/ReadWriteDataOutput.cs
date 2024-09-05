@@ -88,7 +88,7 @@ internal sealed class ReadWriteDataOutput : Lucene.Store.DataOutput, FSTReader
         private byte[] current = this.pclass.byteBuffers[0].Array();
         private int nextBuffer = -1;
         private int nextRead;
-        public byte ReadByte()
+        public override byte ReadByte()
         {
             if (nextRead == -1)
             {
@@ -99,12 +99,12 @@ internal sealed class ReadWriteDataOutput : Lucene.Store.DataOutput, FSTReader
             return current[nextRead--];
         }
 
-        public void SkipBytes(long count)
+        public override void SkipBytes(long count)
         {
             SetPosition(GetPosition() - count);
         }
 
-        public void ReadBytes(byte[] b, int offset, int len)
+        public override void ReadBytes(byte[] b, int offset, int len)
         {
             for (int i = 0; i < len; i++)
             {
@@ -112,12 +112,12 @@ internal sealed class ReadWriteDataOutput : Lucene.Store.DataOutput, FSTReader
             }
         }
 
-        public long GetPosition()
+        public override long GetPosition()
         {
             return ((long)(nextBuffer) + 1) * this.pclass.blockSize + nextRead;
         }
 
-        public void SetPosition(long pos)
+        public override void SetPosition(long pos)
         {
             int bufferIndex = (int)((pos >> this.pclass.blockBits));
             if (nextBuffer != bufferIndex - 1)

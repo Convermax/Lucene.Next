@@ -21,6 +21,7 @@ using Xunit.Abstractions;
 
 namespace Lucene.Search;
 public abstract class LiveFieldValues<S, T> : ReferenceManager<S>.RefreshListener, IDisposable
+    where S: class
 {
     private volatile IDictionary<string, T> current = new ConcurrentDictionary<string, T>();
     private volatile IDictionary<string, T> old = new ConcurrentDictionary<string, T>();

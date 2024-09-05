@@ -23,6 +23,7 @@ using Xunit.Abstractions;
 
 namespace Lucene.Search;
 public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
+    where T:class
 {
     private readonly ReferenceManager<T> manager;
     private readonly long targetMaxStaleNS;
@@ -62,7 +63,7 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
         manager.AddListener(new HandleRefresh());
     }
 
-    private class HandleRefresh : ReferenceManager.RefreshListener
+    private class HandleRefresh : ReferenceManager<T>.RefreshListener
     {
         private long refreshStartGen;
         public virtual void BeforeRefresh()
@@ -82,7 +83,7 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
             }
         }
 
-        private readonly ControlledRealTimeReopenThread pclass;
+        private readonly ControlledRealTimeReopenThread<T> pclass;
     }
 
     /// <summary>

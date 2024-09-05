@@ -21,7 +21,8 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Search;
-public abstract class ReferenceManager<G> : IDisposable
+public abstract class ReferenceManager<G> : IDisposable 
+    where G : class
 {
     private static readonly string REFERENCE_MANAGER_IS_CLOSED_MSG = "this ReferenceManager is closed";
     protected volatile G current;

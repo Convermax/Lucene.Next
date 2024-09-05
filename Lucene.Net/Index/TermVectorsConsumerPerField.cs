@@ -293,7 +293,7 @@ internal sealed class TermVectorsConsumerPerField : TermsHashPerField
         return freq;
     }
 
-    public override void NewPostingsArray()
+    internal override void NewPostingsArray()
     {
         termVectorsPostingsArray = (TermVectorsPostingsArray)(postingsArray);
     }

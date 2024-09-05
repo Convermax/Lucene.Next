@@ -27,7 +27,7 @@ public sealed class NoLockFactory : LockFactory
     /// </summary>
     public static readonly NoLockFactory INSTANCE = new NoLockFactory();
     // visible for AssertingLock!
-    internal static readonly NoLock SINGLETON_LOCK = new NoLock();
+    private static readonly NoLock SINGLETON_LOCK = new NoLock();
     private NoLockFactory()
     {
     }

@@ -68,7 +68,7 @@ internal abstract class SpatialQuery : Query
     /// <summary>
     /// Visitor used for walking the BKD tree.
     /// </summary>
-    protected abstract class SpatialVisitor
+    internal abstract class SpatialVisitor
     {
         /// <summary>
         /// relates a range of points (internal node) to the query

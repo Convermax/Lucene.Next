@@ -31,7 +31,7 @@ public class LiveIndexWriterConfig
 {
     private readonly Analyzer analyzer;
     private volatile int maxBufferedDocs;
-    private volatile double ramBufferSizeMB;
+    private /*volatile*/ double ramBufferSizeMB;
     private volatile Lucene.Index.IndexWriter.IndexReaderWarmer mergedSegmentWarmer;
     // modified by IndexWriterConfig
     /// <summary>
@@ -77,7 +77,7 @@ public class LiveIndexWriterConfig
     /// <summary>
     /// {@link FlushPolicy} to control when segments are flushed.
     /// </summary>
-    protected volatile FlushPolicy flushPolicy;
+    private volatile FlushPolicy flushPolicy;
     /// <summary>
     /// Sets the hard upper bound on RAM usage for a single segment, after which the segment is forced
     /// to flush.
@@ -119,7 +119,7 @@ public class LiveIndexWriterConfig
     /// <summary>
     /// Amount of time to wait for merges returned by MergePolicy.findFullFlushMerges(...)
     /// </summary>
-    protected volatile long maxFullFlushMergeWaitMillis;
+    protected /*volatile*/ long maxFullFlushMergeWaitMillis;
     /// <summary>
     /// The IndexWriter event listener to record key events *
     /// </summary>
@@ -128,7 +128,7 @@ public class LiveIndexWriterConfig
     internal LiveIndexWriterConfig(Analyzer analyzer)
     {
         this.analyzer = analyzer;
-        ramBufferSizeMB = IndexWriterConfig.DEFAULT_RAM_BUFFER_SIZE_MB;
+        Volatile.Write(ref ramBufferSizeMB, IndexWriterConfig.DEFAULT_RAM_BUFFER_SIZE_MB);
         maxBufferedDocs = IndexWriterConfig.DEFAULT_MAX_BUFFERED_DOCS;
         mergedSegmentWarmer = null;
         delPolicy = new KeepOnlyLastCommitDeletionPolicy();
@@ -148,7 +148,7 @@ public class LiveIndexWriterConfig
         flushPolicy = new FlushByRamOrCountsPolicy();
         readerPooling = IndexWriterConfig.DEFAULT_READER_POOLING;
         perThreadHardLimitMB = IndexWriterConfig.DEFAULT_RAM_PER_THREAD_HARD_LIMIT_MB;
-        maxFullFlushMergeWaitMillis = IndexWriterConfig.DEFAULT_MAX_FULL_FLUSH_MERGE_WAIT_MILLIS;
+        Interlocked.Exchange(ref maxFullFlushMergeWaitMillis, IndexWriterConfig.DEFAULT_MAX_FULL_FLUSH_MERGE_WAIT_MILLIS);
         eventListener = IndexWriterEventListener.NO_OP_LISTENER;
     }
 
@@ -207,7 +207,7 @@ public class LiveIndexWriterConfig
                 throw new ArgumentException("at least one of ramBufferSize and maxBufferedDocs must be enabled");
             }
 
-            this.ramBufferSizeMB = ramBufferSizeMB;
+            Volatile.Exchange(ref this.ramBufferSizeMB, ramBufferSizeMB);
             return this;
         }
     }
@@ -217,7 +217,7 @@ public class LiveIndexWriterConfig
     /// </summary>
     public virtual double GetRAMBufferSizeMB()
     {
-        return ramBufferSizeMB;
+        return Volatile.Read(ref ramBufferSizeMB);
     }
 
     /// <summary>
@@ -245,7 +245,7 @@ public class LiveIndexWriterConfig
                 throw new ArgumentException("maxBufferedDocs must at least be 2 when enabled");
             }
 
-            if (maxBufferedDocs == IndexWriterConfig.DISABLE_AUTO_FLUSH && ramBufferSizeMB == IndexWriterConfig.DISABLE_AUTO_FLUSH)
+            if (maxBufferedDocs == IndexWriterConfig.DISABLE_AUTO_FLUSH && Volatile.Read(ref ramBufferSizeMB) == IndexWriterConfig.DISABLE_AUTO_FLUSH)
             {
                 throw new ArgumentException("at least one of ramBufferSize and maxBufferedDocs must be enabled");
             }
@@ -511,7 +511,7 @@ public class LiveIndexWriterConfig
     /// </summary>
     public virtual long GetMaxFullFlushMergeWaitMillis()
     {
-        return maxFullFlushMergeWaitMillis;
+        return Interlocked.Read(ref maxFullFlushMergeWaitMillis);
     }
 
     /// <summary>

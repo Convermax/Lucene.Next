@@ -616,7 +616,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
         prefetchedBlockIDCache[prefetchedBlockIDCacheIndex++ & PREFETCH_CACHE_MASK] = blockID;
     }
 
-    internal SerializedDocument SerializedDocument(int docID)
+    internal SerializedDocument DoSerializedDocument(int docID)
     {
         if (state.Contains(docID) == false)
         {
@@ -649,7 +649,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
 
     public override void Document(int docID, StoredFieldVisitor visitor)
     {
-        SerializedDocument doc = SerializedDocument(docID);
+        SerializedDocument doc = DoSerializedDocument(docID);
         for (int fieldIDX = 0; fieldIDX < doc.numStoredFields; fieldIDX++)
         {
             long infoAndBits = doc.@in.ReadVLong();

@@ -56,7 +56,7 @@ public abstract class MSBRadixSorter : Lucene.Util.Sorter
     /// Get a fall-back sorter which may assume that the first k bytes of all compared strings are
     /// equal.
     /// </summary>
-    protected virtual Lucene.Index.Sorter GetFallbackSorter(int k)
+    protected virtual Lucene.Util.Sorter GetFallbackSorter(int k)
     {
         return new AnonymousIntroSorter(this, k);
     }

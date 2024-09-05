@@ -22,7 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Index;
-internal class TermsEnumIndex
+public class TermsEnumIndex
 {
     /// <summary>
     /// Copy the first 8 bytes of the given term as a comparable unsigned long. In case the term has

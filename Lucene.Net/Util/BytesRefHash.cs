@@ -196,10 +196,16 @@ public sealed class BytesRefHash : Accountable
         return compact;
     }
 
-    private sealed class AnonymousMSBStringRadixSorter : MSBStringRadixSorter
+    private sealed class AnonymousMSBStringRadixSorter : StringSorter.MSBStringRadixSorter
     {
         private int k;
-        protected void BuildHistogram(int prefixCommonBucket, int prefixCommonLen, int from, int to, int k, int[] histogram)
+        private readonly int[] compact;
+
+        public AnonymousMSBStringRadixSorter(BytesRefComparator cmp, int[] compact) : base(cmp)
+        {
+            this.compact = compact;
+        }
+        protected override void BuildHistogram(int prefixCommonBucket, int prefixCommonLen, int from, int to, int k, int[] histogram)
         {
             this.k = k;
             histogram[prefixCommonBucket] = prefixCommonLen;
@@ -212,7 +218,7 @@ public sealed class BytesRefHash : Accountable
             }
         }
 
-        protected bool ShouldFallback(int from, int to, int l)
+        protected override bool ShouldFallback(int from, int to, int l)
         {
             // We lower the fallback threshold because the bucket cache speeds up the reorder
             return to - from <= LENGTH_THRESHOLD / 2 || l >= LEVEL_THRESHOLD;
@@ -226,7 +232,7 @@ public sealed class BytesRefHash : Accountable
             compact[tmpOffset + j] = tmp;
         }
 
-        protected void Reorder(int from, int to, int[] startOffsets, int[] endOffsets, int k)
+        protected override void Reorder(int from, int to, int[] startOffsets, int[] endOffsets, int k)
         {
             if (!(this.k == k))
                 Debug.Fail("this.k==k");
@@ -245,9 +251,9 @@ public sealed class BytesRefHash : Accountable
 
     private sealed class AnonymousStringSorter : StringSorter
     {
-        protected override Lucene.Index.Sorter RadixSorter(BytesRefComparator cmp)
+        protected override Lucene.Util.Sorter RadixSorter(BytesRefComparator cmp)
         {
-            return new AnonymousMSBStringRadixSorter(cmp);
+            return new AnonymousMSBStringRadixSorter(cmp, compact);
         }
 
         protected override void Swap(int i, int j)

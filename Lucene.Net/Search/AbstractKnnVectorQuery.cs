@@ -25,7 +25,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Search;
-internal abstract class AbstractKnnVectorQuery : Query
+public abstract class AbstractKnnVectorQuery : Query
 {
     private static readonly TopDocs NO_RESULTS = TopDocsCollector.EMPTY_TOPDOCS;
     // Constant controlling the degree of additional result exploration done during

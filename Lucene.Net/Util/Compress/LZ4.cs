@@ -196,7 +196,7 @@ public sealed class LZ4
     /// <summary>
     /// A record of previous occurrences of sequences of 4 bytes.
     /// </summary>
-    internal abstract class HashTable
+    public abstract class HashTable
     {
         /// <summary>
         /// Reset this hash table in order to compress the given content.
@@ -399,7 +399,7 @@ public sealed class LZ4
             }
         }
 
-        public override int Previous(int off)
+        internal override int Previous(int off)
         {
             return -1;
         }

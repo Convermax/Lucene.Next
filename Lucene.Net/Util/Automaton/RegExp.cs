@@ -1037,7 +1037,7 @@ public class RegExp
         RegExp Get(int int1, RegExp exp1, RegExp exp2);
     }
 
-    internal RegExp IterativeParseExp(Func<RegExp> gather, Func<boolean> stop, MakeRegexGroup associativeReduce)
+    private RegExp IterativeParseExp(Func<RegExp> gather, Func<bool> stop, MakeRegexGroup associativeReduce)
     {
         RegExp result = gather.Get();
         while (stop.GetAsBoolean() == true)

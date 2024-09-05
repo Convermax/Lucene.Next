@@ -25,11 +25,11 @@ internal sealed class MappingMultiPostingsEnum : PostingsEnum
 {
     internal MultiPostingsEnum multiDocsAndPositionsEnum;
     internal readonly string field;
-    internal readonly DocIDMerger<MappingPostingsSub> docIDMerger;
+    private readonly DocIDMerger<MappingPostingsSub> docIDMerger;
     private MappingPostingsSub current;
     private readonly MappingPostingsSub[] allSubs;
     private readonly IList<MappingPostingsSub> subs = new List();
-    private class MappingPostingsSub : DocIDMerger.Sub
+    private class MappingPostingsSub : DocIDMerger<MappingPostingsSub>.Sub
     {
         public PostingsEnum postings;
         public MappingPostingsSub(MergeState.DocMap docMap) : base(docMap)

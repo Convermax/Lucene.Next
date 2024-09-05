@@ -549,7 +549,7 @@ public sealed class BKDRadixSelector
             points.Swap(i, j);
         }
 
-        protected override Lucene.Index.Sorter GetFallbackSorter(int k)
+        protected override Lucene.Util.Sorter GetFallbackSorter(int k)
         {
             int skypedBytes = k + commonPrefixLength;
             int dimStart = dim * this.pclass.config.BytesPerDim();

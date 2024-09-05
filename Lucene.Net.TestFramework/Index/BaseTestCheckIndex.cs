@@ -51,7 +51,7 @@ public class BaseTestCheckIndex : LuceneTestCase
         checker.SetLevel(CheckIndex.Level.MIN_LEVEL_FOR_INTEGRITY_CHECKS);
         if (VERBOSE)
             checker.SetInfoStream(System.@out);
-        CheckIndex.Status indexStatus = checker.CheckIndex();
+        CheckIndex.Status indexStatus = checker.CheckIndexMethod();
         if (indexStatus.clean == false)
         {
             System.@out.Println("CheckIndex failed");
@@ -82,7 +82,7 @@ public class BaseTestCheckIndex : LuceneTestCase
         AssertTrue(seg.diagnostics.Count > 0);
         IList<string> onlySegments = new List();
         onlySegments.Add("_0");
-        AssertTrue(checker.CheckIndex(onlySegments).clean);
+        AssertTrue(checker.DoCheckIndex(onlySegments).clean);
         checker.Dispose();
     }
 
@@ -106,7 +106,7 @@ public class BaseTestCheckIndex : LuceneTestCase
         checker.SetInfoStream(new System.IO.Stream(bos, false, UTF_8));
         if (VERBOSE)
             checker.SetInfoStream(System.@out);
-        CheckIndex.Status indexStatus = checker.CheckIndex();
+        CheckIndex.Status indexStatus = checker.CheckIndexMethod();
         AssertTrue(indexStatus.clean);
         checker.Dispose();
         analyzer.Dispose();
@@ -132,7 +132,7 @@ public class BaseTestCheckIndex : LuceneTestCase
         checker.SetInfoStream(new System.IO.Stream(bos, true, UTF_8));
         if (VERBOSE)
             checker.SetInfoStream(System.@out);
-        CheckIndex.Status indexStatus = checker.CheckIndex();
+        CheckIndex.Status indexStatus = checker.CheckIndexMethod();
         AssertTrue(indexStatus.clean);
         checker.Dispose();
         analyzer.Dispose();

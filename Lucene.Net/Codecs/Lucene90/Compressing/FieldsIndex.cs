@@ -52,4 +52,6 @@ internal abstract class FieldsIndex : ICloneable, IDisposable
     {
         return Clone();
     }
+
+    public abstract void Dispose();
 }

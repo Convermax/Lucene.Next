@@ -110,10 +110,10 @@ internal sealed class NumericDocValuesFieldUpdates : DocValuesFieldUpdates
         values = values.Resize(size);
     }
 
-    internal override IEnumerator GetEnumerator()
+    internal override Iterator GetEnumerator()
     {
         EnsureFinished();
-        return new IEnumerator(size, minValue, values, docs, delGen);
+        return new Iterator(size, minValue, values, docs, delGen);
     }
 
     public override long RamBytesUsed()

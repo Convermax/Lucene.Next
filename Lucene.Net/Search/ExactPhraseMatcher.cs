@@ -196,22 +196,22 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
         return 1;
     }
 
-    public override int StartPosition()
+    internal override int StartPosition()
     {
         return postings[0].pos;
     }
 
-    public override int EndPosition()
+    internal override int EndPosition()
     {
         return postings[postings.Length - 1].pos;
     }
 
-    public override int StartOffset()
+    internal override int StartOffset()
     {
         return postings[0].postings.StartOffset();
     }
 
-    public override int EndOffset()
+    internal override int EndOffset()
     {
         return postings[postings.Length - 1].postings.EndOffset();
     }

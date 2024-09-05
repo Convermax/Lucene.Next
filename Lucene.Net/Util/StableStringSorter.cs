@@ -34,7 +34,7 @@ internal abstract class StableStringSorter : StringSorter
     /// Restore values between i-th and j-th(excluding) in temporary storage into original storage.
     /// </summary>
     protected abstract void Restore(int i, int j);
-    protected override Lucene.Index.Sorter RadixSorter(BytesRefComparator cmp)
+    protected override Lucene.Util.Sorter RadixSorter(BytesRefComparator cmp)
     {
         return new AnonymousStableMSBRadixSorter(cmp.comparedBytesCount, this);
     }
@@ -62,7 +62,7 @@ internal abstract class StableStringSorter : StringSorter
             return this.pclass.cmp.ByteAt(this.pclass.scratchBytes1, k);
         }
 
-        protected override Lucene.Index.Sorter GetFallbackSorter(int k)
+        protected override Lucene.Util.Sorter GetFallbackSorter(int k)
         {
             return FallbackSorter(((o1, o2) => cmp.Compare(o1, o2, k)));
         }
@@ -75,7 +75,7 @@ internal abstract class StableStringSorter : StringSorter
         }
     }
 
-    protected override Lucene.Index.Sorter FallbackSorter(IComparer<BytesRef> cmp)
+    protected override Lucene.Util.Sorter FallbackSorter(IComparer<BytesRef> cmp)
     {
         // TODO: Maybe tim sort is better?
         return new AnonymousMergeSorter(this);
@@ -83,24 +83,24 @@ internal abstract class StableStringSorter : StringSorter
 
     private sealed class AnonymousMergeSorter : StableMSBRadixSorter.MergeSorter
     {
-        protected void Save(int i, int j)
+        protected override void Save(int i, int j)
         {
             this.Save(i, j);
         }
 
-        protected void Restore(int i, int j)
+        protected override void Restore(int i, int j)
         {
             this.Restore(i, j);
         }
 
-        protected int Compare(int i, int j)
+        protected override int Compare(int i, int j)
         {
             this.pclass.Get(this.pclass.scratch1, this.pclass.scratchBytes1, i);
             this.pclass.Get(this.pclass.scratch2, this.pclass.scratchBytes2, j);
             return this.pclass.cmp.Compare(this.pclass.scratchBytes1, this.pclass.scratchBytes2);
         }
 
-        protected void Swap(int i, int j)
+        protected override void Swap(int i, int j)
         {
             this.Swap(i, j);
         }

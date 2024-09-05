@@ -24,6 +24,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Collections;
 
 namespace Lucene.Util;
 public class QueryBuilder
@@ -591,7 +592,7 @@ public class QueryBuilder
         return builder.Build();
     }
 
-    private sealed class AnonymousIEnumerator : IEnumerator
+    private sealed class AnonymousIEnumerator : IEnumerator<TokenStream>
     {
         public bool HasNext()
         {
@@ -604,9 +605,29 @@ public class QueryBuilder
             return CreateFieldQuery(sidePath, BooleanClause.Occur.MUST, field, this.pclass.GetAutoGenerateMultiTermSynonymsPhraseQuery(), 0);
         }
 
+        public bool MoveNext()
+        {
+            throw new NotImplementedException();
+        }
+
+        public void Reset()
+        {
+            throw new NotImplementedException();
+        }
+
+        public void Dispose()
+        {
+            throw new NotImplementedException();
+        }
+
         private readonly QueryBuilder pclass;
         private readonly IEnumerator<TokenStream> sidePathsIterator;
         private readonly string field;
+
+        public TokenStream Current => throw new NotImplementedException();
+
+        object IEnumerator.Current => throw new NotImplementedException();
+
         public AnonymousIEnumerator(QueryBuilder pclass, IEnumerator<TokenStream> sidePathsIterator, string field)
         {
             this.pclass = pclass;

@@ -66,7 +66,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
         }
     }
 
-    public override void Flush(Dictionary<string, TermsHashPerField> fieldsToFlush, SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap, NormsProducer norms)
+    internal override void Flush(Dictionary<string, TermsHashPerField> fieldsToFlush, SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap, NormsProducer norms)
     {
         base.Flush(fieldsToFlush, state, sortMap, norms);
         // Gather all fields that saw any postings:
@@ -133,7 +133,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
         }
     }
 
-    public override TermsHashPerField AddField(FieldInvertState invertState, FieldInfo fieldInfo)
+    internal override TermsHashPerField AddField(FieldInvertState invertState, FieldInfo fieldInfo)
     {
         return new FreqProxTermsWriterPerField(invertState, this, fieldInfo, nextTermsHash.AddField(invertState, fieldInfo));
     }

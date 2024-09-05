@@ -68,7 +68,7 @@ public class IBSimilarity : SimilarityBase
 
     protected override double Score(BasicStats stats, double freq, double docLen)
     {
-        return stats.GetBoost() * distribution.Score(stats, normalization.Tfn(stats, freq, docLen), lambda.Lambda(stats));
+        return stats.GetBoost() * distribution.Score(stats, normalization.Tfn(stats, freq, docLen), lambda.DoLambda(stats));
     }
 
     protected override void Explain(IList<Explanation> subs, BasicStats stats, double freq, double docLen)

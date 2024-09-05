@@ -19,6 +19,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.ComponentModel.Design;
 
 namespace Lucene.Analysis.Tokenattributes;
 public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToBytesRefAttribute
@@ -31,6 +32,13 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
     /// #getBytesRef()}.
     /// </summary>
     protected BytesRefBuilder builder = new BytesRefBuilder();
+
+    public bool HasValue => throw new NotImplementedException();
+
+    int ICharSequence.Length => throw new NotImplementedException();
+
+    public char this[int index] => throw new NotImplementedException();
+
     /// <summary>
     /// Initialize this attribute with empty term text
     /// </summary>
@@ -282,5 +290,85 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
     {
         CharTermAttribute t = (CharTermAttribute)(target);
         t.CopyBuffer(termBuffer, 0, termLength);
+    }
+
+    public J2N.Text.IAppendable Append(string? value, int startIndex, int count)
+    {
+        throw new NotImplementedException();
+    }
+
+    public J2N.Text.IAppendable Append(System.Text.StringBuilder? value, int startIndex, int count)
+    {
+        throw new NotImplementedException();
+    }
+
+    public J2N.Text.IAppendable Append(char[]? value)
+    {
+        throw new NotImplementedException();
+    }
+
+    public J2N.Text.IAppendable Append(char[]? value, int startIndex, int count)
+    {
+        throw new NotImplementedException();
+    }
+
+    public J2N.Text.IAppendable Append(J2N.Text.ICharSequence? value)
+    {
+        throw new NotImplementedException();
+    }
+
+    public J2N.Text.IAppendable Append(J2N.Text.ICharSequence? value, int startIndex, int count)
+    {
+        throw new NotImplementedException();
+    }
+
+    J2N.Text.IAppendable J2N.Text.IAppendable.Append(char value)
+    {
+        return Append(value);
+    }
+
+    J2N.Text.IAppendable J2N.Text.IAppendable.Append(string? value)
+    {
+        return Append(value);
+    }
+
+    J2N.Text.IAppendable J2N.Text.IAppendable.Append(System.Text.StringBuilder? value)
+    {
+        return Append(value);
+    }
+
+    public ICharSequence Subsequence(int startIndex, int length)
+    {
+        throw new NotImplementedException();
+    }
+
+    public IAppendable Append(string? value, int startIndex, int count)
+    {
+        throw new NotImplementedException();
+    }
+
+    public IAppendable Append(StringBuilder? value, int startIndex, int count)
+    {
+        throw new NotImplementedException();
+    }
+
+    public IAppendable Append(char[]? value)
+    {
+        throw new NotImplementedException();
+    }
+
+    public IAppendable Append(char[]? value, int startIndex, int count)
+    {
+        throw new NotImplementedException();
+    }
+
+    IAppendable IAppendable.Append(ICharSequence? value)
+    {
+        throw new NotImplementedException();
+    }
+
+    IAppendable IAppendable.Append(ICharSequence? value, int startIndex, int count)
+    {
+        throw new NotImplementedException();
     }
 }

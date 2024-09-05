@@ -57,7 +57,7 @@ public class SegmentCommitInfo
     // LiveDocsFormat?
     // track the fieldInfos update files
     private readonly HashSet<string> fieldInfosFiles = new HashSet();
-    private volatile long sizeInBytes = -1;
+    private /*volatile*/ long sizeInBytes = -1;
     // NOTE: only used in-RAM by IW to track buffered deletes;
     // this is never written to/read from the Directory
     private long bufferedDeletesGen = -1;
@@ -246,7 +246,7 @@ public class SegmentCommitInfo
     /// </summary>
     public virtual long SizeInBytes()
     {
-        if (sizeInBytes == -1)
+        if (Volatile.Read(ref sizeInBytes )== -1)
         {
             long sum = 0;
             foreach (string fileName in Files())
@@ -254,10 +254,10 @@ public class SegmentCommitInfo
                 sum += info.dir.FileLength(fileName);
             }
 
-            sizeInBytes = sum;
+            Volatile.Write(ref sizeInBytes, sum);
         }
 
-        return sizeInBytes;
+        return Volatile.Read(ref sizeInBytes);
     }
 
     /// <summary>
@@ -486,7 +486,7 @@ public class SegmentCommitInfo
 
     private void GenerationAdvanced()
     {
-        sizeInBytes = -1;
+        Volatile.Write(ref sizeInBytes, -1);
         id = StringHelper.RandomId();
     }
 

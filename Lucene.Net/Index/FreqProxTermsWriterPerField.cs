@@ -240,7 +240,7 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
         return freq;
     }
 
-    public override void NewPostingsArray()
+    internal override void NewPostingsArray()
     {
         freqProxPostingsArray = (Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray)(postingsArray);
     }
