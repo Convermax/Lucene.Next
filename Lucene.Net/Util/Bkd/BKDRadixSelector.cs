@@ -524,14 +524,17 @@ public sealed class BKDRadixSelector
             return points.CompareDataDimsAndDoc(j, this.pclass.scratch, this.pclass.config.BytesPerDim());
         }
 
-        private readonly AnonymousMSBRadixSorter pclass;
+        private readonly BKDRadixSelector pclass;
         private readonly int skypedBytes;
         private readonly int dimStart;
-        public AnonymousIntroSorter(AnonymousMSBRadixSorter pclass, int skypedBytes, int dimStart)
+        private readonly HeapPointWriter points;
+
+        public AnonymousIntroSorter(BKDRadixSelector pclass, int skypedBytes, int dimStart, HeapPointWriter points)
         {
             this.pclass = pclass;
             this.skypedBytes = skypedBytes;
             this.dimStart = dimStart;
+            this.points = points;
         }
     }
 
@@ -553,7 +556,7 @@ public sealed class BKDRadixSelector
         {
             int skypedBytes = k + commonPrefixLength;
             int dimStart = dim * this.pclass.config.BytesPerDim();
-            return new AnonymousIntroSorter(this, skypedBytes, dimStart);
+            return new AnonymousIntroSorter(this.pclass, skypedBytes, dimStart, points);
         }
 
         private readonly int maxLength;

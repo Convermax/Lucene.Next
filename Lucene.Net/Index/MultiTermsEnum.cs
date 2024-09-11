@@ -415,7 +415,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
 
     public sealed class TermsEnumWithSlice : TermsEnumIndex
     {
-        private readonly ReaderSlice subSlice;
+        internal readonly ReaderSlice subSlice;
         public TermsEnumWithSlice(int index, ReaderSlice subSlice) : base(null, index)
         {
             this.subSlice = subSlice;

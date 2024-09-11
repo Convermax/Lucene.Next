@@ -110,7 +110,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     public static readonly int MAX_STORED_STRING_LENGTH = ArrayUtil.MAX_ARRAY_LENGTH / UnicodeUtil.MAX_UTF8_BYTES_PER_CHAR;
     // when unrecoverable disaster strikes, we populate this with the reason why we had to close the
     // IndexWriter
-    private readonly AtomicReference<Exception> tragedy = new AtomicReference(null);
+    private readonly AtomicReference<Exception> tragedy = new AtomicReference<Exception>(null);
     // original user directory
     private readonly Lucene.Store.Directory directoryOrig;
     // wrapped with additional checks
@@ -245,7 +245,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
     private readonly IndexFileDeleter deleter;
     // used by forceMerge to note those needing merging
-    private readonly Dictionary<SegmentCommitInfo, bool> segmentsToMerge = new Dictionary();
+    private readonly Dictionary<SegmentCommitInfo, bool> segmentsToMerge = new Dictionary<SegmentCommitInfo, bool>();
     private int mergeMaxNumSegments;
     private Lucene.Store.Lock writeLock;
     private volatile bool closed;
@@ -254,12 +254,12 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     private IEnumerable<KeyValuePair<string, string>> commitUserData;
     // Holds all SegmentInfo instances currently involved in
     // merges
-    private readonly HashSet<SegmentCommitInfo> mergingSegments = new HashSet();
+    private readonly HashSet<SegmentCommitInfo> mergingSegments = new HashSet<SegmentCommitInfo>();
     private readonly MergeScheduler mergeScheduler;
-    private readonly HashSet<SegmentMerger> runningAddIndexesMerges = new HashSet();
-    private readonly Deque<MergePolicy.OneMerge> pendingMerges = new ArrayDeque();
-    private readonly HashSet<MergePolicy.OneMerge> runningMerges = new HashSet();
-    private readonly IList<MergePolicy.OneMerge> mergeExceptions = new List();
+    private readonly HashSet<SegmentMerger> runningAddIndexesMerges = new HashSet<SegmentMerger>();
+    private readonly Deque<MergePolicy.OneMerge> pendingMerges = new ArrayDeque<MergePolicy.OneMerge>();
+    private readonly HashSet<MergePolicy.OneMerge> runningMerges = new HashSet<MergePolicy.OneMerge>();
+    private readonly IList<MergePolicy.OneMerge> mergeExceptions = new List<MergePolicy.OneMerge>();
     private readonly Merges merges = new Merges();
     private long mergeGen;
     private bool didMessageState;
@@ -634,7 +634,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             Debug.Fail("Thread.HoldsLock(this)");
         if (mergedReaders.IsEmpty() == false)
         {
-            Collection<string> files = new List();
+            Collection<string> files = new List<string>();
             try
             {
                 return StandardDirectoryReader.Open(this, ((sci) =>
@@ -794,7 +794,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// <param name = "failIfClosing">if true, also fail when {@code IndexWriter} is in the process of closing
     ///     ({@code closing=true}) but not yet done closing ( {@code closed=false})</param>
     /// <exception cref = "AlreadyClosedException">if this IndexWriter is closed or in the process of closing</exception>
-    protected void EnsureOpen(bool failIfClosing)
+    internal void EnsureOpen(bool failIfClosing)
     {
         if (closed || (failIfClosing && closing))
         {
@@ -3110,7 +3110,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// </summary>
     private IList<Lucene.Store.Lock> AcquireWriteLocks(params Lucene.Store.Directory[] dirs)
     {
-        IList<Lucene.Store.Lock> locks = new List(dirs.Length);
+        IList<Lucene.Store.Lock> locks = new List<Lucene.Store.Lock>(dirs.Length);
         foreach (Lucene.Store.Directory dir in dirs)
         {
             try
@@ -3172,10 +3172,10 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             }
 
             Flush(false, true);
-            IList<SegmentCommitInfo> infos = new List();
+            IList<SegmentCommitInfo> infos = new List<SegmentCommitInfo>();
             // long so we can detect int overflow:
             long totalMaxDoc = 0;
-            IList<SegmentInfos> commits = new List(dirs.Length);
+            IList<SegmentInfos> commits = new List<SegmentInfos>(dirs.Length);
             foreach (Lucene.Store.Directory dir in dirs)
             {
                 if (infoStream.IsEnabled("IW"))
@@ -3407,7 +3407,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
             if (mergeSuccess)
             {
-                IList<SegmentCommitInfo> infos = new List();
+                IList<SegmentCommitInfo> infos = new List<SegmentCommitInfo>();
                 long totalDocs = 0;
                 foreach (MergePolicy.OneMerge merge in spec.merges)
                 {
@@ -3638,7 +3638,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         Codec codec = config.GetCodec();
         // We set the min version to null for now, it will be set later by SegmentMerger
         Lucene.Index.SegmentInfo segInfo = new Lucene.Index.SegmentInfo(directoryOrig, Version.LATEST, null, mergedName, -1, false, hasBlocks, codec, Collections.EmptyMap(), StringHelper.RandomId(), Collections.EmptyMap(), config.GetIndexSort());
-        IList<CodecReader> readers = new List();
+        IList<CodecReader> readers = new List<CodecReader>();
         foreach (MergeReader mr in merge.GetMergeReader())
         {
             CodecReader reader = merge.WrapForMerge(mr.codecReader);
@@ -3695,7 +3695,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         }
 
         merge.SetMergeInfo(new SegmentCommitInfo(segInfo, 0, numSoftDeleted, -1L, -1L, -1L, StringHelper.RandomId()));
-        merge.GetMergeInfo().info.SetFiles(new HashSet(trackingDir.GetCreatedFiles()));
+        merge.GetMergeInfo().info.SetFiles(new HashSet<string>(trackingDir.GetCreatedFiles()));
         trackingDir.ClearCreatedFiles();
         SetDiagnostics(merge.GetMergeInfo().info, SOURCE_ADDINDEXES_READERS);
         MergePolicy mergePolicy = config.GetMergePolicy();
@@ -3741,7 +3741,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         newInfo.SetFiles(info.info.Files());
         newInfoPerCommit.SetFieldInfosFiles(info.GetFieldInfosFiles());
         newInfoPerCommit.SetDocValuesUpdatesFiles(info.GetDocValuesUpdatesFiles());
-        HashSet<string> copiedFiles = new HashSet();
+        HashSet<string> copiedFiles = new HashSet<string>();
         try
         {
             // Copy the segment's files
@@ -4145,13 +4145,13 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                     deleter.IncRef(origInfo.Files());
                 }
 
-                HashSet<string> mergedSegmentNames = new HashSet();
+                HashSet<string> mergedSegmentNames = new HashSet<string>();
                 foreach (SegmentCommitInfo sci in segments)
                 {
                     mergedSegmentNames.Add(sci.info.name);
                 }
 
-                IList<SegmentCommitInfo> toCommitMergedAwaySegments = new List();
+                IList<SegmentCommitInfo> toCommitMergedAwaySegments = new List<SegmentCommitInfo>();
                 foreach (SegmentCommitInfo sci in mergingSegmentInfos)
                 {
                     if (mergedSegmentNames.Contains(sci.info.name))
@@ -4275,7 +4275,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
         // now do some best effort to check if a segment is fully deleted
         // don't modify segmentInfos in-place
-        IList<SegmentCommitInfo> toDrop = new List();
+        IList<SegmentCommitInfo> toDrop = new List<SegmentCommitInfo>();
         foreach (SegmentCommitInfo info in segmentInfos)
         {
             ReadersAndUpdates readersAndUpdates = readerPool.Get(info, false);
@@ -4741,7 +4741,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                     LongObjectHashMap<DocValuesFieldUpdates> mappedField = mappedDVUpdates[field];
                     if (mappedField == null)
                     {
-                        mappedField = new LongObjectHashMap();
+                        mappedField = new LongObjectHashMap<DocValuesFieldUpdates>();
                         mappedDVUpdates.Put(field, mappedField);
                     }
 
@@ -5560,7 +5560,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 }
             }));
             // Let the merge wrap readers
-            IList<CodecReader> mergeReaders = new List();
+            IList<CodecReader> mergeReaders = new List<CodecReader>();
             Counter softDeleteCount = Counter.NewCounter(false);
             foreach (MergePolicy.MergeReader mergeReader in merge.GetMergeReader())
             {
@@ -6726,7 +6726,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             long startNS = DummySystem.NanoTime();
             if (!(updates.Any()))
                 Debug.Fail("updates.Any()");
-            HashSet<SegmentCommitInfo> seenSegments = new HashSet();
+            HashSet<SegmentCommitInfo> seenSegments = new HashSet<SegmentCommitInfo>();
             int iter = 0;
             int totalSegmentCount = 0;
             long totalDelCount = 0;
@@ -6751,7 +6751,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
                 long iterStartNS = DummySystem.NanoTime();
                 long mergeGenStart = mergeFinishedGen.Get();
-                HashSet<string> delFiles = new HashSet();
+                HashSet<string> delFiles = new HashSet<string>();
                 BufferedUpdatesStream.SegmentState[] segStates;
                 lock (this)
                 {
@@ -6965,7 +6965,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                     {
                         if (allDeleted == null)
                         {
-                            allDeleted = new List();
+                            allDeleted = new List<SegmentCommitInfo>();
                         }
 
                         allDeleted.Add(segState.reader.GetOriginalSegmentInfo());
@@ -6991,7 +6991,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// </summary>
     private BufferedUpdatesStream.SegmentState[] OpenSegmentStates(IList<SegmentCommitInfo> infos, HashSet<SegmentCommitInfo> alreadySeenSegments, long delGen)
     {
-        IList<BufferedUpdatesStream.SegmentState> segStates = new List();
+        IList<BufferedUpdatesStream.SegmentState> segStates = new List<BufferedUpdatesStream.SegmentState>();
         try
         {
             foreach (SegmentCommitInfo info in infos)
@@ -7087,7 +7087,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         /// buffer), but not counting deleted docs.
         /// </summary>
         public readonly int numDocs;
-        private DocStats(int maxDoc, int numDocs)
+        internal DocStats(int maxDoc, int numDocs)
         {
             this.maxDoc = maxDoc;
             this.numDocs = numDocs;

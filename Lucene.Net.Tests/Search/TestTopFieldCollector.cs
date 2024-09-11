@@ -530,7 +530,7 @@ public class TestTopFieldCollector : LuceneTestCase
                 {
                     AssertEquals(sortedByFieldClone[i].doc, sortedByField[i].doc);
                     AssertSame(((FieldDoc)(sortedByFieldClone[i])).fields, ((FieldDoc)(sortedByField[i])).fields);
-                    AssertEquals(sortedByFieldClone[i].score, sortedByDoc[Arrays.BinarySearch(sortedByDoc, sortedByFieldClone[i], Comparator.ComparingInt(((sd) => sd.doc)))].score, 0F);
+                    AssertEquals(sortedByFieldClone[i].score, sortedByDoc[DummyArrays.BinarySearch(sortedByDoc, sortedByFieldClone[i], Comparator.ComparingInt(((sd) => sd.doc)))].score, 0F);
                 }
             }
         }

@@ -493,7 +493,7 @@ public sealed class ShapeField
         /// <summary>
         /// Sets the values of the DecodedTriangle
         /// </summary>
-        protected virtual void SetValues(int aX, int aY, bool ab, int bX, int bY, bool bc, int cX, int cY, bool ca)
+        internal virtual void SetValues(int aX, int aY, bool ab, int bX, int bY, bool bc, int cX, int cY, bool ca)
         {
             this.aX = aX;
             this.aY = aY;

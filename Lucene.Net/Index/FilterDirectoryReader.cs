@@ -179,7 +179,7 @@ public abstract class FilterDirectoryReader : Lucene.Index.DirectoryReader
         /// CacheHelper, but with its own unique CacheKey.
         /// </summary>
         /// <param name = "delegate">the CacheHelper to delegate the close listener to</param>
-        protected DelegatingCacheHelper(CacheHelper @delegate)
+        internal DelegatingCacheHelper(CacheHelper @delegate)
         {
             this.@delegate = @delegate;
         }

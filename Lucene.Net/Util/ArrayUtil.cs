@@ -708,10 +708,10 @@ public sealed class ArrayUtil
     /// <param name = "comparator">Comparator to use for sorting</param>
     public static void Select<T>(T[] arr, int from, int to, int k, IComparer<T> comparator)
     {
-        new AnonymousIntroSelector(arr, comparator).Select(from, to, k);
+        new AnonymousIntroSelector<T>(arr, comparator).Select(from, to, k);
     }
 
-    private sealed class AnonymousIntroSelector : IntroSelector
+    private sealed class AnonymousIntroSelector<T> : IntroSelector
     {
         internal T pivot;
         protected override void Swap(int i, int j)

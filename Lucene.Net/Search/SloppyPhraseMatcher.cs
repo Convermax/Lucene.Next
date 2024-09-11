@@ -81,7 +81,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
             phrasePositions[i] = new PhrasePositions(postings[i].postings, postings[i].position, i, postings[i].terms);
         }
 
-        approximation = ConjunctionUtils.IntersectIterators(Arrays.Stream(postings).Map(((p) => p.postings)).ToList());
+        approximation = ConjunctionUtils.IntersectIterators(DummyArrays.Stream(postings).Map(((p) => p.postings)).ToList());
         // What would be a good upper bound of the sloppy frequency? A sum of the
         // sub frequencies would be correct, but it is usually so much higher than
         // the actual sloppy frequency that it doesn't help skip irrelevant

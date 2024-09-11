@@ -25,7 +25,7 @@ using Xunit.Abstractions;
 namespace Lucene.Search;
 public abstract class MultiTermQuery : Query
 {
-    protected readonly string field;
+    internal readonly string field;
     protected readonly Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod;
     /// <summary>
     /// Abstract class that defines how the query is rewritten.

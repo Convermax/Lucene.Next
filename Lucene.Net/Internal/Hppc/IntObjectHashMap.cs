@@ -764,7 +764,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
         try
         {
             /*  */
-            IntObjectHashMap<VType> cloned = (IntObjectHashMap<VType>)(base.Clone());
+            IntObjectHashMap<VType> cloned = (IntObjectHashMap<VType>)(base.MemberwiseClone());
             cloned.keys = keys.Clone();
             cloned.values = values.Clone();
             cloned.hasEmptyKey = hasEmptyKey;

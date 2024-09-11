@@ -790,7 +790,7 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
         try
         {
             /*  */
-            IntIntHashMap cloned = (IntIntHashMap)(base.Clone());
+            IntIntHashMap cloned = (IntIntHashMap)(base.MemberwiseClone());
             cloned.keys = keys.Clone();
             cloned.values = values.Clone();
             cloned.hasEmptyKey = hasEmptyKey;

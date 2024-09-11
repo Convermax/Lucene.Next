@@ -1,4 +1,4 @@
 namespace System;
-public class DataFormatException
+public class DataFormatException:FormatException
 {
 }

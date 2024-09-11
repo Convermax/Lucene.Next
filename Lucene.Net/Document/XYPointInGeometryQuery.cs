@@ -248,7 +248,7 @@ internal sealed class XYPointInGeometryQuery : Query
             sb.Append(':');
         }
 
-        sb.Append(Arrays.ToString(xyGeometries));
+        sb.Append(DummyArrays.ToString(xyGeometries));
         return sb.ToString();
     }
 }

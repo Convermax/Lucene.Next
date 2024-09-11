@@ -263,7 +263,7 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
             NumericUtils.IntToSortableBytes(maxX, b, 3 * BYTES);
         }
 
-        private bool CrossesDateline()
+        internal bool CrossesDateline()
         {
             return wrapsCoordinateSystem;
         }

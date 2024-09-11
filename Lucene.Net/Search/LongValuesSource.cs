@@ -253,7 +253,7 @@ public abstract class LongValuesSource : SegmentCacheable
     private class FieldValuesSource : LongValuesSource
     {
         internal readonly string field;
-        private FieldValuesSource(string field)
+        internal FieldValuesSource(string field)
         {
             this.field = field;
         }

@@ -1177,7 +1177,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
 
                 if (hits[docID] != expected)
                 {
-                    BuildError(docID, expected, id, lats, lons, query, liveDocs, ((b) => b.Append("  geometry=").Append(Arrays.ToString(geometries))));
+                    BuildError(docID, expected, id, lats, lons, query, liveDocs, ((b) => b.Append("  geometry=").Append(DummyArrays.ToString(geometries))));
                     fail = true;
                 }
             }

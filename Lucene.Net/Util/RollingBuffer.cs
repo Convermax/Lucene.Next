@@ -31,7 +31,7 @@ public abstract class RollingBuffer<T>
         void Reset();
     }
 
-    private T[] buffer = (T[])(new RollingBuffer.Resettable[8]);
+    private T[] buffer = (T[])(new T[8]);
     // Next array index to write to:
     private int nextWrite;
     // Next position to write:
@@ -96,7 +96,7 @@ public abstract class RollingBuffer<T>
         {
             if (count == buffer.Length)
             {
-                T[] newBuffer = (T[])(new Resettable[ArrayUtil.Oversize(1 + count, RamUsageEstimator.NUM_BYTES_OBJECT_REF)]);
+                T[] newBuffer = (T[])(new T[ArrayUtil.Oversize(1 + count, RamUsageEstimator.NUM_BYTES_OBJECT_REF)]);
                 // System.out.println("  grow length=" + newBuffer.length);
                 Array.Copy(buffer, nextWrite, newBuffer, 0, buffer.Length - nextWrite);
                 Array.Copy(buffer, 0, newBuffer, buffer.Length - nextWrite, nextWrite);

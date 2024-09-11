@@ -293,7 +293,7 @@ public sealed class IOUtils
     /// </summary>
     /// <param name = "dir">Directory to delete files from</param>
     /// <param name = "names">file names to delete</param>
-    public static void DeleteFiles(Lucene.Store.Directory dir, Collection<string> names)
+    public static void DeleteFiles(Lucene.Store.Directory dir, IEnumerable<string> names)
     {
         Exception th = null;
         foreach (string name in names)

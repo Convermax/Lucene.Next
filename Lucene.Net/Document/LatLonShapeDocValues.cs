@@ -27,7 +27,7 @@ public sealed class LatLonShapeDocValues : ShapeDocValues
     /// <summary>
     /// protected ctor for instantiating a lat lon doc value based on a tessellation
     /// </summary>
-    protected LatLonShapeDocValues(IList<ShapeField.DecodedTriangle> tessellation) : base(tessellation)
+    internal LatLonShapeDocValues(IList<ShapeField.DecodedTriangle> tessellation) : base(tessellation)
     {
     }
 

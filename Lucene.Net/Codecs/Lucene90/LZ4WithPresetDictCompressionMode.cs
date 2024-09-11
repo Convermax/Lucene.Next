@@ -166,10 +166,10 @@ public sealed class LZ4WithPresetDictCompressionMode : CompressionMode
 
         private void DoCompress(byte[] bytes, int dictLen, int len, Lucene.Store.DataOutput @out)
         {
-            long prevCompressedSize = compressed.Count();
+            long prevCompressedSize = compressed.Size();
             LZ4.CompressWithDictionary(bytes, 0, dictLen, len, compressed, hashTable);
             // Write the number of compressed bytes
-            @out.WriteVInt(Math.ToIntExact(compressed.Count() - prevCompressedSize));
+            @out.WriteVInt(checked((int)(compressed.Size() - prevCompressedSize)));
         }
 
         public override void Compress(ByteBuffersDataInput buffersInput, Lucene.Store.DataOutput @out)

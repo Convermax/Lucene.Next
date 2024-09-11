@@ -307,14 +307,14 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
     {
         private readonly int[] nfaStates;
         // this field is lazily init'd when first time caller wants to add a new transition
-        private int[] transitions;
+        internal int[] transitions;
         private readonly int hashCode;
-        private readonly bool isAccept;
+        internal readonly bool isAccept;
         private readonly Transition stepTransition = new Transition();
         private Transition minimalTransition;
         private int computedTransitions;
-        private int outgoingTransitions;
-        private DState(int[] nfaStates)
+        internal int outgoingTransitions;
+        internal DState(int[] nfaStates)
         {
             if (!(nfaStates != null && nfaStates.Length > 0))
                 Debug.Fail("nfaStates!=null&&nfaStates.length>0");
@@ -334,7 +334,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
             this.hashCode = hashCode;
         }
 
-        private int NextState(int charClass)
+        internal int NextState(int charClass)
         {
             lock (this)
             {
@@ -435,7 +435,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
         }
 
         // determinize this state only
-        private void Determinize()
+        internal void Determinize()
         {
             lock (this)
             {

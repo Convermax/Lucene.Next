@@ -208,7 +208,7 @@ public class HnswConcurrentMergeBuilder : HnswBuilder
         private int[] nodeBuffer;
         private int upto;
         private int size;
-        private MergeSearcher(NeighborQueue candidates, HnswLock hnswLock, Lucene.Util.BitSet visited) : base(candidates, visited)
+        internal MergeSearcher(NeighborQueue candidates, HnswLock hnswLock, Lucene.Util.BitSet visited) : base(candidates, visited)
         {
             this.hnswLock = hnswLock;
         }

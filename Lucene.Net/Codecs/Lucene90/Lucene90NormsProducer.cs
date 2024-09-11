@@ -29,7 +29,7 @@ namespace Lucene.Codecs.Lucene90;
 internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
 {
     // metadata maps (just file pointers and minimal stuff)
-    private readonly IntObjectHashMap<NormsEntry> norms = new IntObjectHashMap();
+    private readonly IntObjectHashMap<NormsEntry> norms = new IntObjectHashMap<NormsEntry>();
     private readonly int maxDoc;
     private IndexInput data;
     private bool merging;
@@ -94,13 +94,13 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
         catch (CloneNotSupportedException e)
         {
             // cannot happen
-            throw new Exception(e);
+            throw new Exception(nameof(CloneNotSupportedException), e);
         }
 
         clone.data = data.Clone();
-        clone.disiInputs = new IntObjectHashMap();
-        clone.disiJumpTables = new IntObjectHashMap();
-        clone.dataInputs = new IntObjectHashMap();
+        clone.disiInputs = new IntObjectHashMap<IndexInput>();
+        clone.disiJumpTables = new IntObjectHashMap<RandomAccessInput>();
+        clone.dataInputs = new IntObjectHashMap<RandomAccessInput>();
         clone.merging = true;
         return clone;
     }
@@ -619,7 +619,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
 
     public override string ToString()
     {
-        return GetType().GetSimpleName() + "(fields=" + norms.Count + ")";
+        return GetType().GetSimpleName() + "(fields=" + norms.Size() + ")";
     }
 
     public object Clone()

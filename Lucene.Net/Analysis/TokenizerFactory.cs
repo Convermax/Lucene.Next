@@ -29,7 +29,7 @@ public abstract class TokenizerFactory : AbstractAnalysisFactory
     /// </summary>
     private sealed class Holder
     {
-        private static readonly AnalysisSPILoader<TokenizerFactory> LOADER = new AnalysisSPILoader(typeof(TokenizerFactory));
+        private static readonly AnalysisSPILoader<TokenizerFactory> LOADER = new AnalysisSPILoader<TokenizerFactory>(typeof(TokenizerFactory));
         private Holder()
         {
         }
@@ -76,19 +76,19 @@ public abstract class TokenizerFactory : AbstractAnalysisFactory
     {
         try
         {
-            return AnalysisSPILoader.LookupSPIName(serviceClass);
+            return AnalysisSPILoader<TokenizerFactory>.LookupSPIName(serviceClass);
         }
         catch (NoSuchFieldException e)
         {
-            throw new InvalidOperationException(e);
+            throw new InvalidOperationException(nameof(NoSuchFieldException),e);
         }
         catch (IllegalAccessException e)
         {
-            throw new InvalidOperationException(e);
+            throw new InvalidOperationException(nameof(IllegalAccessException), e);
         }
         catch (InvalidOperationException e)
         {
-            throw new InvalidOperationException(e);
+            throw new InvalidOperationException(nameof(InvalidOperationException), e);
         }
     }
 

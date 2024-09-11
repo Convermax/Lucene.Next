@@ -1,4 +1,4 @@
 namespace System;
-public class SecurityException
+public class SecurityException:Exception
 {
 }

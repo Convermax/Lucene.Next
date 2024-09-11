@@ -1041,7 +1041,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
 
                         // now look for unreferenced files: discount ones that we tried to delete but could not
                         HashSet<string> allFiles = new HashSet(DummyArrays.AsList(ListAll()));
-                        string[] startFiles = allFiles.ToArray<String[]>();
+                        string[] startFiles = allFiles.ToArray();
                         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(null);
                         iwc.SetIndexDeletionPolicy(NoDeletionPolicy.INSTANCE);
                         // We must do this before opening writer otherwise writer will be angry if there are
@@ -1051,8 +1051,8 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                         string[] endFiles = @in.ListAll();
                         HashSet<string> startSet = new TreeSet(DummyArrays.AsList(startFiles));
                         HashSet<string> endSet = new TreeSet(DummyArrays.AsList(endFiles));
-                        startFiles = startSet.ToArray<String[]>();
-                        endFiles = endSet.ToArray<String[]>();
+                        startFiles = startSet.ToArray();
+                        endFiles = endSet.ToArray();
                         if (!DummyArrays.Equals(startFiles, endFiles))
                         {
                             IList<string> removed = new List();

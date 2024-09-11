@@ -91,7 +91,7 @@ internal abstract class DisjunctionScorer : Scorer
         internal DisiWrapper verifiedMatches;
         // priority queue of approximations on the current doc that have not been verified yet
         internal readonly PriorityQueue<DisiWrapper> unverifiedMatches;
-        private TwoPhase(DocIdSetIterator approximation, float matchCost) : base(approximation)
+        internal TwoPhase(DocIdSetIterator approximation, float matchCost) : base(approximation)
         {
             this.matchCost = matchCost;
             unverifiedMatches = PriorityQueue.UsingComparator(this.pclass.numClauses, FloatComparator.Comparing(((d) => d.matchCost)));

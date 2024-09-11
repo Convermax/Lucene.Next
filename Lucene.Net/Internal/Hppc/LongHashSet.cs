@@ -397,7 +397,7 @@ public class LongHashSet : IEnumerable<LongCursor>, Accountable, ICloneable
         try
         {
             /*  */
-            LongHashSet cloned = (LongHashSet)(base.Clone());
+            LongHashSet cloned = (LongHashSet)(base.MemberwiseClone());
             cloned.keys = keys.Clone();
             cloned.hasEmptyKey = hasEmptyKey;
             cloned.iterationSeed = ITERATION_SEED.IncrementAndGet();

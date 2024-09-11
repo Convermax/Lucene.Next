@@ -165,7 +165,7 @@ public sealed class SortingCodecReader : FilterCodecReader
             this.docMap = docMap;
         }
 
-        private void SetIntersectVisitor(PointValues.IntersectVisitor visitor)
+        internal void SetIntersectVisitor(PointValues.IntersectVisitor visitor)
         {
             this.visitor = visitor;
         }

@@ -277,7 +277,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
         termsList.AddAll(DummyArrays.AsList(commonTerms));
         termsList.AddAll(DummyArrays.AsList(mediumTerms));
         termsList.AddAll(DummyArrays.AsList(rareTerms));
-        string[] terms = termsList.ToArray<String[]>();
+        string[] terms = termsList.ToArray();
         for (int minNrShouldMatch = 1; minNrShouldMatch < terms.Length; minNrShouldMatch++)
         {
             Scorer expected = Scorer(terms, minNrShouldMatch, Mode.DOC_VALUES);
@@ -298,7 +298,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
         termsList.AddAll(DummyArrays.AsList(commonTerms));
         termsList.AddAll(DummyArrays.AsList(mediumTerms));
         termsList.AddAll(DummyArrays.AsList(rareTerms));
-        string[] terms = termsList.ToArray<String[]>();
+        string[] terms = termsList.ToArray();
         for (int amount = 25; amount < 200; amount += 25)
         {
             for (int minNrShouldMatch = 1; minNrShouldMatch < terms.Length; minNrShouldMatch++)

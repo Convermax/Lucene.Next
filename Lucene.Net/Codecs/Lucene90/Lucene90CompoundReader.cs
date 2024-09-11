@@ -107,7 +107,7 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
     private Dictionary<string, FileEntry> ReadMapping(IndexInput entriesStream)
     {
         int numEntries = entriesStream.ReadVInt();
-        Dictionary<string, FileEntry> mapping = HashMap.NewHashMap(numEntries);
+        Dictionary<string, FileEntry> mapping = CollectionUtil.NewHashMap<string, FileEntry>(numEntries);
         for (int i = 0; i < numEntries; i++)
         {
             FileEntry fileEntry = new FileEntry();
@@ -150,7 +150,7 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
     public override string[] ListAll()
     {
         EnsureOpen();
-        string[] res = entries.KeySet().ToArray<String[]>();
+        string[] res = entries.KeySet().ToArray();
         // Add the segment name
         for (int i = 0; i < res.Length; i++)
         {
@@ -180,7 +180,7 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
 
     public override HashSet<string> GetPendingDeletions()
     {
-        return Collections.EmptySet();
+        return Collections.EmptySet<string>();
     }
 
     public override void CheckIntegrity()

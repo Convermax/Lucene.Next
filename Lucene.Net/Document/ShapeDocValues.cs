@@ -439,37 +439,37 @@ public abstract class ShapeDocValues
         /// <summary>
         /// the triangle for this tree node
         /// </summary>
-        private readonly ShapeField.DecodedTriangle triangle;
+        internal readonly ShapeField.DecodedTriangle triangle;
         /// <summary>
         /// centroid running stats (in encoded space) for this tree node
         /// </summary>
-        private double midX;
-        private double midY;
-        private readonly double signedArea; // Units are encoded space. This is only used to compute centroid
+        internal double midX;
+        internal double midY;
+        internal readonly double signedArea; // Units are encoded space. This is only used to compute centroid
         // in encoded space. DO NOT USE THIS FOR GEOGRAPHICAL SPATIAL AREA
         // triangles are guaranteed CCW so this will always be positive
         // unless the component is a point or line
         // Units are encoded space. This is only used to compute centroid
-        private readonly double length;
+        internal readonly double length;
         // in encoded space. DO NOT USE THIS FOR GEOGRAPHICAL DISTANCE
         // this will always be positive unless the component is a
         // point or triangle
         // the highest dimensional type
-        private Lucene.Document.ShapeField.DecodedTriangle.TYPE highestType;
+        internal Lucene.Document.ShapeField.DecodedTriangle.TYPE highestType;
         /// <summary>
         /// the bounding box for the tree
         /// </summary>
-        private int minX;
-        private int maxX;
-        private int minY;
-        private int maxY;
+        internal int minX;
+        internal int maxX;
+        internal int minY;
+        internal int maxY;
         // left and right branch
-        private TreeNode left;
-        private TreeNode right;
-        private TreeNode parent;
+        internal TreeNode left;
+        internal TreeNode right;
+        internal TreeNode parent;
         // header size is one byte; remaining is accumulated on construction
-        private int byteSize = 1;
-        private TreeNode(ShapeField.DecodedTriangle t)
+        internal int byteSize = 1;
+        internal TreeNode(ShapeField.DecodedTriangle t)
         {
             this.minX = StrictMath.Min(StrictMath.Min(t.aX, t.bX), t.cX);
             this.minY = StrictMath.Min(StrictMath.Min(t.aY, t.bY), t.cY);
@@ -735,7 +735,7 @@ public abstract class ShapeDocValues
             data.SkipBytes(numBytes);
         }
 
-        private sealed class Header
+        internal sealed class Header
         {
             /// <summary>
             /// reads the component type (POINT, LINE, TRIANGLE) such that triangle gives the highest
@@ -764,7 +764,7 @@ public abstract class ShapeDocValues
             /// <summary>
             /// reads if the left subtree is null
             /// </summary>
-            private static bool ReadHasLeftSubtree(int bits)
+            internal static bool ReadHasLeftSubtree(int bits)
             {
                 // ______1_ : indicates left subtree is not null
                 return (bits & 0x02) == 0x02;
@@ -773,7 +773,7 @@ public abstract class ShapeDocValues
             /// <summary>
             /// reads if the right subtree is null
             /// </summary>
-            private static bool ReadHasRightSubtree(int bits)
+            internal static bool ReadHasRightSubtree(int bits)
             {
                 // _______1 : indicates right subtree is not null
                 return (bits & 0x01) == 0x01;
@@ -834,22 +834,22 @@ public abstract class ShapeDocValues
             return this.numberOfTerms;
         }
 
-        private int GetMinX()
+        internal int GetMinX()
         {
             return this.boundingBox.minX;
         }
 
-        private int GetMinY()
+        internal int GetMinY()
         {
             return this.boundingBox.minY;
         }
 
-        private int GetMaxX()
+        internal int GetMaxX()
         {
             return this.boundingBox.maxX;
         }
 
-        private int GetMaxY()
+        internal int GetMaxY()
         {
             return this.boundingBox.maxY;
         }
@@ -859,12 +859,12 @@ public abstract class ShapeDocValues
             return this.highestDimension;
         }
 
-        private int GetCentroidX()
+        internal int GetCentroidX()
         {
             return this.centroidX;
         }
 
-        private int GetCentroidY()
+        internal int GetCentroidY()
         {
             return this.centroidY;
         }

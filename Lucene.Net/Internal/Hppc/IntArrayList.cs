@@ -388,7 +388,7 @@ public class IntArrayList : IEnumerable<IntCursor>, ICloneable, Accountable
     {
         try
         {
-            IntArrayList cloned = (IntArrayList)(base.Clone());
+            IntArrayList cloned = (IntArrayList)(base.MemberwiseClone());
             cloned.buffer = buffer.Clone();
             return cloned;
         }

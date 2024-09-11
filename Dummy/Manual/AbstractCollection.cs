@@ -15,4 +15,8 @@ public abstract class AbstractCollection<T>
 
     public abstract bool Contains(object o);
 
+    public Stream<T> Stream()
+    {
+        throw new NotImplementedException();
+    }
 }

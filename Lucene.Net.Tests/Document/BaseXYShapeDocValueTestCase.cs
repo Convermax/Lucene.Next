@@ -41,17 +41,17 @@ public abstract class BaseXYShapeDocValueTestCase : BaseXYShapeTestCase
 
     protected override Query NewLineQuery(string field, ShapeField.QueryRelation queryRelation, params object[] lines)
     {
-        return ShapeDocValuesField.NewGeometryQuery(field, queryRelation, (object)(Arrays.Stream(lines).ToArray<XYLine[]>()));
+        return ShapeDocValuesField.NewGeometryQuery(field, queryRelation, (object)(DummyArrays.Stream(lines).ToArray<XYLine[]>()));
     }
 
     protected override Query NewPolygonQuery(string field, ShapeField.QueryRelation queryRelation, params object[] polygons)
     {
-        return ShapeDocValuesField.NewGeometryQuery(field, queryRelation, (object)(Arrays.Stream(polygons).ToArray<XYPolygon[]>()));
+        return ShapeDocValuesField.NewGeometryQuery(field, queryRelation, (object)(DummyArrays.Stream(polygons).ToArray<XYPolygon[]>()));
     }
 
     protected override Query NewPointsQuery(string field, ShapeField.QueryRelation queryRelation, params object[] points)
     {
-        return ShapeDocValuesField.NewGeometryQuery(field, queryRelation, (object)(Arrays.Stream(points).ToArray<float[][]>()));
+        return ShapeDocValuesField.NewGeometryQuery(field, queryRelation, (object)(DummyArrays.Stream(points).ToArray<float[][]>()));
     }
 
     protected override Query NewDistanceQuery(string field, ShapeField.QueryRelation queryRelation, object circle)

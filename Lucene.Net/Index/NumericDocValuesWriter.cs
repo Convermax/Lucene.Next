@@ -345,7 +345,7 @@ internal class NumericDocValuesWriter : DocValuesWriter<NumericDocValues>
             return maxDoc;
         }
 
-        private bool AdvanceExact(int target)
+        internal bool AdvanceExact(int target)
         {
             if (docsWithField != null)
             {
@@ -355,7 +355,7 @@ internal class NumericDocValuesWriter : DocValuesWriter<NumericDocValues>
             return true;
         }
 
-        private int Advance(int target)
+        internal int Advance(int target)
         {
             if (docsWithField != null)
             {
@@ -366,7 +366,7 @@ internal class NumericDocValuesWriter : DocValuesWriter<NumericDocValues>
             return target;
         }
 
-        private long Cost()
+        internal long Cost()
         {
             if (docsWithField != null)
             {

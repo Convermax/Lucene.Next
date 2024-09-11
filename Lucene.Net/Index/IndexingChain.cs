@@ -2205,20 +2205,20 @@ internal sealed class IndexingChain : Accountable
     /// </summary>
     private sealed class FieldSchema
     {
-        private readonly string name;
+        internal readonly string name;
         private int docID = 0;
-        private readonly Dictionary<string, string> attributes = new Dictionary();
-        private bool omitNorms = false;
-        private bool storeTermVector = false;
-        private IndexOptions indexOptions = IndexOptions.NONE;
-        private DocValuesType docValuesType = DocValuesType.NONE;
-        private DocValuesSkipIndexType docValuesSkipIndex = DocValuesSkipIndexType.NONE;
-        private int pointDimensionCount = 0;
-        private int pointIndexDimensionCount = 0;
-        private int pointNumBytes = 0;
-        private int vectorDimension = 0;
-        private VectorEncoding vectorEncoding = VectorEncoding.FLOAT32;
-        private VectorSimilarityFunction vectorSimilarityFunction = VectorSimilarityFunction.EUCLIDEAN;
+        internal readonly Dictionary<string, string> attributes = new Dictionary();
+        internal bool omitNorms = false;
+        internal bool storeTermVector = false;
+        internal IndexOptions indexOptions = IndexOptions.NONE;
+        internal DocValuesType docValuesType = DocValuesType.NONE;
+        internal DocValuesSkipIndexType docValuesSkipIndex = DocValuesSkipIndexType.NONE;
+        internal int pointDimensionCount = 0;
+        internal int pointIndexDimensionCount = 0;
+        internal int pointNumBytes = 0;
+        internal int vectorDimension = 0;
+        internal VectorEncoding vectorEncoding = VectorEncoding.FLOAT32;
+        internal VectorSimilarityFunction vectorSimilarityFunction = VectorSimilarityFunction.EUCLIDEAN;
         private static readonly string errMsg = "Inconsistency of field data structures across documents for field ";
         internal FieldSchema(string name)
         {

@@ -1,4 +1,5 @@
 namespace System;
-public class NoSuchFieldException
+public class NoSuchFieldException : Exception
+
 {
 }

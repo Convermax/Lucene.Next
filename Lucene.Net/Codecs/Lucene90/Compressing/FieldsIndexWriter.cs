@@ -176,7 +176,7 @@ public sealed class FieldsIndexWriter : IDisposable
         }
         finally
         {
-            IList<string> fileNames = new List();
+            IList<string> fileNames = new List<string>();
             if (docsOut != null)
             {
                 fileNames.Add(docsOut.GetName());

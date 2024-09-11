@@ -285,8 +285,8 @@ public sealed class BytesRefArray : SortableBytesRefArray
     /// </summary>
     public sealed class SortState : Accountable
     {
-        private readonly int[] indices;
-        private SortState(int[] indices)
+        internal readonly int[] indices;
+        internal SortState(int[] indices)
         {
             this.indices = indices;
         }

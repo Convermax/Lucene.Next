@@ -35,7 +35,7 @@ public class IndriAndWeight : Weight
         weights = new List();
         foreach (BooleanClause c in query)
         {
-            Weight w = searcher.CreateWeight(c.Query(), scoreMode, 1.0F);
+            Weight w = searcher.CreateWeight(c.query, scoreMode, 1.0F);
             weights.Add(w);
         }
     }
@@ -93,7 +93,7 @@ public class IndriAndWeight : Weight
             }
             else if (c.IsRequired())
             {
-                subs.Add(Explanation.NoMatch("no match on required clause (" + c.Query().ToString() + ")", e));
+                subs.Add(Explanation.NoMatch("no match on required clause (" + c.query.ToString() + ")", e));
                 fail = true;
             }
         }

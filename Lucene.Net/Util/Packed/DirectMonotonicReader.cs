@@ -31,13 +31,13 @@ public sealed class DirectMonotonicReader : Lucene.Util.LongValues
     public class Meta
     {
         // Use a shift of 63 so that there would be a single block regardless of the number of values.
-        private static readonly Meta SINGLE_ZERO_BLOCK = new Meta(1L, 63);
-        private readonly int blockShift;
-        private readonly int numBlocks;
-        private readonly long[] mins;
-        private readonly float[] avgs;
-        private readonly byte[] bpvs;
-        private readonly long[] offsets;
+        internal static readonly Meta SINGLE_ZERO_BLOCK = new Meta(1L, 63);
+        internal readonly int blockShift;
+        internal readonly int numBlocks;
+        internal readonly long[] mins;
+        internal readonly float[] avgs;
+        internal readonly byte[] bpvs;
+        internal readonly long[] offsets;
         internal Meta(long numValues, int blockShift)
         {
             this.blockShift = blockShift;

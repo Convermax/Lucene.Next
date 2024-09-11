@@ -185,7 +185,7 @@ public sealed class CharsRef : IComparable<CharsRef>, ICharSequence, ICloneable
     private class UTF16SortedAsUTF8Comparator : IComparer<CharsRef>
     {
         // Only singleton
-        private UTF16SortedAsUTF8Comparator()
+        internal UTF16SortedAsUTF8Comparator()
         {
         }
 

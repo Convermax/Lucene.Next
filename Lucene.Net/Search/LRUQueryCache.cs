@@ -722,7 +722,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
 
     private class CachingWrapperWeight : ConstantScoreWeight
     {
-        private readonly Weight @in;
+        internal readonly Weight @in;
         private readonly QueryCachingPolicy policy;
         // we use an AtomicBoolean because Weight.scorer may be called from multiple
         // threads when IndexSearcher is created with threads
@@ -1247,7 +1247,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     /// </summary>
     public class CacheAndCount : Accountable
     {
-        protected static readonly CacheAndCount EMPTY = new CacheAndCount(DocIdSet.EMPTY, 0);
+        internal static readonly CacheAndCount EMPTY = new CacheAndCount(DocIdSet.EMPTY, 0);
         private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(CacheAndCount));
         private readonly DocIdSet cache;
         private readonly int count;

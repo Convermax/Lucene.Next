@@ -297,8 +297,8 @@ public class BufferedUpdates : Accountable
     {
         private static readonly long INIT_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(BytesRefIntMap)) + RamUsageEstimator.ShallowSizeOfInstance(typeof(BytesRefHash)) + RamUsageEstimator.SizeOf(new int[BytesRefHash.DEFAULT_CAPACITY]);
         private readonly Counter counter;
-        private readonly BytesRefHash bytesRefHash;
-        private int[] values;
+        internal readonly BytesRefHash bytesRefHash;
+        internal int[] values;
         private BytesRefIntMap(ByteBlockPool pool, Counter counter)
         {
             this.counter = counter;
@@ -320,7 +320,7 @@ public class BufferedUpdates : Accountable
             return set;
         }
 
-        private bool Put(BytesRef key, int value)
+        internal bool Put(BytesRef key, int value)
         {
             if (!(value >= 0))
                 Debug.Fail("value>=0");

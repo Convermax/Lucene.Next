@@ -62,7 +62,7 @@ public class FieldDoc : ScoreDoc
         // fields information
         StringBuilder sb = new StringBuilder(base.ToString());
         sb.Append(" fields=");
-        sb.Append(Arrays.ToString(fields));
+        sb.Append(DummyArrays.ToString(fields));
         return sb.ToString();
     }
 }

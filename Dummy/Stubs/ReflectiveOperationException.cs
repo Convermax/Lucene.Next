@@ -1,4 +1,4 @@
 namespace System;
-public class ReflectiveOperationException
+public class ReflectiveOperationException: Exception
 {
 }

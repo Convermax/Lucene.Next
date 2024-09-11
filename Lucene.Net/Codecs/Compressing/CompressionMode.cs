@@ -226,7 +226,7 @@ public abstract class CompressionMode
                 }
                 catch (DataFormatException e)
                 {
-                    throw new System.IO.IOException(e);
+                    throw new System.IO.IOException(nameof(DataFormatException), e);
                 }
 
                 if (!decompressor.Finished())

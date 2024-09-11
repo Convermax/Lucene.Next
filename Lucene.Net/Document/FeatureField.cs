@@ -118,7 +118,7 @@ public sealed class FeatureField : Lucene.Document.Field
         private bool used = true;
         private string value = null;
         private int freq = 0;
-        private FeatureTokenStream()
+        internal FeatureTokenStream()
         {
         }
 

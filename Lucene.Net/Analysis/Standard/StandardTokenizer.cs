@@ -124,6 +124,10 @@ public sealed class StandardTokenizer : Tokenizer
     /// </summary>
     public StandardTokenizer()
     {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
         Init();
     }
 
@@ -138,14 +142,17 @@ public sealed class StandardTokenizer : Tokenizer
     private void Init()
     {
         this.scanner = new StandardTokenizerImpl(input);
-    }
+
+
+
+}
 
     // this tokenizer generates four attributes:
-    // term, offset, positionIncrement and type
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-    private readonly OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
-    private readonly PositionIncrementAttribute posIncrAtt = AddAttribute(typeof(PositionIncrementAttribute));
-    private readonly TypeAttribute typeAtt = AddAttribute(typeof(TypeAttribute));
+    // term offset, positionIncrement and type
+    private readonly CharTermAttribute termAtt;
+    private readonly OffsetAttribute offsetAtt;
+    private readonly PositionIncrementAttribute posIncrAtt;
+    private readonly TypeAttribute typeAtt;
     /*
      * (non-Javadoc)
      *
@@ -168,7 +175,7 @@ public sealed class StandardTokenizer : Tokenizer
                 posIncrAtt.SetPositionIncrement(skippedPositions + 1);
                 scanner.GetText(termAtt);
                 int start = scanner.Yychar();
-                offsetAtt.SetOffset(CorrectOffset(start), CorrectOffset(start + termAtt.length()));
+                offsetAtt.SetOffset(CorrectOffset(start), CorrectOffset(start + termAtt.Length));
                 typeAtt.SetType(StandardTokenizer.TOKEN_TYPES[tokenType]);
                 return true;
             }

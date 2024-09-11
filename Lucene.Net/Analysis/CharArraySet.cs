@@ -25,7 +25,7 @@ public class CharArraySet : AbstractSet<object>
     /// <summary>
     /// An empty {@code CharArraySet}.
     /// </summary>
-    public static readonly CharArraySet EMPTY_SET = new CharArraySet(CharArrayMap.EmptyMap());
+    public static readonly CharArraySet EMPTY_SET = new CharArraySet(CharArrayMap<object>.EmptyMap<object>());
     private static readonly object PLACEHOLDER = new object ();
     private readonly CharArrayMap<object> map;
     /// <summary>
@@ -34,7 +34,7 @@ public class CharArraySet : AbstractSet<object>
     /// <param name = "startSize">the initial capacity</param>
     /// <param name = "ignoreCase"><code>false</code> if and only if the set should be case sensitive otherwise
     ///     <code>true</code>.</param>
-    public CharArraySet(int startSize, bool ignoreCase) : this(new CharArrayMap(startSize, ignoreCase))
+    public CharArraySet(int startSize, bool ignoreCase) : this(new CharArrayMap<object>(startSize, ignoreCase))
     {
     }
 
@@ -136,9 +136,9 @@ public class CharArraySet : AbstractSet<object>
             throw new NullReferenceException("Given set is null");
         if (set == EMPTY_SET)
             return EMPTY_SET;
-        if (set.map is CharArrayMap.UnmodifiableCharArrayMap)
+        if (set.map is CharArrayMap<object>.UnmodifiableCharArrayMap<object>)
             return set;
-        return new CharArraySet(CharArrayMap.UnmodifiableMap(set.map));
+        return new CharArraySet(CharArrayMap<object>.UnmodifiableMap(set.map));
     }
 
     /// <summary>
@@ -175,7 +175,7 @@ public class CharArraySet : AbstractSet<object>
         StringBuilder sb = new StringBuilder("[");
         foreach (object item in this)
         {
-            if (sb.Length() > 1)
+            if (sb.Length > 1)
                 sb.Append(", ");
             if (item is char[])
             {

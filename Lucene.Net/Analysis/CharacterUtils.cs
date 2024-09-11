@@ -151,7 +151,7 @@ public sealed class CharacterUtils
     {
         if (!(buffer.buffer.length >= 2))
             Debug.Fail("buffer.buffer.length>=2");
-        if (numChars < 2 || numChars > buffer.buffer.length)
+        if (numChars < 2 || numChars > buffer.buffer.Length)
         {
             throw new ArgumentException("numChars must be >= 2 and <= the buffer size");
         }
@@ -163,7 +163,7 @@ public sealed class CharacterUtils
         if (buffer.lastTrailingHighSurrogate != 0)
         {
             charBuffer[0] = buffer.lastTrailingHighSurrogate;
-            buffer.lastTrailingHighSurrogate = 0;
+            buffer.lastTrailingHighSurrogate = (char)0;
             offset = 1;
         }
         else
@@ -181,7 +181,7 @@ public sealed class CharacterUtils
             return result;
         }
 
-        if (Character.IsHighSurrogate(charBuffer[buffer.length - 1]))
+        if (Char.IsHighSurrogate(charBuffer[buffer.length - 1]))
         {
             buffer.lastTrailingHighSurrogate = charBuffer[--buffer.length];
         }
@@ -194,7 +194,7 @@ public sealed class CharacterUtils
     /// </summary>
     public static bool Fill(CharacterBuffer buffer, System.IO.TextReader reader)
     {
-        return Fill(buffer, reader, buffer.buffer.length);
+        return Fill(buffer, reader, buffer.buffer.Length);
     }
 
     internal static int ReadFully(System.IO.TextReader reader, char[] dest, int offset, int len)
@@ -219,9 +219,9 @@ public sealed class CharacterUtils
     /// </summary>
     public sealed class CharacterBuffer
     {
-        private readonly char[] buffer;
-        private int offset;
-        private int length;
+        internal readonly char[] buffer;
+        internal int offset;
+        internal int length;
         // NOTE: not private so outer class can access without
         // $access methods:
         internal char lastTrailingHighSurrogate;
@@ -266,7 +266,7 @@ public sealed class CharacterUtils
         {
             offset = 0;
             length = 0;
-            lastTrailingHighSurrogate = 0;
+            lastTrailingHighSurrogate = (char)0;
         }
     }
 }

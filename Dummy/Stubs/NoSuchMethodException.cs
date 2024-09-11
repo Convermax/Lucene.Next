@@ -1,4 +1,4 @@
 namespace System;
-public class NoSuchMethodException
+public class NoSuchMethodException:Exception
 {
 }

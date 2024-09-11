@@ -92,7 +92,7 @@ internal abstract class SpatialQuery : Query
             return ((bytes) => contains.Apply(bytes) == Component2D.WithinRelation.CANDIDATE);
         }
 
-        private Func<byte[], byte[], Lucene.Index.PointValues.Relation> GetInnerFunction(ShapeField.QueryRelation queryRelation)
+        internal Func<byte[], byte[], Lucene.Index.PointValues.Relation> GetInnerFunction(ShapeField.QueryRelation queryRelation)
         {
             if (queryRelation == QueryRelation.DISJOINT)
             {
@@ -102,7 +102,7 @@ internal abstract class SpatialQuery : Query
             return ((minPackedValue, maxPackedValue) => Relate(minPackedValue, maxPackedValue));
         }
 
-        private Predicate<byte[]> GetLeafPredicate(ShapeField.QueryRelation queryRelation)
+        internal Predicate<byte[]> GetLeafPredicate(ShapeField.QueryRelation queryRelation)
         {
             switch (queryRelation)
             {
@@ -983,10 +983,10 @@ internal abstract class SpatialQuery : Query
     /// </summary>
     public class EncodedRectangle
     {
-        protected int minX;
-        protected int maxX;
-        protected int minY;
-        protected int maxY;
+        internal int minX;
+        internal int maxX;
+        internal int minY;
+        internal int maxY;
         protected bool wrapsCoordinateSystem;
         protected EncodedRectangle(int minX, int maxX, int minY, int maxY, bool wrapsCoordinateSystem)
         {

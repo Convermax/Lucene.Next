@@ -199,7 +199,7 @@ public class WordlistLoader
                 string[] words = line.Split("\\s+");
                 for (int i = 0; i < words.Length; i++)
                 {
-                    if (words[i].Length() > 0)
+                    if (words[i].Length > 0)
                         result.Add(words[i]);
                 }
             }
@@ -300,18 +300,18 @@ public class WordlistLoader
         List<string> lines;
         using (System.IO.StreamReader input = GetBufferedReader(IOUtils.GetDecodingReader(stream, charset)))
         {
-            lines = new List();
+            lines = new List<string>();
             for (string word = null; (word = input.ReadLine()) != null;)
             {
                 // skip initial bom marker
-                if (lines.IsEmpty() && word.Length() > 0 && word.CharAt(0) == '﻿')
+                if (lines.IsEmpty() && word.Length > 0 && word.CharAt(0) == '﻿')
                     word = word.Substring(1);
                 // skip comments
                 if (word.StartsWith("#"))
                     continue;
                 word = word.Trim();
                 // skip blank lines
-                if (word.Length() == 0)
+                if (word.Length == 0)
                     continue;
                 lines.Add(word);
             }

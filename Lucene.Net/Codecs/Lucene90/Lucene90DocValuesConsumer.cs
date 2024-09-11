@@ -467,7 +467,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
             // jumpTableEntryCount
             meta.WriteShort((short)(-1));
             // denseRankPower
-            meta.WriteByte((byte)(-1));
+            meta.WriteByte(unchecked((byte)(-1)));
         }
         else if (numDocsWithValue == maxDoc)
         {
@@ -479,7 +479,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
             // jumpTableEntryCount
             meta.WriteShort((short)(-1));
             // denseRankPower
-            meta.WriteByte((byte)(-1));
+            meta.WriteByte(unchecked((byte)(-1)));
         }
         else
         {
@@ -508,7 +508,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         }
         else
         {
-            if (uniqueValues != null && uniqueValues.Count()() > 1 && DirectWriter.UnsignedBitsRequired(uniqueValues.Count()() - 1) < DirectWriter.UnsignedBitsRequired((max - min) / gcd))
+            if (uniqueValues != null && uniqueValues.Size() > 1 && DirectWriter.UnsignedBitsRequired(uniqueValues.Size() - 1) < DirectWriter.UnsignedBitsRequired((max - min) / gcd))
             {
                 numBitsPerValue = DirectWriter.UnsignedBitsRequired(uniqueValues.Count() - 1);
                 long[] sortedUniqueValues = uniqueValues.ToArray();
@@ -679,7 +679,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
             w.Finish();
             data.WriteByte((byte)(bitsPerValue));
             data.WriteLong(min);
-            data.WriteInt(Math.ToIntExact(buffer.Count));
+            data.WriteInt(checked((int)buffer.Size()));
             buffer.CopyTo(data);
         }
     }
@@ -718,7 +718,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
             // jumpTableEntryCount
             meta.WriteShort((short)(-1));
             // denseRankPower
-            meta.WriteByte((byte)(-1));
+            meta.WriteByte(unchecked((byte)(-1)));
         }
         else if (numDocsWithField == maxDoc)
         {
@@ -729,7 +729,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
             // jumpTableEntryCount
             meta.WriteShort((short)(-1));
             // denseRankPower
-            meta.WriteByte((byte)(-1));
+            meta.WriteByte(unchecked((byte)(-1)));
         }
         else
         {
@@ -1040,7 +1040,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         }
 
         long[] stats = WriteValues(field, valuesProducer, ords);
-        int numDocsWithField = Math.ToIntExact(stats[0]);
+        int numDocsWithField = checked((int)stats[0]);
         long numValues = stats[1];
         if (!(numValues >= numDocsWithField))
             Debug.Fail("numValues>=numDocsWithField");
@@ -1094,16 +1094,23 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         meta.WriteByte(Lucene90DocValuesFormat.SORTED_SET);
         if (IsSingleValued(valuesProducer.GetSortedSet(field)))
         {
-            DoAddSortedField(field, new AnonymousEmptyDocValuesProducer2(), true);
+            DoAddSortedField(field, new AnonymousEmptyDocValuesProducer2(valuesProducer), true);
             return;
         }
 
-        DoAddSortedNumericField(field, new AnonymousEmptyDocValuesProducer3(), true);
+        DoAddSortedNumericField(field, new AnonymousEmptyDocValuesProducer3(valuesProducer), true);
         AddTermsDict(valuesProducer.GetSortedSet(field));
     }
 
     private sealed class AnonymousEmptyDocValuesProducer2 : EmptyDocValuesProducer
     {
+        private DocValuesProducer valuesProducer;
+
+        public AnonymousEmptyDocValuesProducer2(DocValuesProducer valuesProducer)
+        {
+            this.valuesProducer = valuesProducer;
+        }
+
         public override SortedDocValues GetSorted(FieldInfo field)
         {
             return SortedSetSelector.Wrap(valuesProducer.GetSortedSet(field), SortedSetSelector.Type.MIN);
@@ -1181,6 +1188,13 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
 
     private sealed class AnonymousEmptyDocValuesProducer3 : EmptyDocValuesProducer
     {
+        private DocValuesProducer valuesProducer;
+
+        public AnonymousEmptyDocValuesProducer3(DocValuesProducer valuesProducer)
+        {
+            this.valuesProducer = valuesProducer;
+        }
+
         public override SortedNumericDocValues GetSortedNumeric(FieldInfo field)
         {
             SortedSetDocValues values = valuesProducer.GetSortedSet(field);

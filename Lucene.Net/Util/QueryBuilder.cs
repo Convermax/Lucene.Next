@@ -705,7 +705,7 @@ public class QueryBuilder
         BooleanQuery bq = builder.Build();
         if (bq.Clauses().Count == 1)
         {
-            return bq.Clauses()[0].Query();
+            return bq.Clauses()[0].query;
         }
 
         return bq;

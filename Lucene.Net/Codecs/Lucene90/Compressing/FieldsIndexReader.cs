@@ -130,7 +130,7 @@ internal sealed class FieldsIndexReader : FieldsIndex
         }
         catch (System.IO.IOException e)
         {
-            throw new System.IO.IOException(e);
+            throw new System.IO.IOException(nameof(IOException), e);
         }
     }
 

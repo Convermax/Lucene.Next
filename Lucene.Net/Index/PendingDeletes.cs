@@ -25,7 +25,7 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 internal class PendingDeletes
 {
-    protected readonly SegmentCommitInfo info;
+    internal readonly SegmentCommitInfo info;
     // Read-only live docs, null until live docs are initialized or if all docs are alive
     private Bits liveDocs;
     // Writable live docs, null if this instance is not ready to accept writes, in which

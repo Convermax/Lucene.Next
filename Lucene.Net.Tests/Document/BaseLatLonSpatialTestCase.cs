@@ -37,12 +37,12 @@ public abstract class BaseLatLonSpatialTestCase : BaseSpatialTestCase
 
     protected override Component2D ToLine2D(params object[] lines)
     {
-        return LatLonGeometry.Create(Arrays.Stream(lines).ToArray<Line[]>());
+        return LatLonGeometry.Create(DummyArrays.Stream(lines).ToArray<Line[]>());
     }
 
     protected override Component2D ToPolygon2D(params object[] polygons)
     {
-        return LatLonGeometry.Create(Arrays.Stream(polygons).ToArray<Polygon[]>());
+        return LatLonGeometry.Create(DummyArrays.Stream(polygons).ToArray<Polygon[]>());
     }
 
     protected override Component2D ToRectangle2D(double minX, double maxX, double minY, double maxY)

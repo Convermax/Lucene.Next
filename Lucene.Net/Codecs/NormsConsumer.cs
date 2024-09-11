@@ -67,7 +67,7 @@ public abstract class NormsConsumer : IDisposable
     /// </summary>
     private class NumericDocValuesSub : DocIDMerger<NumericDocValuesSub>.Sub
     {
-        private readonly NumericDocValues values;
+        internal readonly NumericDocValues values;
         public NumericDocValuesSub(MergeState.DocMap docMap, NumericDocValues values) : base(docMap)
         {
             this.values = values;

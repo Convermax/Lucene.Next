@@ -82,12 +82,12 @@ public abstract class BaseXYShapeTestCase : BaseSpatialTestCase
 
     protected override Component2D ToLine2D(params object[] lines)
     {
-        return XYGeometry.Create(Arrays.Stream(lines).ToArray<XYLine[]>());
+        return XYGeometry.Create(DummyArrays.Stream(lines).ToArray<XYLine[]>());
     }
 
     protected override Component2D ToPolygon2D(params object[] polygons)
     {
-        return XYGeometry.Create(Arrays.Stream(polygons).ToArray<XYPolygon[]>());
+        return XYGeometry.Create(DummyArrays.Stream(polygons).ToArray<XYPolygon[]>());
     }
 
     protected override Component2D ToRectangle2D(double minX, double maxX, double minY, double maxY)

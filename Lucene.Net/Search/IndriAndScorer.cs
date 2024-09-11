@@ -22,7 +22,7 @@ using Xunit.Abstractions;
 namespace Lucene.Search;
 public class IndriAndScorer : IndriDisjunctionScorer
 {
-    protected IndriAndScorer(IList<Scorer> subScorers, ScoreMode scoreMode, float boost) : base(subScorers, scoreMode, boost)
+    internal IndriAndScorer(IList<Scorer> subScorers, ScoreMode scoreMode, float boost) : base(subScorers, scoreMode, boost)
     {
     }
 

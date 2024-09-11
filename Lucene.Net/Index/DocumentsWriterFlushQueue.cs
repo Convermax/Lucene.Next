@@ -210,14 +210,14 @@ internal sealed class DocumentsWriterFlushQueue
             }
         }
 
-        private void SetSegment(Lucene.Index.DocumentsWriterPerThread.FlushedSegment segment)
+        internal void SetSegment(Lucene.Index.DocumentsWriterPerThread.FlushedSegment segment)
         {
             if (!(!failed))
                 Debug.Fail("!failed");
             this.segment = segment;
         }
 
-        private void SetFailed()
+        internal void SetFailed()
         {
             if (!(segment == null))
                 Debug.Fail("segment==null");

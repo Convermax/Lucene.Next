@@ -1,4 +1,4 @@
 namespace System;
-public class IndexOutOfBoundsException
+public class IndexOutOfBoundsException:Exception
 {
 }

@@ -1106,7 +1106,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
 
                 if (hits[docID] != expected)
                 {
-                    BuildError(docID, expected, id, xs, ys, query, liveDocs, ((b) => b.Append("  geometry=").Append(Arrays.ToString(geometries))));
+                    BuildError(docID, expected, id, xs, ys, query, liveDocs, ((b) => b.Append("  geometry=").Append(DummyArrays.ToString(geometries))));
                     fail = true;
                 }
             }

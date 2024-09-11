@@ -146,7 +146,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
 
         this.numStoredFields[numBufferedDocs] = numStoredFieldsInDoc;
         numStoredFieldsInDoc = 0;
-        endOffsets[numBufferedDocs] = Math.ToIntExact(bufferedDocs.Count);
+        endOffsets[numBufferedDocs] = checked((int)(bufferedDocs.Size()));
         ++numBufferedDocs;
         if (TriggerFlush())
         {
@@ -181,7 +181,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
 
     private bool TriggerFlush()
     {
-        return bufferedDocs.Count() >= chunkSize || numBufferedDocs >= maxDocsPerChunk;
+        return bufferedDocs.Size() >= chunkSize || numBufferedDocs >= maxDocsPerChunk;
     }
 
     private void Flush(bool force)
@@ -206,7 +206,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
                 Debug.Fail("lengths[i]>=0");
         }
 
-        bool sliced = bufferedDocs.Count() >= 2L * chunkSize;
+        bool sliced = bufferedDocs.Size() >= 2L * chunkSize;
         bool dirtyChunk = force;
         WriteHeader(docBase, numBufferedDocs, numStoredFields, lengths, sliced, dirtyChunk);
         ByteBuffersDataInput bytebuffers = bufferedDocs.ToDataInput();
@@ -293,15 +293,15 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     }
 
     // -0 isn't compressed.
-    internal static readonly int NEGATIVE_ZERO_FLOAT = Float.FloatToIntBits(-0F);
+    internal static readonly int NEGATIVE_ZERO_FLOAT = FloatUtils.FloatToIntBits(-0F);
     internal static readonly long NEGATIVE_ZERO_DOUBLE = BitConverter.DoubleToInt64Bits(-0D);
     // for compression of timestamps
     internal static readonly long SECOND = 1000L;
-    internal static readonly long HOUR = 60 * 60 * SECOND;
-    internal static readonly long DAY = 24 * HOUR;
-    internal static readonly int SECOND_ENCODING = 0x40;
-    internal static readonly int HOUR_ENCODING = 0x80;
-    internal static readonly int DAY_ENCODING = 0xC0;
+    internal const long HOUR = 60 * 60 * SECOND;
+    internal const long DAY = 24 * HOUR;
+    internal const int SECOND_ENCODING = 0x40;
+    internal const int HOUR_ENCODING = 0x80;
+    internal const int DAY_ENCODING = 0xC0;
     /// <summary>
     /// Writes a float in a variable-length format. Writes between one and five bytes. Small integral
     /// values typically take fewer bytes.
@@ -320,7 +320,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     internal static void WriteZFloat(Lucene.Store.DataOutput @out, float f)
     {
         int intVal = (int)(f);
-        int floatBits = Float.FloatToIntBits(f);
+        int floatBits = FloatUtils.FloatToIntBits(f);
         if (f == intVal && intVal >= -1 && intVal <= 0x7D && floatBits != NEGATIVE_ZERO_FLOAT)
         {
             // small integer value [-1..125]: single byte
@@ -371,7 +371,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
         {
             // d has an accurate float representation: 5 bytes
             @out.WriteByte((byte)(0xFE));
-            @out.WriteInt(Float.FloatToIntBits((float)(d)));
+            @out.WriteInt(FloatUtils.FloatToIntBits((float)(d)));
         }
         else if ((doubleBits >>> 63) == 0)
         {
@@ -442,7 +442,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
 
         long zigZagL = BitUtil.ZigZagEncode(l);
         // last 5 bits
-        header |= (zigZagL & 0x1F);
+        header |= (int)(zigZagL & 0x1F);
         long upperBits = zigZagL >>> 5;
         if (upperBits != 0)
         {
@@ -493,7 +493,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
         bool v = true;
         try
         {
-            v = bool.Parse(System.GetProperty(BULK_MERGE_ENABLED_SYSPROP, "true"));
+            v = bool.Parse(DummySystem.GetProperty(BULK_MERGE_ENABLED_SYSPROP, "true"));
         }
         catch (SecurityException _)
         {
@@ -615,7 +615,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     {
         MatchingReaders matchingReaders = new MatchingReaders(mergeState);
         MergeVisitor[] visitors = new MergeVisitor[mergeState.storedFieldsReaders.Length];
-        IList<CompressingStoredFieldsMergeSub> subs = new List(mergeState.storedFieldsReaders.Length);
+        IList<CompressingStoredFieldsMergeSub> subs = new List<CompressingStoredFieldsMergeSub>(mergeState.storedFieldsReaders.Length);
         for (int i = 0; i < mergeState.storedFieldsReaders.Length; i++)
         {
             StoredFieldsReader reader = mergeState.storedFieldsReaders[i];
@@ -630,7 +630,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
         }
 
         int docCount = 0;
-        DocIDMerger<CompressingStoredFieldsMergeSub> docIDMerger = DocIDMerger.Of(subs, mergeState.needsIndexSort);
+        DocIDMerger<CompressingStoredFieldsMergeSub> docIDMerger = DocIDMerger<CompressingStoredFieldsMergeSub>.Of(subs, mergeState.needsIndexSort);
         CompressingStoredFieldsMergeSub sub = docIDMerger.Next();
         while (sub != null)
         {
@@ -732,9 +732,9 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
 
     private class CompressingStoredFieldsMergeSub : DocIDMerger<CompressingStoredFieldsMergeSub>.Sub
     {
-        private readonly int readerIndex;
-        private readonly int maxDoc;
-        private readonly MergeStrategy mergeStrategy;
+        internal readonly int readerIndex;
+        internal readonly int maxDoc;
+        internal readonly MergeStrategy mergeStrategy;
         internal int docID = -1;
         internal CompressingStoredFieldsMergeSub(MergeState mergeState, MergeStrategy mergeStrategy, int readerIndex) : base(mergeState.docMaps[readerIndex])
         {

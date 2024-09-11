@@ -633,7 +633,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     {
         try
         {
-            SegmentInfos sis = (SegmentInfos)(base.Clone());
+            SegmentInfos sis = (SegmentInfos)(base.MemberwiseClone());
             // deep clone, first recreate all collections:
             sis.segments = new List(Size());
             foreach (SegmentCommitInfo info in this)

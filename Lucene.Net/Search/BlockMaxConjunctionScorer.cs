@@ -67,7 +67,7 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
             return null;
         }
 
-        float matchCost = (float)(Arrays.Stream(twoPhases).MapToDouble(TwoPhaseIterator.MatchCost()).Sum());
+        float matchCost = (float)(DummyArrays.Stream(twoPhases).MapToDouble(TwoPhaseIterator.MatchCost()).Sum());
         DocIdSetIterator approx = Approximation();
         return new AnonymousTwoPhaseIterator(approx, this, matchCost);
     }

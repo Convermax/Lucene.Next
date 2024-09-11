@@ -397,7 +397,7 @@ public class CharHashSet : IEnumerable<CharCursor>, Accountable, ICloneable
         try
         {
             /*  */
-            CharHashSet cloned = (CharHashSet)(base.Clone());
+            CharHashSet cloned = (CharHashSet)(base.MemberwiseClone());
             cloned.keys = keys.Clone();
             cloned.hasEmptyKey = hasEmptyKey;
             cloned.iterationSeed = HashContainers.ITERATION_SEED.IncrementAndGet();

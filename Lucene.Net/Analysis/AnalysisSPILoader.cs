@@ -19,14 +19,15 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Reflection;
 
 namespace Lucene.Analysis;
 public sealed class AnalysisSPILoader<S>
 {
-    private volatile Dictionary<string, Type> services = Collections.EmptyMap();
-    private volatile HashSet<string> originalNames = Collections.EmptySet();
+    private volatile Dictionary<string, Type> services = Collections.EmptyMap<string, Type>();
+    private volatile HashSet<string> originalNames = Collections.EmptySet<string>();
     private readonly Type clazz;
-    private static readonly Regex SERVICE_NAME_PATTERN = Pattern.Compile("^[a-zA-Z][a-zA-Z0-9_]+$");
+    private static readonly Regex SERVICE_NAME_PATTERN = new Regex("^[a-zA-Z][a-zA-Z0-9_]+$", RegexOptions.Compiled);
     public AnalysisSPILoader(Type clazz) : this(clazz, null)
     {
     }
@@ -65,8 +66,8 @@ public sealed class AnalysisSPILoader<S>
         lock (this)
         {
             Objects.RequireNonNull(classloader, "classloader");
-            LinkedHashMap<string, Type> services = new LinkedHashMap(this.services);
-            LinkedHashSet<string> originalNames = new LinkedHashSet(this.originalNames);
+            LinkedHashMap<string, Type> services = new LinkedHashMap<string, Type>(this.services);
+            LinkedHashSet<string> originalNames = new LinkedHashSet<string>(this.originalNames);
             ServiceLoader.Load(clazz, classloader).Stream().Map(ServiceLoader.Provider.Type()).ForEachOrdered(((service) =>
             {
                 string name = null;
@@ -135,7 +136,7 @@ public sealed class AnalysisSPILoader<S>
     public S NewInstance(string name, Dictionary<string, string> args)
     {
         Type service = LookupClass(name);
-        return NewFactoryClassInstance(service, args);
+        return NewFactoryClassInstance<S>(service, args);
     }
 
     public Type LookupClass(string name)
@@ -167,9 +168,8 @@ public sealed class AnalysisSPILoader<S>
     ///     isn't a String field.</exception>
     public static string LookupSPIName(Type service)
     {
-        Lucene.Document.Field field = service.GetField("NAME");
-        int modifier = field.GetModifiers();
-        if (Modifier.IsStatic(modifier) && Modifier.IsFinal(modifier) && Objects.Equals(field.GetDeclaringClass(), service) && Objects.Equals(field.GetType(), typeof(string)))
+        FieldInfo field = service.GetField("NAME");
+        if (field.IsStatic && Modifier.IsFinal(field) && Objects.Equals(field.DeclaringType, service) && Objects.Equals(field.GetType(), typeof(string)))
         {
             return ((string)(field[null ]));
         }
@@ -186,7 +186,7 @@ public sealed class AnalysisSPILoader<S>
     {
         try
         {
-            return clazz.GetConstructor(typeof(Dictionary)).NewInstance(args);
+            return clazz.GetConstructor<T>(typeof(Dictionary<string, string>)).NewInstance(args);
         }
         catch (InvocationTargetException ite)
         {

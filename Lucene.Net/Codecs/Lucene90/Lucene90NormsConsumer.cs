@@ -109,7 +109,7 @@ internal sealed class Lucene90NormsConsumer : NormsConsumer
             // jumpTableEntryCount
             meta.WriteShort((short)(-1));
             // denseRankPower
-            meta.WriteByte((byte)(-1));
+            meta.WriteByte(unchecked((byte)(-1)));
         }
         else if (numDocsWithValue == maxDoc)
         {
@@ -120,7 +120,7 @@ internal sealed class Lucene90NormsConsumer : NormsConsumer
             // jumpTableEntryCount
             meta.WriteShort((short)(-1));
             // denseRankPower
-            meta.WriteByte((byte)(-1));
+            meta.WriteByte(unchecked((byte)(-1)));
         }
         else
         {

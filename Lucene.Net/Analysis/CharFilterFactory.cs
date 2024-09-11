@@ -28,7 +28,7 @@ public abstract class CharFilterFactory : AbstractAnalysisFactory
     /// </summary>
     private sealed class Holder
     {
-        private static readonly AnalysisSPILoader<CharFilterFactory> LOADER = new AnalysisSPILoader(typeof(CharFilterFactory));
+        private static readonly AnalysisSPILoader<CharFilterFactory> LOADER = new AnalysisSPILoader<CharFilterFactory>(typeof(CharFilterFactory));
         private Holder()
         {
         }
@@ -75,19 +75,19 @@ public abstract class CharFilterFactory : AbstractAnalysisFactory
     {
         try
         {
-            return AnalysisSPILoader.LookupSPIName(serviceClass);
+            return AnalysisSPILoader<CharFilterFactory>.LookupSPIName(serviceClass);
         }
         catch (NoSuchFieldException e)
         {
-            throw new InvalidOperationException(e);
+            throw new InvalidOperationException(nameof(NoSuchFieldException), e);
         }
         catch (IllegalAccessException e)
         {
-            throw new InvalidOperationException(e);
+            throw new InvalidOperationException(nameof(IllegalAccessException),e);
         }
         catch (InvalidOperationException e)
         {
-            throw new InvalidOperationException(e);
+            throw new InvalidOperationException(nameof(InvalidOperationException), e);
         }
     }
 

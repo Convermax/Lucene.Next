@@ -435,7 +435,7 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
     {
         private NeighborArray cur;
         private int upto;
-        private OnHeapHnswGraphSearcher(NeighborQueue candidates, Lucene.Util.BitSet visited) : base(candidates, visited)
+        internal OnHeapHnswGraphSearcher(NeighborQueue candidates, Lucene.Util.BitSet visited) : base(candidates, visited)
         {
         }
 

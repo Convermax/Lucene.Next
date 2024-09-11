@@ -23,7 +23,7 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis;
 public abstract class FilteringTokenFilter : TokenFilter
 {
-    private readonly PositionIncrementAttribute posIncrAtt = AddAttribute(typeof(PositionIncrementAttribute));
+    private readonly PositionIncrementAttribute posIncrAtt;
     private int skippedPositions;
     /// <summary>
     /// Create a new {@link FilteringTokenFilter}.
@@ -31,6 +31,7 @@ public abstract class FilteringTokenFilter : TokenFilter
     /// <param name = "in">the {@link TokenStream} to consume</param>
     public FilteringTokenFilter(TokenStream @in) : base(@in)
     {
+        posIncrAtt = AddAttribute< PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
     }
 
     /// <summary>

@@ -65,7 +65,7 @@ public class XYDocValuesPointInGeometryQuery : Query
             sb.Append(':');
         }
 
-        sb.Append("geometries(").Append(Arrays.ToString(geometries));
+        sb.Append("geometries(").Append(DummyArrays.ToString(geometries));
         return sb.Append(")").ToString();
     }
 

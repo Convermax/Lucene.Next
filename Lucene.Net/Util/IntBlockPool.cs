@@ -30,7 +30,7 @@ public class IntBlockPool
     /// </summary>
     public abstract class Allocator
     {
-        protected readonly int blockSize;
+        internal readonly int blockSize;
         protected Allocator(int blockSize)
         {
             this.blockSize = blockSize;

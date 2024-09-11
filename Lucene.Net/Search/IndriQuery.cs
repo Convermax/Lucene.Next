@@ -35,8 +35,8 @@ public abstract class IndriQuery : Query, IEnumerable<BooleanClause>
         int i = 0;
         foreach (BooleanClause c in this)
         {
-            buffer.Append(c.Occur().ToString());
-            Query subQuery = c.Query();
+            buffer.Append(c.occur.ToString());
+            Query subQuery = c.query;
             if (subQuery is BooleanQuery)
             {
                 // wrap sub-bools in parens

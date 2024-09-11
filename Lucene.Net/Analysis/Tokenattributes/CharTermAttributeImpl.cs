@@ -113,7 +113,7 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
         return termBuffer[index];
     }
 
-    public virtual ICharSequence SubSequence(int start, int end)
+    public virtual string SubSequence(int start, int end)
     {
         Objects.CheckFromToIndex(start, end, termLength);
         return new string (termBuffer, start, end - start);
@@ -123,7 +123,7 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
     {
         if (csq == null)
             return AppendNull();
-        return Append(csq, 0, csq.length());
+        return Append(csq, 0, csq.Length);
     }
 
     public virtual CharTermAttribute Append(ICharSequence csq, int start, int end)
@@ -131,7 +131,7 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
         if (csq == null)
             csq = "null";
         // TODO: the optimized cases (jdk methods) will already do such checks, maybe re-organize this?
-        Objects.CheckFromToIndex(start, end, csq.length());
+        Objects.CheckFromToIndex(start, end, csq.Length);
         int len = end - start;
         if (len == 0)
             return this;
@@ -153,7 +153,7 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
             }
             else if (csq is CharBuffer cb && cb.HasArray())
             {
-                Array.Copy(cb.Array(), cb.ArrayOffset() + cb.Position() + start, termBuffer, termLength, len);
+                Array.Copy(cb.Array, cb.ArrayOffset + cb.Position + start, termBuffer, termLength, len);
             }
             else if (csq is StringBuffer sb)
             {
@@ -188,7 +188,7 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
     {
         if (s == null)
             return AppendNull();
-        int len = s.Length();
+        int len = s.Length;
         s.GetChars(0, len, ResizeBuffer(termLength + len), termLength);
         termLength += len;
         return this;
@@ -198,7 +198,7 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
     {
         if (s == null)
             return AppendNull();
-        int len = s.Length();
+        int len = s.Length;
         s.GetChars(0, len, ResizeBuffer(termLength + len), termLength);
         termLength += len;
         return this;
@@ -208,7 +208,7 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
     {
         if (ta == null)
             return AppendNull();
-        int len = ta.length();
+        int len = ta.Length;
         Array.Copy(ta.Buffer(), 0, ResizeBuffer(termLength + len), termLength, len);
         termLength += len;
         return this;

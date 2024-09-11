@@ -1090,7 +1090,7 @@ public class BKDWriter : IDisposable
     private void WriteLeafBlockPackedValues(Lucene.Store.DataOutput @out, int[] commonPrefixLengths, int count, int sortedDim, IntFunction<BytesRef> packedValues, int leafCardinality)
     {
         int prefixLenSum = DummyArrays.Stream(commonPrefixLengths).Sum();
-        if (prefixLenSum == config.PackedBytesLength())
+        if (prefixLenSum == config.packedBytesLength)
         {
             // all values in this block are equal
             @out.WriteByte((byte)(-1));
@@ -1433,7 +1433,7 @@ public class BKDWriter : IDisposable
             if (!(count <= config.MaxPointsInLeafNode()))
                 Debug.Fail("count<=config.MaxPointsInLeafNode()");
             // Compute common prefixes
-            DummyArrays.Fill(commonPrefixLengths, config.BytesPerDim());
+            DummyArrays.Fill(commonPrefixLengths, config.bytesPerDim);
             reader.GetValue(from, scratchBytesRef1);
             for (int i = from + 1; i < to; ++i)
             {
@@ -1462,7 +1462,7 @@ public class BKDWriter : IDisposable
                 {
                     if (usedBytes[dim] != null)
                     {
-                        byte b = reader.GetByteAt(i, dim * config.BytesPerDim() + commonPrefixLengths[dim]);
+                        byte b = reader.GetByteAt(i, dim * config.bytesPerDim + commonPrefixLengths[dim]);
                         usedBytes[dim].Set((uint)(b));
                     }
                 }

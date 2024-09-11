@@ -339,7 +339,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
         internal readonly int length;
         // the number of stored fields
         internal readonly int numStoredFields;
-        private SerializedDocument(Lucene.Store.DataInput @in, int length, int numStoredFields)
+        internal SerializedDocument(Lucene.Store.DataInput @in, int length, int numStoredFields)
         {
             this.@in = @in;
             this.length = length;

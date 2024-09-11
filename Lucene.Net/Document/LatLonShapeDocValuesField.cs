@@ -28,7 +28,7 @@ public sealed class LatLonShapeDocValuesField : ShapeDocValuesField
     /// <summary>
     /// constructs a {@code LatLonShapeDocValueField} from a pre-tessellated geometry
     /// </summary>
-    protected LatLonShapeDocValuesField(string name, IList<ShapeField.DecodedTriangle> tessellation) : base(name, new LatLonShapeDocValues(tessellation))
+    internal LatLonShapeDocValuesField(string name, IList<ShapeField.DecodedTriangle> tessellation) : base(name, new LatLonShapeDocValues(tessellation))
     {
     }
 

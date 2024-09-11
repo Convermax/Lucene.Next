@@ -139,7 +139,7 @@ public class TestPerSegmentDeletes : LuceneTestCase
          IndexReader r1 = r.getSequentialSubReaders()[0];
          printDelDocs(r1.getLiveDocs());
          int[] docs = toDocsArray(id3, null, r);
-         System.out.println("id3 docs:"+Arrays.toString(docs));
+         System.out.println("id3 docs:"+DummyArrays.toString(docs));
          // there shouldn't be any docs for id:3
          assertTrue(docs == null);
          r.close();

@@ -51,7 +51,7 @@ internal sealed class BooleanWeight : Weight
         weightedClauses = new List();
         foreach (BooleanClause c in query)
         {
-            Weight w = searcher.CreateWeight(c.Query(), c.IsScoring() ? scoreMode : ScoreMode.COMPLETE_NO_SCORES, boost);
+            Weight w = searcher.CreateWeight(c.query, c.IsScoring() ? scoreMode : ScoreMode.COMPLETE_NO_SCORES, boost);
             weightedClauses.Add(new WeightedBooleanClause(c, w));
         }
     }
@@ -81,7 +81,7 @@ internal sealed class BooleanWeight : Weight
                 }
                 else if (c.IsProhibited())
                 {
-                    subs.Add(Explanation.NoMatch("match on prohibited clause (" + c.Query().ToString() + ")", e));
+                    subs.Add(Explanation.NoMatch("match on prohibited clause (" + c.query.ToString() + ")", e));
                     fail = true;
                 }
 
@@ -90,14 +90,14 @@ internal sealed class BooleanWeight : Weight
                     matchCount++;
                 }
 
-                if (c.Occur() == Occur.SHOULD)
+                if (c.occur == Occur.SHOULD)
                 {
                     shouldMatchCount++;
                 }
             }
             else if (c.IsRequired())
             {
-                subs.Add(Explanation.NoMatch("no match on required clause (" + c.Query().ToString() + ")", e));
+                subs.Add(Explanation.NoMatch("no match on required clause (" + c.query.ToString() + ")", e));
                 fail = true;
             }
             else if (c.Occur() == Occur.SHOULD)
@@ -163,7 +163,7 @@ internal sealed class BooleanWeight : Weight
                 matches.Add(m);
             }
 
-            if (bc.Occur() == Occur.SHOULD)
+            if (bc.occur == Occur.SHOULD)
             {
                 if (m != null)
                 {
@@ -283,7 +283,7 @@ internal sealed class BooleanWeight : Weight
         bool unknownCount = false;
         foreach (WeightedBooleanClause weightedClause in weightedClauses)
         {
-            if (weightedClause.clause.Occur() != occur)
+            if (weightedClause.clause.occur != occur)
             {
                 continue;
             }
@@ -367,7 +367,7 @@ internal sealed class BooleanWeight : Weight
             }
             else
             {
-                scorers[c.Occur()].Add(subScorer);
+                scorers[c.occur].Add(subScorer);
             }
         }
 

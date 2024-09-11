@@ -61,7 +61,7 @@ public sealed class UTF32ToUTF8
     private class UTF8Sequence
     {
         private readonly UTF8Byte[] bytes;
-        private int len;
+        internal int len;
         public UTF8Sequence()
         {
             bytes = new UTF8Byte[4];
@@ -117,7 +117,7 @@ public sealed class UTF32ToUTF8
         }
 
         // Only set first byte value for tmp utf8.
-        private void SetFirstByte(int code)
+        internal void SetFirstByte(int code)
         {
             if (code < 128)
             {

@@ -73,17 +73,17 @@ public abstract class AbstractAnalysisFactory
         string version = Get(args, LUCENE_MATCH_VERSION_PARAM);
         if (version == null)
         {
-            luceneMatchVersion = Version.LATEST;
+            luceneMatchVersion = Util.Version.LATEST;
         }
         else
         {
             try
             {
-                luceneMatchVersion = Version.ParseLeniently(version);
+                luceneMatchVersion = Util.Version.ParseLeniently(version);
             }
             catch (ParseException pe)
             {
-                throw new ArgumentException(pe);
+                throw new ArgumentException("AbstractAnalysisFactory", pe);
             }
         }
 
@@ -105,7 +105,7 @@ public abstract class AbstractAnalysisFactory
 
     public virtual string Require(Dictionary<string, string> args, string name)
     {
-        string s = args.Remove(name);
+        string s = args.RemoveAt(name);
         if (s == null)
         {
             throw new ArgumentException("Configuration Error: missing parameter '" + name + "'");
@@ -121,7 +121,7 @@ public abstract class AbstractAnalysisFactory
 
     public virtual string Require(Dictionary<string, string> args, string name, Collection<string> allowedValues, bool caseSensitive)
     {
-        string s = args.Remove(name);
+        string s = args.RemoveAt(name);
         if (s == null)
         {
             throw new ArgumentException("Configuration Error: missing parameter '" + name + "'");
@@ -153,12 +153,12 @@ public abstract class AbstractAnalysisFactory
     public virtual string Get(Dictionary<string, string> args, string name)
     {
         // defaultVal = null
-        return args.Remove(name);
+        return args.RemoveAt(name);
     }
 
     public virtual string Get(Dictionary<string, string> args, string name, string defaultVal)
     {
-        string s = args.Remove(name);
+        string s = args.RemoveAt(name);
         return s == null ? defaultVal : s;
     }
 
@@ -175,7 +175,7 @@ public abstract class AbstractAnalysisFactory
 
     public virtual string Get(Dictionary<string, string> args, string name, Collection<string> allowedValues, string defaultVal, bool caseSensitive)
     {
-        string s = args.Remove(name);
+        string s = args.RemoveAt(name);
         if (s == null)
         {
             return defaultVal;
@@ -211,7 +211,7 @@ public abstract class AbstractAnalysisFactory
 
     protected int GetInt(Dictionary<string, string> args, string name, int defaultVal)
     {
-        string s = args.Remove(name);
+        string s = args.RemoveAt(name);
         return s == null ? defaultVal : int.Parse(s);
     }
 
@@ -222,19 +222,19 @@ public abstract class AbstractAnalysisFactory
 
     protected bool GetBoolean(Dictionary<string, string> args, string name, bool defaultVal)
     {
-        string s = args.Remove(name);
+        string s = args.RemoveAt(name);
         return s == null ? defaultVal : bool.Parse(s);
     }
 
     protected float RequireFloat(Dictionary<string, string> args, string name)
     {
-        return Float.ParseFloat(Require(args, name));
+        return float.Parse(Require(args, name));
     }
 
     protected float GetFloat(Dictionary<string, string> args, string name, float defaultVal)
     {
-        string s = args.Remove(name);
-        return s == null ? defaultVal : Float.ParseFloat(s);
+        string s = args.RemoveAt(name);
+        return s == null ? defaultVal : float.Parse(s);
     }
 
     public virtual char RequireChar(Dictionary<string, string> args, string name)
@@ -244,14 +244,14 @@ public abstract class AbstractAnalysisFactory
 
     public virtual char GetChar(Dictionary<string, string> args, string name, char defaultValue)
     {
-        string s = args.Remove(name);
+        string s = args.RemoveAt(name);
         if (s == null)
         {
             return defaultValue;
         }
         else
         {
-            if (s.Length() != 1)
+            if (s.Length != 1)
             {
                 throw new ArgumentException(name + " should be a char. \"" + s + "\" is invalid");
             }
@@ -262,13 +262,13 @@ public abstract class AbstractAnalysisFactory
         }
     }
 
-    private static readonly Regex ITEM_PATTERN = Pattern.Compile("[^,\\s]+");
+    private static readonly Regex ITEM_PATTERN = new Regex("[^,\\s]+", RegexOptions.Compiled);
     /// <summary>
     /// Returns whitespace- and/or comma-separated set of values, or null if none are found
     /// </summary>
     public virtual HashSet<string> GetSet(Dictionary<string, string> args, string name)
     {
-        string s = args.Remove(name);
+        string s = args.RemoveAt(name);
         if (s == null)
         {
             return null;
@@ -276,10 +276,10 @@ public abstract class AbstractAnalysisFactory
         else
         {
             HashSet<string> set = null;
-            Matcher matcher = ITEM_PATTERN.Matcher(s);
+            Matcher<string> matcher = ITEM_PATTERN.Matcher(s);
             if (matcher.Find())
             {
-                set = new HashSet();
+                set = new HashSet<string>();
                 set.Add(matcher.Group(0));
                 while (matcher.Find())
                 {
@@ -298,7 +298,7 @@ public abstract class AbstractAnalysisFactory
     {
         try
         {
-            return Pattern.Compile(Require(args, name));
+            return new Regex(Require(args, name), RegexOptions.Compiled);
         }
         catch (PatternSyntaxException e)
         {
@@ -384,8 +384,8 @@ public abstract class AbstractAnalysisFactory
     protected IList<string> SplitAt(char separator, string list)
     {
         if (list == null)
-            return Collections.EmptyList();
-        IList<string> result = new List();
+            return Collections.EmptyList<string>();
+        IList<string> result = new List<string>();
         foreach (string item in list.Split("(?<!\\\\)[" + separator + "]"))
         {
             result.Add(item.ReplaceAll("\\\\(?=[" + separator + "])", ""));

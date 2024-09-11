@@ -388,7 +388,7 @@ public class LongArrayList : IEnumerable<LongCursor>, ICloneable, Accountable
     {
         try
         {
-            LongArrayList cloned = (LongArrayList)(base.Clone());
+            LongArrayList cloned = (LongArrayList)(base.MemberwiseClone());
             cloned.buffer = buffer.Clone();
             return cloned;
         }

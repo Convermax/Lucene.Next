@@ -51,27 +51,34 @@ internal enum CompressionAlgorithm
     // }
     // 
     LZ4
-// --------------------
-// TODO enum body members
-// private static final CompressionAlgorithm[] BY_CODE = new CompressionAlgorithm[3];
-// static {
-//     for (CompressionAlgorithm alg : CompressionAlgorithm.values()) {
-//         BY_CODE[alg.code] = alg;
-//     }
-// }
-// /**
-//  * Look up a {@link CompressionAlgorithm} by its {@link CompressionAlgorithm#code}.
-//  */
-// static final CompressionAlgorithm byCode(int code) {
-//     if (code < 0 || code >= BY_CODE.length) {
-//         throw new IllegalArgumentException("Illegal code for a compression algorithm: " + code);
-//     }
-//     return BY_CODE[code];
-// }
-// public final int code;
-// private CompressionAlgorithm(int code) {
-//     this.code = code;
-// }
-// abstract void read(DataInput in, byte[] out, int len) throws IOException;
-// --------------------
+}
+abstract class CompressionAlgorithmStatics
+{
+
+    private static CompressionAlgorithm[] BY_CODE = new CompressionAlgorithm[3];
+    static CompressionAlgorithmStatics()
+    {
+        foreach (CompressionAlgorithm alg in Enum.GetValues<CompressionAlgorithm>())
+        {
+            BY_CODE[(int)alg] = alg;
+        }
+    }
+    /**
+     * Look up a {@link CompressionAlgorithm} by its {@link CompressionAlgorithm#code}.
+     */
+
+    public static CompressionAlgorithm ByCode(int code)
+    {
+        if (code < 0 || code >= BY_CODE.Length)
+        {
+            throw new ArgumentException("Illegal code for a compression algorithm: " + code);
+        }
+        return BY_CODE[code];
+    }
+    public int code;
+    private CompressionAlgorithmStatics(int code)
+    {
+        this.code = code;
+    }
+    public abstract void Read(DataInput @in, byte[] @out, int len);
 }

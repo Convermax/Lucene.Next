@@ -68,7 +68,7 @@ public sealed class Util
     {
         if (!(fst.metadata.inputType == FST.INPUT_TYPE.BYTE1))
             Debug.Fail("fst.metadata.inputType==FST.INPUT_TYPE.BYTE1");
-        BytesReader fstReader = FST<T>.GetBytesReader();
+        FST<T>.BytesReader fstReader = FST<T>.GetBytesReader();
         // TODO: would be nice not to alloc this on every lookup
         FST<T>.Arc<T> arc = FST<T>.GetFirstArc(new FST<T>.Arc<T>());
         // Accumulate output as we go
@@ -832,7 +832,7 @@ public sealed class Util
     /// <param name = "follow">the arc to follow reading the label from</param>
     /// <param name = "arc">the arc to read into in place</param>
     /// <param name = "in">the fst's {@link BytesReader}</param>
-    public static Arc<T> ReadCeilArc<T>(int label, FST<T> fst, Arc<T> follow, Arc<T> arc, FST.BytesReader @in)
+    public static FST<T>.Arc<T> ReadCeilArc<T>(int label, FST<T> fst, FST<T>.Arc<T> follow, FST<T>.Arc<T> arc, FST<T>.BytesReader @in)
     {
         if (label == FST<T>.END_LABEL)
         {

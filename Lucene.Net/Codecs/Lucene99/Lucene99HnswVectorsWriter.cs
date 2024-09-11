@@ -599,7 +599,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
     private class FieldWriter<T> : KnnFieldVectorsWriter<T>
     {
         private static readonly long SHALLOW_SIZE = RamUsageEstimator.ShallowSizeOfInstance(typeof(FieldWriter));
-        private readonly FieldInfo fieldInfo;
+        internal readonly FieldInfo fieldInfo;
         // only created when needed
         private HnswGraphBuilder hnswGraphBuilder;
         private int lastDocID = -1;

@@ -88,7 +88,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
                 rank[(word >> rankIndexShift) + 1] = (byte)((bitCount & 0xFF));
             }
 
-            bitCount += Long.BitCount(bits[word]);
+            bitCount += LongUtils.BitCount(bits[word]);
         }
 
         return rank;
@@ -385,7 +385,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
 
     public override int Advance(int target)
     {
-        int targetBlock = target & 0xFFFF0000;
+        int targetBlock = (int)(target & 0xFFFF0000);
         if (block < targetBlock)
         {
             AdvanceBlock(targetBlock);
@@ -422,7 +422,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
 
     public bool AdvanceExact(int target)
     {
-        int targetBlock = target & 0xFFFF0000;
+        int targetBlock = (int)(target & 0xFFFF0000);
         if (block < targetBlock)
         {
             AdvanceBlock(targetBlock);
@@ -462,10 +462,10 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
 
     private void ReadBlockHeader()
     {
-        block = Short.ToUnsignedInt(slice.ReadShort()) << 16;
+        block = (int)(uint)(slice.ReadShort()) << 16;
         if (!(block >= 0))
             Debug.Fail("block>=0");
-        int numValues = 1 + Short.ToUnsignedInt(slice.ReadShort());
+        int numValues = 1 + (int)(uint)(slice.ReadShort());
         index = nextBlockIndex;
         nextBlockIndex = index + numValues;
         if (numValues <= MAX_ARRAY_LENGTH)
@@ -785,7 +785,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
         int rankAlignedWordIndex = rankIndex << disi.denseRankPower >> 6;
         disi.slice.Seek(disi.denseBitmapOffset + rankAlignedWordIndex * (long)(sizeof(long)));
         long rankWord = disi.slice.ReadLong();
-        int denseNOO = rank + Long.BitCount(rankWord);
+        int denseNOO = rank + LongUtils.BitCount(rankWord);
         disi.wordIndex = rankAlignedWordIndex;
         disi.word = rankWord;
         disi.numberOfOnes = disi.denseOrigoIndex + denseNOO;

@@ -27,7 +27,7 @@ public class TypeAttributeImpl : AttributeImpl, TypeAttribute
     /// <summary>
     /// Initialize this attribute with {@link TypeAttribute#DEFAULT_TYPE}
     /// </summary>
-    public TypeAttributeImpl() : this(DEFAULT_TYPE)
+    public TypeAttributeImpl() : this(TypeAttribute.DEFAULT_TYPE)
     {
     }
 
@@ -51,7 +51,7 @@ public class TypeAttributeImpl : AttributeImpl, TypeAttribute
 
     public override void Clear()
     {
-        type = DEFAULT_TYPE;
+        type = TypeAttribute.DEFAULT_TYPE;
     }
 
     public override bool Equals(object other)

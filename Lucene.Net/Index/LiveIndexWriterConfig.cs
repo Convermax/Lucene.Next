@@ -77,7 +77,7 @@ public class LiveIndexWriterConfig
     /// <summary>
     /// {@link FlushPolicy} to control when segments are flushed.
     /// </summary>
-    private volatile FlushPolicy flushPolicy;
+    internal volatile FlushPolicy flushPolicy;
     /// <summary>
     /// Sets the hard upper bound on RAM usage for a single segment, after which the segment is forced
     /// to flush.
@@ -111,11 +111,11 @@ public class LiveIndexWriterConfig
     /// if an indexing thread should check for pending flushes on update in order to help out on a full
     /// flush
     /// </summary>
-    protected volatile bool checkPendingFlushOnUpdate = true;
+    internal volatile bool checkPendingFlushOnUpdate = true;
     /// <summary>
     /// soft deletes field
     /// </summary>
-    protected string softDeletesField = null;
+    internal string softDeletesField = null;
     /// <summary>
     /// Amount of time to wait for merges returned by MergePolicy.findFullFlushMerges(...)
     /// </summary>

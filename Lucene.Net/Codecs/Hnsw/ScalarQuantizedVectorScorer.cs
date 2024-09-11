@@ -30,14 +30,17 @@ public class ScalarQuantizedVectorScorer : FlatVectorsScorer
     {
         float[] processedQuery = similarityFunction switch
         {
-            EUCLIDEAN or DOT_PRODUCT or MAXIMUM_INNER_PRODUCT => query,
-            COSINE => (Func<object>)(() =>
-            {
-                float[] queryCopy = ArrayUtil.CopyArray(query);
-                VectorUtil.L2normalize(queryCopy);
-                return queryCopy;
-            })()};
+            VectorSimilarityFunction.EUCLIDEAN or VectorSimilarityFunction.DOT_PRODUCT or VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT => query,
+            VectorSimilarityFunction.COSINE => QueryCopy(query)
+        };
         return scalarQuantizer.Quantize(processedQuery, quantizedQuery, similarityFunction);
+    }
+
+    private static float[] QueryCopy(float[] query)
+    {
+        float[] queryCopy = ArrayUtil.CopyArray(query);
+        VectorUtil.L2normalize(queryCopy);
+        return queryCopy;
     }
 
     private readonly FlatVectorsScorer nonQuantizedDelegate;

@@ -803,7 +803,7 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
         try
         {
             /*  */
-            IntDoubleHashMap cloned = (IntDoubleHashMap)(base.Clone());
+            IntDoubleHashMap cloned = (IntDoubleHashMap)(base.MemberwiseClone());
             cloned.keys = keys.Clone();
             cloned.values = values.Clone();
             cloned.hasEmptyKey = hasEmptyKey;

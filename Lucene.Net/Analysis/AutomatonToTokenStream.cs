@@ -39,7 +39,7 @@ public class AutomatonToTokenStream
     /// <returns>TokenStream representation of automaton.</returns>
     public static TokenStream ToTokenStream(Lucene.Util.Automaton.Automaton automaton)
     {
-        IList<IntArrayList> positionNodes = new List();
+        IList<IntArrayList> positionNodes = new List<IntArrayList>();
         Transition[][] transitions = automaton.GetSortedTransitions();
         int[] indegree = new int[transitions.Length];
         for (int i = 0; i < transitions.Length; i++)
@@ -55,12 +55,12 @@ public class AutomatonToTokenStream
             throw new ArgumentException("Start node has incoming edges, creating cycle");
         }
 
-        Deque<RemapNode> noIncomingEdges = new ArrayDeque();
+        LinkedList<RemapNode> noIncomingEdges = new LinkedList<RemapNode>();
         IntIntHashMap idToPos = new IntIntHashMap();
         noIncomingEdges.AddLast(new RemapNode(0, 0));
         while (!noIncomingEdges.IsEmpty())
         {
-            RemapNode currState = noIncomingEdges.RemoveFirst();
+            RemapNode currState = noIncomingEdges.RemoveFirstAt();
             for (int i = 0; i < transitions[currState.id].Length; i++)
             {
                 indegree[transitions[currState.id][i].dest] -= 1;
@@ -92,10 +92,10 @@ public class AutomatonToTokenStream
             }
         }
 
-        IList<IList<EdgeToken>> edgesByLayer = new List();
+        IList<IList<EdgeToken>> edgesByLayer = new List<IList<EdgeToken>>();
         foreach (IntArrayList layer in positionNodes)
         {
-            IList<EdgeToken> edges = new List();
+            IList<EdgeToken> edges = new List<EdgeToken>();
             foreach (IntCursor state in layer)
             {
                 foreach (Transition t in transitions[state.value])
@@ -128,12 +128,16 @@ public class AutomatonToTokenStream
         private readonly IList<IList<EdgeToken>> edgesByPos;
         private int currentPos;
         private int currentEdgeIndex;
-        private CharTermAttribute charAttr = AddAttribute(typeof(CharTermAttribute));
-        private PositionIncrementAttribute incAttr = AddAttribute(typeof(PositionIncrementAttribute));
-        private PositionLengthAttribute lenAttr = AddAttribute(typeof(PositionLengthAttribute));
-        private OffsetAttribute offAttr = AddAttribute(typeof(OffsetAttribute));
+        private CharTermAttribute charAttr;
+        private PositionIncrementAttribute incAttr;
+        private PositionLengthAttribute lenAttr;
+        private OffsetAttribute offAttr;
         public TopoTokenStream(IList<IList<EdgeToken>> edgesByPos)
         {
+            charAttr = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            incAttr = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+            lenAttr = AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
+            offAttr = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
             this.edgesByPos = edgesByPos;
         }
 

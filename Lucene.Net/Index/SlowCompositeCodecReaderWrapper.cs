@@ -133,7 +133,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
 
         public override StoredFieldsReader Clone()
         {
-            return new SlowCompositeStoredFieldsReaderWrapper(Arrays.Stream(readers).Map(this.pclass.StoredFieldsReader.Clone()).ToArray<StoredFieldsReader[]>(), docStarts);
+            return new SlowCompositeStoredFieldsReaderWrapper(DummyArrays.Stream(readers).Map(this.pclass.StoredFieldsReader.Clone()).ToArray<StoredFieldsReader[]>(), docStarts);
         }
 
         public override void CheckIntegrity()
@@ -223,7 +223,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
 
         public override TermVectorsReader Clone()
         {
-            return new SlowCompositeTermVectorsReaderWrapper(Arrays.Stream(readers).Map(this.pclass.TermVectorsReader.Clone()).ToArray<TermVectorsReader[]>(), docStarts);
+            return new SlowCompositeTermVectorsReaderWrapper(DummyArrays.Stream(readers).Map(this.pclass.TermVectorsReader.Clone()).ToArray<TermVectorsReader[]>(), docStarts);
         }
 
         public override void CheckIntegrity()

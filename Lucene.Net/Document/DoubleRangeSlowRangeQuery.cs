@@ -69,7 +69,7 @@ internal class DoubleRangeSlowRangeQuery : BinaryRangeFieldRangeQuery
             b.Append(this.field).Append(":");
         }
 
-        return b.Append("[").Append(Arrays.ToString(min)).Append(" TO ").Append(Arrays.ToString(max)).Append("]").ToString();
+        return b.Append("[").Append(DummyArrays.ToString(min)).Append(" TO ").Append(DummyArrays.ToString(max)).Append("]").ToString();
     }
 
     public override Query Rewrite(IndexSearcher indexSearcher)

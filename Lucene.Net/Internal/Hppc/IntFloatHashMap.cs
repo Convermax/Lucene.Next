@@ -802,7 +802,7 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
         try
         {
             /*  */
-            IntFloatHashMap cloned = (IntFloatHashMap)(base.Clone());
+            IntFloatHashMap cloned = (IntFloatHashMap)(base.MemberwiseClone());
             cloned.keys = keys.Clone();
             cloned.values = values.Clone();
             cloned.hasEmptyKey = hasEmptyKey;

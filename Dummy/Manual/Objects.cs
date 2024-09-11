@@ -1,17 +1,32 @@
 namespace System;
 public class Objects
 {
-    internal static void CheckIndex(int level, int v)
+    public static void CheckFromIndexSize(int v, int len, int length)
     {
         throw new NotImplementedException();
     }
 
-    internal static T? RequireNonNull<T>(T @in)
+    public static void CheckFromToIndex(int start, int end, object value)
     {
         throw new NotImplementedException();
     }
 
-    internal static T? RequireNonNull<T>(T @in, string message)
+    public static void CheckIndex(int level, int v)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static int Hash(params object[] objList)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static T RequireNonNull<T>(T @in)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static T RequireNonNull<T>(T @in, string message)
     {
         throw new NotImplementedException();
     }

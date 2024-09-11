@@ -669,7 +669,7 @@ public class TestTermsEnum : LuceneTestCase
         {
             string ts = GetRandomString();
             t = NewBytesRef(ts);
-            if (Arrays.BinarySearch(terms, t) < 0)
+            if (DummyArrays.BinarySearch(terms, t) < 0)
             {
                 return t;
             }

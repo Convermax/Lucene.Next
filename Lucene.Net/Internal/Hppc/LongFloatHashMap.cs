@@ -803,7 +803,7 @@ public class LongFloatHashMap : IEnumerable<LongFloatHashMap.LongFloatCursor>, A
         try
         {
             /*  */
-            LongFloatHashMap cloned = (LongFloatHashMap)(base.Clone());
+            LongFloatHashMap cloned = (LongFloatHashMap)(base.MemberwiseClone());
             cloned.keys = keys.Clone();
             cloned.values = values.Clone();
             cloned.hasEmptyKey = hasEmptyKey;

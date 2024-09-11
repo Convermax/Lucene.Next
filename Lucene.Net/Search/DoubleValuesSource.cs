@@ -180,7 +180,7 @@ public abstract class DoubleValuesSource : SegmentCacheable
     private class LongDoubleValuesSource : LongValuesSource
     {
         private readonly DoubleValuesSource inner;
-        private LongDoubleValuesSource(DoubleValuesSource inner)
+        internal LongDoubleValuesSource(DoubleValuesSource inner)
         {
             this.inner = inner;
         }
@@ -386,7 +386,7 @@ public abstract class DoubleValuesSource : SegmentCacheable
     {
         private readonly DoubleValues doubleValues;
         private readonly double value;
-        private ConstantValuesSource(double value)
+        internal ConstantValuesSource(double value)
         {
             this.value = value;
             this.doubleValues = new AnonymousDoubleValues();
@@ -493,7 +493,7 @@ public abstract class DoubleValuesSource : SegmentCacheable
     {
         internal readonly string field;
         internal readonly Func<long, double> decoder;
-        private FieldValuesSource(string field, Func<long, double> decoder)
+        internal FieldValuesSource(string field, Func<long, double> decoder)
         {
             this.field = field;
             this.decoder = decoder;
@@ -722,7 +722,7 @@ public abstract class DoubleValuesSource : SegmentCacheable
     private class QueryDoubleValuesSource : DoubleValuesSource
     {
         private readonly Query query;
-        private QueryDoubleValuesSource(Query query)
+        internal QueryDoubleValuesSource(Query query)
         {
             this.query = query;
         }
@@ -771,7 +771,7 @@ public abstract class DoubleValuesSource : SegmentCacheable
     private class WeightDoubleValuesSource : DoubleValuesSource
     {
         private readonly Weight weight;
-        private WeightDoubleValuesSource(Weight weight)
+        internal WeightDoubleValuesSource(Weight weight)
         {
             this.weight = weight;
         }

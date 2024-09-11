@@ -160,6 +160,8 @@ internal class BinaryDocValuesWriter : DocValuesWriter<BinaryDocValues>
                 return new SortingBinaryDocValues(sorted);
             }
         }
+
+        private BinaryDocValuesWriter pclass;
     }
 
     // iterates over the values we have in ram

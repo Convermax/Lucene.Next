@@ -419,7 +419,7 @@ public class IntHashSet : IEnumerable<IntCursor>, Accountable, ICloneable
         try
         {
             /*  */
-            IntHashSet cloned = (IntHashSet)(base.Clone());
+            IntHashSet cloned = (IntHashSet)(base.MemberwiseClone());
             cloned.keys = keys.Clone();
             cloned.hasEmptyKey = hasEmptyKey;
             cloned.iterationSeed = ITERATION_SEED.IncrementAndGet();

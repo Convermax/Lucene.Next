@@ -22,6 +22,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.IO;
 
 namespace Lucene.Codecs.Lucene90;
 public sealed class DeflateWithPresetDictCompressionMode : CompressionMode
@@ -86,7 +87,7 @@ public sealed class DeflateWithPresetDictCompressionMode : CompressionMode
             }
             catch (DataFormatException e)
             {
-                throw new System.IO.IOException(e);
+                throw new System.IO.IOException(nameof(DataFormatException), e);
             }
 
             if (decompressor.Finished() == false)

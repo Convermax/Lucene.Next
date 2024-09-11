@@ -51,7 +51,7 @@ internal class StoredFieldsInts
             long max = 0;
             for (int i = 0; i < count; ++i)
             {
-                max |= Integer.ToUnsignedLong(values[start + i]);
+                max |= (long)(ulong)(values[start + i]);
             }
 
             if (max <= 0xff)
@@ -201,7 +201,7 @@ internal class StoredFieldsInts
 
         for (; k < count; k++)
         {
-            values[offset + k] = Short.ToUnsignedInt(@in.ReadShort());
+            values[offset + k] = (uint)(@in.ReadShort());
         }
     }
 

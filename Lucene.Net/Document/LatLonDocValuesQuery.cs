@@ -80,7 +80,7 @@ internal class LatLonDocValuesQuery : Query
         }
 
         sb.Append(queryRelation).Append(':');
-        sb.Append("geometries(").Append(Arrays.ToString(geometries));
+        sb.Append("geometries(").Append(DummyArrays.ToString(geometries));
         return sb.Append(")").ToString();
     }
 

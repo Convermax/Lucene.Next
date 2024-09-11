@@ -91,7 +91,7 @@ public class NamedMatches : Matches
     {
         private readonly string name;
         private readonly Query @in;
-        private NamedQuery(string name, Query @in)
+        internal NamedQuery(string name, Query @in)
         {
             this.name = name;
             this.@in = @in;

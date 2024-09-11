@@ -1,4 +1,4 @@
 namespace System;
-public class IllegalAccessException
+public class IllegalAccessException:Exception
 {
 }

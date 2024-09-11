@@ -802,7 +802,7 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, Account
         try
         {
             /*  */
-            LongIntHashMap cloned = (LongIntHashMap)(base.Clone());
+            LongIntHashMap cloned = (LongIntHashMap)(base.MemberwiseClone());
             cloned.keys = keys.Clone();
             cloned.values = values.Clone();
             cloned.hasEmptyKey = hasEmptyKey;

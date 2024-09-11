@@ -556,7 +556,7 @@ public class OfflineSorter
     /// </summary>
     public class ByteSequencesWriter : IDisposable
     {
-        protected readonly Lucene.Store.IndexOutput @out;
+        internal readonly Lucene.Store.IndexOutput @out;
         // TODO: this should optimize the fixed width case as well
         /// <summary>
         /// Constructs a ByteSequencesWriter to the provided DataOutput
@@ -623,8 +623,8 @@ public class OfflineSorter
     /// </summary>
     public class ByteSequencesReader : BytesRefIterator, IDisposable
     {
-        protected readonly string name;
-        protected readonly Lucene.Store.ChecksumIndexInput @in;
+        internal readonly string name;
+        internal readonly Lucene.Store.ChecksumIndexInput @in;
         protected readonly long end;
         protected readonly BytesRefBuilder @ref = new BytesRefBuilder();
         /// <summary>

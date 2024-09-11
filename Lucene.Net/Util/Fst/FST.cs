@@ -106,27 +106,27 @@ public sealed class FST<T> : Accountable
     /// </summary>
     public sealed class Arc<T>
     {
-        private int label;
-        private T output;
-        private long target;
-        private byte flags;
-        private T nextFinalOutput;
-        private long nextArc;
-        private byte nodeFlags;
-        private int bytesPerArc;
-        private long posArcsStart;
-        private int arcIdx;
-        private int numArcs;
+        internal int label;
+        internal T output;
+        internal long target;
+        internal byte flags;
+        internal T nextFinalOutput;
+        internal long nextArc;
+        internal byte nodeFlags;
+        internal int bytesPerArc;
+        internal long posArcsStart;
+        internal int arcIdx;
+        internal int numArcs;
         // *** Fields for a direct addressing node. nodeFlags == ARCS_FOR_DIRECT_ADDRESSING.
         /// <summary>
         /// Start position in the {@link FST.BytesReader} of the presence bits for a direct addressing
         /// node, aka the bit-table
         /// </summary>
-        private long bitTableStart;
+        internal long bitTableStart;
         /// <summary>
         /// First label of a direct addressing node.
         /// </summary>
-        private int firstLabel;
+        internal int firstLabel;
         /// <summary>
         /// Index of the current label of a direct addressing node. While {@link #arcIdx} is the current
         /// index in the label range, {@link #presenceIndex} is its corresponding index in the list of
@@ -134,7 +134,7 @@ public sealed class FST<T> : Accountable
         /// #arcIdx} in the bit-table. This field is a cache to avoid to count bits set repeatedly when
         /// iterating the next arcs.
         /// </summary>
-        private int presenceIndex;
+        internal int presenceIndex;
         /// <summary>
         /// Returns this
         /// </summary>

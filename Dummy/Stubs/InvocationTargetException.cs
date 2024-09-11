@@ -1,4 +1,6 @@
+using System.Reflection;
+
 namespace System;
-public class InvocationTargetException
+public class InvocationTargetException : Exception
 {
 }

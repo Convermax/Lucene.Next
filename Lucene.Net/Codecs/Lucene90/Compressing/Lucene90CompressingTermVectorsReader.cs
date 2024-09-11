@@ -343,7 +343,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             int sum = 0;
             for (int i = docBase; i < doc; ++i)
             {
-                sum += reader.Next();
+                sum += (int)reader.Next();
             }
 
             skip = sum;
@@ -351,7 +351,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             sum += numFields;
             for (int i = doc + 1; i < docBase + chunkDocs; ++i)
             {
-                sum += reader.Next();
+                sum += (int)reader.Next();
             }
 
             totalFields = sum;
@@ -395,7 +395,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             switch (vectorsStream.ReadVInt())
             {
                 case 0:
-                    Lucene.Util.LongValues fieldFlags = DirectReader.GetInstance(Slice(vectorsStream), FLAGS_BITS);
+                    Lucene.Util.LongValues fieldFlagsInst = DirectReader.GetInstance(Slice(vectorsStream), FLAGS_BITS);
                     ByteBuffersDataOutput @out = new ByteBuffersDataOutput();
                     DirectWriter writer = DirectWriter.GetInstance(@out, totalFields, FLAGS_BITS);
                     for (int i = 0; i < totalFields; ++i)
@@ -403,12 +403,13 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
                         int fieldNumOff = (int)(allFieldNumOffs[i]);
                         if (!(fieldNumOff >= 0 && fieldNumOff < fieldNums.Length))
                             Debug.Fail("fieldNumOff>=0&&fieldNumOff<fieldNums.length");
-                        writer.Add(fieldFlags[fieldNumOff]);
+                        writer.Add(fieldFlagsInst[fieldNumOff]);
                     }
 
                     writer.Finish();
                     flags = DirectReader.GetInstance(@out.ToDataInput(), FLAGS_BITS);
                     break;
+                    
                 case 1:
                     flags = DirectReader.GetInstance(Slice(vectorsStream), FLAGS_BITS);
                     break;
@@ -432,7 +433,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             int sum = 0;
             for (int i = 0; i < totalFields; ++i)
             {
-                sum += numTerms[i];
+                sum += (int)numTerms[i];
             }
 
             totalTerms = sum;
@@ -449,7 +450,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             int toSkip = 0;
             for (int i = 0; i < skip; ++i)
             {
-                toSkip += numTerms[i];
+                toSkip += (int)numTerms[i];
             }
 
             reader.Skip(toSkip);
@@ -477,7 +478,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             {
                 for (int j = 0; j < numTerms[i]; ++j)
                 {
-                    docOff += reader.Next();
+                    docOff += (int)reader.Next();
                 }
             }
 
@@ -504,7 +505,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             {
                 for (int j = 0; j < numTerms[i]; ++j)
                 {
-                    totalLen += reader.Next();
+                    totalLen += (int)reader.Next();
                 }
             }
         }
@@ -569,7 +570,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             float[] charsPerTerm = new float[fieldNums.Length];
             for (int i = 0; i < charsPerTerm.Length; ++i)
             {
-                charsPerTerm[i] = Float.IntBitsToFloat(vectorsStream.ReadInt());
+                charsPerTerm[i] = FloatUtils.IntBitsToFloat(vectorsStream.ReadInt());
             }
 
             startOffsets = ReadPositions(skip, numFields, flags, numTerms, termFreqs, OFFSETS, totalOffsets, positionIndex);
@@ -706,7 +707,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
                         int freq = termFreqs[termIndex + j];
                         for (int k = 0; k < freq; ++k)
                         {
-                            totalPayloadLength += reader.Next();
+                            totalPayloadLength += (int)reader.Next();
                         }
                     }
                 }
@@ -740,7 +741,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             int termIdx = 0;
             for (int i = 0; i < skip; ++i)
             {
-                termIdx += numTerms[i];
+                termIdx += (int)numTerms[i];
             }
 
             for (int i = 0; i < numFields; ++i)
@@ -871,7 +872,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             internal int i = 0;
             public bool HasNext()
             {
-                return i < this.pclass.fieldNumOffs.length;
+                return i < this.pclass.fieldNumOffs.Length;
             }
 
             public string Next()
@@ -1032,7 +1033,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
         private ByteArrayDataInput @in;
         private BytesRef payloads;
         private readonly BytesRef term;
-        private TVTermsEnum()
+        internal TVTermsEnum()
         {
             term = new BytesRef(16);
         }

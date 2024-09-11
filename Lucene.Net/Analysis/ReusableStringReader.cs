@@ -27,7 +27,7 @@ internal sealed class ReusableStringReader : System.IO.TextReader
     internal void SetValue(string s)
     {
         this.s = s;
-        this.size = s.Length();
+        this.size = s.Length;
         this.pos = 0;
     }
 

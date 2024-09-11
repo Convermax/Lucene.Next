@@ -1,3 +1,4 @@
+using J2N.IO;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -13,42 +14,52 @@ public class Collections
         throw new NotImplementedException();
     }
 
-    internal static Collection<T> EmptyList<T>()
+    public static Collection<T> EmptyList<T>()
     {
         throw new NotImplementedException();
     }
 
-    internal static Dictionary<string, string> EmptyMap()
+    public static Dictionary<TK, TV> EmptyMap<TK,TV>()
     {
         throw new NotImplementedException();
     }
 
-    internal static Collection<string> EmptySet()
+    public static HashSet<TK> EmptySet<TK>()
     {
         throw new NotImplementedException();
     }
 
-    internal static object ReverseOrder()
+    public static object ReverseOrder()
     {
         throw new NotImplementedException();
     }
 
-    internal static void Shuffle<T>(IList<T> values, Random random)
+    public static void Shuffle<T>(IList<T> values, Random random)
     {
         throw new NotImplementedException();
     }
 
-    internal static Collection<T> Singleton<T>(T freq)
+    public static Collection<T> Singleton<T>(T freq)
     {
         throw new NotImplementedException();
     }
 
-    internal static void Sort<T>(IList<T> wordList)
+    public static void Sort<T>(IList<T> wordList)
     {
         throw new NotImplementedException();
     }
 
-    internal static Dictionary<string, T> SynchronizedMap<T>(Dictionary<string, T> dictionary)
+    public static Dictionary<string, T> SynchronizedMap<T>(Dictionary<string, T> dictionary)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static IList<T> SingletonList<T>(T byteBuffer)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static Dictionary<TK,TV> UnmodifiableMap<TK, TV>(Dictionary<TK, TV>? mapping)
     {
         throw new NotImplementedException();
     }

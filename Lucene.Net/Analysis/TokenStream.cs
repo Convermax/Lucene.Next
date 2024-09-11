@@ -29,7 +29,7 @@ public abstract class TokenStream : AttributeSource, IDisposable
     /// <summary>
     /// Default {@link AttributeFactory} instance that should be used for TokenStreams.
     /// </summary>
-    public static readonly AttributeFactory DEFAULT_TOKEN_ATTRIBUTE_FACTORY = AttributeFactory.GetStaticImplementation(AttributeFactory.DEFAULT_ATTRIBUTE_FACTORY, typeof(PackedTokenAttributeImpl));
+    public static readonly AttributeFactory DEFAULT_TOKEN_ATTRIBUTE_FACTORY = AttributeFactory.GetStaticImplementation<PackedTokenAttributeImpl>(AttributeFactory.DEFAULT_ATTRIBUTE_FACTORY, typeof(PackedTokenAttributeImpl));
     /// <summary>
     /// A TokenStream using the default attribute factory.
     /// </summary>

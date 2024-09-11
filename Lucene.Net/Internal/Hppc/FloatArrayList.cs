@@ -388,7 +388,7 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, Accountable
     {
         try
         {
-            FloatArrayList cloned = (FloatArrayList)(base.Clone());
+            FloatArrayList cloned = (FloatArrayList)(base.MemberwiseClone());
             cloned.buffer = buffer.Clone();
             return cloned;
         }

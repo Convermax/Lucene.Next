@@ -28,7 +28,7 @@ public abstract class Analyzer : IDisposable
     private readonly ReuseStrategy reuseStrategy;
     // non final as it gets nulled if closed; pkg private for access by ReuseStrategy's final helper
     // methods:
-    internal CloseableThreadLocal<object> storedValue = new CloseableThreadLocal();
+    internal CloseableThreadLocal<object> storedValue = new CloseableThreadLocal<object>();
     /// <summary>
     /// Create a new Analyzer, reusing the same set of components per-thread across calls to {@link
     /// #tokenStream(String, Reader)}.
@@ -181,9 +181,9 @@ public abstract class Analyzer : IDisposable
             }
 
             AttributeFactory attributeFactory = AttributeFactory(fieldName);
-            using (TokenStream ts = Normalize(fieldName, new StringTokenStream(attributeFactory, filteredText, text.Length())))
+            using (TokenStream ts = Normalize(fieldName, new StringTokenStream(attributeFactory, filteredText, text.Length)))
             {
-                TermToBytesRefAttribute termAtt = ts.AddAttribute(typeof(TermToBytesRefAttribute));
+                TermToBytesRefAttribute termAtt = ts.AddAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute));
                 ts.Reset();
                 if (ts.IncrementToken() == false)
                 {
@@ -236,7 +236,7 @@ public abstract class Analyzer : IDisposable
     /// </summary>
     protected virtual AttributeFactory AttributeFactory(string fieldName)
     {
-        return TokenStream.DEFAULT_TOKEN_ATTRIBUTE_FACTORY;
+        return Org.Apache.Lucene.Analysis.TokenStream.DEFAULT_TOKEN_ATTRIBUTE_FACTORY;
     }
 
     /// <summary>
@@ -324,14 +324,14 @@ public abstract class Analyzer : IDisposable
         /// </summary>
         /// <param name = "tokenizer">the analyzer's Tokenizer</param>
         /// <param name = "result">the analyzer's resulting token stream</param>
-        public TokenStreamComponents(Tokenizer tokenizer, TokenStream result) : this(tokenizer.SetReader(), result)
+        public TokenStreamComponents(Tokenizer tokenizer, TokenStream result) : this(tokenizer.SetReader, result)
         {
         }
 
         /// <summary>
         /// Creates a new {@link TokenStreamComponents} from a Tokenizer
         /// </summary>
-        public TokenStreamComponents(Tokenizer tokenizer) : this(tokenizer.SetReader(), tokenizer)
+        public TokenStreamComponents(Tokenizer tokenizer) : this(tokenizer.SetReader, tokenizer)
         {
         }
 
@@ -340,7 +340,7 @@ public abstract class Analyzer : IDisposable
         /// an Exception should be thrown.
         /// </summary>
         /// <param name = "reader">a reader to reset the source component</param>
-        private void SetReader(System.IO.TextReader reader)
+        internal void SetReader(System.IO.TextReader reader)
         {
             source.Accept(reader);
         }
@@ -460,7 +460,7 @@ public abstract class Analyzer : IDisposable
             Dictionary<string, TokenStreamComponents> componentsPerField = (Dictionary<string, TokenStreamComponents>)(GetStoredValue(analyzer));
             if (componentsPerField == null)
             {
-                componentsPerField = new Dictionary();
+                componentsPerField = new Dictionary<string, TokenStreamComponents>();
                 SetStoredValue(analyzer, componentsPerField);
             }
 
@@ -473,10 +473,12 @@ public abstract class Analyzer : IDisposable
         private readonly string value;
         private readonly int length;
         private bool used = true;
-        private readonly CharTermAttribute termAttribute = AddAttribute(typeof(CharTermAttribute));
-        private readonly OffsetAttribute offsetAttribute = AddAttribute(typeof(OffsetAttribute));
+        private readonly CharTermAttribute termAttribute;
+        private readonly OffsetAttribute offsetAttribute;
         internal StringTokenStream(AttributeFactory attributeFactory, string value, int length) : base(attributeFactory)
         {
+            termAttribute = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            offsetAttribute = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
             this.value = value;
             this.length = length;
         }

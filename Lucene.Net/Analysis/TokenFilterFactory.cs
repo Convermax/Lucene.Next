@@ -28,7 +28,7 @@ public abstract class TokenFilterFactory : AbstractAnalysisFactory
     /// </summary>
     private sealed class Holder
     {
-        private static readonly AnalysisSPILoader<TokenFilterFactory> LOADER = new AnalysisSPILoader(typeof(TokenFilterFactory));
+        private static readonly AnalysisSPILoader<TokenFilterFactory> LOADER = new AnalysisSPILoader<TokenFilterFactory>(typeof(TokenFilterFactory));
         private Holder()
         {
         }
@@ -75,7 +75,7 @@ public abstract class TokenFilterFactory : AbstractAnalysisFactory
     {
         try
         {
-            return AnalysisSPILoader.LookupSPIName(serviceClass);
+            return AnalysisSPILoader<TokenFilterFactory>.LookupSPIName(serviceClass);
         }
         catch (NoSuchFieldException e)
         {

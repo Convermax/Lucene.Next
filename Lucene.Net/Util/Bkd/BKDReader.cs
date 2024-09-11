@@ -981,7 +981,7 @@ public class BKDReader : PointValues
             this.docIdsWriter = new DocIdsWriter(maxPointsInLeafNode, version);
         }
 
-        private void Reset(int offset, int length)
+        internal void Reset(int offset, int length)
         {
             this.offset = offset;
             this.length = length;

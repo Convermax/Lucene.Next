@@ -109,9 +109,9 @@ internal abstract class BinaryRangeFieldRangeQuery : Query
             return this.pclass.queryPackedValue.length;
         }
 
-        private readonly AnonymousConstantScoreWeight pclass;
+        private readonly BinaryRangeFieldRangeQuery pclass;
         private readonly BinaryRangeDocValues values;
-        public AnonymousTwoPhaseIterator( AnonymousConstantScoreWeight pclass, BinaryRangeDocValues values) : base(values)
+        public AnonymousTwoPhaseIterator(BinaryRangeFieldRangeQuery pclass, BinaryRangeDocValues values) : base(values)
         {
             this.pclass = pclass;
             this.values = values;

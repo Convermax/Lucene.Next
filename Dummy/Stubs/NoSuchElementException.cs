@@ -1,4 +1,4 @@
 namespace System;
-public class NoSuchElementException
+public class NoSuchElementException:Exception
 {
 }

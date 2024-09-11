@@ -38,7 +38,7 @@ public abstract class TermState : ICloneable
     {
         try
         {
-            return (TermState)(base.Clone());
+            return (TermState)(base.MemberwiseClone());
         }
         catch (CloneNotSupportedException cnse)
         {

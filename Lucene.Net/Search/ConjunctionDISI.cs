@@ -240,8 +240,8 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
     /// </summary>
     private class BitSetConjunctionDISI : FilterDocIdSetIterator
     {
-        private readonly DocIdSetIterator lead;
-        private readonly BitSetIterator[] bitSetIterators;
+        internal readonly DocIdSetIterator lead;
+        internal readonly BitSetIterator[] bitSetIterators;
         private readonly Lucene.Util.BitSet[] bitSets;
         private readonly int minLength;
         internal BitSetConjunctionDISI(DocIdSetIterator lead, Collection<BitSetIterator> bitSetIterators) : base(lead)
@@ -329,9 +329,9 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
     /// </summary>
     private sealed class ConjunctionTwoPhaseIterator : TwoPhaseIterator
     {
-        private readonly TwoPhaseIterator[] twoPhaseIterators;
+        internal readonly TwoPhaseIterator[] twoPhaseIterators;
         private readonly float matchCost;
-        private ConjunctionTwoPhaseIterator(DocIdSetIterator approximation, IList<TwoPhaseIterator> twoPhaseIterators) : base(approximation)
+        internal ConjunctionTwoPhaseIterator(DocIdSetIterator approximation, IList<TwoPhaseIterator> twoPhaseIterators) : base(approximation)
         {
             if (!(twoPhaseIterators.Count > 0))
                 Debug.Fail("twoPhaseIterators.Count>0");

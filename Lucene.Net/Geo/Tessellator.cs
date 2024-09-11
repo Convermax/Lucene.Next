@@ -159,7 +159,7 @@ public sealed class Tessellator
         }
 
         // Calculate the tessellation using the doubly LinkedList.
-        IList<Triangle> result = EarcutLinkedList(polygon, outerNode, new List(), State.INIT, mortonOptimized, monitor, 0);
+        IList<Triangle> result = EarcutLinkedList(polygon, outerNode, new List<Triangle>(), State.INIT, mortonOptimized, monitor, 0);
         if (result.Count == 0)
         {
             NotifyMonitor(Monitor.FAILED, monitor, null, result);
@@ -1546,26 +1546,26 @@ public sealed class Tessellator
     public class Node
     {
         // node index in the linked list
-        private readonly int idx;
+        internal readonly int idx;
         // vertex index in the polygon
         private readonly int vrtxIdx;
         // reference to the polygon for lat/lon values;
         private readonly double[] polyX;
         private readonly double[] polyY;
         // encoded x value
-        private readonly int x;
+        internal readonly int x;
         // encoded y value
-        private readonly int y;
+        internal readonly int y;
         // morton code for sorting
-        private readonly long morton;
+        internal readonly long morton;
         // previous node
         internal Node previous;
         // next node
         internal Node next;
         // previous z node
-        private Node previousZ;
+        internal Node previousZ;
         // next z node
-        private Node nextZ;
+        internal Node nextZ;
         // if the edge from this node to the next node is part of the polygon edges
         private bool isNextEdgeFromPolygon;
         internal Node(double[] x, double[] y, int index, int vertexIndex, bool isGeo)

@@ -28,9 +28,9 @@ using Xunit.Abstractions;
 namespace Lucene.Codecs.Lucene90;
 public class Lucene90PointsReader : PointsReader
 {
-    private readonly IndexInput indexIn, dataIn;
-    private readonly SegmentReadState readState;
-    private readonly IntObjectHashMap<PointValues> readers = new IntObjectHashMap();
+    internal readonly IndexInput indexIn, dataIn;
+    internal readonly SegmentReadState readState;
+    internal readonly IntObjectHashMap<PointValues> readers = new IntObjectHashMap<PointValues>();
     /// <summary>
     /// Sole constructor
     /// </summary>

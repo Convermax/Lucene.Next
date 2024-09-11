@@ -24,7 +24,7 @@ namespace Lucene.Analysis;
 public class StopFilter : FilteringTokenFilter
 {
     private readonly CharArraySet stopWords;
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
+    private readonly CharTermAttribute termAtt;
     /// <summary>
     /// Constructs a filter which removes words from the input TokenStream that are named in the Set.
     /// </summary>
@@ -33,6 +33,7 @@ public class StopFilter : FilteringTokenFilter
     /// <remarks>@see#makeStopSet(java.lang.String...)</remarks>
     public StopFilter(TokenStream @in, CharArraySet stopWords) : base(@in)
     {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         this.stopWords = Objects.RequireNonNull(stopWords, "stopWords");
     }
 
@@ -57,7 +58,7 @@ public class StopFilter : FilteringTokenFilter
     ///     stopwords</param>
     /// <returns>A Set ({@link CharArraySet}) containing the words</returns>
     /// <remarks>@see#makeStopSet(java.lang.String[], boolean) passing false to ignoreCase</remarks>
-    public static CharArraySet MakeStopSet(IList<object> stopWords)
+    public static CharArraySet MakeStopSet(IList<string> stopWords)
     {
         return MakeStopSet(stopWords, false);
     }
@@ -80,7 +81,7 @@ public class StopFilter : FilteringTokenFilter
     ///     stopwords</param>
     /// <param name = "ignoreCase">if true, all words are lower cased first</param>
     /// <returns>A Set ({@link CharArraySet}) containing the words</returns>
-    public static CharArraySet MakeStopSet(IList<object> stopWords, bool ignoreCase)
+    public static CharArraySet MakeStopSet(IList<string> stopWords, bool ignoreCase)
     {
         Objects.RequireNonNull(stopWords, "stopWords");
         CharArraySet stopSet = new CharArraySet(stopWords.Count, ignoreCase);
@@ -93,6 +94,6 @@ public class StopFilter : FilteringTokenFilter
     /// </summary>
     protected override bool Accept()
     {
-        return !stopWords.Contains(termAtt.Buffer(), 0, termAtt.length());
+        return !stopWords.Contains(termAtt.Buffer(), 0, termAtt.Length);
     }
 }

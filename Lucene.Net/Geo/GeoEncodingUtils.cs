@@ -279,7 +279,7 @@ public sealed class GeoEncodingUtils
         internal readonly int latBase, lonBase;
         internal readonly int maxLatDelta, maxLonDelta;
         internal readonly byte[] relations;
-        private Grid(int latShift, int lonShift, int latBase, int lonBase, int maxLatDelta, int maxLonDelta, byte[] relations)
+        internal Grid(int latShift, int lonShift, int latBase, int lonBase, int maxLatDelta, int maxLonDelta, byte[] relations)
         {
             if (latShift < 1 || latShift > 31)
             {
@@ -308,7 +308,7 @@ public sealed class GeoEncodingUtils
     {
         private readonly double lat, lon;
         private readonly double distanceKey;
-        private DistancePredicate(int latShift, int lonShift, int latBase, int lonBase, int maxLatDelta, int maxLonDelta, byte[] relations, double lat, double lon, double distanceKey) : base(latShift, lonShift, latBase, lonBase, maxLatDelta, maxLonDelta, relations)
+        internal DistancePredicate(int latShift, int lonShift, int latBase, int lonBase, int maxLatDelta, int maxLonDelta, byte[] relations, double lat, double lon, double distanceKey) : base(latShift, lonShift, latBase, lonBase, maxLatDelta, maxLonDelta, relations)
         {
             this.lat = lat;
             this.lon = lon;
@@ -361,7 +361,7 @@ public sealed class GeoEncodingUtils
     public class Component2DPredicate : Grid
     {
         private readonly Component2D tree;
-        private Component2DPredicate(int latShift, int lonShift, int latBase, int lonBase, int maxLatDelta, int maxLonDelta, byte[] relations, Component2D tree) : base(latShift, lonShift, latBase, lonBase, maxLatDelta, maxLonDelta, relations)
+        internal Component2DPredicate(int latShift, int lonShift, int latBase, int lonBase, int maxLatDelta, int maxLonDelta, byte[] relations, Component2D tree) : base(latShift, lonShift, latBase, lonBase, maxLatDelta, maxLonDelta, relations)
         {
             this.tree = tree;
         }

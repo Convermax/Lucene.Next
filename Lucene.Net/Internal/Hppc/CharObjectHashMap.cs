@@ -765,7 +765,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
         try
         {
             /*  */
-            CharObjectHashMap<VType> cloned = (CharObjectHashMap<VType>)(base.Clone());
+            CharObjectHashMap<VType> cloned = (CharObjectHashMap<VType>)(base.MemberwiseClone());
             cloned.keys = keys.Clone();
             cloned.values = values.Clone();
             cloned.hasEmptyKey = hasEmptyKey;

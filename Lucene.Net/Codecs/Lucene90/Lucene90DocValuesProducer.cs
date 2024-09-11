@@ -28,6 +28,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.IO;
 
 namespace Lucene.Codecs.Lucene90;
 internal sealed class Lucene90DocValuesProducer : DocValuesProducer
@@ -747,7 +748,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         }
     }
 
-    private Lucene.Util.LongValues GetDirectReaderInstance(RandomAccessInput slice, int bitsPerValue, long offset, long numValues)
+    private Util.LongValues GetDirectReaderInstance(RandomAccessInput slice, int bitsPerValue, long offset, long numValues)
     {
         if (merging)
         {
@@ -1210,7 +1211,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             }
             catch (System.IO.IOException e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(IOException), e);
             }
         }
 
@@ -1444,7 +1445,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
     private sealed class AnonymousDenseBinaryDocValues : DenseBinaryDocValues
     {
-        internal readonly BytesRef bytes = new BytesRef(new byte[length], 0, length);
+        internal readonly BytesRef bytes;
         public override BytesRef BinaryValue()
         {
             bytesSlice.ReadBytes((long)(doc) * length, bytes.bytes, 0, length);
@@ -1458,6 +1459,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         public AnonymousDenseBinaryDocValues(int maxDoc, // fixed length
         int length, RandomAccessInput bytesSlice) : base(maxDoc)
         {
+            bytes = new BytesRef(new byte[length], 0, length);
             this.maxDoc = maxDoc;
             this.length = length;
             this.bytesSlice = bytesSlice;
@@ -1762,7 +1764,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
         public override int GetValueCount()
         {
-            return Math.ToIntExact(entry.termsDictEntry.termsDictSize);
+            return checked((int)entry.termsDictEntry.termsDictSize);
         }
 
         public override BytesRef LookupOrd(int ord)
@@ -1777,11 +1779,11 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             switch (status)
             {
                 case FOUND:
-                    return Math.ToIntExact(termsEnum.Ord());
+                    return checked((int)termsEnum.Ord());
                 case NOT_FOUND:
                 case END:
                 default:
-                    return Math.ToIntExact(-1L - termsEnum.Ord());
+                    return checked((int)(-1L - termsEnum.Ord()));
                     break;
             }
         }
@@ -2771,8 +2773,8 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                     this.block++;
                 }
                 while (this.block != block);
-                int numValues = Math.ToIntExact(Math.Min(1 << shift, entry.numValues - (block << shift)));
-                values = bitsPerValue == 0 ? LongValues.ZEROES : this.pclass.GetDirectReaderInstance(slice, bitsPerValue, offset, numValues);
+                int numValues = checked((int)Math.Min(1 << shift, entry.numValues - (block << shift)));
+                values = bitsPerValue == 0 ? Util.LongValues.ZEROES : this.pclass.GetDirectReaderInstance(slice, bitsPerValue, offset, numValues);
             }
 
             return mul * values[index & mask] + delta;

@@ -760,7 +760,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
     {
         private readonly PointValues @in;
         private readonly QueryTimeout queryTimeout;
-        private ExitablePointValues(PointValues @in, QueryTimeout queryTimeout)
+        internal ExitablePointValues(PointValues @in, QueryTimeout queryTimeout)
         {
             this.@in = @in;
             this.queryTimeout = Objects.RequireNonNull(queryTimeout);
@@ -840,7 +840,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
         private readonly ExitableIntersectVisitor exitableIntersectVisitor;
         private readonly QueryTimeout queryTimeout;
         private int calls;
-        private ExitablePointTree(PointValues pointValues, PointValues.PointTree @in, QueryTimeout queryTimeout)
+        internal ExitablePointTree(PointValues pointValues, PointValues.PointTree @in, QueryTimeout queryTimeout)
         {
             this.pointValues = pointValues;
             this.@in = @in;
@@ -939,12 +939,12 @@ public class ExitableDirectoryReader : FilterDirectoryReader
         private PointValues.IntersectVisitor @in;
         private readonly QueryTimeout queryTimeout;
         private int calls;
-        private ExitableIntersectVisitor(QueryTimeout queryTimeout)
+        internal ExitableIntersectVisitor(QueryTimeout queryTimeout)
         {
             this.queryTimeout = Objects.RequireNonNull(queryTimeout);
         }
 
-        private void SetIntersectVisitor(PointValues.IntersectVisitor @in)
+        internal void SetIntersectVisitor(PointValues.IntersectVisitor @in)
         {
             this.@in = @in;
         }

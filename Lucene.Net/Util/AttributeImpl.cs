@@ -103,7 +103,7 @@ public abstract class AttributeImpl : ICloneable, Lucene.Util.Attribute
         AttributeImpl clone = null;
         try
         {
-            clone = (AttributeImpl)(base.Clone());
+            clone = (AttributeImpl)(base.MemberwiseClone());
         }
         catch (CloneNotSupportedException e)
         {

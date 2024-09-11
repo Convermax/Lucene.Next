@@ -108,10 +108,10 @@ public class TokenStreamToAutomaton
     {
         Automaton.Builder builder = new Automaton.Builder();
         builder.CreateState();
-        TermToBytesRefAttribute termBytesAtt = @in.AddAttribute(typeof(TermToBytesRefAttribute));
-        PositionIncrementAttribute posIncAtt = @in.AddAttribute(typeof(PositionIncrementAttribute));
-        PositionLengthAttribute posLengthAtt = @in.AddAttribute(typeof(PositionLengthAttribute));
-        OffsetAttribute offsetAtt = @in.AddAttribute(typeof(OffsetAttribute));
+        TermToBytesRefAttribute termBytesAtt = @in.AddAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute));
+        PositionIncrementAttribute posIncAtt = @in.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        PositionLengthAttribute posLengthAtt = @in.AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
+        OffsetAttribute offsetAtt = @in.AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
         @in.Reset();
         RollingBuffer<Position> positions = new Positions();
         int pos = -1;
@@ -190,9 +190,9 @@ public class TokenStreamToAutomaton
             if (unicodeArcs)
             {
                 string utf16 = termUTF8.Utf8ToString();
-                termUnicode = new int[utf16.CodePointCount(0, utf16.Length())];
+                termUnicode = new int[utf16.CodePointCount(0, utf16.Length)];
                 termLen = termUnicode.Length;
-                for (int cp, i = 0, j = 0; i < utf16.Length(); i += Character.CharCount(cp))
+                for (int cp, i = 0, j = 0; i < utf16.Length; i += Character.CharCount(cp))
                 {
                     termUnicode[j++] = cp = utf16.CodePointAt(i);
                 }

@@ -242,7 +242,7 @@ public sealed class Polygon : LatLonGeometry
         if (holes.Length > 0)
         {
             sb.Append(", holes=");
-            sb.Append(Arrays.ToString(holes));
+            sb.Append(DummyArrays.ToString(holes));
         }
 
         return sb.ToString();

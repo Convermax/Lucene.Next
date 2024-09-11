@@ -24,8 +24,8 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis;
 public abstract class GraphTokenFilter : TokenFilter
 {
-    private readonly Deque<Token> tokenPool = new ArrayDeque();
-    private readonly IList<Token> currentGraph = new List();
+    private readonly Deque<Token> tokenPool = new ArrayDeque<Token>();
+    private readonly IList<Token> currentGraph = new List<Token>();
     /// <summary>
     /// The maximum permitted number of routes through a graph
     /// </summary>
@@ -48,8 +48,8 @@ public abstract class GraphTokenFilter : TokenFilter
     /// </summary>
     public GraphTokenFilter(TokenStream input) : base(input)
     {
-        this.posIncAtt = input.AddAttribute(typeof(PositionIncrementAttribute));
-        this.offsetAtt = input.AddAttribute(typeof(OffsetAttribute));
+        this.posIncAtt = input.AddAttribute< PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        this.offsetAtt = input.AddAttribute< OffsetAttribute>(typeof(OffsetAttribute));
     }
 
     /// <summary>
@@ -271,9 +271,9 @@ public abstract class GraphTokenFilter : TokenFilter
         internal Token(AttributeSource attSource)
         {
             this.attSource = attSource;
-            this.posIncAtt = attSource.AddAttribute(typeof(PositionIncrementAttribute));
+            this.posIncAtt = attSource.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
             bool hasLengthAtt = attSource.HasAttribute(typeof(PositionLengthAttribute));
-            this.lengthAtt = hasLengthAtt ? attSource.AddAttribute(typeof(PositionLengthAttribute)) : null;
+            this.lengthAtt = hasLengthAtt ? attSource.AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute)) : null;
         }
 
         internal virtual int PosInc()

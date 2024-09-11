@@ -25,7 +25,7 @@ namespace Lucene.Analysis;
 public class CharArrayMap<V> : AbstractMap<object, V>
 {
     // private only because missing generics
-    private static readonly CharArrayMap<object> EMPTY_MAP = new EmptyCharArrayMap();
+    private static readonly CharArrayMap<object> EMPTY_MAP = new EmptyCharArrayMap<object>();
     private static readonly int INIT_SIZE = 8;
     private readonly bool ignoreCase;
     private int count;
@@ -49,7 +49,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         }
 
         keys = new char[size][];
-        values = (V[])(new object[size]);
+        values = (V[])(new V[size]);
     }
 
     /// <summary>
@@ -82,7 +82,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     {
         count = 0;
         DummyArrays.Fill(keys, null);
-        DummyArrays.Fill(values, null);
+        DummyArrays.Fill(values, default);
     }
 
     /// <summary>
@@ -236,7 +236,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
             Rehash();
         }
 
-        return null;
+        return default;
     }
 
     private void Rehash()
@@ -247,7 +247,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         char[][] oldkeys = keys;
         V[] oldvalues = values;
         keys = new char[newSize][];
-        values = (V[])(new object[newSize]);
+        values = (V[])(new V[newSize]);
         for (int i = 0; i < oldkeys.Length; i++)
         {
             char[] text = oldkeys[i];
@@ -290,7 +290,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
 
     private bool Equals(ICharSequence text1, char[] text2)
     {
-        int len = text1.length();
+        int len = text1.Length;
         if (len != text2.Length)
             return false;
         if (ignoreCase)
@@ -341,7 +341,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         if (text == null)
             throw new NullReferenceException();
         int code = 0;
-        int len = text.length();
+        int len = text.Length;
         if (ignoreCase)
         {
             for (int i = 0; i < len;)
@@ -377,7 +377,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         StringBuilder sb = new StringBuilder("{");
         foreach (KeyValuePair<object, V> entry in EntrySet())
         {
-            if (sb.Length() > 1)
+            if (sb.Length > 1)
                 sb.Append(", ");
             sb.Append(entry);
         }
@@ -417,7 +417,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         if (keySet == null)
         {
             // prevent adding of entries
-            keySet = new AnonymousCharArraySet((CharArrayMap)(this));
+            keySet = new AnonymousCharArraySet((CharArrayMap<object>)(this));
         }
 
         return keySet;
@@ -425,6 +425,10 @@ public class CharArrayMap<V> : AbstractMap<object, V>
 
     private sealed class AnonymousCharArraySet : CharArraySet
     {
+        internal AnonymousCharArraySet(CharArrayMap<object> map) : base(map)
+        {
+        }
+
         public override bool Add(object o)
         {
             throw new NotSupportedException();
@@ -454,7 +458,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         private int pos = -1;
         private int lastPos;
         private readonly bool allowModify;
-        private EntryIterator(bool allowModify)
+        internal EntryIterator(bool allowModify)
         {
             this.allowModify = allowModify;
             GoNext();
@@ -464,13 +468,13 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         {
             lastPos = pos;
             pos++;
-            while (pos < this.pclass.keys.length && this.pclass.keys[pos] == null)
+            while (pos < this.pclass.keys.Length && this.pclass.keys[pos] == null)
                 pos++;
         }
 
         public virtual bool HasNext()
         {
-            return pos < this.pclass.keys.length;
+            return pos < this.pclass.keys.Length;
         }
 
         /// <summary>
@@ -603,7 +607,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     public sealed class EntrySetClass : AbstractSet<KeyValuePair<object, V>>
     {
         private readonly bool allowModify;
-        private EntrySetClass(bool allowModify)
+        internal EntrySetClass(bool allowModify)
         {
             this.allowModify = allowModify;
         }
@@ -619,7 +623,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
                 return false;
             KeyValuePair<object, V> e = (KeyValuePair<object, V>)(o);
             object key = e.GetKey();
-            object val = e.GetValue();
+            V val = e.GetValue();
             object v = this.pclass.Get(key);
             return v == null ? val == null : v.Equals(val);
         }
@@ -638,7 +642,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         {
             if (!allowModify)
                 throw new NotSupportedException();
-            this.Clear();
+            base.Clear();
         }
 
         private readonly CharArrayMap<V> pclass;
@@ -655,11 +659,11 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     {
         if (map == null)
             throw new NullReferenceException("Given map is null");
-        if (map == EmptyMap() || map.IsEmpty())
-            return EmptyMap();
-        if (map is UnmodifiableCharArrayMap)
+        if (map == EmptyMap<V>() || map.IsEmpty())
+            return EmptyMap<V>();
+        if (map is UnmodifiableCharArrayMap<V>)
             return map;
-        return new UnmodifiableCharArrayMap(map);
+        return new UnmodifiableCharArrayMap<V>(map);
     }
 
     /// <summary>
@@ -673,23 +677,23 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     public static CharArrayMap<V> Copy<V>(Dictionary<object, V> map)
     {
         if (map == EMPTY_MAP)
-            return EmptyMap();
-        if (map is CharArrayMap)
+            return EmptyMap<V>();
+        if (map is CharArrayMap<V>)
         {
             CharArrayMap<V> m = (CharArrayMap<V>)(map);
             // use fast path instead of iterating all values
             // this is even on very small sets ~10 times faster than iterating
             char[][] keys = new char[m.keys.Length][];
             Array.Copy(m.keys, 0, keys, 0, keys.Length);
-            V[] values = (V[])(new object[m.values.Length]);
+            V[] values = (V[])(new V[m.values.Length]);
             Array.Copy(m.values, 0, values, 0, values.Length);
-            m = new CharArrayMap(m);
+            m = new CharArrayMap<V>(m);
             m.keys = keys;
             m.values = values;
             return m;
         }
 
-        return new CharArrayMap(map, false);
+        return new CharArrayMap<V>(map, false);
     }
 
     /// <summary>
@@ -778,25 +782,25 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         {
             if (text == null)
                 throw new NullReferenceException();
-            return null;
+            return default;
         }
 
         public override V Get(ICharSequence cs)
         {
             if (cs == null)
                 throw new NullReferenceException();
-            return null;
+            return default;
         }
 
         public override V Get(object o)
         {
             if (o == null)
                 throw new NullReferenceException();
-            return null;
+            return default;
         }
     }
 
-    public int this[ICharSequence cs]
+    public V this[ICharSequence cs]
     {
         get
         {

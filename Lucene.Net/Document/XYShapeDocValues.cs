@@ -27,7 +27,7 @@ public sealed class XYShapeDocValues : ShapeDocValues
     /// <summary>
     /// protected ctor for instantiating a cartesian doc value based on a tessellation
     /// </summary>
-    protected XYShapeDocValues(IList<ShapeField.DecodedTriangle> tessellation) : base(tessellation)
+    internal XYShapeDocValues(IList<ShapeField.DecodedTriangle> tessellation) : base(tessellation)
     {
     }
 
@@ -35,7 +35,7 @@ public sealed class XYShapeDocValues : ShapeDocValues
     /// protected ctor for instantiating a cartesian doc value based on an already retrieved binary
     /// format
     /// </summary>
-    protected XYShapeDocValues(BytesRef binaryValue) : base(binaryValue)
+    internal XYShapeDocValues(BytesRef binaryValue) : base(binaryValue)
     {
     }
 

@@ -768,7 +768,7 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap<VType>.Lon
         try
         {
             /*  */
-            LongObjectHashMap<VType> cloned = (LongObjectHashMap<VType>)(base.Clone());
+            LongObjectHashMap<VType> cloned = (LongObjectHashMap<VType>)(base.MemberwiseClone());
             cloned.keys = keys.Clone();
             cloned.values = values.Clone();
             cloned.hasEmptyKey = hasEmptyKey;

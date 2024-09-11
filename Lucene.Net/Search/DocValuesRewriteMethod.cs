@@ -34,7 +34,7 @@ public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
         /// <summary>
         /// Wrap a {@link MultiTermQuery} as a Filter.
         /// </summary>
-        protected MultiTermQueryDocValuesWrapper(MultiTermQuery query)
+        internal MultiTermQueryDocValuesWrapper(MultiTermQuery query)
         {
             this.query = query;
         }

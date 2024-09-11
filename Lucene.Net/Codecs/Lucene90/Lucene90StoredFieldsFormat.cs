@@ -90,9 +90,9 @@ public class Lucene90StoredFieldsFormat : StoredFieldsFormat
     {
         switch (mode)
         {
-            case BEST_SPEED:
+            case Mode.BEST_SPEED:
                 return new Lucene90CompressingStoredFieldsFormat("Lucene90StoredFieldsFastData", BEST_SPEED_MODE, BEST_SPEED_BLOCK_LENGTH, 1024, 10);
-            case BEST_COMPRESSION:
+            case Mode.BEST_COMPRESSION:
                 return new Lucene90CompressingStoredFieldsFormat("Lucene90StoredFieldsHighData", BEST_COMPRESSION_MODE, BEST_COMPRESSION_BLOCK_LENGTH, 4096, 10);
             default:
                 throw new InvalidOperationException();

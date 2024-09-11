@@ -94,17 +94,17 @@ public class Lucene90PointsWriter : PointsWriter
         {
             if (values is MutablePointTree mpt)
             {
-                IORunnable finalizer = writer.WriteField(metaOut, indexOut, dataOut, fieldInfo.name, mpt);
-                if (finalizer != null)
+                IORunnable runfinalizer = writer.WriteField(metaOut, indexOut, dataOut, fieldInfo.name, mpt);
+                if (runfinalizer != null)
                 {
                     metaOut.WriteInt(fieldInfo.number);
-                    finalizer.Run();
+                    runfinalizer.Run();
                 }
 
                 return;
             }
 
-            values.VisitDocValues(new AnonymousLuceneIndexPointValuesIntersectVisitor());
+            values.VisitDocValues(new AnonymousLuceneIndexPointValuesIntersectVisitor(writer));
             // We could have 0 points on merge since all docs with dimensional fields may be deleted:
             IORunnable finalizer = writer.Finish(metaOut, indexOut, dataOut);
             if (finalizer != null)
@@ -117,6 +117,13 @@ public class Lucene90PointsWriter : PointsWriter
 
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
     {
+        private BKDWriter writer;
+
+        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor(BKDWriter writer)
+        {
+            this.writer = writer;
+        }
+
         public void Visit(int docID)
         {
             throw new InvalidOperationException();
@@ -178,7 +185,7 @@ public class Lucene90PointsWriter : PointsWriter
                                 PointValues values = reader.GetValues(fieldInfo.name);
                                 if (values != null)
                                 {
-                                    totMaxSize += values.Count();
+                                    totMaxSize += values.Size();
                                 }
                             }
                         }
@@ -191,8 +198,8 @@ public class Lucene90PointsWriter : PointsWriter
                     // we were simply reindexing them:
                     using (BKDWriter writer = new BKDWriter(writeState.segmentInfo.MaxDoc(), writeState.directory, writeState.segmentInfo.name, config, maxMBSortInHeap, totMaxSize, Lucene90PointsFormat.BkdVersion(version)))
                     {
-                        IList<PointValues> pointValues = new List();
-                        IList<MergeState.DocMap> docMaps = new List();
+                        IList<PointValues> pointValues = new List<PointValues>();
+                        IList<MergeState.DocMap> docMaps = new List<MergeState.DocMap>();
                         for (int i = 0; i < mergeState.pointsReaders.Length; i++)
                         {
                             PointsReader reader = mergeState.pointsReaders[i];

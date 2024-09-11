@@ -65,7 +65,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
         internal DocData(int numFields, int posStart, int offStart, int payStart)
         {
             this.numFields = numFields;
-            this.fields = new ArrayDeque(numFields);
+            this.fields = new ArrayDeque<FieldData>(numFields);
             this.posStart = posStart;
             this.offStart = offStart;
             this.payStart = payStart;
@@ -97,10 +97,10 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
         FieldData last = null;
         for (IEnumerator<DocData> it = pendingDocs.DescendingIterator(); it.HasNext();)
         {
-            DocData doc = it.Next();
-            if (!doc.fields.IsEmpty())
+            DocData ndoc = it.Next();
+            if (!ndoc.fields.IsEmpty())
             {
-                last = doc.fields.GetLast();
+                last = ndoc.fields.GetLast();
                 break;
             }
         }
@@ -163,7 +163,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
         {
             if (hasPositions)
             {
-                if (posStart + totalPositions == this.pclass.positionsBuf.length)
+                if (posStart + totalPositions == this.pclass.positionsBuf.Length)
                 {
                     this.pclass.positionsBuf = ArrayUtil.Grow(this.pclass.positionsBuf);
                 }
@@ -173,7 +173,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
 
             if (hasOffsets)
             {
-                if (offStart + totalPositions == this.pclass.startOffsetsBuf.length)
+                if (offStart + totalPositions == this.pclass.startOffsetsBuf.Length)
                 {
                     int newLength = ArrayUtil.Oversize(offStart + totalPositions, 4);
                     this.pclass.startOffsetsBuf = ArrayUtil.GrowExact(this.pclass.startOffsetsBuf, newLength);
@@ -186,7 +186,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
 
             if (hasPayloads)
             {
-                if (payStart + totalPositions == this.pclass.payloadLengthsBuf.length)
+                if (payStart + totalPositions == this.pclass.payloadLengthsBuf.Length)
                 {
                     this.pclass.payloadLengthsBuf = ArrayUtil.Grow(this.pclass.payloadLengthsBuf);
                 }
@@ -231,7 +231,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
         this.chunkSize = chunkSize;
         this.maxDocsPerChunk = maxDocsPerChunk;
         numDocs = 0;
-        pendingDocs = new ArrayDeque();
+        pendingDocs = new ArrayDeque<DocData>();
         termSuffixes = ByteBuffersDataOutput.NewResettableInstance();
         payloadBytes = ByteBuffersDataOutput.NewResettableInstance();
         lastTerm = new BytesRef(ArrayUtil.Oversize(30, 1));
@@ -346,7 +346,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
 
     private bool TriggerFlush()
     {
-        return termSuffixes.Count()() >= chunkSize || pendingDocs.Count()() >= maxDocsPerChunk;
+        return termSuffixes.Size() >= chunkSize || pendingDocs.Count() >= maxDocsPerChunk;
     }
 
     private void Flush(bool force)
@@ -481,7 +481,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
         }
 
         writer.Finish();
-        vectorsStream.WriteVLong(scratchBuffer.Count);
+        vectorsStream.WriteVLong(scratchBuffer.Size());
         scratchBuffer.CopyTo(vectorsStream);
     }
 
@@ -525,7 +525,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
             }
 
             writer.Finish();
-            vectorsStream.WriteVInt(Math.ToIntExact(scratchBuffer.Count));
+            vectorsStream.WriteVInt(checked((int)scratchBuffer.Size()));
             scratchBuffer.CopyTo(vectorsStream);
         }
         else
@@ -543,7 +543,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
             }
 
             writer.Finish();
-            vectorsStream.WriteVInt(Math.ToIntExact(scratchBuffer.Count));
+            vectorsStream.WriteVInt(checked((int)scratchBuffer.Size()));
             scratchBuffer.CopyTo(vectorsStream);
         }
     }
@@ -572,7 +572,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
         }
 
         writer.Finish();
-        vectorsStream.WriteVInt(Math.ToIntExact(scratchBuffer.Count));
+        vectorsStream.WriteVInt(checked((int)scratchBuffer.Size()));
         scratchBuffer.CopyTo(vectorsStream);
     }
 
@@ -695,7 +695,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
         // start offsets
         for (int i = 0; i < fieldNums.Length; ++i)
         {
-            vectorsStream.WriteInt(Float.FloatToRawIntBits(charsPerTerm[i]));
+            vectorsStream.WriteInt(FloatUtils.FloatToRawIntBits(charsPerTerm[i]));
         }
 
         writer.Reset(vectorsStream);
@@ -879,7 +879,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
         bool v = true;
         try
         {
-            v = bool.Parse(System.GetProperty(BULK_MERGE_ENABLED_SYSPROP, "true"));
+            v = bool.Parse(DummySystem.GetProperty(BULK_MERGE_ENABLED_SYSPROP, "true"));
         }
         catch (SecurityException _)
         {
@@ -994,7 +994,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
     {
         int numReaders = mergeState.termVectorsReaders.Length;
         MatchingReaders matchingReaders = new MatchingReaders(mergeState);
-        IList<CompressingTermVectorsSub> subs = new List(numReaders);
+        IList<CompressingTermVectorsSub> subs = new List<CompressingTermVectorsSub>(numReaders);
         for (int i = 0; i < numReaders; i++)
         {
             TermVectorsReader reader = mergeState.termVectorsReaders[i];
@@ -1008,7 +1008,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
         }
 
         int docCount = 0;
-        DocIDMerger<CompressingTermVectorsSub> docIDMerger = DocIDMerger.Of(subs, mergeState.needsIndexSort);
+        DocIDMerger<CompressingTermVectorsSub> docIDMerger = DocIDMerger<CompressingTermVectorsSub>.Of(subs, mergeState.needsIndexSort);
         CompressingTermVectorsSub sub = docIDMerger.Next();
         while (sub != null)
         {

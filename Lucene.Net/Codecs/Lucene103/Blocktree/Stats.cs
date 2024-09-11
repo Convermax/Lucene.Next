@@ -140,7 +140,7 @@ public class Stats
         }
 
         totalBlockStatsBytes += frame.statsReader.Length();
-        compressionAlgorithms[frame.compressionAlg.code]++;
+        compressionAlgorithms[(int)frame.compressionAlg]++;
     }
 
     internal virtual void EndBlock(SegmentTermsEnumFrame frame)
@@ -190,7 +190,8 @@ public class Stats
     public override string ToString()
     {
         System.IO.MemoryStream bos = new System.IO.MemoryStream(1024);
-        System.IO.Stream @out = new System.IO.Stream(bos, false, UTF_8);
+        System.IO.StreamWriter @out = new System.IO.StreamWriter(bos, Encoding.UTF8);
+        @out.AutoFlush = false;
         @out.Println("  index trie:");
         @out.Println("    " + indexNumBytes + " bytes");
         @out.Println("  terms:");
@@ -213,12 +214,12 @@ public class Stats
                 continue;
             }
 
-            if (compressionCounts.Length() > 0)
+            if (compressionCounts.Length > 0)
             {
                 compressionCounts.Append(", ");
             }
 
-            compressionCounts.Append(CompressionAlgorithm.ByCode(code));
+            compressionCounts.Append(CompressionAlgorithmStatics.ByCode(code));
             compressionCounts.Append(": ");
             compressionCounts.Append(compressionAlgorithms[code]);
         }
@@ -244,6 +245,6 @@ public class Stats
                 Debug.Fail("totalBlockCount==total");
         }
 
-        return bos.ToString(UTF_8);
+        return Encoding.UTF8.GetString(bos.ToArray());
     }
 }

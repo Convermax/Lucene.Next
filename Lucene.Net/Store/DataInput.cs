@@ -229,7 +229,7 @@ public abstract class DataInput : ICloneable
     {
         try
         {
-            return (Lucene.Store.DataInput)(base.Clone());
+            return (Lucene.Store.DataInput)(base.MemberwiseClone());
         }
         catch (CloneNotSupportedException e)
         {

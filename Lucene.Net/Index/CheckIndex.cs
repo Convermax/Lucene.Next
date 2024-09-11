@@ -227,7 +227,7 @@ public sealed class CheckIndex : IDisposable
         /// </summary>
         public sealed class LiveDocStatus
         {
-            private LiveDocStatus()
+            internal LiveDocStatus()
             {
             }
 
@@ -246,7 +246,7 @@ public sealed class CheckIndex : IDisposable
         /// </summary>
         public sealed class FieldInfoStatus
         {
-            private FieldInfoStatus()
+            internal FieldInfoStatus()
             {
             }
 
@@ -265,7 +265,7 @@ public sealed class CheckIndex : IDisposable
         /// </summary>
         public sealed class FieldNormStatus
         {
-            private FieldNormStatus()
+            internal FieldNormStatus()
             {
             }
 
@@ -1356,7 +1356,7 @@ public sealed class CheckIndex : IDisposable
                     throw IOUtils.RethrowAlways(e);
                 }
 
-                Msg(infoStream, "ERROR [" + e.GetMessage() + "]");
+                Msg(infoStream, "ERROR [" + e.Message + "]");
                 status.error = e;
                 if (infoStream != null)
                 {
@@ -1424,7 +1424,7 @@ public sealed class CheckIndex : IDisposable
                 throw IOUtils.RethrowAlways(e);
             }
 
-            Msg(infoStream, "ERROR [" + e.GetMessage() + "]");
+            Msg(infoStream, "ERROR [" + e.Message + "]");
             status.error = e;
             if (infoStream != null)
             {
@@ -1493,7 +1493,7 @@ public sealed class CheckIndex : IDisposable
                 throw IOUtils.RethrowAlways(e);
             }
 
-            Msg(infoStream, "ERROR [" + e.GetMessage() + "]");
+            Msg(infoStream, "ERROR [" + e.Message + "]");
             status.error = e;
             if (infoStream != null)
             {
@@ -1544,7 +1544,7 @@ public sealed class CheckIndex : IDisposable
                 throw IOUtils.RethrowAlways(e);
             }
 
-            Msg(infoStream, "ERROR [" + e.GetMessage() + "]");
+            Msg(infoStream, "ERROR [" + e.Message + "]");
             status.error = e;
             if (infoStream != null)
             {
@@ -3389,7 +3389,7 @@ public sealed class CheckIndex : IDisposable
                 throw IOUtils.RethrowAlways(e);
             }
 
-            Msg(infoStream, "ERROR [" + e.GetMessage() + "]");
+            Msg(infoStream, "ERROR [" + e.Message + "]");
             status.error = e;
             if (infoStream != null)
             {
@@ -3438,7 +3438,7 @@ public sealed class CheckIndex : IDisposable
                 throw IOUtils.RethrowAlways(e);
             }
 
-            Msg(infoStream, "ERROR [" + e.GetMessage() + "]");
+            Msg(infoStream, "ERROR [" + e.Message + "]");
             status.error = e;
             if (infoStream != null)
             {
@@ -4181,7 +4181,7 @@ public sealed class CheckIndex : IDisposable
                 throw IOUtils.RethrowAlways(e);
             }
 
-            Msg(infoStream, "ERROR [" + e.GetMessage() + "]");
+            Msg(infoStream, "ERROR [" + e.Message + "]");
             status.error = e;
             if (infoStream != null)
             {
@@ -4573,7 +4573,7 @@ public sealed class CheckIndex : IDisposable
                 throw IOUtils.RethrowAlways(e);
             }
 
-            Msg(infoStream, "ERROR [" + e.GetMessage() + "]");
+            Msg(infoStream, "ERROR [" + e.Message + "]");
             status.error = e;
             if (infoStream != null)
             {

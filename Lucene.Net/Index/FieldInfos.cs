@@ -406,9 +406,9 @@ public class FieldInfos : IEnumerable<FieldInfo>
         // we silently discard the norm but this is badly trappy
         private int lowestUnassignedFieldNumber = -1;
         // The soft-deletes field from IWC to enforce a single soft-deletes field
-        private readonly string softDeletesFieldName;
+        internal readonly string softDeletesFieldName;
         // The parent document field from IWC to mark parent document when indexing
-        private readonly string parentFieldName;
+        internal readonly string parentFieldName;
         internal FieldNumbers(string softDeletesFieldName, string parentFieldName)
         {
             this.numberToName = new IntObjectHashMap();

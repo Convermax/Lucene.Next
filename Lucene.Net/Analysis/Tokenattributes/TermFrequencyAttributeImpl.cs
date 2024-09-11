@@ -73,7 +73,7 @@ public class TermFrequencyAttributeImpl : AttributeImpl, TermFrequencyAttribute
 
     public override int GetHashCode()
     {
-        return Integer.GetHashCode(termFrequency);
+        return termFrequency.GetHashCode();
     }
 
     public override void CopyTo(AttributeImpl target)

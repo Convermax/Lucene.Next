@@ -35,7 +35,7 @@ public class BasicStats
     /// <summary>
     /// The average field length.
     /// </summary>
-    protected double avgFieldLength;
+    internal double avgFieldLength;
     /// <summary>
     /// The document frequency.
     /// </summary>
@@ -48,7 +48,7 @@ public class BasicStats
     /// <summary>
     /// A query boost. Should be applied as a multiplicative factor to the score.
     /// </summary>
-    protected readonly double boost;
+    internal readonly double boost;
     /// <summary>
     /// Constructor.
     /// </summary>

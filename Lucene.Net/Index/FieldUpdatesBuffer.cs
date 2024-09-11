@@ -332,7 +332,7 @@ internal sealed class FieldUpdatesBuffer
     /// </summary>
     internal class BufferedUpdate
     {
-        private BufferedUpdate()
+        internal BufferedUpdate()
         {
         }
 

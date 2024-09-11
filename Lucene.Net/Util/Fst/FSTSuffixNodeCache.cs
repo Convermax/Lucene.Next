@@ -217,18 +217,18 @@ internal sealed class FSTSuffixNodeCache<T>
     internal class PagedGrowableHash
     {
         // storing the FST node address where the position is the masked hash of the node arcs
-        private PagedGrowableWriter fstNodeAddress;
+        internal PagedGrowableWriter fstNodeAddress;
         // storing the local copiedNodes address in the same position as fstNodeAddress
         // here we are effectively storing a Map<Long, Long> from the FST node address to copiedNodes
         // address
         private PagedGrowableWriter copiedNodeAddress;
-        private long count;
-        private long mask;
+        internal long count;
+        internal long mask;
         // storing the byte slice from the FST for nodes we added to the hash so that we don't need to
         // look up from the FST itself, so the FST bytes can stream directly to disk as append-only
         // writes.
         // each node will be written subsequently
-        private readonly ByteBlockPool copiedNodes;
+        internal readonly ByteBlockPool copiedNodes;
         // the {@link FST.BytesReader} to read from copiedNodes. we use this when computing a frozen
         // node hash
         // or comparing if a frozen and unfrozen nodes are equal
@@ -327,7 +327,7 @@ internal sealed class FSTSuffixNodeCache<T>
             copiedNodeAddress[hashSlot] = copiedNodes.GetPosition() - 1;
         }
 
-        private void Rehash(long lastNodeAddress)
+        internal void Rehash(long lastNodeAddress)
         {
             // TODO: https://github.com/apache/lucene/issues/12744
             // should we always use a small startBitsPerValue here (e.g 8) instead base off of
@@ -401,7 +401,7 @@ internal sealed class FSTSuffixNodeCache<T>
         /// <p>The node length will be used to promote the node from the fallback table to the primary
         /// table
         /// </summary>
-        private int NodesEqual(FSTCompiler<T>.UnCompiledNode<T> node, long address, long hashSlot)
+        internal int NodesEqual(FSTCompiler<T>.UnCompiledNode<T> node, long address, long hashSlot)
         {
             FST.BytesReader @in = GetBytesReader(address, hashSlot);
             this.pclass.fstCompiler.fst.ReadFirstRealTargetArc(address, this.pclass.scratchArc, @in);

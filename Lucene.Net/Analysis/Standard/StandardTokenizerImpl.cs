@@ -30,7 +30,8 @@ public sealed class StandardTokenizerImpl
     /// <summary>
     /// Initial size of the lookahead buffer.
     /// </summary>
-    private int ZZ_BUFFERSIZE = 255;
+    private const int INITIAL_ZZ_BUFFERSIZE = 255;
+    private int ZZ_BUFFERSIZE = INITIAL_ZZ_BUFFERSIZE;
     /// <summary>
     /// Lexical States.
     /// </summary>
@@ -64,7 +65,7 @@ public sealed class StandardTokenizerImpl
         /* index in packed string  */
         int j = offset;
         /* index in unpacked array */
-        int l = packed.Length();
+        int l = packed.Length;
         while (i < l)
         {
             int count = packed.CharAt(i++);
@@ -95,7 +96,7 @@ public sealed class StandardTokenizerImpl
         /* index in packed string  */
         int j = offset;
         /* index in unpacked array */
-        int l = packed.Length();
+        int l = packed.Length;
         while (i < l)
         {
             int count = packed.CharAt(i++);
@@ -126,7 +127,7 @@ public sealed class StandardTokenizerImpl
         /* index in packed string  */
         int j = offset;
         /* index in unpacked array */
-        int l = packed.Length();
+        int l = packed.Length;
         while (i < l)
         {
             int count = packed.CharAt(i++);
@@ -157,7 +158,7 @@ public sealed class StandardTokenizerImpl
         /* index in packed string  */
         int j = offset;
         /* index in unpacked array */
-        int l = packed.Length() - 1;
+        int l = packed.Length - 1;
         while (i < l)
         {
             int high = packed.CharAt(i++) << 16;
@@ -186,7 +187,7 @@ public sealed class StandardTokenizerImpl
         /* index in packed string  */
         int j = offset;
         /* index in unpacked array */
-        int l = packed.Length();
+        int l = packed.Length;
         while (i < l)
         {
             int count = packed.CharAt(i++);
@@ -240,7 +241,7 @@ public sealed class StandardTokenizerImpl
         /* index in packed string  */
         int j = offset;
         /* index in unpacked array */
-        int l = packed.Length();
+        int l = packed.Length;
         while (i < l)
         {
             int count = packed.CharAt(i++);
@@ -268,7 +269,7 @@ public sealed class StandardTokenizerImpl
     /// This buffer contains the current text to be matched and is the source of the {@link #yytext()}
     /// string.
     /// </summary>
-    private char[] zzBuffer = new char[ZZ_BUFFERSIZE];
+    private char[] zzBuffer = new char[INITIAL_ZZ_BUFFERSIZE];
     /// <summary>
     /// Text position at the last accepting state.
     /// </summary>
@@ -448,13 +449,13 @@ public sealed class StandardTokenizerImpl
         /* not supposed to occur according to specification of java.io.Reader */
         if (numRead == 0)
         {
-            throw new java.io.IOException("Reader returned 0 characters. See JFlex examples/zero-reader for a workaround.");
+            throw new IOException("Reader returned 0 characters. See JFlex examples/zero-reader for a workaround.");
         }
 
         if (numRead > 0)
         {
             zzEndRead += numRead;
-            if (Character.IsHighSurrogate(zzBuffer[zzEndRead - 1]))
+            if (Char.IsHighSurrogate(zzBuffer[zzEndRead - 1]))
             {
                 if (numRead == requested)
                 {

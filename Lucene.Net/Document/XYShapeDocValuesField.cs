@@ -28,7 +28,7 @@ public sealed class XYShapeDocValuesField : ShapeDocValuesField
     /// <summary>
     /// constructs a {@code XYShapeDocValueField} from a pre-tessellated geometry
     /// </summary>
-    protected XYShapeDocValuesField(string name, IList<ShapeField.DecodedTriangle> tessellation) : base(name, new XYShapeDocValues(tessellation))
+    internal XYShapeDocValuesField(string name, IList<ShapeField.DecodedTriangle> tessellation) : base(name, new XYShapeDocValues(tessellation))
     {
     }
 

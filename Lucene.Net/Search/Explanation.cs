@@ -161,4 +161,6 @@ public sealed class Explanation
     {
         return Objects.Hash(match, value, description, details);
     }
+    /// <summary>
+
 }

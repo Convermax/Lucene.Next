@@ -61,7 +61,7 @@ public sealed class CachingTokenFilter : TokenFilter
         {
             // first-time
             // fill cache lazily
-            cache = new List(64);
+            cache = new List<State>(64);
             FillCache();
             iterator = cache.GetEnumerator();
         }

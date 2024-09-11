@@ -1,4 +1,4 @@
 namespace System;
-public class CloneNotSupportedException
+public class CloneNotSupportedException:Exception
 {
 }

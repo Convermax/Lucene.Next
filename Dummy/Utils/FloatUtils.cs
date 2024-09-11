@@ -1,0 +1,25 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace System;
+
+public class FloatUtils
+{
+    public static int FloatToIntBits(float v)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static int FloatToRawIntBits(float v)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static float IntBitsToFloat(int v)
+    {
+        throw new NotImplementedException();
+    }
+}

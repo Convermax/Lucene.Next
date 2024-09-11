@@ -52,7 +52,7 @@ internal sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable
         internal readonly FixedBitSet liveDocs;
         internal readonly Lucene.Index.Sorter.DocMap sortMap;
         internal readonly int delCount;
-        private FlushedSegment(InfoStream infoStream, SegmentCommitInfo segmentInfo, FieldInfos fieldInfos, BufferedUpdates segmentUpdates, FixedBitSet liveDocs, int delCount, Lucene.Index.Sorter.DocMap sortMap)
+        internal FlushedSegment(InfoStream infoStream, SegmentCommitInfo segmentInfo, FieldInfos fieldInfos, BufferedUpdates segmentUpdates, FixedBitSet liveDocs, int delCount, Lucene.Index.Sorter.DocMap sortMap)
         {
             this.segmentInfo = segmentInfo;
             this.fieldInfos = fieldInfos;

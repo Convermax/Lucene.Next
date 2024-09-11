@@ -206,10 +206,10 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
     protected abstract void WriteField(FieldInfo fieldInfo, ByteVectorValues byteVectorValues, int maxDoc);
     private abstract class FieldWriter<T> : KnnFieldVectorsWriter<T>
     {
-        private readonly FieldInfo fieldInfo;
+        internal readonly FieldInfo fieldInfo;
         private readonly int dim;
-        private readonly DocsWithFieldSet docsWithField;
-        private readonly IList<T> vectors;
+        internal readonly DocsWithFieldSet docsWithField;
+        internal readonly IList<T> vectors;
         private int lastDocID = -1;
         internal FieldWriter(FieldInfo fieldInfo)
         {

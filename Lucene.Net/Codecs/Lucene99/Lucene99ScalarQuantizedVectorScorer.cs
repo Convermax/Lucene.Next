@@ -99,7 +99,7 @@ public class Lucene99ScalarQuantizedVectorScorer : FlatVectorsScorer
         private readonly float constMultiplier;
         private readonly byte[] targetBytes;
         private readonly BaseQuantizedByteVectorValues values;
-        private Euclidean(BaseQuantizedByteVectorValues values, float constMultiplier, byte[] targetBytes) : base(values)
+        internal Euclidean(BaseQuantizedByteVectorValues values, float constMultiplier, byte[] targetBytes) : base(values)
         {
             this.values = values;
             this.constMultiplier = constMultiplier;
@@ -171,7 +171,7 @@ public class Lucene99ScalarQuantizedVectorScorer : FlatVectorsScorer
         private readonly byte[] targetBytes;
         private float offsetCorrection;
         private readonly FloatToFloatFunction scoreAdjustmentFunction;
-        private CompressedInt4DotProduct(LegacyQuantizedByteVectorValues values, float constMultiplier, byte[] targetBytes, float offsetCorrection, FloatToFloatFunction scoreAdjustmentFunction) : base(values)
+        internal CompressedInt4DotProduct(LegacyQuantizedByteVectorValues values, float constMultiplier, byte[] targetBytes, float offsetCorrection, FloatToFloatFunction scoreAdjustmentFunction) : base(values)
         {
             this.constMultiplier = constMultiplier;
             this.values = values;
