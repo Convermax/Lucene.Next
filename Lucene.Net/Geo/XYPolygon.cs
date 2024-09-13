@@ -95,9 +95,9 @@ public sealed class XYPolygon : XYGeometry
             }
         }
 
-        this.x = x.Clone();
-        this.y = y.Clone();
-        this.holes = holes.Clone();
+        this.x = (float[])x.Clone();
+        this.y = (float[])y.Clone();
+        this.holes = (XYPolygon[])holes.Clone();
         // compute bounding box
         float minX = CheckVal(x[0]);
         float maxX = x[0];
@@ -135,7 +135,7 @@ public sealed class XYPolygon : XYGeometry
     /// </summary>
     public float[] GetPolyX()
     {
-        return x.Clone();
+        return (float[])x.Clone();
     }
 
     /// <summary>
@@ -151,7 +151,7 @@ public sealed class XYPolygon : XYGeometry
     /// </summary>
     public float[] GetPolyY()
     {
-        return y.Clone();
+        return (float[])y.Clone();
     }
 
     /// <summary>
@@ -167,7 +167,7 @@ public sealed class XYPolygon : XYGeometry
     /// </summary>
     public XYPolygon[] GetHoles()
     {
-        return holes.Clone();
+        return (XYPolygon[])holes.Clone();
     }
 
     internal XYPolygon GetHole(int i)

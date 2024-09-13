@@ -86,8 +86,8 @@ public class Line : LatLonGeometry
             maxLon = Math.Max(lons[i], maxLon);
         }
 
-        this.lats = lats.Clone();
-        this.lons = lons.Clone();
+        this.lats = (double[])lats.Clone();
+        this.lons = (double[])lons.Clone();
         this.minLat = minLat;
         this.maxLat = maxLat;
         this.minLon = minLon;
@@ -123,7 +123,7 @@ public class Line : LatLonGeometry
     /// </summary>
     public virtual double[] GetLats()
     {
-        return lats.Clone();
+        return (double[])lats.Clone();
     }
 
     /// <summary>
@@ -131,7 +131,7 @@ public class Line : LatLonGeometry
     /// </summary>
     public virtual double[] GetLons()
     {
-        return lons.Clone();
+        return (double[])lons.Clone();
     }
 
     protected override Component2D ToComponent2D()

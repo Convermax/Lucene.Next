@@ -121,20 +121,20 @@ public class Rectangle : LatLonGeometry
             minLon = radLon - deltaLon;
             if (minLon < MIN_LON_RADIANS)
             {
-                minLon += 2D * PI;
+                minLon += 2D * Math.PI;
             }
 
             maxLon = radLon + deltaLon;
             if (maxLon > MAX_LON_RADIANS)
             {
-                maxLon -= 2D * PI;
+                maxLon -= 2D * Math.PI;
             }
         }
         else
         {
             // a pole is within the distance
-            minLat = Max(minLat, MIN_LAT_RADIANS);
-            maxLat = Min(maxLat, MAX_LAT_RADIANS);
+            minLat = Math.Max(minLat, MIN_LAT_RADIANS);
+            maxLat = Math.Min(maxLat, MAX_LAT_RADIANS);
             minLon = MIN_LON_RADIANS;
             maxLon = MAX_LON_RADIANS;
         }
@@ -218,13 +218,13 @@ public class Rectangle : LatLonGeometry
         if (o == null || GetType() != o.GetType())
             return false;
         Rectangle rectangle = (Rectangle)(o);
-        if (Double.Compare(rectangle.minLat, minLat) != 0)
+        if (rectangle.minLat.CompareTo(minLat) != 0)
             return false;
-        if (Double.Compare(rectangle.minLon, minLon) != 0)
+        if (rectangle.minLon.CompareTo(minLon) != 0)
             return false;
-        if (Double.Compare(rectangle.maxLat, maxLat) != 0)
+        if (rectangle.maxLat.CompareTo(maxLat) != 0)
             return false;
-        return Double.Compare(rectangle.maxLon, maxLon) == 0;
+        return rectangle.maxLon.CompareTo(maxLon) == 0;
     }
 
     public override int GetHashCode()

@@ -72,13 +72,13 @@ public sealed class XYRectangle : XYGeometry
         if (o == null || GetType() != o.GetType())
             return false;
         XYRectangle rectangle = (XYRectangle)(o);
-        if (Float.Compare(rectangle.minX, minX) != 0)
+        if (rectangle.minX.CompareTo(minX) != 0)
             return false;
-        if (Float.Compare(rectangle.minY, minY) != 0)
+        if (rectangle.minY.CompareTo(minY) != 0)
             return false;
-        if (Float.Compare(rectangle.maxX, maxX) != 0)
+        if (rectangle.maxX.CompareTo(maxX) != 0)
             return false;
-        return Float.Compare(rectangle.maxY, maxY) == 0;
+        return rectangle.maxY.CompareTo(maxY) == 0;
     }
 
     /// <summary>
@@ -93,14 +93,14 @@ public sealed class XYRectangle : XYGeometry
             throw new ArgumentException("radius must be bigger than 0, got " + radius);
         }
 
-        if (Float.IsFinite(radius) == false)
+        if (float.IsFinite(radius) == false)
         {
             throw new ArgumentException("radius must be finite, got " + radius);
         }
 
         // LUCENE-9243: We round up the bounding box to avoid
         // numerical errors.
-        float distanceBox = Math.NextUp(radius);
+        float distanceBox = FloatUtils.NextUp(radius);
         float minX = Math.Max(-float.MaxValue, x - distanceBox);
         float maxX = Math.Min(float.MaxValue, x + distanceBox);
         float minY = Math.Max(-float.MaxValue, y - distanceBox);
@@ -112,13 +112,13 @@ public sealed class XYRectangle : XYGeometry
     {
         int result;
         long temp;
-        temp = Float.FloatToIntBits(minX);
+        temp = FloatUtils.FloatToIntBits(minX);
         result = (int)((temp ^ (temp >>> 32)));
-        temp = Float.FloatToIntBits(minY);
+        temp = FloatUtils.FloatToIntBits(minY);
         result = 31 * result + (int)((temp ^ (temp >>> 32)));
-        temp = Float.FloatToIntBits(maxX);
+        temp = FloatUtils.FloatToIntBits(maxX);
         result = 31 * result + (int)((temp ^ (temp >>> 32)));
-        temp = Float.FloatToIntBits(maxY);
+        temp = FloatUtils.FloatToIntBits(maxY);
         result = 31 * result + (int)((temp ^ (temp >>> 32)));
         return result;
     }

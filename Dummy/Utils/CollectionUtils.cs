@@ -46,6 +46,10 @@ public static class CollectionUtils
     {
         return !list.Any();
     }
+    public static Stream<TK> Stream<TK>(this IList<TK> list)
+    {
+        throw new NotImplementedException();
+    }
     public static void Add<TK>(this IList<TK> list, int arg1, params TK[] args)
     {
         throw new NotImplementedException();

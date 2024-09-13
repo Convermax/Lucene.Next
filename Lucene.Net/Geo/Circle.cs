@@ -41,7 +41,7 @@ public sealed class Circle : LatLonGeometry
     {
         GeoUtils.CheckLatitude(lat);
         GeoUtils.CheckLongitude(lon);
-        if (Double.IsFinite(radiusMeters) == false || radiusMeters < 0)
+        if (double.IsFinite(radiusMeters) == false || radiusMeters < 0)
         {
             throw new ArgumentException("radiusMeters: '" + radiusMeters + "' is invalid");
         }
@@ -94,9 +94,9 @@ public sealed class Circle : LatLonGeometry
 
     public override int GetHashCode()
     {
-        int result = Double.GetHashCode(lat);
-        result = 31 * result + Double.GetHashCode(lon);
-        result = 31 * result + Double.GetHashCode(radiusMeters);
+        int result = lat.GetHashCode();
+        result = 31 * result + lon.GetHashCode();
+        result = 31 * result + radiusMeters.GetHashCode();
         return result;
     }
 

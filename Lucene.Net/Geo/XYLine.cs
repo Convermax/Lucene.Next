@@ -85,8 +85,8 @@ public class XYLine : XYGeometry
             maxY = Math.Max(y[i], maxY);
         }
 
-        this.x = x.Clone();
-        this.y = y.Clone();
+        this.x = (float[])x.Clone();
+        this.y = (float[])y.Clone();
         this.minX = minX;
         this.maxX = maxX;
         this.minY = minY;
@@ -122,7 +122,7 @@ public class XYLine : XYGeometry
     /// </summary>
     public virtual float[] GetX()
     {
-        return x.Clone();
+        return (float[])x.Clone();
     }
 
     /// <summary>
@@ -130,7 +130,7 @@ public class XYLine : XYGeometry
     /// </summary>
     public virtual float[] GetY()
     {
-        return y.Clone();
+        return (float[])y.Clone();
     }
 
     protected override Component2D ToComponent2D()

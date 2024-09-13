@@ -74,7 +74,7 @@ public sealed class GeoUtils
     /// </summary>
     public static void CheckLatitude(double latitude)
     {
-        if (Double.IsNaN(latitude) || latitude < MIN_LAT_INCL || latitude > MAX_LAT_INCL)
+        if (double.IsNaN(latitude) || latitude < MIN_LAT_INCL || latitude > MAX_LAT_INCL)
         {
             throw new ArgumentException("invalid latitude " + latitude + "; must be between " + MIN_LAT_INCL + " and " + MAX_LAT_INCL);
         }
@@ -85,7 +85,7 @@ public sealed class GeoUtils
     /// </summary>
     public static void CheckLongitude(double longitude)
     {
-        if (Double.IsNaN(longitude) || longitude < MIN_LON_INCL || longitude > MAX_LON_INCL)
+        if (double.IsNaN(longitude) || longitude < MIN_LON_INCL || longitude > MAX_LON_INCL)
         {
             throw new ArgumentException("invalid longitude " + longitude + "; must be between " + MIN_LON_INCL + " and " + MAX_LON_INCL);
         }

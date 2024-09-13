@@ -76,8 +76,8 @@ public sealed class Point : LatLonGeometry
 
     public override int GetHashCode()
     {
-        int result = Double.GetHashCode(lat);
-        result = 31 * result + Double.GetHashCode(lon);
+        int result = lat.GetHashCode();
+        result = 31 * result + lon.GetHashCode();
         return result;
     }
 

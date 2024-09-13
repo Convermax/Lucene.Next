@@ -45,7 +45,7 @@ public sealed class XYCircle : XYGeometry
             throw new ArgumentException("radius must be bigger than 0, got " + radius);
         }
 
-        if (Float.IsFinite(radius) == false)
+        if (float.IsFinite(radius) == false)
         {
             throw new ArgumentException("radius must be finite, got " + radius);
         }
@@ -98,9 +98,9 @@ public sealed class XYCircle : XYGeometry
 
     public override int GetHashCode()
     {
-        int result = Float.GetHashCode(x);
-        result = 31 * result + Float.GetHashCode(y);
-        result = 31 * result + Float.GetHashCode(radius);
+        int result = x.GetHashCode();
+        result = 31 * result + y.GetHashCode();
+        result = 31 * result + radius.GetHashCode();
         return result;
     }
 

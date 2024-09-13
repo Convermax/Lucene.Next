@@ -1,4 +1,4 @@
 namespace System;
-public class NumberFormatException
+public class NumberFormatException:Exception
 {
 }

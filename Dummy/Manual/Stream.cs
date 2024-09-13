@@ -28,6 +28,11 @@ public class Stream<T>
         throw new NotImplementedException();
     }
 
+    public DoubleStream MapToDouble(Func<double, double> value)
+    {
+        throw new NotImplementedException();
+    }
+
     public Stream<long> MapToLong(Func<T, long> value)
     {
         throw new NotImplementedException();

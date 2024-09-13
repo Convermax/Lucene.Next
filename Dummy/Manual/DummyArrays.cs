@@ -63,7 +63,7 @@ public class DummyArrays
         throw new NotImplementedException();
     }
 
-    public static void Sort<T>(T[] scoreDocs, object value)
+    public static void Sort<T>(T[] scoreDocs, IComparer<T> value)
     {
         throw new NotImplementedException();
     }

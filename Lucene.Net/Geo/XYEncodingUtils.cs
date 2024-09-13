@@ -35,7 +35,7 @@ public sealed class XYEncodingUtils
     /// </summary>
     internal static float CheckVal(float x)
     {
-        if (Float.IsFinite(x) == false)
+        if (float.IsFinite(x) == false)
         {
             throw new ArgumentException("invalid value " + x + "; must be between " + MIN_VAL_INCL + " and " + MAX_VAL_INCL);
         }

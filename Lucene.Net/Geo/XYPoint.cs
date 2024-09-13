@@ -75,8 +75,8 @@ public sealed class XYPoint : XYGeometry
 
     public override int GetHashCode()
     {
-        int result = Float.GetHashCode(x);
-        result = 31 * result + Float.GetHashCode(y);
+        int result = x.GetHashCode();
+        result = 31 * result + y.GetHashCode();
         return result;
     }
 

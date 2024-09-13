@@ -95,7 +95,7 @@ public sealed class Tessellator
         }
 
         // Calculate the tessellation using the doubly LinkedList.
-        IList<Triangle> result = EarcutLinkedList(polygon, outerNode, new List(), State.INIT, mortonOptimized, monitor, 0);
+        IList<Triangle> result = EarcutLinkedList(polygon, outerNode, new List<Triangle>(), State.INIT, mortonOptimized, monitor, 0);
         if (result.Count == 0)
         {
             NotifyMonitor(Monitor.FAILED, monitor, null, result);
@@ -207,9 +207,9 @@ public sealed class Tessellator
     private static Node EliminateHoles(XYPolygon polygon, Node outerNode)
     {
         // Define a list to hole a reference to each filtered hole list.
-        IList<Node> holeList = new List();
+        IList<Node> holeList = new List<Node>();
         // keep a reference to the hole
-        Dictionary<Node, XYPolygon> holeListPolygons = new Dictionary();
+        Dictionary<Node, XYPolygon> holeListPolygons = new Dictionary<Node, XYPolygon>();
         // Iterate through each array of hole vertices.
         XYPolygon[] holes = polygon.GetHoles();
         int nodeIndex = polygon.NumPoints();
@@ -238,9 +238,9 @@ public sealed class Tessellator
     private static Node EliminateHoles(Polygon polygon, Node outerNode)
     {
         // Define a list to hole a reference to each filtered hole list.
-        IList<Node> holeList = new List();
+        IList<Node> holeList = new List<Node>();
         // keep a reference to the hole
-        Dictionary<Node, Polygon> holeListPolygons = new Dictionary();
+        Dictionary<Node, Polygon> holeListPolygons = new Dictionary<Node, Polygon>();
         // Iterate through each array of hole vertices.
         Polygon[] holes = polygon.GetHoles();
         int nodeIndex = polygon.NumPoints();
@@ -263,7 +263,7 @@ public sealed class Tessellator
         return EliminateHoles(holeList, holeListPolygons, outerNode);
     }
 
-    private static Node EliminateHoles(IList<Node> holeList, Dictionary<Node, object> holeListPolygons, Node outerNode)
+    private static Node EliminateHoles<T>(IList<Node> holeList, Dictionary<Node, T> holeListPolygons, Node outerNode)
     {
         // Sort the hole vertices by x coordinate
         holeList.Sort(((Node pNodeA, Node pNodeB) =>
@@ -651,17 +651,17 @@ public sealed class Tessellator
                     {
                         switch (state)
                         {
-                            case INIT:
+                            case State.INIT:
                                 // try filtering points and slicing again
                                 currEar = FilterPoints(currEar, null);
                                 state = State.CURE;
                                 continue;
-                            case CURE:
+                            case State.CURE:
                                 // if this didn't work, try curing all small self-intersections locally
                                 currEar = CureLocalIntersections(currEar, tessellation, mortonOptimized);
                                 state = State.SPLIT;
                                 continue;
-                            case SPLIT:
+                            case State.SPLIT:
                                 // as a last resort, try splitting the remaining polygon into two
                                 if (SplitEarcut(polygon, currEar, tessellation, mortonOptimized, monitor, depth + 1) == false)
                                 {
@@ -716,10 +716,10 @@ public sealed class Tessellator
     private static bool MortonIsEar(Node ear)
     {
         // triangle bbox (flip the bits so negative encoded values are < positive encoded values)
-        int minTX = StrictMath.Min(StrictMath.Min(ear.previous.x, ear.x), ear.next.x) ^ 0x80000000;
-        int minTY = StrictMath.Min(StrictMath.Min(ear.previous.y, ear.y), ear.next.y) ^ 0x80000000;
-        int maxTX = StrictMath.Max(StrictMath.Max(ear.previous.x, ear.x), ear.next.x) ^ 0x80000000;
-        int maxTY = StrictMath.Max(StrictMath.Max(ear.previous.y, ear.y), ear.next.y) ^ 0x80000000;
+        int minTX = (int)(StrictMath.Min(StrictMath.Min(ear.previous.x, ear.x), ear.next.x) ^ 0x80000000);
+        int minTY = (int)(StrictMath.Min(StrictMath.Min(ear.previous.y, ear.y), ear.next.y) ^ 0x80000000);
+        int maxTX = (int)(StrictMath.Max(StrictMath.Max(ear.previous.x, ear.x), ear.next.x) ^ 0x80000000);
+        int maxTY = (int)(StrictMath.Max(StrictMath.Max(ear.previous.y, ear.y), ear.next.y) ^ 0x80000000);
         // z-order range for the current triangle bbox;
         long minZ = BitUtil.Interleave(minTX, minTY);
         long maxZ = BitUtil.Interleave(maxTX, maxTY);
@@ -727,7 +727,7 @@ public sealed class Tessellator
         // look for points inside the triangle in both directions
         Node p = ear.previousZ;
         Node n = ear.nextZ;
-        while (p != null && Long.CompareUnsigned(p.morton, minZ) >= 0 && n != null && Long.CompareUnsigned(n.morton, maxZ) <= 0)
+        while (p != null && LongUtils.CompareUnsigned(p.morton, minZ) >= 0 && n != null && LongUtils.CompareUnsigned(n.morton, maxZ) <= 0)
         {
             if (p.idx != ear.previous.idx && p.idx != ear.next.idx && PointInEar(p.GetX(), p.GetY(), ear.previous.GetX(), ear.previous.GetY(), ear.GetX(), ear.GetY(), ear.next.GetX(), ear.next.GetY()) && Area(p.previous.GetX(), p.previous.GetY(), p.GetX(), p.GetY(), p.next.GetX(), p.next.GetY()) >= 0)
                 return false;
@@ -738,7 +738,7 @@ public sealed class Tessellator
         }
 
         // first look for points inside the triangle in decreasing z-order
-        while (p != null && Long.CompareUnsigned(p.morton, minZ) >= 0)
+        while (p != null && LongUtils.CompareUnsigned(p.morton, minZ) >= 0)
         {
             if (p.idx != ear.previous.idx && p.idx != ear.next.idx && PointInEar(p.GetX(), p.GetY(), ear.previous.GetX(), ear.previous.GetY(), ear.GetX(), ear.GetY(), ear.next.GetX(), ear.next.GetY()) && Area(p.previous.GetX(), p.previous.GetY(), p.GetX(), p.GetY(), p.next.GetX(), p.next.GetY()) >= 0)
             {
@@ -749,7 +749,7 @@ public sealed class Tessellator
         }
 
         // then look for points in increasing z-order
-        while (n != null && Long.CompareUnsigned(n.morton, maxZ) <= 0)
+        while (n != null && LongUtils.CompareUnsigned(n.morton, maxZ) <= 0)
         {
             if (n.idx != ear.previous.idx && n.idx != ear.next.idx && PointInEar(n.GetX(), n.GetY(), ear.previous.GetX(), ear.previous.GetY(), ear.GetX(), ear.GetY(), ear.next.GetX(), ear.next.GetY()) && Area(n.previous.GetX(), n.previous.GetY(), n.GetX(), n.GetY(), n.next.GetX(), n.next.GetY()) >= 0)
             {
@@ -877,10 +877,10 @@ public sealed class Tessellator
     private static void MortonCheckIntersection(Node a, Node b)
     {
         // edge bbox (flip the bits so negative encoded values are < positive encoded values)
-        int minTX = StrictMath.Min(a.x, a.next.x) ^ 0x80000000;
-        int minTY = StrictMath.Min(a.y, a.next.y) ^ 0x80000000;
-        int maxTX = StrictMath.Max(a.x, a.next.x) ^ 0x80000000;
-        int maxTY = StrictMath.Max(a.y, a.next.y) ^ 0x80000000;
+        int minTX = (int)(StrictMath.Min(a.x, a.next.x) ^ 0x80000000);
+        int minTY = (int)(StrictMath.Min(a.y, a.next.y) ^ 0x80000000);
+        int maxTX = (int)(StrictMath.Max(a.x, a.next.x) ^ 0x80000000);
+        int maxTY = (int)(StrictMath.Max(a.y, a.next.y) ^ 0x80000000);
         // z-order range for the current edge;
         long minZ = BitUtil.Interleave(minTX, minTY);
         long maxZ = BitUtil.Interleave(maxTX, maxTY);
@@ -888,7 +888,7 @@ public sealed class Tessellator
         // look for points inside edge in both directions
         Node p = b.previousZ;
         Node n = b.nextZ;
-        while (p != null && Long.CompareUnsigned(p.morton, minZ) >= 0 && n != null && Long.CompareUnsigned(n.morton, maxZ) <= 0)
+        while (p != null && LongUtils.CompareUnsigned(p.morton, minZ) >= 0 && n != null && LongUtils.CompareUnsigned(n.morton, maxZ) <= 0)
         {
             CheckIntersectionPoint(p, a);
             p = p.previousZ;
@@ -897,14 +897,14 @@ public sealed class Tessellator
         }
 
         // first look for points inside the edge in decreasing z-order
-        while (p != null && Long.CompareUnsigned(p.morton, minZ) >= 0)
+        while (p != null && LongUtils.CompareUnsigned(p.morton, minZ) >= 0)
         {
             CheckIntersectionPoint(p, a);
             p = p.previousZ;
         }
 
         // then look for points in increasing z-order
-        while (n != null && Long.CompareUnsigned(n.morton, maxZ) <= 0)
+        while (n != null && LongUtils.CompareUnsigned(n.morton, maxZ) <= 0)
         {
             CheckIntersectionPoint(n, a);
             n = n.nextZ;
@@ -983,10 +983,10 @@ public sealed class Tessellator
     private static bool IsMortonEdgeFromPolygon(Node a, Node b)
     {
         // edge bbox (flip the bits so negative encoded values are < positive encoded values)
-        int minTX = StrictMath.Min(a.x, b.x) ^ 0x80000000;
-        int minTY = StrictMath.Min(a.y, b.y) ^ 0x80000000;
-        int maxTX = StrictMath.Max(a.x, b.x) ^ 0x80000000;
-        int maxTY = StrictMath.Max(a.y, b.y) ^ 0x80000000;
+        int minTX = (int)(StrictMath.Min(a.x, b.x) ^ 0x80000000);
+        int minTY = (int)(StrictMath.Min(a.y, b.y) ^ 0x80000000);
+        int maxTX = (int)(StrictMath.Max(a.x, b.x) ^ 0x80000000);
+        int maxTY = (int)(StrictMath.Max(a.y, b.y) ^ 0x80000000);
         // z-order range for the current edge;
         long minZ = BitUtil.Interleave(minTX, minTY);
         long maxZ = BitUtil.Interleave(maxTX, maxTY);
@@ -994,7 +994,7 @@ public sealed class Tessellator
         // look for points inside edge in both directions
         Node p = a.previousZ;
         Node n = a.nextZ;
-        while (p != null && Long.CompareUnsigned(p.morton, minZ) >= 0 && n != null && Long.CompareUnsigned(n.morton, maxZ) <= 0)
+        while (p != null && LongUtils.CompareUnsigned(p.morton, minZ) >= 0 && n != null && LongUtils.CompareUnsigned(n.morton, maxZ) <= 0)
         {
             if (IsPointInLine(p, p.next, a) && IsPointInLine(p, p.next, b))
             {
@@ -1021,7 +1021,7 @@ public sealed class Tessellator
         }
 
         // first look for points inside the edge in decreasing z-order
-        while (p != null && Long.CompareUnsigned(p.morton, minZ) >= 0)
+        while (p != null && LongUtils.CompareUnsigned(p.morton, minZ) >= 0)
         {
             if (IsPointInLine(p, p.next, a) && IsPointInLine(p, p.next, b))
             {
@@ -1037,7 +1037,7 @@ public sealed class Tessellator
         }
 
         // then look for points in increasing z-order
-        while (n != null && Long.CompareUnsigned(n.morton, maxZ) <= 0)
+        while (n != null && LongUtils.CompareUnsigned(n.morton, maxZ) <= 0)
         {
             if (IsPointInLine(n, n.next, a) && IsPointInLine(n, n.next, b))
             {
@@ -1295,7 +1295,7 @@ public sealed class Tessellator
                 // now we have two lists; merge
                 while (pSize > 0 || (qSize > 0 && q != null))
                 {
-                    if (pSize != 0 && (qSize == 0 || q == null || Long.CompareUnsigned(p.morton, q.morton) <= 0))
+                    if (pSize != 0 && (qSize == 0 || q == null || LongUtils.CompareUnsigned(p.morton, q.morton) <= 0))
                     {
                         e = p;
                         p = p.nextZ;
@@ -1489,7 +1489,7 @@ public sealed class Tessellator
     private static IList<Point> GetPoints(Node start)
     {
         Node node = start;
-        List<Point> points = new List();
+        List<Point> points = new List<Point>();
         do
         {
             points.Add(new Point(node.GetY(), node.GetX()));
@@ -1577,7 +1577,7 @@ public sealed class Tessellator
             // casting to float is safe as original values for non-geo are represented as floats
             this.y = isGeo ? EncodeLatitude(polyY[vrtxIdx]) : XYEncodingUtils.Encode((float)(polyY[vrtxIdx]));
             this.x = isGeo ? EncodeLongitude(polyX[vrtxIdx]) : XYEncodingUtils.Encode((float)(polyX[vrtxIdx]));
-            this.morton = BitUtil.Interleave(this.x ^ 0x80000000, this.y ^ 0x80000000);
+            this.morton = BitUtil.Interleave((int)(this.x ^ 0x80000000), (int)(this.y ^ 0x80000000));
             this.previous = null;
             this.next = null;
             this.previousZ = null;
@@ -1588,7 +1588,7 @@ public sealed class Tessellator
         /// <summary>
         /// simple deep copy constructor
         /// </summary>
-        protected Node(Node other)
+        internal Node(Node other)
         {
             this.idx = other.idx;
             this.vrtxIdx = other.vrtxIdx;

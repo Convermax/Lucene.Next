@@ -73,7 +73,7 @@ public sealed class GeoEncodingUtils
             latitude = Math.NextDown(latitude);
         }
 
-        return (int)(Math.Ceil(latitude / LAT_DECODE));
+        return (int)(Math.Ceiling(latitude / LAT_DECODE));
     }
 
     /// <summary>

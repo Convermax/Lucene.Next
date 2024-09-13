@@ -61,7 +61,7 @@ internal sealed class EdgeTree
     /// <summary>
     /// Returns true if the point is on an edge or crosses the edge subtree an odd number of times.
     /// </summary>
-    protected bool Contains(double x, double y)
+    internal bool Contains(double x, double y)
     {
         return ContainsPnPoly(x, y) > FALSE;
     }
@@ -346,12 +346,12 @@ internal sealed class EdgeTree
         }
 
         // sort the edges then build a balanced tree from them
-        DummyArrays.Sort(edges, ((left, right) =>
+        DummyArrays.Sort(edges,WrapperUtils.Create<EdgeTree>((left, right) =>
         {
-            int ret = Double.Compare(left.low, right.low);
+            int ret = left.low.CompareTo(right.low);
             if (ret == 0)
             {
-                ret = Double.Compare(left.max, right.max);
+                ret = left.max.CompareTo(right.max);
             }
 
             return ret;

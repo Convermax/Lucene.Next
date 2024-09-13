@@ -56,11 +56,11 @@ internal class SimpleGeoJSONPolygonParser
         }
         else
         {
-            IList<Polygon> polygons = new List();
+            IList<Polygon> polygons = new List<Polygon>();
             for (int i = 0; i < coordinates.Count; i++)
             {
                 object o = coordinates[i];
-                if (o is IList == false)
+                if (o is IList<object> == false)
                 {
                     throw NewParseException("elements of coordinates array should be an array, but got: " + o.GetType());
                 }
@@ -68,7 +68,7 @@ internal class SimpleGeoJSONPolygonParser
                 polygons.Add(ParsePolygon((IList<object>)(o)));
             }
 
-            return polygons.ToArray<Polygon[]>();
+            return polygons.ToArray();
         }
     }
 
@@ -120,7 +120,7 @@ internal class SimpleGeoJSONPolygonParser
             if (ch == '[')
             {
                 string newPath;
-                if (path.Length() == 0)
+                if (path.Length == 0)
                 {
                     newPath = key;
                 }
@@ -134,7 +134,7 @@ internal class SimpleGeoJSONPolygonParser
             else if (ch == '{')
             {
                 string newPath;
-                if (path.Length() == 0)
+                if (path.Length == 0)
                 {
                     newPath = key;
                 }
@@ -222,7 +222,7 @@ internal class SimpleGeoJSONPolygonParser
             }
             else if (key.Equals("coordinates") && IsValidGeometryPath(path))
             {
-                if (o is IList == false)
+                if (o is IList<object> == false)
                 {
                     upto = uptoStart;
                     throw NewParseException("coordinates should be an array, but got: " + o.GetType());
@@ -251,9 +251,9 @@ internal class SimpleGeoJSONPolygonParser
 
     private Polygon ParsePolygon(IList<object> coordinates)
     {
-        IList<Polygon> holes = new List();
+        IList<Polygon> holes = new List<Polygon>();
         object o = coordinates[0];
-        if (o is IList == false)
+        if (o is IList<object> == false)
         {
             throw NewParseException("first element of polygon array must be an array [[lat, lon], [lat, lon] ...] but got: " + o);
         }
@@ -262,7 +262,7 @@ internal class SimpleGeoJSONPolygonParser
         for (int i = 1; i < coordinates.Count; i++)
         {
             o = coordinates[i];
-            if (o is IList == false)
+            if (o is IList<object> == false)
             {
                 throw NewParseException("elements of coordinates array must be an array [[lat, lon], [lat, lon] ...] but got: " + o);
             }
@@ -284,7 +284,7 @@ internal class SimpleGeoJSONPolygonParser
         for (int i = 0; i < o.Count; i++)
         {
             object point = o[i];
-            if (point is IList == false)
+            if (point is IList<object> == false)
             {
                 throw NewParseException("elements of coordinates array must [lat, lon] array, but got: " + point);
             }
@@ -306,8 +306,8 @@ internal class SimpleGeoJSONPolygonParser
             }
 
             // lon, lat ordering in GeoJSON!
-            lons[i] = ((double)(pointList[0])).DoubleValue();
-            lats[i] = ((double)(pointList[1])).DoubleValue();
+            lons[i] = ((double)(pointList[0]));
+            lats[i] = ((double)(pointList[1]));
         }
 
         return new double[][]
@@ -319,9 +319,9 @@ internal class SimpleGeoJSONPolygonParser
 
     private IList<object> ParseArray(string path)
     {
-        IList<object> result = new List();
+        IList<object> result = new List<object>();
         Scan('[');
-        while (upto < input.Length())
+        while (upto < input.Length)
         {
             char ch = Peek();
             if (ch == ']')
@@ -339,7 +339,7 @@ internal class SimpleGeoJSONPolygonParser
 
                 // skip the ,
                 upto++;
-                if (upto == input.Length())
+                if (upto == input.Length)
                 {
                     throw NewParseException("hit EOF while parsing array");
                 }
@@ -381,7 +381,7 @@ internal class SimpleGeoJSONPolygonParser
     {
         StringBuilder b = new StringBuilder();
         int uptoStart = upto;
-        while (upto < input.Length())
+        while (upto < input.Length)
         {
             char ch = input.CharAt(upto);
             if (ch == '-' || ch == '.' || (ch >= '0' && ch <= '9') || ch == 'e' || ch == 'E')
@@ -398,7 +398,7 @@ internal class SimpleGeoJSONPolygonParser
         // we only handle doubles
         try
         {
-            return Double.ParseDouble(b.ToString());
+            return double.Parse(b.ToString());
         }
         catch (NumberFormatException _)
         {
@@ -411,7 +411,7 @@ internal class SimpleGeoJSONPolygonParser
     {
         Scan('"');
         StringBuilder b = new StringBuilder();
-        while (upto < input.Length())
+        while (upto < input.Length)
         {
             char ch = input.CharAt(upto);
             if (ch == '"')
@@ -424,7 +424,7 @@ internal class SimpleGeoJSONPolygonParser
             {
                 // an escaped character
                 upto++;
-                if (upto == input.Length())
+                if (upto == input.Length)
                 {
                     throw NewParseException("hit EOF inside string literal");
                 }
@@ -434,7 +434,7 @@ internal class SimpleGeoJSONPolygonParser
                 {
                     // 4 hex digit unicode BMP escape
                     upto++;
-                    if (upto + 4 > input.Length())
+                    if (upto + 4 > input.Length)
                     {
                         throw NewParseException("hit EOF inside string literal");
                     }
@@ -464,7 +464,7 @@ internal class SimpleGeoJSONPolygonParser
 
     private char Peek()
     {
-        while (upto < input.Length())
+        while (upto < input.Length)
         {
             char ch = input.CharAt(upto);
             if (IsJSONWhitespace(ch))
@@ -485,7 +485,7 @@ internal class SimpleGeoJSONPolygonParser
     /// </summary>
     private void Scan(char expected)
     {
-        while (upto < input.Length())
+        while (upto < input.Length)
         {
             char ch = input.CharAt(upto);
             if (IsJSONWhitespace(ch))
@@ -508,7 +508,7 @@ internal class SimpleGeoJSONPolygonParser
 
     private void ReadEnd()
     {
-        while (upto < input.Length())
+        while (upto < input.Length)
         {
             char ch = input.CharAt(upto);
             if (IsJSONWhitespace(ch) == false)
@@ -525,18 +525,18 @@ internal class SimpleGeoJSONPolygonParser
     /// </summary>
     private void Scan(string expected)
     {
-        if (upto + expected.Length() > input.Length())
+        if (upto + expected.Length > input.Length)
         {
             throw NewParseException("expected \"" + expected + "\" but hit EOF");
         }
 
-        string subString = input.Substring(upto, upto + expected.Length());
+        string subString = input.Substring(upto, upto + expected.Length);
         if (subString.Equals(expected) == false)
         {
             throw NewParseException("expected \"" + expected + "\" but got \"" + subString + "\"");
         }
 
-        upto += expected.Length();
+        upto += expected.Length;
     }
 
     private static bool IsJSONWhitespace(char ch)
@@ -551,7 +551,7 @@ internal class SimpleGeoJSONPolygonParser
     private ParseException NewParseException(string details)
     {
         string fragment;
-        int end = Math.Min(input.Length(), upto + 1);
+        int end = Math.Min(input.Length, upto + 1);
         if (upto < 50)
         {
             fragment = input.Substring(0, end);

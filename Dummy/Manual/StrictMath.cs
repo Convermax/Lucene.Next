@@ -13,7 +13,17 @@ public class StrictMath
         throw new NotImplementedException();
     }
 
+    public static double Max(double aX, double bX)
+    {
+        throw new NotImplementedException();
+    }
+
     public static int Min(int aY, int bY)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static double Min(double aY, double bY)
     {
         throw new NotImplementedException();
     }

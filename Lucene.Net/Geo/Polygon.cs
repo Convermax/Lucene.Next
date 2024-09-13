@@ -101,9 +101,9 @@ public sealed class Polygon : LatLonGeometry
             }
         }
 
-        this.polyLats = polyLats.Clone();
-        this.polyLons = polyLons.Clone();
-        this.holes = holes.Clone();
+        this.polyLats = (double[])polyLats.Clone();
+        this.polyLons = (double[])polyLons.Clone();
+        this.holes = (Polygon[])holes.Clone();
         // compute bounding box
         double minLat = polyLats[0];
         double maxLat = polyLats[0];
@@ -141,7 +141,7 @@ public sealed class Polygon : LatLonGeometry
     /// </summary>
     public double[] GetPolyLats()
     {
-        return polyLats.Clone();
+        return (double[])polyLats.Clone();
     }
 
     /// <summary>
@@ -157,7 +157,7 @@ public sealed class Polygon : LatLonGeometry
     /// </summary>
     public double[] GetPolyLons()
     {
-        return polyLons.Clone();
+        return (double[])polyLons.Clone();
     }
 
     /// <summary>
@@ -173,7 +173,7 @@ public sealed class Polygon : LatLonGeometry
     /// </summary>
     public Polygon[] GetHoles()
     {
-        return holes.Clone();
+        return (Polygon[])holes.Clone();
     }
 
     internal Polygon GetHole(int i)
