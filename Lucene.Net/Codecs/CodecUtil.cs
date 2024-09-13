@@ -66,7 +66,7 @@ public sealed class CodecUtil
     public static void WriteHeader(Lucene.Store.DataOutput @out, string codec, int version)
     {
         BytesRef bytes = new BytesRef(codec);
-        if (bytes.length != codec.Length() || bytes.length >= 128)
+        if (bytes.length != codec.Length || bytes.length >= 128)
         {
             throw new ArgumentException("codec must be simple ASCII, less than 128 characters in length [got " + codec + "]");
         }
@@ -118,7 +118,7 @@ public sealed class CodecUtil
         WriteHeader(@out, codec, version);
         @out.WriteBytes(id, 0, id.Length);
         BytesRef suffixBytes = new BytesRef(suffix);
-        if (suffixBytes.length != suffix.Length() || suffixBytes.length >= 256)
+        if (suffixBytes.length != suffix.Length || suffixBytes.length >= 256)
         {
             throw new ArgumentException("suffix must be simple ASCII, less than 256 characters in length [got " + suffix + "]");
         }
@@ -135,7 +135,7 @@ public sealed class CodecUtil
     /// <remarks>@see#writeHeader(DataOutput, String, int)</remarks>
     public static int HeaderLength(string codec)
     {
-        return 9 + codec.Length();
+        return 9 + codec.Length;
     }
 
     /// <summary>
@@ -146,7 +146,7 @@ public sealed class CodecUtil
     /// <remarks>@see#writeIndexHeader(DataOutput, String, int, byte[], String)</remarks>
     public static int IndexHeaderLength(string codec, string suffix)
     {
-        return HeaderLength(codec) + StringHelper.ID_LENGTH + 1 + suffix.Length();
+        return HeaderLength(codec) + StringHelper.ID_LENGTH + 1 + suffix.Length;
     }
 
     /// <summary>
@@ -407,7 +407,7 @@ public sealed class CodecUtil
         long expectedChecksum = ReadCRC(@in);
         if (expectedChecksum != actualChecksum)
         {
-            throw new Lucene.Index.CorruptIndexException("checksum failed (hardware problem?) : expected=" + Long.ToHexString(expectedChecksum) + " actual=" + Long.ToHexString(actualChecksum), @in);
+            throw new Lucene.Index.CorruptIndexException("checksum failed (hardware problem?) : expected=" + LongUtils.ToHexString(expectedChecksum) + " actual=" + LongUtils.ToHexString(actualChecksum), @in);
         }
 
         return actualChecksum;
@@ -467,7 +467,7 @@ public sealed class CodecUtil
                         // If the index format is too old and no corruption, do not add checksums
                         // matching message since this may tend to unnecessarily alarm people who
                         // see "JVM bug" in their logs
-                        priorException.AddSuppressed(new Lucene.Index.CorruptIndexException("checksum passed (" + Long.ToHexString(checksum) + "). possibly transient resource issue, or a Lucene or JVM bug", @in));
+                        priorException.AddSuppressed(new Lucene.Index.CorruptIndexException("checksum passed (" + LongUtils.ToHexString(checksum) + "). possibly transient resource issue, or a Lucene or JVM bug", @in));
                     }
                 }
             }
@@ -583,7 +583,7 @@ public sealed class CodecUtil
     internal static long ReadCRC(IndexInput input)
     {
         long value = ReadBELong(input);
-        if ((value & 0xFFFFFFFF00000000L) != 0)
+        if ((value & unchecked((long)0xFFFFFFFF00000000)) != 0)
         {
             throw new Lucene.Index.CorruptIndexException("Illegal CRC-32 checksum: " + value, input);
         }
@@ -599,7 +599,7 @@ public sealed class CodecUtil
     internal static void WriteCRC(Lucene.Store.IndexOutput output)
     {
         long value = output.GetChecksum();
-        if ((value & 0xFFFFFFFF00000000L) != 0)
+        if ((value & unchecked((long)0xFFFFFFFF00000000)) != 0)
         {
             throw new InvalidOperationException("Illegal CRC-32 checksum: " + value + " (resource=" + output + ")");
         }

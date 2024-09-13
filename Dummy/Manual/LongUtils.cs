@@ -12,4 +12,14 @@ public class LongUtils
     {
         throw new NotImplementedException();
     }
+
+    public static int CompareUnsigned(long norm1, long norm2)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static string ToHexString(long expectedChecksum)
+    {
+        throw new NotImplementedException();
+    }
 }

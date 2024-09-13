@@ -61,7 +61,7 @@ internal class XYPointDistanceComparator : FieldComparator<double>, LeafFieldCom
 
     public override int Compare(int slot1, int slot2)
     {
-        return Double.Compare(values[slot1], values[slot2]);
+        return values[slot1].CompareTo(values[slot2]);
     }
 
     public virtual void SetBottom(int slot)
@@ -86,7 +86,7 @@ internal class XYPointDistanceComparator : FieldComparator<double>, LeafFieldCom
 
     public override void SetTopValue(double value)
     {
-        topValue = value.DoubleValue();
+        topValue = value;
     }
 
     private void SetValues()
@@ -118,7 +118,7 @@ internal class XYPointDistanceComparator : FieldComparator<double>, LeafFieldCom
 
         if (doc < currentDocs.DocID())
         {
-            return Double.Compare(bottom, double.PositiveInfinity);
+            return bottom.CompareTo(double.PositiveInfinity);
         }
 
         SetValues();
@@ -146,7 +146,7 @@ internal class XYPointDistanceComparator : FieldComparator<double>, LeafFieldCom
             double diffX = x - docX;
             double diffY = y - docY;
             double distance = Math.Sqrt(diffX * diffX + diffY * diffY);
-            cmp = Math.Max(cmp, Double.Compare(bottom, distance));
+            cmp = Math.Max(cmp, bottom.CompareTo(distance));
             // once we compete in the PQ, no need to continue.
             if (cmp > 0)
             {
@@ -183,7 +183,7 @@ internal class XYPointDistanceComparator : FieldComparator<double>, LeafFieldCom
 
     public virtual int CompareTop(int doc)
     {
-        return Double.Compare(topValue, SortKey(doc));
+        return topValue.CompareTo(SortKey(doc));
     }
 
     internal virtual double SortKey(int doc)

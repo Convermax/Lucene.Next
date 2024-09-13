@@ -26,7 +26,7 @@ using Xunit.Abstractions;
 namespace Lucene.Codecs;
 public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
 {
-    private readonly IList<FieldWriter<object>> fields = new List();
+    private readonly IList<FieldWriter<object>> fields = new List<FieldWriter<object>>();
     /// <summary>
     /// Sole constructor
     /// </summary>
@@ -39,10 +39,10 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
         FieldWriter<object> newField;
         switch (fieldInfo.GetVectorEncoding())
         {
-            case FLOAT32:
+            case VectorEncoding.FLOAT32:
                 newField = new AnonymousFieldWriter(fieldInfo);
                 break;
-            case BYTE:
+            case VectorEncoding.BYTE:
                 newField = new AnonymousFieldWriter1(fieldInfo);
                 break;
             default:
@@ -56,6 +56,10 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
 
     private sealed class AnonymousFieldWriter : FieldWriter<float[]>
     {
+        public AnonymousFieldWriter(FieldInfo fieldInfo) : base(fieldInfo)
+        {
+        }
+
         public override float[] CopyValue(float[] vectorValue)
         {
             return ArrayUtil.CopyOfSubArray(vectorValue, 0, fieldInfo.GetVectorDimension());
@@ -64,6 +68,10 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
 
     private sealed class AnonymousFieldWriter1 : FieldWriter<byte[]>
     {
+        public AnonymousFieldWriter1(FieldInfo fieldInfo) : base(fieldInfo)
+        {
+        }
+
         public override byte[] CopyValue(byte[] vectorValue)
         {
             return ArrayUtil.CopyOfSubArray(vectorValue, 0, fieldInfo.GetVectorDimension());
@@ -183,11 +191,11 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
     {
         switch (fieldInfo.GetVectorEncoding())
         {
-            case FLOAT32:
+            case VectorEncoding.FLOAT32:
                 FloatVectorValues floatVectorValues = MergedVectorValues.MergeFloatVectorValues(fieldInfo, mergeState);
                 WriteField(fieldInfo, floatVectorValues, mergeState.segmentInfo.MaxDoc());
                 break;
-            case BYTE:
+            case VectorEncoding.BYTE:
                 ByteVectorValues byteVectorValues = MergedVectorValues.MergeByteVectorValues(fieldInfo, mergeState);
                 WriteField(fieldInfo, byteVectorValues, mergeState.segmentInfo.MaxDoc());
                 break;
@@ -216,7 +224,7 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
             this.fieldInfo = fieldInfo;
             this.dim = fieldInfo.GetVectorDimension();
             this.docsWithField = new DocsWithFieldSet();
-            vectors = new List();
+            vectors = new List<T>();
         }
 
         public override void AddValue(int docID, T value)

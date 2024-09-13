@@ -12,4 +12,16 @@ public static class StreamUtils
     {
         throw new NotImplementedException();
     }
+    public static long ReadVLong(this TextReader stream)
+    {
+        throw new NotImplementedException();
+    }
+    public static int ReadVInt(this TextReader stream)
+    {
+        throw new NotImplementedException();
+    }
+    public static byte ReadByte(this TextReader stream)
+    {
+        throw new NotImplementedException();
+    }
 }

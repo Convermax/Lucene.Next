@@ -71,7 +71,7 @@ public sealed class FeatureField : Lucene.Document.Field
     /// </summary>
     public void SetFeatureValue(float featureValue)
     {
-        if (Float.IsFinite(featureValue) == false)
+        if (float.IsFinite(featureValue) == false)
         {
             throw new ArgumentException("featureValue must be finite, got: " + featureValue + " for feature " + fieldsData + " on field " + name);
         }
@@ -96,7 +96,7 @@ public sealed class FeatureField : Lucene.Document.Field
             stream = new FeatureTokenStream();
         }
 
-        int freqBits = Float.FloatToIntBits(featureValue);
+        int freqBits = FloatUtils.FloatToIntBits(featureValue);
         stream.SetValues((string)(fieldsData), freqBits >>> 15);
         return stream;
     }
@@ -113,13 +113,15 @@ public sealed class FeatureField : Lucene.Document.Field
 
     private sealed class FeatureTokenStream : TokenStream
     {
-        private readonly CharTermAttribute termAttribute = AddAttribute(typeof(CharTermAttribute));
-        private readonly TermFrequencyAttribute freqAttribute = AddAttribute(typeof(TermFrequencyAttribute));
+        private readonly CharTermAttribute termAttribute;
+        private readonly TermFrequencyAttribute freqAttribute;
         private bool used = true;
         private string value = null;
         private int freq = 0;
         internal FeatureTokenStream()
         {
+            termAttribute = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            freqAttribute = AddAttribute<TermFrequencyAttribute>(typeof(TermFrequencyAttribute));
         }
 
         /// <summary>
@@ -156,7 +158,7 @@ public sealed class FeatureField : Lucene.Document.Field
         }
     }
 
-    internal static readonly int MAX_FREQ = Float.FloatToIntBits(float.MaxValue) >>> 15;
+    internal static readonly int MAX_FREQ = FloatUtils.FloatToIntBits(float.MaxValue) >>> 15;
     internal static float DecodeFeatureValue(float freq)
     {
         if (freq > MAX_FREQ)
@@ -170,7 +172,7 @@ public sealed class FeatureField : Lucene.Document.Field
         // lossless
         int tf = (int)(freq);
         int featureBits = tf << 15;
-        return Float.IntBitsToFloat(featureBits);
+        return FloatUtils.IntBitsToFloat(featureBits);
     }
 
     internal abstract class FeatureFunction
@@ -276,7 +278,7 @@ public sealed class FeatureField : Lucene.Document.Field
 
         public override int GetHashCode()
         {
-            return Float.GetHashCode(scalingFactor);
+            return scalingFactor.GetHashCode();
         }
 
         public override string ToString()
@@ -339,8 +341,8 @@ public sealed class FeatureField : Lucene.Document.Field
     internal sealed class SaturationFunction : Lucene.Document.FeatureField.FeatureFunction
     {
         private readonly string field, feature;
-        private readonly float pivot;
-        internal SaturationFunction(string field, string feature, float pivot)
+        private readonly float? pivot;
+        internal SaturationFunction(string field, string feature, float? pivot)
         {
             this.field = field;
             this.feature = feature;
@@ -381,13 +383,13 @@ public sealed class FeatureField : Lucene.Document.Field
 
         internal override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float weight)
         {
-            if (pivot == null)
+            if (this.pivot == null)
             {
                 throw new InvalidOperationException("Rewrite first");
             }
 
             // unbox
-            float pivot = this.pivot;
+            float pivot = this.pivot.Value;
             return new AnonymousLuceneSearchSimilaritiesSimilaritySimScorer2(this, weight);
         }
 
@@ -465,8 +467,8 @@ public sealed class FeatureField : Lucene.Document.Field
 
         public override int GetHashCode()
         {
-            int h = Float.GetHashCode(pivot);
-            h = 31 * h + Float.GetHashCode(a);
+            int h = pivot.GetHashCode();
+            h = 31 * h + a.GetHashCode();
             return h;
         }
 
@@ -579,7 +581,7 @@ public sealed class FeatureField : Lucene.Document.Field
             throw new ArgumentException("weight must be in (0, " + MAX_WEIGHT + "], got: " + weight);
         }
 
-        if (scalingFactor < 1 || Float.IsFinite(scalingFactor) == false)
+        if (scalingFactor < 1 || float.IsFinite(scalingFactor) == false)
         {
             throw new ArgumentException("scalingFactor must be >= 1, got: " + scalingFactor);
         }
@@ -662,12 +664,12 @@ public sealed class FeatureField : Lucene.Document.Field
             throw new ArgumentException("weight must be in (0, " + MAX_WEIGHT + "], got: " + weight);
         }
 
-        if (pivot <= 0 || Float.IsFinite(pivot) == false)
+        if (pivot <= 0 || float.IsFinite(pivot) == false)
         {
             throw new ArgumentException("pivot must be > 0, got: " + pivot);
         }
 
-        if (exp <= 0 || Float.IsFinite(exp) == false)
+        if (exp <= 0 || float.IsFinite(exp) == false)
         {
             throw new ArgumentException("exp must be > 0, got: " + exp);
         }

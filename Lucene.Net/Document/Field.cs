@@ -371,7 +371,7 @@ public class Field : IndexableField
             throw new ArgumentException("cannot change value type from " + fieldsData.GetType().GetSimpleName() + " to Byte");
         }
 
-        fieldsData = Byte.ValueOf(value);
+        fieldsData = value;
     }
 
     /// <summary>
@@ -384,7 +384,7 @@ public class Field : IndexableField
             throw new ArgumentException("cannot change value type from " + fieldsData.GetType().GetSimpleName() + " to Short");
         }
 
-        fieldsData = Short.ValueOf(value);
+        fieldsData = value;
     }
 
     /// <summary>
@@ -397,7 +397,7 @@ public class Field : IndexableField
             throw new ArgumentException("cannot change value type from " + fieldsData.GetType().GetSimpleName() + " to Integer");
         }
 
-        fieldsData = Integer.ValueOf(value);
+        fieldsData = value;
     }
 
     /// <summary>
@@ -410,7 +410,7 @@ public class Field : IndexableField
             throw new ArgumentException("cannot change value type from " + fieldsData.GetType().GetSimpleName() + " to Long");
         }
 
-        fieldsData = Long.ValueOf(value);
+        fieldsData = value;
     }
 
     /// <summary>
@@ -423,7 +423,7 @@ public class Field : IndexableField
             throw new ArgumentException("cannot change value type from " + fieldsData.GetType().GetSimpleName() + " to Float");
         }
 
-        fieldsData = Float.ValueOf(value);
+        fieldsData = value;
     }
 
     /// <summary>
@@ -436,7 +436,7 @@ public class Field : IndexableField
             throw new ArgumentException("cannot change value type from " + fieldsData.GetType().GetSimpleName() + " to Double");
         }
 
-        fieldsData = Double.ValueOf(value);
+        fieldsData = value;
     }
 
     /// <summary>
@@ -510,7 +510,7 @@ public class Field : IndexableField
 
     public virtual InvertableType InvertableType()
     {
-        return InvertableType.TOKEN_STREAM;
+        return Org.Apache.Lucene.Document.InvertableType.TOKEN_STREAM;
     }
 
     public virtual TokenStream TokenStream(Analyzer analyzer, TokenStream reuse)
@@ -571,7 +571,7 @@ public class Field : IndexableField
 
     private sealed class BinaryTokenStream : TokenStream
     {
-        private readonly BytesTermAttribute bytesAtt = AddAttribute(typeof(BytesTermAttribute));
+        private readonly BytesTermAttribute bytesAtt;
         private bool used = true;
         private BytesRef value;
         /// <summary>
@@ -582,6 +582,7 @@ public class Field : IndexableField
         /// </summary>
         internal BinaryTokenStream()
         {
+            bytesAtt = AddAttribute<BytesTermAttribute>(typeof(BytesTermAttribute));
         }
 
         public void SetValue(BytesRef value)
@@ -615,8 +616,8 @@ public class Field : IndexableField
 
     private sealed class StringTokenStream : TokenStream
     {
-        private readonly CharTermAttribute termAttribute = AddAttribute(typeof(CharTermAttribute));
-        private readonly OffsetAttribute offsetAttribute = AddAttribute(typeof(OffsetAttribute));
+        private readonly CharTermAttribute termAttribute;
+        private readonly OffsetAttribute offsetAttribute;
         private bool used = true;
         private string value = null;
         /// <summary>
@@ -627,6 +628,8 @@ public class Field : IndexableField
         /// </summary>
         internal StringTokenStream()
         {
+            termAttribute = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            offsetAttribute = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
         }
 
         /// <summary>
@@ -646,7 +649,7 @@ public class Field : IndexableField
 
             ClearAttributes();
             termAttribute.Append(value);
-            offsetAttribute.SetOffset(0, value.Length());
+            offsetAttribute.SetOffset(0, value.Length);
             used = true;
             return true;
         }
@@ -654,7 +657,7 @@ public class Field : IndexableField
         public override void End()
         {
             base.End();
-            int finalOffset = value.Length();
+            int finalOffset = value.Length;
             offsetAttribute.SetOffset(finalOffset, finalOffset);
         }
 

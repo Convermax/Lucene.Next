@@ -32,13 +32,13 @@ public sealed class FloatPoint : Lucene.Document.Field
     /// </summary>
     public static float NextUp(float f)
     {
-        if (Float.FloatToIntBits(f) == 0x80000000)
+        if (FloatUtils.FloatToIntBits(f) == 0x80000000)
         {
             // -0f
             return +0F;
         }
 
-        return Math.NextUp(f);
+        return FloatUtils.NextUp(f);
     }
 
     /// <summary>
@@ -48,13 +48,13 @@ public sealed class FloatPoint : Lucene.Document.Field
     /// </summary>
     public static float NextDown(float f)
     {
-        if (Float.FloatToIntBits(f) == 0)
+        if (FloatUtils.FloatToIntBits(f) == 0)
         {
             // +0f
             return -0F;
         }
 
-        return Math.NextDown(f);
+        return FloatUtils.NextDown(f);
     }
 
     private static FieldType GetType(int numDims)
@@ -242,9 +242,13 @@ public sealed class FloatPoint : Lucene.Document.Field
 
     private sealed class AnonymousPointRangeQuery : PointRangeQuery
     {
+        public AnonymousPointRangeQuery(string field, byte[] lowerPoint, byte[] upperPoint, int numDims) : base(field, lowerPoint, upperPoint, numDims)
+        {
+        }
+
         protected override string ToString(int dimension, byte[] value)
         {
-            return Float.ToString(DecodeDimension(value, 0));
+            return Convert.ToString(DecodeDimension(value, 0));
         }
     }
 
@@ -257,28 +261,41 @@ public sealed class FloatPoint : Lucene.Document.Field
     public static Query NewSetQuery(string field, params float[] values)
     {
         // Don't unexpectedly change the user's incoming values array:
-        float[] sortedValues = values.Clone();
+        float[] sortedValues = (float[])values.Clone();
         DummyArrays.Sort(sortedValues);
         BytesRef encoded = new BytesRef(new byte[sizeof(float)]);
-        return new AnonymousPointInSetQuery(field, 1, sizeof(float), new AnonymousStream());
+        return new AnonymousPointInSetQuery(field, 1, sizeof(float), new AnonymousStream(sortedValues, encoded));
     }
 
     private sealed class AnonymousPointInSetQuery : PointInSetQuery
     {
+        public AnonymousPointInSetQuery(string field, int numDims, int bytesPerDim, Stream packedPoints) : base(field, numDims, bytesPerDim, packedPoints)
+        {
+        }
+
         protected override string ToString(byte[] value)
         {
             if (!(value.Length == sizeof(float)))
                 Debug.Fail("value.length==sizeof(float)");
-            return Float.ToString(DecodeDimension(value, 0));
+            return Convert.ToString(DecodeDimension(value, 0));
         }
     }
 
     private sealed class AnonymousStream : PointInSetQuery.Stream
     {
         internal int upto;
+        private float[] sortedValues;
+        private BytesRef encoded;
+
+        public AnonymousStream(float[] sortedValues, BytesRef encoded)
+        {
+            this.sortedValues = sortedValues;
+            this.encoded = encoded;
+        }
+
         public override BytesRef Next()
         {
-            if (upto == sortedValues.length)
+            if (upto == sortedValues.Length)
             {
                 return null;
             }
@@ -299,7 +316,7 @@ public sealed class FloatPoint : Lucene.Document.Field
     /// <param name = "values">all values to match</param>
     public static Query NewSetQuery(string field, Collection<float> values)
     {
-        float[] boxed = values.ToArray<Float[]>();
+        float[] boxed = values.ToArray();
         float[] unboxed = new float[boxed.Length];
         for (int i = 0; i < boxed.Length; i++)
         {

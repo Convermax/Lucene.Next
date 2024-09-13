@@ -17,6 +17,11 @@ public static class TypeUtils
         return type.Name;
     }
 
+    public static T Cast<T>(this Type type, object obj)
+    {
+        throw new NotImplementedException();
+    }
+
     public static ClassLoader GetClassLoader(this Type type)
     {
         throw new NotImplementedException();

@@ -50,7 +50,7 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
 
     public override KnnVectorsWriter FieldsWriter(SegmentWriteState state)
     {
-        return new FieldsWriterClass(state);
+        return new FieldsWriterClass(this, state);
     }
 
     public override KnnVectorsReader FieldsReader(SegmentReadState state)
@@ -73,13 +73,15 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
     public abstract KnnVectorsFormat GetKnnVectorsFormatForField(string field);
     private class FieldsWriterClass : KnnVectorsWriter
     {
+        private readonly PerFieldKnnVectorsFormat pclass;
         private readonly Dictionary<KnnVectorsFormat, WriterAndSuffix> formats;
-        private readonly Dictionary<string, int> suffixes = new Dictionary();
+        private readonly Dictionary<string, int> suffixes = new Dictionary<string, int>();
         private readonly SegmentWriteState segmentWriteState;
-        internal FieldsWriterClass(SegmentWriteState segmentWriteState)
+        internal FieldsWriterClass(PerFieldKnnVectorsFormat pclass, SegmentWriteState segmentWriteState)
         {
+            this.pclass = pclass;
             this.segmentWriteState = segmentWriteState;
-            formats = new Dictionary();
+            formats = new Dictionary<KnnVectorsFormat, WriterAndSuffix>();
         }
 
         public override KnnFieldVectorsWriter<object> AddField(FieldInfo fieldInfo)
@@ -352,7 +354,7 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
 
     internal static string GetFullSegmentSuffix(string outerSegmentSuffix, string segmentSuffix)
     {
-        if (outerSegmentSuffix.Length() == 0)
+        if (outerSegmentSuffix.Length == 0)
         {
             return segmentSuffix;
         }

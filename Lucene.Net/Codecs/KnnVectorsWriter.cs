@@ -313,7 +313,7 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
 
         private static IList<S> MergeVectorValues<V, S>(KnnVectorsReader[] knnVectorsReaders, MergeState.DocMap[] docMaps, FieldInfo mergingField, FieldInfos[] sourceFieldInfos, IOFunction<KnnVectorsReader, V> valuesSupplier, Func<MergeState.DocMap, V, S> newSub)
         {
-            IList<S> subs = new List();
+            IList<S> subs = new List<S>();
             for (int i = 0; i < knnVectorsReaders.Length; i++)
             {
                 FieldInfos sourceFieldInfo = sourceFieldInfos[i];
@@ -370,11 +370,11 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
             internal MergedFloat32VectorValues(IList<FloatVectorValuesSub> subs, MergeState mergeState)
             {
                 this.subs = subs;
-                docIdMerger = DocIDMerger.Of(subs, mergeState.needsIndexSort);
+                docIdMerger = DocIDMerger<FloatVectorValuesSub>.Of(subs, mergeState.needsIndexSort);
                 int totalSize = 0;
                 foreach (FloatVectorValuesSub sub in subs)
                 {
-                    totalSize += sub.values.Count();
+                    totalSize += sub.values.Size();
                 }
 
                 size = totalSize;
@@ -485,11 +485,11 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
             internal MergedByteVectorValues(IList<ByteVectorValuesSub> subs, MergeState mergeState)
             {
                 this.subs = subs;
-                docIdMerger = DocIDMerger.Of(subs, mergeState.needsIndexSort);
+                docIdMerger = DocIDMerger<ByteVectorValuesSub>.Of(subs, mergeState.needsIndexSort);
                 int totalSize = 0;
                 foreach (ByteVectorValuesSub sub in subs)
                 {
-                    totalSize += sub.values.Count();
+                    totalSize += sub.values.Size();
                 }
 
                 size = totalSize;

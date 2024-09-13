@@ -55,7 +55,7 @@ internal abstract class SpatialQuery : Query
 
         this.field = field;
         this.queryRelation = queryRelation;
-        this.geometries = geometries.Clone();
+        this.geometries =(Geometry[]) geometries.Clone();
         this.queryComponent2D = CreateComponent2D(geometries);
     }
 
@@ -85,7 +85,7 @@ internal abstract class SpatialQuery : Query
         /// <summary>
         /// Gets a contains function. Called when constructing a {@link Scorer}
         /// </summary>
-        protected abstract Func<byte[], Component2D.WithinRelation> Contains();
+        internal abstract Func<byte[], Component2D.WithinRelation> Contains();
         private Predicate<byte[]> ContainsPredicate()
         {
             Func<byte[], Component2D.WithinRelation> contains = Contains();
@@ -106,13 +106,13 @@ internal abstract class SpatialQuery : Query
         {
             switch (queryRelation)
             {
-                case INTERSECTS:
+                case ShapeField.QueryRelation.INTERSECTS:
                     return Intersects();
-                case WITHIN:
+                case ShapeField.QueryRelation.WITHIN:
                     return Within();
-                case DISJOINT:
+                case ShapeField.QueryRelation.DISJOINT:
                     return Intersects().Negate();
-                case CONTAINS:
+                case ShapeField.QueryRelation.CONTAINS:
                     return ContainsPredicate();
                 default:
                     throw new ArgumentException("Unsupported query type :[" + queryRelation + "]");
@@ -163,7 +163,7 @@ internal abstract class SpatialQuery : Query
         }
         else
         {
-            if (queryRelation != QueryRelation.INTERSECTS && queryRelation != QueryRelation.CONTAINS && values.GetDocCount() != values.Count() && HasAnyHits(spatialVisitor, queryRelation, values) == false)
+            if (queryRelation != QueryRelation.INTERSECTS && queryRelation != QueryRelation.CONTAINS && values.GetDocCount() != values.Size() && HasAnyHits(spatialVisitor, queryRelation, values) == false)
             {
                 // First we check if we have any hits so we are fast in the adversarial case where
                 // the shape does not match any documents and we are in the dense case
@@ -333,13 +333,13 @@ internal abstract class SpatialQuery : Query
         {
             switch (queryRelation)
             {
-                case INTERSECTS:
+                case QueryRelation.INTERSECTS:
                     return GetSparseScorer(reader, boost, scoreMode);
-                case CONTAINS:
+                case QueryRelation.CONTAINS:
                     return GetContainsDenseScorer(reader, boost, scoreMode);
-                case WITHIN:
-                case DISJOINT:
-                    return values.GetDocCount() == values.Count() ? GetSparseScorer(reader, boost, scoreMode) : GetDenseScorer(reader, boost, scoreMode);
+                case QueryRelation.WITHIN:
+                case QueryRelation.DISJOINT:
+                    return values.GetDocCount() == values.Size() ? GetSparseScorer(reader, boost, scoreMode) : GetDenseScorer(reader, boost, scoreMode);
                 default:
                     throw new ArgumentException("Unsupported query type :[" + queryRelation + "]");
                     break;
@@ -351,13 +351,13 @@ internal abstract class SpatialQuery : Query
         /// </summary>
         private Scorer GetSparseScorer(LeafReader reader, float boost, ScoreMode scoreMode)
         {
-            if (queryRelation == QueryRelation.DISJOINT && values.GetDocCount() == reader.MaxDoc() && values.GetDocCount() == values.Count() && Cost() > reader.MaxDoc() / 2)
+            if (queryRelation == QueryRelation.DISJOINT && values.GetDocCount() == reader.MaxDoc() && values.GetDocCount() == values.Size() && Cost() > reader.MaxDoc() / 2)
             {
                 // If all docs have exactly one value and the cost is greater
                 // than half the leaf size then maybe we can make things faster
                 // by computing the set of documents that do NOT match the query
                 FixedBitSet result = new FixedBitSet(reader.MaxDoc());
-                result[0] = reader.MaxDoc();
+                result.Set(0, reader.MaxDoc());
                 long[] cost = new long[]
                 {
                     reader.MaxDoc()
@@ -366,7 +366,7 @@ internal abstract class SpatialQuery : Query
                 DocIdSetIterator iterator = new BitSetIterator(result, cost[0]);
                 return new ConstantScoreScorer(boost, scoreMode, iterator);
             }
-            else if (values.GetDocCount() < (values.Count() >>> 2))
+            else if (values.GetDocCount() < (values.Size() >>> 2))
             {
                 // we use a dense structure so we can skip already visited documents
                 FixedBitSet result = new FixedBitSet(reader.MaxDoc());
@@ -400,11 +400,11 @@ internal abstract class SpatialQuery : Query
             {
                 cost = new long[]
                 {
-                    values.Count()
+                    values.Size()
                 };
                 // In this case we can spare one visit to the tree, all documents
                 // are potential matches
-                result[0] = reader.MaxDoc();
+                result.Set(0, reader.MaxDoc());
                 // Remove false positives
                 values.Intersect(GetInverseDenseVisitor(spatialVisitor, queryRelation, result, cost));
             }
@@ -933,7 +933,7 @@ internal abstract class SpatialQuery : Query
         {
             Func<byte[], byte[], Lucene.Index.PointValues.Relation> innerFunction = spatialVisitor.GetInnerFunction(queryRelation);
             Predicate<byte[]> leafPredicate = spatialVisitor.GetLeafPredicate(queryRelation);
-            values.Intersect(new AnonymousLuceneIndexPointValuesIntersectVisitor7());
+            values.Intersect(new AnonymousLuceneIndexPointValuesIntersectVisitor7(leafPredicate, innerFunction));
         }
         catch (CollectionTerminatedException _)
         {
@@ -945,6 +945,15 @@ internal abstract class SpatialQuery : Query
 
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor7 : Lucene.Index.PointValues.IntersectVisitor
     {
+        private Predicate<byte[]> leafPredicate;
+        private Func<byte[], byte[], Relation> innerFunction;
+
+        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor7(Predicate<byte[]> leafPredicate, Func<byte[], byte[], Relation> innerFunction)
+        {
+            this.leafPredicate = leafPredicate;
+            this.innerFunction = innerFunction;
+        }
+
         public void Visit(int docID)
         {
             throw new CollectionTerminatedException();

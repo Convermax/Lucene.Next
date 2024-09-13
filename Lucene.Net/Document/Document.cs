@@ -26,7 +26,7 @@ using Xunit.Abstractions;
 namespace Lucene.Document;
 public sealed class Document : IEnumerable<IndexableField>
 {
-    private readonly IList<IndexableField> fields = new List();
+    private readonly IList<IndexableField> fields = new List<IndexableField>();
     /// <summary>
     /// Constructs a new document with no fields.
     /// </summary>
@@ -100,7 +100,7 @@ public sealed class Document : IEnumerable<IndexableField>
     /// <returns>a <code>BytesRef[]</code> of binary field values</returns>
     public BytesRef[] GetBinaryValues(string name)
     {
-        IList<BytesRef> result = new List();
+        IList<BytesRef> result = new List<BytesRef>();
         foreach (IndexableField field in fields)
         {
             if (field.Name().Equals(name))
@@ -113,7 +113,7 @@ public sealed class Document : IEnumerable<IndexableField>
             }
         }
 
-        return result.ToArray<BytesRef[]>();
+        return result.ToArray();
     }
 
     /// <summary>
@@ -165,7 +165,7 @@ public sealed class Document : IEnumerable<IndexableField>
     /// <returns>a <code>Field[]</code> array</returns>
     public IndexableField[] GetFields(string name)
     {
-        IList<IndexableField> result = new List();
+        IList<IndexableField> result = new List<IndexableField>();
         foreach (IndexableField field in fields)
         {
             if (field.Name().Equals(name))
@@ -174,7 +174,7 @@ public sealed class Document : IEnumerable<IndexableField>
             }
         }
 
-        return result.ToArray<IndexableField[]>();
+        return result.ToArray();
     }
 
     /// <summary>
@@ -200,7 +200,7 @@ public sealed class Document : IEnumerable<IndexableField>
     /// <returns>a <code>String[]</code> of field values</returns>
     public string[] GetValues(string name)
     {
-        IList<string> result = new List();
+        IList<string> result = new List<string>();
         foreach (IndexableField field in fields)
         {
             if (field.Name().Equals(name) && field.StringValue() != null)
@@ -214,7 +214,7 @@ public sealed class Document : IEnumerable<IndexableField>
             return NO_STRINGS;
         }
 
-        return result.ToArray<String[]>();
+        return result.ToArray();
     }
 
     /// <summary>

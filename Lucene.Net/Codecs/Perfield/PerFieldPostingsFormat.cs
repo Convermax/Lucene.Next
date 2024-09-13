@@ -61,10 +61,10 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
             {
                 this.suffix = suffix;
                 this.state = state;
-                fields = new HashSet();
+                fields = new HashSet<string>();
             }
 
-            internal virtual Lucene.Search.BooleanQuery.Builder AddField(string field)
+            internal virtual Builder AddField(string field)
             {
                 fields.Add(field);
                 return this;
@@ -72,7 +72,7 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
 
             internal virtual FieldsGroup Build()
             {
-                IList<string> fieldList = new List(fields);
+                IList<string> fieldList = new List<string>(fields);
                 fieldList.Sort(null);
                 return new FieldsGroup(fieldList, suffix, state);
             }
@@ -86,7 +86,7 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
 
     internal static string GetFullSegmentSuffix(string fieldName, string outerSegmentSuffix, string segmentSuffix)
     {
-        if (outerSegmentSuffix.Length() == 0)
+        if (outerSegmentSuffix.Length == 0)
         {
             return segmentSuffix;
         }
@@ -174,9 +174,9 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
         private Dictionary<PostingsFormat, FieldsGroup> BuildFieldsGroupMapping(IEnumerable<string> indexedFieldNames)
         {
             // Maps a PostingsFormat instance to the suffix it should use
-            Dictionary<PostingsFormat, FieldsGroup.Builder> formatToGroupBuilders = new Dictionary();
+            Dictionary<PostingsFormat, FieldsGroup.Builder> formatToGroupBuilders = new Dictionary<PostingsFormat, FieldsGroup.Builder>();
             // Holds last suffix of each PostingFormat name
-            Dictionary<string, int> suffixes = new Dictionary();
+            Dictionary<string, int> suffixes = new Dictionary<string, int>();
             // Assign field -> PostingsFormat
             foreach (string field in indexedFieldNames)
             {
@@ -222,7 +222,7 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
                 fieldInfo.PutAttributes(Map.Of(PER_FIELD_FORMAT_KEY, formatName, PER_FIELD_SUFFIX_KEY, Convert.ToString(groupBuilder.suffix)));
             }
 
-            Dictionary<PostingsFormat, FieldsGroup> formatToGroups = HashMap.NewHashMap(formatToGroupBuilders.Count);
+            Dictionary<PostingsFormat, FieldsGroup> formatToGroups = CollectionUtil.NewHashMap(formatToGroupBuilders.Count);
             formatToGroupBuilders.ForEach(((postingsFormat, builder) => formatToGroups.Put(postingsFormat, builder.Build())));
             return formatToGroups;
         }
@@ -237,13 +237,13 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
 
     private class FieldsReader : FieldsProducer
     {
-        private readonly Dictionary<string, FieldsProducer> fields = new TreeMap();
-        private readonly Dictionary<string, FieldsProducer> formats = new Dictionary();
+        private readonly Dictionary<string, FieldsProducer> fields = new TreeMap<string, FieldsProducer>();
+        private readonly Dictionary<string, FieldsProducer> formats = new Dictionary<string, FieldsProducer>();
         private readonly string segment;
         // clone for merge
         internal FieldsReader(FieldsReader other)
         {
-            Dictionary<FieldsProducer, FieldsProducer> oldToNew = new IdentityHashMap();
+            Dictionary<FieldsProducer, FieldsProducer> oldToNew = new IdentityHashMap<FieldsProducer, FieldsProducer>();
             // First clone all formats
             foreach (KeyValuePair<string, FieldsProducer> ent in other.formats.EntrySet())
             {

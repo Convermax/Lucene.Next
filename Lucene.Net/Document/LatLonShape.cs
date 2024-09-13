@@ -73,7 +73,7 @@ public class LatLonShape
     public static LatLonShapeDocValuesField CreateDocValueField(string fieldName, Polygon polygon, bool checkSelfIntersections)
     {
         IList<Tessellator.Triangle> tessellation = Tessellator.Tessellate(polygon, checkSelfIntersections);
-        List<ShapeField.DecodedTriangle> triangles = new List(tessellation.Count);
+        List<ShapeField.DecodedTriangle> triangles = new List<ShapeField.DecodedTriangle>(tessellation.Count);
         foreach (Tessellator.Triangle t in tessellation)
         {
             ShapeField.DecodedTriangle dt = new ShapeField.DecodedTriangle();
@@ -107,7 +107,7 @@ public class LatLonShape
     public static LatLonShapeDocValuesField CreateDocValueField(string fieldName, Line line)
     {
         int numPoints = line.NumPoints();
-        IList<ShapeField.DecodedTriangle> triangles = new List(numPoints - 1);
+        IList<ShapeField.DecodedTriangle> triangles = new List<ShapeField.DecodedTriangle>(numPoints - 1);
         // create "flat" triangles
         for (int i = 0, j = 1; j < numPoints; ++i, ++j)
         {
@@ -136,7 +136,7 @@ public class LatLonShape
     /// </summary>
     public static LatLonShapeDocValuesField CreateDocValueField(string fieldName, double lat, double lon)
     {
-        IList<ShapeField.DecodedTriangle> triangles = new List(1);
+        IList<ShapeField.DecodedTriangle> triangles = new List<ShapeField.DecodedTriangle>(1);
         ShapeField.DecodedTriangle t = new ShapeField.DecodedTriangle();
         t.type = ShapeField.DecodedTriangle.TYPE.POINT;
         t.SetValues(EncodeLongitude(lon), EncodeLatitude(lat), true, EncodeLongitude(lon), EncodeLatitude(lat), true, EncodeLongitude(lon), EncodeLatitude(lat), true);
@@ -165,7 +165,7 @@ public class LatLonShape
     /// </summary>
     public static LatLonShapeDocValuesField CreateDocValueField(string fieldName, Lucene.Document.Field[] indexableFields)
     {
-        List<ShapeField.DecodedTriangle> tess = new List(indexableFields.Length);
+        List<ShapeField.DecodedTriangle> tess = new List<ShapeField.DecodedTriangle>(indexableFields.Length);
         byte[] scratch = new byte[7 * sizeof(int)];
         foreach (Lucene.Document.Field f in indexableFields)
         {
@@ -236,7 +236,7 @@ public class LatLonShape
     /// create a query to find all indexed shapes that comply the {@link QueryRelation} with the
     /// provided points
     /// </summary>
-    public static Query NewPointQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, params double[] points)
+    public static Query NewPointQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, params double[][] points)
     {
         Point[] pointArray = new Point[points.Length];
         for (int i = 0; i < points.Length; i++)

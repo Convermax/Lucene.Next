@@ -29,6 +29,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 using System.IO;
+using static Org.Apache.Lucene.Util.Hnsw.RandomAccessVectorValues;
 
 namespace Lucene.Codecs.Lucene90;
 internal sealed class Lucene90DocValuesProducer : DocValuesProducer
@@ -884,7 +885,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
     private sealed class AnonymousDenseNumericDocValues1 : DenseNumericDocValues
     {
-        internal readonly VaryingBPVReader vBPVReader = new VaryingBPVReader(entry, slice);
+        internal readonly VaryingBPVReader vBPVReader;
         public override long LongValue()
         {
             return vBPVReader.GetLongValue(doc);
@@ -902,6 +903,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         private readonly RandomAccessInput slice;
         public AnonymousDenseNumericDocValues1(int maxDoc, NumericEntry entry, RandomAccessInput slice) : base(maxDoc)
         {
+            vBPVReader = new VaryingBPVReader(entry, slice);
             this.maxDoc = maxDoc;
             this.entry = entry;
             this.slice = slice;
@@ -1067,7 +1069,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
     private sealed class AnonymousSparseNumericDocValues1 : SparseNumericDocValues
     {
-        internal readonly VaryingBPVReader vBPVReader = new VaryingBPVReader(entry, slice);
+        internal readonly VaryingBPVReader vBPVReader;
         public override long LongValue()
         {
             int index = disi.Index();
@@ -1082,6 +1084,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             this.disi = disi;
             this.entry = entry;
             this.slice = slice;
+            vBPVReader = new VaryingBPVReader(entry, slice);
         }
     }
 
@@ -1202,7 +1205,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
     private sealed class AnonymousLuceneUtilLongValues1 : Lucene.Util.LongValues
     {
-        internal readonly VaryingBPVReader vBPVReader = new VaryingBPVReader(entry, slice);
+        internal readonly VaryingBPVReader vBPVReader;
         public override long Get(long index)
         {
             try
@@ -1219,6 +1222,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         private readonly RandomAccessInput slice;
         public AnonymousLuceneUtilLongValues1(NumericEntry entry, RandomAccessInput slice)
         {
+            vBPVReader = new VaryingBPVReader(entry, slice);
             this.entry = entry;
             this.slice = slice;
         }
@@ -1468,7 +1472,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
     private sealed class AnonymousDenseBinaryDocValues1 : DenseBinaryDocValues
     {
-        internal readonly BytesRef bytes = new BytesRef(new byte[entry.maxLength], 0, entry.maxLength);
+        internal readonly BytesRef bytes;
         public override BytesRef BinaryValue()
         {
             long startOffset = addresses[doc];
@@ -1483,6 +1487,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         private readonly RandomAccessInput bytesSlice;
         public AnonymousDenseBinaryDocValues1(int maxDoc, BinaryEntry entry, Lucene.Util.LongValues addresses, RandomAccessInput bytesSlice) : base(maxDoc)
         {
+            bytes = new BytesRef(new byte[entry.maxLength], 0, entry.maxLength);
             this.maxDoc = maxDoc;
             this.entry = entry;
             this.addresses = addresses;
@@ -1492,7 +1497,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
     private sealed class AnonymousSparseBinaryDocValues : SparseBinaryDocValues
     {
-        internal readonly BytesRef bytes = new BytesRef(new byte[length], 0, length);
+        internal readonly BytesRef bytes;
         public override BytesRef BinaryValue()
         {
             bytesSlice.ReadBytes((long)(disi.Index()) * length, bytes.bytes, 0, length);
@@ -1509,12 +1514,13 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             this.disi = disi;
             this.length = length;
             this.bytesSlice = bytesSlice;
+            bytes = new BytesRef(new byte[length], 0, length);
         }
     }
 
     private sealed class AnonymousSparseBinaryDocValues1 : SparseBinaryDocValues
     {
-        internal readonly BytesRef bytes = new BytesRef(new byte[entry.maxLength], 0, entry.maxLength);
+        internal readonly BytesRef bytes;
         public override BytesRef BinaryValue()
         {
             int index = disi.Index();
@@ -1534,6 +1540,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             this.entry = entry;
             this.addresses = addresses;
             this.bytesSlice = bytesSlice;
+            bytes = new BytesRef(new byte[entry.maxLength], 0, entry.maxLength);
         }
     }
 
@@ -1566,7 +1573,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             if (ordsEntry.docsWithFieldOffset == -1)
             {
                 // dense
-                return new AnonymousBaseSortedDocValues(entry, values);
+                return new AnonymousBaseSortedDocValues(this, entry, values);
             }
             else if (ordsEntry.docsWithFieldOffset >= 0)
             {
@@ -1582,7 +1589,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
     private sealed class AnonymousBaseSortedDocValues : BaseSortedDocValues
     {
-        private readonly int maxDoc = this.maxDoc;
+        private readonly int maxDoc;
         private int doc = -1;
         public override int OrdValue()
         {
@@ -1638,9 +1645,10 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         }
 
         private readonly Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedEntry entry;
-        private readonly Lucene.Util.LongValues values;
-        public AnonymousBaseSortedDocValues(Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedEntry entry, Lucene.Util.LongValues values) : base(entry)
+        private readonly Util.LongValues values;
+        public AnonymousBaseSortedDocValues(Lucene90DocValuesProducer pclass, Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedEntry entry, Util.LongValues values) : base(entry)
         {
+            maxDoc = pclass.maxDoc;
             this.entry = entry;
             this.values = values;
         }
@@ -1778,10 +1786,10 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             Lucene.Index.TermsEnum.SeekStatus status = termsEnum.SeekCeil(key);
             switch (status)
             {
-                case FOUND:
+                case SeekStatus.FOUND:
                     return checked((int)termsEnum.Ord());
-                case NOT_FOUND:
-                case END:
+                case SeekStatus.NOT_FOUND:
+                case SeekStatus.END:
                 default:
                     return checked((int)(-1L - termsEnum.Ord()));
                     break;
@@ -1824,10 +1832,10 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             Lucene.Index.TermsEnum.SeekStatus status = termsEnum.SeekCeil(key);
             switch (status)
             {
-                case FOUND:
+                case SeekStatus.FOUND:
                     return termsEnum.Ord();
-                case NOT_FOUND:
-                case END:
+                case SeekStatus.NOT_FOUND:
+                case SeekStatus.END:
                 default:
                     return -1L - termsEnum.Ord();
                     break;
@@ -1887,7 +1895,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             else
             {
                 Lucene.Store.DataInput input = blockInput;
-                int token = (uint)(input.ReadByte());
+                int token = (int)(uint)(input.ReadByte());
                 int prefixLength = token & 0x0F;
                 int suffixLength = 1 + (token >>> 4);
                 if (prefixLength == 15)
@@ -2452,7 +2460,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             if (ordsEntry.docsWithFieldOffset == -1)
             {
                 // dense
-                return new AnonymousBaseSortedSetDocValues(entry, data, values, addresses);
+                return new AnonymousBaseSortedSetDocValues(this, entry, data, values, addresses);
             }
             else if (ordsEntry.docsWithFieldOffset >= 0)
             {
@@ -2468,7 +2476,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
     private sealed class AnonymousBaseSortedSetDocValues : BaseSortedSetDocValues
     {
-        private readonly int maxDoc = this.maxDoc;
+        private readonly int maxDoc;
         private int doc = -1;
         private long curr;
         private int count;
@@ -2538,10 +2546,11 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
         private readonly Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedSetEntry entry;
         private readonly Lucene.Store.IndexInput data;
-        private readonly Lucene.Util.LongValues values;
-        private readonly Lucene.Util.LongValues addresses;
-        public AnonymousBaseSortedSetDocValues(Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedSetEntry entry, Lucene.Store.IndexInput data, Lucene.Util.LongValues values, Lucene.Util.LongValues addresses) : base(entry, data)
+        private readonly Util.LongValues values;
+        private readonly Util.LongValues addresses;
+        public AnonymousBaseSortedSetDocValues(Lucene90DocValuesProducer pclass, Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedSetEntry entry, Lucene.Store.IndexInput data, Util.LongValues values, Util.LongValues addresses) : base(entry, data)
         {
+            maxDoc = pclass.maxDoc;
             this.entry = entry;
             this.data = data;
             this.values = values;

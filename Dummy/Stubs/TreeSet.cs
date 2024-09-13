@@ -1,4 +1,42 @@
+
 namespace System;
-public class TreeSet<T1>
+public class TreeSet<T1>:HashSet<T1>
 {
+    private IComparer<T1> comparator;
+    private TreeSet<T1> otherFreqNormPairs;
+
+    public TreeSet(IComparer<T1> comparator)
+    {
+        this.comparator = comparator;
+    }
+
+    public TreeSet(TreeSet<T1> otherFreqNormPairs)
+    {
+        this.otherFreqNormPairs = otherFreqNormPairs;
+    }
+
+    public void Add(T1 newEntry)
+    {
+        throw new NotImplementedException();
+    }
+
+    public void AddAll(TreeSet<T1> otherFreqNormPairs)
+    {
+        throw new NotImplementedException();
+    }
+
+    public T1 Ceiling(T1 newEntry)
+    {
+        throw new NotImplementedException();
+    }
+
+    public SortedSet<T1> HeadSet(T1 newEntry, bool v)
+    {
+        throw new NotImplementedException();
+    }
+
+    public bool IsEmpty()
+    {
+        throw new NotImplementedException();
+    }
 }

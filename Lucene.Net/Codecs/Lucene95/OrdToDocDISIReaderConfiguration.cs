@@ -69,7 +69,7 @@ public class OrdToDocDISIReaderConfiguration
             // jumpTableEntryCount
             outputMeta.WriteShort((short)(-1));
             // denseRankPower
-            outputMeta.WriteByte((byte)(-1));
+            outputMeta.WriteByte(unchecked((byte)(-1)));
         }
         else if (count == maxDoc)
         {
@@ -80,7 +80,7 @@ public class OrdToDocDISIReaderConfiguration
             // jumpTableEntryCount
             outputMeta.WriteShort((short)(-1));
             // denseRankPower
-            outputMeta.WriteByte((byte)(-1));
+            outputMeta.WriteByte(unchecked((byte)(-1)));
         }
         else
         {

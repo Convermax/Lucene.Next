@@ -126,12 +126,12 @@ public class IntRange : Lucene.Document.Field
     {
         for (int d = 0, i = 0, j = min.Length * BYTES; d < min.Length; ++d, i += BYTES, j += BYTES)
         {
-            if (Double.IsNaN(min[d]))
+            if (double.IsNaN(min[d]))
             {
                 throw new ArgumentException("invalid min value (" + double.NaN + ")" + " in IntRange");
             }
 
-            if (Double.IsNaN(max[d]))
+            if (double.IsNaN(max[d]))
             {
                 throw new ArgumentException("invalid max value (" + double.NaN + ")" + " in IntRange");
             }
@@ -263,6 +263,10 @@ public class IntRange : Lucene.Document.Field
 
     private sealed class AnonymousRangeFieldQuery : RangeFieldQuery
     {
+        public AnonymousRangeFieldQuery(string field, byte[] ranges, int numDims, QueryType queryType) : base(field, ranges, numDims, queryType)
+        {
+        }
+
         protected override string ToString(byte[] ranges, int dimension)
         {
             return IntRange.ToString(ranges, dimension);

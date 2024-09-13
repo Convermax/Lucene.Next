@@ -88,9 +88,9 @@ public abstract class StoredFieldsWriter : IDisposable, Accountable
     public abstract void Finish(int numDocs);
     private class StoredFieldsMergeSub : DocIDMerger<StoredFieldsMergeSub>.Sub
     {
-        private readonly StoredFieldsReader reader;
+        internal readonly StoredFieldsReader reader;
         private readonly int maxDoc;
-        private readonly MergeVisitor visitor;
+        internal readonly MergeVisitor visitor;
         internal int docID = -1;
         public StoredFieldsMergeSub(MergeVisitor visitor, MergeState.DocMap docMap, StoredFieldsReader reader, int maxDoc) : base(docMap)
         {
@@ -122,7 +122,7 @@ public abstract class StoredFieldsWriter : IDisposable, Accountable
     /// </summary>
     public virtual int Merge(MergeState mergeState)
     {
-        IList<StoredFieldsMergeSub> subs = new List();
+        IList<StoredFieldsMergeSub> subs = new List<StoredFieldsMergeSub>();
         for (int i = 0; i < mergeState.storedFieldsReaders.Length; i++)
         {
             StoredFieldsReader storedFieldsReader = mergeState.storedFieldsReaders[i];
@@ -130,7 +130,7 @@ public abstract class StoredFieldsWriter : IDisposable, Accountable
             subs.Add(new StoredFieldsMergeSub(new MergeVisitor(mergeState, i), mergeState.docMaps[i], storedFieldsReader, mergeState.maxDocs[i]));
         }
 
-        DocIDMerger<StoredFieldsMergeSub> docIDMerger = DocIDMerger.Of(subs, mergeState.needsIndexSort);
+        DocIDMerger<StoredFieldsMergeSub> docIDMerger = DocIDMerger<StoredFieldsMergeSub>.Of(subs, mergeState.needsIndexSort);
         int docCount = 0;
         while (true)
         {

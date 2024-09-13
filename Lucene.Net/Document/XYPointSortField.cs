@@ -55,9 +55,9 @@ internal sealed class XYPointSortField : SortField
         int prime = 31;
         int result = base.GetHashCode();
         long temp;
-        temp = Float.FloatToIntBits(x);
+        temp = FloatUtils.FloatToIntBits(x);
         result = prime * result + (int)((temp ^ (temp >>> 32)));
-        temp = Float.FloatToIntBits(y);
+        temp = FloatUtils.FloatToIntBits(y);
         result = prime * result + (int)((temp ^ (temp >>> 32)));
         return result;
     }

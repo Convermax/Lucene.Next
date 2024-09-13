@@ -242,6 +242,10 @@ public sealed class DoublePoint : Lucene.Document.Field
 
     private sealed class AnonymousPointRangeQuery : PointRangeQuery
     {
+        public AnonymousPointRangeQuery(string field, byte[] lowerPoint, byte[] upperPoint, int numDims) : base(field, lowerPoint, upperPoint, numDims)
+        {
+        }
+
         protected override string ToString(int dimension, byte[] value)
         {
             return Convert.ToString(DecodeDimension(value, 0));
@@ -257,14 +261,18 @@ public sealed class DoublePoint : Lucene.Document.Field
     public static Query NewSetQuery(string field, params double[] values)
     {
         // Don't unexpectedly change the user's incoming values array:
-        double[] sortedValues = values.Clone();
+        double[] sortedValues = (double[])values.Clone();
         DummyArrays.Sort(sortedValues);
         BytesRef encoded = new BytesRef(new byte[sizeof(double)]);
-        return new AnonymousPointInSetQuery(field, 1, sizeof(double), new AnonymousStream());
+        return new AnonymousPointInSetQuery(field, 1, sizeof(double), new AnonymousStream(sortedValues, encoded));
     }
 
     private sealed class AnonymousPointInSetQuery : PointInSetQuery
     {
+        public AnonymousPointInSetQuery(string field, int numDims, int bytesPerDim, Stream packedPoints) : base(field, numDims, bytesPerDim, packedPoints)
+        {
+        }
+
         protected override string ToString(byte[] value)
         {
             if (!(value.Length == sizeof(double)))
@@ -276,9 +284,18 @@ public sealed class DoublePoint : Lucene.Document.Field
     private sealed class AnonymousStream : PointInSetQuery.Stream
     {
         internal int upto;
+        private double[] sortedValues;
+        private BytesRef encoded;
+
+        public AnonymousStream(double[] sortedValues, BytesRef encoded)
+        {
+            this.sortedValues = sortedValues;
+            this.encoded = encoded;
+        }
+
         public override BytesRef Next()
         {
-            if (upto == sortedValues.length)
+            if (upto == sortedValues.Length)
             {
                 return null;
             }
@@ -299,7 +316,7 @@ public sealed class DoublePoint : Lucene.Document.Field
     /// <param name = "values">all values to match</param>
     public static Query NewSetQuery(string field, Collection<double> values)
     {
-        double[] boxed = values.ToArray<Double[]>();
+        double[] boxed = values.ToArray();
         double[] unboxed = new double[boxed.Length];
         for (int i = 0; i < boxed.Length; i++)
         {

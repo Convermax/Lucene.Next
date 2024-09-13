@@ -31,7 +31,7 @@ public class FieldType : IndexableFieldType
     private bool storeTermVectorPositions;
     private bool storeTermVectorPayloads;
     private bool omitNorms;
-    private IndexOptions indexOptions = IndexOptions.NONE;
+    private IndexOptions indexOptions = Index.IndexOptions.NONE;
     private bool frozen;
     private DocValuesType docValuesType = DocValuesType.NONE;
     private DocValuesSkipIndexType docValuesSkipIndex = DocValuesSkipIndexType.NONE;
@@ -39,8 +39,8 @@ public class FieldType : IndexableFieldType
     private int indexDimensionCount;
     private int dimensionNumBytes;
     private int vectorDimension;
-    private VectorEncoding vectorEncoding = VectorEncoding.FLOAT32;
-    private VectorSimilarityFunction vectorSimilarityFunction = VectorSimilarityFunction.EUCLIDEAN;
+    private VectorEncoding vectorEncoding = Index.VectorEncoding.FLOAT32;
+    private VectorSimilarityFunction vectorSimilarityFunction = Index.VectorSimilarityFunction.EUCLIDEAN;
     private Dictionary<string, string> attributes;
     /// <summary>
     /// Create a new mutable FieldType with all of the properties from <code>ref</code>
@@ -65,7 +65,7 @@ public class FieldType : IndexableFieldType
         this.vectorSimilarityFunction = @ref.VectorSimilarityFunction();
         if (@ref.GetAttributes() != null)
         {
-            this.attributes = new Dictionary(@ref.GetAttributes());
+            this.attributes = new Dictionary<string,string>(@ref.GetAttributes());
         } // Do not copy frozen!
     }
 
@@ -433,7 +433,7 @@ public class FieldType : IndexableFieldType
         CheckIfFrozen();
         if (attributes == null)
         {
-            attributes = new Dictionary();
+            attributes = new Dictionary<string,string>();
         }
 
         return attributes.Put(key, value);
@@ -455,9 +455,9 @@ public class FieldType : IndexableFieldType
             result.Append("stored");
         }
 
-        if (indexOptions != IndexOptions.NONE)
+        if (indexOptions != Index.IndexOptions.NONE)
         {
-            if (result.Length() > 0)
+            if (result.Length > 0)
                 result.Append(",");
             result.Append("indexed");
             if (Tokenized())
@@ -490,7 +490,7 @@ public class FieldType : IndexableFieldType
                 result.Append(",omitNorms");
             }
 
-            if (indexOptions != IndexOptions.DOCS_AND_FREQS_AND_POSITIONS)
+            if (indexOptions != Index.IndexOptions.DOCS_AND_FREQS_AND_POSITIONS)
             {
                 result.Append(",indexOptions=");
                 result.Append(indexOptions);
@@ -499,7 +499,7 @@ public class FieldType : IndexableFieldType
 
         if (dimensionCount != 0)
         {
-            if (result.Length() > 0)
+            if (result.Length > 0)
             {
                 result.Append(",");
             }
@@ -512,9 +512,9 @@ public class FieldType : IndexableFieldType
             result.Append(dimensionNumBytes);
         }
 
-        if (docValuesType != DocValuesType.NONE)
+        if (docValuesType != Index.DocValuesType.NONE)
         {
-            if (result.Length() > 0)
+            if (result.Length > 0)
             {
                 result.Append(",");
             }

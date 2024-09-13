@@ -1,7 +1,7 @@
 using System.Drawing;
 
 namespace System;
-public abstract class AbstractCollection<T>
+public abstract class AbstractCollection<T> : IDisposable
 {
     public abstract IEnumerator<T> GetEnumerator();
 
@@ -16,6 +16,11 @@ public abstract class AbstractCollection<T>
     public abstract bool Contains(object o);
 
     public Stream<T> Stream()
+    {
+        throw new NotImplementedException();
+    }
+
+    public void Dispose()
     {
         throw new NotImplementedException();
     }

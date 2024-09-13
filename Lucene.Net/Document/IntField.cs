@@ -138,7 +138,7 @@ public sealed class IntField : Lucene.Document.Field
             points[i] = values[i];
         }
 
-        return new IndexOrDocValuesQuery(IntPoint.NewSetQuery(field, values.Clone()), SortedNumericDocValuesField.NewSlowSetQuery(field, points));
+        return new IndexOrDocValuesQuery(IntPoint.NewSetQuery(field, (int[])values.Clone()), SortedNumericDocValuesField.NewSlowSetQuery(field, points));
     }
 
     /// <summary>

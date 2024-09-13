@@ -56,7 +56,7 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
 
     public override bool Equals(object o)
     {
-        return SameClassAs(o) && EqualsTo(GetType().Cast(o));
+        return SameClassAs(o) && EqualsTo(GetType().Cast<LatLonPointDistanceFeatureQuery>(o));
     }
 
     private bool EqualsTo(LatLonPointDistanceFeatureQuery other)
@@ -68,9 +68,9 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
     {
         int h = ClassHash();
         h = 31 * h + field.GetHashCode();
-        h = 31 * h + Double.GetHashCode(originLat);
-        h = 31 * h + Double.GetHashCode(originLon);
-        h = 31 * h + Double.GetHashCode(pivotDistance);
+        h = 31 * h + originLat.GetHashCode();
+        h = 31 * h + originLon.GetHashCode();
+        h = 31 * h + pivotDistance.GetHashCode();
         return h;
     }
 
@@ -96,7 +96,7 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
         {
             if (multiDocValues.AdvanceExact(target))
             {
-                value = SelectValue(multiDocValues);
+                value = this.pclass.SelectValue(multiDocValues);
                 return true;
             }
             else
@@ -125,18 +125,21 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
             return multiDocValues.Cost();
         }
 
+        private readonly AnonymousWeight pclass;
         private readonly SortedNumericDocValues multiDocValues;
-        public AnonymousNumericDocValues(SortedNumericDocValues multiDocValues)
+        public AnonymousNumericDocValues(AnonymousWeight pclass, SortedNumericDocValues multiDocValues)
         {
+            this.pclass = pclass;
             this.multiDocValues = multiDocValues;
         }
     }
 
     private sealed class AnonymousScorerSupplier : ScorerSupplier
     {
+
         public override Scorer Get(long leadCost)
         {
-            return new DistanceScorer(context.Reader().MaxDoc(), leadCost, boost, pointValues, docValues);
+            return new DistanceScorer(pclass, context.Reader().MaxDoc(), leadCost, boost, pointValues, docValues);
         }
 
         public override long Cost()
@@ -147,11 +150,16 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
         private readonly LeafReaderContext context;
         private readonly PointValues pointValues;
         private readonly NumericDocValues docValues;
-        public AnonymousScorerSupplier(LeafReaderContext context, PointValues pointValues, NumericDocValues docValues)
+        private readonly float boost;
+        private LatLonPointDistanceFeatureQuery pclass;
+
+        public AnonymousScorerSupplier(LatLonPointDistanceFeatureQuery pclass, LeafReaderContext context, PointValues pointValues, NumericDocValues docValues, float boost)
         {
             this.context = context;
             this.pointValues = pointValues;
             this.docValues = docValues;
+            this.boost = boost;
+            this.pclass = pclass;
         }
     }
 
@@ -180,7 +188,7 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
             return Explanation.Match(score, "Distance score, computed as weight * pivotDistance / (pivotDistance + abs(distance)) from:", Explanation.Match(boost, "weight"), Explanation.Match(this.pclass.pivotDistance, "pivotDistance"), Explanation.Match(this.pclass.originLat, "originLat"), Explanation.Match(this.pclass.originLon, "originLon"), Explanation.Match(lat, "current lat"), Explanation.Match(lon, "current lon"), Explanation.Match(distance, "distance"));
         }
 
-        private long SelectValue(SortedNumericDocValues multiDocValues)
+        internal long SelectValue(SortedNumericDocValues multiDocValues)
         {
             int count = multiDocValues.DocValueCount();
             long value = multiDocValues.NextValue();
@@ -213,7 +221,7 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
                 return singleton;
             }
 
-            return new AnonymousNumericDocValues(multiDocValues);
+            return new AnonymousNumericDocValues(this,multiDocValues);
         }
 
         public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
@@ -227,7 +235,7 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
 
             SortedNumericDocValues multiDocValues = DocValues.GetSortedNumeric(context.Reader(), this.pclass.field);
             NumericDocValues docValues = SelectValues(multiDocValues);
-            return new AnonymousScorerSupplier(context, pointValues, docValues);
+            return new AnonymousScorerSupplier(this.pclass, context, pointValues, docValues, boost);
         }
 
         private readonly Lucene.Search.Query query;
@@ -264,7 +272,8 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
         private readonly PointValues pointValues;
         private readonly NumericDocValues docValues;
         private double maxDistance = GeoUtils.EARTH_MEAN_RADIUS_METERS * Math.PI;
-        protected DistanceScorer(int maxDoc, long leadCost, float boost, PointValues pointValues, NumericDocValues docValues)
+        private LatLonPointDistanceFeatureQuery pclass;
+        internal DistanceScorer(LatLonPointDistanceFeatureQuery pclass, int maxDoc, long leadCost, float boost, PointValues pointValues, NumericDocValues docValues)
         {
             this.maxDoc = maxDoc;
             this.leadCost = leadCost;
@@ -274,6 +283,7 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
             // initially use doc values in order to iterate all documents that have
             // a value for this field
             this.it = docValues;
+            this.pclass = pclass;
         }
 
         public override int DocID()

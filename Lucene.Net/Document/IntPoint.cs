@@ -205,6 +205,10 @@ public sealed class IntPoint : Lucene.Document.Field
 
     private sealed class AnonymousPointRangeQuery : PointRangeQuery
     {
+        public AnonymousPointRangeQuery(string field, byte[] lowerPoint, byte[] upperPoint, int numDims) : base(field, lowerPoint, upperPoint, numDims)
+        {
+        }
+
         protected override string ToString(int dimension, byte[] value)
         {
             return Convert.ToString(DecodeDimension(value, 0));
@@ -220,14 +224,18 @@ public sealed class IntPoint : Lucene.Document.Field
     public static Query NewSetQuery(string field, params int[] values)
     {
         // Don't unexpectedly change the user's incoming values array:
-        int[] sortedValues = values.Clone();
+        int[] sortedValues = (int[]) values.Clone();
         DummyArrays.Sort(sortedValues);
         BytesRef encoded = new BytesRef(new byte[sizeof(int)]);
-        return new AnonymousPointInSetQuery(field, 1, sizeof(int), new AnonymousStream());
+        return new AnonymousPointInSetQuery(field, 1, sizeof(int), new AnonymousStream(sortedValues, encoded));
     }
 
     private sealed class AnonymousPointInSetQuery : PointInSetQuery
     {
+        public AnonymousPointInSetQuery(string field, int numDims, int bytesPerDim, Stream packedPoints) : base(field, numDims, bytesPerDim, packedPoints)
+        {
+        }
+
         protected override string ToString(byte[] value)
         {
             if (!(value.Length == sizeof(int)))
@@ -239,9 +247,18 @@ public sealed class IntPoint : Lucene.Document.Field
     private sealed class AnonymousStream : PointInSetQuery.Stream
     {
         internal int upto;
+        private int[] sortedValues;
+        private BytesRef encoded;
+
+        public AnonymousStream(int[] sortedValues, BytesRef encoded)
+        {
+            this.sortedValues = sortedValues;
+            this.encoded = encoded;
+        }
+
         public override BytesRef Next()
         {
-            if (upto == sortedValues.length)
+            if (upto == sortedValues.Length)
             {
                 return null;
             }
@@ -262,7 +279,7 @@ public sealed class IntPoint : Lucene.Document.Field
     /// <param name = "values">all values to match</param>
     public static Query NewSetQuery(string field, Collection<int> values)
     {
-        int[] boxed = values.ToArray<Integer[]>();
+        int[] boxed = values.ToArray();
         int[] unboxed = new int[boxed.Length];
         for (int i = 0; i < boxed.Length; i++)
         {

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using J2N.Text;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -15,5 +16,13 @@ public static class ExceptionUtils
     public static string GetMessage(this Exception ex)
     {
         return ex.Message;
+    }
+    public static void AddSuppressed(this Exception ex, Exception suppressed)
+    {
+        throw new NotImplementedException();
+    }
+    public static void InitCause(this ParseException ex, Exception suppressed)
+    {
+        throw new NotImplementedException();
     }
 }

@@ -39,11 +39,11 @@ public sealed class CompetitiveImpactAccumulator
         otherFreqNormPairs = new TreeSet(((o1, o2) =>
         {
             // greater freqs compare greater
-            int cmp = Integer.Compare(o1.freq, o2.freq);
+            int cmp = o1.freq.CompareTo(o2.freq);
             if (cmp == 0)
             {
                 // greater norms compare lower
-                cmp = Long.CompareUnsigned(o2.norm, o1.norm);
+                cmp = LongUtils.CompareUnsigned(o2.norm, o1.norm);
             }
 
             return cmp;
@@ -69,7 +69,7 @@ public sealed class CompetitiveImpactAccumulator
     {
         if (norm >= byte.MinValue && norm <= byte.MaxValue)
         {
-            int index = (uint)((byte)(norm));
+            int index = (int)(uint)((byte)(norm));
             maxFreqs[index] = Math.Max(maxFreqs[index], freq);
         }
         else
@@ -121,7 +121,7 @@ public sealed class CompetitiveImpactAccumulator
     /// </summary>
     public IList<Lucene.Index.Impact> GetCompetitiveFreqNormPairs()
     {
-        IList<Lucene.Index.Impact> impacts = new List();
+        IList<Lucene.Index.Impact> impacts = new List<Lucene.Index.Impact>();
         int maxFreqForLowerNorms = 0;
         for (int i = 0; i < maxFreqs.Length; ++i)
         {
@@ -139,7 +139,7 @@ public sealed class CompetitiveImpactAccumulator
             return impacts;
         }
 
-        TreeSet<Lucene.Index.Impact> freqNormPairs = new TreeSet(this.otherFreqNormPairs);
+        TreeSet<Lucene.Index.Impact> freqNormPairs = new TreeSet<Lucene.Index.Impact>(this.otherFreqNormPairs);
         foreach (Lucene.Index.Impact impact in impacts)
         {
             Add(impact, freqNormPairs);
@@ -156,7 +156,7 @@ public sealed class CompetitiveImpactAccumulator
             // nothing is more competitive
             freqNormPairs.Add(newEntry);
         }
-        else if (Long.CompareUnsigned(next.norm, newEntry.norm) <= 0)
+        else if (LongUtils.CompareUnsigned(next.norm, newEntry.norm) <= 0)
         {
             // we already have this entry or more competitive entries in the tree
             return;
@@ -168,10 +168,10 @@ public sealed class CompetitiveImpactAccumulator
             freqNormPairs.Add(newEntry);
         }
 
-        for (IEnumerator<Lucene.Index.Impact> it = freqNormPairs.HeadSet(newEntry, false).DescendingIterator(); it.HasNext();)
+        for (IEnumerator<Lucene.Index.Impact> it = freqNormPairs.HeadSet(newEntry, false).Reverse().GetEnumerator(); it.HasNext();)
         {
             Lucene.Index.Impact entry = it.Next();
-            if (Long.CompareUnsigned(entry.norm, newEntry.norm) >= 0)
+            if (LongUtils.CompareUnsigned(entry.norm, newEntry.norm) >= 0)
             {
                 // less competitive
                 it.Remove();
@@ -186,7 +186,7 @@ public sealed class CompetitiveImpactAccumulator
 
     public override string ToString()
     {
-        return new List(GetCompetitiveFreqNormPairs()).ToString();
+        return new List<Impact>(GetCompetitiveFreqNormPairs()).ToString();
     }
 
     // Only called by assertions

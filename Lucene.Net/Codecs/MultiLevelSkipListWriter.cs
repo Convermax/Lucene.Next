@@ -62,7 +62,7 @@ public abstract class MultiLevelSkipListWriter
             this.numberOfSkipLevels = 1;
         }
 
-        this.windowLength = Math.ToIntExact(skipInterval * (long)(skipMultiplier));
+        this.windowLength = checked((int)(skipInterval * (long)(skipMultiplier)));
     }
 
     /// <summary>
@@ -138,7 +138,7 @@ public abstract class MultiLevelSkipListWriter
         for (int level = 0; level < numLevels; level++)
         {
             WriteSkipData(level, skipBuffer[level]);
-            long newChildPointer = skipBuffer[level].Count();
+            long newChildPointer = skipBuffer[level].Size();
             if (level != 0)
             {
                 // store child pointers for all levels except the lowest
@@ -163,7 +163,7 @@ public abstract class MultiLevelSkipListWriter
             return skipPointer;
         for (int level = numberOfSkipLevels - 1; level > 0; level--)
         {
-            long length = skipBuffer[level].Count();
+            long length = skipBuffer[level].Size();
             if (length > 0)
             {
                 WriteLevelLength(length, output);

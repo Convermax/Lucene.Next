@@ -106,7 +106,7 @@ internal abstract class BinaryRangeFieldRangeQuery : Query
 
         public override float MatchCost()
         {
-            return this.pclass.queryPackedValue.length;
+            return this.pclass.queryPackedValue.Length;
         }
 
         private readonly BinaryRangeFieldRangeQuery pclass;
@@ -129,7 +129,7 @@ internal abstract class BinaryRangeFieldRangeQuery : Query
             }
 
             TwoPhaseIterator iterator;
-            iterator = new AnonymousTwoPhaseIterator(this, values);
+            iterator = new AnonymousTwoPhaseIterator(this.pclass, values);
             var scorer = new ConstantScoreScorer(Score(), scoreMode, iterator);
             return new DefaultScorerSupplier(scorer);
         }

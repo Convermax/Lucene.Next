@@ -35,7 +35,7 @@ public sealed class LatLonShapeDocValuesField : ShapeDocValuesField
     /// <summary>
     /// Creates a {@code LatLonShapeDocValueField} from a given serialized value
     /// </summary>
-    protected LatLonShapeDocValuesField(string name, BytesRef binaryValue) : base(name, new LatLonShapeDocValues(binaryValue))
+    internal LatLonShapeDocValuesField(string name, BytesRef binaryValue) : base(name, new LatLonShapeDocValues(binaryValue))
     {
     }
 

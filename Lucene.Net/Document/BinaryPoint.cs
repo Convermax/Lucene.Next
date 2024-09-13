@@ -72,7 +72,7 @@ public sealed class BinaryPoint : Lucene.Document.Field
         return type;
     }
 
-    private static BytesRef Pack(params byte[] point)
+    private static BytesRef Pack(params byte[][] point)
     {
         if (point == null)
         {
@@ -193,6 +193,10 @@ public sealed class BinaryPoint : Lucene.Document.Field
 
     private sealed class AnonymousPointRangeQuery : PointRangeQuery
     {
+        public AnonymousPointRangeQuery(string field, byte[] lowerPoint, byte[] upperPoint, int numDims) : base(field, lowerPoint, upperPoint, numDims)
+        {
+        }
+
         protected override string ToString(int dimension, byte[] value)
         {
             if (!(value != null))
@@ -220,7 +224,7 @@ public sealed class BinaryPoint : Lucene.Document.Field
     /// </summary>
     /// <param name = "field">field name. must not be {@code null}.</param>
     /// <param name = "values">all values to match</param>
-    public static Query NewSetQuery(string field, params byte[] values)
+    public static Query NewSetQuery(string field, params byte[][] values)
     {
         // Make sure all byte[] have the same length
         int bytesPerDim = -1;
@@ -247,11 +251,15 @@ public sealed class BinaryPoint : Lucene.Document.Field
         byte[][] sortedValues = values.Clone();
         DummyArrays.Sort(sortedValues, ((a, b) => DummyArrays.CompareUnsigned(a, 0, a.length, b, 0, b.length)));
         BytesRef encoded = new BytesRef(new byte[bytesPerDim]);
-        return new AnonymousPointInSetQuery(field, 1, bytesPerDim, new AnonymousStream());
+        return new AnonymousPointInSetQuery(field, 1, bytesPerDim, new AnonymousStream(sortedValues, encoded));
     }
 
     private sealed class AnonymousPointInSetQuery : PointInSetQuery
     {
+        public AnonymousPointInSetQuery(string field, int numDims, int bytesPerDim, Stream packedPoints) : base(field, numDims, bytesPerDim, packedPoints)
+        {
+        }
+
         protected override string ToString(byte[] value)
         {
             return new BytesRef(value).ToString();
@@ -261,9 +269,18 @@ public sealed class BinaryPoint : Lucene.Document.Field
     private sealed class AnonymousStream : PointInSetQuery.Stream
     {
         internal int upto;
+        private byte[][] sortedValues;
+        private BytesRef encoded;
+
+        public AnonymousStream(byte[][] sortedValues, BytesRef encoded)
+        {
+            this.sortedValues = sortedValues;
+            this.encoded = encoded;
+        }
+
         public override BytesRef Next()
         {
-            if (upto == sortedValues.length)
+            if (upto == sortedValues.Length)
             {
                 return null;
             }

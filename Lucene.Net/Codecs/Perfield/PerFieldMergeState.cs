@@ -73,8 +73,8 @@ internal sealed class PerFieldMergeState
             bool hasNorms = false;
             bool hasDocValues = false;
             bool hasPointValues = false;
-            this.filteredNames = new HashSet(filterFields);
-            this.filtered = new List(filterFields.Count);
+            this.filteredNames = new HashSet<string>(filterFields);
+            this.filtered = new List<FieldInfo>(filterFields.Count);
             foreach (FieldInfo fi in src)
             {
                 if (this.filteredNames.Contains(fi.name))
@@ -200,7 +200,7 @@ internal sealed class PerFieldMergeState
         internal FilterFieldsProducer(FieldsProducer @in, Collection<string> filterFields)
         {
             this.@in = @in;
-            this.filtered = new List(filterFields);
+            this.filtered = new List<string>(filterFields);
         }
 
         public override IEnumerator<string> GetEnumerator()

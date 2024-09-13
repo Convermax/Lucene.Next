@@ -74,9 +74,9 @@ public class Lucene99ScalarQuantizedVectorScorer : FlatVectorsScorer
         FlatVectorsScorer.CheckDimensions(values.Dimension(), targetBytes.Length);
         return sim switch
         {
-            EUCLIDEAN => new Euclidean(values, constMultiplier, targetBytes),
-            COSINE or DOT_PRODUCT => DotProductFactory(targetBytes, offsetCorrection, constMultiplier, values, ((f) => Math.Max((1 + f) / 2, 0))),
-            MAXIMUM_INNER_PRODUCT => DotProductFactory(targetBytes, offsetCorrection, constMultiplier, values, VectorUtil.ScaleMaxInnerProductScore())};
+            VectorSimilarityFunction.EUCLIDEAN => new Euclidean(values, constMultiplier, targetBytes),
+            VectorSimilarityFunction.COSINE or VectorSimilarityFunction.DOT_PRODUCT => DotProductFactory(targetBytes, offsetCorrection, constMultiplier, values, ((f) => Math.Max((1 + f) / 2, 0))),
+            VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT => DotProductFactory(targetBytes, offsetCorrection, constMultiplier, values, VectorUtil.ScaleMaxInnerProductScore())};
     }
 
     private static UpdateableRandomVectorScorer.AbstractUpdateableRandomVectorScorer DotProductFactory(byte[] targetBytes, float offsetCorrection, float constMultiplier, LegacyQuantizedByteVectorValues values, FloatToFloatFunction scoreAdjustmentFunction)

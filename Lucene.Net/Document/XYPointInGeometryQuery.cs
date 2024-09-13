@@ -47,7 +47,7 @@ internal sealed class XYPointInGeometryQuery : Query
         }
 
         this.field = field;
-        this.xyGeometries = xyGeometries.Clone();
+        this.xyGeometries = (XYGeometry[]) xyGeometries.Clone();
     }
 
     public override void Visit(QueryVisitor visitor)
@@ -127,7 +127,7 @@ internal sealed class XYPointInGeometryQuery : Query
     public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
     {
         Component2D tree = XYGeometry.Create(xyGeometries);
-        return new AnonymousConstantScoreWeight(this, boost, this);
+        return new AnonymousConstantScoreWeight(this, boost, this, scoreMode, tree);
     }
 
     private sealed class AnonymousScorerSupplier : ScorerSupplier
@@ -138,7 +138,7 @@ internal sealed class XYPointInGeometryQuery : Query
         public override Scorer Get(long leadCost)
         {
             values.Intersect(visitor);
-            return new ConstantScoreScorer(ScoreClass(), scoreMode, result.Build().GetEnumerator());
+            return new ConstantScoreScorer(aclass.Score(), scoreMode, result.Build().GetEnumerator());
         }
 
         public override long Cost()
@@ -160,6 +160,9 @@ internal sealed class XYPointInGeometryQuery : Query
         {
             this.reader = reader;
             this.values = values;
+            this.scoreMode = scoreMode;
+            result = new DocIdSetBuilder(reader.MaxDoc(), values, pclass.field);
+            visitor = pclass.GetIntersectVisitor(result, tree);
         }
     }
 
@@ -194,10 +197,15 @@ internal sealed class XYPointInGeometryQuery : Query
         private readonly Lucene.Search.Query query;
         private readonly float boost;
         private readonly XYPointInGeometryQuery pclass;
-        public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, XYPointInGeometryQuery pclass) : base(query, boost)
+        private readonly ScoreMode scoreMode;
+        private readonly Component2D tree;
+
+        public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, XYPointInGeometryQuery pclass, ScoreMode scoreMode, Component2D tree) : base(query, boost)
         {
             this.boost = boost;
             this.pclass = pclass;
+            this.scoreMode = scoreMode;
+            this.tree = tree;
         }
     }
 
@@ -214,7 +222,7 @@ internal sealed class XYPointInGeometryQuery : Query
     /// </summary>
     public XYGeometry[] GetGeometries()
     {
-        return xyGeometries.Clone();
+        return (XYGeometry[])xyGeometries.Clone();
     }
 
     public override int GetHashCode()
@@ -228,7 +236,7 @@ internal sealed class XYPointInGeometryQuery : Query
 
     public override bool Equals(object other)
     {
-        return SameClassAs(other) && EqualsTo(GetType().Cast(other));
+        return SameClassAs(other) && EqualsTo(GetType().Cast<XYPointInGeometryQuery>(other));
     }
 
     private bool EqualsTo(XYPointInGeometryQuery other)

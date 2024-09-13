@@ -43,7 +43,7 @@ internal sealed class DocValuesLongHashSet : Accountable
     /// </summary>
     internal DocValuesLongHashSet(long[] values)
     {
-        int tableSize = Math.ToIntExact(values.Length * 3L / 2);
+        int tableSize = checked((int)(values.Length * 3L / 2));
         // make it a power of 2
         tableSize = 1 << PackedInts.BitsRequired(tableSize);
         if (!(tableSize >= values.Length * 3L / 2))
@@ -82,7 +82,7 @@ internal sealed class DocValuesLongHashSet : Accountable
     {
         if (!(l != MISSING))
             Debug.Fail("l!=MISSING");
-        int slot = Long.GetHashCode(l) & mask;
+        int slot = l.GetHashCode() & mask;
         for (int i = slot;; i = (i + 1) & mask)
         {
             if (table[i] == MISSING)
@@ -111,7 +111,7 @@ internal sealed class DocValuesLongHashSet : Accountable
             return hasMissingValue;
         }
 
-        int slot = Long.GetHashCode(l) & mask;
+        int slot = l.GetHashCode() & mask;
         for (int i = slot;; i = (i + 1) & mask)
         {
             if (table[i] == MISSING)
@@ -156,7 +156,7 @@ internal sealed class DocValuesLongHashSet : Accountable
 
     public override string ToString()
     {
-        return Stream().MapToObj(@string.ValueOf()).Collect(Collectors.Joining(", ", "[", "]"));
+        return Stream().MapToObj(Convert.ToString).Collect(Collectors.Joining(", ", "[", "]"));
     }
 
     /// <summary>

@@ -186,25 +186,25 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
     {
         if (graph == null)
             return null;
-        IList<int[]> nodesByLevel = new List(graph.NumLevels());
+        IList<int[]> nodesByLevel = new List<int[]>(graph.NumLevels());
         nodesByLevel.Add(null);
         int maxOrd = graph.Count();
         int[] scratch = new int[graph.MaxConn() * 2];
         Lucene.Util.Hnsw.HnswGraph.NodesIterator nodesOnLevel0 = graph.GetNodesOnLevel(0);
-        levelNodeOffsets[0] = new int[nodesOnLevel0.Count()];
+        levelNodeOffsets[0] = new int[nodesOnLevel0.Size()];
         while (nodesOnLevel0.HasNext())
         {
             int node = nodesOnLevel0.NextInt();
             NeighborArray neighbors = graph.GetNeighbors(0, newToOldMap[node]);
             long offset = vectorIndex.GetFilePointer();
             ReconstructAndWriteNeighbours(neighbors, oldToNewMap, scratch, maxOrd);
-            levelNodeOffsets[0][node] = Math.ToIntExact(vectorIndex.GetFilePointer() - offset);
+            levelNodeOffsets[0][node] = checked((int)(vectorIndex.GetFilePointer() - offset));
         }
 
         for (int level = 1; level < graph.NumLevels(); level++)
         {
             Lucene.Util.Hnsw.HnswGraph.NodesIterator nodesOnLevel = graph.GetNodesOnLevel(level);
-            int[] newNodes = new int[nodesOnLevel.Count()];
+            int[] newNodes = new int[nodesOnLevel.Size()];
             for (int n = 0; nodesOnLevel.HasNext(); n++)
             {
                 newNodes[n] = oldToNewMap[nodesOnLevel.NextInt()];
@@ -219,7 +219,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
                 NeighborArray neighbors = graph.GetNeighbors(level, newToOldMap[node]);
                 long offset = vectorIndex.GetFilePointer();
                 ReconstructAndWriteNeighbours(neighbors, oldToNewMap, scratch, maxOrd);
-                levelNodeOffsets[level][nodeOffsetIndex++] = Math.ToIntExact(vectorIndex.GetFilePointer() - offset);
+                levelNodeOffsets[level][nodeOffsetIndex++] = checked((int)(vectorIndex.GetFilePointer() - offset));
             }
         }
 
@@ -240,7 +240,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
 
         public override int Size()
         {
-            return graph.Count();
+            return graph.Size();
         }
 
         public override int NumLevels()
@@ -414,9 +414,9 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
     private int[][] WriteGraph(OnHeapHnswGraph graph)
     {
         if (graph == null)
-            return new int[0][0];
+            return new int[0][];
         // write vectors' neighbours on each level into the vectorIndex file
-        int countOnLevel0 = graph.Count();
+        int countOnLevel0 = graph.Size();
         int[][] offsets = new int[graph.NumLevels()][];
         int[] scratch = new int[graph.MaxConn() * 2];
         for (int level = 0; level < graph.NumLevels(); level++)
@@ -467,7 +467,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
                     }
                 }
 
-                offsets[level][nodeOffsetId++] = Math.ToIntExact(vectorIndex.GetFilePointer() - offsetStart);
+                offsets[level][nodeOffsetId++] = checked((int)(vectorIndex.GetFilePointer() - offsetStart));
             }
         }
 
@@ -497,17 +497,17 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
             for (int level = 0; level < graph.NumLevels(); level++)
             {
                 Lucene.Util.Hnsw.HnswGraph.NodesIterator nodesOnLevel = graph.GetNodesOnLevel(level);
-                valueCount += nodesOnLevel.Count();
+                valueCount += nodesOnLevel.Size();
                 if (level > 0)
                 {
-                    int[] nol = new int[nodesOnLevel.Count()];
+                    int[] nol = new int[nodesOnLevel.Size()];
                     int numberConsumed = nodesOnLevel.Consume(nol);
                     DummyArrays.Sort(nol);
                     if (!(numberConsumed == nodesOnLevel.Count()))
                         Debug.Fail("numberConsumed==nodesOnLevel.Count");
                     // number of nodes on a level
                     meta.WriteVInt(nol.Length);
-                    for (int i = nodesOnLevel.Count() - 1; i > 0; --i)
+                    for (int i = nodesOnLevel.Size() - 1; i > 0; --i)
                     {
                         nol[i] -= nol[i - 1];
                     }
@@ -598,7 +598,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
 
     private class FieldWriter<T> : KnnFieldVectorsWriter<T>
     {
-        private static readonly long SHALLOW_SIZE = RamUsageEstimator.ShallowSizeOfInstance(typeof(FieldWriter));
+        private static readonly long SHALLOW_SIZE = RamUsageEstimator.ShallowSizeOfInstance(typeof(FieldWriter<T>));
         internal readonly FieldInfo fieldInfo;
         // only created when needed
         private HnswGraphBuilder hnswGraphBuilder;
@@ -614,8 +614,8 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
         {
             return fieldInfo.GetVectorEncoding() switch
             {
-                BYTE => new FieldWriter(scorer, (FlatFieldVectorsWriter<byte[]>)(flatFieldVectorsWriter), fieldInfo, M, beamWidth, infoStream, tinySegmentsThreshold),
-                FLOAT32 => new FieldWriter(scorer, (FlatFieldVectorsWriter<float[]>)(flatFieldVectorsWriter), fieldInfo, M, beamWidth, infoStream, tinySegmentsThreshold)};
+                VectorEncoding.BYTE => new FieldWriter(scorer, (FlatFieldVectorsWriter<byte[]>)(flatFieldVectorsWriter), fieldInfo, M, beamWidth, infoStream, tinySegmentsThreshold),
+                VectorEncoding.FLOAT32 => new FieldWriter(scorer, (FlatFieldVectorsWriter<float[]>)(flatFieldVectorsWriter), fieldInfo, M, beamWidth, infoStream, tinySegmentsThreshold)};
         }
 
         internal FieldWriter(FlatVectorsScorer scorer, FlatFieldVectorsWriter<T> flatFieldVectorsWriter, FieldInfo fieldInfo, int M, int beamWidth, InfoStream infoStream, int tinySegmentsThreshold)

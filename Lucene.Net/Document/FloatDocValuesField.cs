@@ -28,13 +28,13 @@ public class FloatDocValuesField : NumericDocValuesField
     /// <param name = "name">field name</param>
     /// <param name = "value">32-bit float value</param>
     /// <exception cref = "IllegalArgumentException">if the field name is null</exception>
-    public FloatDocValuesField(string name, float value) : base(name, Float.FloatToRawIntBits(value))
+    public FloatDocValuesField(string name, float value) : base(name, FloatUtils.FloatToRawIntBits(value))
     {
     }
 
     public override void SetFloatValue(float value)
     {
-        base.SetLongValue(Float.FloatToRawIntBits(value));
+        base.SetLongValue(FloatUtils.FloatToRawIntBits(value));
     }
 
     public override void SetLongValue(long value)

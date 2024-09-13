@@ -90,7 +90,7 @@ public abstract class NormsConsumer : IDisposable
     public virtual void MergeNormsField(FieldInfo mergeFieldInfo, MergeState mergeState)
     {
         // TODO: try to share code with default merge of DVConsumer by passing MatchAllBits ?
-        AddNormsField(mergeFieldInfo, new AnonymousNormsProducer());
+        AddNormsField(mergeFieldInfo, new AnonymousNormsProducer(mergeFieldInfo, mergeState));
     }
 
     public abstract void Dispose();
@@ -148,6 +148,15 @@ public abstract class NormsConsumer : IDisposable
 
     private sealed class AnonymousNormsProducer : NormsProducer
     {
+        private readonly FieldInfo mergeFieldInfo;
+        private readonly MergeState mergeState;
+
+        public AnonymousNormsProducer(FieldInfo mergeFieldInfo, MergeState mergeState)
+        {
+            this.mergeFieldInfo = mergeFieldInfo;
+            this.mergeState = mergeState;
+        }
+
         public override NumericDocValues GetNorms(FieldInfo fieldInfo)
         {
             if (fieldInfo != mergeFieldInfo)
@@ -155,10 +164,10 @@ public abstract class NormsConsumer : IDisposable
                 throw new ArgumentException("wrong fieldInfo");
             }
 
-            IList<NumericDocValuesSub> subs = new List();
+            IList<NumericDocValuesSub> subs = new List<NumericDocValuesSub>();
             if (!(mergeState.docMaps.length == mergeState.docValuesProducers.length))
                 Debug.Fail("mergeState.docMaps.length==mergeState.docValuesProducers.length");
-            for (int i = 0; i < mergeState.docValuesProducers.length; i++)
+            for (int i = 0; i < mergeState.docValuesProducers.Length; i++)
             {
                 NumericDocValues norms = null;
                 NormsProducer normsProducer = mergeState.normsProducers[i];
@@ -177,7 +186,7 @@ public abstract class NormsConsumer : IDisposable
                 }
             }
 
-            DocIDMerger<NumericDocValuesSub> docIDMerger = DocIDMerger.Of(subs, mergeState.needsIndexSort);
+            DocIDMerger<NumericDocValuesSub> docIDMerger = DocIDMerger<NumericDocValuesSub>.Of(subs, mergeState.needsIndexSort);
             return new AnonymousNumericDocValues(docIDMerger);
         }
 

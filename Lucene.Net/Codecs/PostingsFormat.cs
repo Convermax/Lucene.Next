@@ -68,7 +68,7 @@ public abstract class PostingsFormat : NamedSPILoader<PostingsFormat>.NamedSPI
     {
         // TODO: can we somehow detect name conflicts here?  Two different classes trying to claim the
         // same name?  Otherwise you see confusing errors...
-        NamedSPILoader.CheckServiceName(name);
+        NamedSPILoader<PostingsFormat>.CheckServiceName(name);
         this.name = name;
     }
 

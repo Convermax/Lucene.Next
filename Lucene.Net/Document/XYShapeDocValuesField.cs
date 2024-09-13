@@ -35,7 +35,7 @@ public sealed class XYShapeDocValuesField : ShapeDocValuesField
     /// <summary>
     /// Creates a {@code XYShapeDocValueField} from a given serialized value
     /// </summary>
-    protected XYShapeDocValuesField(string name, BytesRef binaryValue) : base(name, new XYShapeDocValues(binaryValue))
+    internal XYShapeDocValuesField(string name, BytesRef binaryValue) : base(name, new XYShapeDocValues(binaryValue))
     {
     }
 

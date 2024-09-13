@@ -118,7 +118,7 @@ public class NumericDocValuesField : Lucene.Document.Field
     /// </remarks>
     public static Query NewSlowSetQuery(string field, params long[] values)
     {
-        return new SortedNumericDocValuesSetQuery(field, values.Clone());
+        return new SortedNumericDocValuesSetQuery(field, (long[])values.Clone());
     }
 
     /// <summary>

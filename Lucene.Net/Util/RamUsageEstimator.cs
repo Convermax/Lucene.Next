@@ -258,7 +258,7 @@ public sealed class RamUsageEstimator
     /// {@link #UNKNOWN_DEFAULT_RAM_BYTES_USED} when object type is not well known. This method
     /// recurses up to {@link #MAX_DEPTH}.
     /// </summary>
-    public static long SizeOfMap(Dictionary<object, object> map)
+    public static long SizeOfMap<TK,TV>(Dictionary<TK, TV> map)
     {
         return SizeOfMap(map, 0, UNKNOWN_DEFAULT_RAM_BYTES_USED);
     }
@@ -268,12 +268,12 @@ public sealed class RamUsageEstimator
     /// default object size when object type is not well known. This method recurses up to {@link
     /// #MAX_DEPTH}.
     /// </summary>
-    public static long SizeOfMap(Dictionary<object, object> map, long defSize)
+    public static long SizeOfMap<TK, TV>(Dictionary<TK, TV> map, long defSize)
     {
         return SizeOfMap(map, 0, defSize);
     }
 
-    private static long SizeOfMap(Dictionary<object, object> map, int depth, long defSize)
+    private static long SizeOfMap<TK, TV>(Dictionary<TK, TV> map, int depth, long defSize)
     {
         if (map == null)
         {

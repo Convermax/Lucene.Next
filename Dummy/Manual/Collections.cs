@@ -63,4 +63,14 @@ public class Collections
     {
         throw new NotImplementedException();
     }
+
+    public static Collection<T> UnmodifiableSet<T>(HashSet<T> hashSet)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static IList<T> UnmodifiableList<T>(IList<T> fields)
+    {
+        throw new NotImplementedException();
+    }
 }

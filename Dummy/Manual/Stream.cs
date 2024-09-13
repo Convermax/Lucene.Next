@@ -8,6 +8,16 @@ namespace System;
 
 public class Stream<T>
 {
+    public TOut Collect<TOut>(Func<T, T, TOut> func)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Stream<T> Filter(Func<T, bool> value)
+    {
+        throw new NotImplementedException();
+    }
+
     public void ForEachOrdered(Action<T> value)
     {
         throw new NotImplementedException();

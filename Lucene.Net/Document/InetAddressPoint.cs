@@ -44,10 +44,10 @@ public class InetAddressPoint : Lucene.Document.Field
         0,
         0,
         0,
-        -1,
-        -1
+        unchecked((byte)-1),
+        unchecked((byte)-1)
     };
-    private static readonly FieldType TYPE;
+    private static FieldType TYPE;
     static void InetAddressPointBase()
     {
         TYPE = new FieldType();
@@ -149,7 +149,7 @@ public class InetAddressPoint : Lucene.Document.Field
         // IPv6 addresses are bracketed, to not cause confusion with historic field:value representation
         BytesRef bytes = (BytesRef)(fieldsData);
         IPAddress address = Decode(BytesRef.DeepCopyOf(bytes).bytes);
-        if (address.GetAddress().length == 16)
+        if (address.GetAddress().Length == 16)
         {
             result.Append('[');
             result.Append(address.GetHostAddress());
@@ -194,7 +194,7 @@ public class InetAddressPoint : Lucene.Document.Field
     {
         try
         {
-            return InetAddress.GetByAddress(value);
+            return new IPAddress(value);
         }
         catch (UnknownHostException e)
         {
@@ -232,7 +232,7 @@ public class InetAddressPoint : Lucene.Document.Field
             throw new ArgumentException("InetAddress must not be null");
         }
 
-        if (prefixLength < 0 || prefixLength > 8 * value.GetAddress().length)
+        if (prefixLength < 0 || prefixLength > 8 * value.GetAddress().Length)
         {
             throw new ArgumentException("illegal prefixLength '" + prefixLength + "'. Must be 0-32 for IPv4 ranges, 0-128 for IPv6 ranges");
         }
@@ -244,18 +244,18 @@ public class InetAddressPoint : Lucene.Document.Field
         for (int i = prefixLength; i < 8 * lower.Length; i++)
         {
             int m = 1 << (7 - (i & 7));
-            lower[i >> 3] &= ~m;
-            upper[i >> 3] |= m;
+            lower[i >> 3] &=(byte) ~m;
+            upper[i >> 3] |= (byte)m;
         }
 
         try
         {
-            return NewRangeQuery(field, InetAddress.GetByAddress(lower), InetAddress.GetByAddress(upper));
+            return NewRangeQuery(field, new IPAddress(lower), new IPAddress(upper));
         }
         catch (UnknownHostException e)
         {
             // values are coming from InetAddress
-            throw new InvalidOperationException(e);
+            throw new InvalidOperationException(nameof(UnknownHostException), e);
         }
     }
 
@@ -283,6 +283,10 @@ public class InetAddressPoint : Lucene.Document.Field
 
     private sealed class AnonymousPointRangeQuery : PointRangeQuery
     {
+        public AnonymousPointRangeQuery(string field, byte[] lowerPoint, byte[] upperPoint, int numDims) : base(field, lowerPoint, upperPoint, numDims)
+        {
+        }
+
         protected override string ToString(int dimension, byte[] value)
         {
             // for ranges, the range itself is already bracketed
@@ -310,11 +314,15 @@ public class InetAddressPoint : Lucene.Document.Field
 
         DummyArrays.Sort(sortedValues, ((a, b) => DummyArrays.CompareUnsigned(a, 0, BYTES, b, 0, BYTES)));
         BytesRef encoded = new BytesRef(new byte[BYTES]);
-        return new AnonymousPointInSetQuery(field, 1, BYTES, new AnonymousStream());
+        return new AnonymousPointInSetQuery(field, 1, BYTES, new AnonymousStream(sortedValues, encoded));
     }
 
     private sealed class AnonymousPointInSetQuery : PointInSetQuery
     {
+        public AnonymousPointInSetQuery(string field, int numDims, int bytesPerDim, Stream packedPoints) : base(field, numDims, bytesPerDim, packedPoints)
+        {
+        }
+
         protected override string ToString(byte[] value)
         {
             if (!(value.Length == BYTES))
@@ -326,9 +334,18 @@ public class InetAddressPoint : Lucene.Document.Field
     private sealed class AnonymousStream : PointInSetQuery.Stream
     {
         internal int upto;
+        private byte[][] sortedValues;
+        private BytesRef encoded;
+
+        public AnonymousStream(byte[][] sortedValues, BytesRef encoded)
+        {
+            this.sortedValues = sortedValues;
+            this.encoded = encoded;
+        }
+
         public override BytesRef Next()
         {
-            if (upto == sortedValues.length)
+            if (upto == sortedValues.Length)
             {
                 return null;
             }

@@ -23,7 +23,7 @@ using Xunit.Abstractions;
 namespace Lucene.Document;
 public class DateTools
 {
-    internal static readonly TimeZone GMT = TimeZone.GetTimeZone("GMT");
+    internal static readonly TimeZone GMT = TimeZoneInfo.FindSystemTimeZoneById("GMT");
     private static readonly ThreadLocal<Calendar> TL_CAL = new AnonymousThreadLocal();
     private sealed class AnonymousThreadLocal : ThreadLocal
     {
@@ -40,7 +40,7 @@ public class DateTools
         protected SimpleDateFormat[] InitialValue()
         {
             SimpleDateFormat[] arr = new SimpleDateFormat[Resolution.MILLISECOND.formatLen + 1];
-            foreach (Resolution resolution in Resolution.Values())
+            foreach (Resolution resolution in Enum.GetValues<Resolution>())
             {
                 arr[resolution.formatLen] = (SimpleDateFormat)(resolution.format.Clone());
             }
@@ -76,7 +76,7 @@ public class DateTools
     public static string TimeToString(long time, Resolution resolution)
     {
         Date date = new Date(Round(time, resolution));
-        return TL_FORMATS.Get()[resolution.formatLen].Format(date);
+        return TL_FORMATS.Value[resolution.formatLen].Format(date);
     }
 
     /// <summary>
@@ -102,7 +102,7 @@ public class DateTools
     {
         try
         {
-            return TL_FORMATS.Get()[dateString.Length()].Parse(dateString);
+            return TL_FORMATS.Value[dateString.Length].Parse(dateString);
         }
         catch (Exception e)
         {
@@ -133,23 +133,44 @@ public class DateTools
     ///     expressed as milliseconds since January 1, 1970, 00:00:00 GMT</returns>
     public static long Round(long time, Resolution resolution)
     {
-        Calendar calInstance = TL_CAL.Get();
+        Calendar calInstance = TL_CAL.Value;
         calInstance.SetTimeInMillis(time);
         switch (resolution)
         {
-            case YEAR:
+            case Resolution.YEAR:
                 calInstance[Calendar.MONTH] = 0;
-            case MONTH:
                 calInstance[Calendar.DAY_OF_MONTH] = 1;
-            case DAY:
                 calInstance[Calendar.HOUR_OF_DAY] = 0;
-            case HOUR:
                 calInstance[Calendar.MINUTE] = 0;
-            case MINUTE:
                 calInstance[Calendar.SECOND] = 0;
-            case SECOND:
                 calInstance[Calendar.MILLISECOND] = 0;
-            case MILLISECOND:
+                break;
+            case Resolution.MONTH:
+                calInstance[Calendar.DAY_OF_MONTH] = 1;
+                calInstance[Calendar.HOUR_OF_DAY] = 0;
+                calInstance[Calendar.MINUTE] = 0;
+                calInstance[Calendar.SECOND] = 0;
+                calInstance[Calendar.MILLISECOND] = 0;
+                break;
+            case Resolution.DAY:
+                calInstance[Calendar.HOUR_OF_DAY] = 0;
+                calInstance[Calendar.MINUTE] = 0;
+                calInstance[Calendar.SECOND] = 0;
+                calInstance[Calendar.MILLISECOND] = 0;
+                break;
+            case Resolution.HOUR:
+                calInstance[Calendar.MINUTE] = 0;
+                calInstance[Calendar.SECOND] = 0;
+                calInstance[Calendar.MILLISECOND] = 0;
+                break;
+            case Resolution.MINUTE:
+                calInstance[Calendar.SECOND] = 0;
+                calInstance[Calendar.MILLISECOND] = 0;
+                break;
+            case Resolution.SECOND:
+                calInstance[Calendar.MILLISECOND] = 0;
+                break;
+            case Resolution.MILLISECOND:
                 // don't cut off anything
                 break;
             default:
@@ -172,7 +193,7 @@ public class DateTools
         //  * Limit a date's resolution to year granularity.
         //  */
         // YEAR(4)
-        YEAR,
+        YEAR = 4,
         /// <summary>
         /// Limit a date's resolution to month granularity.
         /// </summary>
@@ -180,7 +201,7 @@ public class DateTools
         //  * Limit a date's resolution to month granularity.
         //  */
         // MONTH(6)
-        MONTH,
+        MONTH = 6,
         /// <summary>
         /// Limit a date's resolution to day granularity.
         /// </summary>
@@ -188,7 +209,7 @@ public class DateTools
         //  * Limit a date's resolution to day granularity.
         //  */
         // DAY(8)
-        DAY,
+        DAY = 8,
         /// <summary>
         /// Limit a date's resolution to hour granularity.
         /// </summary>
@@ -196,7 +217,7 @@ public class DateTools
         //  * Limit a date's resolution to hour granularity.
         //  */
         // HOUR(10)
-        HOUR,
+        HOUR = 10,
         /// <summary>
         /// Limit a date's resolution to minute granularity.
         /// </summary>
@@ -204,7 +225,7 @@ public class DateTools
         //  * Limit a date's resolution to minute granularity.
         //  */
         // MINUTE(12)
-        MINUTE,
+        MINUTE = 12,
         /// <summary>
         /// Limit a date's resolution to second granularity.
         /// </summary>
@@ -212,7 +233,7 @@ public class DateTools
         //  * Limit a date's resolution to second granularity.
         //  */
         // SECOND(14)
-        SECOND,
+        SECOND = 14,
         /// <summary>
         /// Limit a date's resolution to millisecond granularity.
         /// </summary>
@@ -220,7 +241,7 @@ public class DateTools
         //  * Limit a date's resolution to millisecond granularity.
         //  */
         // MILLISECOND(17)
-        MILLISECOND
+        MILLISECOND = 17
     // --------------------
     // TODO enum body members
     // final int formatLen;

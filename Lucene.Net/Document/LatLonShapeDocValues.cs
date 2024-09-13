@@ -35,7 +35,7 @@ public sealed class LatLonShapeDocValues : ShapeDocValues
     /// protected ctor for instantiating a lat lon doc value based on an already retrieved binary
     /// format
     /// </summary>
-    protected LatLonShapeDocValues(BytesRef binaryValue) : base(binaryValue)
+    internal LatLonShapeDocValues(BytesRef binaryValue) : base(binaryValue)
     {
     }
 

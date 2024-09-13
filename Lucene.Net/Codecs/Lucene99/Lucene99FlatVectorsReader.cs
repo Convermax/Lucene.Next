@@ -215,9 +215,9 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
         IOUtils.Dispose(vectorData);
     }
 
-    private record FieldEntry(VectorSimilarityFunction similarityFunction, VectorEncoding vectorEncoding, long vectorDataOffset, long vectorDataLength, int dimension, int size, OrdToDocDISIReaderConfiguration ordToDoc, FieldInfo info)
+    private record FieldEntry(VectorSimilarityFunction similarityFunction, VectorEncoding vectorEncoding, long vectorDataOffset, long vectorDataLength, int dimension, int size, OrdToDocDISIReaderConfiguration ordToDoc, FieldInfo info):ValidatedRecord
     {
-        FieldEntry()
+        protected override void Validate()
         {
             if (similarityFunction != info.GetVectorSimilarityFunction())
             {

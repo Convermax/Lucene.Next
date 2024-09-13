@@ -133,7 +133,7 @@ public sealed class LongField : Lucene.Document.Field
             throw new ArgumentException("field cannot be null");
         }
 
-        long[] points = values.Clone();
+        long[] points = (long[])values.Clone();
         return new IndexOrDocValuesQuery(LongPoint.NewSetQuery(field, points), SortedNumericDocValuesField.NewSlowSetQuery(field, points));
     }
 

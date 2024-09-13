@@ -79,11 +79,11 @@ internal sealed class LatLonDocValuesBoxQuery : Query
     {
         int h = ClassHash();
         h = 31 * h + field.GetHashCode();
-        h = 31 * h + Boolean.GetHashCode(crossesDateline);
-        h = 31 * h + Integer.GetHashCode(minLatitude);
-        h = 31 * h + Integer.GetHashCode(maxLatitude);
-        h = 31 * h + Integer.GetHashCode(minLongitude);
-        h = 31 * h + Integer.GetHashCode(maxLongitude);
+        h = 31 * h + crossesDateline.GetHashCode();
+        h = 31 * h + minLatitude.GetHashCode();
+        h = 31 * h + maxLatitude.GetHashCode();
+        h = 31 * h + minLongitude.GetHashCode();
+        h = 31 * h + maxLongitude.GetHashCode();
         return h;
     }
 
@@ -144,9 +144,9 @@ internal sealed class LatLonDocValuesBoxQuery : Query
             return 5;
         }
 
-        private readonly AnonymousConstantScoreWeight pclass;
+        private readonly LatLonDocValuesBoxQuery pclass;
         private readonly SortedNumericDocValues values;
-        public AnonymousTwoPhaseIterator(AnonymousConstantScoreWeight pclass, SortedNumericDocValues values) : base(values)
+        public AnonymousTwoPhaseIterator(LatLonDocValuesBoxQuery pclass, SortedNumericDocValues values) : base(values)
         {
             this.pclass = pclass;
             this.values = values;
@@ -163,7 +163,7 @@ internal sealed class LatLonDocValuesBoxQuery : Query
                 return null;
             }
 
-            TwoPhaseIterator iterator = new AnonymousTwoPhaseIterator(this, values);
+            TwoPhaseIterator iterator = new AnonymousTwoPhaseIterator(this.pclass, values);
             var scorer = new ConstantScoreScorer(boost, scoreMode, iterator);
             return new DefaultScorerSupplier(scorer);
         }

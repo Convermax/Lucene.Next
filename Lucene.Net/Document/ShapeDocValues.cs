@@ -534,7 +534,7 @@ public abstract class ShapeDocValues
         {
             this.output = new ByteBuffersDataOutput();
             WriteTree(dfsSerialized);
-            this.bytesRef = new BytesRef(output.ToArrayCopy(), 0, Math.ToIntExact(output.Count));
+            this.bytesRef = new BytesRef(output.ToArrayCopy(), 0, checked((int)(output.Size())));
         }
 
         internal BytesRef GetBytesRef()
@@ -709,7 +709,7 @@ public abstract class ShapeDocValues
         /// </summary>
         private SpatialQuery.EncodedRectangle ReadBBox()
         {
-            return bbox.Reset(Math.ToIntExact(data.ReadVLong() + int.MinValue), Math.ToIntExact(data.ReadVLong() + int.MinValue), Math.ToIntExact(data.ReadVLong() + int.MinValue), Math.ToIntExact(data.ReadVLong() + int.MinValue));
+            return bbox.Reset(checked((int)data.ReadVLong() + int.MinValue), checked((int)data.ReadVLong() + int.MinValue), checked((int)data.ReadVLong() + int.MinValue), checked((int)data.ReadVLong() + int.MinValue));
         }
 
         /// <summary>
@@ -741,7 +741,7 @@ public abstract class ShapeDocValues
             /// reads the component type (POINT, LINE, TRIANGLE) such that triangle gives the highest
             /// variable compression
             /// </summary>
-            private static Lucene.Document.ShapeField.DecodedTriangle.TYPE ReadType(int bits)
+            internal static Lucene.Document.ShapeField.DecodedTriangle.TYPE ReadType(int bits)
             {
                 if ((bits & 0x04) == 0x04)
                 {
@@ -821,10 +821,10 @@ public abstract class ShapeDocValues
             this.version = dvReader.ReadByte();
             if (!(this.version == VERSION))
                 Debug.Fail("this.version==VERSION");
-            this.numberOfTerms = Math.ToIntExact(dvReader.ReadVInt());
+            this.numberOfTerms = checked((int)(dvReader.ReadVInt()));
             this.boundingBox = dvReader.ReadBBox();
-            this.centroidX = Math.ToIntExact(dvReader.ReadVLong() + int.MinValue);
-            this.centroidY = Math.ToIntExact(dvReader.ReadVLong() + int.MinValue);
+            this.centroidX = checked((int)(dvReader.ReadVLong() + int.MinValue));
+            this.centroidY = checked((int)(dvReader.ReadVLong() + int.MinValue));
             this.highestDimension = TYPE.Values()[dvReader.ReadVInt()];
             this.dvReader.Rewind();
         }
@@ -909,8 +909,8 @@ public abstract class ShapeDocValues
                 SkipCentroid();
                 SkipHighestDimension();
                 // get the header
-                int headerBits = Math.ToIntExact(dvReader.ReadVInt());
-                int x = Math.ToIntExact(tMaxX - dvReader.ReadVLong());
+                int headerBits = checked((int)(dvReader.ReadVInt()));
+                int x = checked((int)(tMaxX - dvReader.ReadVLong()));
                 // relate the component
                 if (RelateComponent(Reader.Header.ReadType(headerBits), bbox, tMaxX, tMaxY, encoder.DecodeX(x), query) == Relation.CELL_CROSSES_QUERY)
                 {
@@ -921,7 +921,7 @@ public abstract class ShapeDocValues
                 // recurse the left subtree
                 if (Reader.Header.ReadHasLeftSubtree(headerBits))
                 {
-                    if ((r = Relate(query, false, tMaxX, tMaxY, Math.ToIntExact(dvReader.ReadVInt()))) == Relation.CELL_CROSSES_QUERY)
+                    if ((r = Relate(query, false, tMaxX, tMaxY, checked((int)(dvReader.ReadVInt())))) == Relation.CELL_CROSSES_QUERY)
                     {
                         return Relation.CELL_CROSSES_QUERY;
                     }
@@ -932,7 +932,7 @@ public abstract class ShapeDocValues
                 {
                     if (query.GetMaxX() >= encoder.DecodeX(tMinX))
                     {
-                        if ((r = Relate(query, false, tMaxX, tMaxY, Math.ToIntExact(dvReader.ReadVInt()))) == Relation.CELL_CROSSES_QUERY)
+                        if ((r = Relate(query, false, tMaxX, tMaxY, checked((int)(dvReader.ReadVInt())))) == Relation.CELL_CROSSES_QUERY)
                         {
                             return Relation.CELL_CROSSES_QUERY;
                         }
@@ -957,13 +957,13 @@ public abstract class ShapeDocValues
             // bytesize
             int prePos = dvReader.data.GetPosition();
             // read the minX and minY
-            int tMinX = Math.ToIntExact(pMaxX - dvReader.ReadVLong());
-            int tMinY = Math.ToIntExact(pMaxY - dvReader.ReadVLong());
+            int tMinX = checked((int)(pMaxX - dvReader.ReadVLong()));
+            int tMinY = checked((int)(pMaxY - dvReader.ReadVLong()));
             // read the maxX and maxY
-            int tMaxX = Math.ToIntExact(pMaxX - dvReader.ReadVLong());
-            int tMaxY = Math.ToIntExact(pMaxY - dvReader.ReadVLong());
+            int tMaxX = checked((int)(pMaxX - dvReader.ReadVLong()));
+            int tMaxY = checked((int)(pMaxY - dvReader.ReadVLong()));
             // read the header
-            int headerBits = Math.ToIntExact(dvReader.ReadVInt());
+            int headerBits = checked((int)(dvReader.ReadVInt()));
             // subtract the bbox and header byteSize to get remaining node byteSize
             nodeSize -= dvReader.data.GetPosition() - prePos;
             // base case query is disjoint
@@ -975,7 +975,7 @@ public abstract class ShapeDocValues
             }
 
             // traverse the tessellation tree
-            int x = Math.ToIntExact(pMaxX - dvReader.ReadVLong());
+            int x = checked((int)(pMaxX - dvReader.ReadVLong()));
             // minY is set in relate component
             SpatialQuery.EncodedRectangle bbox = dvReader.ResetBBox(tMinX, tMaxX, tMinY, tMaxY);
             // relate the component
@@ -987,7 +987,7 @@ public abstract class ShapeDocValues
             // traverse left subtree
             if (Reader.Header.ReadHasLeftSubtree(headerBits) == true)
             {
-                if (Relate(queryComponent2D, !splitX, tMaxX, tMaxY, Math.ToIntExact(dvReader.ReadVInt())) == Relation.CELL_CROSSES_QUERY)
+                if (Relate(queryComponent2D, !splitX, tMaxX, tMaxY, checked((int)(dvReader.ReadVInt()))) == Relation.CELL_CROSSES_QUERY)
                 {
                     return Relation.CELL_CROSSES_QUERY;
                 }
@@ -996,7 +996,7 @@ public abstract class ShapeDocValues
             // traverse right subtree
             if (Reader.Header.ReadHasRightSubtree(headerBits) == true)
             {
-                int size = Math.ToIntExact(dvReader.ReadVInt());
+                int size = checked((int)(dvReader.ReadVInt()));
                 if ((splitX == false && queryComponent2D.GetMaxY() >= encoder.DecodeY(tMinY)) || (splitX == true && queryComponent2D.GetMaxX() >= encoder.DecodeX(tMinX)))
                 {
                     if (Relate(queryComponent2D, !splitX, tMaxX, tMaxY, size) == Relation.CELL_CROSSES_QUERY)
@@ -1043,7 +1043,7 @@ public abstract class ShapeDocValues
 
         private Lucene.Index.PointValues.Relation RelatePoint(SpatialQuery.EncodedRectangle bbox, int pMaxY, double ax, Component2D query)
         {
-            int y = Math.ToIntExact(pMaxY - dvReader.ReadVLong());
+            int y = checked((int)(pMaxY - dvReader.ReadVLong()));
             if (query.Contains(ax, encoder.DecodeY(y)))
             {
                 return Relation.CELL_CROSSES_QUERY;
@@ -1054,9 +1054,9 @@ public abstract class ShapeDocValues
 
         private Lucene.Index.PointValues.Relation RelateLine(Lucene.Document.SpatialQuery.EncodedRectangle bbox, int pMaxX, int pMaxY, double ax, Component2D query)
         {
-            int ay = Math.ToIntExact(pMaxY - dvReader.ReadVLong());
-            double bx = encoder.DecodeX(Math.ToIntExact(pMaxX - dvReader.ReadVLong()));
-            int by = Math.ToIntExact(pMaxY - dvReader.ReadVLong());
+            int ay = checked((int)(pMaxY - dvReader.ReadVLong()));
+            double bx = encoder.DecodeX(checked((int)(pMaxX - dvReader.ReadVLong())));
+            int by = checked((int)(pMaxY - dvReader.ReadVLong()));
             if (query.IntersectsLine(ax, encoder.DecodeY(ay), bx, encoder.DecodeY(by)))
             {
                 return Relation.CELL_CROSSES_QUERY;
@@ -1067,11 +1067,11 @@ public abstract class ShapeDocValues
 
         private Lucene.Index.PointValues.Relation RelateTriangle(SpatialQuery.EncodedRectangle bbox, int pMaxX, int pMaxY, double ax, Component2D queryComponent2D)
         {
-            int ay = Math.ToIntExact(pMaxY - dvReader.ReadVLong());
-            double bx = encoder.DecodeX(Math.ToIntExact(pMaxX - dvReader.ReadVLong()));
-            int by = Math.ToIntExact(pMaxY - dvReader.ReadVLong());
-            double cx = encoder.DecodeX(Math.ToIntExact(pMaxX - dvReader.ReadVLong()));
-            int cy = Math.ToIntExact(pMaxY - dvReader.ReadVLong());
+            int ay = checked((int)(pMaxY - dvReader.ReadVLong()));
+            double bx = encoder.DecodeX(checked((int)(pMaxX - dvReader.ReadVLong())));
+            int by = checked((int)(pMaxY - dvReader.ReadVLong()));
+            double cx = encoder.DecodeX(checked((int)(pMaxX - dvReader.ReadVLong())));
+            int cy = checked((int)(pMaxY - dvReader.ReadVLong()));
             if (queryComponent2D.IntersectsTriangle(ax, encoder.DecodeY(ay), bx, encoder.DecodeY(by), cx, encoder.DecodeY(cy)))
             {
                 return Relation.CELL_CROSSES_QUERY;

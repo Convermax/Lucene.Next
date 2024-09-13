@@ -53,7 +53,7 @@ public class XYDocValuesPointInGeometryQuery : Query
         }
 
         this.field = field;
-        this.geometries = geometries.Clone();
+        this.geometries = (XYGeometry[]) geometries.Clone();
     }
 
     public override string ToString(string field)
@@ -126,15 +126,18 @@ public class XYDocValuesPointInGeometryQuery : Query
         }
 
         private readonly SortedNumericDocValues values;
-        public AnonymousTwoPhaseIterator(SortedNumericDocValues values) : base(values)
+        private readonly Component2D component2D;
+
+        public AnonymousTwoPhaseIterator(SortedNumericDocValues values, Component2D component2D) : base(values)
         {
             this.values = values;
+            this.component2D = component2D;
         }
     }
 
     private sealed class AnonymousConstantScoreWeight : ConstantScoreWeight
     {
-        internal readonly Component2D component2D = XYGeometry.Create(this.pclass.geometries);
+        internal readonly Component2D component2D;
         public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
         {
             SortedNumericDocValues values = context.Reader().GetSortedNumericDocValues(this.pclass.field);
@@ -143,7 +146,7 @@ public class XYDocValuesPointInGeometryQuery : Query
                 return null;
             }
 
-            TwoPhaseIterator iterator = new AnonymousTwoPhaseIterator(values);
+            TwoPhaseIterator iterator = new AnonymousTwoPhaseIterator(values, component2D);
             var scorer = new ConstantScoreScorer(boost, scoreMode, iterator);
             return new DefaultScorerSupplier(scorer);
         }
@@ -162,6 +165,7 @@ public class XYDocValuesPointInGeometryQuery : Query
             this.boost = boost;
             this.pclass = pclass;
             this.scoreMode = scoreMode;
+            component2D = XYGeometry.Create(this.pclass.geometries);
         }
     }
 }

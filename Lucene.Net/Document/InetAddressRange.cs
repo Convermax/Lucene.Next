@@ -163,6 +163,10 @@ public class InetAddressRange : Lucene.Document.Field
 
     private sealed class AnonymousRangeFieldQuery : RangeFieldQuery
     {
+        public AnonymousRangeFieldQuery(string field, byte[] ranges, int numDims, QueryType queryType) : base(field, ranges, numDims, queryType)
+        {
+        }
+
         protected override string ToString(byte[] ranges, int dimension)
         {
             return InetAddressRange.ToString(ranges, dimension);

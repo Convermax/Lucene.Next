@@ -147,7 +147,7 @@ public sealed class DoubleField : Lucene.Document.Field
             points[i] = NumericUtils.DoubleToSortableLong(values[i]);
         }
 
-        return new IndexOrDocValuesQuery(DoublePoint.NewSetQuery(field, values.Clone()), SortedNumericDocValuesField.NewSlowSetQuery(field, points));
+        return new IndexOrDocValuesQuery(DoublePoint.NewSetQuery(field,(double[]) values.Clone()), SortedNumericDocValuesField.NewSlowSetQuery(field, points));
     }
 
     /// <summary>

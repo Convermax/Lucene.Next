@@ -146,11 +146,20 @@ public abstract class DocValuesConsumer : IDisposable
     /// </summary>
     public virtual void MergeNumericField(FieldInfo mergeFieldInfo, MergeState mergeState)
     {
-        AddNumericField(mergeFieldInfo, new AnonymousEmptyDocValuesProducer());
+        AddNumericField(mergeFieldInfo, new AnonymousEmptyDocValuesProducer(mergeFieldInfo, mergeState));
     }
 
     private sealed class AnonymousEmptyDocValuesProducer : EmptyDocValuesProducer
     {
+        private readonly FieldInfo mergeFieldInfo;
+        private readonly MergeState mergeState;
+
+        public AnonymousEmptyDocValuesProducer(FieldInfo mergeFieldInfo, MergeState mergeState)
+        {
+            this.mergeFieldInfo = mergeFieldInfo;
+            this.mergeState = mergeState;
+        }
+
         public override NumericDocValues GetNumeric(FieldInfo fieldInfo)
         {
             if (fieldInfo != mergeFieldInfo)
@@ -202,7 +211,7 @@ public abstract class DocValuesConsumer : IDisposable
         }
 
         long finalCost = cost;
-        DocIDMerger<NumericDocValuesSub> docIDMerger = DocIDMerger.Of(subs, indexIsSorted);
+        DocIDMerger<NumericDocValuesSub> docIDMerger = DocIDMerger<NumericDocValuesSub>.Of(subs, indexIsSorted);
         return new AnonymousNumericDocValues(docIDMerger, finalCost);
     }
 
@@ -286,7 +295,7 @@ public abstract class DocValuesConsumer : IDisposable
     /// </summary>
     public virtual void MergeBinaryField(FieldInfo mergeFieldInfo, MergeState mergeState)
     {
-        AddBinaryField(mergeFieldInfo, new AnonymousEmptyDocValuesProducer1());
+        AddBinaryField(mergeFieldInfo, new AnonymousEmptyDocValuesProducer1(mergeFieldInfo, mergeState));
     }
 
     private sealed class AnonymousEmptyDocValuesProducer1 : EmptyDocValuesProducer
@@ -415,11 +424,20 @@ public abstract class DocValuesConsumer : IDisposable
     /// </summary>
     public virtual void MergeSortedNumericField(FieldInfo mergeFieldInfo, MergeState mergeState)
     {
-        AddSortedNumericField(mergeFieldInfo, new AnonymousEmptyDocValuesProducer2());
+        AddSortedNumericField(mergeFieldInfo, new AnonymousEmptyDocValuesProducer2(mergeFieldInfo, mergeState));
     }
 
     private sealed class AnonymousEmptyDocValuesProducer2 : EmptyDocValuesProducer
     {
+        private readonly FieldInfo mergeFieldInfo;
+        private readonly MergeState mergeState;
+
+        public AnonymousEmptyDocValuesProducer2(FieldInfo mergeFieldInfo, MergeState mergeState)
+        {
+            this.mergeFieldInfo = mergeFieldInfo;
+            this.mergeState = mergeState;
+        }
+
         public override SortedNumericDocValues GetSortedNumeric(FieldInfo fieldInfo)
         {
             if (fieldInfo != mergeFieldInfo)
@@ -798,7 +816,7 @@ public abstract class DocValuesConsumer : IDisposable
         }
 
         long finalCost = cost;
-        DocIDMerger<SortedDocValuesSub> docIDMerger = DocIDMerger.Of(subs, mergeState.needsIndexSort);
+        DocIDMerger<SortedDocValuesSub> docIDMerger = DocIDMerger<SortedDocValuesSub>.Of(subs, mergeState.needsIndexSort);
         return new AnonymousSortedDocValues(docIDMerger, finalCost, map, subs);
     }
 
@@ -1143,12 +1161,14 @@ public abstract class DocValuesConsumer : IDisposable
             return new MergedTermsEnum(map, subs);
         }
 
+        private readonly OrdinalMap map;
         private readonly DocIDMerger<SortedSetDocValuesSub> docIDMerger;
         private readonly long finalCost;
         private readonly OrdinalMap map;
         private readonly IList<SortedSetDocValues> toMerge;
         public AnonymousSortedSetDocValues(DocIDMerger<SortedSetDocValuesSub> docIDMerger, long finalCost, OrdinalMap map, IList<SortedSetDocValues> toMerge)
         {
+            this.map = map;
             this.docIDMerger = docIDMerger;
             this.finalCost = finalCost;
             this.map = map;
@@ -1203,7 +1223,7 @@ public abstract class DocValuesConsumer : IDisposable
     {
         if (!(IsSingleValued(docToValueCount)))
             Debug.Fail("IsSingleValued(docToValueCount)");
-        return new AnonymousIEnumerable(docToValueCount, values);
+        return new AnonymousIEnumerable(docToValueCount, values, missingValue);
     }
 
     private sealed class AnonymousIEnumerator : IEnumerator
@@ -1237,6 +1257,7 @@ public abstract class DocValuesConsumer : IDisposable
         {
             this.countIterator = countIterator;
             this.valuesIterator = valuesIterator;
+            this.missingValue = missingValue;
         }
     }
 
@@ -1246,15 +1267,18 @@ public abstract class DocValuesConsumer : IDisposable
         {
             IEnumerator<Number> countIterator = docToValueCount.GetEnumerator();
             IEnumerator<Number> valuesIterator = values.GetEnumerator();
-            return new AnonymousIEnumerator(countIterator, valuesIterator);
+            return new AnonymousIEnumerator(countIterator, valuesIterator, missingValue);
         }
 
         private readonly IEnumerable<Number> docToValueCount;
         private readonly IEnumerable<Number> values;
-        public AnonymousIEnumerable(IEnumerable<Number> docToValueCount, IEnumerable<Number> values)
+        private readonly Number missingValue;
+
+        public AnonymousIEnumerable(IEnumerable<Number> docToValueCount, IEnumerable<Number> values, Number missingValue)
         {
             this.docToValueCount = docToValueCount;
             this.values = values;
+            this.missingValue = missingValue;
         }
     }
 

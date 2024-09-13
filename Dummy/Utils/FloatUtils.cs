@@ -12,6 +12,10 @@ public class FloatUtils
     {
         throw new NotImplementedException();
     }
+    public static int FloatToIntBits(float? v)
+    {
+        throw new NotImplementedException();
+    }
 
     public static int FloatToRawIntBits(float v)
     {
@@ -19,6 +23,16 @@ public class FloatUtils
     }
 
     public static float IntBitsToFloat(int v)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static float NextDown(float f)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static float NextUp(float f)
     {
         throw new NotImplementedException();
     }

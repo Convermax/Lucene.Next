@@ -286,7 +286,7 @@ public abstract class RangeFieldQuery : Query
 
     public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
     {
-        return new AnonymousConstantScoreWeight(this, boost, this);
+        return new AnonymousConstantScoreWeight(this, boost, this, scoreMode);
     }
 
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
@@ -333,9 +333,9 @@ public abstract class RangeFieldQuery : Query
             return this.pclass.queryType.Compare(this.pclass.ranges, minPackedValue, maxPackedValue, this.pclass.numDims, this.pclass.bytesPerDim, this.pclass.comparator);
         }
 
-        private readonly AnonymousConstantScoreWeight pclass;
+        private readonly RangeFieldQuery pclass;
         private readonly DocIdSetBuilder result;
-        public AnonymousLuceneIndexPointValuesIntersectVisitor(AnonymousConstantScoreWeight pclass, DocIdSetBuilder result)
+        public AnonymousLuceneIndexPointValuesIntersectVisitor(RangeFieldQuery pclass, DocIdSetBuilder result)
         {
             this.pclass = pclass;
             this.result = result;
@@ -346,7 +346,7 @@ public abstract class RangeFieldQuery : Query
     {
         public override Scorer Get(long leadCost)
         {
-            return new ConstantScoreScorer(ScoreClass(), scoreMode, DocIdSetIterator.All(reader.MaxDoc()));
+            return new ConstantScoreScorer(this.pclass.Score(), scoreMode, DocIdSetIterator.All(reader.MaxDoc()));
         }
 
         public override long Cost()
@@ -354,10 +354,15 @@ public abstract class RangeFieldQuery : Query
             return reader.MaxDoc();
         }
 
+        private readonly AnonymousConstantScoreWeight pclass;
         private readonly LeafReader reader;
-        public AnonymousScorerSupplier(LeafReader reader)
+        private readonly ScoreMode scoreMode;
+
+        public AnonymousScorerSupplier(AnonymousConstantScoreWeight pclass, LeafReader reader, ScoreMode scoreMode)
         {
+            this.pclass = pclass;
             this.reader = reader;
+            this.scoreMode = scoreMode;
         }
     }
 
@@ -370,7 +375,7 @@ public abstract class RangeFieldQuery : Query
         {
             values.Intersect(visitor);
             DocIdSetIterator iterator = result.Build().GetEnumerator();
-            return new ConstantScoreScorer(ScoreClass(), scoreMode, iterator);
+            return new ConstantScoreScorer(this.aclass.Score(), scoreMode, iterator);
         }
 
         public override long Cost()
@@ -392,14 +397,17 @@ public abstract class RangeFieldQuery : Query
         {
             this.reader = reader;
             this.values = values;
+            this.scoreMode = scoreMode;
+            result = new DocIdSetBuilder(reader.MaxDoc(), values, pclass.field);
+            visitor = this.aclass.GetIntersectVisitor(result);
         }
     }
 
     private sealed class AnonymousConstantScoreWeight : ConstantScoreWeight
     {
-        private Lucene.Index.PointValues.IntersectVisitor GetIntersectVisitor(DocIdSetBuilder result)
+        internal Lucene.Index.PointValues.IntersectVisitor GetIntersectVisitor(DocIdSetBuilder result)
         {
-            return new AnonymousLuceneIndexPointValuesIntersectVisitor(this, result);
+            return new AnonymousLuceneIndexPointValuesIntersectVisitor(this.pclass, result);
         }
 
         public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
@@ -428,7 +436,7 @@ public abstract class RangeFieldQuery : Query
 
             if (allDocsMatch)
             {
-                return new AnonymousScorerSupplier(reader);
+                return new AnonymousScorerSupplier(this, reader, scoreMode);
             }
             else
             {
@@ -444,10 +452,13 @@ public abstract class RangeFieldQuery : Query
         private readonly Lucene.Search.Query query;
         private readonly float boost;
         private readonly RangeFieldQuery pclass;
-        public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, RangeFieldQuery pclass) : base(query, boost)
+        private readonly ScoreMode scoreMode;
+
+        public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, RangeFieldQuery pclass, ScoreMode scoreMode) : base(query, boost)
         {
             this.boost = boost;
             this.pclass = pclass;
+            this.scoreMode = scoreMode;
         }
     }
 
@@ -463,7 +474,7 @@ public abstract class RangeFieldQuery : Query
 
     public override bool Equals(object o)
     {
-        return SameClassAs(o) && EqualsTo(GetType().Cast(o));
+        return SameClassAs(o) && EqualsTo(GetType().Cast<RangeFieldQuery>(o));
     }
 
     /// <summary>

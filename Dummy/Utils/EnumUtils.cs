@@ -13,4 +13,9 @@ public static class EnumUtils
     {
         return Enum.GetName<T>( eval);
     }
+    public static int Ordinal<T>(this T eval)
+        where T : struct, Enum
+    {
+        throw new NotImplementedException();
+    }
 }

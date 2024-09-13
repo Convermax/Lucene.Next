@@ -147,7 +147,7 @@ public sealed class FloatField : Lucene.Document.Field
             points[i] = NumericUtils.FloatToSortableInt(values[i]);
         }
 
-        return new IndexOrDocValuesQuery(FloatPoint.NewSetQuery(field, values.Clone()), SortedNumericDocValuesField.NewSlowSetQuery(field, points));
+        return new IndexOrDocValuesQuery(FloatPoint.NewSetQuery(field, (float[])values.Clone()), SortedNumericDocValuesField.NewSlowSetQuery(field, points));
     }
 
     /// <summary>

@@ -1,4 +1,34 @@
+
 namespace System;
 public class Calendar
 {
+    public static int DAY_OF_MONTH { get; set; }
+    public static int MONTH { get; set; }
+    public static int HOUR_OF_DAY { get; set; }
+    public static int MINUTE { get; set; }
+    public static int SECOND { get; set; }
+    public static int MILLISECOND { get; set; }
+
+    public int this[int kind]
+    {
+        set
+        {
+            throw new NotImplementedException();
+        }
+    }
+
+    public void SetTimeInMillis(long time)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static Calendar GetInstance(TimeZone gMT, IFormatProvider? rOOT)
+    {
+        throw new NotImplementedException();
+    }
+
+    public long GetTimeInMillis()
+    {
+        throw new NotImplementedException();
+    }
 }

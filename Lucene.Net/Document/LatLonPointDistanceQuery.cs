@@ -39,7 +39,7 @@ internal sealed class LatLonPointDistanceQuery : Query
             throw new ArgumentException("field must not be null");
         }
 
-        if (Double.IsFinite(radiusMeters) == false || radiusMeters < 0)
+        if (double.IsFinite(radiusMeters) == false || radiusMeters < 0)
         {
             throw new ArgumentException("radiusMeters: '" + radiusMeters + "' is invalid");
         }
@@ -91,7 +91,7 @@ internal sealed class LatLonPointDistanceQuery : Query
         // compute exact sort key: avoid any asin() computations
         double sortKey = GeoUtils.DistanceQuerySortKey(radiusMeters);
         double axisLat = Rectangle.AxisLat(latitude, radiusMeters);
-        return new AnonymousConstantScoreWeight(this, boost, this, maxLat, minLat, maxLon, minLon, minLon2, sortKey, axisLat);
+        return new AnonymousConstantScoreWeight(this, boost, this, maxLat, minLat, maxLon, minLon, minLon2, sortKey, axisLat, scoreMode);
     }
 
     private sealed class AnonymousScorerSupplier : ScorerSupplier
@@ -99,24 +99,24 @@ internal sealed class LatLonPointDistanceQuery : Query
         internal long cost = -1;
         public override Scorer Get(long leadCost)
         {
-            if (values.GetDocCount() == reader.MaxDoc() && values.GetDocCount() == values.Count() && Cost() > reader.MaxDoc() / 2)
+            if (values.GetDocCount() == reader.MaxDoc() && values.GetDocCount() == values.Size() && Cost() > reader.MaxDoc() / 2)
             {
                 // If all docs have exactly one value and the cost is greater
                 // than half the leaf size then maybe we can make things faster
                 // by computing the set of documents that do NOT match the range
                 FixedBitSet result = new FixedBitSet(reader.MaxDoc());
-                result[0] = reader.MaxDoc();
+                result.Set(0, reader.MaxDoc());
                 long[] cost = new long[]
                 {
                     reader.MaxDoc()
                 };
-                values.Intersect(GetInverseIntersectVisitor(result, cost));
+                values.Intersect(this.pclass.GetInverseIntersectVisitor(result, cost));
                 DocIdSetIterator iterator = new BitSetIterator(result, cost[0]);
-                return new ConstantScoreScorer(ScoreClass(), scoreMode, iterator);
+                return new ConstantScoreScorer(this.pclass.Score(), scoreMode, iterator);
             }
 
             values.Intersect(visitor);
-            return new ConstantScoreScorer(ScoreClass(), scoreMode, result.Build().GetEnumerator());
+            return new ConstantScoreScorer(this.pclass.Score(), scoreMode, result.Build().GetEnumerator());
         }
 
         public override long Cost()
@@ -131,24 +131,30 @@ internal sealed class LatLonPointDistanceQuery : Query
             return cost;
         }
 
+        private AnonymousConstantScoreWeight pclass;
         private readonly PointValues values;
         private readonly LeafReader reader;
         private readonly Lucene.Index.PointValues.IntersectVisitor visitor;
         private readonly // matching docids
         DocIdSetBuilder result;
-        public AnonymousScorerSupplier(PointValues values, LeafReader reader, Lucene.Index.PointValues.IntersectVisitor visitor, // matching docids
-        DocIdSetBuilder result)
+        private readonly ScoreMode scoreMode;
+
+        public AnonymousScorerSupplier(AnonymousConstantScoreWeight pclass, PointValues values, LeafReader reader, Lucene.Index.PointValues.IntersectVisitor visitor, // matching docids
+        DocIdSetBuilder result, ScoreMode scoreMode)
         {
             this.values = values;
             this.reader = reader;
             this.visitor = visitor;
             this.result = result;
+            this.scoreMode = scoreMode;
+            this.pclass = pclass;
         }
     }
 
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
     {
         internal DocIdSetBuilder.BulkAdder adder;
+        private AnonymousConstantScoreWeight pclass;
         public void Grow(int count)
         {
             adder = result.Grow(count);
@@ -171,7 +177,7 @@ internal sealed class LatLonPointDistanceQuery : Query
 
         public void Visit(int docID, byte[] packedValue)
         {
-            if (Matches(packedValue))
+            if (this.pclass.Matches(packedValue))
             {
                 Visit(docID);
             }
@@ -179,7 +185,7 @@ internal sealed class LatLonPointDistanceQuery : Query
 
         public void Visit(DocIdSetIterator iterator, byte[] packedValue)
         {
-            if (Matches(packedValue))
+            if (this.pclass.Matches(packedValue))
             {
                 adder.Add(iterator);
             }
@@ -187,13 +193,14 @@ internal sealed class LatLonPointDistanceQuery : Query
 
         public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
-            return Relate(minPackedValue, maxPackedValue);
+            return this.pclass.Relate(minPackedValue, maxPackedValue);
         }
 
         private readonly DocIdSetBuilder result;
-        public AnonymousLuceneIndexPointValuesIntersectVisitor(DocIdSetBuilder result)
+        public AnonymousLuceneIndexPointValuesIntersectVisitor(AnonymousConstantScoreWeight pclass, DocIdSetBuilder result)
         {
             this.result = result;
+            this.pclass = pclass;
         }
     }
 
@@ -223,7 +230,7 @@ internal sealed class LatLonPointDistanceQuery : Query
 
         public void Visit(int docID, byte[] packedValue)
         {
-            if (Matches(packedValue) == false)
+            if (this.pclass.Matches(packedValue) == false)
             {
                 Visit(docID);
             }
@@ -231,7 +238,7 @@ internal sealed class LatLonPointDistanceQuery : Query
 
         public void Visit(DocIdSetIterator iterator, byte[] packedValue)
         {
-            if (Matches(packedValue) == false)
+            if (this.pclass.Matches(packedValue) == false)
             {
                 Visit(iterator);
             }
@@ -239,16 +246,16 @@ internal sealed class LatLonPointDistanceQuery : Query
 
         public Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
-            Lucene.Index.PointValues.Relation relation = Relate(minPackedValue, maxPackedValue);
+            Lucene.Index.PointValues.Relation relation = this.pclass.Relate(minPackedValue, maxPackedValue);
             switch (relation)
             {
-                case CELL_INSIDE_QUERY:
+                case Relation.CELL_INSIDE_QUERY:
                     // all points match, skip this subtree
                     return Relation.CELL_OUTSIDE_QUERY;
-                case CELL_OUTSIDE_QUERY:
+                case Relation.CELL_OUTSIDE_QUERY:
                     // none of the points match, clear all documents
                     return Relation.CELL_INSIDE_QUERY;
-                case CELL_CROSSES_QUERY:
+                case Relation.CELL_CROSSES_QUERY:
                 default:
                     return relation;
                     break;
@@ -257,16 +264,18 @@ internal sealed class LatLonPointDistanceQuery : Query
 
         private readonly FixedBitSet result;
         private readonly long[] cost;
-        public AnonymousLuceneIndexPointValuesIntersectVisitor1(FixedBitSet result, long[] cost)
+        private AnonymousConstantScoreWeight pclass;
+        public AnonymousLuceneIndexPointValuesIntersectVisitor1(AnonymousConstantScoreWeight pclass, FixedBitSet result, long[] cost)
         {
             this.result = result;
             this.cost = cost;
+            this.pclass = pclass;
         }
     }
 
     private sealed class AnonymousConstantScoreWeight : ConstantScoreWeight
     {
-        internal readonly GeoEncodingUtils.DistancePredicate distancePredicate = GeoEncodingUtils.CreateDistancePredicate(this.pclass.latitude, this.pclass.longitude, this.pclass.radiusMeters);
+        internal readonly GeoEncodingUtils.DistancePredicate distancePredicate ;
         public override bool IsCacheable(LeafReaderContext ctx)
         {
             return true;
@@ -293,10 +302,10 @@ internal sealed class LatLonPointDistanceQuery : Query
             // matching docids
             DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc(), values);
             Lucene.Index.PointValues.IntersectVisitor visitor = GetIntersectVisitor(result);
-            return new AnonymousScorerSupplier(values, reader, visitor, result);
+            return new AnonymousScorerSupplier(this, values, reader, visitor, result, scoreMode);
         }
 
-        private bool Matches(byte[] packedValue)
+        internal bool Matches(byte[] packedValue)
         {
             int lat = NumericUtils.SortableBytesToInt(packedValue, 0);
             // bounding box check
@@ -323,7 +332,7 @@ internal sealed class LatLonPointDistanceQuery : Query
         // 3. see if the subtree is fully contained. if the subtree is enormous along the x axis,
         // wrapping half way around the world, etc: then this can't work, just go to step 4.
         // 4. recurse naively (subtrees crossing over circle edge)
-        private Lucene.Index.PointValues.Relation Relate(byte[] minPackedValue, byte[] maxPackedValue)
+        internal Lucene.Index.PointValues.Relation Relate(byte[] minPackedValue, byte[] maxPackedValue)
         {
             int latLowerBound = NumericUtils.SortableBytesToInt(minPackedValue, 0);
             int latUpperBound = NumericUtils.SortableBytesToInt(maxPackedValue, 0);
@@ -353,15 +362,15 @@ internal sealed class LatLonPointDistanceQuery : Query
         /// </summary>
         private Lucene.Index.PointValues.IntersectVisitor GetIntersectVisitor(DocIdSetBuilder result)
         {
-            return new AnonymousLuceneIndexPointValuesIntersectVisitor(result);
+            return new AnonymousLuceneIndexPointValuesIntersectVisitor(this, result);
         }
 
         /// <summary>
         /// Create a visitor that clears documents that do NOT match the range.
         /// </summary>
-        private Lucene.Index.PointValues.IntersectVisitor GetInverseIntersectVisitor(FixedBitSet result, long[] cost)
+        internal Lucene.Index.PointValues.IntersectVisitor GetInverseIntersectVisitor(FixedBitSet result, long[] cost)
         {
-            return new AnonymousLuceneIndexPointValuesIntersectVisitor1(result, cost);
+            return new AnonymousLuceneIndexPointValuesIntersectVisitor1(this, result, cost);
         }
 
         private readonly Lucene.Search.Query query;
@@ -378,11 +387,13 @@ internal sealed class LatLonPointDistanceQuery : Query
         private readonly // compute exact sort key: avoid any asin() computations
         double sortKey;
         private readonly double axisLat;
+        private readonly ScoreMode scoreMode;
+
         public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, LatLonPointDistanceQuery pclass, int maxLat, // create bounding box(es) for the distance range
         // these are pre-encoded with LatLonPoint's encoding
         int minLat, int maxLon, int minLon, // second set of longitude ranges to check (for cross-dateline case)
         int minLon2, // compute exact sort key: avoid any asin() computations
-        double sortKey, double axisLat) : base(query, boost)
+        double sortKey, double axisLat, ScoreMode scoreMode) : base(query, boost)
         {
             this.boost = boost;
             this.pclass = pclass;
@@ -393,6 +404,8 @@ internal sealed class LatLonPointDistanceQuery : Query
             this.minLon2 = minLon2;
             this.sortKey = sortKey;
             this.axisLat = axisLat;
+            this.scoreMode = scoreMode;
+            distancePredicate = GeoEncodingUtils.CreateDistancePredicate(this.pclass.latitude, this.pclass.longitude, this.pclass.radiusMeters);
         }
     }
 
@@ -433,7 +446,7 @@ internal sealed class LatLonPointDistanceQuery : Query
 
     public override bool Equals(object other)
     {
-        return SameClassAs(other) && EqualsTo(GetType().Cast(other));
+        return SameClassAs(other) && EqualsTo(GetType().Cast<LatLonPointDistanceQuery>(other));
     }
 
     private bool EqualsTo(LatLonPointDistanceQuery other)

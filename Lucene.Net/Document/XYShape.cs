@@ -72,7 +72,7 @@ public class XYShape
     public static XYShapeDocValuesField CreateDocValueField(string fieldName, XYPolygon polygon, bool checkSelfIntersections)
     {
         IList<Tessellator.Triangle> tessellation = Tessellator.Tessellate(polygon, checkSelfIntersections);
-        List<ShapeField.DecodedTriangle> triangles = new List(tessellation.Count);
+        List<ShapeField.DecodedTriangle> triangles = new List<ShapeField.DecodedTriangle>(tessellation.Count);
         foreach (Tessellator.Triangle t in tessellation)
         {
             ShapeField.DecodedTriangle dt = new ShapeField.DecodedTriangle();
@@ -106,7 +106,7 @@ public class XYShape
     public static XYShapeDocValuesField CreateDocValueField(string fieldName, XYLine line)
     {
         int numPoints = line.NumPoints();
-        IList<ShapeField.DecodedTriangle> triangles = new List(numPoints - 1);
+        IList<ShapeField.DecodedTriangle> triangles = new List<ShapeField.DecodedTriangle>(numPoints - 1);
         // create "flat" triangles
         for (int i = 0, j = 1; j < numPoints; ++i, ++j)
         {
@@ -135,7 +135,7 @@ public class XYShape
     /// </summary>
     public static XYShapeDocValuesField CreateDocValueField(string fieldName, float x, float y)
     {
-        IList<ShapeField.DecodedTriangle> triangles = new List(1);
+        IList<ShapeField.DecodedTriangle> triangles = new List<ShapeField.DecodedTriangle>(1);
         ShapeField.DecodedTriangle t = new ShapeField.DecodedTriangle();
         t.type = ShapeField.DecodedTriangle.TYPE.POINT;
         t.SetValues(Encode(x), Encode(y), true, Encode(x), Encode(y), true, Encode(x), Encode(y), true);
@@ -198,7 +198,7 @@ public class XYShape
     /// create a query to find all indexed shapes that comply the {@link QueryRelation} with the
     /// provided point
     /// </summary>
-    public static Query NewPointQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, params float[] points)
+    public static Query NewPointQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, params float[][] points)
     {
         XYPoint[] pointArray = new XYPoint[points.Length];
         for (int i = 0; i < points.Length; i++)

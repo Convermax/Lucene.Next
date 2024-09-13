@@ -1050,15 +1050,7 @@ public sealed class CheckIndex : IDisposable
             }
             catch (Exception e)
             {
-                throw e;
-            }
-            catch (Exception e)
-            {
-                throw e;
-            }
-            catch (Exception e)
-            {
-                throw new CompletionException(e);
+                throw new CompletionException(nameof(Exception), e);
             }
         });
     }

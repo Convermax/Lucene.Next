@@ -53,18 +53,27 @@ public abstract class PointsWriter : IDisposable
                     PointValues values = pointsReader.GetValues(fieldInfo.name);
                     if (values != null)
                     {
-                        maxPointCount += values.Count();
+                        maxPointCount += values.Size();
                     }
                 }
             }
         }
 
         long finalMaxPointCount = maxPointCount;
-        WriteField(fieldInfo, new AnonymousPointsReader());
+        WriteField(fieldInfo, new AnonymousPointsReader(mergeState, fieldInfo, finalMaxPointCount));
     }
 
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
     {
+        private MergeState.DocMap docMap;
+        private PointValues.IntersectVisitor mergedVisitor;
+
+        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor(MergeState.DocMap docMap, PointValues.IntersectVisitor mergedVisitor)
+        {
+            this.docMap = docMap;
+            this.mergedVisitor = mergedVisitor;
+        }
+
         public void Visit(int docID)
         {
             // Should never be called during #visitDocValues()
@@ -85,12 +94,23 @@ public abstract class PointsWriter : IDisposable
         {
             // Forces this segment's PointsReader to always visit all docs +
             // values:
-            return Relation.CELL_CROSSES_QUERY;
+            return PointValues.Relation.CELL_CROSSES_QUERY;
         }
     }
 
     private sealed class AnonymousLuceneIndexPointValuesPointTree : Lucene.Index.PointValues.PointTree
     {
+        private MergeState mergeState;
+        private string fieldName;
+        private long finalMaxPointCount;
+
+        public AnonymousLuceneIndexPointValuesPointTree(MergeState mergeState, string fieldName, long finalMaxPointCount)
+        {
+            this.mergeState = mergeState;
+            this.fieldName = fieldName;
+            this.finalMaxPointCount = finalMaxPointCount;
+        }
+
         public Lucene.Index.PointValues.PointTree Clone()
         {
             throw new NotSupportedException();
@@ -133,7 +153,7 @@ public abstract class PointsWriter : IDisposable
 
         public void VisitDocValues(Lucene.Index.PointValues.IntersectVisitor mergedVisitor)
         {
-            for (int i = 0; i < mergeState.pointsReaders.length; i++)
+            for (int i = 0; i < mergeState.pointsReaders.Length; i++)
             {
                 PointsReader pointsReader = mergeState.pointsReaders[i];
                 if (pointsReader == null)
@@ -162,7 +182,7 @@ public abstract class PointsWriter : IDisposable
                 }
 
                 MergeState.DocMap docMap = mergeState.docMaps[i];
-                values.GetPointTree().VisitDocValues(new AnonymousLuceneIndexPointValuesIntersectVisitor());
+                values.GetPointTree().VisitDocValues(new AnonymousLuceneIndexPointValuesIntersectVisitor(docMap,mergedVisitor));
             }
         }
 
@@ -174,9 +194,20 @@ public abstract class PointsWriter : IDisposable
 
     private sealed class AnonymousPointValues : PointValues
     {
+        private MergeState mergeState;
+        private string fieldName;
+        private long finalMaxPointCount;
+
+        public AnonymousPointValues(MergeState mergeState, string fieldName, long finalMaxPointCount)
+        {
+            this.mergeState = mergeState;
+            this.fieldName = fieldName;
+            this.finalMaxPointCount = finalMaxPointCount;
+        }
+
         public override Lucene.Index.PointValues.PointTree GetPointTree()
         {
-            return new AnonymousLuceneIndexPointValuesPointTree();
+            return new AnonymousLuceneIndexPointValuesPointTree(mergeState, fieldName, finalMaxPointCount);
         }
 
         public override byte[] GetMinPackedValue()
@@ -217,6 +248,17 @@ public abstract class PointsWriter : IDisposable
 
     private sealed class AnonymousPointsReader : PointsReader
     {
+        private MergeState mergeState;
+        private long finalMaxPointCount;
+        private FieldInfo fieldInfo;
+
+        public AnonymousPointsReader(MergeState mergeState, FieldInfo fieldInfo, long finalMaxPointCount)
+        {
+            this.mergeState = mergeState;
+            this.finalMaxPointCount = finalMaxPointCount;
+            this.fieldInfo = fieldInfo;
+        }
+
         public override void Dispose()
         {
         }
@@ -228,7 +270,7 @@ public abstract class PointsWriter : IDisposable
                 throw new ArgumentException("field name must match the field being merged");
             }
 
-            return new AnonymousPointValues();
+            return new AnonymousPointValues(mergeState, fieldName, finalMaxPointCount);
         }
 
         public override void CheckIntegrity()

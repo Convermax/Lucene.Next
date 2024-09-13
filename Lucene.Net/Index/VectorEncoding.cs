@@ -35,7 +35,7 @@ public enum VectorEncoding
     //  * precision.
     //  */
     // BYTE(1)
-    BYTE,
+    BYTE =1 ,
     /// <summary>
     /// Encodes vector using 32 bits of precision per sample in IEEE floating point format.
     /// </summary>
@@ -43,7 +43,7 @@ public enum VectorEncoding
     //  * Encodes vector using 32 bits of precision per sample in IEEE floating point format.
     //  */
     // FLOAT32(4)
-    FLOAT32
+    FLOAT32 = 4
 // --------------------
 // TODO enum body members
 // /**

@@ -1,4 +1,4 @@
 namespace System;
-public class UnknownHostException
+public class UnknownHostException:Exception
 {
 }

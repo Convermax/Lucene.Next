@@ -126,14 +126,14 @@ public class FloatRange : Lucene.Document.Field
     {
         for (int d = 0, i = 0, j = min.Length * BYTES; d < min.Length; ++d, i += BYTES, j += BYTES)
         {
-            if (Double.IsNaN(min[d]))
+            if (double.IsNaN(min[d]))
             {
-                throw new ArgumentException("invalid min value (" + Float.NaN + ")" + " in FloatRange");
+                throw new ArgumentException("invalid min value (" + double.NaN + ")" + " in FloatRange");
             }
 
-            if (Double.IsNaN(max[d]))
+            if (double.IsNaN(max[d]))
             {
-                throw new ArgumentException("invalid max value (" + Float.NaN + ")" + " in FloatRange");
+                throw new ArgumentException("invalid max value (" + double.NaN + ")" + " in FloatRange");
             }
 
             if (min[d] > max[d])
@@ -263,6 +263,10 @@ public class FloatRange : Lucene.Document.Field
 
     private sealed class AnonymousRangeFieldQuery : RangeFieldQuery
     {
+        public AnonymousRangeFieldQuery(string field, byte[] ranges, int numDims, QueryType queryType) : base(field, ranges, numDims, queryType)
+        {
+        }
+
         protected override string ToString(byte[] ranges, int dimension)
         {
             return FloatRange.ToString(ranges, dimension);
@@ -296,6 +300,6 @@ public class FloatRange : Lucene.Document.Field
     /// <returns>The string representation for the range at the provided dimension</returns>
     private static string ToString(byte[] ranges, int dimension)
     {
-        return "[" + Float.ToString(DecodeMin(ranges, dimension)) + " : " + Float.ToString(DecodeMax(ranges, dimension)) + "]";
+        return "[" + Convert.ToString(DecodeMin(ranges, dimension)) + " : " + Convert.ToString(DecodeMax(ranges, dimension)) + "]";
     }
 }

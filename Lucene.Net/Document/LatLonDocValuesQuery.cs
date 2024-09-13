@@ -131,16 +131,16 @@ internal class LatLonDocValuesQuery : Query
             TwoPhaseIterator iterator;
             switch (this.pclass.queryRelation)
             {
-                case INTERSECTS:
-                    iterator = Intersects(values, component2DPredicate);
+                case ShapeField.QueryRelation.INTERSECTS:
+                    iterator = this.pclass.Intersects(values, component2DPredicate);
                     break;
-                case WITHIN:
-                    iterator = Within(values, component2DPredicate);
+                case ShapeField.QueryRelation.WITHIN:
+                    iterator = this.pclass.Within(values, component2DPredicate);
                     break;
-                case DISJOINT:
-                    iterator = Disjoint(values, component2DPredicate);
+                case ShapeField.QueryRelation.DISJOINT:
+                    iterator = this.pclass.Disjoint(values, component2DPredicate);
                     break;
-                case CONTAINS:
+                case ShapeField.QueryRelation.CONTAINS:
                     iterator = this.pclass.Contains(values, this.pclass.geometries);
                     break;
                 default:
@@ -287,7 +287,7 @@ internal class LatLonDocValuesQuery : Query
 
     private TwoPhaseIterator Contains(SortedNumericDocValues values, LatLonGeometry[] geometries)
     {
-        IList<Component2D> component2Ds = new List(geometries.Length);
+        IList<Component2D> component2Ds = new List<Component2D>(geometries.Length);
         for (int i = 0; i < geometries.Length; i++)
         {
             component2Ds.Add(LatLonGeometry.Create(geometries[i]));

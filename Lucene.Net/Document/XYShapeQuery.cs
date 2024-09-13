@@ -39,7 +39,7 @@ internal sealed class XYShapeQuery : SpatialQuery
         return XYGeometry.Create((XYGeometry[])(geometries));
     }
 
-    protected static SpatialVisitor GetSpatialVisitor(Component2D component2D)
+    internal static SpatialVisitor GetSpatialVisitor(Component2D component2D)
     {
         return new AnonymousSpatialVisitor(component2D);
     }
@@ -64,14 +64,14 @@ internal sealed class XYShapeQuery : SpatialQuery
                 ShapeField.DecodeTriangle(triangle, scratchTriangle);
                 switch (scratchTriangle.type)
                 {
-                    case POINT:
+                    case DecodedTriangle.TYPE.POINT:
                     {
                         double y = Decode(scratchTriangle.aY);
                         double x = Decode(scratchTriangle.aX);
                         return component2D.Contains(x, y);
                     }
 
-                    case LINE:
+                    case DecodedTriangle.TYPE.LINE:
                     {
                         double aY = Decode(scratchTriangle.aY);
                         double aX = Decode(scratchTriangle.aX);
@@ -80,7 +80,7 @@ internal sealed class XYShapeQuery : SpatialQuery
                         return component2D.IntersectsLine(aX, aY, bX, bY);
                     }
 
-                    case TRIANGLE:
+                    case DecodedTriangle.TYPE.TRIANGLE:
                     {
                         double aY = Decode(scratchTriangle.aY);
                         double aX = Decode(scratchTriangle.aX);
@@ -106,14 +106,14 @@ internal sealed class XYShapeQuery : SpatialQuery
                 ShapeField.DecodeTriangle(triangle, scratchTriangle);
                 switch (scratchTriangle.type)
                 {
-                    case POINT:
+                    case DecodedTriangle.TYPE.POINT:
                     {
                         double y = Decode(scratchTriangle.aY);
                         double x = Decode(scratchTriangle.aX);
                         return component2D.Contains(x, y);
                     }
 
-                    case LINE:
+                    case DecodedTriangle.TYPE.LINE:
                     {
                         double aY = Decode(scratchTriangle.aY);
                         double aX = Decode(scratchTriangle.aX);
@@ -122,7 +122,7 @@ internal sealed class XYShapeQuery : SpatialQuery
                         return component2D.ContainsLine(aX, aY, bX, bY);
                     }
 
-                    case TRIANGLE:
+                    case DecodedTriangle.TYPE.TRIANGLE:
                     {
                         double aY = Decode(scratchTriangle.aY);
                         double aX = Decode(scratchTriangle.aX);
@@ -140,7 +140,7 @@ internal sealed class XYShapeQuery : SpatialQuery
             });
         }
 
-        protected override Func<byte[], Component2D.WithinRelation> Contains()
+        internal override Func<byte[], Component2D.WithinRelation> Contains()
         {
             ShapeField.DecodedTriangle scratchTriangle = new ShapeField.DecodedTriangle();
             return ((triangle) =>
@@ -148,14 +148,14 @@ internal sealed class XYShapeQuery : SpatialQuery
                 ShapeField.DecodeTriangle(triangle, scratchTriangle);
                 switch (scratchTriangle.type)
                 {
-                    case POINT:
+                    case DecodedTriangle.TYPE.POINT:
                     {
                         double y = Decode(scratchTriangle.aY);
                         double x = Decode(scratchTriangle.aX);
                         return component2D.WithinPoint(x, y);
                     }
 
-                    case LINE:
+                    case DecodedTriangle.TYPE.LINE:
                     {
                         double aY = Decode(scratchTriangle.aY);
                         double aX = Decode(scratchTriangle.aX);
@@ -164,7 +164,7 @@ internal sealed class XYShapeQuery : SpatialQuery
                         return component2D.WithinLine(aX, aY, scratchTriangle.ab, bX, bY);
                     }
 
-                    case TRIANGLE:
+                    case DecodedTriangle.TYPE.TRIANGLE:
                     {
                         double aY = Decode(scratchTriangle.aY);
                         double aX = Decode(scratchTriangle.aX);

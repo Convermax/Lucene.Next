@@ -80,14 +80,14 @@ internal sealed class LatLonShapeQuery : SpatialQuery
                 ShapeField.DecodeTriangle(triangle, scratchTriangle);
                 switch (scratchTriangle.type)
                 {
-                    case POINT:
+                    case DecodedTriangle.TYPE.POINT:
                     {
                         double alat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.aY);
                         double alon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.aX);
                         return component2D.Contains(alon, alat);
                     }
 
-                    case LINE:
+                    case DecodedTriangle.TYPE.LINE:
                     {
                         double alat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.aY);
                         double alon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.aX);
@@ -96,7 +96,7 @@ internal sealed class LatLonShapeQuery : SpatialQuery
                         return component2D.IntersectsLine(alon, alat, blon, blat);
                     }
 
-                    case TRIANGLE:
+                    case DecodedTriangle.TYPE.TRIANGLE:
                     {
                         double alat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.aY);
                         double alon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.aX);
@@ -122,14 +122,14 @@ internal sealed class LatLonShapeQuery : SpatialQuery
                 ShapeField.DecodeTriangle(triangle, scratchTriangle);
                 switch (scratchTriangle.type)
                 {
-                    case POINT:
+                    case DecodedTriangle.TYPE.POINT:
                     {
                         double alat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.aY);
                         double alon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.aX);
                         return component2D.Contains(alon, alat);
                     }
 
-                    case LINE:
+                    case DecodedTriangle.TYPE.LINE:
                     {
                         double alat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.aY);
                         double alon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.aX);
@@ -138,7 +138,7 @@ internal sealed class LatLonShapeQuery : SpatialQuery
                         return component2D.ContainsLine(alon, alat, blon, blat);
                     }
 
-                    case TRIANGLE:
+                    case DecodedTriangle.TYPE.TRIANGLE:
                     {
                         double alat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.aY);
                         double alon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.aX);
@@ -156,7 +156,7 @@ internal sealed class LatLonShapeQuery : SpatialQuery
             });
         }
 
-        protected override Func<byte[], Component2D.WithinRelation> Contains()
+        internal override Func<byte[], Component2D.WithinRelation> Contains()
         {
             ShapeField.DecodedTriangle scratchTriangle = new ShapeField.DecodedTriangle();
             return ((triangle) =>
@@ -164,14 +164,14 @@ internal sealed class LatLonShapeQuery : SpatialQuery
                 ShapeField.DecodeTriangle(triangle, scratchTriangle);
                 switch (scratchTriangle.type)
                 {
-                    case POINT:
+                    case DecodedTriangle.TYPE.POINT:
                     {
                         double alat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.aY);
                         double alon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.aX);
                         return component2D.WithinPoint(alon, alat);
                     }
 
-                    case LINE:
+                    case DecodedTriangle.TYPE.LINE:
                     {
                         double alat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.aY);
                         double alon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.aX);
@@ -180,7 +180,7 @@ internal sealed class LatLonShapeQuery : SpatialQuery
                         return component2D.WithinLine(alon, alat, scratchTriangle.ab, blon, blat);
                     }
 
-                    case TRIANGLE:
+                    case DecodedTriangle.TYPE.TRIANGLE:
                     {
                         double alat = GeoEncodingUtils.DecodeLatitude(scratchTriangle.aY);
                         double alon = GeoEncodingUtils.DecodeLongitude(scratchTriangle.aX);

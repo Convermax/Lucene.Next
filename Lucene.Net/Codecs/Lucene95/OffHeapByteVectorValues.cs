@@ -46,7 +46,7 @@ public abstract class OffHeapByteVectorValues : ByteVectorValues, HasIndexSlice
         this.slice = slice;
         this.byteSize = byteSize;
         byteBuffer = ByteBuffer.Allocate(byteSize);
-        binaryValue = byteBuffer.Array();
+        binaryValue = byteBuffer.Array;
         this.similarityFunction = similarityFunction;
         this.flatVectorsScorer = flatVectorsScorer;
     }
@@ -101,7 +101,7 @@ public abstract class OffHeapByteVectorValues : ByteVectorValues, HasIndexSlice
     private void ReadValue(int targetOrd)
     {
         slice.Seek((long)(targetOrd) * byteSize);
-        slice.ReadBytes(byteBuffer.Array(), byteBuffer.ArrayOffset(), byteSize);
+        slice.ReadBytes(byteBuffer.Array, byteBuffer.ArrayOffset, byteSize);
     }
 
     public static OffHeapByteVectorValues Load(VectorSimilarityFunction vectorSimilarityFunction, FlatVectorsScorer flatVectorsScorer, OrdToDocDISIReaderConfiguration configuration, VectorEncoding vectorEncoding, int dimension, long vectorDataOffset, long vectorDataLength, IndexInput vectorData)

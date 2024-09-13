@@ -164,12 +164,13 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, QuantizedVecto
     public static VectorEncoding ReadVectorEncoding(Lucene.Store.DataInput input)
     {
         int encodingId = input.ReadInt();
-        if (encodingId < 0 || encodingId >= VectorEncoding.Values().length)
+        var values = Enum.GetValues<VectorEncoding>();
+        if (encodingId < 0 || encodingId >= values.Length)
         {
             throw new Lucene.Index.CorruptIndexException("Invalid vector encoding id: " + encodingId, input);
         }
 
-        return VectorEncoding.Values()[encodingId];
+        return values[encodingId];
     }
 
     private FieldEntry ReadField(IndexInput input, FieldInfo info)
@@ -467,7 +468,7 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, QuantizedVecto
             this.nodesByLevel = entry.nodesByLevel;
             this.numLevels = entry.numLevels;
             this.entryNode = numLevels > 1 ? nodesByLevel[numLevels - 1][0] : 0;
-            this.size = entry.Count();
+            this.size = entry.size;
             RandomAccessInput addressesData = vectorIndex.RandomAccessSlice(entry.offsetsOffset, entry.offsetsLength);
             this.graphLevelNodeOffsets = DirectMonotonicReader.GetInstance(entry.offsetsMeta, addressesData);
             this.currentNeighborsBuffer = new int[entry.M * 2];

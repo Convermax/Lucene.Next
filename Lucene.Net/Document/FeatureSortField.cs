@@ -123,12 +123,12 @@ internal sealed class FeatureSortField : SortField
 
         public override int Compare(int slot1, int slot2)
         {
-            return Float.Compare(values[slot1], values[slot2]);
+            return values[slot1].CompareTo(values[slot2]);
         }
 
         public override int CompareBottom(int doc)
         {
-            return Float.Compare(bottom, GetValueForDoc(doc));
+            return bottom.CompareTo(GetValueForDoc(doc));
         }
 
         public override void Copy(int slot, int doc)
@@ -148,12 +148,12 @@ internal sealed class FeatureSortField : SortField
 
         public override float Value(int slot)
         {
-            return Float.ValueOf(values[slot]);
+            return values[slot];
         }
 
         public override int CompareTop(int doc)
         {
-            return Float.Compare(topValue, GetValueForDoc(doc));
+            return topValue.CompareTo(GetValueForDoc(doc));
         }
     }
 }

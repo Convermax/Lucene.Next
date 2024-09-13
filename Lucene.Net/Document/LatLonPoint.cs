@@ -186,12 +186,12 @@ public class LatLonPoint : Lucene.Document.Field
             // boosted:
             BooleanQuery.Builder q = new BooleanQuery.Builder();
             // E.g.: maxLon = -179, minLon = 179
-            byte[] leftOpen = lower.Clone();
+            byte[] leftOpen = (byte[])lower.Clone();
             // leave longitude open
             NumericUtils.IntToSortableBytes(int.MinValue, leftOpen, sizeof(int));
             Query left = NewBoxInternal(field, leftOpen, upper);
             q.Add(new BooleanClause(left, BooleanClause.Occur.SHOULD));
-            byte[] rightOpen = upper.Clone();
+            byte[] rightOpen = (byte[])upper.Clone();
             // leave longitude open
             NumericUtils.IntToSortableBytes(int.MaxValue, rightOpen, sizeof(int));
             Query right = NewBoxInternal(field, lower, rightOpen);
@@ -211,6 +211,10 @@ public class LatLonPoint : Lucene.Document.Field
 
     private sealed class AnonymousPointRangeQuery : PointRangeQuery
     {
+        public AnonymousPointRangeQuery(string field, byte[] lowerPoint, byte[] upperPoint, int numDims) : base(field, lowerPoint, upperPoint, numDims)
+        {
+        }
+
         protected override string ToString(int dimension, byte[] value)
         {
             if (dimension == 0)
@@ -374,9 +378,9 @@ public class LatLonPoint : Lucene.Document.Field
             throw new ArgumentException("searcher must not be null");
         }
 
-        IList<PointValues> readers = new List();
+        IList<PointValues> readers = new List<PointValues>();
         IntArrayList docBases = new IntArrayList();
-        IList<Bits> liveDocs = new List();
+        IList<Bits> liveDocs = new List<Bits>();
         int totalHits = 0;
         foreach (LeafReaderContext leaf in searcher.GetIndexReader().Leaves())
         {
@@ -397,7 +401,7 @@ public class LatLonPoint : Lucene.Document.Field
         {
             NearestNeighbor.NearestHit hit = hits[i];
             double hitDistance = SloppyMath.HaversinMeters(hit.distanceSortKey);
-            scoreDocs[i] = new FieldDoc(hit.docID, 0.0F, new object[] { Double.ValueOf(hitDistance) });
+            scoreDocs[i] = new FieldDoc(hit.docID, 0.0F, new object[] { hitDistance });
         }
 
         return new TopFieldDocs(new TotalHits(totalHits, TotalHits.Relation.EQUAL_TO), scoreDocs, null);

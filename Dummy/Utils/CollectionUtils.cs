@@ -23,20 +23,34 @@ public static class CollectionUtils
     {
         throw new NotImplementedException();
     }
+    public static HashSet<KeyValuePair<TK,TV>> EntrySet<TK, TV>(this IDictionary<TK, TV> dic)
+    {
+        throw new NotImplementedException();
+    }
+
 
     public static bool IsEmpty<TK, TV>(this IDictionary<TK, TV> dic)
     {
         return !dic.Keys.Any();
     }
+    public static void ForEach<TK, TV>(this IDictionary<TK, TV> dic,Action<TK,TV> action)
+    {
+        throw new NotImplementedException();
+
+    }
     public static bool IsEmpty<TK>(this LinkedList<TK> list)
     {
         return !list.Any();
     }
-    public static bool IsEmpty<TK>(this List<TK> list)
+    public static bool IsEmpty<TK>(this IList<TK> list)
     {
         return !list.Any();
     }
     public static void Add<TK>(this IList<TK> list, int arg1, params TK[] args)
+    {
+        throw new NotImplementedException();
+    }
+    public static void Sort<TK>(this IList<TK> list, object val)
     {
         throw new NotImplementedException();
     }

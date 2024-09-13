@@ -46,7 +46,7 @@ internal sealed class LongDistanceFeatureQuery : Query
 
     public override bool Equals(object o)
     {
-        return SameClassAs(o) && EqualsTo(GetType().Cast(o));
+        return SameClassAs(o) && EqualsTo(GetType().Cast<LongDistanceFeatureQuery>(o));
     }
 
     private bool EqualsTo(LongDistanceFeatureQuery other)
@@ -58,8 +58,8 @@ internal sealed class LongDistanceFeatureQuery : Query
     {
         int h = ClassHash();
         h = 31 * h + field.GetHashCode();
-        h = 31 * h + Long.GetHashCode(origin);
-        h = 31 * h + Long.GetHashCode(pivotDistance);
+        h = 31 * h + origin.GetHashCode();
+        h = 31 * h + pivotDistance.GetHashCode();
         return h;
     }
 
@@ -93,7 +93,7 @@ internal sealed class LongDistanceFeatureQuery : Query
         {
             if (multiDocValues.AdvanceExact(target))
             {
-                value = SelectValue(multiDocValues);
+                value = this.pclass.SelectValue(multiDocValues);
                 return true;
             }
             else
@@ -122,9 +122,11 @@ internal sealed class LongDistanceFeatureQuery : Query
             return multiDocValues.Cost();
         }
 
+        private readonly AnonymousWeight pclass;
         private readonly SortedNumericDocValues multiDocValues;
-        public AnonymousNumericDocValues(SortedNumericDocValues multiDocValues)
+        public AnonymousNumericDocValues(AnonymousWeight pclass, SortedNumericDocValues multiDocValues)
         {
+            this.pclass = pclass;
             this.multiDocValues = multiDocValues;
         }
     }
@@ -144,11 +146,14 @@ internal sealed class LongDistanceFeatureQuery : Query
         private readonly LeafReaderContext context;
         private readonly PointValues pointValues;
         private readonly NumericDocValues docValues;
-        public AnonymousScorerSupplier(LeafReaderContext context, PointValues pointValues, NumericDocValues docValues)
+        private readonly float boost;
+
+        public AnonymousScorerSupplier(LeafReaderContext context, PointValues pointValues, NumericDocValues docValues, float boost)
         {
             this.context = context;
             this.pointValues = pointValues;
             this.docValues = docValues;
+            this.boost = boost;
         }
     }
 
@@ -179,7 +184,7 @@ internal sealed class LongDistanceFeatureQuery : Query
             return Explanation.Match(score, "Distance score, computed as weight * pivotDistance / (pivotDistance + abs(value - origin)) from:", Explanation.Match(boost, "weight"), Explanation.Match(this.pclass.pivotDistance, "pivotDistance"), Explanation.Match(this.pclass.origin, "origin"), Explanation.Match(value, "current value"));
         }
 
-        private long SelectValue(SortedNumericDocValues multiDocValues)
+        internal long SelectValue(SortedNumericDocValues multiDocValues)
         {
             int count = multiDocValues.DocValueCount();
             long next = multiDocValues.NextValue();
@@ -195,7 +200,7 @@ internal sealed class LongDistanceFeatureQuery : Query
                 if (next >= this.pclass.origin)
                 {
                     // Unsigned comparison because of underflows
-                    if (Long.CompareUnsigned(this.pclass.origin - previous, next - this.pclass.origin) < 0)
+                    if (LongUtils.CompareUnsigned(this.pclass.origin - previous, next - this.pclass.origin) < 0)
                     {
                         return previous;
                     }
@@ -221,7 +226,7 @@ internal sealed class LongDistanceFeatureQuery : Query
                 return singleton;
             }
 
-            return new AnonymousNumericDocValues(multiDocValues);
+            return new AnonymousNumericDocValues(this,multiDocValues);
         }
 
         public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
@@ -235,7 +240,7 @@ internal sealed class LongDistanceFeatureQuery : Query
 
             SortedNumericDocValues multiDocValues = DocValues.GetSortedNumeric(context.Reader(), this.pclass.field);
             NumericDocValues docValues = SelectValues(multiDocValues);
-            return new AnonymousScorerSupplier(context, pointValues, docValues);
+            return new AnonymousScorerSupplier(context, pointValues, docValues, boost);
         }
 
         private readonly Lucene.Search.Query query;

@@ -68,7 +68,7 @@ public class Lucene99SegmentInfoFormat : SegmentInfoFormat
 
     private Lucene.Index.SegmentInfo ParseSegmentInfo(Lucene.Store.Directory dir, Lucene.Store.DataInput input, string segment, byte[] segmentID)
     {
-        Lucene.Util.Version version = Version.FromBits(input.ReadInt(), input.ReadInt(), input.ReadInt());
+        Lucene.Util.Version version = Util.Version.FromBits(input.ReadInt(), input.ReadInt(), input.ReadInt());
         byte hasMinVersion = input.ReadByte();
         Lucene.Util.Version minVersion;
         switch (hasMinVersion)
@@ -77,7 +77,7 @@ public class Lucene99SegmentInfoFormat : SegmentInfoFormat
                 minVersion = null;
                 break;
             case 1:
-                minVersion = Version.FromBits(input.ReadInt(), input.ReadInt(), input.ReadInt());
+                minVersion = Util.Version.FromBits(input.ReadInt(), input.ReadInt(), input.ReadInt());
                 break;
             default:
                 throw new Lucene.Index.CorruptIndexException("Illegal boolean value " + hasMinVersion, input);

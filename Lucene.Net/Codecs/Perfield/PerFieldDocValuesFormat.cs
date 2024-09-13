@@ -47,7 +47,7 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
 
     public override DocValuesConsumer FieldsConsumer(SegmentWriteState state)
     {
-        return new FieldsWriter(state);
+        return new FieldsWriter(this, state);
     }
 
     record ConsumerAndSuffix(DocValuesConsumer consumer, int suffix) : IDisposable
@@ -60,11 +60,13 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
 
     private class FieldsWriter : DocValuesConsumer
     {
-        private readonly Dictionary<DocValuesFormat, ConsumerAndSuffix> formats = new Dictionary();
-        private readonly Dictionary<string, int> suffixes = new Dictionary();
+        private readonly PerFieldDocValuesFormat pclass;
+        private readonly Dictionary<DocValuesFormat, ConsumerAndSuffix> formats = new Dictionary<DocValuesFormat, ConsumerAndSuffix>();
+        private readonly Dictionary<string, int> suffixes = new Dictionary<string, int>();
         private readonly SegmentWriteState segmentWriteState;
-        public FieldsWriter(SegmentWriteState state)
+        public FieldsWriter(PerFieldDocValuesFormat pclass, SegmentWriteState state)
         {
+            this.pclass = pclass;
             segmentWriteState = state;
         }
 
@@ -95,7 +97,7 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
 
         public override void Merge(MergeState mergeState)
         {
-            Dictionary<DocValuesConsumer, Collection<string>> consumersToField = new IdentityHashMap();
+            Dictionary<DocValuesConsumer, Collection<string>> consumersToField = new IdentityHashMap<DocValuesConsumer, Collection<string>>();
             // Group each consumer by the fields it handles
             foreach (FieldInfo fi in mergeState.mergeFieldInfos)
             {
@@ -109,7 +111,7 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
                 Collection<string> fieldsForConsumer = consumersToField[consumer];
                 if (fieldsForConsumer == null)
                 {
-                    fieldsForConsumer = new List();
+                    fieldsForConsumer = new List<string>();
                     consumersToField.Put(consumer, fieldsForConsumer);
                 }
 
@@ -140,16 +142,16 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
             DocValuesFormat format = null;
             if (field.GetDocValuesGen() != -1)
             {
-                string formatName = null;
+                string docformatName = null;
                 if (ignoreCurrentFormat == false)
                 {
-                    formatName = field.GetAttribute(PER_FIELD_FORMAT_KEY);
+                    docformatName = field.GetAttribute(PER_FIELD_FORMAT_KEY);
                 }
 
                 // this means the field never existed in that segment, yet is applied updates
-                if (formatName != null)
+                if (docformatName != null)
                 {
-                    format = DocValuesFormat.ForName(formatName);
+                    format = DocValuesFormat.ForName(docformatName);
                 }
             }
 
@@ -232,7 +234,7 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
 
     internal static string GetFullSegmentSuffix(string outerSegmentSuffix, string segmentSuffix)
     {
-        if (outerSegmentSuffix.Length() == 0)
+        if (outerSegmentSuffix.Length == 0)
         {
             return segmentSuffix;
         }
@@ -249,7 +251,7 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
         // clone for merge
         internal FieldsReader(FieldsReader other)
         {
-            Dictionary<DocValuesProducer, DocValuesProducer> oldToNew = new IdentityHashMap();
+            Dictionary<DocValuesProducer, DocValuesProducer> oldToNew = new IdentityHashMap<DocValuesProducer, DocValuesProducer>();
             // First clone all formats
             foreach (KeyValuePair<string, DocValuesProducer> ent in other.formats.EntrySet())
             {

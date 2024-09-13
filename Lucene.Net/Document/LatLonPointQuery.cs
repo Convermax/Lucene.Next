@@ -119,7 +119,7 @@ internal sealed class LatLonPointQuery : SpatialQuery
             return ((packedValue) => component2DPredicate.Test(NumericUtils.SortableBytesToInt(packedValue, 0), NumericUtils.SortableBytesToInt(packedValue, sizeof(int))));
         }
 
-        protected override Func<byte[], Component2D.WithinRelation> Contains()
+        internal override Func<byte[], Component2D.WithinRelation> Contains()
         {
             return ((packedValue) => this.pclass.queryComponent2D.WithinPoint(GeoEncodingUtils.DecodeLongitude(NumericUtils.SortableBytesToInt(packedValue, sizeof(int))), GeoEncodingUtils.DecodeLatitude(NumericUtils.SortableBytesToInt(packedValue, 0))));
         }

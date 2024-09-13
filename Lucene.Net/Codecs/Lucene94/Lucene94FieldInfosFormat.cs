@@ -46,7 +46,7 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
                 int size = input.ReadVInt();
                 infos = new FieldInfo[size];
                 // previous field's attribute map, we share when possible:
-                Dictionary<string, string> lastAttributes = Collections.EmptyMap();
+                Dictionary<string, string> lastAttributes = Collections.EmptyMap<string, string>();
                 for (int i = 0; i < size; i++)
                 {
                     string name = input.ReadString();
@@ -64,17 +64,17 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
                     bool isParentField = format >= FORMAT_PARENT_FIELD ? (bits & PARENT_FIELD_FIELD) != 0 : false;
                     if ((bits & 0xC0) != 0)
                     {
-                        throw new Lucene.Index.CorruptIndexException("unused bits are set \"" + Integer.ToBinaryString(bits) + "\"", input);
+                        throw new Lucene.Index.CorruptIndexException("unused bits are set \"" + Convert.ToString(bits, 2) + "\"", input);
                     }
 
                     if (format < FORMAT_PARENT_FIELD && (bits & 0xF0) != 0)
                     {
-                        throw new Lucene.Index.CorruptIndexException("parent field bit is set but shouldn't \"" + Integer.ToBinaryString(bits) + "\"", input);
+                        throw new Lucene.Index.CorruptIndexException("parent field bit is set but shouldn't \"" + Convert.ToString(bits, 2) + "\"", input);
                     }
 
                     if (format < FORMAT_DOCVALUE_SKIPPER && (bits & DOCVALUES_SKIPPER) != 0)
                     {
-                        throw new Lucene.Index.CorruptIndexException("doc values skipper bit is set but shouldn't \"" + Integer.ToBinaryString(bits) + "\"", input);
+                        throw new Lucene.Index.CorruptIndexException("doc values skipper bit is set but shouldn't \"" + Convert.ToString(bits, 2) + "\"", input);
                     }
 
                     IndexOptions indexOptions = GetIndexOptions(input, input.ReadByte());
@@ -152,17 +152,17 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
     {
         switch (type)
         {
-            case NONE:
+            case DocValuesType.NONE:
                 return 0;
-            case NUMERIC:
+            case DocValuesType.NUMERIC:
                 return 1;
-            case BINARY:
+            case DocValuesType.BINARY:
                 return 2;
-            case SORTED:
+            case DocValuesType.SORTED:
                 return 3;
-            case SORTED_SET:
+            case DocValuesType.SORTED_SET:
                 return 4;
-            case SORTED_NUMERIC:
+            case DocValuesType.SORTED_NUMERIC:
                 return 5;
             default:
                 // BUG
@@ -224,12 +224,13 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
 
     private static VectorEncoding GetVectorEncoding(IndexInput input, byte b)
     {
-        if (b < 0 || b >= VectorEncoding.Values().length)
+        VectorEncoding[] values = Enum.GetValues<VectorEncoding>();
+        if (b < 0 || b >= values.Length)
         {
             throw new Lucene.Index.CorruptIndexException("invalid vector encoding: " + b, input);
         }
 
-        return VectorEncoding.Values()[b];
+        return values[b];
     }
 
     private static VectorSimilarityFunction GetDistFunc(IndexInput input, byte b)
@@ -285,15 +286,15 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
     {
         switch (indexOptions)
         {
-            case NONE:
+            case IndexOptions.NONE:
                 return 0;
-            case DOCS:
+            case IndexOptions.DOCS:
                 return 1;
-            case DOCS_AND_FREQS:
+            case IndexOptions.DOCS_AND_FREQS:
                 return 2;
-            case DOCS_AND_FREQS_AND_POSITIONS:
+            case IndexOptions.DOCS_AND_FREQS_AND_POSITIONS:
                 return 3;
-            case DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS:
+            case IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS:
                 return 4;
             case DOCS_AND_CUSTOM_FREQS:
                 return 5;
@@ -333,7 +334,7 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
         using (Lucene.Store.IndexOutput output = directory.CreateOutput(fileName, context))
         {
             CodecUtil.WriteIndexHeader(output, Lucene94FieldInfosFormat.CODEC_NAME, Lucene94FieldInfosFormat.FORMAT_CURRENT, segmentInfo.GetId(), segmentSuffix);
-            output.WriteVInt(infos.Count);
+            output.WriteVInt(infos.Size());
             foreach (FieldInfo fi in infos)
             {
                 fi.CheckConsistency();

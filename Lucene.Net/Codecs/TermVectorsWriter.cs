@@ -155,7 +155,7 @@ public abstract class TermVectorsWriter : IDisposable, Accountable
 
     private class TermVectorsMergeSub : DocIDMerger<TermVectorsMergeSub>.Sub
     {
-        private readonly TermVectorsReader reader;
+        internal readonly TermVectorsReader reader;
         private readonly int maxDoc;
         internal int docID = -1;
         public TermVectorsMergeSub(MergeState.DocMap docMap, TermVectorsReader reader, int maxDoc) : base(docMap)
@@ -188,7 +188,7 @@ public abstract class TermVectorsWriter : IDisposable, Accountable
     /// </summary>
     public virtual int Merge(MergeState mergeState)
     {
-        IList<TermVectorsMergeSub> subs = new List();
+        IList<TermVectorsMergeSub> subs = new List<TermVectorsMergeSub>();
         for (int i = 0; i < mergeState.termVectorsReaders.Length; i++)
         {
             TermVectorsReader reader = mergeState.termVectorsReaders[i];
@@ -200,7 +200,7 @@ public abstract class TermVectorsWriter : IDisposable, Accountable
             subs.Add(new TermVectorsMergeSub(mergeState.docMaps[i], reader, mergeState.maxDocs[i]));
         }
 
-        DocIDMerger<TermVectorsMergeSub> docIDMerger = DocIDMerger.Of(subs, mergeState.needsIndexSort);
+        DocIDMerger<TermVectorsMergeSub> docIDMerger = DocIDMerger<TermVectorsMergeSub>.Of(subs, mergeState.needsIndexSort);
         int docCount = 0;
         while (true)
         {
@@ -278,7 +278,7 @@ public abstract class TermVectorsWriter : IDisposable, Accountable
             bool hasPayloads = terms.HasPayloads();
             if (!(!hasPayloads || hasPositions))
                 Debug.Fail("!hasPayloads||hasPositions");
-            int numTerms = (int)(terms.Count);
+            int numTerms = (int)(terms.Size());
             if (numTerms == -1)
             {
                 // count manually. It is stupid, but needed, as Terms.size() is not a mandatory statistics

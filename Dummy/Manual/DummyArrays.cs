@@ -78,7 +78,12 @@ public class DummyArrays
         throw new NotImplementedException();
     }
 
-    public static Stream<T> Stream<T>(T[] parentSplits)
+    public static LongStream Stream(long[] parentSplits)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static string? ToString<T>(T[] max)
     {
         throw new NotImplementedException();
     }

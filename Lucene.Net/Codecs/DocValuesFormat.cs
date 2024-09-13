@@ -61,7 +61,7 @@ public abstract class DocValuesFormat : NamedSPILoader<DocValuesFormat>.NamedSPI
     /// <param name = "name">must be all ascii alphanumeric, and less than 128 characters in length.</param>
     protected DocValuesFormat(string name)
     {
-        NamedSPILoader.CheckServiceName(name);
+        NamedSPILoader<DocValuesFormat>.CheckServiceName(name);
         this.name = name;
     }
 

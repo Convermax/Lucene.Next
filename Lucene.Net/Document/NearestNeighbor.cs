@@ -24,7 +24,6 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-
 namespace Lucene.Document;
 internal class NearestNeighbor
 {
@@ -44,7 +43,7 @@ internal class NearestNeighbor
 
         public virtual int CompareTo(Cell other)
         {
-            return Double.Compare(distanceSortKey, other.distanceSortKey);
+            return distanceSortKey.CompareTo(other.distanceSortKey);
         }
 
         public override string ToString()
@@ -221,7 +220,7 @@ internal class NearestNeighbor
         // Holds closest collected points seen so far:
         NearestHitQueue hitQueue = new NearestHitQueue(n);
         // Holds all cells, sorted by closest to the point:
-        java.util.PriorityQueue<Cell> cellQueue = new java.util.PriorityQueue();
+        Special.PriorityQueue<Cell> cellQueue = new Special.PriorityQueue();
         NearestVisitor visitor = new NearestVisitor(hitQueue, n, pointLat, pointLon);
         // Add root cell for each reader into the queue:
         for (int i = 0; i < readers.Count; i++)

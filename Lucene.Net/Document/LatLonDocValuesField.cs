@@ -66,7 +66,7 @@ public class LatLonDocValuesField : Lucene.Document.Field
     {
         int latitudeEncoded = EncodeLatitude(latitude);
         int longitudeEncoded = EncodeLongitude(longitude);
-        fieldsData = Long.ValueOf((((long)(latitudeEncoded)) << 32) | (longitudeEncoded & 0xFFFFFFFFL));
+        fieldsData = (((long)(latitudeEncoded)) << 32) | (longitudeEncoded & 0xFFFFFFFFL);
     }
 
     /// <summary>

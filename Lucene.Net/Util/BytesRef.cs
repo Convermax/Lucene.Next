@@ -79,7 +79,7 @@ public sealed class BytesRef : IComparable<BytesRef>, ICloneable
     /// <param name = "text">This must be well-formed unicode text, with no unpaired surrogates.</param>
     public BytesRef(ICharSequence text) : this(UnicodeUtil.MaxUTF8Length(text.length()))
     {
-        length = UnicodeUtil.UTF16toUTF8(text, 0, text.length(), bytes);
+        length = UnicodeUtil.UTF16toUTF8(text, 0, text.Length, bytes);
     }
 
     /// <summary>

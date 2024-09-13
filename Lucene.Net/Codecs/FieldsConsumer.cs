@@ -60,8 +60,8 @@ public abstract class FieldsConsumer : IDisposable
     /// </summary>
     public virtual void Merge(MergeState mergeState, NormsProducer norms)
     {
-        IList<Fields> fields = new List();
-        IList<ReaderSlice> slices = new List();
+        IList<Fields> fields = new List<Fields>();
+        IList<ReaderSlice> slices = new List<ReaderSlice>();
         int docBase = 0;
         for (int readerIndex = 0; readerIndex < mergeState.fieldsProducers.Length; readerIndex++)
         {

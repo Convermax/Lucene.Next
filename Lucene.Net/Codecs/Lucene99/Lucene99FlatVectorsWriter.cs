@@ -172,7 +172,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
         foreach (object v in fieldWriter.GetVectors())
         {
             buffer.AsFloatBuffer().Put((float[])(v));
-            vectorData.WriteBytes(buffer.Array(), buffer.Array().length);
+            vectorData.WriteBytes(buffer.Array, buffer.Array.Length);
         }
     }
 
@@ -214,7 +214,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
         {
             float[] vector = (float[])(fieldWriter.GetVectors()[ordinal]);
             buffer.AsFloatBuffer().Put(vector);
-            vectorData.WriteBytes(buffer.Array(), buffer.Array().length);
+            vectorData.WriteBytes(buffer.Array, buffer.Array.Length);
         }
     }
 
@@ -236,8 +236,8 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
         // No need to use temporary file as we don't have to re-open for reading
         DocsWithFieldSet docsWithField = encoding switch
         {
-            BYTE => WriteByteVectorData(vectorData, KnnVectorsWriter.MergedVectorValues.MergeByteVectorValues(fieldInfo, mergeState)),
-            FLOAT32 => WriteVectorData(vectorData, KnnVectorsWriter.MergedVectorValues.MergeFloatVectorValues(fieldInfo, mergeState))};
+            VectorEncoding.BYTE => WriteByteVectorData(vectorData, KnnVectorsWriter.MergedVectorValues.MergeByteVectorValues(fieldInfo, mergeState)),
+            VectorEncoding.FLOAT32 => WriteVectorData(vectorData, KnnVectorsWriter.MergedVectorValues.MergeFloatVectorValues(fieldInfo, mergeState))};
         long vectorDataLength = vectorData.GetFilePointer() - vectorDataOffset;
         WriteMeta(fieldInfo, segmentWriteState.segmentInfo.MaxDoc(), vectorDataOffset, vectorDataLength, docsWithField);
     }
@@ -290,7 +290,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
             // write vector
             float[] value = floatVectorValues.VectorValue(iter.Index());
             buffer.AsFloatBuffer().Put(value);
-            output.WriteBytes(buffer.Array(), buffer.Limit());
+            output.WriteBytes(buffer.Array, buffer.Limit);
             docsWithField.Add(docV);
         }
 
@@ -327,6 +327,10 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
 
         private sealed class AnonymousDefaultFieldWriter : DefaultFieldWriter<byte[]>
         {
+            public AnonymousFieldWriter(FieldInfo fieldInfo) : base(fieldInfo)
+            {
+            }
+
             public override byte[] CopyValue(byte[] value)
             {
                 return ArrayUtil.CopyOfSubArray(value, 0, dim);
@@ -343,6 +347,10 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
 
         private sealed class AnonymousDefaultFieldWriter1 : DefaultFieldWriter<float[]>
         {
+            public AnonymousFieldWriter1(FieldInfo fieldInfo) : base(fieldInfo)
+            {
+            }
+
             public override float[] CopyValue(float[] value)
             {
                 return ArrayUtil.CopyOfSubArray(value, 0, dim);
@@ -361,7 +369,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
         {
             this.fieldInfo = fieldInfo;
             this.docsWithField = new DocsWithFieldSet();
-            vectors = new List();
+            vectors = new List<T>();
         }
 
         public override void AddValue(int docID, T vectorValue)

@@ -51,7 +51,7 @@ internal sealed class LatLonPointSortField : SortField
 
     public new double GetMissingValueD()
     {
-        return (double)(base.GetMissingValueD());
+        return (double)(base.GetMissingValue());
     }
 
     public override int GetHashCode()

@@ -88,7 +88,7 @@ public class KeywordField : Lucene.Document.Field
 
     public override InvertableType InvertableType()
     {
-        return InvertableType.BINARY;
+        return Lucene.Document.InvertableType.BINARY;
     }
 
     public override void SetStringValue(string value)
