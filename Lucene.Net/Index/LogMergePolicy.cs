@@ -202,7 +202,7 @@ public abstract class LogMergePolicy : MergePolicy
         return numToMerge <= maxNumSegments && (numToMerge != 1 || !segmentIsOriginal || IsMerged(infos, mergeInfo, mergeContext));
     }
 
-    protected override long MaxFullFlushMergeSize()
+    internal override long MaxFullFlushMergeSize()
     {
         return minMergeSize;
     }
@@ -490,7 +490,7 @@ public abstract class LogMergePolicy : MergePolicy
         // Sorts largest to smallest
         public virtual int CompareTo(SegmentInfoAndLevel other)
         {
-            return Float.Compare(other.level, level);
+            return other.level.CompareTo(level);
         }
     }
 
@@ -510,7 +510,7 @@ public abstract class LogMergePolicy : MergePolicy
 
         // Compute levels, which is just log (base mergeFactor)
         // of the size of each segment
-        IList<SegmentInfoAndLevel> levels = new List(numSegments);
+        IList<SegmentInfoAndLevel> levels = new List<SegmentInfoAndLevel>(numSegments);
         float norm = (float)(Math.Log(mergeFactor));
         HashSet<SegmentCommitInfo> mergingSegments = mergeContext.GetMergingSegments();
         int totalDocCount = 0;
@@ -681,7 +681,7 @@ public abstract class LogMergePolicy : MergePolicy
                         spec = new Lucene.Index.MergePolicy.MergeSpecification();
                     }
 
-                    IList<SegmentCommitInfo> mergeInfos = new List(end - start);
+                    IList<SegmentCommitInfo> mergeInfos = new List<SegmentCommitInfo>(end - start);
                     for (int i = start; i < end; i++)
                     {
                         mergeInfos.Add(levels[i].info);

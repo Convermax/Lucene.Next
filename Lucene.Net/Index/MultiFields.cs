@@ -25,7 +25,7 @@ public sealed class MultiFields : Fields
 {
     private readonly Fields[] subs;
     private readonly ReaderSlice[] subSlices;
-    private readonly Dictionary<string, Terms> terms = new ConcurrentDictionary();
+    private readonly Dictionary<string, Terms> terms = new ConcurrentDictionary<string, Terms>();
     /// <summary>
     /// Sole constructor.
     /// </summary>
@@ -37,13 +37,13 @@ public sealed class MultiFields : Fields
 
     public override IEnumerator<string> GetEnumerator()
     {
-        IEnumerator<string>[] subIterators = new IEnumerator[subs.Length];
+        IEnumerator<string>[] subIterators = new IEnumerator<string>[subs.Length];
         for (int i = 0; i < subs.Length; i++)
         {
             subIterators[i] = subs[i].GetEnumerator();
         }
 
-        return new MergedIterator(subIterators);
+        return new MergedIterator<string>(subIterators);
     }
 
     public override Terms Terms(string field)
@@ -53,8 +53,8 @@ public sealed class MultiFields : Fields
             return result;
         // Lazy init: first time this field is requested, we
         // create & add to terms:
-        IList<Terms> subs2 = new List();
-        IList<ReaderSlice> slices2 = new List();
+        IList<Terms> subs2 = new List<Terms>();
+        IList<ReaderSlice> slices2 = new List<ReaderSlice>();
         // Gather all sub-readers that share this field
         for (int i = 0; i < subs.Length; i++)
         {

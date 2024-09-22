@@ -72,7 +72,7 @@ public abstract class CompositeReader : IndexReader
     /// IndexReader#leaves()}.
     /// </summary>
     /// <remarks>@seeIndexReader#leaves()</remarks>
-    protected abstract IList<IndexReader> GetSequentialSubReaders();
+    internal abstract IList<IndexReader> GetSequentialSubReaders();
     public override CompositeReaderContext GetContext()
     {
         EnsureOpen();

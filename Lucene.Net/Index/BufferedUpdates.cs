@@ -33,9 +33,9 @@ public class BufferedUpdates : Accountable
     internal static readonly int BYTES_PER_DEL_QUERY = 5 * RamUsageEstimator.NUM_BYTES_OBJECT_REF + 2 * RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + 2 * sizeof(int) + 24;
     internal readonly AtomicInt32 numFieldUpdates = new AtomicInt32();
     internal readonly DeletedTerms deleteTerms = new DeletedTerms();
-    internal readonly Dictionary<Query, int> deleteQueries = new Dictionary();
-    internal readonly Dictionary<string, FieldUpdatesBuffer> fieldUpdates = new Dictionary();
-    public static readonly int MAX_INT = Integer.ValueOf(int.MaxValue);
+    internal readonly Dictionary<Query, int> deleteQueries = new Dictionary<Query, int>();
+    internal readonly Dictionary<string, FieldUpdatesBuffer> fieldUpdates = new Dictionary<string, FieldUpdatesBuffer>();
+    public static readonly int MAX_INT = int.MaxValue;
     private readonly Counter bytesUsed = Counter.NewCounter(true);
     internal readonly Counter fieldUpdatesBytesUsed = Counter.NewCounter(true);
     private static readonly bool VERBOSE_DELETES = false;
@@ -57,7 +57,7 @@ public class BufferedUpdates : Accountable
             string s = "gen=" + gen;
             if (!deleteTerms.IsEmpty())
             {
-                s += " " + deleteTerms.Count() + " unique deleted terms ";
+                s += " " + deleteTerms.Size() + " unique deleted terms ";
             }
 
             if (deleteQueries.Count != 0)
@@ -154,7 +154,7 @@ public class BufferedUpdates : Accountable
 
     internal virtual bool Any()
     {
-        return deleteTerms.Count() > 0 || deleteQueries.Count() > 0 || numFieldUpdates.Get() > 0;
+        return deleteTerms.Size() > 0 || deleteQueries.Count() > 0 || numFieldUpdates.Get() > 0;
     }
 
     public virtual long RamBytesUsed()
@@ -164,12 +164,14 @@ public class BufferedUpdates : Accountable
 
     internal class DeletedTerms : Accountable
     {
-        private readonly Counter bytesUsed = Counter.NewCounter();
-        private readonly ByteBlockPool pool = new ByteBlockPool(new ByteBlockPool.DirectTrackingAllocator(bytesUsed));
-        private readonly Dictionary<string, BytesRefIntMap> deleteTerms = new Dictionary();
+        private readonly Counter bytesUsed;
+        private readonly ByteBlockPool pool;
+        private readonly Dictionary<string, BytesRefIntMap> deleteTerms = new Dictionary<string, BytesRefIntMap>();
         private int termsSize = 0;
         internal DeletedTerms()
         {
+            bytesUsed = Counter.NewCounter();
+            pool = new ByteBlockPool(new ByteBlockPool.DirectTrackingAllocator(bytesUsed));
         }
 
         /// <summary>
@@ -229,7 +231,7 @@ public class BufferedUpdates : Accountable
         /// </summary>
         internal virtual HashSet<Term> KeySet()
         {
-            return deleteTerms.EntrySet().Stream().FlatMap(((entry) => entry.GetValue().KeySet().Stream().Map(((b) => new Term(entry.GetKey(), b))))).Collect(Collectors.ToSet());
+            return deleteTerms.EntrySet().Stream().FlatMap(((entry) => entry.GetValue().KeySet().Stream().Map(((b) => new Term(entry.GetKey(), b))))).Collect(Collectors.ToSet<Term>());
         }
 
         public interface DeletedTermConsumer<E>
@@ -246,15 +248,15 @@ public class BufferedUpdates : Accountable
         internal virtual void ForEachOrdered<E>(DeletedTermConsumer<E> consumer)
             where E : Exception
         {
-            IList<KeyValuePair<string, BytesRefIntMap>> deleteFields = new List(deleteTerms.EntrySet());
-            deleteFields.Sort(Map.Entry.ComparingByKey());
+            IList<KeyValuePair<string, BytesRefIntMap>> deleteFields = new List<KeyValuePair<string, BytesRefIntMap>>(deleteTerms.EntrySet());
+            deleteFields.Sort(Map.Entry.ComparingByKey<string, BytesRefIntMap>());
             Term scratch = new Term("", new BytesRef());
             foreach (KeyValuePair<string, BufferedUpdates.BytesRefIntMap> deleteFieldEntry in deleteFields)
             {
                 scratch.field = deleteFieldEntry.GetKey();
                 BufferedUpdates.BytesRefIntMap terms = deleteFieldEntry.GetValue();
                 int[] indices = terms.bytesRefHash.Sort();
-                for (int i = 0; i < terms.bytesRefHash.Count; i++)
+                for (int i = 0; i < terms.bytesRefHash.Size(); i++)
                 {
                     int index = indices[i];
                     terms.bytesRefHash.Get(index, scratch.bytes);
@@ -299,7 +301,7 @@ public class BufferedUpdates : Accountable
         private readonly Counter counter;
         internal readonly BytesRefHash bytesRefHash;
         internal int[] values;
-        private BytesRefIntMap(ByteBlockPool pool, Counter counter)
+        internal BytesRefIntMap(ByteBlockPool pool, Counter counter)
         {
             this.counter = counter;
             this.bytesRefHash = new BytesRefHash(pool, BytesRefHash.DEFAULT_CAPACITY, new BytesRefHash.DirectBytesStartArray(BytesRefHash.DEFAULT_CAPACITY, counter));
@@ -307,11 +309,11 @@ public class BufferedUpdates : Accountable
             counter.AddAndGet(INIT_RAM_BYTES);
         }
 
-        private HashSet<BytesRef> KeySet()
+        internal HashSet<BytesRef> KeySet()
         {
             BytesRef scratch = new BytesRef();
-            HashSet<BytesRef> set = new HashSet();
-            for (int i = 0; i < bytesRefHash.Count(); i++)
+            HashSet<BytesRef> set = new HashSet<BytesRef>();
+            for (int i = 0; i < bytesRefHash.Size(); i++)
             {
                 bytesRefHash.Get(i, scratch);
                 set.Add(BytesRef.DeepCopyOf(scratch));

@@ -278,7 +278,7 @@ public interface IndexSorter
                 values[docID] = (int)(dvs.LongValue());
             }
 
-            return ((docID1, docID2) => reverseMul * Integer.Compare(values[docID1], values[docID2]));
+            return WrapperUtils.Create<int>((docID1, docID2) => reverseMul * values[docID1].CompareTo(values[docID2]));
         }
 
         public string GetProviderName()
@@ -359,7 +359,7 @@ public interface IndexSorter
                 values[docID] = dvs.LongValue();
             }
 
-            return ((docID1, docID2) => reverseMul * Long.Compare(values[docID1], values[docID2]));
+            return WrapperUtils.Create<int>((docID1, docID2) => reverseMul * values[docID1].CompareTo(values[docID2]));
         }
 
         public string GetProviderName()
@@ -391,7 +391,7 @@ public interface IndexSorter
         public ComparableProvider[] GetComparableProviders(IList<LeafReader> readers)
         {
             ComparableProvider[] providers = new ComparableProvider[readers.Count];
-            int missValueBits = Float.FloatToIntBits(missingValue != null ? missingValue : 0.0F);
+            int missValueBits = FloatUtils.FloatToIntBits(missingValue != null ? missingValue : 0.0F);
             for (int readerIndex = 0; readerIndex < readers.Count; readerIndex++)
             {
                 NumericDocValues values = valuesProvider[readers[readerIndex]];
@@ -422,10 +422,10 @@ public interface IndexSorter
                     break;
                 }
 
-                values[docID] = Float.IntBitsToFloat((int)(dvs.LongValue()));
+                values[docID] = FloatUtils.IntBitsToFloat((int)(dvs.LongValue()));
             }
 
-            return ((docID1, docID2) => reverseMul * Float.Compare(values[docID1], values[docID2]));
+            return WrapperUtils.Create<int>(((docID1, docID2) => reverseMul * values[docID1].CompareTo(values[docID2])));
         }
 
         public string GetProviderName()
@@ -491,7 +491,7 @@ public interface IndexSorter
                 values[docID] = BitConverter.Int64BitsToDouble(dvs.LongValue());
             }
 
-            return ((docID1, docID2) => reverseMul * Double.Compare(values[docID1], values[docID2]));
+            return WrapperUtils.Create<int>((docID1, docID2) => reverseMul * values[docID1].CompareTo(values[docID2]));
         }
 
         public string GetProviderName()
@@ -544,7 +544,7 @@ public interface IndexSorter
             for (int readerIndex = 0; readerIndex < readers.Count; readerIndex++)
             {
                 SortedDocValues readerValues = values[readerIndex];
-                Lucene.Util.LongValues globalOrds = ordinalMap.GetGlobalOrds(readerIndex);
+                Util.LongValues globalOrds = ordinalMap.GetGlobalOrds(readerIndex);
                 providers[readerIndex] = ((docID) =>
                 {
                     if (readerValues.AdvanceExact(docID))
@@ -583,7 +583,7 @@ public interface IndexSorter
                 ords[docID] = sorted.OrdValue();
             }
 
-            return ((docID1, docID2) => reverseMul * Integer.Compare(ords[docID1], ords[docID2]));
+            return WrapperUtils.Create<int>((docID1, docID2) => reverseMul * ords[docID1].CompareTo(ords[docID2]));
         }
 
         public string GetProviderName()

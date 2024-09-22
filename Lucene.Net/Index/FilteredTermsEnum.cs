@@ -255,19 +255,20 @@ public abstract class FilteredTermsEnum : Lucene.Index.TermsEnum
             // check if term is accepted
             switch (Accept(actualTerm))
             {
-                case YES_AND_SEEK:
+                case AcceptStatus.YES_AND_SEEK:
                     doSeek = true;
-                case YES:
+                    return actualTerm;
+                case AcceptStatus.YES:
                     // term accepted
                     return actualTerm;
-                case NO_AND_SEEK:
+                case AcceptStatus.NO_AND_SEEK:
                     // invalid term, seek next time
                     doSeek = true;
                     break;
-                case END:
+                case AcceptStatus.END:
                     // we are supposed to end the enum
                     return null;
-                case NO:
+                case AcceptStatus.NO:
                     // we just iterate again
                     break;
             }

@@ -25,7 +25,7 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 internal sealed class BufferedUpdatesStream : Accountable
 {
-    private readonly HashSet<FrozenBufferedUpdates> updates = new HashSet();
+    private readonly HashSet<FrozenBufferedUpdates> updates = new HashSet<FrozenBufferedUpdates>();
     // Starts at 1 so that SegmentInfos that have never had
     // deletes applied (whose bufferedDelGen defaults to 0)
     // will be correct:
@@ -122,7 +122,7 @@ internal sealed class BufferedUpdatesStream : Accountable
         HashSet<FrozenBufferedUpdates> waitFor;
         lock (this)
         {
-            waitFor = new HashSet(updates);
+            waitFor = new HashSet<FrozenBufferedUpdates>(updates);
         }
 
         WaitApply(waitFor, writer);
@@ -184,7 +184,7 @@ internal sealed class BufferedUpdatesStream : Accountable
             maxDelGen = Math.Max(maxDelGen, info.GetBufferedDeletesGen());
         }
 
-        HashSet<FrozenBufferedUpdates> waitFor = new HashSet();
+        HashSet<FrozenBufferedUpdates> waitFor = new HashSet<FrozenBufferedUpdates>();
         lock (this)
         {
             foreach (FrozenBufferedUpdates packet in updates)
@@ -225,7 +225,7 @@ internal sealed class BufferedUpdatesStream : Accountable
             infoStream.Message("BD", "waitApply: " + waitFor.Count + " packets: " + waitFor);
         }
 
-        List<FrozenBufferedUpdates> pendingPackets = new List();
+        List<FrozenBufferedUpdates> pendingPackets = new List<FrozenBufferedUpdates>();
         long totalDelCount = 0;
         foreach (FrozenBufferedUpdates packet in waitFor)
         {
@@ -291,7 +291,7 @@ internal sealed class BufferedUpdatesStream : Accountable
 
         public void Dispose()
         {
-            IOUtils.Dispose((() => rld.Release(reader)), (() => onClose.Accept(rld)));
+            IOUtils.Dispose(WrapperUtils.Create(() => rld.Release(reader)), WrapperUtils.Create(() => onClose.Accept(rld)));
         }
 
         private readonly BufferedUpdatesStream pclass;

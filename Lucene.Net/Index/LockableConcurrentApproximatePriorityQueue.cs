@@ -21,17 +21,18 @@ using Xunit.Abstractions;
 
 namespace Lucene.Index;
 internal sealed class LockableConcurrentApproximatePriorityQueue<T>
+    where T: class
 {
     private readonly ConcurrentApproximatePriorityQueue<T> queue;
     private readonly AtomicInt32 addAndUnlockCounter = new AtomicInt32();
     internal LockableConcurrentApproximatePriorityQueue(int concurrency)
     {
-        this.queue = new ConcurrentApproximatePriorityQueue(concurrency);
+        this.queue = new ConcurrentApproximatePriorityQueue<T>(concurrency);
     }
 
     internal LockableConcurrentApproximatePriorityQueue()
     {
-        this.queue = new ConcurrentApproximatePriorityQueue();
+        this.queue = new ConcurrentApproximatePriorityQueue<T>();
     }
 
     /// <summary>
@@ -44,7 +45,7 @@ internal sealed class LockableConcurrentApproximatePriorityQueue<T>
         do
         {
             addAndUnlockCount = addAndUnlockCounter.Get();
-            T entry = queue.Poll(Lucene.Store.Lock.TryLock());
+            T entry = queue.Poll(v=>v.TryLock());
             if (entry != null)
             {
                 return entry;

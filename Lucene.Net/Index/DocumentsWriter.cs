@@ -240,9 +240,9 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
                     pendingNumDocs.AddAndGet(-ticket.GetFlushedSegment().segmentInfo.info.MaxDoc());
                 }
             }));
-            IList<DocumentsWriterPerThread> writers = new List();
+            IList<DocumentsWriterPerThread> writers = new List<DocumentsWriterPerThread>();
             AtomicBoolean released = new AtomicBoolean(false);
-            IDisposable release = (() =>
+            IDisposable release = WrapperUtils.Create(() =>
             {
                 // we return this closure to unlock all writers once done
                 // or if hit an exception below in the try block.
@@ -414,7 +414,7 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
             EnsureOpen();
             try
             {
-                seqNo = dwpt.UpdateDocuments(docs, delNode, flushNotifications, numDocsInRAM.IncrementAndGet());
+                seqNo = dwpt.UpdateDocuments(docs, delNode, flushNotifications, numDocsInRAM.IncrementAndGet);
             }
             finally
             {
@@ -753,7 +753,7 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
                 // apply deletes if we did not flush any document
                 if (infoStream.IsEnabled("DW"))
                 {
-                    infoStream.Message("DW", Thread.CurrentThread().GetName() + ": flush naked frozen global deletes");
+                    infoStream.Message("DW", Thread.CurrentThread.GetName() + ": flush naked frozen global deletes");
                 }
 
                 if (!(AssertTicketQueueModification(flushingDeleteQueue)))
@@ -803,7 +803,7 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
         {
             if (infoStream.IsEnabled("DW"))
             {
-                infoStream.Message("DW", Thread.CurrentThread().GetName() + " finishFullFlush success=" + success);
+                infoStream.Message("DW", Thread.CurrentThread.GetName() + " finishFullFlush success=" + success);
             }
 
             if (!(SetFlushingDeleteQueue(null)))

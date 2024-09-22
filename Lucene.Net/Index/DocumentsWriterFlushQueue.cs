@@ -24,11 +24,11 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 internal sealed class DocumentsWriterFlushQueue
 {
-    private readonly Queue<FlushTicket> queue = new ArrayDeque();
+    private readonly Queue<FlushTicket> queue = new Queue<FlushTicket>();
     // we track tickets separately since count must be present even before the ticket is
     // constructed ie. queue.size would not reflect it.
     private readonly AtomicInt32 ticketCount = new AtomicInt32();
-    private readonly ReentrantLock purgeLock = new ReentrantLock();
+    private readonly System.Threading.Lock purgeLock = new System.Threading.Lock();
     internal FlushTicket AddTicket(Func<FlushTicket> ticketSupplier)
     {
         lock (this)

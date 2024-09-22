@@ -49,7 +49,7 @@ public class LiveIndexWriterConfig
     /// <summary>
     /// Compatibility version to use for this index.
     /// </summary>
-    protected int createdVersionMajor = Version.LATEST.major;
+    protected int createdVersionMajor = Util.Version.LATEST.major;
     /// <summary>
     /// {@link Similarity} to use when encoding norms.
     /// </summary>
@@ -102,7 +102,7 @@ public class LiveIndexWriterConfig
     /// <summary>
     /// The field names involved in the index sort
     /// </summary>
-    protected HashSet<string> indexSortFields = Collections.EmptySet();
+    protected HashSet<string> indexSortFields = Collections.EmptySet<string>();
     /// <summary>
     /// parent document field
     /// </summary>
@@ -207,7 +207,7 @@ public class LiveIndexWriterConfig
                 throw new ArgumentException("at least one of ramBufferSize and maxBufferedDocs must be enabled");
             }
 
-            Volatile.Exchange(ref this.ramBufferSizeMB, ramBufferSizeMB);
+            Volatile.Write(ref this.ramBufferSizeMB, ramBufferSizeMB);
             return this;
         }
     }

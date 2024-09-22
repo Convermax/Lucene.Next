@@ -24,7 +24,7 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 internal class FreqProxFields : Fields
 {
-    internal readonly Dictionary<string, FreqProxTermsWriterPerField> fields = new LinkedHashMap();
+    internal readonly LinkedHashMap<string, FreqProxTermsWriterPerField> fields = new LinkedHashMap<string, FreqProxTermsWriterPerField>();
     public FreqProxFields(IList<FreqProxTermsWriterPerField> fieldList)
     {
         // NOTE: fields are already sorted by field name

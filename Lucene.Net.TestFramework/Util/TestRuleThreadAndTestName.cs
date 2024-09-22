@@ -42,7 +42,7 @@ internal sealed class TestRuleThreadAndTestName : TestRule
         {
             try
             {
-                ThreadWrapper current = Thread.CurrentThread();
+                ThreadWrapper current = Thread.CurrentThread;
                 this.pclass.testCaseThread = current;
                 this.pclass.testMethodName = description.GetMethodName();
                 @base.Evaluate();

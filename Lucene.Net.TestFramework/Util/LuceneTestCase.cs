@@ -437,6 +437,6 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
     protected virtual bool IsTestThread()
     {
         AssertNotNull("Test case thread not set?", threadAndTestNameRule.testCaseThread);
-        return Thread.CurrentThread() == threadAndTestNameRule.testCaseThread;
+        return Thread.CurrentThread == threadAndTestNameRule.testCaseThread;
     }
 }

@@ -93,7 +93,7 @@ public class AssertingNormsFormat : NormsFormat
             this.@in = @in;
             this.maxDoc = maxDoc;
             this.merging = merging;
-            this.creationThread = Thread.CurrentThread();
+            this.creationThread = Thread.CurrentThread;
             // do a few simple checks on init
             if (!(ToString() != null))
                 Debug.Fail("ToString()!=null");

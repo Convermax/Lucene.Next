@@ -24,7 +24,7 @@ namespace Lucene.Index;
 internal class CachingMergeContext : MergePolicy.MergeContext
 {
     internal readonly MergePolicy.MergeContext mergeContext;
-    internal readonly Dictionary<SegmentCommitInfo, int> cachedNumDeletesToMerge = new Dictionary();
+    internal readonly Dictionary<SegmentCommitInfo, int> cachedNumDeletesToMerge = new Dictionary<SegmentCommitInfo, int>();
     internal CachingMergeContext(MergePolicy.MergeContext mergeContext)
     {
         this.mergeContext = mergeContext;

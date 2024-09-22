@@ -83,7 +83,7 @@ internal class BinaryDocValuesWriter : DocValuesWriter<BinaryDocValues>
         catch (System.IO.IOException ioe)
         {
             // Should never happen!
-            throw new Exception(ioe);
+            throw new Exception(nameof(IOException),ioe);
         }
 
         docsWithField.Add(docID);
@@ -139,7 +139,7 @@ internal class BinaryDocValuesWriter : DocValuesWriter<BinaryDocValues>
             sorted = null;
         }
 
-        dvConsumer.AddBinaryField(fieldInfo, new AnonymousEmptyDocValuesProducer());
+        dvConsumer.AddBinaryField(fieldInfo, new AnonymousEmptyDocValuesProducer(sorted));
     }
 
     private sealed class AnonymousEmptyDocValuesProducer : EmptyDocValuesProducer
@@ -162,6 +162,12 @@ internal class BinaryDocValuesWriter : DocValuesWriter<BinaryDocValues>
         }
 
         private BinaryDocValuesWriter pclass;
+        private BinaryDVs? sorted;
+
+        public AnonymousEmptyDocValuesProducer(BinaryDVs? sorted)
+        {
+            this.sorted = sorted;
+        }
     }
 
     // iterates over the values we have in ram
@@ -190,7 +196,7 @@ internal class BinaryDocValuesWriter : DocValuesWriter<BinaryDocValues>
             int docID = docsWithField.NextDoc();
             if (docID != NO_MORE_DOCS)
             {
-                int length = Math.ToIntExact(lengthsIterator.Next());
+                int length = checked((int)lengthsIterator.Next());
                 value.SetLength(length);
                 bytesIterator.ReadBytes(value.Bytes(), 0, length);
             }
@@ -276,7 +282,7 @@ internal class BinaryDocValuesWriter : DocValuesWriter<BinaryDocValues>
 
         public override long Cost()
         {
-            return dvs.values.Count();
+            return dvs.values.Size();
         }
     }
 

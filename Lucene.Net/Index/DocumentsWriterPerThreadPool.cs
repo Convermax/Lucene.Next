@@ -25,7 +25,7 @@ namespace Lucene.Index;
 internal sealed class DocumentsWriterPerThreadPool : IEnumerable<DocumentsWriterPerThread>, IDisposable
 {
     private readonly HashSet<DocumentsWriterPerThread> dwpts = Collections.NewSetFromMap(new IdentityHashMap());
-    private readonly LockableConcurrentApproximatePriorityQueue<DocumentsWriterPerThread> freeList = new LockableConcurrentApproximatePriorityQueue();
+    private readonly LockableConcurrentApproximatePriorityQueue<DocumentsWriterPerThread> freeList = new LockableConcurrentApproximatePriorityQueue<DocumentsWriterPerThread>();
     private readonly Func<DocumentsWriterPerThread> dwptFactory;
     private int takenWriterPermits = 0;
     private volatile bool closed;
@@ -93,7 +93,7 @@ internal sealed class DocumentsWriterPerThreadPool : IEnumerable<DocumentsWriter
                 }
                 catch (InterruptedException ie)
                 {
-                    throw new ThreadInterruptedException(ie);
+                    throw new Util.ThreadInterruptedException(ie);
                 }
             }
 
@@ -177,7 +177,7 @@ internal sealed class DocumentsWriterPerThreadPool : IEnumerable<DocumentsWriter
     /// </summary>
     internal IList<DocumentsWriterPerThread> FilterAndLock(Predicate<DocumentsWriterPerThread> predicate)
     {
-        IList<DocumentsWriterPerThread> list = new List();
+        IList<DocumentsWriterPerThread> list = new List<DocumentsWriterPerThread>();
         foreach (DocumentsWriterPerThread perThread in this)
         {
             if (predicate.Test(perThread))

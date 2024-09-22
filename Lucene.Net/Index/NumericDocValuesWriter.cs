@@ -151,14 +151,14 @@ internal class NumericDocValuesWriter : DocValuesWriter<NumericDocValues>
         if (sortMap != null)
         {
             NumericDocValues oldValues = new BufferedNumericDocValues(values, docsWithField.GetEnumerator());
-            sorted = SortDocValues(sortMap.Count(), sortMap, oldValues, sortMap.Count() == docsWithField.Cardinality());
+            sorted = SortDocValues(sortMap.Size(), sortMap, oldValues, sortMap.Size() == docsWithField.Cardinality());
         }
         else
         {
             sorted = null;
         }
 
-        return new AnonymousEmptyDocValuesProducer(this, writerFieldInfo, sorted, values);
+        return new AnonymousEmptyDocValuesProducer(writerFieldInfo, sorted, values, docsWithField);
     }
 
     private sealed class AnonymousEmptyDocValuesProducer : EmptyDocValuesProducer
@@ -172,7 +172,7 @@ internal class NumericDocValuesWriter : DocValuesWriter<NumericDocValues>
 
             if (sorted == null)
             {
-                return new BufferedNumericDocValues(values, this.pclass.docsWithField.GetEnumerator());
+                return new BufferedNumericDocValues(values, this.docsWithField.GetEnumerator());
             }
             else
             {
@@ -180,16 +180,17 @@ internal class NumericDocValuesWriter : DocValuesWriter<NumericDocValues>
             }
         }
 
-        private readonly NumericDocValuesWriter pclass;
         private readonly FieldInfo writerFieldInfo;
         private readonly NumericDVs sorted;
         private readonly PackedLongValues values;
-        public AnonymousEmptyDocValuesProducer(NumericDocValuesWriter pclass, FieldInfo writerFieldInfo, NumericDVs sorted, PackedLongValues values)
+        private readonly DocsWithFieldSet docsWithField;
+
+        public AnonymousEmptyDocValuesProducer(FieldInfo writerFieldInfo, NumericDVs sorted, PackedLongValues values, DocsWithFieldSet docsWithField)
         {
-            this.pclass = pclass;
             this.writerFieldInfo = writerFieldInfo;
             this.sorted = sorted;
             this.values = values;
+            this.docsWithField = docsWithField;
         }
     }
 

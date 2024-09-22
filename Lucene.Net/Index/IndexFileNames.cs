@@ -64,8 +64,8 @@ public sealed class IndexFileNames
             // The '6' part in the length is: 1 for '.', 1 for '_' and 4 as estimate
             // to the gen length as string (hopefully an upper limit so SB won't
             // expand in the middle.
-            StringBuilder res = new StringBuilder(@base.Length() + 6 + ext.Length()).Append(@base).Append('_').Append(Convert.ToString(gen, Character.MAX_RADIX));
-            if (ext.Length() > 0)
+            StringBuilder res = new StringBuilder(@base.Length + 6 + ext.Length).Append(@base).Append('_').Append(Convert.ToString(gen, Character.MAX_RADIX));
+            if (ext.Length > 0)
             {
                 res.Append('.').Append(ext);
             }
@@ -89,18 +89,18 @@ public sealed class IndexFileNames
     /// </summary>
     public static string SegmentFileName(string segmentName, string segmentSuffix, string ext)
     {
-        if (ext.Length() > 0 || segmentSuffix.Length() > 0)
+        if (ext.Length > 0 || segmentSuffix.Length > 0)
         {
             if (!(!ext.StartsWith(".")))
                 Debug.Fail("!ext.StartsWith(\".\")");
-            StringBuilder sb = new StringBuilder(segmentName.Length() + 2 + segmentSuffix.Length() + ext.Length());
+            StringBuilder sb = new StringBuilder(segmentName.Length + 2 + segmentSuffix.Length + ext.Length);
             sb.Append(segmentName);
-            if (segmentSuffix.Length() > 0)
+            if (segmentSuffix.Length > 0)
             {
                 sb.Append('_').Append(segmentSuffix);
             }
 
-            if (ext.Length() > 0)
+            if (ext.Length > 0)
             {
                 sb.Append('.').Append(ext);
             }
@@ -230,5 +230,5 @@ public sealed class IndexFileNames
     /// <summary>
     /// All files created by codecs much match this pattern (checked in SegmentInfo).
     /// </summary>
-    public static readonly Regex CODEC_FILE_PATTERN = Pattern.Compile("_[a-z0-9]+(_.*)?\\..*");
+    public static readonly Regex CODEC_FILE_PATTERN = new Regex("_[a-z0-9]+(_.*)?\\..*", RegexOptions.Compiled);
 }

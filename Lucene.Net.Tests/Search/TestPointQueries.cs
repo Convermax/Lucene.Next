@@ -571,7 +571,7 @@ public class TestPointQueries : LuceneTestCase
                     if (hits[docID] != expected)
                     {
                         // We do exact quantized comparison so the bbox query should never disagree:
-                        Fail(Thread.CurrentThread().GetName() + ": iter=" + iter + " id=" + id + " docID=" + docID + " value=" + values[id] + " (range: " + lower + " TO " + upper + ") expected " + expected + " but got: " + hits[docID] + " deleted?=" + deleted[id] + " query=" + query);
+                        Fail(Thread.CurrentThread.GetName() + ": iter=" + iter + " id=" + id + " docID=" + docID + " value=" + values[id] + " (range: " + lower + " TO " + upper + ") expected " + expected + " but got: " + hits[docID] + " deleted?=" + deleted[id] + " query=" + query);
                     }
                 }
             }

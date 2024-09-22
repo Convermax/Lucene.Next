@@ -106,9 +106,9 @@ internal sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable
     private readonly Lucene.Index.SegmentInfo segmentInfo;
     // True if we aborted
     private bool aborted = false;
-    private SetOnce<bool> flushPending = new SetOnce();
+    private SetOnce<bool> flushPending = new SetOnce<bool>();
     private /*volatile*/ long lastCommittedBytesUsed;
-    private SetOnce<bool> hasFlushed = new SetOnce();
+    private SetOnce<bool> hasFlushed = new SetOnce<bool>();
     private readonly FieldInfos.Builder fieldInfos;
     private readonly InfoStream infoStream;
     private int numDocsInRAM;
@@ -118,7 +118,7 @@ internal sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable
     private readonly AtomicInt64 pendingNumDocs;
     private readonly LiveIndexWriterConfig indexWriterConfig;
     private readonly bool enableTestPoints;
-    private readonly ReentrantLock @lock = new ReentrantLock();
+    private readonly System.Threading.Lock @lock = new System.Threading.Lock();
     private int[] deleteDocIDs = new int[0];
     private int numDeletedDocIds = 0;
     private readonly int indexMajorVersionCreated;
@@ -137,12 +137,12 @@ internal sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable
         if (!(numDocsInRAM == 0))
             Debug.Fail("num docs " + numDocsInRAM);
         deleteSlice = deleteQueue.NewSlice();
-        segmentInfo = new Lucene.Index.SegmentInfo(directoryOrig, Version.LATEST, Version.LATEST, segmentName, -1, false, false, codec, Collections.EmptyMap(), StringHelper.RandomId(), Collections.EmptyMap(), indexWriterConfig.GetIndexSort());
+        segmentInfo = new Lucene.Index.SegmentInfo(directoryOrig, Util.Version.LATEST, Util.Version.LATEST, segmentName, -1, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), indexWriterConfig.GetIndexSort());
         if (!(numDocsInRAM == 0))
             Debug.Fail("numDocsInRAM==0");
         if (INFO_VERBOSE && infoStream.IsEnabled("DWPT"))
         {
-            infoStream.Message("DWPT", Thread.CurrentThread().GetName() + " init seg=" + segmentName + " delQueue=" + deleteQueue);
+            infoStream.Message("DWPT", Thread.CurrentThread.GetName() + " init seg=" + segmentName + " delQueue=" + deleteQueue);
         }
 
         this.enableTestPoints = enableTestPoints;
@@ -214,7 +214,7 @@ internal sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable
                 Debug.Fail("DWPT has hit aborting exception but is still indexing");
             if (INFO_VERBOSE && infoStream.IsEnabled("DWPT"))
             {
-                infoStream.Message("DWPT", Thread.CurrentThread().GetName() + " update delTerm=" + deleteNode + " docID=" + numDocsInRAM + " seg=" + segmentInfo.name);
+                infoStream.Message("DWPT", Thread.CurrentThread.GetName() + " update delTerm=" + deleteNode + " docID=" + numDocsInRAM + " seg=" + segmentInfo.name);
             }
 
             int docsInRamBefore = numDocsInRAM;
@@ -438,7 +438,7 @@ internal sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable
         if (numDeletedDocIds > 0)
         {
             flushState.liveDocs = new FixedBitSet(numDocsInRAM);
-            flushState.liveDocs[0] = numDocsInRAM;
+            flushState.liveDocs.Set(0, numDocsInRAM);
             for (int i = 0; i < numDeletedDocIds; i++)
             {
                 flushState.liveDocs.Clear(deleteDocIDs[i]);
@@ -492,7 +492,7 @@ internal sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable
             // We clear this here because we already resolved them (private to this segment) when writing
             // postings:
             pendingUpdates.ClearDeleteTerms();
-            segmentInfo.SetFiles(new HashSet(directory.GetCreatedFiles()));
+            segmentInfo.SetFiles(new HashSet<string>(directory.GetCreatedFiles()));
             SegmentCommitInfo segmentInfoPerCommit = new SegmentCommitInfo(segmentInfo, 0, flushState.softDelCountOnFlush, -1L, -1L, -1L, StringHelper.RandomId());
             if (infoStream.IsEnabled("DWPT"))
             {
@@ -560,7 +560,7 @@ internal sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable
         }
     }
 
-    private readonly HashSet<string> filesToDelete = new HashSet();
+    private readonly HashSet<string> filesToDelete = new HashSet<string>();
     internal HashSet<string> PendingFilesToDelete()
     {
         return filesToDelete;
@@ -571,7 +571,7 @@ internal sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable
         if (!(liveDocs != null && sortMap != null))
             Debug.Fail("liveDocs!=null&&sortMap!=null");
         FixedBitSet sortedLiveDocs = new FixedBitSet(liveDocs.Length());
-        sortedLiveDocs[0] = liveDocs.Length();
+        sortedLiveDocs.Set(0, liveDocs.Length());
         for (int i = 0; i < liveDocs.Length(); i++)
         {
             if (liveDocs[i] == false)

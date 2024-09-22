@@ -66,8 +66,8 @@ public abstract class MergePolicy
             OTHER
         }
 
-        private readonly ReentrantLock pauseLock = new ReentrantLock();
-        private readonly Condition pausing = pauseLock.NewCondition();
+        private readonly System.Threading.Lock pauseLock;
+        private readonly Condition pausing;
         /// <summary>
         /// Pause times (in nanoseconds) for each {@link PauseReason}.
         /// </summary>
@@ -84,9 +84,11 @@ public abstract class MergePolicy
         /// </summary>
         public OneMergeProgress()
         {
+            pauseLock = new System.Threading.Lock();
+            pausing = pauseLock.NewCondition();
             // Place all the pause reasons in there immediately so that we can simply update values.
-            pauseTimesNS = new EnumMap(typeof(PauseReason));
-            foreach (PauseReason p in PauseReason.Values())
+            pauseTimesNS = new EnumMap<PauseReason, AtomicInt64>(typeof(PauseReason));
+            foreach (PauseReason p in Enum.GetValues<PauseReason>())
             {
                 pauseTimesNS.Put(p, new AtomicInt64());
             }
@@ -130,7 +132,7 @@ public abstract class MergePolicy
             pauseLock.Lock();
             try
             {
-                while (pauseNanos > 0 && !aborted && condition.GetAsBoolean())
+                while (pauseNanos > 0 && !aborted && condition())
                 {
                     pauseNanos = pausing.AwaitNanos(pauseNanos);
                 }
@@ -183,7 +185,7 @@ public abstract class MergePolicy
     /// <remarks>@lucene.experimental</remarks>
     public class OneMerge
     {
-        private readonly CompletableFuture<bool> mergeCompleted = new CompletableFuture();
+        internal readonly CompletableFuture<bool> mergeCompleted = new CompletableFuture<bool>();
         // used by IndexWriter
         internal SegmentCommitInfo info;
         // used by IndexWriter
@@ -280,7 +282,7 @@ public abstract class MergePolicy
         /// </summary>
         public virtual void MergeInit()
         {
-            mergeProgress.SetMergeThread(Thread.CurrentThread());
+            mergeProgress.SetMergeThread(Thread.CurrentThread);
         }
 
         /// <summary>
@@ -496,7 +498,7 @@ public abstract class MergePolicy
             }
             catch (InterruptedException e)
             {
-                throw new ThreadInterruptedException(e);
+                throw new Util.ThreadInterruptedException(e);
             }
             catch (ExecutionException _)
             {
@@ -524,7 +526,7 @@ public abstract class MergePolicy
         /// </summary>
         internal virtual Optional<bool> HasCompletedSuccessfully()
         {
-            return Optional.OfNullable(mergeCompleted.GetNow(null));
+            return Optional<bool>.OfNullable(mergeCompleted.GetNow(null));
         }
 
         /// <summary>
@@ -543,7 +545,7 @@ public abstract class MergePolicy
                 Debug.Fail("merge readers must be empty");
             if (!(mergeCompleted.IsDone() == false))
                 Debug.Fail("merge is already done");
-            List<MergeReader> readers = new List(segments.Count);
+            List<MergeReader> readers = new List<MergeReader>(segments.Count);
             try
             {
                 foreach (SegmentCommitInfo info in segments)
@@ -579,7 +581,7 @@ public abstract class MergePolicy
         /// <summary>
         /// The subset of segments to be included in the primitive merge.
         /// </summary>
-        public readonly IList<Lucene.Index.MergePolicy.OneMerge> merges = new List();
+        public readonly IList<Lucene.Index.MergePolicy.OneMerge> merges = new List<Lucene.Index.MergePolicy.OneMerge>();
         /// <summary>
         /// Sole constructor. Use {@link #add(MergePolicy.OneMerge)} to add merges.
         /// </summary>
@@ -623,7 +625,7 @@ public abstract class MergePolicy
 
         internal virtual CompletableFuture<DummyVoid> GetMergeCompletedFutures()
         {
-            return CompletableFuture.AllOf(merges.Stream().Map(((m) => m.mergeCompleted)).ToArray<CompletableFuture<object>[]>());
+            return CompletableFuture<DummyVoid>.AllOf(merges.Stream().Map(((m) => m.mergeCompleted)).ToArray<CompletableFuture<object>[]>());
         }
 
         /// <summary>
@@ -639,7 +641,7 @@ public abstract class MergePolicy
             }
             catch (InterruptedException e)
             {
-                throw new ThreadInterruptedException(e);
+                throw new Util.ThreadInterruptedException(e);
             }
             catch (ExecutionException _)
             {
@@ -664,7 +666,7 @@ public abstract class MergePolicy
             }
             catch (InterruptedException e)
             {
-                throw new ThreadInterruptedException(e);
+                throw new Util.ThreadInterruptedException(e);
             }
             catch (ExecutionException _)
             {
@@ -692,7 +694,7 @@ public abstract class MergePolicy
         /// <summary>
         /// Create a {@code MergeException}.
         /// </summary>
-        public MergeException(Exception exc) : base(exc)
+        public MergeException(Exception exc) : base(nameof(MergeException), exc)
         {
         }
     }
@@ -860,7 +862,7 @@ public abstract class MergePolicy
     /// Return the maximum size of segments to be included in full-flush merges by the default
     /// implementation of {@link #findFullFlushMerges}.
     /// </summary>
-    protected virtual long MaxFullFlushMergeSize()
+    internal virtual long MaxFullFlushMergeSize()
     {
         return 0L;
     }

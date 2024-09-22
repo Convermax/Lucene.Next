@@ -91,7 +91,7 @@ public class FilterMergePolicy : MergePolicy, Unwrappable<MergePolicy>
         return @in;
     }
 
-    protected override long MaxFullFlushMergeSize()
+    internal override long MaxFullFlushMergeSize()
     {
         return @in.MaxFullFlushMergeSize();
     }

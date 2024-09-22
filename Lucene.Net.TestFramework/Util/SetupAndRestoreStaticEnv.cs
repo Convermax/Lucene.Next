@@ -80,7 +80,7 @@ internal sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
             }
 
             string name;
-            if (Thread.CurrentThread().GetName().StartsWith("TEST-"))
+            if (Thread.CurrentThread.GetName().StartsWith("TEST-"))
             {
                 // The name of the main thread is way too
                 // long when looking at IW verbose output...
@@ -88,7 +88,7 @@ internal sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
             }
             else
             {
-                name = Thread.CurrentThread().GetName();
+                name = Thread.CurrentThread.GetName();
             }
 
             stream.Println(component + " " + messageID + " [" + GetTimestamp() + "; " + name + "]: " + message);

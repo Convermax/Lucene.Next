@@ -107,7 +107,7 @@ public abstract class FilterDirectoryReader : Lucene.Index.DirectoryReader
         return @in == null ? null : DoWrapDirectoryReader(@in);
     }
 
-    protected override Lucene.Index.DirectoryReader DoOpenIfChanged()
+    internal override Lucene.Index.DirectoryReader DoOpenIfChanged()
     {
         return WrapDirectoryReader(@in.DoOpenIfChanged());
     }
@@ -152,7 +152,7 @@ public abstract class FilterDirectoryReader : Lucene.Index.DirectoryReader
         return @in.GetIndexCommit();
     }
 
-    protected override void DoClose()
+    internal override void DoClose()
     {
         @in.Dispose();
     }

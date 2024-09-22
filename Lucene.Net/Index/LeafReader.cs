@@ -24,12 +24,13 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 public abstract class LeafReader : IndexReader
 {
-    private readonly LeafReaderContext readerContext = new LeafReaderContext(this);
+    private readonly LeafReaderContext readerContext;
     /// <summary>
     /// Sole constructor. (For invocation by subclass constructors, typically implicit.)
     /// </summary>
     protected LeafReader() : base()
     {
+        readerContext = new LeafReaderContext(this);
     }
 
     public override LeafReaderContext GetContext()
@@ -53,7 +54,7 @@ public abstract class LeafReader : IndexReader
     public abstract CacheHelper GetCoreCacheHelper();
     public override int DocFreq(Term term)
     {
-        Terms terms = Terms.GetTerms(this, term.Field());
+        Terms terms = Index.Terms.GetTerms(this, term.Field());
         Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
         if (termsEnum.SeekExact(term.Bytes()))
         {
@@ -72,7 +73,7 @@ public abstract class LeafReader : IndexReader
     /// </summary>
     public override long TotalTermFreq(Term term)
     {
-        Terms terms = Terms.GetTerms(this, term.Field());
+        Terms terms = Index.Terms.GetTerms(this, term.Field());
         Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
         if (termsEnum.SeekExact(term.Bytes()))
         {
@@ -134,7 +135,7 @@ public abstract class LeafReader : IndexReader
             Debug.Fail("term.Field()!=null");
         if (!(term.Bytes() != null))
             Debug.Fail("term.Bytes()!=null");
-        Terms terms = Terms.GetTerms(this, term.Field());
+        Terms terms = Index.Terms.GetTerms(this, term.Field());
         Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
         if (termsEnum.SeekExact(term.Bytes()))
         {
@@ -236,19 +237,19 @@ public abstract class LeafReader : IndexReader
         FieldInfo fi = GetFieldInfos().FieldInfo(field);
         if (fi == null || fi.GetVectorDimension() == 0)
         {
-            return TopDocsCollector.EMPTY_TOPDOCS;
+            return TopDocsCollector<object>.EMPTY_TOPDOCS;
         }
 
         FloatVectorValues floatVectorValues = GetFloatVectorValues(fi.name);
         if (floatVectorValues == null)
         {
-            return TopDocsCollector.EMPTY_TOPDOCS;
+            return TopDocsCollector<object>.EMPTY_TOPDOCS;
         }
 
-        k = Math.Min(k, floatVectorValues.Count);
+        k = Math.Min(k, floatVectorValues.Size());
         if (k == 0)
         {
-            return TopDocsCollector.EMPTY_TOPDOCS;
+            return TopDocsCollector<object>.EMPTY_TOPDOCS;
         }
 
         KnnCollector collector = new TopKnnCollector(k, visitedLimit);
@@ -284,19 +285,19 @@ public abstract class LeafReader : IndexReader
         FieldInfo fi = GetFieldInfos().FieldInfo(field);
         if (fi == null || fi.GetVectorDimension() == 0)
         {
-            return TopDocsCollector.EMPTY_TOPDOCS;
+            return TopDocsCollector<object>.EMPTY_TOPDOCS;
         }
 
         ByteVectorValues byteVectorValues = GetByteVectorValues(fi.name);
         if (byteVectorValues == null)
         {
-            return TopDocsCollector.EMPTY_TOPDOCS;
+            return TopDocsCollector<object>.EMPTY_TOPDOCS;
         }
 
-        k = Math.Min(k, byteVectorValues.Count);
+        k = Math.Min(k, byteVectorValues.Size());
         if (k == 0)
         {
-            return TopDocsCollector.EMPTY_TOPDOCS;
+            return TopDocsCollector<object>.EMPTY_TOPDOCS;
         }
 
         KnnCollector collector = new TopKnnCollector(k, visitedLimit);

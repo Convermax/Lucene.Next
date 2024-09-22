@@ -95,7 +95,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     public static readonly long DEFAULT_MAX_FULL_FLUSH_MERGE_WAIT_MILLIS = 500;
     // indicates whether this config instance is already attached to a writer.
     // not final so that it can be cloned properly.
-    private SetOnce<Lucene.Index.IndexWriter> writer = new SetOnce();
+    private SetOnce<Lucene.Index.IndexWriter> writer = new SetOnce<Lucene.Index.IndexWriter>();
     /// <summary>
     /// Sets the {@link IndexWriter} this config is attached to.
     /// </summary>
@@ -168,14 +168,14 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// <param name = "indexCreatedVersionMajor">the major version to use for compatibility</param>
     public Lucene.Index.IndexWriterConfig SetIndexCreatedVersionMajor(int indexCreatedVersionMajor)
     {
-        if (indexCreatedVersionMajor > Version.LATEST.major)
+        if (indexCreatedVersionMajor > Util.Version.LATEST.major)
         {
-            throw new ArgumentException("indexCreatedVersionMajor may not be in the future: current major version is " + Version.LATEST.major + ", but got: " + indexCreatedVersionMajor);
+            throw new ArgumentException("indexCreatedVersionMajor may not be in the future: current major version is " + Util.Version.LATEST.major + ", but got: " + indexCreatedVersionMajor);
         }
 
-        if (indexCreatedVersionMajor < Version.LATEST.major - 1)
+        if (indexCreatedVersionMajor < Util.Version.LATEST.major - 1)
         {
-            throw new ArgumentException("indexCreatedVersionMajor may not be less than the minimum supported version: " + (Version.LATEST.major - 1) + ", but got: " + indexCreatedVersionMajor);
+            throw new ArgumentException("indexCreatedVersionMajor may not be less than the minimum supported version: " + (Util.Version.LATEST.major - 1) + ", but got: " + indexCreatedVersionMajor);
         }
 
         this.createdVersionMajor = indexCreatedVersionMajor;
@@ -497,7 +497,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
         }
 
         this.indexSort = sort;
-        this.indexSortFields = DummyArrays.Stream(sort.GetSort()).Map(SortField.GetField()).Collect(Collectors.ToSet());
+        this.indexSortFields = DummyArrays.Stream(sort.GetSort()).Map(v=>v.GetField()).Collect(Collectors.ToSet<string>());
         return this;
     }
 

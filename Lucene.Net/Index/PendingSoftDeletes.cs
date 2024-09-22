@@ -68,7 +68,7 @@ internal sealed class PendingSoftDeletes : PendingDeletes
         return false;
     }
 
-    protected override int NumPendingDeletes()
+    internal override int NumPendingDeletes()
     {
         return base.NumPendingDeletes() + hardDeletes.NumPendingDeletes();
     }

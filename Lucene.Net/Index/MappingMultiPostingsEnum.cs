@@ -28,7 +28,7 @@ internal sealed class MappingMultiPostingsEnum : PostingsEnum
     private readonly DocIDMerger<MappingPostingsSub> docIDMerger;
     private MappingPostingsSub current;
     private readonly MappingPostingsSub[] allSubs;
-    private readonly IList<MappingPostingsSub> subs = new List();
+    private readonly IList<MappingPostingsSub> subs = new List<MappingPostingsSub>();
     private class MappingPostingsSub : DocIDMerger<MappingPostingsSub>.Sub
     {
         public PostingsEnum postings;
@@ -44,7 +44,7 @@ internal sealed class MappingMultiPostingsEnum : PostingsEnum
             }
             catch (System.IO.IOException ioe)
             {
-                throw new Exception(ioe);
+                throw new Exception(nameof(IOException), ioe);
             }
         }
     }
@@ -61,7 +61,7 @@ internal sealed class MappingMultiPostingsEnum : PostingsEnum
             allSubs[i] = new MappingPostingsSub(mergeState.docMaps[i]);
         }
 
-        this.docIDMerger = DocIDMerger.Of(subs, allSubs.Length, mergeState.needsIndexSort);
+        this.docIDMerger = DocIDMerger<MappingPostingsSub>.Of(subs, allSubs.Length, mergeState.needsIndexSort);
     }
 
     internal MappingMultiPostingsEnum Reset(MultiPostingsEnum postingsEnum)

@@ -32,7 +32,7 @@ public sealed class SameThreadExecutorService : AbstractExecutorService
     public IList<Runnable> ShutdownNow()
     {
         Shutdown();
-        return Collections.EmptyList();
+        return Collections.EmptyList<Runnable>();
     }
 
     public void Shutdown()

@@ -179,7 +179,7 @@ internal sealed class FieldUpdatesBuffer
             if (hasValues == null)
             {
                 hasValues = new FixedBitSet(ord + 1);
-                hasValues[0] = ord;
+                hasValues.Set(0, ord);
                 bytesUsed.AddAndGet(hasValues.RamBytesUsed());
             }
             else if (hasValues.Length() <= ord)
@@ -411,13 +411,13 @@ internal sealed class FieldUpdatesBuffer
                 int idx = termValuesIterator.Ord();
                 bufferedUpdate.termValue = next;
                 bufferedUpdate.hasValue = updatesWithValue[idx];
-                bufferedUpdate.termField = this.pclass.fields[GetArrayIndex(this.pclass.fields.length, idx)];
-                bufferedUpdate.docUpTo = this.pclass.docsUpTo[GetArrayIndex(this.pclass.docsUpTo.length, idx)];
+                bufferedUpdate.termField = this.pclass.fields[GetArrayIndex(this.pclass.fields.Length, idx)];
+                bufferedUpdate.docUpTo = this.pclass.docsUpTo[GetArrayIndex(this.pclass.docsUpTo.Length, idx)];
                 if (bufferedUpdate.hasValue)
                 {
                     if (this.pclass.isNumeric)
                     {
-                        bufferedUpdate.numericValue = this.pclass.numericValues[GetArrayIndex(this.pclass.numericValues.length, idx)];
+                        bufferedUpdate.numericValue = this.pclass.numericValues[GetArrayIndex(this.pclass.numericValues.Length, idx)];
                         bufferedUpdate.binaryValue = null;
                     }
                     else

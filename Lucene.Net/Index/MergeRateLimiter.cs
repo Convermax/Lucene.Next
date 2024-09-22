@@ -173,7 +173,7 @@ public class MergeRateLimiter : RateLimiter
         }
         catch (InterruptedException ie)
         {
-            throw new ThreadInterruptedException(ie);
+            throw new Util.ThreadInterruptedException(ie);
         }
 
         return DummySystem.NanoTime() - start;

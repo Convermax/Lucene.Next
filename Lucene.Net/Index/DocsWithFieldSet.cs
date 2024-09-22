@@ -55,7 +55,7 @@ public sealed class DocsWithFieldSet : DocIdSet
         {
             // migrate to a sparse encoding using a bit set
             set = new FixedBitSet(docID + 1);
-            set[0] = cardinality;
+            set.Set(0, cardinality);
             set.Set(docID);
         }
 

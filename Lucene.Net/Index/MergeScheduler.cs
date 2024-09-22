@@ -89,7 +89,7 @@ public abstract class MergeScheduler : IDisposable
     /// }
     /// </code></pre>
     /// </summary>
-    protected virtual bool Verbose()
+    internal virtual bool Verbose()
     {
         return infoStream != null && infoStream.IsEnabled("MS");
     }
@@ -98,7 +98,7 @@ public abstract class MergeScheduler : IDisposable
     /// Outputs the given message - this method assumes {@link #verbose()} was called and returned
     /// true.
     /// </summary>
-    protected virtual void Message(string message)
+    internal virtual void Message(string message)
     {
         infoStream.Message("MS", message);
     }

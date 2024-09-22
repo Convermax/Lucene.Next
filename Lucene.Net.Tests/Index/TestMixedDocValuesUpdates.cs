@@ -561,11 +561,11 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
-        ReentrantLock[] locks = new ReentrantLock[25 + Random().NextInt(50)];
+        System.Threading.Lock[] locks = new System.Threading.Lock[25 + Random().NextInt(50)];
         long[] values = new long[locks.Length];
         for (int i = 0; i < locks.Length; i++)
         {
-            locks[i] = new ReentrantLock();
+            locks[i] = new System.Threading.Lock();
             Lucene.Document.Document doc = new Lucene.Document.Document();
             values[i] = Random().NextLong();
             doc.Add(new StringField("id", Convert.ToString(i), Store.NO));

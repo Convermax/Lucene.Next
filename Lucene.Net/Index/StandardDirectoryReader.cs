@@ -371,7 +371,7 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
         return buffer.ToString();
     }
 
-    protected override Lucene.Index.DirectoryReader DoOpenIfChanged()
+    internal override Lucene.Index.DirectoryReader DoOpenIfChanged()
     {
         return DoOpenIfChanged((IndexCommit)(null), null);
     }
@@ -381,7 +381,7 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
         return DoOpenIfChanged((IndexCommit)(null), executorService);
     }
 
-    protected override Lucene.Index.DirectoryReader DoOpenIfChanged(IndexCommit commit)
+    internal override Lucene.Index.DirectoryReader DoOpenIfChanged(IndexCommit commit)
     {
         EnsureOpen();
         // If we were obtained by writer.getReader(), re-ask the
@@ -411,7 +411,7 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
         }
     }
 
-    protected override Lucene.Index.DirectoryReader DoOpenIfChanged(Lucene.Index.IndexWriter writer, bool applyAllDeletes)
+    internal override Lucene.Index.DirectoryReader DoOpenIfChanged(Lucene.Index.IndexWriter writer, bool applyAllDeletes)
     {
         EnsureOpen();
         if (writer == this.writer && applyAllDeletes == this.applyAllDeletes)
@@ -547,7 +547,7 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
         }
     }
 
-    protected override void DoClose()
+    internal override void DoClose()
     {
         IDisposable decRefDeleter = (() =>
         {

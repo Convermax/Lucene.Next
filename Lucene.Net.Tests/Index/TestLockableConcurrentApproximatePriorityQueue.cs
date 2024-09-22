@@ -26,7 +26,7 @@ public class TestLockableConcurrentApproximatePriorityQueue : LuceneTestCase
 {
     private class WeightedLock : Lucene.Store.Lock
     {
-        private readonly Lucene.Store.Lock @lock = new ReentrantLock();
+        private readonly Lucene.Store.Lock @lock = new System.Threading.Lock();
         internal long weight;
         public virtual void Lock()
         {

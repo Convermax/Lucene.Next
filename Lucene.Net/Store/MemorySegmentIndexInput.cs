@@ -79,7 +79,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
 
     internal virtual void EnsureAccessible()
     {
-        if (confined && curSegment.IsAccessibleBy(Thread.CurrentThread()) == false)
+        if (confined && curSegment.IsAccessibleBy(Thread.CurrentThread) == false)
         {
             throw new InvalidOperationException("confined");
         }

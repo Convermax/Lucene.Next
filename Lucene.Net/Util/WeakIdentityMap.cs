@@ -32,7 +32,7 @@ public sealed class WeakIdentityMap<K, V>
     /// </summary>
     public static WeakIdentityMap<K, V> NewHashMap<K, V>()
     {
-        return NewHashMap(true);
+        return NewHashMap<K, V>(true);
     }
 
     /// <summary>
@@ -42,7 +42,7 @@ public sealed class WeakIdentityMap<K, V>
     ///     every read operation</a>.</param>
     public static WeakIdentityMap<K, V> NewHashMap<K, V>(bool reapOnRead)
     {
-        return new WeakIdentityMap(new Dictionary<IdentityWeakReference, V>(), reapOnRead);
+        return new WeakIdentityMap<K, V>(new Dictionary<IdentityWeakReference, V>(), reapOnRead);
     }
 
     /// <summary>
@@ -51,7 +51,7 @@ public sealed class WeakIdentityMap<K, V>
     /// </summary>
     public static WeakIdentityMap<K, V> NewConcurrentHashMap<K, V>()
     {
-        return NewConcurrentHashMap(true);
+        return NewConcurrentHashMap<K, V>(true);
     }
 
     /// <summary>
@@ -61,7 +61,7 @@ public sealed class WeakIdentityMap<K, V>
     ///     every read operation</a>.</param>
     public static WeakIdentityMap<K, V> NewConcurrentHashMap<K, V>(bool reapOnRead)
     {
-        return new WeakIdentityMap(new ConcurrentDictionary<IdentityWeakReference, V>(), reapOnRead);
+        return new WeakIdentityMap<K, V>(new ConcurrentDictionary<IdentityWeakReference, V>(), reapOnRead);
     }
 
     /// <summary>

@@ -586,8 +586,8 @@ public class TestIndexWriterWithThreads : LuceneTestCase
         ThreadWrapper[] threads = new ThreadWrapper[threadCount];
         int iters = AtLeast(25);
         AtomicBoolean failed = new AtomicBoolean();
-        Lucene.Store.Lock rollbackLock = new ReentrantLock();
-        Lucene.Store.Lock commitLock = new ReentrantLock();
+        Lucene.Store.Lock rollbackLock = new System.Threading.Lock();
+        Lucene.Store.Lock commitLock = new System.Threading.Lock();
         for (int threadID = 0; threadID < threadCount; threadID++)
         {
             threads[threadID] = new AnonymousThreadWrapper(iters, failed, rollbackLock, writerRef, d, commitLock, docs);

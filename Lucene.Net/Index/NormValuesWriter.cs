@@ -72,14 +72,14 @@ internal class NormValuesWriter
         NumericDocValuesWriter.NumericDVs sorted;
         if (sortMap != null)
         {
-            sorted = NumericDocValuesWriter.SortDocValues(state.segmentInfo.MaxDoc(), sortMap, new BufferedNorms(values, docsWithField.GetEnumerator()), sortMap.Count() == docsWithField.Cardinality());
+            sorted = NumericDocValuesWriter.SortDocValues(state.segmentInfo.MaxDoc(), sortMap, new BufferedNorms(values, docsWithField.GetEnumerator()), sortMap.Size() == docsWithField.Cardinality());
         }
         else
         {
             sorted = null;
         }
 
-        normsConsumer.AddNormsField(fieldInfo, new AnonymousNormsProducer());
+        normsConsumer.AddNormsField(fieldInfo, new AnonymousNormsProducer(sorted, fieldInfo, values));
     }
 
     private sealed class AnonymousNormsProducer : NormsProducer
@@ -107,6 +107,18 @@ internal class NormValuesWriter
 
         public override void Dispose()
         {
+        }
+
+        private NormValuesWriter pclass;
+        private NumericDocValuesWriter.NumericDVs? sorted;
+        private FieldInfo fieldInfo;
+        private PackedLongValues values;
+
+        public AnonymousNormsProducer(NumericDocValuesWriter.NumericDVs? sorted, FieldInfo fieldInfo, PackedLongValues values)
+        {
+            this.sorted = sorted;
+            this.fieldInfo = fieldInfo;
+            this.values = values;
         }
     }
 

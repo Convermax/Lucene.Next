@@ -219,13 +219,13 @@ internal class PointValuesWriter
             values = new MutableSortingPointValues(points, sortMap);
         }
 
-        PointsReader reader = new AnonymousPointsReader(this);
+        PointsReader reader = new AnonymousPointsReader(this, values);
         writer.WriteField(fieldInfo, reader);
     }
 
     private sealed class AnonymousMutablePointTree : MutablePointTree
     {
-        internal readonly int[] ords = new int[this.pclass.numPoints];
+        internal readonly int[] ords;
         internal int[] temp;
         AnonymousMutablePointTree()
         {
@@ -302,11 +302,19 @@ internal class PointValuesWriter
         {
             this.pclass = pclass;
             this.bytesReader = bytesReader;
+            ords = new int[this.pclass.numPoints];
         }
     }
 
     private sealed class AnonymousPointValues : PointValues
     {
+        private PointTree values;
+
+        public AnonymousPointValues(PointTree values)
+        {
+            this.values = values;
+        }
+
         public override Lucene.Index.PointValues.PointTree GetPointTree()
         {
             return values;
@@ -357,7 +365,7 @@ internal class PointValuesWriter
                 throw new ArgumentException("fieldName must be the same");
             }
 
-            return new AnonymousPointValues();
+            return new AnonymousPointValues(values);
         }
 
         public override void CheckIntegrity()
@@ -370,9 +378,12 @@ internal class PointValuesWriter
         }
 
         private readonly PointValuesWriter pclass;
-        public AnonymousPointsReader(PointValuesWriter pclass)
+        private readonly PointValues.PointTree values;
+
+        public AnonymousPointsReader(PointValuesWriter pclass, PointValues.PointTree values)
         {
             this.pclass = pclass;
+            this.values = values;
         }
     }
 
@@ -388,16 +399,25 @@ internal class PointValuesWriter
 
         public override long Size()
         {
-            return @in.Count();
+            return @in.Size();
         }
 
         public override void VisitDocValues(PointValues.IntersectVisitor visitor)
         {
-            @in.VisitDocValues(new AnonymousLuceneIndexPointValuesIntersectVisitor());
+            @in.VisitDocValues(new AnonymousLuceneIndexPointValuesIntersectVisitor(this, visitor));
         }
 
         private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
         {
+            private MutableSortingPointValues pclass;
+            private PointValues.IntersectVisitor visitor;
+
+            public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor(MutableSortingPointValues pclass, PointValues.IntersectVisitor visitor)
+            {
+                this.pclass = pclass;
+                this.visitor = visitor;
+            }
+
             public void Visit(int docID)
             {
                 visitor.Visit(this.pclass.docMap.OldToNew(docID));

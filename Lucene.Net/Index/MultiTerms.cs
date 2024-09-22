@@ -72,8 +72,8 @@ public sealed class MultiTerms : Terms
             return leaves[0].Reader().Terms(field);
         }
 
-        IList<Terms> termsPerLeaf = new List(leaves.Count);
-        IList<ReaderSlice> slicePerLeaf = new List(leaves.Count);
+        IList<Terms> termsPerLeaf = new List<Terms>(leaves.Count);
+        IList<ReaderSlice> slicePerLeaf = new List<ReaderSlice>(leaves.Count);
         for (int leafIdx = 0; leafIdx < leaves.Count; leafIdx++)
         {
             LeafReaderContext ctx = leaves[leafIdx];
@@ -148,7 +148,7 @@ public sealed class MultiTerms : Terms
 
     public override Lucene.Index.TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
     {
-        IList<TermsEnumIndex> termsEnums = new List();
+        IList<TermsEnumIndex> termsEnums = new List<TermsEnumIndex>();
         for (int i = 0; i < subs.Length; i++)
         {
             Lucene.Index.TermsEnum termsEnum = subs[i].Intersect(compiled, startTerm);
@@ -200,7 +200,7 @@ public sealed class MultiTerms : Terms
 
     public override Lucene.Index.TermsEnum GetEnumerator()
     {
-        IList<TermsEnumIndex> termsEnums = new List();
+        IList<TermsEnumIndex> termsEnums = new List<TermsEnumIndex>();
         for (int i = 0; i < subs.Length; i++)
         {
             Lucene.Index.TermsEnum termsEnum = subs[i].GetEnumerator();

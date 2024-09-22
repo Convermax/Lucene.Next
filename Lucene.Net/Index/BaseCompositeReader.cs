@@ -21,6 +21,7 @@ using Xunit.Abstractions;
 
 namespace Lucene.Index;
 public abstract class BaseCompositeReader<R> : CompositeReader
+    where R: IndexReader
 {
     private readonly R[] subReaders;
     /// <summary>
@@ -36,7 +37,7 @@ public abstract class BaseCompositeReader<R> : CompositeReader
     /// List view solely for {@link #getSequentialSubReaders()}, for effectiveness the array is used
     /// internally.
     /// </summary>
-    private readonly IList<R> subReadersList;
+    private readonly IList<IndexReader> subReadersList;
     /// <summary>
     /// Constructs a {@code BaseCompositeReader} on the given subReaders.
     /// </summary>
@@ -55,7 +56,7 @@ public abstract class BaseCompositeReader<R> : CompositeReader
 
         this.subReaders = subReaders;
         this.subReadersSorter = subReadersSorter;
-        this.subReadersList = Collections.UnmodifiableList(DummyArrays.AsList(subReaders));
+        this.subReadersList = Collections.UnmodifiableList(DummyArrays.AsList<IndexReader>(subReaders));
         // build starts array
         starts = new int[subReaders.Length + 1];
         long maxDoc = 0;
@@ -83,7 +84,7 @@ public abstract class BaseCompositeReader<R> : CompositeReader
             }
         }
 
-        this.maxDoc = Math.ToIntExact(maxDoc);
+        this.maxDoc = checked((int)(maxDoc));
         starts[subReaders.Length] = this.maxDoc;
     }
 
@@ -323,7 +324,7 @@ public abstract class BaseCompositeReader<R> : CompositeReader
         return this.starts[readerIndex];
     }
 
-    protected override IList<IndexReader> GetSequentialSubReaders()
+    internal override IList<IndexReader> GetSequentialSubReaders()
     {
         return subReadersList;
     }

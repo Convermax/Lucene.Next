@@ -25,7 +25,7 @@ public class QueryTimeoutImpl : QueryTimeout
     /// <summary>
     /// The local variable to store the time beyond which, the processing should exit.
     /// </summary>
-    private long timeoutAt;
+    private long? timeoutAt;
     /// <summary>
     /// Sets the time at which to time out by adding the given timeAllowed to the current time.
     /// </summary>
@@ -38,7 +38,7 @@ public class QueryTimeoutImpl : QueryTimeout
             timeAllowed = long.MaxValue;
         }
 
-        timeoutAt = NanoTime() + TimeUnit.NANOSECONDS.Convert(timeAllowed, TimeUnit.MILLISECONDS);
+        timeoutAt = DummySystem.NanoTime() + TimeUnit.NANOSECONDS.Convert(timeAllowed, TimeUnit.MILLISECONDS);
     }
 
     /// <summary>
@@ -56,7 +56,7 @@ public class QueryTimeoutImpl : QueryTimeout
     /// </summary>
     public virtual bool ShouldExit()
     {
-        return timeoutAt != null && NanoTime() - timeoutAt > 0;
+        return timeoutAt != null && DummySystem.NanoTime() - timeoutAt > 0;
     }
 
     /// <summary>
@@ -69,6 +69,6 @@ public class QueryTimeoutImpl : QueryTimeout
 
     public override string ToString()
     {
-        return "timeoutAt: " + timeoutAt + " (System.nanoTime(): " + NanoTime() + ")";
+        return "timeoutAt: " + timeoutAt + " (System.nanoTime(): " + DummySystem.NanoTime() + ")";
     }
 }

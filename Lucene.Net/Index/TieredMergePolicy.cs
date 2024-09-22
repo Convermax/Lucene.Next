@@ -141,7 +141,7 @@ public class TieredMergePolicy : MergePolicy
         return floorSegmentBytes / (1024 * 1024.);
     }
 
-    protected override long MaxFullFlushMergeSize()
+    internal override long MaxFullFlushMergeSize()
     {
         return floorSegmentBytes;
     }

@@ -23,7 +23,7 @@ namespace Lucene.Index;
 public class ParallelCompositeReader : BaseCompositeReader<LeafReader>
 {
     private readonly bool closeSubReaders;
-    private readonly HashSet<IndexReader> completeReaderSet = Collections.NewSetFromMap(new IdentityHashMap<IndexReader, bool>());
+    private readonly HashSet<IndexReader> completeReaderSet = Collections.NewSetFromMap<IndexReader, bool>(new IdentityHashMap<IndexReader, bool>());
     private readonly CacheHelper cacheHelper;
     /// <summary>
     /// Create a ParallelCompositeReader based on the provided readers; auto-closes the given readers
@@ -125,7 +125,11 @@ public class ParallelCompositeReader : BaseCompositeReader<LeafReader>
 
     private sealed class AnonymousParallelLeafReader : ParallelLeafReader
     {
-        protected override void DoClose()
+        public AnonymousParallelLeafReader(bool closeSubReaders, LeafReader[] readers, LeafReader[] storedFieldsReaders) : base(closeSubReaders, readers, storedFieldsReaders)
+        {
+        }
+
+        internal override void DoClose()
         {
         }
     }
@@ -163,7 +167,7 @@ public class ParallelCompositeReader : BaseCompositeReader<LeafReader>
         return cacheHelper;
     }
 
-    protected override void DoClose()
+    internal override void DoClose()
     {
         lock (this)
         {

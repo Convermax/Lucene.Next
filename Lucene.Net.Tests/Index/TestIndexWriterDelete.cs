@@ -919,7 +919,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         internal ThreadWrapper thread;
         public override MockDirectoryWrapper.Failure Reset()
         {
-            thread = Thread.CurrentThread();
+            thread = Thread.CurrentThread;
             sawMaybe = false;
             failed = false;
             return this;
@@ -927,7 +927,7 @@ public class TestIndexWriterDelete : LuceneTestCase
 
         public override void Eval(MockDirectoryWrapper dir)
         {
-            if (Thread.CurrentThread() != thread)
+            if (Thread.CurrentThread != thread)
             {
                 // don't fail during merging
                 return;

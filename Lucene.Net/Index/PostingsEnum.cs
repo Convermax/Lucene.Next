@@ -38,22 +38,22 @@ public abstract class PostingsEnum : DocIdSetIterator
     /// Flag to pass to {@link TermsEnum#postings(PostingsEnum, int)} if you require term positions in
     /// the returned enum.
     /// </summary>
-    public static readonly short POSITIONS = FREQS | 1 << 4;
+    public static readonly short POSITIONS = (short)(FREQS | 1 << 4);
     /// <summary>
     /// Flag to pass to {@link TermsEnum#postings(PostingsEnum, int)} if you require offsets in the
     /// returned enum.
     /// </summary>
-    public static readonly short OFFSETS = POSITIONS | 1 << 5;
+    public static readonly short OFFSETS = (short)(POSITIONS | 1 << 5);
     /// <summary>
     /// Flag to pass to {@link TermsEnum#postings(PostingsEnum, int)} if you require payloads in the
     /// returned enum.
     /// </summary>
-    public static readonly short PAYLOADS = POSITIONS | 1 << 6;
+    public static readonly short PAYLOADS = (short)(POSITIONS | 1 << 6);
     /// <summary>
     /// Flag to pass to {@link TermsEnum#postings(PostingsEnum, int)} to get positions, payloads and
     /// offsets in the returned enum
     /// </summary>
-    public static readonly short ALL = OFFSETS | PAYLOADS;
+    public static readonly short ALL = (short)(OFFSETS | PAYLOADS);
     /// <summary>
     /// Returns true if the given feature is requested in the flags, false otherwise.
     /// </summary>

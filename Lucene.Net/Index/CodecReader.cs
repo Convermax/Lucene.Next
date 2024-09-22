@@ -102,7 +102,7 @@ public abstract class CodecReader : LeafReader
         TermVectorsReader reader = GetTermVectorsReader();
         if (reader == null)
         {
-            return TermVectors.EMPTY;
+            return Index.TermVectors.EMPTY;
         }
         else
         {
@@ -300,7 +300,7 @@ public abstract class CodecReader : LeafReader
         GetVectorReader().Search(field, target, knnCollector, acceptDocs);
     }
 
-    protected override void DoClose()
+    internal override void DoClose()
     {
     }
 

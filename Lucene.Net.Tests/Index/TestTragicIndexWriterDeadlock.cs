@@ -191,7 +191,7 @@ public class TestTragicIndexWriterDeadlock : LuceneTestCase
             }
             catch (InterruptedException ie)
             {
-                Thread.CurrentThread().Interrupt();
+                Thread.CurrentThread.Interrupt();
                 throw new Exception(ie);
             }
 

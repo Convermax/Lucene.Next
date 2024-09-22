@@ -111,7 +111,7 @@ public abstract class FilterLeafReader : LeafReader
 
         public override long Size()
         {
-            return @in.Count();
+            return @in.Size();
         }
 
         public override long GetSumTotalTermFreq()
@@ -403,7 +403,7 @@ public abstract class FilterLeafReader : LeafReader
         return @in.StoredFields();
     }
 
-    protected override void DoClose()
+    internal override void DoClose()
     {
         @in.Dispose();
     }

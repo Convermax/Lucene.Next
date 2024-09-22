@@ -571,7 +571,7 @@ public sealed class FieldInfo
     {
         lock (this)
         {
-            Dictionary<string, string> newMap = new Dictionary(attributes);
+            Dictionary<string, string> newMap = new Dictionary<string, string>(attributes);
             string oldValue = newMap.Put(key, value);
             // This needs to be thread-safe as multiple threads may be updating (different) attributes
             // concurrently due to concurrent merging.

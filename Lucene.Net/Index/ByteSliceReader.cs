@@ -164,7 +164,7 @@ internal sealed class ByteSliceReader : Lucene.Store.DataInput
             }
             else
             {
-                upto += numBytes;
+                upto +=(int) numBytes;
                 break;
             }
         }

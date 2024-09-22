@@ -67,26 +67,22 @@ public sealed class ByteBlockPool : Accountable
     /// <summary>
     /// A simple {@link Allocator} that never recycles.
     /// </summary>
-    public sealed class DirectAllocator : Lucene.Util.IntBlockPool.Allocator
+    public sealed class DirectAllocator : Allocator
     {
         public DirectAllocator() : base(BYTE_BLOCK_SIZE)
         {
         }
 
-        public void RecycleByteBlocks(byte[][] blocks, int start, int end)
+        public override void RecycleByteBlocks(byte[][] blocks, int start, int end)
         {
         }
 
-        public override void RecycleIntBlocks(int[][] blocks, int start, int end)
-        {
-            throw new NotImplementedException();
-        }
     }
 
     /// <summary>
     /// A simple {@link Allocator} that never recycles, but tracks how much total RAM is in use.
     /// </summary>
-    public class DirectTrackingAllocator : Lucene.Util.IntBlockPool.Allocator
+    public class DirectTrackingAllocator : Allocator
     {
         private readonly Counter bytesUsed;
         public DirectTrackingAllocator(Counter bytesUsed) : base(BYTE_BLOCK_SIZE)
@@ -94,24 +90,19 @@ public sealed class ByteBlockPool : Accountable
             this.bytesUsed = bytesUsed;
         }
 
-        public virtual byte[] GetByteBlock()
+        public override byte[] GetByteBlock()
         {
             bytesUsed.AddAndGet(blockSize);
             return new byte[blockSize];
         }
 
-        public virtual void RecycleByteBlocks(byte[][] blocks, int start, int end)
+        public override void RecycleByteBlocks(byte[][] blocks, int start, int end)
         {
             bytesUsed.AddAndGet(-((end - start) * blockSize));
             for (int i = start; i < end; i++)
             {
                 blocks[i] = null;
             }
-        }
-
-        public override void RecycleIntBlocks(int[][] blocks, int start, int end)
-        {
-            throw new NotImplementedException();
         }
     }
 
@@ -138,8 +129,8 @@ public sealed class ByteBlockPool : Accountable
     /// overflow if there are too many allocated blocks.
     /// </summary>
     public int byteOffset = -BYTE_BLOCK_SIZE;
-    private readonly Lucene.Util.IntBlockPool.Allocator allocator;
-    public ByteBlockPool(Lucene.Util.IntBlockPool.Allocator allocator)
+    private readonly Allocator allocator;
+    public ByteBlockPool(Allocator allocator)
     {
         this.allocator = allocator;
     }

@@ -19,6 +19,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Runtime.CompilerServices;
 
 namespace Lucene.Index;
 public abstract class IndexReader : IDisposable
@@ -248,7 +249,7 @@ public abstract class IndexReader : IDisposable
     /// </summary>
     public override int GetHashCode()
     {
-        return System.IdentityHashCode(this);
+        return global::System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this);
     }
 
     /// <summary>
@@ -339,7 +340,7 @@ public abstract class IndexReader : IDisposable
     /// <summary>
     /// Implements close.
     /// </summary>
-    protected abstract void DoClose();
+    internal abstract void DoClose();
     /// <summary>
     /// Expert: Returns the root {@link IndexReaderContext} for this {@link IndexReader}'s sub-reader
     /// tree.

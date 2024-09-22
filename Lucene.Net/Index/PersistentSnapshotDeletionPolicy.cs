@@ -230,16 +230,16 @@ public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
         {
             long genLoaded = -1;
             System.IO.IOException ioe = null;
-            IList<string> snapshotFiles = new List();
+            IList<string> snapshotFiles = new List<string>();
             foreach (string file in dir.ListAll())
             {
                 if (file.StartsWith(SNAPSHOTS_PREFIX))
                 {
-                    long gen = long.Parse(file.Substring(SNAPSHOTS_PREFIX.Length()));
+                    long gen = long.Parse(file.Substring(SNAPSHOTS_PREFIX.Length));
                     if (genLoaded == -1 || gen > genLoaded)
                     {
                         snapshotFiles.Add(file);
-                        Dictionary<long, int> m = new Dictionary();
+                        Dictionary<long, int> m = new Dictionary<long, int>();
                         IndexInput @in = dir.OpenInput(file, IOContext.DEFAULT);
                         try
                         {

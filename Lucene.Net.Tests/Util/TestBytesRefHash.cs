@@ -352,7 +352,7 @@ public class TestBytesRefHash : LuceneTestCase
                     }
                     catch (InterruptedException e)
                     {
-                        Thread.CurrentThread().Interrupt();
+                        Thread.CurrentThread.Interrupt();
                         throw new Exception(e);
                     }
 

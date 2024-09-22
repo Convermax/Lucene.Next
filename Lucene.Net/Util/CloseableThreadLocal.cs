@@ -67,7 +67,7 @@ public class CloseableThreadLocal<T> : IDisposable
         tl.Set(new WeakReference(@object));
         lock (hardRefs)
         {
-            hardRefs.Put(Thread.CurrentThread(), @object);
+            hardRefs.Put(Thread.CurrentThread, @object);
             MaybePurge();
         }
     }

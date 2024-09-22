@@ -26,15 +26,15 @@ public class ParallelLeafReader : LeafReader
 {
     private readonly FieldInfos fieldInfos;
     private readonly LeafReader[] parallelReaders, storedFieldsReaders;
-    private readonly HashSet<LeafReader> completeReaderSet = Collections.NewSetFromMap(new IdentityHashMap<LeafReader, bool>());
+    private readonly HashSet<LeafReader> completeReaderSet = Collections.NewSetFromMap<LeafReader, bool>(new IdentityHashMap<LeafReader, bool>());
     private readonly bool closeSubReaders;
     private readonly int maxDoc, numDocs;
     private readonly bool hasDeletions;
     private readonly LeafMetaData metaData;
-    private readonly SortedDictionary<string, LeafReader> tvFieldToReader = new TreeMap();
+    private readonly SortedDictionary<string, LeafReader> tvFieldToReader = new TreeMap<string, LeafReader>();
     // TODO needn't sort?
-    private readonly SortedDictionary<string, LeafReader> fieldToReader = new TreeMap();
-    private readonly Dictionary<string, LeafReader> termsFieldToReader = new Dictionary();
+    private readonly SortedDictionary<string, LeafReader> fieldToReader = new TreeMap<string, LeafReader>();
+    private readonly Dictionary<string, LeafReader> termsFieldToReader = new Dictionary<string, LeafReader>();
     /// <summary>
     /// Create a ParallelLeafReader based on the provided readers; auto-closes the given readers on
     /// {@link #close()}.
@@ -59,8 +59,8 @@ public class ParallelLeafReader : LeafReader
         this.closeSubReaders = closeSubReaders;
         if (readers.Length == 0 && storedFieldsReaders.Length > 0)
             throw new ArgumentException("There must be at least one main reader if storedFieldsReaders are used.");
-        this.parallelReaders = readers.Clone();
-        this.storedFieldsReaders = storedFieldsReaders.Clone();
+        this.parallelReaders = (LeafReader[])readers.Clone();
+        this.storedFieldsReaders = (LeafReader[])storedFieldsReaders.Clone();
         if (parallelReaders.Length > 0)
         {
             LeafReader first = parallelReaders[0];
@@ -143,10 +143,10 @@ public class ParallelLeafReader : LeafReader
         if (createdVersionMajor == -1)
         {
             // empty reader
-            createdVersionMajor = Version.LATEST.major;
+            createdVersionMajor = Util.Version.LATEST.major;
         }
 
-        Lucene.Util.Version minVersion = Version.LATEST;
+        Lucene.Util.Version minVersion = Util.Version.LATEST;
         bool hasBlocks = false;
         foreach (LeafReader reader in this.parallelReaders)
         {
@@ -191,7 +191,7 @@ public class ParallelLeafReader : LeafReader
     // Single instance of this, per ParallelReader instance
     private sealed class ParallelFields : Fields
     {
-        internal readonly Dictionary<string, Terms> fields = new TreeMap();
+        internal readonly Dictionary<string, Terms> fields = new TreeMap<string, Terms>();
         internal ParallelFields()
         {
         }
@@ -383,7 +383,7 @@ public class ParallelLeafReader : LeafReader
         }
     }
 
-    protected override void DoClose()
+    internal override void DoClose()
     {
         lock (this)
         {

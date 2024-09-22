@@ -47,7 +47,7 @@ public sealed class Impact
     public override int GetHashCode()
     {
         int h = freq;
-        h = 31 * h + Long.GetHashCode(norm);
+        h = 31 * h + norm.GetHashCode();
         return h;
     }
 

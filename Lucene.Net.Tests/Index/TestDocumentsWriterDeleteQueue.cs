@@ -164,7 +164,7 @@ public class TestDocumentsWriterDeleteQueue : LuceneTestCase
     public virtual void TestPartiallyAppliedGlobalSlice()
     {
         DocumentsWriterDeleteQueue queue = new DocumentsWriterDeleteQueue(null);
-        ReentrantLock @lock = queue.globalBufferLock;
+        System.Threading.Lock @lock = queue.globalBufferLock;
         @lock.Lock();
         ThreadWrapper t = new AnonymousThreadWrapper(queue);
         t.Start();

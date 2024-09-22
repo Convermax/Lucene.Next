@@ -243,7 +243,7 @@ public class AssertingDocValuesFormat : DocValuesFormat
             this.fieldInfos = fieldInfos;
             this.maxDoc = maxDoc;
             this.merging = merging;
-            this.creationThread = Thread.CurrentThread();
+            this.creationThread = Thread.CurrentThread;
             // do a few simple checks on init
             if (!(ToString() != null))
                 Debug.Fail("ToString()!=null");

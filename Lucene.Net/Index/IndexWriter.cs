@@ -151,6 +151,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         internal EventQueue(Lucene.Index.IndexWriter writer)
         {
             this.writer = writer;
+           
         }
 
         private void Acquire()
@@ -227,7 +228,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                     }
                     catch (InterruptedException e)
                     {
-                        throw new ThreadInterruptedException(e);
+                        throw new Util.ThreadInterruptedException(e);
                     }
 
                     try
@@ -290,7 +291,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// </summary>
     private readonly AtomicInt64 pendingNumDocs = new AtomicInt64();
     private readonly bool softDeletesEnabled;
-    private readonly DocumentsWriter.FlushNotifications flushNotifications = new AnonymousFlushNotifications(this);
+    private readonly DocumentsWriter.FlushNotifications flushNotifications ;
     private sealed class AnonymousFlushNotifications : DocumentsWriter.FlushNotifications
     {
         public void DeleteUnusedFiles(Collection<string> files)
@@ -388,7 +389,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             throw new ArgumentException("applyAllDeletes must be true when writeAllDeletes=true");
         }
 
-        long tStart = System.CurrentTimeMillis();
+        long tStart = DummySystem.CurrentTimeMillis();
         if (infoStream.IsEnabled("IW"))
         {
             infoStream.Message("IW", "flush at getReader");
@@ -411,8 +412,8 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
          */
         MergePolicy.MergeSpecification onGetReaderMerges = null;
         AtomicBoolean stopCollectingMergedReaders = new AtomicBoolean(false);
-        Dictionary<string, SegmentReader> mergedReaders = new Dictionary();
-        Dictionary<string, SegmentReader> openedReadOnlyClones = new Dictionary();
+        Dictionary<string, SegmentReader> mergedReaders = new Dictionary<string, SegmentReader>();
+        Dictionary<string, SegmentReader> openedReadOnlyClones = new Dictionary<string, SegmentReader>();
         // this function is used to control which SR are opened in order to keep track of them
         // and to reuse them in the case we wait for merges in this getReader call.
         IOFunction<SegmentCommitInfo, SegmentReader> readerFactory = ((sci) =>
@@ -513,7 +514,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                             // docWriter.finishFullFlush(boolean) would
                             // yield wrong results because deletes might sneak in during the merge
                             openingSegmentInfos = r.GetSegmentInfos().Clone();
-                            onGetReaderMerges = PreparePointInTimeMerge(openingSegmentInfos, stopCollectingMergedReaders.Get(), MergeTrigger.GET_READER, ((sci) =>
+                            onGetReaderMerges = PreparePointInTimeMerge(openingSegmentInfos, stopCollectingMergedReaders.Get, MergeTrigger.GET_READER, ((sci) =>
                             {
                                 if (!(stopCollectingMergedReaders.Get() == false))
                                     Debug.Fail("illegal state  merge reader must be not pulled since we already stopped waiting for merges");
@@ -524,7 +525,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                                 // removes the segment before we pass it on to the SDR
                                 deleter.IncRef(sci.Files());
                             }));
-                            onGetReaderMergeResources = (() =>
+                            onGetReaderMergeResources = WrapperUtils.Create(() =>
                             {
                                 // this needs to be closed once after we are done. In the case of an exception
                                 // it releases
@@ -585,7 +586,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
             if (infoStream.IsEnabled("IW"))
             {
-                infoStream.Message("IW", "getReader took " + (System.CurrentTimeMillis() - tStart) + " ms");
+                infoStream.Message("IW", "getReader took " + (DummySystem.CurrentTimeMillis() - tStart) + " ms");
             }
         }
         catch (Exception t)
@@ -829,6 +830,10 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     ///     low-level IO error</exception>
     public IndexWriter(Lucene.Store.Directory d, Lucene.Index.IndexWriterConfig conf)
     {
+        eventQueue = new EventQueue(this);
+        mergeSource = new IndexWriterMergeSource(this);
+        addIndexesMergeSource = new AddIndexesMergeSource(this);
+        flushNotifications = new AnonymousFlushNotifications(this);
         enableTestPoints = IsEnableTestPoints();
         // prevent reuse by other instances
         conf.SetIndexWriter(this);
@@ -913,10 +918,10 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             }
             else if (reader != null)
             {
-                if (reader.segmentInfos.GetIndexCreatedVersionMajor() < Version.MIN_SUPPORTED_MAJOR)
+                if (reader.segmentInfos.GetIndexCreatedVersionMajor() < Util.Version.MIN_SUPPORTED_MAJOR)
                 {
                     // second line of defence in the case somebody tries to trick us.
-                    throw new ArgumentException("createdVersionMajor must be >= " + Version.MIN_SUPPORTED_MAJOR + ", got: " + reader.segmentInfos.GetIndexCreatedVersionMajor());
+                    throw new ArgumentException("createdVersionMajor must be >= " + Util.Version.MIN_SUPPORTED_MAJOR + ", got: " + reader.segmentInfos.GetIndexCreatedVersionMajor());
                 }
 
                 if (reader.Directory() != commit.GetDirectory())
@@ -1015,8 +1020,8 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             ValidateIndexSort();
             config.GetFlushPolicy().Init(config);
             bufferedUpdatesStream = new BufferedUpdatesStream(infoStream);
-            docWriter = new DocumentsWriter(flushNotifications, segmentInfos.GetIndexCreatedVersionMajor(), pendingNumDocs, enableTestPoints, this.NewSegmentName(), config, directoryOrig, directory, globalFieldNumberMap);
-            readerPool = new ReaderPool(directory, directoryOrig, segmentInfos, globalFieldNumberMap, bufferedUpdatesStream.GetCompletedDelGen(), infoStream, conf.GetSoftDeletesField(), reader);
+            docWriter = new DocumentsWriter(flushNotifications, segmentInfos.GetIndexCreatedVersionMajor(), pendingNumDocs, enableTestPoints, this.NewSegmentName, config, directoryOrig, directory, globalFieldNumberMap);
+            readerPool = new ReaderPool(directory, directoryOrig, segmentInfos, globalFieldNumberMap, bufferedUpdatesStream.GetCompletedDelGen, infoStream, conf.GetSoftDeletesField(), reader);
             if (config.GetReaderPooling())
             {
                 readerPool.EnableReaderPooling();
@@ -1165,7 +1170,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         if (infoStream.IsEnabled("IW") && didMessageState == false)
         {
             didMessageState = true;
-            infoStream.Message("IW", "\ndir=" + directoryOrig + "\n" + "index=" + SegString() + "\n" + "version=" + Version.LATEST.ToString() + "\n" + config.ToString());
+            infoStream.Message("IW", "\ndir=" + directoryOrig + "\n" + "index=" + SegString() + "\n" + "version=" + Util.Version.LATEST.ToString() + "\n" + config.ToString());
         }
     }
 
@@ -2001,17 +2006,17 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
             switch (dvType)
             {
-                case NUMERIC:
+                case DocValuesType.NUMERIC:
                     long value = (long)(f.NumericValue());
                     dvUpdates[i] = new Lucene.Index.DocValuesUpdate.NumericDocValuesUpdate(term, f.Name(), value);
                     break;
-                case BINARY:
+                case DocValuesType.BINARY:
                     dvUpdates[i] = new Lucene.Index.DocValuesUpdate.BinaryDocValuesUpdate(term, f.Name(), f.BinaryValue());
                     break;
-                case NONE:
-                case SORTED:
-                case SORTED_NUMERIC:
-                case SORTED_SET:
+                case DocValuesType.NONE:
+                case DocValuesType.SORTED:
+                case DocValuesType.SORTED_NUMERIC:
+                case DocValuesType.SORTED_SET:
                 default:
                     throw new ArgumentException("can only update NUMERIC or BINARY fields: field=" + f.Name() + ", type=" + dvType);
                     break;
@@ -2443,17 +2448,17 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             {
                 switch (trigger)
                 {
-                    case GET_READER:
-                    case COMMIT:
+                    case MergeTrigger.GET_READER:
+                    case MergeTrigger.COMMIT:
                         spec = mergePolicy.FindFullFlushMerges(trigger, segmentInfos, cachingMergeContext);
                         break;
-                    case ADD_INDEXES:
+                    case MergeTrigger.ADD_INDEXES:
                         throw new InvalidOperationException("Merges with ADD_INDEXES trigger should be " + "called from within the addIndexes() API flow");
-                    case EXPLICIT:
-                    case FULL_FLUSH:
-                    case MERGE_FINISHED:
-                    case SEGMENT_FLUSH:
-                    case CLOSING:
+                    case MergeTrigger.EXPLICIT:
+                    case MergeTrigger.FULL_FLUSH:
+                    case MergeTrigger.MERGE_FINISHED:
+                    case MergeTrigger.SEGMENT_FLUSH:
+                    case MergeTrigger.CLOSING:
                     default:
                         spec = mergePolicy.FindMerges(trigger, segmentInfos, cachingMergeContext);
                         break;
@@ -2571,7 +2576,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             infoStream.Message("IW", "rollback");
         }
 
-        IDisposable cleanupAndNotify = (() =>
+        IDisposable cleanupAndNotify = WrapperUtils.Create(() =>
         {
             if (!(Thread.HoldsLock(this)))
                 Debug.Fail("Thread.HoldsLock(this)");
@@ -2672,7 +2677,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 // Must not hold IW's lock while closing
                 // mergeScheduler: this can lead to deadlock,
                 // e.g. TestIW.testThreadInterruptDeadlock
-                IOUtils.CloseWhileHandlingException(mergeScheduler, (() =>
+                IOUtils.CloseWhileHandlingException(mergeScheduler, WrapperUtils.Create(() =>
                 {
                     lock (this)
                     {
@@ -3093,7 +3098,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
     private void NoDupDirs(params Lucene.Store.Directory[] dirs)
     {
-        HashSet<Lucene.Store.Directory> dups = new HashSet();
+        HashSet<Lucene.Store.Directory> dups = new HashSet<Lucene.Store.Directory>();
         for (int i = 0; i < dirs.Length; i++)
         {
             if (dups.Contains(dirs[i]))
@@ -3487,7 +3492,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
     private class AddIndexesMergeSource : MergeScheduler.MergeSource
     {
-        private readonly Queue<MergePolicy.OneMerge> pendingAddIndexesMerges = new ArrayDeque();
+        private readonly Queue<MergePolicy.OneMerge> pendingAddIndexesMerges = new ArrayDeque<MergePolicy.OneMerge>();
         private readonly Lucene.Index.IndexWriter writer;
         public AddIndexesMergeSource(Lucene.Index.IndexWriter writer)
         {
@@ -3619,9 +3624,9 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         {
             CodecReader leaf = reader.codecReader;
             numDocs += leaf.NumDocs();
-            foreach (LeafReaderContext context in reader.codecReader.Leaves())
+            foreach (LeafReaderContext lcontext in reader.codecReader.Leaves())
             {
-                hasBlocks |= context.Reader().GetMetaData().HasBlocks();
+                hasBlocks |= lcontext.Reader().GetMetaData().HasBlocks();
             }
 
             if (softDeletesEnabled)
@@ -3637,7 +3642,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         TrackingDirectoryWrapper trackingDir = new TrackingDirectoryWrapper(mergeDirectory);
         Codec codec = config.GetCodec();
         // We set the min version to null for now, it will be set later by SegmentMerger
-        Lucene.Index.SegmentInfo segInfo = new Lucene.Index.SegmentInfo(directoryOrig, Version.LATEST, null, mergedName, -1, false, hasBlocks, codec, Collections.EmptyMap(), StringHelper.RandomId(), Collections.EmptyMap(), config.GetIndexSort());
+        Lucene.Index.SegmentInfo segInfo = new Lucene.Index.SegmentInfo(directoryOrig, Util.Version.LATEST, null, mergedName, -1, false, hasBlocks, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), config.GetIndexSort());
         IList<CodecReader> readers = new List<CodecReader>();
         foreach (MergeReader mr in merge.GetMergeReader())
         {
@@ -3914,7 +3919,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
                             if (commitUserData != null)
                             {
-                                Dictionary<string, string> userData = new Dictionary();
+                                Dictionary<string, string> userData = new Dictionary<string, string>();
                                 foreach (KeyValuePair<string, string> ent in commitUserData)
                                 {
                                     userData.Put(ent.GetKey(), ent.GetValue());
@@ -4127,7 +4132,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             // time (IWC.getMaxCommitMergeWaitMillis()) has elapsed, which means we did
             // not make the timeout
             // and will not commit our merge to the to-be-committed SegmentInfos
-            if (segmentDropped == false && committed && stopCollectingMergeResults.GetAsBoolean() == false)
+            if (segmentDropped == false && committed && stopCollectingMergeResults() == false)
             {
                 // make sure onMergeComplete really was called:
                 if (!(origInfo != null))
@@ -4232,7 +4237,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             toWrap.SetMergeInfo(info);
         }
 
-        private readonly object toWrap;
+        private readonly OneMerge toWrap;
         private readonly IndexWriter pclass;
         private readonly Func<bool> stopCollectingMergeResults;
         private readonly MergeTrigger trigger;
@@ -4468,7 +4473,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                     Collection<string> commitFiles = this.filesToCommit;
                     try
                     {
-                        using (IDisposable finalizer = (() => deleter.DecRef(commitFiles)))
+                        using (IDisposable finalizer = WrapperUtils.Create(() => deleter.DecRef(commitFiles)))
                         {
                             if (infoStream.IsEnabled("IW"))
                             {
@@ -4713,7 +4718,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             ReadersAndUpdates mergedDeletesAndUpdates = GetPooledInstance(merge.info, true);
             int numDeletesBefore = mergedDeletesAndUpdates.GetDelCount();
             // field -> delGen -> dv field updates
-            Dictionary<string, LongObjectHashMap<DocValuesFieldUpdates>> mappedDVUpdates = new Dictionary();
+            Dictionary<string, LongObjectHashMap<DocValuesFieldUpdates>> mappedDVUpdates = new Dictionary<string, LongObjectHashMap<DocValuesFieldUpdates>>();
             bool anyDVUpdates = false;
             if (!(sourceSegments.Count == docMaps.Length))
                 Debug.Fail("sourceSegments.Count==docMaps.length");
@@ -4760,16 +4765,16 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                         {
                             switch (updates.type)
                             {
-                                case NUMERIC:
+                                case DocValuesType.NUMERIC:
                                     mappedUpdates = new NumericDocValuesFieldUpdates(updates.delGen, updates.field, merge.info.info.MaxDoc());
                                     break;
-                                case BINARY:
+                                case DocValuesType.BINARY:
                                     mappedUpdates = new BinaryDocValuesFieldUpdates(updates.delGen, updates.field, merge.info.info.MaxDoc());
                                     break;
-                                case NONE:
-                                case SORTED:
-                                case SORTED_SET:
-                                case SORTED_NUMERIC:
+                                case DocValuesType.NONE:
+                                case DocValuesType.SORTED:
+                                case DocValuesType.SORTED_SET:
+                                case DocValuesType.SORTED_NUMERIC:
                                 default:
                                     throw new InvalidOperationException();
                                     break;
@@ -4878,7 +4883,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                         if (!(currentHardLiveDocs[j] == false))
                             Debug.Fail("currentHardLiveDocs[j]==false");
                     }
-                    else if (carryOverDelete.Test(j))
+                    else if (carryOverDelete(j))
                     {
                         // the document was deleted while we were merging:
                         mergedReadersAndUpdates.Delete(segDocMap[j]);
@@ -4894,7 +4899,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             // does:
             for (int j = 0; j < maxDoc; j++)
             {
-                if (carryOverDelete.Test(j))
+                if (carryOverDelete(j))
                 {
                     mergedReadersAndUpdates.Delete(segDocMap[j]);
                 }
@@ -5089,7 +5094,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     protected virtual void Merge(MergePolicy.OneMerge merge)
     {
         bool success = false;
-        long t0 = System.CurrentTimeMillis();
+        long t0 = DummySystem.CurrentTimeMillis();
         MergePolicy mergePolicy = config.GetMergePolicy();
         try
         {
@@ -5380,8 +5385,8 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             // names.
             string mergeSegmentName = NewSegmentName();
             // We set the min version to null for now, it will be set later by SegmentMerger
-            Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(directoryOrig, Version.LATEST, null, mergeSegmentName, -1, false, hasBlocks, config.GetCodec(), Collections.EmptyMap(), StringHelper.RandomId(), Collections.EmptyMap(), config.GetIndexSort());
-            Dictionary<string, string> details = new Dictionary();
+            Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(directoryOrig, Util.Version.LATEST, null, mergeSegmentName, -1, false, hasBlocks, config.GetCodec(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), config.GetIndexSort());
+            Dictionary<string, string> details = new Dictionary<string, string>();
             details.Put("mergeMaxNumSegments", "" + merge.maxNumSegments);
             details.Put("mergeFactor", Convert.ToString(merge.segments.Count));
             SetDiagnostics(si, SOURCE_MERGE, details);
@@ -5400,9 +5405,9 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
     private static void SetDiagnostics(Lucene.Index.SegmentInfo info, string source, Dictionary<string, string> details)
     {
-        Dictionary<string, string> diagnostics = new Dictionary();
+        Dictionary<string, string> diagnostics = new Dictionary<string, string>();
         diagnostics.Put("source", source);
-        diagnostics.Put("lucene.version", Version.LATEST.ToString());
+        diagnostics.Put("lucene.version", Util.Version.LATEST.ToString());
         diagnostics.Put("os", Constants.OS_NAME);
         diagnostics.Put("os.arch", Constants.OS_ARCH);
         diagnostics.Put("os.version", Constants.OS_VERSION);
@@ -5580,7 +5585,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                             Bits wrappedLiveDocs = wrappedReader.GetLiveDocs();
                             Counter hardDeleteCounter = Counter.NewCounter(false);
                             CountSoftDeletes(wrappedReader, wrappedLiveDocs, hardLiveDocs, softDeleteCount, hardDeleteCounter);
-                            int hardDeleteCount = Math.ToIntExact(hardDeleteCounter.Get());
+                            int hardDeleteCount = checked((int)hardDeleteCounter.Get());
                             // Wrap the wrapped reader again if we have excluded some hard-deleted docs
                             if (hardDeleteCount > 0)
                             {
@@ -5608,7 +5613,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             // Don't reorder if an explicit sort is configured.
             bool hasIndexSort = config.GetIndexSort() != null;
             // Don't reorder if blocks can't be identified using the parent field.
-            bool hasBlocksButNoParentField = mergeReaders.Stream().Map(LeafReader.GetMetaData()).AnyMatch(LeafMetaData.HasBlocks()) && mergeReaders.Stream().Map(CodecReader.GetFieldInfos()).Map(FieldInfos.GetParentField()).AnyMatch(Objects.IsNull());
+            bool hasBlocksButNoParentField = mergeReaders.Stream().Map(v=>v.GetMetaData()).AnyMatch(v=>v.HasBlocks()) && mergeReaders.Stream().Map(v=>v.GetFieldInfos()).Map(v=>v.GetParentField()).AnyMatch(Objects.IsNull());
             if (hasIndexSort == false && hasBlocksButNoParentField == false)
             {
                 // Create a merged view of the input segments. This effectively does the merge.
@@ -5678,7 +5683,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
             if (!(mergeState.segmentInfo == merge.info.info))
                 Debug.Fail("mergeState.segmentInfo==merge.info.info");
-            merge.info.info.SetFiles(new HashSet(dirWrapper.GetCreatedFiles()));
+            merge.info.info.SetFiles(new HashSet<string>(dirWrapper.GetCreatedFiles()));
             Codec codec = config.GetCodec();
             if (infoStream.IsEnabled("IW"))
             {
@@ -5917,7 +5922,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     {
         lock (this)
         {
-            return segmentInfos.Count()() > 0 ? segmentInfos.Info(segmentInfos.Count()() - 1) : null;
+            return segmentInfos.Count() > 0 ? segmentInfos.Info(segmentInfos.Count() - 1) : null;
         }
     }
 
@@ -5969,7 +5974,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             }
             catch (InterruptedException ie)
             {
-                throw new ThreadInterruptedException(ie);
+                throw new Util.ThreadInterruptedException(ie);
             }
         }
     }
@@ -5998,14 +6003,15 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         lock (this)
         {
             SegmentInfos newSIS = new SegmentInfos(sis.GetIndexCreatedVersionMajor());
-            Dictionary<SegmentCommitInfo, SegmentCommitInfo> liveSIS = new Dictionary();
+            Dictionary<SegmentCommitInfo, SegmentCommitInfo> liveSIS = new Dictionary<SegmentCommitInfo, SegmentCommitInfo>();
             foreach (SegmentCommitInfo info in segmentInfos)
             {
                 liveSIS.Put(info, info);
             }
 
-            foreach (SegmentCommitInfo info in sis)
+            foreach (SegmentCommitInfo sim in sis)
             {
+                SegmentCommitInfo info = sim;
                 SegmentCommitInfo liveInfo = liveSIS[info];
                 if (liveInfo != null)
                 {
@@ -6389,7 +6395,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         }
 
         // Replace all previous files with the CFS/CFE files:
-        info.SetFiles(new HashSet(directory.GetCreatedFiles()));
+        info.SetFiles(new HashSet<string>(directory.GetCreatedFiles()));
     }
 
     /// <summary>
@@ -6998,7 +7004,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             {
                 if (info.GetBufferedDeletesGen() <= delGen && alreadySeenSegments.Contains(info) == false)
                 {
-                    segStates.Add(new BufferedUpdatesStream.SegmentState(GetPooledInstance(info, true), this.Release(), info));
+                    segStates.Add(new BufferedUpdatesStream.SegmentState(GetPooledInstance(info, true), this.Release, info));
                     alreadySeenSegments.Add(info);
                 }
             }
@@ -7208,7 +7214,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
     private sealed class AnonymousFieldInfosBuilder : FieldInfosBuilder
     {
-        private readonly FieldInfos.Builder builder = new FieldInfos.Builder(new FieldInfos.FieldNumbers(softDeletesFieldName, parentFieldName));
+        private readonly FieldInfos.Builder builder;
         public FieldInfosBuilder Add(FieldInfo fi)
         {
             builder.Add(fi);
@@ -7226,6 +7232,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         {
             this.softDeletesFieldName = softDeletesFieldName;
             this.parentFieldName = parentFieldName;
+            builder = new FieldInfos.Builder(new FieldInfos.FieldNumbers(softDeletesFieldName, parentFieldName));
         }
     }
 

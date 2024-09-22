@@ -99,7 +99,7 @@ internal abstract class DocValuesLeafReader : LeafReader
         throw new NotSupportedException();
     }
 
-    protected override void DoClose()
+    internal override void DoClose()
     {
         throw new NotSupportedException();
     }

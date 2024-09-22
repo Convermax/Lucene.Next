@@ -28,16 +28,16 @@ public sealed class IndexUpgrader
     [SuppressForbidden(reason: "System.out required: command line tool")]
     private static void PrintUsage()
     {
-        System.err.Println("Upgrades an index so all segments created with a previous Lucene version are rewritten.");
-        System.err.Println("Usage:");
-        System.err.Println("  java " + typeof(IndexUpgrader).GetName() + " [-delete-prior-commits] [-verbose] [-dir-impl X] indexDir");
-        System.err.Println("This tool keeps only the last commit in an index; for this");
-        System.err.Println("reason, if the incoming index has more than one commit, the tool");
-        System.err.Println("refuses to run by default. Specify -delete-prior-commits to override");
-        System.err.Println("this, allowing the tool to delete all but the last commit.");
-        System.err.Println("Specify a " + typeof(FSDirectory).GetSimpleName() + " implementation through the -dir-impl option to force its use. If no package is specified the " + typeof(FSDirectory).GetPackage().GetName() + " package will be used.");
-        System.err.Println("WARNING: This tool may reorder document IDs!");
-        System.Exit(1);
+        DummySystem.err.Println("Upgrades an index so all segments created with a previous Lucene version are rewritten.");
+        DummySystem.err.Println("Usage:");
+        DummySystem.err.Println("  java " + typeof(IndexUpgrader).GetName() + " [-delete-prior-commits] [-verbose] [-dir-impl X] indexDir");
+        DummySystem.err.Println("This tool keeps only the last commit in an index; for this");
+        DummySystem.err.Println("reason, if the incoming index has more than one commit, the tool");
+        DummySystem.err.Println("refuses to run by default. Specify -delete-prior-commits to override");
+        DummySystem.err.Println("this, allowing the tool to delete all but the last commit.");
+        DummySystem.err.Println("Specify a " + typeof(FSDirectory).GetSimpleName() + " implementation through the -dir-impl option to force its use. If no package is specified the " + typeof(FSDirectory).GetPackage().GetName() + " package will be used.");
+        DummySystem.err.Println("WARNING: This tool may reorder document IDs!");
+        DummySystem.Exit(1);
     }
 
     /// <summary>
@@ -68,7 +68,7 @@ public sealed class IndexUpgrader
             }
             else if ("-verbose".Equals(arg))
             {
-                @out = new PrintStreamInfoStream(System.@out);
+                @out = new PrintStreamInfoStream(DummySystem.@out);
             }
             else if ("-dir-impl".Equals(arg))
             {
@@ -98,7 +98,7 @@ public sealed class IndexUpgrader
             PrintUsage();
         }
 
-        System.IO.DirectoryInfo p = Paths[path];
+        System.IO.DirectoryInfo p = new DirectoryInfo(path);
         Lucene.Store.Directory dir = null;
         if (dirImpl == null)
         {
@@ -175,13 +175,13 @@ public sealed class IndexUpgrader
             InfoStream infoStream = iwc.GetInfoStream();
             if (infoStream.IsEnabled(LOG_PREFIX))
             {
-                infoStream.Message(LOG_PREFIX, "Upgrading all pre-" + Version.LATEST + " segments of index directory '" + dir + "' to version " + Version.LATEST + "...");
+                infoStream.Message(LOG_PREFIX, "Upgrading all pre-" + Util.Version.LATEST + " segments of index directory '" + dir + "' to version " + Util.Version.LATEST + "...");
             }
 
             w.ForceMerge(1);
             if (infoStream.IsEnabled(LOG_PREFIX))
             {
-                infoStream.Message(LOG_PREFIX, "All segments upgraded to version " + Version.LATEST);
+                infoStream.Message(LOG_PREFIX, "All segments upgraded to version " + Util.Version.LATEST);
                 infoStream.Message(LOG_PREFIX, "Enforcing commit to rewrite all index metadata...");
             }
 

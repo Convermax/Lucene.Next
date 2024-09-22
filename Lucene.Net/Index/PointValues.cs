@@ -52,7 +52,7 @@ public abstract class PointValues
             PointValues values = ctx.Reader().GetPointValues(field);
             if (values != null)
             {
-                size += values.Count();
+                size += values.Size();
             }
         }
 
@@ -103,7 +103,7 @@ public abstract class PointValues
 
             if (minValue == null)
             {
-                minValue = leafMinValue.Clone();
+                minValue = (byte[])leafMinValue.Clone();
             }
             else
             {
@@ -148,7 +148,7 @@ public abstract class PointValues
 
             if (maxValue == null)
             {
-                maxValue = leafMaxValue.Clone();
+                maxValue = (byte[])leafMaxValue.Clone();
             }
             else
             {
@@ -382,7 +382,7 @@ public abstract class PointValues
         }
         catch (System.IO.IOException ioe)
         {
-            throw new System.IO.IOException(ioe);
+            throw new System.IO.IOException(nameof(IOException), ioe);
         }
     }
 
@@ -408,13 +408,13 @@ public abstract class PointValues
         Lucene.Index.PointValues.Relation r = visitor.Compare(pointTree.GetMinPackedValue(), pointTree.GetMaxPackedValue());
         switch (r)
         {
-            case CELL_OUTSIDE_QUERY:
+            case Relation.CELL_OUTSIDE_QUERY:
                 // This cell is fully outside the query shape: no points added
                 return 0L;
-            case CELL_INSIDE_QUERY:
+            case Relation.CELL_INSIDE_QUERY:
                 // This cell is fully inside the query shape: add all points
-                return pointTree.Count();
-            case CELL_CROSSES_QUERY:
+                return pointTree.Size();
+            case Relation.CELL_CROSSES_QUERY:
                 // The cell crosses the shape boundary: keep recursing
                 if (pointTree.MoveToChild())
                 {
@@ -430,7 +430,7 @@ public abstract class PointValues
                 else
                 {
                     // Assume half the points matched
-                    return (pointTree.Count() + 1) / 2;
+                    return (pointTree.Size() + 1) / 2;
                 }
 
             default:

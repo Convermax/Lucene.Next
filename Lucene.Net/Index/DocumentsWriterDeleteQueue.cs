@@ -37,7 +37,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
     private readonly Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice globalSlice;
     private readonly BufferedUpdates globalBufferedUpdates;
     // only acquired to update the global deletes, pkg-private for access by tests:
-    internal readonly ReentrantLock globalBufferLock = new ReentrantLock();
+    internal readonly System.Threading.Lock globalBufferLock = new System.Threading.Lock();
     internal readonly long generation;
     /// <summary>
     /// Generates the sequence number that IW returns to callers changing the index, showing the
@@ -69,7 +69,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
          * apply this tail since the head is always omitted.
          */
         // sentinel
-        tail = new Node(null);
+        tail = new Node<object>(null);
         globalSlice = new Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice(tail);
     }
 
@@ -427,7 +427,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
     /// </summary>
     internal int NumGlobalTermDeletes()
     {
-        return globalBufferedUpdates.deleteTerms.Count();
+        return globalBufferedUpdates.deleteTerms.Size();
     }
 
     internal void Clear()
@@ -546,16 +546,16 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
             {
                 switch (update.type)
                 {
-                    case NUMERIC:
+                    case DocValuesType.NUMERIC:
                         bufferedUpdates.AddNumericUpdate((Lucene.Index.DocValuesUpdate.NumericDocValuesUpdate)(update), docIDUpto);
                         break;
-                    case BINARY:
+                    case DocValuesType.BINARY:
                         bufferedUpdates.AddBinaryUpdate((Lucene.Index.DocValuesUpdate.BinaryDocValuesUpdate)(update), docIDUpto);
                         break;
-                    case NONE:
-                    case SORTED:
-                    case SORTED_SET:
-                    case SORTED_NUMERIC:
+                    case DocValuesType.NONE:
+                    case DocValuesType.SORTED:
+                    case DocValuesType.SORTED_SET:
+                    case DocValuesType.SORTED_NUMERIC:
                     default:
                         throw new ArgumentException(update.type + " DocValues updates not supported yet!");
                         break;
@@ -580,7 +580,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
                     sb.Append(update.field).Append(':').Append(update.ValueToString()).Append(',');
                 }
 
-                sb.SetCharAt(sb.Length() - 1, ']');
+                sb[sb.Length - 1]=']';
             }
 
             return sb.ToString();
@@ -590,7 +590,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
     public int GetBufferedUpdatesTermsSize()
     {
         // Trusted final
-        ReentrantLock @lock = globalBufferLock;
+        System.Threading.Lock @lock = globalBufferLock;
         @lock.Lock();
         try
         {
@@ -601,7 +601,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
                 globalSlice.Apply(globalBufferedUpdates, BufferedUpdates.MAX_INT);
             }
 
-            return globalBufferedUpdates.deleteTerms.Count();
+            return globalBufferedUpdates.deleteTerms.Size();
         }
         finally
         {

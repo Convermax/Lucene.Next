@@ -26,6 +26,11 @@ public interface IndexWriterEventListener
     /// A no-op listener that helps to save null checks
     /// </summary>
     internal static IndexWriterEventListener NO_OP_LISTENER = new AnonymousIndexWriterEventListener();
+    class AnonymousIndexWriterEventListener : IndexWriterEventListener
+    {
+        public virtual void BeginMergeOnFullFlush(MergePolicy.MergeSpecification merge) { }
+        public virtual void EndMergeOnFullFlush(MergePolicy.MergeSpecification merge) { }
+    }
     /// <summary>
     /// Invoked at the start of merge on commit
     /// </summary>

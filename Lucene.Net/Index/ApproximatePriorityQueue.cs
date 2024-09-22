@@ -21,12 +21,13 @@ using Xunit.Abstractions;
 
 namespace Lucene.Index;
 internal sealed class ApproximatePriorityQueue<T>
+    where T: class
 {
     // Indexes between 0 and 63 are sparsely populated, and indexes that are
     // greater than or equal to 64 are densely populated
     // Items close to the beginning of this list are more likely to have a
     // higher weight.
-    private readonly IList<T> slots = new List((sizeof(long) * 8));
+    private readonly IList<T> slots = new List<T>((sizeof(long) * 8));
     // A bitset where ones indicate that the corresponding index in `slots` is taken.
     private long usedSlots = 0L;
     internal ApproximatePriorityQueue()
@@ -46,12 +47,12 @@ internal sealed class ApproximatePriorityQueue<T>
             Debug.Fail("entry!=null");
         // The expected slot of an item is the number of leading zeros of its weight,
         // ie. the larger the weight, the closer an item is to the start of the array.
-        int expectedSlot = Long.NumberOfLeadingZeros(weight);
+        int expectedSlot = LongUtils.NumberOfLeadingZeros(weight);
         // If the slot is already taken, we look for the next one that is free.
         // The above bitwise operation is equivalent to looping over slots until finding one that is
         // free.
         long freeSlots = ~usedSlots;
-        int destinationSlot = expectedSlot + Long.NumberOfTrailingZeros(freeSlots >>> expectedSlot);
+        int destinationSlot = expectedSlot + LongUtils.NumberOfTrailingZeros(freeSlots >>> expectedSlot);
         if (!(destinationSlot >= expectedSlot))
             Debug.Fail("destinationSlot>=expectedSlot");
         if (destinationSlot < (sizeof(long) * 8))
@@ -78,7 +79,7 @@ internal sealed class ApproximatePriorityQueue<T>
         int nextSlot = 0;
         do
         {
-            int nextUsedSlot = nextSlot + Long.NumberOfTrailingZeros(usedSlots >>> nextSlot);
+            int nextUsedSlot = nextSlot + LongUtils.NumberOfTrailingZeros(usedSlots >>> nextSlot);
             if (nextUsedSlot >= (sizeof(long) * 8))
             {
                 break;
@@ -139,7 +140,7 @@ internal sealed class ApproximatePriorityQueue<T>
             throw new NullReferenceException();
         }
 
-        int index = slots.IndexOf(o);
+        int index = slots.IndexOf((T)o);
         if (index == -1)
         {
             return false;
@@ -147,7 +148,7 @@ internal sealed class ApproximatePriorityQueue<T>
 
         if (index >= (sizeof(long) * 8))
         {
-            slots.Remove(index);
+            slots.RemoveAt(index);
         }
         else
         {

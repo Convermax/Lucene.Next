@@ -20,6 +20,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Xunit.Sdk;
 
 namespace Lucene.Index;
 public class FieldInfos : IEnumerable<FieldInfo>
@@ -168,7 +169,7 @@ public class FieldInfos : IEnumerable<FieldInfo>
                     // The below code is faster than
                     // DummyArrays.stream(byNumber).filter(Objects::nonNull).toList(),
                     // mainly when the input FieldInfo[] is small compared to maxFieldNumber.
-                    DummyArrays.Sort(infos, ((fi1, fi2) => Integer.Compare(fi1.number, fi2.number)));
+                    DummyArrays.Sort(infos, WrapperUtils.Create<FieldInfo>((fi1, fi2) => fi1.number.CompareTo(fi2.number)));
                 }
 
                 values = DummyArrays.AsList(infos);
@@ -198,7 +199,7 @@ public class FieldInfos : IEnumerable<FieldInfo>
         {
             string softDeletesField = leaves.Stream().Map(((l) => l.Reader().GetFieldInfos().GetSoftDeletesField())).Filter(Objects.NonNull()).FindAny().OrElse(null);
             string parentField = GetAndValidateParentField(leaves);
-            Lucene.Search.BooleanQuery.Builder builder = new Lucene.Search.BooleanQuery.Builder(new Lucene.Index.FieldInfos.FieldNumbers(softDeletesField, parentField));
+            Builder builder = new Builder(new Lucene.Index.FieldInfos.FieldNumbers(softDeletesField, parentField));
             foreach (LeafReaderContext ctx in leaves)
             {
                 foreach (FieldInfo fieldInfo in ctx.Reader().GetFieldInfos())
@@ -237,7 +238,7 @@ public class FieldInfos : IEnumerable<FieldInfo>
     /// </summary>
     public static Collection<string> GetIndexedFields(IndexReader reader)
     {
-        return reader.Leaves().Stream().FlatMap(((l) => StreamSupport.Stream(l.Reader().GetFieldInfos().Spliterator(), false).Filter(((fi) => fi.GetIndexOptions() != IndexOptions.NONE)))).Map(((fi) => fi.name)).Collect(Collectors.ToSet());
+        return reader.Leaves().Stream().FlatMap(((l) => StreamSupport.Stream(l.Reader().GetFieldInfos().Spliterator(), false).Filter(((fi) => fi.GetIndexOptions() != IndexOptions.NONE)))).Map(((fi) => fi.name)).Collect(Collectors.ToSet<string>());
     }
 
     /// <summary>
@@ -411,8 +412,8 @@ public class FieldInfos : IEnumerable<FieldInfo>
         internal readonly string parentFieldName;
         internal FieldNumbers(string softDeletesFieldName, string parentFieldName)
         {
-            this.numberToName = new IntObjectHashMap();
-            this.fieldProperties = new Dictionary();
+            this.numberToName = new IntObjectHashMap<string>();
+            this.fieldProperties = new Dictionary<string,FieldProperties>();
             this.softDeletesFieldName = softDeletesFieldName;
             this.parentFieldName = parentFieldName;
             if (softDeletesFieldName != null && parentFieldName != null && parentFieldName.Equals(softDeletesFieldName))
@@ -660,7 +661,7 @@ public class FieldInfos : IEnumerable<FieldInfo>
 
     internal sealed class Builder
     {
-        private readonly Dictionary<string, FieldInfo> byName = new Dictionary();
+        private readonly Dictionary<string, FieldInfo> byName = new Dictionary<string, FieldInfo>();
         internal readonly Lucene.Index.FieldInfos.FieldNumbers globalFieldNumbers;
         private bool finished;
         /// <summary>

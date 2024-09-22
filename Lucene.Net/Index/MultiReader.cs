@@ -51,7 +51,7 @@ public class MultiReader : BaseCompositeReader<IndexReader>
     ///     readers.</param>
     /// <param name = "closeSubReaders">indicates whether the subreaders should be closed when this MultiReader
     ///     is closed</param>
-    public MultiReader(IndexReader[] subReaders, IComparer<IndexReader> subReadersSorter, bool closeSubReaders) : base(subReaders.Clone(), subReadersSorter)
+    public MultiReader(IndexReader[] subReaders, IComparer<IndexReader> subReadersSorter, bool closeSubReaders) : base((IndexReader[])subReaders.Clone(), subReadersSorter)
     {
         this.closeSubReaders = closeSubReaders;
         if (!closeSubReaders)
@@ -76,7 +76,7 @@ public class MultiReader : BaseCompositeReader<IndexReader>
         return null;
     }
 
-    protected override void DoClose()
+    internal override void DoClose()
     {
         lock (this)
         {

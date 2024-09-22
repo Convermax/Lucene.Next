@@ -462,7 +462,7 @@ public class TestIndexWriter : LuceneTestCase
     // LUCENE-1036
     public virtual void TestMaxThreadPriority()
     {
-        int pri = Thread.CurrentThread().GetPriority();
+        int pri = Thread.CurrentThread.GetPriority();
         try
         {
             Lucene.Store.Directory dir = NewDirectory();
@@ -473,7 +473,7 @@ public class TestIndexWriter : LuceneTestCase
             FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
             customType.SetStoreTermVectors(true);
             document.Add(NewField("tvtest", "a b c", customType));
-            Thread.CurrentThread().SetPriority(Thread.MAX_PRIORITY);
+            Thread.CurrentThread.SetPriority(Thread.MAX_PRIORITY);
             for (int i = 0; i < 4; i++)
                 iw.AddDocument(document);
             iw.Dispose();
@@ -481,7 +481,7 @@ public class TestIndexWriter : LuceneTestCase
         }
         finally
         {
-            Thread.CurrentThread().SetPriority(pri);
+            Thread.CurrentThread.SetPriority(pri);
         }
     }
 
@@ -2593,7 +2593,7 @@ public class TestIndexWriter : LuceneTestCase
             }
             catch (InterruptedException ie)
             {
-                Thread.CurrentThread().Interrupt();
+                Thread.CurrentThread.Interrupt();
                 throw new Exception(ie);
             }
 
@@ -3410,7 +3410,7 @@ public class TestIndexWriter : LuceneTestCase
             {
                 WaitForDocsInBuffers(w, Math.Min(2, threads.Length));
                 w.Commit();
-                AssertTrue(flushingThreads.ToString(), flushingThreads.Contains(Thread.CurrentThread().GetName()));
+                AssertTrue(flushingThreads.ToString(), flushingThreads.Contains(Thread.CurrentThread.GetName()));
                 flushingThreads.RetainAll(indexingThreads);
                 AssertTrue(flushingThreads.ToString(), flushingThreads.IsEmpty());
             }
@@ -3444,7 +3444,7 @@ public class TestIndexWriter : LuceneTestCase
         {
             if (CallStackContains(typeof(DocumentsWriterPerThread), "flush"))
             {
-                flushingThreads.Add(Thread.CurrentThread().GetName());
+                flushingThreads.Add(Thread.CurrentThread.GetName());
             }
         }
     }

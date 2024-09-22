@@ -38,7 +38,7 @@ internal sealed class FrozenBufferedUpdates
     /// Counts down once all deletes/updates have been applied
     /// </summary>
     public readonly CountDownLatch applied = new CountDownLatch(1);
-    private readonly ReentrantLock applyLock = new ReentrantLock();
+    private readonly System.Threading.Lock applyLock = new System.Threading.Lock();
     private readonly Dictionary<string, FieldUpdatesBuffer> fieldUpdates;
     /// <summary>
     /// How many total documents were deleted/updated.
@@ -76,7 +76,7 @@ internal sealed class FrozenBufferedUpdates
         // so that it maps to all fields it affects, sorted by their docUpto, and traverse
         // that Term only once, applying the update to all fields that still need to be
         // updated.
-        updates.fieldUpdates.Values().ForEach(FieldUpdatesBuffer.Finish());
+        updates.fieldUpdates.Values().ForEach(v => v.Finish());
         this.fieldUpdates = Map.CopyOf(updates.fieldUpdates);
         this.fieldUpdatesCount = updates.numFieldUpdates.Get();
         bytesUsed = (int)(((deleteTerms.RamBytesUsed() + deleteQueries.Length * (long)(BYTES_PER_DEL_QUERY)) + updates.fieldUpdatesBytesUsed.Get()));
@@ -196,7 +196,7 @@ internal sealed class FrozenBufferedUpdates
         long updateCount = 0;
         // We first write all our updates private, and only in the end publish to the ReadersAndUpdates
         // */
-        IList<DocValuesFieldUpdates> resolvedUpdates = new List();
+        IList<DocValuesFieldUpdates> resolvedUpdates = new List<DocValuesFieldUpdates>();
         foreach (KeyValuePair<string, FieldUpdatesBuffer> fieldUpdate in updates.EntrySet())
         {
             string updateField = fieldUpdate.GetKey();
@@ -430,7 +430,7 @@ internal sealed class FrozenBufferedUpdates
 
     private long ApplyTermDeletes(BufferedUpdatesStream.SegmentState[] segStates)
     {
-        if (deleteTerms.Count() == 0)
+        if (deleteTerms.Size() == 0)
         {
             return 0;
         }
@@ -508,9 +508,9 @@ internal sealed class FrozenBufferedUpdates
     public override string ToString()
     {
         string s = "delGen=" + delGen;
-        if (deleteTerms.Count() != 0)
+        if (deleteTerms.Size() != 0)
         {
-            s += " unique deleteTerms=" + deleteTerms.Count();
+            s += " unique deleteTerms=" + deleteTerms.Size();
         }
 
         if (deleteQueries.Length != 0)
@@ -538,7 +538,7 @@ internal sealed class FrozenBufferedUpdates
 
     internal bool Any()
     {
-        return deleteTerms.Count() > 0 || deleteQueries.Length > 0 || fieldUpdatesCount > 0;
+        return deleteTerms.Size() > 0 || deleteQueries.Length > 0 || fieldUpdatesCount > 0;
     }
 
     /// <summary>
@@ -561,7 +561,7 @@ internal sealed class FrozenBufferedUpdates
         {
         }
 
-        internal TermDocsIterator(LeafReader reader, bool sortedTerms) : this(reader.Terms(), sortedTerms)
+        internal TermDocsIterator(LeafReader reader, bool sortedTerms) : this(reader.Terms, sortedTerms)
         {
         }
 
@@ -622,12 +622,12 @@ internal sealed class FrozenBufferedUpdates
                         TermsEnum.SeekStatus status = termsEnum.SeekCeil(term);
                         switch (status)
                         {
-                            case FOUND:
+                            case TermsEnum.SeekStatus.FOUND:
                                 return GetDocs();
-                            case NOT_FOUND:
+                            case TermsEnum.SeekStatus.NOT_FOUND:
                                 readerTerm = termsEnum.Term();
                                 return null;
-                            case END:
+                            case TermsEnum.SeekStatus.END:
                                 // no more terms in this segment
                                 termsEnum = null;
                                 return null;

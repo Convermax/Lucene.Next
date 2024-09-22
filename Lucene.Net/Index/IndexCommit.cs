@@ -79,7 +79,7 @@ public abstract class IndexCommit : IComparable<IndexCommit>
 
     public override int GetHashCode()
     {
-        return GetDirectory().GetHashCode() + Long.ValueOf(GetGeneration()).GetHashCode();
+        return GetDirectory().GetHashCode() + GetGeneration().GetHashCode();
     }
 
     /// <summary>
@@ -100,7 +100,7 @@ public abstract class IndexCommit : IComparable<IndexCommit>
 
         long gen = GetGeneration();
         long comgen = commit.GetGeneration();
-        return Long.Compare(gen, comgen);
+        return gen.CompareTo(comgen);
     }
 
     /// <summary>

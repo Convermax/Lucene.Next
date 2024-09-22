@@ -40,7 +40,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
     /// <summary>
     /// List of currently active {@link MergeThread}s.
     /// </summary>
-    protected readonly IList<MergeThread> mergeThreads = new List();
+    protected readonly IList<MergeThread> mergeThreads = new List<MergeThread>();
     // Max number of merge threads allowed to be running at
     // once.  When there are more merges then this, we
     // forcefully pause the larger ones, letting the smaller
@@ -163,7 +163,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
                 // core count than the one where the test originally failed:
                 try
                 {
-                    string value = System.GetProperty(DEFAULT_CPU_CORE_COUNT_PROPERTY);
+                    string value = DummySystem.GetProperty(DEFAULT_CPU_CORE_COUNT_PROPERTY);
                     if (value != null)
                     {
                         coreCount = int.Parse(value);
@@ -291,13 +291,13 @@ public class ConcurrentMergeScheduler : MergeScheduler
     {
         lock (this)
         {
-            ThreadWrapper currentThread = Thread.CurrentThread();
+            ThreadWrapper currentThread = Thread.CurrentThread;
             // Paranoia: don't trust Thread.equals:
             for (int i = 0; i < mergeThreads.Count; i++)
             {
                 if (mergeThreads[i] == currentThread)
                 {
-                    mergeThreads.Remove(i);
+                    mergeThreads.RemoveAt(i);
                     return;
                 }
             }
@@ -322,7 +322,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
 
     public override Lucene.Store.Directory WrapForMerge(Lucene.Index.MergePolicy.OneMerge merge, Lucene.Store.Directory @in)
     {
-        ThreadWrapper mergeThread = Thread.CurrentThread();
+        ThreadWrapper mergeThread = Thread.CurrentThread;
         if (!typeof(MergeThread).IsInstance(mergeThread))
         {
             throw new InvalidOperationException("wrapForMerge should be called from MergeThread. Current thread: " + mergeThread);
@@ -377,7 +377,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
         {
             // Only look at threads that are alive & not in the
             // process of stopping (ie have an active merge):
-            IList<MergeThread> activeMerges = new List();
+            IList<MergeThread> activeMerges = new List<MergeThread>();
             int threadIdx = 0;
             while (threadIdx < mergeThreads.Count)
             {
@@ -385,7 +385,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
                 if (!mergeThread.IsAlive())
                 {
                     // Prune any dead threads
-                    mergeThreads.Remove(threadIdx);
+                    mergeThreads.RemoveAt(threadIdx);
                     continue;
                 }
 
@@ -568,7 +568,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
                     {
                         // In case a merge thread is calling us, don't try to sync on
                         // itself, since that will never finish!
-                        if (t.IsAlive() && t != Thread.CurrentThread())
+                        if (t.IsAlive() && t != Thread.CurrentThread)
                         {
                             toSync = t;
                             break;
@@ -598,7 +598,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
         {
             // finally, restore interrupt status:
             if (interrupted)
-                Thread.CurrentThread().Interrupt();
+                Thread.CurrentThread.Interrupt();
         }
     }
 
@@ -611,7 +611,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
     {
         lock (this)
         {
-            ThreadWrapper currentThread = Thread.CurrentThread();
+            ThreadWrapper currentThread = Thread.CurrentThread;
             int count = 0;
             foreach (MergeThread mergeThread in mergeThreads)
             {
@@ -713,7 +713,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
             long startStallTime = 0;
             while (mergeSource.HasPendingMerges() && MergeThreadCount() >= maxMergeCount)
             {
-                if (mergeThreads.Contains(Thread.CurrentThread()))
+                if (mergeThreads.Contains(Thread.CurrentThread))
                 {
                     // Never stall a merge thread since this blocks the thread from
                     // finishing and calling updateMergeThreads, and blocking it
@@ -723,7 +723,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
 
                 if (startStallTime == 0)
                 {
-                    startStallTime = System.CurrentTimeMillis();
+                    startStallTime = DummySystem.CurrentTimeMillis();
                     if (Verbose())
                     {
                         Message("    too many merges; stalling...");
@@ -735,7 +735,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
 
             if (Verbose() && startStallTime != 0)
             {
-                Message("  stalled for " + (System.CurrentTimeMillis() - startStallTime) + " ms");
+                Message("  stalled for " + (DummySystem.CurrentTimeMillis() - startStallTime) + " ms");
             }
 
             return true;
@@ -756,7 +756,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
             }
             catch (InterruptedException ie)
             {
-                throw new ThreadInterruptedException(ie);
+                throw new Util.ThreadInterruptedException(ie);
             }
         }
     }
@@ -807,7 +807,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
             }
             catch (System.IO.IOException ioe)
             {
-                throw new System.IO.IOException(ioe);
+                throw new System.IO.IOException(nameof(IOException),ioe);
             }
             finally
             {
@@ -841,7 +841,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
         public virtual int CompareTo(MergeThread other)
         {
             // Larger merges sort first:
-            return Long.Compare(other.merge.estimatedMergeBytes, merge.estimatedMergeBytes);
+            return other.merge.estimatedMergeBytes.CompareTo(merge.estimatedMergeBytes);
         }
 
         public virtual void Run()

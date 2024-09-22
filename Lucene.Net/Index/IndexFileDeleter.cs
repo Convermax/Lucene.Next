@@ -29,12 +29,12 @@ internal sealed class IndexFileDeleter : IDisposable
      * default delete policy (KeepOnlyLastCommitDeletionPolicy).
      * Other policies may leave commit points live for longer
      * in which case this list would be longer than 1: */
-    private IList<CommitPoint> commits = new List();
+    private IList<CommitPoint> commits = new List<CommitPoint>();
     /* Holds files we had incref'd from the previous
      * non-commit checkpoint: */
-    private readonly IList<string> lastFiles = new List();
+    private readonly IList<string> lastFiles = new List<string>();
     /* Commits that the IndexDeletionPolicy have decided to delete: */
-    private IList<CommitPoint> commitsToDelete = new List();
+    private IList<CommitPoint> commitsToDelete = new List<CommitPoint>();
     private readonly InfoStream infoStream;
     // for commit point metadata
     private readonly Lucene.Store.Directory directoryOrig;
@@ -70,13 +70,13 @@ internal sealed class IndexFileDeleter : IDisposable
         this.policy = policy;
         this.directoryOrig = directoryOrig;
         this.directory = directory;
-        this.fileDeleter = new FileDeleter(directory, this.LogInfo());
+        this.fileDeleter = new FileDeleter(directory, this.LogInfo);
         // First pass: walk the files and initialize our ref
         // counts:
         CommitPoint currentCommitPoint = null;
         if (currentSegmentsFile != null)
         {
-            Matcher m = IndexFileNames.CODEC_FILE_PATTERN.Matcher("");
+            Matcher<string> m = IndexFileNames.CODEC_FILE_PATTERN.Matcher("");
             foreach (string fileName in files)
             {
                 m.Reset(fileName);
@@ -150,7 +150,7 @@ internal sealed class IndexFileDeleter : IDisposable
 
         // We keep commits list in sorted order (oldest to newest):
         CollectionUtil.TimSort(commits);
-        Collection<string> relevantFiles = new HashSet(fileDeleter.GetAllFiles());
+        Collection<string> relevantFiles = new HashSet<string>(fileDeleter.GetAllFiles());
         HashSet<string> pendingDeletions = directoryOrig.GetPendingDeletions();
         if (pendingDeletions.IsEmpty() == false)
         {
@@ -209,7 +209,7 @@ internal sealed class IndexFileDeleter : IDisposable
         // since it means DV updates will suddenly write to the next gen after
         // live docs' gen, for example, but we don't have the APIs to ask the
         // codec which file is which:
-        Dictionary<string, long> maxPerSegmentGen = new Dictionary();
+        Dictionary<string, long> maxPerSegmentGen = new Dictionary<string, long>();
         foreach (string fileName in files)
         {
             if (fileName.Equals(IndexWriter.WRITE_LOCK_NAME))
@@ -393,7 +393,7 @@ internal sealed class IndexFileDeleter : IDisposable
 
             while (size > writeTo)
             {
-                commits.Remove(size - 1);
+                commits.RemoveAt(size - 1);
                 size--;
             }
 
@@ -413,9 +413,9 @@ internal sealed class IndexFileDeleter : IDisposable
     {
         if (!(Locked()))
             Debug.Fail("Locked()");
-        HashSet<string> toDelete = new HashSet();
+        HashSet<string> toDelete = new HashSet<string>();
         string[] files = directory.ListAll();
-        Matcher m = IndexFileNames.CODEC_FILE_PATTERN.Matcher("");
+        Matcher<string> m = IndexFileNames.CODEC_FILE_PATTERN.Matcher("");
         for (int i = 0; i < files.Length; i++)
         {
             string fileName = files[i];

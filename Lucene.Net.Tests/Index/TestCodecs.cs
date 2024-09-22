@@ -439,7 +439,7 @@ public class TestCodecs : LuceneTestCase
 
                 for (int i = field.terms.Length - 1; i >= 0; i--)
                 {
-                    AssertEquals(Thread.CurrentThread().GetName() + ": field=" + field.fieldInfo.name + " term=" + field.terms[i].text2, TermsEnum.SeekStatus.FOUND, termsEnum.SeekCeil(new BytesRef(field.terms[i].text2)));
+                    AssertEquals(Thread.CurrentThread.GetName() + ": field=" + field.fieldInfo.name + " term=" + field.terms[i].text2, TermsEnum.SeekStatus.FOUND, termsEnum.SeekCeil(new BytesRef(field.terms[i].text2)));
                     AssertEquals(field.terms[i].docs.Length, termsEnum.DocFreq());
                 }
 

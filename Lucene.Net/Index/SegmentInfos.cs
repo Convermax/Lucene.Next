@@ -701,7 +701,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// </summary>
     private static void Message(string message)
     {
-        infoStream.Println("SIS [" + Thread.CurrentThread().GetName() + "]: " + message);
+        infoStream.Println("SIS [" + Thread.CurrentThread.GetName() + "]: " + message);
     }
 
     /// <summary>

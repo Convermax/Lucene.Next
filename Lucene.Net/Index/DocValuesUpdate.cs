@@ -71,7 +71,7 @@ internal abstract class DocValuesUpdate
         return sizeInBytes;
     }
 
-    protected abstract string ValueToString();
+    internal abstract string ValueToString();
     internal abstract void WriteTo(Lucene.Store.DataOutput output);
     internal virtual bool HasValue()
     {
@@ -116,7 +116,7 @@ internal abstract class DocValuesUpdate
             return RAW_VALUE_SIZE_IN_BYTES + (value == null ? 0 : value.bytes.Length);
         }
 
-        protected override string ValueToString()
+        internal override string ValueToString()
         {
             return value.ToString();
         }
@@ -183,7 +183,7 @@ internal abstract class DocValuesUpdate
             return sizeof(long) ;
         }
 
-        protected override string ValueToString()
+        internal override string ValueToString()
         {
             return hasValue ? Convert.ToString(value) : "null";
         }

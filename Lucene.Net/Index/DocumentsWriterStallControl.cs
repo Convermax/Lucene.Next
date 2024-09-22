@@ -29,7 +29,7 @@ internal sealed class DocumentsWriterStallControl
     // only with assert
     private bool wasStalled;
     // only with assert
-    private readonly Dictionary<ThreadWrapper, bool> waiting = new IdentityHashMap();
+    private readonly Dictionary<ThreadWrapper, bool> waiting = new IdentityHashMap<ThreadWrapper, bool>();
     /// <summary>
     /// Update the stalled flag status. This method will set the stalled flag to <code>true</code> iff
     /// the number of flushing {@link DocumentsWriterPerThread} is greater than the number of active
@@ -77,7 +77,7 @@ internal sealed class DocumentsWriterStallControl
                     }
                     catch (InterruptedException e)
                     {
-                        throw new ThreadInterruptedException(e);
+                        throw new Util.ThreadInterruptedException(e);
                     }
                 }
             }

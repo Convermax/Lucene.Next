@@ -35,7 +35,7 @@ public class PrefixCodedTerms : Accountable
 
     public virtual long RamBytesUsed()
     {
-        return content.Stream().MapToLong(((buf) => buf.Capacity())).Sum() + 2 * sizeof(long) ;
+        return content.Stream().MapToLong(((buf) => buf.Capacity)).Sum() + 2 * sizeof(long) ;
     }
 
     /// <summary>
@@ -96,7 +96,7 @@ public class PrefixCodedTerms : Accountable
             }
             catch (System.IO.IOException e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(IOException), e);
             }
         }
 
@@ -116,7 +116,7 @@ public class PrefixCodedTerms : Accountable
     {
         internal readonly ByteBuffersDataInput input;
         internal readonly BytesRefBuilder builder = new BytesRefBuilder();
-        internal readonly BytesRef bytes = builder.Get();
+        internal readonly BytesRef bytes;
         internal readonly long end;
         internal string field = "";
         private TermIterator(ByteBuffersDataInput input)
@@ -145,7 +145,7 @@ public class PrefixCodedTerms : Accountable
                 }
                 catch (System.IO.IOException e)
                 {
-                    throw new Exception(e);
+                    throw new Exception(nameof(IOException), e);
                 }
             }
             else

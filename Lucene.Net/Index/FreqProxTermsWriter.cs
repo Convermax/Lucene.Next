@@ -36,11 +36,11 @@ internal sealed class FreqProxTermsWriter : TermsHash
     {
         // Process any pending Term deletes for this newly
         // flushed segment:
-        if (state.segUpdates != null && state.segUpdates.deleteTerms.Count() > 0)
+        if (state.segUpdates != null && state.segUpdates.deleteTerms.Size() > 0)
         {
             BufferedUpdates.DeletedTerms segDeletes = state.segUpdates.deleteTerms;
             FrozenBufferedUpdates.TermDocsIterator iterator = new FrozenBufferedUpdates.TermDocsIterator(fields, true);
-            segDeletes.ForEachOrdered(((term, docId) =>
+            segDeletes.ForEachOrdered<Exception>(((term, docId) =>
             {
                 DocIdSetIterator postings = iterator.NextTerm(term.Field(), term.Bytes());
                 if (postings != null)
@@ -70,7 +70,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
     {
         base.Flush(fieldsToFlush, state, sortMap, norms);
         // Gather all fields that saw any postings:
-        IList<FreqProxTermsWriterPerField> allFields = new List();
+        IList<FreqProxTermsWriterPerField> allFields = new List<FreqProxTermsWriterPerField>();
         foreach (TermsHashPerField f in fieldsToFlush.Values())
         {
             FreqProxTermsWriterPerField perField = (FreqProxTermsWriterPerField)(f);
@@ -185,11 +185,11 @@ internal sealed class FreqProxTermsWriter : TermsHash
                 }
                 else
                 {
-                    wrapReuse = new SortingPostingsEnum();
-                    inReuse = reuse;
+                    wrapReuseFq = new SortingPostingsEnum();
+                    inReuseFq = reuse;
                 }
 
-                PostingsEnum inDocsAndPositions = @in.Postings(inReuse, flags);
+                PostingsEnum inDocsAndPositions = @in.Postings(inReuseFq, flags);
                 // we ignore the fact that positions/offsets may be stored but not asked for,
                 // since this code is expected to be used during addIndexes which will
                 // ask for everything. if that assumption changes in the future, we can
@@ -254,7 +254,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
             }
 
             docs[upTo] = DocIdSetIterator.NO_MORE_DOCS;
-            int maxDoc = docMap.Count();
+            int maxDoc = docMap.Size();
             int numBits = PackedInts.BitsRequired(Math.Max(0, maxDoc - 1));
             // Even though LSBRadixSorter cannot take advantage of partial ordering like TimSorter it is
             // often still faster for nearly-sorted inputs.
@@ -405,7 +405,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
             this.storeOffsets = storeOffsets;
             if (sorter == null)
             {
-                int numTempSlots = docMap.Count() / 8;
+                int numTempSlots = docMap.Size() / 8;
                 sorter = new DocOffsetSorter(numTempSlots);
             }
 
@@ -425,7 +425,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
                 }
 
                 docs[i] = docMap.OldToNew(doc);
-                offsets[i] = buffer.Count();
+                offsets[i] = buffer.Size();
                 AddPositions(@in, buffer);
                 i++;
             }

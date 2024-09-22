@@ -31,9 +31,9 @@ public class AssertingLeafReader : FilterLeafReader
 {
     private static void AssertThread(string @object, ThreadWrapper creationThread)
     {
-        if (creationThread != Thread.CurrentThread())
+        if (creationThread != Thread.CurrentThread)
         {
-            throw new InvalidOperationException(@object + " are only supposed to be consumed in " + "the thread in which they have been acquired. But was acquired in " + creationThread + " and consumed in " + Thread.CurrentThread() + ".");
+            throw new InvalidOperationException(@object + " are only supposed to be consumed in " + "the thread in which they have been acquired. But was acquired in " + creationThread + " and consumed in " + Thread.CurrentThread + ".");
         }
     }
 
@@ -93,7 +93,7 @@ public class AssertingLeafReader : FilterLeafReader
     public class AssertingStoredFields : StoredFields
     {
         private readonly StoredFields @in;
-        private readonly ThreadWrapper creationThread = Thread.CurrentThread();
+        private readonly ThreadWrapper creationThread = Thread.CurrentThread;
         public AssertingStoredFields(StoredFields @in)
         {
             this.@in = @in;
@@ -118,7 +118,7 @@ public class AssertingLeafReader : FilterLeafReader
     public class AssertingTermVectors : TermVectors
     {
         private readonly TermVectors @in;
-        private readonly ThreadWrapper creationThread = Thread.CurrentThread();
+        private readonly ThreadWrapper creationThread = Thread.CurrentThread;
         public AssertingTermVectors(TermVectors @in)
         {
             this.@in = @in;
@@ -143,7 +143,7 @@ public class AssertingLeafReader : FilterLeafReader
     /// </summary>
     public class AssertingFields : Lucene.Index.FilterLeafReader.FilterFields
     {
-        private readonly ThreadWrapper creationThread = Thread.CurrentThread();
+        private readonly ThreadWrapper creationThread = Thread.CurrentThread;
         public AssertingFields(Fields @in) : base(@in)
         {
         }
@@ -170,7 +170,7 @@ public class AssertingLeafReader : FilterLeafReader
     /// </summary>
     public class AssertingTerms : Lucene.Index.FilterLeafReader.FilterTerms
     {
-        private readonly ThreadWrapper creationThread = Thread.CurrentThread();
+        private readonly ThreadWrapper creationThread = Thread.CurrentThread;
         public AssertingTerms(Terms @in) : base(@in)
         {
         }
@@ -255,7 +255,7 @@ public class AssertingLeafReader : FilterLeafReader
     internal static readonly VirtualMethod<Lucene.Index.TermsEnum> SEEK_EXACT = new VirtualMethod(typeof(Lucene.Index.TermsEnum), "seekExact", typeof(BytesRef));
     internal class AssertingTermsEnum : Lucene.Index.FilterLeafReader.FilterTermsEnum
     {
-        private readonly ThreadWrapper creationThread = Thread.CurrentThread();
+        private readonly ThreadWrapper creationThread = Thread.CurrentThread;
         private enum State
         {
             INITIAL,
@@ -516,7 +516,7 @@ public class AssertingLeafReader : FilterLeafReader
     /// </summary>
     public class AssertingPostingsEnum : FilterPostingsEnum
     {
-        private readonly ThreadWrapper creationThread = Thread.CurrentThread();
+        private readonly ThreadWrapper creationThread = Thread.CurrentThread;
         private DocsEnumState state = DocsEnumState.START;
         internal int positionCount = 0;
         internal int positionMax = 0;
@@ -842,7 +842,7 @@ public class AssertingLeafReader : FilterLeafReader
     /// </summary>
     public class AssertingNumericDocValues : NumericDocValues
     {
-        private readonly ThreadWrapper creationThread = Thread.CurrentThread();
+        private readonly ThreadWrapper creationThread = Thread.CurrentThread;
         private readonly NumericDocValues @in;
         private readonly int maxDoc;
         private int lastDocID = -1;
@@ -992,7 +992,7 @@ public class AssertingLeafReader : FilterLeafReader
     /// </summary>
     public class AssertingBinaryDocValues : BinaryDocValues
     {
-        private readonly ThreadWrapper creationThread = Thread.CurrentThread();
+        private readonly ThreadWrapper creationThread = Thread.CurrentThread;
         private readonly BinaryDocValues @in;
         private readonly int maxDoc;
         private int lastDocID = -1;
@@ -1118,7 +1118,7 @@ public class AssertingLeafReader : FilterLeafReader
     /// </summary>
     public class AssertingSortedDocValues : SortedDocValues
     {
-        private readonly ThreadWrapper creationThread = Thread.CurrentThread();
+        private readonly ThreadWrapper creationThread = Thread.CurrentThread;
         private readonly SortedDocValues @in;
         private readonly int maxDoc;
         private readonly int valueCount;
@@ -1277,7 +1277,7 @@ public class AssertingLeafReader : FilterLeafReader
     /// </summary>
     public class AssertingSortedNumericDocValues : SortedNumericDocValues
     {
-        private readonly ThreadWrapper creationThread = Thread.CurrentThread();
+        private readonly ThreadWrapper creationThread = Thread.CurrentThread;
         private readonly SortedNumericDocValues @in;
         private readonly int maxDoc;
         private int lastDocID = -1;
@@ -1428,7 +1428,7 @@ public class AssertingLeafReader : FilterLeafReader
     /// </summary>
     public class AssertingSortedSetDocValues : SortedSetDocValues
     {
-        private readonly ThreadWrapper creationThread = Thread.CurrentThread();
+        private readonly ThreadWrapper creationThread = Thread.CurrentThread;
         private readonly SortedSetDocValues @in;
         private readonly int maxDoc;
         private readonly long valueCount;
@@ -1616,7 +1616,7 @@ public class AssertingLeafReader : FilterLeafReader
     /// </summary>
     public class AssertingDocValuesSkipper : DocValuesSkipper
     {
-        private readonly ThreadWrapper creationThread = Thread.CurrentThread();
+        private readonly ThreadWrapper creationThread = Thread.CurrentThread;
         private readonly DocValuesSkipper @in;
         /// <summary>
         /// Sole constructor
@@ -1740,7 +1740,7 @@ public class AssertingLeafReader : FilterLeafReader
     /// </summary>
     public class AssertingPointValues : PointValues
     {
-        private readonly ThreadWrapper creationThread = Thread.CurrentThread();
+        private readonly ThreadWrapper creationThread = Thread.CurrentThread;
         private readonly PointValues @in;
         /// <summary>
         /// Sole constructor.
@@ -2152,7 +2152,7 @@ public class AssertingLeafReader : FilterLeafReader
     /// </summary>
     public class AssertingBits : Bits
     {
-        private readonly ThreadWrapper creationThread = Thread.CurrentThread();
+        private readonly ThreadWrapper creationThread = Thread.CurrentThread;
         internal readonly Bits @in;
         public AssertingBits(Bits @in)
         {

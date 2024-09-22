@@ -38,7 +38,7 @@ internal abstract class FlushPolicy
     /// <summary>
     /// Called by DocumentsWriter to initialize the FlushPolicy
     /// </summary>
-    protected virtual void Init(LiveIndexWriterConfig indexWriterConfig)
+    internal virtual void Init(LiveIndexWriterConfig indexWriterConfig)
     {
         lock (this)
         {

@@ -249,12 +249,12 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         nrtDeletes = new SearcherManager(writer, sf);
         nrtDeletesThread = new ControlledRealTimeReopenThread(genWriter, nrtDeletes, maxReopenSec, minReopenSec);
         nrtDeletesThread.SetName("NRTDeletes Reopen Thread");
-        nrtDeletesThread.SetPriority(Math.Min(Thread.CurrentThread().GetPriority() + 2, Thread.MAX_PRIORITY));
+        nrtDeletesThread.SetPriority(Math.Min(Thread.CurrentThread.GetPriority() + 2, Thread.MAX_PRIORITY));
         nrtDeletesThread.SetDaemon(true);
         nrtDeletesThread.Start();
         nrtNoDeletesThread = new ControlledRealTimeReopenThread(genWriter, nrtNoDeletes, maxReopenSec, minReopenSec);
         nrtNoDeletesThread.SetName("NRTNoDeletes Reopen Thread");
-        nrtNoDeletesThread.SetPriority(Math.Min(Thread.CurrentThread().GetPriority() + 2, Thread.MAX_PRIORITY));
+        nrtNoDeletesThread.SetPriority(Math.Min(Thread.CurrentThread.GetPriority() + 2, Thread.MAX_PRIORITY));
         nrtNoDeletesThread.SetDaemon(true);
         nrtNoDeletesThread.Start();
     }
@@ -443,7 +443,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
             }
             catch (InterruptedException ie)
             {
-                Thread.CurrentThread().Interrupt();
+                Thread.CurrentThread.Interrupt();
                 throw new Exception(ie);
             }
 

@@ -75,7 +75,7 @@ public sealed class CompositeReaderContext : IndexReaderContext
     private sealed class Builder
     {
         private readonly CompositeReader reader;
-        private readonly IList<LeafReaderContext> leaves = new List();
+        private readonly IList<LeafReaderContext> leaves = new List<LeafReaderContext>();
         private int leafDocBase = 0;
         public Builder(CompositeReader reader)
         {

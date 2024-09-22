@@ -121,7 +121,7 @@ internal class PendingDeletes
     /// <summary>
     /// Returns the number of pending deletes that are not written to disk.
     /// </summary>
-    protected virtual int NumPendingDeletes()
+    internal virtual int NumPendingDeletes()
     {
         return pendingDeleteCount;
     }

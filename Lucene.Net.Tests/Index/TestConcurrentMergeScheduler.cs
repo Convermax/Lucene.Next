@@ -53,7 +53,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
                 if (CallStackContainsAnyOf("flush") && false == CallStackContainsAnyOf("close") && Random().NextBoolean())
                 {
                     hitExc = true;
-                    throw new System.IO.IOException(Thread.CurrentThread().GetName() + ": now failing during flush");
+                    throw new System.IO.IOException(Thread.CurrentThread.GetName() + ": now failing during flush");
                 }
             }
         }
@@ -494,7 +494,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         {
             executor.Execute((() =>
             {
-                if (Thread.CurrentThread() == this)
+                if (Thread.CurrentThread == this)
                 {
                     threadsExecutedOnSelf.IncrementAndGet();
                 }
@@ -982,7 +982,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
     {
         protected override void DoStall()
         {
-            if (Thread.CurrentThread().GetName().StartsWith("Lucene Merge Thread"))
+            if (Thread.CurrentThread.GetName().StartsWith("Lucene Merge Thread"))
             {
                 failed.Set(true);
             }

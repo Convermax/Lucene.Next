@@ -85,11 +85,11 @@ public abstract class DocIDMerger<T>
     {
         if (indexIsSorted && maxCount > 1)
         {
-            return new SortedDocIDMerger(subs, maxCount);
+            return new DocIDMerger<T>.SortedDocIDMerger(subs, maxCount);
         }
         else
         {
-            return new SequentialDocIDMerger(subs);
+            return new DocIDMerger<T>.SequentialDocIDMerger(subs);
         }
     }
 
@@ -120,7 +120,7 @@ public abstract class DocIDMerger<T>
         private readonly IList<T> subs;
         private T current;
         private int nextIndex;
-        private SequentialDocIDMerger(IList<T> subs)
+        internal SequentialDocIDMerger(IList<T> subs)
         {
             this.subs = subs;
             Reset();
@@ -164,7 +164,7 @@ public abstract class DocIDMerger<T>
         private T current;
         private readonly PriorityQueue<T> queue;
         private int queueMinDocID;
-        private SortedDocIDMerger(IList<T> subs, int maxCount)
+        internal SortedDocIDMerger(IList<T> subs, int maxCount)
         {
             if (maxCount <= 1)
             {

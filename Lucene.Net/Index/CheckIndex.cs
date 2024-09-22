@@ -70,7 +70,7 @@ public sealed class CheckIndex : IDisposable
         /// Empty unless you passed specific segments list to check as optional 3rd argument.
         /// </summary>
         /// <remarks>@seeCheckIndex#checkIndex(List)</remarks>
-        public IList<string> segmentsChecked = new List();
+        public IList<string> segmentsChecked = new List<string>();
         /// <summary>
         /// True if the index was created with a newer version of Lucene than the CheckIndex tool.
         /// </summary>
@@ -78,7 +78,7 @@ public sealed class CheckIndex : IDisposable
         /// <summary>
         /// List of {@link SegmentInfoStatus} instances, detailing status of each segment.
         /// </summary>
-        public IList<SegmentInfoStatus> segmentInfos = new List();
+        public IList<SegmentInfoStatus> segmentInfos = new List<SegmentInfoStatus>();
         /// <summary>
         /// Directory index is in.
         /// </summary>
@@ -628,7 +628,7 @@ public sealed class CheckIndex : IDisposable
     {
         if (@out != null)
         {
-            @out.Println(msg.ToString(UTF_8));
+            @out.Println(msg.ToString(StandardCharsets.UTF_8));
         }
     }
 
@@ -718,7 +718,7 @@ public sealed class CheckIndex : IDisposable
         }
 
         SegmentInfos lastCommit = null;
-        IList<string> allSegmentsFiles = new List();
+        IList<string> allSegmentsFiles = new List<string>();
         foreach (string fileName in files)
         {
             if (fileName.StartsWith(IndexFileNames.SEGMENTS) && fileName.Equals(SegmentInfos.OLD_SEGMENTS_GEN) == false)
@@ -906,9 +906,9 @@ public sealed class CheckIndex : IDisposable
         else
         {
             System.IO.MemoryStream[] outputs = new System.IO.MemoryStream[numSegments];
-            CompletableFuture<Status.SegmentInfoStatus>[] futures = new CompletableFuture[numSegments];
+            CompletableFuture<Status.SegmentInfoStatus>[] futures = new CompletableFuture<Status.SegmentInfoStatus>[numSegments];
             // checks segments concurrently
-            IList<SegmentCommitInfo> segmentCommitInfos = new List();
+            IList<SegmentCommitInfo> segmentCommitInfos = new List<SegmentCommitInfo>();
             foreach (SegmentCommitInfo sci in lastCommit)
             {
                 segmentCommitInfos.Add(sci);
@@ -916,11 +916,11 @@ public sealed class CheckIndex : IDisposable
 
             // sort segmentCommitInfos by segment size, as smaller segment tends to finish faster, and
             // hence its output can be printed out faster
-            segmentCommitInfos.Sort(((info1, info2) =>
+            segmentCommitInfos.Sort(WrapperUtils.Create<SegmentCommitInfo>((info1, info2) =>
             {
                 try
                 {
-                    return Long.Compare(info1.SizeInBytes(), info2.SizeInBytes());
+                    return info1.SizeInBytes().CompareTo(info2.SizeInBytes());
                 }
                 catch (System.IO.IOException e)
                 {
@@ -942,10 +942,10 @@ public sealed class CheckIndex : IDisposable
 
                 SegmentInfos finalSis = lastCommit;
                 System.IO.MemoryStream output = new System.IO.MemoryStream();
-                System.IO.Stream stream = new System.IO.Stream(output, true, UTF_8);
+                System.IO.Stream stream = new System.IO.Stream(output, true, StandardCharsets.UTF_8);
                 Msg(stream, (1 + i) + " of " + numSegments + ": name=" + info.info.name + " maxDoc=" + info.info.MaxDoc());
                 outputs[i] = output;
-                futures[i] = RunAsyncSegmentCheck((() => TestSegment(finalSis, info, stream)), executorService);
+                futures[i] = RunAsyncSegmentCheck<SegmentInfoStatus>((() => TestSegment(finalSis, info, stream)), executorService);
             }
 
             for (int i = 0; i < numSegments; i++)
@@ -974,7 +974,7 @@ public sealed class CheckIndex : IDisposable
                 }
                 catch (ExecutionException e)
                 {
-                    Msg(infoStream, output.ToString(UTF_8));
+                    Msg(infoStream, output.ToString(StandardCharsets.UTF_8));
                     if (!(failFast))
                         Debug.Fail("failFast");
                     throw new CheckIndexException("Segment " + info.info.name + " check failed.", e.GetCause());
@@ -1037,7 +1037,7 @@ public sealed class CheckIndex : IDisposable
 
     private CompletableFuture<R> RunAsyncSegmentCheck<R>(Callable<R> asyncCallable, ExecutorService executorService)
     {
-        return CompletableFuture.SupplyAsync(CallableToSupplier(asyncCallable), executorService);
+        return CompletableFuture<R>.SupplyAsync(CallableToSupplier(asyncCallable), executorService);
     }
 
     private Func<T> CallableToSupplier<T>(Callable<T> callable)
@@ -2115,11 +2115,11 @@ public sealed class CheckIndex : IDisposable
                     // But only if slow checks are enabled since we visit all docs
                     if (level >= Level.MIN_LEVEL_FOR_SLOW_CHECKS)
                     {
-                        int max = -1;
-                        int maxFreq = 0;
-                        ImpactsEnum impactsEnum = termsEnum.Impacts(PostingsEnum.FREQS);
+                        int maxDocId = -1;
+                        int maxImpFreq = 0;
+                        ImpactsEnum termimpactsEnum = termsEnum.Impacts(PostingsEnum.FREQS);
                         postings = termsEnum.Postings(postings, PostingsEnum.FREQS);
-                        for (int doc = impactsEnum.NextDoc();; doc = impactsEnum.NextDoc())
+                        for (int doc = termimpactsEnum.NextDoc();; doc = termimpactsEnum.NextDoc())
                         {
                             if (postings.NextDoc() != doc)
                             {
@@ -2131,24 +2131,24 @@ public sealed class CheckIndex : IDisposable
                                 break;
                             }
 
-                            if (postings.Freq() != impactsEnum.Freq())
+                            if (postings.Freq() != termimpactsEnum.Freq())
                             {
-                                throw new CheckIndexException("Wrong freq, expected " + postings.Freq() + ", but got " + impactsEnum.Freq());
+                                throw new CheckIndexException("Wrong freq, expected " + postings.Freq() + ", but got " + termimpactsEnum.Freq());
                             }
 
-                            if (doc > max)
+                            if (doc > maxDocId)
                             {
-                                impactsEnum.AdvanceShallow(doc);
-                                Impacts impacts = impactsEnum.GetImpacts();
+                                termimpactsEnum.AdvanceShallow(doc);
+                                Impacts impacts = termimpactsEnum.GetImpacts();
                                 CheckImpacts(impacts, doc);
                                 max = impacts.GetDocIdUpTo(0);
                                 FreqAndNormBuffer impacts0 = impacts.GetImpacts(0);
                                 maxFreq = impacts0.freqs[impacts0.size - 1];
                             }
 
-                            if (impactsEnum.Freq() > maxFreq)
+                            if (termimpactsEnum.Freq() > maxImpFreq)
                             {
-                                throw new CheckIndexException("freq " + impactsEnum.Freq() + " is greater than the max freq according to impacts " + maxFreq);
+                                throw new CheckIndexException("freq " + termimpactsEnum.Freq() + " is greater than the max freq according to impacts " + maxImpFreq);
                             }
                         }
                     }
@@ -2262,7 +2262,7 @@ public sealed class CheckIndex : IDisposable
                     Debug.Fail("stats!=null");
                 if (status.blockTreeStats == null)
                 {
-                    status.blockTreeStats = new Dictionary();
+                    status.blockTreeStats = new Dictionary<string, object>();
                 }
 
                 status.blockTreeStats.Put(field, stats);
@@ -2311,7 +2311,7 @@ public sealed class CheckIndex : IDisposable
                             actualCount++;
                             if (visitedDocs[doc] == false)
                             {
-                                throw new CheckIndexException("Document " + doc + " doesn't have terms according to postings but has a norm value that is not zero: " + Long.ToUnsignedString(norm));
+                                throw new CheckIndexException("Document " + doc + " doesn't have terms according to postings but has a norm value that is not zero: " + LongUtils.ToUnsignedString(norm));
                             }
                         }
                         else if (visitedDocs[doc])
@@ -2371,7 +2371,7 @@ public sealed class CheckIndex : IDisposable
                 long termCount = -1;
                 if (fieldTermCount > 0)
                 {
-                    termCount = fields.Terms(field).Count();
+                    termCount = fields.Terms(field).Size();
                     if (termCount != -1 && termCount != fieldTermCount)
                     {
                         throw new CheckIndexException("termCount mismatch " + termCount + " vs " + fieldTermCount);
@@ -2429,7 +2429,7 @@ public sealed class CheckIndex : IDisposable
                 startTerm = new BytesRef();
                 CheckTermsIntersect(terms, automaton, startTerm);
                 automaton = Automata.MakeNonEmptyBinary();
-                startTerm = new BytesRef(new byte[] { 'l' });
+                startTerm = new BytesRef(new byte[] { (byte)'l' });
                 CheckTermsIntersect(terms, automaton, startTerm);
                 // a term that likely compares greater than every other term in the dictionary
                 startTerm = new BytesRef(new byte[] { (byte)(0xFF), (byte)(0xFF), (byte)(0xFF), (byte)(0xFF) });
@@ -2480,13 +2480,13 @@ public sealed class CheckIndex : IDisposable
         {
             switch (allTerms.SeekCeil(startTerm))
             {
-                case FOUND:
+                case TermsEnum.SeekStatus.FOUND:
                     term = allTerms.Next();
                     break;
-                case NOT_FOUND:
+                case TermsEnum.SeekStatus.NOT_FOUND:
                     term = allTerms.Term();
                     break;
-                case END:
+                case TermsEnum.SeekStatus.END:
                 default:
                     term = null;
                     break;
@@ -2501,10 +2501,10 @@ public sealed class CheckIndex : IDisposable
         {
             if (runAutomaton.Run(term.bytes, term.offset, term.length))
             {
-                BytesRef filteredTerm = filteredTerms.Next();
-                if (Objects.Equals(term, filteredTerm) == false)
+                BytesRef autofilteredTerm = filteredTerms.Next();
+                if (Objects.Equals(term, autofilteredTerm) == false)
                 {
-                    throw new CheckIndexException("Expected next filtered term: " + term + ", but got " + filteredTerm);
+                    throw new CheckIndexException("Expected next filtered term: " + term + ", but got " + autofilteredTerm);
                 }
             }
         }
@@ -2742,7 +2742,7 @@ public sealed class CheckIndex : IDisposable
                         }
 
                         status.totalValueFields++;
-                        long size = values.Count();
+                        long size = values.Size();
                         int docCount = values.GetDocCount();
                         long crossCost = values.EstimatePointCount(new ConstantRelationIntersectVisitor(Relation.CELL_CROSSES_QUERY));
                         if (crossCost < size / 2)
@@ -2834,10 +2834,10 @@ public sealed class CheckIndex : IDisposable
                         status.totalKnnVectorFields++;
                         switch (fieldInfo.GetVectorEncoding())
                         {
-                            case BYTE:
+                            case VectorEncoding.BYTE:
                                 CheckByteVectorValues(Objects.RequireNonNull(reader.GetByteVectorValues(fieldInfo.name)), fieldInfo, status, reader);
                                 break;
-                            case FLOAT32:
+                            case VectorEncoding.FLOAT32:
                                 CheckFloatVectorValues(Objects.RequireNonNull(reader.GetFloatVectorValues(fieldInfo.name)), fieldInfo, status, reader);
                                 break;
                             default:
@@ -3152,9 +3152,9 @@ public sealed class CheckIndex : IDisposable
             lastMinPackedValue = new byte[packedIndexBytesCount];
             lastMaxPackedValue = new byte[packedIndexBytesCount];
             lastPackedValue = new byte[packedBytesCount];
-            if (values.GetDocCount() > values.Count())
+            if (values.GetDocCount() > values.Size())
             {
-                throw new CheckIndexException("point values for field \"" + fieldName + "\" claims to have size=" + values.Count() + " points and inconsistent docCount=" + values.GetDocCount());
+                throw new CheckIndexException("point values for field \"" + fieldName + "\" claims to have size=" + values.Size() + " points and inconsistent docCount=" + values.GetDocCount());
             }
 
             if (values.GetDocCount() > maxDoc)
@@ -3164,9 +3164,9 @@ public sealed class CheckIndex : IDisposable
 
             if (globalMinPackedValue == null)
             {
-                if (values.Count() != 0)
+                if (values.Size() != 0)
                 {
-                    throw new CheckIndexException("getMinPackedValue is null points for field \"" + fieldName + "\" yet size=" + values.Count());
+                    throw new CheckIndexException("getMinPackedValue is null points for field \"" + fieldName + "\" yet size=" + values.Size());
                 }
             }
             else if (globalMinPackedValue.Length != packedIndexBytesCount)
@@ -3176,9 +3176,9 @@ public sealed class CheckIndex : IDisposable
 
             if (globalMaxPackedValue == null)
             {
-                if (values.Count() != 0)
+                if (values.Size() != 0)
                 {
-                    throw new CheckIndexException("getMaxPackedValue is null points for field \"" + fieldName + "\" yet size=" + values.Count());
+                    throw new CheckIndexException("getMaxPackedValue is null points for field \"" + fieldName + "\" yet size=" + values.Size());
                 }
             }
             else if (globalMaxPackedValue.Length != packedIndexBytesCount)
@@ -3902,33 +3902,33 @@ public sealed class CheckIndex : IDisposable
 
         switch (fi.GetDocValuesType())
         {
-            case SORTED:
+            case DocValuesType.SORTED:
                 status.totalSortedFields++;
-                CheckDVIterator(fi, dvReader.GetSorted());
+                CheckDVIterator(fi, dvReader.GetSorted);
                 CheckSortedDocValues(fi.name, dvReader.GetSorted(fi), dvReader.GetSorted(fi));
                 break;
-            case SORTED_NUMERIC:
+            case DocValuesType.SORTED_NUMERIC:
                 status.totalSortedNumericFields++;
-                CheckDVIterator(fi, dvReader.GetSortedNumeric());
+                CheckDVIterator(fi, dvReader.GetSortedNumeric);
                 CheckSortedNumericDocValues(fi.name, dvReader.GetSortedNumeric(fi), dvReader.GetSortedNumeric(fi));
                 break;
-            case SORTED_SET:
+            case DocValuesType.SORTED_SET:
                 status.totalSortedSetFields++;
-                CheckDVIterator(fi, dvReader.GetSortedSet());
+                CheckDVIterator(fi, dvReader.GetSortedSet);
                 CheckSortedSetDocValues(fi.name, dvReader.GetSortedSet(fi), dvReader.GetSortedSet(fi));
                 break;
-            case BINARY:
+            case DocValuesType.BINARY:
                 status.totalBinaryFields++;
-                CheckDVIterator(fi, dvReader.GetBinary());
+                CheckDVIterator(fi, dvReader.GetBinary);
                 CheckBinaryDocValues(fi.name, dvReader.GetBinary(fi), dvReader.GetBinary(fi));
                 break;
-            case NUMERIC:
+            case DocValuesType.NUMERIC:
                 status.totalNumericFields++;
-                CheckDVIterator(fi, dvReader.GetNumeric());
+                CheckDVIterator(fi, dvReader.GetNumeric);
                 CheckNumericDocValues(fi.name, dvReader.GetNumeric(fi), dvReader.GetNumeric(fi));
                 CheckBulkFetchNumericDocValues(fi.name, dvReader.GetNumeric(fi), dvReader.GetNumeric(fi), maxDoc);
                 break;
-            case NONE:
+            case DocValuesType.NONE:
             default:
                 throw new InvalidOperationException();
                 break;
@@ -4255,7 +4255,7 @@ public sealed class CheckIndex : IDisposable
     public static void Main(string[] args)
     {
         int exitCode = DoMain(args);
-        System.Exit(exitCode);
+        DummySystem.Exit(exitCode);
     }
 
     /// <summary>
@@ -4267,7 +4267,7 @@ public sealed class CheckIndex : IDisposable
         internal bool verbose = false;
         internal int level = Level.DEFAULT_VALUE;
         internal int threadCount;
-        internal IList<string> onlySegments = new List();
+        internal IList<string> onlySegments = new List<string>();
         internal string indexPath = null;
         internal string dirImpl = null;
         internal System.IO.Stream @out = null;
@@ -4325,7 +4325,7 @@ public sealed class CheckIndex : IDisposable
 
         System.@out.Println("\nOpening index @ " + opts.indexPath + "\n");
         Lucene.Store.Directory directory;
-        System.IO.DirectoryInfo path = Paths[opts.indexPath];
+        System.IO.DirectoryInfo path = new DirectoryInfo(opts.indexPath);
         try
         {
             if (opts.dirImpl == null)
@@ -4347,7 +4347,7 @@ public sealed class CheckIndex : IDisposable
         using (Lucene.Store.Directory dir = directory)
         using (CheckIndex checker = new CheckIndex(dir))
         {
-            opts.@out = System.@out;
+            opts.@out = DummySystem.@out;
             return checker.DoCheck(opts);
         }
     }

@@ -671,7 +671,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase
         public override PostingsFormat PostingsFormat()
         {
             PostingsFormat defaultPostingsFormat = @delegate.PostingsFormat();
-            ThreadWrapper mainThread = Thread.CurrentThread();
+            ThreadWrapper mainThread = Thread.CurrentThread;
             return new AnonymousPostingsFormat(defaultPostingsFormat.GetName(), defaultPostingsFormat);
         }
     }

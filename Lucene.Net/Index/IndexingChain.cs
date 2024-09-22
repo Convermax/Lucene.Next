@@ -225,26 +225,26 @@ internal sealed class IndexingChain : Accountable
                 throw new Lucene.Index.CorruptIndexException("missing doc values for parent field \"" + state.fieldInfos.GetParentField() + "\"", "IndexingChain");
             }
 
-            Lucene.Util.BitSet parents = BitSet.Of(readerValues, state.segmentInfo.MaxDoc());
-            comparatorWrapper = ((@in) => ((docID1, docID2) => @in.Compare(parents.NextSetBit(docID1), parents.NextSetBit(docID2))));
+            Lucene.Util.BitSet parents = Util.BitSet.Of(readerValues, state.segmentInfo.MaxDoc());
+            comparatorWrapper = ((@in) => WrapperUtils.Create<IndexSorter.DocComparator>((docID1, docID2) => @in.Compare(parents.NextSetBit(docID1), parents.NextSetBit(docID2))));
         }
 
-        if (state.segmentInfo.GetHasBlocks() && state.fieldInfos.GetParentField() == null && indexCreatedVersionMajor >= Version.LUCENE_10_0_0.major)
+        if (state.segmentInfo.GetHasBlocks() && state.fieldInfos.GetParentField() == null && indexCreatedVersionMajor >= Util.Version.LUCENE_10_0_0.major)
         {
             throw new Lucene.Index.CorruptIndexException("parent field is not set but the index has blocks and uses index sorting. indexCreatedVersionMajor: " + indexCreatedVersionMajor, "IndexingChain");
         }
 
-        IList<IndexSorter.DocComparator> comparators = new List();
+        IList<IndexSorter.DocComparator> comparators = new List<IndexSorter.DocComparator>();
         for (int i = 0; i < indexSort.GetSort().Length; i++)
         {
             SortField sortField = indexSort.GetSort()[i];
-            Lucene.Index.IndexSorter sorter = sortField.GetIndexSorter();
-            if (sorter == null)
+            Lucene.Index.IndexSorter idxsorter = sortField.GetIndexSorter();
+            if (idxsorter == null)
             {
                 throw new NotSupportedException("Cannot sort index using sort field " + sortField);
             }
 
-            IndexSorter.DocComparator docComparator = sorter.GetDocComparator(docValuesReader, state.segmentInfo.MaxDoc());
+            IndexSorter.DocComparator docComparator = idxsorter.GetDocComparator(docValuesReader, state.segmentInfo.MaxDoc());
             comparators.Add(comparatorWrapper.Apply(docComparator));
         }
 
@@ -512,7 +512,7 @@ internal sealed class IndexingChain : Accountable
         // finalizer will e.g. close any open files in the term vectors writer:
         try
         {
-            using (IDisposable finalizer = termsHash.Abort())
+            using (IDisposable finalizer = WrapperUtils.Create(termsHash.Abort))
             {
                 storedFieldsConsumer.Abort();
                 vectorValuesConsumer.Abort();
@@ -1439,18 +1439,18 @@ internal sealed class IndexingChain : Accountable
         DocValuesType dvType = fi.GetDocValuesType();
         switch (dvType)
         {
-            case NONE:
+            case DocValuesType.NONE:
                 break;
-            case NUMERIC:
+            case DocValuesType.NUMERIC:
                 pf.docValuesWriter = new NumericDocValuesWriter(fi, bytesUsed);
                 break;
-            case BINARY:
+            case DocValuesType.BINARY:
                 pf.docValuesWriter = new BinaryDocValuesWriter(fi, bytesUsed);
                 break;
             case SORTED:
                 pf.docValuesWriter = new SortedDocValuesWriter(fi, bytesUsed, docValuesBytePool, sharedIndexingScratch);
                 break;
-            case SORTED_NUMERIC:
+            case DocValuesType.SORTED_NUMERIC:
                 pf.docValuesWriter = new SortedNumericDocValuesWriter(fi, bytesUsed);
                 break;
             case SORTED_SET:
@@ -1537,9 +1537,9 @@ internal sealed class IndexingChain : Accountable
             {
                 throw new ArgumentException("Cannot store a null value");
             }
-            else if (storedValue.GetType() == StoredValue.Type.STRING && storedValue.GetStringValue().Length() > IndexWriter.MAX_STORED_STRING_LENGTH)
+            else if (storedValue.GetType() == StoredValue.Type.STRING && storedValue.GetStringValue().Length > IndexWriter.MAX_STORED_STRING_LENGTH)
             {
-                throw new ArgumentException("stored field \"" + field.Name() + "\" is too large (" + storedValue.GetStringValue().Length() + " characters) to store");
+                throw new ArgumentException("stored field \"" + field.Name() + "\" is too large (" + storedValue.GetStringValue().Length + " characters) to store");
             }
 
             try
@@ -1673,12 +1673,23 @@ internal sealed class IndexingChain : Accountable
                 throw new InvalidOperationException("Cannot sort index with sort order " + sortField);
             }
 
-            sorter.GetDocComparator(new AnonymousDocValuesLeafReader1(), 0);
+            sorter.GetDocComparator(new AnonymousDocValuesLeafReader1(fieldToValidate, dvType, sortField), 0);
         }
     }
 
     private sealed class AnonymousDocValuesLeafReader1 : DocValuesLeafReader
     {
+        private string fieldToValidate;
+        private DocValuesType dvType;
+        private SortField sortField;
+
+        public AnonymousDocValuesLeafReader1(string fieldToValidate, DocValuesType dvType, SortField sortField)
+        {
+            this.fieldToValidate = fieldToValidate;
+            this.dvType = dvType;
+            this.sortField = sortField;
+        }
+
         public override NumericDocValues GetNumericDocValues(string field)
         {
             if (Objects.Equals(field, fieldToValidate) && dvType != DocValuesType.NUMERIC)
@@ -1742,7 +1753,7 @@ internal sealed class IndexingChain : Accountable
     {
         switch (dvType)
         {
-            case NUMERIC:
+            case DocValuesType.NUMERIC:
                 if (field.NumericValue() == null)
                 {
                     throw new ArgumentException("field=\"" + fp.fieldInfo.name + "\": null value not allowed");
@@ -1750,19 +1761,19 @@ internal sealed class IndexingChain : Accountable
 
                 ((NumericDocValuesWriter)(fp.docValuesWriter)).AddValue(docID, field.NumericValue().LongValue());
                 break;
-            case BINARY:
+            case DocValuesType.BINARY:
                 ((BinaryDocValuesWriter)(fp.docValuesWriter)).AddValue(docID, field.BinaryValue());
                 break;
-            case SORTED:
+            case DocValuesType.SORTED:
                 ((SortedDocValuesWriter)(fp.docValuesWriter)).AddValue(docID, field.BinaryValue());
                 break;
-            case SORTED_NUMERIC:
+            case DocValuesType.SORTED_NUMERIC:
                 ((SortedNumericDocValuesWriter)(fp.docValuesWriter)).AddValue(docID, field.NumericValue().LongValue());
                 break;
-            case SORTED_SET:
+            case DocValuesType.SORTED_SET:
                 ((SortedSetDocValuesWriter)(fp.docValuesWriter)).AddValue(docID, field.BinaryValue());
                 break;
-            case NONE:
+            case DocValuesType.NONE:
             default:
                 throw new InvalidOperationException("unrecognized DocValues.Type: " + dvType);
                 break;
@@ -1773,10 +1784,12 @@ internal sealed class IndexingChain : Accountable
     {
         switch (vectorEncoding)
         {
-            case BYTE:
+            case VectorEncoding.BYTE:
                 ((KnnFieldVectorsWriter<byte[]>)(pf.knnFieldVectorsWriter)).AddValue(docID, ((KnnByteVectorField)(field)).VectorValue());
-            case FLOAT32:
+                break;
+            case VectorEncoding.FLOAT32:
                 ((KnnFieldVectorsWriter<float[]>)(pf.knnFieldVectorsWriter)).AddValue(docID, ((KnnFloatVectorField)(field)).VectorValue());
+                break;
         }
     }
 
@@ -1970,10 +1983,10 @@ internal sealed class IndexingChain : Accountable
 
             switch (field.InvertableType())
             {
-                case BINARY:
+                case InvertableType.BINARY:
                     InvertTerm(docID, field, first);
                     break;
-                case TOKEN_STREAM:
+                case InvertableType.TOKEN_STREAM:
                     InvertTokenStream(docID, field, first);
                     break;
                 default:
@@ -2133,7 +2146,7 @@ internal sealed class IndexingChain : Accountable
             invertState.position++;
             invertState.length++;
             termsHashPerField.Start(field, first);
-            invertState.length = Math.AddExact(invertState.length, 1);
+            invertState.length = checked(invertState.length + 1);
             try
             {
                 termsHashPerField.Add(binaryValue, docID);
@@ -2207,7 +2220,7 @@ internal sealed class IndexingChain : Accountable
     {
         internal readonly string name;
         private int docID = 0;
-        internal readonly Dictionary<string, string> attributes = new Dictionary();
+        internal readonly Dictionary<string, string> attributes = new Dictionary<string, string>();
         internal bool omitNorms = false;
         internal bool storeTermVector = false;
         internal IndexOptions indexOptions = IndexOptions.NONE;
@@ -2244,7 +2257,7 @@ internal sealed class IndexingChain : Accountable
         private void AssertSame<T>(string label, T expected, T given)
             where T : Enum
         {
-            if (expected != given)
+            if (!Enum.Equals(expected, given))
             {
                 RaiseNotSame(label, expected, given);
             }

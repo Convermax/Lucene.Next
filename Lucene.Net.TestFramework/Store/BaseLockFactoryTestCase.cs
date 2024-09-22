@@ -105,7 +105,7 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
         Lucene.Store.Directory directory = GetDirectory(tempPath);
         AtomicBoolean running = new AtomicBoolean(true);
         AtomicInt32 atomicCounter = new AtomicInt32(0);
-        ReentrantLock assertingLock = new ReentrantLock();
+        System.Threading.Lock assertingLock = new System.Threading.Lock();
         int numThreads = 2 + Random().NextInt(10);
         int runs = AtLeast(1000);
         CyclicBarrier barrier = new CyclicBarrier(numThreads);
@@ -172,10 +172,10 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
         private readonly CyclicBarrier barrier;
         private readonly AtomicBoolean running;
         private readonly Lucene.Store.Directory directory;
-        private readonly ReentrantLock assertingLock;
+        private readonly System.Threading.Lock assertingLock;
         private readonly AtomicInt32 atomicCounter;
         private readonly int runs;
-        public AnonymousThreadWrapper(CyclicBarrier barrier, AtomicBoolean running, Lucene.Store.Directory directory, ReentrantLock assertingLock, AtomicInt32 atomicCounter, int runs)
+        public AnonymousThreadWrapper(CyclicBarrier barrier, AtomicBoolean running, Lucene.Store.Directory directory, System.Threading.Lock assertingLock, AtomicInt32 atomicCounter, int runs)
         {
             this.barrier = barrier;
             this.running = running;

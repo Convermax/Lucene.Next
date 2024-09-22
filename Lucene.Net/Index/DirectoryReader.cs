@@ -404,7 +404,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     public static IList<IndexCommit> ListCommits(Lucene.Store.Directory dir)
     {
         string[] files = dir.ListAll();
-        IList<IndexCommit> commits = new List();
+        IList<IndexCommit> commits = new List<IndexCommit>();
         SegmentInfos latest = SegmentInfos.ReadLatestCommit(dir, 0);
         long currentGen = latest.GetGeneration();
         commits.Add(new StandardDirectoryReader.ReaderCommit(null, latest, dir));
@@ -421,9 +421,6 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
                     sis = SegmentInfos.ReadCommit(dir, fileName, 0);
                 }
                 catch (FileNotFoundException _)
-                {
-                }
-                catch (System.IO.FileNotFoundException _)
                 {
                 }
 
@@ -507,7 +504,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// </summary>
     /// <exception cref = "IOException">if there is a low-level IO error</exception>
     /// <returns>null if there are no changes; else, a new DirectoryReader instance.</returns>
-    protected abstract Lucene.Index.DirectoryReader DoOpenIfChanged();
+    internal abstract Lucene.Index.DirectoryReader DoOpenIfChanged();
     /// <summary>
     /// Implement this method to support {@link #openIfChanged(DirectoryReader)}. If this reader does
     /// not support reopen, return {@code null}, so client code is happy. This should be consistent
@@ -524,7 +521,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// </summary>
     /// <exception cref = "IOException">if there is a low-level IO error</exception>
     /// <returns>null if there are no changes; else, a new DirectoryReader instance.</returns>
-    protected abstract Lucene.Index.DirectoryReader DoOpenIfChanged(IndexCommit commit);
+    internal abstract Lucene.Index.DirectoryReader DoOpenIfChanged(IndexCommit commit);
     /// <summary>
     /// Implement this method to support {@link #openIfChanged(DirectoryReader,IndexCommit)}. If this
     /// reader does not support reopen from a specific {@link IndexCommit}, throw {@link
@@ -540,7 +537,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// </summary>
     /// <exception cref = "IOException">if there is a low-level IO error</exception>
     /// <returns>null if there are no changes; else, a new DirectoryReader instance.</returns>
-    protected abstract Lucene.Index.DirectoryReader DoOpenIfChanged(Lucene.Index.IndexWriter writer, bool applyAllDeletes);
+    internal abstract Lucene.Index.DirectoryReader DoOpenIfChanged(Lucene.Index.IndexWriter writer, bool applyAllDeletes);
     /// <summary>
     /// Implement this method to support {@link #openIfChanged(DirectoryReader,IndexWriter,boolean)}.
     /// If this reader does not support reopen from {@link IndexWriter}, throw {@link

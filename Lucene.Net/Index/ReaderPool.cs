@@ -24,7 +24,7 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 internal sealed class ReaderPool : IDisposable
 {
-    private readonly Dictionary<SegmentCommitInfo, ReadersAndUpdates> readerMap = new Dictionary();
+    private readonly Dictionary<SegmentCommitInfo, ReadersAndUpdates> readerMap = new Dictionary<SegmentCommitInfo, ReadersAndUpdates>();
     private readonly Lucene.Store.Directory directory;
     private readonly Lucene.Store.Directory originalDirectory;
     private readonly FieldInfos.FieldNumbers fieldNumbers;
@@ -251,7 +251,7 @@ internal sealed class ReaderPool : IDisposable
         {
             // this needs to be protected by the reader pool lock otherwise we hit
             // ConcurrentModificationException
-            copy = new HashSet(readerMap.Values());
+            copy = new HashSet<ReadersAndUpdates>(readerMap.Values());
         }
 
         bool any = false;
@@ -297,10 +297,10 @@ internal sealed class ReaderPool : IDisposable
             {
                 if (readerMap.IsEmpty())
                 {
-                    return Collections.EmptyList();
+                    return Collections.EmptyList<ReadersAndUpdates>();
                 }
 
-                readersByRam = new List(readerMap.Count);
+                readersByRam = new List<RamRecordingHolder>(readerMap.Count);
                 foreach (ReadersAndUpdates rld in readerMap.Values())
                 {
                     // we have to record the RAM usage once and then sort
@@ -313,7 +313,7 @@ internal sealed class ReaderPool : IDisposable
             }
 
             // Sort this outside of the lock by largest ramBytesUsed:
-            CollectionUtil.IntroSort(readersByRam, ((a, b) => Long.Compare(b.ramBytesUsed, a.ramBytesUsed)));
+            CollectionUtil.IntroSort(readersByRam,WrapperUtils.Create<RamRecordingHolder>((a, b) => b.ramBytesUsed.CompareTo(a.ramBytesUsed)));
             return readersByRam.Stream().Map(((h) => h.updates)).ToList();
         }
     }
@@ -490,7 +490,7 @@ internal sealed class ReaderPool : IDisposable
     // pool:
     private bool NoDups()
     {
-        HashSet<string> seen = new HashSet();
+        HashSet<string> seen = new HashSet<string>();
         foreach (SegmentCommitInfo info in readerMap.KeySet())
         {
             if (!(!seen.Contains(info.info.name)))

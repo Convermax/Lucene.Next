@@ -40,9 +40,9 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
     // eligible DWPTs and
     // mark them as flushable putting them in the flushQueue ready for other threads (ie. indexing
     // threads) to help flushing
-    private readonly Queue<DocumentsWriterPerThread> flushQueue = new ArrayDeque();
+    private readonly Queue<DocumentsWriterPerThread> flushQueue = new Queue<DocumentsWriterPerThread>();
     // only for safety reasons if a DWPT is close to the RAM limit
-    private readonly Queue<DocumentsWriterPerThread> blockedFlushes = new ArrayDeque();
+    private readonly Queue<DocumentsWriterPerThread> blockedFlushes = new Queue<DocumentsWriterPerThread>();
     // flushingWriters holds all currently flushing writers. There might be writers in this list that
     // are also in the flushQueue which means that writers in the flushingWriters list are not
     // necessarily
@@ -368,7 +368,7 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
                 }
                 catch (InterruptedException e)
                 {
-                    throw new ThreadInterruptedException(e);
+                    throw new Util.ThreadInterruptedException(e);
                 }
             }
         }
@@ -671,7 +671,7 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
                 // Insert a gap in seqNo of current active thread count, in the worst case each of those
                 // threads now have one operation in flight.  It's fine
                 // if we have some sequence numbers that were never assigned:
-                seqNo = documentsWriter.ResetDeleteQueue(perThreadPool.Count);
+                seqNo = documentsWriter.ResetDeleteQueue(perThreadPool.Size());
             }
             finally
             {
@@ -679,7 +679,7 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
             }
         }
 
-        IList<DocumentsWriterPerThread> fullFlushBuffer = new List();
+        IList<DocumentsWriterPerThread> fullFlushBuffer = new List<DocumentsWriterPerThread>();
         foreach (DocumentsWriterPerThread next in perThreadPool.FilterAndLock(((dwpt) => dwpt.deleteQueue == flushingQueue)))
         {
             try

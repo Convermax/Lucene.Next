@@ -615,7 +615,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
 
             public override int Size()
             {
-                return vectorValues.Count();
+                return vectorValues.Size();
             }
 
             public override DocIndexIterator GetEnumerator()
@@ -651,7 +651,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
 
             public override int Size()
             {
-                return vectorValues.Count();
+                return vectorValues.Size();
             }
 
             public override byte[] VectorValue(int ord)
@@ -822,7 +822,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
         public override long Size()
         {
             CheckAndThrow();
-            return @in.Count();
+            return @in.Size();
         }
 
         public override int GetDocCount()
@@ -911,7 +911,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
         public virtual long Size()
         {
             CheckAndThrow();
-            return @in.Count();
+            return @in.Size();
         }
 
         public virtual void VisitDocIDs(PointValues.IntersectVisitor visitor)

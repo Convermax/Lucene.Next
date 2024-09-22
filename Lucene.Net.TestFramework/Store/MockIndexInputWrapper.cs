@@ -48,7 +48,7 @@ public class MockIndexInputWrapper : FilterIndexInput
         this.name = name;
         this.dir = dir;
         this.confined = confined;
-        this.thread = Thread.CurrentThread();
+        this.thread = Thread.CurrentThread;
     }
 
     public override void Dispose()
@@ -94,7 +94,7 @@ public class MockIndexInputWrapper : FilterIndexInput
 
     private void EnsureAccessible()
     {
-        if (confined && thread != Thread.CurrentThread())
+        if (confined && thread != Thread.CurrentThread)
         {
             throw new Exception("Abusing from another thread!");
         }

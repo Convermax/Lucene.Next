@@ -38,7 +38,7 @@ public class OrdinalMap : Accountable
                 newToOld[i] = i;
             }
 
-            new AnonymousInPlaceMergeSorter(this, weights).Sort(0, weights.Length);
+            new AnonymousInPlaceMergeSorter(newToOld, weights).Sort(0, weights.Length);
             return newToOld;
         }
 
@@ -46,22 +46,22 @@ public class OrdinalMap : Accountable
         {
             protected override void Swap(int i, int j)
             {
-                int tmp = this.pclass.newToOld[i];
-                this.pclass.newToOld[i] = this.pclass.newToOld[j];
-                this.pclass.newToOld[j] = tmp;
+                int tmp = this.newToOld[i];
+                this.newToOld[i] = this.newToOld[j];
+                this.newToOld[j] = tmp;
             }
 
             protected override int Compare(int i, int j)
             {
                 // j first since we actually want higher weights first
-                return Long.Compare(weights[this.pclass.newToOld[j]], weights[this.pclass.newToOld[i]]);
+                return weights[this.newToOld[j]].CompareTo(weights[this.newToOld[i]]);
             }
 
-            private readonly SegmentMap pclass;
+            private readonly int[] newToOld;
             private readonly long[] weights;
-            public AnonymousInPlaceMergeSorter(SegmentMap pclass, long[] weights)
+            public AnonymousInPlaceMergeSorter(int[] newToOld, long[] weights)
             {
-                this.pclass = pclass;
+                this.newToOld = newToOld;
                 this.weights = weights;
             }
         }
@@ -353,11 +353,11 @@ public class OrdinalMap : Accountable
             {
                 int bitsRequired = ordDeltaBits[i] < 0 ? 64 : PackedInts.BitsRequired(ordDeltaBits[i]);
                 long monotonicBits = deltas.RamBytesUsed() * 8;
-                long packedBits = bitsRequired * deltas.Count();
-                if (deltas.Count() <= int.MaxValue && packedBits <= monotonicBits * (1 + acceptableOverheadRatio))
+                long packedBits = bitsRequired * deltas.Size();
+                if (deltas.Size() <= int.MaxValue && packedBits <= monotonicBits * (1 + acceptableOverheadRatio))
                 {
                     // monotonic compression mostly adds overhead, let's keep the mapping in plain packed ints
-                    int size = (int)(deltas.Count);
+                    int size = (int)(deltas.Size());
                     PackedInts.Mutable newDeltas = PackedInts.GetMutable(size, bitsRequired, acceptableOverheadRatio);
                     PackedLongValues.Iterator it = deltas.GetEnumerator();
                     for (int ord = 0; ord < size; ++ord)
@@ -452,7 +452,7 @@ public class OrdinalMap : Accountable
 
     public virtual Collection<Accountable> GetChildResources()
     {
-        IList<Accountable> resources = new List();
+        IList<Accountable> resources = new List<Accountable>();
         resources.Add(Accountables.NamedAccountable("segment map", segmentMap));
         // TODO: would be nice to return the ordinal and segment maps too, but it's not straightforward
         //  because of optimizations.
