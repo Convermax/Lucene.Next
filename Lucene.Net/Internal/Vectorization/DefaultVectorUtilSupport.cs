@@ -34,7 +34,8 @@ internal sealed class DefaultVectorUtilSupport : VectorUtilSupport
     {
         if (Constants.HAS_FAST_SCALAR_FMA)
         {
-            return Math.Fma(a, b, c);
+            throw new NotImplementedException();
+            //return Math.Fma(a, b, c);
         }
         else
         {

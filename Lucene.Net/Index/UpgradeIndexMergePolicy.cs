@@ -38,7 +38,7 @@ public class UpgradeIndexMergePolicy : FilterMergePolicy
     /// </summary>
     protected virtual bool ShouldUpgradeSegment(SegmentCommitInfo si)
     {
-        return !Version.LATEST.Equals(si.info.GetVersion());
+        return !Util.Version.LATEST.Equals(si.info.GetVersion());
     }
 
     public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
@@ -49,7 +49,7 @@ public class UpgradeIndexMergePolicy : FilterMergePolicy
     public override Lucene.Index.MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, Dictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
     {
         // first find all old segments
-        Dictionary<SegmentCommitInfo, bool> oldSegments = new Dictionary();
+        Dictionary<SegmentCommitInfo, bool> oldSegments = new Dictionary<SegmentCommitInfo, bool>();
         foreach (SegmentCommitInfo si in segmentInfos)
         {
             bool v = segmentsToMerge[si];
@@ -89,7 +89,7 @@ public class UpgradeIndexMergePolicy : FilterMergePolicy
                 Message("findForcedMerges: " + @in.GetType().GetSimpleName() + " does not want to merge all old segments, merge remaining ones into new segment: " + oldSegments, mergeContext);
             }
 
-            IList<SegmentCommitInfo> newInfos = new List();
+            IList<SegmentCommitInfo> newInfos = new List<SegmentCommitInfo>();
             foreach (SegmentCommitInfo si in segmentInfos)
             {
                 if (oldSegments.ContainsKey(si))

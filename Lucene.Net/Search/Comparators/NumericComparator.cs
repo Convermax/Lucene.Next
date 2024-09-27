@@ -81,6 +81,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
         private readonly CompetitiveDISIBuilder competitiveDISIBuilder;
         public NumericLeafComparator(LeafReaderContext context)
         {
+            leafTopSet = this.pclass.topValueSet;
             this.context = context;
             this.docValues = GetNumericDocValues(context, this.pclass.field);
             this.competitiveDISIBuilder = BuildCompetitiveDISIBuilder();

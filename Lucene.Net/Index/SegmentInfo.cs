@@ -83,7 +83,7 @@ public sealed class SegmentInfo
     public void AddDiagnostics(Dictionary<string, string> diagnostics)
     {
         Objects.RequireNonNull(diagnostics);
-        Dictionary<string, string> copy = new Dictionary(this.diagnostics);
+        Dictionary<string, string> copy = new Dictionary<string, string>(this.diagnostics);
         copy.PutAll(diagnostics);
         SetDiagnostics(copy);
     }
@@ -326,7 +326,7 @@ public sealed class SegmentInfo
     /// </summary>
     public byte[] GetId()
     {
-        return id.Clone();
+        return (byte[])id.Clone();
     }
 
     private HashSet<string> setFiles;
@@ -335,7 +335,7 @@ public sealed class SegmentInfo
     /// </summary>
     public void SetFiles(Collection<string> files)
     {
-        setFiles = new HashSet();
+        setFiles = new HashSet<string>();
         AddFiles(files);
     }
 
@@ -362,7 +362,7 @@ public sealed class SegmentInfo
 
     private void CheckFileNames(Collection<string> files)
     {
-        Matcher m = IndexFileNames.CODEC_FILE_PATTERN.Matcher("");
+        Matcher<string> m = IndexFileNames.CODEC_FILE_PATTERN.Matcher("");
         foreach (string file in files)
         {
             m.Reset(file);
@@ -412,7 +412,7 @@ public sealed class SegmentInfo
     {
         lock (this)
         {
-            Dictionary<string, string> newMap = new Dictionary(attributes);
+            Dictionary<string, string> newMap = new Dictionary<string, string>(attributes);
             string oldValue = newMap.Put(key, value);
             // This needs to be thread-safe because multiple threads may be updating (different) attributes
             // at the same time due to concurrent merging, plus some threads may be calling toString() on

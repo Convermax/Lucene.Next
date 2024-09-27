@@ -23,7 +23,7 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 internal sealed class TrackingTmpOutputDirectoryWrapper : FilterDirectory
 {
-    private readonly Dictionary<string, string> fileNames = new Dictionary();
+    private readonly Dictionary<string, string> fileNames = new Dictionary<string, string>();
     internal TrackingTmpOutputDirectoryWrapper(Lucene.Store.Directory @in) : base(@in)
     {
     }

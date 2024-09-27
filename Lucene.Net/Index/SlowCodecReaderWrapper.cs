@@ -21,6 +21,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.IO;
 
 namespace Lucene.Index;
 public sealed class SlowCodecReaderWrapper
@@ -93,7 +94,7 @@ public sealed class SlowCodecReaderWrapper
             }
             catch (System.IO.IOException bogus)
             {
-                throw new InvalidOperationException(bogus);
+                throw new InvalidOperationException(nameof(IOException), bogus);
             }
         }
 
@@ -332,7 +333,7 @@ public sealed class SlowCodecReaderWrapper
         }
         catch (System.IO.IOException e)
         {
-            throw new System.IO.IOException(e);
+            throw new System.IO.IOException(nameof(IOException), e);
         }
 
         return new AnonymousStoredFieldsReader(storedFields, reader);
@@ -381,7 +382,7 @@ public sealed class SlowCodecReaderWrapper
         }
         catch (System.IO.IOException e)
         {
-            throw new System.IO.IOException(e);
+            throw new System.IO.IOException(nameof(IOException),e);
         }
 
         return new AnonymousTermVectorsReader(termVectors, reader);
@@ -423,7 +424,7 @@ public sealed class SlowCodecReaderWrapper
 
     private static FieldsProducer ReaderToFieldsProducer(LeafReader reader)
     {
-        List<string> indexedFields = new List();
+        List<string> indexedFields = new List<string>();
         foreach (FieldInfo fieldInfo in reader.GetFieldInfos())
         {
             if (fieldInfo.GetIndexOptions() != IndexOptions.NONE)

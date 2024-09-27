@@ -52,11 +52,11 @@ public class SegmentCommitInfo
     // write
     private long nextWriteDocValuesGen;
     // Track the per-field DocValues update files
-    private readonly Dictionary<int, HashSet<string>> dvUpdatesFiles = new Dictionary();
+    private readonly Dictionary<int, HashSet<string>> dvUpdatesFiles = new Dictionary<int, HashSet<string>>();
     // TODO should we add .files() to FieldInfosFormat, like we have on
     // LiveDocsFormat?
     // track the fieldInfos update files
-    private readonly HashSet<string> fieldInfosFiles = new HashSet();
+    private readonly HashSet<string> fieldInfosFiles = new HashSet<string>();
     private /*volatile*/ long sizeInBytes = -1;
     // NOTE: only used in-RAM by IW to track buffered deletes;
     // this is never written to/read from the Directory
@@ -106,7 +106,7 @@ public class SegmentCommitInfo
         foreach (KeyValuePair<int, HashSet<string>> kv in dvUpdatesFiles.EntrySet())
         {
             // rename the set
-            HashSet<string> set = new HashSet();
+            HashSet<string> set = new HashSet<string>();
             foreach (string file in kv.GetValue())
             {
                 set.Add(info.NamedForThisSegment(file));
@@ -266,7 +266,7 @@ public class SegmentCommitInfo
     public virtual Collection<string> Files()
     {
         // Start from the wrapped info's files:
-        Collection<string> files = new HashSet(info.Files());
+        Collection<string> files = new HashSet<string>(info.Files());
         // TODO we could rely on TrackingDir.getCreatedFiles() (like we do for
         // updates) and then maybe even be able to remove LiveDocsFormat.files().
         // Must separately add any live docs files:
@@ -470,9 +470,9 @@ public class SegmentCommitInfo
         other.nextWriteFieldInfosGen = nextWriteFieldInfosGen;
         other.nextWriteDocValuesGen = nextWriteDocValuesGen;
         // deep clone
-        foreach (Entry<int, HashSet<string>> e in dvUpdatesFiles.EntrySet())
+        foreach (var e in dvUpdatesFiles.EntrySet())
         {
-            other.dvUpdatesFiles.Put(e.GetKey(), new HashSet(e.GetValue()));
+            other.dvUpdatesFiles.Put(e.GetKey(), new HashSet<string>(e.GetValue()));
         }
 
         other.fieldInfosFiles.AddAll(fieldInfosFiles);
@@ -497,6 +497,6 @@ public class SegmentCommitInfo
     /// </summary>
     public virtual byte[] GetId()
     {
-        return id == null ? null : id.Clone();
+        return id == null ? null : (byte[])id.Clone();
     }
 }

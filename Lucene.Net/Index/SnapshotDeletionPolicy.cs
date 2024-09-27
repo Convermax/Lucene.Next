@@ -26,11 +26,11 @@ public class SnapshotDeletionPolicy : IndexDeletionPolicy
     /// <summary>
     /// Records how many snapshots are held against each commit generation
     /// </summary>
-    protected readonly Dictionary<long, int> refCounts = new Dictionary();
+    protected readonly Dictionary<long, int?> refCounts = new Dictionary<long, int?>();
     /// <summary>
     /// Used to map gen to IndexCommit.
     /// </summary>
-    protected readonly Dictionary<long, IndexCommit> indexCommits = new Dictionary();
+    protected readonly Dictionary<long, IndexCommit> indexCommits = new Dictionary<long, IndexCommit>();
     /// <summary>
     /// Wrapped {@link IndexDeletionPolicy}
     /// </summary>
@@ -104,13 +104,13 @@ public class SnapshotDeletionPolicy : IndexDeletionPolicy
             throw new InvalidOperationException("this instance is not being used by IndexWriter; be sure to use the instance returned from writer.getConfig().getIndexDeletionPolicy()");
         }
 
-        int refCount = refCounts[gen];
+        int? refCount = refCounts[gen];
         if (refCount == null)
         {
             throw new ArgumentException("commit gen=" + gen + " is not currently snapshotted");
         }
 
-        int refCountInt = refCount.IntValue();
+        int refCountInt = refCount.Value;
         if (!(refCountInt > 0))
             Debug.Fail("refCountInt>0");
         refCountInt--;
@@ -133,7 +133,7 @@ public class SnapshotDeletionPolicy : IndexDeletionPolicy
         lock (this)
         {
             long gen = ic.GetGeneration();
-            int refCount = refCounts[gen];
+            int? refCount = refCounts[gen];
             int refCountInt;
             if (refCount == null)
             {
@@ -142,7 +142,7 @@ public class SnapshotDeletionPolicy : IndexDeletionPolicy
             }
             else
             {
-                refCountInt = refCount.IntValue();
+                refCountInt = refCount.Value;
             }
 
             refCounts.Put(gen, refCountInt + 1);
@@ -189,7 +189,7 @@ public class SnapshotDeletionPolicy : IndexDeletionPolicy
     {
         lock (this)
         {
-            return new List(indexCommits.Values());
+            return new List<IndexCommit>(indexCommits.Values());
         }
     }
 
@@ -203,7 +203,7 @@ public class SnapshotDeletionPolicy : IndexDeletionPolicy
             int total = 0;
             foreach (int refCount in refCounts.Values())
             {
-                total += refCount.IntValue();
+                total += refCount;
             }
 
             return total;
@@ -227,7 +227,7 @@ public class SnapshotDeletionPolicy : IndexDeletionPolicy
     /// </summary>
     private IList<IndexCommit> WrapCommits(IList<IndexCommit> commits)
     {
-        IList<IndexCommit> wrappedCommits = new List(commits.Count);
+        IList<IndexCommit> wrappedCommits = new List<IndexCommit>(commits.Count);
         foreach (IndexCommit ic in commits)
         {
             wrappedCommits.Add(new SnapshotCommitPoint(ic));
@@ -248,7 +248,7 @@ public class SnapshotDeletionPolicy : IndexDeletionPolicy
         /// <summary>
         /// Creates a {@code SnapshotCommitPoint} wrapping the provided {@link IndexCommit}.
         /// </summary>
-        protected SnapshotCommitPoint(IndexCommit cp)
+        internal SnapshotCommitPoint(IndexCommit cp)
         {
             this.cp = cp;
         }

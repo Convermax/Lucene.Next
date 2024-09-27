@@ -171,9 +171,9 @@ public abstract class Terms
             // try to seek-by-ord
             try
             {
-                Lucene.Index.TermsEnum iterator = GetEnumerator();
-                iterator.SeekExact(size - 1);
-                return iterator.Term();
+                Lucene.Index.TermsEnum firstiterator = GetEnumerator();
+                firstiterator.SeekExact(size - 1);
+                return firstiterator.Term();
             }
             catch (NotSupportedException _)
             {

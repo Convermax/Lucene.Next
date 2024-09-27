@@ -36,7 +36,7 @@ public class SimpleMergedSegmentWarmer : Lucene.Index.IndexWriter.IndexReaderWar
 
     public virtual void Warm(LeafReader reader)
     {
-        long startTime = System.CurrentTimeMillis();
+        long startTime = DummySystem.CurrentTimeMillis();
         int indexedCount = 0;
         int docValuesCount = 0;
         int normsCount = 0;
@@ -57,22 +57,22 @@ public class SimpleMergedSegmentWarmer : Lucene.Index.IndexWriter.IndexReaderWar
             {
                 switch (info.GetDocValuesType())
                 {
-                    case NUMERIC:
+                    case DocValuesType.NUMERIC:
                         reader.GetNumericDocValues(info.name);
                         break;
-                    case BINARY:
+                    case DocValuesType.BINARY:
                         reader.GetBinaryDocValues(info.name);
                         break;
-                    case SORTED:
+                    case DocValuesType.SORTED:
                         reader.GetSortedDocValues(info.name);
                         break;
-                    case SORTED_NUMERIC:
+                    case DocValuesType.SORTED_NUMERIC:
                         reader.GetSortedNumericDocValues(info.name);
                         break;
-                    case SORTED_SET:
+                    case DocValuesType.SORTED_SET:
                         reader.GetSortedSetDocValues(info.name);
                         break;
-                    case NONE:
+                    case DocValuesType.NONE:
                     default:
                         // unknown dv type
                         if (!(false))
@@ -85,10 +85,10 @@ public class SimpleMergedSegmentWarmer : Lucene.Index.IndexWriter.IndexReaderWar
         }
 
         reader.StoredFields().Document(0);
-        reader.TermVectors()[0];
+        var dummy = reader.TermVectors()[0];
         if (infoStream.IsEnabled("SMSW"))
         {
-            infoStream.Message("SMSW", "Finished warming segment: " + reader + ", indexed=" + indexedCount + ", docValues=" + docValuesCount + ", norms=" + normsCount + ", time=" + (System.CurrentTimeMillis() - startTime));
+            infoStream.Message("SMSW", "Finished warming segment: " + reader + ", indexed=" + indexedCount + ", docValues=" + docValuesCount + ", norms=" + normsCount + ", time=" + (DummySystem.CurrentTimeMillis() - startTime));
         }
     }
 }

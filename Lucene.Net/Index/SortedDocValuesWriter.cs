@@ -210,7 +210,7 @@ internal class SortedDocValuesWriter : DocValuesWriter<SortedDocValues>
     {
         if (finalSortedValues == null)
         {
-            int valueCount = hash.Count();
+            int valueCount = hash.Size();
             UpdateBytesUsed();
             if (!(finalOrdMap == null && finalOrds == null))
                 Debug.Fail("finalOrdMap==null&&finalOrds==null");
@@ -255,14 +255,14 @@ internal class SortedDocValuesWriter : DocValuesWriter<SortedDocValues>
         int[] sorted;
         if (sortMap != null)
         {
-            sorted = SortDocValues(sortMap.Count, sortMap, new BufferedSortedDocValues(hash, ords, sortedValues, ordMap, docsWithField.GetEnumerator()));
+            sorted = SortDocValues(sortMap.Size(), sortMap, new BufferedSortedDocValues(hash, ords, sortedValues, ordMap, docsWithField.GetEnumerator()));
         }
         else
         {
             sorted = null;
         }
 
-        return new AnonymousEmptyDocValuesProducer(this, writerFieldInfo, ords, sortedValues, ordMap, sorted);
+        return new AnonymousEmptyDocValuesProducer(writerFieldInfo, ords, sortedValues, ordMap, sorted, hash, docsWithField);
     }
 
     private sealed class AnonymousEmptyDocValuesProducer : EmptyDocValuesProducer
@@ -274,7 +274,7 @@ internal class SortedDocValuesWriter : DocValuesWriter<SortedDocValues>
                 throw new ArgumentException("wrong fieldInfo");
             }
 
-            SortedDocValues buf = new BufferedSortedDocValues(this.pclass.hash, ords, sortedValues, ordMap, this.pclass.docsWithField.GetEnumerator());
+            SortedDocValues buf = new BufferedSortedDocValues(hash, ords, sortedValues, ordMap, docsWithField.GetEnumerator());
             if (sorted == null)
             {
                 return buf;
@@ -283,20 +283,23 @@ internal class SortedDocValuesWriter : DocValuesWriter<SortedDocValues>
             return new SortingSortedDocValues(buf, sorted);
         }
 
-        private readonly SortedDocValuesWriter pclass;
         private readonly FieldInfo writerFieldInfo;
         private readonly PackedLongValues ords;
         private readonly int[] sortedValues;
         private readonly int[] ordMap;
         private readonly int[] sorted;
-        public AnonymousEmptyDocValuesProducer(SortedDocValuesWriter pclass, FieldInfo writerFieldInfo, PackedLongValues ords, int[] sortedValues, int[] ordMap, int[] sorted)
+        private readonly BytesRefHash hash;
+        private readonly DocsWithFieldSet docsWithField;
+
+        public AnonymousEmptyDocValuesProducer(FieldInfo writerFieldInfo, PackedLongValues ords, int[] sortedValues, int[] ordMap, int[] sorted, BytesRefHash hash, DocsWithFieldSet docsWithField)
         {
-            this.pclass = pclass;
             this.writerFieldInfo = writerFieldInfo;
             this.ords = ords;
             this.sortedValues = sortedValues;
             this.ordMap = ordMap;
             this.sorted = sorted;
+            this.hash = hash;
+            this.docsWithField = docsWithField;
         }
     }
 
@@ -328,7 +331,7 @@ internal class SortedDocValuesWriter : DocValuesWriter<SortedDocValues>
             int docID = docsWithField.NextDoc();
             if (docID != NO_MORE_DOCS)
             {
-                ord = Math.ToIntExact(iter.Next());
+                ord = checked((int)iter.Next());
                 ord = ordMap[ord];
             }
 
@@ -377,7 +380,7 @@ internal class SortedDocValuesWriter : DocValuesWriter<SortedDocValues>
 
         public override int GetValueCount()
         {
-            return hash.Count();
+            return hash.Size();
         }
     }
 

@@ -92,7 +92,7 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
     /// <summary>
     /// Create a hash map from all key-value pairs of another map.
     /// </summary>
-    public IntDoubleHashMap(IntDoubleHashMap map) : this(map.Count)
+    public IntDoubleHashMap(IntDoubleHashMap map) : this(map.Size())
     {
         PutAll(map);
     }
@@ -463,7 +463,7 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
 
     public override int GetHashCode()
     {
-        int h = hasEmptyKey ? 0xDEADBEEF : 0;
+        int h = hasEmptyKey ? unchecked((int)0xDEADBEEF) : 0;
         foreach (IntDoubleCursor c in this)
         {
             h += BitMixer.Mix(c.key) + BitMixer.Mix(c.value);
@@ -474,7 +474,7 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
 
     public override bool Equals(object obj)
     {
-        return (this == obj) || (obj != null && GetType() == obj.GetType() && EqualElements(GetType().Cast(obj)));
+        return (this == obj) || (obj != null && GetType() == obj.GetType() && EqualElements(GetType().Cast<IntDoubleHashMap>(obj)));
     }
 
     /// <summary>
@@ -542,8 +542,9 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
         private readonly int increment;
         private int index;
         private int slot;
-        public EntryIterator()
+        public EntryIterator(IntDoubleHashMap pclass)
         {
+            this.pclass = pclass;
             cursor = new IntDoubleCursor();
             int seed = this.pclass.NextIterationSeed();
             increment = IterationIncrement(seed);
@@ -552,7 +553,7 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
 
         protected override IntDoubleCursor Fetch()
         {
-            int mask = this.mask;
+            int mask = this.pclass.mask;
             while (index <= mask)
             {
                 int existing;
@@ -582,6 +583,7 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
         {
             throw new NotImplementedException();
         }
+        private readonly IntDoubleHashMap pclass;
 
         public override bool MoveNext()
         {
@@ -596,7 +598,7 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
 
     public virtual IEnumerator<IntDoubleCursor> GetEnumerator()
     {
-        return new EntryIterator();
+        return new EntryIterator(this);
     }
 
     /// <summary>
@@ -604,7 +606,7 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
     /// </summary>
     public virtual KeysContainer Keys()
     {
-        return new KeysContainer();
+        return new KeysContainer(this);
     }
 
     /// <summary>
@@ -614,7 +616,7 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
     {
         public IEnumerator<IntCursor> GetEnumerator()
         {
-            return new KeysIterator();
+            return new KeysIterator(pclass);
         }
 
         public int Size()
@@ -638,6 +640,12 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
         {
             return GetEnumerator();
         }
+        private readonly IntDoubleHashMap pclass;
+
+        public KeysContainer(IntDoubleHashMap pclass)
+        {
+            this.pclass = pclass;
+        }
     }
 
     /// <summary>
@@ -649,8 +657,9 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
         private readonly int increment;
         private int index;
         private int slot;
-        public KeysIterator()
+        public KeysIterator(IntDoubleHashMap pclass)
         {
+            this.pclass = pclass;
             cursor = new IntCursor();
             int seed = this.pclass.NextIterationSeed();
             increment = IterationIncrement(seed);
@@ -659,7 +668,7 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
 
         protected override IntCursor Fetch()
         {
-            int mask = this.mask;
+            int mask = this.pclass.mask;
             while (index <= mask)
             {
                 int existing;
@@ -687,6 +696,7 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
         {
             throw new NotImplementedException();
         }
+        private readonly IntDoubleHashMap pclass;
 
         public override bool MoveNext()
         {
@@ -704,7 +714,7 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
     /// <returns>Returns a container with all values stored in this map.</returns>
     public virtual ValuesContainer Values()
     {
-        return new ValuesContainer();
+        return new ValuesContainer(this);
     }
 
     /// <summary>
@@ -714,7 +724,7 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
     {
         public IEnumerator<DoubleCursor> GetEnumerator()
         {
-            return new ValuesIterator();
+            return new ValuesIterator(pclass);
         }
 
         public int Size()
@@ -738,6 +748,12 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
         {
             return GetEnumerator();
         }
+        private readonly IntDoubleHashMap pclass;
+
+        public ValuesContainer(IntDoubleHashMap pclass)
+        {
+            this.pclass = pclass;
+        }
     }
 
     /// <summary>
@@ -749,8 +765,9 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
         private readonly int increment;
         private int index;
         private int slot;
-        public ValuesIterator()
+        public ValuesIterator(IntDoubleHashMap pclass)
         {
+            this.pclass = pclass;
             cursor = new DoubleCursor();
             int seed = this.pclass.NextIterationSeed();
             increment = IterationIncrement(seed);
@@ -759,7 +776,7 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
 
         protected override DoubleCursor Fetch()
         {
-            int mask = this.mask;
+            int mask = this.pclass.mask;
             while (index <= mask)
             {
                 index++;
@@ -791,6 +808,7 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
         {
             throw new NotImplementedException();
         }
+        private readonly IntDoubleHashMap pclass;
 
         public override void Dispose()
         {
@@ -804,15 +822,15 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
         {
             /*  */
             IntDoubleHashMap cloned = (IntDoubleHashMap)(base.MemberwiseClone());
-            cloned.keys = keys.Clone();
-            cloned.values = values.Clone();
+            cloned.keys = (int[])keys.Clone();
+            cloned.values = (double[])values.Clone();
             cloned.hasEmptyKey = hasEmptyKey;
             cloned.iterationSeed = ITERATION_SEED.IncrementAndGet();
             return cloned;
         }
         catch (CloneNotSupportedException e)
         {
-            throw new Exception(e);
+            throw new Exception(nameof(CloneNotSupportedException),e);
         }
     }
 

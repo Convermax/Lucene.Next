@@ -39,7 +39,7 @@ public class LMDirichletSimilarity : LMSimilarity
     /// </summary>
     public LMDirichletSimilarity(CollectionModel collectionModel, bool discountOverlaps, float mu) : base(collectionModel, discountOverlaps)
     {
-        if (Float.IsFinite(mu) == false || mu < 0)
+        if (float.IsFinite(mu) == false || mu < 0)
         {
             throw new ArgumentException("illegal mu value: " + mu + ", must be a non-negative finite value");
         }
@@ -52,7 +52,7 @@ public class LMDirichletSimilarity : LMSimilarity
     /// </summary>
     public LMDirichletSimilarity(float mu)
     {
-        if (Float.IsFinite(mu) == false || mu < 0)
+        if (float.IsFinite(mu) == false || mu < 0)
         {
             throw new ArgumentException("illegal mu value: " + mu + ", must be a non-negative finite value");
         }
@@ -100,7 +100,7 @@ public class LMDirichletSimilarity : LMSimilarity
 
     protected override Explanation Explain(BasicStats stats, Explanation freq, double docLen)
     {
-        IList<Explanation> subs = new List();
+        IList<Explanation> subs = new List<Explanation>();
         Explain(subs, stats, freq.GetValue().DoubleValue(), docLen);
         return Explanation.Match((float)(Score(stats, freq.GetValue().DoubleValue(), docLen)), "score(" + GetType().GetSimpleName() + ", freq=" + freq.GetValue() + "), computed as boost * " + "(term weight + document norm) from:", subs);
     }

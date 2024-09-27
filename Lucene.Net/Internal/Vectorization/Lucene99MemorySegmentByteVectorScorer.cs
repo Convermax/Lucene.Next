@@ -41,16 +41,17 @@ internal abstract class Lucene99MemorySegmentByteVectorScorer : RandomVectorScor
         input = FilterIndexInput.UnwrapOnlyTest(input);
         if (!(input is MemorySegmentAccessInput msInput))
         {
-            return Optional.Empty();
+            return Optional<Lucene99MemorySegmentByteVectorScorer>.Empty();
         }
 
-        CheckInvariants(values.Count, values.GetVectorByteLength(), input);
+        CheckInvariants(values.Size(), values.GetVectorByteLength(), input);
         return type switch
         {
-            COSINE => Optional.Of(new CosineScorer(msInput, values, queryVector)),
-            DOT_PRODUCT => Optional.Of(new DotProductScorer(msInput, values, queryVector)),
-            EUCLIDEAN => Optional.Of(new EuclideanScorer(msInput, values, queryVector)),
-            MAXIMUM_INNER_PRODUCT => Optional.Of(new MaxInnerProductScorer(msInput, values, queryVector))};
+            VectorSimilarityFunction.COSINE => Optional<Lucene99MemorySegmentByteVectorScorer>.Of(new CosineScorer(msInput, values, queryVector)),
+            VectorSimilarityFunction.DOT_PRODUCT => Optional<Lucene99MemorySegmentByteVectorScorer>.Of(new DotProductScorer(msInput, values, queryVector)),
+            VectorSimilarityFunction.EUCLIDEAN => Optional<Lucene99MemorySegmentByteVectorScorer>.Of(new EuclideanScorer(msInput, values, queryVector)),
+            VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT => Optional<Lucene99MemorySegmentByteVectorScorer>.Of(new MaxInnerProductScorer(msInput, values, queryVector))
+        };
     }
 
     internal Lucene99MemorySegmentByteVectorScorer(MemorySegmentAccessInput input, KnnVectorValues values, byte[] queryVector) : base(values)

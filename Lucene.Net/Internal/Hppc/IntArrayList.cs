@@ -58,7 +58,7 @@ public class IntArrayList : IEnumerable<IntCursor>, ICloneable, Accountable
     /// <summary>
     /// Creates a new list from the elements of another list in its iteration order.
     /// </summary>
-    public IntArrayList(IntArrayList list) : this(list.Count)
+    public IntArrayList(IntArrayList list) : this(list.Size())
     {
         AddAll(list);
     }
@@ -389,12 +389,12 @@ public class IntArrayList : IEnumerable<IntCursor>, ICloneable, Accountable
         try
         {
             IntArrayList cloned = (IntArrayList)(base.MemberwiseClone());
-            cloned.buffer = buffer.Clone();
+            cloned.buffer = (int[])buffer.Clone();
             return cloned;
         }
         catch (CloneNotSupportedException e)
         {
-            throw new Exception(e);
+            throw new Exception(nameof(CloneNotSupportedException),e);
         }
     }
 
@@ -415,7 +415,7 @@ public class IntArrayList : IEnumerable<IntCursor>, ICloneable, Accountable
     /// </summary>
     public override bool Equals(object obj)
     {
-        return (this == obj) || (obj != null && GetType() == obj.GetType() && EqualElements(GetType().Cast(obj)));
+        return (this == obj) || (obj != null && GetType() == obj.GetType() && EqualElements(GetType().Cast<IntArrayList>(obj)));
     }
 
     /// <summary>

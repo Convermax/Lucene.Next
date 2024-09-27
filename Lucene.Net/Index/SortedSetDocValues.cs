@@ -110,13 +110,13 @@ public abstract class SortedSetDocValues : DocValuesIterator
         Lucene.Index.TermsEnum @in = TermsEnum();
         switch (automaton.type)
         {
-            case NONE:
-                return TermsEnum.EMPTY;
-            case ALL:
+            case CompiledAutomaton.AUTOMATON_TYPE.NONE:
+                return Index.TermsEnum.EMPTY;
+            case CompiledAutomaton.AUTOMATON_TYPE.ALL:
                 return @in;
-            case SINGLE:
+            case CompiledAutomaton.AUTOMATON_TYPE.SINGLE:
                 return new SingleTermsEnum(@in, automaton.term);
-            case NORMAL:
+            case CompiledAutomaton.AUTOMATON_TYPE.NORMAL:
                 return new AutomatonTermsEnum(@in, automaton);
             default:
                 // unreachable

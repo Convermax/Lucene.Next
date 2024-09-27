@@ -35,7 +35,7 @@ public class IntComparator : NumericComparator<int>
 
     public override int Compare(int slot1, int slot2)
     {
-        return Integer.Compare(values[slot1], values[slot2]);
+        return values[slot1].CompareTo(values[slot2]);
     }
 
     public override void SetTopValue(int value)
@@ -46,7 +46,7 @@ public class IntComparator : NumericComparator<int>
 
     public override int Value(int slot)
     {
-        return Integer.ValueOf(values[slot]);
+        return values[slot];
     }
 
     protected override long MissingValueAsComparableLong()
@@ -93,12 +93,12 @@ public class IntComparator : NumericComparator<int>
 
         public override int CompareBottom(int doc)
         {
-            return Integer.Compare(this.pclass.bottom, GetValueForDoc(doc));
+            return this.pclass.bottom.CompareTo(GetValueForDoc(doc));
         }
 
         public override int CompareTop(int doc)
         {
-            return Integer.Compare(this.pclass.topValue, GetValueForDoc(doc));
+            return this.pclass.topValue.CompareTo(GetValueForDoc(doc));
         }
 
         public override void Copy(int slot, int doc)

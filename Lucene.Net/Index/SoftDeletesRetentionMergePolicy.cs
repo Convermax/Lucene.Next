@@ -32,7 +32,7 @@ public sealed class SoftDeletesRetentionMergePolicy : OneMergeWrappingMergePolic
     /// <param name = "field">the soft deletes field</param>
     /// <param name = "retentionQuerySupplier">a query supplier for the retention query</param>
     /// <param name = "in">the wrapped MergePolicy</param>
-    public SoftDeletesRetentionMergePolicy(string field, Func<Query> retentionQuerySupplier, MergePolicy @in) : base(@in, ((toWrap) => new AnonymousLuceneIndexMergePolicyOneMerge(toWrap.segments, this)))
+    public SoftDeletesRetentionMergePolicy(string field, Func<Query> retentionQuerySupplier, MergePolicy @in) : base(@in, ((toWrap) => new AnonymousLuceneIndexMergePolicyOneMerge(toWrap.segments, this, toWrap)))
     {
         Objects.RequireNonNull(field, "field must not be null");
         Objects.RequireNonNull(retentionQuerySupplier, "retentionQuerySupplier must not be null");
@@ -55,11 +55,14 @@ public sealed class SoftDeletesRetentionMergePolicy : OneMergeWrappingMergePolic
             return ApplyRetentionQuery(this.pclass.field, this.pclass.retentionQuerySupplier.Get(), wrapped);
         }
 
-        private readonly object arg1;
+        private readonly List<SegmentCommitInfo> arg1;
         private readonly SoftDeletesRetentionMergePolicy pclass;
-        public AnonymousLuceneIndexMergePolicyOneMerge(object arg1, SoftDeletesRetentionMergePolicy pclass) : base(arg1)
+        private readonly OneMerge toWrap;
+
+        public AnonymousLuceneIndexMergePolicyOneMerge(List<SegmentCommitInfo> arg1, SoftDeletesRetentionMergePolicy pclass, OneMerge toWrap) : base(arg1)
         {
             this.pclass = pclass;
+            this.toWrap = toWrap;
         }
     }
 
@@ -88,7 +91,7 @@ public sealed class SoftDeletesRetentionMergePolicy : OneMergeWrappingMergePolic
             return reader;
         }
 
-        CodecReader wrappedReader = FilterCodecReader.WrapLiveDocs(reader, new AnonymousBits(), reader.MaxDoc() - reader.NumDocs());
+        CodecReader wrappedReader = FilterCodecReader.WrapLiveDocs(reader, new AnonymousBits(liveDocs), reader.MaxDoc() - reader.NumDocs());
         BooleanQuery.Builder builder = new BooleanQuery.Builder();
         builder.Add(new FieldExistsQuery(softDeleteField), BooleanClause.Occur.FILTER);
         builder.Add(retentionQuery, BooleanClause.Occur.FILTER);
@@ -119,6 +122,13 @@ public sealed class SoftDeletesRetentionMergePolicy : OneMergeWrappingMergePolic
 
     private sealed class AnonymousBits : Bits
     {
+        private Bits liveDocs;
+
+        public AnonymousBits(Bits liveDocs)
+        {
+            this.liveDocs = liveDocs;
+        }
+
         public bool Get(int index)
         {
             return liveDocs[index] == false;

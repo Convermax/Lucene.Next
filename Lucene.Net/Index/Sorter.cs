@@ -73,7 +73,7 @@ public sealed class Sorter
     /// </summary>
     internal static bool IsConsistent(DocMap docMap)
     {
-        int maxDoc = docMap.Count();
+        int maxDoc = docMap.Size();
         for (int i = 0; i < maxDoc; ++i)
         {
             int newID = docMap.OldToNew(i);

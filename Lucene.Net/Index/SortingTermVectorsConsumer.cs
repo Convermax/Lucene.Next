@@ -137,7 +137,7 @@ internal sealed class SortingTermVectorsConsumer : TermVectorsConsumer
             bool hasPayloads = terms.HasPayloads();
             if (!(!hasPayloads || hasPositions))
                 Debug.Fail("!hasPayloads||hasPositions");
-            int numTerms = (int)(terms.Count);
+            int numTerms = (int)(terms.Size());
             if (numTerms == -1)
             {
                 // count manually. It is stupid, but needed, as Terms.size() is not a mandatory statistics

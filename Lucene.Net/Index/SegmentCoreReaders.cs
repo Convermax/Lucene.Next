@@ -140,6 +140,7 @@ internal sealed class SegmentCoreReaders
             DecRef();
             throw t;
         }
+        cacheHelper = new AnonymousCacheHelper(this);
     }
 
     internal int GetRefCount()
@@ -172,7 +173,7 @@ internal sealed class SegmentCoreReaders
         }
     }
 
-    private readonly IndexReader.CacheHelper cacheHelper = new AnonymousCacheHelper(this);
+    private readonly IndexReader.CacheHelper cacheHelper;
     private sealed class AnonymousCacheHelper : IndexReader.CacheHelper
     {
         private readonly IndexReader.CacheKey cacheKey = new IndexReader.CacheKey();

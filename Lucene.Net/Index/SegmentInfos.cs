@@ -55,8 +55,8 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// <summary>
     /// Opaque Map&lt;String, String&gt; that user can specify during IndexWriter.commit
     /// </summary>
-    public Dictionary<string, string> userData = Collections.EmptyMap();
-    private IList<SegmentCommitInfo> segments = new List();
+    public Dictionary<string, string> userData = Collections.EmptyMap<string, string>();
+    private IList<SegmentCommitInfo> segments = new List<SegmentCommitInfo>();
     /// <summary>
     /// If non-null, information about loading segments_N files will be printed here.
     /// </summary>
@@ -85,7 +85,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     ///     index was created before 7.0</param>
     public SegmentInfos(int indexCreatedVersionMajor)
     {
-        if (indexCreatedVersionMajor > Version.LATEST.major)
+        if (indexCreatedVersionMajor > Util.Version.LATEST.major)
         {
             throw new ArgumentException("indexCreatedVersionMajor is in the future: " + indexCreatedVersionMajor);
         }
@@ -181,7 +181,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
         }
         else if (fileName.StartsWith(IndexFileNames.SEGMENTS))
         {
-            return long.Parse(fileName.Substring(1 + IndexFileNames.SEGMENTS.Length()), Character.MAX_RADIX);
+            return long.Parse(fileName.Substring(1 + IndexFileNames.SEGMENTS.Length), Character.MAX_RADIX);
         }
         else
         {
@@ -209,7 +209,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// </summary>
     public byte[] GetId()
     {
-        return id.Clone();
+        return (byte[])id.Clone();
     }
 
     /// <summary>
@@ -222,7 +222,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// <exception cref = "IOException">if there is a low-level IO error</exception>
     public static SegmentInfos ReadCommit(Lucene.Store.Directory directory, string segmentFileName)
     {
-        return ReadCommit(directory, segmentFileName, Version.MIN_SUPPORTED_MAJOR);
+        return ReadCommit(directory, segmentFileName, Util.Version.MIN_SUPPORTED_MAJOR);
     }
 
     /// <summary>
@@ -250,10 +250,6 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             {
                 throw new Lucene.Index.CorruptIndexException("Unexpected file read error while reading index.", input, e);
             }
-            catch (FileNotFoundException e)
-            {
-                throw new Lucene.Index.CorruptIndexException("Unexpected file read error while reading index.", input, e);
-            }
         }
     }
 
@@ -262,7 +258,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// </summary>
     public static SegmentInfos ReadCommit(Lucene.Store.Directory directory, Lucene.Store.ChecksumIndexInput input, long generation)
     {
-        return ReadCommit(directory, input, generation, Version.MIN_SUPPORTED_MAJOR);
+        return ReadCommit(directory, input, generation, Util.Version.MIN_SUPPORTED_MAJOR);
     }
 
     /// <summary>
@@ -286,7 +282,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             byte[] id = new byte[StringHelper.ID_LENGTH];
             input.ReadBytes(id, 0, id.Length);
             CodecUtil.CheckIndexHeaderSuffix(input, Convert.ToString(generation, Character.MAX_RADIX));
-            Lucene.Util.Version luceneVersion = Version.FromBits(input.ReadVInt(), input.ReadVInt(), input.ReadVInt());
+            Lucene.Util.Version luceneVersion = Util.Version.FromBits(input.ReadVInt(), input.ReadVInt(), input.ReadVInt());
             int indexCreatedVersion = input.ReadVInt();
             if (luceneVersion.major < indexCreatedVersion)
             {
@@ -334,7 +330,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
 
         if (numSegments > 0)
         {
-            infos.minSegmentLuceneVersion = Version.FromBits(input.ReadVInt(), input.ReadVInt(), input.ReadVInt());
+            infos.minSegmentLuceneVersion = Util.Version.FromBits(input.ReadVInt(), input.ReadVInt(), input.ReadVInt());
         }
         else
         {
@@ -399,7 +395,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             int numDVFields = CodecUtil.ReadBEInt(input);
             if (numDVFields == 0)
             {
-                dvUpdateFiles = Collections.EmptyMap();
+                dvUpdateFiles = Collections.EmptyMap<int, HashSet<string>>();
             }
             else
             {
@@ -470,7 +466,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// </summary>
     public static SegmentInfos ReadLatestCommit(Lucene.Store.Directory directory)
     {
-        return ReadLatestCommit(directory, Version.MIN_SUPPORTED_MAJOR);
+        return ReadLatestCommit(directory, Util.Version.MIN_SUPPORTED_MAJOR);
     }
 
     /// <summary>
@@ -535,9 +531,9 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     public void Write(Lucene.Store.IndexOutput @out)
     {
         CodecUtil.WriteIndexHeader(@out, "segments", VERSION_CURRENT, StringHelper.RandomId(), Convert.ToString(generation, Character.MAX_RADIX));
-        @out.WriteVInt(Version.LATEST.major);
-        @out.WriteVInt(Version.LATEST.minor);
-        @out.WriteVInt(Version.LATEST.bugfix);
+        @out.WriteVInt(Util.Version.LATEST.major);
+        @out.WriteVInt(Util.Version.LATEST.minor);
+        @out.WriteVInt(Util.Version.LATEST.bugfix);
         @out.WriteVInt(indexCreatedVersionMajor);
         CodecUtil.WriteBELong(@out, version);
         // write counter
@@ -615,7 +611,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             @out.WriteSetOfStrings(siPerCommit.GetFieldInfosFiles());
             Dictionary<int, HashSet<string>> dvUpdatesFiles = siPerCommit.GetDocValuesUpdatesFiles();
             CodecUtil.WriteBEInt(@out, dvUpdatesFiles.Count);
-            foreach (Entry<int, HashSet<string>> e in dvUpdatesFiles.EntrySet())
+            foreach (var e in dvUpdatesFiles.EntrySet())
             {
                 CodecUtil.WriteBEInt(@out, e.GetKey());
                 @out.WriteSetOfStrings(e.GetValue());
@@ -635,7 +631,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
         {
             SegmentInfos sis = (SegmentInfos)(base.MemberwiseClone());
             // deep clone, first recreate all collections:
-            sis.segments = new List(Size());
+            sis.segments = new List<SegmentCommitInfo>(Size());
             foreach (SegmentCommitInfo info in this)
             {
                 if (!(info.info.GetCodec() != null))
@@ -644,7 +640,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
                 sis.Add(info.Clone());
             }
 
-            sis.userData = new Dictionary(userData);
+            sis.userData = new Dictionary<string, string>(userData);
             return sis;
         }
         catch (CloneNotSupportedException e)
@@ -879,7 +875,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// </summary>
     public Collection<string> Files(bool includeSegmentsFile)
     {
-        HashSet<string> files = new HashSet();
+        HashSet<string> files = new HashSet<string>();
         if (includeSegmentsFile)
         {
             string segmentFileName = GetSegmentsFileName();
@@ -1005,7 +1001,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     {
         if (data == null)
         {
-            userData = Collections.EmptyMap();
+            userData = Collections.EmptyMap<string, string>();
         }
         else
         {
@@ -1043,7 +1039,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
         // we should never hit this, checks should happen elsewhere...
         if (!(count <= IndexWriter.GetActualMaxDocs()))
             Debug.Fail("count<=IndexWriter.GetActualMaxDocs()");
-        return Math.ToIntExact(count);
+        return checked((int)count);
     }
 
     /// <summary>
@@ -1077,7 +1073,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             throw new ArgumentException("All segments must record the minVersion for indices created on or after Lucene 7");
         }
 
-        HashSet<SegmentCommitInfo> mergedAway = new HashSet(merge.segments);
+        HashSet<SegmentCommitInfo> mergedAway = new HashSet<string>(merge.segments);
         bool inserted = false;
         int newSegIdx = 0;
         for (int segIdx = 0, cnt = segments.Count; segIdx < cnt; segIdx++)
@@ -1116,7 +1112,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
 
     internal IList<SegmentCommitInfo> CreateBackupSegmentInfos()
     {
-        IList<SegmentCommitInfo> list = new List(Size());
+        IList<SegmentCommitInfo> list = new List<SegmentCommitInfo>(Size());
         foreach (SegmentCommitInfo info in this)
         {
             if (!(info.info.GetCodec() != null))

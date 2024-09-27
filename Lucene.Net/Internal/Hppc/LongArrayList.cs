@@ -58,7 +58,7 @@ public class LongArrayList : IEnumerable<LongCursor>, ICloneable, Accountable
     /// <summary>
     /// Creates a new list from the elements of another list in its iteration order.
     /// </summary>
-    public LongArrayList(LongArrayList list) : this(list.Count)
+    public LongArrayList(LongArrayList list) : this(list.Size())
     {
         AddAll(list);
     }
@@ -389,12 +389,12 @@ public class LongArrayList : IEnumerable<LongCursor>, ICloneable, Accountable
         try
         {
             LongArrayList cloned = (LongArrayList)(base.MemberwiseClone());
-            cloned.buffer = buffer.Clone();
+            cloned.buffer = (long[])buffer.Clone();
             return cloned;
         }
         catch (CloneNotSupportedException e)
         {
-            throw new Exception(e);
+            throw new Exception(nameof(CloneNotSupportedException), e);
         }
     }
 
@@ -415,7 +415,7 @@ public class LongArrayList : IEnumerable<LongCursor>, ICloneable, Accountable
     /// </summary>
     public override bool Equals(object obj)
     {
-        return (this == obj) || (obj != null && GetType() == obj.GetType() && EqualElements(GetType().Cast(obj)));
+        return (this == obj) || (obj != null && GetType() == obj.GetType() && EqualElements(GetType().Cast<LongArrayList>(obj)));
     }
 
     /// <summary>

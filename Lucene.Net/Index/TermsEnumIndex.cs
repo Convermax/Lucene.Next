@@ -54,13 +54,13 @@ public class TermsEnumIndex
 
             if (o + sizeof(short) <= term.length)
             {
-                l = (l << (sizeof(short) * 8)) | Short.ToUnsignedLong((short)(BitUtil.VH_BE_SHORT.Get(term.bytes, term.offset + o)));
+                l = (l << (sizeof(short) * 8)) | (long)ShortUtils.ToUnsignedLong((short)(BitUtil.VH_BE_SHORT.Get(term.bytes, term.offset + o)));
                 o += sizeof(short);
             }
 
             if (o < term.length)
             {
-                l = (l << (sizeof(byte) * 8)) | (ulong)(term.bytes[term.offset + o]);
+                l = (l << (sizeof(byte) * 8)) | (long)(ulong)(term.bytes[term.offset + o]);
             }
 
             l <<= (sizeof(long)  - term.length) << 3;
@@ -169,8 +169,8 @@ public class TermsEnumIndex
     /// </summary>
     internal class TermState
     {
-        private readonly BytesRefBuilder term = new BytesRefBuilder();
-        private long termPrefix8;
+        internal readonly BytesRefBuilder term = new BytesRefBuilder();
+        internal long termPrefix8;
         internal virtual void CopyFrom(TermsEnumIndex tei)
         {
             term.CopyBytes(tei.Term());

@@ -90,7 +90,7 @@ public class LongHashSet : IEnumerable<LongCursor>, Accountable, ICloneable
     /// <summary>
     /// New instance copying elements from another set.
     /// </summary>
-    public LongHashSet(LongHashSet set) : this(set.Count)
+    public LongHashSet(LongHashSet set) : this(set.Size())
     {
         AddAll(set);
     }
@@ -162,7 +162,7 @@ public class LongHashSet : IEnumerable<LongCursor>, Accountable, ICloneable
     ///     present in the set).</returns>
     public virtual int AddAll(LongHashSet set)
     {
-        EnsureCapacity(set.Count);
+        EnsureCapacity(set.Size());
         return AddAll((IEnumerable<LongCursor>)(set));
     }
 
@@ -352,7 +352,7 @@ public class LongHashSet : IEnumerable<LongCursor>, Accountable, ICloneable
 
     public override int GetHashCode()
     {
-        int h = hasEmptyKey ? 0xDEADBEEF : 0;
+        int h = hasEmptyKey ? unchecked((int) 0xDEADBEEF) : 0;
         long[] keys = this.keys;
         for (int slot = mask; slot >= 0; slot--)
         {
@@ -368,7 +368,7 @@ public class LongHashSet : IEnumerable<LongCursor>, Accountable, ICloneable
 
     public override bool Equals(object obj)
     {
-        return (this == obj) || (obj != null && GetType() == obj.GetType() && SameKeys(GetType().Cast(obj)));
+        return (this == obj) || (obj != null && GetType() == obj.GetType() && SameKeys(GetType().Cast<LongHashSet>(obj)));
     }
 
     /// <summary>
@@ -398,20 +398,20 @@ public class LongHashSet : IEnumerable<LongCursor>, Accountable, ICloneable
         {
             /*  */
             LongHashSet cloned = (LongHashSet)(base.MemberwiseClone());
-            cloned.keys = keys.Clone();
+            cloned.keys = (long[])keys.Clone();
             cloned.hasEmptyKey = hasEmptyKey;
             cloned.iterationSeed = ITERATION_SEED.IncrementAndGet();
             return cloned;
         }
         catch (CloneNotSupportedException e)
         {
-            throw new Exception(e);
+            throw new Exception(nameof(CloneNotSupportedException), e);
         }
     }
 
     public virtual IEnumerator<LongCursor> GetEnumerator()
     {
-        return new EntryIterator();
+        return new EntryIterator(this);
     }
 
     public virtual long RamBytesUsed()
@@ -438,8 +438,9 @@ public class LongHashSet : IEnumerable<LongCursor>, Accountable, ICloneable
         private readonly int increment;
         private int index;
         private int slot;
-        public EntryIterator()
+        public EntryIterator(LongHashSet pclass)
         {
+            this.pclass = pclass;
             cursor = new LongCursor();
             int seed = this.pclass.NextIterationSeed();
             increment = IterationIncrement(seed);
@@ -448,7 +449,7 @@ public class LongHashSet : IEnumerable<LongCursor>, Accountable, ICloneable
 
         protected override LongCursor Fetch()
         {
-            int mask = this.mask;
+            int mask = this.pclass.mask;
             while (index <= mask)
             {
                 long existing;
@@ -486,6 +487,7 @@ public class LongHashSet : IEnumerable<LongCursor>, Accountable, ICloneable
         {
             throw new NotImplementedException();
         }
+        private readonly LongHashSet pclass;
     }
 
     /// <summary>

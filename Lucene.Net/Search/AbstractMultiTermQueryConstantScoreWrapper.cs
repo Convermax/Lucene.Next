@@ -23,6 +23,7 @@ using Xunit.Abstractions;
 
 namespace Lucene.Search;
 internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, Accountable
+    where Q: MultiTermQuery
 {
     // mtq that matches 16 terms or less will be executed as a regular disjunction
     internal static readonly int BOOLEAN_REWRITE_TERM_COUNT_THRESHOLD = 16;
@@ -50,7 +51,7 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
 
     public override bool Equals(object other)
     {
-        return SameClassAs(other) && query.Equals(((AbstractMultiTermQueryConstantScoreWrapper<object>)(other)).query);
+        return SameClassAs(other) && query.Equals(((AbstractMultiTermQueryConstantScoreWrapper<Q>)(other)).query);
     }
 
     public override int GetHashCode()
@@ -317,7 +318,7 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
                 // So if our ScoreSupplier was non-null (i.e., thought there might be hits) but we now
                 // find that there are actually no hits, we need to return an empty Scorer as opposed
                 // to null:
-                return Objects.RequireNonNullElseGet(scorer, (() => new ConstantScoreScorer(Score(), scoreMode, DocIdSetIterator.Empty())));
+                return Objects.RequireNonNullElseGet(scorer, (() => new ConstantScoreScorer(this.pclass.Score(), this.pclass.scoreMode, DocIdSetIterator.Empty())));
             }
 
             public override BulkScorer BulkScorer()
@@ -341,7 +342,7 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
                 // So if our ScoreSupplier was non-null (i.e., thought there might be hits) but we now
                 // find that there are actually no hits, we need to return an empty BulkScorer as opposed
                 // to null:
-                return Objects.RequireNonNullElseGet(bulkScorer, (() => new DefaultBulkScorer(new ConstantScoreScorer(Score(), scoreMode, DocIdSetIterator.Empty()))));
+                return Objects.RequireNonNullElseGet(bulkScorer, (() => new DefaultBulkScorer(new ConstantScoreScorer(this.pclass.Score(), this.pclass.scoreMode, DocIdSetIterator.Empty()))));
             }
 
             public override long Cost()
@@ -388,7 +389,7 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
             else
             {
                 long potentialExtraCost = terms.GetSumDocFreq();
-                long indexedTermCount = terms.Count();
+                long indexedTermCount = terms.Size();
                 if (indexedTermCount != -1)
                 {
                     potentialExtraCost -= indexedTermCount;

@@ -67,7 +67,7 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
 
     private long ComputeCost()
     {
-        OptionalLong minRequiredCost = Stream.Concat(subs[Occur.MUST].Stream(), subs[Occur.FILTER].Stream()).MapToLong(ScorerSupplier.Cost()).Min();
+        OptionalLong minRequiredCost = Stream<ScorerSupplier>.Concat(subs[Occur.MUST].Stream(), subs[Occur.FILTER].Stream()).MapToLong(v=> v.Cost()).Min();
         if (minRequiredCost.IsPresent() && minShouldMatch == 0)
         {
             return minRequiredCost.GetAsLong();
@@ -222,7 +222,7 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
         }
 
         long positiveScorerCost = positiveScorer.Cost();
-        IList<Scorer> prohibited = new List();
+        IList<Scorer> prohibited = new List<Scorer>();
         foreach (ScorerSupplier ss in subs[Occur.MUST_NOT])
         {
             prohibited.Add(ss[positiveScorerCost]);
@@ -420,7 +420,7 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
             requiredNoScoring.Add(ss[leadCost]);
         }
 
-        IList<Scorer> requiredScoring = new List();
+        IList<Scorer> requiredScoring = new List<Scorer>();
         Collection<ScorerSupplier> requiredScoringSupplier = subs[Occur.MUST];
         foreach (ScorerSupplier ss in requiredScoringSupplier)
         {
@@ -480,7 +480,7 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
         }
         else
         {
-            IList<Scorer> required = new List();
+            IList<Scorer> required = new List<Scorer>();
             required.AddAll(requiredScoring);
             required.AddAll(requiredNoScoring);
             conjunctionScorer = new ConjunctionScorer(required, requiredScoring);
@@ -495,6 +495,10 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
 
     private sealed class AnonymousFilterScorer : FilterScorer
     {
+        public AnonymousFilterScorer(Scorer @in) : base(@in)
+        {
+        }
+
         public override float Score()
         {
             return 0F;
@@ -532,8 +536,8 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
         }
         else
         {
-            IList<Scorer> requiredScorers = new List();
-            IList<Scorer> scoringScorers = new List();
+            IList<Scorer> requiredScorers = new List<Scorer>();
+            IList<Scorer> scoringScorers = new List<Scorer>();
             foreach (ScorerSupplier s in requiredNoScoring)
             {
                 requiredScorers.Add(s[leadCost]);
@@ -563,6 +567,10 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
 
     private sealed class AnonymousFilterScorer1 : FilterScorer
     {
+        public AnonymousFilterScorer1(Scorer @in) : base(@in)
+        {
+        }
+
         public override float Score()
         {
             return 0F;
@@ -600,7 +608,7 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
         }
         else
         {
-            IList<Scorer> optionalScorers = new List();
+            IList<Scorer> optionalScorers = new List<Scorer>();
             foreach (ScorerSupplier scorer in optional)
             {
                 optionalScorers.Add(scorer[leadCost]);

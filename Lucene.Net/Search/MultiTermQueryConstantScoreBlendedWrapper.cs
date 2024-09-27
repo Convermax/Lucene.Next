@@ -23,6 +23,7 @@ using Xunit.Abstractions;
 
 namespace Lucene.Search;
 internal sealed class MultiTermQueryConstantScoreBlendedWrapper<Q> : AbstractMultiTermQueryConstantScoreWrapper<Q>
+    where Q : MultiTermQuery
 {
     // postings lists under this threshold will always be "pre-processed" into a bitset
     private static readonly int POSTINGS_PRE_PROCESS_THRESHOLD = 512;

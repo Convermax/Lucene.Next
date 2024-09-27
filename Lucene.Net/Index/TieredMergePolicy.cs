@@ -263,13 +263,13 @@ public class TieredMergePolicy : MergePolicy
 
     private IList<SegmentSizeAndDocs> GetSortedBySegmentSize(SegmentInfos infos, MergeContext mergeContext)
     {
-        IList<SegmentSizeAndDocs> sortedBySize = new List();
+        IList<SegmentSizeAndDocs> sortedBySize = new List<SegmentSizeAndDocs>();
         foreach (SegmentCommitInfo info in infos)
         {
             sortedBySize.Add(new SegmentSizeAndDocs(info, Size(info, mergeContext), mergeContext.NumDeletesToMerge(info)));
         }
 
-        sortedBySize.Sort(((o1, o2) =>
+        sortedBySize.Sort(WrapperUtils.Create<SegmentSizeAndDocs>((o1, o2) =>
         {
             // Sort by largest size:
             int cmp = Long.Compare(o2.sizeInBytes, o1.sizeInBytes);
@@ -380,12 +380,12 @@ public class TieredMergePolicy : MergePolicy
             double segCountLevel = bytesLeft / (double)(levelSize);
             if (segCountLevel < segsPerTier || levelSize == maxMergedSegmentBytes)
             {
-                allowedSegCount += Math.Ceil(segCountLevel);
+                allowedSegCount += Math.Ceiling(segCountLevel);
                 break;
             }
 
             allowedSegCount += segsPerTier;
-            bytesLeft -= segsPerTier * levelSize;
+            bytesLeft -= Convert.ToInt64(segsPerTier * levelSize);
             levelSize = Math.Min(maxMergedSegmentBytes, levelSize * mergeFactor);
         }
 
@@ -406,8 +406,8 @@ public class TieredMergePolicy : MergePolicy
 
     private Lucene.Index.MergePolicy.MergeSpecification DoFindMerges(IList<SegmentSizeAndDocs> sortedEligibleInfos, long maxMergedSegmentBytes, int mergeFactor, int allowedSegCount, int allowedDelCount, int allowedDocCount, MERGE_TYPE mergeType, MergeContext mergeContext, bool maxMergeIsRunning)
     {
-        IList<SegmentSizeAndDocs> sortedEligible = new List(sortedEligibleInfos);
-        Dictionary<SegmentCommitInfo, SegmentSizeAndDocs> segInfosSizes = new Dictionary();
+        IList<SegmentSizeAndDocs> sortedEligible = new List<SegmentSizeAndDocs>(sortedEligibleInfos);
+        Dictionary<SegmentCommitInfo, SegmentSizeAndDocs> segInfosSizes = new Dictionary<SegmentCommitInfo, SegmentSizeAndDocs>();
         foreach (SegmentSizeAndDocs segSizeDocs in sortedEligible)
         {
             segInfosSizes.Put(segSizeDocs.segInfo, segSizeDocs);
@@ -424,7 +424,7 @@ public class TieredMergePolicy : MergePolicy
             return null;
         }
 
-        HashSet<SegmentCommitInfo> toBeMerged = new HashSet();
+        HashSet<SegmentCommitInfo> toBeMerged = new HashSet<SegmentCommitInfo>();
         Lucene.Index.MergePolicy.MergeSpecification spec = null;
         // Cycle to possibly select more than one merge:
         // The trigger point for total deleted documents in the index leads to a bunch of large segment
@@ -801,15 +801,15 @@ public class TieredMergePolicy : MergePolicy
         // This is the special case of merging down to one segment
         if (maxSegmentCount == 1 && totalMergeBytes < maxMergeBytes)
         {
-            Lucene.Index.MergePolicy.MergeSpecification spec = new Lucene.Index.MergePolicy.MergeSpecification();
-            IList<SegmentCommitInfo> allOfThem = new List();
+            Lucene.Index.MergePolicy.MergeSpecification mergespec = new Lucene.Index.MergePolicy.MergeSpecification();
+            IList<SegmentCommitInfo> allOfThem = new List<SegmentCommitInfo>();
             foreach (SegmentSizeAndDocs segSizeDocs in sortedSizeAndDocs)
             {
                 allOfThem.Add(segSizeDocs.segInfo);
             }
 
-            spec.Add(new Lucene.Index.MergePolicy.OneMerge(allOfThem));
-            return spec;
+            mergespec.Add(new Lucene.Index.MergePolicy.OneMerge(allOfThem));
+            return mergespec;
         }
 
         Lucene.Index.MergePolicy.MergeSpecification spec = null;
@@ -817,7 +817,7 @@ public class TieredMergePolicy : MergePolicy
         int resultingSegments = startingSegmentCount;
         while (true)
         {
-            IList<SegmentCommitInfo> candidate = new List();
+            IList<SegmentCommitInfo> candidate = new List<SegmentCommitInfo>();
             long currentCandidateBytes = 0L;
             while (index >= 0 && resultingSegments > maxSegmentCount)
             {

@@ -39,7 +39,7 @@ public class LMJelinekMercerSimilarity : LMSimilarity
     /// </summary>
     public LMJelinekMercerSimilarity(CollectionModel collectionModel, bool discountOverlaps, float lambda) : base(collectionModel, discountOverlaps)
     {
-        if (Float.IsNaN(lambda) || lambda <= 0 || lambda > 1)
+        if (float.IsNaN(lambda) || lambda <= 0 || lambda > 1)
         {
             throw new ArgumentException("lambda must be in the range (0 .. 1]");
         }
@@ -52,7 +52,7 @@ public class LMJelinekMercerSimilarity : LMSimilarity
     /// </summary>
     public LMJelinekMercerSimilarity(float lambda)
     {
-        if (Float.IsNaN(lambda) || lambda <= 0 || lambda > 1)
+        if (float.IsNaN(lambda) || lambda <= 0 || lambda > 1)
         {
             throw new ArgumentException("lambda must be in the range (0 .. 1]");
         }
@@ -84,7 +84,7 @@ public class LMJelinekMercerSimilarity : LMSimilarity
 
     protected override Explanation Explain(BasicStats stats, Explanation freq, double docLen)
     {
-        IList<Explanation> subs = new List();
+        IList<Explanation> subs = new List<Explanation>();
         Explain(subs, stats, freq.GetValue().DoubleValue(), docLen);
         return Explanation.Match((float)(Score(stats, freq.GetValue().DoubleValue(), docLen)), "score(" + GetType().GetSimpleName() + ", freq=" + freq.GetValue() + "), computed as boost * " + "log(1 + ((1 - lambda) * freq / dl) /(lambda * P)) from:", subs);
     }

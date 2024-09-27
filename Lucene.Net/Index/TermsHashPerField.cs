@@ -303,7 +303,7 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
     {
         private readonly TermsHashPerField perField;
         private readonly Counter bytesUsed;
-        private PostingsBytesStartArray(TermsHashPerField perField, Counter bytesUsed)
+        internal PostingsBytesStartArray(TermsHashPerField perField, Counter bytesUsed)
         {
             this.perField = perField;
             this.bytesUsed = bytesUsed;
@@ -367,7 +367,7 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
 
     internal int GetNumTerms()
     {
-        return bytesHash.Count();
+        return bytesHash.Size();
     }
 
     /// <summary>

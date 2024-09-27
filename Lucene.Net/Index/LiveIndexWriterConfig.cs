@@ -69,7 +69,7 @@ public class LiveIndexWriterConfig
     /// <summary>
     /// {@link MergePolicy} for selecting merges.
     /// </summary>
-    protected volatile MergePolicy mergePolicy;
+    internal volatile MergePolicy mergePolicy;
     /// <summary>
     /// True if readers should be pooled.
     /// </summary>

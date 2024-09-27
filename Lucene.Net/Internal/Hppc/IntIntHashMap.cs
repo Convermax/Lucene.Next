@@ -93,7 +93,7 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
     /// <summary>
     /// Create a hash map from all key-value pairs of another map.
     /// </summary>
-    public IntIntHashMap(IntIntHashMap map) : this(map.Count)
+    public IntIntHashMap(IntIntHashMap map) : this(map.Size())
     {
         PutAll(map);
     }
@@ -464,7 +464,7 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
 
     public override int GetHashCode()
     {
-        int h = hasEmptyKey ? 0xDEADBEEF : 0;
+        int h = hasEmptyKey ? unchecked((int)0xDEADBEEF) : 0;
         foreach (IntIntCursor c in this)
         {
             h += BitMixer.Mix(c.key) + BitMixer.Mix(c.value);
@@ -475,7 +475,7 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
 
     public override bool Equals(object obj)
     {
-        return (this == obj) || (obj != null && GetType() == obj.GetType() && EqualElements(GetType().Cast(obj)));
+        return (this == obj) || (obj != null && GetType() == obj.GetType() && EqualElements(GetType().Cast<IntIntHashMap>(obj)));
     }
 
     /// <summary>
@@ -543,8 +543,9 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
         private readonly int increment;
         private int index;
         private int slot;
-        public EntryIterator()
+        public EntryIterator(IntIntHashMap pclass)
         {
+            this.pclass = pclass;
             cursor = new IntIntCursor();
             int seed = this.pclass.NextIterationSeed();
             increment = IterationIncrement(seed);
@@ -553,7 +554,7 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
 
         protected override IntIntCursor Fetch()
         {
-            int mask = this.mask;
+            int mask = this.pclass.mask;
             while (index <= mask)
             {
                 int existing;
@@ -593,11 +594,12 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
         {
             throw new NotImplementedException();
         }
+        private readonly IntIntHashMap pclass;
     }
 
     public virtual IEnumerator<IntIntCursor> GetEnumerator()
     {
-        return new EntryIterator();
+        return new EntryIterator(this);
     }
 
     /// <summary>
@@ -605,7 +607,7 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
     /// </summary>
     public virtual KeysContainer Keys()
     {
-        return new KeysContainer();
+        return new KeysContainer(this);
     }
 
     /// <summary>
@@ -615,7 +617,7 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
     {
         public override override IEnumerator<IntCursor> GetEnumerator()
         {
-            return new KeysIterator();
+            return new KeysIterator(pclass);
         }
     }
 
@@ -628,8 +630,9 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
         private readonly int increment;
         private int index;
         private int slot;
-        public KeysIterator()
+        public KeysIterator(IntIntHashMap pclass)
         {
+            this.pclass = pclass;
             cursor = new IntCursor();
             int seed = this.pclass.NextIterationSeed();
             increment = IterationIncrement(seed);
@@ -638,7 +641,7 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
 
         protected override IntCursor Fetch()
         {
-            int mask = this.mask;
+            int mask = this.pclass.mask;
             while (index <= mask)
             {
                 int existing;
@@ -666,6 +669,7 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
         {
             throw new NotImplementedException();
         }
+        private readonly IntIntHashMap pclass;
 
         public override bool MoveNext()
         {
@@ -683,7 +687,7 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
     /// <returns>Returns a container with all values stored in this map.</returns>
     public virtual IntContainer Values()
     {
-        return new ValuesContainer();
+        return new ValuesContainer(this);
     }
 
     /// <summary>
@@ -693,7 +697,7 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
     {
         public override override IEnumerator<IntCursor> GetEnumerator()
         {
-            return new ValuesIterator();
+            return new ValuesIterator(pclass);
         }
     }
 
@@ -736,8 +740,9 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
         private readonly int increment;
         private int index;
         private int slot;
-        public ValuesIterator()
+        public ValuesIterator(IntIntHashMap pclass)
         {
+            this.pclass = pclass;
             cursor = new IntCursor();
             int seed = this.pclass.NextIterationSeed();
             increment = IterationIncrement(seed);
@@ -746,7 +751,7 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
 
         protected override IntCursor Fetch()
         {
-            int mask = this.mask;
+            int mask = this.pclass.mask;
             while (index <= mask)
             {
                 index++;
@@ -773,6 +778,7 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
         {
             throw new NotImplementedException();
         }
+        private readonly IntIntHashMap pclass;
 
         public override bool MoveNext()
         {
@@ -791,15 +797,15 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
         {
             /*  */
             IntIntHashMap cloned = (IntIntHashMap)(base.MemberwiseClone());
-            cloned.keys = keys.Clone();
-            cloned.values = values.Clone();
+            cloned.keys = (int[])keys.Clone();
+            cloned.values = (int[])values.Clone();
             cloned.hasEmptyKey = hasEmptyKey;
             cloned.iterationSeed = ITERATION_SEED.IncrementAndGet();
             return cloned;
         }
         catch (CloneNotSupportedException e)
         {
-            throw new Exception(e);
+            throw new Exception(nameof(CloneNotSupportedException), e);
         }
     }
 

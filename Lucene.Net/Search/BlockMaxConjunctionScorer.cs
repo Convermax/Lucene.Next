@@ -37,7 +37,7 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
         DummyArrays.Sort(this.scorers, Comparator.ComparingLong(((s) => s.GetEnumerator().Cost())));
         this.scorables = DummyArrays.Stream(scorers).Map(ScorerUtil.LikelyTermScorer()).ToArray<Scorable[]>();
         this.approximations = new DocIdSetIterator[scorers.Length];
-        IList<TwoPhaseIterator> twoPhaseList = new List();
+        IList<TwoPhaseIterator> twoPhaseList = new List<TwoPhaseIterator>();
         for (int i = 0; i < scorers.Length; i++)
         {
             Scorer scorer = scorers[i];
@@ -67,7 +67,7 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
             return null;
         }
 
-        float matchCost = (float)(DummyArrays.Stream(twoPhases).MapToDouble(TwoPhaseIterator.MatchCost()).Sum());
+        float matchCost = (float)(DummyArrays.Stream(twoPhases).MapToDouble(v=>v.MatchCost()).Sum());
         DocIdSetIterator approx = Approximation();
         return new AnonymousTwoPhaseIterator(approx, this, matchCost);
     }
@@ -107,7 +107,7 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
 
     public override DocIdSetIterator GetEnumerator()
     {
-        return twoPhases.Length == 0 ? Approximation() : TwoPhaseIterator.AsDocIdSetIterator(TwoPhaseIterator());
+        return twoPhases.Length == 0 ? Approximation() : Search.TwoPhaseIterator.AsDocIdSetIterator(TwoPhaseIterator());
     }
 
     private DocIdSetIterator Approximation()
@@ -125,7 +125,7 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
             if (this.pclass.minScore == 0)
             {
                 upTo = target;
-                maxScore = Float.POSITIVE_INFINITY;
+                maxScore = float.PositiveInfinity;
             }
             else
             {
@@ -199,7 +199,7 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
                     if (!(doc <= upTo))
                         Debug.Fail("doc<=upTo");
                     // then find agreement with other iterators
-                    for (int i = 1; i < this.pclass.approximations.length; ++i)
+                    for (int i = 1; i < this.pclass.approximations.Length; ++i)
                     {
                         DocIdSetIterator other = this.pclass.approximations[i];
                         // other.doc may already be equal to doc if we "continued advanceHead"
@@ -286,7 +286,7 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
 
     public override Collection<ChildScorable> GetChildren()
     {
-        List<ChildScorable> children = new List();
+        List<ChildScorable> children = new List<ChildScorable>();
         foreach (Scorer scorer in scorers)
         {
             children.Add(new ChildScorable(scorer, "MUST"));

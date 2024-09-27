@@ -40,7 +40,7 @@ internal class ConjunctionScorer : Scorer
 
     public override TwoPhaseIterator TwoPhaseIterator()
     {
-        return TwoPhaseIterator.Unwrap(disi);
+        return Search.TwoPhaseIterator.Unwrap(disi);
     }
 
     public override DocIdSetIterator GetEnumerator()
@@ -104,7 +104,7 @@ internal class ConjunctionScorer : Scorer
 
     public override Collection<ChildScorable> GetChildren()
     {
-        List<ChildScorable> children = new List();
+        List<ChildScorable> children = new List<ChildScorable>();
         foreach (Scorer scorer in required)
         {
             children.Add(new ChildScorable(scorer, "MUST"));

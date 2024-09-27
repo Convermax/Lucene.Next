@@ -41,7 +41,7 @@ internal class HashContainers
     /// Maximum array size for hash containers (power-of-two and still allocable in Java, not a
     /// negative int).
     /// </summary>
-    internal static readonly int MAX_HASH_ARRAY_LENGTH = 0x80000000 >>> 1;
+    internal static readonly int MAX_HASH_ARRAY_LENGTH = unchecked((int)0x80000000 >>> 1);
     internal static readonly AtomicInt32 ITERATION_SEED = new AtomicInt32();
     internal static int IterationIncrement(int seed)
     {
@@ -67,7 +67,7 @@ internal class HashContainers
             Debug.Fail("CheckPowerOfTwo(arraySize)");
         // Take care of hash container invariant (there has to be at least one empty slot to ensure
         // the lookup loop finds either the element or an empty slot).
-        return Math.Min(arraySize - 1, (int)(Math.Ceil(arraySize * loadFactor)));
+        return Math.Min(arraySize - 1, (int)(Math.Ceiling(arraySize * loadFactor)));
     }
 
     internal static bool CheckPowerOfTwo(int arraySize)
@@ -87,7 +87,7 @@ internal class HashContainers
             throw new ArgumentException("Number of elements must be >= 0: " + elements);
         }
 
-        long length = (long)(Math.Ceil(elements / loadFactor));
+        long length = (long)(Math.Ceiling(elements / loadFactor));
         if (length == elements)
         {
             length++;

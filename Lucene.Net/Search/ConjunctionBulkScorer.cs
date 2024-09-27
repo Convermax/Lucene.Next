@@ -35,7 +35,7 @@ internal sealed class ConjunctionBulkScorer : BulkScorer
             throw new ArgumentException("Expected 2 or more clauses, got " + numClauses);
         }
 
-        IList<Scorer> allScorers = new List();
+        IList<Scorer> allScorers = new List<Scorer>();
         allScorers.AddAll(requiredScoring);
         allScorers.AddAll(requiredNoScoring);
         this.scoringScorers = requiredScoring.Stream().Map(ScorerUtil.LikelyTermScorer()).ToArray<Scorable[]>();
@@ -45,7 +45,7 @@ internal sealed class ConjunctionBulkScorer : BulkScorer
             iterators.Add(scorer.GetEnumerator());
         }
 
-        Collections.Sort(iterators, Comparator.ComparingLong(DocIdSetIterator.Cost()));
+        Collections.Sort(iterators, Comparator.ComparingLong< DocIdSetIterator>(v=>v.Cost()));
         lead1 = iterators[0];
         lead2 = iterators[1];
         others = List.CopyOf(iterators.SubList(2, iterators.Count));
@@ -67,7 +67,7 @@ internal sealed class ConjunctionBulkScorer : BulkScorer
 
         public override Collection<ChildScorable> GetChildren()
         {
-            List<ChildScorable> children = new List();
+            List<ChildScorable> children = new List<ChildScorable>();
             foreach (Scorer scorer in allScorers)
             {
                 children.Add(new ChildScorable(scorer, "MUST"));
@@ -104,11 +104,11 @@ internal sealed class ConjunctionBulkScorer : BulkScorer
         DocIdSetIterator collectorIterator = collector.CompetitiveIterator();
         if (collectorIterator != null)
         {
-            otherIterators = new List(otherIterators);
+            otherIterators = new List<DocIdSetIterator>(otherIterators);
             otherIterators.Add(collectorIterator);
         }
 
-        DocIdSetIterator[] others = otherIterators.ToArray<DocIdSetIterator[]>();
+        DocIdSetIterator[] others = otherIterators.ToArray();
         // In the main for loop, we want to be able to rely on the invariant that lead1.docID() >
         // lead2.doc(). However it's possible that these two are equal on the first document in a
         // scoring window. So we treat this case separately here.

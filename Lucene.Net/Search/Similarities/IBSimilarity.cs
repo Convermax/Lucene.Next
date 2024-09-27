@@ -87,7 +87,7 @@ public class IBSimilarity : SimilarityBase
 
     protected override Explanation Explain(BasicStats stats, Explanation freq, double docLen)
     {
-        IList<Explanation> subs = new List();
+        IList<Explanation> subs = new List<Explanation>();
         Explain(subs, stats, freq.GetValue().DoubleValue(), docLen);
         return Explanation.Match((float)(Score(stats, freq.GetValue().DoubleValue(), docLen)), "score(" + GetType().GetSimpleName() + ", freq=" + freq.GetValue() + "), computed as boost * " + "distribution.score(stats, normalization.tfn(stats, freq," + " docLen), lambda.lambda(stats)) from:", subs);
     }

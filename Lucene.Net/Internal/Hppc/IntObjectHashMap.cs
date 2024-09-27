@@ -23,6 +23,7 @@ using Xunit.Abstractions;
 
 namespace Lucene.Internal.Hppc;
 public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntObjectCursor<VType>>, Accountable, ICloneable
+    where VType: class
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(IntObjectHashMap<VType>));
     /// <summary>
@@ -92,7 +93,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
     /// <summary>
     /// Create a hash map from all key-value pairs of another map.
     /// </summary>
-    public IntObjectHashMap(IntObjectHashMap<VType> map) : this(map.Count)
+    public IntObjectHashMap(IntObjectHashMap<VType> map) : this(map.Size())
     {
         PutAll(map);
     }
@@ -425,7 +426,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
 
     public override int GetHashCode()
     {
-        int h = hasEmptyKey ? 0xDEADBEEF : 0;
+        int h = hasEmptyKey ?unchecked((int) 0xDEADBEEF) : 0;
         foreach (IntObjectCursor<VType> c in this)
         {
             h += BitMixer.Mix(c.key) + BitMixer.Mix(c.value);
@@ -436,7 +437,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
 
     public override bool Equals(object obj)
     {
-        return (this == obj) || (obj != null && GetType() == obj.GetType() && EqualElements(GetType().Cast(obj)));
+        return (this == obj) || (obj != null && GetType() == obj.GetType() && EqualElements(GetType().Cast<IntObjectHashMap<object>>(obj)));
     }
 
     /// <summary>
@@ -452,7 +453,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
         foreach (IntObjectCursor<object> c in other)
         {
             int key = c.key;
-            if (!ContainsKey(key) || !java.util.Objects.Equals(c.value, Get(key)))
+            if (!ContainsKey(key) || !Objects.Equals(c.value, Get(key)))
             {
                 return false;
             }
@@ -492,7 +493,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
 
     public virtual IEnumerator<IntObjectCursor<VType>> GetEnumerator()
     {
-        return new EntryIterator();
+        return new EntryIterator(this);
     }
 
     public virtual long RamBytesUsed()
@@ -520,17 +521,18 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
         private readonly int increment;
         private int index;
         private int slot;
-        public EntryIterator()
+        public EntryIterator(IntObjectHashMap<VType> pclass)
         {
             cursor = new IntObjectCursor();
             int seed = this.pclass.NextIterationSeed();
             increment = IterationIncrement(seed);
             slot = seed & this.pclass.mask;
+            this.pclass = pclass;
         }
 
         protected override IntObjectCursor<VType> Fetch()
         {
-            int mask = this.mask;
+            int mask = this.pclass.mask;
             while (index <= mask)
             {
                 int existing;
@@ -570,6 +572,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
         {
             throw new NotImplementedException();
         }
+        private readonly IntObjectHashMap<VType> pclass;
     }
 
     /// <summary>
@@ -577,7 +580,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
     /// </summary>
     public virtual KeysContainer Keys()
     {
-        return new KeysContainer();
+        return new KeysContainer(this);
     }
 
     /// <summary>
@@ -585,9 +588,16 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
     /// </summary>
     public sealed class KeysContainer : IEnumerable<IntCursor>
     {
+        private IntObjectHashMap<VType> pclass;
+
+        public KeysContainer(IntObjectHashMap<VType> pclass)
+        {
+            this.pclass = pclass;
+        }
+
         public IEnumerator<IntCursor> GetEnumerator()
         {
-            return new KeysIterator();
+            return new KeysIterator(pclass);
         }
 
         public int Size()
@@ -622,8 +632,9 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
         private readonly int increment;
         private int index;
         private int slot;
-        public KeysIterator()
+        public KeysIterator(IntObjectHashMap<VType> pclass)
         {
+            this.pclass = pclass;
             cursor = new IntCursor();
             int seed = this.pclass.NextIterationSeed();
             increment = IterationIncrement(seed);
@@ -632,7 +643,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
 
         protected override IntCursor Fetch()
         {
-            int mask = this.mask;
+            int mask = this.pclass.mask;
             while (index <= mask)
             {
                 int existing;
@@ -660,6 +671,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
         {
             throw new NotImplementedException();
         }
+        private readonly IntObjectHashMap<VType> pclass;
 
         public override bool MoveNext()
         {
@@ -677,7 +689,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
     /// <returns>Returns a container with all values stored in this map.</returns>
     public virtual ValuesContainer Values()
     {
-        return new ValuesContainer();
+        return new ValuesContainer(this);
     }
 
     /// <summary>
@@ -685,9 +697,16 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
     /// </summary>
     public sealed class ValuesContainer : IEnumerable<ObjectCursor<VType>>
     {
+        private IntObjectHashMap<VType> pclass;
+
+        public ValuesContainer(IntObjectHashMap<VType> pclass)
+        {
+            this.pclass = pclass;
+        }
+
         public IEnumerator<ObjectCursor<VType>> GetEnumerator()
         {
-            return new ValuesIterator();
+            return new ValuesIterator(pclass);
         }
 
         public int Size()
@@ -710,9 +729,10 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
         private readonly int increment;
         private int index;
         private int slot;
-        public ValuesIterator()
+        public ValuesIterator(IntObjectHashMap<VType> pclass)
         {
-            cursor = new ObjectCursor();
+            this.pclass = pclass;
+            cursor = new ObjectCursor<VType>();
             int seed = this.pclass.NextIterationSeed();
             increment = IterationIncrement(seed);
             slot = seed & this.pclass.mask;
@@ -720,7 +740,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
 
         protected override ObjectCursor<VType> Fetch()
         {
-            int mask = this.mask;
+            int mask = this.pclass.mask;
             while (index <= mask)
             {
                 index++;
@@ -747,6 +767,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
         {
             throw new NotImplementedException();
         }
+        private readonly IntObjectHashMap<VType> pclass;
 
         public override bool MoveNext()
         {
@@ -765,15 +786,15 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
         {
             /*  */
             IntObjectHashMap<VType> cloned = (IntObjectHashMap<VType>)(base.MemberwiseClone());
-            cloned.keys = keys.Clone();
-            cloned.values = values.Clone();
+            cloned.keys = (int[])keys.Clone();
+            cloned.values = (object[])values.Clone();
             cloned.hasEmptyKey = hasEmptyKey;
             cloned.iterationSeed = ITERATION_SEED.IncrementAndGet();
             return cloned;
         }
         catch (CloneNotSupportedException e)
         {
-            throw new Exception(e);
+            throw new Exception(nameof(CloneNotSupportedException), e);
         }
     }
 
@@ -806,13 +827,14 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
     /// Creates a hash map from two index-aligned arrays of key-value pairs.
     /// </summary>
     public static IntObjectHashMap<VType> From<VType>(int[] keys, VType[] values)
+        where VType: class
     {
         if (keys.Length != values.Length)
         {
             throw new ArgumentException("Arrays of keys and values must have an identical length.");
         }
 
-        IntObjectHashMap<VType> map = new IntObjectHashMap(keys.Length);
+        IntObjectHashMap<VType> map = new IntObjectHashMap<VType>(keys.Length);
         for (int i = 0; i < keys.Length; i++)
         {
             map.Put(keys[i], values[i]);

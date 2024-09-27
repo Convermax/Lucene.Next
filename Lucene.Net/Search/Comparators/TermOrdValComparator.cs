@@ -734,7 +734,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
         private void Init(int minOrd, int maxOrd)
         {
             int size = Math.Max(0, maxOrd - minOrd + 1);
-            postings = new ArrayDeque(size);
+            postings = new ArrayDeque<PostingsEnumAndOrd>(size);
             if (size > 0)
             {
                 docValuesTerms.SeekExact(minOrd);

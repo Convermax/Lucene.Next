@@ -46,8 +46,8 @@ public abstract class CachingCollector : FilterCollector
         internal NoScoreCachingCollector(Collector @in, int maxDocsToCache) : base(@in)
         {
             this.maxDocsToCache = maxDocsToCache;
-            contexts = new List();
-            docs = new List();
+            contexts = new List<LeafReaderContext>();
+            docs = new List<int[]>();
         }
 
         protected virtual NoScoreCachingLeafCollector Wrap(LeafCollector @in, int maxDocsToCache)
@@ -73,7 +73,7 @@ public abstract class CachingCollector : FilterCollector
             }
         }
 
-        protected virtual void Invalidate()
+        internal virtual void Invalidate()
         {
             maxDocsToCache = -1;
             contexts = null;
@@ -114,7 +114,7 @@ public abstract class CachingCollector : FilterCollector
         internal IList<float[]> scores;
         internal ScoreCachingCollector(Collector @in, int maxDocsToCache) : base(@in, maxDocsToCache)
         {
-            scores = new List();
+            scores = new List<float[]>();
         }
 
         protected override NoScoreCachingLeafCollector Wrap(LeafCollector @in, int maxDocsToCache)
@@ -128,7 +128,7 @@ public abstract class CachingCollector : FilterCollector
         /// </summary>
         public override ScoreMode ScoreMode()
         {
-            return ScoreMode.COMPLETE;
+            return Search.ScoreMode.COMPLETE;
         }
 
         protected override void Collect(LeafCollector collector, int i)
@@ -300,7 +300,7 @@ public abstract class CachingCollector : FilterCollector
 
         public override ScoreMode ScoreMode()
         {
-            return ScoreMode.COMPLETE;
+            return Search.ScoreMode.COMPLETE;
         }
     }
 

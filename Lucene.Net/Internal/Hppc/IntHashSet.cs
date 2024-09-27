@@ -90,7 +90,7 @@ public class IntHashSet : IEnumerable<IntCursor>, Accountable, ICloneable
     /// <summary>
     /// New instance copying elements from another set.
     /// </summary>
-    public IntHashSet(IntHashSet set) : this(set.Count)
+    public IntHashSet(IntHashSet set) : this(set.Size())
     {
         AddAll(set);
     }
@@ -170,7 +170,7 @@ public class IntHashSet : IEnumerable<IntCursor>, Accountable, ICloneable
     ///     present in the set).</returns>
     public virtual int AddAll(IntHashSet set)
     {
-        EnsureCapacity(set.Count);
+        EnsureCapacity(set.Size());
         return AddAll((IEnumerable<IntCursor>)(set));
     }
 
@@ -374,7 +374,7 @@ public class IntHashSet : IEnumerable<IntCursor>, Accountable, ICloneable
 
     public override int GetHashCode()
     {
-        int h = hasEmptyKey ? 0xDEADBEEF : 0;
+        int h = hasEmptyKey ? unchecked((int)0xDEADBEEF) : 0;
         int[] keys = this.keys;
         for (int slot = mask; slot >= 0; slot--)
         {
@@ -390,7 +390,7 @@ public class IntHashSet : IEnumerable<IntCursor>, Accountable, ICloneable
 
     public override bool Equals(object obj)
     {
-        return (this == obj) || (obj != null && GetType() == obj.GetType() && SameKeys(GetType().Cast(obj)));
+        return (this == obj) || (obj != null && GetType() == obj.GetType() && SameKeys(GetType().Cast<IntHashSet>(obj)));
     }
 
     /// <summary>
@@ -420,20 +420,20 @@ public class IntHashSet : IEnumerable<IntCursor>, Accountable, ICloneable
         {
             /*  */
             IntHashSet cloned = (IntHashSet)(base.MemberwiseClone());
-            cloned.keys = keys.Clone();
+            cloned.keys = (int[])keys.Clone();
             cloned.hasEmptyKey = hasEmptyKey;
             cloned.iterationSeed = ITERATION_SEED.IncrementAndGet();
             return cloned;
         }
         catch (CloneNotSupportedException e)
         {
-            throw new Exception(e);
+            throw new Exception(nameof(CloneNotSupportedException), e);
         }
     }
 
     public virtual IEnumerator<IntCursor> GetEnumerator()
     {
-        return new EntryIterator();
+        return new EntryIterator(this);
     }
 
     public virtual long RamBytesUsed()
@@ -460,8 +460,9 @@ public class IntHashSet : IEnumerable<IntCursor>, Accountable, ICloneable
         private readonly int increment;
         private int index;
         private int slot;
-        public EntryIterator()
+        public EntryIterator(IntHashSet pclass)
         {
+            this.pclass = pclass;
             cursor = new IntCursor();
             int seed = this.pclass.NextIterationSeed();
             increment = IterationIncrement(seed);
@@ -470,7 +471,7 @@ public class IntHashSet : IEnumerable<IntCursor>, Accountable, ICloneable
 
         protected override IntCursor Fetch()
         {
-            int mask = this.mask;
+            int mask = this.pclass.mask;
             while (index <= mask)
             {
                 int existing;
@@ -508,6 +509,7 @@ public class IntHashSet : IEnumerable<IntCursor>, Accountable, ICloneable
         {
             throw new NotImplementedException();
         }
+        private readonly IntHashSet pclass;
     }
 
     /// <summary>

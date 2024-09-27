@@ -38,7 +38,7 @@ public class NormalizationZ : Normalization
     ///     language. It ranges from (0 .. 0.5)</param>
     public NormalizationZ(float z)
     {
-        if (Float.IsNaN(z) || z <= 0F || z >= 0.5F)
+        if (float.IsNaN(z) || z <= 0F || z >= 0.5F)
         {
             throw new ArgumentException("illegal z value: " + z + ", must be in the range (0 .. 0.5)");
         }

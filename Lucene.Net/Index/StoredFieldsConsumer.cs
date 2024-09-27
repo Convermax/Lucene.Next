@@ -71,19 +71,19 @@ internal class StoredFieldsConsumer
     {
         switch (value.GetType())
         {
-            case INTEGER:
+            case StoredValue.Type.INTEGER:
                 writer.WriteField(info, value.GetIntValue());
                 break;
-            case LONG:
+            case StoredValue.Type.LONG:
                 writer.WriteField(info, value.GetLongValue());
                 break;
-            case FLOAT:
+            case StoredValue.Type.FLOAT:
                 writer.WriteField(info, value.GetFloatValue());
                 break;
-            case DOUBLE:
+            case StoredValue.Type.DOUBLE:
                 writer.WriteField(info, value.GetDoubleValue());
                 break;
-            case BINARY:
+            case StoredValue.Type.BINARY:
                 writer.WriteField(info, value.GetBinaryValue());
                 break;
             case DATA_INPUT:

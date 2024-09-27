@@ -54,12 +54,12 @@ public abstract class Axiomatic : SimilarityBase
     /// <param name = "k">hyperparam for the primitive weighting function</param>
     public Axiomatic(bool discountOverlaps, float s, int queryLen, float k) : base(discountOverlaps)
     {
-        if (Float.IsFinite(s) == false || Float.IsNaN(s) || s < 0 || s > 1)
+        if (float.IsFinite(s) == false || float.IsNaN(s) || s < 0 || s > 1)
         {
             throw new ArgumentException("illegal s value: " + s + ", must be between 0 and 1");
         }
 
-        if (Float.IsFinite(k) == false || Float.IsNaN(k) || k < 0 || k > 1)
+        if (float.IsFinite(k) == false || float.IsNaN(k) || k < 0 || k > 1)
         {
             throw new ArgumentException("illegal k value: " + k + ", must be between 0 and 1");
         }

@@ -48,7 +48,7 @@ internal sealed class BooleanWeight : Weight
         this.query = query;
         this.scoreMode = scoreMode;
         this.similarity = searcher.GetSimilarity();
-        weightedClauses = new List();
+        weightedClauses = new List<WeightedBooleanClause>();
         foreach (BooleanClause c in query)
         {
             Weight w = searcher.CreateWeight(c.query, c.IsScoring() ? scoreMode : ScoreMode.COMPLETE_NO_SCORES, boost);
@@ -138,7 +138,7 @@ internal sealed class BooleanWeight : Weight
     public override Matches Matches(LeafReaderContext context, int doc)
     {
         int minShouldMatch = query.GetMinimumNumberShouldMatch();
-        IList<Matches> matches = new List();
+        IList<Matches> matches = new List<Matches>();
         int shouldMatchCount = 0;
         foreach (WeightedBooleanClause wc in weightedClauses)
         {
@@ -326,7 +326,7 @@ internal sealed class BooleanWeight : Weight
 
     public override bool IsCacheable(LeafReaderContext ctx)
     {
-        if (query.Clauses().Count > AbstractMultiTermQueryConstantScoreWrapper.BOOLEAN_REWRITE_TERM_COUNT_THRESHOLD)
+        if (query.Clauses().Count > AbstractMultiTermQueryConstantScoreWrapper<MultiTermQuery>.BOOLEAN_REWRITE_TERM_COUNT_THRESHOLD)
         {
             // Disallow caching large boolean queries to not encourage users
             // to build large boolean queries as a workaround to the fact that
@@ -347,10 +347,10 @@ internal sealed class BooleanWeight : Weight
     public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
     {
         int minShouldMatch = query.GetMinimumNumberShouldMatch();
-        Dictionary<Lucene.Search.BooleanClause.Occur, Collection<ScorerSupplier>> scorers = new EnumMap(typeof(Lucene.Search.BooleanClause.Occur));
-        foreach (Lucene.Search.BooleanClause.Occur occur in Occur.Values())
+        Dictionary<Lucene.Search.BooleanClause.Occur, Collection<ScorerSupplier>> scorers = new EnumMap<Occur, Collection<ScorerSupplier>>(typeof(Lucene.Search.BooleanClause.Occur));
+        foreach (Lucene.Search.BooleanClause.Occur occur in Enum.GetValues<Occur>())
         {
-            scorers.Put(occur, new List());
+            scorers.Put(occur, new List<ScorerSupplier>());
         }
 
         foreach (WeightedBooleanClause wc in weightedClauses)

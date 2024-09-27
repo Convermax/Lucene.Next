@@ -21,6 +21,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static Org.Apache.Lucene.Index.ReadersAndUpdates;
 
 namespace Lucene.Index;
 internal sealed class ReadersAndUpdates
@@ -46,11 +47,11 @@ internal sealed class ReadersAndUpdates
     private bool isMerging = false;
     // Holds resolved (to docIDs) doc values updates that have not yet been
     // written to the index
-    private readonly Dictionary<string, IList<DocValuesFieldUpdates>> pendingDVUpdates = new Dictionary();
+    private readonly Dictionary<string, IList<DocValuesFieldUpdates>> pendingDVUpdates = new Dictionary<string, IList<DocValuesFieldUpdates>>();
     // Holds resolved (to docIDs) doc values updates that were resolved while
     // this segment was being merged; at the end of the merge we carry over
     // these updates (remapping their docIDs) to the newly merged segment
-    private readonly Dictionary<string, IList<DocValuesFieldUpdates>> mergingDVUpdates = new Dictionary();
+    private readonly Dictionary<string, IList<DocValuesFieldUpdates>> mergingDVUpdates = new Dictionary<string, IList<DocValuesFieldUpdates>>();
     // Only set if there are doc values updates against this segment, and the index is sorted:
     internal Lucene.Index.Sorter.DocMap sortMap;
     internal readonly AtomicInt64 ramBytesUsed = new AtomicInt64();
@@ -143,7 +144,7 @@ internal sealed class ReadersAndUpdates
                 fieldUpdates = mergingDVUpdates[update.field];
                 if (fieldUpdates == null)
                 {
-                    fieldUpdates = new List();
+                    fieldUpdates = new List<DocValuesFieldUpdates>();
                     mergingDVUpdates.Put(update.field, fieldUpdates);
                 }
 
@@ -269,7 +270,7 @@ internal sealed class ReadersAndUpdates
     {
         lock (this)
         {
-            return pendingDeletes.NumDeletesToMerge(policy, this.GetLatestReader());
+            return pendingDeletes.NumDeletesToMerge(policy, this.GetLatestReader);
         }
     }
 
@@ -347,14 +348,14 @@ internal sealed class ReadersAndUpdates
     {
         lock (this)
         {
-            foreach (Entry<string, IList<DocValuesFieldUpdates>> ent in pendingDVUpdates.EntrySet())
+            foreach (var ent in pendingDVUpdates.EntrySet())
             {
                 string field = ent.GetKey();
                 IList<DocValuesFieldUpdates> updates = ent.GetValue();
                 DocValuesType type = updates[0].type;
                 if (!(type == DocValuesType.NUMERIC || type == DocValuesType.BINARY))
                     Debug.Fail("unsupported type: " + type);
-                IList<DocValuesFieldUpdates> updatesToApply = new List();
+                IList<DocValuesFieldUpdates> updatesToApply = new List<DocValuesFieldUpdates>();
                 long bytes = 0;
                 foreach (DocValuesFieldUpdates update in updates)
                 {
@@ -408,12 +409,12 @@ internal sealed class ReadersAndUpdates
                     pendingDeletes.OnDocValuesUpdate(fieldInfo, updateSupplier.Apply(fieldInfo));
                     if (type == DocValuesType.BINARY)
                     {
-                        fieldsConsumer.AddBinaryField(fieldInfo, new AnonymousEmptyDocValuesProducer());
+                        fieldsConsumer.AddBinaryField(fieldInfo, new AnonymousEmptyDocValuesProducer(fieldInfo, field, updateSupplier, reader));
                     }
                     else
                     {
                         // write the numeric updates to a new gen'd docvalues file
-                        fieldsConsumer.AddNumericField(fieldInfo, new AnonymousEmptyDocValuesProducer1());
+                        fieldsConsumer.AddNumericField(fieldInfo, new AnonymousEmptyDocValuesProducer1(fieldInfo, updateSupplier, reader, field));
                     }
                 }
 
@@ -471,10 +472,23 @@ internal sealed class ReadersAndUpdates
 
     private sealed class AnonymousEmptyDocValuesProducer : EmptyDocValuesProducer
     {
+        private FieldInfo fieldInfo;
+        private string field;
+        private Func<FieldInfo, DocValuesFieldUpdates.Iterator> updateSupplier;
+        private SegmentReader reader;
+
+        public AnonymousEmptyDocValuesProducer(FieldInfo fieldInfo, string field, Func<FieldInfo, DocValuesFieldUpdates.Iterator> updateSupplier, SegmentReader reader)
+        {
+            this.fieldInfo = fieldInfo;
+            this.field = field;
+            this.updateSupplier = updateSupplier;
+            this.reader = reader;
+        }
+
         public override BinaryDocValues GetBinary(FieldInfo fieldInfoIn)
         {
             DocValuesFieldUpdates.Iterator iterator = updateSupplier.Apply(fieldInfo);
-            MergedDocValues<BinaryDocValues> mergedDocValues = new MergedDocValues(this.pclass.reader.GetBinaryDocValues(field), DocValuesFieldUpdates.Iterator.AsBinaryDocValues(iterator), iterator);
+            MergedDocValues<BinaryDocValues> mergedDocValues = new MergedDocValues<BinaryDocValues>(reader.GetBinaryDocValues(field), DocValuesFieldUpdates.Iterator.AsBinaryDocValues(iterator), iterator);
             // Merge sort of the original doc values with updated doc values:
             return new AnonymousBinaryDocValues(mergedDocValues);
         }
@@ -526,10 +540,23 @@ internal sealed class ReadersAndUpdates
 
     private sealed class AnonymousEmptyDocValuesProducer1 : EmptyDocValuesProducer
     {
+        private FieldInfo fieldInfo;
+        private Func<FieldInfo, DocValuesFieldUpdates.Iterator> updateSupplier;
+        private readonly SegmentReader reader;
+        private readonly string field;
+
+        public AnonymousEmptyDocValuesProducer1(FieldInfo fieldInfo, Func<FieldInfo, DocValuesFieldUpdates.Iterator> updateSupplier, SegmentReader reader, string field)
+        {
+            this.fieldInfo = fieldInfo;
+            this.updateSupplier = updateSupplier;
+            this.reader = reader;
+            this.field = field;
+        }
+
         public override NumericDocValues GetNumeric(FieldInfo fieldInfoIn)
         {
             DocValuesFieldUpdates.Iterator iterator = updateSupplier.Apply(fieldInfo);
-            MergedDocValues<NumericDocValues> mergedDocValues = new MergedDocValues(this.pclass.reader.GetNumericDocValues(field), DocValuesFieldUpdates.Iterator.AsNumericDocValues(iterator), iterator);
+            MergedDocValues<NumericDocValues> mergedDocValues = new MergedDocValues<NumericDocValues>(reader.GetNumericDocValues(field), DocValuesFieldUpdates.Iterator.AsNumericDocValues(iterator), iterator);
             // Merge sort of the original doc values with updated doc values:
             return new AnonymousNumericDocValues(mergedDocValues);
         }
@@ -541,6 +568,7 @@ internal sealed class ReadersAndUpdates
     /// of the update always wins over the on-disk version.
     /// </summary>
     internal sealed class MergedDocValues<DocValuesInstance> : DocValuesIterator
+        where DocValuesInstance : DocValuesIterator
     {
         private readonly DocValuesFieldUpdates.Iterator updateIterator;
         // merged docID
@@ -553,7 +581,7 @@ internal sealed class ReadersAndUpdates
         private readonly DocValuesInstance onDiskDocValues;
         private readonly DocValuesInstance updateDocValues;
         internal DocValuesInstance currentValuesSupplier;
-        protected MergedDocValues(DocValuesInstance onDiskDocValues, DocValuesInstance updateDocValues, DocValuesFieldUpdates.Iterator updateIterator)
+        internal MergedDocValues(DocValuesInstance onDiskDocValues, DocValuesInstance updateDocValues, DocValuesFieldUpdates.Iterator updateIterator)
         {
             this.onDiskDocValues = onDiskDocValues;
             this.updateDocValues = updateDocValues;
@@ -765,7 +793,7 @@ internal sealed class ReadersAndUpdates
                     // clone FieldInfos so that we can update their dvGen separately from
                     // the reader's infos and write them to a new fieldInfos_gen file.
                     int maxFieldNumber = -1;
-                    Dictionary<string, FieldInfo> byName = new Dictionary();
+                    Dictionary<string, FieldInfo> byName = new Dictionary<string, FieldInfo>();
                     foreach (FieldInfo fi in reader.GetFieldInfos())
                     {
                         // cannot use builder.add(fi) because it does not preserve
@@ -872,7 +900,7 @@ internal sealed class ReadersAndUpdates
             // were updated now.
             if (!(newDVFiles.IsEmpty() == false))
                 Debug.Fail("newDVFiles.IsEmpty()==false");
-            foreach (Entry<int, HashSet<string>> e in info.GetDocValuesUpdatesFiles().EntrySet())
+            foreach (var e in info.GetDocValuesUpdatesFiles().EntrySet())
             {
                 if (newDVFiles.ContainsKey(e.GetKey()) == false)
                 {
@@ -966,7 +994,7 @@ internal sealed class ReadersAndUpdates
                 IList<DocValuesFieldUpdates> mergingUpdates = mergingDVUpdates[ent.GetKey()];
                 if (mergingUpdates == null)
                 {
-                    mergingUpdates = new List();
+                    mergingUpdates = new List<DocValuesFieldUpdates>();
                     mergingDVUpdates.Put(ent.GetKey(), mergingUpdates);
                 }
 
@@ -1026,12 +1054,12 @@ internal sealed class ReadersAndUpdates
     {
         lock (this)
         {
-            return pendingDeletes.IsFullyDeleted(this.GetLatestReader());
+            return pendingDeletes.IsFullyDeleted(this.GetLatestReader);
         }
     }
 
     internal bool KeepFullyDeletedSegment(MergePolicy mergePolicy)
     {
-        return mergePolicy.KeepFullyDeletedSegment(this.GetLatestReader());
+        return mergePolicy.KeepFullyDeletedSegment(this.GetLatestReader);
     }
 }

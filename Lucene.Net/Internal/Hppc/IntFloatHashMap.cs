@@ -91,7 +91,7 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
     /// <summary>
     /// Create a hash map from all key-value pairs of another map.
     /// </summary>
-    public IntFloatHashMap(IntFloatHashMap map) : this(map.Count)
+    public IntFloatHashMap(IntFloatHashMap map) : this(map.Size())
     {
         PutAll(map);
     }
@@ -462,7 +462,7 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
 
     public override int GetHashCode()
     {
-        int h = hasEmptyKey ? 0xDEADBEEF : 0;
+        int h = hasEmptyKey ? unchecked((int) 0xDEADBEEF) : 0;
         foreach (IntFloatCursor c in this)
         {
             h += BitMixer.Mix(c.key) + BitMixer.Mix(c.value);
@@ -473,7 +473,7 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
 
     public override bool Equals(object obj)
     {
-        return (this == obj) || (obj != null && GetType() == obj.GetType() && EqualElements(GetType().Cast(obj)));
+        return (this == obj) || (obj != null && GetType() == obj.GetType() && EqualElements(GetType().Cast<IntFloatHashMap>(obj)));
     }
 
     /// <summary>
@@ -489,7 +489,7 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
         foreach (IntFloatCursor c in other)
         {
             int key = c.key;
-            if (!ContainsKey(key) || !(Float.FloatToIntBits(c.value) == Float.FloatToIntBits(Get(key))))
+            if (!ContainsKey(key) || !(FloatUtils.FloatToIntBits(c.value) == FloatUtils.FloatToIntBits(Get(key))))
             {
                 return false;
             }
@@ -541,8 +541,9 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
         private readonly int increment;
         private int index;
         private int slot;
-        public EntryIterator()
+        public EntryIterator(IntFloatHashMap pclass)
         {
+            this.pclass = pclass;
             cursor = new IntFloatCursor();
             int seed = this.pclass.NextIterationSeed();
             increment = HashContainers.IterationIncrement(seed);
@@ -551,7 +552,7 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
 
         protected override IntFloatCursor Fetch()
         {
-            int mask = this.mask;
+            int mask = this.pclass.mask;
             while (index <= mask)
             {
                 int existing;
@@ -591,11 +592,12 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
         {
             throw new NotImplementedException();
         }
+        private readonly IntFloatHashMap pclass;
     }
 
     public virtual IEnumerator<IntFloatCursor> GetEnumerator()
     {
-        return new EntryIterator();
+        return new EntryIterator(this);
     }
 
     /// <summary>
@@ -603,7 +605,7 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
     /// </summary>
     public virtual KeysContainer Keys()
     {
-        return new KeysContainer();
+        return new KeysContainer(this);
     }
 
     /// <summary>
@@ -611,9 +613,16 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
     /// </summary>
     public sealed class KeysContainer : IEnumerable<IntCursor>
     {
+        private readonly IntFloatHashMap pclass;
+
+        public KeysContainer(IntFloatHashMap pclass)
+        {
+            this.pclass = pclass;
+        }
+
         public IEnumerator<IntCursor> GetEnumerator()
         {
-            return new KeysIterator();
+            return new KeysIterator(pclass);
         }
 
         public int Size()
@@ -648,8 +657,9 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
         private readonly int increment;
         private int index;
         private int slot;
-        public KeysIterator()
+        public KeysIterator(IntFloatHashMap pclass)
         {
+            this.pclass = pclass;
             cursor = new IntCursor();
             int seed = this.pclass.NextIterationSeed();
             increment = HashContainers.IterationIncrement(seed);
@@ -658,7 +668,7 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
 
         protected override IntCursor Fetch()
         {
-            int mask = this.mask;
+            int mask = this.pclass.mask;
             while (index <= mask)
             {
                 int existing;
@@ -686,6 +696,7 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
         {
             throw new NotImplementedException();
         }
+        private readonly IntFloatHashMap pclass;
 
         public override bool MoveNext()
         {
@@ -703,7 +714,7 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
     /// <returns>Returns a container with all values stored in this map.</returns>
     public virtual ValuesContainer Values()
     {
-        return new ValuesContainer();
+        return new ValuesContainer(this);
     }
 
     /// <summary>
@@ -711,9 +722,16 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
     /// </summary>
     public sealed class ValuesContainer : IEnumerable<FloatCursor>
     {
+        private readonly IntFloatHashMap pclass;
+
+        public ValuesContainer(IntFloatHashMap pclass)
+        {
+            this.pclass = pclass;
+        }
+
         public IEnumerator<FloatCursor> GetEnumerator()
         {
-            return new ValuesIterator();
+            return new ValuesIterator(pclass);
         }
 
         public int Size()
@@ -748,8 +766,9 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
         private readonly int increment;
         private int index;
         private int slot;
-        public ValuesIterator()
+        public ValuesIterator(IntFloatHashMap pclass)
         {
+            this.pclass = pclass;
             cursor = new FloatCursor();
             int seed = this.pclass.NextIterationSeed();
             increment = HashContainers.IterationIncrement(seed);
@@ -758,7 +777,7 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
 
         protected override FloatCursor Fetch()
         {
-            int mask = this.mask;
+            int mask = this.pclass.mask;
             while (index <= mask)
             {
                 index++;
@@ -785,6 +804,7 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
         {
             throw new NotImplementedException();
         }
+        private readonly IntFloatHashMap pclass;
 
         public override bool MoveNext()
         {
@@ -803,15 +823,15 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
         {
             /*  */
             IntFloatHashMap cloned = (IntFloatHashMap)(base.MemberwiseClone());
-            cloned.keys = keys.Clone();
-            cloned.values = values.Clone();
+            cloned.keys = (int[])keys.Clone();
+            cloned.values = (float[])values.Clone();
             cloned.hasEmptyKey = hasEmptyKey;
             cloned.iterationSeed = HashContainers.ITERATION_SEED.IncrementAndGet();
             return cloned;
         }
         catch (CloneNotSupportedException e)
         {
-            throw new Exception(e);
+            throw new Exception(nameof(CloneNotSupportedException), e);
         }
     }
 

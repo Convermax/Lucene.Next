@@ -35,8 +35,8 @@ public sealed class ConjunctionUtils
             throw new ArgumentException("Cannot make a ConjunctionDISI of less than 2 iterators");
         }
 
-        IList<DocIdSetIterator> allIterators = new List();
-        IList<TwoPhaseIterator> twoPhaseIterators = new List();
+        IList<DocIdSetIterator> allIterators = new List<DocIdSetIterator>();
+        IList<TwoPhaseIterator> twoPhaseIterators = new List<TwoPhaseIterator>();
         foreach (Scorer scorer in scorers)
         {
             AddScorer(scorer, allIterators, twoPhaseIterators);
@@ -57,8 +57,8 @@ public sealed class ConjunctionUtils
             throw new ArgumentException("Cannot make a ConjunctionDISI of less than 2 iterators");
         }
 
-        IList<DocIdSetIterator> allIterators = new List();
-        IList<TwoPhaseIterator> twoPhaseIterators = new List();
+        IList<DocIdSetIterator> allIterators = new List<DocIdSetIterator>();
+        IList<TwoPhaseIterator> twoPhaseIterators = new List<TwoPhaseIterator>();
         foreach (DocIdSetIterator iterator in iterators)
         {
             AddIterator(iterator, allIterators, twoPhaseIterators);

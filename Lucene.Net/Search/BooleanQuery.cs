@@ -31,7 +31,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
     public class Builder
     {
         private int minimumNumberShouldMatch;
-        private readonly IList<BooleanClause> clauses = new List();
+        private readonly IList<BooleanClause> clauses = new List<BooleanClause>();
         /// <summary>
         /// Sole constructor.
         /// </summary>
@@ -130,11 +130,11 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
         this.clauses = clauses;
         clauseSets = new EnumMap(typeof(Lucene.Search.BooleanClause.Occur));
         // duplicates matter for SHOULD and MUST
-        clauseSets.Put(Occur.SHOULD, new Multiset());
-        clauseSets.Put(Occur.MUST, new Multiset());
+        clauseSets.Put(Occur.SHOULD, new Multiset<Query>());
+        clauseSets.Put(Occur.MUST, new Multiset<Query>());
         // but not for FILTER and MUST_NOT
-        clauseSets.Put(Occur.FILTER, new HashSet());
-        clauseSets.Put(Occur.MUST_NOT, new HashSet());
+        clauseSets.Put(Occur.FILTER, new HashSet<Query>());
+        clauseSets.Put(Occur.MUST_NOT, new HashSet<Query>());
         foreach (BooleanClause clause in clauses)
         {
             clauseSets[clause.occur].Add(clause.query);
@@ -312,13 +312,13 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
             {
                 switch (c.occur)
                 {
-                    case SHOULD:
-                    case MUST:
+                    case Occur.SHOULD:
+                    case Occur.MUST:
                         return query;
-                    case FILTER:
+                    case Occur.FILTER:
                         // no scoring clauses, so return a score of 0
                         return new BoostQuery(new ConstantScoreQuery(query), 0);
-                    case MUST_NOT:
+                    case Occur.MUST_NOT:
                     default:
                         throw new InvalidOperationException();
                         break;
@@ -358,12 +358,12 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
                     {
                         switch (occur)
                         {
-                            case SHOULD:
-                            case MUST_NOT:
+                            case Occur.SHOULD:
+                            case Occur.MUST_NOT:
                                 // the clause can be safely ignored
                                 break;
-                            case MUST:
-                            case FILTER:
+                            case Occur.MUST:
+                            case Occur.FILTER:
                                 return rewritten;
                         }
                     }
@@ -416,8 +416,8 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
         Collection<Query> mustNotClauses = clauseSets[Occur.MUST_NOT];
         if (!mustNotClauses.IsEmpty())
         {
-            Predicate<Query> p = clauseSets[Occur.MUST].Contains();
-            if (mustNotClauses.Stream().AnyMatch(p.Or(clauseSets[Occur.FILTER].Contains())))
+            Predicate<Query> p = clauseSets[Occur.MUST].Contains;
+            if (mustNotClauses.Stream().AnyMatch(p.Or(clauseSets[Occur.FILTER].Contains)))
             {
                 return new MatchNoDocsQuery("FILTER or MUST clause also in MUST_NOT");
             }
@@ -431,7 +431,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
         // remove FILTER clauses that are also MUST clauses or that match all documents
         if (clauseSets[Occur.FILTER].Count > 0)
         {
-            HashSet<Query> filters = new HashSet(clauseSets[Occur.FILTER]);
+            HashSet<Query> filters = new HashSet<Query>(clauseSets[Occur.FILTER]);
             bool modified = false;
             if (filters.Count > 1 || clauseSets[Occur.MUST].IsEmpty() == false)
             {
@@ -465,7 +465,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
         {
             Collection<Query> filters = clauseSets[Occur.FILTER];
             Collection<Query> shoulds = clauseSets[Occur.SHOULD];
-            HashSet<Query> intersection = new HashSet(filters);
+            HashSet<Query> intersection = new HashSet<Query>(filters);
             intersection.RetainAll(shoulds);
             if (intersection.IsEmpty() == false)
             {
@@ -539,12 +539,12 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
                     {
                         switch (clause.occur)
                         {
-                            case FILTER:
-                            case MUST_NOT:
+                            case Occur.FILTER:
+                            case Occur.MUST_NOT:
                                 builder.Add(clause);
                                 break;
-                            case MUST:
-                            case SHOULD:
+                            case Occur.MUST:
+                            case Occur.SHOULD:
                             default:
                                 // ignore
                                 break;
@@ -805,7 +805,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
     /// </summary>
     public override bool Equals(object o)
     {
-        return SameClassAs(o) && EqualsTo(GetType().Cast(o));
+        return SameClassAs(o) && EqualsTo(GetType().Cast<BooleanQuery>(o));
     }
 
     private bool EqualsTo(BooleanQuery other)

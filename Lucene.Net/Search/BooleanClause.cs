@@ -20,7 +20,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Search;
-public record BooleanClause(Query query, Lucene.Search.BooleanClause.Occur occur)
+public record BooleanClause(Query query, Lucene.Search.BooleanClause.Occur occur):ValidatedRecord
 {
     /// <summary>
     /// Specifies how clauses are to occur in matching documents.
@@ -103,7 +103,7 @@ public record BooleanClause(Query query, Lucene.Search.BooleanClause.Occur occur
     /// <summary>
     /// Constructs a BooleanClause.
     /// </summary>
-    public BooleanClause()
+    protected override void Validate()
     {
         Objects.RequireNonNull(query, "Query must not be null");
         Objects.RequireNonNull(occur, "Occur must not be null");

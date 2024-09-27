@@ -127,7 +127,7 @@ public abstract class SimilarityBase : Similarity
     /// <returns>the explanation.</returns>
     protected virtual Explanation Explain(BasicStats stats, Explanation freq, double docLen)
     {
-        IList<Explanation> subs = new List();
+        IList<Explanation> subs = new List<Explanation>();
         Explain(subs, stats, freq.GetValue().FloatValue(), docLen);
         return Explanation.Match((float)(Score(stats, freq.GetValue().FloatValue(), docLen)), "score(" + GetType().GetSimpleName() + ", freq=" + freq.GetValue() + "), computed from:", subs);
     }
@@ -169,8 +169,11 @@ public abstract class SimilarityBase : Similarity
     internal sealed class BasicSimScorer : Lucene.Search.Similarities.Similarity.SimScorer
     {
         internal readonly BasicStats stats;
-        internal BasicSimScorer(BasicStats stats)
+        private readonly SimilarityBase pclass;
+
+        internal BasicSimScorer(BasicStats stats, SimilarityBase pclass)
         {
+            this.pclass = pclass;
             this.stats = stats;
         }
 
@@ -181,12 +184,12 @@ public abstract class SimilarityBase : Similarity
 
         public override float Score(float freq, long norm)
         {
-            return (float)(this.Score(stats, freq, GetLengthValue(norm)));
+            return (float)(this.pclass.Score(stats, freq, GetLengthValue(norm)));
         }
 
         public override Explanation Explain(Explanation freq, long norm)
         {
-            return this.Explain(stats, freq, GetLengthValue(norm));
+            return this.pclass.Explain(stats, freq, GetLengthValue(norm));
         }
     }
 }

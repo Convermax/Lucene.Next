@@ -284,7 +284,7 @@ public abstract class AbstractKnnVectorQuery : Query
             return NO_RESULTS;
         }
 
-        int queueSize = Math.Min(k, Math.ToIntExact(acceptIterator.Cost()));
+        int queueSize = Math.Min(k, checked((int)acceptIterator.Cost()));
         HitQueue queue = new HitQueue(queueSize, true);
         TotalHits.Relation relation = TotalHits.Relation.EQUAL_TO;
         ScoreDoc topDoc = queue.Top();

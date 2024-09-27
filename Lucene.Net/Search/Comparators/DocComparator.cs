@@ -64,7 +64,7 @@ public class DocComparator : FieldComparator<int>
 
     public override int Value(int slot)
     {
-        return Integer.ValueOf(docIDs[slot]);
+        return docIDs[slot];
     }
 
     /// <summary>
@@ -117,7 +117,7 @@ public class DocComparator : FieldComparator<int>
         public virtual int CompareTop(int doc)
         {
             int docValue = docBase + doc;
-            return Integer.Compare(this.pclass.topValue, docValue);
+            return this.pclass.topValue.CompareTo(docValue);
         }
 
         public virtual void Copy(int slot, int doc)

@@ -26,7 +26,7 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 internal sealed class SegmentDocValues
 {
-    private readonly LongObjectHashMap<RefCount<DocValuesProducer>> genDVProducers = new LongObjectHashMap();
+    private readonly LongObjectHashMap<RefCount<DocValuesProducer>> genDVProducers = new LongObjectHashMap<RefCount<DocValuesProducer>>();
     private RefCount<DocValuesProducer> NewDocValuesProducer(SegmentCommitInfo si, Lucene.Store.Directory dir, long gen, FieldInfos infos)
     {
         Lucene.Store.Directory dvDir = dir;
@@ -96,7 +96,7 @@ internal sealed class SegmentDocValues
     {
         lock (this)
         {
-            IOUtils.ApplyToAll(dvProducersGens.Stream().MapToObj(@long.ValueOf()).ToList(), ((gen) =>
+            IOUtils.ApplyToAll<long>(dvProducersGens.Stream().MapToObj(v=>v).ToList(), ((gen) =>
             {
                 RefCount<DocValuesProducer> dvp = genDVProducers[gen];
                 if (!(dvp != null))

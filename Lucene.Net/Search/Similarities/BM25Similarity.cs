@@ -42,12 +42,12 @@ public class BM25Similarity : Similarity
     /// <exception cref = "IllegalArgumentException">if {@code k3} is NaN or infinite</exception>
     public BM25Similarity(float k1, float b, bool discountOverlaps, float k3) : base(discountOverlaps)
     {
-        if (Float.IsFinite(k1) == false || k1 < 0)
+        if (float.IsFinite(k1) == false || k1 < 0)
         {
             throw new ArgumentException("illegal k1 value: " + k1 + ", must be a non-negative finite value");
         }
 
-        if (Float.IsNaN(b) || b < 0 || b > 1)
+        if (float.IsNaN(b) || b < 0 || b > 1)
         {
             throw new ArgumentException("illegal b value: " + b + ", must be between 0 and 1");
         }
@@ -322,7 +322,7 @@ public class BM25Similarity : Similarity
 
         public override Explanation Explain(Explanation freq, long encodedNorm)
         {
-            IList<Explanation> subs = new List(ExplainConstantFactors());
+            IList<Explanation> subs = new List<Explanation>(ExplainConstantFactors());
             Explanation tfExpl = ExplainTF(freq, encodedNorm);
             subs.Add(tfExpl);
             float normInverse = cache[((byte)(encodedNorm)) & 0xFF];
@@ -333,7 +333,7 @@ public class BM25Similarity : Similarity
 
         private Explanation ExplainTF(Explanation freq, long norm)
         {
-            IList<Explanation> subs = new List();
+            IList<Explanation> subs = new List<Explanation>();
             subs.Add(freq);
             subs.Add(Explanation.Match(k1, "k1, term saturation parameter"));
             float doclen = LENGTH_TABLE[((byte)(norm)) & 0xff];
@@ -354,7 +354,7 @@ public class BM25Similarity : Similarity
 
         private IList<Explanation> ExplainConstantFactors()
         {
-            IList<Explanation> subs = new List();
+            IList<Explanation> subs = new List<Explanation>();
             // query boost
             if (boost != 1.0F)
             {

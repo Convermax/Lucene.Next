@@ -31,7 +31,7 @@ public sealed class BoostQuery : Query
     public BoostQuery(Query query, float boost)
     {
         this.query = Objects.RequireNonNull(query);
-        if (Float.IsFinite(boost) == false || Float.Compare(boost, 0F) < 0)
+        if (float.IsFinite(boost) == false || boost.CompareTo(0F) < 0)
         {
             throw new ArgumentException("boost must be a positive float, got " + boost);
         }
@@ -57,19 +57,19 @@ public sealed class BoostQuery : Query
 
     public override bool Equals(object other)
     {
-        return SameClassAs(other) && EqualsTo(GetType().Cast(other));
+        return SameClassAs(other) && EqualsTo(GetType().Cast<BoostQuery>(other));
     }
 
     private bool EqualsTo(BoostQuery other)
     {
-        return query.Equals(other.query) && Float.FloatToIntBits(boost) == Float.FloatToIntBits(other.boost);
+        return query.Equals(other.query) && FloatUtils.FloatToIntBits(boost) == FloatUtils.FloatToIntBits(other.boost);
     }
 
     public override int GetHashCode()
     {
         int h = ClassHash();
         h = 31 * h + query.GetHashCode();
-        h = 31 * h + Float.FloatToIntBits(boost);
+        h = 31 * h + FloatUtils.FloatToIntBits(boost);
         return h;
     }
 

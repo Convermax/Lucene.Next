@@ -235,11 +235,11 @@ internal class SortedNumericDocValuesWriter : DocValuesWriter<SortedNumericDocVa
         if (valueCounts == null)
         {
             DocValuesProducer singleValueProducer = NumericDocValuesWriter.GetDocValuesProducer(fieldInfo, values, docsWithField, sortMap);
-            dvConsumer.AddSortedNumericField(fieldInfo, new AnonymousEmptyDocValuesProducer());
+            dvConsumer.AddSortedNumericField(fieldInfo, new AnonymousEmptyDocValuesProducer(singleValueProducer));
             return;
         }
 
-        Lucene.Util.LongValues sorted;
+        LongValues sorted;
         if (sortMap != null)
         {
             sorted = new Lucene.Util.LongValues(state.segmentInfo.MaxDoc(), sortMap, GetValues(values, valueCounts, docsWithField), PackedInts.FASTEST);
@@ -249,11 +249,18 @@ internal class SortedNumericDocValuesWriter : DocValuesWriter<SortedNumericDocVa
             sorted = null;
         }
 
-        dvConsumer.AddSortedNumericField(fieldInfo, new AnonymousEmptyDocValuesProducer1());
+        dvConsumer.AddSortedNumericField(fieldInfo, new AnonymousEmptyDocValuesProducer1(this, values, valueCounts, sorted));
     }
 
     private sealed class AnonymousEmptyDocValuesProducer : EmptyDocValuesProducer
     {
+        private DocValuesProducer singleValueProducer;
+
+        public AnonymousEmptyDocValuesProducer(DocValuesProducer singleValueProducer)
+        {
+            this.singleValueProducer = singleValueProducer;
+        }
+
         public override SortedNumericDocValues GetSortedNumeric(FieldInfo fieldInfo)
         {
             return DocValues.Singleton(singleValueProducer.GetNumeric(fieldInfo));
@@ -262,6 +269,19 @@ internal class SortedNumericDocValuesWriter : DocValuesWriter<SortedNumericDocVa
 
     private sealed class AnonymousEmptyDocValuesProducer1 : EmptyDocValuesProducer
     {
+        private SortedNumericDocValuesWriter pclass;
+        private PackedLongValues values;
+        private PackedLongValues valueCounts;
+        private LongValues? sorted;
+
+        public AnonymousEmptyDocValuesProducer1(SortedNumericDocValuesWriter pclass, PackedLongValues values, PackedLongValues valueCounts, LongValues? sorted)
+        {
+            this.pclass = pclass;
+            this.values = values;
+            this.valueCounts = valueCounts;
+            this.sorted = sorted;
+        }
+
         public override SortedNumericDocValues GetSortedNumeric(FieldInfo fieldInfoIn)
         {
             if (fieldInfoIn != this.pclass.fieldInfo)
@@ -269,7 +289,7 @@ internal class SortedNumericDocValuesWriter : DocValuesWriter<SortedNumericDocVa
                 throw new ArgumentException("wrong fieldInfo");
             }
 
-            SortedNumericDocValues buf = GetValues(values, valueCounts, this.pclass.docsWithField);
+            SortedNumericDocValues buf = this.pclass.GetValues(values, valueCounts, this.pclass.docsWithField);
             if (sorted == null)
             {
                 return buf;
@@ -310,7 +330,7 @@ internal class SortedNumericDocValuesWriter : DocValuesWriter<SortedNumericDocVa
             int docID = docsWithField.NextDoc();
             if (docID != NO_MORE_DOCS)
             {
-                valueCount = Math.ToIntExact(valueCountsIter.Next());
+                valueCount = checked((int)valueCountsIter.Next());
                 valueUpto = 0;
             }
 
@@ -357,11 +377,11 @@ internal class SortedNumericDocValuesWriter : DocValuesWriter<SortedNumericDocVa
     internal class SortingSortedNumericDocValues : SortedNumericDocValues
     {
         private readonly SortedNumericDocValues @in;
-        private readonly Lucene.Util.LongValues values;
+        private readonly LongValues values;
         private int docID = -1;
         private long upto;
         private int numValues = -1;
-        internal SortingSortedNumericDocValues(SortedNumericDocValues @in, Lucene.Util.LongValues values)
+        internal SortingSortedNumericDocValues(SortedNumericDocValues @in, LongValues values)
         {
             this.@in = @in;
             this.values = values;
@@ -377,14 +397,14 @@ internal class SortedNumericDocValuesWriter : DocValuesWriter<SortedNumericDocVa
             do
             {
                 docID++;
-                if (docID >= values.offsets.length)
+                if (docID >= values.offsets.Length)
                 {
                     return docID = NO_MORE_DOCS;
                 }
             }
             while (values.offsets[docID] <= 0);
             upto = values.offsets[docID];
-            numValues = Math.ToIntExact(values.values[upto - 1]);
+            numValues = checked((int)values.values[upto - 1]);
             return docID;
         }
 
@@ -399,7 +419,7 @@ internal class SortedNumericDocValuesWriter : DocValuesWriter<SortedNumericDocVa
             upto = values.offsets[docID];
             if (values.offsets[docID] > 0)
             {
-                numValues = Math.ToIntExact(values.values[upto - 1]);
+                numValues = checked((int)values.values[upto - 1]);
                 return true;
             }
 

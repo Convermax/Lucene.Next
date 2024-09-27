@@ -34,9 +34,9 @@ internal sealed class SegmentMerger
     // note, just like in codec apis Directory 'dir' is NOT the same as segmentInfo.dir!!
     internal SegmentMerger(IList<CodecReader> readers, Lucene.Index.SegmentInfo segmentInfo, InfoStream infoStream, Lucene.Store.Directory dir, FieldInfos.FieldNumbers fieldNumbers, Lucene.Store.IOContext context, Executor intraMergeTaskExecutor)
     {
-        if (context.Context() != IOContext.Context.MERGE)
+        if (context.context != IOContext.Context.MERGE)
         {
-            throw new ArgumentException("IOContext.context should be MERGE; got: " + context.Context());
+            throw new ArgumentException("IOContext.context should be MERGE; got: " + context.context);
         }
 
         mergeState = new MergeState(readers, segmentInfo, infoStream, intraMergeTaskExecutor);
@@ -45,7 +45,7 @@ internal sealed class SegmentMerger
         this.codec = segmentInfo.GetCodec();
         this.context = context;
         this.fieldInfosBuilder = new FieldInfos.Builder(fieldNumbers);
-        Lucene.Util.Version minVersion = Version.LATEST;
+        Lucene.Util.Version minVersion = Util.Version.LATEST;
         foreach (CodecReader reader in readers)
         {
             Lucene.Util.Version leafMinVersion = reader.GetMetaData().MinVersion();
@@ -102,7 +102,7 @@ internal sealed class SegmentMerger
         }
 
         MergeFieldInfos();
-        int numMerged = MergeWithLogging(this.MergeFields(), "stored fields");
+        int numMerged = MergeWithLogging(this.MergeFields, "stored fields");
         if (!(numMerged == mergeState.segmentInfo.MaxDoc()))
             Debug.Fail("numMerged=" + numMerged + " vs mergeState.segmentInfo.maxDoc()=" + mergeState.segmentInfo.MaxDoc());
         SegmentWriteState segmentWriteState = new SegmentWriteState(mergeState.infoStream, directory, mergeState.segmentInfo, mergeState.mergeFieldInfos, null, context);
@@ -125,7 +125,7 @@ internal sealed class SegmentMerger
 
         if (mergeState.mergeFieldInfos.HasVectorValues())
         {
-            MergeWithLogging(this.MergeVectorValues(), segmentWriteState, segmentReadState, "numeric vectors", numMerged);
+            MergeWithLogging(this.MergeVectorValues, segmentWriteState, segmentReadState, "numeric vectors", numMerged);
         }
 
         if (mergeState.mergeFieldInfos.HasTermVectors())
@@ -134,7 +134,7 @@ internal sealed class SegmentMerger
         }
 
         // write the merged infos
-        MergeWithLogging(this.MergeFieldInfos(), segmentWriteState, segmentReadState, "field infos", numMerged);
+        MergeWithLogging(this.MergeFieldInfos, segmentWriteState, segmentReadState, "field infos", numMerged);
         return mergeState;
     }
 

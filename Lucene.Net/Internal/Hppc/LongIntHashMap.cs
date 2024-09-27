@@ -91,7 +91,7 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, Account
     /// <summary>
     /// Create a hash map from all key-value pairs of another map.
     /// </summary>
-    public LongIntHashMap(LongIntHashMap map) : this(map.Count)
+    public LongIntHashMap(LongIntHashMap map) : this(map.Size())
     {
         PutAll(map);
     }
@@ -462,7 +462,7 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, Account
 
     public override int GetHashCode()
     {
-        int h = hasEmptyKey ? 0xDEADBEEF : 0;
+        int h = hasEmptyKey ? unchecked((int)0xDEADBEEF) : 0;
         foreach (LongIntCursor c in this)
         {
             h += BitMixer.Mix(c.key) + BitMixer.Mix(c.value);
@@ -473,7 +473,7 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, Account
 
     public override bool Equals(object obj)
     {
-        return (this == obj) || (obj != null && GetType() == obj.GetType() && EqualElements(GetType().Cast(obj)));
+        return (this == obj) || (obj != null && GetType() == obj.GetType() && EqualElements(GetType().Cast<LongIntHashMap>(obj)));
     }
 
     /// <summary>
@@ -541,8 +541,9 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, Account
         private readonly int increment;
         private int index;
         private int slot;
-        public EntryIterator()
+        public EntryIterator(LongIntHashMap pclass)
         {
+            this.pclass = pclass;
             cursor = new LongIntCursor();
             int seed = this.pclass.NextIterationSeed();
             increment = HashContainers.IterationIncrement(seed);
@@ -551,7 +552,7 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, Account
 
         protected override LongIntCursor Fetch()
         {
-            int mask = this.mask;
+            int mask = this.pclass.mask;
             while (index <= mask)
             {
                 long existing;
@@ -591,11 +592,12 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, Account
         {
             throw new NotImplementedException();
         }
+        private readonly LongIntHashMap pclass;
     }
 
     public virtual IEnumerator<LongIntCursor> GetEnumerator()
     {
-        return new EntryIterator();
+        return new EntryIterator(this);
     }
 
     /// <summary>
@@ -603,7 +605,7 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, Account
     /// </summary>
     public virtual KeysContainer Keys()
     {
-        return new KeysContainer();
+        return new KeysContainer(this);
     }
 
     /// <summary>
@@ -611,9 +613,16 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, Account
     /// </summary>
     public sealed class KeysContainer : IEnumerable<LongCursor>
     {
+        private LongIntHashMap pclass;
+
+        public KeysContainer(LongIntHashMap pclass)
+        {
+            this.pclass = pclass;
+        }
+
         public IEnumerator<LongCursor> GetEnumerator()
         {
-            return new KeysIterator();
+            return new KeysIterator(pclass);
         }
 
         public int Size()
@@ -648,8 +657,9 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, Account
         private readonly int increment;
         private int index;
         private int slot;
-        public KeysIterator()
+        public KeysIterator(LongIntHashMap pclass)
         {
+            this.pclass = pclass;
             cursor = new LongCursor();
             int seed = this.pclass.NextIterationSeed();
             increment = HashContainers.IterationIncrement(seed);
@@ -658,7 +668,7 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, Account
 
         protected override LongCursor Fetch()
         {
-            int mask = this.mask;
+            int mask = this.pclass.mask;
             while (index <= mask)
             {
                 long existing;
@@ -686,6 +696,7 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, Account
         {
             throw new NotImplementedException();
         }
+        private readonly LongIntHashMap pclass;
 
         public override bool MoveNext()
         {
@@ -703,7 +714,7 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, Account
     /// <returns>Returns a container with all values stored in this map.</returns>
     public virtual ValuesContainer Values()
     {
-        return new ValuesContainer();
+        return new ValuesContainer(this);
     }
 
     /// <summary>
@@ -711,9 +722,16 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, Account
     /// </summary>
     public sealed class ValuesContainer : IEnumerable<IntCursor>
     {
+        private LongIntHashMap pclass;
+
+        public ValuesContainer(LongIntHashMap pclass)
+        {
+            this.pclass = pclass;
+        }
+
         public IEnumerator<IntCursor> GetEnumerator()
         {
-            return new ValuesIterator();
+            return new ValuesIterator(pclass);
         }
 
         public int Size()
@@ -748,8 +766,9 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, Account
         private readonly int increment;
         private int index;
         private int slot;
-        public ValuesIterator()
+        public ValuesIterator(LongIntHashMap pclass)
         {
+            this.pclass = pclass;
             cursor = new IntCursor();
             int seed = this.pclass.NextIterationSeed();
             increment = HashContainers.IterationIncrement(seed);
@@ -758,7 +777,7 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, Account
 
         protected override IntCursor Fetch()
         {
-            int mask = this.mask;
+            int mask = this.pclass.mask;
             while (index <= mask)
             {
                 index++;
@@ -785,6 +804,7 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, Account
         {
             throw new NotImplementedException();
         }
+        private readonly LongIntHashMap pclass;
 
         public override bool MoveNext()
         {
@@ -803,15 +823,15 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, Account
         {
             /*  */
             LongIntHashMap cloned = (LongIntHashMap)(base.MemberwiseClone());
-            cloned.keys = keys.Clone();
-            cloned.values = values.Clone();
+            cloned.keys = (long[])keys.Clone();
+            cloned.values = (int[])values.Clone();
             cloned.hasEmptyKey = hasEmptyKey;
             cloned.iterationSeed = HashContainers.ITERATION_SEED.IncrementAndGet();
             return cloned;
         }
         catch (CloneNotSupportedException e)
         {
-            throw new Exception(e);
+            throw new Exception(nameof(CloneNotSupportedException), e);
         }
     }
 

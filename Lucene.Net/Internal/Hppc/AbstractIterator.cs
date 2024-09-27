@@ -22,6 +22,7 @@ using System.Collections;
 
 namespace Lucene.Internal.Hppc;
 public abstract class AbstractIterator<E> : IEnumerator<E>
+    where E: class
 {
     private static readonly int NOT_CACHED = 0;
     private static readonly int CACHED = 1;

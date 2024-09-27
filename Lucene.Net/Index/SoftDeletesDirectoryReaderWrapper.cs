@@ -21,6 +21,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.IO;
 
 namespace Lucene.Index;
 public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
@@ -32,7 +33,7 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
     /// </summary>
     /// <param name = "in">the incoming directory reader</param>
     /// <param name = "field">the soft deletes field</param>
-    public SoftDeletesDirectoryReaderWrapper(Lucene.Index.DirectoryReader @in, string field) : this(@in, new SoftDeletesSubReaderWrapper(Collections.EmptyMap(), field))
+    public SoftDeletesDirectoryReaderWrapper(Lucene.Index.DirectoryReader @in, string field) : this(@in, new SoftDeletesSubReaderWrapper(Collections.EmptyMap<CacheKey,LeafReader>(), field))
     {
     }
 
@@ -44,7 +45,7 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
 
     protected override Lucene.Index.DirectoryReader DoWrapDirectoryReader(Lucene.Index.DirectoryReader @in)
     {
-        Dictionary<Lucene.Index.IndexReader.CacheKey, LeafReader> readerCache = new Dictionary();
+        Dictionary<Lucene.Index.IndexReader.CacheKey, LeafReader> readerCache = new Dictionary<Lucene.Index.IndexReader.CacheKey, LeafReader>();
         foreach (LeafReader reader in GetSequentialSubReaders())
         {
             // we try to reuse the live docs instances here if the reader cache key didn't change
@@ -81,7 +82,7 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
 
         protected override LeafReader[] Wrap(IList<LeafReader> readers)
         {
-            IList<LeafReader> wrapped = new List(readers.Count);
+            IList<LeafReader> wrapped = new List<LeafReader>(readers.Count);
             foreach (LeafReader reader in readers)
             {
                 LeafReader wrap = Wrap(reader);
@@ -112,7 +113,7 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
             }
             catch (System.IO.IOException e)
             {
-                throw new System.IO.IOException(e);
+                throw new System.IO.IOException(nameof(IOException), e);
             }
         }
     }
@@ -134,7 +135,7 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
         else
         {
             bits = new FixedBitSet(reader.MaxDoc());
-            bits[0] = reader.MaxDoc();
+            bits.Set(0, reader.MaxDoc());
         }
 
         int numSoftDeletes = PendingSoftDeletes.ApplySoftDeletes(iterator, bits);
@@ -207,11 +208,11 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
 
     internal sealed class SoftDeletesFilterCodecReader : FilterCodecReader
     {
-        private readonly LeafReader reader;
+        internal readonly LeafReader reader;
         private readonly FixedBitSet bits;
         private readonly int numDocs;
         private readonly CacheHelper readerCacheHelper;
-        private SoftDeletesFilterCodecReader(CodecReader reader, FixedBitSet bits, int numDocs) : base(reader)
+        internal SoftDeletesFilterCodecReader(CodecReader reader, FixedBitSet bits, int numDocs) : base(reader)
         {
             this.reader = reader;
             this.bits = bits;

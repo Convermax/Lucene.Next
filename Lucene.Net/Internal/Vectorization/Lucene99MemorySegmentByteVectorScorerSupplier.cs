@@ -43,16 +43,16 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : RandomVect
         input = FilterIndexInput.UnwrapOnlyTest(input);
         if (!(input is MemorySegmentAccessInput msInput))
         {
-            return Optional.Empty();
+            return Optional<RandomVectorScorerSupplier>.Empty();
         }
 
-        CheckInvariants(values.Count, values.GetVectorByteLength(), input);
+        CheckInvariants(values.Size(), values.GetVectorByteLength(), input);
         return type switch
         {
-            COSINE => Optional.Of(new CosineSupplier(msInput, values)),
-            DOT_PRODUCT => Optional.Of(new DotProductSupplier(msInput, values)),
-            EUCLIDEAN => Optional.Of(new EuclideanSupplier(msInput, values)),
-            MAXIMUM_INNER_PRODUCT => Optional.Of(new MaxInnerProductSupplier(msInput, values))};
+            VectorSimilarityFunction.COSINE => Optional<RandomVectorScorerSupplier>.Of(new CosineSupplier(msInput, values)),
+            VectorSimilarityFunction.DOT_PRODUCT => Optional<RandomVectorScorerSupplier>.Of(new DotProductSupplier(msInput, values)),
+            VectorSimilarityFunction.EUCLIDEAN => Optional<RandomVectorScorerSupplier>.Of(new EuclideanSupplier(msInput, values)),
+            VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT => Optional<RandomVectorScorerSupplier>.Of(new MaxInnerProductSupplier(msInput, values))};
     }
 
     internal Lucene99MemorySegmentByteVectorScorerSupplier(MemorySegmentAccessInput input, KnnVectorValues values)
@@ -60,7 +60,7 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : RandomVect
         this.input = input;
         this.values = values;
         this.vectorByteSize = values.GetVectorByteLength();
-        this.maxOrd = values.Count();
+        this.maxOrd = values.Size();
     }
 
     internal static void CheckInvariants(int maxOrd, int vectorByteLength, IndexInput input)
@@ -182,7 +182,7 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : RandomVect
             private int queryOrd = 0;
             public override float Score(int node)
             {
-                this.pclass.pclass.CheckOrdinal(node);
+                this.pclass.CheckOrdinal(node);
                 // divide by 2 * 2^14 (maximum absolute value of product of 2 signed bytes) * len
                 float raw;
                 if (Constants.NATIVE_DOT_PRODUCT_ENABLED)
@@ -324,7 +324,6 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : RandomVect
             return new MaxInnerProductSupplier(input.Clone(), values);
         }
 
-        private readonly Lucene99MemorySegmentByteVectorScorerSupplier pclass;
     }
 
     public abstract Lucene.Util.Hnsw.UpdateableRandomVectorScorer Scorer();

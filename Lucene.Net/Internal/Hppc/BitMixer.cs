@@ -46,7 +46,7 @@ public sealed class BitMixer
 
     public static int Mix(float key)
     {
-        return Mix32(Float.FloatToIntBits(key));
+        return Mix32(FloatUtils.FloatToIntBits(key));
     }
 
     public static int Mix(double key)
@@ -69,8 +69,8 @@ public sealed class BitMixer
     /// </summary>
     public static int Mix32(int k)
     {
-        k = (k ^ (k >>> 16)) * 0x85ebca6b;
-        k = (k ^ (k >>> 13)) * 0xc2b2ae35;
+        k = (int)((k ^ (k >>> 16)) * 0x85ebca6b);
+        k = (int)((k ^ (k >>> 13)) * 0xc2b2ae35);
         return k ^ (k >>> 16);
     }
 
@@ -89,8 +89,8 @@ public sealed class BitMixer
         return z ^ (z >>> 32);
     }
 
-    private static readonly int PHI_C32 = 0x9e3779b9;
-    private static readonly long PHI_C64 = 0x9e3779b97f4a7c15L;
+    private static readonly int PHI_C32 = unchecked((int)0x9e3779b9);
+    private static readonly long PHI_C64 = unchecked((long)0x9e3779b97f4a7c15);
     public static int MixPhi(byte k)
     {
         int h = k * PHI_C32;
@@ -117,7 +117,7 @@ public sealed class BitMixer
 
     public static int MixPhi(float k)
     {
-        int h = Float.FloatToIntBits(k) * PHI_C32;
+        int h = FloatUtils.FloatToIntBits(k) * PHI_C32;
         return h ^ (h >>> 16);
     }
 

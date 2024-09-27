@@ -1,5 +1,7 @@
 using static Lucene.Util.VectorUtil;
 using Lucene.Util;
+using static System.ValueLayout;
+using static System.VectorOperators;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -71,7 +73,8 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
     {
         if (Constants.HAS_FAST_SCALAR_FMA)
         {
-            return Math.Fma(a, b, c);
+            throw new NotImplementedException();
+            //return Math.Fma(a, b, c);
         }
         else
         {
@@ -143,7 +146,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
         // reduce
         FloatVector res1 = acc1.Add(acc2);
         FloatVector res2 = acc3.Add(acc4);
-        return res1.Add(res2).ReduceLanes(VectorOperators.ADD);
+        return res1.Add(res2).ReduceLanes(ADD);
     }
 
     public float Cosine(float[] a, float[] b)
@@ -216,9 +219,9 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
 
         return new float[]
         {
-            sum1.Add(sum2).ReduceLanes(VectorOperators.ADD),
-            norm1_1.Add(norm1_2).ReduceLanes(VectorOperators.ADD),
-            norm2_1.Add(norm2_2).ReduceLanes(VectorOperators.ADD)
+            sum1.Add(sum2).ReduceLanes(ADD),
+            norm1_1.Add(norm1_2).ReduceLanes(ADD),
+            norm2_1.Add(norm2_2).ReduceLanes(ADD)
         };
     }
 
@@ -292,7 +295,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
         // reduce
         FloatVector res1 = acc1.Add(acc2);
         FloatVector res2 = acc3.Add(acc4);
-        return res1.Add(res2).ReduceLanes(VectorOperators.ADD);
+        return res1.Add(res2).ReduceLanes(ADD);
     }
 
     private interface ByteVectorLoader
@@ -445,7 +448,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
         }
 
         // reduce
-        return acc.ReduceLanes(VectorOperators.ADD);
+        return acc.ReduceLanes(ADD);
     }
 
     /// <summary>
@@ -466,7 +469,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
         }
 
         // reduce
-        return acc.ReduceLanes(VectorOperators.ADD);
+        return acc.ReduceLanes(ADD);
     }
 
     /// <summary>
@@ -492,7 +495,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
         }
 
         // reduce
-        return acc.ReduceLanes(VectorOperators.ADD);
+        return acc.ReduceLanes(ADD);
     }
 
     private class Int4Constants
@@ -754,9 +757,9 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
                 ret = CosineBody128(a, b, i);
             }
 
-            sum += ret[0];
-            norm1 += ret[1];
-            norm2 += ret[2];
+            sum += (int)ret[0];
+            norm1 += (int)ret[1];
+            norm2 += (int)ret[2];
         }
 
         // scalar tail
@@ -785,15 +788,15 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
             ByteVector va8 = a.Load(BYTE_SPECIES, i);
             ByteVector vb8 = b.Load(BYTE_SPECIES, i);
             // 16-bit multiply: avoid AVX-512 heavy multiply on zmm
-            Vector<short> va16 = va8.ConvertShape(VectorOperators.B2S, SHORT_SPECIES, 0);
-            Vector<short> vb16 = vb8.ConvertShape(VectorOperators.B2S, SHORT_SPECIES, 0);
+            Vector<short> va16 = va8.ConvertShape(B2S, SHORT_SPECIES, 0);
+            Vector<short> vb16 = vb8.ConvertShape(B2S, SHORT_SPECIES, 0);
             Vector<short> norm1_16 = va16.Mul(va16);
             Vector<short> norm2_16 = vb16.Mul(vb16);
             Vector<short> prod16 = va16.Mul(vb16);
             // sum into accumulators: 32-bit add
-            Vector<int> norm1_32 = norm1_16.ConvertShape(VectorOperators.S2I, INT_SPECIES, 0);
-            Vector<int> norm2_32 = norm2_16.ConvertShape(VectorOperators.S2I, INT_SPECIES, 0);
-            Vector<int> prod32 = prod16.ConvertShape(VectorOperators.S2I, INT_SPECIES, 0);
+            Vector<int> norm1_32 = norm1_16.ConvertShape(S2I, INT_SPECIES, 0);
+            Vector<int> norm2_32 = norm2_16.ConvertShape(S2I, INT_SPECIES, 0);
+            Vector<int> prod32 = prod16.ConvertShape(S2I, INT_SPECIES, 0);
             accNorm1 = accNorm1.Add(norm1_32);
             accNorm2 = accNorm2.Add(norm2_32);
             accSum = accSum.Add(prod32);
@@ -802,9 +805,9 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
         // reduce
         return new int[]
         {
-            accSum.ReduceLanes(VectorOperators.ADD),
-            accNorm1.ReduceLanes(VectorOperators.ADD),
-            accNorm2.ReduceLanes(VectorOperators.ADD)
+            accSum.ReduceLanes(ADD),
+            accNorm1.ReduceLanes(ADD),
+            accNorm2.ReduceLanes(ADD)
         };
     }
 
@@ -821,8 +824,8 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
             ByteVector va8 = a.Load(ByteVector.SPECIES_64, i);
             ByteVector vb8 = b.Load(ByteVector.SPECIES_64, i);
             // 16-bit multiply, and add into accumulators
-            Vector<int> va32 = va8.ConvertShape(VectorOperators.B2I, IntVector.SPECIES_256, 0);
-            Vector<int> vb32 = vb8.ConvertShape(VectorOperators.B2I, IntVector.SPECIES_256, 0);
+            Vector<int> va32 = va8.ConvertShape(B2I, IntVector.SPECIES_256, 0);
+            Vector<int> vb32 = vb8.ConvertShape(B2I, IntVector.SPECIES_256, 0);
             Vector<int> norm1_32 = va32.Mul(va32);
             Vector<int> norm2_32 = vb32.Mul(vb32);
             Vector<int> prod32 = va32.Mul(vb32);
@@ -834,9 +837,9 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
         // reduce
         return new int[]
         {
-            accSum.ReduceLanes(VectorOperators.ADD),
-            accNorm1.ReduceLanes(VectorOperators.ADD),
-            accNorm2.ReduceLanes(VectorOperators.ADD)
+            accSum.ReduceLanes(ADD),
+            accNorm1.ReduceLanes(ADD),
+            accNorm2.ReduceLanes(ADD)
         };
     }
 
@@ -853,23 +856,23 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
             ByteVector va8 = a.Load(ByteVector.SPECIES_64, i);
             ByteVector vb8 = b.Load(ByteVector.SPECIES_64, i);
             // process first half only: 16-bit multiply
-            Vector<short> va16 = va8.Convert(VectorOperators.B2S, 0);
-            Vector<short> vb16 = vb8.Convert(VectorOperators.B2S, 0);
+            Vector<short> va16 = va8.Convert(B2S, 0);
+            Vector<short> vb16 = vb8.Convert(B2S, 0);
             Vector<short> norm1_16 = va16.Mul(va16);
             Vector<short> norm2_16 = vb16.Mul(vb16);
             Vector<short> prod16 = va16.Mul(vb16);
             // sum into accumulators: 32-bit add
-            accNorm1 = accNorm1.Add(norm1_16.ConvertShape(VectorOperators.S2I, IntVector.SPECIES_128, 0));
-            accNorm2 = accNorm2.Add(norm2_16.ConvertShape(VectorOperators.S2I, IntVector.SPECIES_128, 0));
-            accSum = accSum.Add(prod16.ConvertShape(VectorOperators.S2I, IntVector.SPECIES_128, 0));
+            accNorm1 = accNorm1.Add(norm1_16.ConvertShape(S2I, IntVector.SPECIES_128, 0));
+            accNorm2 = accNorm2.Add(norm2_16.ConvertShape(S2I, IntVector.SPECIES_128, 0));
+            accSum = accSum.Add(prod16.ConvertShape(S2I, IntVector.SPECIES_128, 0));
         }
 
         // reduce
         return new int[]
         {
-            accSum.ReduceLanes(VectorOperators.ADD),
-            accNorm1.ReduceLanes(VectorOperators.ADD),
-            accNorm2.ReduceLanes(VectorOperators.ADD)
+            accSum.ReduceLanes(ADD),
+            accNorm1.ReduceLanes(ADD),
+            accNorm2.ReduceLanes(ADD)
         };
     }
 
@@ -965,7 +968,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
         }
 
         // reduce
-        return acc.ReduceLanes(VectorOperators.ADD);
+        return acc.ReduceLanes(ADD);
     }
 
     /// <summary>
@@ -987,14 +990,14 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
             Vector<short> vb16 = vb8.ConvertShape(conversion_short, ShortVector.SPECIES_128, 0);
             Vector<short> diff16 = va16.Sub(vb16);
             // 32-bit multiply and add into accumulators
-            Vector<int> diff32_1 = diff16.ConvertShape(VectorOperators.S2I, IntVector.SPECIES_128, 0);
-            Vector<int> diff32_2 = diff16.ConvertShape(VectorOperators.S2I, IntVector.SPECIES_128, 1);
+            Vector<int> diff32_1 = diff16.ConvertShape(S2I, IntVector.SPECIES_128, 0);
+            Vector<int> diff32_2 = diff16.ConvertShape(S2I, IntVector.SPECIES_128, 1);
             acc1 = acc1.Add(diff32_1.Mul(diff32_1));
             acc2 = acc2.Add(diff32_2.Mul(diff32_2));
         }
 
         // reduce
-        return acc1.Add(acc2).ReduceLanes(VectorOperators.ADD);
+        return acc1.Add(acc2).ReduceLanes(ADD);
     }
 
     public int Int4SquareDistance(byte[] a, byte[] b)

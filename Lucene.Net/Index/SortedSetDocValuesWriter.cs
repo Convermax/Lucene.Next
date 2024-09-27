@@ -236,7 +236,7 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
             if (!(finalOrdCounts == null && finalSortedValues == null && finalOrdMap == null))
                 Debug.Fail("finalOrdCounts==null&&finalSortedValues==null&&finalOrdMap==null");
             FinishCurrentDoc();
-            int valueCount = hash.Count();
+            int valueCount = hash.Size();
             finalOrds = pending.Build();
             finalOrdCounts = pendingCounts == null ? null : pendingCounts.Build();
             finalSortedValues = hash.Sort();
@@ -276,7 +276,7 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
         if (ordCounts == null)
         {
             DocValuesProducer singleValueProducer = SortedDocValuesWriter.GetDocValuesProducer(fieldInfo, hash, ords, sortedValues, ordMap, docsWithField, sortMap);
-            dvConsumer.AddSortedSetField(fieldInfo, new AnonymousEmptyDocValuesProducer());
+            dvConsumer.AddSortedSetField(fieldInfo, new AnonymousEmptyDocValuesProducer(singleValueProducer));
             return;
         }
 
@@ -290,11 +290,18 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
             docOrds = null;
         }
 
-        dvConsumer.AddSortedSetField(fieldInfo, new AnonymousEmptyDocValuesProducer1());
+        dvConsumer.AddSortedSetField(fieldInfo, new AnonymousEmptyDocValuesProducer1(this, ords, ordCounts, ordMap, sortedValues, docOrds));
     }
 
     private sealed class AnonymousEmptyDocValuesProducer : EmptyDocValuesProducer
     {
+        private DocValuesProducer singleValueProducer;
+
+        public AnonymousEmptyDocValuesProducer(DocValuesProducer singleValueProducer)
+        {
+            this.singleValueProducer = singleValueProducer;
+        }
+
         public override SortedSetDocValues GetSortedSet(FieldInfo fieldInfo)
         {
             return DocValues.Singleton(singleValueProducer.GetSorted(fieldInfo));
@@ -303,6 +310,23 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
 
     private sealed class AnonymousEmptyDocValuesProducer1 : EmptyDocValuesProducer
     {
+        private SortedSetDocValuesWriter pclass;
+        private PackedLongValues ords;
+        private PackedLongValues ordCounts;
+        private int[] ordMap;
+        private int[] sortedValues;
+        private DocOrds? docOrds;
+
+        public AnonymousEmptyDocValuesProducer1(SortedSetDocValuesWriter pclass, PackedLongValues ords, PackedLongValues ordCounts, int[] ordMap, int[] sortedValues, DocOrds? docOrds)
+        {
+            this.pclass = pclass;
+            this.ords = ords;
+            this.ordCounts = ordCounts;
+            this.ordMap = ordMap;
+            this.sortedValues = sortedValues;
+            this.docOrds = docOrds;
+        }
+
         public override SortedSetDocValues GetSortedSet(FieldInfo fieldInfoIn)
         {
             if (fieldInfoIn != this.pclass.fieldInfo)
@@ -310,7 +334,7 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
                 throw new ArgumentException("wrong fieldInfo");
             }
 
-            SortedSetDocValues buf = GetValues(sortedValues, ordMap, this.pclass.hash, ords, ordCounts, this.pclass.maxCount, this.pclass.docsWithField);
+            SortedSetDocValues buf = this.pclass.GetValues(sortedValues, ordMap, this.pclass.hash, ords, ordCounts, this.pclass.maxCount, this.pclass.docsWithField);
             if (docOrds == null)
             {
                 return buf;
@@ -360,7 +384,7 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
                     Debug.Fail("ordCount>0");
                 for (int i = 0; i < ordCount; i++)
                 {
-                    currentDoc[i] = ordMap[Math.ToIntExact(ordsIter.Next())];
+                    currentDoc[i] = ordMap[checked((int)ordsIter.Next())];
                 }
 
                 DummyArrays.Sort(currentDoc, 0, ordCount);
@@ -414,7 +438,7 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
         {
             if (!(ord >= 0 && ord < ordMap.Length))
                 Debug.Fail("ord=" + ord + " is out of bounds 0 .. " + (ordMap.Length - 1));
-            hash.Get(sortedValues[Math.ToIntExact(ord)], scratch);
+            hash.Get(sortedValues[checked((int)ord)], scratch);
             return scratch;
         }
     }

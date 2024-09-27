@@ -82,7 +82,7 @@ public sealed class SortingCodecReader : FilterCodecReader
 
         public override long Size()
         {
-            return @in.Count();
+            return @in.Size();
         }
 
         public override int GetDocCount()
@@ -135,7 +135,7 @@ public sealed class SortingCodecReader : FilterCodecReader
 
         public virtual long Size()
         {
-            return indexTree.Count();
+            return indexTree.Size();
         }
 
         public virtual void VisitDocIDs(PointValues.IntersectVisitor visitor)
@@ -394,9 +394,9 @@ public sealed class SortingCodecReader : FilterCodecReader
             return new AnonymousFilterCodecReader(reader, newMetaData);
         }
 
-        if (reader.MaxDoc() != docMap.Count())
+        if (reader.MaxDoc() != docMap.Size())
         {
-            throw new ArgumentException("reader.maxDoc() should be equal to docMap.size(), got " + reader.MaxDoc() + " != " + docMap.Count());
+            throw new ArgumentException("reader.maxDoc() should be equal to docMap.size(), got " + reader.MaxDoc() + " != " + docMap.Size());
         }
 
         if (!(Sorter.IsConsistent(docMap)))
@@ -522,7 +522,7 @@ public sealed class SortingCodecReader : FilterCodecReader
 
         public override StoredFieldsReader Clone()
         {
-            return NewStoredFieldsReader(@delegate.Clone());
+            return this.pclass.NewStoredFieldsReader(@delegate.Clone());
         }
 
         public override void CheckIntegrity()
@@ -817,7 +817,7 @@ public sealed class SortingCodecReader : FilterCodecReader
 
         public override TermVectorsReader Clone()
         {
-            return NewTermVectorsReader(@delegate.Clone());
+            return this.pclass.NewTermVectorsReader(@delegate.Clone());
         }
 
         public override void Dispose()
@@ -886,7 +886,7 @@ public sealed class SortingCodecReader : FilterCodecReader
     }
 
     // only with assertions enabled
-    private readonly Dictionary<string, int> cacheStats = new Dictionary();
+    private readonly Dictionary<string, int> cacheStats = new Dictionary<string, int>();
     private bool AssertCreatedOnlyOnce(string field, bool norms)
     {
         if (!(Thread.HoldsLock(this)))

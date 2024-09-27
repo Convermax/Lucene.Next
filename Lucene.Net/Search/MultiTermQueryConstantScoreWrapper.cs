@@ -23,6 +23,7 @@ using Xunit.Abstractions;
 
 namespace Lucene.Search;
 internal sealed class MultiTermQueryConstantScoreWrapper<Q> : AbstractMultiTermQueryConstantScoreWrapper<Q>
+    where Q : MultiTermQuery
 {
     internal MultiTermQueryConstantScoreWrapper(Q query) : base(query)
     {

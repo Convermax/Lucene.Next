@@ -108,8 +108,8 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
             }
         }
 
-        IList<BitSetIterator> bitSetIterators = new List();
-        IList<DocIdSetIterator> iterators = new List();
+        IList<BitSetIterator> bitSetIterators = new List<BitSetIterator>();
+        IList<DocIdSetIterator> iterators = new List<DocIdSetIterator>();
         foreach (DocIdSetIterator iterator in allIterators)
         {
             if (iterator is BitSetIterator bitSetIterator && bitSetIterator.Cost() > minCost)
@@ -251,14 +251,14 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
                 Debug.Fail("bitSetIterators.Count>0");
             this.bitSetIterators = bitSetIterators.ToArray<BitSetIterator[]>();
             // Put the least costly iterators first so that we exit as soon as possible
-            ArrayUtil.TimSort(this.bitSetIterators, ((a, b) => Long.Compare(a.Cost(), b.Cost())));
+            ArrayUtil.TimSort(this.bitSetIterators,WrapperUtils.Create<BitSetIterator>((a, b) => a.Cost().CompareTo(b.Cost())));
             this.bitSets = new Lucene.Util.BitSet[this.bitSetIterators.Length];
             int minLen = int.MaxValue;
             for (int i = 0; i < this.bitSetIterators.Length; ++i)
             {
                 Lucene.Util.BitSet bitSet = this.bitSetIterators[i].GetBitSet();
                 this.bitSets[i] = bitSet;
-                minLen = Math.Min(minLen, bitSet.length());
+                minLen = Math.Min(minLen, bitSet.Length());
             }
 
             this.minLength = minLen;

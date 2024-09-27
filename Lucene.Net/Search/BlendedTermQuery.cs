@@ -34,7 +34,7 @@ public sealed class BlendedTermQuery : Query
         private Term[] terms = new Term[0];
         private float[] boosts = new float[0];
         private TermStates[] contexts = new TermStates[0];
-        private Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod = DISJUNCTION_MAX_REWRITE;
+        private RewriteMethod rewriteMethod = DISJUNCTION_MAX_REWRITE;
         /// <summary>
         /// Sole constructor.
         /// </summary>
@@ -57,7 +57,7 @@ public sealed class BlendedTermQuery : Query
         /// Add a new {@link Term} to this builder, with a default boost of {@code 1}.
         /// </summary>
         /// <remarks>@see#add(Term, float)</remarks>
-        public virtual Lucene.Search.BooleanQuery.Builder Add(Term term)
+        public virtual Builder Add(Term term)
         {
             return Add(term, 1F);
         }
@@ -66,7 +66,7 @@ public sealed class BlendedTermQuery : Query
         /// Add a {@link Term} with the provided boost. The higher the boost, the more this term will
         /// contribute to the overall score of the {@link BlendedTermQuery}.
         /// </summary>
-        public virtual Lucene.Search.BooleanQuery.Builder Add(Term term, float boost)
+        public virtual Builder Add(Term term, float boost)
         {
             return Add(term, boost, null);
         }
@@ -75,7 +75,7 @@ public sealed class BlendedTermQuery : Query
         /// Expert: Add a {@link Term} with the provided boost and context. This method is useful if you
         /// already have a {@link TermStates} object constructed for the given term.
         /// </summary>
-        public virtual Lucene.Search.BooleanQuery.Builder Add(Term term, float boost, TermStates context)
+        public virtual Builder Add(Term term, float boost, TermStates context)
         {
             if (numTerms >= IndexSearcher.GetMaxClauseCount())
             {
@@ -129,10 +129,10 @@ public sealed class BlendedTermQuery : Query
     /// RewriteMethod} is useful when matching on several fields is considered better than having a
     /// good match on a single field.
     /// </summary>
-    public static readonly Lucene.Search.MultiTermQuery.RewriteMethod BOOLEAN_REWRITE = new AnonymousLuceneSearchMultiTermQueryRewriteMethod();
-    private sealed class AnonymousLuceneSearchMultiTermQueryRewriteMethod : Lucene.Search.MultiTermQuery.RewriteMethod
+    public static readonly RewriteMethod BOOLEAN_REWRITE = new AnonymousLuceneSearchMultiTermQueryRewriteMethod();
+    private sealed class AnonymousLuceneSearchMultiTermQueryRewriteMethod : RewriteMethod
     {
-        public Query Rewrite(Query[] subQueries)
+        public override Query Rewrite(Query[] subQueries)
         {
             BooleanQuery.Builder merged = new BooleanQuery.Builder();
             foreach (Query query in subQueries)
@@ -142,11 +142,6 @@ public sealed class BlendedTermQuery : Query
 
             return merged.Build();
         }
-
-        public override Lucene.Search.Query Rewrite(Lucene.Search.IndexSearcher indexSearcher, Lucene.Search.MultiTermQuery query)
-        {
-            throw new NotImplementedException();
-        }
     }
 
     /// <summary>
@@ -154,7 +149,7 @@ public sealed class BlendedTermQuery : Query
     /// {@link RewriteMethod} is useful when having a good match on a single field is considered better
     /// than having average matches on several fields.
     /// </summary>
-    public class DisjunctionMaxRewrite : Lucene.Search.MultiTermQuery.RewriteMethod
+    public class DisjunctionMaxRewrite : RewriteMethod
     {
         private readonly float tieBreakerMultiplier;
         /// <summary>
@@ -167,7 +162,7 @@ public sealed class BlendedTermQuery : Query
             this.tieBreakerMultiplier = tieBreakerMultiplier;
         }
 
-        public virtual Query Rewrite(Query[] subQueries)
+        public override Query Rewrite(Query[] subQueries)
         {
             return new DisjunctionMaxQuery(DummyArrays.AsList(subQueries), tieBreakerMultiplier);
         }
@@ -185,24 +180,19 @@ public sealed class BlendedTermQuery : Query
 
         public override int GetHashCode()
         {
-            return 31 * GetType().GetHashCode() + Float.FloatToIntBits(tieBreakerMultiplier);
-        }
-
-        public override Lucene.Search.Query Rewrite(Lucene.Search.IndexSearcher indexSearcher, Lucene.Search.MultiTermQuery query)
-        {
-            throw new NotImplementedException();
+            return 31 * GetType().GetHashCode() + FloatUtils.FloatToIntBits(tieBreakerMultiplier);
         }
     }
 
     /// <summary>
     /// {@link DisjunctionMaxRewrite} instance with a tie-breaker of {@code 0.01}.
     /// </summary>
-    public static readonly Lucene.Search.MultiTermQuery.RewriteMethod DISJUNCTION_MAX_REWRITE = new DisjunctionMaxRewrite(0.01F);
+    public static readonly RewriteMethod DISJUNCTION_MAX_REWRITE = new DisjunctionMaxRewrite(0.01F);
     private readonly Term[] terms;
     private readonly float[] boosts;
     private readonly TermStates[] contexts;
-    private readonly Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod;
-    private BlendedTermQuery(Term[] terms, float[] boosts, TermStates[] contexts, Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod)
+    private readonly RewriteMethod rewriteMethod;
+    private BlendedTermQuery(Term[] terms, float[] boosts, TermStates[] contexts, RewriteMethod rewriteMethod)
     {
         if (!(terms.Length == boosts.Length))
             Debug.Fail("terms.length==boosts.length");
@@ -245,7 +235,7 @@ public sealed class BlendedTermQuery : Query
 
     public override bool Equals(object other)
     {
-        return SameClassAs(other) && EqualsTo(GetType().Cast(other));
+        return SameClassAs(other) && EqualsTo(GetType().Cast<BlendedTermQuery>(other));
     }
 
     private bool EqualsTo(BlendedTermQuery other)
@@ -328,7 +318,7 @@ public sealed class BlendedTermQuery : Query
 
     public override void Visit(QueryVisitor visitor)
     {
-        Term[] termsToVisit = DummyArrays.Stream(terms).Filter(((t) => visitor.AcceptField(t.Field()))).ToArray<Term[]>();
+        Term[] termsToVisit = DummyArrays.Stream(terms).Filter(((t) => visitor.AcceptField(t.Field()))).ToArray();
         if (termsToVisit.Length > 0)
         {
             QueryVisitor v = visitor.GetSubVisitor(Occur.SHOULD, this);

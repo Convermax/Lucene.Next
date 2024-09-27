@@ -237,6 +237,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
             this.pclass = pclass;
             this.searcher = searcher;
             this.boost = boost;
+            filterWeight = this.pclass.filter == null ? null : searcher.CreateWeight(searcher.Rewrite(this.pclass.filter), ScoreMode.COMPLETE_NO_SCORES, 1);
         }
     }
 
@@ -276,7 +277,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
             }
 
             // Sort in ascending order of docid
-            DummyArrays.Sort(scoreDocs, Comparator.ComparingInt(((scoreDoc) => scoreDoc.doc)));
+            DummyArrays.Sort(scoreDocs, Comparator.ComparingInt<ScoreDoc, int>(((scoreDoc) => scoreDoc.doc)));
             float[] cachedScore = new float[1];
             DocIdSetIterator iterator = new AnonymousDocIdSetIterator(this, scoreDocs, boost);
             return new VectorSimilarityScorerSupplier(iterator, cachedScore);
@@ -291,13 +292,13 @@ public abstract class AbstractVectorSimilarityQuery : Query
                 {
                     return -1;
                 }
-                else if (index >= scoreDocs.length)
+                else if (index >= scoreDocs.Length)
                 {
                     return NO_MORE_DOCS;
                 }
                 else
                 {
-                    this.pclass.cachedScore[0] = boost * scoreDocs[index].score;
+                    cachedScore[0] = boost * scoreDocs[index].score;
                     return scoreDocs[index].doc;
                 }
             }
@@ -310,7 +311,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
 
             public override int Advance(int target)
             {
-                index = DummyArrays.BinarySearch(scoreDocs, new ScoreDoc(target, 0), Comparator.ComparingInt(((scoreDoc) => scoreDoc.doc)));
+                index = DummyArrays.BinarySearch(scoreDocs, new ScoreDoc(target, 0), Comparator.ComparingInt<ScoreDoc, int>(((scoreDoc) => scoreDoc.doc)));
                 if (index < 0)
                 {
                     index = -1 - index;
@@ -321,7 +322,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
 
             public override long Cost()
             {
-                return scoreDocs.length;
+                return scoreDocs.Length;
             }
 
             private readonly VectorSimilarityScorerSupplier pclass;
@@ -329,7 +330,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
             private readonly float boost;
             public AnonymousDocIdSetIterator(VectorSimilarityScorerSupplier pclass, ScoreDoc[] scoreDocs, float boost)
             {
-                this.pclass = pclass;
+                this.cachedScore = cachedScore;
                 this.scoreDocs = scoreDocs;
                 this.boost = boost;
             }
@@ -358,7 +359,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
                     Debug.Fail("doc==vectorIterator.DocID()");
                 // Compute the dot product
                 float score = scorer.Score();
-                this.pclass.cachedScore[0] = score * boost;
+                cachedScore[0] = score * boost;
                 return score >= threshold;
             }
 
@@ -371,6 +372,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
             public AnonymousFilteredDocIdSetIterator(Lucene.Search.DocIdSetIterator conjunction, VectorSimilarityScorerSupplier pclass, DocIdSetIterator vectorIterator, VectorScorer scorer, float boost, float threshold) : base(conjunction)
             {
                 this.conjunction = conjunction;
+                this.cachedScore = cachedScore;
                 this.pclass = pclass;
                 this.vectorIterator = vectorIterator;
                 this.scorer = scorer;

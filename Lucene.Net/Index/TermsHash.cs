@@ -70,7 +70,7 @@ internal abstract class TermsHash
     {
         if (nextTermsHash != null)
         {
-            Dictionary<string, TermsHashPerField> nextChildFields = new Dictionary();
+            Dictionary<string, TermsHashPerField> nextChildFields = new Dictionary<string, TermsHashPerField>();
             foreach (KeyValuePair<string, TermsHashPerField> entry in fieldsToFlush.EntrySet())
             {
                 nextChildFields.Put(entry.GetKey(), entry.GetValue().GetNextPerField());

@@ -37,6 +37,7 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
         this.segmentInfos = sis;
         this.applyAllDeletes = applyAllDeletes;
         this.writeAllDeletes = writeAllDeletes;
+        cacheHelper = new AnonymousCacheHelper(this);
     }
 
     internal static Lucene.Index.DirectoryReader Open(Lucene.Store.Directory directory, IndexCommit commit, IComparer<LeafReader> leafSorter, ExecutorService executor)
@@ -56,9 +57,9 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
     {
         protected override Lucene.Index.DirectoryReader DoBody(string segmentFileName)
         {
-            if (minSupportedMajorVersion > Version.LATEST.major || minSupportedMajorVersion < 0)
+            if (minSupportedMajorVersion > Util.Version.LATEST.major || minSupportedMajorVersion < 0)
             {
-                throw new ArgumentException("minSupportedMajorVersion must be positive and <= " + Version.LATEST.major + " but was: " + minSupportedMajorVersion);
+                throw new ArgumentException("minSupportedMajorVersion must be positive and <= " + Util.Version.LATEST.major + " but was: " + minSupportedMajorVersion);
             }
 
             SegmentInfos sis = SegmentInfos.ReadCommit(directory, segmentFileName, minSupportedMajorVersion);
@@ -98,7 +99,7 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
         // us, which ensures infos will not change; so there's
         // no need to process segments in reverse order
         int numSegments = infos.Count();
-        IList<SegmentReader> readers = new List(numSegments);
+        IList<SegmentReader> readers = new List<SegmentReader>(numSegments);
         Lucene.Store.Directory dir = writer.GetDirectory();
         SegmentInfos segmentInfos = infos.Clone();
         int infosUpto = 0;
@@ -134,7 +135,7 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
         {
             try
             {
-                IOUtils.ApplyToAll(readers, SegmentReader.DecRef());
+                IOUtils.ApplyToAll(readers, v=>v.DecRef());
             }
             catch (Exception t1)
             {
@@ -549,7 +550,7 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
 
     internal override void DoClose()
     {
-        IDisposable decRefDeleter = (() =>
+        IDisposable decRefDeleter = WrapperUtils.Create(() =>
         {
             if (writer != null)
             {
@@ -566,7 +567,7 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
         {
             // try to close each reader, even if an exception is thrown
             IList<LeafReader> sequentialSubReaders = GetSequentialSubReaders();
-            IOUtils.ApplyToAll(sequentialSubReaders, LeafReader.DecRef());
+            IOUtils.ApplyToAll(sequentialSubReaders, v=>v.DecRef());
         }
     }
 
@@ -648,8 +649,8 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
         }
     }
 
-    private readonly HashSet<Lucene.Index.IndexReader.ClosedListener> readerClosedListeners = new CopyOnWriteArraySet();
-    private readonly CacheHelper cacheHelper = new AnonymousCacheHelper(this);
+    private readonly HashSet<Lucene.Index.IndexReader.ClosedListener> readerClosedListeners = new CopyOnWriteArraySet<Lucene.Index.IndexReader.ClosedListener>();
+    private readonly CacheHelper cacheHelper;
     private sealed class AnonymousCacheHelper : CacheHelper
     {
         private readonly Lucene.Index.IndexReader.CacheKey cacheKey = new Lucene.Index.IndexReader.CacheKey();

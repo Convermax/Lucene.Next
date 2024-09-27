@@ -21,6 +21,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Diagnostics;
 
 namespace Lucene.Internal.Vectorization;
 public abstract class VectorizationProvider
@@ -32,7 +33,7 @@ public abstract class VectorizationProvider
         var vs = OptionalInt.Empty();
         try
         {
-            vs = Stream.OfNullable(System.GetProperty("tests.vectorsize")).Filter(Predicate.Not(Set.Of("", "default").Contains())).MapToInt(@int.ParseInt()).FindAny();
+            vs = Stream.OfNullable(DummySystem.GetProperty("tests.vectorsize")).Filter(Predicate.Not(Set.Of("", "default").Contains)).MapToInt(int.Parse).FindAny();
         }
         catch (SecurityException _)
         {
@@ -225,7 +226,7 @@ public abstract class VectorizationProvider
     /// </summary>
     private static Optional<Module> LookupVectorModule()
     {
-        return Optional.OfNullable(typeof(VectorizationProvider).GetModule().GetLayer()).OrElse(ModuleLayer.Boot()).FindModule("jdk.incubator.vector");
+        return Optional<Module>.OfNullable(typeof(VectorizationProvider).GetModule().GetLayer()).OrElse(ModuleLayer.Boot()).FindModule("jdk.incubator.vector");
     }
 
     // add all possible callers here as FQCN:
