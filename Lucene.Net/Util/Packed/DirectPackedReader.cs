@@ -96,7 +96,7 @@ internal class DirectPackedReader : PackedInts.ReaderImpl
         }
         catch (System.IO.IOException ioe)
         {
-            throw new Exception(ioe);
+            throw new Exception(nameof(IOException), ioe);
         }
     }
 

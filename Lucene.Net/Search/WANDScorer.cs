@@ -46,7 +46,7 @@ internal sealed class WANDScorer : Scorer
         {
             return ScalingFactor(float.MinValue) + 1;
         }
-        else if (Float.IsInfinite(f))
+        else if (float.IsInfinity(f))
         {
             return ScalingFactor(float.MaxValue) - 1;
         }
@@ -56,9 +56,10 @@ internal sealed class WANDScorer : Scorer
             // Since doubles have more amplitude than floats for the
             // exponent, the cast produces a normal value.
             // normal double
-            if (!(d == 0 || Math.GetExponent(d) >= Double.MIN_EXPONENT))
+            if (!(d == 0 || Math.Floor(Math.Log2(d)) >= Double.MIN_EXPONENT))
                 Debug.Fail("d==0||Math.GetExponent(d)>=Double.MIN_EXPONENT");
             return FLOAT_MANTISSA_BITS - 1 - Math.GetExponent(d);
+            return FLOAT_MANTISSA_BITS - 1 - (int)Math.Floor(Math.Log2(d));//Math.GetExponent(d);
         }
     }
 
@@ -75,7 +76,7 @@ internal sealed class WANDScorer : Scorer
             Debug.Fail("maxScore>=0");
         // NOTE: because doubles have more amplitude than floats for the
         // exponent, the scalb call produces an accurate value.
-        double scaled = Math.Scalb((double)(maxScore), scalingFactor);
+        double scaled = Math.ScaleB((double)(maxScore), scalingFactor);
         if (scaled > MAX_SCALED_SCORE)
         {
             // This happens if one scorer returns +Infty as a max score, or if the scorer returns greater
@@ -84,7 +85,7 @@ internal sealed class WANDScorer : Scorer
         }
 
         // round up, cast is accurate since value is < 2^24
-        return (long)(Math.Ceil(scaled));
+        return (long)(Math.Ceiling(scaled));
     }
 
     /// <summary>
@@ -98,8 +99,8 @@ internal sealed class WANDScorer : Scorer
         if (!(minScore >= 0))
             Debug.Fail("minScore>=0");
         // like for scaleMaxScore, this scalb call is accurate
-        double scaled = Math.Scalb((double)(minScore), scalingFactor);
-        // round down, cast might lower the value again if scaled > long.MaxValue,
+        double scaled = Math.ScaleB((double)(minScore), scalingFactor);
+        // round down, cast might lower the value again if scaled > long.MaxValue
         // which is fine
         return (long)(Math.Floor(scaled));
     }
@@ -139,7 +140,7 @@ internal sealed class WANDScorer : Scorer
             throw new ArgumentException("minShouldMatch should be < the number of scorers");
         }
 
-        allScorers = scorers.ToArray<Scorer[]>();
+        allScorers = scorers.ToArray();
         this.minCompetitiveScore = 0;
         if (!(minShouldMatch >= 0))
             Debug.Fail("minShouldMatch should not be negative, but got " + minShouldMatch);
@@ -202,7 +203,7 @@ internal sealed class WANDScorer : Scorer
             {
                 if (!(tail[i].doc < doc))
                     Debug.Fail("tail[i].doc<doc");
-                maxScoreSum = Math.AddExact(maxScoreSum, tail[i].scaledMaxScore);
+                maxScoreSum = checked(maxScoreSum + tail[i].scaledMaxScore);
             }
 
             if (!(maxScoreSum == tailMaxScore))
@@ -266,7 +267,7 @@ internal sealed class WANDScorer : Scorer
 
     public override Collection<ChildScorable> GetChildren()
     {
-        IList<ChildScorable> matchingChildren = new List();
+        IList<ChildScorable> matchingChildren = new List<ChildScorable>();
         AdvanceAllTail();
         for (DisiWrapper s = lead; s != null; s = s.next)
         {
@@ -278,7 +279,7 @@ internal sealed class WANDScorer : Scorer
 
     public override DocIdSetIterator GetEnumerator()
     {
-        return TwoPhaseIterator.AsDocIdSetIterator(TwoPhaseIterator());
+        return Search.TwoPhaseIterator.AsDocIdSetIterator(TwoPhaseIterator());
     }
 
     public override TwoPhaseIterator TwoPhaseIterator()
@@ -380,7 +381,7 @@ internal sealed class WANDScorer : Scorer
         public override float MatchCost()
         {
             // maximum number of scorer that matches() might advance
-            return this.pclass.tail.length;
+            return this.pclass.tail.Length;
         }
 
         private readonly Lucene.Search.DocIdSetIterator approximation;

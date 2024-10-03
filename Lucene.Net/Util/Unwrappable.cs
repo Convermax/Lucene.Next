@@ -31,7 +31,7 @@ public interface Unwrappable<T>
     /// </summary>
     static T UnwrapAll<T>(T o)
     {
-        while (o is Unwrappable)
+        while (o is Unwrappable<T>)
         {
             o = ((Unwrappable<T>)(o)).Unwrap();
         }

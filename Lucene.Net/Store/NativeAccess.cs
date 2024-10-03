@@ -43,9 +43,10 @@ internal abstract class NativeAccess
     {
         if (Constants.LINUX || Constants.MAC_OS_X)
         {
-            return PosixNativeAccess.GetInstance();
+            throw new NotImplementedException();
+            //return PosixNativeAccess.GetInstance();
         }
 
-        return Optional.Empty();
+        return Optional<NativeAccess>.Empty();
     }
 }

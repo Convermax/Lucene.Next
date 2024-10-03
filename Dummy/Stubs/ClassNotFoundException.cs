@@ -1,4 +1,4 @@
 namespace System;
-public class ClassNotFoundException
+public class ClassNotFoundException:Exception
 {
 }

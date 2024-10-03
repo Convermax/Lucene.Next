@@ -38,7 +38,7 @@ internal abstract class IntSet
     internal abstract long LongHashCode();
     public override int GetHashCode()
     {
-        return Long.GetHashCode(LongHashCode());
+        return LongHashCode().GetHashCode();
     }
 
     public override bool Equals(object o)

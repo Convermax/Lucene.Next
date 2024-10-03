@@ -106,7 +106,7 @@ public sealed class ConstantScoreScorer : Scorer
             this.twoPhaseIterator = twoPhaseIterator;
         }
 
-        this.disi = TwoPhaseIterator.AsDocIdSetIterator(this.twoPhaseIterator);
+        this.disi = Search.TwoPhaseIterator.AsDocIdSetIterator(this.twoPhaseIterator);
     }
 
     private sealed class AnonymousTwoPhaseIterator : TwoPhaseIterator

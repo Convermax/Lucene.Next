@@ -44,7 +44,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
     /// </summary>
     /// <param name = "automaton">incoming automaton, should be NFA, for DFA please use {@link RunAutomaton} for
     ///     better efficiency</param>
-    public NFARunAutomaton(Lucene.Util.Automaton.Automaton automaton) : this(automaton, Character.MAX_CODE_POINT + 1)
+    public NFARunAutomaton(Lucene.Util.Automaton.Automaton automaton) : this(automaton, Character.MaxCodePoint + 1)
     {
     }
 
@@ -541,7 +541,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
         {
             if (transitions == null)
             {
-                transitions = new int[this.pclass.points.length];
+                transitions = new int[this.pclass.points.Length];
                 DummyArrays.Fill(transitions, NOT_COMPUTED);
             }
         }

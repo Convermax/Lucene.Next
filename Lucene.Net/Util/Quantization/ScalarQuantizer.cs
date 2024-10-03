@@ -41,7 +41,7 @@ public class ScalarQuantizer
     /// <param name = "bits">the number of bits to use for quantization</param>
     public ScalarQuantizer(float minQuantile, float maxQuantile, byte bits)
     {
-        if (Float.IsNaN(minQuantile) || Float.IsInfinite(minQuantile) || Float.IsNaN(maxQuantile) || Float.IsInfinite(maxQuantile))
+        if (float.IsNaN(minQuantile) || float.IsInfinity(minQuantile) || float.IsNaN(maxQuantile) || float.IsInfinity(maxQuantile))
         {
             throw new InvalidOperationException("Scalar quantizer does not support infinite or NaN values");
         }
@@ -341,7 +341,7 @@ public class ScalarQuantizer
         float bu = (float)(upperSum[1]) / count;
         float au = (float)(lowerSum[0]) / count;
         float bl = (float)(upperSum[0]) / count;
-        if (Float.IsNaN(al) || Float.IsInfinite(al) || Float.IsNaN(au) || Float.IsInfinite(au) || Float.IsNaN(bl) || Float.IsInfinite(bl) || Float.IsNaN(bu) || Float.IsInfinite(bu))
+        if (float.IsNaN(al) || float.IsInfinity(al) || float.IsNaN(au) || float.IsInfinity(au) || float.IsNaN(bl) || float.IsInfinity(bl) || float.IsNaN(bu) || float.IsInfinity(bu))
         {
             throw new InvalidOperationException("Quantile calculation resulted in NaN or infinite values");
         }
@@ -396,7 +396,7 @@ public class ScalarQuantizer
         for (int i = 0; i < lowerCandidates.Length; i += 4)
         {
             float lower = lowerCandidates[i];
-            if (Float.IsNaN(lower) || Float.IsInfinite(lower))
+            if (float.IsNaN(lower) || float.IsInfinity(lower))
             {
                 if (!(false))
                     Debug.Fail("Lower candidate is NaN or infinite");
@@ -406,7 +406,7 @@ public class ScalarQuantizer
             for (int j = 0; j < upperCandidates.Length; j += 4)
             {
                 float upper = upperCandidates[j];
-                if (Float.IsNaN(upper) || Float.IsInfinite(upper))
+                if (float.IsNaN(upper) || float.IsInfinity(upper))
                 {
                     if (!(false))
                         Debug.Fail("Upper candidate is NaN or infinite");
@@ -437,7 +437,7 @@ public class ScalarQuantizer
             {
                 float lower = lowerCandidates[i];
                 float upper = upperCandidates[j];
-                if (Float.IsNaN(lower) || Float.IsInfinite(lower) || Float.IsNaN(upper) || Float.IsInfinite(upper))
+                if (float.IsNaN(lower) || float.IsInfinity(lower) || float.IsNaN(upper) || float.IsInfinity(upper))
                 {
                     if (!(false))
                         Debug.Fail("Lower or upper candidate is NaN or infinite");
@@ -547,8 +547,8 @@ public class ScalarQuantizer
             selector.Select(0, arr.Length - selectorIndex, selectorIndex);
         }
 
-        float min = Float.POSITIVE_INFINITY;
-        float max = Float.NEGATIVE_INFINITY;
+        float min = float.PositiveInfinity;
+        float max = float.NegativeInfinity;
         for (int i = selectorIndex; i < arr.Length - selectorIndex; i++)
         {
             min = Math.Min(arr[i], min);
@@ -564,7 +564,7 @@ public class ScalarQuantizer
 
     private class FloatSelector : IntroSelector
     {
-        internal float pivot = Float.NaN;
+        internal float pivot = float.NaN;
         private readonly float[] arr;
         private FloatSelector(float[] arr)
         {
@@ -578,7 +578,7 @@ public class ScalarQuantizer
 
         protected override int ComparePivot(int j)
         {
-            return Float.Compare(pivot, arr[j]);
+            return pivot.CompareTo(arr[j]);
         }
 
         protected override void Swap(int i, int j)

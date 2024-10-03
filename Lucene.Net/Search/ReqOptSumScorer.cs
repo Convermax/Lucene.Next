@@ -70,7 +70,7 @@ internal class ReqOptSumScorer : Scorer
         if (scoreMode != ScoreMode.TOP_SCORES)
         {
             approximation = reqApproximation;
-            this.reqMaxScore = Float.POSITIVE_INFINITY;
+            this.reqMaxScore = float.PositiveInfinity;
         }
         else
         {
@@ -298,7 +298,7 @@ internal class ReqOptSumScorer : Scorer
         }
         else
         {
-            return TwoPhaseIterator.AsDocIdSetIterator(twoPhase);
+            return Search.TwoPhaseIterator.AsDocIdSetIterator(twoPhase);
         }
     }
 
@@ -378,7 +378,7 @@ internal class ReqOptSumScorer : Scorer
 
     public override Collection<ChildScorable> GetChildren()
     {
-        List<ChildScorable> children = new List(2);
+        List<ChildScorable> children = new List<ChildScorable>(2);
         children.Add(new ChildScorable(reqScorer, "MUST"));
         children.Add(new ChildScorable(optScorer, "SHOULD"));
         return children;

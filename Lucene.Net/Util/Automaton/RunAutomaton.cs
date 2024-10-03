@@ -154,7 +154,7 @@ public abstract class RunAutomaton : Accountable
     /// </summary>
     public int[] GetCharIntervals()
     {
-        return points.Clone();
+        return (int[])points.Clone();
     }
 
     /// <summary>

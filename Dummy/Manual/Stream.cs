@@ -18,27 +18,81 @@ public class Stream<T>
         throw new NotImplementedException();
     }
 
+    public Optional<T> FindAny()
+    {
+        throw new NotImplementedException();
+    }
+    public Stream<T> Distinct()
+    {
+        throw new NotImplementedException();
+    }
+
+    public Stream<TOut> FlatMap<TOut>(Func<T, Stream<TOut>> value)
+    {
+        throw new NotImplementedException();
+    }
+
     public void ForEachOrdered(Action<T> value)
     {
         throw new NotImplementedException();
     }
 
-    public Stream<TOut> Map<TIn, TOut>(Func<TIn,TOut> value)
+    public Stream<TOut> Map<TOut>(Func<T,TOut> value)
     {
         throw new NotImplementedException();
     }
 
-    public DoubleStream MapToDouble(Func<double, double> value)
+    public List<T> ToList()
+    {
+        throw new NotImplementedException();
+    }
+    public bool AnyMatch(Func<T, bool> value)
+    {
+        throw new NotImplementedException();
+    }
+    public bool AllMatch(Func<T, bool> value)
     {
         throw new NotImplementedException();
     }
 
-    public Stream<long> MapToLong(Func<T, long> value)
+
+
+
+    public DoubleStream MapToDouble(Func<T, double> value)
+    {
+        throw new NotImplementedException();
+    }
+
+    public LongStream MapToLong(Func<T, long> value)
     {
         throw new NotImplementedException();
     }
 
     public Optional<T> Max()
+    {
+        throw new NotImplementedException();
+    }
+    public IntStream MapToInt(Func<T, int> value)
+    {
+        throw new NotImplementedException();
+    }
+
+    public T[] ToArray()
+    {
+        throw new NotImplementedException();
+    }
+
+    public static Stream<TArg> Concat<TArg>(params Stream<TArg>[] streams)
+    {
+        throw new NotImplementedException();
+    }
+
+    public IEnumerator<T> GetEnumerator()
+    {
+        throw new NotImplementedException();
+    }
+
+    public Stream<T> Sorted()
     {
         throw new NotImplementedException();
     }

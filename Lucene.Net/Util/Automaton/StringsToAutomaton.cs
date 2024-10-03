@@ -19,6 +19,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Runtime.CompilerServices;
 
 namespace Lucene.Util.Automaton;
 internal sealed class StringsToAutomaton
@@ -98,7 +99,7 @@ internal sealed class StringsToAutomaton
              */
             foreach (State s in this.states)
             {
-                hash ^= System.IdentityHashCode(s);
+                hash ^= RuntimeHelpers.GetHashCode(s);
             }
 
             return hash;
@@ -188,7 +189,7 @@ internal sealed class StringsToAutomaton
     /// <summary>
     /// A "registry" for state interning.
     /// </summary>
-    private Dictionary<State, State> stateRegistry = new Dictionary();
+    private Dictionary<State, State> stateRegistry = new Dictionary<State, State>();
     /// <summary>
     /// Root automaton state.
     /// </summary>
@@ -249,7 +250,7 @@ internal sealed class StringsToAutomaton
         stateRegistry = null;
         // Convert:
         Automaton.Builder a = new Automaton.Builder();
-        Convert(a, root, new IdentityHashMap());
+        Convert(a, root, new IdentityHashMap<State, int>());
         return a.Finish();
     }
 

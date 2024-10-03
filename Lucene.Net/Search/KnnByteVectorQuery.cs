@@ -83,7 +83,7 @@ public class KnnByteVectorQuery : AbstractKnnVectorQuery
             return NO_RESULTS;
         }
 
-        if (Math.Min(knnCollector.K(), byteVectorValues.Count) == 0)
+        if (Math.Min(knnCollector.K(), byteVectorValues.Size()) == 0)
         {
             return NO_RESULTS;
         }

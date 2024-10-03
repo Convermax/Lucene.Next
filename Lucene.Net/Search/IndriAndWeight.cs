@@ -32,7 +32,7 @@ public class IndriAndWeight : Weight
         this.query = query;
         this.boost = boost;
         this.scoreMode = scoreMode;
-        weights = new List();
+        weights = new List<Weight>();
         foreach (BooleanClause c in query)
         {
             Weight w = searcher.CreateWeight(c.query, scoreMode, 1.0F);
@@ -42,13 +42,13 @@ public class IndriAndWeight : Weight
 
     private Scorer GetScorer(LeafReaderContext context)
     {
-        IList<Scorer> subScorers = new List();
+        IList<Scorer> subScorers = new List<Scorer>();
         foreach (Weight w in weights)
         {
-            Scorer scorer = w.Scorer(context);
-            if (scorer != null)
+            Scorer weightscorer = w.Scorer(context);
+            if (weightscorer != null)
             {
-                subScorers.Add(scorer);
+                subScorers.Add(weightscorer);
             }
         }
 
@@ -79,7 +79,7 @@ public class IndriAndWeight : Weight
 
     public override Explanation Explain(LeafReaderContext context, int doc)
     {
-        IList<Explanation> subs = new List();
+        IList<Explanation> subs = new List<Explanation>();
         bool fail = false;
         IEnumerator<BooleanClause> cIter = query.GetEnumerator();
         for (IEnumerator<Weight> wIter = weights.GetEnumerator(); wIter.HasNext();)

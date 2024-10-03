@@ -52,7 +52,7 @@ public class PhraseQuery : Query
         /// Set the slop.
         /// </summary>
         /// <remarks>@seePhraseQuery#getSlop()</remarks>
-        public virtual Lucene.Search.BooleanQuery.Builder SetSlop(int slop)
+        public virtual Builder SetSlop(int slop)
         {
             this.slop = slop;
             return this;
@@ -75,7 +75,7 @@ public class PhraseQuery : Query
         /// Adds a term to the end of the query phrase. The relative position of the term is the one
         /// immediately after the last term added.
         /// </summary>
-        public virtual Lucene.Search.BooleanQuery.Builder Add(Term term)
+        public virtual Builder Add(Term term)
         {
             return Add(term, positions.IsEmpty() ? 0 : 1 + positions[positions.Count() - 1]);
         }
@@ -87,7 +87,7 @@ public class PhraseQuery : Query
         /// If the position is equal, you most likely should be using {@link MultiPhraseQuery} instead
         /// which only requires one term at each position to match; this class requires all of them.
         /// </summary>
-        public virtual Lucene.Search.BooleanQuery.Builder Add(Term term, int position)
+        public virtual Builder Add(Term term, int position)
         {
             Objects.RequireNonNull(term, "Cannot add a null term to PhraseQuery");
             if (position < 0)
@@ -496,7 +496,7 @@ public class PhraseQuery : Query
         private TermStates[] states;
         protected override Similarity.SimScorer GetStats(IndexSearcher searcher)
         {
-            int[] positions = this.GetPositions();
+            int[] positions = this.pclass.GetPositions();
             if (positions.Length < 2)
             {
                 throw new InvalidOperationException("PhraseWeight does not support less than 2 terms, call rewrite first");
@@ -509,7 +509,7 @@ public class PhraseQuery : Query
             states = new TermStates[this.pclass.terms.length];
             TermStats[] termStats = new TermStats[this.pclass.terms.length];
             int termUpTo = 0;
-            for (int i = 0; i < this.pclass.terms.length; i++)
+            for (int i = 0; i < this.pclass.terms.Length; i++)
             {
                 Term term = this.pclass.terms[i];
                 states[i] = TermStates.Build(searcher, term, scoreMode.NeedsScores());
@@ -539,7 +539,7 @@ public class PhraseQuery : Query
             if (!(this.pclass.terms.length > 0))
                 Debug.Fail("terms.length>0");
             LeafReader reader = context.Reader();
-            PostingsAndFreq[] postingsFreqs = new PostingsAndFreq[this.pclass.terms.length];
+            PostingsAndFreq[] postingsFreqs = new PostingsAndFreq[this.pclass.terms.Length];
             Terms fieldTerms = reader.Terms(field);
             if (fieldTerms == null)
             {
@@ -554,7 +554,7 @@ public class PhraseQuery : Query
             // Reuse single TermsEnum below:
             Lucene.Index.TermsEnum te = fieldTerms.GetEnumerator();
             float totalMatchCost = 0;
-            for (int i = 0; i < this.pclass.terms.length; i++)
+            for (int i = 0; i < this.pclass.terms.Length; i++)
             {
                 Term t = this.pclass.terms[i];
                 IOSupplier<TermState> supplier = states[i][context];
@@ -691,7 +691,7 @@ public class PhraseQuery : Query
     /// </summary>
     public override bool Equals(object other)
     {
-        return SameClassAs(other) && EqualsTo(GetType().Cast(other));
+        return SameClassAs(other) && EqualsTo(GetType().Cast<PhraseQuery>(other));
     }
 
     private bool EqualsTo(PhraseQuery other)

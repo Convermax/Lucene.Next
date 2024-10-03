@@ -62,7 +62,7 @@ public sealed class Automata
         Lucene.Util.Automaton.Automaton a = new Lucene.Util.Automaton.Automaton();
         int s = a.CreateState();
         a.SetAccept(s, true);
-        a.AddTransition(s, s, Character.MIN_CODE_POINT, Character.MAX_CODE_POINT);
+        a.AddTransition(s, s, Character.MinCodePoint, Character.MaxCodePoint);
         a.FinishState();
         return a;
     }
@@ -100,7 +100,7 @@ public sealed class Automata
     /// </summary>
     public static Lucene.Util.Automaton.Automaton MakeAnyChar()
     {
-        return MakeCharRange(Character.MIN_CODE_POINT, Character.MAX_CODE_POINT);
+        return MakeCharRange(Character.MinCodePoint, Character.MaxCodePoint);
     }
 
     /// <summary>
@@ -109,7 +109,7 @@ public sealed class Automata
     public static int AppendAnyChar(Lucene.Util.Automaton.Automaton a, int state)
     {
         int newState = a.CreateState();
-        a.AddTransition(state, newState, Character.MIN_CODE_POINT, Character.MAX_CODE_POINT);
+        a.AddTransition(state, newState, Character.MinCodePoint, Character.MaxCodePoint);
         return newState;
     }
 
@@ -204,7 +204,7 @@ public sealed class Automata
     private static int AnyOfRightLength(Automaton.Builder builder, string x, int n)
     {
         int s = builder.CreateState();
-        if (x.Length() == n)
+        if (x.Length == n)
         {
             builder.SetAccept(s, true);
         }
@@ -223,7 +223,7 @@ public sealed class Automata
     private static int AtLeast(Automaton.Builder builder, string x, int n, Collection<int> initials, bool zeros)
     {
         int s = builder.CreateState();
-        if (x.Length() == n)
+        if (x.Length == n)
         {
             builder.SetAccept(s, true);
         }
@@ -252,7 +252,7 @@ public sealed class Automata
     private static int AtMost(Automaton.Builder builder, string x, int n)
     {
         int s = builder.CreateState();
-        if (x.Length() == n)
+        if (x.Length == n)
         {
             builder.SetAccept(s, true);
         }
@@ -277,7 +277,7 @@ public sealed class Automata
     private static int Between(Automaton.Builder builder, string x, string y, int n, Collection<int> initials, bool zeros)
     {
         int s = builder.CreateState();
-        if (x.Length() == n)
+        if (x.Length == n)
         {
             builder.SetAccept(s, true);
         }
@@ -409,31 +409,31 @@ public sealed class Automata
                 }
             }
 
-            Lucene.Util.Automaton.Automaton a = new Lucene.Util.Automaton.Automaton();
-            int lastState = a.CreateState();
+            Lucene.Util.Automaton.Automaton au = new Lucene.Util.Automaton.Automaton();
+            int lastCreatedState = au.CreateState();
             for (int i = 0; i < min.length; i++)
             {
-                int state = a.CreateState();
+                int state = au.CreateState();
                 int label = min.bytes[min.offset + i] & 0xff;
-                a.AddTransition(lastState, state, label);
-                lastState = state;
+                au.AddTransition(lastCreatedState, state, label);
+                lastCreatedState = state;
             }
 
             if (minInclusive)
             {
-                a.SetAccept(lastState, true);
+                au.SetAccept(lastCreatedState, true);
             }
 
             for (int i = min.length; i < maxLength; i++)
             {
-                int state = a.CreateState();
-                a.AddTransition(lastState, state, 0);
-                a.SetAccept(state, true);
-                lastState = state;
+                int state = au.CreateState();
+                au.AddTransition(lastCreatedState, state, 0);
+                au.SetAccept(state, true);
+                lastCreatedState = state;
             }
 
-            a.FinishState();
-            return a;
+            au.FinishState();
+            return au;
         }
 
         Lucene.Util.Automaton.Automaton a = new Lucene.Util.Automaton.Automaton();
@@ -598,7 +598,7 @@ public sealed class Automata
         // TODO: can this be improved to always return a DFA?
         string x = Convert.ToString(min);
         string y = Convert.ToString(max);
-        if (min > max || (digits > 0 && y.Length() > digits))
+        if (min > max || (digits > 0 && y.Length > digits))
         {
             throw new ArgumentException();
         }
@@ -607,9 +607,9 @@ public sealed class Automata
         if (digits > 0)
             d = digits;
         else
-            d = y.Length();
+            d = y.Length;
         StringBuilder bx = new StringBuilder();
-        for (int i = x.Length(); i < d; i++)
+        for (int i = x.Length; i < d; i++)
         {
             bx.Append('0');
         }
@@ -617,7 +617,7 @@ public sealed class Automata
         bx.Append(x);
         x = bx.ToString();
         StringBuilder by = new StringBuilder();
-        for (int i = y.Length(); i < d; i++)
+        for (int i = y.Length; i < d; i++)
         {
             by.Append('0');
         }
@@ -631,7 +631,7 @@ public sealed class Automata
             builder.CreateState();
         }
 
-        Collection<int> initials = new List();
+        Collection<int> initials = new List<int>();
         Between(builder, x, y, 0, initials, digits <= 0);
         Lucene.Util.Automaton.Automaton a1 = builder.Finish();
         if (digits <= 0)
@@ -655,7 +655,7 @@ public sealed class Automata
     {
         Lucene.Util.Automaton.Automaton a = new Lucene.Util.Automaton.Automaton();
         int lastState = a.CreateState();
-        for (int i = 0, cp = 0; i < s.Length(); i += Character.CharCount(cp))
+        for (int i = 0, cp = 0; i < s.Length; i += Character.CharCount(cp))
         {
             int state = a.CreateState();
             cp = s.CodePointAt(i);

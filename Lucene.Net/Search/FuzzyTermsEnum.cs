@@ -92,10 +92,10 @@ public sealed class FuzzyTermsEnum : BaseTermsEnum
         this.terms = terms;
         this.atts = atts;
         this.term = term;
-        this.maxBoostAtt = atts.AddAttribute(typeof(MaxNonCompetitiveBoostAttribute));
-        this.boostAtt = atts.AddAttribute(typeof(BoostAttribute));
+        this.maxBoostAtt = atts.AddAttribute<MaxNonCompetitiveBoostAttribute>(typeof(MaxNonCompetitiveBoostAttribute));
+        this.boostAtt = atts.AddAttribute<BoostAttribute>(typeof(BoostAttribute));
         atts.AddAttributeImpl(new AutomatonAttributeImpl());
-        AutomatonAttribute aa = atts.AddAttribute(typeof(AutomatonAttribute));
+        AutomatonAttribute aa = atts.AddAttribute<AutomatonAttribute>(typeof(AutomatonAttribute));
         aa.Init(automatonBuilder);
         this.automata = aa.GetAutomata();
         this.termLength = aa.GetTermLength();
@@ -244,7 +244,7 @@ public sealed class FuzzyTermsEnum : BaseTermsEnum
     /// </summary>
     private bool Matches(BytesRef termIn, int k)
     {
-        return k == 0 ? termIn.Equals(term.Bytes()) : automata[k].runAutomaton.Run(termIn.bytes, termIn.offset, termIn.length);
+        return k == 0 ? termIn.Equals(term.Bytes()) : ( (ByteRunnable)automata[k].runAutomaton).Run(termIn.bytes, termIn.offset, termIn.length);
     }
 
     // proxy all other enum calls to the actual enum

@@ -33,7 +33,7 @@ public class TermQuery : Query
         private readonly Similarity.SimScorer simScorer;
         private readonly TermStates termStates;
         private readonly ScoreMode scoreMode;
-        public TermWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost, TermStates termStates) : base(this)
+        public TermWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost, TermStates termStates, TermQuery pclass) : base(pclass)
         {
             if (scoreMode.NeedsScores() && termStates == null)
             {
@@ -193,7 +193,7 @@ public class TermQuery : Query
                 }
                 catch (System.IO.IOException e)
                 {
-                    throw new System.IO.IOException(e);
+                    throw new System.IO.IOException(nameof(IOException), e);
                 }
             }
 
@@ -344,7 +344,7 @@ public class TermQuery : Query
             termState = this.perReaderTermState;
         }
 
-        return new TermWeight(searcher, scoreMode, boost, termState);
+        return new TermWeight(searcher, scoreMode, boost, termState, this);
     }
 
     public override void Visit(QueryVisitor visitor)

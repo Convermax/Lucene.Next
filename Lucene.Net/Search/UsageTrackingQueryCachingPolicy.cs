@@ -46,7 +46,7 @@ public class UsageTrackingQueryCachingPolicy : QueryCachingPolicy
         // This does not measure the cost of iterating over the filter (for this we
         // already have the DocIdSetIterator#cost API) but the cost to build the
         // DocIdSet in the first place
-        return query is MultiTermQuery || query is MultiTermQueryConstantScoreBlendedWrapper || query is MultiTermQueryConstantScoreWrapper || query is TermInSetQuery || IsPointQuery(query);
+        return query is MultiTermQuery || query is MultiTermQueryConstantScoreBlendedWrapper<MultiTermQuery> || query is MultiTermQueryConstantScoreWrapper<MultiTermQuery> || query is TermInSetQuery || IsPointQuery(query);
     }
 
     private static bool ShouldNeverCache(Query query)

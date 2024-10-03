@@ -34,11 +34,11 @@ public class TopDocs
     /// <summary>
     /// Internal comparator with shardIndex
     /// </summary>
-    private static readonly IComparer<ScoreDoc> SHARD_INDEX_TIE_BREAKER = Comparator.ComparingInt(((d) => d.shardIndex));
+    private static readonly IComparer<ScoreDoc> SHARD_INDEX_TIE_BREAKER = Comparator.ComparingInt<ScoreDoc>(((d) => d.shardIndex));
     /// <summary>
     /// Internal comparator with docID
     /// </summary>
-    private static readonly IComparer<ScoreDoc> DOC_ID_TIE_BREAKER = Comparator.ComparingInt(((d) => d.doc));
+    private static readonly IComparer<ScoreDoc> DOC_ID_TIE_BREAKER = Comparator.ComparingInt<ScoreDoc>(((d) => d.doc));
     /// <summary>
     /// Default comparator
     /// </summary>
@@ -186,7 +186,7 @@ public class TopDocs
             FieldDoc secondFD = (FieldDoc)(shardHits[second.shardIndex][second.hitIndex]);
             for (int compIDX = 0; compIDX < comparators.Length; compIDX++)
             {
-                FieldComparator comp = comparators[compIDX];
+                FieldComparator<object> comp = comparators[compIDX];
                 int cmp = reverseMul[compIDX] * comp.CompareValues(firstFD.fields[compIDX], secondFD.fields[compIDX]);
                 if (cmp != 0)
                 {

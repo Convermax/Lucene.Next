@@ -375,14 +375,14 @@ public sealed class BKDRadixSelector
     {
         protected override void Swap(int i, int j)
         {
-            points.Swap(i, j);
+            this.aclass.points.Swap(i, j);
         }
 
         protected override void SetPivot(int i)
         {
             if (skypedBytes < this.pclass.config.BytesPerDim())
             {
-                points.CopyDim(i, dimStart, this.pclass.scratch, 0);
+                this.aclass.points.CopyDim(i, dimStart, this.pclass.scratch, 0);
             }
 
             points.CopyDataDimsAndDoc(i, this.pclass.scratch, this.pclass.config.BytesPerDim());
@@ -392,21 +392,21 @@ public sealed class BKDRadixSelector
         {
             if (skypedBytes < this.pclass.config.BytesPerDim())
             {
-                int cmp = points.CompareDim(i, j, dimStart);
+                int cmp = this.aclass.points.CompareDim(i, j, dimStart);
                 if (cmp != 0)
                 {
                     return cmp;
                 }
             }
 
-            return points.CompareDataDimsAndDoc(i, j);
+            return this.aclass.points.CompareDataDimsAndDoc(i, j);
         }
 
         protected override int ComparePivot(int j)
         {
             if (skypedBytes < this.pclass.config.BytesPerDim())
             {
-                int cmp = points.CompareDim(j, this.pclass.scratch, 0, dimStart);
+                int cmp = this.aclass.points.CompareDim(j, this.pclass.scratch, 0, dimStart);
                 if (cmp != 0)
                 {
                     return cmp;
@@ -416,12 +416,14 @@ public sealed class BKDRadixSelector
             return points.CompareDataDimsAndDoc(j, this.pclass.scratch, this.pclass.config.BytesPerDim());
         }
 
-        private readonly AnonymousRadixSelector pclass;
+        private readonly BKDRadixSelector pclass;
+        private readonly AnonymousRadixSelector aclass;
         private readonly int skypedBytes;
         private readonly int dimStart;
-        public AnonymousIntroSelector(AnonymousRadixSelector pclass, int skypedBytes, int dimStart)
+        public AnonymousIntroSelector(BKDRadixSelector pclass, AnonymousRadixSelector aclass, int skypedBytes, int dimStart)
         {
             this.pclass = pclass;
+            this.aclass = aclass;
             this.skypedBytes = skypedBytes;
             this.dimStart = dimStart;
         }
@@ -450,7 +452,7 @@ public sealed class BKDRadixSelector
 
         private readonly int maxLength;
         private readonly BKDRadixSelector pclass;
-        private readonly HeapPointWriter points;
+        internal readonly HeapPointWriter points;
         private readonly int dimCmpBytes;
         private readonly int dimOffset;
         private readonly int dataOffset;
@@ -583,7 +585,7 @@ public sealed class BKDRadixSelector
     {
         if (delta <= GetMaxPointsSortInHeap(left, right))
         {
-            return new HeapPointWriter(config, Math.ToIntExact(delta));
+            return new HeapPointWriter(config, checked((int)delta));
         }
         else
         {
@@ -615,7 +617,7 @@ public sealed class BKDRadixSelector
         // max size for these objects is half of the total points we can have on-heap.
         if (count <= maxPointsSortInHeap / 2)
         {
-            int size = Math.ToIntExact(count);
+            int size = checked((int)count);
             return new HeapPointWriter(config, size);
         }
         else

@@ -36,7 +36,7 @@ public sealed class MathUtil
         if (@base == 2)
         {
             // This specialized method is 30x faster.
-            return x <= 0 ? 0 : 63 - Long.NumberOfLeadingZeros(x);
+            return x <= 0 ? 0 : 63 - LongUtils.NumberOfLeadingZeros(x);
         }
         else if (@base <= 1)
         {
@@ -85,11 +85,11 @@ public sealed class MathUtil
             return a;
         }
 
-        int commonTrailingZeros = Long.NumberOfTrailingZeros(a | b);
-        a >>>= Long.NumberOfTrailingZeros(a);
+        int commonTrailingZeros = LongUtils.NumberOfTrailingZeros(a | b);
+        a >>>= LongUtils.NumberOfTrailingZeros(a);
         while (true)
         {
-            b >>>= Long.NumberOfTrailingZeros(b);
+            b >>>= LongUtils.NumberOfTrailingZeros(b);
             if (a == b)
             {
                 break;

@@ -22,7 +22,7 @@ using Xunit.Abstractions;
 namespace Lucene.Util;
 public sealed class ThreadInterruptedException : Exception
 {
-    public ThreadInterruptedException(InterruptedException ie) : base(ie)
+    public ThreadInterruptedException(InterruptedException ie) : base(nameof(InterruptedException), ie)
     {
     }
 }

@@ -12,4 +12,8 @@ public class DoubleStream
     {
         throw new NotImplementedException();
     }
+    public double Sum()
+    {
+        throw new NotImplementedException();
+    }
 }

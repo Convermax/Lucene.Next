@@ -189,7 +189,7 @@ public class MMapDirectory : FSDirectory
             throw new ArgumentException("Maximum chunk size for mmap must be >0");
         }
 
-        this.chunkSizePower = (sizeof(long) * 8) - 1 - Long.NumberOfLeadingZeros(maxChunkSize);
+        this.chunkSizePower = (sizeof(long) * 8) - 1 - LongUtils.NumberOfLeadingZeros(maxChunkSize);
         if (!((1L << chunkSizePower) <= maxChunkSize))
             Debug.Fail("(1L<<chunkSizePower)<=maxChunkSize");
         if (!((1L << chunkSizePower) > (maxChunkSize / 2)))

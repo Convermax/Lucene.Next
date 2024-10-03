@@ -195,6 +195,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
             this.pclass = pclass;
             this.scoreMode = scoreMode;
             this.fallbackWeight = fallbackWeight;
+            this.scoreMode = scoreMode;
         }
     }
 
@@ -221,7 +222,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
         if (pointTree.MoveToChild() == false)
         {
             ValueAndDoc vd = new ValueAndDoc();
-            pointTree.VisitDocValues(new AnonymousLuceneIndexPointValuesIntersectVisitor());
+            pointTree.VisitDocValues(new AnonymousLuceneIndexPointValuesIntersectVisitor(vd,comparator, lastDoc, value, allowEqual));
             if (vd.value != null)
             {
                 return vd;
@@ -250,6 +251,21 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
 
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
     {
+        private ValueAndDoc vd;
+        private ByteArrayComparator comparator;
+        private bool lastDoc;
+        private byte[] value;
+        private bool allowEqual;
+
+        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor(ValueAndDoc vd, ByteArrayComparator comparator, bool lastDoc, byte[] value, bool allowEqual)
+        {
+            this.vd = vd;
+            this.comparator = comparator;
+            this.lastDoc = lastDoc;
+            this.value = value;
+            this.allowEqual = allowEqual;
+        }
+
         public void Visit(int docID, byte[] packedValue)
         {
             if (vd.value == null)
@@ -257,7 +273,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
                 int cmp = comparator.Compare(packedValue, 0, value, 0);
                 if (cmp > 0 || (cmp == 0 && allowEqual))
                 {
-                    vd.value = packedValue.Clone();
+                    vd.value = (byte[])packedValue.Clone();
                     vd.docID = docID;
                 }
             }
@@ -330,7 +346,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
         // node that contains `value`.
         // While the logic looks a bit complicated due to the fact that the PointTree API doesn't allow
         // moving back to previous siblings, this effectively performs a binary search.
-        Deque<Lucene.Index.PointValues.PointTree> stack = new ArrayDeque();
+        Deque<Lucene.Index.PointValues.PointTree> stack = new ArrayDeque<PointTree>();
         outer:
             while (true)
             {
@@ -363,7 +379,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
                 {
                     -1
                 };
-                next.VisitDocValues(new AnonymousLuceneIndexPointValuesIntersectVisitor1());
+                next.VisitDocValues(new AnonymousLuceneIndexPointValuesIntersectVisitor1(comparator,value,lastDoc));
                 if (lastDoc[0] != -1)
                 {
                     return lastDoc[0];
@@ -391,6 +407,17 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
 
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor1 : Lucene.Index.PointValues.IntersectVisitor
     {
+        private ByteArrayComparator comparator;
+        private byte[] value;
+        private int[] lastDoc;
+
+        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor1(ByteArrayComparator comparator, byte[] value, int[] lastDoc)
+        {
+            this.comparator = comparator;
+            this.value = value;
+            this.lastDoc = lastDoc;
+        }
+
         public void Visit(int docID)
         {
             throw new NotSupportedException();
@@ -452,7 +479,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
             return null;
         }
 
-        if (points.Count() != points.GetDocCount())
+        if (points.Size() != points.GetDocCount())
         {
             return null;
         }
@@ -562,7 +589,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
                 SortField sortField = indexSort.GetSort()[0];
                 SortField.Type sortFieldType = GetSortFieldType(sortField);
                 // The index sort optimization is only supported for Type.INT and Type.LONG
-                if (sortFieldType == Type.INT || sortFieldType == Type.LONG)
+                if (sortFieldType == SortField.Type.INT || sortFieldType == SortField.Type.LONG)
                 {
                     return GetDocIdSetIterator(sortField, sortFieldType, context, numericValues);
                 }
@@ -660,7 +687,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
     private static ValueComparator LoadComparator(SortField sortField, SortField.Type type, long topValue, LeafReaderContext context)
     {
         FieldComparator<Number> fieldComparator = (FieldComparator<Number>)(sortField.GetComparator(1, Pruning.NONE));
-        if (type == Type.INT)
+        if (type == SortField.Type.INT)
         {
             fieldComparator.SetTopValue((int)(topValue));
         }

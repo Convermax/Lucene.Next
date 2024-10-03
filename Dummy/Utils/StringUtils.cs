@@ -24,4 +24,8 @@ public static class StringUtils
     {
         return list.Length == 0;
     }
+    public static IEnumerable<int> CodePoints(this string str)
+    {
+        throw new NotImplementedException();
+    }
 }

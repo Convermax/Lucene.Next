@@ -48,7 +48,7 @@ internal class FuzzyAutomatonBuilder
         prefixLength = Math.Min(prefixLength, codePoints.Length);
         int[] suffix = new int[codePoints.Length - prefixLength];
         Array.Copy(codePoints, prefixLength, suffix, 0, suffix.Length);
-        this.levBuilder = new LevenshteinAutomata(suffix, Character.MAX_CODE_POINT, transpositions);
+        this.levBuilder = new LevenshteinAutomata(suffix, Character.MaxCodePoint, transpositions);
         this.prefix = UnicodeUtil.NewString(codePoints, 0, prefixLength);
     }
 
@@ -89,8 +89,8 @@ internal class FuzzyAutomatonBuilder
 
     private static int[] StringToUTF32(string text)
     {
-        int[] termText = new int[text.CodePointCount(0, text.Length())];
-        for (int cp, i = 0, j = 0; i < text.Length(); i += Character.CharCount(cp))
+        int[] termText = new int[text.CodePointCount(0, text.Length)];
+        for (int cp, i = 0, j = 0; i < text.Length; i += Character.CharCount(cp))
         {
             termText[j++] = cp = text.CodePointAt(i);
         }

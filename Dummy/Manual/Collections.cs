@@ -29,7 +29,7 @@ public class Collections
         throw new NotImplementedException();
     }
 
-    public static object ReverseOrder()
+    public static IComparer<T> ReverseOrder<T>(IComparer<T> order)
     {
         throw new NotImplementedException();
     }
@@ -39,7 +39,7 @@ public class Collections
         throw new NotImplementedException();
     }
 
-    public static Collection<T> Singleton<T>(T freq)
+    public static HashSet<T> Singleton<T>(T freq)
     {
         throw new NotImplementedException();
     }
@@ -48,8 +48,12 @@ public class Collections
     {
         throw new NotImplementedException();
     }
+    public static void Sort<T>(IList<T> wordList,IComparer<T> comparer)
+    {
+        throw new NotImplementedException();
+    }
 
-    public static Dictionary<string, T> SynchronizedMap<T>(Dictionary<string, T> dictionary)
+    public static Dictionary<TK, TV> SynchronizedMap<TK,TV>(Dictionary<TK, TV> dictionary)
     {
         throw new NotImplementedException();
     }
@@ -64,12 +68,56 @@ public class Collections
         throw new NotImplementedException();
     }
 
-    public static Collection<T> UnmodifiableSet<T>(HashSet<T> hashSet)
+    public static HashSet<T> UnmodifiableSet<T>(HashSet<T> hashSet)
     {
         throw new NotImplementedException();
     }
 
     public static IList<T> UnmodifiableList<T>(IList<T> fields)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static Collection<T>? UnmodifiableCollection<T>(Collection<T> collection)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static ISet<T> SynchronizedSet<T>(HashSet<T> value)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static ISet<T> SynchronizedSet<T>(LinkedHashSet<T> value)
+    {
+        throw new NotImplementedException();
+    }
+
+
+    public static HashSet<TK> NewSetFromMap<TK, TV>(WeakHashMap<TK, TV> weakHashMap)
+    {
+        throw new NotImplementedException();
+    }
+    public static HashSet<TK> NewSetFromMap<TK, TV>(IdentityHashMap<TK, TV> weakHashMap)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static void AddAll<T>(HashSet<T> completeReaderSet, T[] readers)
+    {
+        throw new NotImplementedException();
+    }
+    public static void AddAll<T>(IList<T> completeReaderSet, T[] readers)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static IEnumerator<T> EmptyIterator<T>()
+    {
+        throw new NotImplementedException();
+    }
+
+    public static Dictionary<string, string> SingletonMap(string v1, string v2)
     {
         throw new NotImplementedException();
     }

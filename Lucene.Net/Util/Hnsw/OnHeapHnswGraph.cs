@@ -58,7 +58,7 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
     ///     growing itself (you cannot add a node with id >= numNodes)</param>
     internal OnHeapHnswGraph(int M, int numNodes)
     {
-        this.entryNode = new AtomicReference(new EntryNodeRecord(-1, 1));
+        this.entryNode = new AtomicReference<EntryNodeRecord>(new EntryNodeRecord(-1, 1));
         // Neighbours' size on upper levels (nsize) and level 0 (nsize0)
         // We allocate extra space for neighbours, but then prune them to keep allowed maximum
         this.nsize = M + 1;
@@ -170,7 +170,7 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
 
     public override int NextNeighbor()
     {
-        if (++upto < cur.Count())
+        if (++upto < cur.Size())
         {
             return cur.Nodes()[upto];
         }

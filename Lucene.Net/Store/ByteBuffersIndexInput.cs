@@ -199,7 +199,7 @@ public sealed class ByteBuffersIndexInput : IndexInput, RandomAccessInput
         }
         catch (System.IO.IOException e)
         {
-            throw new System.IO.IOException(e);
+            throw new System.IO.IOException(nameof(IOException), e);
         }
 
         return cloned;

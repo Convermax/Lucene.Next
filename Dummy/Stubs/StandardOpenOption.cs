@@ -1,4 +1,8 @@
 namespace System;
-public class StandardOpenOption
+public enum StandardOpenOption
 {
+    READ,
+    CREATE_NEW,
+    WRITE,
+    CREATE
 }

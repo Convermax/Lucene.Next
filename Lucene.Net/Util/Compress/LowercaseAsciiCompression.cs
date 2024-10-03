@@ -88,19 +88,19 @@ public sealed class LowercaseAsciiCompression
         for (int i = compressedLen; i < len; ++i)
         {
             // bits 4-5
-            tmp[o++] |= (tmp[i] & 0x30) << 2;
+            tmp[o++] |=(byte)( (tmp[i] & 0x30) << 2);
         }
 
         for (int i = compressedLen; i < len; ++i)
         {
             // bits 2-3
-            tmp[o++] |= (tmp[i] & 0x0C) << 4;
+            tmp[o++] |= (byte)((tmp[i] & 0x0C) << 4);
         }
 
         for (int i = compressedLen; i < len; ++i)
         {
             // bits 0-1
-            tmp[o++] |= (tmp[i] & 0x03) << 6;
+            tmp[o++] |= (byte)((tmp[i] & 0x03) << 6);
         }
 
         if (!(o <= compressedLen))
@@ -161,19 +161,19 @@ public sealed class LowercaseAsciiCompression
         }
 
         // 3. Move back to the original range. This loop gets auto-vectorized on JDK13+.
-        for (int i = 0; i < len; ++i)
+        for (int j = 0; j < len; ++j)
         {
-            byte b = @out[i];
-            @out[i] = (byte)((((b & 0x1F) | 0x20 | ((b & 0x20) << 1)) - 1));
+            byte b = @out[j];
+            @out[j] = (byte)((((b & 0x1F) | 0x20 | ((b & 0x20) << 1)) - 1));
         }
 
         // 4. Restore exceptions
         int numExceptions = @in.ReadVInt();
-        int i = 0;
+        int k = 0;
         for (int exception = 0; exception < numExceptions; ++exception)
         {
-            i += @in.ReadByte() & 0xFF;
-            @out[i] = @in.ReadByte();
+            k += @in.ReadByte() & 0xFF;
+            @out[k] = @in.ReadByte();
         }
     }
 }

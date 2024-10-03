@@ -134,18 +134,18 @@ public class NIOFSDirectory : FSDirectory
         protected override void ReadInternal(ByteBuffer b)
         {
             long pos = GetFilePointer() + off;
-            if (pos + b.Remaining() > end)
+            if (pos + b.Remaining > end)
             {
                 throw new System.IO.EndOfStreamException("read past EOF: " + this);
             }
 
             try
             {
-                int readLength = b.Remaining();
+                int readLength = b.Remaining;
                 while (readLength > 0)
                 {
                     int toRead = Math.Min(CHUNK_SIZE, readLength);
-                    b.Limit(b.Position() + toRead);
+                    b.Limit = (b.Position + toRead);
                     if (!(b.Remaining() == toRead))
                         Debug.Fail("b.Remaining()==toRead");
                     int i = channel.Read(b, pos);

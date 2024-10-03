@@ -29,7 +29,7 @@ public abstract class FSDirectory : BaseDirectory
     /// Maps files that we are trying to delete (or we tried already but failed) before attempting to
     /// delete that key.
     /// </summary>
-    private readonly HashSet<string> pendingDeletes = ConcurrentHashMap.NewKeySet();
+    private readonly HashSet<string> pendingDeletes = new ConcurrentBag<string>();
     private readonly AtomicInt32 opsSinceLastDelete = new AtomicInt32();
     /// <summary>
     /// Used to generate temp file names in {@link #createTempOutput}.
@@ -114,7 +114,7 @@ public abstract class FSDirectory : BaseDirectory
 
     private static string[] ListAll(System.IO.DirectoryInfo dir, HashSet<string> skipNames)
     {
-        IList<string> entries = new List();
+        IList<string> entries = new List<string>();
         using (DirectoryStream<System.IO.DirectoryInfo> stream = Files.NewDirectoryStream(dir))
         {
             foreach (System.IO.DirectoryInfo path in stream)
@@ -164,7 +164,7 @@ public abstract class FSDirectory : BaseDirectory
             pendingDeletes.Remove(name);
         }
 
-        return new FSIndexOutput(name);
+        return new FSIndexOutput(this, name);
     }
 
     public override Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Lucene.Store.IOContext context)
@@ -181,7 +181,7 @@ public abstract class FSDirectory : BaseDirectory
                     continue;
                 }
 
-                return new FSIndexOutput(name, StandardOpenOption.WRITE, StandardOpenOption.CREATE_NEW);
+                return new FSIndexOutput(this, name, StandardOpenOption.WRITE, StandardOpenOption.CREATE_NEW);
             }
             catch (FileAlreadyExistsException _)
             {
@@ -288,7 +288,7 @@ public abstract class FSDirectory : BaseDirectory
                 // TODO: we could fix IndexInputs from FSDirectory subclasses to call this when they are
                 // closed?
                 // Clone the set since we mutate it in privateDeleteFile:
-                foreach (string name in new HashSet(pendingDeletes))
+                foreach (string name in new HashSet<string>(pendingDeletes))
                 {
                     PrivateDeleteFile(name, true);
                 }
@@ -327,15 +327,7 @@ public abstract class FSDirectory : BaseDirectory
             }
             else
             {
-                throw e;
-            }
-        }
-        catch (FileNotFoundException e)
-        {
-            // We were asked to delete a non-existent file:
-            pendingDeletes.Remove(name);
-            if (isPendingDelete && Constants.WINDOWS)
-            {
+                throw;
             }
             else
             {
@@ -366,18 +358,26 @@ public abstract class FSDirectory : BaseDirectory
         /// across writes.
         /// </summary>
         internal static readonly int CHUNK_SIZE = 8192;
-        public FSIndexOutput(string name) : this(name, StandardOpenOption.WRITE, StandardOpenOption.CREATE_NEW)
+        public FSIndexOutput(FSDirectory pclass, string name) : this(pclass, name, StandardOpenOption.WRITE, StandardOpenOption.CREATE_NEW)
         {
         }
 
-        internal FSIndexOutput(string name, params OpenOption[] options) : base("FSIndexOutput(path=\"" + this.pclass.directory.Resolve(name) + "\")", name, new AnonymousFilterOutputStream(Files.NewOutputStream(this.pclass.directory.Resolve(name), options)), CHUNK_SIZE)
+        internal FSIndexOutput(FSDirectory pclass, string name, params OpenOption[] options) : base("FSIndexOutput(path=\"" + pclass.directory.Resolve(name) + "\")", name, new AnonymousFilterOutputStream(Files.NewOutputStream(pclass.directory.Resolve(name), options)), CHUNK_SIZE)
         {
+            this.pclass = pclass;
         }
 
         private sealed class AnonymousFilterOutputStream : FilterOutputStream
         {
+            private Stream v;
+
+            public AnonymousFilterOutputStream(Stream v):base(v)
+            {
+                this.v = v;
+            }
+
             // This implementation ensures, that we never write more than CHUNK_SIZE bytes:
-            public void Write(byte[] b, int offset, int length)
+            public override void Write(byte[] b, int offset, int length)
             {
                 while (length > 0)
                 {
@@ -399,7 +399,7 @@ public abstract class FSDirectory : BaseDirectory
             DeletePendingFiles();
             if (pendingDeletes.IsEmpty())
             {
-                return Collections.EmptySet();
+                return Collections.EmptySet<string>();
             }
             else
             {

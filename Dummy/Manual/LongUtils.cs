@@ -18,7 +18,27 @@ public class LongUtils
         throw new NotImplementedException();
     }
 
+    public static int NumberOfLeadingZeros(long weight)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static int NumberOfTrailingZeros(long v)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static long ReverseBytes(long v)
+    {
+        throw new NotImplementedException();
+    }
+
     public static string ToHexString(long expectedChecksum)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static string ToUnsignedString(long norm)
     {
         throw new NotImplementedException();
     }

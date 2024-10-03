@@ -22,6 +22,7 @@ using Xunit.Abstractions;
 namespace Lucene.Search;
 public abstract class LiveFieldValues<S, T> : ReferenceManager<S>.RefreshListener, IDisposable
     where S: class
+    where T: class
 {
     private volatile IDictionary<string, T> current = new ConcurrentDictionary<string, T>();
     private volatile IDictionary<string, T> old = new ConcurrentDictionary<string, T>();
@@ -49,7 +50,7 @@ public abstract class LiveFieldValues<S, T> : ReferenceManager<S>.RefreshListene
         // map.  While reopen is running, any lookup will first
         // try this new map, then fallback to old, then to the
         // current searcher:
-        current = new ConcurrentDictionary();
+        current = new ConcurrentDictionary<string,T>();
     }
 
     public virtual void AfterRefresh(bool didRefresh)
@@ -60,7 +61,7 @@ public abstract class LiveFieldValues<S, T> : ReferenceManager<S>.RefreshListene
         // entries in it, which is fine: it means they were
         // actually already included in the previously opened
         // reader.  So we can safely clear old here:
-        old = new ConcurrentDictionary();
+        old = new ConcurrentDictionary<string, T>();
     }
 
     /// <summary>
@@ -142,7 +143,7 @@ public abstract class LiveFieldValues<S, T> : ReferenceManager<S>.RefreshListene
     /// etc.).
     /// </summary>
     protected abstract T LookupFromSearcher(S s, string id);
-    public int this[string id]
+    public T this[string id]
     {
         get
         {

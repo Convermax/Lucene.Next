@@ -35,7 +35,7 @@ public class TotalHitCountCollector : Collector
 
     public virtual ScoreMode ScoreMode()
     {
-        return ScoreMode.COMPLETE_NO_SCORES;
+        return Search.ScoreMode.COMPLETE_NO_SCORES;
     }
 
     public virtual void SetWeight(Weight weight)

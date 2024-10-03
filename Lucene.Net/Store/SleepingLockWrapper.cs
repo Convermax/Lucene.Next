@@ -88,11 +88,11 @@ public sealed class SleepingLockWrapper : FilterDirectory
 
             try
             {
-                Thread.Sleep(pollInterval);
+                Thread.Sleep(TimeSpan.FromMilliseconds(pollInterval));
             }
             catch (InterruptedException ie)
             {
-                throw new ThreadInterruptedException(ie);
+                throw new Util.ThreadInterruptedException(ie);
             }
         }
         while (sleepCount++ < maxSleepCount || lockWaitTimeout == LOCK_OBTAIN_WAIT_FOREVER);

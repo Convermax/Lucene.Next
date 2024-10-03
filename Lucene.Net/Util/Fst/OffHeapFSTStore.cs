@@ -53,7 +53,7 @@ public sealed class OffHeapFSTStore : FSTReader
         }
         catch (System.IO.IOException e)
         {
-            throw new Exception(e);
+            throw new Exception(nameof(IOException), e);
         }
     }
 

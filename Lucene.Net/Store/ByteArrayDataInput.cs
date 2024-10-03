@@ -82,7 +82,7 @@ public sealed class ByteArrayDataInput : Lucene.Store.DataInput
 
     public override void SkipBytes(long count)
     {
-        pos += count;
+        pos += (int)count;
     }
 
     public override short ReadShort()

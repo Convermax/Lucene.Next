@@ -1,12 +1,8 @@
 namespace System;
-public abstract class AbstractExecutorService
+public abstract class AbstractExecutorService:ExecutorService
 {
 
     public abstract void Execute(Runnable command);
-
-    public abstract IList<Runnable> ShutdownNow();
-
-    public abstract void Shutdown();
 
     public abstract bool IsTerminated();
 

@@ -23,7 +23,7 @@ using Xunit.Abstractions;
 namespace Lucene.Search;
 public sealed class MaxNonCompetitiveBoostAttributeImpl : AttributeImpl, MaxNonCompetitiveBoostAttribute
 {
-    private float maxNonCompetitiveBoost = Float.NEGATIVE_INFINITY;
+    private float maxNonCompetitiveBoost = float.NegativeInfinity;
     private BytesRef competitiveTerm = null;
     public void SetMaxNonCompetitiveBoost(float maxNonCompetitiveBoost)
     {
@@ -47,7 +47,7 @@ public sealed class MaxNonCompetitiveBoostAttributeImpl : AttributeImpl, MaxNonC
 
     public override void Clear()
     {
-        maxNonCompetitiveBoost = Float.NEGATIVE_INFINITY;
+        maxNonCompetitiveBoost = float.NegativeInfinity;
         competitiveTerm = null;
     }
 

@@ -380,7 +380,7 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
     private void PrepareScratchState(int capacity, int bulkScoreSize)
     {
         candidates.Clear();
-        if (visited.length() < capacity)
+        if (visited.Length() < capacity)
         {
             visited = FixedBitSet.EnsureCapacityAndClear((FixedBitSet)(visited), capacity);
         }
@@ -447,7 +447,7 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
 
         internal override int GraphNextNeighbor(HnswGraph graph)
         {
-            if (++upto < cur.Count())
+            if (++upto < cur.Size())
             {
                 return cur.Nodes()[upto];
             }

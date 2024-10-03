@@ -111,11 +111,18 @@ public sealed class ConstantScoreQuery : Query
 
         private LeafCollector WrapCollector(LeafCollector collector)
         {
-            return new AnonymousFilterLeafCollector(collector);
+            return new AnonymousFilterLeafCollector(collector, this);
         }
 
         private sealed class AnonymousFilterScorable : FilterScorable
         {
+            private readonly ConstantBulkScorer pclass;
+
+            public AnonymousFilterScorable(Scorable @in, ConstantBulkScorer pclass) : base(@in)
+            {
+                this.pclass = pclass;
+            }
+
             public override float Score()
             {
                 return this.pclass.theScore;
@@ -124,10 +131,17 @@ public sealed class ConstantScoreQuery : Query
 
         private sealed class AnonymousFilterLeafCollector : FilterLeafCollector
         {
+            private readonly ConstantBulkScorer pclass;
+
+            public AnonymousFilterLeafCollector(LeafCollector @in, ConstantBulkScorer pclass) : base(@in)
+            {
+                this.pclass = pclass;
+            }
+
             public override void SetScorer(Scorable scorer)
             {
                 // we must wrap again here, but using the scorer passed in as parameter:
-                @in.SetScorer(new AnonymousFilterScorable(scorer));
+                @in.SetScorer(new AnonymousFilterScorable(scorer,pclass));
             }
         }
 
@@ -155,7 +169,7 @@ public sealed class ConstantScoreQuery : Query
         Weight innerWeight = searcher.CreateWeight(query, innerScoreMode, 1F);
         if (scoreMode.NeedsScores())
         {
-            return new AnonymousConstantScoreWeight(this, boost, innerWeight);
+            return new AnonymousConstantScoreWeight(this, boost, innerWeight, scoreMode);
         }
         else
         {
@@ -171,11 +185,11 @@ public sealed class ConstantScoreQuery : Query
             TwoPhaseIterator twoPhaseIterator = innerScorer.TwoPhaseIterator();
             if (twoPhaseIterator == null)
             {
-                return new ConstantScoreScorer(ScoreClass(), scoreMode, innerScorer.GetEnumerator());
+                return new ConstantScoreScorer(this.pclass.Score(), scoreMode, innerScorer.GetEnumerator());
             }
             else
             {
-                return new ConstantScoreScorer(ScoreClass(), scoreMode, twoPhaseIterator);
+                return new ConstantScoreScorer(this.pclass.Score(), scoreMode, twoPhaseIterator);
             }
         }
 
@@ -192,7 +206,7 @@ public sealed class ConstantScoreQuery : Query
                 return null;
             }
 
-            return new ConstantBulkScorer(innerScorer, innerWeight, ScoreClass());
+            return new ConstantBulkScorer(innerScorer, innerWeight, this.pclass.Score());
         }
 
         public override long Cost()
@@ -201,9 +215,16 @@ public sealed class ConstantScoreQuery : Query
         }
 
         private readonly ScorerSupplier innerScorerSupplier;
-        public AnonymousScorerSupplier(ScorerSupplier innerScorerSupplier)
+        private readonly AnonymousConstantScoreWeight pclass;
+        private readonly Weight innerWeight;
+        private readonly ScoreMode scoreMode;
+
+        public AnonymousScorerSupplier(ScorerSupplier innerScorerSupplier, AnonymousConstantScoreWeight pclass, Weight innerWeight, ScoreMode scoreMode)
         {
             this.innerScorerSupplier = innerScorerSupplier;
+            this.pclass = pclass;
+            this.innerWeight = innerWeight;
+            this.scoreMode = scoreMode;
         }
     }
 
@@ -217,7 +238,7 @@ public sealed class ConstantScoreQuery : Query
                 return null;
             }
 
-            return new AnonymousScorerSupplier(innerScorerSupplier);
+            return new AnonymousScorerSupplier(innerScorerSupplier, this, innerWeight, scoreMode);
         }
 
         public override Matches Matches(LeafReaderContext context, int doc)
@@ -238,10 +259,13 @@ public sealed class ConstantScoreQuery : Query
         private readonly Lucene.Search.Query query;
         private readonly float boost;
         private readonly Weight innerWeight;
-        public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, Weight innerWeight) : base(query, boost)
+        private readonly ScoreMode scoreMode;
+
+        public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, Weight innerWeight, ScoreMode scoreMode) : base(query, boost)
         {
             this.boost = boost;
             this.innerWeight = innerWeight;
+            this.scoreMode = scoreMode;
         }
     }
 

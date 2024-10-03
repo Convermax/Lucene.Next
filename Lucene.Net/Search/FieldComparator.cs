@@ -128,7 +128,7 @@ public abstract class FieldComparator
 
         public override int Compare(int slot1, int slot2)
         {
-            return Float.Compare(scores[slot2], scores[slot1]);
+            return scores[slot2].CompareTo(scores[slot1]);
         }
 
         public int CompareBottom(int doc)
@@ -136,7 +136,7 @@ public abstract class FieldComparator
             float score = scorer.Score();
             if (!(!Float.IsNaN(score)))
                 Debug.Fail("!Float.IsNaN(score)");
-            return Float.Compare(score, bottom);
+            return score.CompareTo(bottom);
         }
 
         public void Copy(int slot, int doc)
@@ -168,7 +168,7 @@ public abstract class FieldComparator
 
         public override float Value(int slot)
         {
-            return Float.ValueOf(scores[slot]);
+            return scores[slot];
         }
 
         // Override because we sort reverse of natural Float order:
@@ -184,7 +184,7 @@ public abstract class FieldComparator
             float docValue = scorer.Score();
             if (!(!Float.IsNaN(docValue)))
                 Debug.Fail("!Float.IsNaN(docValue)");
-            return Float.Compare(docValue, topValue);
+            return docValue.CompareTo(topValue);
         }
     }
 

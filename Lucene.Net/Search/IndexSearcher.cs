@@ -159,7 +159,7 @@ public class IndexSearcher
         if (!(context.isTopLevel))
             Debug.Fail("IndexSearcher's ReaderContext must be topLevel for reader " + context.Reader());
         reader = context.Reader();
-        this.taskExecutor = executor == null ? new TaskExecutor(Runnable.Run()) : new TaskExecutor(executor);
+        this.taskExecutor = executor == null ? new TaskExecutor(Runnable.Run) : new TaskExecutor(executor);
         this.readerContext = context;
         leafContexts = context.Leaves();
         if (executor == null)
@@ -291,7 +291,7 @@ public class IndexSearcher
     public static LeafSlice[] Slices(IList<LeafReaderContext> leaves, int maxDocsPerSlice, int maxSegmentsPerSlice, bool allowSegmentPartitions)
     {
         // Make a copy so we can sort:
-        IList<LeafReaderContext> sortedLeaves = new List(leaves);
+        IList<LeafReaderContext> sortedLeaves = new List<LeafReaderContext>(leaves);
         // Sort by maxDoc, descending:
         sortedLeaves.Sort(Collections.ReverseOrder(Comparator.ComparingInt(((l) => l.Reader().MaxDoc()))));
         if (allowSegmentPartitions)
@@ -757,7 +757,7 @@ public class IndexSearcher
         }
         else
         {
-            IList<C> collectors = new List(leafSlices.Length);
+            IList<C> collectors = new List<C>(leafSlices.Length);
             collectors.Add(firstCollector);
             ScoreMode scoreMode = firstCollector.ScoreMode();
             for (int i = 1; i < leafSlices.Length; ++i)
@@ -770,7 +770,7 @@ public class IndexSearcher
                 }
             }
 
-            IList<Callable<C>> listTasks = new List(leafSlices.Length);
+            IList<Callable<C>> listTasks = new List<Callable<C>>(leafSlices.Length);
             for (int i = 0; i < leafSlices.Length; ++i)
             {
                 LeafReaderContextPartition[] leaves = leafSlices[i].partitions;
@@ -782,7 +782,7 @@ public class IndexSearcher
                 }));
             }
 
-            IList<C> results = taskExecutor.InvokeAll(listTasks);
+            IList<C> results = taskExecutor.InvokeAll<C>(listTasks);
             return collectorManager.Reduce(results);
         }
     }

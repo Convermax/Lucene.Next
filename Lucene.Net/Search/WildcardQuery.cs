@@ -27,15 +27,15 @@ public class WildcardQuery : AutomatonQuery
     /// <summary>
     /// String equality with support for wildcards
     /// </summary>
-    public static readonly char WILDCARD_STRING = '*';
+    public const char WILDCARD_STRING = '*';
     /// <summary>
     /// Char equality with support for wildcards
     /// </summary>
-    public static readonly char WILDCARD_CHAR = '?';
+    public const char WILDCARD_CHAR = '?';
     /// <summary>
     /// Escape character
     /// </summary>
-    public static readonly char WILDCARD_ESCAPE = '\\';
+    public const char WILDCARD_ESCAPE = '\\';
     /// <summary>
     /// Constructs a query for terms matching <code>term</code>.
     /// </summary>
@@ -57,9 +57,9 @@ public class WildcardQuery : AutomatonQuery
     /// <remarks>@lucene.internal</remarks>
     public static Lucene.Util.Automaton.Automaton ToAutomaton(Term wildcardquery)
     {
-        IList<Lucene.Util.Automaton.Automaton> automata = new List();
+        IList<Lucene.Util.Automaton.Automaton> automata = new List<Automaton>();
         string wildcardText = wildcardquery.Text();
-        for (int i = 0; i < wildcardText.Length();)
+        for (int i = 0; i < wildcardText.Length;)
         {
             int c = wildcardText.CodePointAt(i);
             int length = Character.CharCount(c);
@@ -71,9 +71,9 @@ public class WildcardQuery : AutomatonQuery
                 case WILDCARD_CHAR:
                     automata.Add(Automata.MakeAnyChar());
                     break;
-                case WILDCARD_ESCAPE:
+                case WILDCARD_ESCAPE when
                     // add the next codepoint instead, if it exists
-                    if (i + length < wildcardText.Length())
+                    i + length < wildcardText.Length:
                     {
                         int nextChar = wildcardText.CodePointAt(i + length);
                         length += Character.CharCount(nextChar);

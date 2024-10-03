@@ -22,7 +22,7 @@ using Xunit.Abstractions;
 namespace Lucene.Store;
 public sealed class SingleInstanceLockFactory : LockFactory
 {
-    internal readonly HashSet<string> locks = new HashSet();
+    internal readonly HashSet<string> locks = new HashSet<string>();
     public override Lucene.Store.Lock ObtainLock(Lucene.Store.Directory dir, string lockName)
     {
         lock (locks)

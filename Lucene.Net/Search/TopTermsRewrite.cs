@@ -49,11 +49,12 @@ public abstract class TopTermsRewrite<B> : TermCollectingRewrite<B>
     /// BooleanQuery#getMaxClauseCount).
     /// </summary>
     protected abstract int GetMaxSize();
+
     public override Query Rewrite(IndexSearcher indexSearcher, MultiTermQuery query)
     {
         int maxSize = Math.Min(size, GetMaxSize());
-        PriorityQueue<ScoreTerm> stQueue = new PriorityQueue();
-        CollectTerms(indexSearcher.GetIndexReader(), query, new AnonymousTermCollector());
+        Special.PriorityQueue<ScoreTerm> stQueue = new Special.PriorityQueue<ScoreTerm>();
+        CollectTerms(indexSearcher.GetIndexReader(), query, new AnonymousTermCollector(stQueue, maxSize));
         B b = GetTopLevelBuilder();
         ScoreTerm[] scoreTerms = stQueue.ToArray<ScoreTerm[]>();
         ArrayUtil.TimSort(scoreTerms, ((st1, st2) => st1.bytes.Get().CompareTo(st2.bytes.Get())));
@@ -71,8 +72,8 @@ public abstract class TopTermsRewrite<B> : TermCollectingRewrite<B>
 
     private sealed class AnonymousTermCollector : TermCollector
     {
-        private readonly MaxNonCompetitiveBoostAttribute maxBoostAtt = attributes.AddAttribute(typeof(MaxNonCompetitiveBoostAttribute));
-        private readonly Dictionary<BytesRef, ScoreTerm> visitedTerms = new Dictionary();
+        private readonly MaxNonCompetitiveBoostAttribute maxBoostAtt;
+        private readonly Dictionary<BytesRef, ScoreTerm> visitedTerms = new Dictionary<BytesRef, ScoreTerm>();
         private Lucene.Index.TermsEnum termsEnum;
         private BoostAttribute boostAtt;
         private ScoreTerm st;
@@ -84,11 +85,21 @@ public abstract class TopTermsRewrite<B> : TermCollectingRewrite<B>
             // lazy init the initial ScoreTerm because comparator is not known on ctor:
             if (st == null)
                 st = new ScoreTerm(new TermStates(topReaderContext));
-            boostAtt = termsEnum.Attributes().AddAttribute(typeof(BoostAttribute));
+            boostAtt = termsEnum.Attributes().AddAttribute<BoostAttribute>(typeof(BoostAttribute));
         }
 
         // for assert:
         private BytesRefBuilder lastTerm;
+        private Special.PriorityQueue<ScoreTerm> stQueue;
+        private int maxSize;
+
+        public AnonymousTermCollector(Special.PriorityQueue<ScoreTerm> stQueue, int maxSize)
+        {
+            this.stQueue = stQueue;
+            this.maxSize = maxSize;
+            maxBoostAtt = attributes.AddAttribute<MaxNonCompetitiveBoostAttribute>(typeof(MaxNonCompetitiveBoostAttribute));
+        }
+
         private bool CompareToLastTerm(BytesRef t)
         {
             if (lastTerm == null && t != null)
@@ -120,12 +131,12 @@ public abstract class TopTermsRewrite<B> : TermCollectingRewrite<B>
             // System.out.println("TTR.collect term=" + bytes.utf8ToString() + " boost=" + boost + "
             // ord=" + readerContext.ord);
             // ignore uncompetitive hits
-            if (stQueue.Count == maxSize)
+            if (stQueue.Count() == maxSize)
             {
-                ScoreTerm t = stQueue.Peek();
-                if (boost < t.boost)
+                ScoreTerm peekedt = stQueue.Peek();
+                if (boost < peekedt.boost)
                     return true;
-                if (boost == t.boost && bytes.CompareTo(t.bytes.Get()) > 0)
+                if (boost == peekedt.boost && bytes.CompareTo(peekedt.bytes.Get()) > 0)
                     return true;
             }
 
@@ -151,7 +162,7 @@ public abstract class TopTermsRewrite<B> : TermCollectingRewrite<B>
                 st.termState.Register(state, readerContext.ord, termsEnum.DocFreq(), termsEnum.TotalTermFreq());
                 stQueue.Offer(st);
                 // possibly drop entries from queue
-                if (stQueue.Count > maxSize)
+                if (stQueue.Count() > maxSize)
                 {
                     st = stQueue.Poll();
                     visitedTerms.Remove(st.bytes.Get());
@@ -166,7 +177,7 @@ public abstract class TopTermsRewrite<B> : TermCollectingRewrite<B>
                 if (!(stQueue.Count <= maxSize))
                     Debug.Fail("the PQ size must be limited to maxSize");
                 // set maxBoostAtt with values to help FuzzyTermsEnum to optimize
-                if (stQueue.Count == maxSize)
+                if (stQueue.Count() == maxSize)
                 {
                     t = stQueue.Peek();
                     maxBoostAtt.SetMaxNonCompetitiveBoost(t.boost);
@@ -212,7 +223,7 @@ public abstract class TopTermsRewrite<B> : TermCollectingRewrite<B>
             if (this.boost == other.boost)
                 return other.bytes.Get().CompareTo(this.bytes.Get());
             else
-                return Float.Compare(this.boost, other.boost);
+                return this.boost.CompareTo(other.boost);
         }
     }
 }

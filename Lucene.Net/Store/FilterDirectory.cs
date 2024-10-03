@@ -118,7 +118,7 @@ public abstract class FilterDirectory : Lucene.Store.Directory
         return @in.GetPendingDeletions();
     }
 
-    protected override void EnsureOpen()
+    internal override void EnsureOpen()
     {
         @in.EnsureOpen();
     }

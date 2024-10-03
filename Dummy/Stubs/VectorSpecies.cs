@@ -8,9 +8,27 @@ public class VectorSpecies<T1>: VectorSpecies
     {
         throw new NotImplementedException();
     }
+
+    public int VectorBitSize()
+    {
+        throw new NotImplementedException();
+    }
+
+    public VectorSpecies<T>? WithLanes<T>(Type type)
+    {
+        throw new NotImplementedException();
+    }
+
+    public VectorSpecies<T1>? WithShape(VectorShape vectorShape)
+    {
+        throw new NotImplementedException();
+    }
 }
 
 public class VectorSpecies
 {
-
+    public static VectorSpecies<int>? Of(Type type, VectorShape value)
+    {
+        throw new NotImplementedException();
+    }
 }

@@ -81,13 +81,13 @@ public class SortedSetSelector
         {
             switch (selector)
             {
-                case MIN:
+                case Type.MIN:
                     return new MinValue(sortedSet);
-                case MAX:
+                case Type.MAX:
                     return new MaxValue(sortedSet);
-                case MIDDLE_MIN:
+                case Type.MIDDLE_MIN:
                     return new MiddleMinValue(sortedSet);
-                case MIDDLE_MAX:
+                case Type.MIDDLE_MAX:
                     return new MiddleMaxValue(sortedSet);
                 default:
                     throw new InvalidOperationException();

@@ -86,14 +86,15 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
         /// <summary>
         /// The Weights for our subqueries, in 1-1 correspondence with disjuncts
         /// </summary>
-        protected readonly List<Weight> weights = new List(); // The Weight's for our subqueries, in 1-1 correspondence with disjuncts
+        protected readonly List<Weight> weights = new List<Weight>(); // The Weight's for our subqueries, in 1-1 correspondence with disjuncts
         private readonly ScoreMode scoreMode;
         /// <summary>
         /// Construct the Weight for this Query searched by searcher. Recursively construct subquery
         /// weights.
         /// </summary>
-        public DisjunctionMaxWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost) : base(this)
+        public DisjunctionMaxWeight(DisjunctionMaxQuery pclass, IndexSearcher searcher, ScoreMode scoreMode, float boost) : base(pclass)
         {
+            this.pclass = pclass;
             foreach (Query disjunctQuery in this.pclass.disjuncts)
             {
                 weights.Add(searcher.CreateWeight(disjunctQuery, scoreMode, boost));
@@ -104,7 +105,7 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
 
         public override Matches Matches(LeafReaderContext context, int doc)
         {
-            IList<Matches> mis = new List();
+            IList<Matches> mis = new List<Matches>();
             foreach (Weight weight in weights)
             {
                 Matches mi = weight.Matches(context, doc);
@@ -119,7 +120,7 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
 
         public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
         {
-            IList<ScorerSupplier> scorerSuppliers = new List();
+            IList<ScorerSupplier> scorerSuppliers = new List<ScorerSupplier>();
             foreach (Weight w in weights)
             {
                 ScorerSupplier ss = w.ScorerSupplier(context);
@@ -148,7 +149,7 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
             private long cost = -1;
             public override Scorer Get(long leadCost)
             {
-                IList<Scorer> scorers = new List();
+                IList<Scorer> scorers = new List<Scorer>();
                 foreach (ScorerSupplier ss in scorerSuppliers)
                 {
                     scorers.Add(ss[leadCost]);
@@ -213,7 +214,7 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
 
         public override bool IsCacheable(LeafReaderContext ctx)
         {
-            if (weights.Count > AbstractMultiTermQueryConstantScoreWrapper.BOOLEAN_REWRITE_TERM_COUNT_THRESHOLD)
+            if (weights.Count > AbstractMultiTermQueryConstantScoreWrapper<MultiTermQuery>.BOOLEAN_REWRITE_TERM_COUNT_THRESHOLD)
             {
                 // Disallow caching large dismax queries to not encourage users
                 // to build large dismax queries as a workaround to the fact that
@@ -238,8 +239,8 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
             bool match = false;
             double max = 0;
             double otherSum = 0;
-            IList<Explanation> subsOnMatch = new List();
-            IList<Explanation> subsOnNoMatch = new List();
+            IList<Explanation> subsOnMatch = new List<Explanation>();
+            IList<Explanation> subsOnNoMatch = new List<Explanation>();
             foreach (Weight wt in weights)
             {
                 Explanation e = wt.Explain(context, doc);
@@ -285,7 +286,7 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
     /// </summary>
     public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
     {
-        return new DisjunctionMaxWeight(searcher, scoreMode, boost);
+        return new DisjunctionMaxWeight(this, searcher, scoreMode, boost);
     }
 
     /// <summary>
@@ -299,7 +300,7 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
             return new MatchNoDocsQuery("empty DisjunctionMaxQuery");
         }
 
-        if (disjuncts.Count() == 1)
+        if (disjuncts.Size() == 1)
         {
             return disjuncts.GetEnumerator().Next();
         }
@@ -316,7 +317,7 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
         }
 
         bool actuallyRewritten = false;
-        IList<Query> rewrittenDisjuncts = new List();
+        IList<Query> rewrittenDisjuncts = new List<Query>();
         foreach (Query sub in disjuncts)
         {
             Query rewrittenSub = sub.Rewrite(indexSearcher);
@@ -386,7 +387,7 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
     ///     the same order, as us</returns>
     public override bool Equals(object other)
     {
-        return SameClassAs(other) && EqualsTo(GetType().Cast(other));
+        return SameClassAs(other) && EqualsTo(GetType().Cast<DisjunctionMaxQuery>(other));
     }
 
     private bool EqualsTo(DisjunctionMaxQuery other)
@@ -401,8 +402,8 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
     public override int GetHashCode()
     {
         int h = ClassHash();
-        h = 31 * h + Float.FloatToIntBits(tieBreakerMultiplier);
-        h = 31 * h + Objects.GetHashCode(disjuncts);
+        h = 31 * h + FloatUtils.FloatToIntBits(tieBreakerMultiplier);
+        h = 31 * h + disjuncts.GetHashCode();
         return h;
     }
 

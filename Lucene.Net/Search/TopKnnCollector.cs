@@ -49,14 +49,14 @@ public class TopKnnCollector : AbstractKnnCollector
 
     public override float MinCompetitiveSimilarity()
     {
-        return queue.Count() >= K() ? queue.TopScore() : Float.NEGATIVE_INFINITY;
+        return queue.Size() >= K() ? queue.TopScore() : float.NegativeInfinity;
     }
 
     public override TopDocs TopDocs()
     {
         if (!(queue.Count() <= K()))
             Debug.Fail("Tried to collect more results than the maximum number allowed");
-        ScoreDoc[] scoreDocs = new ScoreDoc[queue.Count()];
+        ScoreDoc[] scoreDocs = new ScoreDoc[queue.Size()];
         for (int i = 1; i <= scoreDocs.Length; i++)
         {
             scoreDocs[scoreDocs.Length - i] = new ScoreDoc(queue.TopNode(), queue.TopScore());
@@ -69,11 +69,11 @@ public class TopKnnCollector : AbstractKnnCollector
 
     public override int NumCollected()
     {
-        return queue.Count();
+        return queue.Size();
     }
 
     public override string ToString()
     {
-        return "TopKnnCollector[k=" + K() + ", size=" + queue.Count() + "]";
+        return "TopKnnCollector[k=" + K() + ", size=" + queue.Size() + "]";
     }
 }

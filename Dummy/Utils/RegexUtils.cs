@@ -13,4 +13,8 @@ public static class RegexUtils
     {
         throw new NotImplementedException();
     }
+    public static string Pattern(this Regex regex)
+    {
+        throw new NotImplementedException();
+    }
 }

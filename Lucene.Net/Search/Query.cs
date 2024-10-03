@@ -22,6 +22,10 @@ using Xunit.Abstractions;
 namespace Lucene.Search;
 public abstract class Query
 {
+    public Query()
+    {
+        CLASS_NAME_HASH = GetType().GetName().GetHashCode();
+    }
     /// <summary>
     /// Prints a query to a string, with <code>field</code> assumed to be the default field and
     /// omitted.
@@ -100,7 +104,7 @@ public abstract class Query
         return other != null && GetType() == other.GetType();
     }
 
-    private readonly int CLASS_NAME_HASH = GetType().GetName().GetHashCode();
+    private readonly int CLASS_NAME_HASH;
     /// <summary>
     /// Provides a constant integer for a given class, derived from the name of the class. The
     /// rationale for not using just {@link Class#hashCode()} is that classes may be assigned different

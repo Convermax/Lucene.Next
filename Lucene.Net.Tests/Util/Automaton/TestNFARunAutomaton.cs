@@ -232,7 +232,7 @@ public class TestNFARunAutomaton : LuceneTestCase
     {
         for (int n = 0; n < repeat; n++)
         {
-            int[] randomString = Random().Ints(Random().NextInt(50), 0, Character.MAX_CODE_POINT).ToArray();
+            int[] randomString = Random().Ints(Random().NextInt(50), 0, Character.MaxCodePoint).ToArray();
             AssertEquals("regExp: " + regExp + " testString: " + DummyArrays.ToString(randomString), Operations.Run(dfa, new IntsRef(randomString, 0, randomString.Length)), candidate.Run(randomString));
         }
     }

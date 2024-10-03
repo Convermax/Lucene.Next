@@ -23,10 +23,10 @@ using Xunit.Abstractions;
 namespace Lucene.Store;
 public class FilterIndexInput : IndexInput
 {
-    internal static readonly CopyOnWriteArrayList<Type> TEST_FILTER_INPUTS = new CopyOnWriteArrayList();
+    internal static readonly CopyOnWriteArrayList<Type> TEST_FILTER_INPUTS = new CopyOnWriteArrayList<Type>();
     static FilterIndexInput()
     {
-        TestSecrets.SetFilterInputIndexAccess(TEST_FILTER_INPUTS.Add());
+        TestSecrets.SetFilterInputIndexAccess(TEST_FILTER_INPUTS.Add);
     }
 
     /// <summary>

@@ -117,7 +117,7 @@ internal class PhraseScorer : Scorer
 
     public override DocIdSetIterator GetEnumerator()
     {
-        return TwoPhaseIterator.AsDocIdSetIterator(TwoPhaseIterator());
+        return Search.TwoPhaseIterator.AsDocIdSetIterator(TwoPhaseIterator());
     }
 
     public override void SetMinCompetitiveScore(float minScore)

@@ -68,7 +68,7 @@ public class NeighborQueue
     /// <returns>the number of elements in the heap</returns>
     public virtual int Size()
     {
-        return heap.Count();
+        return heap.Size();
     }
 
     /// <summary>
@@ -194,6 +194,6 @@ public class NeighborQueue
 
     public override string ToString()
     {
-        return "Neighbors[" + heap.Count() + "]";
+        return "Neighbors[" + heap.Size() + "]";
     }
 }

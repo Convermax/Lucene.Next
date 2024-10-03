@@ -1,4 +1,4 @@
 namespace System;
-public class CRC32
+public class CRC32:Checksum
 {
 }

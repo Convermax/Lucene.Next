@@ -92,7 +92,7 @@ public interface RandomVectorScorer
 
         public virtual int MaxOrd()
         {
-            return values.Count();
+            return values.Size();
         }
 
         public virtual int OrdToDoc(int ord)

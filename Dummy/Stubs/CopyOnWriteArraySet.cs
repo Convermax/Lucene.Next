@@ -1,4 +1,4 @@
 namespace System;
-public class CopyOnWriteArraySet
+public class CopyOnWriteArraySet<T>:HashSet<T>
 {
 }

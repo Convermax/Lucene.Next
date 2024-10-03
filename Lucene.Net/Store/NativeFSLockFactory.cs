@@ -66,7 +66,7 @@ public sealed class NativeFSLockFactory : FSLockFactory
                 e.AddSuppressed(creationException);
             }
 
-            throw e;
+            throw;
         }
 
         // used as a best-effort check, to see if the underlying file has changed

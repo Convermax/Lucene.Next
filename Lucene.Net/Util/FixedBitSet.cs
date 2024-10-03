@@ -111,7 +111,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
         int numCommonWords = Math.Min(a.numWords, b.numWords);
         for (int i = 0; i < numCommonWords; ++i)
         {
-            tot += Long.BitCount(a.bits[i] & b.bits[i]);
+            tot += LongUtils.BitCount(a.bits[i] & b.bits[i]);
         }
 
         return tot;
@@ -127,17 +127,17 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
         int numCommonWords = Math.Min(a.numWords, b.numWords);
         for (int i = 0; i < numCommonWords; ++i)
         {
-            tot += Long.BitCount(a.bits[i] | b.bits[i]);
+            tot += LongUtils.BitCount(a.bits[i] | b.bits[i]);
         }
 
         for (int i = numCommonWords; i < a.numWords; ++i)
         {
-            tot += Long.BitCount(a.bits[i]);
+            tot += LongUtils.BitCount(a.bits[i]);
         }
 
         for (int i = numCommonWords; i < b.numWords; ++i)
         {
-            tot += Long.BitCount(b.bits[i]);
+            tot += LongUtils.BitCount(b.bits[i]);
         }
 
         return tot;
@@ -154,12 +154,12 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
         int numCommonWords = Math.Min(a.numWords, b.numWords);
         for (int i = 0; i < numCommonWords; ++i)
         {
-            tot += Long.BitCount(a.bits[i] & ~b.bits[i]);
+            tot += LongUtils.BitCount(a.bits[i] & ~b.bits[i]);
         }
 
         for (int i = numCommonWords; i < a.numWords; ++i)
         {
-            tot += Long.BitCount(a.bits[i]);
+            tot += LongUtils.BitCount(a.bits[i]);
         }
 
         return tot;
@@ -250,7 +250,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
         long tot = 0;
         for (int i = 0; i < numWords; ++i)
         {
-            tot += Long.BitCount(bits[i]);
+            tot += LongUtils.BitCount(bits[i]);
         }
 
         return Math.ToIntExact(tot);
@@ -310,7 +310,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
         {
             for (int i = 0; i < rangeLength; ++i)
             {
-                popCount += Long.BitCount(bits[maxWord + i]);
+                popCount += LongUtils.BitCount(bits[maxWord + i]);
             }
         }
 
@@ -487,7 +487,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
             word = bits[i];
             if (word != 0)
             {
-                return (i << 6) + Long.NumberOfTrailingZeros(word);
+                return (i << 6) + LongUtils.NumberOfTrailingZeros(word);
             }
         }
 
@@ -506,7 +506,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
         if (word != 0)
         {
             // See LUCENE-3197
-            return (i << 6) + subIndex - Long.NumberOfLeadingZeros(word);
+            return (i << 6) + subIndex - LongUtils.NumberOfLeadingZeros(word);
         }
 
         while (--i >= 0)
@@ -514,7 +514,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
             word = bits[i];
             if (word != 0)
             {
-                return (i << 6) + 63 - Long.NumberOfLeadingZeros(word);
+                return (i << 6) + 63 - LongUtils.NumberOfLeadingZeros(word);
             }
         }
 

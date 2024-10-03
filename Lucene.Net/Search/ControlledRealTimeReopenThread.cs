@@ -61,6 +61,7 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
         }
 
         manager.AddListener(new HandleRefresh());
+        reopenCond = reopenLock.NewCondition();
     }
 
     private class HandleRefresh : ReferenceManager<T>.RefreshListener

@@ -21,6 +21,11 @@ public static class ExceptionUtils
     {
         throw new NotImplementedException();
     }
+    public static void PrintStackTrace<T>(this T ex, Stream stream)
+        where T: Exception
+    {
+        throw new NotImplementedException();
+    }
     public static void InitCause(this ParseException ex, Exception suppressed)
     {
         throw new NotImplementedException();

@@ -365,13 +365,13 @@ public class CompiledAutomaton : Accountable
     {
         switch (type)
         {
-            case NONE:
+            case AUTOMATON_TYPE.NONE:
                 return TermsEnum.EMPTY;
-            case ALL:
+            case AUTOMATON_TYPE.ALL:
                 return terms.GetEnumerator();
-            case SINGLE:
+            case AUTOMATON_TYPE.SINGLE:
                 return new SingleTermsEnum(terms.GetEnumerator(), term);
-            case NORMAL:
+            case AUTOMATON_TYPE.NORMAL:
                 return terms.Intersect(this, null);
             default:
                 // unreachable
@@ -392,12 +392,12 @@ public class CompiledAutomaton : Accountable
                 case NORMAL:
                     visitor.ConsumeTermsMatching(parent, field, this.GetByteRunnable());
                     break;
-                case NONE:
+                case AUTOMATON_TYPE.NONE:
                     break;
-                case ALL:
+                case AUTOMATON_TYPE.ALL:
                     visitor.ConsumeTermsMatching(parent, field, (() => new ByteRunAutomaton(Automata.MakeAnyString())));
                     break;
-                case SINGLE:
+                case AUTOMATON_TYPE.SINGLE:
                     visitor.ConsumeTerms(parent, new Term(field, term));
                     break;
             }

@@ -21,6 +21,10 @@ public static class AtomicUtils
     {
         return aint.Value;
     }
+    public static int GetOpaque(this AtomicInt32 aint)
+    {
+        throw new NotImplementedException();
+    }
     public static long Set(this AtomicInt64 aint, long val)
     {
         return aint.Value = val;
@@ -28,6 +32,10 @@ public static class AtomicUtils
     public static bool Get(this AtomicBoolean abool)
     {
         return abool.Value;
+    }
+    public static bool UpdateAndGet(this AtomicInt64 abool, Func<long, long> cb)
+    {
+        throw new NotImplementedException();
     }
     public static bool Set(this AtomicBoolean aint, bool val)
     {

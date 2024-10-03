@@ -30,7 +30,7 @@ internal sealed class DisjunctionScoreBlockBoundaryPropagator
         }
         catch (System.IO.IOException e)
         {
-            throw new Exception(e);
+            throw new Exception(nameof(IOException), e);
         }
     })).ThenComparing(((s) => s.GetEnumerator().Cost()));
     private readonly Scorer[] scorers;
@@ -38,7 +38,7 @@ internal sealed class DisjunctionScoreBlockBoundaryPropagator
     private int leadIndex = 0;
     internal DisjunctionScoreBlockBoundaryPropagator(Collection<Scorer> scorers)
     {
-        this.scorers = scorers.ToArray<Scorer[]>();
+        this.scorers = scorers.ToArray();
         foreach (Scorer scorer in this.scorers)
         {
             scorer.AdvanceShallow(0);

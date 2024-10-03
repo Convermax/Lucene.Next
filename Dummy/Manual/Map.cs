@@ -12,4 +12,12 @@ public class Map
     {
         return args.ToDictionary(kv=>kv.Key,kv=>kv.Value);
     }
+
+    public class Entry
+    {
+        public static IComparer<KeyValuePair<TK, TV>> ComparingByKey<TK,TV>()
+        {
+            throw new NotImplementedException();
+        }
+    }
 }

@@ -235,6 +235,10 @@ public sealed class LZ4
         internal abstract int GetAndSet(int offset, int value);
         internal abstract int GetBitsPerValue();
         internal abstract int Size();
+        internal int this[int index]
+        {
+            set{ Set(index, value); }
+        }
     }
 
     /// <summary>
@@ -258,7 +262,7 @@ public sealed class LZ4
 
         internal override int GetAndSet(int index, int value)
         {
-            int prev = Short.ToUnsignedInt(table[index]);
+            int prev = ShortUtils.ToUnsignedInt(table[index]);
             Set(index, value);
             return prev;
         }
@@ -345,7 +349,7 @@ public sealed class LZ4
 
             int bitsPerOffsetLog = 32 - Integer.NumberOfLeadingZeros(bitsPerOffset - 1);
             hashLog = MEMORY_USAGE + 3 - bitsPerOffsetLog;
-            if (hashTable == null || hashTable.Count() < 1 << hashLog || hashTable.GetBitsPerValue() < bitsPerOffset)
+            if (hashTable == null || hashTable.Size() < 1 << hashLog || hashTable.GetBitsPerValue() < bitsPerOffset)
             {
                 if (bitsPerOffset > (sizeof(short) * 8))
                 {
@@ -434,7 +438,7 @@ public sealed class LZ4
             hashTable = new int[HASH_TABLE_SIZE_HC];
             DummyArrays.Fill(hashTable, -1);
             chainTable = new short[MAX_DISTANCE];
-            DummyArrays.Fill(chainTable, (short)(0xFFFF));
+            DummyArrays.Fill(chainTable,unchecked( (short)(0xFFFF)));
         }
 
         internal override void Reset(byte[] bytes, int off, int len)
@@ -450,12 +454,12 @@ public sealed class LZ4
                 int endOffset = end == 0 ? 0 : ((end - 1) & MASK) + 1;
                 if (startOffset < endOffset)
                 {
-                    DummyArrays.Fill(chainTable, startOffset, endOffset, (short)(0xFFFF));
+                    DummyArrays.Fill(chainTable, startOffset, endOffset, unchecked((short)(0xFFFF)));
                 }
                 else
                 {
-                    DummyArrays.Fill(chainTable, 0, endOffset, (short)(0xFFFF));
-                    DummyArrays.Fill(chainTable, startOffset, chainTable.Length, (short)(0xFFFF));
+                    DummyArrays.Fill(chainTable, 0, endOffset,unchecked( (short)(0xFFFF)));
+                    DummyArrays.Fill(chainTable, startOffset, chainTable.Length,unchecked( (short)(0xFFFF)));
                 }
             }
             else
@@ -463,7 +467,7 @@ public sealed class LZ4
                 // The last call to compress was done on a large enough amount of data
                 // that it's fine to reset both tables
                 DummyArrays.Fill(hashTable, -1);
-                DummyArrays.Fill(chainTable, (short)(0xFFFF));
+                DummyArrays.Fill(chainTable,unchecked( (short)(0xFFFF)));
             }
 
             this.bytes = bytes;

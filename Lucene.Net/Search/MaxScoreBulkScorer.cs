@@ -477,9 +477,9 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
         // scoring based on wacky weights.
         Array.Copy(allScorers, 0, scratch, 0, allScorers.Length);
         // Do not use Comparator#comparingDouble below, it might cause unnecessary allocations
-        DummyArrays.Sort(scratch, ((scorer1, scorer2) =>
+        DummyArrays.Sort(scratch, WrapperUtils.Create<DisiWrapper>((scorer1, scorer2) =>
         {
-            return Double.Compare((double)(scorer1.maxWindowScore) / Math.Max(1L, scorer1.cost), (double)(scorer2.maxWindowScore) / Math.Max(1L, scorer2.cost));
+            return ((double)(scorer1.maxWindowScore) / Math.Max(1L, scorer1.cost)).CompareTo((double)(scorer2.maxWindowScore) / Math.Max(1L, scorer2.cost));
         }));
         double maxScoreSum = 0;
         firstEssentialScorer = 0;

@@ -22,6 +22,7 @@ using Xunit.Abstractions;
 
 namespace Lucene.Search;
 public abstract class TopDocsCollector<T> : Collector
+    where T: ScoreDoc
 {
     /// <summary>
     /// This is used in case topDocs() is called with illegal parameters, or there simply aren't

@@ -59,7 +59,7 @@ public abstract class Scorable
     /// <remarks>@lucene.experimental</remarks>
     public virtual Collection<ChildScorable> GetChildren()
     {
-        return Collections.EmptyList();
+        return Collections.EmptyList<ChildScorable>();
     }
 
     /// <summary>

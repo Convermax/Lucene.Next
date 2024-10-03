@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -11,6 +12,10 @@ public class WrapperUtils
     public static IDisposable Create(Action action)
     {
         return new DispClass(action);
+    }
+    public static IEnumerable<T> Create<T>(Func<IEnumerator<T>> action)
+    {
+        return new IEnumClass<T>(action);
     }
     public static IComparer<T> Create<T>(Func<T,T, int> func)
     {
@@ -43,6 +48,25 @@ public class WrapperUtils
         public int Compare(T? x, T? y)
         {
             return func(x, y);
+        }
+    }
+    internal class IEnumClass<T> : IEnumerable<T>
+    {
+        private Func<IEnumerator<T>> action;
+
+        public IEnumClass(Func<IEnumerator<T>> action)
+        {
+            this.action = action;
+        }
+
+        public IEnumerator<T> GetEnumerator()
+        {
+            throw new NotImplementedException();
+        }
+
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            throw new NotImplementedException();
         }
     }
 }

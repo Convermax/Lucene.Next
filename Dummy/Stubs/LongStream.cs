@@ -12,11 +12,24 @@ public class LongStream
         throw new NotImplementedException();
     }
 
-    public Stream<T> MapToObj<T>(Func<bool, T> toString)
+    public Stream<T> MapToObj<T>(Func<long, T> toString)
     {
         throw new NotImplementedException();
     }
     public LongStream Filter(Func<long, bool> value)
+    {
+        throw new NotImplementedException();
+    }
+    public long Sum()
+    {
+        throw new NotImplementedException();
+    }
+    public OptionalLong Min()
+    {
+        throw new NotImplementedException();
+    }
+
+    public void ForEach(Func<long, long> insertWithOverflow)
     {
         throw new NotImplementedException();
     }

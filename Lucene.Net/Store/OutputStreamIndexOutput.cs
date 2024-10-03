@@ -114,7 +114,7 @@ public class OutputStreamIndexOutput : Lucene.Store.IndexOutput
 
         private void FlushIfNeeded(int len)
         {
-            if (len > buf.length - count)
+            if (len > buf.Length - count)
             {
                 Flush();
             }
@@ -141,7 +141,7 @@ public class OutputStreamIndexOutput : Lucene.Store.IndexOutput
             count += sizeof(long);
         }
 
-        public void Write(int b)
+        public override void Write(int b)
         {
             // override single byte write to avoid synchronization overhead now that JEP374 removed biased
             // locking

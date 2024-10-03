@@ -49,7 +49,7 @@ public sealed class MinimizationOperations
         {
             Transition t = new Transition();
             a.GetTransition(0, 0, t);
-            if (t.dest == 0 && t.min == Character.MIN_CODE_POINT && t.max == Character.MAX_CODE_POINT)
+            if (t.dest == 0 && t.min == Character.MinCodePoint && t.max == Character.MaxCodePoint)
             {
                 // Accepts all strings
                 return a;

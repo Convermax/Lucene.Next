@@ -1,4 +1,4 @@
 namespace System;
-public class CharacterCodingException
+public class CharacterCodingException:Exception
 {
 }

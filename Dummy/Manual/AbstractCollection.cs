@@ -1,7 +1,8 @@
+using System.Collections.ObjectModel;
 using System.Drawing;
 
 namespace System;
-public abstract class AbstractCollection<T> : IDisposable
+public abstract class AbstractCollection<T>: IDisposable
 {
     public abstract IEnumerator<T> GetEnumerator();
 
@@ -21,6 +22,24 @@ public abstract class AbstractCollection<T> : IDisposable
     }
 
     public void Dispose()
+    {
+        throw new NotImplementedException();
+    }
+
+    public T[] ToArray()
+    {
+        throw new NotImplementedException();
+    }
+    public bool IsEmpty()
+    {
+        throw new NotImplementedException();
+    }
+    public void AddAll(Collection<T> coll)
+    {
+        throw new NotImplementedException();
+    }
+
+    public void ForEach(Action<T> finish)
     {
         throw new NotImplementedException();
     }

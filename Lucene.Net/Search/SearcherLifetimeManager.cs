@@ -44,7 +44,7 @@ public class SearcherLifetimeManager : IDisposable
         // Newer searchers are sort before older ones:
         public virtual int CompareTo(SearcherTracker other)
         {
-            return Double.Compare(other.recordTimeSec, recordTimeSec);
+            return other.recordTimeSec.CompareTo(recordTimeSec);
         }
 
         public virtual void Dispose()
@@ -60,7 +60,7 @@ public class SearcherLifetimeManager : IDisposable
     // TODO: we could get by w/ just a "set"; need to have
     // Tracker hash by its version and have compareTo(Long)
     // compare to its version
-    private readonly ConcurrentDictionary<long, SearcherTracker> searchers = new ConcurrentDictionary();
+    private readonly ConcurrentDictionary<long, SearcherTracker> searchers = new ConcurrentDictionary<long, SearcherTracker>();
     private void EnsureOpen()
     {
         if (closed)
@@ -189,7 +189,7 @@ public class SearcherLifetimeManager : IDisposable
             // (not thread-safe since the values can change while
             // ArrayList is init'ing itself); must instead iterate
             // ourselves:
-            IList<SearcherTracker> trackers = new List();
+            IList<SearcherTracker> trackers = new List<SearcherTracker>();
             foreach (SearcherTracker tracker in searchers.Values())
             {
                 trackers.Add(tracker);
@@ -218,7 +218,7 @@ public class SearcherLifetimeManager : IDisposable
                 {
                     // System.out.println("PRUNE version=" + tracker.version + " age=" + ageSec + " ms=" +
                     // System.currentTimeMillis());
-                    searchers.Remove(tracker.version);
+                    searchers.RemoveAt(tracker.version);
                     tracker.Dispose();
                 }
 
@@ -239,12 +239,12 @@ public class SearcherLifetimeManager : IDisposable
         lock (this)
         {
             closed = true;
-            IList<SearcherTracker> toClose = new List(searchers.Values());
+            IList<SearcherTracker> toClose = new List<SearcherTracker>(searchers.Values());
             // Remove up front in case exc below, so we don't
             // over-decRef on double-close:
             foreach (SearcherTracker tracker in toClose)
             {
-                searchers.Remove(tracker.version);
+                searchers.RemoveAt(tracker.version);
             }
 
             IOUtils.Dispose(toClose);

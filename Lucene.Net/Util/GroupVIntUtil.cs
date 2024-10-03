@@ -148,7 +148,7 @@ public sealed class GroupVIntUtil
 
     private static int ToInt(long value)
     {
-        if ((Long.CompareUnsigned(value, 0xFFFFFFFFL) > 0))
+        if ((LongUtils.CompareUnsigned(value, 0xFFFFFFFFL) > 0))
         {
             throw new ArithmeticException("integer overflow");
         }

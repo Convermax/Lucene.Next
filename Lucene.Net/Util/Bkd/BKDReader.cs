@@ -150,12 +150,19 @@ public class BKDReader : PointValues
         {
             0
         };
-        pointTree.VisitDocIDs(new AnonymousLuceneIndexPointValuesIntersectVisitor());
+        pointTree.VisitDocIDs(new AnonymousLuceneIndexPointValuesIntersectVisitor(count));
         return count[0] != lastLeafNodePointCount;
     }
 
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
     {
+        private int[] count;
+
+        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor(int[] count)
+        {
+            this.count = count;
+        }
+
         public void Visit(int docID)
         {
             count[0]++;
@@ -265,8 +272,8 @@ public class BKDReader : PointValues
             leafNodeOffset = numLeaves;
             this.innerNodes = innerNodes;
             this.leafNodes = leafNodes;
-            this.minPackedValue = minPackedValue.Clone();
-            this.maxPackedValue = maxPackedValue.Clone();
+            this.minPackedValue = (byte[])minPackedValue.Clone();
+            this.maxPackedValue = (byte[])maxPackedValue.Clone();
             // stack arrays that keep information at different levels
             int treeDepth = GetTreeDepth(numLeaves);
             splitDimValueStack = new byte[treeDepth][];
@@ -660,7 +667,7 @@ public class BKDReader : PointValues
                 negativeDeltas[level * config.NumIndexDims() + (splitDimsPos[level - 1] / config.BytesPerDim())] = isLeft;
                 if (splitValuesStack[level] == null)
                 {
-                    splitValuesStack[level] = splitValuesStack[level - 1].Clone();
+                    splitValuesStack[level] = (byte[])splitValuesStack[level - 1].Clone();
                 }
                 else
                 {
@@ -701,8 +708,8 @@ public class BKDReader : PointValues
                     leftNumBytes = 0;
                 }
 
-                rightNodePositions[level] = Math.ToIntExact(innerNodes.GetFilePointer()) + leftNumBytes;
-                readNodeDataPositions[level] = Math.ToIntExact(innerNodes.GetFilePointer());
+                rightNodePositions[level] = checked((int)innerNodes.GetFilePointer()) + leftNumBytes;
+                readNodeDataPositions[level] = checked((int)innerNodes.GetFilePointer());
             }
         }
 
@@ -874,7 +881,7 @@ public class BKDReader : PointValues
             for (i = 0; i < count;)
             {
                 scratchPackedValue[compressedByteOffset] = @in.ReadByte();
-                int runLen = (uint)(@in.ReadByte());
+                int runLen = (int)(uint)(@in.ReadByte());
                 for (int j = 0; j < runLen; ++j)
                 {
                     for (int dim = 0; dim < config.NumDims(); dim++)
@@ -932,12 +939,12 @@ public class BKDReader : PointValues
 
     public override byte[] GetMinPackedValue()
     {
-        return minPackedValue.Clone();
+        return (byte[])minPackedValue.Clone();
     }
 
     public override byte[] GetMaxPackedValue()
     {
-        return maxPackedValue.Clone();
+        return (byte[])maxPackedValue.Clone();
     }
 
     public override int GetNumDimensions()

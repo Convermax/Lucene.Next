@@ -53,7 +53,7 @@ public sealed class ByteBuffersIndexOutput : Lucene.Store.IndexOutput
     public override long GetFilePointer()
     {
         EnsureOpen();
-        return @delegate.Count();
+        return @delegate.Size();
     }
 
     public override long GetChecksum()
@@ -71,9 +71,9 @@ public sealed class ByteBuffersIndexOutput : Lucene.Store.IndexOutput
         // while allowing the checksum to be correctly computed on the current content of the output
         // buffer (IndexOutput
         // is per-thread, so no concurrent changes).
-        if (lastChecksumPosition != @delegate.Count())
+        if (lastChecksumPosition != @delegate.Size())
         {
-            lastChecksumPosition = @delegate.Count();
+            lastChecksumPosition = @delegate.Size();
             checksum.Reset();
             foreach (ByteBuffer bb in @delegate.ToBufferList())
             {

@@ -61,7 +61,7 @@ public abstract class MultiTermQuery : Query
     {
         public override Query Rewrite(IndexSearcher indexSearcher, MultiTermQuery query)
         {
-            return new MultiTermQueryConstantScoreBlendedWrapper(query);
+            return new MultiTermQueryConstantScoreBlendedWrapper<MultiTermQuery>(query);
         }
     }
 
@@ -79,7 +79,7 @@ public abstract class MultiTermQuery : Query
     {
         public override Query Rewrite(IndexSearcher indexSearcher, MultiTermQuery query)
         {
-            return new MultiTermQueryConstantScoreWrapper(query);
+            return new MultiTermQueryConstantScoreWrapper<MultiTermQuery>(query);
         }
     }
 
@@ -104,7 +104,7 @@ public abstract class MultiTermQuery : Query
     /// <p><b>NOTE</b>: This rewrite method will hit {@link IndexSearcher.TooManyClauses} if the number
     /// of terms exceeds {@link IndexSearcher#getMaxClauseCount}.
     /// </summary>
-    public static readonly Lucene.Search.MultiTermQuery.RewriteMethod SCORING_BOOLEAN_REWRITE = ScoringRewrite.SCORING_BOOLEAN_REWRITE;
+    public static readonly Lucene.Search.MultiTermQuery.RewriteMethod SCORING_BOOLEAN_REWRITE = ScoringRewrite<object>.SCORING_BOOLEAN_REWRITE;
     /// <summary>
     /// Like {@link #SCORING_BOOLEAN_REWRITE} except scores are not computed. Instead, each matching
     /// document receives a constant score equal to the query's boost.
@@ -112,7 +112,7 @@ public abstract class MultiTermQuery : Query
     /// <p><b>NOTE</b>: This rewrite method will hit {@link IndexSearcher.TooManyClauses} if the number
     /// of terms exceeds {@link IndexSearcher#getMaxClauseCount}.
     /// </summary>
-    public static readonly Lucene.Search.MultiTermQuery.RewriteMethod CONSTANT_SCORE_BOOLEAN_REWRITE = ScoringRewrite.CONSTANT_SCORE_BOOLEAN_REWRITE;
+    public static readonly Lucene.Search.MultiTermQuery.RewriteMethod CONSTANT_SCORE_BOOLEAN_REWRITE = ScoringRewrite<object>.CONSTANT_SCORE_BOOLEAN_REWRITE;
     /// <summary>
     /// A rewrite method that first translates each term into {@link BooleanClause.Occur#SHOULD} clause
     /// in a BooleanQuery, and keeps the scores as computed by the query.
@@ -312,7 +312,7 @@ public abstract class MultiTermQuery : Query
 
     public override bool Equals(object other)
     {
-        return SameClassAs(other) && EqualsTo(GetType().Cast(other));
+        return SameClassAs(other) && EqualsTo(GetType().Cast<MultiTermQuery>(other));
     }
 
     private bool EqualsTo(MultiTermQuery other)

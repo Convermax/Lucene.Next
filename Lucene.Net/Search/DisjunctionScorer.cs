@@ -63,7 +63,7 @@ internal abstract class DisjunctionScorer : Scorer
         else
         {
             float matchCost = sumMatchCost / sumApproxCost;
-            twoPhase = new TwoPhase(approximation, matchCost);
+            twoPhase = new TwoPhase(approximation, matchCost, subScorers);
         }
     }
 
@@ -71,7 +71,7 @@ internal abstract class DisjunctionScorer : Scorer
     {
         if (twoPhase != null)
         {
-            return TwoPhaseIterator.AsDocIdSetIterator(twoPhase);
+            return Search.TwoPhaseIterator.AsDocIdSetIterator(twoPhase);
         }
         else
         {
@@ -87,11 +87,13 @@ internal abstract class DisjunctionScorer : Scorer
     private class TwoPhase : TwoPhaseIterator
     {
         private readonly float matchCost;
+        private readonly IList<Scorer> subScorers;
+
         // list of verified matches on the current doc
         internal DisiWrapper verifiedMatches;
         // priority queue of approximations on the current doc that have not been verified yet
         internal readonly PriorityQueue<DisiWrapper> unverifiedMatches;
-        internal TwoPhase(DocIdSetIterator approximation, float matchCost) : base(approximation)
+        internal TwoPhase(DocIdSetIterator approximation, float matchCost, IList<Scorer> subScorers) : base(approximation)
         {
             this.matchCost = matchCost;
             unverifiedMatches = PriorityQueue.UsingComparator(this.pclass.numClauses, FloatComparator.Comparing(((d) => d.matchCost)));
@@ -212,7 +214,7 @@ internal abstract class DisjunctionScorer : Scorer
     protected abstract float Score(DisiWrapper topList);
     public override Collection<ChildScorable> GetChildren()
     {
-        List<ChildScorable> children = new List();
+        List<ChildScorable> children = new List<ChildScorable>();
         for (DisiWrapper scorer = GetSubMatches(); scorer != null; scorer = scorer.next)
         {
             children.Add(new ChildScorable(scorer.scorer, "SHOULD"));

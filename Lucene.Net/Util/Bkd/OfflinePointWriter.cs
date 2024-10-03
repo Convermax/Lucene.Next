@@ -77,7 +77,7 @@ public sealed class OfflinePointWriter : PointWriter
         return GetReader(start, length, buffer);
     }
 
-    protected OfflinePointReader GetReader(long start, long length, byte[] reusableBuffer)
+    internal OfflinePointReader GetReader(long start, long length, byte[] reusableBuffer)
     {
         if (!(closed))
             Debug.Fail("point writer is still open and trying to get a reader");

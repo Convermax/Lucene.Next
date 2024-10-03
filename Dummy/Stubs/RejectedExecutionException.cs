@@ -1,4 +1,7 @@
 namespace System;
-public class RejectedExecutionException
+public class RejectedExecutionException : Exception
 {
+    public RejectedExecutionException(string? message) : base(message)
+    {
+    }
 }

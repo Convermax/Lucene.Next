@@ -281,7 +281,7 @@ public abstract class HnswGraph
         /// <summary>
         /// Constructor for iterator based on collection representing nodes
         /// </summary>
-        public CollectionNodesIterator(IntArrayList nodes) : base(nodes.Count)
+        public CollectionNodesIterator(IntArrayList nodes) : base(nodes.Size())
         {
             this.nodes = nodes.GetEnumerator();
         }

@@ -1,10 +1,13 @@
 
+using System.Numerics;
+
 namespace System;
 public class ShortVector
 {
     public static VectorSpecies<short> SPECIES_128 { get; set; }
     public static VectorSpecies<short> SPECIES_256 { get; set; }
     public static VectorSpecies<short> SPECIES_512 { get; set; }
+    public static VectorSpecies<short> SPECIES_MAX { get; set; }
 
     public static ShortVector Zero(object sPECIES_128)
     {
@@ -16,12 +19,12 @@ public class ShortVector
         throw new NotImplementedException();
     }
 
-    public ShortVector And(short v)
+    public ShortVector Add(Vector<short> v)
     {
         throw new NotImplementedException();
     }
 
-    public object ConvertShape(object s2I, object sPECIES_128, int v)
+    public ShortVector And(short v)
     {
         throw new NotImplementedException();
     }

@@ -1,4 +1,5 @@
 
+using J2N.IO;
 using System.Collections;
 
 namespace System;
@@ -16,6 +17,11 @@ public class ArrayDeque<T> : Deque<T>
     }
 
     public void AddLast(T buffer)
+    {
+        throw new NotImplementedException();
+    }
+
+    public void ForEach(Action<T> blockReuse)
     {
         throw new NotImplementedException();
     }
@@ -51,4 +57,8 @@ public class ArrayDeque<T> : Deque<T>
         throw new NotImplementedException();
     }
 
+    public void RemoveLast()
+    {
+        throw new NotImplementedException();
+    }
 }

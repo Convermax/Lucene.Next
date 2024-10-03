@@ -37,12 +37,12 @@ internal sealed class BKDUtil
         if (numBytes == sizeof(long) )
         {
             // Used by LongPoint, DoublePoint
-            return BKDUtil.CommonPrefixLength8();
+            return BKDUtil.CommonPrefixLength8;
         }
         else if (numBytes == sizeof(int))
         {
             // Used by IntPoint, FloatPoint, LatLonPoint, LatLonShape
-            return BKDUtil.CommonPrefixLength4();
+            return BKDUtil.CommonPrefixLength4;
         }
         else
         {
@@ -57,7 +57,7 @@ internal sealed class BKDUtil
     {
         long aLong = (long)(BitUtil.VH_LE_LONG.Get(a, aOffset));
         long bLong = (long)(BitUtil.VH_LE_LONG.Get(b, bOffset));
-        int commonPrefixInBits = Long.NumberOfLeadingZeros(Long.ReverseBytes(aLong ^ bLong));
+        int commonPrefixInBits = LongUtils.NumberOfLeadingZeros(LongUtils.ReverseBytes(aLong ^ bLong));
         return commonPrefixInBits >>> 3;
     }
 
@@ -104,12 +104,12 @@ internal sealed class BKDUtil
         if (numBytes == sizeof(long) )
         {
             // Used by LongPoint, DoublePoint
-            return BKDUtil.Equals8();
+            return BKDUtil.Equals8;
         }
         else if (numBytes == sizeof(int))
         {
             // Used by IntPoint, FloatPoint, LatLonPoint, LatLonShape
-            return BKDUtil.Equals4();
+            return BKDUtil.Equals4;
         }
         else
         {

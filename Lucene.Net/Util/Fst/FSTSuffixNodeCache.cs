@@ -36,7 +36,7 @@ internal sealed class FSTSuffixNodeCache<T>
     // (compared to e.g. LinkedHashMap) LRU behaviour.  fallbackTable is read-only.
     private PagedGrowableHash fallbackTable;
     private readonly FSTCompiler<T> fstCompiler;
-    private readonly FST<T>.Arc<T> scratchArc = new FST.Arc();
+    private readonly FST<T>.Arc<T> scratchArc = new FST<T>.Arc<T>();
     // store the last fallback table node length in getFallback()
     private int lastFallbackNodeLength;
     // store the last fallback table hashtable slot in getFallback()
@@ -166,9 +166,9 @@ internal sealed class FSTSuffixNodeCache<T>
                     // size primary table the same size to reduce rehash cost
                     // TODO: we could clear & reuse the previous fallbackTable, instead of allocating a new
                     //       to reduce GC load
-                    primaryTable = new PagedGrowableHash(nodeAddress, Math.Max(16, primaryTable.fstNodeAddress.Count));
+                    primaryTable = new PagedGrowableHash(nodeAddress, Math.Max(16, primaryTable.fstNodeAddress.Size()));
                 }
-                else if (primaryTable.count > primaryTable.fstNodeAddress.Count * (2F / 3))
+                else if (primaryTable.count > primaryTable.fstNodeAddress.Size() * (2F / 3))
                 {
                     // rehash at 2/3 occupancy
                     primaryTable.Rehash(nodeAddress);
@@ -333,11 +333,11 @@ internal sealed class FSTSuffixNodeCache<T>
             // should we always use a small startBitsPerValue here (e.g 8) instead base off of
             // lastNodeAddress?
             // double hash table size on each rehash
-            long newSize = 2 * fstNodeAddress.Count();
+            long newSize = 2 * fstNodeAddress.Size();
             PagedGrowableWriter newCopiedNodeAddress = new PagedGrowableWriter(newSize, BLOCK_SIZE_BYTES, PackedInts.BitsRequired(copiedNodes.GetPosition()), PackedInts.COMPACT);
             PagedGrowableWriter newFSTNodeAddress = new PagedGrowableWriter(newSize, BLOCK_SIZE_BYTES, PackedInts.BitsRequired(lastNodeAddress), PackedInts.COMPACT);
-            long newMask = newFSTNodeAddress.Count() - 1;
-            for (long idx = 0; idx < fstNodeAddress.Count(); idx++)
+            long newMask = newFSTNodeAddress.Size() - 1;
+            for (long idx = 0; idx < fstNodeAddress.Size(); idx++)
             {
                 long address = fstNodeAddress[idx];
                 if (address != 0)
@@ -425,7 +425,7 @@ internal sealed class FSTSuffixNodeCache<T>
                     case FST<T>.ARCS_FOR_DIRECT_ADDRESSING:
                         // dense -- compare both the number of labels allocated in the array (some of which may
                         // not actually be arcs), and the number of arcs
-                        if ((node.arcs[node.numArcs - 1].label - node.arcs[0].label + 1) != this.pclass.scratchArc.NumArcs() || node.numArcs != FST.Arc.BitTable.CountBits(this.pclass.scratchArc, @in))
+                        if ((node.arcs[node.numArcs - 1].label - node.arcs[0].label + 1) != this.pclass.scratchArc.NumArcs() || node.numArcs != FST<T>.Arc<T>.BitTable.CountBits(this.pclass.scratchArc, @in))
                         {
                             return -1;
                         }
@@ -447,8 +447,8 @@ internal sealed class FSTSuffixNodeCache<T>
             // compare arc by arc to see if there is a difference
             for (int arcUpto = 0; arcUpto < node.numArcs; arcUpto++)
             {
-                FSTCompiler.Arc<T> arc = node.arcs[arcUpto];
-                if (arc.label != this.pclass.scratchArc.Label() || arc.output.Equals(this.pclass.scratchArc.Output()) == false || ((FSTCompiler.CompiledNode)(arc.target)).node != this.pclass.scratchArc.Target() || arc.nextFinalOutput.Equals(this.pclass.scratchArc.NextFinalOutput()) == false || arc.isFinal != this.pclass.scratchArc.IsFinal())
+                FSTCompiler<T>.Arc<T> arc = node.arcs[arcUpto];
+                if (arc.label != this.pclass.scratchArc.Label() || arc.output.Equals(this.pclass.scratchArc.Output()) == false || ((FSTCompiler<T>.CompiledNode)(arc.target)).node != this.pclass.scratchArc.Target() || arc.nextFinalOutput.Equals(this.pclass.scratchArc.NextFinalOutput()) == false || arc.isFinal != this.pclass.scratchArc.IsFinal())
                 {
                     return -1;
                 }
@@ -458,7 +458,7 @@ internal sealed class FSTSuffixNodeCache<T>
                     if (arcUpto == node.numArcs - 1)
                     {
                         // position is 1 index past the starting address, as we are reading in backward
-                        return Math.ToIntExact(address - @in.GetPosition());
+                        return checked((int)(address - @in.GetPosition()));
                     }
                     else
                     {

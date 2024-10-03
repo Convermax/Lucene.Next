@@ -103,12 +103,12 @@ public class SortedSetSortField : SortField
     private static SortedSetSelector.Type ReadSelectorType(Lucene.Store.DataInput @in)
     {
         int type = @in.ReadInt();
-        if (type >= SortedSetSelector.Type.Values().length)
+        if (type >= Enum.GetValues<SortedSetSelector.Type>().Length)
         {
             throw new ArgumentException("Cannot deserialize SortedSetSortField: unknown selector type " + type);
         }
 
-        return SortedSetSelector.Type.Values()[type];
+        return Enum.GetValues<SortedSetSelector.Type>()[type];
     }
 
     private void Serialize(Lucene.Store.DataOutput @out)
@@ -209,6 +209,6 @@ public class SortedSetSortField : SortField
 
     public override Lucene.Index.IndexSorter GetIndexSorter()
     {
-        return new IndexSorter.StringSorter(Provider.NAME, missingValue, reverse, this.GetValues());
+        return new IndexSorter.StringSorter(Provider.NAME, missingValue, reverse, this.GetValues);
     }
 }

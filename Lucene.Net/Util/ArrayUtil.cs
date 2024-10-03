@@ -903,7 +903,7 @@ public sealed class ArrayUtil
     {
         int subLength = to - from;
         Type type = array.GetType();
-        T[] copy = (type == typeof(object[])) ? (T[])(new object[subLength]) : (T[])(Array.NewInstance(type.GetComponentType(), subLength));
+        T[] copy = (type == typeof(object[])) ? (T[])(new T[subLength]) : (T[])(new T[subLength]);
         Array.Copy(array, from, copy, 0, subLength);
         return copy;
     }

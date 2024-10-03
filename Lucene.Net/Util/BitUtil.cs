@@ -42,7 +42,7 @@ public sealed class BitUtil
             var prop = System.GetProperty("tests.seed");
             if (prop != null)
             {
-                return (prop.GetHashCode() % 2 == 0) ? ByteOrder.LittleEndian : ByteOrder.BIG_ENDIAN;
+                return (prop.GetHashCode() % 2 == 0) ? ByteOrder.LittleEndian : ByteOrder.BigEndian;
             }
         }
         catch (SecurityException _)
@@ -129,31 +129,31 @@ public sealed class BitUtil
     /// short vh.get(byte[] arr, int ofs)} and {@code void vh.set(byte[] arr, int ofs, short val)}
     /// </summary>
     /// <remarks>@deprecatedBetter use little endian unless it is needed for backwards compatibility.</remarks>
-    public static readonly VarHandle VH_BE_SHORT = MethodHandles.ByteArrayViewVarHandle(typeof(short[]), ByteOrder.BIG_ENDIAN);
+    public static readonly VarHandle VH_BE_SHORT = MethodHandles.ByteArrayViewVarHandle(typeof(short[]), ByteOrder.BigEndian);
     /// <summary>
     /// A {@link VarHandle} to read/write big endian {@code int} from a byte array. Shape: {@code int
     /// vh.get(byte[] arr, int ofs)} and {@code void vh.set(byte[] arr, int ofs, int val)}
     /// </summary>
     /// <remarks>@deprecatedBetter use little endian unless it is needed for backwards compatibility.</remarks>
-    public static readonly VarHandle VH_BE_INT = MethodHandles.ByteArrayViewVarHandle(typeof(int[]), ByteOrder.BIG_ENDIAN);
+    public static readonly VarHandle VH_BE_INT = MethodHandles.ByteArrayViewVarHandle(typeof(int[]), ByteOrder.BigEndian);
     /// <summary>
     /// A {@link VarHandle} to read/write big endian {@code long} from a byte array. Shape: {@code long
     /// vh.get(byte[] arr, int ofs)} and {@code void vh.set(byte[] arr, int ofs, long val)}
     /// </summary>
     /// <remarks>@deprecatedBetter use little endian unless it is needed for backwards compatibility.</remarks>
-    public static readonly VarHandle VH_BE_LONG = MethodHandles.ByteArrayViewVarHandle(typeof(long[]), ByteOrder.BIG_ENDIAN);
+    public static readonly VarHandle VH_BE_LONG = MethodHandles.ByteArrayViewVarHandle(typeof(long[]), ByteOrder.BigEndian);
     /// <summary>
     /// A {@link VarHandle} to read/write big endian {@code float} from a byte array. Shape: {@code
     /// float vh.get(byte[] arr, int ofs)} and {@code void vh.set(byte[] arr, int ofs, float val)}
     /// </summary>
     /// <remarks>@deprecatedBetter use little endian unless it is needed for backwards compatibility.</remarks>
-    public static readonly VarHandle VH_BE_FLOAT = MethodHandles.ByteArrayViewVarHandle(typeof(float[]), ByteOrder.BIG_ENDIAN);
+    public static readonly VarHandle VH_BE_FLOAT = MethodHandles.ByteArrayViewVarHandle(typeof(float[]), ByteOrder.BigEndian);
     /// <summary>
     /// A {@link VarHandle} to read/write big endian {@code double} from a byte array. Shape: {@code
     /// double vh.get(byte[] arr, int ofs)} and {@code void vh.set(byte[] arr, int ofs, double val)}
     /// </summary>
     /// <remarks>@deprecatedBetter use little endian unless it is needed for backwards compatibility.</remarks>
-    public static readonly VarHandle VH_BE_DOUBLE = MethodHandles.ByteArrayViewVarHandle(typeof(double[]), ByteOrder.BIG_ENDIAN);
+    public static readonly VarHandle VH_BE_DOUBLE = MethodHandles.ByteArrayViewVarHandle(typeof(double[]), ByteOrder.BigEndian);
     /// <summary>
     /// returns the next highest power of two, or the current value if it's already a power of two or
     /// zero

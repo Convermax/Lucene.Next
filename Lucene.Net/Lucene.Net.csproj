@@ -8,10 +8,14 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Store\LockStressTest.cs" />
+    <Compile Remove="Store\LockVerifyServer.cs" />
     <Compile Remove="Store\PosixNativeAccess.cs" />
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="Store\LockStressTest.cs" />
+    <None Include="Store\LockVerifyServer.cs" />
     <None Include="Store\PosixNativeAccess.cs" />
   </ItemGroup>
 

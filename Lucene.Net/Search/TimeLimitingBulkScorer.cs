@@ -32,7 +32,7 @@ internal sealed class TimeLimitingBulkScorer : BulkScorer
     /// </summary>
     internal class TimeExceededException : Exception
     {
-        private TimeExceededException() : base("TimeLimit Exceeded")
+        internal TimeExceededException() : base("TimeLimit Exceeded")
         {
         }
 

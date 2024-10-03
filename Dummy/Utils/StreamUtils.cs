@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -10,6 +11,34 @@ namespace System;
 public static class StreamUtils
 {
     public static void Println(this StreamWriter stream, string val)
+    {
+        throw new NotImplementedException();
+    }
+    public static void Println(this Stream stream, string val)
+    {
+        throw new NotImplementedException();
+    }
+    public static string ToString(this MemoryStream stream, Charset val)
+    {
+        throw new NotImplementedException();
+    }
+    public static void Println(this Stream stream)
+    {
+        throw new NotImplementedException();
+    }
+    public static long Skip(this Stream stream, long toSkip)
+    {
+        throw new NotImplementedException();
+    }
+    public static void Printf(this Stream stream, string val, params object[] args)
+    {
+        throw new NotImplementedException();
+    }
+    public static void Printf(this Stream stream,IFormatProvider loc, string val, params object[] args)
+    {
+        throw new NotImplementedException();
+    }
+    public static void Print(this Stream stream, string val)
     {
         throw new NotImplementedException();
     }
@@ -22,6 +51,10 @@ public static class StreamUtils
         throw new NotImplementedException();
     }
     public static byte ReadByte(this TextReader stream)
+    {
+        throw new NotImplementedException();
+    }
+    public static int Read(this Stream stream)
     {
         throw new NotImplementedException();
     }

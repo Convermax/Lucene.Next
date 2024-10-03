@@ -44,13 +44,13 @@ public class LevenshteinAutomata
     /// Create a new LevenshteinAutomata for some input String. Optionally count transpositions as a
     /// primitive edit.
     /// </summary>
-    public LevenshteinAutomata(string input, bool withTranspositions) : this(CodePoints(input), Character.MAX_CODE_POINT, withTranspositions)
+    public LevenshteinAutomata(string input, bool withTranspositions) : this(CodePoints(input), Character.MaxCodePoint, withTranspositions)
     {
     }
 
     /// <summary>
     /// Expert: specify a custom maximum possible symbol (alphaMax); default is
-    /// Character.MAX_CODE_POINT.
+    /// Character.MaxCodePoint.
     /// </summary>
     public LevenshteinAutomata(int[] word, int alphaMax, bool withTranspositions)
     {
@@ -107,9 +107,9 @@ public class LevenshteinAutomata
 
     private static int[] CodePoints(string input)
     {
-        int length = Character.CodePointCount(input, 0, input.Length());
+        int length = Character.CodePointCount(input, 0, input.Length);
         int[] word = new int[length];
-        for (int i = 0, j = 0, cp = 0; i < input.Length(); i += Character.CharCount(cp))
+        for (int i = 0, j = 0, cp = 0; i < input.Length; i += Character.CharCount(cp))
         {
             word[j++] = cp = input.CodePointAt(i);
         }
@@ -159,16 +159,16 @@ public class LevenshteinAutomata
         int range = 2 * n + 1;
         Lucene.Util.Automaton.LevenshteinAutomata.ParametricDescription description = descriptions[n];
         // the number of states is based on the length of the word and n
-        int numStates = description.Count();
+        int numStates = description.Size();
         int numTransitions = numStates * Math.Min(1 + 2 * n, alphabet.Length);
-        int prefixStates = prefix != null ? prefix.CodePointCount(0, prefix.Length()) : 0;
+        int prefixStates = prefix != null ? prefix.CodePointCount(0, prefix.Length) : 0;
         Lucene.Util.Automaton.Automaton a = new Lucene.Util.Automaton.Automaton(numStates + prefixStates, numTransitions);
         int lastState;
         if (prefix != null)
         {
             // Insert prefix
             lastState = a.CreateState();
-            for (int i = 0, cp = 0; i < prefix.Length(); i += Character.CharCount(cp))
+            for (int i = 0, cp = 0; i < prefix.Length; i += Character.CharCount(cp))
             {
                 int state = a.CreateState();
                 cp = prefix.CodePointAt(i);
@@ -204,10 +204,10 @@ public class LevenshteinAutomata
                 int ch = alphabet[x];
                 // get the characteristic vector at this position wrt ch
                 int cvec = GetVector(ch, xpos, end);
-                int dest = description.Transition(k, xpos, cvec);
-                if (dest >= 0)
+                int trdest = description.Transition(k, xpos, cvec);
+                if (trdest >= 0)
                 {
-                    a.AddTransition(stateOffset + k, stateOffset + dest, ch);
+                    a.AddTransition(stateOffset + k, stateOffset + trdest, ch);
                 }
             }
 

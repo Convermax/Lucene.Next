@@ -1,4 +1,8 @@
 namespace System;
-public class ConcurrentModificationException
+public class ConcurrentModificationException:Exception
 {
+
+    public ConcurrentModificationException(string message):base(message)
+    {
+    }
 }

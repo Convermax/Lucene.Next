@@ -77,7 +77,7 @@ internal sealed class ReadWriteDataOutput : Lucene.Store.DataOutput, FSTReader
         if (byteBuffers.Count == 1)
         {
             // use a faster implementation for single-block case
-            return new ReverseBytesReader(byteBuffers[0].Array());
+            return new ReverseBytesReader(byteBuffers[0].Array);
         }
 
         return new AnonymousBytesReader(this);
@@ -85,14 +85,14 @@ internal sealed class ReadWriteDataOutput : Lucene.Store.DataOutput, FSTReader
 
     private sealed class AnonymousBytesReader : FST.BytesReader
     {
-        private byte[] current = this.pclass.byteBuffers[0].Array();
+        private byte[] current;
         private int nextBuffer = -1;
         private int nextRead;
         public override byte ReadByte()
         {
             if (nextRead == -1)
             {
-                current = this.pclass.byteBuffers[nextBuffer--].Array();
+                current = this.pclass.byteBuffers[nextBuffer--].Array;
                 nextRead = this.pclass.blockSize - 1;
             }
 
@@ -123,7 +123,7 @@ internal sealed class ReadWriteDataOutput : Lucene.Store.DataOutput, FSTReader
             if (nextBuffer != bufferIndex - 1)
             {
                 nextBuffer = bufferIndex - 1;
-                current = this.pclass.byteBuffers[bufferIndex].Array();
+                current = this.pclass.byteBuffers[bufferIndex].Array;
             }
 
             nextRead = (int)((pos & this.pclass.blockMask));
@@ -135,6 +135,7 @@ internal sealed class ReadWriteDataOutput : Lucene.Store.DataOutput, FSTReader
         public AnonymousBytesReader(ReadWriteDataOutput pclass)
         {
             this.pclass = pclass;
+            current = this.pclass.byteBuffers[0].Array;
         }
     }
 

@@ -27,7 +27,7 @@ public class FileSwitchDirectory : Lucene.Store.Directory
     private readonly Lucene.Store.Directory primaryDir;
     private readonly HashSet<string> primaryExtensions;
     private bool doClose;
-    private static readonly Regex EXT_PATTERN = Pattern.Compile("\\.([a-zA-Z]+)");
+    private static readonly Regex EXT_PATTERN = new Regex("\\.([a-zA-Z]+)", RegexOptions.Compiled);
     public FileSwitchDirectory(HashSet<string> primaryExtensions, Lucene.Store.Directory primaryDir, Lucene.Store.Directory secondaryDir, bool doClose)
     {
         if (primaryExtensions.Contains("tmp"))
@@ -73,7 +73,7 @@ public class FileSwitchDirectory : Lucene.Store.Directory
 
     public override string[] ListAll()
     {
-        IList<string> files = new List();
+        IList<string> files = new List<string>();
         // LUCENE-3380: either or both of our dirs could be FSDirs,
         // but if one underlying delegate is an FSDir and mkdirs() has not
         // yet been called, because so far everything is written to the other,
@@ -155,7 +155,7 @@ public class FileSwitchDirectory : Lucene.Store.Directory
         string ext = name.Substring(i + 1);
         if (ext.Equals("tmp"))
         {
-            Matcher matcher = EXT_PATTERN.Matcher(name.Substring(0, i + 1));
+            Matcher<string> matcher = EXT_PATTERN.Matcher(name.Substring(0, i + 1));
             if (matcher.Find())
             {
                 return matcher.Group(1);
@@ -215,8 +215,8 @@ public class FileSwitchDirectory : Lucene.Store.Directory
 
     public override void Sync(Collection<string> names)
     {
-        IList<string> primaryNames = new List();
-        IList<string> secondaryNames = new List();
+        IList<string> primaryNames = new List<string>();
+        IList<string> secondaryNames = new List<string>();
         foreach (string name in names)
             if (primaryExtensions.Contains(GetExtension(name)))
             {
@@ -261,11 +261,11 @@ public class FileSwitchDirectory : Lucene.Store.Directory
         HashSet<string> secondaryDeletions = secondaryDir.GetPendingDeletions();
         if (primaryDeletions.IsEmpty() && secondaryDeletions.IsEmpty())
         {
-            return Collections.EmptySet();
+            return Collections.EmptySet<string>();
         }
         else
         {
-            HashSet<string> combined = new HashSet();
+            HashSet<string> combined = new HashSet<string>();
             combined.AddAll(primaryDeletions);
             combined.AddAll(secondaryDeletions);
             return Collections.UnmodifiableSet(combined);

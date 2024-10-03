@@ -43,12 +43,12 @@ public sealed class MatchesUtils
 
         public Collection<Matches> GetSubMatches()
         {
-            return Collections.EmptyList();
+            return Collections.EmptyList<Matches>();
         }
 
         public IEnumerator<string> GetEnumerator()
         {
-            return Collections.EmptyIterator();
+            return Collections.EmptyIterator<string>();
         }
 
         System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
@@ -85,7 +85,7 @@ public sealed class MatchesUtils
     {
         public MatchesIterator GetMatches(string field)
         {
-            IList<MatchesIterator> subIterators = new List(sm.Count);
+            IList<MatchesIterator> subIterators = new List<MatchesIterator>(sm.Count);
             foreach (Matches m in sm)
             {
                 MatchesIterator it = m.GetMatches(field);
@@ -164,7 +164,7 @@ public sealed class MatchesUtils
 
         public Collection<Matches> GetSubMatches()
         {
-            return Collections.EmptyList();
+            return Collections.EmptyList<Matches>();
         }
 
         System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()

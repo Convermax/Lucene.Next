@@ -137,7 +137,7 @@ public sealed class BlockPackedReaderIterator
             Debug.Fail("count<blockSize");
         Refill();
         ord += count;
-        off += count;
+        off += (int) count;
     }
 
     private void SkipBytes(long count)

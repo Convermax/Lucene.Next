@@ -26,8 +26,8 @@ public abstract class ReferenceManager<G> : IDisposable
 {
     private static readonly string REFERENCE_MANAGER_IS_CLOSED_MSG = "this ReferenceManager is closed";
     protected volatile G current;
-    private readonly Lucene.Store.Lock refreshLock = new System.Threading.Lock();
-    private readonly IList<RefreshListener> refreshListeners = new CopyOnWriteArrayList();
+    private readonly System.Threading.Lock refreshLock = new System.Threading.Lock();
+    private readonly IList<RefreshListener> refreshListeners = new CopyOnWriteArrayList<RefreshListener>();
     private void EnsureOpen()
     {
         if (current == null)

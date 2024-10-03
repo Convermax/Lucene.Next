@@ -149,7 +149,7 @@ public abstract class RateLimiter
                     }
                     catch (InterruptedException ie)
                     {
-                        throw new ThreadInterruptedException(ie);
+                        throw new Util.ThreadInterruptedException(ie);
                     }
 
                     curNS = DummySystem.NanoTime();

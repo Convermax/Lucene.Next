@@ -42,7 +42,7 @@ public class LockStressTest
         int sleepTimeMS = int.Parse(args[arg++]);
         int count = int.Parse(args[arg++]);
         int exitCode = Run(myID, verifierHost, verifierPort, lockFactoryClassName, lockDirPath, sleepTimeMS, count);
-        System.Exit(exitCode);
+        DummySystem.Exit(exitCode);
     }
 
     [SuppressForbidden(reason: "System.out required: command line tool")]

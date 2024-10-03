@@ -24,7 +24,7 @@ namespace Lucene.Util.Fst;
 public sealed class IntsRefFSTEnum<T> : FSTEnum<T>
 {
     private readonly IntsRef current = new IntsRef(10);
-    private readonly InputOutput<T> result = new InputOutput();
+    private readonly InputOutput<T> result = new InputOutput<T>();
     private IntsRef target;
     /// <summary>
     /// Holds a single input (IntsRef) + output pair.
@@ -104,7 +104,7 @@ public sealed class IntsRefFSTEnum<T> : FSTEnum<T>
     {
         if (upto - 1 == target.length)
         {
-            return FST.END_LABEL;
+            return FST<T>.END_LABEL;
         }
         else
         {

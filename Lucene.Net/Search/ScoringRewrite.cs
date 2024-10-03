@@ -89,9 +89,9 @@ public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
     {
         IndexReader reader = indexSearcher.GetIndexReader();
         B builder = GetTopLevelBuilder();
-        ParallelArraysTermCollector col = new ParallelArraysTermCollector();
+        ParallelArraysTermCollector col = new ParallelArraysTermCollector(this);
         CollectTerms(reader, query, col);
-        int size = col.terms.Count();
+        int size = col.terms.Size();
         if (size > 0)
         {
             int[] sort = col.terms.Sort();
@@ -113,13 +113,21 @@ public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
     internal sealed class ParallelArraysTermCollector : TermCollector
     {
         internal readonly TermFreqBoostByteStart array = new TermFreqBoostByteStart(16);
-        internal readonly BytesRefHash terms = new BytesRefHash(new ByteBlockPool(new ByteBlockPool.DirectAllocator()), 16, array);
+        internal readonly BytesRefHash terms;
         internal Lucene.Index.TermsEnum termsEnum;
         private BoostAttribute boostAtt;
+        private readonly ScoringRewrite<B> pclass;
+
+        public ParallelArraysTermCollector(ScoringRewrite<B> pclass)
+        {
+            this.pclass = pclass;
+            terms = new BytesRefHash(new ByteBlockPool(new ByteBlockPool.DirectAllocator()), 16, array);
+        }
+
         public override void SetNextEnum(Lucene.Index.TermsEnum termsEnum)
         {
             this.termsEnum = termsEnum;
-            this.boostAtt = termsEnum.Attributes().AddAttribute(typeof(BoostAttribute));
+            this.boostAtt = termsEnum.Attributes().AddAttribute<BoostAttribute>(typeof(BoostAttribute));
         }
 
         public override bool Collect(BytesRef bytes)
@@ -141,7 +149,7 @@ public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
                 // new entry: we populate the entry initially
                 array.boost[e] = boostAtt.GetBoost();
                 array.termState[e] = new TermStates(topReaderContext, state, readerContext.ord, termsEnum.DocFreq(), termsEnum.TotalTermFreq());
-                this.CheckMaxClauseCount(terms.Count);
+                this.pclass.CheckMaxClauseCount(terms.Size());
             }
 
             return true;

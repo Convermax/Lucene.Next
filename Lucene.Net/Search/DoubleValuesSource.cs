@@ -294,7 +294,7 @@ public abstract class DoubleValuesSource : SegmentCacheable
     /// </summary>
     public static DoubleValuesSource FromDoubleField(string field)
     {
-        return FromField(field, @double.LongBitsToDouble());
+        return FromField(field, BitConversion.Int64BitsToDouble);
     }
 
     /// <summary>
@@ -302,7 +302,7 @@ public abstract class DoubleValuesSource : SegmentCacheable
     /// </summary>
     public static DoubleValuesSource FromFloatField(string field)
     {
-        return FromField(field, ((v) => (double)(Float.IntBitsToFloat((int)(v)))));
+        return FromField(field, ((v) => (double)(FloatUtils.IntBitsToFloat((int)(v)))));
     }
 
     /// <summary>
@@ -328,9 +328,15 @@ public abstract class DoubleValuesSource : SegmentCacheable
     /// null} as the {@link DoubleValues} parameter on {@link #getValues(LeafReaderContext,
     /// DoubleValues)}
     /// </summary>
-    public static readonly DoubleValuesSource SCORES = new AnonymousDoubleValuesSource(this);
+    /// 
+    public static readonly DoubleValuesSource SCORES;
+    static DoubleValuesSource()
+    {
+        SCORES = new AnonymousDoubleValuesSource();
+    }
     private sealed class AnonymousDoubleValuesSource : DoubleValuesSource
     {
+
         public override DoubleValues GetValues(LeafReaderContext ctx, DoubleValues scores)
         {
             if (!(scores != null))
@@ -389,7 +395,7 @@ public abstract class DoubleValuesSource : SegmentCacheable
         internal ConstantValuesSource(double value)
         {
             this.value = value;
-            this.doubleValues = new AnonymousDoubleValues();
+            this.doubleValues = new AnonymousDoubleValues(this);
         }
 
         private sealed class AnonymousDoubleValues : DoubleValues
@@ -404,8 +410,8 @@ public abstract class DoubleValuesSource : SegmentCacheable
                 return true;
             }
 
-            private readonly DoubleValuesSource pclass;
-            public AnonymousDoubleValues(DoubleValuesSource pclass)
+            private readonly ConstantValuesSource pclass;
+            public AnonymousDoubleValues(ConstantValuesSource pclass)
             {
                 this.pclass = pclass;
             }
@@ -448,7 +454,7 @@ public abstract class DoubleValuesSource : SegmentCacheable
             if (o == null || GetType() != o.GetType())
                 return false;
             ConstantValuesSource that = (ConstantValuesSource)(o);
-            return Double.Compare(that.value, value) == 0;
+            return that.value.CompareTo(value) == 0;
         }
 
         public override string ToString()
@@ -529,7 +535,7 @@ public abstract class DoubleValuesSource : SegmentCacheable
         {
             public override double DoubleValue()
             {
-                return this.pclass.decoder.ApplyAsDouble(values.LongValue());
+                return this.pclass.decoder(values.LongValue());
             }
 
             public override bool AdvanceExact(int target)
@@ -622,7 +628,7 @@ public abstract class DoubleValuesSource : SegmentCacheable
 
         public virtual FieldComparator NewComparator(string fieldname, int numHits, Pruning pruning, bool reversed)
         {
-            return new AnonymousDoubleComparator(numHits, fieldname, missingValue, reversed);
+            return new AnonymousDoubleComparator(numHits, fieldname, missingValue, reversed, this);
         }
 
         private sealed class AnonymousDoubleLeafComparator : DoubleComparator.DoubleLeafComparator
@@ -631,7 +637,7 @@ public abstract class DoubleValuesSource : SegmentCacheable
             protected override NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
             {
                 ctx = context;
-                return AsNumericDocValues(holder, @double.DoubleToLongBits());
+                return AsNumericDocValues(holder, BitConversion.DoubleToInt64Bits);
             }
 
             public override void SetScorer(Scorable scorer)
@@ -641,9 +647,9 @@ public abstract class DoubleValuesSource : SegmentCacheable
             }
 
             private readonly Lucene.Index.LeafReaderContext context;
-            private readonly AnonymousDoubleComparator pclass;
+            private readonly DoubleValuesComparatorSource pclass;
             private readonly DoubleValuesHolder holder;
-            public AnonymousDoubleLeafComparator(Lucene.Index.LeafReaderContext context, AnonymousDoubleComparator pclass, DoubleValuesHolder holder) : base(context)
+            public AnonymousDoubleLeafComparator(Lucene.Index.LeafReaderContext context, DoubleValuesComparatorSource pclass, DoubleValuesHolder holder) : base(context)
             {
                 this.context = context;
                 this.pclass = pclass;
@@ -653,14 +659,16 @@ public abstract class DoubleValuesSource : SegmentCacheable
 
         private sealed class AnonymousDoubleComparator : DoubleComparator
         {
-            public AnonymousDoubleComparator(int numHits, string fieldname, double missingValue, bool reversed):base(numHits, fieldname, missingValue, reversed, Pruning.NONE)
-            {
+            private readonly DoubleValuesComparatorSource pclass;
 
+            public AnonymousDoubleComparator(int numHits, string fieldname, double missingValue, bool reversed, DoubleValuesComparatorSource pclass) :base(numHits, fieldname, missingValue, reversed, Pruning.NONE)
+            {
+                this.pclass = pclass;
             }
             public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
             {
                 DoubleValuesHolder holder = new DoubleValuesHolder();
-                return new AnonymousDoubleLeafComparator(context, this, holder);
+                return new AnonymousDoubleLeafComparator(context, pclass, holder);
             }
         }
     }
@@ -786,10 +794,10 @@ public abstract class DoubleValuesSource : SegmentCacheable
 
         private sealed class AnonymousDoubleValues3 : DoubleValues
         {
-            private readonly TwoPhaseIterator tpi = scorer.TwoPhaseIterator();
-            private readonly DocIdSetIterator disi = (tpi == null) ? scorer.GetEnumerator() : tpi.Approximation();
+            private readonly TwoPhaseIterator tpi;
+            private readonly DocIdSetIterator disi;
             // cache tpi.matches()
-            private bool tpiMatch = null;
+            private bool? tpiMatch = null;
             public override double DoubleValue()
             {
                 return scorer.Score();
@@ -814,7 +822,7 @@ public abstract class DoubleValuesSource : SegmentCacheable
                         tpiMatch = tpi.Matches();
                     }
 
-                    return tpiMatch;
+                    return tpiMatch.Value;
                 }
 
                 return false;
@@ -823,7 +831,9 @@ public abstract class DoubleValuesSource : SegmentCacheable
             private readonly Scorer scorer;
             public AnonymousDoubleValues3(Scorer scorer)
             {
-                this.scorer = scorer;
+                this.scorer = scorer; 
+                tpi = scorer.TwoPhaseIterator();
+                disi = (tpi == null) ? scorer.GetEnumerator() : tpi.Approximation();
             }
         }
 

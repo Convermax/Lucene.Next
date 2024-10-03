@@ -47,7 +47,7 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
     private long bufferStart = 0;
     public override byte ReadByte()
     {
-        if (buffer.HasRemaining() == false)
+        if (buffer.HasRemaining == false)
         {
             Refill();
         }
@@ -93,7 +93,7 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
 
     public override void ReadBytes(byte[] b, int offset, int len, bool useBuffer)
     {
-        int available = buffer.Remaining();
+        int available = buffer.Remaining;
         if (len <= available)
         {
             // the buffer contains enough data to satisfy this request
@@ -117,10 +117,10 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
                 // we are allowed to use our buffer, do it in the usual
                 // buffered way: fill the buffer and copy from it:
                 Refill();
-                if (buffer.Remaining() < len)
+                if (buffer.Remaining < len)
                 {
                     // Throw an exception when refill() could not read len bytes:
-                    buffer.Get(b, offset, buffer.Remaining());
+                    buffer.Get(b, offset, buffer.Remaining);
                     throw new System.IO.EndOfStreamException("read past EOF: " + this);
                 }
                 else
@@ -137,20 +137,20 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
                 // this function, there is no need to do a seek
                 // here, because there's no need to reread what we
                 // had in the buffer.
-                long after = bufferStart + buffer.Position() + len;
+                long after = bufferStart + buffer.Position + len;
                 if (after > Length())
                     throw new System.IO.EndOfStreamException("read past EOF: " + this);
                 ReadInternal(ByteBuffer.Wrap(b, offset, len));
                 bufferStart = after;
                 // trigger refill() on read
-                buffer.Limit(0);
+                buffer.Limit = (0);
             }
         }
     }
 
     public override short ReadShort()
     {
-        if (sizeof(short) <= buffer.Remaining())
+        if (sizeof(short) <= buffer.Remaining)
         {
             return buffer.GetShort();
         }
@@ -162,7 +162,7 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
 
     public override int ReadInt()
     {
-        if (sizeof(int) <= buffer.Remaining())
+        if (sizeof(int) <= buffer.Remaining)
         {
             return buffer.GetInt();
         }
@@ -174,7 +174,7 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
 
     public override long ReadLong()
     {
-        if (sizeof(long) <= buffer.Remaining())
+        if (sizeof(long) <= buffer.Remaining)
         {
             return buffer.GetLong();
         }
@@ -189,15 +189,15 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
         int remainingDst = len;
         while (remainingDst > 0)
         {
-            int cnt = Math.Min(buffer.Remaining() / sizeof(float), remainingDst);
+            int cnt = Math.Min(buffer.Remaining / sizeof(float), remainingDst);
             buffer.AsFloatBuffer().Get(dst, offset + len - remainingDst, cnt);
-            buffer.Position(buffer.Position() + sizeof(float) * cnt);
+            buffer.Position = (buffer.Position + sizeof(float) * cnt);
             remainingDst -= cnt;
             if (remainingDst > 0)
             {
-                if (buffer.HasRemaining())
+                if (buffer.HasRemaining)
                 {
-                    dst[offset + len - remainingDst] = Float.IntBitsToFloat(ReadInt());
+                    dst[offset + len - remainingDst] = FloatUtils.IntBitsToFloat(ReadInt());
                     --remainingDst;
                 }
                 else
@@ -213,13 +213,13 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
         int remainingDst = len;
         while (remainingDst > 0)
         {
-            int cnt = Math.Min(buffer.Remaining() / sizeof(long), remainingDst);
+            int cnt = Math.Min(buffer.Remaining / sizeof(long), remainingDst);
             buffer.AsLongBuffer().Get(dst, offset + len - remainingDst, cnt);
-            buffer.Position(buffer.Position() + sizeof(long) * cnt);
+            buffer.Position = (buffer.Position + sizeof(long) * cnt);
             remainingDst -= cnt;
             if (remainingDst > 0)
             {
-                if (buffer.HasRemaining())
+                if (buffer.HasRemaining)
                 {
                     dst[offset + len - remainingDst] = ReadLong();
                     --remainingDst;
@@ -237,13 +237,13 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
         int remainingDst = len;
         while (remainingDst > 0)
         {
-            int cnt = Math.Min(buffer.Remaining() / sizeof(int), remainingDst);
+            int cnt = Math.Min(buffer.Remaining / sizeof(int), remainingDst);
             buffer.AsIntBuffer().Get(dst, offset + len - remainingDst, cnt);
-            buffer.Position(buffer.Position() + sizeof(int) * cnt);
+            buffer.Position = (buffer.Position + sizeof(int) * cnt);
             remainingDst -= cnt;
             if (remainingDst > 0)
             {
-                if (buffer.HasRemaining())
+                if (buffer.HasRemaining)
                 {
                     dst[offset + len - remainingDst] = ReadInt();
                     --remainingDst;
@@ -262,7 +262,7 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
     private long ResolvePositionInBuffer(long pos, int width)
     {
         long index = pos - bufferStart;
-        if (index >= 0 && index <= buffer.Limit() - width)
+        if (index >= 0 && index <= buffer.Limit - width)
         {
             return index;
         }
@@ -284,7 +284,7 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
         }
 
         // trigger refill() on read
-        buffer.Limit(0);
+        buffer.Limit=(0);
         SeekInternal(bufferStart);
         Refill();
         return pos - bufferStart;
@@ -293,7 +293,7 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
     public virtual byte ReadByte(long pos)
     {
         long index = ResolvePositionInBuffer(pos, sizeof(byte));
-        return buffer[(int)(index)];
+        return buffer.Get((int)(index));
     }
 
     public virtual void ReadBytes(long pos, byte[] bytes, int offset, int len)
@@ -312,8 +312,8 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
         {
             while (len > bufferSize)
             {
-                long index = ResolvePositionInBuffer(pos, bufferSize);
-                buffer.Get((int)(index), bytes, offset, bufferSize);
+                long excindex = ResolvePositionInBuffer(pos, bufferSize);
+                buffer.Get((int)(excindex), bytes, offset, bufferSize);
                 len -= bufferSize;
                 offset += bufferSize;
                 pos += bufferSize;
@@ -344,7 +344,7 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
 
     private void Refill()
     {
-        long start = bufferStart + buffer.Position();
+        long start = bufferStart + buffer.Position;
         long end = start + bufferSize;
         if (end > Length())
             end = Length();
@@ -357,8 +357,8 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
             SeekInternal(bufferStart);
         }
 
-        buffer.Position(0);
-        buffer.Limit(newLength);
+        buffer.Position = (0);
+        buffer.Limit = (newLength);
         bufferStart = start;
         ReadInternal(buffer);
         // Make sure sub classes don't mess up with the buffer.
@@ -378,19 +378,19 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
     protected abstract void ReadInternal(ByteBuffer b);
     public override long GetFilePointer()
     {
-        return bufferStart + buffer.Position();
+        return bufferStart + buffer.Position;
     }
 
     public override void Seek(long pos)
     {
-        if (pos >= bufferStart && pos < (bufferStart + buffer.Limit()))
+        if (pos >= bufferStart && pos < (bufferStart + buffer.Limit))
             // seek within buffer
-            buffer.Position((int)((pos - bufferStart)));
+            buffer.Position = ((int)((pos - bufferStart)));
         else
         {
             bufferStart = pos;
             // trigger refill() on read
-            buffer.Limit(0);
+            buffer.Limit = (0);
             SeekInternal(pos);
         }
     }
@@ -419,12 +419,12 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
     /// </summary>
     public static int BufferSize(Lucene.Store.IOContext context)
     {
-        switch (context.Context())
+        switch (context.context)
         {
-            case MERGE:
+            case IOContext.Context.MERGE:
                 return MERGE_BUFFER_SIZE;
-            case DEFAULT:
-            case FLUSH:
+            case IOContext.Context.DEFAULT:
+            case IOContext.Context.FLUSH:
             default:
                 return BUFFER_SIZE;
                 break;
@@ -473,14 +473,14 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
         protected override void ReadInternal(ByteBuffer b)
         {
             long start = GetFilePointer();
-            if (start + b.Remaining() > length)
+            if (start + b.Remaining > length)
             {
                 throw new System.IO.EndOfStreamException("read past EOF: " + this);
             }
 
             @base.Seek(fileOffset + start);
-            @base.ReadBytes(b.Array(), b.Position(), b.Remaining());
-            b.Position(b.Position() + b.Remaining());
+            @base.ReadBytes(b.Array, b.Position, b.Remaining);
+            b.Position = (b.Position + b.Remaining);
         }
 
         protected override void SeekInternal(long pos)

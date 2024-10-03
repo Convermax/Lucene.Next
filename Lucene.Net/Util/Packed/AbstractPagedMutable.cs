@@ -22,7 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Util.Packed;
-public abstract class AbstractPagedMutable<T> : Lucene.Util.LongValues, Accountable
+public abstract class AbstractPagedMutable<T> : LongValues, Accountable
 {
     internal static readonly int MIN_BLOCK_SIZE = 1 << 6;
     internal static readonly int MAX_BLOCK_SIZE = 1 << 30;

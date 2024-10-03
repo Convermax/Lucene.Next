@@ -58,7 +58,7 @@ internal class BitTableUtil
         int numRemainingBytes;
         if ((numRemainingBytes = bitTableBytes & (sizeof(long)  - 1)) != 0)
         {
-            bitCount += Long.BitCount(ReadUpTo8Bytes(numRemainingBytes, reader));
+            bitCount += LongUtils.BitCount(ReadUpTo8Bytes(numRemainingBytes, reader));
         }
 
         return bitCount;
@@ -92,7 +92,7 @@ internal class BitTableUtil
             // Shifts are mod 64.
             long mask = (1L << bitIndex) - 1L;
             // Count the bits set only within the mask part, so up to bitIndex exclusive.
-            bitCount += Long.BitCount(ReadUpTo8Bytes(numRemainingBytes, reader) & mask);
+            bitCount += LongUtils.BitCount(ReadUpTo8Bytes(numRemainingBytes, reader) & mask);
         }
 
         return bitCount;
@@ -198,6 +198,6 @@ internal class BitTableUtil
 
     private static int BitCount8Bytes(FST.BytesReader reader)
     {
-        return Long.BitCount(reader.ReadLong());
+        return LongUtils.BitCount(reader.ReadLong());
     }
 }

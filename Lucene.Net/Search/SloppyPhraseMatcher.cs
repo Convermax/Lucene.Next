@@ -637,7 +637,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
     private void SortRptGroups(List<List<PhrasePositions>> rgs)
     {
         rptGroups = new PhrasePositions[rgs.Count][];
-        IComparer<PhrasePositions> cmprtr = Comparator.ComparingInt(((pp) => pp.offset));
+        IComparer<PhrasePositions> cmprtr = Comparator.ComparingInt<PhrasePositions>(((pp) => pp.offset));
         for (int i = 0; i < rptGroups.Length; i++)
         {
             PhrasePositions[] rg = rgs[i].ToArray<PhrasePositions[]>();
@@ -657,7 +657,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
     private List<List<PhrasePositions>> GatherRptGroups(LinkedHashMap<Term, int> rptTerms)
     {
         PhrasePositions[] rpp = RepeatingPPs(rptTerms);
-        List<List<PhrasePositions>> res = new List();
+        List<List<PhrasePositions>> res = new List<List<PhrasePositions>>();
         if (!hasMultiTermRpts)
         {
             // simpler - no multi-terms - can base on positions in first doc
@@ -683,7 +683,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
                     {
                         g = res.Count;
                         pp.rptGroup = g;
-                        List<PhrasePositions> rl = new List(2);
+                        List<PhrasePositions> rl = new List<PhrasePositions>(2);
                         rl.Add(pp);
                         res.Add(rl);
                     }
@@ -696,14 +696,14 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
         else
         {
             // more involved - has multi-terms
-            List<HashSet<PhrasePositions>> tmp = new List();
+            List<HashSet<PhrasePositions>> tmp = new List<HashSet<PhrasePositions>>();
             List<FixedBitSet> bb = PpTermsBitSets(rpp, rptTerms);
             UnionTermGroups(bb);
             Dictionary<Term, int> tg = TermGroups(rptTerms, bb);
-            int numDistinctGroupIds = new IntHashSet(tg.Values()).Count;
+            int numDistinctGroupIds = new IntHashSet(tg.Values()).Size();
             for (int i = 0; i < numDistinctGroupIds; i++)
             {
-                tmp.Add(new HashSet());
+                tmp.Add(new HashSet<PhrasePositions>());
             }
 
             foreach (PhrasePositions pp in rpp)
@@ -723,7 +723,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
 
             foreach (HashSet<PhrasePositions> hs in tmp)
             {
-                res.Add(new List(hs));
+                res.Add(new List<PhrasePositions>(hs));
             }
         }
 
@@ -743,8 +743,8 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
     /// </summary>
     private LinkedHashMap<Term, int> RepeatingTerms()
     {
-        LinkedHashMap<Term, int> tord = new LinkedHashMap();
-        Dictionary<Term, int> tcnt = new Dictionary();
+        LinkedHashMap<Term, int> tord = new LinkedHashMap<Term, int>();
+        Dictionary<Term, int> tcnt = new Dictionary<Term, int>();
         foreach (PhrasePositions pp in phrasePositions)
         {
             foreach (Term t in pp.terms)
@@ -765,7 +765,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
     /// </summary>
     private PhrasePositions[] RepeatingPPs(Dictionary<Term, int> rptTerms)
     {
-        List<PhrasePositions> rp = new List();
+        List<PhrasePositions> rp = new List<PhrasePositions>();
         foreach (PhrasePositions pp in phrasePositions)
         {
             foreach (Term t in pp.terms)
@@ -788,7 +788,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
     /// </summary>
     private List<FixedBitSet> PpTermsBitSets(PhrasePositions[] rpp, Dictionary<Term, int> tord)
     {
-        List<FixedBitSet> bb = new List(rpp.Length);
+        List<FixedBitSet> bb = new List<FixedBitSet>(rpp.Length);
         foreach (PhrasePositions pp in rpp)
         {
             FixedBitSet b = new FixedBitSet(tord.Count);

@@ -131,7 +131,7 @@ public abstract class PointInSetQuery : Query, Accountable
 
     public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
     {
-        return new AnonymousConstantScoreWeight(this, boost, this);
+        return new AnonymousConstantScoreWeight(this, boost, this, scoreMode);
     }
 
     private sealed class AnonymousScorerSupplier : ScorerSupplier
@@ -143,7 +143,7 @@ public abstract class PointInSetQuery : Query, Accountable
             DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc(), values);
             values.Intersect(new MergePointVisitor(this.pclass.sortedPackedPoints.GetEnumerator(), result));
             DocIdSetIterator iterator = result.Build().GetEnumerator();
-            return new ConstantScoreScorer(ScoreClass(), scoreMode, iterator);
+            return new ConstantScoreScorer(aclass.Score(),  scoreMode, iterator);
         }
 
         public override long Cost()
@@ -163,18 +163,23 @@ public abstract class PointInSetQuery : Query, Accountable
             }
             catch (System.IO.IOException e)
             {
-                throw new System.IO.IOException(e);
+                throw new System.IO.IOException(nameof(IOException), e);
             }
         }
 
-        private readonly AnonymousConstantScoreWeight pclass;
+        private readonly PointInSetQuery pclass;
+        private readonly AnonymousConstantScoreWeight aclass;
         private readonly LeafReader reader;
         private readonly PointValues values;
-        public AnonymousScorerSupplier(AnonymousConstantScoreWeight pclass, LeafReader reader, PointValues values)
+        private readonly ScoreMode scoreMode;
+
+        public AnonymousScorerSupplier(PointInSetQuery pclass, AnonymousConstantScoreWeight aclass, LeafReader reader, PointValues values, ScoreMode scoreMode)
         {
             this.pclass = pclass;
+            this.aclass = aclass;
             this.reader = reader;
             this.values = values;
+            this.scoreMode = scoreMode;
         }
     }
 
@@ -193,7 +198,7 @@ public abstract class PointInSetQuery : Query, Accountable
                 values.Intersect(visitor);
             }
 
-            return new ConstantScoreScorer(ScoreClass(), scoreMode, result.Build().GetEnumerator());
+            return new ConstantScoreScorer(aclass.Score(), scoreMode, result.Build().GetEnumerator());
         }
 
         public override long Cost()
@@ -220,18 +225,23 @@ public abstract class PointInSetQuery : Query, Accountable
             }
             catch (System.IO.IOException e)
             {
-                throw new System.IO.IOException(e);
+                throw new System.IO.IOException(nameof(IOException), e);
             }
         }
 
-        private readonly AnonymousConstantScoreWeight pclass;
+        private readonly PointInSetQuery pclass;
+        private readonly AnonymousConstantScoreWeight aclass;
         private readonly LeafReader reader;
         private readonly PointValues values;
-        public AnonymousScorerSupplier1(AnonymousConstantScoreWeight pclass, LeafReader reader, PointValues values)
+        private readonly ScoreMode scoreMode;
+
+        public AnonymousScorerSupplier1(PointInSetQuery pclass, AnonymousConstantScoreWeight aclass, LeafReader reader, PointValues values, ScoreMode scoreMode)
         {
             this.pclass = pclass;
+            this.aclass = aclass;
             this.reader = reader;
             this.values = values;
+            this.scoreMode = scoreMode;
         }
     }
 
@@ -282,11 +292,11 @@ public abstract class PointInSetQuery : Query, Accountable
             {
                 // We optimize this common case, effectively doing a merge sort of the indexed values vs
                 // the queried set:
-                return new AnonymousScorerSupplier(this, reader, values);
+                return new AnonymousScorerSupplier(pclass,this, reader, values, scoreMode);
             }
             else
             {
-                return new AnonymousScorerSupplier1(this, reader, values);
+                return new AnonymousScorerSupplier1(pclass, this, reader, values, scoreMode);
             }
         }
 
@@ -298,10 +308,13 @@ public abstract class PointInSetQuery : Query, Accountable
         private readonly Lucene.Search.Query query;
         private readonly float boost;
         private readonly PointInSetQuery pclass;
-        public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, PointInSetQuery pclass) : base(query, boost)
+        private readonly ScoreMode scoreMode;
+
+        public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, PointInSetQuery pclass, ScoreMode scoreMode) : base(query, boost)
         {
             this.boost = boost;
             this.pclass = pclass;
+            this.scoreMode = scoreMode;
         }
     }
 
@@ -558,14 +571,14 @@ public abstract class PointInSetQuery : Query, Accountable
     {
         public override IEnumerator<byte[]> GetEnumerator()
         {
-            int size = (int)(this.pclass.sortedPackedPoints.Count);
+            int size = (int)(this.pclass.sortedPackedPoints.Size());
             PrefixCodedTerms.TermIterator iterator = this.pclass.sortedPackedPoints.GetEnumerator();
             return new AnonymousIEnumerator(size, iterator);
         }
 
         public override int Size()
         {
-            return (int)(this.pclass.sortedPackedPoints.Count);
+            return (int)(this.pclass.sortedPackedPoints.Size());
         }
 
         public override void Clear()
@@ -622,7 +635,7 @@ public abstract class PointInSetQuery : Query, Accountable
 
     public override bool Equals(object other)
     {
-        return SameClassAs(other) && EqualsTo(GetType().Cast(other));
+        return SameClassAs(other) && EqualsTo(GetType().Cast<PointInSetQuery>(other));
     }
 
     private bool EqualsTo(PointInSetQuery other)

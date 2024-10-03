@@ -26,7 +26,7 @@ public class CharacterRunAutomaton : RunAutomaton
     /// Construct from a DFA
     /// </summary>
     /// <exception cref = "IllegalArgumentException">if the automaton is not deterministic</exception>
-    public CharacterRunAutomaton(Lucene.Util.Automaton.Automaton a) : base(a, Character.MAX_CODE_POINT + 1)
+    public CharacterRunAutomaton(Lucene.Util.Automaton.Automaton a) : base(a, Character.MaxCodePoint + 1)
     {
     }
 
@@ -36,7 +36,7 @@ public class CharacterRunAutomaton : RunAutomaton
     public virtual bool Run(string s)
     {
         int p = 0;
-        int l = s.Length();
+        int l = s.Length;
         for (int i = 0, cp = 0; i < l; i += Character.CharCount(cp))
         {
             p = Step(p, cp = s.CodePointAt(i));

@@ -110,6 +110,6 @@ public abstract class IndexOutput : Lucene.Store.DataOutput, IDisposable
             throw new ArgumentException("Alignment must be a power of 2");
         }
 
-        return Math.AddExact(offset - 1L, alignmentBytes) & (-alignmentBytes);
+        return checked(offset - 1L + alignmentBytes) & (-alignmentBytes);
     }
 }

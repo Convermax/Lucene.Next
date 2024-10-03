@@ -192,7 +192,7 @@ public class NeighborArray
             Debug.Fail("Call this method only when there's unsorted node");
         int tmpNode = nodes[sortedNodeSize];
         float tmpScore = scores[sortedNodeSize];
-        if (Float.IsNaN(tmpScore))
+        if (float.IsNaN(tmpScore))
         {
             tmpScore = scorer.Score(tmpNode);
         }

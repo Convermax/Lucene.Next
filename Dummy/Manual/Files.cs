@@ -8,7 +8,62 @@ namespace System;
 
 public static class Files
 {
+    public static void CreateDirectories(DirectoryInfo path)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static void CreateFile(DirectoryInfo lockFile)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static void Delete(DirectoryInfo directoryInfo)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static bool IsDirectory(DirectoryInfo path)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static void Move(DirectoryInfo v1, DirectoryInfo v2, object aTOMIC_MOVE)
+    {
+        throw new NotImplementedException();
+    }
+
     public static TextReader NewBufferedReader(DirectoryInfo stopwords, Charset uTF_8)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static DirectoryStream<DirectoryInfo> NewDirectoryStream(DirectoryInfo dir)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static Stream NewInputStream(DirectoryInfo path)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static Stream NewOutputStream(DirectoryInfo directoryInfo, OpenOption[] options)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static Stream NewOutputStream(DirectoryInfo path)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static BasicFileAttributes ReadAttributes(DirectoryInfo realPath, Type type)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static long Size(DirectoryInfo value)
     {
         throw new NotImplementedException();
     }

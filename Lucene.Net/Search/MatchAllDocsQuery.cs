@@ -42,6 +42,13 @@ public sealed class MatchAllDocsQuery : Query
 
     private sealed class AnonymousConstantScoreWeight : ConstantScoreWeight
     {
+        private readonly ScoreMode scoreMode;
+
+        public AnonymousConstantScoreWeight(Query query, float score, ScoreMode scoreMode) : base(query, score)
+        {
+            this.scoreMode = scoreMode;
+        }
+
         public override string ToString()
         {
             return "weight(" + this + ")";

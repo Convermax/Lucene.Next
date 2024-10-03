@@ -83,7 +83,7 @@ public class KnnFloatVectorQuery : AbstractKnnVectorQuery
             return NO_RESULTS;
         }
 
-        if (Math.Min(knnCollector.K(), floatVectorValues.Count) == 0)
+        if (Math.Min(knnCollector.K(), floatVectorValues.Size()) == 0)
         {
             return NO_RESULTS;
         }

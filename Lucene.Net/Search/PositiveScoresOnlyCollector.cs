@@ -35,6 +35,11 @@ public class PositiveScoresOnlyCollector : FilterCollector
     private sealed class AnonymousFilterLeafCollector : FilterLeafCollector
     {
         private Scorable scorer;
+
+        public AnonymousFilterLeafCollector(LeafCollector @in) : base(@in)
+        {
+        }
+
         public override void SetScorer(Scorable scorer)
         {
             this.scorer = scorer;

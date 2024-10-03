@@ -130,7 +130,7 @@ public sealed class LongsRef : IComparable<LongsRef>, ICloneable
                 sb.Append(' ');
             }
 
-            sb.Append(Long.ToHexString(longs[i]));
+            sb.Append(LongUtils.ToHexString(longs[i]));
         }
 
         sb.Append(']');

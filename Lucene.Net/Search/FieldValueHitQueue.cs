@@ -30,7 +30,7 @@ public class FieldValueHitQueue<T> : PriorityQueue<T>
     public class Entry : ScoreDoc
     {
         public int slot;
-        public Entry(int slot, int doc) : base(doc, Float.NaN)
+        public Entry(int slot, int doc) : base(doc, float.NaN)
         {
             this.slot = slot;
         }
@@ -206,7 +206,7 @@ public class FieldValueHitQueue<T> : PriorityQueue<T>
 
 public class FieldValueHitQueue
 {
-    public abstract class Entry: FieldValueHitQueue<object>.Entry
+    public class Entry: FieldValueHitQueue<FieldValueHitQueue.Entry>.Entry
     {
         public Entry(int slot, int doc) : base(slot, doc)
         {

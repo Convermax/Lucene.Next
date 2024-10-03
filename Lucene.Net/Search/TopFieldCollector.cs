@@ -23,7 +23,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Search;
-public abstract class TopFieldCollector : TopDocsCollector<Entry>
+public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.Entry>
 {
     private abstract class TopFieldLeafCollector : LeafCollector
     {
@@ -31,7 +31,7 @@ public abstract class TopFieldCollector : TopDocsCollector<Entry>
         internal readonly int reverseMul;
         internal Scorable scorer;
         internal bool collectedAllCompetitiveHits = false;
-        internal TopFieldLeafCollector(FieldValueHitQueue<Entry> queue, Sort sort, LeafReaderContext context)
+        internal TopFieldLeafCollector(FieldValueHitQueue<FieldValueHitQueue.Entry> queue, Sort sort, LeafReaderContext context)
         {
             // as all segments are sorted in the same way, enough to check only the 1st segment for
             // indexSort
@@ -39,7 +39,7 @@ public abstract class TopFieldCollector : TopDocsCollector<Entry>
             {
                 Sort indexSort = context.Reader().GetMetaData().Sort();
                 this.pclass.searchSortPartOfIndexSort = CanEarlyTerminate(sort, indexSort);
-                if (this.pclass.searchSortPartOfIndexSort)
+                if (this.pclass.searchSortPartOfIndexSort.Value)
                 {
                     this.pclass.firstComparator.DisableSkipping();
                 }
@@ -82,7 +82,7 @@ public abstract class TopFieldCollector : TopDocsCollector<Entry>
                 // since docs are visited in doc Id order, if compare is 0, it means
                 // this document is larger than anything else in the queue, and
                 // therefore not competitive.
-                if (this.pclass.searchSortPartOfIndexSort)
+                if (this.pclass.searchSortPartOfIndexSort.Value)
                 {
                     if (this.pclass.totalHits > this.pclass.totalHitsThreshold)
                     {
@@ -230,15 +230,15 @@ public abstract class TopFieldCollector : TopDocsCollector<Entry>
                 }
                 else
                 {
-                    CollectAnyHit(doc, this.pclass.pclass.totalHits);
+                    CollectAnyHit(doc, this.pclass.totalHits);
                 }
             }
 
-            private readonly Lucene.Search.FieldValueHitQueue<System.Entry> queue;
+            private readonly Lucene.Search.FieldValueHitQueue<FieldValueHitQueue.Entry> queue;
             private readonly Lucene.Search.Sort sort;
             private readonly Lucene.Index.LeafReaderContext context;
             private readonly SimpleFieldCollector pclass;
-            public AnonymousTopFieldLeafCollector(Lucene.Search.FieldValueHitQueue<System.Entry> queue, Lucene.Search.Sort sort, Lucene.Index.LeafReaderContext context, SimpleFieldCollector pclass) : base(queue, sort, context)
+            public AnonymousTopFieldLeafCollector(Lucene.Search.FieldValueHitQueue<FieldValueHitQueue.Entry> queue, Lucene.Search.Sort sort, Lucene.Index.LeafReaderContext context, SimpleFieldCollector pclass) : base(queue, sort, context)
             {
                 this.queue = queue;
                 this.sort = sort;
@@ -255,7 +255,7 @@ public abstract class TopFieldCollector : TopDocsCollector<Entry>
     {
         internal readonly Sort sort;
         internal int collectedHits;
-        internal readonly FieldValueHitQueue<Entry> queue;
+        internal readonly FieldValueHitQueue<FieldValueHitQueue.Entry> queue;
         internal readonly FieldDoc after;
         public PagingFieldCollector(Sort sort, FieldValueHitQueue<Entry> queue, FieldDoc after, int numHits, int totalHitsThreshold, MaxScoreAccumulator minScoreAcc) : base(queue, numHits, totalHitsThreshold, sort.NeedsScores(), minScoreAcc)
         {
@@ -326,12 +326,12 @@ public abstract class TopFieldCollector : TopDocsCollector<Entry>
                 }
             }
 
-            private readonly Lucene.Search.FieldValueHitQueue<System.Entry> queue;
+            private readonly Lucene.Search.FieldValueHitQueue<FieldValueHitQueue.Entry> queue;
             private readonly Lucene.Search.Sort sort;
             private readonly Lucene.Index.LeafReaderContext context;
             private readonly PagingFieldCollector pclass;
             private readonly int afterDoc;
-            public AnonymousTopFieldLeafCollector1(Lucene.Search.FieldValueHitQueue<System.Entry> queue, Lucene.Search.Sort sort, Lucene.Index.LeafReaderContext context, PagingFieldCollector pclass, int afterDoc) : base(queue, sort, context)
+            public AnonymousTopFieldLeafCollector1(Lucene.Search.FieldValueHitQueue<FieldValueHitQueue.Entry> queue, Lucene.Search.Sort sort, Lucene.Index.LeafReaderContext context, PagingFieldCollector pclass, int afterDoc) : base(queue, sort, context)
             {
                 this.queue = queue;
                 this.sort = sort;
@@ -350,7 +350,7 @@ public abstract class TopFieldCollector : TopDocsCollector<Entry>
     internal readonly FieldComparator<object> firstComparator;
     internal readonly bool canSetMinScore;
     // shows if Search Sort if a part of the Index Sort
-    internal bool searchSortPartOfIndexSort = null;
+    internal bool? searchSortPartOfIndexSort = null;
     // an accumulator that maintains the maximum of the segment's minimum competitive scores
     internal readonly MaxScoreAccumulator minScoreAcc;
     // the current local minimum competitive score already propagated to the underlying scorer
@@ -376,7 +376,7 @@ public abstract class TopFieldCollector : TopDocsCollector<Entry>
         int reverseMul = pq.GetReverseMul()[0];
         if (firstComparator.GetType().Equals(typeof(FieldComparator.RelevanceComparator)) && reverseMul == 1 && totalHitsThreshold != int.MaxValue)
         {
-            scoreMode = ScoreMode.TOP_SCORES;
+            scoreMode = Search.ScoreMode.TOP_SCORES;
             canSetMinScore = true;
         }
         else
@@ -384,11 +384,11 @@ public abstract class TopFieldCollector : TopDocsCollector<Entry>
             canSetMinScore = false;
             if (totalHitsThreshold != int.MaxValue)
             {
-                scoreMode = needsScores ? ScoreMode.TOP_DOCS_WITH_SCORES : ScoreMode.TOP_DOCS;
+                scoreMode = needsScores ? Search.ScoreMode.TOP_DOCS_WITH_SCORES : Search.ScoreMode.TOP_DOCS;
             }
             else
             {
-                scoreMode = needsScores ? ScoreMode.COMPLETE : ScoreMode.COMPLETE_NO_SCORES;
+                scoreMode = needsScores ? Search.ScoreMode.COMPLETE : Search.ScoreMode.COMPLETE_NO_SCORES;
             }
         }
 
@@ -452,9 +452,9 @@ public abstract class TopFieldCollector : TopDocsCollector<Entry>
     public static void PopulateScores(ScoreDoc[] topDocs, IndexSearcher searcher, Query query)
     {
         // Get the score docs sorted in doc id order
-        topDocs = topDocs.Clone();
-        DummyArrays.Sort(topDocs, Comparator.ComparingInt(((scoreDoc) => scoreDoc.doc)));
-        Weight weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.COMPLETE, 1);
+        topDocs = (ScoreDoc[])topDocs.Clone();
+        DummyArrays.Sort(topDocs, Comparator.ComparingInt<ScoreDoc>(((scoreDoc) => scoreDoc.doc)));
+        Weight weight = searcher.CreateWeight(searcher.Rewrite(query), Search.ScoreMode.COMPLETE, 1);
         IList<LeafReaderContext> contexts = searcher.GetIndexReader().Leaves();
         LeafReaderContext currentContext = null;
         Scorer currentScorer = null;

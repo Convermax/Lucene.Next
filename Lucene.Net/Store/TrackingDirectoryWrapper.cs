@@ -68,7 +68,7 @@ public sealed class TrackingDirectoryWrapper : FilterDirectory
     /// </summary>
     public HashSet<string> GetCreatedFiles()
     {
-        return new HashSet(createdFileNames);
+        return new HashSet<string>(createdFileNames);
     }
 
     public void ClearCreatedFiles()

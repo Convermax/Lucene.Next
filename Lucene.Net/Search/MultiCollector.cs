@@ -124,11 +124,11 @@ public class MultiCollector : Collector
                 // modes depending on whether scores are needed or not.
                 if (scoreMode.NeedsScores() || collector.ScoreMode().NeedsScores())
                 {
-                    scoreMode = ScoreMode.COMPLETE;
+                    scoreMode = Search.ScoreMode.COMPLETE;
                 }
                 else
                 {
-                    scoreMode = ScoreMode.COMPLETE_NO_SCORES;
+                    scoreMode = Search.ScoreMode.COMPLETE_NO_SCORES;
                 }
             }
         }
@@ -138,8 +138,8 @@ public class MultiCollector : Collector
 
     public virtual LeafCollector GetLeafCollector(LeafReaderContext context)
     {
-        IList<LeafCollector> leafCollectors = new List(collectors.Length);
-        ScoreMode leafScoreMode = null;
+        IList<LeafCollector> leafCollectors = new List<LeafCollector>(collectors.Length);
+        ScoreMode? leafScoreMode = null;
         foreach (Collector collector in collectors)
         {
             LeafCollector leafCollector;
@@ -159,7 +159,7 @@ public class MultiCollector : Collector
             }
             else if (leafScoreMode != collector.ScoreMode())
             {
-                leafScoreMode = ScoreMode.COMPLETE;
+                leafScoreMode = Search.ScoreMode.COMPLETE;
             }
 
             leafCollectors.Add(leafCollector);
@@ -245,6 +245,10 @@ public class MultiCollector : Collector
 
         private sealed class AnonymousFilterScorable : FilterScorable
         {
+            public AnonymousFilterScorable(Scorable @in) : base(@in)
+            {
+            }
+
             public override void SetMinCompetitiveScore(float minScore)
             {
             }

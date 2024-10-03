@@ -44,7 +44,7 @@ internal sealed class ReverseBytesReader : FST.BytesReader
 
     public override void SkipBytes(long count)
     {
-        pos -= count;
+        pos -= (int)count;
     }
 
     public override long GetPosition()

@@ -12,4 +12,9 @@ public class Set
     {
         return args.AsEnumerable().ToHashSet();
     }
+
+    public static HashSet<T> Of<T>(params T[] v1)
+    {
+        throw new NotImplementedException();
+    }
 }

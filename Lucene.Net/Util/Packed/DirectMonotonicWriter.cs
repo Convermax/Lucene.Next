@@ -85,7 +85,7 @@ public sealed class DirectMonotonicWriter
         }
 
         meta.WriteLong(min);
-        meta.WriteInt(Float.FloatToIntBits(avgInc));
+        meta.WriteInt(FloatUtils.FloatToIntBits(avgInc));
         meta.WriteLong(data.GetFilePointer() - baseDataPointer);
         if (maxDelta == 0)
         {

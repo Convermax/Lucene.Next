@@ -155,7 +155,7 @@ public sealed class LongBitSet : Accountable
         long tot = 0;
         for (int i = 0; i < numWords; ++i)
         {
-            tot += Long.BitCount(bits[i]);
+            tot += LongUtils.BitCount(bits[i]);
         }
 
         return tot;
@@ -230,7 +230,7 @@ public sealed class LongBitSet : Accountable
         long word = bits[i] >> index;
         if (word != 0)
         {
-            return index + Long.NumberOfTrailingZeros(word);
+            return index + LongUtils.NumberOfTrailingZeros(word);
         }
 
         while (++i < numWords)
@@ -238,7 +238,7 @@ public sealed class LongBitSet : Accountable
             word = bits[i];
             if (word != 0)
             {
-                return (i << 6) + Long.NumberOfTrailingZeros(word);
+                return (i << 6) + LongUtils.NumberOfTrailingZeros(word);
             }
         }
 
@@ -261,7 +261,7 @@ public sealed class LongBitSet : Accountable
         if (word != 0)
         {
             // See LUCENE-3197
-            return (i << 6) + subIndex - Long.NumberOfLeadingZeros(word);
+            return (i << 6) + subIndex - LongUtils.NumberOfLeadingZeros(word);
         }
 
         while (--i >= 0)
@@ -269,7 +269,7 @@ public sealed class LongBitSet : Accountable
             word = bits[i];
             if (word != 0)
             {
-                return (i << 6) + 63 - Long.NumberOfLeadingZeros(word);
+                return (i << 6) + 63 - LongUtils.NumberOfLeadingZeros(word);
             }
         }
 

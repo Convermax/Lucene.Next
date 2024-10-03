@@ -49,7 +49,7 @@ public abstract class FilterLeafCollector : LeafCollector
     public override string ToString()
     {
         string name = GetType().GetSimpleName();
-        if (name.Length() == 0)
+        if (name.Length == 0)
         {
             // an anonymous subclass will have empty name?
             name = "FilterLeafCollector";

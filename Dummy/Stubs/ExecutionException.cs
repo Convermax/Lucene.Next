@@ -1,4 +1,4 @@
 namespace System;
-public class ExecutionException
+public class ExecutionException:Exception
 {
 }

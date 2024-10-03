@@ -63,10 +63,10 @@ public class SortedNumericSelector
         {
             switch (selector)
             {
-                case MIN:
+                case Type.MIN:
                     view = new MinValue(sortedNumeric);
                     break;
-                case MAX:
+                case Type.MAX:
                     view = new MaxValue(sortedNumeric);
                     break;
                 default:
@@ -78,18 +78,18 @@ public class SortedNumericSelector
         // undo the numericutils sortability
         switch (numericType)
         {
-            case FLOAT:
+            case SortField.Type.FLOAT:
                 return new AnonymousFilterNumericDocValues(view);
-            case DOUBLE:
+            case SortField.Type.DOUBLE:
                 return new AnonymousFilterNumericDocValues1(view);
-            case INT:
-            case LONG:
-            case CUSTOM:
-            case DOC:
-            case REWRITEABLE:
-            case STRING:
-            case STRING_VAL:
-            case SCORE:
+            case SortField.Type.INT:
+            case SortField.Type.LONG:
+            case SortField.Type.CUSTOM:
+            case SortField.Type.DOC:
+            case SortField.Type.REWRITEABLE:
+            case SortField.Type.STRING:
+            case SortField.Type.STRING_VAL:
+            case SortField.Type.SCORE:
             default:
                 return view;
                 break;
@@ -98,6 +98,10 @@ public class SortedNumericSelector
 
     private sealed class AnonymousFilterNumericDocValues : FilterNumericDocValues
     {
+        public AnonymousFilterNumericDocValues(NumericDocValues @in) : base(@in)
+        {
+        }
+
         public override long LongValue()
         {
             return NumericUtils.SortableFloatBits((int)(@in.LongValue()));
@@ -106,6 +110,10 @@ public class SortedNumericSelector
 
     private sealed class AnonymousFilterNumericDocValues1 : FilterNumericDocValues
     {
+        public AnonymousFilterNumericDocValues1(NumericDocValues @in) : base(@in)
+        {
+        }
+
         public override long LongValue()
         {
             return NumericUtils.SortableDoubleBits(@in.LongValue());

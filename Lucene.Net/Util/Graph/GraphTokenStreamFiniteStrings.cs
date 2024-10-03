@@ -42,10 +42,11 @@ public sealed class GraphTokenStreamFiniteStrings
         private readonly IntsRef ids;
         private readonly int end;
         private int offset;
-        internal FiniteStringsTokenStream(IntsRef ids) : base(this.pclass.tokens[0].CloneAttributes())
+        internal FiniteStringsTokenStream(IntsRef ids, GraphTokenStreamFiniteStrings pclass) : base(pclass.tokens[0].CloneAttributes())
         {
             if (!(ids != null))
                 Debug.Fail("ids!=null");
+            this.pclass = pclass;
             this.ids = ids;
             this.offset = ids.offset;
             this.end = ids.offset + ids.length;
@@ -106,7 +107,7 @@ public sealed class GraphTokenStreamFiniteStrings
     public IList<AttributeSource> GetTerms(int state)
     {
         int numT = det.InitTransition(state, transition);
-        IList<AttributeSource> tokens = new List();
+        IList<AttributeSource> tokens = new List<AttributeSource>();
         for (int i = 0; i < numT; i++)
         {
             det.GetNextTransition(transition);
@@ -121,7 +122,7 @@ public sealed class GraphTokenStreamFiniteStrings
     /// </summary>
     public Term[] GetTerms(string field, int state)
     {
-        return GetTerms(state).Stream().Map(((s) => new Term(field, s.AddAttribute(typeof(TermToBytesRefAttribute)).GetBytesRef()))).ToArray<Term[]>();
+        return GetTerms(state).Stream().Map(((s) => new Term(field, s.AddAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute)).GetBytesRef()))).ToArray();
     }
 
     /// <summary>
@@ -138,7 +139,7 @@ public sealed class GraphTokenStreamFiniteStrings
     public IEnumerator<TokenStream> GetFiniteStrings(int startState, int endState)
     {
         FiniteStringsIterator it = new FiniteStringsIterator(det, startState, endState);
-        return new AnonymousIEnumerator(it);
+        return new AnonymousIEnumerator(it, this);
     }
 
     private sealed class AnonymousIEnumerator : IEnumerator<TokenStream>
@@ -166,7 +167,7 @@ public sealed class GraphTokenStreamFiniteStrings
                 HasNext();
             }
 
-            TokenStream next = new FiniteStringsTokenStream(current);
+            TokenStream next = new FiniteStringsTokenStream(current, pclass);
             current = null;
             return next;
         }
@@ -192,9 +193,12 @@ public sealed class GraphTokenStreamFiniteStrings
 
         object IEnumerator.Current => throw new NotImplementedException();
 
-        public AnonymousIEnumerator(FiniteStringsIterator it)
+
+        private readonly GraphTokenStreamFiniteStrings pclass;
+        public AnonymousIEnumerator(FiniteStringsIterator it, GraphTokenStreamFiniteStrings pclass)
         {
             this.it = it;
+            this.pclass = pclass;
         }
     }
 
@@ -210,7 +214,7 @@ public sealed class GraphTokenStreamFiniteStrings
         }
 
         //
-        Automaton.Builder undirect = new Automaton.Builder();
+        Automaton.Automaton.Builder undirect = new Automaton.Automaton.Builder();
         undirect.Copy(det);
         for (int i = 0; i < det.GetNumStates(); i++)
         {
@@ -223,7 +227,7 @@ public sealed class GraphTokenStreamFiniteStrings
         }
 
         int numStates = det.GetNumStates();
-        Lucene.Util.BitSet visited = new Lucene.Util.BitSet(numStates);
+        System.BitSet visited = new System.BitSet(numStates);
         int[] depth = new int[det.GetNumStates()];
         int[] low = new int[det.GetNumStates()];
         int[] parent = new int[det.GetNumStates()];
@@ -238,9 +242,9 @@ public sealed class GraphTokenStreamFiniteStrings
     /// </summary>
     private Lucene.Util.Automaton.Automaton Build(TokenStream @in)
     {
-        Automaton.Builder builder = new Automaton.Builder();
-        PositionIncrementAttribute posIncAtt = @in.AddAttribute(typeof(PositionIncrementAttribute));
-        PositionLengthAttribute posLengthAtt = @in.AddAttribute(typeof(PositionLengthAttribute));
+        Automaton.Automaton.Builder builder = new Automaton.Automaton.Builder();
+        PositionIncrementAttribute posIncAtt = @in.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        PositionLengthAttribute posLengthAtt = @in.AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
         @in.Reset();
         int pos = -1;
         int prevIncr = 1;
@@ -285,11 +289,11 @@ public sealed class GraphTokenStreamFiniteStrings
             pos += gap;
             // we always produce linear token graphs from getFiniteStrings(), so we need to adjust
             // posLength and posIncrement accordingly
-            tokens[id].AddAttribute(typeof(PositionLengthAttribute)).SetPositionLength(1);
+            tokens[id].AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute)).SetPositionLength(1);
             if (currentIncr == 0)
             {
                 // stacked token should have the same increment as original token at this position
-                tokens[id].AddAttribute(typeof(PositionIncrementAttribute)).SetPositionIncrement(prevIncr);
+                tokens[id].AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute)).SetPositionIncrement(prevIncr);
             }
 
             // only save last increment on non-zero increment in case we have multiple stacked tokens
@@ -308,7 +312,7 @@ public sealed class GraphTokenStreamFiniteStrings
         return builder.Finish();
     }
 
-    private static void ArticulationPointsRecurse(Lucene.Util.Automaton.Automaton a, int state, int d, int[] depth, int[] low, int[] parent, Lucene.Util.BitSet visited, IntArrayList points)
+    private static void ArticulationPointsRecurse(Lucene.Util.Automaton.Automaton a, int state, int d, int[] depth, int[] low, int[] parent, System.BitSet visited, IntArrayList points)
     {
         visited.Set(state);
         depth[state] = d;

@@ -40,4 +40,9 @@ public class PriorityQueue<T>
     {
         throw new NotImplementedException();
     }
+
+    public T[] ToArray()
+    {
+        throw new NotImplementedException();
+    }
 }

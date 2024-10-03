@@ -39,7 +39,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
     public ByteBuffersDataInput(IList<ByteBuffer> buffers)
     {
         EnsureAssumptions(buffers);
-        this.blocks = buffers.ToArray<ByteBuffer[]>();
+        this.blocks = buffers.ToArray();
         for (int i = 0; i < blocks.Length; ++i)
         {
             blocks[i] = blocks[i].AsReadOnlyBuffer().Order(ByteOrder.LittleEndian);
@@ -63,12 +63,12 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
         long length = 0;
         foreach (ByteBuffer block in blocks)
         {
-            length += block.Remaining();
+            length += block.Remaining;
         }
 
         this.length = length;
         // The initial "position" of this stream is shifted by the position of the first block.
-        this.offset = blocks[0].Position();
+        this.offset = blocks[0].Position;
         this.pos = offset;
     }
 
@@ -76,7 +76,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
     {
         // Return a rough estimation for allocated blocks. Note that we do not make
         // any special distinction for what the type of buffer is (direct vs. heap-based).
-        return (long)(RamUsageEstimator.NUM_BYTES_OBJECT_REF) * blocks.Length + DummyArrays.Stream(blocks).MapToLong(((buf) => buf.Capacity())).Sum();
+        return (long)(RamUsageEstimator.NUM_BYTES_OBJECT_REF) * blocks.Length + DummyArrays.Stream(blocks).MapToLong(((buf) => buf.Capacity)).Sum();
     }
 
     public override byte ReadByte()
@@ -84,7 +84,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
         try
         {
             ByteBuffer block = blocks[BlockIndex(pos)];
-            byte v = block[BlockOffset(pos)];
+            byte v = block.Get(BlockOffset(pos));
             pos++;
             return v;
         }
@@ -116,8 +116,8 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
             {
                 ByteBuffer block = blocks[BlockIndex(pos)].Duplicate();
                 int blockOffset = BlockOffset(pos);
-                block.Position(blockOffset);
-                int chunk = Math.Min(len, block.Remaining());
+                block.Position = (blockOffset);
+                int chunk = Math.Min(len, block.Remaining);
                 if (chunk == 0)
                 {
                     throw new System.IO.EndOfStreamException();
@@ -125,7 +125,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
 
                 // Update pos early on for EOF detection on output buffer, then try to get buffer content.
                 pos += chunk;
-                block.Limit(blockOffset + chunk);
+                block.Limit = (blockOffset + chunk);
                 buffer.Put(block);
                 len -= chunk;
             }
@@ -163,8 +163,8 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
             while (len > 0)
             {
                 ByteBuffer block = blocks[BlockIndex(pos)].Duplicate();
-                block.Position(BlockOffset(pos));
-                int chunk = Math.Min(len, block.Remaining());
+                block.Position = (BlockOffset(pos));
+                int chunk = Math.Min(len, block.Remaining);
                 if (chunk == 0)
                 {
                     throw new System.IO.EndOfStreamException();
@@ -256,7 +256,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
     public byte ReadByte(long pos)
     {
         pos += offset;
-        return blocks[BlockIndex(pos)][BlockOffset(pos)];
+        return blocks[BlockIndex(pos)].Get(BlockOffset(pos));
     }
 
     public void ReadBytes(long pos, byte[] bytes, int offset, int len)
@@ -268,7 +268,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
             {
                 ByteBuffer block = blocks[BlockIndex(absPos)];
                 int blockPosition = BlockOffset(absPos);
-                int chunk = Math.Min(len, block.Capacity() - blockPosition);
+                int chunk = Math.Min(len, block.Capacity - blockPosition);
                 if (chunk == 0)
                 {
                     throw new System.IO.EndOfStreamException();
@@ -364,12 +364,12 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
             while (len > 0)
             {
                 FloatBuffer floatBuffer = GetFloatBuffer(pos);
-                floatBuffer.Position(BlockOffset(pos) >> 2);
-                int chunk = Math.Min(len, floatBuffer.Remaining());
+                floatBuffer.Position = (BlockOffset(pos) >> 2);
+                int chunk = Math.Min(len, floatBuffer.Remaining);
                 if (chunk == 0)
                 {
                     // read a single float spanning the boundary between two buffers
-                    arr[off] = Float.IntBitsToFloat(ReadInt(pos - offset));
+                    arr[off] = FloatUtils.IntBitsToFloat(ReadInt(pos - offset));
                     off++;
                     len--;
                     pos += sizeof(float);
@@ -416,8 +416,8 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
             while (len > 0)
             {
                 LongBuffer longBuffer = GetLongBuffer(pos);
-                longBuffer.Position(BlockOffset(pos) >> 3);
-                int chunk = Math.Min(len, longBuffer.Remaining());
+                longBuffer.Position = (BlockOffset(pos) >> 3);
+                int chunk = Math.Min(len, longBuffer.Remaining);
                 if (chunk == 0)
                 {
                     // read a single long spanning the boundary between two buffers
@@ -470,7 +470,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
         if (floatBuffers[floatBufferIndex] == null)
         {
             ByteBuffer dup = blocks[bufferIndex].Duplicate();
-            dup.Position(alignment);
+            dup.Position = (alignment);
             floatBuffers[floatBufferIndex] = dup.Order(ByteOrder.LittleEndian).AsFloatBuffer();
         }
 
@@ -486,7 +486,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
         if (longBuffers[longBufferIndex] == null)
         {
             ByteBuffer dup = blocks[bufferIndex].Duplicate();
-            dup.Position(alignment);
+            dup.Position = (alignment);
             longBuffers[longBufferIndex] = dup.Order(ByteOrder.LittleEndian).AsLongBuffer();
         }
 
@@ -536,7 +536,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
 
     private int BlockIndex(long pos)
     {
-        return Math.ToIntExact(pos >> blockBits);
+        return checked((int)(pos >> blockBits));
     }
 
     private int BlockOffset(long pos)
@@ -577,12 +577,12 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
             for (int i = 1, last = buffers.Count - 1; i < last; i++)
             {
                 ByteBuffer buffer = buffers[i];
-                if (buffer.Position() != 0)
+                if (buffer.Position != 0)
                 {
                     throw new ArgumentException("All buffers except for the first one must have position() == 0: " + buffer);
                 }
 
-                if (i != last && buffer.Remaining() != blockPage)
+                if (i != last && buffer.Remaining != blockPage)
                 {
                     throw new ArgumentException("Intermediate buffers must share an identical remaining() power-of-two block size: 0x" + Integer.ToHexString(blockPage));
                 }
@@ -593,7 +593,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
     internal static int DetermineBlockPage(IList<ByteBuffer> buffers)
     {
         ByteBuffer first = buffers[0];
-        int blockPage = Math.ToIntExact((long)(first.Position()) + first.Remaining());
+        int blockPage = checked((int)((long)(first.Position) + first.Remaining));
         return blockPage;
     }
 
@@ -603,26 +603,26 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
         if (buffers.Count == 1)
         {
             ByteBuffer cloned = buffers[0].AsReadOnlyBuffer().Order(ByteOrder.LittleEndian);
-            cloned.Position(Math.ToIntExact(cloned.Position() + offset));
-            cloned.Limit(Math.ToIntExact(cloned.Position() + length));
+            cloned.Position = (checked((int)(cloned.Position + offset)));
+            cloned.Limit = (checked((int)(cloned.Position + length)));
             return DummyArrays.AsList(cloned);
         }
         else
         {
-            long absStart = buffers[0].Position() + offset;
+            long absStart = buffers[0].Position + offset;
             long absEnd = absStart + length;
             int blockBytes = ByteBuffersDataInput.DetermineBlockPage(buffers);
             int blockBits = Integer.NumberOfTrailingZeros(blockBytes);
             long blockMask = (1L << blockBits) - 1;
-            int endOffset = Math.ToIntExact(absEnd & blockMask);
-            List<ByteBuffer> cloned = buffers.SubList(Math.ToIntExact(absStart / blockBytes), Math.ToIntExact(absEnd / blockBytes + (endOffset == 0 ? 0 : 1))).Stream().Map(((buf) => buf.AsReadOnlyBuffer().Order(ByteOrder.LittleEndian))).Collect(Collectors.ToCollection(List.New()));
+            int endOffset = checked((int)(absEnd & blockMask));
+            List<ByteBuffer> cloned = buffers.SubList(checked((int)(absStart / blockBytes)), checked((int)(absEnd / blockBytes + (endOffset == 0 ? 0 : 1)))).Stream().Map(((buf) => buf.AsReadOnlyBuffer().Order(ByteOrder.LittleEndian))).Collect(Collectors.ToCollection(List.New()));
             if (endOffset == 0)
             {
                 cloned.Add(ByteBuffer.Allocate(0).Order(ByteOrder.LittleEndian));
             }
 
-            cloned[0].Position(Math.ToIntExact(absStart & blockMask));
-            cloned[cloned.Count - 1].Limit(endOffset);
+            cloned[0].Position = (checked((int)(absStart & blockMask)));
+            cloned[cloned.Count - 1].Limit = (endOffset);
             return cloned;
         }
     }

@@ -191,7 +191,7 @@ public class SortField
                 // missing object
                 switch (type)
                 {
-                    case STRING:
+                    case SortField.Type.STRING:
                         int missingString = @in.ReadInt();
                         if (missingString == 1)
                         {
@@ -235,7 +235,7 @@ public class SortField
         string type = @in.ReadString();
         try
         {
-            return Type.ValueOf(type);
+            return Enum.Parse<Type>(type);
         }
         catch (ArgumentException e)
         {
@@ -257,7 +257,7 @@ public class SortField
             @out.WriteInt(1);
             switch (type)
             {
-                case STRING:
+                case SortField.Type.STRING:
                     if (missingValue == STRING_LAST)
                     {
                         @out.WriteInt(0);
@@ -272,23 +272,23 @@ public class SortField
                     }
 
                     break;
-                case INT:
+                case SortField.Type.INT:
                     @out.WriteInt((int)(missingValue));
                     break;
-                case LONG:
+                case SortField.Type.LONG:
                     @out.WriteLong((long)(missingValue));
                     break;
-                case FLOAT:
+                case SortField.Type.FLOAT:
                     @out.WriteInt(NumericUtils.FloatToSortableInt((float)(missingValue)));
                     break;
-                case DOUBLE:
+                case SortField.Type.DOUBLE:
                     @out.WriteLong(NumericUtils.DoubleToSortableLong((double)(missingValue)));
                     break;
-                case CUSTOM:
-                case DOC:
-                case REWRITEABLE:
-                case STRING_VAL:
-                case SCORE:
+                case SortField.Type.CUSTOM:
+                case SortField.Type.DOC:
+                case SortField.Type.REWRITEABLE:
+                case SortField.Type.STRING_VAL:
+                case SortField.Type.SCORE:
                 default:
                     throw new ArgumentException("Cannot serialize SortField of type " + type);
                     break;
@@ -390,34 +390,34 @@ public class SortField
         StringBuilder buffer = new StringBuilder();
         switch (type)
         {
-            case SCORE:
+            case SortField.Type.SCORE:
                 buffer.Append("<score>");
                 break;
-            case DOC:
+            case SortField.Type.DOC:
                 buffer.Append("<doc>");
                 break;
-            case STRING:
+            case SortField.Type.STRING:
                 buffer.Append("<string" + ": \"").Append(field).Append("\">");
                 break;
-            case STRING_VAL:
+            case SortField.Type.STRING_VAL:
                 buffer.Append("<string_val" + ": \"").Append(field).Append("\">");
                 break;
-            case INT:
+            case SortField.Type.INT:
                 buffer.Append("<int" + ": \"").Append(field).Append("\">");
                 break;
-            case LONG:
+            case SortField.Type.LONG:
                 buffer.Append("<long: \"").Append(field).Append("\">");
                 break;
-            case FLOAT:
+            case SortField.Type.FLOAT:
                 buffer.Append("<float" + ": \"").Append(field).Append("\">");
                 break;
-            case DOUBLE:
+            case SortField.Type.DOUBLE:
                 buffer.Append("<double" + ": \"").Append(field).Append("\">");
                 break;
-            case CUSTOM:
+            case SortField.Type.CUSTOM:
                 buffer.Append("<custom:\"").Append(field).Append("\": ").Append(comparatorSource).Append('>');
                 break;
-            case REWRITEABLE:
+            case SortField.Type.REWRITEABLE:
                 buffer.Append("<rewriteable: \"").Append(field).Append("\">");
                 break;
             default:
@@ -474,36 +474,36 @@ public class SortField
         FieldComparator<object> fieldComparator;
         switch (type)
         {
-            case SCORE:
+            case SortField.Type.SCORE:
                 fieldComparator = new FieldComparator.RelevanceComparator(numHits);
                 break;
-            case DOC:
+            case SortField.Type.DOC:
                 fieldComparator = new DocComparator(numHits, reverse, pruning);
                 break;
-            case INT:
+            case SortField.Type.INT:
                 fieldComparator = new IntComparator(numHits, field, (int)(missingValue), reverse, pruning);
                 break;
-            case FLOAT:
+            case SortField.Type.FLOAT:
                 fieldComparator = new FloatComparator(numHits, field, (float)(missingValue), reverse, pruning);
                 break;
-            case LONG:
+            case SortField.Type.LONG:
                 fieldComparator = new LongComparator(numHits, field, (long)(missingValue), reverse, pruning);
                 break;
-            case DOUBLE:
+            case SortField.Type.DOUBLE:
                 fieldComparator = new DoubleComparator(numHits, field, (double)(missingValue), reverse, pruning);
                 break;
-            case CUSTOM:
+            case SortField.Type.CUSTOM:
                 if (!(comparatorSource != null))
                     Debug.Fail("comparatorSource!=null");
                 fieldComparator = comparatorSource.NewComparator(field, numHits, pruning, reverse);
                 break;
-            case STRING:
+            case SortField.Type.STRING:
                 fieldComparator = new TermOrdValComparator(numHits, field, missingValue == STRING_LAST, reverse, pruning);
                 break;
-            case STRING_VAL:
+            case SortField.Type.STRING_VAL:
                 fieldComparator = new FieldComparator.TermValComparator(numHits, field, missingValue == STRING_LAST);
                 break;
-            case REWRITEABLE:
+            case SortField.Type.REWRITEABLE:
                 throw new InvalidOperationException("SortField needs to be rewritten through Sort.rewrite(..) and SortField.rewrite(..)");
             default:
                 throw new InvalidOperationException("Illegal sort type: " + type);
@@ -554,21 +554,21 @@ public class SortField
     {
         switch (type)
         {
-            case STRING:
+            case SortField.Type.STRING:
                 return new IndexSorter.StringSorter(Provider.NAME, missingValue, reverse, ((reader) => DocValues.GetSorted(reader, field)));
-            case INT:
+            case SortField.Type.INT:
                 return new IndexSorter.IntSorter(Provider.NAME, (int)(missingValue), reverse, ((reader) => DocValues.GetNumeric(reader, field)));
-            case LONG:
+            case SortField.Type.LONG:
                 return new IndexSorter.LongSorter(Provider.NAME, (long)(missingValue), reverse, ((reader) => DocValues.GetNumeric(reader, field)));
-            case DOUBLE:
+            case SortField.Type.DOUBLE:
                 return new IndexSorter.DoubleSorter(Provider.NAME, (double)(missingValue), reverse, ((reader) => DocValues.GetNumeric(reader, field)));
-            case FLOAT:
+            case SortField.Type.FLOAT:
                 return new IndexSorter.FloatSorter(Provider.NAME, (float)(missingValue), reverse, ((reader) => DocValues.GetNumeric(reader, field)));
-            case CUSTOM:
-            case DOC:
-            case REWRITEABLE:
-            case STRING_VAL:
-            case SCORE:
+            case SortField.Type.CUSTOM:
+            case SortField.Type.DOC:
+            case SortField.Type.REWRITEABLE:
+            case SortField.Type.STRING_VAL:
+            case SortField.Type.SCORE:
             default:
                 return null;
                 break;

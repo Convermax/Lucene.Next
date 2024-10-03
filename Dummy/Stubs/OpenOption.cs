@@ -1,4 +1,4 @@
 namespace System;
-public class OpenOption
+public enum OpenOption
 {
 }

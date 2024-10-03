@@ -22,8 +22,9 @@ using System.Collections;
 
 namespace Lucene.Search;
 public sealed class Multiset<T> : AbstractCollection<T>
+    where T: class
 {
-    private readonly Dictionary<T, int> map = new Dictionary();
+    private readonly Dictionary<T, int?> map = new Dictionary<T, int?>();
     private int size;
     /// <summary>
     /// Create an empty {@link Multiset}.
@@ -34,14 +35,14 @@ public sealed class Multiset<T> : AbstractCollection<T>
 
     public IEnumerator<T> GetEnumerator()
     {
-        IEnumerator<KeyValuePair<T, int>> mapIterator = map.EntrySet().GetEnumerator();
+        IEnumerator<KeyValuePair<T, int?>> mapIterator = map.EntrySet().GetEnumerator();
         return new AnonymousIEnumerator(mapIterator);
     }
 
     private sealed class AnonymousIEnumerator : IEnumerator
     {
         internal T current;
-        internal int remaining;
+        internal int? remaining;
         public bool HasNext()
         {
             return remaining > 0 || mapIterator.HasNext();
@@ -51,7 +52,7 @@ public sealed class Multiset<T> : AbstractCollection<T>
         {
             if (remaining == 0)
             {
-                KeyValuePair<T, int> next = mapIterator.Next();
+                KeyValuePair<T, int?> next = mapIterator.Next();
                 current = next.GetKey();
                 remaining = next.GetValue();
             }
@@ -89,14 +90,14 @@ public sealed class Multiset<T> : AbstractCollection<T>
 
     public bool Remove(object o)
     {
-        int count = map[o];
+        int? count = map[(T)o];
         if (count == null)
         {
             return false;
         }
-        else if (1 == count.IntValue())
+        else if (1 == count.Value)
         {
-            map.Remove(o);
+            map.Remove((T)o);
         }
         else
         {
@@ -109,7 +110,7 @@ public sealed class Multiset<T> : AbstractCollection<T>
 
     public bool Contains(object o)
     {
-        return map.ContainsKey(o);
+        return map.ContainsKey((T)o);
     }
 
     public override bool Equals(object obj)

@@ -68,7 +68,7 @@ public sealed class DirectMonotonicReader : Lucene.Util.LongValues
             long min = metaIn.ReadLong();
             meta.mins[i] = min;
             int avgInt = metaIn.ReadInt();
-            meta.avgs[i] = Float.IntBitsToFloat(avgInt);
+            meta.avgs[i] = FloatUtils.IntBitsToFloat(avgInt);
             meta.offsets[i] = metaIn.ReadLong();
             byte bpvs = metaIn.ReadByte();
             meta.bpvs[i] = bpvs;

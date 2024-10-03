@@ -61,7 +61,7 @@ internal sealed class PosixNativeAccess : NativeAccess
     /// Don't need these pages.
     /// </summary>
     public static readonly int POSIX_MADV_DONTNEED = 4;
-    private static readonly MethodHandle MH$posix_madvise;
+    private static readonly MethodHandle MHposix_madvise;
     private static readonly int PAGE_SIZE;
     private static readonly Optional<NativeAccess> INSTANCE;
     private PosixNativeAccess()
@@ -112,7 +112,7 @@ internal sealed class PosixNativeAccess : NativeAccess
             }
         }
 
-        MH$posix_madvise = adviseHandle;
+        MHposix_madvise = adviseHandle;
         PAGE_SIZE = pagesize;
         INSTANCE = Optional.OfNullable(instance);
     }
@@ -158,7 +158,7 @@ internal sealed class PosixNativeAccess : NativeAccess
         int ret;
         try
         {
-            ret = (int)(MH$posix_madvise.InvokeExact(segment, segment.ByteSize(), advice));
+            ret = (int)(MHposix_madvise.InvokeExact(segment, segment.ByteSize(), advice));
         }
         catch (Exception th)
         {

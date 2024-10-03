@@ -21,6 +21,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Lucene.Search;
 public sealed class ExactPhraseMatcher : PhraseMatcher
@@ -46,8 +47,8 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
     /// </summary>
     public ExactPhraseMatcher(PhraseQuery.PostingsAndFreq[] postings, ScoreMode scoreMode, Lucene.Search.Similarities.Similarity.SimScorer scorer, float matchCost) : base(matchCost)
     {
-        DocIdSetIterator approximation = ConjunctionUtils.IntersectIterators(DummyArrays.Stream(postings).Map(((p) => p.postings)).ToList());
-        ImpactsSource impactsSource = MergeImpacts(DummyArrays.Stream(postings).Map(((p) => p.impacts)).ToArray<ImpactsEnum[]>());
+        DocIdSetIterator approximation = ConjunctionUtils.IntersectIterators(DummyArrays.Stream(postings).Map(((p) =>(DocIdSetIterator) p.postings)).ToList());
+        ImpactsSource impactsSource = MergeImpacts(DummyArrays.Stream(postings).Map(((p) => p.impacts)).ToArray());
         this.impactsApproximation = new ImpactsDISI(approximation, new MaxScoreCache(impactsSource, scorer));
         if (scoreMode == ScoreMode.TOP_SCORES)
         {
@@ -61,7 +62,7 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
             this.approximation = approximation;
         }
 
-        IList<PostingsAndPosition> postingsAndPositions = new List();
+        IList<PostingsAndPosition> postingsAndPositions = new List<PostingsAndPosition>();
         foreach (PhraseQuery.PostingsAndFreq posting in postings)
         {
             postingsAndPositions.Add(new PostingsAndPosition(posting.postings, posting.position));
@@ -235,6 +236,10 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
         int leadIndex = tmpLeadIndex;
         return new AnonymousImpactsSource(impactsEnums, leadIndex);
     }
+    protected class SubIterator
+    {
+        internal readonly IEnumerator<Impact> iterator;
+        internal Impact current;
 
     private sealed class AnonymousImpacts : Impacts
     {
@@ -344,7 +349,6 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
                 }
             }
 
-            outer:
                 while (true)
                 {
                     if (mergedImpacts.size > 0 && mergedImpacts.norms[mergedImpacts.size - 1] == currentNorm)
@@ -364,7 +368,7 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
                             // At least one clause doesn't have any more documents below the current norm,
                             // so we can safely ignore further clauses. The only reason why they have more
                             // impacts is because they cover more documents that we are not interested in.
-                            break;
+                            goto outer;
                         }
 
                         if (Long.CompareUnsigned(top.norm, currentNorm) > 0)
@@ -378,7 +382,8 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
                     currentFreq = top.freq;
                 }
 
-            return mergedImpacts;
+            outer:
+                return mergedImpacts;
         }
     }
 
@@ -415,14 +420,14 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
 
         public Impacts GetImpacts()
         {
-            Impacts[] impacts = new Impacts[impactsEnums.length];
-            for (int i = 0; i < impactsEnums.length; ++i)
+            Impacts[] impacts = new Impacts[impactsEnums.Length];
+            for (int i = 0; i < impactsEnums.Length; ++i)
             {
                 impacts[i] = impactsEnums[i].GetImpacts();
             }
 
             Impacts lead = impacts[leadIndex];
-            return new AnonymousImpacts();
+            return new AnonymousImpacts(impacts, lead);
         }
 
         public void AdvanceShallow(int target)

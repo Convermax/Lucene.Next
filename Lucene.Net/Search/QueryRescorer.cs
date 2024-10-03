@@ -174,17 +174,15 @@ public abstract class QueryRescorer : Rescorer
             float score = firstPassScore;
             if (secondPassMatches)
             {
-                score += weight * secondPassScore;
+                score += (float)(weight * secondPassScore);
             }
 
             return score;
         }
 
-        private readonly Lucene.Search.Query query;
         private readonly double weight;
         public AnonymousQueryRescorer(Lucene.Search.Query query, double weight) : base(query)
         {
-            this.query = query;
             this.weight = weight;
         }
     }

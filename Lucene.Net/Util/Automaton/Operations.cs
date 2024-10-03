@@ -283,7 +283,7 @@ public sealed class Operations
             return Repeat(a);
         }
 
-        IList<Lucene.Util.Automaton.Automaton> @as = new List();
+        IList<Lucene.Util.Automaton.Automaton> @as = new List<Automaton>();
         while (count-- > 0)
         {
             @as.Add(a);
@@ -318,7 +318,7 @@ public sealed class Operations
         }
         else
         {
-            IList<Lucene.Util.Automaton.Automaton> @as = new List();
+            IList<Lucene.Util.Automaton.Automaton> @as = new List<Automaton>();
             for (int i = 0; i < min; i++)
             {
                 @as.Add(a);
@@ -348,7 +348,7 @@ public sealed class Operations
     private static IntHashSet ToSet(Lucene.Util.Automaton.Automaton a, int offset)
     {
         int numStates = a.GetNumStates();
-        Lucene.Util.BitSet isAccept = a.GetAcceptStates();
+        System.BitSet isAccept = a.GetAcceptStates();
         IntHashSet result = new IntHashSet();
         int upto = 0;
         while (upto < numStates && (upto = isAccept.NextSetBit(upto)) != -1)
@@ -446,8 +446,8 @@ public sealed class Operations
         Transition[][] transitions2 = a2.GetSortedTransitions();
         Lucene.Util.Automaton.Automaton c = new Lucene.Util.Automaton.Automaton();
         c.CreateState();
-        ArrayDeque<StatePair> worklist = new ArrayDeque();
-        Dictionary<StatePair, StatePair> newstates = new Dictionary();
+        ArrayDeque<StatePair> worklist = new ArrayDeque<StatePair>();
+        Dictionary<StatePair, StatePair> newstates = new Dictionary<StatePair, StatePair>();
         StatePair p = new StatePair(0, 0, 0);
         worklist.Add(p);
         newstates.Put(p, p);
@@ -492,7 +492,7 @@ public sealed class Operations
     /// </summary>
     public static bool HasDeadStates(Lucene.Util.Automaton.Automaton a)
     {
-        Lucene.Util.BitSet liveStates = GetLiveStates(a);
+        System.BitSet liveStates = GetLiveStates(a);
         int numLive = liveStates.Cardinality();
         int numStates = a.GetNumStates();
         if (!(numLive <= numStates))
@@ -506,8 +506,8 @@ public sealed class Operations
     /// </summary>
     public static bool HasDeadStatesFromInitial(Lucene.Util.Automaton.Automaton a)
     {
-        Lucene.Util.BitSet reachableFromInitial = GetLiveStatesFromInitial(a);
-        Lucene.Util.BitSet reachableFromAccept = GetLiveStatesToAccept(a);
+        System.BitSet reachableFromInitial = GetLiveStatesFromInitial(a);
+        System.BitSet reachableFromAccept = GetLiveStatesToAccept(a);
         reachableFromInitial.AndNot(reachableFromAccept);
         return reachableFromInitial.IsEmpty() == false;
     }
@@ -518,8 +518,8 @@ public sealed class Operations
     /// </summary>
     public static bool HasDeadStatesToAccept(Lucene.Util.Automaton.Automaton a)
     {
-        Lucene.Util.BitSet reachableFromInitial = GetLiveStatesFromInitial(a);
-        Lucene.Util.BitSet reachableFromAccept = GetLiveStatesToAccept(a);
+        System.BitSet reachableFromInitial = GetLiveStatesFromInitial(a);
+        System.BitSet reachableFromAccept = GetLiveStatesToAccept(a);
         reachableFromAccept.AndNot(reachableFromInitial);
         return reachableFromAccept.IsEmpty() == false;
     }
@@ -613,7 +613,7 @@ public sealed class Operations
         internal int count;
         internal PointTransitions[] points = new PointTransitions[5];
         private static readonly int HASHMAP_CUTOVER = 30;
-        private readonly IntObjectHashMap<PointTransitions> map = new IntObjectHashMap();
+        private readonly IntObjectHashMap<PointTransitions> map = new IntObjectHashMap<PointTransitions>();
         private bool useHash = false;
         private PointTransitions Next(int point)
         {
@@ -753,8 +753,8 @@ public sealed class Operations
         FrozenIntSet initialset = new FrozenIntSet(new int[] { 0 }, BitMixer.Mix(0) + 1, 0);
         // Create state 0:
         b.CreateState();
-        ArrayDeque<FrozenIntSet> worklist = new ArrayDeque();
-        Dictionary<IntSet, int> newstate = new Dictionary();
+        ArrayDeque<FrozenIntSet> worklist = new ArrayDeque<FrozenIntSet>();
+        Dictionary<IntSet, int> newstate = new Dictionary<IntSet, int>();
         worklist.Add(initialset);
         b.SetAccept(0, a.IsAccept(0));
         newstate.Put(initialset, 0);
@@ -809,7 +809,7 @@ public sealed class Operations
             for (int i = 0; i < points.count; i++)
             {
                 int point = points.points[i].point;
-                if (statesSet.Count() > 0)
+                if (statesSet.Size() > 0)
                 {
                     if (!(lastPoint != -1))
                         Debug.Fail("lastPoint!=-1");
@@ -893,8 +893,8 @@ public sealed class Operations
             return false;
         }
 
-        ArrayDeque<int> workList = new ArrayDeque();
-        Lucene.Util.BitSet seen = new Lucene.Util.BitSet(a.GetNumStates());
+        ArrayDeque<int> workList = new ArrayDeque<int>();
+        System.BitSet seen = new System.BitSet(a.GetNumStates());
         workList.Add(0);
         seen.Set(0);
         Transition t = new Transition();
@@ -930,7 +930,7 @@ public sealed class Operations
     /// </summary>
     public static bool IsTotal(Lucene.Util.Automaton.Automaton a)
     {
-        return IsTotal(a, Character.MIN_CODE_POINT, Character.MAX_CODE_POINT);
+        return IsTotal(a, Character.MinCodePoint, Character.MaxCodePoint);
     }
 
     /// <summary>
@@ -989,7 +989,7 @@ public sealed class Operations
         if (!(a.IsDeterministic()))
             Debug.Fail("a.IsDeterministic()");
         int state = 0;
-        for (int i = 0, cp = 0; i < s.Length(); i += Character.CharCount(cp))
+        for (int i = 0, cp = 0; i < s.Length; i += Character.CharCount(cp))
         {
             int nextState = a.Step(state, cp = s.CodePointAt(i));
             if (nextState == -1)
@@ -1034,9 +1034,9 @@ public sealed class Operations
     /// Returns the set of live states. A state is "live" if an accept state is reachable from it and
     /// if it is reachable from the initial state.
     /// </summary>
-    private static Lucene.Util.BitSet GetLiveStates(Lucene.Util.Automaton.Automaton a)
+    private static System.BitSet GetLiveStates(Lucene.Util.Automaton.Automaton a)
     {
-        Lucene.Util.BitSet live = GetLiveStatesFromInitial(a);
+        System.BitSet live = GetLiveStatesFromInitial(a);
         live.And(GetLiveStatesToAccept(a));
         return live;
     }
@@ -1044,16 +1044,16 @@ public sealed class Operations
     /// <summary>
     /// Returns bitset marking states reachable from the initial state.
     /// </summary>
-    private static Lucene.Util.BitSet GetLiveStatesFromInitial(Lucene.Util.Automaton.Automaton a)
+    private static System.BitSet GetLiveStatesFromInitial(Lucene.Util.Automaton.Automaton a)
     {
         int numStates = a.GetNumStates();
-        Lucene.Util.BitSet live = new Lucene.Util.BitSet(numStates);
+        System.BitSet live = new System.BitSet(numStates);
         if (numStates == 0)
         {
             return live;
         }
 
-        ArrayDeque<int> workList = new ArrayDeque();
+        ArrayDeque<int> workList = new ArrayDeque<int>();
         live.Set(0);
         workList.Add(0);
         Transition t = new Transition();
@@ -1078,31 +1078,31 @@ public sealed class Operations
     /// <summary>
     /// Returns bitset marking states that can reach an accept state.
     /// </summary>
-    private static Lucene.Util.BitSet GetLiveStatesToAccept(Lucene.Util.Automaton.Automaton a)
+    private static System.BitSet GetLiveStatesToAccept(Lucene.Util.Automaton.Automaton a)
     {
         Automaton.Builder builder = new Automaton.Builder();
         // NOTE: not quite the same thing as what reverse() does:
         Transition t = new Transition();
         int numStates = a.GetNumStates();
-        for (int s = 0; s < numStates; s++)
+        for (int si = 0; si < numStates; si++)
         {
             builder.CreateState();
         }
 
-        for (int s = 0; s < numStates; s++)
+        for (int sianother = 0; sianother < numStates; sianother++)
         {
-            int count = a.InitTransition(s, t);
+            int count = a.InitTransition(sianother, t);
             for (int i = 0; i < count; i++)
             {
                 a.GetNextTransition(t);
-                builder.AddTransition(t.dest, s, t.min, t.max);
+                builder.AddTransition(t.dest, sianother, t.min, t.max);
             }
         }
 
         Lucene.Util.Automaton.Automaton a2 = builder.Finish();
-        ArrayDeque<int> workList = new ArrayDeque();
-        Lucene.Util.BitSet live = new Lucene.Util.BitSet(numStates);
-        Lucene.Util.BitSet acceptBits = a.GetAcceptStates();
+        ArrayDeque<int> workList = new ArrayDeque<int>();
+        System.BitSet live = new System.BitSet(numStates);
+        System.BitSet acceptBits = a.GetAcceptStates();
         int s = 0;
         while (s < numStates && (s = acceptBits.NextSetBit(s)) != -1)
         {
@@ -1351,7 +1351,7 @@ public sealed class Operations
     {
         string prefix = GetCommonPrefix(a);
         BytesRefBuilder builder = new BytesRefBuilder();
-        for (int i = 0; i < prefix.Length(); i++)
+        for (int i = 0; i < prefix.Length; i++)
         {
             char ch = prefix.CharAt(i);
             if (ch > 255)
@@ -1448,7 +1448,7 @@ public sealed class Operations
         Automaton.Builder builder = new Automaton.Builder();
         // Initial node; we'll add epsilon transitions in the end:
         builder.CreateState();
-        for (int s = 0; s < numStates; s++)
+        for (int si = 0; si < numStates; si++)
         {
             builder.CreateState();
         }
@@ -1456,20 +1456,20 @@ public sealed class Operations
         // Old initial state becomes new accept state:
         builder.SetAccept(1, true);
         Transition t = new Transition();
-        for (int s = 0; s < numStates; s++)
+        for (int sianother = 0; sianother < numStates; sianother++)
         {
-            int numTransitions = a.GetNumTransitions(s);
-            a.InitTransition(s, t);
+            int numTransitions = a.GetNumTransitions(sianother);
+            a.InitTransition(sianother, t);
             for (int i = 0; i < numTransitions; i++)
             {
                 a.GetNextTransition(t);
-                builder.AddTransition(t.dest + 1, s + 1, t.min, t.max);
+                builder.AddTransition(t.dest + 1, sianother + 1, t.min, t.max);
             }
         }
 
         Lucene.Util.Automaton.Automaton result = builder.Finish();
         int s = 0;
-        Lucene.Util.BitSet acceptStates = a.GetAcceptStates();
+        System.BitSet acceptStates = a.GetAcceptStates();
         while (s < numStates && (s = acceptStates.NextSetBit(s)) != -1)
         {
             result.AddEpsilon(0, s + 1);
@@ -1495,11 +1495,11 @@ public sealed class Operations
         }
 
         int deadState = result.CreateState();
-        result.AddTransition(deadState, deadState, Character.MIN_CODE_POINT, Character.MAX_CODE_POINT);
+        result.AddTransition(deadState, deadState, Character.MinCodePoint, Character.MaxCodePoint);
         Transition t = new Transition();
         for (int i = 0; i < numStates; i++)
         {
-            int maxi = Character.MIN_CODE_POINT;
+            int maxi = Character.MinCodePoint;
             int count = a.InitTransition(i, t);
             for (int j = 0; j < count; j++)
             {
@@ -1516,9 +1516,9 @@ public sealed class Operations
                 }
             }
 
-            if (maxi <= Character.MAX_CODE_POINT)
+            if (maxi <= Character.MaxCodePoint)
             {
-                result.AddTransition(i, deadState, maxi, Character.MAX_CODE_POINT);
+                result.AddTransition(i, deadState, maxi, Character.MaxCodePoint);
             }
         }
 
@@ -1579,8 +1579,8 @@ public sealed class Operations
     /// <exception cref = "IllegalArgumentException">if the input automaton has a cycle.</exception>
     private static int TopoSortStates(Lucene.Util.Automaton.Automaton a, int[] states)
     {
-        Lucene.Util.BitSet onStack = new Lucene.Util.BitSet(a.GetNumStates());
-        Lucene.Util.BitSet visited = new Lucene.Util.BitSet(a.GetNumStates());
+        System.BitSet onStack = new System.BitSet(a.GetNumStates());
+        System.BitSet visited = new System.BitSet(a.GetNumStates());
         var stack = new ArrayDeque<int>();
         // Assuming that the initial state is 0.
         stack.Push(0);

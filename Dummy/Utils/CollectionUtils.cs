@@ -1,4 +1,5 @@
-﻿using J2N.Text;
+﻿using J2N.IO;
+using J2N.Text;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,6 +15,16 @@ public static class CollectionUtils
         return dic[key] = val;
     }
 
+    public static TV Compute<TK, TV>(this IDictionary<TK, TV> dic, TK key, Func<TK,TV,TV> remap)
+    {
+        throw new NotImplementedException();
+    }
+    public static TV GetOrDefault<TK, TV>(this IDictionary<TK, TV> dic, TK key, TV value)
+    {
+        throw new NotImplementedException();
+    }
+    
+
     public static AbstractCollection<TV> Values<TK, TV>(this IDictionary<TK, TV> dic)
     {
         throw new NotImplementedException();
@@ -23,12 +34,20 @@ public static class CollectionUtils
     {
         throw new NotImplementedException();
     }
+    public static TV ComputeIfAbsent<TK, TV>(this IDictionary<TK, TV> dic,TK key, Func<TK, TV> func)
+    {
+        throw new NotImplementedException();
+    }
     public static HashSet<KeyValuePair<TK,TV>> EntrySet<TK, TV>(this IDictionary<TK, TV> dic)
     {
         throw new NotImplementedException();
     }
 
 
+    public static bool IsEmpty<TK>(this Queue<TK> dic)
+    {
+        return !dic.Any();
+    }
     public static bool IsEmpty<TK, TV>(this IDictionary<TK, TV> dic)
     {
         return !dic.Keys.Any();
@@ -46,7 +65,51 @@ public static class CollectionUtils
     {
         return !list.Any();
     }
+    public static IList<TK> SubList<TK>(this IList<TK> list, int start, int last)
+    {
+        throw new NotImplementedException();
+    }
+    public static TK Poll<TK>(this Queue<TK> list)
+    {
+        throw new NotImplementedException();
+    }
+    public static void AddAll<TK>(this IList<TK> list, IEnumerable<TK> coll)
+    {
+        throw new NotImplementedException();
+    }
+    public static void PutAll<TK,TV>(this IDictionary<TK,TV> current, IDictionary<TK, TV> another)
+    {
+        throw new NotImplementedException();
+    }
+    public static TV PutIfAbsent<TK, TV>(this IDictionary<TK, TV> current, TK key, TV val)
+    {
+        throw new NotImplementedException();
+    }
+    public static void AddAll<TK>(this Queue<TK> list, IEnumerable<TK> coll)
+    {
+        throw new NotImplementedException();
+    }
+    public static void AddAll<TK>(this HashSet<TK> list, IEnumerable<TK> coll)
+    {
+        throw new NotImplementedException();
+    }
+    public static IEnumerable<TK> Spliterator<TK>(this IEnumerable<TK> coll)
+    {
+        return coll;
+    }
+    public static bool IsEmpty<TK>(this HashSet<TK> list)
+    {
+        return !list.Any();
+    }
     public static Stream<TK> Stream<TK>(this IList<TK> list)
+    {
+        throw new NotImplementedException();
+    }
+    public static Stream<TK> Stream<TK>(this HashSet<TK> list)
+    {
+        throw new NotImplementedException();
+    }
+    public static ListIterator<TK> ListIterator<TK>(this IList<TK> list, int count)
     {
         throw new NotImplementedException();
     }
@@ -54,7 +117,11 @@ public static class CollectionUtils
     {
         throw new NotImplementedException();
     }
-    public static void Sort<TK>(this IList<TK> list, object val)
+    public static void Add<TK>(this Queue<TK> list, TK val)
+    {
+        throw new NotImplementedException();
+    }
+    public static void Sort<TK>(this IList<TK> list, IComparer<TK> val)
     {
         throw new NotImplementedException();
     }
@@ -80,6 +147,18 @@ public static class CollectionUtils
         dic.Remove(key);
         return val;
     }
+    public static TK  Remove<TK>(this IList<TK> dic, int index)
+    {
+        throw new NotImplementedException();
+    }
+    public static bool RemoveAll<TK>(this HashSet<TK> set, IEnumerable<TK> vals)
+    {
+        throw new NotImplementedException();
+    }
+    public static void RetainAll<TK>(this HashSet<TK> set, IEnumerable<TK> vals)
+    {
+        throw new NotImplementedException();
+    }
     public static TK GetKey<TK, TV>(this KeyValuePair<TK, TV> kv)
     {
         return kv.Key;
@@ -97,6 +176,10 @@ public static class CollectionUtils
         throw new NotImplementedException();
     }
     public static TK Next<TK>(this IEnumerator<TK> enu)
+    {
+        throw new NotImplementedException();
+    }
+    public static IComparer<TK> ThenComparing<TK>(this IComparer<TK> first, IComparer<TK> second)
     {
         throw new NotImplementedException();
     }

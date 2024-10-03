@@ -386,7 +386,7 @@ public class HnswGraphBuilder : HnswBuilder
         // NOTE: here we're using candidates and mask but not the neighbour array because once we have
         // added incoming link there will be possibilities of this node being discovered and neighbour
         // array being modified. So using local candidates and mask is a safer option.
-        for (int i = 0; i < candidates.Count(); i++)
+        for (int i = 0; i < candidates.Size(); i++)
         {
             if (mask[i] == false)
             {
@@ -435,9 +435,9 @@ public class HnswGraphBuilder : HnswBuilder
     /// </summary>
     private bool[] SelectAndLinkDiverse(int node, NeighborArray neighbors, NeighborArray candidates, int maxConnOnLevel, UpdateableRandomVectorScorer scorer, bool isLinkRepair)
     {
-        bool[] mask = new bool[candidates.Count()];
+        bool[] mask = new bool[candidates.Size()];
         // Select the best maxConnOnLevel neighbors of the new node, applying the diversity heuristic
-        for (int i = candidates.Count()() - 1; neighbors.Count()() < maxConnOnLevel && i >= 0; i--)
+        for (int i = candidates.Size() - 1; neighbors.Size() < maxConnOnLevel && i >= 0; i--)
         {
             // compare each neighbor (in distance order) against the closer neighbors selected so far,
             // only adding it if it is closer to the target than to any of the other selected neighbors
@@ -686,7 +686,7 @@ public class HnswGraphBuilder : HnswBuilder
 
         public int Size()
         {
-            return queue.Count();
+            return queue.Size();
         }
 
         public int PopNode()
@@ -747,7 +747,7 @@ public class HnswGraphBuilder : HnswBuilder
 
         public float MinCompetitiveSimilarity()
         {
-            return queue.Count() >= K() ? queue.TopScore() : Float.NEGATIVE_INFINITY;
+            return queue.Size() >= K() ? queue.TopScore() : float.NegativeInfinity;
         }
 
         public TopDocs TopDocs()

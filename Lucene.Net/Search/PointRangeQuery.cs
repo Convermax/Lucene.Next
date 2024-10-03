@@ -134,7 +134,7 @@ public abstract class PointRangeQuery : Query
 
         public void Visit(int docID, byte[] packedValue)
         {
-            if (Matches(packedValue))
+            if (this.aclass.Matches(packedValue))
             {
                 Visit(docID);
             }
@@ -142,7 +142,7 @@ public abstract class PointRangeQuery : Query
 
         public void Visit(DocIdSetIterator iterator, byte[] packedValue)
         {
-            if (Matches(packedValue))
+            if (this.aclass.Matches(packedValue))
             {
                 adder.Add(iterator);
             }
@@ -159,6 +159,7 @@ public abstract class PointRangeQuery : Query
         {
             this.pclass = pclass;
             this.result = result;
+            this.aclass = aclass;
         }
     }
 
@@ -188,7 +189,7 @@ public abstract class PointRangeQuery : Query
 
         public void Visit(int docID, byte[] packedValue)
         {
-            if (Matches(packedValue) == false)
+            if (this.aclass.Matches(packedValue) == false)
             {
                 Visit(docID);
             }
@@ -196,7 +197,7 @@ public abstract class PointRangeQuery : Query
 
         public void Visit(DocIdSetIterator iterator, byte[] packedValue)
         {
-            if (Matches(packedValue) == false)
+            if (this.aclass.Matches(packedValue) == false)
             {
                 Visit(iterator);
             }
@@ -207,13 +208,13 @@ public abstract class PointRangeQuery : Query
             Lucene.Index.PointValues.Relation relation = this.pclass.Relate(minPackedValue, maxPackedValue);
             switch (relation)
             {
-                case CELL_INSIDE_QUERY:
+                case Relation.CELL_INSIDE_QUERY:
                     // all points match, skip this subtree
                     return Relation.CELL_OUTSIDE_QUERY;
-                case CELL_OUTSIDE_QUERY:
+                case Relation.CELL_OUTSIDE_QUERY:
                     // none of the points match, clear all documents
                     return Relation.CELL_INSIDE_QUERY;
-                case CELL_CROSSES_QUERY:
+                case Relation.CELL_CROSSES_QUERY:
                 default:
                     return relation;
                     break;
@@ -238,7 +239,7 @@ public abstract class PointRangeQuery : Query
         internal long cost = -1;
         public override DocIdSetIterator GetEnumerator(long leadCost)
         {
-            if (values.GetDocCount() == reader.MaxDoc() && values.GetDocCount() == values.Count() && Cost() > reader.MaxDoc() / 2)
+            if (values.GetDocCount() == reader.MaxDoc() && values.GetDocCount() == values.Size() && Cost() > reader.MaxDoc() / 2)
             {
                 // If all docs have exactly one value and the cost is greater
                 // than half the leaf size then maybe we can make things faster
@@ -279,6 +280,9 @@ public abstract class PointRangeQuery : Query
             this.scoreMode = scoreMode;
             this.reader = reader;
             this.values = values;
+            this.scoreMode = scoreMode;
+            result = new DocIdSetBuilder(reader.MaxDoc(), values, this.pclass.field);
+            visitor = aclass.GetIntersectVisitor(result);
         }
     }
 
@@ -345,7 +349,7 @@ public abstract class PointRangeQuery : Query
         /// <summary>
         /// Create a visitor that sets documents that do NOT match the range.
         /// </summary>
-        private Lucene.Index.PointValues.IntersectVisitor GetInverseIntersectVisitor(FixedBitSet result, long[] cost)
+        internal Lucene.Index.PointValues.IntersectVisitor GetInverseIntersectVisitor(FixedBitSet result, long[] cost)
         {
             return new AnonymousLuceneIndexPointValuesIntersectVisitor1(this, result, cost);
         }
@@ -433,9 +437,9 @@ public abstract class PointRangeQuery : Query
                 // crossing leaves.
                 // docCount == size : counting according number of points in leaf node, so must be
                 // single-valued.
-                if (this.pclass.numDims == 1 && values.GetDocCount() == values.Count())
+                if (this.pclass.numDims == 1 && values.GetDocCount() == values.Size())
                 {
-                    return (int)(PointCount(values.GetPointTree(), this.Relate(), this.Matches()));
+                    return (int)(PointCount(values.GetPointTree(), this.Relate, this.Matches));
                 }
             }
 
@@ -458,7 +462,7 @@ public abstract class PointRangeQuery : Query
         {
             long[] matchingNodeCount = new[]
             {
-                0
+                0L
             };
             // create a custom IntersectVisitor that records the number of leafNodes that matched
             Lucene.Index.PointValues.IntersectVisitor visitor = new AnonymousLuceneIndexPointValuesIntersectVisitor2(leafComparator, matchingNodeCount, nodeComparator);
@@ -471,15 +475,15 @@ public abstract class PointRangeQuery : Query
             Lucene.Index.PointValues.Relation r = visitor.Compare(pointTree.GetMinPackedValue(), pointTree.GetMaxPackedValue());
             switch (r)
             {
-                case CELL_OUTSIDE_QUERY:
+                case Relation.CELL_OUTSIDE_QUERY:
                     // This cell is fully outside the query shape: return 0 as the count of its nodes
                     return;
-                case CELL_INSIDE_QUERY:
+                case Relation.CELL_INSIDE_QUERY:
                     // This cell is fully inside the query shape: return the size of the entire node as the
                     // count
-                    matchingNodeCount[0] += pointTree.Count();
+                    matchingNodeCount[0] += pointTree.Size();
                     return;
-                case CELL_CROSSES_QUERY:
+                case Relation.CELL_CROSSES_QUERY:
                     /*
                      The cell crosses the shape boundary, or the cell fully contains the query, so we fall
                      through and do full counting.
@@ -540,12 +544,12 @@ public abstract class PointRangeQuery : Query
 
     public virtual byte[] GetLowerPoint()
     {
-        return lowerPoint.Clone();
+        return (byte[])lowerPoint.Clone();
     }
 
     public virtual byte[] GetUpperPoint()
     {
-        return upperPoint.Clone();
+        return (byte[])upperPoint.Clone();
     }
 
     public override int GetHashCode()
@@ -555,13 +559,13 @@ public abstract class PointRangeQuery : Query
         hash = 31 * hash + DummyArrays.GetHashCode(lowerPoint);
         hash = 31 * hash + DummyArrays.GetHashCode(upperPoint);
         hash = 31 * hash + numDims;
-        hash = 31 * hash + Objects.GetHashCode(bytesPerDim);
+        hash = 31 * hash + bytesPerDim.GetHashCode();
         return hash;
     }
 
     public override bool Equals(object o)
     {
-        return SameClassAs(o) && EqualsTo(GetType().Cast(o));
+        return SameClassAs(o) && EqualsTo(GetType().Cast<PointRangeQuery>(o));
     }
 
     private bool EqualsTo(PointRangeQuery other)

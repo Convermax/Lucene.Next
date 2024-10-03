@@ -31,15 +31,27 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
     /// <summary>
     /// RAM-resident directory that updates {@link #cacheSize} when files are successfully closed.
     /// </summary>
-    private readonly ByteBuffersDirectory cacheDirectory = new ByteBuffersDirectory(new SingleInstanceLockFactory(), ByteBuffersDataOutput.New(), ((fileName, content) =>
+    private readonly ByteBuffersDirectory cacheDirectory;
+    private readonly long maxMergeSizeBytes;
+    private readonly long maxCachedBytes;
+    private static readonly bool VERBOSE = false;
+    /// <summary>
+    /// We will cache a newly created output if 1) it's a flush or a merge and the estimated size of
+    /// the merged segment is {@code <  =  maxMergeSizeMB } , and 2 ) the  total  cached  bytes  is { @ code   <  =  / / / maxCachedMB }  
+    /// </summary>
+    public NRTCachingDirectory(Lucene.Store.Directory @delegate, double maxMergeSizeMB, double maxCachedMB) : base(@delegate)
     {
-        // Defensive check to handle the case the file has been deleted before this lambda
-        // is called when the IndexOutput is closed. Unsafe in the unlikely case the deletion
-        // happens concurrently on another thread.
-        if (IsCachedFile(fileName) == false)
+        maxMergeSizeBytes = (long)((maxMergeSizeMB * 1024 * 1024));
+        maxCachedBytes = (long)((maxCachedMB * 1024 * 1024));
+        cacheDirectory = new ByteBuffersDirectory(new SingleInstanceLockFactory(), () => new ByteBuffersDataOutput(), ((fileName, content) =>
         {
-            return null;
-        }
+            // Defensive check to handle the case the file has been deleted before this lambda
+            // is called when the IndexOutput is closed. Unsafe in the unlikely case the deletion
+            // happens concurrently on another thread.
+            if (IsCachedFile(fileName) == false)
+            {
+                return null;
+            }
 
         cacheSize.AddAndGet(content.Count);
         return ByteBuffersDirectory.OUTPUT_AS_MANY_BUFFERS.Apply(fileName, content);
@@ -66,7 +78,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
     {
         lock (this)
         {
-            HashSet<string> files = new TreeSet();
+            HashSet<string> files = new TreeSet<string>();
             Collections.AddAll(files, cacheDirectory.ListAll());
             Collections.AddAll(files, @in.ListAll());
             return files.ToArray<String[]>();
@@ -120,7 +132,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
         }
         catch (System.IO.IOException e)
         {
-            throw new System.IO.IOException(e);
+            throw new System.IO.IOException(nameof(IOException), e);
         }
     }
 
@@ -208,7 +220,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
         // it for defensive reasons... or in case the app is
         // doing something custom (creating outputs directly w/o
         // using IndexWriter):
-        IOUtils.Dispose((() =>
+        IOUtils.Dispose(WrapperUtils.Create(() =>
         {
             if (!closed.GetAndSet(true))
             {
@@ -227,13 +239,13 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
     protected virtual bool DoCacheWrite(string name, Lucene.Store.IOContext context)
     {
         long bytes = 0;
-        if (context.MergeInfo() != null)
+        if (context.mergeInfo != null)
         {
-            bytes = context.MergeInfo().EstimatedMergeBytes();
+            bytes = context.mergeInfo.estimatedMergeBytes;
         }
-        else if (context.FlushInfo() != null)
+        else if (context.flushInfo != null)
         {
-            bytes = context.FlushInfo().EstimatedSegmentSize();
+            bytes = context.flushInfo.estimatedSegmentSize;
         }
         else
         {
@@ -309,10 +321,6 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
             return true;
         }
         catch (System.IO.FileNotFoundException _)
-        {
-            return false;
-        }
-        catch (FileNotFoundException _)
         {
             return false;
         }

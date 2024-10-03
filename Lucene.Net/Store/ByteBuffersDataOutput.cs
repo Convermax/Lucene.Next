@@ -24,10 +24,10 @@ namespace Lucene.Store;
 public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
 {
     private static readonly ByteBuffer EMPTY = ByteBuffer.Allocate(0).Order(ByteOrder.LittleEndian);
-    private static readonly byte[] EMPTY_BYTE_ARRAY = new[]
+    private static readonly byte[] EMPTY_BYTE_ARRAY = new byte[0]
     {
     };
-    public static readonly IntFunction<ByteBuffer> ALLOCATE_BB_ON_HEAP = ByteBuffer.Allocate();
+    public static readonly IntFunction<ByteBuffer> ALLOCATE_BB_ON_HEAP = ByteBuffer.Allocate;
     /// <summary>
     /// A singleton instance of "no-reuse" buffer strategy.
     /// </summary>
@@ -41,7 +41,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
     /// </summary>
     public sealed class ByteBufferRecycler
     {
-        private readonly ArrayDeque<ByteBuffer> reuse = new ArrayDeque();
+        private readonly ArrayDeque<ByteBuffer> reuse = new ArrayDeque<ByteBuffer>();
         private readonly IntFunction<ByteBuffer> @delegate;
         public ByteBufferRecycler(IntFunction<ByteBuffer> @delegate)
         {
@@ -54,7 +54,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
             {
                 ByteBuffer bb = reuse.RemoveFirst();
                 // If we don't have a buffer of exactly the requested size, discard it.
-                if (bb.Remaining() == size)
+                if (bb.Remaining == size)
                 {
                     return bb;
                 }
@@ -112,7 +112,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
     /// <summary>
     /// Blocks storing data.
     /// </summary>
-    private readonly ArrayDeque<ByteBuffer> blocks = new ArrayDeque();
+    private readonly ArrayDeque<ByteBuffer> blocks = new ArrayDeque<ByteBuffer>();
     /// <summary>
     /// Cumulative RAM usage across all blocks.
     /// </summary>
@@ -171,7 +171,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
 
     public override void WriteByte(byte b)
     {
-        if (!currentBlock.HasRemaining())
+        if (!currentBlock.HasRemaining)
         {
             AppendBlock();
         }
@@ -185,12 +185,12 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
             Debug.Fail("length>=0");
         while (length > 0)
         {
-            if (!currentBlock.HasRemaining())
+            if (!currentBlock.HasRemaining)
             {
                 AppendBlock();
             }
 
-            int chunk = Math.Min(currentBlock.Remaining(), length);
+            int chunk = Math.Min(currentBlock.Remaining, length);
             currentBlock.Put(src, offset, chunk);
             length -= chunk;
             offset += chunk;
@@ -210,16 +210,16 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
     public void WriteBytes(ByteBuffer buffer)
     {
         buffer = buffer.Duplicate();
-        int length = buffer.Remaining();
+        int length = buffer.Remaining;
         while (length > 0)
         {
-            if (!currentBlock.HasRemaining())
+            if (!currentBlock.HasRemaining)
             {
                 AppendBlock();
             }
 
-            int chunk = Math.Min(currentBlock.Remaining(), length);
-            buffer.Limit(buffer.Position() + chunk);
+            int chunk = Math.Min(currentBlock.Remaining, length);
+            buffer.Limit = (buffer.Position + chunk);
             currentBlock.Put(buffer);
             length -= chunk;
         }
@@ -231,16 +231,17 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
     /// </summary>
     public List<ByteBuffer> ToBufferList()
     {
-        List<ByteBuffer> result = new List(Math.Max(blocks.Count, 1));
+        List<ByteBuffer> result = new List<ByteBuffer>(Math.Max(blocks.Count, 1));
         if (blocks.IsEmpty())
         {
             result.Add(EMPTY);
         }
         else
         {
-            foreach (ByteBuffer bb in blocks)
+            foreach (ByteBuffer block in blocks)
             {
-                bb = bb.AsReadOnlyBuffer().Flip().Order(ByteOrder.LittleEndian);
+                var bb = block;
+                bb = ((ByteBuffer)bb.AsReadOnlyBuffer().Flip()).Order(ByteOrder.LittleEndian);
                 result.Add(bb);
             }
         }
@@ -262,16 +263,17 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
     /// </summary>
     public List<ByteBuffer> ToWritableBufferList()
     {
-        List<ByteBuffer> result = new List(Math.Max(blocks.Count, 1));
+        List<ByteBuffer> result = new List<ByteBuffer>(Math.Max(blocks.Count, 1));
         if (blocks.IsEmpty())
         {
             result.Add(EMPTY);
         }
         else
         {
-            foreach (ByteBuffer bb in blocks)
+            foreach (ByteBuffer block in blocks)
             {
-                bb = bb.Duplicate().Flip();
+                var bb = block;
+                bb = (ByteBuffer)bb.Duplicate().Flip();
                 result.Add(bb);
             }
         }
@@ -310,11 +312,11 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
             throw new Exception("Data exceeds maximum size of a single byte array: " + size);
         }
 
-        byte[] arr = new byte[Math.ToIntExact(Size())];
+        byte[] arr = new byte[checked((int)Size())];
         int offset = 0;
         foreach (ByteBuffer bb in ToBufferList())
         {
-            int len = bb.Remaining();
+            int len = bb.Remaining;
             bb.Get(arr, offset, len);
             offset += len;
         }
@@ -329,21 +331,21 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
         int length = (int)(numBytes);
         while (length > 0)
         {
-            if (!currentBlock.HasRemaining())
+            if (!currentBlock.HasRemaining)
             {
                 AppendBlock();
             }
 
-            if (!currentBlock.HasArray())
+            if (!currentBlock.HasArray)
             {
                 break;
             }
 
-            int chunk = Math.Min(currentBlock.Remaining(), length);
-            int pos = currentBlock.Position();
-            input.ReadBytes(currentBlock.Array(), Math.AddExact(currentBlock.ArrayOffset(), pos), chunk);
+            int chunk = Math.Min(currentBlock.Remaining, length);
+            int pos = currentBlock.Position;
+            input.ReadBytes(currentBlock.Array, checked(currentBlock.ArrayOffset + pos), chunk);
             length -= chunk;
-            currentBlock.Position(pos + chunk);
+            currentBlock.Position = (pos + chunk);
         }
 
         // if current block is Direct, we fall back to super.copyBytes for remaining bytes
@@ -358,16 +360,17 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
     /// </summary>
     public void CopyTo(Lucene.Store.DataOutput output)
     {
-        foreach (ByteBuffer bb in blocks)
+        foreach (ByteBuffer block in blocks)
         {
-            if (bb.HasArray())
+            var bb = block;
+            if (bb.HasArray)
             {
-                output.WriteBytes(bb.Array(), bb.ArrayOffset(), bb.Position());
+                output.WriteBytes(bb.Array, bb.ArrayOffset, bb.Position);
             }
             else
             {
-                bb = bb.AsReadOnlyBuffer().Flip();
-                output.CopyBytes(new ByteBuffersDataInput(Collections.SingletonList(bb)), bb.Remaining());
+                bb = (ByteBuffer)bb.AsReadOnlyBuffer().Flip();
+                output.CopyBytes(new ByteBuffersDataInput(Collections.SingletonList(bb)), bb.Remaining);
             }
         }
     }
@@ -382,7 +385,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
         if (blockCount >= 1)
         {
             long fullBlockSize = (blockCount - 1L) * BlockSize();
-            long lastBlockSize = blocks.GetLast().Position();
+            long lastBlockSize = blocks.GetLast().Position;
             size = fullBlockSize + lastBlockSize;
         }
 
@@ -398,7 +401,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
     {
         try
         {
-            if (currentBlock.Remaining() >= sizeof(short))
+            if (currentBlock.Remaining >= sizeof(short))
             {
                 currentBlock.PutShort(v);
             }
@@ -409,7 +412,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
         }
         catch (System.IO.IOException e)
         {
-            throw new System.IO.IOException(e);
+            throw new System.IO.IOException(nameof(IOException), e);
         }
     }
 
@@ -417,7 +420,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
     {
         try
         {
-            if (currentBlock.Remaining() >= sizeof(int))
+            if (currentBlock.Remaining >= sizeof(int))
             {
                 currentBlock.PutInt(v);
             }
@@ -428,7 +431,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
         }
         catch (System.IO.IOException e)
         {
-            throw new System.IO.IOException(e);
+            throw new System.IO.IOException(nameof(IOException), e);
         }
     }
 
@@ -436,7 +439,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
     {
         try
         {
-            if (currentBlock.Remaining() >= sizeof(long))
+            if (currentBlock.Remaining >= sizeof(long))
             {
                 currentBlock.PutLong(v);
             }
@@ -447,7 +450,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
         }
         catch (System.IO.IOException e)
         {
-            throw new System.IO.IOException(e);
+            throw new System.IO.IOException(nameof(IOException), e);
         }
     }
 
@@ -473,7 +476,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
         }
         catch (System.IO.IOException e)
         {
-            throw new System.IO.IOException(e);
+            throw new System.IO.IOException(nameof(IOException), e);
         }
     }
 
@@ -485,7 +488,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
         }
         catch (System.IO.IOException e)
         {
-            throw new System.IO.IOException(e);
+            throw new System.IO.IOException(nameof(IOException), e);
         }
     }
 
@@ -497,7 +500,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
         }
         catch (System.IO.IOException e)
         {
-            throw new System.IO.IOException(e);
+            throw new System.IO.IOException(nameof(IOException), e);
         }
     }
 
@@ -537,7 +540,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
     public static ByteBuffersDataOutput NewResettableInstance()
     {
         ByteBuffersDataOutput.ByteBufferRecycler reuser = new ByteBuffersDataOutput.ByteBufferRecycler(ByteBuffersDataOutput.ALLOCATE_BB_ON_HEAP);
-        return new ByteBuffersDataOutput(ByteBuffersDataOutput.DEFAULT_MIN_BITS_PER_BLOCK, ByteBuffersDataOutput.DEFAULT_MAX_BITS_PER_BLOCK, reuser.Allocate(), reuser.Reuse());
+        return new ByteBuffersDataOutput(ByteBuffersDataOutput.DEFAULT_MIN_BITS_PER_BLOCK, ByteBuffersDataOutput.DEFAULT_MAX_BITS_PER_BLOCK, reuser.Allocate, reuser.Reuse);
     }
 
     private int BlockSize()
@@ -550,7 +553,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
         if (blocks.Count() >= MAX_BLOCKS_BEFORE_BLOCK_EXPANSION && blockBits < maxBitsPerBlock)
         {
             RewriteToBlockSize(blockBits + 1);
-            if (blocks.GetLast().HasRemaining())
+            if (blocks.GetLast().HasRemaining)
             {
                 return;
             }
@@ -561,7 +564,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
         if (!(currentBlock.Capacity() == requiredBlockSize))
             Debug.Fail("currentBlock.Capacity()==requiredBlockSize");
         blocks.Add(currentBlock);
-        ramBytesUsed += RamUsageEstimator.NUM_BYTES_OBJECT_REF + currentBlock.Capacity();
+        ramBytesUsed += RamUsageEstimator.NUM_BYTES_OBJECT_REF + currentBlock.Capacity;
     }
 
     private void RewriteToBlockSize(int targetBlockBits)
@@ -598,7 +601,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
             return DEFAULT_MIN_BITS_PER_BLOCK;
         }
 
-        int blockBits = Long.NumberOfTrailingZeros(powerOfTwo);
+        int blockBits = LongUtils.NumberOfTrailingZeros(powerOfTwo);
         blockBits = Math.Min(blockBits, DEFAULT_MAX_BITS_PER_BLOCK);
         blockBits = Math.Max(blockBits, DEFAULT_MIN_BITS_PER_BLOCK);
         return blockBits;
@@ -610,12 +613,12 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
     private void WriteLongString(int byteLen, string s)
     {
         byte[] buf = new byte[Math.Min(byteLen, UnicodeUtil.MAX_UTF8_BYTES_PER_CHAR * MAX_CHARS_PER_WINDOW)];
-        for (int i = 0, end = s.Length(); i < end;)
+        for (int i = 0, end = s.Length; i < end;)
         {
             // do one fewer chars than MAX_CHARS_PER_WINDOW in case we run into an unpaired surrogate
             // below and need to increase the step to cover the lower surrogate as well
             int step = Math.Min(end - i, MAX_CHARS_PER_WINDOW - 1);
-            if (i + step < end && Character.IsHighSurrogate(s.CharAt(i + step - 1)))
+            if (i + step < end && Char.IsHighSurrogate(s.CharAt(i + step - 1)))
             {
                 step++;
             }

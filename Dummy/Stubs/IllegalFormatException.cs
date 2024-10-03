@@ -1,4 +1,4 @@
 namespace System;
-public class IllegalFormatException
+public class IllegalFormatException:Exception
 {
 }

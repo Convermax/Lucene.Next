@@ -22,6 +22,10 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static Org.Apache.Lucene.Search.Comparators.DoubleComparator;
+using static Org.Apache.Lucene.Search.Comparators.IntComparator;
+using static Org.Apache.Lucene.Search.Comparators.LongComparator;
+using static Org.Apache.Lucene.Search.Comparators.FloatComparator;
 
 namespace Lucene.Search;
 public class SortedNumericSortField : SortField
@@ -131,12 +135,12 @@ public class SortedNumericSortField : SortField
     private static SortedNumericSelector.Type ReadSelectorType(Lucene.Store.DataInput @in)
     {
         int selectorType = @in.ReadInt();
-        if (selectorType >= SortedNumericSelector.Type.Values().length)
+        if (selectorType >= Enum.GetValues<SortedNumericSelector.Type>().Length)
         {
             throw new ArgumentException("Can't deserialize SortedNumericSortField - unknown selector type " + selectorType);
         }
 
-        return SortedNumericSelector.Type.Values()[selectorType];
+        return Enum.GetValues<SortedNumericSelector.Type>()[selectorType];
     }
 
     private void Serialize(Lucene.Store.DataOutput @out)
@@ -155,24 +159,24 @@ public class SortedNumericSortField : SortField
             // oh for switch expressions...
             switch (type)
             {
-                case INT:
+                case SortField.Type.INT:
                     @out.WriteInt((int)(missingValue));
                     break;
-                case LONG:
+                case SortField.Type.LONG:
                     @out.WriteLong((long)(missingValue));
                     break;
-                case FLOAT:
+                case SortField.Type.FLOAT:
                     @out.WriteInt(NumericUtils.FloatToSortableInt((float)(missingValue)));
                     break;
-                case DOUBLE:
+                case SortField.Type.DOUBLE:
                     @out.WriteLong(NumericUtils.DoubleToSortableLong((double)(missingValue)));
                     break;
-                case CUSTOM:
-                case DOC:
-                case REWRITEABLE:
-                case STRING_VAL:
-                case SCORE:
-                case STRING:
+                case SortField.Type.CUSTOM:
+                case SortField.Type.DOC:
+                case SortField.Type.REWRITEABLE:
+                case SortField.Type.STRING_VAL:
+                case SortField.Type.SCORE:
+                case SortField.Type.STRING:
                 default:
                     throw new InvalidOperationException();
                     break;
@@ -248,24 +252,24 @@ public class SortedNumericSortField : SortField
         bool isMinOrMax = selector == SortedNumericSelector.Type.MAX || selector == SortedNumericSelector.Type.MIN;
         switch (type)
         {
-            case INT:
-                fieldComparator = new AnonymousIntComparator(numHits, GetField(), (int)(missingValue), reverse, isMinOrMax ? pruning : Pruning.NONE);
+            case SortField.Type.INT:
+                fieldComparator = new AnonymousIntComparator(numHits, GetField(), (int)(missingValue), reverse, isMinOrMax ? pruning : Pruning.NONE, this);
                 break;
-            case FLOAT:
-                fieldComparator = new AnonymousFloatComparator(numHits, GetField(), (float)(missingValue), reverse, isMinOrMax ? pruning : Pruning.NONE);
+            case SortField.Type.FLOAT:
+                fieldComparator = new AnonymousFloatComparator(numHits, GetField(), (float)(missingValue), reverse, isMinOrMax ? pruning : Pruning.NONE, this);
                 break;
-            case LONG:
-                fieldComparator = new AnonymousLongComparator(numHits, GetField(), (long)(missingValue), reverse, isMinOrMax ? pruning : Pruning.NONE);
+            case SortField.Type.LONG:
+                fieldComparator = new AnonymousLongComparator(numHits, GetField(), (long)(missingValue), reverse, isMinOrMax ? pruning : Pruning.NONE, this);
                 break;
-            case DOUBLE:
-                fieldComparator = new AnonymousDoubleComparator(numHits, GetField(), (double)(missingValue), reverse, isMinOrMax ? pruning : Pruning.NONE);
+            case SortField.Type.DOUBLE:
+                fieldComparator = new AnonymousDoubleComparator(numHits, GetField(), (double)(missingValue), reverse, isMinOrMax ? pruning : Pruning.NONE, this);
                 break;
-            case CUSTOM:
-            case DOC:
-            case REWRITEABLE:
-            case STRING_VAL:
-            case SCORE:
-            case STRING:
+            case SortField.Type.CUSTOM:
+            case SortField.Type.DOC:
+            case SortField.Type.REWRITEABLE:
+            case SortField.Type.STRING_VAL:
+            case SortField.Type.SCORE:
+            case SortField.Type.STRING:
             default:
                 throw new InvalidOperationException();
                 break;
@@ -281,14 +285,14 @@ public class SortedNumericSortField : SortField
 
     private sealed class AnonymousIntLeafComparator : IntLeafComparator
     {
-        protected NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
+        protected override NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
         {
             return SortedNumericSelector.Wrap(DocValues.GetSortedNumeric(context.Reader(), field), this.pclass.selector, this.pclass.type);
         }
 
         private readonly object context;
-        private readonly AnonymousIntComparator pclass;
-        public AnonymousIntLeafComparator(object context, AnonymousIntComparator pclass) : base(context)
+        private readonly SortedNumericSortField pclass;
+        public AnonymousIntLeafComparator(LeafReaderContext context, SortedNumericSortField pclass) : base(context)
         {
             this.context = context;
             this.pclass = pclass;
@@ -297,22 +301,29 @@ public class SortedNumericSortField : SortField
 
     private sealed class AnonymousIntComparator : IntComparator
     {
+        private readonly SortedNumericSortField pclass;
+
+        public AnonymousIntComparator(int numHits, string field, int missingValue, bool reverse, Pruning pruning, SortedNumericSortField pclass) : base(numHits, field, missingValue, reverse, pruning)
+        {
+            this.pclass = pclass;
+        }
+
         public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
         {
-            return new AnonymousIntLeafComparator(context, this);
+            return new AnonymousIntLeafComparator(context, pclass);
         }
     }
 
     private sealed class AnonymousFloatLeafComparator : FloatLeafComparator
     {
-        protected NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
+        protected override NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
         {
             return SortedNumericSelector.Wrap(DocValues.GetSortedNumeric(context.Reader(), field), this.pclass.selector, this.pclass.type);
         }
 
-        private readonly object context;
-        private readonly AnonymousFloatComparator pclass;
-        public AnonymousFloatLeafComparator(object context, AnonymousFloatComparator pclass) : base(context)
+        private readonly LeafReaderContext context;
+        private readonly SortedNumericSortField pclass;
+        public AnonymousFloatLeafComparator(LeafReaderContext context, SortedNumericSortField pclass) : base(context)
         {
             this.context = context;
             this.pclass = pclass;
@@ -323,20 +334,20 @@ public class SortedNumericSortField : SortField
     {
         public LeafFieldComparator GetLeafComparator(LeafReaderContext context)
         {
-            return new AnonymousFloatLeafComparator(context, this);
+            return new AnonymousFloatLeafComparator(context, pclass);
         }
     }
 
     private sealed class AnonymousLongLeafComparator : LongLeafComparator
     {
-        protected NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
+        protected override NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
         {
             return SortedNumericSelector.Wrap(DocValues.GetSortedNumeric(context.Reader(), field), this.pclass.selector, this.pclass.type);
         }
 
-        private readonly object context;
-        private readonly AnonymousLongComparator pclass;
-        public AnonymousLongLeafComparator(object context, AnonymousLongComparator pclass) : base(context)
+        private readonly LeafReaderContext context;
+        private readonly SortedNumericSortField pclass;
+        public AnonymousLongLeafComparator(LeafReaderContext context, SortedNumericSortField pclass) : base(context)
         {
             this.context = context;
             this.pclass = pclass;
@@ -345,22 +356,29 @@ public class SortedNumericSortField : SortField
 
     private sealed class AnonymousLongComparator : LongComparator
     {
+        private readonly SortedNumericSortField pclass;
+
+        public AnonymousLongComparator(int numHits, string field, long missingValue, bool reverse, Pruning pruning, SortedNumericSortField pclass) : base(numHits, field, missingValue, reverse, pruning)
+        {
+            this.pclass = pclass;
+        }
+
         public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
         {
-            return new AnonymousLongLeafComparator(context, this);
+            return new AnonymousLongLeafComparator(context, pclass);
         }
     }
 
     private sealed class AnonymousDoubleLeafComparator : DoubleLeafComparator
     {
-        protected NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
+        protected override NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
         {
             return SortedNumericSelector.Wrap(DocValues.GetSortedNumeric(context.Reader(), field), this.pclass.selector, this.pclass.type);
         }
 
-        private readonly object context;
-        private readonly AnonymousDoubleComparator pclass;
-        public AnonymousDoubleLeafComparator(object context, AnonymousDoubleComparator pclass) : base(context)
+        private readonly LeafReaderContext context;
+        private readonly SortedNumericSortField pclass;
+        public AnonymousDoubleLeafComparator(LeafReaderContext context, SortedNumericSortField pclass) : base(context)
         {
             this.context = context;
             this.pclass = pclass;
@@ -369,9 +387,16 @@ public class SortedNumericSortField : SortField
 
     private sealed class AnonymousDoubleComparator : DoubleComparator
     {
+        private readonly SortedNumericSortField pclass;
+
+        public AnonymousDoubleComparator(int numHits, string field, double missingValue, bool reverse, Pruning pruning, SortedNumericSortField pclass) : base(numHits, field, missingValue, reverse, pruning)
+        {
+            this.pclass = pclass;
+        }
+
         public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
         {
-            return new AnonymousDoubleLeafComparator(context, this);
+            return new AnonymousDoubleLeafComparator(context, pclass);
         }
     }
 
@@ -384,20 +409,20 @@ public class SortedNumericSortField : SortField
     {
         switch (type)
         {
-            case INT:
-                return new IndexSorter.IntSorter(Provider.NAME, (int)(missingValue), reverse, this.GetValue());
-            case LONG:
-                return new IndexSorter.LongSorter(Provider.NAME, (long)(missingValue), reverse, this.GetValue());
-            case DOUBLE:
-                return new IndexSorter.DoubleSorter(Provider.NAME, (double)(missingValue), reverse, this.GetValue());
-            case FLOAT:
-                return new IndexSorter.FloatSorter(Provider.NAME, (float)(missingValue), reverse, this.GetValue());
-            case CUSTOM:
-            case DOC:
-            case REWRITEABLE:
-            case STRING_VAL:
-            case STRING:
-            case SCORE:
+            case SortField.Type.INT:
+                return new IndexSorter.IntSorter(Provider.NAME, (int)(missingValue), reverse, this.GetValue);
+            case SortField.Type.LONG:
+                return new IndexSorter.LongSorter(Provider.NAME, (long)(missingValue), reverse, this.GetValue);
+            case SortField.Type.DOUBLE:
+                return new IndexSorter.DoubleSorter(Provider.NAME, (double)(missingValue), reverse, this.GetValue);
+            case SortField.Type.FLOAT:
+                return new IndexSorter.FloatSorter(Provider.NAME, (float)(missingValue), reverse, this.GetValue);
+            case SortField.Type.CUSTOM:
+            case SortField.Type.DOC:
+            case SortField.Type.REWRITEABLE:
+            case SortField.Type.STRING_VAL:
+            case SortField.Type.STRING:
+            case SortField.Type.SCORE:
             default:
                 throw new InvalidOperationException();
                 break;

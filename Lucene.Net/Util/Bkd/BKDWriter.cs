@@ -153,7 +153,7 @@ public class BKDWriter : IDisposable
         }
         else
         {
-            pointWriter = new HeapPointWriter(config, Math.ToIntExact(totalPointCount));
+            pointWriter = new HeapPointWriter(config, checked((int)totalPointCount));
         }
     }
 
@@ -318,7 +318,7 @@ public class BKDWriter : IDisposable
             if (docIDs.Length < count)
             {
                 docIDs = ArrayUtil.Grow(docIDs, count);
-                int packedValuesSize = Math.ToIntExact(docIDs.Length * (long)(packedBytesLength));
+                int packedValuesSize = checked((int)(docIDs.Length * (long)(packedBytesLength)));
                 if (packedValuesSize > ArrayUtil.MAX_ARRAY_LENGTH)
                 {
                     throw new InvalidOperationException("array length must be <= to " + ArrayUtil.MAX_ARRAY_LENGTH + " but was: " + packedValuesSize);
@@ -447,7 +447,7 @@ public class BKDWriter : IDisposable
 
         // Mark that we already finished:
         finished = true;
-        pointCount = values.Count();
+        pointCount = values.Size();
         if (pointCount == 0)
         {
             return null;
@@ -460,8 +460,8 @@ public class BKDWriter : IDisposable
         byte[] splitDimensionValues = new byte[numSplits];
         long[] leafBlockFPs = new long[numLeaves];
         // compute the min/max for this slice
-        ComputePackedValueBounds(values, 0, Math.ToIntExact(pointCount), minPackedValue, maxPackedValue, scratchBytesRef1);
-        for (int i = 0; i < Math.ToIntExact(pointCount); ++i)
+        ComputePackedValueBounds(values, 0, checked((int)pointCount), minPackedValue, maxPackedValue, scratchBytesRef1);
+        for (int i = 0; i < checked((int)pointCount); ++i)
         {
             docsSeen.Set(values.GetDocID(i));
         }
@@ -495,7 +495,7 @@ public class BKDWriter : IDisposable
      * same writing logic as we use at merge time. */
     private IORunnable WriteField1Dim(Lucene.Store.IndexOutput metaOut, Lucene.Store.IndexOutput indexOut, Lucene.Store.IndexOutput dataOut, string fieldName, MutablePointTree reader)
     {
-        MutablePointTreeReaderUtils.Sort(config, maxDoc, reader, 0, Math.ToIntExact(reader.Count));
+        MutablePointTreeReaderUtils.Sort(config, maxDoc, reader, 0, checked((int)reader.Count));
         OneDimensionBKDWriter oneDimWriter = new OneDimensionBKDWriter(metaOut, indexOut, dataOut);
         reader.VisitDocValues(new AnonymousLuceneIndexPointValuesIntersectVisitor());
         return oneDimWriter.Finish();
@@ -1398,7 +1398,7 @@ public class BKDWriter : IDisposable
     /// </summary>
     private HeapPointWriter SwitchToHeap(PointWriter source)
     {
-        int count = Math.ToIntExact(source.Count());
+        int count = checked((int)source.Count());
         try
         {
             using (PointReader reader = source.GetReader(0, source.Count()))

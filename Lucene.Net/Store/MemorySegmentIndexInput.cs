@@ -184,8 +184,8 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
             while (len > curAvail)
             {
                 MemorySegment.Copy(curSegment, LAYOUT_BYTE, curPosition, b, offset, (int)(curAvail));
-                len -= curAvail;
-                offset += curAvail;
+                len -= (int)curAvail;
+                offset += (int)curAvail;
                 curSegmentIndex++;
                 if (curSegmentIndex >= segments.Length)
                 {
@@ -546,8 +546,8 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
             while (len > curAvail)
             {
                 MemorySegment.Copy(segments[si], LAYOUT_BYTE, pos, b, offset, (int)(curAvail));
-                len -= curAvail;
-                offset += curAvail;
+                len -= (int)curAvail;
+                offset += (int)curAvail;
                 si++;
                 if (si >= segments.Length)
                 {
@@ -693,7 +693,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
         }
         catch (System.IO.IOException ioe)
         {
-            throw new InvalidOperationException(ioe);
+            throw new InvalidOperationException(nameof(IOException), ioe);
         }
 
         return clone;
@@ -978,7 +978,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
             }
             catch (System.IO.IOException ioe)
             {
-                throw new InvalidOperationException(ioe);
+                throw new InvalidOperationException(nameof(IOException), ioe);
             }
 
             if (!(curSegment != null && curSegmentIndex >= 0))

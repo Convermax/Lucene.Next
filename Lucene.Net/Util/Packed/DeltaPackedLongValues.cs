@@ -26,7 +26,7 @@ internal class DeltaPackedLongValues : PackedLongValues
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(DeltaPackedLongValues));
     internal readonly long[] mins;
-    internal DeltaPackedLongValues(int pageShift, int pageMask, System.IO.TextReader[] values, long[] mins, long size, long ramBytesUsed) : base(pageShift, pageMask, values, size, ramBytesUsed)
+    internal DeltaPackedLongValues(int pageShift, int pageMask, PackedInts.Reader[] values, long[] mins, long size, long ramBytesUsed) : base(pageShift, pageMask, values, size, ramBytesUsed)
     {
         if (!(values.Length == mins.Length))
             Debug.Fail("values.length==mins.length");

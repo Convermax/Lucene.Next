@@ -58,7 +58,7 @@ public class MutableValueDouble : MutableValue
         if (!(exists || 0.0D == value))
             Debug.Fail("exists||0.0D==value");
         MutableValueDouble b = (MutableValueDouble)(other);
-        int c = Double.Compare(value, b.value);
+        int c = value.CompareTo(b.value);
         if (c != 0)
             return c;
         if (exists == b.exists)

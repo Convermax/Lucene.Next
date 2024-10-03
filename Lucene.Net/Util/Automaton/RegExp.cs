@@ -259,12 +259,12 @@ public class RegExp
         flags = syntax_flags | match_flags;
         originalString = s;
         RegExp e;
-        if (s.Length() == 0)
+        if (s.Length == 0)
             e = MakeString(flags, "");
         else
         {
             e = ParseUnionExp();
-            if (pos < originalString.Length())
+            if (pos < originalString.Length)
                 throw new ArgumentException("end-of-string expected at position " + pos);
         }
 
@@ -351,36 +351,36 @@ public class RegExp
         Lucene.Util.Automaton.Automaton a = null;
         switch (kind)
         {
-            case REGEXP_UNION:
+            case Kind.REGEXP_UNION:
                 list = new List();
                 FindLeaves(exp1, Kind.REGEXP_UNION, list, automata, automaton_provider);
                 FindLeaves(exp2, Kind.REGEXP_UNION, list, automata, automaton_provider);
                 a = Operations.Union(list);
                 break;
-            case REGEXP_CONCATENATION:
-                list = new List();
+            case Kind.REGEXP_CONCATENATION:
+                list = new List<Org.Apache.Lucene.Util.Automaton.Automaton>();
                 FindLeaves(exp1, Kind.REGEXP_CONCATENATION, list, automata, automaton_provider);
                 FindLeaves(exp2, Kind.REGEXP_CONCATENATION, list, automata, automaton_provider);
                 a = Operations.Concatenate(list);
                 break;
-            case REGEXP_INTERSECTION:
+            case Kind.REGEXP_INTERSECTION:
                 a = Operations.Intersection(exp1.ToAutomaton(automata, automaton_provider), exp2.ToAutomaton(automata, automaton_provider));
                 break;
-            case REGEXP_OPTIONAL:
+            case Kind.REGEXP_OPTIONAL:
                 a = Operations.Optional(exp1.ToAutomaton(automata, automaton_provider));
                 break;
-            case REGEXP_REPEAT:
+            case Kind.REGEXP_REPEAT:
                 a = Operations.Repeat(exp1.ToAutomaton(automata, automaton_provider));
                 break;
-            case REGEXP_REPEAT_MIN:
+            case Kind.REGEXP_REPEAT_MIN:
                 a = exp1.ToAutomaton(automata, automaton_provider);
                 a = Operations.Repeat(a, min);
                 break;
-            case REGEXP_REPEAT_MINMAX:
+            case Kind.REGEXP_REPEAT_MINMAX:
                 a = exp1.ToAutomaton(automata, automaton_provider);
                 a = Operations.Repeat(a, min, max);
                 break;
-            case REGEXP_COMPLEMENT:
+            case Kind.REGEXP_COMPLEMENT:
                 // we don't support arbitrary complement, just "negated character class"
                 // this is just a list of characters (e.g. "a") or ranges (e.g. "b-d")
                 a = exp1.ToAutomaton(automata, automaton_provider);
@@ -406,7 +406,7 @@ public class RegExp
             case REGEXP_ANYCHAR:
                 a = Automata.MakeAnyChar();
                 break;
-            case REGEXP_EMPTY:
+            case Kind.REGEXP_EMPTY:
                 a = Automata.MakeEmpty();
                 break;
             case REGEXP_STRING:
@@ -420,10 +420,10 @@ public class RegExp
                 }
 
                 break;
-            case REGEXP_ANYSTRING:
+            case Kind.REGEXP_ANYSTRING:
                 a = Automata.MakeAnyString();
                 break;
-            case REGEXP_AUTOMATON:
+            case Kind.REGEXP_AUTOMATON:
                 Lucene.Util.Automaton.Automaton aa = null;
                 if (automata != null)
                 {
@@ -438,7 +438,7 @@ public class RegExp
                     }
                     catch (System.IO.IOException e)
                     {
-                        throw new ArgumentException(e);
+                        throw new ArgumentException(nameof(IOException), e);
                     }
                 }
 
@@ -449,7 +449,7 @@ public class RegExp
 
                 a = aa;
                 break;
-            case REGEXP_INTERVAL:
+            case Kind.REGEXP_INTERVAL:
                 a = Automata.MakeDecimalInterval(min, max, digits);
                 break;
         }
@@ -562,40 +562,40 @@ public class RegExp
     {
         switch (kind)
         {
-            case REGEXP_UNION:
+            case Kind.REGEXP_UNION:
                 b.Append("(");
                 exp1.ToStringBuilder(b);
                 b.Append("|");
                 exp2.ToStringBuilder(b);
                 b.Append(")");
                 break;
-            case REGEXP_CONCATENATION:
+            case Kind.REGEXP_CONCATENATION:
                 exp1.ToStringBuilder(b);
                 exp2.ToStringBuilder(b);
                 break;
-            case REGEXP_INTERSECTION:
+            case Kind.REGEXP_INTERSECTION:
                 b.Append("(");
                 exp1.ToStringBuilder(b);
                 b.Append("&");
                 exp2.ToStringBuilder(b);
                 b.Append(")");
                 break;
-            case REGEXP_OPTIONAL:
+            case Kind.REGEXP_OPTIONAL:
                 b.Append("(");
                 exp1.ToStringBuilder(b);
                 b.Append(")?");
                 break;
-            case REGEXP_REPEAT:
+            case Kind.REGEXP_REPEAT:
                 b.Append("(");
                 exp1.ToStringBuilder(b);
                 b.Append(")*");
                 break;
-            case REGEXP_REPEAT_MIN:
+            case Kind.REGEXP_REPEAT_MIN:
                 b.Append("(");
                 exp1.ToStringBuilder(b);
                 b.Append("){").Append(min).Append(",}");
                 break;
-            case REGEXP_REPEAT_MINMAX:
+            case Kind.REGEXP_REPEAT_MINMAX:
                 b.Append("(");
                 exp1.ToStringBuilder(b);
                 b.Append("){").Append(min).Append(",").Append(max).Append("}");
@@ -632,31 +632,31 @@ public class RegExp
 
                 b.Append("]");
                 break;
-            case REGEXP_ANYCHAR:
+            case Kind.REGEXP_ANYCHAR:
                 b.Append(".");
                 break;
-            case REGEXP_EMPTY:
+            case Kind.REGEXP_EMPTY:
                 b.Append("#");
                 break;
-            case REGEXP_STRING:
+            case Kind.REGEXP_STRING:
                 b.Append("\"").Append(s).Append("\"");
                 break;
-            case REGEXP_ANYSTRING:
+            case Kind.REGEXP_ANYSTRING:
                 b.Append("@");
                 break;
-            case REGEXP_AUTOMATON:
+            case Kind.REGEXP_AUTOMATON:
                 b.Append("<").Append(s).Append(">");
                 break;
-            case REGEXP_INTERVAL:
+            case Kind.REGEXP_INTERVAL:
                 string s1 = Convert.ToString(min);
                 string s2 = Convert.ToString(max);
                 b.Append("<");
                 if (digits > 0)
-                    for (int i = s1.Length(); i < digits; i++)
+                    for (int i = s1.Length; i < digits; i++)
                         b.Append('0');
                 b.Append(s1).Append("-");
                 if (digits > 0)
-                    for (int i = s2.Length(); i < digits; i++)
+                    for (int i = s2.Length; i < digits; i++)
                         b.Append('0');
                 b.Append(s2).Append(">");
                 break;
@@ -677,9 +677,9 @@ public class RegExp
     {
         switch (kind)
         {
-            case REGEXP_UNION:
-            case REGEXP_CONCATENATION:
-            case REGEXP_INTERSECTION:
+            case Kind.REGEXP_UNION:
+            case Kind.REGEXP_CONCATENATION:
+            case Kind.REGEXP_INTERSECTION:
                 b.Append(indent);
                 b.Append(kind);
                 b.Append('\n');
@@ -694,7 +694,7 @@ public class RegExp
                 b.Append('\n');
                 exp1.ToStringTree(b, indent + "  ");
                 break;
-            case REGEXP_REPEAT_MIN:
+            case Kind.REGEXP_REPEAT_MIN:
                 b.Append(indent);
                 b.Append(kind);
                 b.Append(" min=");
@@ -702,7 +702,7 @@ public class RegExp
                 b.Append('\n');
                 exp1.ToStringTree(b, indent + "  ");
                 break;
-            case REGEXP_REPEAT_MINMAX:
+            case Kind.REGEXP_REPEAT_MINMAX:
                 b.Append(indent);
                 b.Append(kind);
                 b.Append(" min=");
@@ -712,7 +712,7 @@ public class RegExp
                 b.Append('\n');
                 exp1.ToStringTree(b, indent + "  ");
                 break;
-            case REGEXP_CHAR:
+            case Kind.REGEXP_CHAR:
                 b.Append(indent);
                 b.Append(kind);
                 b.Append(" char=");
@@ -737,41 +737,41 @@ public class RegExp
                 b.Append(ToHexString(to));
                 b.Append('\n');
                 break;
-            case REGEXP_ANYCHAR:
-            case REGEXP_EMPTY:
+            case Kind.REGEXP_ANYCHAR:
+            case Kind.REGEXP_EMPTY:
                 b.Append(indent);
                 b.Append(kind);
                 b.Append('\n');
                 break;
-            case REGEXP_STRING:
+            case Kind.REGEXP_STRING:
                 b.Append(indent);
                 b.Append(kind);
                 b.Append(" string=");
                 b.Append(s);
                 b.Append('\n');
                 break;
-            case REGEXP_ANYSTRING:
+            case Kind.REGEXP_ANYSTRING:
                 b.Append(indent);
                 b.Append(kind);
                 b.Append('\n');
                 break;
-            case REGEXP_AUTOMATON:
+            case Kind.REGEXP_AUTOMATON:
                 b.Append(indent);
                 b.Append(kind);
                 b.Append('\n');
                 break;
-            case REGEXP_INTERVAL:
+            case Kind.REGEXP_INTERVAL:
                 b.Append(indent);
                 b.Append(kind);
                 string s1 = Convert.ToString(min);
                 string s2 = Convert.ToString(max);
                 b.Append("<");
                 if (digits > 0)
-                    for (int i = s1.Length(); i < digits; i++)
+                    for (int i = s1.Length; i < digits; i++)
                         b.Append('0');
                 b.Append(s1).Append("-");
                 if (digits > 0)
-                    for (int i = s2.Length(); i < digits; i++)
+                    for (int i = s2.Length; i < digits; i++)
                         b.Append('0');
                 b.Append(s2).Append(">");
                 b.Append('\n');
@@ -805,7 +805,7 @@ public class RegExp
     /// </summary>
     public virtual HashSet<string> GetIdentifiers()
     {
-        HashSet<string> set = new HashSet();
+        HashSet<string> set = new HashSet<string>();
         GetIdentifiers(set);
         return set;
     }
@@ -814,9 +814,9 @@ public class RegExp
     {
         switch (kind)
         {
-            case REGEXP_UNION:
-            case REGEXP_CONCATENATION:
-            case REGEXP_INTERSECTION:
+            case Kind.REGEXP_UNION:
+            case Kind.REGEXP_CONCATENATION:
+            case Kind.REGEXP_INTERSECTION:
                 exp1.GetIdentifiers(set);
                 exp2.GetIdentifiers(set);
                 break;
@@ -827,7 +827,7 @@ public class RegExp
             case REGEXP_COMPLEMENT:
                 exp1.GetIdentifiers(set);
                 break;
-            case REGEXP_AUTOMATON:
+            case Kind.REGEXP_AUTOMATON:
                 set.Add(s);
                 break;
             case REGEXP_ANYCHAR:
@@ -983,7 +983,7 @@ public class RegExp
 
     private bool Match(int c)
     {
-        if (pos >= originalString.Length())
+        if (pos >= originalString.Length)
             return false;
         if (originalString.CodePointAt(pos) == c)
         {
@@ -996,7 +996,7 @@ public class RegExp
 
     private bool More()
     {
-        return pos < originalString.Length();
+        return pos < originalString.Length;
     }
 
     private int Next()
@@ -1015,17 +1015,17 @@ public class RegExp
 
     internal RegExp ParseUnionExp()
     {
-        return IterativeParseExp(this.ParseInterExp(), (() => Match('|')), RegExp.MakeUnion());
+        return IterativeParseExp(this.ParseInterExp, (() => Match('|')), RegExp.MakeUnion);
     }
 
     internal RegExp ParseInterExp()
     {
-        return IterativeParseExp(this.ParseConcatExp(), (() => Check(INTERSECTION) && Match('&')), RegExp.MakeIntersection());
+        return IterativeParseExp(this.ParseConcatExp, (() => Check(INTERSECTION) && Match('&')), RegExp.MakeIntersection);
     }
 
     internal RegExp ParseConcatExp()
     {
-        return IterativeParseExp(this.ParseRepeatExp(), (() => (More() && !Peek(")|") && (!Check(INTERSECTION) || !Peek("&")))), RegExp.MakeConcatenation());
+        return IterativeParseExp(this.ParseRepeatExp, (() => (More() && !Peek(")|") && (!Check(INTERSECTION) || !Peek("&")))), RegExp.MakeConcatenation);
     }
 
     /// <summary>
@@ -1040,7 +1040,7 @@ public class RegExp
     private RegExp IterativeParseExp(Func<RegExp> gather, Func<bool> stop, MakeRegexGroup associativeReduce)
     {
         RegExp result = gather.Get();
-        while (stop.GetAsBoolean() == true)
+        while (stop() == true)
         {
             RegExp e = gather.Get();
             result = associativeReduce.Get(flags, result, e);
@@ -1343,15 +1343,15 @@ public class RegExp
                     throw new ArgumentException("illegal identifier at position " + (pos - 1));
                 try
                 {
-                    if (i == 0 || i == s.Length() - 1 || i != s.LastIndexOf('-'))
+                    if (i == 0 || i == s.Length - 1 || i != s.LastIndexOf('-'))
                         throw new NumberFormatException();
                     string smin = s.Substring(0, i);
                     string smax = s.Substring(i + 1);
                     int imin = int.Parse(smin);
                     int imax = int.Parse(smax);
                     int digits;
-                    if (smin.Length() == smax.Length())
-                        digits = smin.Length();
+                    if (smin.Length == smax.Length)
+                        digits = smin.Length;
                     else
                         digits = 0;
                     if (imin > imax)

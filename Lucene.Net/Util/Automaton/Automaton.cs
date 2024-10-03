@@ -44,7 +44,7 @@ public class Automaton : Accountable, TransitionAccessor
     /// state has not added any transitions yet, followed by number of transitions.
     /// </summary>
     private int[] states;
-    private readonly Lucene.Util.BitSet isAccept;
+    private readonly System.BitSet isAccept;
     /// <summary>
     /// Holds toState, min, max for each transition.
     /// </summary>
@@ -58,6 +58,8 @@ public class Automaton : Accountable, TransitionAccessor
     /// </summary>
     public Automaton() : this(2, 2)
     {
+        destMinMaxSorter = new AnonymousInPlaceMergeSorter(this);
+        minMaxDestSorter = new AnonymousInPlaceMergeSorter1(this);
     }
 
     /// <summary>
@@ -69,7 +71,7 @@ public class Automaton : Accountable, TransitionAccessor
     public Automaton(int numStates, int numTransitions)
     {
         states = new int[numStates * 2];
-        isAccept = new Lucene.Util.BitSet(numStates);
+        isAccept = new System.BitSet(numStates);
         transitions = new int[numTransitions * 3];
     }
 
@@ -221,7 +223,7 @@ public class Automaton : Accountable, TransitionAccessor
 
         nextState += other.nextState;
         int otherNumStates = other.GetNumStates();
-        Lucene.Util.BitSet otherAcceptStates = other.GetAcceptStates();
+        System.BitSet otherAcceptStates = other.GetAcceptStates();
         int state = 0;
         while (state < otherNumStates && (state = otherAcceptStates.NextSetBit(state)) != -1)
         {
@@ -254,7 +256,7 @@ public class Automaton : Accountable, TransitionAccessor
             Debug.Fail("numTransitions>0");
         int offset = states[2 * curState];
         int start = offset / 3;
-        destMinMaxSorter.Sort(start, start + numTransitions);
+        destMinMaxSorter.Sort(start, (int)(start + numTransitions));
         // Reduce any "adjacent" transitions:
         int upto = 0;
         int min = -1;
@@ -410,7 +412,7 @@ public class Automaton : Accountable, TransitionAccessor
     /// <summary>
     /// Sorts transitions by dest, ascending, then min label ascending, then max label ascending
     /// </summary>
-    private readonly Lucene.Index.Sorter destMinMaxSorter = new AnonymousInPlaceMergeSorter(this);
+    private readonly Lucene.Util.Sorter destMinMaxSorter;
     private sealed class AnonymousInPlaceMergeSorter : InPlaceMergeSorter
     {
         private void SwapOne(int i, int j)
@@ -482,7 +484,7 @@ public class Automaton : Accountable, TransitionAccessor
     /// <summary>
     /// Sorts transitions by min label, ascending, then max label ascending, then dest ascending
     /// </summary>
-    private readonly Lucene.Index.Sorter minMaxDestSorter = new AnonymousInPlaceMergeSorter1(this);
+    private readonly Lucene.Util.Sorter minMaxDestSorter;
     private sealed class AnonymousInPlaceMergeSorter1 : InPlaceMergeSorter
     {
         private void SwapOne(int i, int j)
@@ -734,7 +736,7 @@ public class Automaton : Accountable, TransitionAccessor
     public virtual int[] GetStartPoints()
     {
         IntHashSet pointset = new IntHashSet();
-        pointset.Add(Character.MIN_CODE_POINT);
+        pointset.Add(Character.MinCodePoint);
         // System.out.println("getStartPoints");
         for (int s = 0; s < nextState; s += 2)
         {
@@ -747,7 +749,7 @@ public class Automaton : Accountable, TransitionAccessor
                 int max = transitions[trans + 2];
                 // System.out.println("    min=" + min);
                 pointset.Add(min);
-                if (max < Character.MAX_CODE_POINT)
+                if (max < Character.MaxCodePoint)
                 {
                     pointset.Add(max + 1);
                 }
@@ -831,16 +833,16 @@ public class Automaton : Accountable, TransitionAccessor
                 }
                 else
                 {
-                    int destState = transitions[transitionIndex];
+                    int trdestState = transitions[transitionIndex];
                     if (transition != null)
                     {
-                        transition.dest = destState;
+                        transition.dest = trdestState;
                         transition.min = minLabel;
                         transition.max = maxLabel;
                         transition.transitionUpto = mid;
                     }
 
-                    return destState;
+                    return trdestState;
                 }
             }
         }
@@ -893,7 +895,7 @@ public class Automaton : Accountable, TransitionAccessor
     public class Builder
     {
         private int nextState = 0;
-        private readonly Lucene.Util.BitSet isAccept;
+        private readonly System.BitSet isAccept;
         private int[] transitions;
         private int nextTransition = 0;
         /// <summary>
@@ -901,6 +903,7 @@ public class Automaton : Accountable, TransitionAccessor
         /// </summary>
         public Builder() : this(16, 16)
         {
+            sorter = new AnonymousInPlaceMergeSorter2(this);
         }
 
         /// <summary>
@@ -911,7 +914,7 @@ public class Automaton : Accountable, TransitionAccessor
         /// <param name = "numTransitions">Number of transitions.</param>
         public Builder(int numStates, int numTransitions)
         {
-            isAccept = new Lucene.Util.BitSet(numStates);
+            isAccept = new System.BitSet(numStates);
             transitions = new int[numTransitions * 4];
         }
 
@@ -963,7 +966,7 @@ public class Automaton : Accountable, TransitionAccessor
         /// Sorts transitions first then min label ascending, then max label ascending, then dest
         /// ascending
         /// </summary>
-        private readonly Lucene.Index.Sorter sorter = new AnonymousInPlaceMergeSorter2(this);
+        private readonly Lucene.Util.Sorter sorter;
         private sealed class AnonymousInPlaceMergeSorter2 : InPlaceMergeSorter
         {
             private void SwapOne(int i, int j)

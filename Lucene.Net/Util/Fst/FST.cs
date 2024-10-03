@@ -165,7 +165,7 @@ public sealed class FST<T> : Accountable
 
         internal bool Flag(int flag)
         {
-            return FST.Flag(flags, flag);
+            return FST<T>.Flag(flags, flag);
         }
 
         public bool IsLast()
@@ -439,7 +439,7 @@ public sealed class FST<T> : Accountable
             return null;
         }
 
-        return new FST(fstMetadata, Objects.RequireNonNull(fstReader, "FSTReader cannot be null"));
+        return new FST<T>(fstMetadata, Objects.RequireNonNull(fstReader, "FSTReader cannot be null"));
     }
 
     /// <summary>
@@ -550,7 +550,7 @@ public sealed class FST<T> : Accountable
         using (System.IO.Stream @is = Files.NewInputStream(path))
         {
             Lucene.Store.DataInput @in = new InputStreamDataInput(new System.IO.BufferedStream(@is));
-            return new FST(ReadMetadata(@in, outputs), @in);
+            return new FST<T>(ReadMetadata<T>(@in, outputs), @in);
         }
     }
 
@@ -570,7 +570,7 @@ public sealed class FST<T> : Accountable
             // Unsigned short:
             if (metadata.version < VERSION_LITTLE_ENDIAN)
             {
-                v = Short.ReverseBytes(@in.ReadShort()) & 0xFFFF;
+                v = ShortUtils.ReverseBytes(@in.ReadShort()) & 0xFFFF;
             }
             else
             {
@@ -1127,7 +1127,7 @@ public sealed class FST<T> : Accountable
         {
             if (follow.Target() <= 0)
             {
-                arc.flags = FST.BIT_LAST_ARC;
+                arc.flags = FST<T>.BIT_LAST_ARC;
             }
             else
             {
@@ -1137,7 +1137,7 @@ public sealed class FST<T> : Accountable
             }
 
             arc.output = follow.NextFinalOutput();
-            arc.label = FST.END_LABEL;
+            arc.label = FST<T>.END_LABEL;
             return arc;
         }
         else

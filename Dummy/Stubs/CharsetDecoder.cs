@@ -1,7 +1,14 @@
 
+using J2N.IO;
+
 namespace System;
 public class CharsetDecoder
 {
+    public object Decode(ByteBuffer byteBuffer)
+    {
+        throw new NotImplementedException();
+    }
+
     public CharsetDecoder OnMalformedInput(CodingErrorAction rEPORT)
     {
         throw new NotImplementedException();

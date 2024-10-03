@@ -68,7 +68,7 @@ internal class ReqExclScorer : Scorer
 
     public override DocIdSetIterator GetEnumerator()
     {
-        return TwoPhaseIterator.AsDocIdSetIterator(TwoPhaseIterator());
+        return Search.TwoPhaseIterator.AsDocIdSetIterator(TwoPhaseIterator());
     }
 
     public override int DocID()

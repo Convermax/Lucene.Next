@@ -60,7 +60,7 @@ public sealed class ByteBuffersDirectory : BaseDirectory
     {
     }
 
-    public ByteBuffersDirectory(LockFactory lockFactory) : this(lockFactory, ByteBuffersDataOutput.New(), OUTPUT_AS_MANY_BUFFERS)
+    public ByteBuffersDirectory(LockFactory lockFactory) : this(lockFactory, () =>new ByteBuffersDataOutput(), OUTPUT_AS_MANY_BUFFERS)
     {
     }
 
@@ -73,13 +73,13 @@ public sealed class ByteBuffersDirectory : BaseDirectory
     public override string[] ListAll()
     {
         EnsureOpen();
-        return files.KeySet().Stream().Sorted().ToArray<String[]>();
+        return files.KeySet().Stream().Sorted().ToArray();
     }
 
     public override void DeleteFile(string name)
     {
         EnsureOpen();
-        FileEntry removed = files.Remove(name);
+        FileEntry removed = files.RemoveAt(name);
         if (removed == null)
         {
             throw new System.IO.FileNotFoundException(name);
@@ -145,12 +145,12 @@ public sealed class ByteBuffersDirectory : BaseDirectory
             throw new FileAlreadyExistsException(dest);
         }
 
-        if (!files.Remove(source, file))
+        if (!files.Remove(source,out file))
         {
             throw new InvalidOperationException("File was unexpectedly replaced: " + source);
         }
 
-        files.Remove(source);
+        files.RemoveAt(source);
     }
 
     public override void Sync(Collection<string> names)
@@ -185,7 +185,7 @@ public sealed class ByteBuffersDirectory : BaseDirectory
 
     public override HashSet<string> GetPendingDeletions()
     {
-        return Collections.EmptySet();
+        return Collections.EmptySet<string>();
     }
 
     private sealed class FileEntry
@@ -227,7 +227,7 @@ public sealed class ByteBuffersDirectory : BaseDirectory
             return new ByteBuffersIndexOutput(this.pclass.bbOutputSupplier(), outputName, fileName, new CRC32(), ((output) =>
             {
                 content = outputToInput.Apply(fileName, output);
-               Volatile.Write(ref cachedLength, output.Count());
+               Volatile.Write(ref cachedLength, output.Size());
             }));
         }
 

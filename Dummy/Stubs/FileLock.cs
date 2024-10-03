@@ -1,4 +1,13 @@
 namespace System;
-public class FileLock
+public class FileLock : IDisposable
 {
+    public void Dispose()
+    {
+        throw new NotImplementedException();
+    }
+
+    public bool IsValid()
+    {
+        throw new NotImplementedException();
+    }
 }

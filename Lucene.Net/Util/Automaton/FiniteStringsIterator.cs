@@ -38,7 +38,7 @@ public class FiniteStringsIterator
     /// <summary>
     /// Tracks which states are in the current path, for cycle detection.
     /// </summary>
-    private readonly Lucene.Util.BitSet pathStates;
+    private readonly System.BitSet pathStates;
     /// <summary>
     /// Builder for current finite string.
     /// </summary>
@@ -77,7 +77,7 @@ public class FiniteStringsIterator
         }
 
         this.@string = new IntsRefBuilder();
-        this.pathStates = new Lucene.Util.BitSet(a.GetNumStates());
+        this.pathStates = new System.BitSet(a.GetNumStates());
         this.@string.SetLength(0);
         this.emitEmptyString = a.IsAccept(0);
         // Start iteration with node startState.

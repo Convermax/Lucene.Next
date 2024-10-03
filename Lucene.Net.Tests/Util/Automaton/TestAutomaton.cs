@@ -517,10 +517,10 @@ public class TestAutomaton : LuceneTestCase
         int init = a.CreateState();
         int fini = a.CreateState();
         a.SetAccept(fini, true);
-        a.AddTransition(init, fini, Character.MIN_CODE_POINT, Character.MAX_CODE_POINT);
+        a.AddTransition(init, fini, Character.MinCodePoint, Character.MaxCodePoint);
         a.FinishState();
         AssertFalse(Operations.IsTotal(a));
-        a.AddTransition(fini, fini, Character.MIN_CODE_POINT, Character.MAX_CODE_POINT);
+        a.AddTransition(fini, fini, Character.MinCodePoint, Character.MaxCodePoint);
         a.FinishState();
         AssertFalse(Operations.IsTotal(a));
         a.SetAccept(init, true);
@@ -1092,7 +1092,7 @@ public class TestAutomaton : LuceneTestCase
                         int state = a2.CreateState();
                         a2.AddTransition(init, state, prefix);
                         a2.SetAccept(state, true);
-                        a2.AddTransition(state, state, Character.MIN_CODE_POINT, Character.MAX_CODE_POINT);
+                        a2.AddTransition(state, state, Character.MinCodePoint, Character.MaxCodePoint);
                         a2.FinishState();
                         @as.Add(a2);
                         IEnumerator<BytesRef> it = terms.GetEnumerator();
@@ -1141,7 +1141,7 @@ public class TestAutomaton : LuceneTestCase
                         int state = a2.CreateState();
                         a2.AddTransition(init, state, prefix);
                         a2.SetAccept(state, true);
-                        a2.AddTransition(state, state, Character.MIN_CODE_POINT, Character.MAX_CODE_POINT);
+                        a2.AddTransition(state, state, Character.MinCodePoint, Character.MaxCodePoint);
                         a2.FinishState();
                         @as.Add(a2);
                         prefixes.Add(prefix);

@@ -73,11 +73,18 @@ public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
 
         public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
         {
-            return new AnonymousConstantScoreWeight(this, boost, this);
+            return new AnonymousConstantScoreWeight(this, boost, this, scoreMode);
         }
 
         private sealed class AnonymousTerms : Terms
         {
+            private SortedSetDocValues values;
+
+            public AnonymousTerms(SortedSetDocValues values)
+            {
+                this.values = values;
+            }
+
             public override Lucene.Index.TermsEnum GetEnumerator()
             {
                 return values.TermsEnum();
@@ -130,7 +137,7 @@ public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
             {
                 // Create a TermsEnum that will provide the intersection of the terms specified in the
                 // query with the values present in the doc values:
-                Lucene.Index.TermsEnum termsEnum = GetTermsEnum(values);
+                Lucene.Index.TermsEnum termsEnum = this.pclass.GetTermsEnum(values);
                 if (!(termsEnum != null))
                     Debug.Fail("termsEnum!=null");
                 // Leverage a DV skipper if one was indexed for the field:
@@ -147,6 +154,7 @@ public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
             }
 
             private readonly AnonymousConstantScoreWeight pclass;
+            private readonly ScoreMode scoreMode;
             private readonly SortedSetDocValues values;
             private readonly LeafReaderContext context;
             public AnonymousScorerSupplier(AnonymousConstantScoreWeight pclass, SortedSetDocValues values, LeafReaderContext context)
@@ -154,6 +162,7 @@ public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
                 this.pclass = pclass;
                 this.values = values;
                 this.context = context;
+                this.scoreMode = scoreMode;
             }
         }
 
@@ -169,9 +178,9 @@ public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
             /// Create a TermsEnum that provides the intersection of the query terms with the terms
             /// present in the doc values.
             /// </summary>
-            private Lucene.Index.TermsEnum GetTermsEnum(SortedSetDocValues values)
+            internal Lucene.Index.TermsEnum GetTermsEnum(SortedSetDocValues values)
             {
-                return this.pclass.query.GetTermsEnum(new AnonymousTerms());
+                return this.pclass.query.GetTermsEnum(new AnonymousTerms(values));
             }
 
             public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
@@ -194,10 +203,13 @@ public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
             private readonly Lucene.Search.Query query;
             private readonly float boost;
             private readonly MultiTermQueryDocValuesWrapper pclass;
-            public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, MultiTermQueryDocValuesWrapper pclass) : base(query, boost)
+            private readonly ScoreMode scoreMode;
+
+            public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, MultiTermQueryDocValuesWrapper pclass, ScoreMode scoreMode) : base(query, boost)
             {
                 this.boost = boost;
                 this.pclass = pclass;
+                this.scoreMode = scoreMode;
             }
         }
     }

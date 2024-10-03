@@ -221,7 +221,7 @@ public class HnswConcurrentMergeBuilder : HnswBuilder
                 NeighborArray neighborArray = ((OnHeapHnswGraph)(graph)).GetNeighbors(level, targetNode);
                 if (nodeBuffer == null || nodeBuffer.Length < neighborArray.Count())
                 {
-                    nodeBuffer = new int[neighborArray.Count()];
+                    nodeBuffer = new int[neighborArray.Size()];
                 }
 
                 size = neighborArray.Count();

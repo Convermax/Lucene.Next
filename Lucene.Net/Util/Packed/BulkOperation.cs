@@ -129,11 +129,11 @@ internal abstract class BulkOperation : PackedInts.Decoder, PackedInts.Encoder
     {
         switch (format)
         {
-            case PACKED:
+            case PackedInts.Format.PACKED:
                 if (!(packedBulkOps[bitsPerValue - 1] != null))
                     Debug.Fail("packedBulkOps[bitsPerValue-1]!=null");
                 return packedBulkOps[bitsPerValue - 1];
-            case PACKED_SINGLE_BLOCK:
+            case PackedInts.Format.PACKED_SINGLE_BLOCK:
                 if (!(packedSingleBlockBulkOps[bitsPerValue - 1] != null))
                     Debug.Fail("packedSingleBlockBulkOps[bitsPerValue-1]!=null");
                 return packedSingleBlockBulkOps[bitsPerValue - 1];
@@ -183,7 +183,7 @@ internal abstract class BulkOperation : PackedInts.Decoder, PackedInts.Encoder
         else if ((iterations - 1) * ByteValueCount() >= valueCount)
         {
             // don't allocate for more than the size of the reader
-            return (int)(Math.Ceil((double)(valueCount) / ByteValueCount()));
+            return (int)(Math.Ceiling((double)(valueCount) / ByteValueCount()));
         }
         else
         {

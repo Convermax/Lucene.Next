@@ -75,7 +75,7 @@ public abstract class LongValuesSource : SegmentCacheable
     private class DoubleLongValuesSource : DoubleValuesSource
     {
         private readonly LongValuesSource inner;
-        private DoubleLongValuesSource(LongValuesSource inner)
+        internal DoubleLongValuesSource(LongValuesSource inner)
         {
             this.inner = inner;
         }
@@ -172,7 +172,7 @@ public abstract class LongValuesSource : SegmentCacheable
     public class ConstantLongValuesSource : LongValuesSource
     {
         private readonly long value;
-        private ConstantLongValuesSource(long value)
+        internal ConstantLongValuesSource(long value)
         {
             this.value = value;
         }
@@ -351,7 +351,7 @@ public abstract class LongValuesSource : SegmentCacheable
 
         public virtual FieldComparator NewComparator(string fieldname, int numHits, Pruning pruning, bool reversed)
         {
-            return new AnonymousLongComparator(numHits, fieldname, missingValue, reversed);
+            return new AnonymousLongComparator(numHits, fieldname, missingValue, reversed, this);
         }
 
         private sealed class AnonymousLongLeafComparator : LongComparator.LongLeafComparator
@@ -370,9 +370,9 @@ public abstract class LongValuesSource : SegmentCacheable
             }
 
             private readonly Lucene.Index.LeafReaderContext context;
-            private readonly AnonymousLongComparator pclass;
+            private readonly LongValuesComparatorSource pclass;
             private readonly LongValuesHolder holder;
-            public AnonymousLongLeafComparator(Lucene.Index.LeafReaderContext context, AnonymousLongComparator pclass, LongValuesHolder holder) : base(context)
+            public AnonymousLongLeafComparator(Lucene.Index.LeafReaderContext context, LongValuesComparatorSource pclass, LongValuesHolder holder) : base(context)
             {
                 this.context = context;
                 this.pclass = pclass;
@@ -382,14 +382,16 @@ public abstract class LongValuesSource : SegmentCacheable
 
         private sealed class AnonymousLongComparator : LongComparator
         {
-            public AnonymousLongComparator(int numHits,string fieldname,long missingValue,bool reversed) : base(numHits, fieldname, missingValue, reversed, Pruning.NONE)
-            {
+            private readonly LongValuesComparatorSource pclass;
 
+            public AnonymousLongComparator(int numHits,string fieldname,long missingValue,bool reversed, LongValuesComparatorSource pclass) : base(numHits, fieldname, missingValue, reversed, Pruning.NONE)
+            {
+                this.pclass = pclass;
             }
             public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
             {
                 LongValuesHolder holder = new LongValuesHolder();
-                return new AnonymousLongLeafComparator(context, this, holder);
+                return new AnonymousLongLeafComparator(context, this.pclass, holder);
             }
         }
     }

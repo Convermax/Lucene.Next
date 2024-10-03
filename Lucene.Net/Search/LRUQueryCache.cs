@@ -609,6 +609,13 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
 
     private sealed class AnonymousLeafCollector1 : LeafCollector
     {
+        private RoaringDocIdSet.Builder builder;
+
+        public AnonymousLeafCollector1(RoaringDocIdSet.Builder builder)
+        {
+            this.builder = builder;
+        }
+
         public void SetScorer(Scorable scorer)
         {
         }

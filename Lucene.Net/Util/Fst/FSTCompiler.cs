@@ -67,8 +67,9 @@ public class FSTCompiler<T>
     // node in the byte[] is the target node):
     internal long lastFrozenNode;
     // Reused temporarily while building the FST:
-    internal int[] numBytesPerArc = new int[4];
-    internal int[] numLabelBytesPerArc = new int[numBytesPerArc.length];
+    const int initalArcLen = 4;
+    internal int[] numBytesPerArc = new int[initalArcLen];
+    internal int[] numLabelBytesPerArc = new int[initalArcLen];
     internal readonly FixedLengthArcsBuffer fixedLengthArcsBuffer = new FixedLengthArcsBuffer();
     internal long arcCount;
     internal long nodeCount;
@@ -105,7 +106,7 @@ public class FSTCompiler<T>
         numBytesWritten++;
         paddingBytePending = true;
         this.dataOutput = dataOutput;
-        fst = new FST<T>(new FST<T>.FSTMetadata(inputType, outputs, null, -1, version, 0), NULL_FST_READER);
+        fst = new FST<T>(new FST<T>.FSTMetadata<T>(inputType, outputs, null, -1, version, 0), NULL_FST_READER);
         if (suffixRAMLimitMB < 0)
         {
             throw new ArgumentException("ramLimitMB must be >= 0; got: " + suffixRAMLimitMB);
@@ -120,11 +121,11 @@ public class FSTCompiler<T>
         }
 
         NO_OUTPUT = outputs.GetNoOutput();
-        UnCompiledNode<T>[] f = (UnCompiledNode<T>[])(new UnCompiledNode[10]);
+        UnCompiledNode<T>[] f = (UnCompiledNode<T>[])(new UnCompiledNode<T>[10]);
         frontier = f;
         for (int idx = 0; idx < frontier.Length; idx++)
         {
-            frontier[idx] = new UnCompiledNode(this, idx);
+            frontier[idx] = new UnCompiledNode<T>(this, idx);
         }
     }
 
@@ -175,13 +176,13 @@ public class FSTCompiler<T>
     /// </summary>
     public class Builder<T>
     {
-        private readonly INPUT_TYPE inputType;
+        private readonly FST<T>.INPUT_TYPE inputType;
         private readonly Outputs<T> outputs;
         private double suffixRAMLimitMB = 32.0;
         private bool allowFixedLengthArcs = true;
         private Lucene.Store.DataOutput dataOutput;
         private float directAddressingMaxOversizingFactor = DIRECT_ADDRESSING_MAX_OVERSIZING_FACTOR;
-        private int version = FST.VERSION_CURRENT;
+        private int version = FST<T>.VERSION_CURRENT;
         /// <summary>
         /// </summary>
         /// <param name = "inputType">The input type (transition labels). Can be anything from {@link INPUT_TYPE}
@@ -276,9 +277,9 @@ public class FSTCompiler<T>
         /// </summary>
         public virtual Builder<T> SetVersion(int version)
         {
-            if (version < FST.VERSION_90 || version > FST.VERSION_CURRENT)
+            if (version < FST<T>.VERSION_90 || version > FST<T>.VERSION_CURRENT)
             {
-                throw new ArgumentException("Expected version in range [" + FST.VERSION_90 + ", " + FST.VERSION_CURRENT + "], got " + version);
+                throw new ArgumentException("Expected version in range [" + FST<T>.VERSION_90 + ", " + FST<T>.VERSION_CURRENT + "], got " + version);
             }
 
             this.version = version;
@@ -296,7 +297,7 @@ public class FSTCompiler<T>
                 dataOutput = GetOnHeapReaderWriter(15);
             }
 
-            return new FSTCompiler(inputType, suffixRAMLimitMB, outputs, allowFixedLengthArcs, dataOutput, directAddressingMaxOversizingFactor, version);
+            return new FSTCompiler<T>(inputType, suffixRAMLimitMB, outputs, allowFixedLengthArcs, dataOutput, directAddressingMaxOversizingFactor, version);
         }
     }
 
@@ -363,11 +364,11 @@ public class FSTCompiler<T>
         {
             if (nodeIn.isFinal)
             {
-                return FINAL_END_NODE;
+                return FST<T>.FINAL_END_NODE;
             }
             else
             {
-                return NON_FINAL_END_NODE;
+                return FST<T>.NON_FINAL_END_NODE;
             }
         }
 
@@ -391,12 +392,12 @@ public class FSTCompiler<T>
         int maxBytesPerArcWithoutLabel = 0;
         for (int arcIdx = 0; arcIdx < nodeIn.numArcs; arcIdx++)
         {
-            FSTCompiler.Arc<T> arc = nodeIn.arcs[arcIdx];
-            FSTCompiler.CompiledNode target = (FSTCompiler.CompiledNode)(arc.target);
+            FSTCompiler<T>.Arc<T> arc = nodeIn.arcs[arcIdx];
+            FSTCompiler<T>.CompiledNode target = (FSTCompiler<T>.CompiledNode)(arc.target);
             int flags = 0;
             if (arcIdx == lastArc)
             {
-                flags += BIT_LAST_ARC;
+                flags += FST<T>.BIT_LAST_ARC;
             }
 
             if (lastFrozenNode == target.node && !doFixedLengthArcs)
@@ -404,15 +405,15 @@ public class FSTCompiler<T>
                 // TODO: for better perf (but more RAM used) we
                 // could avoid this except when arc is "near" the
                 // last arc:
-                flags += BIT_TARGET_NEXT;
+                flags += FST<T>.BIT_TARGET_NEXT;
             }
 
             if (arc.isFinal)
             {
-                flags += BIT_FINAL_ARC;
+                flags += FST<T>.BIT_FINAL_ARC;
                 if (arc.nextFinalOutput != NO_OUTPUT)
                 {
-                    flags += BIT_ARC_HAS_FINAL_OUTPUT;
+                    flags += FST<T>.BIT_ARC_HAS_FINAL_OUTPUT;
                 }
             }
             else
@@ -424,12 +425,12 @@ public class FSTCompiler<T>
             bool targetHasArcs = target.node > 0;
             if (!targetHasArcs)
             {
-                flags += BIT_STOP_NODE;
+                flags += FST<T>.BIT_STOP_NODE;
             }
 
             if (arc.output != NO_OUTPUT)
             {
-                flags += BIT_ARC_HAS_OUTPUT;
+                flags += FST<T>.BIT_ARC_HAS_OUTPUT;
             }
 
             scratchBytes.WriteByte((byte)(flags));
@@ -447,7 +448,7 @@ public class FSTCompiler<T>
                 fst.outputs.WriteFinalOutput(arc.nextFinalOutput, scratchBytes);
             }
 
-            if (targetHasArcs && (flags & BIT_TARGET_NEXT) == 0)
+            if (targetHasArcs && (flags & FST<T>.BIT_TARGET_NEXT) == 0)
             {
                 if (!(target.node > 0))
                     Debug.Fail("target.node>0");
@@ -476,7 +477,7 @@ public class FSTCompiler<T>
             if (!(labelRange > 0))
                 Debug.Fail("labelRange>0");
             bool continuousLabel = labelRange == nodeIn.numArcs;
-            if (continuousLabel && version >= FST.VERSION_CONTINUOUS_ARCS)
+            if (continuousLabel && version >= FST<T>.VERSION_CONTINUOUS_ARCS)
             {
                 WriteNodeForDirectAddressingOrContinuous(nodeIn, maxBytesPerArcWithoutLabel, labelRange, true);
                 continuousNodeCount++;
@@ -522,13 +523,13 @@ public class FSTCompiler<T>
     {
         if (!(v >= 0))
             Debug.Fail("v=" + v);
-        if (fst.metadata.inputType == INPUT_TYPE.BYTE1)
+        if (fst.metadata.inputType == FST<T>.INPUT_TYPE.BYTE1)
         {
             if (!(v <= 255))
                 Debug.Fail("v=" + v);
             @out.WriteByte((byte)(v));
         }
-        else if (fst.metadata.inputType == INPUT_TYPE.BYTE2)
+        else if (fst.metadata.inputType == FST<T>.INPUT_TYPE.BYTE2)
         {
             if (!(v <= 65535))
                 Debug.Fail("v=" + v);
@@ -565,7 +566,7 @@ public class FSTCompiler<T>
     {
         // Anticipate precisely the size of the encodings.
         int sizeForBinarySearch = numBytesPerArc * nodeIn.numArcs;
-        int sizeForDirectAddressing = GetNumPresenceBytes(labelRange) + numLabelBytesPerArc[0] + maxBytesPerArcWithoutLabel * nodeIn.numArcs;
+        int sizeForDirectAddressing = FST<T>.GetNumPresenceBytes(labelRange) + numLabelBytesPerArc[0] + maxBytesPerArcWithoutLabel * nodeIn.numArcs;
         // Determine the allowed oversize compared to binary search.
         // This is defined by a parameter of FST Builder (default 1: no oversize).
         int allowedOversize = (int)((sizeForBinarySearch * GetDirectAddressingMaxOversizingFactor()));
@@ -592,7 +593,7 @@ public class FSTCompiler<T>
         // Build the header in a buffer.
         // It is a false/special arc which is in fact a node header with node flags followed by node
         // metadata.
-        fixedLengthArcsBuffer.ResetPosition().WriteByte(ARCS_FOR_BINARY_SEARCH).WriteVInt(nodeIn.numArcs).WriteVInt(maxBytesPerArc);
+        fixedLengthArcsBuffer.ResetPosition().WriteByte(FST<T>.ARCS_FOR_BINARY_SEARCH).WriteVInt(nodeIn.numArcs).WriteVInt(maxBytesPerArc);
         int headerLen = fixedLengthArcsBuffer.GetPosition();
         // Expand the arcs in place, backwards.
         int srcPos = scratchBytes.GetPosition();
@@ -663,7 +664,7 @@ public class FSTCompiler<T>
         // Drop the label bytes since we can infer the label based on the arc index,
         // the presence bits, and the first label. Keep the first label.
         int headerMaxLen = 11;
-        int numPresenceBytes = continuous ? 0 : GetNumPresenceBytes(labelRange);
+        int numPresenceBytes = continuous ? 0 : FST<T>.GetNumPresenceBytes(labelRange);
         int srcPos = scratchBytes.GetPosition();
         int totalArcBytes = numLabelBytesPerArc[0] + nodeIn.numArcs * maxBytesPerArcWithoutLabel;
         int bufferOffset = headerMaxLen + numPresenceBytes + totalArcBytes;
@@ -697,7 +698,7 @@ public class FSTCompiler<T>
         // Build the header in the buffer.
         // It is a false/special arc which is in fact a node header with node flags followed by node
         // metadata.
-        fixedLengthArcsBuffer.ResetPosition().WriteByte(continuous ? ARCS_FOR_CONTINUOUS : ARCS_FOR_DIRECT_ADDRESSING).WriteVInt(labelRange).WriteVInt(maxBytesPerArcWithoutLabel); // maxBytesPerArcWithoutLabel instead of maxBytesPerArc.
+        fixedLengthArcsBuffer.ResetPosition().WriteByte(continuous ? FST<T>.ARCS_FOR_CONTINUOUS : FST<T>.ARCS_FOR_DIRECT_ADDRESSING).WriteVInt(labelRange).WriteVInt(maxBytesPerArcWithoutLabel); // maxBytesPerArcWithoutLabel instead of maxBytesPerArc.
         int headerLen = fixedLengthArcsBuffer.GetPosition();
         // Write the header.
         scratchBytes.SetPosition(0);
@@ -736,7 +737,7 @@ public class FSTCompiler<T>
             }
 
             // Set the bit at presenceIndex to flag that the corresponding arc is present.
-            presenceBits |= 1 << presenceIndex;
+            presenceBits |= (byte)(1 << presenceIndex);
             previousLabel = label;
         }
 
@@ -822,7 +823,7 @@ public class FSTCompiler<T>
             UnCompiledNode<T>[] next = ArrayUtil.Grow(frontier, input.length + 1);
             for (int idx = frontier.Length; idx < next.Length; idx++)
             {
-                next[idx] = new UnCompiledNode(this, idx);
+                next[idx] = new UnCompiledNode<T>(this, idx);
             }
 
             frontier = next;
@@ -913,7 +914,7 @@ public class FSTCompiler<T>
             throw new InvalidOperationException("already finished");
         }
 
-        if (newStartNode == FINAL_END_NODE && fst.metadata.emptyOutput != null)
+        if (newStartNode == FST<T>.FINAL_END_NODE && fst.metadata.emptyOutput != null)
         {
             newStartNode = 0;
         }
@@ -1049,8 +1050,8 @@ public class FSTCompiler<T>
         internal UnCompiledNode(FSTCompiler<T> owner, int depth)
         {
             this.owner = owner;
-            arcs = (Arc<T>[])(new Arc[1]);
-            arcs[0] = new Arc();
+            arcs = (Arc<T>[])(new Arc<T>[1]);
+            arcs[0] = new Arc<T>();
             output = owner.NO_OUTPUT;
             this.depth = depth;
         }
@@ -1088,7 +1089,7 @@ public class FSTCompiler<T>
                 Arc<T>[] newArcs = ArrayUtil.Grow(arcs);
                 for (int arcIdx = numArcs; arcIdx < newArcs.Length; arcIdx++)
                 {
-                    newArcs[arcIdx] = new Arc();
+                    newArcs[arcIdx] = new Arc<T>();
                 }
 
                 arcs = newArcs;
@@ -1155,7 +1156,11 @@ public class FSTCompiler<T>
         // Initial capacity is the max length required for the header of a node with fixed length arcs:
         // header(byte) + numArcs(vint) + numBytes(vint)
         private byte[] bytes = new byte[11];
-        private readonly ByteArrayDataOutput bado = new ByteArrayDataOutput(bytes);
+        private readonly ByteArrayDataOutput bado;
+        public FixedLengthArcsBuffer()
+        {
+            bado = new ByteArrayDataOutput(bytes);
+        }
         /// <summary>
         /// Ensures the capacity of the internal byte array. Enlarges it if needed.
         /// </summary>
@@ -1191,7 +1196,7 @@ public class FSTCompiler<T>
             catch (System.IO.IOException e)
             {
                 // Never thrown.
-                throw new Exception(e);
+                throw new Exception(nameof(IOException), e);
             }
 
             return this;

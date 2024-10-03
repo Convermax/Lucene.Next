@@ -1,4 +1,6 @@
 
+using System.Numerics;
+
 namespace System;
 public class IntVector
 {
@@ -12,6 +14,10 @@ public class IntVector
     }
 
     public IntVector Add(IntVector value)
+    {
+        throw new NotImplementedException();
+    }
+    public IntVector Add(Vector<int> value)
     {
         throw new NotImplementedException();
     }

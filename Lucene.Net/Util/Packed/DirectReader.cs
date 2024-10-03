@@ -113,7 +113,7 @@ public class DirectReader
                 }
                 catch (System.IO.IOException e)
                 {
-                    throw new System.IO.IOException(e);
+                    throw new System.IO.IOException(nameof(IOException), e);
                 }
 
                 this.blockIndex = blockIndex;
@@ -153,11 +153,11 @@ public class DirectReader
                     }
                     else if (bitsPerValue > (sizeof(byte) * 8))
                     {
-                        buffer[i] = Short.ToUnsignedLong(slice.ReadShort(offset));
+                        buffer[i] =(long) ShortUtils.ToUnsignedLong(slice.ReadShort(offset));
                     }
                     else
                     {
-                        buffer[i] = (ulong)(slice.ReadByte(offset));
+                        buffer[i] = (long)(ulong)(slice.ReadByte(offset));
                     }
 
                     offset += bytesPerValue;
@@ -239,7 +239,7 @@ public class DirectReader
             }
             catch (System.IO.IOException e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(IOException), e);
             }
         }
     }
@@ -263,7 +263,7 @@ public class DirectReader
             }
             catch (System.IO.IOException e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(IOException), e);
             }
         }
     }
@@ -287,7 +287,7 @@ public class DirectReader
             }
             catch (System.IO.IOException e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(IOException), e);
             }
         }
     }
@@ -310,7 +310,7 @@ public class DirectReader
             }
             catch (System.IO.IOException e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(IOException), e);
             }
         }
     }
@@ -335,7 +335,7 @@ public class DirectReader
             }
             catch (System.IO.IOException e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(IOException), e);
             }
         }
     }
@@ -358,7 +358,7 @@ public class DirectReader
             }
             catch (System.IO.IOException e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(IOException), e);
             }
         }
     }
@@ -383,7 +383,7 @@ public class DirectReader
             }
             catch (System.IO.IOException e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(IOException), e);
             }
         }
     }
@@ -406,7 +406,7 @@ public class DirectReader
             }
             catch (System.IO.IOException e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(IOException), e);
             }
         }
     }
@@ -431,7 +431,7 @@ public class DirectReader
             }
             catch (System.IO.IOException e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(IOException), e);
             }
         }
     }
@@ -454,7 +454,7 @@ public class DirectReader
             }
             catch (System.IO.IOException e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(IOException), e);
             }
         }
     }
@@ -477,7 +477,7 @@ public class DirectReader
             }
             catch (System.IO.IOException e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(IOException), e);
             }
         }
     }
@@ -500,7 +500,7 @@ public class DirectReader
             }
             catch (System.IO.IOException e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(IOException), e);
             }
         }
     }
@@ -523,7 +523,7 @@ public class DirectReader
             }
             catch (System.IO.IOException e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(IOException), e);
             }
         }
     }
@@ -546,7 +546,7 @@ public class DirectReader
             }
             catch (System.IO.IOException e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(IOException), e);
             }
         }
     }

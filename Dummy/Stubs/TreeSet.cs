@@ -5,6 +5,10 @@ public class TreeSet<T1>:HashSet<T1>
     private IComparer<T1> comparator;
     private TreeSet<T1> otherFreqNormPairs;
 
+    public TreeSet()
+    {
+    }
+
     public TreeSet(IComparer<T1> comparator)
     {
         this.comparator = comparator;
@@ -36,6 +40,16 @@ public class TreeSet<T1>:HashSet<T1>
     }
 
     public bool IsEmpty()
+    {
+        throw new NotImplementedException();
+    }
+
+    public T1 PollFirst()
+    {
+        throw new NotImplementedException();
+    }
+
+    public T1 PollLast()
     {
         throw new NotImplementedException();
     }

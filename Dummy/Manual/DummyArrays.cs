@@ -8,21 +8,20 @@ namespace System;
 
 public class DummyArrays
 {
-    public static Collections.ObjectModel.Collection<T> AsList<T>(T req, T opt)
+    public static Collections.ObjectModel.Collection<T> AsList<T>(params T[] subQueries)
     {
         throw new NotImplementedException();
     }
 
-    public static Collections.ObjectModel.Collection<T> AsList<T>(T[] subQueries)
+    public static int BinarySearch<T>(T[] docs, int resultIndex, int length, T upper)
     {
         throw new NotImplementedException();
     }
 
-    public static T BinarySearch<T>(T[] docs, int resultIndex, int length, T upper)
+    public static int BinarySearch<T>(T[] docs, T val, IComparer<T> comparer)
     {
         throw new NotImplementedException();
     }
-
     public static T BinarySearch<T>(T[] docs, T v)
     {
         throw new NotImplementedException();
@@ -79,6 +78,25 @@ public class DummyArrays
     }
 
     public static LongStream Stream(long[] parentSplits)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static Stream<T> Stream<T>(T[] parentSplits)
+    {
+        throw new NotImplementedException();
+    }
+    public static IntStream Stream(int[] parentSplits)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static IntStream Stream(int[] buffer, int v1, int v2)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static LongStream Stream(long[] buffer, int v1, int v2)
     {
         throw new NotImplementedException();
     }

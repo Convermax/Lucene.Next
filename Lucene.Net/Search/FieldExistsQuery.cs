@@ -45,22 +45,22 @@ public class FieldExistsQuery : Query
         {
             switch (fieldInfo.GetDocValuesType())
             {
-                case NONE:
+                case DocValuesType.NONE:
                     iterator = null;
                     break;
-                case NUMERIC:
+                case DocValuesType.NUMERIC:
                     iterator = reader.GetNumericDocValues(field);
                     break;
-                case BINARY:
+                case DocValuesType.BINARY:
                     iterator = reader.GetBinaryDocValues(field);
                     break;
-                case SORTED:
+                case DocValuesType.SORTED:
                     iterator = reader.GetSortedDocValues(field);
                     break;
-                case SORTED_NUMERIC:
+                case DocValuesType.SORTED_NUMERIC:
                     iterator = reader.GetSortedNumericDocValues(field);
                     break;
-                case SORTED_SET:
+                case DocValuesType.SORTED_SET:
                     iterator = reader.GetSortedSetDocValues(field);
                     break;
                 default:
@@ -201,22 +201,22 @@ public class FieldExistsQuery : Query
                 // the field indexes doc values
                 switch (fieldInfo.GetDocValuesType())
                 {
-                    case NUMERIC:
+                    case DocValuesType.NUMERIC:
                         iterator = context.Reader().GetNumericDocValues(this.pclass.field);
                         break;
-                    case BINARY:
+                    case DocValuesType.BINARY:
                         iterator = context.Reader().GetBinaryDocValues(this.pclass.field);
                         break;
-                    case SORTED:
+                    case DocValuesType.SORTED:
                         iterator = context.Reader().GetSortedDocValues(this.pclass.field);
                         break;
-                    case SORTED_NUMERIC:
+                    case DocValuesType.SORTED_NUMERIC:
                         iterator = context.Reader().GetSortedNumericDocValues(this.pclass.field);
                         break;
-                    case SORTED_SET:
+                    case DocValuesType.SORTED_SET:
                         iterator = context.Reader().GetSortedSetDocValues(this.pclass.field);
                         break;
-                    case NONE:
+                    case DocValuesType.NONE:
                     default:
                         throw new InvalidOperationException();
                         break;
@@ -331,19 +331,19 @@ public class FieldExistsQuery : Query
             Debug.Fail("fi.name.Equals(field)");
         return fi.GetVectorEncoding() switch
         {
-            FLOAT32 => (Func<object>)(() =>
+            VectorEncoding.FLOAT32 => ((Func<int>)(() =>
             {
-                FloatVectorValues floatVectorValues = reader.GetFloatVectorValues(field);
+                FloatVectorValues floatVectorValues = reader.GetFloatVectorValues(field)
                 if (!(floatVectorValues != null))
                     Debug.Fail("unexpected null float vector values");
-                return floatVectorValues.Count;
-            })(),
-            BYTE => (Func<object>)(() =>
+                return floatVectorValues.Size();
+            }))(),
+            VectorEncoding.BYTE => ((Func<int>)(() =>
             {
                 ByteVectorValues byteVectorValues = reader.GetByteVectorValues(field);
                 if (!(byteVectorValues != null))
                     Debug.Fail("unexpected null byte vector values");
-                return byteVectorValues.Count;
-            })()};
+                return byteVectorValues.Size();
+            }))()};
     }
 }

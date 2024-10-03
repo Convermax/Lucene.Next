@@ -43,7 +43,7 @@ public class MultiPhraseQuery : Query
         public Builder()
         {
             this.field = null;
-            this.termArrays = new List();
+            this.termArrays = new List<Term[]>();
             this.positions = new IntArrayList();
             this.slop = 0;
         }
@@ -56,7 +56,7 @@ public class MultiPhraseQuery : Query
         {
             this.field = multiPhraseQuery.field;
             int length = multiPhraseQuery.termArrays.Length;
-            this.termArrays = new List(length);
+            this.termArrays = new List<Term[]>(length);
             this.positions = new IntArrayList(length);
             for (int i = 0; i < length; ++i)
             {
@@ -71,7 +71,7 @@ public class MultiPhraseQuery : Query
         /// Sets the phrase slop for this query.
         /// </summary>
         /// <remarks>@seePhraseQuery#getSlop()</remarks>
-        public virtual Lucene.Search.BooleanQuery.Builder SetSlop(int s)
+        public virtual Builder SetSlop(int s)
         {
             if (s < 0)
             {
@@ -85,7 +85,7 @@ public class MultiPhraseQuery : Query
         /// <summary>
         /// Add a single term at the next position in the phrase.
         /// </summary>
-        public virtual Lucene.Search.BooleanQuery.Builder Add(Term term)
+        public virtual Builder Add(Term term)
         {
             return Add(new Term[] { term });
         }
@@ -95,7 +95,7 @@ public class MultiPhraseQuery : Query
         /// disjunction). The array is not copied or mutated, the caller should consider it immutable
         /// subsequent to calling this method.
         /// </summary>
-        public virtual Lucene.Search.BooleanQuery.Builder Add(Term[] terms)
+        public virtual Builder Add(Term[] terms)
         {
             int position = 0;
             if (positions.Count() > 0)
@@ -107,7 +107,7 @@ public class MultiPhraseQuery : Query
         /// Allows to specify the relative position of terms within the phrase. The array is not copied
         /// or mutated, the caller should consider it immutable subsequent to calling this method.
         /// </summary>
-        public virtual Lucene.Search.BooleanQuery.Builder Add(Term[] terms, int position)
+        public virtual Builder Add(Term[] terms, int position)
         {
             Objects.RequireNonNull(terms, "Term array must not be null");
             if (termArrays.Count == 0)
@@ -214,7 +214,7 @@ public class MultiPhraseQuery : Query
 
     public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
     {
-        Dictionary<Term, TermStates> termStates = new Dictionary();
+        Dictionary<Term, TermStates> termStates = new Dictionary<Term, TermStates>();
         return new AnonymousPhraseWeight(this, field, searcher, scoreMode, this, termStates, boost);
     }
 
@@ -258,7 +258,7 @@ public class MultiPhraseQuery : Query
             if (!(this.pclass.termArrays.length != 0))
                 Debug.Fail("termArrays.length!=0");
             LeafReader reader = context.Reader();
-            PhraseQuery.PostingsAndFreq[] postingsFreqs = new PhraseQuery.PostingsAndFreq[this.pclass.termArrays.length];
+            PhraseQuery.PostingsAndFreq[] postingsFreqs = new PhraseQuery.PostingsAndFreq[this.pclass.termArrays.Length];
             Terms fieldTerms = reader.Terms(field);
             if (fieldTerms == null)
             {
@@ -277,7 +277,7 @@ public class MultiPhraseQuery : Query
             for (int pos = 0; pos < postingsFreqs.Length; pos++)
             {
                 Term[] terms = this.pclass.termArrays[pos];
-                IList<PostingsEnum> postings = new List();
+                IList<PostingsEnum> postings = new List<PostingsEnum>();
                 foreach (Term term in terms)
                 {
                     IOSupplier<TermState> supplier = termStates[term][context];
@@ -400,7 +400,7 @@ public class MultiPhraseQuery : Query
     /// </summary>
     public override bool Equals(object other)
     {
-        return SameClassAs(other) && EqualsTo(GetType().Cast(other));
+        return SameClassAs(other) && EqualsTo(GetType().Cast<MultiPhraseQuery>(other));
     }
 
     private bool EqualsTo(MultiPhraseQuery other)
@@ -513,7 +513,7 @@ public class MultiPhraseQuery : Query
                 posQueueDoc = doc;
             }
 
-            return posQueue.Count();
+            return posQueue.Size();
         }
 
         public override int NextPosition()
@@ -583,7 +583,11 @@ public class MultiPhraseQuery : Query
             private int arraySize = 16;
             private int index = 0;
             private int size = 0;
-            private int[] array = new int[arraySize];
+            private int[] array ;
+            internal PositionsQueue()
+            {
+                array = new int[arraySize];
+            }
             internal virtual void Add(int i)
             {
                 if (size == arraySize)

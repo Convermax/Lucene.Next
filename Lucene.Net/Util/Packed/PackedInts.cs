@@ -544,6 +544,11 @@ public class PackedInts
         {
             Fill(0, Size(), 0);
         }
+
+        public long this[int index]
+        {
+            set { Set(index, value); }
+        }
     }
 
     /// <summary>
@@ -774,9 +779,9 @@ public class PackedInts
             Debug.Fail("valueCount>=0");
         switch (format)
         {
-            case PACKED_SINGLE_BLOCK:
+            case PackedInts.Format.PACKED_SINGLE_BLOCK:
                 return Packed64SingleBlock.Create(valueCount, bitsPerValue);
-            case PACKED:
+            case PackedInts.Format.PACKED:
                 return new Packed64(valueCount, bitsPerValue);
             default:
                 throw new InvalidOperationException();
@@ -853,7 +858,7 @@ public class PackedInts
     /// <remarks>@lucene.internal</remarks>
     public static int UnsignedBitsRequired(long bits)
     {
-        return Math.Max(1, 64 - Long.NumberOfLeadingZeros(bits));
+        return Math.Max(1, 64 - LongUtils.NumberOfLeadingZeros(bits));
     }
 
     /// <summary>
@@ -900,7 +905,7 @@ public class PackedInts
     /// Copy <code>src[srcPos:srcPos+len]</code> into <code>dest[destPos:destPos+len]</code> using at
     /// most <code>mem</code> bytes.
     /// </summary>
-    public static void Copy(System.IO.TextReader src, int srcPos, Lucene.Util.Packed.PackedInts.Mutable dest, int destPos, int len, int mem)
+    public static void Copy(PackedInts.Reader src, int srcPos, Lucene.Util.Packed.PackedInts.Mutable dest, int destPos, int len, int mem)
     {
         if (!(srcPos + len <= src.Count()))
             Debug.Fail("srcPos+len<=src.Count");
@@ -925,7 +930,7 @@ public class PackedInts
     /// <summary>
     /// Same as {@link #copy(Reader, int, Mutable, int, int, int)} but using a pre-allocated buffer.
     /// </summary>
-    internal static void Copy(System.IO.TextReader src, int srcPos, Lucene.Util.Packed.PackedInts.Mutable dest, int destPos, int len, long[] buf)
+    internal static void Copy(PackedInts.Reader src, int srcPos, Lucene.Util.Packed.PackedInts.Mutable dest, int destPos, int len, long[] buf)
     {
         if (!(buf.Length > 0))
             Debug.Fail("buf.length>0");

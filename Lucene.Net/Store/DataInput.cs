@@ -166,7 +166,7 @@ public abstract class DataInput : ICloneable
         Objects.CheckFromIndexSize(offset, len, floats.Length);
         for (int i = 0; i < len; i++)
         {
-            floats[offset + i] = Float.IntBitsToFloat(ReadInt());
+            floats[offset + i] = FloatUtils.IntBitsToFloat(ReadInt());
         }
     }
 

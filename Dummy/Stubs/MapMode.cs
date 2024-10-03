@@ -1,4 +1,5 @@
 namespace System;
-public class MapMode
+public enum MapMode
 {
+    READ_ONLY
 }

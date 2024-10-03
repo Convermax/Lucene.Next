@@ -1,4 +1,4 @@
 namespace System;
-public class InterruptedException
+public class InterruptedException:Exception
 {
 }

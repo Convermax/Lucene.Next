@@ -265,7 +265,7 @@ internal class BulkOperationPacked : BulkOperation
             if (bitsPerValue < bitsLeft)
             {
                 // just buffer
-                nextBlock |= v << (bitsLeft - bitsPerValue);
+                nextBlock |=(int) (v << (bitsLeft - bitsPerValue));
                 bitsLeft -= bitsPerValue;
             }
             else

@@ -36,8 +36,8 @@ public class SortRescorer : Rescorer
     public override TopDocs Rescore(IndexSearcher searcher, TopDocs firstPassTopDocs, int topN)
     {
         // Copy ScoreDoc[] and sort by ascending docID:
-        ScoreDoc[] hits = firstPassTopDocs.scoreDocs.Clone();
-        IComparer<ScoreDoc> docIdComparator = Comparator.ComparingInt(((sd) => sd.doc));
+        ScoreDoc[] hits = (ScoreDoc[])firstPassTopDocs.scoreDocs.Clone();
+        IComparer<ScoreDoc> docIdComparator = Comparator.ComparingInt<ScoreDoc>(((sd) => sd.doc));
         DummyArrays.Sort(hits, docIdComparator);
         IList<LeafReaderContext> leaves = searcher.GetIndexReader().Leaves();
         TopFieldCollector collector = new TopFieldCollectorManager(sort, topN, null, int.MaxValue).NewCollector();
@@ -77,7 +77,7 @@ public class SortRescorer : Rescorer
         // set scores from the original score docs
         if (!(hits.Length == rescoredDocs.scoreDocs.Length))
             Debug.Fail("hits.length==rescoredDocs.scoreDocs.length");
-        ScoreDoc[] rescoredDocsClone = rescoredDocs.scoreDocs.Clone();
+        ScoreDoc[] rescoredDocsClone = (ScoreDoc[])rescoredDocs.scoreDocs.Clone();
         DummyArrays.Sort(rescoredDocsClone, docIdComparator);
         for (int i = 0; i < rescoredDocsClone.Length; ++i)
         {
@@ -93,7 +93,7 @@ public class SortRescorer : Rescorer
         TopDocs hits = Rescore(searcher, oneHit, 1);
         if (!(hits.totalHits.Value() == 1))
             Debug.Fail("hits.totalHits.Value()==1");
-        IList<Explanation> subs = new List();
+        IList<Explanation> subs = new List<Explanation>();
         // Add first pass:
         Explanation first = Explanation.Match(firstPassExplanation.GetValue(), "first pass score", firstPassExplanation);
         subs.Add(first);

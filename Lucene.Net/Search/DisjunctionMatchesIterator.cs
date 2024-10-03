@@ -117,7 +117,7 @@ internal sealed class DisjunctionMatchesIterator : MatchesIterator
 
         private void Init()
         {
-            IList<MatchesIterator> mis = new List();
+            IList<MatchesIterator> mis = new List<MatchesIterator>();
             mis.Add(first);
             PostingsEnum reuse = null;
             for (BytesRef term = terms.Next(); term != null; term = terms.Next())

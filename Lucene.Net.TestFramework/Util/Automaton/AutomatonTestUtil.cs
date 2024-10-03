@@ -579,7 +579,7 @@ public class AutomatonTestUtil : DummyAssert
                 }
                 else
                 {
-                    max = Character.MAX_CODE_POINT;
+                    max = Character.MaxCodePoint;
                 }
 
                 result.AddTransition(r, q, min, max);

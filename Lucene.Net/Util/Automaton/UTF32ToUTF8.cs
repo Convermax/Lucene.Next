@@ -81,7 +81,7 @@ public sealed class UTF32ToUTF8
             return bytes[idx].bits;
         }
 
-        private void Set(int code)
+        internal void Set(int code)
         {
             if (code < 128)
             {

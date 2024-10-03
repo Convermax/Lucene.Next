@@ -461,6 +461,31 @@ public sealed class SynonymQuery : Query
             Debug.Fail("impactsEnums.length==boosts.length");
         return new AnonymousImpactsSource(impactsEnums, boosts);
     }
+    class SubIterator
+    {
+        private readonly IEnumerator<Impact> iterator;
+        private int previousFreq;
+        internal Impact current;
+
+        public SubIterator(IEnumerator<Impact> iterator)
+        {
+            this.iterator = iterator;
+            this.current = iterator.Next();
+        }
+
+        public void Next()
+        {
+            previousFreq = current.freq;
+            if (iterator.HasNext() == false)
+            {
+                current = null;
+            }
+            else
+            {
+                current = iterator.Next();
+            }
+        }
+    }
 
     private sealed class AnonymousImpacts : Impacts
     {

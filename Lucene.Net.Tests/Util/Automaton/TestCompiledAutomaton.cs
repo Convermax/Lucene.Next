@@ -159,7 +159,7 @@ public class TestCompiledAutomaton : LuceneTestCase
         Lucene.Util.Automaton.Automaton a = new Lucene.Util.Automaton.Automaton();
         int state = a.CreateState();
         a.SetAccept(state, true);
-        a.AddTransition(state, state, 0, Character.MAX_CODE_POINT);
+        a.AddTransition(state, state, 0, Character.MaxCodePoint);
         a.FinishState();
         CompiledAutomaton ca = new CompiledAutomaton(a, false, true, false);
         AssertEquals(CompiledAutomaton.AUTOMATON_TYPE.ALL, ca.type);

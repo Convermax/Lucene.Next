@@ -77,7 +77,7 @@ public class TermInSetQuery : MultiTermQuery, Accountable
     {
         BytesRef[] sortedTerms = terms.ToArray<BytesRef[]>();
         // already sorted if we are a SortedSet with natural order
-        bool sorted = terms is SortedSet && ((SortedSet<BytesRef>)(terms)).Comparator() == null;
+        bool sorted = terms is SortedSet<BytesRef> && ((SortedSet<BytesRef>)(terms)).Comparator() == null;
         if (sorted == false)
         {
             new AnonymousStringSorter(BytesRefComparator.NATURAL, sortedTerms).Sort(0, sortedTerms.Length);
@@ -131,7 +131,7 @@ public class TermInSetQuery : MultiTermQuery, Accountable
 
     public override long GetTermsCount()
     {
-        return termData.Count();
+        return termData.Size();
     }
 
     /// <summary>
@@ -151,14 +151,14 @@ public class TermInSetQuery : MultiTermQuery, Accountable
             return;
         }
 
-        if (termData.Count() == 1)
+        if (termData.Size() == 1)
         {
             visitor.ConsumeTerms(this, new Term(field, termData.GetEnumerator().Next()));
         }
 
-        if (termData.Count() > 1)
+        if (termData.Size() > 1)
         {
-            visitor.ConsumeTermsMatching(this, field, this.AsByteRunAutomaton());
+            visitor.ConsumeTermsMatching(this, field, this.AsByteRunAutomaton);
         }
     }
 
@@ -175,13 +175,13 @@ public class TermInSetQuery : MultiTermQuery, Accountable
         {
             // Shouldn't happen since termData.iterator() provides an iterator implementation that
             // never throws:
-            throw new System.IO.IOException(e);
+            throw new System.IO.IOException(nameof(IOException), e);
         }
     }
 
     public override bool Equals(object other)
     {
-        return SameClassAs(other) && EqualsTo(GetType().Cast(other));
+        return SameClassAs(other) && EqualsTo(GetType().Cast<TermInSetQuery>(other));
     }
 
     private bool EqualsTo(TermInSetQuery other)
@@ -225,7 +225,7 @@ public class TermInSetQuery : MultiTermQuery, Accountable
 
     public virtual Collection<Accountable> GetChildResources()
     {
-        return Collections.EmptyList();
+        return Collections.EmptyList<Accountable>();
     }
 
     protected override Lucene.Index.TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
