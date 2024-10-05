@@ -121,7 +121,7 @@ public class RoaringDocIdSet : DocIdSet
         /// <summary>
         /// Add a new doc-id to this builder. NOTE: doc ids must be added in order.
         /// </summary>
-        public virtual Lucene.Search.BooleanQuery.Builder Add(int docId)
+        public virtual Builder Add(int docId)
         {
             if (docId <= lastDocId)
             {
@@ -261,7 +261,7 @@ public class RoaringDocIdSet : DocIdSet
         /// <summary>
         /// Add the content of the provided {@link DocIdSetIterator}.
         /// </summary>
-        public virtual Lucene.Search.BooleanQuery.Builder Add(DocIdSetIterator disi)
+        public virtual Builder Add(DocIdSetIterator disi)
         {
             for (int doc = disi.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = disi.NextDoc())
             {
@@ -329,7 +329,7 @@ public class RoaringDocIdSet : DocIdSet
     {
         private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(ShortArrayDocIdSet));
         private readonly short[] docIDs;
-        private ShortArrayDocIdSet(short[] docIDs)
+        internal ShortArrayDocIdSet(short[] docIDs)
         {
             this.docIDs = docIDs;
         }
@@ -355,7 +355,7 @@ public class RoaringDocIdSet : DocIdSet
 
             public override int NextDoc()
             {
-                if (++i >= this.pclass.docIDs.length)
+                if (++i >= this.pclass.docIDs.Length)
                 {
                     return doc = NO_MORE_DOCS;
                 }
@@ -365,14 +365,14 @@ public class RoaringDocIdSet : DocIdSet
 
             public override long Cost()
             {
-                return this.pclass.docIDs.length;
+                return this.pclass.docIDs.Length;
             }
 
             public override int Advance(int target)
             {
                 // binary search
                 int lo = i + 1;
-                int hi = this.pclass.docIDs.length - 1;
+                int hi = this.pclass.docIDs.Length - 1;
                 while (lo <= hi)
                 {
                     int mid = (lo + hi) >>> 1;
@@ -387,9 +387,9 @@ public class RoaringDocIdSet : DocIdSet
                     }
                 }
 
-                if (lo == this.pclass.docIDs.length)
+                if (lo == this.pclass.docIDs.Length)
                 {
-                    i = this.pclass.docIDs.length;
+                    i = this.pclass.docIDs.Length;
                     return doc = NO_MORE_DOCS;
                 }
                 else
@@ -467,7 +467,7 @@ public class RoaringDocIdSet : DocIdSet
             return null;
         }
 
-        return new IEnumerator();
+        return new Iterator();
     }
 
     private class Iterator : AbstractDocIdSetIterator
@@ -497,7 +497,7 @@ public class RoaringDocIdSet : DocIdSet
             if (targetBlock != block)
             {
                 block = targetBlock;
-                if (block >= this.pclass.docIdSets.length)
+                if (block >= this.pclass.docIdSets.Length)
                 {
                     sub = null;
                     return doc = NO_MORE_DOCS;
@@ -525,7 +525,7 @@ public class RoaringDocIdSet : DocIdSet
             while (true)
             {
                 block += 1;
-                if (block >= this.pclass.docIdSets.length)
+                if (block >= this.pclass.docIdSets.Length)
                 {
                     sub = null;
                     return doc = NO_MORE_DOCS;

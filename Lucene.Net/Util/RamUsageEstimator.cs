@@ -77,18 +77,18 @@ public sealed class RamUsageEstimator
     /// <summary>
     /// Sizes of primitive classes.
     /// </summary>
-    public static readonly Dictionary<Type, int> primitiveSizes;
+    public static Dictionary<Type, int> primitiveSizes;
     static void RamUsageEstimatorBase()
     {
-        Dictionary<Type, int> primitiveSizesMap = new IdentityHashMap();
+        Dictionary<Type, int> primitiveSizesMap = new IdentityHashMap<Type, int>();
         primitiveSizesMap.Put(typeof(bool), 1);
         primitiveSizesMap.Put(typeof(byte), 1);
-        primitiveSizesMap.Put(typeof(char), Integer.ValueOf(sizeof(char)));
-        primitiveSizesMap.Put(typeof(short), Integer.ValueOf(sizeof(short)));
-        primitiveSizesMap.Put(typeof(int), Integer.ValueOf(sizeof(int)));
-        primitiveSizesMap.Put(typeof(float), Integer.ValueOf(sizeof(float)));
-        primitiveSizesMap.Put(typeof(double), Integer.ValueOf(sizeof(double)));
-        primitiveSizesMap.Put(typeof(long), Integer.ValueOf(sizeof(long) ));
+        primitiveSizesMap.Put(typeof(char), Character.BYTES);
+        primitiveSizesMap.Put(typeof(short), sizeof(short));
+        primitiveSizesMap.Put(typeof(int), sizeof(int));
+        primitiveSizesMap.Put(typeof(float), sizeof(float));
+        primitiveSizesMap.Put(typeof(double), sizeof(double));
+        primitiveSizesMap.Put(typeof(long), sizeof(long));
         primitiveSizes = Collections.UnmodifiableMap(primitiveSizesMap);
     }
 
@@ -106,8 +106,8 @@ public sealed class RamUsageEstimator
             JVM_IS_HOTSPOT_64BIT = HotspotVMOptions.IS_HOTSPOT_VM;
             // Try to get compressed oops and object alignment (the default seems to be 8 on Hotspot);
             // (this only works on 64 bit, on 32 bits the alignment and reference size is fixed):
-            COMPRESSED_REFS_ENABLED = HotspotVMOptions["UseCompressedOops"].Map(bool.ValueOf()).OrElse(false);
-            NUM_BYTES_OBJECT_ALIGNMENT = HotspotVMOptions["ObjectAlignmentInBytes"].Map(@int.ValueOf()).OrElse(8);
+            COMPRESSED_REFS_ENABLED = HotspotVMOptions.Get("UseCompressedOops").Map(bool.Parse).OrElse(false);
+            NUM_BYTES_OBJECT_ALIGNMENT = HotspotVMOptions.Get("ObjectAlignmentInBytes").Map(int.Parse).OrElse(8);
             // reference size is 4, if we have compressed oops:
             NUM_BYTES_OBJECT_REF = COMPRESSED_REFS_ENABLED ? 4 : 8;
             // "best guess" based on reference size:

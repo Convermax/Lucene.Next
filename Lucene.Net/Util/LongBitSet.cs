@@ -227,7 +227,7 @@ public sealed class LongBitSet : Accountable
             Debug.Fail("index=" + index + ", numBits=" + numBits);
         int i = (int)((index >> 6));
         // skip all the bits to the right of index
-        long word = bits[i] >> index;
+        long word = bits[i] >> (int)index;
         if (word != 0)
         {
             return index + LongUtils.NumberOfTrailingZeros(word);
@@ -530,7 +530,7 @@ public sealed class LongBitSet : Accountable
 
         // fold leftmost bits into right and add a constant to prevent
         // empty sets from returning 0, which is too common.
-        return (int)(((h >> 32) ^ h)) + 0x98761234;
+        return (int)(((h >> 32) ^ h)) + unchecked((int)0x98761234);
     }
 
     public long RamBytesUsed()
@@ -543,11 +543,6 @@ public sealed class LongBitSet : Accountable
         get
         {
             return Get(index);
-        }
-
-        set
-        {
-            Set(index, value);
         }
     }
 }

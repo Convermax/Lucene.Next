@@ -77,7 +77,7 @@ public sealed class MutablePointTreeReaderUtils
         {
             if (k < config.PackedBytesLength())
             {
-                return (uint)(reader.GetByteAt(i, k));
+                return (int)(uint)(reader.GetByteAt(i, k));
             }
             else
             {
@@ -118,7 +118,7 @@ public sealed class MutablePointTreeReaderUtils
 
     private sealed class AnonymousIntroSorter : IntroSorter
     {
-        internal readonly BytesRef pivot = scratch1;
+        internal readonly BytesRef pivot;
         internal int pivotDoc = -1;
         protected override void Swap(int i, int j)
         {
@@ -161,6 +161,7 @@ public sealed class MutablePointTreeReaderUtils
             this.comparator = comparator;
             this.start = start;
             this.config = config;
+            pivot = scratch1;
         }
     }
 
@@ -174,12 +175,12 @@ public sealed class MutablePointTreeReaderUtils
         int dimCmpBytes = config.BytesPerDim() - commonPrefixLen;
         int dataCmpBytes = (config.NumDims() - config.NumIndexDims()) * config.BytesPerDim() + dimCmpBytes;
         int bitsPerDocId = PackedInts.BitsRequired(maxDoc - 1);
-        new AnonymousRadixSelector(dataCmpBytes + (bitsPerDocId + 7) / 8, splitDim, config, dimCmpBytes, reader, dimOffset, dataCmpBytes, bitsPerDocId).Select(from, to, mid);
+        new AnonymousRadixSelector(dataCmpBytes + (bitsPerDocId + 7) / 8, splitDim, config, dimCmpBytes, reader, dimOffset, dataCmpBytes, bitsPerDocId, scratch2, scratch1).Select(from, to, mid);
     }
 
     private sealed class AnonymousIntroSelector : IntroSelector
     {
-        internal readonly BytesRef pivot = scratch1;
+        internal readonly BytesRef pivot;
         internal int pivotDoc;
         protected override void Swap(int i, int j)
         {
@@ -222,13 +223,25 @@ public sealed class MutablePointTreeReaderUtils
         private readonly int dimStart;
         private readonly int dataStart;
         private readonly int dataEnd;
-        public AnonymousIntroSelector(int k, Lucene.Util.ArrayUtil.ByteArrayComparator dimComparator, int dimStart, int dataStart, int dataEnd)
+        private readonly MutablePointTree reader;
+        private readonly BytesRef scratch2;
+        private readonly BytesRef scratch1;
+        private readonly int dimCmpBytes;
+        private readonly int dataCmpBytes;
+
+        public AnonymousIntroSelector(int k, Lucene.Util.ArrayUtil.ByteArrayComparator dimComparator, int dimStart, int dataStart, int dataEnd, MutablePointTree reader, BytesRef scratch2, BytesRef scratch1, int dimCmpBytes, int dataCmpBytes)
         {
             this.k = k;
             this.dimComparator = dimComparator;
             this.dimStart = dimStart;
             this.dataStart = dataStart;
             this.dataEnd = dataEnd;
+            this.reader = reader;
+            this.scratch2 = scratch2;
+            this.scratch1 = scratch1;
+            this.dimCmpBytes = dimCmpBytes;
+            this.dataCmpBytes = dataCmpBytes;
+            pivot = scratch1;
         }
     }
 
@@ -252,7 +265,7 @@ public sealed class MutablePointTreeReaderUtils
         {
             if (k < dimCmpBytes)
             {
-                return (uint)(reader.GetByteAt(i, dimOffset + k));
+                return (int)(uint)(reader.GetByteAt(i, dimOffset + k));
             }
             else if (k < dataCmpBytes)
             {
@@ -273,7 +286,10 @@ public sealed class MutablePointTreeReaderUtils
         private readonly int dimOffset;
         private readonly int dataCmpBytes;
         private readonly int bitsPerDocId;
-        public AnonymousRadixSelector(int maxLength, int splitDim, BKDConfig config, int dimCmpBytes, MutablePointTree reader, int dimOffset, int dataCmpBytes, int bitsPerDocId) : base(maxLength)
+        private readonly BytesRef scratch2;
+        private readonly BytesRef scratch1;
+
+        public AnonymousRadixSelector(int maxLength, int splitDim, BKDConfig config, int dimCmpBytes, MutablePointTree reader, int dimOffset, int dataCmpBytes, int bitsPerDocId, BytesRef scratch2, BytesRef scratch1) : base(maxLength)
         {
             this.splitDim = splitDim;
             this.config = config;
@@ -282,6 +298,8 @@ public sealed class MutablePointTreeReaderUtils
             this.dimOffset = dimOffset;
             this.dataCmpBytes = dataCmpBytes;
             this.bitsPerDocId = bitsPerDocId;
+            this.scratch2 = scratch2;
+            this.scratch1 = scratch1;
         }
     }
 }

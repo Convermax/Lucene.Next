@@ -87,7 +87,7 @@ public class CharsRefBuilder : IAppendable
             return Append(NULL_STRING);
         }
 
-        return Append(csq, 0, csq.length());
+        return Append(csq, 0, csq.Length);
     }
 
     public virtual IAppendable Append(ICharSequence csq, int start, int end)

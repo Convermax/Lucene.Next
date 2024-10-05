@@ -74,7 +74,7 @@ public sealed class CollectionUtil
             this.comp = comp;
             if (maxTempSlots > 0)
             {
-                this.tmp = (T[])(new object[maxTempSlots]);
+                this.tmp = (T[])(new T[maxTempSlots]);
             }
             else
             {
@@ -128,7 +128,7 @@ public sealed class CollectionUtil
         int size = list.Count;
         if (size <= 1)
             return;
-        new ListIntroSorter(list, comp).Sort(0, size);
+        new ListIntroSorter<T>(list, comp).Sort(0, size);
     }
 
     /// <summary>
@@ -144,7 +144,7 @@ public sealed class CollectionUtil
         int size = list.Count;
         if (size <= 1)
             return;
-        IntroSort(list, Comparator.NaturalOrder());
+        IntroSort(list, Comparator.NaturalOrder<T>());
     }
 
     // Tim sorts:
@@ -160,7 +160,7 @@ public sealed class CollectionUtil
         int size = list.Count;
         if (size <= 1)
             return;
-        new ListTimSorter(list, comp, list.Count / 64).Sort(0, size);
+        new ListTimSorter<T>(list, comp, list.Count / 64).Sort(0, size);
     }
 
     /// <summary>
@@ -176,6 +176,6 @@ public sealed class CollectionUtil
         int size = list.Count;
         if (size <= 1)
             return;
-        TimSort(list, Comparator.NaturalOrder());
+        TimSort(list, Comparator.NaturalOrder<T>());
     }
 }

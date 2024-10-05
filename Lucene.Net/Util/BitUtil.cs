@@ -39,7 +39,7 @@ public sealed class BitUtil
     {
         try
         {
-            var prop = System.GetProperty("tests.seed");
+            var prop = DummySystem.GetProperty("tests.seed");
             if (prop != null)
             {
                 return (prop.GetHashCode() % 2 == 0) ? ByteOrder.LittleEndian : ByteOrder.BigEndian;
@@ -49,7 +49,7 @@ public sealed class BitUtil
         {
         }
 
-        return ByteOrder.NativeOrder();
+        return ByteOrder.NativeOrder;
     }
 
     /// <summary>
@@ -196,11 +196,11 @@ public sealed class BitUtil
     private static readonly long MAGIC5 = 0x00000000FFFFFFFFL;
     private static readonly long MAGIC6 = 0xAAAAAAAAAAAAAAAAL;
     // shift values for bit interleaving
-    private static readonly long SHIFT0 = 1;
-    private static readonly long SHIFT1 = 2;
-    private static readonly long SHIFT2 = 4;
-    private static readonly long SHIFT3 = 8;
-    private static readonly long SHIFT4 = 16;
+    private static readonly int SHIFT0 = 1;
+    private static readonly int SHIFT1 = 2;
+    private static readonly int SHIFT2 = 4;
+    private static readonly int SHIFT3 = 8;
+    private static readonly int SHIFT4 = 16;
     /// <summary>
     /// Interleaves the first 32 bits of each long value
     /// 

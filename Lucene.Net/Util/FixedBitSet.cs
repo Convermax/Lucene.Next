@@ -1013,7 +1013,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
         {
             int length = bits.Length();
             FixedBitSet bitSet = new FixedBitSet(length);
-            bitSet[0] = length;
+            bitSet.Set(0, length);
             for (int i = 0; i < length; ++i)
             {
                 if (bits[i] == false)
@@ -1193,11 +1193,6 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
         get
         {
             return Get(index);
-        }
-
-        set
-        {
-            Set(index, value);
         }
     }
 }

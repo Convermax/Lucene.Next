@@ -202,7 +202,7 @@ public sealed class Lucene103BlockTreeTermsReader : FieldsProducer
 
     private static IList<string> SortFieldNames(IntObjectHashMap<FieldReader> fieldMap, FieldInfos fieldInfos)
     {
-        IList<string> fieldNames = new List(fieldMap.Count);
+        IList<string> fieldNames = new List<string>(fieldMap.Count);
         foreach (IntCursor fieldNumber in fieldMap.Keys())
         {
             fieldNames.Add(fieldInfos.FieldInfo(fieldNumber.value).name);

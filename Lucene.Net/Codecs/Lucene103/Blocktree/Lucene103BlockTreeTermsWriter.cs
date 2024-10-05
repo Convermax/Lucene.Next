@@ -46,7 +46,7 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
     internal readonly int version;
     internal readonly PostingsWriterBase postingsWriter;
     internal readonly FieldInfos fieldInfos;
-    private readonly IList<ByteBuffersDataOutput> fields = new List();
+    private readonly IList<ByteBuffersDataOutput> fields = new List<ByteBuffersDataOutput>();
     /// <summary>
     /// Create a new writer. The number of items (terms or sub-blocks) per block will aim to be between
     /// minItemsPerBlock and maxItemsPerBlock, though in some cases the blocks may be smaller than the
@@ -134,7 +134,7 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
             }
 
             Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
-            TermsWriter termsWriter = new TermsWriter(fieldInfos.FieldInfo(field));
+            TermsWriter termsWriter = new TermsWriter(fieldInfos.FieldInfo(field), this);
             while (true)
             {
                 BytesRef term = termsEnum.Next();
@@ -317,9 +317,9 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
         // we append to this stack, and once the top of the stack has enough
         // terms starting with a common prefix, we write a new block with
         // those terms and replace those terms in the stack with a new block:
-        private readonly IList<PendingEntry> pending = new List();
+        private readonly IList<PendingEntry> pending = new List<PendingEntry>();
         // Reused in writeBlocks:
-        private readonly IList<PendingBlock> newBlocks = new List();
+        private readonly IList<PendingBlock> newBlocks = new List<PendingBlock>();
         private PendingTerm firstPendingTerm;
         private PendingTerm lastPendingTerm;
         /// <summary>
@@ -530,7 +530,7 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
             else
             {
                 // Block has at least one prefix term or a sub block:
-                subIndices = new List();
+                subIndices = new List<FST<BytesRef>>();
                 StatsWriter statsWriter = new StatsWriter(this.statsWriter, fieldInfo.GetIndexOptions() != IndexOptions.DOCS);
                 for (int i = start; i < end; i++)
                 {
@@ -651,7 +651,7 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
             suffixWriter.SetLength(0);
             spareWriter.Reset();
             // Write suffix lengths
-            int numSuffixBytes = Math.ToIntExact(suffixLengthsWriter.Count);
+            int numSuffixBytes = unchecked((int)(suffixLengthsWriter.Size()));
             spareBytes = ArrayUtil.GrowNoCopy(spareBytes, numSuffixBytes);
             suffixLengthsWriter.CopyTo(new ByteArrayDataOutput(spareBytes));
             suffixLengthsWriter.Reset();
@@ -668,12 +668,12 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
             }
 
             // Stats
-            int numStatsBytes = Math.ToIntExact(statsWriter.Count);
+            int numStatsBytes = checked((int)statsWriter.Size());
             this.pclass.termsOut.WriteVInt(numStatsBytes);
             statsWriter.CopyTo(this.pclass.termsOut);
             statsWriter.Reset();
             this.pclass.// Write term meta data byte[] blob
-            termsOut.WriteVInt((int)(metaWriter.Count));
+            termsOut.WriteVInt((int)(metaWriter.Size()));
             metaWriter.CopyTo(this.pclass.termsOut);
             metaWriter.Reset();
             if (hasFloorLeadLabel)
@@ -685,11 +685,12 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
             return new PendingBlock(prefix, startFP, hasTerms, isFloor, floorLeadLabel, subIndices);
         }
 
-        internal TermsWriter(FieldInfo fieldInfo)
+        internal TermsWriter(FieldInfo fieldInfo, Lucene90BlockTreeTermsWriter pclass)
         {
             this.fieldInfo = fieldInfo;
             if (!(fieldInfo.GetIndexOptions() != IndexOptions.NONE))
                 Debug.Fail("fieldInfo.GetIndexOptions()!=IndexOptions.NONE");
+            this.pclass = pclass;
             docsSeen = new FixedBitSet(this.pclass.maxDoc);
             this.pclass.postingsWriter.SetField(fieldInfo);
         }
@@ -832,6 +833,7 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
         private readonly ByteBuffersDataOutput spareWriter = ByteBuffersDataOutput.NewResettableInstance();
         private byte[] spareBytes = BytesRef.EMPTY_BYTES;
         private LZ4.HighCompressionHashTable compressionHashTable;
+        private Lucene90BlockTreeTermsWriter pclass;
     }
 
     private bool closed;

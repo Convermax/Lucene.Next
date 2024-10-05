@@ -1,4 +1,5 @@
 namespace System;
-public class FileVisitResult
+public enum FileVisitResult
 {
+    CONTINUE
 }

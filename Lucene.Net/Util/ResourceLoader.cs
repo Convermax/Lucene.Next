@@ -18,6 +18,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Reflection;
 
 namespace Lucene.Util;
 public interface ResourceLoader
@@ -36,10 +37,10 @@ public interface ResourceLoader
      // TODO: fix exception handling
     T NewInstance<T>(string cname, Type expectedType)
     {
-        Type clazz = FindClass(cname, expectedType);
+        Type clazz = FindClass<T>(cname, expectedType);
         try
         {
-            return clazz.GetConstructor().NewInstance();
+            return (T)clazz.TypeInitializer.Invoke(null);
         }
         catch (Exception e)
         {

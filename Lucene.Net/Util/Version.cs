@@ -438,7 +438,7 @@ public sealed class Version
                         }
                         catch (System.IO.IOException e)
                         {
-                            throw new System.IO.IOException(e);
+                            throw new System.IO.IOException(nameof(IOException), e);
                         }
                     }
                 }

@@ -21,11 +21,26 @@ public class DummySystem
         throw new NotImplementedException();
     }
 
+    public static Properties GetProperties()
+    {
+        throw new NotImplementedException();
+    }
+
     public static string GetProperty(string bULK_MERGE_ENABLED_SYSPROP, string v)
     {
         throw new NotImplementedException();
     }
     public static string GetProperty(string bULK_MERGE_ENABLED_SYSPROP)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static SecurityManager GetSecurityManager()
+    {
+        throw new NotImplementedException();
+    }
+
+    public static bool LineSeparator()
     {
         throw new NotImplementedException();
     }

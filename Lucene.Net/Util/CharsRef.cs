@@ -203,20 +203,20 @@ public sealed class CharsRef : IComparable<CharsRef>, ICharSequence, ICloneable
                 {
                     if (aChar >= 0xe000)
                     {
-                        aChar -= 0x800;
+                        aChar -= unchecked((char)0x800);
                     }
                     else
                     {
-                        aChar += 0x2000;
+                        aChar += unchecked((char)0x2000);
                     }
 
                     if (bChar >= 0xe000)
                     {
-                        bChar -= 0x800;
+                        bChar -= unchecked((char)0x800);
                     }
                     else
                     {
-                        bChar += 0x2000;
+                        bChar += unchecked((char)0x2000);
                     }
                 }
 

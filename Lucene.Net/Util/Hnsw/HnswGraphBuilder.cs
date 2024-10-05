@@ -473,7 +473,7 @@ public class HnswGraphBuilder : HnswBuilder
     internal static void PopToScratch(GraphBuilderKnnCollector candidates, NeighborArray scratch)
     {
         scratch.Clear();
-        int candidateCount = candidates.Count();
+        int candidateCount = candidates.Size();
         // extract all the Neighbors from the queue into an array; these will now be
         // sorted from worst to best
         for (int i = 0; i < candidateCount; i++)
@@ -514,7 +514,7 @@ public class HnswGraphBuilder : HnswBuilder
             randDouble = random.NextDouble();
         }
         while (randDouble == 0.0);
-        return ((int)((-Log(randDouble) * ml)));
+        return ((int)((-Math.Log(randDouble) * ml)));
     }
 
     internal virtual void Finish()

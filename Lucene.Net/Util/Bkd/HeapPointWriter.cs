@@ -222,7 +222,7 @@ public sealed class HeapPointWriter : PointWriter
             Debug.Fail("start=" + start + " length=" + length + " docIDs.length=" + size);
         if (!(start + length <= nextWrite))
             Debug.Fail("start=" + start + " length=" + length + " nextWrite=" + nextWrite);
-        return new HeapPointReader(this.GetPackedValueSlice(), (int)(start), Math.ToIntExact(start + length));
+        return new HeapPointReader(this.GetPackedValueSlice, (int)(start), checked((int)(start + length)));
     }
 
     public void Dispose()

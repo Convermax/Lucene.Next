@@ -20,6 +20,10 @@ public static class StringUtils
     {
         throw new NotImplementedException();
     }
+    public static string ToUpperCase(this string str, IFormatProvider format)
+    {
+        throw new NotImplementedException();
+    }
     public static bool IsEmpty(this string list)
     {
         return list.Length == 0;

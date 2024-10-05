@@ -52,7 +52,7 @@ public class Accountables
         dest.Append(a.ToString());
         dest.Append(": ");
         dest.Append(RamUsageEstimator.HumanReadableUnits(a.RamBytesUsed()));
-        dest.Append(System.LineSeparator());
+        dest.Append(DummySystem.LineSeparator());
         foreach (Accountable child in a.GetChildResources())
         {
             ToString(dest, child, depth + 1);
@@ -79,7 +79,7 @@ public class Accountables
     /// </summary>
     public static Accountable NamedAccountable(string description, long bytes)
     {
-        return NamedAccountable(description, Collections.EmptyList(), bytes);
+        return NamedAccountable(description, Collections.EmptyList<Accountable>(), bytes);
     }
 
     /// <summary>

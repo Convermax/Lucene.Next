@@ -104,6 +104,7 @@ public abstract class AttributeFactory
     /// </summary>
     /// <remarks>@lucene.internal</remarks>
     public abstract class StaticImplementationAttributeFactory<A> : AttributeFactory
+        where A: AttributeImpl
     {
         private readonly AttributeFactory @delegate;
         private readonly Type clazz;
@@ -132,7 +133,7 @@ public abstract class AttributeFactory
                 return true;
             if (other == null || other.GetType() != this.GetType())
                 return false;
-            StaticImplementationAttributeFactory af = (StaticImplementationAttributeFactory)(other);
+            StaticImplementationAttributeFactory<A> af = (StaticImplementationAttributeFactory<A>)(other);
             return this.@delegate.Equals(af.@delegate) && this.clazz == af.clazz;
         }
 
@@ -155,7 +156,7 @@ public abstract class AttributeFactory
         where A : AttributeImpl
     {
         MethodHandle constr = FindAttributeImplCtor(clazz);
-        return new AnonymousStaticImplementationAttributeFactory(@delegate, clazz, constr);
+        return new AnonymousStaticImplementationAttributeFactory<A>(@delegate, clazz, constr);
     }
 
     private sealed class AnonymousStaticImplementationAttributeFactory : StaticImplementationAttributeFactory
@@ -171,15 +172,7 @@ public abstract class AttributeFactory
             }
             catch (Exception e)
             {
-                throw e;
-            }
-            catch (Exception e)
-            {
-                throw e;
-            }
-            catch (Exception e)
-            {
-                throw new UndeclaredThrowableException(e);
+                throw;
             }
         }
 

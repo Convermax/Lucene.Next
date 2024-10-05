@@ -36,7 +36,7 @@ public interface Accountable
     /// <remarks>@seeAccountables</remarks>
     Collection<Accountable> GetChildResources()
     {
-        return Collections.EmptyList();
+        return Collections.EmptyList<Accountable>();
     }
 
     /// <summary>

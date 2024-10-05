@@ -33,7 +33,7 @@ internal sealed class DocIdsWriter
     private static readonly byte BPV_24 = (byte)(24);
     private static readonly byte BPV_32 = (byte)(32);
     // These signs are legacy, should no longer be used in the writing side.
-    private static readonly byte LEGACY_DELTA_VINT = (byte)(0);
+    private const byte LEGACY_DELTA_VINT = (byte)(0);
     private readonly int[] scratch;
     private readonly LongsRef scratchLongs = new LongsRef();
     /// <summary>
@@ -511,7 +511,7 @@ internal sealed class DocIdsWriter
 
         for (; i < count; ++i)
         {
-            docIDs[i] = (Short.ToUnsignedInt(@in.ReadShort()) << 8) | (uint)(@in.ReadByte());
+            docIDs[i] = (int)((ShortUtils.ToUnsignedInt(@in.ReadShort()) << 8) | (uint)(@in.ReadByte()));
         }
     }
 

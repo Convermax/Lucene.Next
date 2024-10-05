@@ -22,6 +22,7 @@ using System.Collections;
 
 namespace Lucene.Util;
 public sealed class MergedIterator<T> : IEnumerator<T>
+    where T: IComparable<T>
 {
     private T current;
     private readonly PriorityQueue<SubIterator<T>> queue;
@@ -47,7 +48,7 @@ public sealed class MergedIterator<T> : IEnumerator<T>
         {
             if (iterator.HasNext())
             {
-                SubIterator<T> sub = new SubIterator();
+                SubIterator<T> sub = new SubIterator<T>();
                 sub.current = iterator.Next();
                 sub.iterator = iterator;
                 sub.index = index++;
@@ -85,7 +86,7 @@ public sealed class MergedIterator<T> : IEnumerator<T>
         }
         else
         {
-            current = null;
+            current = default(T);
         }
 
         if (current == null)
@@ -131,7 +132,7 @@ public sealed class MergedIterator<T> : IEnumerator<T>
             else
             {
                 // no more elements
-                top[i].current = null;
+                top[i].current = default(T);
             }
         }
 

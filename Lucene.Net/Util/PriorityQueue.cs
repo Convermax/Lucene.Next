@@ -126,7 +126,7 @@ public class PriorityQueue<T> : IEnumerable<T>
         }
 
         // T is an unbounded type, so this unchecked cast works always.
-        T[] h = (T[])(new object[heapSize]);
+        T[] h = (T[])(new T[heapSize]);
         this.heap = h;
         this.maxSize = maxSize;
         this.lessThan = lessThan;
@@ -236,12 +236,12 @@ public class PriorityQueue<T> : IEnumerable<T>
     /// previously the smallest value in the heap and now has been replaced by a larger one, or null if
     /// the queue wasn't yet full with maxSize elements.
     /// </summary>
-    public virtual T InsertWithOverflow(T element)
+    public virtual T? InsertWithOverflow(T element)
     {
         if (size < maxSize)
         {
             Add(element);
-            return null;
+            return default(T);
         }
         else if (size > 0 && lessThan.LessThan(heap[1], element))
         {
@@ -279,7 +279,7 @@ public class PriorityQueue<T> : IEnumerable<T>
             // move last to first
             heap[1] = heap[size];
             // permit GC of objects
-            heap[size] = null;
+            heap[size] = default(T);
             size--;
             // adjust heap
             DownHeap(1);
@@ -287,7 +287,7 @@ public class PriorityQueue<T> : IEnumerable<T>
         }
         else
         {
-            return null;
+            return default(T);
         }
     }
 
@@ -393,7 +393,7 @@ public class PriorityQueue<T> : IEnumerable<T>
     protected virtual void DownHeap(int i)
     {
         // save top node
-        T node = heap[i];
+        T? node = heap[i];
         // find smaller child
         int j = i << 1;
         int k = j + 1;
@@ -423,7 +423,7 @@ public class PriorityQueue<T> : IEnumerable<T>
     /// This method returns the internal heap array as Object[].
     /// </summary>
     /// <remarks>@lucene.internal</remarks>
-    protected object[] GetHeapArray()
+    protected T?[] GetHeapArray()
     {
         return heap;
     }

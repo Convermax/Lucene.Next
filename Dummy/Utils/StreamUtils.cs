@@ -58,4 +58,8 @@ public static class StreamUtils
     {
         throw new NotImplementedException();
     }
+    public static long ReadLong(this DataInputStream stream)
+    {
+        throw new NotImplementedException();
+    }
 }

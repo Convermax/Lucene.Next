@@ -96,4 +96,9 @@ public class Stream<T>
     {
         throw new NotImplementedException();
     }
+
+    public Stream<int> FlatMapToInt(Func<T, IntStream> stream)
+    {
+        throw new NotImplementedException();
+    }
 }

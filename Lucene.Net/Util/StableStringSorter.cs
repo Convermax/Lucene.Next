@@ -36,7 +36,7 @@ internal abstract class StableStringSorter : StringSorter
     protected abstract void Restore(int i, int j);
     protected override Lucene.Util.Sorter RadixSorter(BytesRefComparator cmp)
     {
-        return new AnonymousStableMSBRadixSorter(cmp.comparedBytesCount, this);
+        return new AnonymousStableMSBRadixSorter(cmp.comparedBytesCount, this, cmp);
     }
 
     private sealed class AnonymousStableMSBRadixSorter : StableMSBRadixSorter
@@ -59,7 +59,7 @@ internal abstract class StableStringSorter : StringSorter
         protected override int ByteAt(int i, int k)
         {
             this.pclass.Get(this.pclass.scratch1, this.pclass.scratchBytes1, i);
-            return this.pclass.cmp.ByteAt(this.pclass.scratchBytes1, k);
+            return cmp.ByteAt(this.pclass.scratchBytes1, k);
         }
 
         protected override Lucene.Util.Sorter GetFallbackSorter(int k)
@@ -69,16 +69,19 @@ internal abstract class StableStringSorter : StringSorter
 
         private readonly int maxLength;
         private readonly StableStringSorter pclass;
-        public AnonymousStableMSBRadixSorter(int maxLength, StableStringSorter pclass) : base(maxLength)
+        private readonly BytesRefComparator cmp;
+
+        public AnonymousStableMSBRadixSorter(int maxLength, StableStringSorter pclass, BytesRefComparator cmp) : base(maxLength)
         {
             this.pclass = pclass;
+            this.cmp = cmp;
         }
     }
 
     protected override Lucene.Util.Sorter FallbackSorter(IComparer<BytesRef> cmp)
     {
         // TODO: Maybe tim sort is better?
-        return new AnonymousMergeSorter(this);
+        return new AnonymousMergeSorter(this, cmp);
     }
 
     private sealed class AnonymousMergeSorter : StableMSBRadixSorter.MergeSorter
@@ -97,7 +100,7 @@ internal abstract class StableStringSorter : StringSorter
         {
             this.pclass.Get(this.pclass.scratch1, this.pclass.scratchBytes1, i);
             this.pclass.Get(this.pclass.scratch2, this.pclass.scratchBytes2, j);
-            return this.pclass.cmp.Compare(this.pclass.scratchBytes1, this.pclass.scratchBytes2);
+            return cmp.Compare(this.pclass.scratchBytes1, this.pclass.scratchBytes2);
         }
 
         protected override void Swap(int i, int j)
@@ -106,9 +109,12 @@ internal abstract class StableStringSorter : StringSorter
         }
 
         private readonly StableStringSorter pclass;
-        public AnonymousMergeSorter(StableStringSorter pclass)
+        private readonly IComparer<BytesRef> cmp;
+
+        public AnonymousMergeSorter(StableStringSorter pclass, IComparer<BytesRef> cmp)
         {
             this.pclass = pclass;
+            this.cmp = cmp;
         }
     }
 }

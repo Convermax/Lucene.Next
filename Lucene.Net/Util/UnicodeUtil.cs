@@ -28,7 +28,7 @@ public sealed class UnicodeUtil
     /// 
     /// <p>WARNING: This is not a valid UTF8 Term
     /// </summary>
-    public static readonly BytesRef BIG_TERM = new BytesRef(new byte[] { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 });
+    public static readonly BytesRef BIG_TERM = new BytesRef(Enumerable.Repeat(byte.MaxValue, 10).ToArray());
     // TODO this is unrelated here find a better place for it
     // no instance
     private UnicodeUtil()
@@ -41,9 +41,9 @@ public sealed class UnicodeUtil
     public static readonly int UNI_SUR_LOW_END = 0xDFFF;
     public static readonly int UNI_REPLACEMENT_CHAR = 0xFFFD;
     private static readonly long UNI_MAX_BMP = 0x0000FFFF;
-    private static readonly long HALF_SHIFT = 10;
+    private static readonly byte HALF_SHIFT = 10;
     private static readonly long HALF_MASK = 0x3FFL;
-    private static readonly int SURROGATE_OFFSET = Character.MIN_SUPPLEMENTARY_CODE_POINT - (UNI_SUR_HIGH_START << HALF_SHIFT) - UNI_SUR_LOW_START;
+    private static readonly int SURROGATE_OFFSET = Character.MinSupplementaryCodePoint - (UNI_SUR_HIGH_START << HALF_SHIFT) - UNI_SUR_LOW_START;
     /// <summary>
     /// Maximum number of UTF8 bytes per UTF16 character.
     /// </summary>
@@ -274,7 +274,7 @@ public sealed class UnicodeUtil
      */
     public static bool ValidUTF16String(ICharSequence s)
     {
-        int size = s.length();
+        int size = s.Length;
         for (int i = 0; i < size; i++)
         {
             char ch = s.CharAt(i);
@@ -350,7 +350,7 @@ public sealed class UnicodeUtil
         int v = int.MinValue;
         // Build the codes from a rectangular array, otherwise the formatter
         // puts each value on a single line. Hard to fix in any other way.
-        utf8CodeLength = DummyArrays.Stream(new int[][] { new[] { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 }, new[] { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 }, new[] { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 }, new[] { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 }, new[] { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 }, new[] { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 }, new[] { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 }, new[] { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 }, new[] { v, v, v, v, v, v, v, v, v, v, v, v, v, v, v, v }, new[] { v, v, v, v, v, v, v, v, v, v, v, v, v, v, v, v }, new[] { v, v, v, v, v, v, v, v, v, v, v, v, v, v, v, v }, new[] { v, v, v, v, v, v, v, v, v, v, v, v, v, v, v, v }, new[] { 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2 }, new[] { 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2 }, new[] { 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3 }, new[] { 4, 4, 4, 4, 4, 4, 4, 4 } }).FlatMapToInt(DummyArrays.Stream()).ToArray();
+        utf8CodeLength = DummyArrays.Stream(new int[][] { new[] { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 }, new[] { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 }, new[] { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 }, new[] { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 }, new[] { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 }, new[] { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 }, new[] { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 }, new[] { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 }, new[] { v, v, v, v, v, v, v, v, v, v, v, v, v, v, v, v }, new[] { v, v, v, v, v, v, v, v, v, v, v, v, v, v, v, v }, new[] { v, v, v, v, v, v, v, v, v, v, v, v, v, v, v, v }, new[] { v, v, v, v, v, v, v, v, v, v, v, v, v, v, v, v }, new[] { 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2 }, new[] { 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2 }, new[] { 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3 }, new[] { 4, 4, 4, 4, 4, 4, 4, 4 } }).FlatMapToInt(DummyArrays.Stream).ToArray();
     }
 
     /// <summary>
@@ -462,10 +462,13 @@ public sealed class UnicodeUtil
 
             case 2:
                 v = leadByte & 31;
+                break;
             case 3:
                 v = leadByte & 15;
+                break;
             case 4:
                 v = leadByte & 7;
+                break;
             default:
                 throw new ArgumentException("Invalid UTF8 header byte: 0x" + Integer.ToHexString(leadByte));
                 break;
@@ -562,7 +565,7 @@ public sealed class UnicodeUtil
                 }
                 catch (IndexOutOfBoundsException _)
                 {
-                    int newlen = (int)((Math.Ceil((double)(codePoints.Length) * (w + 2) / (r - offset + 1))));
+                    int newlen = (int)((Math.Ceiling((double)(codePoints.Length) * (w + 2) / (r - offset + 1))));
                     char[] temp = new char[newlen];
                     Array.Copy(chars, 0, temp, 0, w);
                     chars = temp;
@@ -577,7 +580,7 @@ public sealed class UnicodeUtil
     public static string ToHexString(string s)
     {
         StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < s.Length(); i++)
+        for (int i = 0; i < s.Length; i++)
         {
             char ch = s.CharAt(i);
             if (i > 0)
@@ -676,7 +679,7 @@ public sealed class UnicodeUtil
     /// </summary>
     public static int MaxUTF8Length(int utf16Length)
     {
-        return Math.MultiplyExact(utf16Length, MAX_UTF8_BYTES_PER_CHAR);
+        return checked(utf16Length* MAX_UTF8_BYTES_PER_CHAR);
     }
 
     /// <summary>

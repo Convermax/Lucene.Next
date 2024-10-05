@@ -138,7 +138,7 @@ public class PackedLongValues : Lucene.Util.LongValues, Accountable
     /// </summary>
     public virtual Iterator GetEnumerator()
     {
-        return new Iterator();
+        return new Iterator(this);
     }
 
     /// <summary>
@@ -147,11 +147,13 @@ public class PackedLongValues : Lucene.Util.LongValues, Accountable
     public sealed class Iterator
     {
         internal readonly long[] currentValues;
+        private readonly PackedLongValues pclass;
         internal int vOff, pOff;
         // number of entries of the current page
         internal int currentCount;
-        internal Iterator()
+        internal Iterator(PackedLongValues pclass)
         {
+            this.pclass = pclass;
             currentValues = new long[(int)(Math.Min(this.pclass.size, this.pclass.pageMask + 1))];
             vOff = pOff = 0;
             FillBlock();
@@ -159,7 +161,7 @@ public class PackedLongValues : Lucene.Util.LongValues, Accountable
 
         private void FillBlock()
         {
-            if (vOff == this.pclass.values.length)
+            if (vOff == this.pclass.values.Length)
             {
                 currentCount = 0;
             }
@@ -260,7 +262,7 @@ public class PackedLongValues : Lucene.Util.LongValues, Accountable
         /// <summary>
         /// Add a new element to this builder.
         /// </summary>
-        public virtual Lucene.Search.BooleanQuery.Builder Add(long l)
+        public virtual Builder Add(long l)
         {
             if (pending == null)
             {

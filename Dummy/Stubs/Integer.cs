@@ -7,6 +7,16 @@ public class Integer
         throw new NotImplementedException();
     }
 
+    public static int CompareUnsigned(int v1, int v2)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static int HighestOneBit(int v)
+    {
+        throw new NotImplementedException();
+    }
+
     public static int NumberOfLeadingZeros(object value)
     {
         throw new NotImplementedException();
@@ -17,7 +27,12 @@ public class Integer
         throw new NotImplementedException();
     }
 
-    public static object ReverseBytes(int v)
+    public static int ReverseBytes(int v)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static int RotateLeft(int k1, int v)
     {
         throw new NotImplementedException();
     }

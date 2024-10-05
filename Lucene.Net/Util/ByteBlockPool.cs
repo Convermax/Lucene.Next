@@ -51,7 +51,7 @@ public sealed class ByteBlockPool : Accountable
     {
         // TODO: ByteBlockPool assume the blockSize is always {@link BYTE_BLOCK_SIZE}, but this class
         // allow arbitrary value of blockSize. We should make them consistent.
-        protected readonly int blockSize;
+        internal readonly int blockSize;
         protected Allocator(int blockSize)
         {
             this.blockSize = blockSize;
@@ -209,7 +209,7 @@ public sealed class ByteBlockPool : Accountable
         buffer = buffers[1 + bufferUpto] = allocator.GetByteBlock();
         bufferUpto++;
         byteUpto = 0;
-        byteOffset = Math.AddExact(byteOffset, BYTE_BLOCK_SIZE);
+        byteOffset = checked(byteOffset + BYTE_BLOCK_SIZE);
     }
 
     /// <summary>
@@ -220,7 +220,7 @@ public sealed class ByteBlockPool : Accountable
     internal void SetBytesRef(BytesRefBuilder builder, BytesRef result, long offset, int length)
     {
         result.length = length;
-        int bufferIndex = Math.ToIntExact(offset >> BYTE_BLOCK_SHIFT);
+        int bufferIndex = checked((int)(offset >> BYTE_BLOCK_SHIFT));
         byte[] buffer = buffers[bufferIndex];
         int pos = (int)((offset & BYTE_BLOCK_MASK));
         if (pos + length <= BYTE_BLOCK_SIZE)
@@ -288,8 +288,8 @@ public sealed class ByteBlockPool : Accountable
         // doing a loop as the bytes to copy might span across multiple byte[] in srcPool
         while (length > 0)
         {
-            byte[] srcBytes = srcPool.buffers[Math.ToIntExact(srcOffset >> BYTE_BLOCK_SHIFT)];
-            int srcPos = Math.ToIntExact(srcOffset & BYTE_BLOCK_MASK);
+            byte[] srcBytes = srcPool.buffers[checked((int)(srcOffset >> BYTE_BLOCK_SHIFT))];
+            int srcPos = checked((int)(srcOffset & BYTE_BLOCK_MASK));
             int bytesToCopy = Math.Min(length, BYTE_BLOCK_SIZE - srcPos);
             Array.Copy(srcBytes, srcPos, buffer, byteUpto, bytesToCopy);
             length -= bytesToCopy;
@@ -350,7 +350,7 @@ public sealed class ByteBlockPool : Accountable
     public void ReadBytes(long offset, byte[] bytes, int bytesOffset, int bytesLength)
     {
         int bytesLeft = bytesLength;
-        int bufferIndex = Math.ToIntExact(offset >> BYTE_BLOCK_SHIFT);
+        int bufferIndex = checked((int)(offset >> BYTE_BLOCK_SHIFT));
         int pos = (int)((offset & BYTE_BLOCK_MASK));
         while (bytesLeft > 0)
         {

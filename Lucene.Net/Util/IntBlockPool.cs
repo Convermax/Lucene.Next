@@ -169,6 +169,6 @@ public class IntBlockPool
         buffer = buffers[1 + bufferUpto] = allocator.GetIntBlock();
         bufferUpto++;
         intUpto = 0;
-        intOffset = Math.AddExact(intOffset, INT_BLOCK_SIZE);
+        intOffset = checked(intOffset + INT_BLOCK_SIZE);
     }
 }

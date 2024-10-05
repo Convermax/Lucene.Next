@@ -22,9 +22,11 @@ using System.Collections;
 
 namespace Lucene.Util;
 public abstract class FilterIterator<T, InnerT> : IEnumerator<T>
+    where InnerT: T
+    where T: notnull
 {
     private readonly IEnumerator<InnerT> iterator;
-    private T next = null;
+    private T next = default(T);
     private bool nextIsSet = false;
 
     public T Current => throw new NotImplementedException();
@@ -61,7 +63,7 @@ public abstract class FilterIterator<T, InnerT> : IEnumerator<T>
         finally
         {
             nextIsSet = false;
-            next = null;
+            next = default(T);
         }
     }
 

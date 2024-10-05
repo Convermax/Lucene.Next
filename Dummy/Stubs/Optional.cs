@@ -45,4 +45,9 @@ public class Optional<T1>
     {
         throw new NotImplementedException();
     }
+
+    public Optional<V> Map<V>(Func<T1, V> parse)
+    {
+        throw new NotImplementedException();
+    }
 }

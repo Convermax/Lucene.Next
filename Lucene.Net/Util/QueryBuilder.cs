@@ -123,7 +123,7 @@ public class QueryBuilder
     /// <returns>{@code TermQuery} or {@code BooleanQuery}, based on the analysis of {@code queryText}</returns>
     public virtual Query CreateMinShouldMatchQuery(string field, string queryText, float fraction)
     {
-        if (Float.IsNaN(fraction) || fraction < 0 || fraction > 1)
+        if (float.IsNaN(fraction) || fraction < 0 || fraction > 1)
         {
             throw new ArgumentException("fraction should be >= 0 and <= 1");
         }
@@ -285,9 +285,9 @@ public class QueryBuilder
         {
             using (CachingTokenFilter stream = new CachingTokenFilter(source))
             {
-                TermToBytesRefAttribute termAtt = stream.GetAttribute(typeof(TermToBytesRefAttribute));
-                PositionIncrementAttribute posIncAtt = stream.AddAttribute(typeof(PositionIncrementAttribute));
-                PositionLengthAttribute posLenAtt = stream.AddAttribute(typeof(PositionLengthAttribute));
+                TermToBytesRefAttribute termAtt = stream.GetAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute));
+                PositionIncrementAttribute posIncAtt = stream.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+                PositionLengthAttribute posLenAtt = stream.AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
                 if (termAtt == null)
                 {
                     return null;
@@ -380,8 +380,8 @@ public class QueryBuilder
     /// </summary>
     protected virtual Query AnalyzeTerm(string field, TokenStream stream)
     {
-        TermToBytesRefAttribute termAtt = stream.GetAttribute(typeof(TermToBytesRefAttribute));
-        BoostAttribute boostAtt = stream.AddAttribute(typeof(BoostAttribute));
+        TermToBytesRefAttribute termAtt = stream.GetAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute));
+        BoostAttribute boostAtt = stream.AddAttribute<BoostAttribute>(typeof(BoostAttribute));
         stream.Reset();
         if (!stream.IncrementToken())
         {
@@ -396,16 +396,16 @@ public class QueryBuilder
     /// </summary>
     protected virtual Query AnalyzeBoolean(string field, TokenStream stream)
     {
-        TermToBytesRefAttribute termAtt = stream.GetAttribute(typeof(TermToBytesRefAttribute));
-        BoostAttribute boostAtt = stream.AddAttribute(typeof(BoostAttribute));
+        TermToBytesRefAttribute termAtt = stream.GetAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute));
+        BoostAttribute boostAtt = stream.AddAttribute<BoostAttribute>(typeof(BoostAttribute));
         stream.Reset();
-        IList<TermAndBoost> terms = new List();
+        IList<TermAndBoost> terms = new List<TermAndBoost>();
         while (stream.IncrementToken())
         {
             terms.Add(new TermAndBoost(termAtt.GetBytesRef(), boostAtt.GetBoost()));
         }
 
-        return NewSynonymQuery(field, terms.ToArray<TermAndBoost[]>());
+        return NewSynonymQuery(field, terms.ToArray());
     }
 
     protected virtual void Add(string field, BooleanQuery.Builder q, IList<TermAndBoost> current, BooleanClause.Occur @operator)
@@ -421,7 +421,7 @@ public class QueryBuilder
         }
         else
         {
-            q.Add(NewSynonymQuery(field, current.ToArray<TermAndBoost[]>()), @operator);
+            q.Add(NewSynonymQuery(field, current.ToArray()), @operator);
         }
     }
 
@@ -431,10 +431,10 @@ public class QueryBuilder
     protected virtual Query AnalyzeMultiBoolean(string field, TokenStream stream, BooleanClause.Occur @operator)
     {
         BooleanQuery.Builder q = NewBooleanQuery();
-        IList<TermAndBoost> currentQuery = new List();
-        TermToBytesRefAttribute termAtt = stream.GetAttribute(typeof(TermToBytesRefAttribute));
-        PositionIncrementAttribute posIncrAtt = stream.GetAttribute(typeof(PositionIncrementAttribute));
-        BoostAttribute boostAtt = stream.AddAttribute(typeof(BoostAttribute));
+        IList<TermAndBoost> currentQuery = new List<TermAndBoost>();
+        TermToBytesRefAttribute termAtt = stream.GetAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute));
+        PositionIncrementAttribute posIncrAtt = stream.GetAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        BoostAttribute boostAtt = stream.AddAttribute<BoostAttribute>(typeof(BoostAttribute));
         stream.Reset();
         while (stream.IncrementToken())
         {
@@ -458,9 +458,9 @@ public class QueryBuilder
     {
         PhraseQuery.Builder builder = new PhraseQuery.Builder();
         builder.SetSlop(slop);
-        TermToBytesRefAttribute termAtt = stream.GetAttribute(typeof(TermToBytesRefAttribute));
-        BoostAttribute boostAtt = stream.AddAttribute(typeof(BoostAttribute));
-        PositionIncrementAttribute posIncrAtt = stream.GetAttribute(typeof(PositionIncrementAttribute));
+        TermToBytesRefAttribute termAtt = stream.GetAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute));
+        BoostAttribute boostAtt = stream.AddAttribute<BoostAttribute>(typeof(BoostAttribute));
+        PositionIncrementAttribute posIncrAtt = stream.GetAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
         int position = -1;
         float phraseBoost = DEFAULT_BOOST;
         stream.Reset();
@@ -495,10 +495,10 @@ public class QueryBuilder
     {
         MultiPhraseQuery.Builder mpqb = NewMultiPhraseQueryBuilder();
         mpqb.SetSlop(slop);
-        TermToBytesRefAttribute termAtt = stream.GetAttribute(typeof(TermToBytesRefAttribute));
-        PositionIncrementAttribute posIncrAtt = stream.GetAttribute(typeof(PositionIncrementAttribute));
+        TermToBytesRefAttribute termAtt = stream.GetAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute));
+        PositionIncrementAttribute posIncrAtt = stream.GetAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
         int position = -1;
-        IList<Term> multiTerms = new List();
+        IList<Term> multiTerms = new List<Term>();
         stream.Reset();
         while (stream.IncrementToken())
         {
@@ -567,10 +567,10 @@ public class QueryBuilder
                 IList<AttributeSource> attributes = graph.GetTerms(start);
                 TermAndBoost[] terms = attributes.Stream().Map(((s) =>
                 {
-                    TermToBytesRefAttribute t = s.AddAttribute(typeof(TermToBytesRefAttribute));
-                    BoostAttribute b = s.AddAttribute(typeof(BoostAttribute));
+                    TermToBytesRefAttribute t = s.AddAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute));
+                    BoostAttribute b = s.AddAttribute<BoostAttribute>(typeof(BoostAttribute));
                     return new TermAndBoost(t.GetBytesRef(), b.GetBoost());
-                })).ToArray<TermAndBoost[]>();
+                })).ToArray();
                 if (!(terms.Length > 0))
                     Debug.Fail("terms.length>0");
                 if (terms.Length == 1)
@@ -592,7 +592,7 @@ public class QueryBuilder
         return builder.Build();
     }
 
-    private sealed class AnonymousIEnumerator : IEnumerator<TokenStream>
+    private sealed class AnonymousIEnumerator : IEnumerator<Query>
     {
         public bool HasNext()
         {
@@ -602,7 +602,7 @@ public class QueryBuilder
         public Query Next()
         {
             TokenStream sidePath = sidePathsIterator.Next();
-            return CreateFieldQuery(sidePath, BooleanClause.Occur.MUST, field, this.pclass.GetAutoGenerateMultiTermSynonymsPhraseQuery(), 0);
+            return this.pclass.CreateFieldQuery(sidePath, BooleanClause.Occur.MUST, field, this.pclass.GetAutoGenerateMultiTermSynonymsPhraseQuery(), 0);
         }
 
         public bool MoveNext()
@@ -624,7 +624,7 @@ public class QueryBuilder
         private readonly IEnumerator<TokenStream> sidePathsIterator;
         private readonly string field;
 
-        public TokenStream Current => throw new NotImplementedException();
+        public Query Current => throw new NotImplementedException();
 
         object IEnumerator.Current => throw new NotImplementedException();
 

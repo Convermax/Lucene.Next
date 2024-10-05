@@ -390,7 +390,7 @@ public sealed class VectorUtil
         int distance = 0, i = 0;
         for (int upperBound = a.Length & -sizeof(long) ; i < upperBound; i += sizeof(long) )
         {
-            distance += Long.BitCount((long)(BitUtil.VH_NATIVE_LONG.Get(a, i)) ^ (long)(BitUtil.VH_NATIVE_LONG.Get(b, i)));
+            distance += LongUtils.BitCount((long)(BitUtil.VH_NATIVE_LONG.Get(a, i)) ^ (long)(BitUtil.VH_NATIVE_LONG.Get(b, i)));
         }
 
         // tail:
@@ -466,7 +466,7 @@ public sealed class VectorUtil
     {
         for (int i = 0; i < v.Length; i++)
         {
-            if (!Float.IsFinite(v[i]))
+            if (!FloatUtils.IsFinite(v[i]))
             {
                 throw new ArgumentException("non-finite value at vector[" + i + "]=" + v[i]);
             }

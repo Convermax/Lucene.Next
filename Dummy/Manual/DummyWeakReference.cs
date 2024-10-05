@@ -6,6 +6,14 @@ using System.Threading.Tasks;
 
 namespace System;
 
-public class DummyWeakReference<T>
+public class DummyWeakReference<T>:Reference<T>
 {
+    public DummyWeakReference(object v, object queue)
+    {
+    }
+
+    public T Get()
+    {
+        throw new NotImplementedException();
+    }
 }

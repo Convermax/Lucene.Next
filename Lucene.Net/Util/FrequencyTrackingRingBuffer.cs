@@ -231,7 +231,7 @@ public sealed class FrequencyTrackingRingBuffer : Accountable
 
         internal virtual Dictionary<int, int> AsMap()
         {
-            Dictionary<int, int> map = new Dictionary();
+            Dictionary<int, int> map = new Dictionary<int, int>();
             for (int i = 0; i < keys.Length; ++i)
             {
                 if (freqs[i] > 0)

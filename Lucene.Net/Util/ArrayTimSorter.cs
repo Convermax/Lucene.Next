@@ -34,7 +34,7 @@ internal sealed class ArrayTimSorter<T> : TimSorter
         this.comparator = comparator;
         if (maxTempSlots > 0)
         {
-            T[] tmp = (T[])(new object[maxTempSlots]);
+            T[] tmp = (T[])(new T[maxTempSlots]);
             this.tmp = tmp;
         }
         else

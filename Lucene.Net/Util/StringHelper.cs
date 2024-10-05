@@ -115,10 +115,10 @@ public abstract class StringHelper
     // denial of service attacks, and to catch any places that
     // somehow rely on hash function/order across JVM
     // instances:
-    public static readonly int GOOD_FAST_HASH_SEED;
+    public static int GOOD_FAST_HASH_SEED;
     static void StringHelperBaseInit()
     {
-        string prop = System.GetProperty("tests.seed");
+        string prop = DummySystem.GetProperty("tests.seed");
         if (prop != null)
         {
             // So if there is a test failure that relied on hash
@@ -127,7 +127,7 @@ public abstract class StringHelper
         }
         else
         {
-            GOOD_FAST_HASH_SEED = (int)(System.CurrentTimeMillis());
+            GOOD_FAST_HASH_SEED = (int)(DummySystem.CurrentTimeMillis());
         }
     }
 
@@ -137,21 +137,21 @@ public abstract class StringHelper
     /// </summary>
     public static int Murmurhash3_x86_32(byte[] data, int offset, int len, int seed)
     {
-        int c1 = 0xcc9e2d51;
+        int c1 = unchecked((int)0xcc9e2d51);
         int c2 = 0x1b873593;
         int h1 = seed;
         // round down to 4 byte block
-        int roundedEnd = offset + (len & 0xfffffffc);
+        int roundedEnd = (int)(offset + (len & 0xfffffffc));
         for (int i = offset; i < roundedEnd; i += 4)
         {
             // little endian load order
-            int k1 = (int)(BitUtil.VH_LE_INT.Get(data, i));
-            k1 *= c1;
-            k1 = Integer.RotateLeft(k1, 15);
-            k1 *= c2;
-            h1 ^= k1;
+            int ko = (int)(BitUtil.VH_LE_INT.Get(data, i));
+            ko *= c1;
+            ko = Integer.RotateLeft(ko, 15);
+            ko *= c2;
+            h1 ^= ko;
             h1 = Integer.RotateLeft(h1, 13);
-            h1 = h1 * 5 + 0xe6546b64;
+            h1 = (int)(h1 * 5 + 0xe6546b64);
         }
 
         // tail
@@ -160,23 +160,26 @@ public abstract class StringHelper
         {
             case 3:
                 k1 = (data[roundedEnd + 2] & 0xff) << 16;
+                goto case 2;
             case 2:
                 k1 |= (data[roundedEnd + 1] & 0xff) << 8;
+                goto case 1;
             case 1:
                 k1 |= (data[roundedEnd] & 0xff);
                 k1 *= c1;
                 k1 = Integer.RotateLeft(k1, 15);
                 k1 *= c2;
                 h1 ^= k1;
+                break;
         }
 
         // finalization
         h1 ^= len;
         // fmix(h1);
         h1 ^= h1 >>> 16;
-        h1 *= 0x85ebca6b;
+        h1 *= unchecked((int)0x85ebca6b);
         h1 ^= h1 >>> 13;
-        h1 *= 0xc2b2ae35;
+        h1 *= unchecked((int)0xc2b2ae35);
         h1 ^= h1 >>> 16;
         return h1;
     }
@@ -340,8 +343,8 @@ public abstract class StringHelper
         // 128 bit unsigned mask
         byte[] maskBytes128 = new byte[16];
         DummyArrays.Fill(maskBytes128, (byte)(0xff));
-        mask128 = new BigInteger(1, maskBytes128);
-        string prop = System.GetProperty("tests.seed");
+        mask128 = NumberUtils.CreateBigInteger(1, maskBytes128);
+        string prop = DummySystem.GetProperty("tests.seed");
         // State for xorshift128:
         long x0;
         long x1;
@@ -349,12 +352,12 @@ public abstract class StringHelper
         {
             // So if there is a test failure that somehow relied on this id,
             // we remain reproducible based on the test seed:
-            if (prop.Length() > 8)
+            if (prop.Length > 8)
             {
-                prop = prop.Substring(prop.Length() - 8);
+                prop = prop.Substring(prop.Length - 8);
             }
 
-            x0 = long.Parse(prop, 16);
+            x0 = Convert.ToInt64(prop, 16);
             x1 = x0;
         }
         else
@@ -362,7 +365,7 @@ public abstract class StringHelper
             // seed from /dev/urandom, if its available
             try
             {
-                using (DataInputStream @is = new DataInputStream(Files.NewInputStream(Paths["/dev/urandom"])))
+                using (DataInputStream @is = new DataInputStream(Files.NewInputStream(new DirectoryInfo("/dev/urandom"))))
                 {
                     x0 = @is.ReadLong();
                     x1 = @is.ReadLong();
@@ -378,19 +381,19 @@ public abstract class StringHelper
                 // Properties can vary across JVM instances:
                 try
                 {
-                    Properties p = System.GetProperties();
+                    Properties p = DummySystem.GetProperties();
                     foreach (string s in p.StringPropertyNames())
                     {
                         sb.Append(s);
                         sb.Append(p.GetProperty(s));
                     }
 
-                    x1 |= sb.ToString().GetHashCode();
+                    x1 |= (long)sb.ToString().GetHashCode();
                 }
                 catch (SecurityException _)
                 {
                     // getting Properties requires wildcard read-write: may not be allowed
-                    x1 |= typeof(StringBuffer).GetHashCode();
+                    x1 |= (long)typeof(StringBuffer).GetHashCode();
                 }
             }
         }
@@ -412,7 +415,7 @@ public abstract class StringHelper
         // 64-bit unsigned mask
         byte[] maskBytes64 = new byte[8];
         DummyArrays.Fill(maskBytes64, (byte)(0xff));
-        BigInteger mask64 = new BigInteger(1, maskBytes64);
+        BigInteger mask64 = NumberUtils.CreateBigInteger(1, maskBytes64);
         // First make unsigned versions of x0, x1:
         BigInteger unsignedX0 = BigInteger.ValueOf(x0).And(mask64);
         BigInteger unsignedX1 = BigInteger.ValueOf(x1).And(mask64);

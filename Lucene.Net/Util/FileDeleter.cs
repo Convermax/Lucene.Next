@@ -24,7 +24,7 @@ using Xunit.Abstractions;
 namespace Lucene.Util;
 public sealed class FileDeleter
 {
-    private readonly Dictionary<string, RefCount> refCounts = new Dictionary();
+    private readonly Dictionary<string, RefCount> refCounts = new Dictionary<string, RefCount>();
     private readonly Lucene.Store.Directory directory;
     /*
      * user specified message consumer, first argument will be message type
@@ -82,7 +82,7 @@ public sealed class FileDeleter
     /// </summary>
     public void DecRef(Collection<string> fileNames)
     {
-        HashSet<string> toDelete = new HashSet();
+        HashSet<string> toDelete = new HashSet<string>();
         Exception firstThrowable = null;
         foreach (string fileName in fileNames)
         {
@@ -136,7 +136,7 @@ public sealed class FileDeleter
 
     private RefCount GetRefCountInternal(string fileName)
     {
-        return refCounts.ComputeIfAbsent(fileName, RefCount.New());
+        return refCounts.ComputeIfAbsent(fileName,v=> new RefCount(v));
     }
 
     /// <summary>
@@ -144,7 +144,7 @@ public sealed class FileDeleter
     /// </summary>
     public void InitRefCount(string fileName)
     {
-        refCounts.ComputeIfAbsent(fileName, RefCount.New());
+        refCounts.ComputeIfAbsent(fileName, v => new RefCount(v));
     }
 
     /// <summary>
@@ -176,7 +176,7 @@ public sealed class FileDeleter
     /// </summary>
     public HashSet<string> GetUnrefedFiles()
     {
-        HashSet<string> unrefed = new HashSet();
+        HashSet<string> unrefed = new HashSet<string>();
         foreach (var entry in refCounts.EntrySet())
         {
             RefCount rc = entry.GetValue();
@@ -196,7 +196,7 @@ public sealed class FileDeleter
     /// </summary>
     public void DeleteFilesIfNoRef(Collection<string> files)
     {
-        HashSet<string> toDelete = new HashSet();
+        HashSet<string> toDelete = new HashSet<string>();
         foreach (string fileName in files)
         {
             // NOTE: it's very unusual yet possible for the
@@ -284,17 +284,7 @@ public sealed class FileDeleter
             }
             else
             {
-                throw e;
-            }
-        }
-        catch (FileNotFoundException e)
-        {
-            if (Constants.WINDOWS)
-            {
-            }
-            else
-            {
-                throw e;
+                throw;
             }
         }
     }

@@ -95,7 +95,7 @@ public sealed class CommandLineUtil
 
     private static string AdjustDirectoryClassName(string clazzName)
     {
-        if (clazzName == null || clazzName.Trim().Length() == 0)
+        if (clazzName == null || clazzName.Trim().Length == 0)
         {
             throw new ArgumentException("The " + typeof(FSDirectory).GetSimpleName() + " implementation must not be null or empty");
         }

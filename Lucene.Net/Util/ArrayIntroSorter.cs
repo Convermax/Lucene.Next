@@ -21,6 +21,7 @@ using Xunit.Abstractions;
 
 namespace Lucene.Util;
 internal sealed class ArrayIntroSorter<T> : IntroSorter
+    where T: class
 {
     private readonly T[] arr;
     private readonly IComparer<T> comparator;

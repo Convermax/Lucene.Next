@@ -63,15 +63,15 @@ internal sealed class HotspotVMOptions
                     try
                     {
                         object vmOption = getVMOptionMethod.Invoke(hotSpotBean, name);
-                        return Optional.Of(getValueMethod.Invoke(vmOption).ToString());
+                        return Optional<string>.Of(getValueMethod.Invoke(vmOption).ToString());
                     }
                     catch (ReflectiveOperationException _)
                     {
-                        return Optional.Empty();
+                        return Optional<string>.Empty();
                     }
                     catch (Exception _)
                     {
-                        return Optional.Empty();
+                        return Optional<string>.Empty();
                     }
                 });
             }

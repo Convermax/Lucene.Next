@@ -28,7 +28,11 @@ public abstract class BytesRefComparator : IComparer<BytesRef>
     public static readonly BytesRefComparator NATURAL = new AnonymousBytesRefComparator(int.MaxValue);
     private sealed class AnonymousBytesRefComparator : BytesRefComparator
     {
-        protected override int ByteAt(BytesRef @ref, int i)
+        public AnonymousBytesRefComparator(int comparedBytesCount) : base(comparedBytesCount)
+        {
+        }
+
+        internal override int ByteAt(BytesRef @ref, int i)
         {
             if (@ref.length <= i)
             {
@@ -59,7 +63,7 @@ public abstract class BytesRefComparator : IComparer<BytesRef>
     /// that are useful for comparisons are exhausted. This may only be called with a value of {@code
     /// i} between {@code 0} included and {@code comparedBytesCount} excluded.
     /// </summary>
-    protected abstract int ByteAt(BytesRef @ref, int i);
+    internal abstract int ByteAt(BytesRef @ref, int i);
     public int Compare(BytesRef o1, BytesRef o2)
     {
         return Compare(o1, o2, 0);

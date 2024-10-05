@@ -65,7 +65,7 @@ public class MonotonicBlockPackedReader : Lucene.Util.LongValues, Accountable
         for (int i = 0; i < numBlocks; ++i)
         {
             minValues[i] = @in.ReadZLong();
-            averages[i] = Float.IntBitsToFloat(@in.ReadInt());
+            averages[i] = FloatUtils.IntBitsToFloat(@in.ReadInt());
             int bitsPerValue = @in.ReadVInt();
             sumBPV += bitsPerValue;
             if (bitsPerValue > 64)
@@ -80,7 +80,7 @@ public class MonotonicBlockPackedReader : Lucene.Util.LongValues, Accountable
             else
             {
                 int size = (int)(Math.Min(blockSize, valueCount - (long)(i) * blockSize));
-                int byteCount = Math.ToIntExact(PackedInts.Format.PACKED.ByteCount(packedIntsVersion, size, bitsPerValue));
+                int byteCount = checked((int)PackedInts.Format.PACKED.ByteCount(packedIntsVersion, size, bitsPerValue));
                 totalByteCount += byteCount;
                 byte[] blocks = new byte[byteCount];
                 @in.ReadBytes(blocks, 0, byteCount);

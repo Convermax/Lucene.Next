@@ -8,12 +8,7 @@ namespace System;
 
 public class ServiceLoader
 {
-    public static ServiceLoader Load(Type clazz, ClassLoader classloader)
-    {
-        throw new NotImplementedException();
-    }
-
-    public Stream<ServiceLoader.Provider> Stream()
+    public static IEnumerable<T> Load<T>(Type clazz, ClassLoader classloader)
     {
         throw new NotImplementedException();
     }

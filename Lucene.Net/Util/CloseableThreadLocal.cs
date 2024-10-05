@@ -23,10 +23,10 @@ namespace Lucene.Util;
 public class CloseableThreadLocal<T> : IDisposable
     where T: class
 {
-    private ThreadLocal<WeakReference<T>> tl = new ThreadLocal();
+    private ThreadLocal<WeakReference<T>> tl = new ThreadLocal<WeakReference<T>>();
     // Use a WeakHashMap so that if a Thread exits and is
     // GC'able, its entry may be removed:
-    private Dictionary<ThreadWrapper, T> hardRefs = new WeakHashMap();
+    private Dictionary<ThreadWrapper, T> hardRefs = new WeakHashMap<ThreadWrapper, T>();
     // Increase this to decrease frequency of purging in get:
     private static readonly int PURGE_MULTIPLIER = 20;
     // On each get or set we decrement this; when it hits 0 we
@@ -34,14 +34,14 @@ public class CloseableThreadLocal<T> : IDisposable
     // PURGE_MULTIPLIER * stillAliveCount.  This keeps
     // amortized cost of purging linear.
     private readonly AtomicInt32 countUntilPurge = new AtomicInt32(PURGE_MULTIPLIER);
-    protected virtual T InitialValue()
+    protected virtual T? InitialValue()
     {
         return null;
     }
 
     public virtual T Get()
     {
-        WeakReference<T> weakRef = tl.Get();
+        WeakReference<T>? weakRef = tl.Value;
         if (weakRef == null)
         {
             T iv = InitialValue();
@@ -58,16 +58,16 @@ public class CloseableThreadLocal<T> : IDisposable
         else
         {
             MaybePurge();
-            return weakRef.Get();
+            return weakRef.TryGetTarget(out T val) ? val : null;
         }
     }
 
     public virtual void Set(T @object)
     {
-        tl.Set(new WeakReference(@object));
+        tl.Value = (new WeakReference<T>(@object));
         lock (hardRefs)
         {
-            hardRefs.Put(Thread.CurrentThread, @object);
+            hardRefs.Put<ThreadWrapper, T>(Thread.CurrentThread, @object);
             MaybePurge();
         }
     }
@@ -120,7 +120,6 @@ public class CloseableThreadLocal<T> : IDisposable
         // taken care of via the WeakReferences.
         if (tl != null)
         {
-            tl.Remove();
         }
 
         tl = null;

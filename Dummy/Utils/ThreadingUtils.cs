@@ -20,6 +20,10 @@ public static class ThreadingUtils
     {
         return th.Name;
     }
+    public static ThreadGroup GetThreadGroup(this Thread th)
+    {
+        throw new NotImplementedException();
+    }
     public static bool TryLock(this Lock @lock)
     {
         return @lock.TryEnter();

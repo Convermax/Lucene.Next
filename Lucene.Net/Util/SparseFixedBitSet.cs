@@ -91,7 +91,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
             {
                 foreach (long bits in bitArray)
                 {
-                    cardinality += Long.BitCount(bits);
+                    cardinality += LongUtils.BitCount(bits);
                 }
             }
         }
@@ -112,7 +112,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
         int zeroLongs = totalLongs - nonZeroLongCount;
         // No need to guard against division by zero, it will return +Infinity and things will work as
         // expected
-        long estimate = Math.Round(totalLongs * Math.Log((double)(totalLongs) / zeroLongs));
+        long estimate = (long)Math.Round(totalLongs * Math.Log((double)(totalLongs) / zeroLongs));
         return (int)(Math.Min(length, estimate));
     }
 
@@ -134,7 +134,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
         // if it is set, then we count the number of bits that are set on the right
         // of i64, and that gives us the index of the long that stores the bits we
         // are interested in
-        long bits = this.bits[i4096][Long.BitCount(index & (i64bit - 1))];
+        long bits = this.bits[i4096][LongUtils.BitCount(index & (i64bit - 1))];
         return (bits & (1L << i)) != 0;
     }
 
@@ -151,7 +151,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
             // in that case the sub 64-bits block we are interested in already exists,
             // we just need to set a bit in an existing long: the number of ones on
             // the right of i64 gives us the index of the long we need to update
-            int location = Long.BitCount(index & (i64bit - 1));
+            int location = LongUtils.BitCount(index & (i64bit - 1));
             // shifts are mod 64 in java
             long bit = 1L << i;
             bool v = (bits[i4096][location] & bit) != 0;
@@ -203,7 +203,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
             // we just need to set a bit in an existing long: the number of ones on
             // the right of i64 gives us the index of the long we need to update
             // shifts are mod 64 in java
-            bits[i4096][Long.BitCount(index & (i64bit - 1))] |= 1L << i;
+            bits[i4096][LongUtils.BitCount(index & (i64bit - 1))] |= 1L << i;
         }
         else if (index == 0)
         {
@@ -244,7 +244,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
         indices[i4096] |= i64bit;
         // we count the number of bits that are set on the right of i64
         // this gives us the index at which to perform the insertion
-        int o = Long.BitCount(index & (i64bit - 1));
+        int o = LongUtils.BitCount(index & (i64bit - 1));
         long[] bitArray = bits[i4096];
         if (bitArray[bitArray.Length - 1] == 0)
         {
@@ -321,7 +321,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
         if ((index & (1L << i64)) != 0)
         {
             // offset of the long bits we are interested in in the array
-            int o = Long.BitCount(index & ((1L << i64) - 1));
+            int o = LongUtils.BitCount(index & ((1L << i64) - 1));
             long bits = this.bits[i4096][o] & mask;
             if (bits == 0)
             {
@@ -377,7 +377,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
         }
         else
         {
-            int length = Long.BitCount(index);
+            int length = LongUtils.BitCount(index);
             long[] bitArray = bits[i4096];
             Array.Copy(bitArray, o + 1, bitArray, o, length - o);
             bitArray[length] = 0L;
@@ -408,7 +408,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
             ClearWithinBlock(firstBlock, from & MASK_4096, MASK_4096);
             for (int i = firstBlock + 1; i < lastBlock; ++i)
             {
-                nonZeroLongCount -= Long.BitCount(indices[i]);
+                nonZeroLongCount -= LongUtils.BitCount(indices[i]);
                 indices[i] = 0;
                 bits[i] = null;
             }
@@ -480,8 +480,8 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
             index = indices[i4096];
             if (index != 0)
             {
-                int i64 = Long.NumberOfTrailingZeros(index);
-                return (i4096 << 12) | (i64 << 6) | Long.NumberOfTrailingZeros(bits[i4096][0]);
+                int i64 = LongUtils.NumberOfTrailingZeros(index);
+                return (i4096 << 12) | (i64 << 6) | LongUtils.NumberOfTrailingZeros(bits[i4096][0]);
             }
 
             i4096 += 1;
@@ -649,9 +649,9 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
         }
 
         // there are still set bits
-        i64 += 1 + Long.NumberOfTrailingZeros(indexBits);
+        i64 += 1 + LongUtils.NumberOfTrailingZeros(indexBits);
         long bits = bitArray[o];
-        return (i64 << 6) | Long.NumberOfTrailingZeros(bits);
+        return (i64 << 6) | LongUtils.NumberOfTrailingZeros(bits);
     }
 
     /// <summary>
@@ -665,9 +665,9 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
             index = indices[i4096];
             if (index != 0)
             {
-                int i64 = 63 - Long.NumberOfLeadingZeros(index);
-                long bits = this.bits[i4096][Long.BitCount(index) - 1];
-                return (i4096 << 12) | (i64 << 6) | (63 - Long.NumberOfLeadingZeros(bits));
+                int i64 = 63 - LongUtils.NumberOfLeadingZeros(index);
+                long bits = this.bits[i4096][LongUtils.BitCount(index) - 1];
+                return (i4096 << 12) | (i64 << 6) | (63 - LongUtils.NumberOfLeadingZeros(bits));
             }
 
             i4096 -= 1;
@@ -685,15 +685,15 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
         long[] bitArray = this.bits[i4096];
         int i64 = i >>> 6;
         long indexBits = index & ((1L << i64) - 1);
-        int o = Long.BitCount(indexBits);
+        int o = LongUtils.BitCount(indexBits);
         if ((index & (1L << i64)) != 0)
         {
             // There is at least one bit that is set in the same long, check if there
             // is one bit that is set that is lower than i
-            long bits = bitArray[o] & ((1L << i << 1) - 1);
-            if (bits != 0)
+            long sbits = bitArray[o] & ((1L << i << 1) - 1);
+            if (sbits != 0)
             {
-                return (i64 << 6) | (63 - Long.NumberOfLeadingZeros(bits));
+                return (i64 << 6) | (63 - LongUtils.NumberOfLeadingZeros(sbits));
             }
         }
 
@@ -705,9 +705,9 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
         }
 
         // go to the previous long
-        i64 = 63 - Long.NumberOfLeadingZeros(indexBits);
+        i64 = 63 - LongUtils.NumberOfLeadingZeros(indexBits);
         long bits = bitArray[o - 1];
-        return (i4096 << 12) | (i64 << 6) | (63 - Long.NumberOfLeadingZeros(bits));
+        return (i4096 << 12) | (i64 << 6) | (63 - LongUtils.NumberOfLeadingZeros(bits));
     }
 
     /// <summary>
@@ -721,7 +721,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
         }
         else
         {
-            return bits[Long.BitCount(index & ((1L << i64) - 1))];
+            return bits[LongUtils.BitCount(index & ((1L << i64) - 1))];
         }
     }
 
@@ -735,10 +735,10 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
             // fast path: if we currently have nothing in the block, just copy the data
             // this especially happens all the time if you call OR on an empty set
             indices[i4096] = index;
-            long[] newBits = ArrayUtil.CopyOfSubArray(bits, 0, nonZeroLongCount);
-            this.bits[i4096] = newBits;
+            long[] cnewBits = ArrayUtil.CopyOfSubArray(bits, 0, nonZeroLongCount);
+            this.bits[i4096] = cnewBits;
             // we may slightly overestimate size here, but keep it cheap
-            this.ramBytesUsed += SINGLE_ELEMENT_ARRAY_BYTES_USED + ((long)(newBits.Length) - 1 << 3);
+            this.ramBytesUsed += SINGLE_ELEMENT_ARRAY_BYTES_USED + ((long)(cnewBits.Length) - 1 << 3);
             this.nonZeroLongCount += nonZeroLongCount;
             return;
         }
@@ -746,7 +746,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
         long[] currentBits = this.bits[i4096];
         long[] newBits;
         long newIndex = currentIndex | index;
-        int requiredCapacity = Long.BitCount(newIndex);
+        int requiredCapacity = LongUtils.BitCount(newIndex);
         if (currentBits.Length >= requiredCapacity)
         {
             newBits = currentBits;
@@ -760,7 +760,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
 
         // we iterate backwards in order to not override data we might need on the next iteration if the
         // array is reused
-        for (int i = Long.NumberOfLeadingZeros(newIndex), newO = Long.BitCount(newIndex) - 1; i < 64; i += 1 + Long.NumberOfLeadingZeros(newIndex << (i + 1)), newO -= 1)
+        for (int i = LongUtils.NumberOfLeadingZeros(newIndex), newO = LongUtils.BitCount(newIndex) - 1; i < 64; i += 1 + LongUtils.NumberOfLeadingZeros(newIndex << (i + 1)), newO -= 1)
         {
             // bitIndex is the index of a bit which is set in newIndex and newO is the number of 1 bits on
             // its right
@@ -772,7 +772,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
 
         indices[i4096] = newIndex;
         this.bits[i4096] = newBits;
-        this.nonZeroLongCount += nonZeroLongCount - Long.BitCount(currentIndex & index);
+        this.nonZeroLongCount += nonZeroLongCount - LongUtils.BitCount(currentIndex & index);
     }
 
     private void Or(SparseFixedBitSet other)
@@ -782,7 +782,7 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
             long index = other.indices[i];
             if (index != 0)
             {
-                Or(i, index, other.bits[i], Long.BitCount(index));
+                Or(i, index, other.bits[i], LongUtils.BitCount(index));
             }
         }
     }

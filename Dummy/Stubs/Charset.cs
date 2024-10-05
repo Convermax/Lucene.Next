@@ -6,4 +6,9 @@ public class Charset
     {
         throw new NotImplementedException();
     }
+
+    public string Name()
+    {
+        throw new NotImplementedException();
+    }
 }

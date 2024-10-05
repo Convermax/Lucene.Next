@@ -38,13 +38,13 @@ public sealed class DirectWriter
         this.output = output;
         this.numValues = numValues;
         this.bitsPerValue = bitsPerValue;
-        int memoryBudgetInBits = Math.MultiplyExact((sizeof(byte) * 8), PackedInts.DEFAULT_BUFFER_SIZE);
+        int memoryBudgetInBits = ((sizeof(byte) * 8) *  PackedInts.DEFAULT_BUFFER_SIZE);
         // For every value we need 64 bits for the value and bitsPerValue for the encoded value
         int bufferSize = memoryBudgetInBits / ((sizeof(long) * 8) + bitsPerValue);
         if (!(bufferSize > 0))
             Debug.Fail("bufferSize>0");
         // Round to the next multiple of 64
-        bufferSize = Math.ToIntExact(bufferSize + 63) & 0xFFFFFFC0;
+        bufferSize = checked((int)(bufferSize + 63)) & unchecked((int)0xFFFFFFC0);
         nextValues = new long[bufferSize];
         // add 7 bytes in the end so that any value could be written as a long
         nextBlocks = new byte[bufferSize * bitsPerValue / (sizeof(byte) * 8) + sizeof(long)  - 1];

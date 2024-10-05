@@ -31,7 +31,7 @@ public sealed class VirtualMethod<C>
     {
         protected int ComputeValue(Type subclazz)
         {
-            return Integer.ValueOf(this.pclass.ReflectImplementationDistance(subclazz));
+            return this.pclass.ReflectImplementationDistance(subclazz);
         }
 
         private readonly VirtualMethod<C> pclass;
@@ -61,6 +61,7 @@ public sealed class VirtualMethod<C>
         {
             throw new ArgumentException(baseClass.GetName() + " has no such method: " + nsme.GetMessage());
         }
+        distanceOfClass = new AnonymousClassValue(this);
     }
 
     /// <summary>
@@ -128,6 +129,6 @@ public sealed class VirtualMethod<C>
     ///     </ul></returns>
     public static int CompareImplementationDistance<C>(Type clazz, VirtualMethod<C> m1, VirtualMethod<C> m2)
     {
-        return Integer.Compare(m1.GetImplementationDistance(clazz), m2.GetImplementationDistance(clazz));
+        return m1.GetImplementationDistance(clazz).CompareTo(m2.GetImplementationDistance(clazz));
     }
 }

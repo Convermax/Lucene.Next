@@ -20,4 +20,8 @@ public static class FSUtils
     {
         throw new NotImplementedException();
     }
+    public static string ToAbsolutePath(this DirectoryInfo di)
+    {
+        throw new NotImplementedException();
+    }
 }

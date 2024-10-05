@@ -1,5 +1,3 @@
-using static Lucene.Util.Fst.FST<object>.Arc<object>;
-using static Lucene.Util.Fst.FSTCompiler<object>;
 using Lucene.Codecs;
 using Lucene.Index;
 using Lucene.Store;
@@ -323,7 +321,7 @@ public sealed class FST<T> : Accountable
             /// <summary>
             /// See {@link BitTableUtil#isBitSet(int, FST.BytesReader)}.
             /// </summary>
-            internal static bool IsBitSet(int bitIndex, Arc<object> arc, FST.BytesReader @in)
+            internal static bool IsBitSet<T>(int bitIndex, Arc<T> arc, FST.BytesReader @in)
             {
                 if (!(arc.NodeFlags() == ARCS_FOR_DIRECT_ADDRESSING))
                     Debug.Fail("arc.NodeFlags()==ARCS_FOR_DIRECT_ADDRESSING");
@@ -335,7 +333,7 @@ public sealed class FST<T> : Accountable
             /// See {@link BitTableUtil#countBits(int, FST.BytesReader)}. The count of bit set is the
             /// number of arcs of a direct addressing node.
             /// </summary>
-            internal static int CountBits(Arc<object> arc, FST.BytesReader @in)
+            internal static int CountBits<T>(Arc<T> arc, FST.BytesReader @in)
             {
                 if (!(arc.NodeFlags() == ARCS_FOR_DIRECT_ADDRESSING))
                     Debug.Fail("arc.NodeFlags()==ARCS_FOR_DIRECT_ADDRESSING");
@@ -346,7 +344,7 @@ public sealed class FST<T> : Accountable
             /// <summary>
             /// See {@link BitTableUtil#countBitsUpTo(int, FST.BytesReader)}.
             /// </summary>
-            internal static int CountBitsUpTo(int bitIndex, Arc<object> arc, FST.BytesReader @in)
+            internal static int CountBitsUpTo<T>(int bitIndex, Arc<T> arc, FST.BytesReader @in)
             {
                 if (!(arc.NodeFlags() == ARCS_FOR_DIRECT_ADDRESSING))
                     Debug.Fail("arc.NodeFlags()==ARCS_FOR_DIRECT_ADDRESSING");
@@ -357,7 +355,7 @@ public sealed class FST<T> : Accountable
             /// <summary>
             /// See {@link BitTableUtil#nextBitSet(int, int, FST.BytesReader)}.
             /// </summary>
-            internal static int NextBitSet(int bitIndex, Arc<object> arc, FST.BytesReader @in)
+            internal static int NextBitSet<T>(int bitIndex, Arc<T> arc, FST.BytesReader @in)
             {
                 if (!(arc.NodeFlags() == ARCS_FOR_DIRECT_ADDRESSING))
                     Debug.Fail("arc.NodeFlags()==ARCS_FOR_DIRECT_ADDRESSING");
@@ -368,7 +366,7 @@ public sealed class FST<T> : Accountable
             /// <summary>
             /// See {@link BitTableUtil#previousBitSet(int, FST.BytesReader)}.
             /// </summary>
-            internal static int PreviousBitSet(int bitIndex, Arc<object> arc, FST.BytesReader @in)
+            internal static int PreviousBitSet<T>(int bitIndex, Arc<T> arc, FST.BytesReader @in)
             {
                 if (!(arc.NodeFlags() == ARCS_FOR_DIRECT_ADDRESSING))
                     Debug.Fail("arc.NodeFlags()==ARCS_FOR_DIRECT_ADDRESSING");
@@ -379,7 +377,7 @@ public sealed class FST<T> : Accountable
             /// <summary>
             /// Asserts the bit-table of the provided {@link Arc} is valid.
             /// </summary>
-            internal static bool AssertIsValid(Arc<object> arc, FST.BytesReader @in)
+            internal static bool AssertIsValid<T>(Arc<T> arc, FST.BytesReader @in)
             {
                 if (!(arc.BytesPerArc() > 0))
                     Debug.Fail("arc.BytesPerArc()>0");
@@ -431,7 +429,7 @@ public sealed class FST<T> : Accountable
     /// <param name = "fstMetadata">the metadata</param>
     /// <param name = "fstReader">the FSTReader</param>
     /// <returns>the FST</returns>
-    public static FST<T> FromFSTReader<T>(FSTMetadata<T> fstMetadata, FSTReader fstReader)
+    public static FST<T> FromFSTReader<T>(FST<T>.FSTMetadata<T> fstMetadata, FSTReader fstReader)
     {
         // FSTMetadata could be null if there is no node accepted by the FST
         if (fstMetadata == null)
@@ -460,25 +458,25 @@ public sealed class FST<T> : Accountable
         {
             // accepts empty string
             // 1 KB blocks:
-            ReadWriteDataOutput emptyBytes = (ReadWriteDataOutput)(GetOnHeapReaderWriter(10));
-            int numBytes = metaIn.ReadVInt();
-            emptyBytes.CopyBytes(metaIn, numBytes);
+            ReadWriteDataOutput emptyBytes = (ReadWriteDataOutput)(FSTCompiler<T>.GetOnHeapReaderWriter(10));
+            int intnumBytes = metaIn.ReadVInt();
+            emptyBytes.CopyBytes(metaIn, intnumBytes);
             emptyBytes.Freeze();
             // De-serialize empty-string output:
-            BytesReader reader = emptyBytes.GetReverseBytesReader();
+            FST.BytesReader reader = emptyBytes.GetReverseBytesReader();
             // NoOutputs uses 0 bytes when writing its output,
             // so we have to check here else BytesStore gets
             // angry:
-            if (numBytes > 0)
+            if (intnumBytes > 0)
             {
-                reader.SetPosition(numBytes - 1);
+                reader.SetPosition(intnumBytes - 1);
             }
 
             emptyOutput = outputs.ReadFinalOutput(reader);
         }
         else
         {
-            emptyOutput = null;
+            emptyOutput = default(T);
         }
 
         INPUT_TYPE inputType;
@@ -491,7 +489,7 @@ public sealed class FST<T> : Accountable
             _ => new Lucene.Index.CorruptIndexException("invalid input type " + t, metaIn)};
         long startNode = metaIn.ReadVLong();
         long numBytes = metaIn.ReadVLong();
-        return new FSTMetadata(inputType, outputs, emptyOutput, startNode, version, numBytes);
+        return new FSTMetadata<T>(inputType, outputs, emptyOutput, startNode, version, numBytes);
     }
 
     public long RamBytesUsed()
@@ -550,7 +548,7 @@ public sealed class FST<T> : Accountable
         using (System.IO.Stream @is = Files.NewInputStream(path))
         {
             Lucene.Store.DataInput @in = new InputStreamDataInput(new System.IO.BufferedStream(@is));
-            return new FST<T>(ReadMetadata<T>(@in, outputs), @in);
+            return new FST<T>(FST<T>.ReadMetadata<T>(@in, outputs), @in);
         }
     }
 
@@ -608,7 +606,7 @@ public sealed class FST<T> : Accountable
     /// Reads the presence bits of a direct-addressing node. Actually we don't read them here, we just
     /// keep the pointer to the bit-table start and we skip them.
     /// </summary>
-    private void ReadPresenceBytes(Arc<T> arc, BytesReader @in)
+    private void ReadPresenceBytes(Arc<T> arc, FST.BytesReader @in)
     {
         if (!(arc.BytesPerArc() > 0))
             Debug.Fail("arc.BytesPerArc()>0");
@@ -651,7 +649,7 @@ public sealed class FST<T> : Accountable
     /// provided <code>arc</code> (2nd arg) in-place and returns it.
     /// </summary>
     /// <returns>Returns the second argument (<code>arc</code>).</returns>
-    internal Arc<T> ReadLastTargetArc(Arc<T> follow, Arc<T> arc, BytesReader @in)
+    internal Arc<T> ReadLastTargetArc(Arc<T> follow, Arc<T> arc, FST.BytesReader @in)
     {
         // System.out.println("readLast");
         if (!TargetHasArcs(follow))
@@ -743,7 +741,7 @@ public sealed class FST<T> : Accountable
         return arc;
     }
 
-    private long ReadUnpackedNodeTarget(BytesReader @in)
+    private long ReadUnpackedNodeTarget(FST.BytesReader @in)
     {
         return @in.ReadVLong();
     }
@@ -753,7 +751,7 @@ public sealed class FST<T> : Accountable
     /// provided <code>arc</code> (2nd arg) in-place and returns it.
     /// </summary>
     /// <returns>Returns the second argument (<code>arc</code>).</returns>
-    public Arc<T> ReadFirstTargetArc(Arc<T> follow, Arc<T> arc, BytesReader @in)
+    public Arc<T> ReadFirstTargetArc(Arc<T> follow, Arc<T> arc, FST.BytesReader @in)
     {
         // int pos = address;
         // System.out.println("    readFirstTarget follow.target=" + follow.target + " isFinal=" +
@@ -786,7 +784,7 @@ public sealed class FST<T> : Accountable
         }
     }
 
-    private void ReadFirstArcInfo(long nodeAddress, Arc<T> arc, BytesReader @in)
+    private void ReadFirstArcInfo(long nodeAddress, Arc<T> arc, FST.BytesReader @in)
     {
         @in.SetPosition(nodeAddress);
         byte flags = arc.nodeFlags = @in.ReadByte();
@@ -816,7 +814,7 @@ public sealed class FST<T> : Accountable
         }
     }
 
-    public Arc<T> ReadFirstRealTargetArc(long nodeAddress, Arc<T> arc, BytesReader @in)
+    public Arc<T> ReadFirstRealTargetArc(long nodeAddress, Arc<T> arc, FST.BytesReader @in)
     {
         ReadFirstArcInfo(nodeAddress, arc, @in);
         return ReadNextRealArc(arc, @in);
@@ -843,7 +841,7 @@ public sealed class FST<T> : Accountable
     /// <summary>
     /// In-place read; returns the arc.
     /// </summary>
-    public Arc<T> ReadNextArc(Arc<T> arc, BytesReader @in)
+    public Arc<T> ReadNextArc(Arc<T> arc, FST.BytesReader @in)
     {
         if (arc.Label() == END_LABEL)
         {
@@ -864,7 +862,7 @@ public sealed class FST<T> : Accountable
     /// <summary>
     /// Peeks at next arc's label; does not alter arc. Do not call this if arc.isLast()!
     /// </summary>
-    internal int ReadNextArcLabel(Arc<T> arc, BytesReader @in)
+    internal int ReadNextArcLabel(Arc<T> arc, FST.BytesReader @in)
     {
         if (!(!arc.IsLast()))
             Debug.Fail("!arc.IsLast()");
@@ -905,7 +903,7 @@ public sealed class FST<T> : Accountable
                         Debug.Fail("BitTable.AssertIsValid(arc,@in)");
                     if (!(BitTable.IsBitSet(arc.ArcIdx(), arc, @in)))
                         Debug.Fail("BitTable.IsBitSet(arc.ArcIdx(),arc,@in)");
-                    int nextIndex = BitTable.NextBitSet(arc.ArcIdx(), arc, @in);
+                    int nextIndex = Arc<T>.BitTable.NextBitSet(arc.ArcIdx(), arc, @in);
                     if (!(nextIndex != -1))
                         Debug.Fail("nextIndex!=-1");
                     return arc.FirstLabel() + nextIndex;
@@ -926,7 +924,7 @@ public sealed class FST<T> : Accountable
         return ReadLabel(@in);
     }
 
-    public Arc<T> ReadArcByIndex(Arc<T> arc, BytesReader @in, int idx)
+    public Arc<T> ReadArcByIndex(Arc<T> arc, FST.BytesReader @in, int idx)
     {
         if (!(arc.BytesPerArc() > 0))
             Debug.Fail("arc.BytesPerArc()>0");
@@ -944,7 +942,7 @@ public sealed class FST<T> : Accountable
     /// Reads a Continuous node arc, with the provided index in the label range.
     /// </summary>
     /// <param name = "rangeIndex">The index of the arc in the label range. It must be within the label range.</param>
-    public Arc<T> ReadArcByContinuous(Arc<T> arc, BytesReader @in, int rangeIndex)
+    public Arc<T> ReadArcByContinuous(Arc<T> arc, FST.BytesReader @in, int rangeIndex)
     {
         if (!(rangeIndex >= 0 && rangeIndex < arc.NumArcs()))
             Debug.Fail("rangeIndex>=0&&rangeIndex<arc.NumArcs()");
@@ -959,7 +957,7 @@ public sealed class FST<T> : Accountable
     /// </summary>
     /// <param name = "rangeIndex">The index of the arc in the label range. It must be present. The real arc
     ///     offset is computed based on the presence bits of the direct addressing node.</param>
-    public Arc<T> ReadArcByDirectAddressing(Arc<T> arc, BytesReader @in, int rangeIndex)
+    public Arc<T> ReadArcByDirectAddressing(Arc<T> arc, FST.BytesReader @in, int rangeIndex)
     {
         if (!(BitTable.AssertIsValid(arc, @in)))
             Debug.Fail("BitTable.AssertIsValid(arc,@in)");
@@ -967,7 +965,7 @@ public sealed class FST<T> : Accountable
             Debug.Fail("rangeIndex>=0&&rangeIndex<arc.NumArcs()");
         if (!(BitTable.IsBitSet(rangeIndex, arc, @in)))
             Debug.Fail("BitTable.IsBitSet(rangeIndex,arc,@in)");
-        int presenceIndex = BitTable.CountBitsUpTo(rangeIndex, arc, @in);
+        int presenceIndex = Arc<T>.BitTable.CountBitsUpTo(rangeIndex, arc, @in);
         return ReadArcByDirectAddressing(arc, @in, rangeIndex, presenceIndex);
     }
 
@@ -975,7 +973,7 @@ public sealed class FST<T> : Accountable
     /// Reads a present direct addressing node arc, with the provided index in the label range and its
     /// corresponding presence index (which is the count of presence bits before it).
     /// </summary>
-    private Arc<T> ReadArcByDirectAddressing(Arc<T> arc, BytesReader @in, int rangeIndex, int presenceIndex)
+    private Arc<T> ReadArcByDirectAddressing(Arc<T> arc, FST.BytesReader @in, int rangeIndex, int presenceIndex)
     {
         @in.SetPosition(arc.PosArcsStart() - presenceIndex * (long)(arc.BytesPerArc()));
         arc.arcIdx = rangeIndex;
@@ -989,18 +987,18 @@ public sealed class FST<T> : Accountable
     /// #readArcByDirectAddressing(Arc, BytesReader, int)} with {@code rangeIndex} equal to {@code
     /// arc.numArcs() - 1}, but it is faster.
     /// </summary>
-    public Arc<T> ReadLastArcByDirectAddressing(Arc<T> arc, BytesReader @in)
+    public Arc<T> ReadLastArcByDirectAddressing(Arc<T> arc, FST.BytesReader @in)
     {
         if (!(BitTable.AssertIsValid(arc, @in)))
             Debug.Fail("BitTable.AssertIsValid(arc,@in)");
-        int presenceIndex = BitTable.CountBits(arc, @in) - 1;
+        int presenceIndex = Arc<T>.BitTable.CountBits(arc, @in) - 1;
         return ReadArcByDirectAddressing(arc, @in, arc.NumArcs() - 1, presenceIndex);
     }
 
     /// <summary>
     /// Reads the last arc of a continuous node.
     /// </summary>
-    public Arc<T> ReadLastArcByContinuous(Arc<T> arc, BytesReader @in)
+    public Arc<T> ReadLastArcByContinuous(Arc<T> arc, FST.BytesReader @in)
     {
         return ReadArcByContinuous(arc, @in, arc.NumArcs() - 1);
     }
@@ -1008,7 +1006,7 @@ public sealed class FST<T> : Accountable
     /// <summary>
     /// Never returns null, but you should never call this if arc.isLast() is true.
     /// </summary>
-    public Arc<T> ReadNextRealArc(Arc<T> arc, BytesReader @in)
+    public Arc<T> ReadNextRealArc(Arc<T> arc, FST.BytesReader @in)
     {
         switch (arc.NodeFlags())
         {
@@ -1027,7 +1025,7 @@ public sealed class FST<T> : Accountable
                     Debug.Fail("BitTable.AssertIsValid(arc,@in)");
                 if (!(arc.ArcIdx() == -1 || BitTable.IsBitSet(arc.ArcIdx(), arc, @in)))
                     Debug.Fail("arc.ArcIdx()==-1||BitTable.IsBitSet(arc.ArcIdx(),arc,@in)");
-                int nextIndex = BitTable.NextBitSet(arc.ArcIdx(), arc, @in);
+                int nextIndex = Arc<T>.BitTable.NextBitSet(arc.ArcIdx(), arc, @in);
                 return ReadArcByDirectAddressing(arc, @in, nextIndex, arc.presenceIndex + 1);
             default:
                 // Variable length arcs - linear search.
@@ -1046,7 +1044,7 @@ public sealed class FST<T> : Accountable
     /// Precondition: The arc flags byte has already been read and set; the given BytesReader is
     /// positioned just after the arc flags byte.
     /// </summary>
-    private Arc<T> ReadArc(Arc<T> arc, BytesReader @in)
+    private Arc<T> ReadArc(Arc<T> arc, FST.BytesReader @in)
     {
         if (arc.NodeFlags() == ARCS_FOR_DIRECT_ADDRESSING || arc.NodeFlags() == ARCS_FOR_CONTINUOUS)
         {
@@ -1104,7 +1102,7 @@ public sealed class FST<T> : Accountable
                 }
                 else
                 {
-                    int numArcs = arc.nodeFlags == ARCS_FOR_DIRECT_ADDRESSING ? BitTable.CountBits(arc, @in) : arc.NumArcs();
+                    int numArcs = arc.nodeFlags == ARCS_FOR_DIRECT_ADDRESSING ? Arc<T>.BitTable.CountBits(arc, @in) : arc.NumArcs();
                     @in.SetPosition(arc.PosArcsStart() - arc.BytesPerArc() * (long)(numArcs));
                 }
             }
@@ -1152,7 +1150,7 @@ public sealed class FST<T> : Accountable
     /// Finds an arc leaving the incoming arc, replacing the arc in place. This returns null if the arc
     /// was not found, else the incoming arc.
     /// </summary>
-    public Arc<T> FindTargetArc(int labelToMatch, Arc<T> follow, Arc<T> arc, BytesReader @in)
+    public Arc<T> FindTargetArc(int labelToMatch, Arc<T> follow, Arc<T> arc, FST.BytesReader @in)
     {
         if (labelToMatch == END_LABEL)
         {
@@ -1201,7 +1199,7 @@ public sealed class FST<T> : Accountable
                 // Before or after label range.
                 return null;
             }
-            else if (!BitTable.IsBitSet(arcIndex, arc, @in))
+            else if (!Arc<T>.BitTable.IsBitSet(arcIndex, arc, @in))
             {
                 // Arc missing in the range.
                 return null;
@@ -1303,7 +1301,7 @@ public sealed class FST<T> : Accountable
         }
     }
 
-    private void SeekToNextNode(BytesReader @in)
+    private void SeekToNextNode(FST.BytesReader @in)
     {
         while (true)
         {
@@ -1334,7 +1332,7 @@ public sealed class FST<T> : Accountable
     /// <summary>
     /// Returns a {@link BytesReader} for this FST, positioned at position 0.
     /// </summary>
-    public BytesReader GetBytesReader()
+    public FST.BytesReader GetBytesReader()
     {
         return fstReader.GetReverseBytesReader();
     }

@@ -19,11 +19,12 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 using System.Collections;
+using System.Runtime.CompilerServices;
 
 namespace Lucene.Util;
 public sealed class WeakIdentityMap<K, V>
 {
-    private readonly ReferenceQueue<object> queue = new ReferenceQueue();
+    private readonly ReferenceQueue<IdentityWeakReference> queue = new ReferenceQueue<IdentityWeakReference>();
     private readonly Dictionary<IdentityWeakReference, V> backingStore;
     private readonly bool reapOnRead;
     /// <summary>
@@ -129,7 +130,7 @@ public sealed class WeakIdentityMap<K, V>
     public V Remove(object key)
     {
         Reap();
-        return backingStore.Remove(new IdentityWeakReference(key, null));
+        return backingStore.RemoveAt(new IdentityWeakReference(key, null));
     }
 
     /// <summary>
@@ -251,7 +252,7 @@ public sealed class WeakIdentityMap<K, V>
     /// <remarks>@see<a href="#reapInfo">Information about the <code>reapOnRead</code> setting</a></remarks>
     public void Reap()
     {
-        Reference<object> zombie;
+        IdentityWeakReference zombie;
         while ((zombie = queue.Poll()) != null)
         {
             backingStore.Remove(zombie);
@@ -260,12 +261,12 @@ public sealed class WeakIdentityMap<K, V>
 
     // we keep a hard reference to our NULL key, so map supports null keys that never get GCed:
     internal static readonly object NULL = new object ();
-    private sealed class IdentityWeakReference : DummyWeakReference<object>
+    private sealed class IdentityWeakReference : DummyWeakReference<V>
     {
         private readonly int hash;
-        internal IdentityWeakReference(object obj, ReferenceQueue<object> queue) : base(obj == null ? NULL : obj, queue)
+        internal IdentityWeakReference(object obj, ReferenceQueue<IdentityWeakReference> queue) : base(obj == null ? NULL : obj, queue)
         {
-            hash = System.IdentityHashCode(obj);
+            hash = RuntimeHelpers.GetHashCode(obj);
         }
 
         public override int GetHashCode()
@@ -292,7 +293,7 @@ public sealed class WeakIdentityMap<K, V>
         }
     }
 
-    public string this[object key]
+    public V this[object key]
     {
         get
         {

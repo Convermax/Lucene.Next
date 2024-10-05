@@ -167,7 +167,7 @@ public class BytesRefBuilder
     /// </summary>
     public virtual void CopyChars(ICharSequence text)
     {
-        CopyChars(text, 0, text.length());
+        CopyChars(text, 0, text.Length);
     }
 
     /// <summary>

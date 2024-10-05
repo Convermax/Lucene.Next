@@ -191,7 +191,7 @@ public sealed class BytesRefHash : Accountable
         if (!(count * 2 <= compact.Length))
             Debug.Fail("We need load factor <= 0.5f to speed up this sort");
         int tmpOffset = count;
-        new AnonymousStringSorter(BytesRefComparator.NATURAL, this, compact).Sort(0, count);
+        new AnonymousStringSorter(BytesRefComparator.NATURAL, this, compact, tmpOffset).Sort(0, count);
         DummyArrays.Fill(compact, tmpOffset, compact.Length, -1);
         return compact;
     }
@@ -200,10 +200,12 @@ public sealed class BytesRefHash : Accountable
     {
         private int k;
         private readonly int[] compact;
+        private readonly int tmpOffset;
 
-        public AnonymousMSBStringRadixSorter(BytesRefComparator cmp, int[] compact) : base(cmp)
+        public AnonymousMSBStringRadixSorter(BytesRefComparator cmp, int[] compact, int tmpOffset) : base(cmp)
         {
             this.compact = compact;
+            this.tmpOffset = tmpOffset;
         }
         protected override void BuildHistogram(int prefixCommonBucket, int prefixCommonLen, int from, int to, int k, int[] histogram)
         {
@@ -253,7 +255,7 @@ public sealed class BytesRefHash : Accountable
     {
         protected override Lucene.Util.Sorter RadixSorter(BytesRefComparator cmp)
         {
-            return new AnonymousMSBStringRadixSorter(cmp, compact);
+            return new AnonymousMSBStringRadixSorter(cmp, compact, tmpOffset);
         }
 
         protected override void Swap(int i, int j)
@@ -271,10 +273,13 @@ public sealed class BytesRefHash : Accountable
         private readonly System.Collections.Generic.IComparer<Lucene.Util.BytesRef> cmp;
         private readonly BytesRefHash pclass;
         private readonly int[] compact;
-        public AnonymousStringSorter(System.Collections.Generic.IComparer<Lucene.Util.BytesRef> cmp, BytesRefHash pclass, int[] compact) : base(cmp)
+        private readonly int tmpOffset;
+
+        public AnonymousStringSorter(System.Collections.Generic.IComparer<Lucene.Util.BytesRef> cmp, BytesRefHash pclass, int[] compact, int tmpOffset) : base(cmp)
         {
             this.pclass = pclass;
             this.compact = compact;
+            this.tmpOffset = tmpOffset;
         }
     }
 

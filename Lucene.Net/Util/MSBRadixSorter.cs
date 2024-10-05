@@ -107,7 +107,7 @@ public abstract class MSBRadixSorter : Lucene.Util.Sorter
             for (int o = 0; o < pivot.Length(); ++o)
             {
                 int b1 = pivot.ByteAt(o) & 0xff;
-                int b2 = ByteAt(j, k + o);
+                int b2 = this.pclass.ByteAt(j, k + o);
                 if (b1 != b2)
                 {
                     return b1 - b2;
@@ -119,7 +119,7 @@ public abstract class MSBRadixSorter : Lucene.Util.Sorter
                 return 0;
             }
 
-            return -1 - ByteAt(j, k + pivot.Length());
+            return -1 - this.pclass.ByteAt(j, k + pivot.Length());
         }
 
         private readonly BytesRefBuilder pivot = new BytesRefBuilder();

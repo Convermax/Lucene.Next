@@ -11,12 +11,14 @@
     <Compile Remove="Store\LockStressTest.cs" />
     <Compile Remove="Store\LockVerifyServer.cs" />
     <Compile Remove="Store\PosixNativeAccess.cs" />
+    <Compile Remove="Util\VirtualMethod.cs" />
   </ItemGroup>
 
   <ItemGroup>
     <None Include="Store\LockStressTest.cs" />
     <None Include="Store\LockVerifyServer.cs" />
     <None Include="Store\PosixNativeAccess.cs" />
+    <None Include="Util\VirtualMethod.cs" />
   </ItemGroup>
 
   <ItemGroup>

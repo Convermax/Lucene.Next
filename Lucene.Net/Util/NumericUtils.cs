@@ -61,7 +61,7 @@ public sealed class NumericUtils
     /// <remarks>@see#sortableIntToFloat</remarks>
     public static int FloatToSortableInt(float value)
     {
-        return SortableFloatBits(Float.FloatToIntBits(value));
+        return SortableFloatBits(FloatUtils.FloatToIntBits(value));
     }
 
     /// <summary>
@@ -70,7 +70,7 @@ public sealed class NumericUtils
     /// <remarks>@see#floatToSortableInt</remarks>
     public static float SortableIntToFloat(int encoded)
     {
-        return Float.IntBitsToFloat(SortableFloatBits(encoded));
+        return FloatUtils.IntBitsToFloat(SortableFloatBits(encoded));
     }
 
     /// <summary>
@@ -194,7 +194,7 @@ public sealed class NumericUtils
     public static void IntToSortableBytes(int value, byte[] result, int offset)
     {
         // Flip the sign bit, so negative ints sort before positive ints correctly:
-        value ^= 0x80000000;
+        value ^= unchecked((int)0x80000000);
         BitUtil.VH_BE_INT.Set(result, offset, value);
     }
 
@@ -206,7 +206,7 @@ public sealed class NumericUtils
     {
         int x = (int)(BitUtil.VH_BE_INT.Get(encoded, offset));
         // Re-flip the sign bit to restore the original value:
-        return x ^ 0x80000000;
+        return unchecked((int)(x ^ 0x80000000));
     }
 
     /// <summary>

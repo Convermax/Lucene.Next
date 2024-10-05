@@ -37,8 +37,8 @@ public sealed class SetOnce<T> : ICloneable
     /// </summary>
     private sealed class Wrapper<T>
     {
-        private T @object;
-        private Wrapper(T @object)
+        internal T @object;
+        internal Wrapper(T @object)
         {
             this.@object = @object;
         }
@@ -51,7 +51,7 @@ public sealed class SetOnce<T> : ICloneable
     /// </summary>
     public SetOnce()
     {
-        set = new AtomicReference();
+        set = new AtomicReference<Wrapper<T>>();
     }
 
     /// <summary>
@@ -62,7 +62,7 @@ public sealed class SetOnce<T> : ICloneable
     /// <remarks>@see#set(Object)</remarks>
     public SetOnce(T obj)
     {
-        set = new AtomicReference(new Wrapper(obj));
+        set = new AtomicReference<Wrapper<T>>(new Wrapper<T>(obj));
     }
 
     /// <summary>
@@ -82,7 +82,7 @@ public sealed class SetOnce<T> : ICloneable
     /// <returns>true if object was set successfully, false otherwise</returns>
     public bool TrySet(T obj)
     {
-        return set.CompareAndSet(null, new Wrapper(obj));
+        return set.CompareAndSet(null, new Wrapper<T>(obj));
     }
 
     /// <summary>
@@ -91,7 +91,7 @@ public sealed class SetOnce<T> : ICloneable
     public T Get()
     {
         Wrapper<T> wrapper = set.Get();
-        return wrapper == null ? null : wrapper.@object;
+        return wrapper == null ? default(T) : wrapper.@object;
     }
 
     public object Clone()

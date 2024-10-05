@@ -129,7 +129,7 @@ public class DirectReader
             {
                 // 128 values left or less
                 Lucene.Util.LongValues slowInstance = GetInstance(slice, bitsPerValue, baseOffset);
-                int numValuesLastBlock = Math.ToIntExact(numValues - index);
+                int numValuesLastBlock = checked((int)(numValues - index));
                 for (int i = 0; i < numValuesLastBlock; ++i)
                 {
                     buffer[i] = slowInstance[index + i];

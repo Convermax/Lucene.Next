@@ -23,6 +23,16 @@ public static class Files
         throw new NotImplementedException();
     }
 
+    public static void DeleteIfExists(DirectoryInfo file)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static bool Exists(DirectoryInfo location)
+    {
+        throw new NotImplementedException();
+    }
+
     public static bool IsDirectory(DirectoryInfo path)
     {
         throw new NotImplementedException();
@@ -64,6 +74,11 @@ public static class Files
     }
 
     public static long Size(DirectoryInfo value)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static void WalkFileTree<T>(DirectoryInfo location, FileVisitor<T> visitor)
     {
         throw new NotImplementedException();
     }

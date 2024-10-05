@@ -60,7 +60,7 @@ internal class Packed64 : PackedInts.MutableImpl
     /// </summary>
     /// <param name = "index">the position of the value.</param>
     /// <returns>the value at the given index.</returns>
-    public virtual long Get(int index)
+    public override long Get(int index)
     {
         // The abstract index in a bit stream
         long majorBitPos = (long)(index) * bitsPerValue;
@@ -71,14 +71,14 @@ internal class Packed64 : PackedInts.MutableImpl
         if (endBits <= 0)
         {
             // Single block
-            return (blocks[elementPos] >>> -endBits) & maskRight;
+            return (blocks[elementPos] >>> -(int)endBits) & maskRight;
         }
 
         // Two blocks
-        return ((blocks[elementPos] << endBits) | (blocks[elementPos + 1] >>> (BLOCK_SIZE - endBits))) & maskRight;
+        return ((blocks[elementPos] << (int)endBits) | (blocks[elementPos + 1] >>> (int)(BLOCK_SIZE - endBits))) & maskRight;
     }
 
-    public virtual int Get(int index, long[] arr, int off, int len)
+    public override int Get(int index, long[] arr, int off, int len)
     {
         if (!(len > 0))
             Debug.Fail("len must be > 0 (got " + len + ")");
@@ -144,7 +144,7 @@ internal class Packed64 : PackedInts.MutableImpl
         if (endBits <= 0)
         {
             // Single block
-            blocks[elementPos] = blocks[elementPos] & ~(maskRight << -endBits) | (value << -endBits);
+            blocks[elementPos] = blocks[elementPos] & ~(maskRight << -(int)endBits) | (value << -(int)endBits);
             return;
         }
 
@@ -212,7 +212,7 @@ internal class Packed64 : PackedInts.MutableImpl
         return "Packed64(bitsPerValue=" + bitsPerValue + ",size=" + Size() + ",blocks=" + blocks.Length + ")";
     }
 
-    public virtual long RamBytesUsed()
+    public override long RamBytesUsed()
     {
         return RamUsageEstimator.AlignObjectSize(RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + 3 * sizeof(int) + sizeof(long) + RamUsageEstimator.NUM_BYTES_OBJECT_REF) + RamUsageEstimator.SizeOf(blocks);
     }

@@ -62,7 +62,7 @@ public sealed class ArrayUtil
     /// <exception cref = "NumberFormatException">if the argument could not be parsed as an int quantity.</exception>
     public static int ParseInt(char[] chars, int offset, int len, int radix)
     {
-        if (chars == null || radix < Character.MIN_RADIX || radix > Character.MAX_RADIX)
+        if (chars == null || radix < Character.MinRadix || radix > Character.MaxRadix)
         {
             throw new NumberFormatException();
         }
@@ -215,7 +215,7 @@ public sealed class ArrayUtil
     public static T[] GrowExact<T>(T[] array, int newLength)
     {
         Type type = array.GetType();
-        T[] copy = (type == typeof(object[])) ? (T[])(new object[newLength]) : (T[])(Array.NewInstance(type.GetComponentType(), newLength));
+        T[] copy = (type == typeof(object[])) ? (T[])(new T[newLength]) : (T[])(new T[newLength]);
         Array.Copy(array, 0, copy, 0, array.Length);
         return copy;
     }
@@ -603,7 +603,7 @@ public sealed class ArrayUtil
     {
         if (toIndex - fromIndex <= 1)
             return;
-        new ArrayIntroSorter(a, comp).Sort(fromIndex, toIndex);
+        new ArrayIntroSorter<T>(a, comp).Sort(fromIndex, toIndex);
     }
 
     /// <summary>
@@ -628,7 +628,7 @@ public sealed class ArrayUtil
     {
         if (toIndex - fromIndex <= 1)
             return;
-        IntroSort(a, fromIndex, toIndex, Comparator.NaturalOrder());
+        IntroSort(a, fromIndex, toIndex, Comparator.NaturalOrder<T>());
     }
 
     /// <summary>
@@ -654,7 +654,7 @@ public sealed class ArrayUtil
     {
         if (toIndex - fromIndex <= 1)
             return;
-        new ArrayTimSorter(a, comp, a.Length / 64).Sort(fromIndex, toIndex);
+        new ArrayTimSorter<T>(a, comp, a.Length / 64).Sort(fromIndex, toIndex);
     }
 
     /// <summary>
@@ -679,7 +679,7 @@ public sealed class ArrayUtil
     {
         if (toIndex - fromIndex <= 1)
             return;
-        TimSort(a, fromIndex, toIndex, Comparator.NaturalOrder());
+        TimSort(a, fromIndex, toIndex, Comparator.NaturalOrder<T>());
     }
 
     /// <summary>
@@ -928,12 +928,12 @@ public sealed class ArrayUtil
         if (numBytes == sizeof(long))
         {
             // Used by LongPoint, DoublePoint
-            return ArrayUtil.CompareUnsigned8();
+            return ArrayUtil.CompareUnsigned8;
         }
         else if (numBytes == sizeof(int))
         {
             // Used by IntPoint, FloatPoint, LatLonPoint, LatLonShape
-            return ArrayUtil.CompareUnsigned4();
+            return ArrayUtil.CompareUnsigned4;
         }
         else
         {
@@ -946,7 +946,7 @@ public sealed class ArrayUtil
     /// </summary>
     public static int CompareUnsigned8(byte[] a, int aOffset, byte[] b, int bOffset)
     {
-        return Long.CompareUnsigned((long)(BitUtil.VH_BE_LONG.Get(a, aOffset)), (long)(BitUtil.VH_BE_LONG.Get(b, bOffset)));
+        return LongUtils.CompareUnsigned((long)(BitUtil.VH_BE_LONG.Get(a, aOffset)), (long)(BitUtil.VH_BE_LONG.Get(b, bOffset)));
     }
 
     /// <summary>

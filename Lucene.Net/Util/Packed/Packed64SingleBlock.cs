@@ -65,12 +65,12 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
         DummyArrays.Fill(blocks, 0L);
     }
 
-    public virtual long RamBytesUsed()
+    public override long RamBytesUsed()
     {
         return RamUsageEstimator.AlignObjectSize(RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + 2 * sizeof(int) + RamUsageEstimator.NUM_BYTES_OBJECT_REF) + RamUsageEstimator.SizeOf(blocks);
     }
 
-    public virtual int Get(int index, long[] arr, int off, int len)
+    public override int Get(int index, long[] arr, int off, int len)
     {
         if (!(len > 0))
             Debug.Fail("len must be > 0 (got " + len + ")");
@@ -280,7 +280,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
         {
         }
 
-        public virtual long Get(int index)
+        public override long Get(int index)
         {
             int o = index >>> 6;
             int b = index & 63;
@@ -303,7 +303,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
         {
         }
 
-        public virtual long Get(int index)
+        public override long Get(int index)
         {
             int o = index >>> 5;
             int b = index & 31;
@@ -326,7 +326,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
         {
         }
 
-        public virtual long Get(int index)
+        public override long Get(int index)
         {
             int o = index / 21;
             int b = index % 21;
@@ -349,7 +349,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
         {
         }
 
-        public virtual long Get(int index)
+        public override long Get(int index)
         {
             int o = index >>> 4;
             int b = index & 15;
@@ -372,7 +372,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
         {
         }
 
-        public virtual long Get(int index)
+        public override long Get(int index)
         {
             int o = index / 12;
             int b = index % 12;
@@ -395,7 +395,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
         {
         }
 
-        public virtual long Get(int index)
+        public override long Get(int index)
         {
             int o = index / 10;
             int b = index % 10;
@@ -418,7 +418,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
         {
         }
 
-        public virtual long Get(int index)
+        public override long Get(int index)
         {
             int o = index / 9;
             int b = index % 9;
@@ -441,7 +441,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
         {
         }
 
-        public virtual long Get(int index)
+        public override long Get(int index)
         {
             int o = index >>> 3;
             int b = index & 7;
@@ -464,7 +464,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
         {
         }
 
-        public virtual long Get(int index)
+        public override long Get(int index)
         {
             int o = index / 7;
             int b = index % 7;
@@ -487,7 +487,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
         {
         }
 
-        public virtual long Get(int index)
+        public override long Get(int index)
         {
             int o = index / 6;
             int b = index % 6;
@@ -510,7 +510,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
         {
         }
 
-        public virtual long Get(int index)
+        public override long Get(int index)
         {
             int o = index / 5;
             int b = index % 5;
@@ -533,7 +533,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
         {
         }
 
-        public virtual long Get(int index)
+        public override long Get(int index)
         {
             int o = index >>> 2;
             int b = index & 3;
@@ -556,7 +556,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
         {
         }
 
-        public virtual long Get(int index)
+        public override long Get(int index)
         {
             int o = index / 3;
             int b = index % 3;
@@ -579,7 +579,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
         {
         }
 
-        public virtual long Get(int index)
+        public override long Get(int index)
         {
             int o = index >>> 1;
             int b = index & 1;

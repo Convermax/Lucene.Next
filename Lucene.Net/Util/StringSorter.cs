@@ -22,7 +22,7 @@ using Xunit.Abstractions;
 namespace Lucene.Util;
 public abstract class StringSorter : Lucene.Util.Sorter
 {
-    private readonly IComparer<BytesRef> cmp;
+    protected readonly IComparer<BytesRef> cmp;
     protected readonly BytesRefBuilder scratch1 = new BytesRefBuilder();
     protected readonly BytesRefBuilder scratch2 = new BytesRefBuilder();
     protected readonly BytesRefBuilder pivotBuilder = new BytesRefBuilder();
@@ -60,7 +60,7 @@ public abstract class StringSorter : Lucene.Util.Sorter
     internal class MSBStringRadixSorter : MSBRadixSorter
     {
         private readonly BytesRefComparator cmp;
-        protected MSBStringRadixSorter(BytesRefComparator cmp) : base(cmp.comparedBytesCount)
+        internal MSBStringRadixSorter(BytesRefComparator cmp) : base(cmp.comparedBytesCount)
         {
             this.cmp = cmp;
         }

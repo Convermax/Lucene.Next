@@ -495,14 +495,21 @@ public class BKDWriter : IDisposable
      * same writing logic as we use at merge time. */
     private IORunnable WriteField1Dim(Lucene.Store.IndexOutput metaOut, Lucene.Store.IndexOutput indexOut, Lucene.Store.IndexOutput dataOut, string fieldName, MutablePointTree reader)
     {
-        MutablePointTreeReaderUtils.Sort(config, maxDoc, reader, 0, checked((int)reader.Count));
+        MutablePointTreeReaderUtils.Sort(config, maxDoc, reader, 0, checked((int)reader.Size()));
         OneDimensionBKDWriter oneDimWriter = new OneDimensionBKDWriter(metaOut, indexOut, dataOut);
-        reader.VisitDocValues(new AnonymousLuceneIndexPointValuesIntersectVisitor());
+        reader.VisitDocValues(new AnonymousLuceneIndexPointValuesIntersectVisitor(oneDimWriter));
         return oneDimWriter.Finish();
     }
 
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
     {
+        private OneDimensionBKDWriter oneDimWriter;
+
+        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor(OneDimensionBKDWriter oneDimWriter)
+        {
+            this.oneDimWriter = oneDimWriter;
+        }
+
         public void Visit(int docID, byte[] packedValue)
         {
             oneDimWriter.Add(packedValue, docID);
@@ -605,7 +612,9 @@ public class BKDWriter : IDisposable
             this.indexOut = indexOut;
             this.dataOut = dataOut;
             this.dataStartFP = dataOut.GetFilePointer();
-            lastPackedValue = new byte[this.pclass.config.PackedBytesLength()];
+            lastPackedValue = new byte[this.pclass.config.packedBytesLength];
+            leafValues = new byte[this.pclass.config.maxPointsInLeafNode * this.pclass.config.packedBytesLength];
+            leafDocs = new int[this.pclass.config.maxPointsInLeafNode];
         }
 
         // for asserts
@@ -1093,7 +1102,7 @@ public class BKDWriter : IDisposable
         if (prefixLenSum == config.packedBytesLength)
         {
             // all values in this block are equal
-            @out.WriteByte((byte)(-1));
+            @out.WriteByte(unchecked((byte)(-1)));
         }
         else
         {
@@ -1131,7 +1140,7 @@ public class BKDWriter : IDisposable
 
             if (lowCardinalityCost <= highCardinalityCost)
             {
-                @out.WriteByte((byte)(-2));
+                @out.WriteByte(unchecked((byte)(-2)));
                 WriteLowCardinalityLeafBlockPackedValues(@out, commonPrefixLengths, count, packedValues);
             }
             else
@@ -1463,7 +1472,7 @@ public class BKDWriter : IDisposable
                     if (usedBytes[dim] != null)
                     {
                         byte b = reader.GetByteAt(i, dim * config.bytesPerDim + commonPrefixLengths[dim]);
-                        usedBytes[dim].Set((uint)(b));
+                        usedBytes[dim].Set((int)(uint)(b));
                     }
                 }
             }

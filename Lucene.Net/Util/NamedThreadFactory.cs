@@ -44,7 +44,7 @@ public class NamedThreadFactory : ThreadFactory
 
     private static string CheckPrefix(string prefix)
     {
-        return prefix == null || prefix.Length() == 0 ? "Lucene" : prefix;
+        return prefix == null || prefix.Length == 0 ? "Lucene" : prefix;
     }
 
     /// <summary>

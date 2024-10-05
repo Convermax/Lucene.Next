@@ -33,7 +33,7 @@ public class BitSetIterator : AbstractDocIdSetIterator
                 Debug.Fail("bits!=null");
             if (clazz.IsInstance(bits))
             {
-                return clazz.Cast(bits);
+                return clazz.Cast<T>(bits);
             }
         }
 
@@ -45,7 +45,7 @@ public class BitSetIterator : AbstractDocIdSetIterator
     /// </summary>
     public static FixedBitSet GetFixedBitSetOrNull(DocIdSetIterator iterator)
     {
-        return GetBitSet(iterator, typeof(FixedBitSet));
+        return GetBitSet<FixedBitSet>(iterator, typeof(FixedBitSet));
     }
 
     /// <summary>
@@ -53,7 +53,7 @@ public class BitSetIterator : AbstractDocIdSetIterator
     /// </summary>
     public static SparseFixedBitSet GetSparseFixedBitSetOrNull(DocIdSetIterator iterator)
     {
-        return GetBitSet(iterator, typeof(SparseFixedBitSet));
+        return GetBitSet<SparseFixedBitSet>(iterator, typeof(SparseFixedBitSet));
     }
 
     private readonly Lucene.Util.BitSet bits;
@@ -70,7 +70,7 @@ public class BitSetIterator : AbstractDocIdSetIterator
         }
 
         this.bits = bits;
-        this.length = bits.length();
+        this.length = bits.Length();
         this.cost = cost;
     }
 

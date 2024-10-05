@@ -8,6 +8,16 @@ namespace System;
 
 public class StrictMath
 {
+    public static double Asin(double x)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static double Cos(double angle)
+    {
+        throw new NotImplementedException();
+    }
+
     public static int Max(int aY, int bY)
     {
         throw new NotImplementedException();
@@ -24,6 +34,16 @@ public class StrictMath
     }
 
     public static double Min(double aY, double bY)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static double Sin(double angle)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static double Sqrt(double oneMinusXSqInv)
     {
         throw new NotImplementedException();
     }

@@ -106,7 +106,7 @@ public class FSTCompiler<T>
         numBytesWritten++;
         paddingBytePending = true;
         this.dataOutput = dataOutput;
-        fst = new FST<T>(new FST<T>.FSTMetadata<T>(inputType, outputs, null, -1, version, 0), NULL_FST_READER);
+        fst = new FST<T>(new FST<T>.FSTMetadata<T>(inputType, outputs, default(T), -1, version, 0), NULL_FST_READER);
         if (suffixRAMLimitMB < 0)
         {
             throw new ArgumentException("ramLimitMB must be >= 0; got: " + suffixRAMLimitMB);

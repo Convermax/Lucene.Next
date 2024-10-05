@@ -45,7 +45,7 @@ public class SmallFloat
         // Adjustment from a float zero exponent to our zero exponent,
         // shifted over to our exponent position.
         int fzero = (63 - zeroExp) << numMantissaBits;
-        int bits = Float.FloatToRawIntBits(f);
+        int bits = FloatUtils.FloatToRawIntBits(f);
         int smallfloat = bits >> (24 - numMantissaBits);
         if (smallfloat <= fzero)
         {
@@ -54,7 +54,7 @@ public class SmallFloat
         else if (smallfloat >= fzero + 0x100)
         {
             // overflow maps to largest number
-            return -1;
+            return unchecked((byte)-1);
         }
         else
         {
@@ -73,7 +73,7 @@ public class SmallFloat
             return 0.0F;
         int bits = (b & 0xff) << (24 - numMantissaBits);
         bits += (63 - zeroExp) << 24;
-        return Float.IntBitsToFloat(bits);
+        return FloatUtils.IntBitsToFloat(bits);
     }
 
     //
@@ -89,7 +89,7 @@ public class SmallFloat
     /// </summary>
     public static byte FloatToByte315(float f)
     {
-        int bits = Float.FloatToRawIntBits(f);
+        int bits = FloatUtils.FloatToRawIntBits(f);
         int smallfloat = bits >> (24 - 3);
         if (smallfloat <= ((63 - 15) << 3))
         {
@@ -98,7 +98,7 @@ public class SmallFloat
 
         if (smallfloat >= ((63 - 15) << 3) + 0x100)
         {
-            return -1;
+            return unchecked((byte)-1);
         }
 
         return (byte)((smallfloat - ((63 - 15) << 3)));
@@ -115,7 +115,7 @@ public class SmallFloat
             return 0.0F;
         int bits = (b & 0xff) << (24 - 3);
         bits += (63 - 15) << 24;
-        return Float.IntBitsToFloat(bits);
+        return FloatUtils.IntBitsToFloat(bits);
     }
 
     /// <summary>
@@ -128,18 +128,18 @@ public class SmallFloat
             throw new ArgumentException("Only supports positive values, got " + i);
         }
 
-        int numBits = 64 - Long.NumberOfLeadingZeros(i);
+        int numBits = 64 - LongUtils.NumberOfLeadingZeros(i);
         if (numBits < 4)
         {
             // subnormal value
-            return Math.ToIntExact(i);
+            return checked((int)i);
         }
         else
         {
             // normal value
             int shift = numBits - 4;
             // only keep the 5 most significant bits
-            int encoded = Math.ToIntExact(i >>> shift);
+            int encoded = checked((int)(i >>> shift));
             // clear the most significant bit, which is implicit
             encoded &= 0x07;
             // encode the shift, adding 1 because 0 is reserved for subnormal values
@@ -199,7 +199,7 @@ public class SmallFloat
     /// </summary>
     public static int Byte4ToInt(byte b)
     {
-        int i = (uint)(b);
+        int i = (int)(uint)(b);
         if (i < NUM_FREE_VALUES)
         {
             return i;
@@ -207,7 +207,7 @@ public class SmallFloat
         else
         {
             long decoded = NUM_FREE_VALUES + Int4ToLong(i - NUM_FREE_VALUES);
-            return Math.ToIntExact(decoded);
+            return checked((int)decoded);
         }
     }
 }

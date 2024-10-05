@@ -203,7 +203,7 @@ public sealed class MathUtil
         }
 
         // u = unit roundoff in the paper, also called machine precision or machine epsilon
-        double u = Math.Scalb(1.0, -52);
+        double u = Math.ScaleB(1.0, -52);
         return (numValues - 1) * u;
     }
 

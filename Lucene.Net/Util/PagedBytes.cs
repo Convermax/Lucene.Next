@@ -48,7 +48,7 @@ public sealed class PagedBytes : Accountable
         private readonly int blockMask;
         private readonly int blockSize;
         private readonly long bytesUsedPerBlock;
-        private Reader(PagedBytes pagedBytes)
+        internal Reader(PagedBytes pagedBytes)
         {
             blocks = ArrayUtil.CopyOfSubArray(pagedBytes.blocks, 0, pagedBytes.numBlocks);
             blockBits = pagedBytes.blockBits;
@@ -200,7 +200,7 @@ public sealed class PagedBytes : Accountable
             else
             {
                 @in.ReadBytes(currentBlock, upto, (int)(byteCount), false);
-                upto += byteCount;
+                upto += (int)byteCount;
                 break;
             }
         }

@@ -36,7 +36,7 @@ public class Objects
         throw new NotImplementedException();
     }
 
-    public static Func<string, bool> NonNull()
+    public static bool NonNull<T>(T val)
     {
         throw new NotImplementedException();
     }

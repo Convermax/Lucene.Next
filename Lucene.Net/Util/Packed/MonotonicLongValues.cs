@@ -27,7 +27,7 @@ internal class MonotonicLongValues : DeltaPackedLongValues
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(MonotonicLongValues));
     internal readonly float[] averages;
-    internal MonotonicLongValues(int pageShift, int pageMask, System.IO.TextReader[] values, long[] mins, float[] averages, long size, long ramBytesUsed) : base(pageShift, pageMask, values, mins, size, ramBytesUsed)
+    internal MonotonicLongValues(int pageShift, int pageMask, PackedInts.Reader[] values, long[] mins, float[] averages, long size, long ramBytesUsed) : base(pageShift, pageMask, values, mins, size, ramBytesUsed)
     {
         if (!(values.Length == averages.Length))
             Debug.Fail("values.length==averages.length");

@@ -20,6 +20,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 using System.Collections;
+using System.Runtime.CompilerServices;
 
 namespace Lucene.Util;
 public class AttributeSource
@@ -85,8 +86,8 @@ public class AttributeSource
     /// </summary>
     public AttributeSource(AttributeFactory factory)
     {
-        this.attributes = new LinkedHashMap();
-        this.attributeImpls = new LinkedHashMap();
+        this.attributes = new LinkedHashMap<Type, AttributeImpl>();
+        this.attributeImpls = new LinkedHashMap<Type,AttributeImpl>();
         this.currentState = new State[1];
         this.factory = Objects.RequireNonNull(factory, "AttributeFactory must not be null");
     }
@@ -122,13 +123,13 @@ public class AttributeSource
         }
         else
         {
-            return Collections.EmptySet().GetEnumerator();
+            return Collections.EmptySet<AttributeImpl>().GetEnumerator();
         }
     }
 
     private sealed class AnonymousIEnumerator : IEnumerator
     {
-        private State state = initState;
+        private State state;
         public void Remove()
         {
             throw new NotSupportedException();
@@ -152,6 +153,7 @@ public class AttributeSource
         public AnonymousIEnumerator(State initState)
         {
             this.initState = initState;
+            state = initState;
         }
     }
 
@@ -164,7 +166,7 @@ public class AttributeSource
     {
         protected Type[] ComputeValue(Type clazz)
         {
-            HashSet<Type> intfSet = new LinkedHashSet();
+            HashSet<Type> intfSet = new LinkedHashSet<Type>();
             // find all interfaces that this attribute instance implements
             // and that extend the Attribute interface
             do
@@ -240,7 +242,7 @@ public class AttributeSource
             AddAttributeImpl(attImpl = this.factory.CreateAttributeInstance(attClass));
         }
 
-        return attClass.Cast(attImpl);
+        return attClass.Cast<T>(attImpl);
     }
 
     /// <summary>
@@ -274,7 +276,7 @@ public class AttributeSource
     public T GetAttribute<T>(Type attClass)
         where T : Lucene.Util.Attribute
     {
-        return attClass.Cast(attributes[attClass]);
+        return attClass.Cast<T>(attributes[attClass]);
     }
 
     private State GetCurrentState()
@@ -447,15 +449,24 @@ public class AttributeSource
     public string ReflectAsString(bool prependAttClass)
     {
         StringBuilder buffer = new StringBuilder();
-        ReflectWith(new AnonymousAttributeReflector());
+        ReflectWith(new AnonymousAttributeReflector(buffer, prependAttClass));
         return buffer.ToString();
     }
 
     private sealed class AnonymousAttributeReflector : AttributeReflector
     {
+        private StringBuilder buffer;
+        private bool prependAttClass;
+
+        public AnonymousAttributeReflector(StringBuilder buffer, bool prependAttClass)
+        {
+            this.buffer = buffer;
+            this.prependAttClass = prependAttClass;
+        }
+
         public void Reflect(Type attClass, string key, object value)
         {
-            if (buffer.Length() > 0)
+            if (buffer.Length > 0)
             {
                 buffer.Append(',');
             }
@@ -504,7 +515,7 @@ public class AttributeSource
             }
 
             // now the interfaces
-            foreach (Entry<Type, AttributeImpl> entry in this.attributes.EntrySet())
+            foreach (KeyValuePair<Type, AttributeImpl> entry in this.attributes.EntrySet())
             {
                 clone.attributes.Put(entry.GetKey(), clone.attributeImpls[entry.GetValue().GetType()]);
             }
@@ -542,6 +553,6 @@ public class AttributeSource
     /// <remarks>@see#reflectAsString(boolean)</remarks>
     public override string ToString()
     {
-        return GetType().GetSimpleName() + '@' + Integer.ToHexString(System.IdentityHashCode(this)) + " " + ReflectAsString(false);
+        return GetType().GetSimpleName() + '@' + Integer.ToHexString(RuntimeHelpers.GetHashCode(this)) + " " + ReflectAsString(false);
     }
 }

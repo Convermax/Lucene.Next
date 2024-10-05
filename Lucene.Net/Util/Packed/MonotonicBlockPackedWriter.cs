@@ -65,7 +65,7 @@ public sealed class MonotonicBlockPackedWriter : AbstractBlockPackedWriter
         }
 
         @out.WriteZLong(min);
-        @out.WriteInt(Float.FloatToIntBits(avg));
+        @out.WriteInt(FloatUtils.FloatToIntBits(avg));
         if (maxDelta == 0)
         {
             @out.WriteVInt(0);

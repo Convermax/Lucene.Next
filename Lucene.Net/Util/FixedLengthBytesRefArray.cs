@@ -131,13 +131,6 @@ public sealed class FixedLengthBytesRefArray : SortableBytesRefArray
 
     private sealed class AnonymousStringSorter : StringSorter
     {
-        AnonymousStringSorter()
-        {
-            scratchBytes1.length = this.pclass.valueLength;
-            scratchBytes2.length = this.pclass.valueLength;
-            pivot.length = this.pclass.valueLength;
-        }
-
         protected override void Get(BytesRefBuilder builder, BytesRef result, int i)
         {
             int index = orderedEntries[i];
@@ -160,6 +153,9 @@ public sealed class FixedLengthBytesRefArray : SortableBytesRefArray
             this.comp = comp;
             this.pclass = pclass;
             this.orderedEntries = orderedEntries;
+            scratchBytes1.length = this.pclass.valueLength;
+            scratchBytes2.length = this.pclass.valueLength;
+            pivot.length = this.pclass.valueLength;
         }
     }
 

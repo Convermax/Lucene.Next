@@ -24,6 +24,11 @@ public class FileChannel: IDisposable
         throw new NotImplementedException();
     }
 
+    public void Force(bool v)
+    {
+        throw new NotImplementedException();
+    }
+
     public MemorySegment Map(MapMode rEAD_ONLY, long startOffset, long segSize, Arena arena)
     {
         throw new NotImplementedException();

@@ -21,8 +21,9 @@ using Xunit.Abstractions;
 
 namespace Lucene.Util;
 public sealed class NamedSPILoader<S> : IEnumerable<S>
+    where S: NamedSPILoader<S>.NamedSPI
 {
-    private volatile Dictionary<string, S> services = Collections.EmptyMap();
+    private volatile Dictionary<string, S> services = Collections.EmptyMap<string, S>();
     private readonly Type clazz;
     public NamedSPILoader(Type clazz) : this(clazz, null)
     {
@@ -59,8 +60,8 @@ public sealed class NamedSPILoader<S> : IEnumerable<S>
     public void Reload(ClassLoader classloader)
     {
         Objects.RequireNonNull(classloader, "classloader");
-        LinkedHashMap<string, S> services = new LinkedHashMap(this.services);
-        foreach (S service in ServiceLoader.Load(clazz, classloader))
+        LinkedHashMap<string, S> services = new LinkedHashMap<string, S>(this.services);
+        foreach (S service in ServiceLoader.Load<S>(clazz, classloader))
         {
             string name = service.GetName();
             // only add the first one for each name, later services will be ignored
@@ -82,12 +83,12 @@ public sealed class NamedSPILoader<S> : IEnumerable<S>
     public static void CheckServiceName(string name)
     {
         // based on harmony charset.java
-        if (name.Length() >= 128)
+        if (name.Length >= 128)
         {
             throw new ArgumentException("Illegal service name: '" + name + "' is too long (must be < 128 chars).");
         }
 
-        for (int i = 0, len = name.Length(); i < len; i++)
+        for (int i = 0, len = name.Length; i < len; i++)
         {
             char c = name.CharAt(i);
             if (!IsLetterOrDigit(c))

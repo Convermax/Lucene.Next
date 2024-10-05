@@ -137,11 +137,11 @@ public sealed class BytesRefArray : SortableBytesRefArray
         StringSorter sorter;
         if (stable)
         {
-            sorter = new AnonymousStableStringSorter(comp, orderedEntries);
+            sorter = new AnonymousStableStringSorter(comp, orderedEntries, this);
         }
         else
         {
-            sorter = new AnonymousStringSorter(comp, orderedEntries);
+            sorter = new AnonymousStringSorter(comp, orderedEntries, this);
         }
 
         sorter.Sort(0, Size());
@@ -150,10 +150,10 @@ public sealed class BytesRefArray : SortableBytesRefArray
 
     private sealed class AnonymousStableStringSorter : StableStringSorter
     {
-        private readonly int[] tmp = new int[Size()];
+        private readonly int[] tmp;
         protected override void Get(BytesRefBuilder builder, BytesRef result, int i)
         {
-            this.SetBytesRef(builder, result, orderedEntries[i]);
+            this.pclass.SetBytesRef(builder, result, orderedEntries[i]);
         }
 
         protected override void Save(int i, int j)
@@ -175,10 +175,14 @@ public sealed class BytesRefArray : SortableBytesRefArray
 
         private readonly System.Collections.Generic.IComparer<Lucene.Util.BytesRef> comp;
         private readonly int[] orderedEntries;
-        public AnonymousStableStringSorter(System.Collections.Generic.IComparer<Lucene.Util.BytesRef> comp, int[] orderedEntries) : base(comp)
+        private readonly BytesRefArray pclass;
+
+        public AnonymousStableStringSorter(System.Collections.Generic.IComparer<Lucene.Util.BytesRef> comp, int[] orderedEntries, BytesRefArray pclass) : base(comp)
         {
             this.comp = comp;
             this.orderedEntries = orderedEntries;
+            this.pclass = pclass;
+            tmp = new int[this.pclass.Size()];
         }
     }
 
@@ -186,7 +190,7 @@ public sealed class BytesRefArray : SortableBytesRefArray
     {
         protected override void Get(BytesRefBuilder builder, BytesRef result, int i)
         {
-            this.SetBytesRef(builder, result, orderedEntries[i]);
+            this.pclass.SetBytesRef(builder, result, orderedEntries[i]);
         }
 
         protected override void Swap(int i, int j)
@@ -198,10 +202,13 @@ public sealed class BytesRefArray : SortableBytesRefArray
 
         private readonly System.Collections.Generic.IComparer<Lucene.Util.BytesRef> comp;
         private readonly int[] orderedEntries;
-        public AnonymousStringSorter(System.Collections.Generic.IComparer<Lucene.Util.BytesRef> comp, int[] orderedEntries) : base(comp)
+        private readonly BytesRefArray pclass;
+
+        public AnonymousStringSorter(System.Collections.Generic.IComparer<Lucene.Util.BytesRef> comp, int[] orderedEntries, BytesRefArray pclass) : base(comp)
         {
             this.comp = comp;
             this.orderedEntries = orderedEntries;
+            this.pclass = pclass;
         }
     }
 
@@ -242,7 +249,7 @@ public sealed class BytesRefArray : SortableBytesRefArray
             Debug.Fail(indices.Length + " != " + size);
         BytesRefBuilder spare = new BytesRefBuilder();
         BytesRef result = new BytesRef();
-        return new AnonymousIndexedBytesRefIterator(size, indices, spare, result);
+        return new AnonymousIndexedBytesRefIterator(size, indices, spare, result, this);
     }
 
     private sealed class AnonymousIndexedBytesRefIterator : IndexedBytesRefIterator
@@ -255,7 +262,7 @@ public sealed class BytesRefArray : SortableBytesRefArray
             if (pos < size)
             {
                 ord = indices == null ? pos : indices[pos];
-                SetBytesRef(spare, result, ord);
+                this.pclass.SetBytesRef(spare, result, ord);
                 return result;
             }
 
@@ -271,12 +278,15 @@ public sealed class BytesRefArray : SortableBytesRefArray
         private readonly int[] indices;
         private readonly BytesRefBuilder spare;
         private readonly BytesRef result;
-        public AnonymousIndexedBytesRefIterator(int size, int[] indices, BytesRefBuilder spare, BytesRef result)
+        private readonly BytesRefArray pclass;
+
+        public AnonymousIndexedBytesRefIterator(int size, int[] indices, BytesRefBuilder spare, BytesRef result, BytesRefArray pclass)
         {
             this.size = size;
             this.indices = indices;
             this.spare = spare;
             this.result = result;
+            this.pclass = pclass;
         }
     }
 

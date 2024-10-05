@@ -43,14 +43,14 @@ public class GrowableWriter : PackedInts.Mutable
         return bitsPerValue == 64 ? ~0L : PackedInts.MaxValue(bitsPerValue);
     }
 
-    public virtual long Get(int index)
+    public override long Get(int index)
     {
         return current[index];
     }
 
-    public virtual int Size()
+    public override int Size()
     {
-        return current.Count();
+        return current.Size();
     }
 
     public override int GetBitsPerValue()
@@ -126,7 +126,7 @@ public class GrowableWriter : PackedInts.Mutable
         current.Fill(fromIndex, toIndex, val);
     }
 
-    public virtual long RamBytesUsed()
+    public override long RamBytesUsed()
     {
         return RamUsageEstimator.AlignObjectSize(RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + RamUsageEstimator.NUM_BYTES_OBJECT_REF + sizeof(long) + sizeof(float)) + current.RamBytesUsed();
     }

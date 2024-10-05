@@ -84,7 +84,7 @@ public sealed class Constants
     /// <summary>
     /// True if jvmci is enabled (e.g. graalvm)
     /// </summary>
-    public static readonly bool IS_JVMCI_VM = HotspotVMOptions["UseJVMCICompiler"].Map(bool.ValueOf()).OrElse(false);
+    public static readonly bool IS_JVMCI_VM = HotspotVMOptions.Get("UseJVMCICompiler").Map(bool.Parse).OrElse(false);
     /// <summary>
     /// True iff running on a 64bit JVM
     /// </summary>
@@ -92,15 +92,15 @@ public sealed class Constants
     /// <summary>
     /// true if FMA likely means a cpu instruction and not BigDecimal logic.
     /// </summary>
-    private static readonly bool HAS_FMA = (IS_CLIENT_VM == false) && HotspotVMOptions["UseFMA"].Map(bool.ValueOf()).OrElse(false);
+    private static readonly bool HAS_FMA = (IS_CLIENT_VM == false) && HotspotVMOptions.Get("UseFMA").Map(bool.Parse).OrElse(false);
     /// <summary>
     /// maximum supported vectorsize.
     /// </summary>
-    private static readonly int MAX_VECTOR_SIZE = HotspotVMOptions["MaxVectorSize"].Map(@int.ValueOf()).OrElse(0);
+    private static readonly int MAX_VECTOR_SIZE = HotspotVMOptions.Get("MaxVectorSize").Map(int.Parse).OrElse(0);
     /// <summary>
     /// true for an AMD cpu with SSE4a instructions.
     /// </summary>
-    private static readonly bool HAS_SSE4A = HotspotVMOptions["UseXmmI2F"].Map(bool.ValueOf()).OrElse(false);
+    private static readonly bool HAS_SSE4A = HotspotVMOptions.Get("UseXmmI2F").Map(bool.Parse).OrElse(false);
     /// <summary>
     /// true for cpu with AVX support at least AVX2.
     /// </summary>

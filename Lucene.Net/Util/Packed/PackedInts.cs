@@ -485,7 +485,7 @@ public class PackedInts
     /// A packed integer array that can be modified.
     /// </summary>
     /// <remarks>@lucene.internal</remarks>
-    public abstract class Mutable : System.IO.TextReader
+    public abstract class Mutable : Reader
     {
         /// <summary>
         /// </summary>
@@ -547,6 +547,7 @@ public class PackedInts
 
         public long this[int index]
         {
+            get { return Get(index); }
             set { Set(index, value); }
         }
     }
@@ -587,7 +588,7 @@ public class PackedInts
             return bitsPerValue;
         }
 
-        public virtual int Size()
+        public override int Size()
         {
             return valueCount;
         }
@@ -601,7 +602,7 @@ public class PackedInts
     /// <summary>
     /// A {@link Reader} which has all its values equal to 0 (bitsPerValue = 0).
     /// </summary>
-    public sealed class NullReader : System.IO.TextReader
+    public sealed class NullReader : Reader
     {
         private static readonly NullReader DEFAULT_PACKED_LONG_VALUES_PAGE_SIZE = new NullReader(PackedLongValues.DEFAULT_PAGE_SIZE);
         private readonly int valueCount;
@@ -623,12 +624,12 @@ public class PackedInts
             this.valueCount = valueCount;
         }
 
-        public long Get(int index)
+        public override long Get(int index)
         {
             return 0;
         }
 
-        public int Get(int index, long[] arr, int off, int len)
+        public override int Get(int index, long[] arr, int off, int len)
         {
             if (!(len > 0))
                 Debug.Fail("len must be > 0 (got " + len + ")");
@@ -639,12 +640,12 @@ public class PackedInts
             return len;
         }
 
-        public int Size()
+        public override int Size()
         {
             return valueCount;
         }
 
-        public long RamBytesUsed()
+        public override long RamBytesUsed()
         {
             return valueCount == PackedLongValues.DEFAULT_PAGE_SIZE ? 0 : RamUsageEstimator.AlignObjectSize(RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + sizeof(int));
         }

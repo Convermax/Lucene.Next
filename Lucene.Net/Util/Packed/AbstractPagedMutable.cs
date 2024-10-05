@@ -22,14 +22,15 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Util.Packed;
-public abstract class AbstractPagedMutable<T> : LongValues, Accountable
+public abstract class AbstractPagedMutable<T> : LongValues, Accountable, IWithSubMutables
+    where T: class, IWithSubMutables
 {
     internal static readonly int MIN_BLOCK_SIZE = 1 << 6;
     internal static readonly int MAX_BLOCK_SIZE = 1 << 30;
     internal readonly long size;
     internal readonly int pageShift;
     internal readonly int pageMask;
-    internal readonly PackedInts.Mutable[] subMutables;
+    public PackedInts.Mutable[] subMutables { get; internal set; }
     internal readonly int bitsPerValue;
     internal AbstractPagedMutable(int bitsPerValue, long size, int pageSize)
     {
@@ -128,16 +129,16 @@ public abstract class AbstractPagedMutable<T> : LongValues, Accountable
     public T Resize(long newSize)
     {
         T copy = NewUnfilledCopy(newSize);
-        int numCommonPages = Math.Min(copy.subMutables.length, subMutables.Length);
+        int numCommonPages = Math.Min(copy.subMutables.Length, subMutables.Length);
         long[] copyBuffer = new long[1024];
-        for (int i = 0; i < copy.subMutables.length; ++i)
+        for (int i = 0; i < copy.subMutables.Length; ++i)
         {
-            int valueCount = i == copy.subMutables.length - 1 ? LastPageSize(newSize) : PageSize();
+            int valueCount = i == copy.subMutables.Length - 1 ? LastPageSize(newSize) : PageSize();
             int bpv = i < numCommonPages ? subMutables[i].GetBitsPerValue() : this.bitsPerValue;
             copy.subMutables[i] = NewMutable(valueCount, bpv);
             if (i < numCommonPages)
             {
-                int copyLength = Math.Min(valueCount, subMutables[i].Count);
+                int copyLength = Math.Min(valueCount, subMutables[i].Size());
                 PackedInts.Copy(subMutables[i], 0, copy.subMutables[i], 0, copyLength, copyBuffer);
             }
         }
@@ -154,7 +155,7 @@ public abstract class AbstractPagedMutable<T> : LongValues, Accountable
             Debug.Fail("minSize>=0");
         if (minSize <= Size())
         {
-            T result = (T)(this);
+            T result = (T)Convert.ChangeType(this, typeof(T));
             return result;
         }
 
@@ -193,4 +194,9 @@ public abstract class AbstractPagedMutable<T> : LongValues, Accountable
             Set(index, value);
         }
     }
+}
+
+public interface IWithSubMutables
+{
+    PackedInts.Mutable[] subMutables { get; }
 }

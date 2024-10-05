@@ -145,7 +145,7 @@ public sealed class DirectMonotonicReader : Lucene.Util.LongValues
     /// </summary>
     private long[] GetBounds(long index)
     {
-        int block = Math.ToIntExact(index >>> blockShift);
+        int block = checked((int)(index >>> blockShift));
         long blockIndex = index & blockMask;
         long lowerBound = mins[block] + (long)((avgs[block] * blockIndex));
         long upperBound = lowerBound + (1L << bpvs[block]) - 1;

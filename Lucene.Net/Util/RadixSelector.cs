@@ -107,7 +107,7 @@ public abstract class RadixSelector : Selector
             for (int o = 0; o < pivot.Length(); ++o)
             {
                 int b1 = pivot.ByteAt(o) & 0xff;
-                int b2 = ByteAt(j, d + o);
+                int b2 = this.pclass.ByteAt(j, d + o);
                 if (b1 != b2)
                 {
                     return b1 - b2;
@@ -119,7 +119,7 @@ public abstract class RadixSelector : Selector
                 return 0;
             }
 
-            return -1 - ByteAt(j, d + pivot.Length());
+            return -1 - this.pclass.ByteAt(j, d + pivot.Length());
         }
 
         private readonly BytesRefBuilder pivot = new BytesRefBuilder();

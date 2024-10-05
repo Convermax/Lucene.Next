@@ -131,7 +131,7 @@ public sealed class DocIdSetBuilder
     // pkg-private for testing
     internal readonly bool multivalued;
     internal readonly double numValuesPerDoc;
-    private IList<Buffer> buffers = new List();
+    private IList<Buffer> buffers = new List<Buffer>();
     // accumulated size of the allocated buffers
     private int totalAllocated;
     private FixedBitSet bitSet;
@@ -334,7 +334,7 @@ public sealed class DocIdSetBuilder
             {
                 if (!(counter >= 0))
                     Debug.Fail("counter>=0");
-                long cost = Math.Round(counter / numValuesPerDoc);
+                long cost = (long)Math.Round(counter / numValuesPerDoc);
                 return new BitDocIdSet(bitSet, cost);
             }
             else

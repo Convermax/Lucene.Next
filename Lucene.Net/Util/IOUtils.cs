@@ -156,21 +156,21 @@ public sealed class IOUtils
             {
                 firstError = UseOrSuppress(firstError, e);
             }
-            catch (Exception t)
-            {
-                firstThrowable = UseOrSuppress(firstThrowable, t);
-            }
+            //catch (Exception t)
+            //{
+            //    firstThrowable = UseOrSuppress(firstThrowable, t);
+            //}
         }
 
         if (firstError != null)
         {
             // we ensure that we bubble up any errors. We can't recover from these but need to make sure
             // they are
-            // bubbled up. if a non-Error is thrown we also add the suppressed exceptions to it.
-            if (firstThrowable != null)
-            {
-                firstError.AddSuppressed(firstThrowable);
-            }
+            //// bubbled up. if a non-Error is thrown we also add the suppressed exceptions to it.
+            //if (firstThrowable != null)
+            //{
+            //    firstError.AddSuppressed(firstThrowable);
+            //}
 
             throw firstError;
         }
@@ -454,7 +454,7 @@ public sealed class IOUtils
                 {
                     try
                     {
-                        Files.WalkFileTree(location, new AnonymousFileVisitor());
+                        Files.WalkFileTree(location, new AnonymousFileVisitor(unremoved));
                     }
                     catch (System.IO.IOException impossible)
                     {
@@ -469,6 +469,13 @@ public sealed class IOUtils
 
     private sealed class AnonymousFileVisitor : FileVisitor<System.IO.DirectoryInfo>
     {
+        private LinkedHashMap<DirectoryInfo, Exception> unremoved;
+
+        public AnonymousFileVisitor(LinkedHashMap<DirectoryInfo, Exception> unremoved)
+        {
+            this.unremoved = unremoved;
+        }
+
         public FileVisitResult PreVisitDirectory(System.IO.DirectoryInfo dir, BasicFileAttributes attrs)
         {
             return FileVisitResult.CONTINUE;
@@ -548,17 +555,12 @@ public sealed class IOUtils
             throw (System.IO.IOException)(th);
         }
 
-        if (th is Exception)
+        if (th.GetType() == typeof(Exception))
         {
             throw (Exception)(th);
         }
 
-        if (th is Exception)
-        {
-            throw (Exception)(th);
-        }
-
-        throw new Exception(th);
+        throw new Exception(th.Message, th);
     }
 
     /// <summary>
@@ -632,6 +634,6 @@ public sealed class IOUtils
     /// </summary>
     public static void ApplyToAll<T>(Collection<T> collection, IOConsumer<T> consumer)
     {
-        IOUtils.Dispose(collection.Stream().Filter(Objects.NonNull()).Map(((t) => (IDisposable)((() => consumer.Accept(t))))).GetEnumerator());
+        IOUtils.Dispose(collection.Stream().Filter(Objects.NonNull).Map(((t) => (IDisposable)(WrapperUtils.Create(() => consumer.Accept(t))))).GetEnumerator());
     }
 }

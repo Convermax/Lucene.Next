@@ -1,6 +1,10 @@
 namespace System;
 public class ThreadWrapper
 {
+    public ThreadWrapper(ThreadGroup group, Runnable r, string v1, int v2)
+    {
+    }
+
     public string GetName()
     {
         throw new NotImplementedException();
@@ -26,5 +30,8 @@ public class ThreadWrapper
         throw new NotImplementedException();
     }
 
-
+    public void SetPriority(object nORM_PRIORITY)
+    {
+        throw new NotImplementedException();
+    }
 }

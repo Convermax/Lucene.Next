@@ -22,7 +22,7 @@ using Xunit.Abstractions;
 namespace Lucene.Util;
 public sealed class JavaLoggingInfoStream : InfoStream
 {
-    private readonly Dictionary<string, Logger> cache = new ConcurrentDictionary();
+    private readonly Dictionary<string, Logger> cache = new ConcurrentDictionary<string, Logger>();
     private readonly Func<string, string> componentToLoggerName;
     private readonly Level level;
     /// <summary>
@@ -41,7 +41,7 @@ public sealed class JavaLoggingInfoStream : InfoStream
     /// <param name = "namePrefix">Prefix to be applied to all component names. It must be empty or include a
     ///     final dot</param>
     /// <param name = "level">Requested log level to be used while logging</param>
-    public JavaLoggingInfoStream(string namePrefix, Level level) : this(Objects.RequireNonNull(namePrefix, "namePrefix").Concat(), level)
+    public JavaLoggingInfoStream(string namePrefix, Level level) : this(s=>Objects.RequireNonNull(namePrefix, "namePrefix")+s, level)
     {
     }
 

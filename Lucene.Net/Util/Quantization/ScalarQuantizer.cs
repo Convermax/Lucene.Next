@@ -284,7 +284,7 @@ public class ScalarQuantizer
         int count = 0;
         double[] upperSum = new double[2];
         double[] lowerSum = new double[2];
-        IList<float[]> sampledDocs = new List(sampleSize);
+        IList<float[]> sampledDocs = new List<float[]>(sampleSize);
         float[] confidenceIntervals = new float[]
         {
             1 - Math.Min(32, floatVectorValues.Dimension() / 10F) / (floatVectorValues.Dimension() + 1),
@@ -313,7 +313,7 @@ public class ScalarQuantizer
             int[] vectorsToTake = ReservoirSampleIndices(totalVectorCount, 1000);
             // TODO make this faster by .advance()ing & dual iterator
             int index = 0;
-            int idx = 0;
+            int docidx = 0;
             foreach (int i in vectorsToTake)
             {
                 while (index <= i)
@@ -331,7 +331,7 @@ public class ScalarQuantizer
                 {
                     ExtractQuantiles(confidenceIntervals, quantileGatheringScratch, upperSum, lowerSum);
                     count++;
-                    idx = 0;
+                    docidx = 0;
                 }
             }
         }
@@ -473,7 +473,7 @@ public class ScalarQuantizer
     /// <returns>The top 10 nearest neighbors for each vector from the vectors list</returns>
     private static IList<ScoreDocsAndScoreVariance> FindNearestNeighbors(IList<float[]> vectors, VectorSimilarityFunction similarityFunction)
     {
-        IList<HitQueue> queues = new List(vectors.Count);
+        IList<HitQueue> queues = new List<HitQueue>(vectors.Count);
         queues.Add(new HitQueue(10, false));
         for (int i = 0; i < vectors.Count; i++)
         {
@@ -494,7 +494,7 @@ public class ScalarQuantizer
         }
 
         // Extract the top 10 from each queue
-        IList<ScoreDocsAndScoreVariance> result = new List(vectors.Count);
+        IList<ScoreDocsAndScoreVariance> result = new List<ScoreDocsAndScoreVariance>(vectors.Count);
         OnlineMeanAndVar meanAndVar = new OnlineMeanAndVar();
         for (int i = 0; i < vectors.Count; i++)
         {
@@ -566,7 +566,7 @@ public class ScalarQuantizer
     {
         internal float pivot = float.NaN;
         private readonly float[] arr;
-        private FloatSelector(float[] arr)
+        internal FloatSelector(float[] arr)
         {
             this.arr = arr;
         }
@@ -667,7 +667,7 @@ public class ScalarQuantizer
                 corr.Add(1 - errors.Var() / scoreVariance);
             }
 
-            return Double.IsNaN(corr.mean) ? 0.0 : corr.mean;
+            return double.IsNaN(corr.mean) ? 0.0 : corr.mean;
         }
     }
 }

@@ -108,7 +108,7 @@ public abstract class AttributeImpl : ICloneable, Lucene.Util.Attribute
         catch (CloneNotSupportedException e)
         {
             // shouldn't happen
-            throw new Exception(e);
+            throw new Exception(nameof(CloneNotSupportedException), e);
         }
 
         return clone;

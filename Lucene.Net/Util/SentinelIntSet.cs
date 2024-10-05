@@ -40,7 +40,7 @@ public class SentinelIntSet
     public SentinelIntSet(int size, int emptyVal)
     {
         this.emptyVal = emptyVal;
-        int tsize = Math.Max(org.apache.lucene.util.BitUtil.NextHighestPowerOfTwo(size), 1);
+        int tsize = Math.Max(BitUtil.NextHighestPowerOfTwo(size), 1);
         rehashCount = tsize - (tsize >> 2);
         if (size >= rehashCount)
         {

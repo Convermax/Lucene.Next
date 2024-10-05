@@ -594,7 +594,6 @@ public sealed class LZ4
             int matchLimit = limit - MIN_MATCH;
             ht.Reset(bytes, dictOff, dictLen + len);
             ht.InitDictionary(dictLen);
-            main:
                 while (off <= limit)
                 {
                     // find a match
@@ -603,7 +602,7 @@ public sealed class LZ4
                     {
                         if (off >= matchLimit)
                         {
-                            break;
+                            goto main;
                         }
 
                         @ref = ht[off];
@@ -638,6 +637,7 @@ public sealed class LZ4
                     off += matchLen;
                     anchor = off;
                 }
+        main:;
         }
 
         // last literals
