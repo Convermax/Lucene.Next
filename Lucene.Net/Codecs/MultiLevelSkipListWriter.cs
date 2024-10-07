@@ -88,7 +88,7 @@ public abstract class MultiLevelSkipListWriter
     /// <summary>
     /// Creates new buffers or empties the existing ones
     /// </summary>
-    protected virtual void ResetSkip()
+    internal virtual void ResetSkip()
     {
         if (skipBuffer == null)
         {

@@ -567,7 +567,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
             {
                 throw new ExitingReaderException("The request took too long to search nearest vectors. Timeout: " + queryTimeout.ToString() + ", Reader=" + @in);
             }
-            else if (Thread.Interrupted())
+            else if (ThreadingUtils.Interrupted())
             {
                 throw new ExitingReaderException("Interrupted while searching nearest vectors. Reader=" + @in);
             }
@@ -584,7 +584,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
             {
                 throw new ExitingReaderException("The request took too long to iterate over doc values. Timeout: " + queryTimeout.ToString() + ", DocValues=" + @in);
             }
-            else if (Thread.Interrupted())
+            else if (ThreadingUtils.Interrupted())
             {
                 throw new ExitingReaderException("Interrupted while iterating over doc values. DocValues=" + @in);
             }
@@ -777,7 +777,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
             {
                 throw new ExitingReaderException("The request took too long to iterate over point values. Timeout: " + queryTimeout.ToString() + ", PointValues=" + @in);
             }
-            else if (Thread.Interrupted())
+            else if (ThreadingUtils.Interrupted())
             {
                 throw new ExitingReaderException("Interrupted while iterating over point values. PointValues=" + @in);
             }
@@ -866,7 +866,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
             {
                 throw new ExitingReaderException("The request took too long to intersect point values. Timeout: " + queryTimeout + ", PointValues=" + pointValues);
             }
-            else if (Thread.Interrupted())
+            else if (ThreadingUtils.Interrupted())
             {
                 throw new ExitingReaderException("Interrupted while intersecting point values. PointValues=" + @in);
             }
@@ -967,7 +967,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
             {
                 throw new ExitingReaderException("The request took too long to intersect point values. Timeout: " + queryTimeout.ToString() + ", PointValues=" + @in);
             }
-            else if (Thread.Interrupted())
+            else if (ThreadingUtils.Interrupted())
             {
                 throw new ExitingReaderException("Interrupted while intersecting point values. PointValues=" + @in);
             }
@@ -1065,7 +1065,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 {
                     throw new ExitingReaderException("The request took too long to iterate over terms. Timeout: " + queryTimeout.ToString() + ", TermsEnum=" + @in);
                 }
-                else if (Thread.Interrupted())
+                else if (ThreadingUtils.Interrupted())
                 {
                     throw new ExitingReaderException("Interrupted while iterating over terms. TermsEnum=" + @in);
                 }

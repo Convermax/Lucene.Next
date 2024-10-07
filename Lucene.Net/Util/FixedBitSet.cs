@@ -253,7 +253,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
             tot += LongUtils.BitCount(bits[i]);
         }
 
-        return Math.ToIntExact(tot);
+        return checked((int)tot);
     }
 
     /// <summary>
@@ -991,7 +991,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
 
         // fold leftmost bits into right and add a constant to prevent
         // empty sets from returning 0, which is too common.
-        return (int)(((h >> 32) ^ h)) + 0x98761234;
+        return (int)(((h >> 32) ^ h)) + unchecked((int)0x98761234);
     }
 
     /// <summary>

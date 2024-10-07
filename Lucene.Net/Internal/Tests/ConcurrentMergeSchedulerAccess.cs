@@ -21,7 +21,4 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Internal.Tests;
-public interface ConcurrentMergeSchedulerAccess
-{
-    void SetSuppressExceptions(ConcurrentMergeScheduler cms);
-}
+public delegate void ConcurrentMergeSchedulerAccess(ConcurrentMergeScheduler cms);

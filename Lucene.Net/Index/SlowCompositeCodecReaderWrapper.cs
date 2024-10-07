@@ -765,7 +765,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
                             ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(numBytesPerDimension);
                             for (int i = 0; i < numIndexDimensions; ++i)
                             {
-                                if (comparator.Compare(leafMinPackedValue, i * numBytesPerDimension, minPackedValue, i * numBytesPerDimension) < 0)
+                                if (comparator(leafMinPackedValue, i * numBytesPerDimension, minPackedValue, i * numBytesPerDimension) < 0)
                                 {
                                     Array.Copy(leafMinPackedValue, i * numBytesPerDimension, minPackedValue, i * numBytesPerDimension, numBytesPerDimension);
                                 }
@@ -800,7 +800,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
                             ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(numBytesPerDimension);
                             for (int i = 0; i < numIndexDimensions; ++i)
                             {
-                                if (comparator.Compare(leafMinPackedValue, i * numBytesPerDimension, maxPackedValue, i * numBytesPerDimension) > 0)
+                                if (comparator(leafMinPackedValue, i * numBytesPerDimension, maxPackedValue, i * numBytesPerDimension) > 0)
                                 {
                                     Array.Copy(leafMinPackedValue, i * numBytesPerDimension, maxPackedValue, i * numBytesPerDimension, numBytesPerDimension);
                                 }

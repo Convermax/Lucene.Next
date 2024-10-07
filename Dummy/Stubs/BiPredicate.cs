@@ -1,4 +1,2 @@
 namespace System;
-public class BiPredicate<T1,T2>
-{
-}
+public delegate bool BiPredicate<T1, T2>(T1 first, T2 second);

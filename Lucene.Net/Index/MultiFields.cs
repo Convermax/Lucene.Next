@@ -25,7 +25,7 @@ public sealed class MultiFields : Fields
 {
     private readonly Fields[] subs;
     private readonly ReaderSlice[] subSlices;
-    private readonly Dictionary<string, Terms> terms = new ConcurrentDictionary<string, Terms>();
+    private readonly ConcurrentDictionary<string, Terms> terms = new ConcurrentDictionary<string, Terms>();
     /// <summary>
     /// Sole constructor.
     /// </summary>

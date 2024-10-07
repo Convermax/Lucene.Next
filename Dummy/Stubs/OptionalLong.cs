@@ -16,4 +16,9 @@ public class OptionalLong
     {
         throw new NotImplementedException();
     }
+
+    public long OrElseGet(Func<long> value)
+    {
+        throw new NotImplementedException();
+    }
 }

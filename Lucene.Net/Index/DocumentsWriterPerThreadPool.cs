@@ -24,7 +24,7 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 internal sealed class DocumentsWriterPerThreadPool : IEnumerable<DocumentsWriterPerThread>, IDisposable
 {
-    private readonly HashSet<DocumentsWriterPerThread> dwpts = Collections.NewSetFromMap(new IdentityHashMap());
+    private readonly HashSet<DocumentsWriterPerThread> dwpts = Collections.NewSetFromMap(new IdentityHashMap<DocumentsWriterPerThread, DocumentsWriterPerThread>());
     private readonly LockableConcurrentApproximatePriorityQueue<DocumentsWriterPerThread> freeList = new LockableConcurrentApproximatePriorityQueue<DocumentsWriterPerThread>();
     private readonly Func<DocumentsWriterPerThread> dwptFactory;
     private int takenWriterPermits = 0;
@@ -69,7 +69,7 @@ internal sealed class DocumentsWriterPerThreadPool : IEnumerable<DocumentsWriter
             takenWriterPermits--;
             if (takenWriterPermits == 0)
             {
-                NotifyAll();
+                this.NotifyAll();
             }
         }
     }
@@ -89,7 +89,7 @@ internal sealed class DocumentsWriterPerThreadPool : IEnumerable<DocumentsWriter
                 // we can't create new DWPTs while not all permits are available
                 try
                 {
-                    Wait();
+                    this.Wait();
                 }
                 catch (InterruptedException ie)
                 {
@@ -165,7 +165,7 @@ internal sealed class DocumentsWriterPerThreadPool : IEnumerable<DocumentsWriter
         lock (this)
         {
             // copy on read - this is a quick op since num states is low
-            return List.CopyOf(dwpts).GetEnumerator();
+            return ListUtils.CopyOf(dwpts).GetEnumerator();
         }
     }
 

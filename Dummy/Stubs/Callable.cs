@@ -1,9 +1,3 @@
 
 namespace System;
-public class Callable<T1>
-{
-    public T1 Call()
-    {
-        throw new NotImplementedException();
-    }
-}
+public delegate T1 Callable<out T1>();

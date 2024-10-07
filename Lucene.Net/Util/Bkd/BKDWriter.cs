@@ -184,7 +184,7 @@ public class BKDWriter : IDisposable
                 {
                     Array.Copy(packedValue, offset, minPackedValue, offset, config.BytesPerDim());
                 }
-                else if (comparator.Compare(packedValue, offset, maxPackedValue, offset) > 0)
+                else if (comparator(packedValue, offset, maxPackedValue, offset) > 0)
                 {
                     Array.Copy(packedValue, offset, maxPackedValue, offset, config.BytesPerDim());
                 }
@@ -257,7 +257,7 @@ public class BKDWriter : IDisposable
                 }
                 else
                 {
-                    mappedDocID = docMap[oldDocID];
+                    mappedDocID = docMap(oldDocID);
                 }
 
                 if (mappedDocID != -1)
@@ -1207,7 +1207,7 @@ public class BKDWriter : IDisposable
             int runLen = RunLen(packedValues, i, Math.Min(i + 0xff, count), compressedByteOffset);
             if (!(runLen <= 0xff))
                 Debug.Fail("runLen<=0xff");
-            BytesRef first = packedValues.Apply(i);
+            BytesRef first = packedValues(i);
             byte prefixByte = first.bytes[first.offset + compressedByteOffset];
             @out.WriteByte(prefixByte);
             @out.WriteByte((byte)(runLen));
@@ -1245,12 +1245,12 @@ public class BKDWriter : IDisposable
             Debug.Fail("length>0");
         BytesRefBuilder min = new BytesRefBuilder();
         BytesRefBuilder max = new BytesRefBuilder();
-        BytesRef first = packedValues.Apply(0);
+        BytesRef first = packedValues(0);
         min.CopyBytes(first.bytes, first.offset + offset, length);
         max.CopyBytes(first.bytes, first.offset + offset, length);
         for (int i = 1; i < count; ++i)
         {
-            BytesRef candidate = packedValues.Apply(i);
+            BytesRef candidate = packedValues(i);
             if (DummyArrays.CompareUnsigned(min.Bytes(), 0, length, candidate.bytes, candidate.offset + offset, candidate.offset + offset + length) > 0)
             {
                 min.CopyBytes(candidate.bytes, candidate.offset + offset, length);
@@ -1285,11 +1285,11 @@ public class BKDWriter : IDisposable
 
     private static int RunLen(IntFunction<BytesRef> packedValues, int start, int end, int byteOffset)
     {
-        BytesRef first = packedValues.Apply(start);
+        BytesRef first = packedValues(start);
         byte b = first.bytes[first.offset + byteOffset];
         for (int i = start + 1; i < end; ++i)
         {
-            BytesRef @ref = packedValues.Apply(i);
+            BytesRef @ref = packedValues(i);
             byte b2 = @ref.bytes[@ref.offset + byteOffset];
             if (!((uint)(b2) >= (uint)(b)))
                 Debug.Fail("(uint)(b2)>=(uint)(b)");
@@ -1451,7 +1451,7 @@ public class BKDWriter : IDisposable
                 {
                     int offset = dim * config.BytesPerDim();
                     int dimensionPrefixLength = commonPrefixLengths[dim];
-                    commonPrefixLengths[dim] = Math.Min(dimensionPrefixLength, commonPrefixComparator.Compare(scratchBytesRef1.bytes, scratchBytesRef1.offset + offset, scratchBytesRef2.bytes, scratchBytesRef2.offset + offset));
+                    commonPrefixLengths[dim] = Math.Min(dimensionPrefixLength, commonPrefixComparator(scratchBytesRef1.bytes, scratchBytesRef1.offset + offset, scratchBytesRef2.bytes, scratchBytesRef2.offset + offset));
                 }
             }
 
@@ -1610,7 +1610,7 @@ public class BKDWriter : IDisposable
                     {
                         Array.Copy(value.bytes, value.offset + startOffset, minPackedValue, startOffset, config.BytesPerDim());
                     }
-                    else if (comparator.Compare(value.bytes, value.offset + startOffset, maxPackedValue, startOffset) > 0)
+                    else if (comparator(value.bytes, value.offset + startOffset, maxPackedValue, startOffset) > 0)
                     {
                         Array.Copy(value.bytes, value.offset + startOffset, maxPackedValue, startOffset, config.BytesPerDim());
                     }
@@ -1798,7 +1798,7 @@ public class BKDWriter : IDisposable
         int lastDoc = -1;
         for (int i = 0; i < count; i++)
         {
-            BytesRef packedValue = values.Apply(i);
+            BytesRef packedValue = values(i);
             if (!(packedValue.length == config.PackedBytesLength()))
                 Debug.Fail("packedValue.length==config.PackedBytesLength()");
             if (!(ValueInOrder(config, i, sortedDim, lastPackedValue, packedValue.bytes, packedValue.offset, docs[docsOffset + i], lastDoc)))

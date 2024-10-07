@@ -82,7 +82,7 @@ public abstract class PointsWriter : IDisposable
 
         public void Visit(int docID, byte[] packedValue)
         {
-            int newDocID = docMap[docID];
+            int newDocID = docMap(docID);
             if (newDocID != -1)
             {
                 // Not deleted:

@@ -98,6 +98,6 @@ public class PayloadAttributeImpl : AttributeImpl, PayloadAttribute
 
     public override void ReflectWith(AttributeReflector reflector)
     {
-        reflector.Reflect(typeof(PayloadAttribute), "payload", payload);
+        reflector(typeof(PayloadAttribute), "payload", payload);
     }
 }

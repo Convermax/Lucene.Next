@@ -134,7 +134,7 @@ public sealed class MutablePointTreeReaderUtils
         protected override int ComparePivot(int j)
         {
             reader.GetValue(j, scratch2);
-            int cmp = comparator.Compare(pivot.bytes, pivot.offset + start, scratch2.bytes, scratch2.offset + start);
+            int cmp = comparator(pivot.bytes, pivot.offset + start, scratch2.bytes, scratch2.offset + start);
             if (cmp == 0)
             {
                 cmp = DummyArrays.CompareUnsigned(pivot.bytes, pivot.offset + config.PackedIndexBytesLength(), pivot.offset + config.PackedBytesLength(), scratch2.bytes, scratch2.offset + config.PackedIndexBytesLength(), scratch2.offset + config.PackedBytesLength());
@@ -198,7 +198,7 @@ public sealed class MutablePointTreeReaderUtils
             if (k < dimCmpBytes)
             {
                 reader.GetValue(j, scratch2);
-                int cmp = dimComparator.Compare(pivot.bytes, pivot.offset + dimStart, scratch2.bytes, scratch2.offset + dimStart);
+                int cmp = dimComparator(pivot.bytes, pivot.offset + dimStart, scratch2.bytes, scratch2.offset + dimStart);
                 if (cmp != 0)
                 {
                     return cmp;

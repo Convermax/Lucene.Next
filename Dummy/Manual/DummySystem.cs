@@ -9,7 +9,7 @@ namespace System;
 public class DummySystem
 {
     public static StreamWriter err;
-    public static Stream @out;
+    public static StreamWriter @out;
 
     public static long CurrentTimeMillis()
     {

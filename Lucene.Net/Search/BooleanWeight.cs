@@ -347,7 +347,7 @@ internal sealed class BooleanWeight : Weight
     public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
     {
         int minShouldMatch = query.GetMinimumNumberShouldMatch();
-        Dictionary<Lucene.Search.BooleanClause.Occur, Collection<ScorerSupplier>> scorers = new EnumMap<Occur, Collection<ScorerSupplier>>(typeof(Lucene.Search.BooleanClause.Occur));
+        Dictionary<Lucene.Search.BooleanClause.Occur, ICollection<ScorerSupplier>> scorers = new EnumMap<Occur, ICollection<ScorerSupplier>>(typeof(Lucene.Search.BooleanClause.Occur));
         foreach (Lucene.Search.BooleanClause.Occur occur in Enum.GetValues<Occur>())
         {
             scorers.Put(occur, new List<ScorerSupplier>());

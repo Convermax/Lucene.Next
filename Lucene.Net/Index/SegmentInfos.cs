@@ -181,7 +181,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
         }
         else if (fileName.StartsWith(IndexFileNames.SEGMENTS))
         {
-            return long.Parse(fileName.Substring(1 + IndexFileNames.SEGMENTS.Length), Character.MAX_RADIX);
+            return Convert.ToInt64(fileName.Substring(1 + IndexFileNames.SEGMENTS.Length), Character.MaxRadix);
         }
         else
         {
@@ -281,7 +281,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             format = CodecUtil.CheckHeaderNoMagic(input, "segments", VERSION_74, VERSION_CURRENT);
             byte[] id = new byte[StringHelper.ID_LENGTH];
             input.ReadBytes(id, 0, id.Length);
-            CodecUtil.CheckIndexHeaderSuffix(input, Convert.ToString(generation, Character.MAX_RADIX));
+            CodecUtil.CheckIndexHeaderSuffix(input, Convert.ToString(generation, Character.MaxRadix));
             Lucene.Util.Version luceneVersion = Util.Version.FromBits(input.ReadVInt(), input.ReadVInt(), input.ReadVInt());
             int indexCreatedVersion = input.ReadVInt();
             if (luceneVersion.major < indexCreatedVersion)
@@ -530,7 +530,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// </summary>
     public void Write(Lucene.Store.IndexOutput @out)
     {
-        CodecUtil.WriteIndexHeader(@out, "segments", VERSION_CURRENT, StringHelper.RandomId(), Convert.ToString(generation, Character.MAX_RADIX));
+        CodecUtil.WriteIndexHeader(@out, "segments", VERSION_CURRENT, StringHelper.RandomId(), Convert.ToString(generation, Character.MaxRadix));
         @out.WriteVInt(Util.Version.LATEST.major);
         @out.WriteVInt(Util.Version.LATEST.minor);
         @out.WriteVInt(Util.Version.LATEST.bugfix);
@@ -873,7 +873,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     /// Returns all file names referenced by SegmentInfo. The returned collection is recomputed on each
     /// invocation.
     /// </summary>
-    public Collection<string> Files(bool includeSegmentsFile)
+    public ICollection<string> Files(bool includeSegmentsFile)
     {
         HashSet<string> files = new HashSet<string>();
         if (includeSegmentsFile)
@@ -1073,7 +1073,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             throw new ArgumentException("All segments must record the minVersion for indices created on or after Lucene 7");
         }
 
-        HashSet<SegmentCommitInfo> mergedAway = new HashSet<string>(merge.segments);
+        HashSet<SegmentCommitInfo> mergedAway = new HashSet<SegmentCommitInfo>(merge.segments);
         bool inserted = false;
         int newSegIdx = 0;
         for (int segIdx = 0, cnt = segments.Count; segIdx < cnt; segIdx++)

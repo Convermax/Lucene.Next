@@ -25,6 +25,11 @@ public class Comparator
     {
         throw new NotImplementedException();
     }
+    public static IComparer<T> Comparing<T, K>(Func<T, K> value)
+        where K: IComparable<K>
+    {
+        throw new NotImplementedException();
+    }
 
     public static IComparer<T> NaturalOrder<T>()
     {

@@ -18,6 +18,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Reflection;
 
 namespace Lucene.Util;
 public sealed class Version
@@ -417,7 +418,7 @@ public sealed class Version
             if (implementationVersion == null)
             {
                 string version;
-                Package p = typeof(Lucene.Util.Version).GetPackage();
+                Assembly p = typeof(Lucene.Util.Version).GetPackage();
                 version = p.GetImplementationVersion();
                 if (version == null)
                 {
@@ -432,7 +433,7 @@ public sealed class Version
                                 if (@is != null)
                                 {
                                     Manifest m = new Manifest(@is);
-                                    version = m.GetMainAttributes().GetValue("Implementation-Version");
+                                    version = m.GetMainAttributes().GetValueOrDefault("Implementation-Version");
                                 }
                             }
                         }

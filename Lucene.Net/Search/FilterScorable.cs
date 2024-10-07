@@ -37,7 +37,7 @@ public class FilterScorable : Scorable
         return @in.Score();
     }
 
-    public override Collection<ChildScorable> GetChildren()
+    public override ICollection<ChildScorable> GetChildren()
     {
         return Collections.SingletonList(new ChildScorable(@in, "FILTER"));
     }

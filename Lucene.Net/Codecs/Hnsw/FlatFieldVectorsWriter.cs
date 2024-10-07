@@ -22,7 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Codecs.Hnsw;
-public abstract class FlatFieldVectorsWriter<T> : KnnFieldVectorsWriter<T>
+public abstract class FlatFieldVectorsWriter<T> : KnnFieldVectorsWriter<T>, FlatFieldVectorsWriter
 {
     /// <summary>
     /// </summary>
@@ -59,4 +59,7 @@ public abstract class FlatFieldVectorsWriter<T> : KnnFieldVectorsWriter<T>
     /// </summary>
     /// <returns>true if the writer is done and no new vectors are allowed to be added</returns>
     public abstract bool IsFinished();
+}
+public interface FlatFieldVectorsWriter:KnnFieldVectorsWriter
+{
 }

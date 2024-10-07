@@ -18,6 +18,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Runtime.CompilerServices;
 
 namespace Lucene.Search;
 public enum ScoreMode
@@ -90,4 +91,32 @@ public enum ScoreMode
 //     return isExhaustive;
 // }
 // --------------------
+}
+
+public static class ScoreModeUtils
+{
+    private static Dictionary<ScoreMode, (bool needsScores, bool isExhaustive)> PropMap = new Dictionary<ScoreMode, (bool needsScores, bool isExhaustive)>
+    {
+         { ScoreMode.COMPLETE, (true, true) },
+         { ScoreMode.COMPLETE_NO_SCORES, (true, false) },
+         {  ScoreMode.TOP_SCORES, (false, true) },
+         { ScoreMode.TOP_DOCS, (false, false) },
+         {  ScoreMode.TOP_DOCS_WITH_SCORES, (false, true) }
+    };
+    /**
+  * Whether this {@link ScoreMode} needs to compute scores.
+  */
+    public static bool NeedsScores(this ScoreMode mode)
+    {
+        return PropMap[mode].needsScores;
+    }
+    /**
+     * Returns {@code true} if for this {@link ScoreMode} it is necessary to process all documents, or
+     * {@code false} if is enough to go through top documents only.
+     */
+    public static bool IsExhaustive(this ScoreMode mode)
+    {
+        return PropMap[mode].isExhaustive;
+    }
+
 }

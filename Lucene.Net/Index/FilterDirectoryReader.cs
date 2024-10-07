@@ -48,7 +48,7 @@ public abstract class FilterDirectoryReader : Lucene.Index.DirectoryReader
         /// </summary>
         /// <returns>an array of wrapped LeafReaders. The returned array might contain less elements
         ///     compared to the given reader list if an entire reader is filtered out.</returns>
-        protected virtual LeafReader[] Wrap(IList<LeafReader> readers)
+        public virtual LeafReader[] Wrap(IReadOnlyList<LeafReader> readers)
         {
             LeafReader[] wrapped = new LeafReader[readers.Count];
             int i = 0;
@@ -88,7 +88,7 @@ public abstract class FilterDirectoryReader : Lucene.Index.DirectoryReader
     /// </summary>
     /// <param name = "in">the DirectoryReader to filter</param>
     /// <param name = "wrapper">the SubReaderWrapper to use to wrap subreaders</param>
-    public FilterDirectoryReader(Lucene.Index.DirectoryReader @in, Lucene.Index.FilterDirectoryReader.SubReaderWrapper wrapper) : base(@in.Directory(), wrapper.Wrap(@in.GetSequentialSubReaders()), null)
+    public FilterDirectoryReader(Lucene.Index.DirectoryReader @in, Lucene.Index.FilterDirectoryReader.SubReaderWrapper wrapper) : base(@in.Directory(), wrapper.Wrap((IReadOnlyList<LeafReader>) @in.GetSequentialSubReaders()), null)
     {
         this.@in = @in;
     }

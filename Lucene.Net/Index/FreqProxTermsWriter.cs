@@ -53,7 +53,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
                         if (state.liveDocs == null)
                         {
                             state.liveDocs = new FixedBitSet(state.segmentInfo.MaxDoc());
-                            state.liveDocs[0] = state.segmentInfo.MaxDoc();
+                            state.liveDocs.Set(0, state.segmentInfo.MaxDoc());
                         }
 
                         if (state.liveDocs.GetAndClear(doc))

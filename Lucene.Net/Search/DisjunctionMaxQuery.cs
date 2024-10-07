@@ -38,7 +38,7 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
     ///     the order of 0.1, which says that 10 occurrences of word in a lower-scored field that is
     ///     also in a higher scored field is just as good as a unique word in the lower scored field
     ///     (i.e., one that is not in any higher scored field.</param>
-    public DisjunctionMaxQuery(Collection<Query> disjuncts, float tieBreakerMultiplier)
+    public DisjunctionMaxQuery(ICollection<Query> disjuncts, float tieBreakerMultiplier)
     {
         Objects.RequireNonNull(disjuncts, "Collection of Query objects must not be null");
         if (tieBreakerMultiplier < 0 || tieBreakerMultiplier > 1)

@@ -76,9 +76,9 @@ public sealed class FeatureField : Lucene.Document.Field
             throw new ArgumentException("featureValue must be finite, got: " + featureValue + " for feature " + fieldsData + " on field " + name);
         }
 
-        if (featureValue < Float.MIN_NORMAL)
+        if (featureValue < FloatUtils.MIN_NORMAL)
         {
-            throw new ArgumentException("featureValue must be a positive normal float, got: " + featureValue + " for feature " + fieldsData + " on field " + name + " which is less than the minimum positive normal float: " + Float.MIN_NORMAL);
+            throw new ArgumentException("featureValue must be a positive normal float, got: " + featureValue + " for feature " + fieldsData + " on field " + name + " which is less than the minimum positive normal float: " + FloatUtils.MIN_NORMAL);
         }
 
         this.featureValue = featureValue;
@@ -412,7 +412,7 @@ public sealed class FeatureField : Lucene.Document.Field
                 // should be f / (f + k) but we rewrite it to
                 // 1 - k / (f + k) to make sure it doesn't decrease
                 // with f in spite of rounding
-                return weight * (1 - this.pclass.pivot / (f + this.pclass.pivot));
+                return weight * (1 - this.pclass.pivot.Value / (f + this.pclass.pivot.Value));
             }
 
             public override float Score(float freq, long norm)

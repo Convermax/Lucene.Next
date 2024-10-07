@@ -103,13 +103,10 @@ public abstract class IndexReader : IDisposable
     /// A listener that is called when a resource gets closed.
     /// </summary>
     /// <remarks>@lucene.experimental</remarks>
-    public interface ClosedListener
-    {
-        /// <summary>
-        /// Invoked when the resource (segment core, or index reader) that is being cached on is closed.
-        /// </summary>
-        void OnClose(Lucene.Index.IndexReader.CacheKey key);
-    }
+    /// <summary>
+    /// Invoked when the resource (segment core, or index reader) that is being cached on is closed.
+    /// </summary>
+    public delegate void ClosedListener(Lucene.Index.IndexReader.CacheKey key);
 
     /// <summary>
     /// For test framework use only.
@@ -214,7 +211,7 @@ public abstract class IndexReader : IDisposable
     /// Throws AlreadyClosedException if this IndexReader or any of its child readers is closed,
     /// otherwise returns.
     /// </summary>
-    protected void EnsureOpen()
+    internal void EnsureOpen()
     {
         if (refCount.Get() <= 0)
         {

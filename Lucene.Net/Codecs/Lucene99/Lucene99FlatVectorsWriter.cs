@@ -84,7 +84,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
         }
     }
 
-    public override FlatFieldVectorsWriter<object> AddField(FieldInfo fieldInfo)
+    public override FlatFieldVectorsWriter AddField(FieldInfo fieldInfo)
     {
         var newFieldWriter = fieldWriterFactory.Apply(fieldInfo);
         fields.Add(new FieldData(newFieldWriter, fieldInfo));
@@ -397,7 +397,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
             long size = SHALLOW_RAM_BYTES_USED;
             if (vectors.Count == 0)
                 return size;
-            return size + docsWithField.RamBytesUsed() + (long)(vectors.Count) * (RamUsageEstimator.NUM_BYTES_OBJECT_REF + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER) + (long)(vectors.Count) * fieldInfo.GetVectorDimension() * fieldInfo.GetVectorEncoding().byteSize;
+            return size + docsWithField.RamBytesUsed() + (long)(vectors.Count) * (RamUsageEstimator.NUM_BYTES_OBJECT_REF + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER) + (long)(vectors.Count) * fieldInfo.GetVectorDimension() * (int)fieldInfo.GetVectorEncoding();
         }
 
         public override IList<T> GetVectors()
@@ -424,5 +424,10 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
         {
             return finished;
         }
+    }
+
+    private interface FieldWriter: FlatFieldVectorsWriter
+    {
+
     }
 }

@@ -38,7 +38,7 @@ public class LogDocMergePolicy : LogMergePolicy
         maxMergeSizeForForcedMerge = long.MaxValue;
     }
 
-    protected override long Size(SegmentCommitInfo info, MergeContext mergeContext)
+    internal override long Size(SegmentCommitInfo info, MergeContext mergeContext)
     {
         return SizeDocs(info, mergeContext);
     }

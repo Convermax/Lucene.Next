@@ -90,7 +90,7 @@ public class Accountables
     /// <p>This is a point-in-time type safe view: consumers will not be able to cast or manipulate the
     /// resources in any way.
     /// </summary>
-    public static Collection<Accountable> NamedAccountables(string prefix, Dictionary<object, Accountable> @in)
+    public static ICollection<Accountable> NamedAccountables(string prefix, IReadOnlyDictionary<object, Accountable> @in)
     {
         IList<Accountable> resources = new List(@in.Count);
         foreach (KeyValuePair<object, Accountable> kv in @in.EntrySet())

@@ -1,9 +1,14 @@
+using System.Collections;
 using System.Collections.ObjectModel;
 using System.Drawing;
 
 namespace System;
-public abstract class AbstractCollection<T>: IDisposable
+public abstract class AbstractCollection<T>: ICollection<T>, IDisposable
 {
+    public int Count => Size();
+
+    public bool IsReadOnly => false;
+
     public abstract IEnumerator<T> GetEnumerator();
 
     public abstract int Size();
@@ -40,6 +45,31 @@ public abstract class AbstractCollection<T>: IDisposable
     }
 
     public void ForEach(Action<T> finish)
+    {
+        throw new NotImplementedException();
+    }
+
+    void ICollection<T>.Add(T item)
+    {
+        throw new NotImplementedException();
+    }
+
+    public bool Contains(T item)
+    {
+        throw new NotImplementedException();
+    }
+
+    public void CopyTo(T[] array, int arrayIndex)
+    {
+        throw new NotImplementedException();
+    }
+
+    public bool Remove(T item)
+    {
+        throw new NotImplementedException();
+    }
+
+    IEnumerator IEnumerable.GetEnumerator()
     {
         throw new NotImplementedException();
     }

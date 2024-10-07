@@ -20,12 +20,10 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Util;
-public interface IOSupplier<T>
-{
+
     /// <summary>
-    /// Gets the result.
-    /// </summary>
-    /// <returns>the result</returns>
-    /// <exception cref = "IOException">if producing the result throws an {@link IOException}</exception>
-    T Get();
-}
+/// Gets the result.
+/// </summary>
+/// <returns>the result</returns>
+/// <exception cref = "IOException">if producing the result throws an {@link IOException}</exception>
+public delegate T IOSupplier<T>();

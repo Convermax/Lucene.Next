@@ -167,20 +167,26 @@ public sealed class CompetitiveImpactAccumulator
             // don't know which one will trigger greater scores, still add to the tree
             freqNormPairs.Add(newEntry);
         }
-
-        for (IEnumerator<Lucene.Index.Impact> it = freqNormPairs.HeadSet(newEntry, false).Reverse().GetEnumerator(); it.HasNext();)
+        List<Impact> toRemove = new List<Impact>();
+        var set = freqNormPairs.HeadSet(newEntry, false);
+        for (IEnumerator<Lucene.Index.Impact> it = set.Reverse().GetEnumerator(); it.HasNext();)
         {
             Lucene.Index.Impact entry = it.Next();
             if (LongUtils.CompareUnsigned(entry.norm, newEntry.norm) >= 0)
             {
                 // less competitive
-                it.Remove();
+                //it.Remove();
+                toRemove.Add(entry);
             }
             else
             {
                 // lesser freq but better norm, further entries are not comparable
                 break;
             }
+        }
+        foreach(var item in toRemove)
+        {
+            set.Remove(item);
         }
     }
 

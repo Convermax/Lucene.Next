@@ -27,7 +27,7 @@ internal sealed class ConjunctionBulkScorer : BulkScorer
     private readonly DocIdSetIterator lead1, lead2;
     private readonly IList<DocIdSetIterator> others;
     private readonly Scorable scorable;
-    internal ConjunctionBulkScorer(IList<Scorer> requiredScoring, IList<Scorer> requiredNoScoring)
+    internal ConjunctionBulkScorer(ICollection<Scorer> requiredScoring, IList<Scorer> requiredNoScoring)
     {
         int numClauses = requiredScoring.Count + requiredNoScoring.Count;
         if (numClauses <= 1)
@@ -48,7 +48,7 @@ internal sealed class ConjunctionBulkScorer : BulkScorer
         Collections.Sort(iterators, Comparator.ComparingLong< DocIdSetIterator>(v=>v.Cost()));
         lead1 = iterators[0];
         lead2 = iterators[1];
-        others = List.CopyOf(iterators.SubList(2, iterators.Count));
+        others = ListUtils.CopyOf(iterators.SubList(2, iterators.Count));
         scorable = new AnonymousScorable(this, allScorers);
     }
 
@@ -65,7 +65,7 @@ internal sealed class ConjunctionBulkScorer : BulkScorer
             return (float)(score);
         }
 
-        public override Collection<ChildScorable> GetChildren()
+        public override ICollection<ChildScorable> GetChildren()
         {
             List<ChildScorable> children = new List<ChildScorable>();
             foreach (Scorer scorer in allScorers)

@@ -105,7 +105,7 @@ public sealed class Sorter
 
         protected override int Compare(int i, int j)
         {
-            return comparator.Compare(docs[i], docs[j]);
+            return comparator(docs[i], docs[j]);
         }
 
         protected override void Swap(int i, int j)
@@ -132,7 +132,7 @@ public sealed class Sorter
 
         protected override int CompareSaved(int i, int j)
         {
-            return comparator.Compare(tmp[i], docs[j]);
+            return comparator(tmp[i], docs[j]);
         }
     }
 
@@ -145,7 +145,7 @@ public sealed class Sorter
         bool sorted = true;
         for (int i = 1; i < maxDoc; ++i)
         {
-            if (comparator.Compare(i - 1, i) > 0)
+            if (comparator(i - 1, i) > 0)
             {
                 sorted = false;
                 break;
@@ -208,8 +208,8 @@ public sealed class Sorter
         FieldInfos fieldInfos = reader.GetFieldInfos();
         if (metaData.HasBlocks() && fieldInfos.GetParentField() != null)
         {
-            Lucene.Util.BitSet parents = BitSet.Of(reader.GetNumericDocValues(fieldInfos.GetParentField()), reader.MaxDoc());
-            comparatorWrapper = ((@in) => ((docID1, docID2) => @in.Compare(parents.NextSetBit(docID1), parents.NextSetBit(docID2))));
+            Lucene.Util.BitSet parents = Util.BitSet.Of(reader.GetNumericDocValues(fieldInfos.GetParentField()), reader.MaxDoc());
+            comparatorWrapper = ((@in) => ((docID1, docID2) => @in(parents.NextSetBit(docID1), parents.NextSetBit(docID2))));
         }
 
         if (metaData.HasBlocks() && fieldInfos.GetParentField() == null && metaData.CreatedVersionMajor() >= Version.LUCENE_10_0_0.major)
@@ -241,9 +241,9 @@ public sealed class Sorter
     {
         IndexSorter.DocComparator comparator = ((docID1, docID2) =>
         {
-            for (int i = 0; i < comparators.length; i++)
+            for (int i = 0; i < comparators.Length; i++)
             {
-                int comp = comparators[i].Compare(docID1, docID2);
+                int comp = comparators[i](docID1, docID2);
                 if (comp != 0)
                 {
                     return comp;
@@ -251,7 +251,7 @@ public sealed class Sorter
             }
 
             // docid order tiebreak
-            return Integer.Compare(docID1, docID2);
+            return docID1.CompareTo(docID2);
         });
         return Sort(maxDoc, comparator);
     }

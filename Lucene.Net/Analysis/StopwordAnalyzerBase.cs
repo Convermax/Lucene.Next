@@ -61,7 +61,7 @@ public abstract class StopwordAnalyzerBase : Analyzer
     /// <exception cref = "IOException">if loading the stopwords throws an {@link IOException}</exception>
     protected static CharArraySet LoadStopwordSet(System.IO.DirectoryInfo stopwords)
     {
-        using (System.IO.TextReader reader = Files.NewBufferedReader(stopwords, StandardCharsets.UTF_8))
+        using (System.IO.StreamReader reader = Files.NewBufferedReader(stopwords, StandardCharsets.UTF_8))
         {
             return WordlistLoader.GetWordSet(reader);
         }
@@ -73,7 +73,7 @@ public abstract class StopwordAnalyzerBase : Analyzer
     /// <param name = "stopwords">the stopwords reader to load</param>
     /// <returns>a CharArraySet containing the distinct stopwords from the given reader</returns>
     /// <exception cref = "IOException">if loading the stopwords throws an {@link IOException}</exception>
-    protected static CharArraySet LoadStopwordSet(System.IO.TextReader stopwords)
+    protected static CharArraySet LoadStopwordSet(System.IO.StreamReader stopwords)
     {
         try
         {

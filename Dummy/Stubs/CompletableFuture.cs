@@ -1,7 +1,7 @@
 namespace System;
 public class CompletableFuture<T1>
 {
-    public static CompletableFuture<T> AllOf<T>(params CompletableFuture<T>[][] completableFutures)
+    public static CompletableFuture<DummyVoid> AllOf<T>(params CompletableFuture<T>[][] completableFutures)
     {
         throw new NotImplementedException();
     }

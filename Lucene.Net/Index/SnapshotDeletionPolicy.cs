@@ -51,7 +51,7 @@ public class SnapshotDeletionPolicy : IndexDeletionPolicy
         this.primary = primary;
     }
 
-    public override void OnCommit(IList<IndexCommit> commits)
+    public override void OnCommit(IReadOnlyList<IndexCommit> commits)
     {
         lock (this)
         {
@@ -60,7 +60,7 @@ public class SnapshotDeletionPolicy : IndexDeletionPolicy
         }
     }
 
-    public override void OnInit(IList<IndexCommit> commits)
+    public override void OnInit(IReadOnlyList<IndexCommit> commits)
     {
         lock (this)
         {
@@ -225,9 +225,9 @@ public class SnapshotDeletionPolicy : IndexDeletionPolicy
     /// <summary>
     /// Wraps each {@link IndexCommit} as a {@link SnapshotCommitPoint}.
     /// </summary>
-    private IList<IndexCommit> WrapCommits(IList<IndexCommit> commits)
+    private IReadOnlyList<IndexCommit> WrapCommits(IReadOnlyList<IndexCommit> commits)
     {
-        IList<IndexCommit> wrappedCommits = new List<IndexCommit>(commits.Count);
+        List<IndexCommit> wrappedCommits = new List<IndexCommit>(commits.Count);
         foreach (IndexCommit ic in commits)
         {
             wrappedCommits.Add(new SnapshotCommitPoint(ic));

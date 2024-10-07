@@ -213,7 +213,7 @@ public abstract class DataInput : ICloneable
         int length = ReadVInt();
         byte[] bytes = new byte[length];
         ReadBytes(bytes, 0, length);
-        return new string (bytes, 0, length, StandardCharsets.UTF_8);
+        return Encoding.UTF8.GetString(bytes, 0, length);
     }
 
     /// <summary>

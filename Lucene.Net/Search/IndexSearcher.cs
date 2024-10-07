@@ -159,7 +159,7 @@ public class IndexSearcher
         if (!(context.isTopLevel))
             Debug.Fail("IndexSearcher's ReaderContext must be topLevel for reader " + context.Reader());
         reader = context.Reader();
-        this.taskExecutor = executor == null ? new TaskExecutor(Runnable.Run) : new TaskExecutor(executor);
+        this.taskExecutor = executor == null ? new TaskExecutor(WrapperUtils.Create((Runnable r)=>r())) : new TaskExecutor(executor);
         this.readerContext = context;
         leafContexts = context.Leaves();
         if (executor == null)
@@ -782,7 +782,7 @@ public class IndexSearcher
                 }));
             }
 
-            IList<C> results = taskExecutor.InvokeAll<C>(listTasks);
+            IList<C> results = taskExecutor.InvokeAll(listTasks);
             return collectorManager.Reduce(results);
         }
     }

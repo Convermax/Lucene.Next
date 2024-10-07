@@ -22,7 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Index;
-internal abstract class DocValuesWriter<T>
+internal interface DocValuesWriter<out T>
 {
     internal abstract void Flush(SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap, DocValuesConsumer consumer);
     internal abstract T GetDocValues();

@@ -24,11 +24,23 @@ public static class StringUtils
     {
         throw new NotImplementedException();
     }
+    public static string ReplaceFirst(this string str, string val, string repl)
+    {
+        throw new NotImplementedException();
+    }
     public static bool IsEmpty(this string list)
     {
         return list.Length == 0;
     }
     public static IEnumerable<int> CodePoints(this string str)
+    {
+        throw new NotImplementedException();
+    }
+    public static byte GetChars(this string str, int start, int len, char[] dest, int destlen)
+    {
+        throw new NotImplementedException();
+    }
+    public static byte GetChars(this StringBuilder str, int start, int len, char[] dest, int destlen)
     {
         throw new NotImplementedException();
     }

@@ -80,7 +80,7 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
             this.field = field;
         }
 
-        protected override LeafReader[] Wrap(IList<LeafReader> readers)
+        public override LeafReader[] Wrap(IReadOnlyList<LeafReader> readers)
         {
             IList<LeafReader> wrapped = new List<LeafReader>(readers.Count);
             foreach (LeafReader reader in readers)

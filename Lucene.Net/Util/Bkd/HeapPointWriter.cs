@@ -155,7 +155,7 @@ public sealed class HeapPointWriter : PointWriter
 
     private int CompareDim(byte[] blockI, int offsetI, byte[] blockJ, int offsetJ)
     {
-        return dimComparator.Compare(blockI, offsetI, blockJ, offsetJ);
+        return dimComparator(blockI, offsetI, blockJ, offsetJ);
     }
 
     /// <summary>

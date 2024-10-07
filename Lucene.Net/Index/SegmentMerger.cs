@@ -32,7 +32,7 @@ internal sealed class SegmentMerger
     private readonly FieldInfos.Builder fieldInfosBuilder;
     internal readonly ThreadWrapper mergeStateCreationThread;
     // note, just like in codec apis Directory 'dir' is NOT the same as segmentInfo.dir!!
-    internal SegmentMerger(IList<CodecReader> readers, Lucene.Index.SegmentInfo segmentInfo, InfoStream infoStream, Lucene.Store.Directory dir, FieldInfos.FieldNumbers fieldNumbers, Lucene.Store.IOContext context, Executor intraMergeTaskExecutor)
+    internal SegmentMerger(IReadOnlyList<CodecReader> readers, Lucene.Index.SegmentInfo segmentInfo, InfoStream infoStream, Lucene.Store.Directory dir, FieldInfos.FieldNumbers fieldNumbers, Lucene.Store.IOContext context, Executor intraMergeTaskExecutor)
     {
         if (context.context != IOContext.Context.MERGE)
         {
@@ -245,15 +245,9 @@ internal sealed class SegmentMerger
         }
     }
 
-    private interface Merger
-    {
-        int Merge();
-    }
+    private delegate int Merger();
 
-    private interface VoidMerger
-    {
-        void Merge(SegmentWriteState segmentWriteState, SegmentReadState segmentReadState);
-    }
+    private delegate void VoidMerger(SegmentWriteState segmentWriteState, SegmentReadState segmentReadState);
 
     private int MergeWithLogging(Merger merger, string formatName)
     {
@@ -263,7 +257,7 @@ internal sealed class SegmentMerger
             t0 = DummySystem.NanoTime();
         }
 
-        int numMerged = merger.Merge();
+        int numMerged = merger();
         if (mergeState.infoStream.IsEnabled("SM"))
         {
             mergeState.infoStream.Message("SM", TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - t0) + " ms to merge " + formatName + " [" + numMerged + " docs]");
@@ -280,7 +274,7 @@ internal sealed class SegmentMerger
             t0 = DummySystem.NanoTime();
         }
 
-        merger.Merge(segmentWriteState, segmentReadState);
+        merger(segmentWriteState, segmentReadState);
         long t1 = DummySystem.NanoTime();
         if (mergeState.infoStream.IsEnabled("SM"))
         {

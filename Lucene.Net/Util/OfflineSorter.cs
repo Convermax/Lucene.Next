@@ -97,14 +97,14 @@ public class OfflineSorter
         /// </summary>
         public static BufferSize Automatic()
         {
-            Runtime rt = Runtime.GetRuntime();
+            var gcMemoryInfo = GC.GetGCMemoryInfo();
             // take sizes in "conservative" order
             // max allocated
-            long max = rt.MaxMemory();
+            long max = gcMemoryInfo.TotalAvailableMemoryBytes;
             // currently allocated
-            long total = rt.TotalMemory();
+            long total = gcMemoryInfo.TotalCommittedBytes;
             // unused portion of currently allocated
-            long free = rt.FreeMemory();
+            long free = gcMemoryInfo.TotalAvailableMemoryBytes - gcMemoryInfo.TotalCommittedBytes;
             long totalAvailableBytes = max - total + free;
             // by free mem (attempting to not grow the heap for this)
             long sortBufferByteSize = free / 2;
@@ -165,12 +165,13 @@ public class OfflineSorter
         /// <summary>
         /// read buffer size (in bytes)
         /// </summary>
-        public readonly long bufferSize = this.pclass.ramBufferSize.bytes;
+        public readonly long bufferSize;
         /// <summary>
         /// create a new SortInfo (with empty statistics) for debugging
         /// </summary>
         public SortInfo()
         {
+            bufferSize = this.pclass.ramBufferSize.bytes;
         }
 
         public override string ToString()
@@ -188,7 +189,7 @@ public class OfflineSorter
     /// <summary>
     /// Default comparator: sorts in binary (codepoint) order
     /// </summary>
-    public static readonly IComparer<BytesRef> DEFAULT_COMPARATOR = Comparator.NaturalOrder();
+    public static readonly IComparer<BytesRef> DEFAULT_COMPARATOR = Comparator.NaturalOrder<BytesRef>();
     /// <summary>
     /// Defaults constructor.
     /// </summary>
@@ -228,7 +229,7 @@ public class OfflineSorter
             maxPartitionsInRAM = 1;
         }
 
-        this.partitionsInRAM = new Semaphore(maxPartitionsInRAM);
+        this.partitionsInRAM = new Semaphore(maxPartitionsInRAM, maxPartitionsInRAM);
         if (ramBufferSize.bytes < ABSOLUTE_MIN_SORT_BUFFER_SIZE)
         {
             throw new ArgumentException(MIN_BUFFER_SIZE_MSG + ": " + ramBufferSize.bytes);
@@ -276,7 +277,7 @@ public class OfflineSorter
     {
         sortInfo = new Lucene.Util.OfflineSorter.SortInfo();
         long startMS = DummySystem.CurrentTimeMillis();
-        IList<Future<Partition>> segments = new List();
+        IList<Future<Partition>> segments = new List<Future<Partition>>();
         int[] levelCounts = new int[1];
         // So we can remove any partially written temp files on exception:
         TrackingDirectoryWrapper trackingDir = new TrackingDirectoryWrapper(dir);
@@ -299,8 +300,8 @@ public class OfflineSorter
                         break;
                     }
 
-                    Callable<Partition> job = new SortPartitionTask(trackingDir, part);
-                    segments.Add(exec.Submit(job));
+                    var job = new SortPartitionTask(trackingDir, part);
+                    segments.Add(exec.Submit(job.Call));
                     sortInfo.tempMergeFiles++;
                     sortInfo.lineCount += part.count;
                     levelCounts[0]++;
@@ -397,9 +398,9 @@ public class OfflineSorter
         }
 
         sortInfo.mergeRounds++;
-        MergePartitionsTask task = new MergePartitionsTask(trackingDir, new List(segmentsToMerge));
+        MergePartitionsTask task = new MergePartitionsTask(trackingDir, new List<Future<Partition>>(segmentsToMerge));
         segmentsToMerge.Clear();
-        segments.Add(exec.Submit(task));
+        segments.Add(exec.Submit(task.Call));
         sortInfo.tempMergeFiles++;
     }
 
@@ -419,7 +420,7 @@ public class OfflineSorter
         {
             this.buffer = buffer;
             this.fileName = null;
-            this.count = buffer.Count();
+            this.count = buffer.Size();
             this.exhausted = exhausted;
         }
 
@@ -679,7 +680,7 @@ public class OfflineSorter
     /// Sorts one in-memory partition, writes it to disk, and returns the resulting file-based
     /// partition.
     /// </summary>
-    private class SortPartitionTask : Callable<Partition>
+    private class SortPartitionTask/* : Callable<Partition>*/
     {
         private readonly Lucene.Store.Directory dir;
         private readonly Partition part;
@@ -747,7 +748,7 @@ public class OfflineSorter
     /// <summary>
     /// Merges multiple file-based partitions to a single on-disk partition.
     /// </summary>
-    private class MergePartitionsTask : Callable<Partition>
+    private class MergePartitionsTask/* : Callable<Partition>*/
     {
         private readonly Lucene.Store.Directory dir;
         private readonly IList<Future<Partition>> segmentsToMerge;
@@ -835,7 +836,7 @@ public class OfflineSorter
                 IOUtils.Dispose(streams);
             }
 
-            IList<string> toDelete = new List();
+            IList<string> toDelete = new List<string>();
             foreach (Future<Partition> segment in segmentsToMerge)
             {
                 toDelete.Add(this.pclass.GetPartition(segment).fileName);

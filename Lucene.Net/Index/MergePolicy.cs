@@ -165,8 +165,8 @@ public abstract class MergePolicy
         /// </summary>
         public virtual Dictionary<PauseReason, long> GetPauseTimes()
         {
-            HashSet<Entry<PauseReason, AtomicInt64>> entries = pauseTimesNS.EntrySet();
-            return entries.Stream().Collect(Collectors.ToMap(Entry.GetKey(), ((e) => e.GetValue().Get())));
+            HashSet<KeyValuePair<PauseReason, AtomicInt64>> entries = pauseTimesNS.EntrySet();
+            return entries.Stream().Collect<Dictionary<PauseReason, long>>(Collectors.ToMap<KeyValuePair<PauseReason, AtomicInt64>, PauseReason, long>(kv=>kv.GetKey(), ((e) => e.GetValue().Get())));
         }
 
         internal void SetMergeThread(ThreadWrapper owner)
@@ -203,7 +203,7 @@ public abstract class MergePolicy
         /// </summary>
         // used by IndexWriter
         private /*volatile*/ long _estimatedMergeBytes;
-        public long estimatedMergeBytes { get { return Interlocked.Read(ref _estimatedMergeBytes); } }
+        public long estimatedMergeBytes { get { return Interlocked.Read(ref _estimatedMergeBytes); } set { Interlocked.Exchange(ref _estimatedMergeBytes, value); } }
         // Sum of sizeInBytes of all SegmentInfos; set by IW.mergeInit
         internal /*volatile*/ long totalMergeBytes;
         // used by IndexWriter
@@ -234,10 +234,10 @@ public abstract class MergePolicy
             }
 
             // clone the list, as the in list may be based off original SegmentInfos and may be modified
-            this.segments = List.CopyOf(segments);
+            this.segments = ListUtils.CopyOf(segments);
             totalMaxDoc = segments.Stream().MapToInt(((i) => i.info.MaxDoc())).Sum();
             mergeProgress = new Lucene.Index.MergePolicy.OneMergeProgress();
-            mergeReaders = List.Of();
+            mergeReaders = ListUtils.Of<MergeReader>();
             usesPooledReaders = true;
         }
 
@@ -249,7 +249,7 @@ public abstract class MergePolicy
         /// <param name = "codecReaders">Codec readers to merge</param>
         public OneMerge(params CodecReader[] codecReaders)
         {
-            IList<MergeReader> readers = new List(codecReaders.Length);
+            IList<MergeReader> readers = new List<MergeReader>(codecReaders.Length);
             int totalDocs = 0;
             foreach (CodecReader r in codecReaders)
             {
@@ -257,8 +257,8 @@ public abstract class MergePolicy
                 totalDocs += r.NumDocs();
             }
 
-            mergeReaders = List.CopyOf(readers);
-            segments = List.Of();
+            mergeReaders = ListUtils.CopyOf(readers);
+            segments = ListUtils.Of<SegmentCommitInfo>();
             totalMaxDoc = totalDocs;
             mergeProgress = new Lucene.Index.MergePolicy.OneMergeProgress();
             usesPooledReaders = false;
@@ -282,7 +282,7 @@ public abstract class MergePolicy
         /// </summary>
         public virtual void MergeInit()
         {
-            mergeProgress.SetMergeThread(Thread.CurrentThread);
+            mergeProgress.SetMergeThread(new ThreadWrapper(Thread.CurrentThread));
         }
 
         /// <summary>
@@ -312,7 +312,7 @@ public abstract class MergePolicy
             finally
             {
                 IList<MergeReader> readers = mergeReaders;
-                mergeReaders = List.Of();
+                mergeReaders = ListUtils.Of<MergeReader>();
                 IOUtils.ApplyToAll(readers, readerConsumer);
             }
         }
@@ -552,14 +552,14 @@ public abstract class MergePolicy
                 {
                     // Hold onto the "live" reader; we will use this to
                     // commit merged deletes
-                    readers.Add(readerFactory.Apply(info));
+                    readers.Add(readerFactory(info));
                 }
             }
             finally
             {
                 // ensure we assign this to close them in the case of an exception
                 // we do a copy here to ensure that mergeReaders are an immutable list
-                this.mergeReaders = List.CopyOf(readers);
+                this.mergeReaders = ListUtils.CopyOf(readers);
             }
         }
 
@@ -625,7 +625,7 @@ public abstract class MergePolicy
 
         internal virtual CompletableFuture<DummyVoid> GetMergeCompletedFutures()
         {
-            return CompletableFuture<DummyVoid>.AllOf(merges.Stream().Map(((m) => m.mergeCompleted)).ToArray<CompletableFuture<object>[]>());
+            return CompletableFuture<DummyVoid>.AllOf(merges.Stream().Map(((m) => m.mergeCompleted)).ToArray());
         }
 
         /// <summary>
@@ -745,7 +745,7 @@ public abstract class MergePolicy
     /// <param name = "mergeTrigger">the event that triggered the merge</param>
     /// <param name = "segmentInfos">the total set of segments in the index</param>
     /// <param name = "mergeContext">the IndexWriter to find the merges on</param>
-    public abstract Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext);
+    public abstract Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext);
     /// <summary>
     /// Define the set of merge operations to perform on provided codec readers in {@link
     /// IndexWriter#addIndexes(CodecReader...)}.
@@ -846,7 +846,7 @@ public abstract class MergePolicy
     /// Return the byte size of the provided {@link SegmentCommitInfo}, prorated by percentage of
     /// non-deleted documents.
     /// </summary>
-    protected virtual long Size(SegmentCommitInfo info, MergeContext mergeContext)
+    internal virtual long Size(SegmentCommitInfo info, MergeContext mergeContext)
     {
         long byteSize = info.SizeInBytes();
         int delCount = mergeContext.NumDeletesToMerge(info);

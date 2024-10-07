@@ -249,7 +249,7 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
     // to avoid an undesirable dependency on the declaration and order of values
     // in VectorSimilarityFunction. The list values and order have been chosen to
     // match that of VectorSimilarityFunction in, at least, Lucene 9.10. Values
-    internal static readonly IList<VectorSimilarityFunction> SIMILARITY_FUNCTIONS = List.Of(VectorSimilarityFunction.EUCLIDEAN, VectorSimilarityFunction.DOT_PRODUCT, VectorSimilarityFunction.COSINE, VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT);
+    internal static readonly IList<VectorSimilarityFunction> SIMILARITY_FUNCTIONS = ListUtils.Of(VectorSimilarityFunction.EUCLIDEAN, VectorSimilarityFunction.DOT_PRODUCT, VectorSimilarityFunction.COSINE, VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT);
     internal static VectorSimilarityFunction DistOrdToFunc(byte i)
     {
         if (i < 0 || i >= SIMILARITY_FUNCTIONS.Count)

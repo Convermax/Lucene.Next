@@ -44,5 +44,5 @@ public abstract class LiveDocsFormat
     /// <summary>
     /// Records all files in use by this {@link SegmentCommitInfo} into the files argument.
     /// </summary>
-    public abstract void Files(SegmentCommitInfo info, Collection<string> files);
+    public abstract void Files(SegmentCommitInfo info, ICollection<string> files);
 }

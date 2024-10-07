@@ -21,10 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Internal.Tests;
-public interface FilterIndexInputAccess
-{
     /// <summary>
     /// Adds the given test FilterIndexInput class.
     /// </summary>
-    void AddTestFilterType(Type cls);
-}
+    public delegate void FilterIndexInputAccess(Type cls);

@@ -338,7 +338,7 @@ public sealed class BlendedTermQuery : Query
                 continue;
             }
 
-            TermState termState = supplier.Get();
+            TermState termState = supplier();
             if (termState == null)
             {
                 continue;

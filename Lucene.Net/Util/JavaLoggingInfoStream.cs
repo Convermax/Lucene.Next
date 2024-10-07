@@ -22,7 +22,7 @@ using Xunit.Abstractions;
 namespace Lucene.Util;
 public sealed class JavaLoggingInfoStream : InfoStream
 {
-    private readonly Dictionary<string, Logger> cache = new ConcurrentDictionary<string, Logger>();
+    private readonly ConcurrentDictionary<string, Logger> cache = new ConcurrentDictionary<string, Logger>();
     private readonly Func<string, string> componentToLoggerName;
     private readonly Level level;
     /// <summary>

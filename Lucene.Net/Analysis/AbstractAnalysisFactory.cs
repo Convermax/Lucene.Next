@@ -353,7 +353,7 @@ public abstract class AbstractAnalysisFactory
             foreach (string file in files)
             {
                 CharsetDecoder decoder = StandardCharsets.UTF_8.NewDecoder().OnMalformedInput(CodingErrorAction.REPORT).OnUnmappableCharacter(CodingErrorAction.REPORT);
-                using (System.IO.TextReader reader = new System.IO.StreamReader(loader.OpenResource(file.Trim()), decoder))
+                using (System.IO.StreamReader reader = new System.IO.StreamReader(loader.OpenResource(file.Trim()), decoder.ToEncoding()))
                 {
                     WordlistLoader.GetSnowballWordSet(reader, words);
                 }

@@ -1,5 +1,6 @@
 
 using J2N.IO;
+using System.Text;
 
 namespace System;
 public class CharsetDecoder
@@ -14,6 +15,11 @@ public class CharsetDecoder
         throw new NotImplementedException();
     }
     public CharsetDecoder OnUnmappableCharacter(CodingErrorAction rEPORT)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Encoding ToEncoding()
     {
         throw new NotImplementedException();
     }

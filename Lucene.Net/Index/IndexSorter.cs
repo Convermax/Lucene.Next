@@ -29,14 +29,11 @@ public interface IndexSorter
     /// <summary>
     /// Used for sorting documents across segments
     /// </summary>
-    public interface ComparableProvider
-    {
-        /// <summary>
-        /// Returns a long so that the natural ordering of long values matches the ordering of doc IDs
-        /// for the given comparator
-        /// </summary>
-        long GetAsComparableLong(int docID);
-    }
+    /// <summary>
+    /// Returns a long so that the natural ordering of long values matches the ordering of doc IDs
+    /// for the given comparator
+    /// </summary>
+    public delegate long ComparableProvider(int docID);
 
     /// <summary>
     /// Caches the sort value of the current document of every segment being merged, and compares them.
@@ -79,14 +76,11 @@ public interface IndexSorter
     /// <summary>
     /// A comparator of doc IDs, used for sorting documents within a segment
     /// </summary>
-    public interface DocComparator
-    {
-        /// <summary>
-        /// Compare docID1 against docID2. The contract for the return value is the same as {@link
-        /// Comparator#compare(Object, Object)}.
-        /// </summary>
-        int Compare(int docID1, int docID2);
-    }
+    /// <summary>
+    /// Compare docID1 against docID2. The contract for the return value is the same as {@link
+    /// Comparator#compare(Object, Object)}.
+    /// </summary>
+    public delegate int DocComparator(int docID1, int docID2);
 
     /// <summary>
     /// Get an array of {@link ComparableProvider}, one per segment, for merge sorting documents in
@@ -134,38 +128,19 @@ public interface IndexSorter
     /// <summary>
     /// Provide a NumericDocValues instance for a LeafReader
     /// </summary>
-    public interface NumericDocValuesProvider
-    {
-        /// <summary>
-        /// Returns the NumericDocValues instance for this LeafReader
-        /// </summary>
-        NumericDocValues Get(LeafReader reader);
-        Lucene.Index.NumericDocValues this[Lucene.Index.LeafReader reader]
-        {
-            get
-            {
-                return Get(reader);
-            }
-        }
-    }
+    /// <summary>
+    /// Returns the NumericDocValues instance for this LeafReader
+    /// </summary>
+    public delegate NumericDocValues NumericDocValuesProvider(LeafReader reader);
+       
 
     /// <summary>
     /// Provide a SortedDocValues instance for a LeafReader
     /// </summary>
-    public interface SortedDocValuesProvider
-    {
-        /// <summary>
-        /// Returns the SortedDocValues instance for this LeafReader
-        /// </summary>
-        SortedDocValues Get(LeafReader reader);
-        Lucene.Index.SortedDocValues this[Lucene.Index.LeafReader reader]
-        {
-            get
-            {
-                return Get(reader);
-            }
-        }
-    }
+    /// <summary>
+    /// Returns the SortedDocValues instance for this LeafReader
+    /// </summary>
+    public delegate SortedDocValues SortedDocValuesProvider(LeafReader reader);
 
     /// <summary>
     /// Provide a BinaryDocValues instance for a LeafReader
@@ -226,7 +201,7 @@ public interface IndexSorter
             this.providerName = providerName;
         }
 
-        public ComparableProvider[] GetComparableProviders(IList<LeafReader> readers)
+        public ComparableProvider[] GetComparableProviders(IReadOnlyList<LeafReader> readers)
         {
             ComparableProvider[] providers = new ComparableProvider[readers.Count];
             long missingValue;
@@ -241,7 +216,7 @@ public interface IndexSorter
 
             for (int readerIndex = 0; readerIndex < readers.Count; readerIndex++)
             {
-                NumericDocValues values = valuesProvider[readers[readerIndex]];
+                NumericDocValues values = valuesProvider(readers[readerIndex]);
                 providers[readerIndex] = ((docID) =>
                 {
                     if (values.AdvanceExact(docID))
@@ -260,7 +235,7 @@ public interface IndexSorter
 
         public DocComparator GetDocComparator(LeafReader reader, int maxDoc)
         {
-            NumericDocValues dvs = valuesProvider[reader];
+            NumericDocValues dvs = valuesProvider(reader);
             int[] values = new int[maxDoc];
             if (this.missingValue != null)
             {
@@ -278,7 +253,7 @@ public interface IndexSorter
                 values[docID] = (int)(dvs.LongValue());
             }
 
-            return WrapperUtils.Create<int>((docID1, docID2) => reverseMul * values[docID1].CompareTo(values[docID2]));
+            return (docID1, docID2) => reverseMul * values[docID1].CompareTo(values[docID2]);
         }
 
         public string GetProviderName()
@@ -307,7 +282,7 @@ public interface IndexSorter
             this.valuesProvider = valuesProvider;
         }
 
-        public ComparableProvider[] GetComparableProviders(IList<LeafReader> readers)
+        public ComparableProvider[] GetComparableProviders(IReadOnlyList<LeafReader> readers)
         {
             ComparableProvider[] providers = new ComparableProvider[readers.Count];
             long missingValue;
@@ -322,7 +297,7 @@ public interface IndexSorter
 
             for (int readerIndex = 0; readerIndex < readers.Count; readerIndex++)
             {
-                NumericDocValues values = valuesProvider[readers[readerIndex]];
+                NumericDocValues values = valuesProvider(readers[readerIndex]);
                 providers[readerIndex] = ((docID) =>
                 {
                     if (values.AdvanceExact(docID))
@@ -341,7 +316,7 @@ public interface IndexSorter
 
         public DocComparator GetDocComparator(LeafReader reader, int maxDoc)
         {
-            NumericDocValues dvs = valuesProvider[reader];
+            NumericDocValues dvs = valuesProvider(reader);
             long[] values = new long[maxDoc];
             if (this.missingValue != null)
             {
@@ -359,7 +334,7 @@ public interface IndexSorter
                 values[docID] = dvs.LongValue();
             }
 
-            return WrapperUtils.Create<int>((docID1, docID2) => reverseMul * values[docID1].CompareTo(values[docID2]));
+            return (docID1, docID2) => reverseMul * values[docID1].CompareTo(values[docID2]);
         }
 
         public string GetProviderName()
@@ -388,13 +363,13 @@ public interface IndexSorter
             this.valuesProvider = valuesProvider;
         }
 
-        public ComparableProvider[] GetComparableProviders(IList<LeafReader> readers)
+        public ComparableProvider[] GetComparableProviders(IReadOnlyList<LeafReader> readers)
         {
             ComparableProvider[] providers = new ComparableProvider[readers.Count];
             int missValueBits = FloatUtils.FloatToIntBits(missingValue != null ? missingValue : 0.0F);
             for (int readerIndex = 0; readerIndex < readers.Count; readerIndex++)
             {
-                NumericDocValues values = valuesProvider[readers[readerIndex]];
+                NumericDocValues values = valuesProvider(readers[readerIndex]);
                 providers[readerIndex] = ((docID) =>
                 {
                     int valueBits = values.AdvanceExact(docID) ? (int)(values.LongValue()) : missValueBits;
@@ -407,7 +382,7 @@ public interface IndexSorter
 
         public DocComparator GetDocComparator(LeafReader reader, int maxDoc)
         {
-            NumericDocValues dvs = valuesProvider[reader];
+            NumericDocValues dvs = valuesProvider(reader);
             float[] values = new float[maxDoc];
             if (this.missingValue != null)
             {
@@ -425,7 +400,7 @@ public interface IndexSorter
                 values[docID] = FloatUtils.IntBitsToFloat((int)(dvs.LongValue()));
             }
 
-            return WrapperUtils.Create<int>(((docID1, docID2) => reverseMul * values[docID1].CompareTo(values[docID2])));
+            return ((docID1, docID2) => reverseMul * values[docID1].CompareTo(values[docID2]));
         }
 
         public string GetProviderName()
@@ -454,13 +429,13 @@ public interface IndexSorter
             this.valuesProvider = valuesProvider;
         }
 
-        public ComparableProvider[] GetComparableProviders(IList<LeafReader> readers)
+        public ComparableProvider[] GetComparableProviders(IReadOnlyList<LeafReader> readers)
         {
             ComparableProvider[] providers = new ComparableProvider[readers.Count];
             long missingValueBits = BitConverter.DoubleToInt64Bits(missingValue != null ? missingValue : 0.0F);
             for (int readerIndex = 0; readerIndex < readers.Count; readerIndex++)
             {
-                NumericDocValues values = valuesProvider[readers[readerIndex]];
+                NumericDocValues values = valuesProvider(readers[readerIndex]);
                 providers[readerIndex] = ((docID) =>
                 {
                     long valueBits = values.AdvanceExact(docID) ? values.LongValue() : missingValueBits;
@@ -473,7 +448,7 @@ public interface IndexSorter
 
         public DocComparator GetDocComparator(LeafReader reader, int maxDoc)
         {
-            NumericDocValues dvs = valuesProvider[reader];
+            NumericDocValues dvs = valuesProvider(reader);
             double[] values = new double[maxDoc];
             if (missingValue != null)
             {
@@ -491,7 +466,7 @@ public interface IndexSorter
                 values[docID] = BitConverter.Int64BitsToDouble(dvs.LongValue());
             }
 
-            return WrapperUtils.Create<int>((docID1, docID2) => reverseMul * values[docID1].CompareTo(values[docID2]));
+            return (docID1, docID2) => reverseMul * values[docID1].CompareTo(values[docID2]);
         }
 
         public string GetProviderName()
@@ -520,13 +495,13 @@ public interface IndexSorter
             this.valuesProvider = valuesProvider;
         }
 
-        public ComparableProvider[] GetComparableProviders(IList<LeafReader> readers)
+        public ComparableProvider[] GetComparableProviders(IReadOnlyList<LeafReader> readers)
         {
             ComparableProvider[] providers = new ComparableProvider[readers.Count];
             SortedDocValues[] values = new SortedDocValues[readers.Count];
             for (int i = 0; i < readers.Count; i++)
             {
-                SortedDocValues sorted = valuesProvider[readers[i]];
+                SortedDocValues sorted = valuesProvider(readers[i]);
                 values[i] = sorted;
             }
 
@@ -564,7 +539,7 @@ public interface IndexSorter
 
         public DocComparator GetDocComparator(LeafReader reader, int maxDoc)
         {
-            SortedDocValues sorted = valuesProvider[reader];
+            SortedDocValues sorted = valuesProvider(reader);
             int missingOrd;
             if (missingValue == SortField.STRING_LAST)
             {
@@ -583,7 +558,7 @@ public interface IndexSorter
                 ords[docID] = sorted.OrdValue();
             }
 
-            return WrapperUtils.Create<int>((docID1, docID2) => reverseMul * ords[docID1].CompareTo(ords[docID2]));
+            return (docID1, docID2) => reverseMul * ords[docID1].CompareTo(ords[docID2]);
         }
 
         public string GetProviderName()

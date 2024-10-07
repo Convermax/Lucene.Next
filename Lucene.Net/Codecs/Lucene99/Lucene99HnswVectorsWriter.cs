@@ -32,6 +32,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static Org.Apache.Lucene.Codecs.Lucene99.Lucene99ScalarQuantizedVectorsWriter;
 
 namespace Lucene.Codecs.Lucene99;
 public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
@@ -86,7 +87,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
         }
     }
 
-    public override KnnFieldVectorsWriter<object> AddField(FieldInfo fieldInfo)
+    public override KnnFieldVectorsWriter AddField(FieldInfo fieldInfo)
     {
         FieldWriter<object> newField = FieldWriter.Create(flatVectorWriter.GetFlatVectorScorer(), flatVectorWriter.AddField(fieldInfo), fieldInfo, M, beamWidth, segmentWriteState.infoStream, tinySegmentsThreshold);
         fields.Add(newField);
@@ -712,5 +713,10 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
 
             return total;
         }
+    }
+
+    private interface FieldWriter: KnnFieldVectorsWriter
+    {
+
     }
 }

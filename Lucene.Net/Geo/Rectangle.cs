@@ -107,8 +107,8 @@ public class Rectangle : LatLonGeometry
     {
         CheckLatitude(centerLat);
         CheckLongitude(centerLon);
-        double radLat = Math.ToRadians(centerLat);
-        double radLon = Math.ToRadians(centerLon);
+        double radLat = MathUtils.ToRadians(centerLat);
+        double radLon = MathUtils.ToRadians(centerLon);
         // LUCENE-7143
         double radDistance = (radiusMeters + 7E-2) / EARTH_MEAN_RADIUS_METERS;
         double minLat = radLat - radDistance;
@@ -139,13 +139,13 @@ public class Rectangle : LatLonGeometry
             maxLon = MAX_LON_RADIANS;
         }
 
-        return new Rectangle(Math.ToDegrees(minLat), Math.ToDegrees(maxLat), Math.ToDegrees(minLon), Math.ToDegrees(maxLon));
+        return new Rectangle(MathUtils.ToDegrees(minLat), MathUtils.ToDegrees(maxLat), MathUtils.ToDegrees(minLon), MathUtils.ToDegrees(maxLon));
     }
 
     /// <summary>
     /// maximum error from {@link #axisLat(double, double)}. logic must be prepared to handle this
     /// </summary>
-    public static readonly double AXISLAT_ERROR = Math.ToDegrees(0.1D / EARTH_MEAN_RADIUS_METERS);
+    public static readonly double AXISLAT_ERROR = MathUtils.ToDegrees(0.1D / EARTH_MEAN_RADIUS_METERS);
     /// <summary>
     /// Calculate the latitude of a circle's intersections with its bbox meridians.
     /// 
@@ -171,7 +171,7 @@ public class Rectangle : LatLonGeometry
         // cannot divide by 0, and we will always get a positive value in the range [0, 1) as
         // the argument to arc cosine, resulting in a range (0, PI/2].
         double PIO2 = Math.PI / 2D;
-        double l1 = Math.ToRadians(centerLat);
+        double l1 = MathUtils.ToRadians(centerLat);
         double r = (radiusMeters + 7E-2) / EARTH_MEAN_RADIUS_METERS;
         // if we are within radius range of a pole, the lat is the pole itself
         if (Math.Abs(l1) + r >= MAX_LAT_RADIANS)
@@ -187,7 +187,7 @@ public class Rectangle : LatLonGeometry
             Debug.Fail("!Double.IsNaN(l2)");
         // now adjust back to range [-pi/2, pi/2], ie latitude in radians
         l2 = centerLat >= 0 ? PIO2 - l2 : l2 - PIO2;
-        return Math.ToDegrees(l2);
+        return MathUtils.ToDegrees(l2);
     }
 
     /// <summary>

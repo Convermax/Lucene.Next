@@ -57,7 +57,7 @@ public abstract class Scorable
     /// Returns child sub-scorers positioned on the current document
     /// </summary>
     /// <remarks>@lucene.experimental</remarks>
-    public virtual Collection<ChildScorable> GetChildren()
+    public virtual ICollection<ChildScorable> GetChildren()
     {
         return Collections.EmptyList<ChildScorable>();
     }

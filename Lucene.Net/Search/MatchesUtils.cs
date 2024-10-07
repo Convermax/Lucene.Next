@@ -41,7 +41,7 @@ public sealed class MatchesUtils
             return null;
         }
 
-        public Collection<Matches> GetSubMatches()
+        public ICollection<Matches> GetSubMatches()
         {
             return Collections.EmptyList<Matches>();
         }
@@ -105,7 +105,7 @@ public sealed class MatchesUtils
             return sm.Stream().FlatMap(((m) => StreamSupport.Stream(m.Spliterator(), false))).Distinct().GetEnumerator();
         }
 
-        public Collection<Matches> GetSubMatches()
+        public ICollection<Matches> GetSubMatches()
         {
             return subMatches;
         }
@@ -129,7 +129,7 @@ public sealed class MatchesUtils
     /// </summary>
     public static Matches ForField(string field, IOSupplier<MatchesIterator> mis)
     {
-        MatchesIterator mi = mis.Get();
+        MatchesIterator mi = mis();
         if (mi == null)
         {
             return null;
@@ -150,7 +150,7 @@ public sealed class MatchesUtils
 
             if (cached == false)
             {
-                return mis.Get();
+                return mis();
             }
 
             cached = false;
@@ -162,7 +162,7 @@ public sealed class MatchesUtils
             return Collections.Singleton(field).GetEnumerator();
         }
 
-        public Collection<Matches> GetSubMatches()
+        public ICollection<Matches> GetSubMatches()
         {
             return Collections.EmptyList<Matches>();
         }

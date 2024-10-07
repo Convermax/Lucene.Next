@@ -161,7 +161,7 @@ public sealed class IndexUpgrader
 
         if (!deletePriorCommits)
         {
-            Collection<IndexCommit> commits = DirectoryReader.ListCommits(dir);
+            ICollection<IndexCommit> commits = DirectoryReader.ListCommits(dir);
             if (commits.Count > 1)
             {
                 throw new ArgumentException("This tool was invoked to not delete prior commit points, but the following commits were found: " + commits);

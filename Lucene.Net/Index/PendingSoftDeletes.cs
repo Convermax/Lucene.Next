@@ -225,7 +225,7 @@ internal sealed class PendingSoftDeletes : PendingDeletes
             if (fieldInfo != null && fieldInfo.GetDocValuesType() != DocValuesType.NONE)
             {
                 // in order to get accurate numbers we need to have at least one reader see here.
-                OnNewReader(readerIOSupplier.Get(), info);
+                OnNewReader(readerIOSupplier(), info);
             }
             else
             {
@@ -273,7 +273,7 @@ internal sealed class PendingSoftDeletes : PendingDeletes
         else
         {
             FieldInfosFormat fisFormat = segInfo.GetCodec().FieldInfosFormat();
-            string segmentSuffix = Convert.ToString(info.GetFieldInfosGen(), Character.MAX_RADIX);
+            string segmentSuffix = Convert.ToString(info.GetFieldInfosGen(), Character.MaxRadix);
             return fisFormat.Read(dir, segInfo, segmentSuffix, IOContext.READONCE);
         }
     }

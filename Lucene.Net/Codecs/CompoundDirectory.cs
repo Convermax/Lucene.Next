@@ -69,7 +69,7 @@ public abstract class CompoundDirectory : Lucene.Store.Directory
         throw new NotSupportedException();
     }
 
-    public override void Sync(Collection<string> names)
+    public override void Sync(ICollection<string> names)
     {
         throw new NotSupportedException();
     }

@@ -50,4 +50,9 @@ public class Optional<T1>
     {
         throw new NotImplementedException();
     }
+
+    public void IfPresent(T1 module)
+    {
+        throw new NotImplementedException();
+    }
 }

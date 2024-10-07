@@ -26,7 +26,7 @@ public class CloseableThreadLocal<T> : IDisposable
     private ThreadLocal<WeakReference<T>> tl = new ThreadLocal<WeakReference<T>>();
     // Use a WeakHashMap so that if a Thread exits and is
     // GC'able, its entry may be removed:
-    private Dictionary<ThreadWrapper, T> hardRefs = new WeakHashMap<ThreadWrapper, T>();
+    private IDictionary<ThreadWrapper, T> hardRefs = new WeakHashMap<ThreadWrapper, T>();
     // Increase this to decrease frequency of purging in get:
     private static readonly int PURGE_MULTIPLIER = 20;
     // On each get or set we decrement this; when it hits 0 we
@@ -67,7 +67,7 @@ public class CloseableThreadLocal<T> : IDisposable
         tl.Value = (new WeakReference<T>(@object));
         lock (hardRefs)
         {
-            hardRefs.Put<ThreadWrapper, T>(Thread.CurrentThread, @object);
+            hardRefs.Put<ThreadWrapper, T>(new ThreadWrapper(Thread.CurrentThread), @object);
             MaybePurge();
         }
     }
@@ -86,12 +86,14 @@ public class CloseableThreadLocal<T> : IDisposable
         lock (hardRefs)
         {
             int stillAliveCount = 0;
+            List<ThreadWrapper> toRemove = new List<ThreadWrapper>();
             for (IEnumerator<ThreadWrapper> it = hardRefs.KeySet().GetEnumerator(); it.HasNext();)
             {
                 ThreadWrapper t = it.Next();
                 if (!t.IsAlive())
                 {
-                    it.Remove();
+                    toRemove.Add(t);
+                    //it.Remove();
                 }
                 else
                 {
@@ -99,6 +101,10 @@ public class CloseableThreadLocal<T> : IDisposable
                 }
             }
 
+            foreach (var item in toRemove)
+            {
+                hardRefs.Remove(item);
+            }
             int nextCount = (1 + stillAliveCount) * PURGE_MULTIPLIER;
             if (nextCount <= 0)
             {

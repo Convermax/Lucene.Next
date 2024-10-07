@@ -158,7 +158,7 @@ public class TopFieldCollectorManager : CollectorManager<TopFieldCollector, TopF
         return collector;
     }
 
-    public virtual TopFieldDocs Reduce(Collection<TopFieldCollector> collectors)
+    public virtual TopFieldDocs Reduce(ICollection<TopFieldCollector> collectors)
     {
         TopFieldDocs[] topDocs = new TopFieldDocs[collectors.Count];
         int i = 0;

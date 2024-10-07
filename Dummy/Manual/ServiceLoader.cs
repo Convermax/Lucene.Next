@@ -15,7 +15,7 @@ public class ServiceLoader
 
     public class Provider
     {
-        public static Func<ServiceLoader.Provider,Type> Type()
+        public static Type Type(ServiceLoader.Provider provider)
         {
             throw new NotImplementedException();
         }

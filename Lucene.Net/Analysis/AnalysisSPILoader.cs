@@ -68,7 +68,7 @@ public sealed class AnalysisSPILoader<S>
             Objects.RequireNonNull(classloader, "classloader");
             LinkedHashMap<string, Type> services = new LinkedHashMap<string, Type>(this.services);
             LinkedHashSet<string> originalNames = new LinkedHashSet<string>(this.originalNames);
-            ServiceLoader.Load(clazz, classloader).Stream().Map(ServiceLoader.Provider.Type()).ForEachOrdered(((service) =>
+            ServiceLoader.Load<ServiceLoader.Provider>(clazz, classloader).Stream().Map(ServiceLoader.Provider.Type).ForEachOrdered(((service) =>
             {
                 string name = null;
                 string originalName = null;
@@ -171,7 +171,7 @@ public sealed class AnalysisSPILoader<S>
         FieldInfo field = service.GetField("NAME");
         if (field.IsStatic && Modifier.IsFinal(field) && Objects.Equals(field.DeclaringType, service) && Objects.Equals(field.GetType(), typeof(string)))
         {
-            return ((string)(field[null ]));
+            return ((string)(field.GetValue(null)));
         }
 
         throw new InvalidOperationException("No SPI name defined.");
@@ -182,7 +182,6 @@ public sealed class AnalysisSPILoader<S>
     /// constructor, passing the given argument map.
     /// </summary>
     public static T NewFactoryClassInstance<T>(Type clazz, Dictionary<string, string> args)
-        where T : AbstractAnalysisFactory
     {
         try
         {

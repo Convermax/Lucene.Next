@@ -105,7 +105,7 @@ public class PackedLongValues : Lucene.Util.LongValues, Accountable
     internal virtual int DecodeBlock(int block, long[] dest)
     {
         PackedInts.Reader vals = values[block];
-        int size = vals.Count();
+        int size = vals.Size();
         for (int k = 0; k < size;)
         {
             k += vals.Get(k, dest, k, size - k);

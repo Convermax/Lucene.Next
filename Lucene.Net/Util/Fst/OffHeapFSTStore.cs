@@ -22,13 +22,13 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Util.Fst;
-public sealed class OffHeapFSTStore : FSTReader
+public sealed class OffHeapFSTStore<T> : FSTReader
 {
-    private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(OffHeapFSTStore));
+    private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(OffHeapFSTStore<T>));
     private readonly IndexInput @in;
     private readonly long offset;
     private readonly long numBytes;
-    public OffHeapFSTStore(IndexInput @in, long offset, FST<object>.FSTMetadata<object> metadata)
+    public OffHeapFSTStore(IndexInput @in, long offset, FST<T>.FSTMetadata<T> metadata)
     {
         this.@in = @in;
         this.offset = offset;

@@ -47,7 +47,7 @@ public class NamedMatches : Matches
         return @in.GetMatches(field);
     }
 
-    public virtual Collection<Matches> GetSubMatches()
+    public virtual ICollection<Matches> GetSubMatches()
     {
         return Collections.Singleton(@in);
     }

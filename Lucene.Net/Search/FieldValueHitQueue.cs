@@ -152,7 +152,7 @@ public class FieldValueHitQueue<T> : PriorityQueue<T>
         return new FieldValueHitQueue(fields, size, fields.Length == 1 ? new OneComparatorEntryLessThan(comparators, reverseMul) : new EntryLessThan(comparators, reverseMul));
     }
 
-    public virtual FieldComparator<object>[] GetComparators()
+    public virtual FieldComparator[] GetComparators()
     {
         return lessThan.comparators;
     }

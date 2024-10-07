@@ -1,6 +1,7 @@
 ﻿using J2N.IO;
 using J2N.Text;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -25,7 +26,7 @@ public static class CollectionUtils
     }
     
 
-    public static AbstractCollection<TV> Values<TK, TV>(this IDictionary<TK, TV> dic)
+    public static ICollection<TV> Values<TK, TV>(this IDictionary<TK, TV> dic)
     {
         throw new NotImplementedException();
     }
@@ -38,7 +39,7 @@ public static class CollectionUtils
     {
         throw new NotImplementedException();
     }
-    public static HashSet<KeyValuePair<TK,TV>> EntrySet<TK, TV>(this IDictionary<TK, TV> dic)
+    public static HashSet<KeyValuePair<TK,TV>> EntrySet<TK, TV>(this IEnumerable<KeyValuePair<TK, TV>> dic)
     {
         throw new NotImplementedException();
     }
@@ -57,11 +58,16 @@ public static class CollectionUtils
         throw new NotImplementedException();
 
     }
+    public static void ForEach<TK>(this ICollection<TK> dic, Action<TK> action)
+    {
+        throw new NotImplementedException();
+
+    }
     public static bool IsEmpty<TK>(this LinkedList<TK> list)
     {
         return !list.Any();
     }
-    public static bool IsEmpty<TK>(this IList<TK> list)
+    public static bool IsEmpty<TK>(this ICollection<TK> list)
     {
         return !list.Any();
     }
@@ -73,15 +79,11 @@ public static class CollectionUtils
     {
         throw new NotImplementedException();
     }
-    public static void AddAll<TK>(this IList<TK> list, IEnumerable<TK> coll)
+    public static TK Poll<TK>(this ConcurrentQueue<TK> list)
     {
         throw new NotImplementedException();
     }
-    public static void PutAll<TK,TV>(this IDictionary<TK,TV> current, IDictionary<TK, TV> another)
-    {
-        throw new NotImplementedException();
-    }
-    public static TV PutIfAbsent<TK, TV>(this IDictionary<TK, TV> current, TK key, TV val)
+    public static void AddAll<TK>(this ICollection<TK> list, IEnumerable<TK> coll)
     {
         throw new NotImplementedException();
     }
@@ -89,7 +91,11 @@ public static class CollectionUtils
     {
         throw new NotImplementedException();
     }
-    public static void AddAll<TK>(this HashSet<TK> list, IEnumerable<TK> coll)
+    public static void PutAll<TK,TV>(this IDictionary<TK,TV> current, IEnumerable<KeyValuePair<TK, TV>> another)
+    {
+        throw new NotImplementedException();
+    }
+    public static TV PutIfAbsent<TK, TV>(this IDictionary<TK, TV> current, TK key, TV val)
     {
         throw new NotImplementedException();
     }
@@ -97,11 +103,15 @@ public static class CollectionUtils
     {
         return coll;
     }
-    public static bool IsEmpty<TK>(this HashSet<TK> list)
+    public static bool IsEmpty<TK>(this IEnumerable<TK> list)
     {
         return !list.Any();
     }
     public static Stream<TK> Stream<TK>(this IList<TK> list)
+    {
+        throw new NotImplementedException();
+    }
+    public static Stream<TK> Stream<TK>(this IEnumerable<TK> list)
     {
         throw new NotImplementedException();
     }
@@ -118,6 +128,10 @@ public static class CollectionUtils
         throw new NotImplementedException();
     }
     public static void Add<TK>(this Queue<TK> list, TK val)
+    {
+        throw new NotImplementedException();
+    }
+    public static bool Add<TK>(this ConcurrentQueue<TK> list, TK val)
     {
         throw new NotImplementedException();
     }
@@ -180,6 +194,10 @@ public static class CollectionUtils
         throw new NotImplementedException();
     }
     public static IComparer<TK> ThenComparing<TK>(this IComparer<TK> first, IComparer<TK> second)
+    {
+        throw new NotImplementedException();
+    }
+    public static IComparer<TK> ThenComparingInt<TK>(this IComparer<TK> first, Func<TK, int> second)
     {
         throw new NotImplementedException();
     }

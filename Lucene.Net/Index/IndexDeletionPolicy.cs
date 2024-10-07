@@ -44,7 +44,7 @@ public abstract class IndexDeletionPolicy
     /// <param name = "commits">List of current {@link IndexCommit point-in-time commits}, sorted by age (the
     ///     0th one is the oldest commit). Note that for a new index this method is invoked with an
     ///     empty list.</param>
-    public abstract void OnInit(IList<IndexCommit> commits);
+    public abstract void OnInit(IReadOnlyList<IndexCommit> commits);
     /// <summary>
     /// This is called each time the writer completed a commit. This gives the policy a chance to
     /// remove old commit points with each commit.
@@ -60,5 +60,5 @@ public abstract class IndexDeletionPolicy
     /// afford to lose the index content while doing that.
     /// </summary>
     /// <param name = "commits">List of {@link IndexCommit}, sorted by age (the 0th one is the oldest commit).</param>
-    public abstract void OnCommit(IList<IndexCommit> commits);
+    public abstract void OnCommit(IReadOnlyList<IndexCommit> commits);
 }

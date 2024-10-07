@@ -209,7 +209,7 @@ internal sealed class ReaderPool : IDisposable
                         changed = true;
                     }
 
-                    if (rld.WriteFieldUpdates(directory, fieldNumbers, completedDelGenSupplier.GetAsLong(), infoStream))
+                    if (rld.WriteFieldUpdates(directory, fieldNumbers, completedDelGenSupplier(), infoStream))
                     {
                         changed = true;
                     }
@@ -246,7 +246,7 @@ internal sealed class ReaderPool : IDisposable
     /// <returns><code>true</code> iff any files where written</returns>
     internal bool WriteAllDocValuesUpdates()
     {
-        Collection<ReadersAndUpdates> copy;
+        ICollection<ReadersAndUpdates> copy;
         lock (this)
         {
             // this needs to be protected by the reader pool lock otherwise we hit
@@ -257,7 +257,7 @@ internal sealed class ReaderPool : IDisposable
         bool any = false;
         foreach (ReadersAndUpdates rld in copy)
         {
-            any |= rld.WriteFieldUpdates(directory, fieldNumbers, completedDelGenSupplier.GetAsLong(), infoStream);
+            any |= rld.WriteFieldUpdates(directory, fieldNumbers, completedDelGenSupplier(), infoStream);
         }
 
         return any;
@@ -275,7 +275,7 @@ internal sealed class ReaderPool : IDisposable
             ReadersAndUpdates rld = Get(info, false);
             if (rld != null)
             {
-                any |= rld.WriteFieldUpdates(directory, fieldNumbers, completedDelGenSupplier.GetAsLong(), infoStream);
+                any |= rld.WriteFieldUpdates(directory, fieldNumbers, completedDelGenSupplier(), infoStream);
                 rld.SetIsMerging();
             }
         }
@@ -345,7 +345,7 @@ internal sealed class ReaderPool : IDisposable
                 // in the end, in case we hit an exception;
                 // otherwise we could over-decref if close() is
                 // called again:
-                it.Remove();
+                //it.Remove();
                 // NOTE: it is allowed that these decRefs do not
                 // actually close the SRs; this happens when a
                 // near real-time reader is kept open after the
@@ -362,6 +362,7 @@ internal sealed class ReaderPool : IDisposable
 
             if (!(readerMap.IsEmpty()))
                 Debug.Fail("readerMap.IsEmpty()");
+            readerMap.Clear();
             if (priorE != null)
             {
                 throw IOUtils.RethrowAlways(priorE);
@@ -386,7 +387,7 @@ internal sealed class ReaderPool : IDisposable
                     if (!(rld.info == info))
                         Debug.Fail("rld.info==info");
                     bool changed = rld.WriteLiveDocs(directory);
-                    changed |= rld.WriteFieldUpdates(directory, fieldNumbers, completedDelGenSupplier.GetAsLong(), infoStream);
+                    changed |= rld.WriteFieldUpdates(directory, fieldNumbers, completedDelGenSupplier(), infoStream);
                     if (changed)
                     {
                         // Make sure we only write del docs for a live segment:

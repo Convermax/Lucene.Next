@@ -28,6 +28,10 @@ public class LongStream
     {
         throw new NotImplementedException();
     }
+    public OptionalLong Max()
+    {
+        throw new NotImplementedException();
+    }
 
     public void ForEach(Func<long, long> insertWithOverflow)
     {

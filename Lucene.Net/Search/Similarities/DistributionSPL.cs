@@ -37,7 +37,7 @@ public class DistributionSPL : Distribution
         double q = 1 - 1 / (tfn + 1);
         if (q == 1)
         {
-            q = Math.NextDown(1.0);
+            q = MathUtils.NextDown(1.0);
         }
 
         double pow = Math.Pow(lambda, q);
@@ -49,12 +49,12 @@ public class DistributionSPL : Distribution
             if (lambda < 1)
             {
                 // x^y > x when x < 1 and y < 1
-                pow = Math.NextUp(lambda);
+                pow = MathUtils.NextUp(lambda);
             }
             else
             {
                 // x^y < x when x > 1 and y < 1
-                pow = Math.NextDown(lambda);
+                pow = MathUtils.NextDown(lambda);
             }
         }
 

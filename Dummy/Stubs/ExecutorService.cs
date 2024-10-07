@@ -16,4 +16,9 @@ public class ExecutorService : Executor
     {
         throw new NotImplementedException();
     }
+
+    public Future<T> Submit<T>(Func<T> call)
+    {
+        throw new NotImplementedException();
+    }
 }

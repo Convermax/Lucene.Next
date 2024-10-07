@@ -1,7 +1,15 @@
+
 namespace System;
-public class ThreadWrapper
+public class ThreadWrapper:IComparable<Thread>
 {
     public ThreadWrapper(ThreadGroup group, Runnable r, string v1, int v2)
+    {
+    }
+    public ThreadWrapper()
+    {
+    }
+
+    public ThreadWrapper(Thread currentThread)
     {
     }
 
@@ -31,6 +39,25 @@ public class ThreadWrapper
     }
 
     public void SetPriority(object nORM_PRIORITY)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static void OnSpinWait()
+    {
+        throw new NotImplementedException();
+    }
+
+    public int CompareTo(Thread? other)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static bool operator ==(ThreadWrapper l, Thread intVal)
+    {
+        throw new NotImplementedException();
+    }
+    public static bool operator !=(ThreadWrapper l, Thread intVal)
     {
         throw new NotImplementedException();
     }

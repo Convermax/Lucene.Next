@@ -272,7 +272,7 @@ public class TieredMergePolicy : MergePolicy
         sortedBySize.Sort(WrapperUtils.Create<SegmentSizeAndDocs>((o1, o2) =>
         {
             // Sort by largest size:
-            int cmp = Long.Compare(o2.sizeInBytes, o1.sizeInBytes);
+            int cmp = o2.sizeInBytes.CompareTo(o1.sizeInBytes);
             if (cmp == 0)
             {
                 cmp = o1.name.CompareTo(o2.name);
@@ -283,7 +283,7 @@ public class TieredMergePolicy : MergePolicy
         return sortedBySize;
     }
 
-    public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger mergeTrigger, SegmentInfos infos, MergeContext mergeContext)
+    public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos infos, MergeContext mergeContext)
     {
         HashSet<SegmentCommitInfo> merging = mergeContext.GetMergingSegments();
         // Compute total index bytes & print details about the index
@@ -292,6 +292,7 @@ public class TieredMergePolicy : MergePolicy
         int totalDelDocs = 0;
         int totalMaxDoc = 0;
         long mergingBytes = 0;
+        List<SegmentSizeAndDocs> toRemove = new List<SegmentSizeAndDocs>();
         IList<SegmentSizeAndDocs> sortedInfos = GetSortedBySegmentSize(infos, mergeContext);
         IEnumerator<SegmentSizeAndDocs> iter = sortedInfos.GetEnumerator();
         while (iter.HasNext())
@@ -316,7 +317,8 @@ public class TieredMergePolicy : MergePolicy
             if (merging.Contains(segSizeDocs.segInfo))
             {
                 mergingBytes += segSizeDocs.sizeInBytes;
-                iter.Remove();
+                toRemove.Add(segSizeDocs);
+                //iter.Remove();
                 // if this segment is merging, then its deletes are being reclaimed already.
                 // only count live docs in the total max doc
                 totalMaxDoc += segSizeDocs.maxDoc - segSizeDocs.delCount;
@@ -331,6 +333,10 @@ public class TieredMergePolicy : MergePolicy
             totIndexBytes += segBytes;
         }
 
+        foreach (var item in toRemove)
+        {
+            sortedInfos.Remove(item);
+        }
         if (!(totalMaxDoc >= 0))
             Debug.Fail("totalMaxDoc>=0");
         if (!(totalDelDocs >= 0))
@@ -423,7 +429,6 @@ public class TieredMergePolicy : MergePolicy
         {
             return null;
         }
-
         HashSet<SegmentCommitInfo> toBeMerged = new HashSet<SegmentCommitInfo>();
         Lucene.Index.MergePolicy.MergeSpecification spec = null;
         // Cycle to possibly select more than one merge:
@@ -439,14 +444,20 @@ public class TieredMergePolicy : MergePolicy
             // prior iteration of this loop) for merging:
             // Remove ineligible segments. These are either already being merged or already picked by
             // prior iterations
+            List<SegmentSizeAndDocs> toRemove = new List<SegmentSizeAndDocs>();
             IEnumerator<SegmentSizeAndDocs> iter = sortedEligible.GetEnumerator();
             while (iter.HasNext())
             {
                 SegmentSizeAndDocs segSizeDocs = iter.Next();
                 if (toBeMerged.Contains(segSizeDocs.segInfo))
                 {
-                    iter.Remove();
+                    toRemove.Add(segSizeDocs);
+                    //iter.Remove();
                 }
+            }
+            foreach (var item in toRemove)
+            {
+                sortedEligible.Remove(item);
             }
 
             if (Verbose(mergeContext))
@@ -688,6 +699,7 @@ public class TieredMergePolicy : MergePolicy
         // Trim the list down, remove if we're respecting max segment size and it's not original.
         // Presumably it's been merged before and is close enough to the max segment size we
         // shouldn't add it in again.
+        List<SegmentSizeAndDocs> toRemove = new List<SegmentSizeAndDocs>();
         IEnumerator<SegmentSizeAndDocs> iter = sortedSizeAndDocs.GetEnumerator();
         bool forceMergeRunning = false;
         while (iter.HasNext())
@@ -696,20 +708,26 @@ public class TieredMergePolicy : MergePolicy
             bool isOriginal = segmentsToMerge[segSizeDocs.segInfo];
             if (isOriginal == null)
             {
-                iter.Remove();
+                toRemove.Add(segSizeDocs);
+                //iter.Remove();
             }
             else
             {
                 if (merging.Contains(segSizeDocs.segInfo))
                 {
                     forceMergeRunning = true;
-                    iter.Remove();
+                    toRemove.Add(segSizeDocs);
+                    //iter.Remove();
                 }
                 else
                 {
                     totalMergeBytes += segSizeDocs.sizeInBytes;
                 }
             }
+        }
+        foreach(var item in toRemove)
+        {
+            sortedSizeAndDocs.Remove(item);
         }
 
         long maxMergeBytes = maxMergedSegmentBytes;
@@ -730,7 +748,7 @@ public class TieredMergePolicy : MergePolicy
             // we want and have to re-merge in the code at the bottom of this method.
             maxMergeBytes = (long)(((double)(maxMergeBytes) * 1.25));
         }
-
+        toRemove = new List<SegmentSizeAndDocs>();
         iter = sortedSizeAndDocs.GetEnumerator();
         bool foundDeletes = false;
         while (iter.HasNext())
@@ -751,16 +769,22 @@ public class TieredMergePolicy : MergePolicy
             // Let the scoring handle whether to merge large segments.
             if (maxSegmentCount == int.MaxValue && isOriginal != null && isOriginal == false)
             {
-                iter.Remove();
+                //iter.Remove();
+                toRemove.Add(segSizeDocs);
             }
 
             // Don't try to merge a segment with no deleted docs that's over the max size.
             if (maxSegmentCount != int.MaxValue && segSizeDocs.sizeInBytes >= maxMergeBytes)
             {
-                iter.Remove();
+                //iter.Remove();
+                toRemove.Add(segSizeDocs);
             }
         }
 
+        foreach (var item in toRemove)
+        {
+            sortedSizeAndDocs.Remove(item);
+        }
         // Nothing to merge this round.
         if (sortedSizeAndDocs.Count == 0)
         {
@@ -900,14 +924,22 @@ public class TieredMergePolicy : MergePolicy
 
         IList<SegmentSizeAndDocs> sortedInfos = GetSortedBySegmentSize(infos, mergeContext);
         IEnumerator<SegmentSizeAndDocs> iter = sortedInfos.GetEnumerator();
+        List<SegmentSizeAndDocs> toRemove = new List<SegmentSizeAndDocs>();
+
         while (iter.HasNext())
         {
             SegmentSizeAndDocs segSizeDocs = iter.Next();
             double pctDeletes = 100. * ((double)(segSizeDocs.delCount) / (double)(segSizeDocs.maxDoc));
             if (merging.Contains(segSizeDocs.segInfo) || pctDeletes <= forceMergeDeletesPctAllowed)
             {
-                iter.Remove();
+                toRemove.Add(segSizeDocs);
+                //iter.Remove();
             }
+        }
+
+        foreach (var item in toRemove)
+        {
+            sortedInfos.Remove(item);
         }
 
         if (Verbose(mergeContext))

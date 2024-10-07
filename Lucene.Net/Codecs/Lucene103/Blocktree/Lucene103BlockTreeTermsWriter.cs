@@ -637,7 +637,7 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
                 token |= 0x04;
             }
 
-            token |= compressionAlg.code;
+            token |= (long)compressionAlg;
             this.pclass.termsOut.WriteVLong(token);
             if (compressionAlg == CompressionAlgorithm.NO_COMPRESSION)
             {

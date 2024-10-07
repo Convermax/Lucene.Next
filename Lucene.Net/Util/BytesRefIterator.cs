@@ -18,6 +18,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.IO.Pipes;
 
 namespace Lucene.Util;
 public interface BytesRefIterator
@@ -35,5 +36,20 @@ public interface BytesRefIterator
     /// <summary>
     /// Singleton BytesRefIterator that iterates over 0 BytesRefs.
     /// </summary>
-    internal static BytesRefIterator EMPTY = (() => null);
+    internal static BytesRefIterator EMPTY = new AnonymousBytesRefIterator(() => null);
+    private class AnonymousBytesRefIterator : BytesRefIterator
+    {
+        private Func<BytesRef> value;
+
+        public AnonymousBytesRefIterator(Func<BytesRef> value)
+        {
+            this.value = value;
+        }
+
+        public BytesRef Next()
+        {
+            return value();
+        }
+    }
 }
+

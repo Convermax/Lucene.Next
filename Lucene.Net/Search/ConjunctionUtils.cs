@@ -28,7 +28,7 @@ public sealed class ConjunctionUtils
     /// DocIdSetIterator} might leverage two-phase iteration in which case it is possible to retrieve
     /// the {@link TwoPhaseIterator} using {@link TwoPhaseIterator#unwrap}.
     /// </summary>
-    public static DocIdSetIterator IntersectScorers(Collection<Scorer> scorers)
+    public static DocIdSetIterator IntersectScorers(ICollection<Scorer> scorers)
     {
         if (scorers.Count < 2)
         {

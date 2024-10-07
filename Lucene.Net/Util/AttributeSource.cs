@@ -234,7 +234,7 @@ public class AttributeSource
         AttributeImpl attImpl = attributes[attClass];
         if (attImpl == null)
         {
-            if (!(attClass.IsInterface() && typeof(Lucene.Util.Attribute).IsAssignableFrom(attClass)))
+            if (!(attClass.IsInterface && typeof(Lucene.Util.Attribute).IsAssignableFrom(attClass)))
             {
                 throw new ArgumentException("addAttribute() only accepts an interface that extends Attribute, but " + attClass.GetName() + " does not fulfil this contract.");
             }
@@ -449,11 +449,11 @@ public class AttributeSource
     public string ReflectAsString(bool prependAttClass)
     {
         StringBuilder buffer = new StringBuilder();
-        ReflectWith(new AnonymousAttributeReflector(buffer, prependAttClass));
+        ReflectWith(new AnonymousAttributeReflector(buffer, prependAttClass).Reflect);
         return buffer.ToString();
     }
 
-    private sealed class AnonymousAttributeReflector : AttributeReflector
+    private sealed class AnonymousAttributeReflector
     {
         private StringBuilder buffer;
         private bool prependAttClass;

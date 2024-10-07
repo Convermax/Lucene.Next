@@ -42,5 +42,20 @@ public interface Accountable
     /// <summary>
     /// An accountable that always returns 0
     /// </summary>
-    internal static Accountable NULL_ACCOUNTABLE = (() => 0);
+    internal static Accountable NULL_ACCOUNTABLE = new AnonymousAccountable(() => 0);
+
+    private class AnonymousAccountable : Accountable
+    {
+        private Func<int> value;
+
+        public AnonymousAccountable(Func<int> value)
+        {
+            this.value = value;
+        }
+
+        public long RamBytesUsed()
+        {
+            return value();
+        }
+    }
 }

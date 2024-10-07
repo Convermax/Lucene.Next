@@ -44,7 +44,7 @@ public class CharArraySet : AbstractSet<object>
     /// <param name = "c">a collection whose elements to be placed into the set</param>
     /// <param name = "ignoreCase"><code>false</code> if and only if the set should be case sensitive otherwise
     ///     <code>true</code>.</param>
-    public CharArraySet(Collection<object> c, bool ignoreCase) : this(c.Count, ignoreCase)
+    public CharArraySet(ICollection<object> c, bool ignoreCase) : this(c.Count, ignoreCase)
     {
         AddAll(c);
     }

@@ -120,7 +120,7 @@ public class TopScoreDocCollectorManager : CollectorManager<TopScoreDocCollector
         return new TopScoreDocCollector(numHits, after, totalHitsThreshold, minScoreAcc);
     }
 
-    public virtual TopDocs Reduce(Collection<TopScoreDocCollector> collectors)
+    public virtual TopDocs Reduce(ICollection<TopScoreDocCollector> collectors)
     {
         TopDocs[] topDocs = new TopDocs[collectors.Count];
         int i = 0;

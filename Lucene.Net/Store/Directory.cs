@@ -73,7 +73,7 @@ public abstract class Directory : IDisposable
     /// corrupting the index.
     /// </summary>
     /// <remarks>@see#syncMetaData()</remarks>
-    public abstract void Sync(Collection<string> names);
+    public abstract void Sync(ICollection<string> names);
     /// <summary>
     /// Ensures that directory metadata, such as recent file renames, are moved to stable storage.
     /// </summary>
@@ -172,6 +172,6 @@ public abstract class Directory : IDisposable
     /// <remarks>@see#createTempOutput(String, String, IOContext)</remarks>
     protected static string GetTempFileName(string prefix, string suffix, long counter)
     {
-        return IndexFileNames.SegmentFileName(prefix, suffix + "_" + Convert.ToString(counter, Character.MAX_RADIX), "tmp");
+        return IndexFileNames.SegmentFileName(prefix, suffix + "_" + Convert.ToString(counter, Character.MaxRadix), "tmp");
     }
 }

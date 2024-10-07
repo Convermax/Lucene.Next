@@ -213,7 +213,7 @@ public class FileSwitchDirectory : Lucene.Store.Directory
         return GetDirectory(tmpFileName).CreateTempOutput(prefix, suffix, context);
     }
 
-    public override void Sync(Collection<string> names)
+    public override void Sync(ICollection<string> names)
     {
         IList<string> primaryNames = new List<string>();
         IList<string> secondaryNames = new List<string>();

@@ -281,7 +281,7 @@ public class MultiPhraseQuery : Query
                 foreach (Term term in terms)
                 {
                     IOSupplier<TermState> supplier = termStates[term][context];
-                    TermState termState = supplier == null ? null : supplier.Get();
+                    TermState termState = supplier == null ? null : supplier();
                     if (termState != null)
                     {
                         termsEnum.SeekExact(term.Bytes(), termState);
@@ -477,7 +477,7 @@ public class MultiPhraseQuery : Query
         /// list of subs (unordered)
         /// </summary>
         internal readonly PostingsEnum[] subs;
-        public UnionPostingsEnum(Collection<PostingsEnum> subs)
+        public UnionPostingsEnum(ICollection<PostingsEnum> subs)
         {
             docsQueue = PriorityQueue.UsingComparator(subs.Count, Comparator.ComparingInt(this.pclass.PostingsEnum.DocID()));
             long cost = 0;
@@ -649,7 +649,7 @@ public class MultiPhraseQuery : Query
         internal int freq = -1;
         internal bool started = false;
         internal readonly PriorityQueue<PostingsAndPosition> posQueue;
-        internal readonly Collection<PostingsAndPosition> subs;
+        internal readonly ICollection<PostingsAndPosition> subs;
         public UnionFullPostingsEnum(IList<PostingsEnum> subs) : base(subs)
         {
             this.posQueue = PriorityQueue.UsingComparator(subs.Count, Comparator.ComparingInt(((p) => p.pos)));

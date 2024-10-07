@@ -1,9 +1,3 @@
 
 namespace System;
-public class ToLongFunction<T1>
-{
-    public long ApplyAsLong(T1 deleteQueue)
-    {
-        throw new NotImplementedException();
-    }
-}
+public delegate long ToLongFunction<T1>(T1 deleteQueue);

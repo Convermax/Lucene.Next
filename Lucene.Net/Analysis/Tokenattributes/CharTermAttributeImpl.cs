@@ -119,64 +119,65 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
         return new string (termBuffer, start, end - start);
     }
 
-    public virtual CharTermAttribute Append(ICharSequence csq)
-    {
-        if (csq == null)
-            return AppendNull();
-        return Append(csq, 0, csq.Length);
-    }
+    //public virtual CharTermAttribute Append(ICharSequence csq)
+    //{
+    //    if (csq == null)
+    //        return AppendNull();
+    //    return Append(csq, 0, csq.Length);
+    //}
 
-    public virtual CharTermAttribute Append(ICharSequence csq, int start, int end)
-    {
-        if (csq == null)
-            csq = "null";
-        // TODO: the optimized cases (jdk methods) will already do such checks, maybe re-organize this?
-        Objects.CheckFromToIndex(start, end, csq.Length);
-        int len = end - start;
-        if (len == 0)
-            return this;
-        ResizeBuffer(termLength + len);
-        if (len > 4)
-        {
-            // only use instanceof check series for longer CSQs, else simply iterate
-            if (csq is string str)
-            {
-                str.GetChars(start, end, termBuffer, termLength);
-            }
-            else if (csq is StringBuilder sb)
-            {
-                sb.GetChars(start, end, termBuffer, termLength);
-            }
-            else if (csq is CharTermAttribute cta)
-            {
-                Array.Copy(cta.Buffer(), start, termBuffer, termLength, len);
-            }
-            else if (csq is CharBuffer cb && cb.HasArray())
-            {
-                Array.Copy(cb.Array, cb.ArrayOffset + cb.Position + start, termBuffer, termLength, len);
-            }
-            else if (csq is StringBuffer sb)
-            {
-                sb.GetChars(start, end, termBuffer, termLength);
-            }
-            else
-            {
-                while (start < end)
-                    termBuffer[termLength++] = csq.CharAt(start++);
-                // no fall-through here, as termLength is updated!
-                return this;
-            }
+    //public virtual CharTermAttribute Append(ICharSequence csq, int start, int end)
+    //{
+    //    if (csq == null)
+    //        csq = CharBuffer.Wrap("null");
+    //    // TODO: the optimized cases (jdk methods) will already do such checks, maybe re-organize this?
+    //    Objects.CheckFromToIndex(start, end, csq.Length);
+    //    int len = end - start;
+    //    if (len == 0)
+    //        return this;
+    //    ResizeBuffer(termLength + len);
+    //    if (len > 4)
+    //    {
+    //        // only use instanceof check series for longer CSQs, else simply iterate
+    //        if (csq is string)
+    //        {
+    //            ((string)(csq)).GetChars(start, end, termBuffer, termLength);
+    //        }
+    //        else if (csq is StringBuilder)
+    //        {
+    //            ((StringBuilder)(csq)).GetChars(start, end, termBuffer, termLength);
+    //        }
+    //        else if (csq is CharTermAttribute)
+    //        {
+    //            Array.Copy(((CharTermAttribute)(csq)).Buffer(), start, termBuffer, termLength, len);
+    //        }
+    //        else if (csq is CharBuffer && ((CharBuffer)(csq)).HasArray)
+    //        {
+    //            CharBuffer cb = (CharBuffer)(csq);
+    //            Array.Copy(cb.Array, cb.ArrayOffset + cb.Position + start, termBuffer, termLength, len);
+    //        }
+    //        else if (csq is StringBuffer)
+    //        {
+    //            ((StringBuffer)(csq)).GetChars(start, end, termBuffer, termLength);
+    //        }
+    //        else
+    //        {
+    //            while (start < end)
+    //                termBuffer[termLength++] = csq.CharAt(start++);
+    //            // no fall-through here, as termLength is updated!
+    //            return this;
+    //        }
 
-            termLength += len;
-            return this;
-        }
-        else
-        {
-            while (start < end)
-                termBuffer[termLength++] = csq.CharAt(start++);
-            return this;
-        }
-    }
+    //        termLength += len;
+    //        return this;
+    //    }
+    //    else
+    //    {
+    //        while (start < end)
+    //            termBuffer[termLength++] = csq.CharAt(start++);
+    //        return this;
+    //    }
+    //}
 
     public virtual CharTermAttribute Append(char c)
     {
@@ -282,8 +283,8 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
 
     public override void ReflectWith(AttributeReflector reflector)
     {
-        reflector.Reflect(typeof(CharTermAttribute), "term", ToString());
-        reflector.Reflect(typeof(TermToBytesRefAttribute), "bytes", GetBytesRef());
+        reflector(typeof(CharTermAttribute), "term", ToString());
+        reflector(typeof(TermToBytesRefAttribute), "bytes", GetBytesRef());
     }
 
     public override void CopyTo(AttributeImpl target)

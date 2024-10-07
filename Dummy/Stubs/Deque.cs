@@ -2,8 +2,10 @@
 using System.Collections;
 
 namespace System;
-public class Deque<T1>: Queue<T1>, IEnumerable<T1>
+public class Deque<T1>: Queue<T1>, ICollection<T1>, IEnumerable<T1>
 {
+    public bool IsReadOnly => false;
+
     public void Add(T1 token)
     {
         throw new NotImplementedException();
@@ -55,6 +57,11 @@ public class Deque<T1>: Queue<T1>, IEnumerable<T1>
     }
 
     public void Push(T1 pointTree)
+    {
+        throw new NotImplementedException();
+    }
+
+    public bool Remove(T1 item)
     {
         throw new NotImplementedException();
     }

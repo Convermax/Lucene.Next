@@ -18,6 +18,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Reflection;
 
 namespace Lucene.Util;
 internal sealed class HotspotVMOptions
@@ -52,18 +53,18 @@ internal sealed class HotspotVMOptions
             Type beanClazz = Class.ForName(HOTSPOT_BEAN_CLASS);
             // we use reflection for this, because the management factory is not part
             // of java.base module:
-            object hotSpotBean = Class.ForName(MANAGEMENT_FACTORY_CLASS).GetMethod("getPlatformMXBean", typeof(Type)).Invoke(null, beanClazz);
+            object hotSpotBean = Class.ForName(MANAGEMENT_FACTORY_CLASS).GetMethod("getPlatformMXBean", typeof(Type)).Invoke(null, new object[] { beanClazz });
             if (hotSpotBean != null)
             {
-                Method getVMOptionMethod = beanClazz.GetMethod("getVMOption", typeof(string));
-                Method getValueMethod = getVMOptionMethod.GetReturnType().GetMethod("getValue");
+                MethodInfo getVMOptionMethod = beanClazz.GetMethod("getVMOption", typeof(string));
+                MethodInfo getValueMethod = getVMOptionMethod.ReturnType.GetMethod("getValue");
                 isHotspot = true;
                 accessor = ((name) =>
                 {
                     try
                     {
-                        object vmOption = getVMOptionMethod.Invoke(hotSpotBean, name);
-                        return Optional<string>.Of(getValueMethod.Invoke(vmOption).ToString());
+                        object vmOption = getVMOptionMethod.Invoke(hotSpotBean,new object[] { name });
+                        return Optional<string>.Of(getValueMethod.Invoke(vmOption , new object[0]).ToString());
                     }
                     catch (ReflectiveOperationException _)
                     {
@@ -80,10 +81,10 @@ internal sealed class HotspotVMOptions
         {
             isHotspot = false;
             Logger log = Logger.GetLogger(typeof(HotspotVMOptions).GetName());
-            Module module = typeof(HotspotVMOptions).GetModule();
+            System.Module module = typeof(HotspotVMOptions).GetModule();
             ModuleLayer layer = module.GetLayer();
             // classpath / unnamed module has no layer, so we need to check:
-            if (layer != null && layer.FindModule("jdk.management").Map(module.CanRead()).OrElse(false) == false)
+            if (layer != null && layer.FindModule("jdk.management").Map(module.CanRead).OrElse(false) == false)
             {
                 log.Warning("Lucene cannot access JVM internals to optimize algorithms or calculate object sizes, unless the 'jdk.management' Java module " + "is readable [please add 'jdk.management' to modular application either by command line or its module descriptor].");
             }
@@ -96,10 +97,10 @@ internal sealed class HotspotVMOptions
         {
             isHotspot = false;
             Logger log = Logger.GetLogger(typeof(HotspotVMOptions).GetName());
-            Module module = typeof(HotspotVMOptions).GetModule();
+            System.Module module = typeof(HotspotVMOptions).GetModule();
             ModuleLayer layer = module.GetLayer();
             // classpath / unnamed module has no layer, so we need to check:
-            if (layer != null && layer.FindModule("jdk.management").Map(module.CanRead()).OrElse(false) == false)
+            if (layer != null && layer.FindModule("jdk.management").Map(module.CanRead).OrElse(false) == false)
             {
                 log.Warning("Lucene cannot access JVM internals to optimize algorithms or calculate object sizes, unless the 'jdk.management' Java module " + "is readable [please add 'jdk.management' to modular application either by command line or its module descriptor].");
             }

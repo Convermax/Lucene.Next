@@ -500,7 +500,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
     public override bool SeekExact(BytesRef target)
     {
         IOBooleanSupplier termExistsSupplier = PrepareSeekExact(target, false);
-        return termExistsSupplier != null && termExistsSupplier.Get();
+        return termExistsSupplier != null && termExistsSupplier();
     }
 
     public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef target)
@@ -628,8 +628,8 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
                 currentFrame.ScanToFloorFrame(target);
                 currentFrame.LoadBlock();
                 // if (DEBUG) System.out.println("  now scanToTerm");
-                Lucene.Index.TermsEnum.SeekStatus result = currentFrame.ScanToTerm(target, false);
-                if (result == SeekStatus.END)
+                Lucene.Index.TermsEnum.SeekStatus seekresult = currentFrame.ScanToTerm(target, false);
+                if (seekresult == SeekStatus.END)
                 {
                     term.CopyBytes(target);
                     termExists = false;
@@ -655,7 +655,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
                     // System.out.println("  return " + result + " term=" +
                     // ToStringUtils.bytesRefToString(term));
                     // }
-                    return result;
+                    return seekresult;
                 }
             }
             else

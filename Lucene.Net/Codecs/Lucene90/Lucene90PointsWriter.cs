@@ -98,7 +98,7 @@ public class Lucene90PointsWriter : PointsWriter
                 if (runfinalizer != null)
                 {
                     metaOut.WriteInt(fieldInfo.number);
-                    runfinalizer.Run();
+                    runfinalizer();
                 }
 
                 return;
@@ -110,7 +110,7 @@ public class Lucene90PointsWriter : PointsWriter
             if (finalizer != null)
             {
                 metaOut.WriteInt(fieldInfo.number);
-                finalizer.Run();
+                finalizer();
             }
         }
     }
@@ -227,7 +227,7 @@ public class Lucene90PointsWriter : PointsWriter
                         if (finalizer != null)
                         {
                             metaOut.WriteInt(fieldInfo.number);
-                            finalizer.Run();
+                            finalizer();
                         }
                     }
                 }

@@ -3,6 +3,10 @@ public class ReentrantReadWriteLock:ReadWriteLock
 {
     private bool v;
 
+    public ReentrantReadWriteLock()
+    {
+    }
+
     public ReentrantReadWriteLock(bool v)
     {
         this.v = v;

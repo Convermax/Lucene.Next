@@ -36,7 +36,7 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
     /// <summary>
     /// Add new field for indexing
     /// </summary>
-    public abstract KnnFieldVectorsWriter<object> AddField(FieldInfo fieldInfo);
+    public abstract KnnFieldVectorsWriter AddField(FieldInfo fieldInfo);
     /// <summary>
     /// Flush all buffered data on disk *
     /// </summary>

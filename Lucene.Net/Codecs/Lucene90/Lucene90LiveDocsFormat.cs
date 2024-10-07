@@ -156,7 +156,7 @@ public sealed class Lucene90LiveDocsFormat : LiveDocsFormat
         int delCount;
         using (Lucene.Store.IndexOutput output = dir.CreateOutput(name, context))
         {
-            CodecUtil.WriteIndexHeader(output, CODEC_NAME, VERSION_CURRENT, info.info.GetId(), Convert.ToString(gen, Character.MAX_RADIX));
+            CodecUtil.WriteIndexHeader(output, CODEC_NAME, VERSION_CURRENT, info.info.GetId(), Convert.ToString(gen, Character.MaxRadix));
             delCount = WriteBits(output, bits);
             CodecUtil.WriteFooter(output);
         }
@@ -195,7 +195,7 @@ public sealed class Lucene90LiveDocsFormat : LiveDocsFormat
         return delCount;
     }
 
-    public override void Files(SegmentCommitInfo info, Collection<string> files)
+    public override void Files(SegmentCommitInfo info, ICollection<string> files)
     {
         if (info.HasDeletions())
         {

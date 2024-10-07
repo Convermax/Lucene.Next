@@ -71,7 +71,7 @@ internal sealed class SortedNumericDocValuesSetQuery : Query, Accountable
 
     public override Query Rewrite(IndexSearcher indexSearcher)
     {
-        if (numbers.Count() == 0)
+        if (numbers.Size() == 0)
         {
             return MatchNoDocsQuery.INSTANCE;
         }
@@ -98,9 +98,9 @@ internal sealed class SortedNumericDocValuesSetQuery : Query, Accountable
             return 5;
         }
 
-        private readonly AnonymousConstantScoreWeight pclass;
+        private readonly SortedNumericDocValuesSetQuery pclass;
         private readonly NumericDocValues singleton;
-        public AnonymousTwoPhaseIterator(AnonymousConstantScoreWeight pclass, NumericDocValues singleton) : base(singleton)
+        public AnonymousTwoPhaseIterator(SortedNumericDocValuesSetQuery pclass, NumericDocValues singleton) : base(singleton)
         {
             this.pclass = pclass;
             this.singleton = singleton;
@@ -139,9 +139,9 @@ internal sealed class SortedNumericDocValuesSetQuery : Query, Accountable
             return 5;
         }
 
-        private readonly AnonymousConstantScoreWeight pclass;
+        private readonly SortedNumericDocValuesSetQuery pclass;
         private readonly SortedNumericDocValues values;
-        public AnonymousTwoPhaseIterator1(AnonymousConstantScoreWeight pclass, SortedNumericDocValues values) : base(values)
+        public AnonymousTwoPhaseIterator1(SortedNumericDocValuesSetQuery pclass, SortedNumericDocValues values) : base(values)
         {
             this.pclass = pclass;
             this.values = values;
@@ -167,11 +167,11 @@ internal sealed class SortedNumericDocValuesSetQuery : Query, Accountable
             TwoPhaseIterator iterator;
             if (singleton != null)
             {
-                iterator = new AnonymousTwoPhaseIterator(this, singleton);
+                iterator = new AnonymousTwoPhaseIterator(pclass, singleton);
             }
             else
             {
-                iterator = new AnonymousTwoPhaseIterator1(this, values);
+                iterator = new AnonymousTwoPhaseIterator1(pclass, values);
             }
 
             var scorer = new ConstantScoreScorer(Score(), scoreMode, iterator);

@@ -291,7 +291,7 @@ internal sealed class BufferedUpdatesStream : Accountable
 
         public void Dispose()
         {
-            IOUtils.Dispose(WrapperUtils.Create(() => rld.Release(reader)), WrapperUtils.Create(() => onClose.Accept(rld)));
+            IOUtils.Dispose(WrapperUtils.Create(() => rld.Release(reader)), WrapperUtils.Create(() => onClose(rld)));
         }
 
         private readonly BufferedUpdatesStream pclass;

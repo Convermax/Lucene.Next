@@ -237,19 +237,19 @@ public abstract class LeafReader : IndexReader
         FieldInfo fi = GetFieldInfos().FieldInfo(field);
         if (fi == null || fi.GetVectorDimension() == 0)
         {
-            return TopDocsCollector<object>.EMPTY_TOPDOCS;
+            return TopDocsCollector<ScoreDoc>.EMPTY_TOPDOCS;
         }
 
         FloatVectorValues floatVectorValues = GetFloatVectorValues(fi.name);
         if (floatVectorValues == null)
         {
-            return TopDocsCollector<object>.EMPTY_TOPDOCS;
+            return TopDocsCollector<ScoreDoc>.EMPTY_TOPDOCS;
         }
 
         k = Math.Min(k, floatVectorValues.Size());
         if (k == 0)
         {
-            return TopDocsCollector<object>.EMPTY_TOPDOCS;
+            return TopDocsCollector<ScoreDoc>.EMPTY_TOPDOCS;
         }
 
         KnnCollector collector = new TopKnnCollector(k, visitedLimit);
@@ -285,19 +285,19 @@ public abstract class LeafReader : IndexReader
         FieldInfo fi = GetFieldInfos().FieldInfo(field);
         if (fi == null || fi.GetVectorDimension() == 0)
         {
-            return TopDocsCollector<object>.EMPTY_TOPDOCS;
+            return TopDocsCollector<ScoreDoc>.EMPTY_TOPDOCS;
         }
 
         ByteVectorValues byteVectorValues = GetByteVectorValues(fi.name);
         if (byteVectorValues == null)
         {
-            return TopDocsCollector<object>.EMPTY_TOPDOCS;
+            return TopDocsCollector<ScoreDoc>.EMPTY_TOPDOCS;
         }
 
         k = Math.Min(k, byteVectorValues.Size());
         if (k == 0)
         {
-            return TopDocsCollector<object>.EMPTY_TOPDOCS;
+            return TopDocsCollector<ScoreDoc>.EMPTY_TOPDOCS;
         }
 
         KnnCollector collector = new TopKnnCollector(k, visitedLimit);

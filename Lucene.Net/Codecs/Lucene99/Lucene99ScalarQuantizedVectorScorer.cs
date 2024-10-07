@@ -76,7 +76,7 @@ public class Lucene99ScalarQuantizedVectorScorer : FlatVectorsScorer
         {
             VectorSimilarityFunction.EUCLIDEAN => new Euclidean(values, constMultiplier, targetBytes),
             VectorSimilarityFunction.COSINE or VectorSimilarityFunction.DOT_PRODUCT => DotProductFactory(targetBytes, offsetCorrection, constMultiplier, values, ((f) => Math.Max((1 + f) / 2, 0))),
-            VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT => DotProductFactory(targetBytes, offsetCorrection, constMultiplier, values, VectorUtil.ScaleMaxInnerProductScore())};
+            VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT => DotProductFactory(targetBytes, offsetCorrection, constMultiplier, values, VectorUtil.ScaleMaxInnerProductScore)};
     }
 
     private static UpdateableRandomVectorScorer.AbstractUpdateableRandomVectorScorer DotProductFactory(byte[] targetBytes, float offsetCorrection, float constMultiplier, LegacyQuantizedByteVectorValues values, FloatToFloatFunction scoreAdjustmentFunction)
@@ -149,7 +149,7 @@ public class Lucene99ScalarQuantizedVectorScorer : FlatVectorsScorer
             if (!(dotProduct >= 0))
                 Debug.Fail("dotProduct>=0");
             float adjustedDistance = dotProduct * constMultiplier + offsetCorrection + vectorOffset;
-            return scoreAdjustmentFunction.Apply(adjustedDistance);
+            return scoreAdjustmentFunction(adjustedDistance);
         }
 
         public override void SetScoringOrdinal(int node)
@@ -195,7 +195,7 @@ public class Lucene99ScalarQuantizedVectorScorer : FlatVectorsScorer
             if (!(dotProduct >= 0))
                 Debug.Fail("dotProduct>=0");
             float adjustedDistance = dotProduct * constMultiplier + offsetCorrection + vectorOffset;
-            return scoreAdjustmentFunction.Apply(adjustedDistance);
+            return scoreAdjustmentFunction(adjustedDistance);
         }
 
         public override void SetScoringOrdinal(int node)
@@ -231,7 +231,7 @@ public class Lucene99ScalarQuantizedVectorScorer : FlatVectorsScorer
             if (!(dotProduct >= 0))
                 Debug.Fail("dotProduct>=0");
             float adjustedDistance = dotProduct * constMultiplier + offsetCorrection + vectorOffset;
-            return scoreAdjustmentFunction.Apply(adjustedDistance);
+            return scoreAdjustmentFunction(adjustedDistance);
         }
 
         public override void SetScoringOrdinal(int node)

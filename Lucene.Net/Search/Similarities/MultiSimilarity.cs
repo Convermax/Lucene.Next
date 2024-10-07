@@ -73,7 +73,7 @@ public class MultiSimilarity : Similarity
 
         public override Explanation Explain(Explanation freq, long norm)
         {
-            IList<Explanation> subs = new List();
+            IList<Explanation> subs = new List<Explanation>();
             foreach (Lucene.Search.Similarities.Similarity.SimScorer subScorer in subScorers)
             {
                 subs.Add(subScorer.Explain(freq, norm));

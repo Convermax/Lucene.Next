@@ -57,7 +57,7 @@ public sealed class FileDeleter
         FILE
     }
 
-    public void IncRef(Collection<string> fileNames)
+    public void IncRef(ICollection<string> fileNames)
     {
         foreach (string file in fileNames)
         {
@@ -80,7 +80,7 @@ public sealed class FileDeleter
     /// Decrease ref counts for all provided files, delete them if ref counts down to 0, even on
     /// exception. Throw first exception hit, if any
     /// </summary>
-    public void DecRef(Collection<string> fileNames)
+    public void DecRef(ICollection<string> fileNames)
     {
         HashSet<string> toDelete = new HashSet<string>();
         Exception firstThrowable = null;
@@ -194,7 +194,7 @@ public sealed class FileDeleter
     /// <summary>
     /// delete only files that are unref'ed
     /// </summary>
-    public void DeleteFilesIfNoRef(Collection<string> files)
+    public void DeleteFilesIfNoRef(ICollection<string> files)
     {
         HashSet<string> toDelete = new HashSet<string>();
         foreach (string fileName in files)
@@ -238,7 +238,7 @@ public sealed class FileDeleter
         }
     }
 
-    private void Delete(Collection<string> toDelete)
+    private void Delete(ICollection<string> toDelete)
     {
         if (messenger != null)
         {

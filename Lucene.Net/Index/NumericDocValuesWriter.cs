@@ -96,7 +96,7 @@ internal class NumericDocValuesWriter : DocValuesWriter<NumericDocValues>
         bytesUsed = newBytesUsed;
     }
 
-    internal override NumericDocValues GetDocValues()
+    public virtual NumericDocValues GetDocValues()
     {
         if (finalValues == null)
         {
@@ -135,7 +135,7 @@ internal class NumericDocValuesWriter : DocValuesWriter<NumericDocValues>
         return new NumericDVs(values, docsWithField);
     }
 
-    internal override void Flush(SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap, DocValuesConsumer dvConsumer)
+    public virtual void Flush(SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap, DocValuesConsumer dvConsumer)
     {
         if (finalValues == null)
         {

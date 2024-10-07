@@ -58,7 +58,7 @@ public sealed class CharacterUtils
             Debug.Fail("0<=offset&&offset<=buffer.length");
         for (int i = offset; i < limit;)
         {
-            i += Character.ToChars(Character.ToLowerCase(Character.CodePointAt(buffer, i, limit)), buffer, i);
+            i += Character.ToChars(Character.ToLower(Character.CodePointAt(buffer, i, limit)), buffer, i);
         }
     }
 
@@ -77,7 +77,7 @@ public sealed class CharacterUtils
             Debug.Fail("0<=offset&&offset<=buffer.length");
         for (int i = offset; i < limit;)
         {
-            i += Character.ToChars(Character.ToUpperCase(Character.CodePointAt(buffer, i, limit)), buffer, i);
+            i += Character.ToChars(Character.ToUpper(Character.CodePointAt(buffer, i, limit)), buffer, i);
         }
     }
 

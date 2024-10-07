@@ -58,12 +58,12 @@ public class Collections
         throw new NotImplementedException();
     }
 
-    public static IList<T> SingletonList<T>(T byteBuffer)
+    public static List<T> SingletonList<T>(T byteBuffer)
     {
         throw new NotImplementedException();
     }
 
-    public static Dictionary<TK,TV> UnmodifiableMap<TK, TV>(Dictionary<TK, TV>? mapping)
+    public static Dictionary<TK,TV> UnmodifiableMap<TK, TV>(IDictionary<TK, TV>? mapping)
     {
         throw new NotImplementedException();
     }
@@ -73,12 +73,12 @@ public class Collections
         throw new NotImplementedException();
     }
 
-    public static IList<T> UnmodifiableList<T>(IList<T> fields)
+    public static List<T> UnmodifiableList<T>(IList<T> fields)
     {
         throw new NotImplementedException();
     }
 
-    public static Collection<T>? UnmodifiableCollection<T>(Collection<T> collection)
+    public static Collection<T>? UnmodifiableCollection<T>(ICollection<T> collection)
     {
         throw new NotImplementedException();
     }

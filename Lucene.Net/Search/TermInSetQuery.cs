@@ -73,11 +73,11 @@ public class TermInSetQuery : MultiTermQuery, Accountable
         termDataHashCode = termData.GetHashCode();
     }
 
-    private static PrefixCodedTerms PackTerms(string field, Collection<BytesRef> terms)
+    private static PrefixCodedTerms PackTerms(string field, ICollection<BytesRef> terms)
     {
         BytesRef[] sortedTerms = terms.ToArray<BytesRef[]>();
         // already sorted if we are a SortedSet with natural order
-        bool sorted = terms is SortedSet<BytesRef> && ((SortedSet<BytesRef>)(terms)).Comparator() == null;
+        bool sorted = terms is SortedSet<BytesRef> && ((SortedSet<BytesRef>)(terms)).Comparer == null;
         if (sorted == false)
         {
             new AnonymousStringSorter(BytesRefComparator.NATURAL, sortedTerms).Sort(0, sortedTerms.Length);

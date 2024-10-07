@@ -19,6 +19,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static Org.Apache.Lucene.Util.Quantization.ScalarQuantizedVectorSimilarity;
 
 namespace Lucene.Index;
 public enum VectorSimilarityFunction
@@ -83,7 +84,6 @@ public enum VectorSimilarityFunction
     //  * should only use this function if you need to preserve the original vectors and cannot normalize
     //  * them in advance. The similarity score is normalised to assure it is positive.
     //  */
-    // COSINE {
     // 
     //     @Override
     //     public float compare(float[] v1, float[] v2) {
@@ -107,40 +107,44 @@ public enum VectorSimilarityFunction
     //  * require normalization of the inputs. Should be used when the embedding vectors store useful
     //  * information within the vector magnitude
     //  */
-    // MAXIMUM_INNER_PRODUCT {
-    // 
-    //     @Override
-    //     public float compare(float[] v1, float[] v2) {
-    //         return scaleMaxInnerProductScore(dotProduct(v1, v2));
-    //     }
-    // 
-    //     @Override
-    //     public float compare(byte[] v1, byte[] v2) {
-    //         return scaleMaxInnerProductScore(dotProduct(v1, v2));
-    //     }
-    // }
-    // 
     MAXIMUM_INNER_PRODUCT
-// --------------------
-// TODO enum body members
-// /**
-//  * Calculates a similarity score between the two vectors with a specified function. Higher
-//  * similarity scores correspond to closer vectors.
-//  *
-//  * @param v1 a vector
-//  * @param v2 another vector, of the same dimension
-//  * @return the value of the similarity function applied to the two vectors
-//  */
-// public abstract float compare(float[] v1, float[] v2);
-// /**
-//  * Calculates a similarity score between the two vectors with a specified function. Higher
-//  * similarity scores correspond to closer vectors. Each (signed) byte represents a vector
-//  * dimension.
-//  *
-//  * @param v1 a vector
-//  * @param v2 another vector, of the same dimension
-//  * @return the value of the similarity function applied to the two vectors
-//  */
-// public abstract float compare(byte[] v1, byte[] v2);
-// --------------------
+}
+
+public static class VectorSimilarityFunctionUtils
+{
+    public static float Compare(this VectorSimilarityFunction vsf, byte[] v1, byte[] v2)
+    {
+        switch (vsf)
+        {
+            case VectorSimilarityFunction.EUCLIDEAN:
+                return 1 / (1f + SquareDistance(v1, v2));
+            case VectorSimilarityFunction.DOT_PRODUCT:
+                return DotProductScore(v1, v2);
+            case VectorSimilarityFunction.COSINE:
+                return (1 + Cosine(v1, v2)) / 2;
+            case VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT:
+                return ScaleMaxInnerProductScore(DotProduct(v1, v2));
+            default:
+                throw new NotImplementedException();
+        }
+
+    }
+
+    public static float Compare(this VectorSimilarityFunction vsf, float[] v1, float[] v2)
+    {
+        switch (vsf)
+        {
+            case VectorSimilarityFunction.EUCLIDEAN:
+                return 1 / (1 + SquareDistance(v1, v2));
+            case VectorSimilarityFunction.DOT_PRODUCT:
+                return Math.Max((1 + DotProduct(v1, v2)) / 2, 0);
+            case VectorSimilarityFunction.COSINE:
+                return Math.Max((1 + Cosine(v1, v2)) / 2, 0);
+            case VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT:
+                return ScaleMaxInnerProductScore(DotProduct(v1, v2));
+            default:
+                throw new NotImplementedException();
+
+        }
+    }
 }

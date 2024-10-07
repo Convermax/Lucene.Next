@@ -248,7 +248,7 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
         }
     }
 
-    internal override SortedSetDocValues GetDocValues()
+    public virtual SortedSetDocValues GetDocValues()
     {
         Finish();
         return GetValues(finalSortedValues, finalOrdMap, hash, finalOrds, finalOrdCounts, maxCount, docsWithField);
@@ -266,7 +266,7 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
         }
     }
 
-    internal override void Flush(SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap, DocValuesConsumer dvConsumer)
+    public virtual void Flush(SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap, DocValuesConsumer dvConsumer)
     {
         Finish();
         PackedLongValues ords = finalOrds;

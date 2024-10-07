@@ -60,7 +60,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
                 }
             }
 
-            return @delegate.Apply(size);
+            return @delegate(size);
         }
 
         public void Reuse(ByteBuffer buffer)
@@ -560,7 +560,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
         }
 
         int requiredBlockSize = 1 << blockBits;
-        currentBlock = blockAllocate.Apply(requiredBlockSize).Order(ByteOrder.LittleEndian);
+        currentBlock = blockAllocate(requiredBlockSize).Order(ByteOrder.LittleEndian);
         if (!(currentBlock.Capacity() == requiredBlockSize))
             Debug.Fail("currentBlock.Capacity()==requiredBlockSize");
         blocks.Add(currentBlock);
@@ -623,7 +623,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
                 step++;
             }
 
-            int upTo = UnicodeUtil.UTF16toUTF8(s, i, step, buf);
+            int upTo = UnicodeUtil.UTF16toUTF8(s.ToCharArray(), i, step, buf);
             WriteBytes(buf, 0, upTo);
             i += step;
         }

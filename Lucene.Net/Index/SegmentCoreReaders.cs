@@ -46,7 +46,7 @@ internal sealed class SegmentCoreReaders
     /// at write. in the case of DV updates, SR may hold a newer version.
     /// </summary>
     internal readonly FieldInfos coreFieldInfos;
-    private readonly HashSet<IndexReader.ClosedListener> coreClosedListeners = Collections.SynchronizedSet(new LinkedHashSet<IndexReader.ClosedListener>());
+    private readonly ISet<IndexReader.ClosedListener> coreClosedListeners = Collections.SynchronizedSet(new LinkedHashSet<IndexReader.ClosedListener>());
     internal SegmentCoreReaders(Lucene.Store.Directory dir, SegmentCommitInfo si, Lucene.Store.IOContext context)
     {
         Codec codec = si.info.GetCodec();
@@ -203,7 +203,7 @@ internal sealed class SegmentCoreReaders
     {
         lock (coreClosedListeners)
         {
-            IOUtils.ApplyToAll(coreClosedListeners, ((l) => l.OnClose(cacheHelper.GetKey())));
+            IOUtils.ApplyToAll(coreClosedListeners, ((l) => l(cacheHelper.GetKey())));
         }
     }
 

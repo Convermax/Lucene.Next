@@ -40,7 +40,7 @@ public class WordlistLoader
     /// <param name = "reader">Reader containing the wordlist</param>
     /// <param name = "result">the {@link CharArraySet} to fill with the readers words</param>
     /// <returns>the given {@link CharArraySet} with the reader's words</returns>
-    public static CharArraySet GetWordSet(System.IO.TextReader reader, CharArraySet result)
+    public static CharArraySet GetWordSet(System.IO.StreamReader reader, CharArraySet result)
     {
         using (System.IO.StreamReader br = GetBufferedReader(reader))
         {
@@ -66,7 +66,7 @@ public class WordlistLoader
     /// </summary>
     /// <param name = "reader">Reader containing the wordlist</param>
     /// <returns>An unmodifiable {@link CharArraySet} with the reader's words</returns>
-    public static CharArraySet GetWordSet(System.IO.TextReader reader)
+    public static CharArraySet GetWordSet(System.IO.StreamReader reader)
     {
         return CharArraySet.UnmodifiableSet(GetWordSet(reader, new CharArraySet(INITIAL_CAPACITY, false)));
     }
@@ -108,7 +108,7 @@ public class WordlistLoader
     /// <param name = "comment">The string representing a comment.</param>
     /// <param name = "result">the {@link CharArraySet} to fill with the readers words</param>
     /// <returns>the given {@link CharArraySet} with the reader's words</returns>
-    public static CharArraySet GetWordSet(System.IO.TextReader reader, string comment, CharArraySet result)
+    public static CharArraySet GetWordSet(System.IO.StreamReader reader, string comment, CharArraySet result)
     {
         using (System.IO.StreamReader br = GetBufferedReader(reader))
         {
@@ -138,7 +138,7 @@ public class WordlistLoader
     /// <param name = "reader">Reader containing the wordlist</param>
     /// <param name = "comment">The string representing a comment.</param>
     /// <returns>An unmodifiable CharArraySet with the reader's words</returns>
-    public static CharArraySet GetWordSet(System.IO.TextReader reader, string comment)
+    public static CharArraySet GetWordSet(System.IO.StreamReader reader, string comment)
     {
         return CharArraySet.UnmodifiableSet(GetWordSet(reader, comment, new CharArraySet(INITIAL_CAPACITY, false)));
     }
@@ -186,7 +186,7 @@ public class WordlistLoader
     /// <param name = "reader">Reader containing a Snowball stopword list</param>
     /// <param name = "result">the {@link CharArraySet} to fill with the readers words</param>
     /// <returns>the given {@link CharArraySet} with the reader's words</returns>
-    public static CharArraySet GetSnowballWordSet(System.IO.TextReader reader, CharArraySet result)
+    public static CharArraySet GetSnowballWordSet(System.IO.StreamReader reader, CharArraySet result)
     {
         using (System.IO.StreamReader br = GetBufferedReader(reader))
         {
@@ -221,7 +221,7 @@ public class WordlistLoader
     /// </summary>
     /// <param name = "reader">Reader containing a Snowball stopword list</param>
     /// <returns>An unmodifiable {@link CharArraySet} with the reader's words</returns>
-    public static CharArraySet GetSnowballWordSet(System.IO.TextReader reader)
+    public static CharArraySet GetSnowballWordSet(System.IO.StreamReader reader)
     {
         return CharArraySet.UnmodifiableSet(GetSnowballWordSet(reader, new CharArraySet(INITIAL_CAPACITY, false)));
     }
@@ -272,7 +272,7 @@ public class WordlistLoader
     /// </summary>
     /// <returns>stem dictionary that overrules the stemming algorithm</returns>
     /// <exception cref = "IOException">If there is a low-level I/O error.</exception>
-    public static CharArrayMap<string> GetStemDict(System.IO.TextReader reader, CharArrayMap<string> result)
+    public static CharArrayMap<string> GetStemDict(System.IO.StreamReader reader, CharArrayMap<string> result)
     {
         using (System.IO.StreamReader br = GetBufferedReader(reader))
         {
@@ -320,7 +320,7 @@ public class WordlistLoader
         }
     }
 
-    private static System.IO.StreamReader GetBufferedReader(System.IO.TextReader reader)
+    private static System.IO.StreamReader GetBufferedReader(System.IO.StreamReader reader)
     {
         return (reader is System.IO.StreamReader br) ? br : new System.IO.StreamReader(reader);
     }

@@ -37,7 +37,7 @@ public abstract class BaseCompositeReader<R> : CompositeReader
     /// List view solely for {@link #getSequentialSubReaders()}, for effectiveness the array is used
     /// internally.
     /// </summary>
-    private readonly IList<IndexReader> subReadersList;
+    private readonly List<IndexReader> subReadersList;
     /// <summary>
     /// Constructs a {@code BaseCompositeReader} on the given subReaders.
     /// </summary>
@@ -324,7 +324,7 @@ public abstract class BaseCompositeReader<R> : CompositeReader
         return this.starts[readerIndex];
     }
 
-    internal override IList<IndexReader> GetSequentialSubReaders()
+    internal override IReadOnlyList<IndexReader> GetSequentialSubReaders()
     {
         return subReadersList;
     }

@@ -45,19 +45,19 @@ public sealed class GeoUtils
     /// <summary>
     /// min longitude value in radians
     /// </summary>
-    public static readonly double MIN_LON_RADIANS = Math.ToRadians(MIN_LON_INCL);
+    public static readonly double MIN_LON_RADIANS = MathUtils.ToRadians(MIN_LON_INCL);
     /// <summary>
     /// min latitude value in radians
     /// </summary>
-    public static readonly double MIN_LAT_RADIANS = Math.ToRadians(MIN_LAT_INCL);
+    public static readonly double MIN_LAT_RADIANS = MathUtils.ToRadians(MIN_LAT_INCL);
     /// <summary>
     /// max longitude value in radians
     /// </summary>
-    public static readonly double MAX_LON_RADIANS = Math.ToRadians(MAX_LON_INCL);
+    public static readonly double MAX_LON_RADIANS = MathUtils.ToRadians(MAX_LON_INCL);
     /// <summary>
     /// max latitude value in radians
     /// </summary>
-    public static readonly double MAX_LAT_RADIANS = Math.ToRadians(MAX_LAT_INCL);
+    public static readonly double MAX_LAT_RADIANS = MathUtils.ToRadians(MAX_LAT_INCL);
     // WGS84 earth-ellipsoid parameters
     /// <summary>
     /// mean earth axis in meters

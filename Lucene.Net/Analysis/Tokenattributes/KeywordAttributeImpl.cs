@@ -69,6 +69,6 @@ public sealed class KeywordAttributeImpl : AttributeImpl, KeywordAttribute
 
     public override void ReflectWith(AttributeReflector reflector)
     {
-        reflector.Reflect(typeof(KeywordAttribute), "keyword", keyword);
+        reflector(typeof(KeywordAttribute), "keyword", keyword);
     }
 }

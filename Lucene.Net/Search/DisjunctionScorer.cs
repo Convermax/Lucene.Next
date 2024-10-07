@@ -212,7 +212,7 @@ internal abstract class DisjunctionScorer : Scorer
     /// Compute the score for the given linked list of scorers.
     /// </summary>
     protected abstract float Score(DisiWrapper topList);
-    public override Collection<ChildScorable> GetChildren()
+    public override ICollection<ChildScorable> GetChildren()
     {
         List<ChildScorable> children = new List<ChildScorable>();
         for (DisiWrapper scorer = GetSubMatches(); scorer != null; scorer = scorer.next)

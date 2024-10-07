@@ -124,7 +124,7 @@ public class StoredField : Lucene.Document.Field
     /// <param name = "name">field name</param>
     /// <param name = "value">string value</param>
     /// <exception cref = "IllegalArgumentException">if the field name or value is null.</exception>
-    public StoredField(string name, string value) : base(name, value, TYPE)
+    public StoredField(string name, string value) : base(name, CharBuffer.Wrap(value), TYPE)
     {
     }
 
@@ -135,7 +135,7 @@ public class StoredField : Lucene.Document.Field
     /// <param name = "value">string value</param>
     /// <param name = "type">custom {@link FieldType} for this field</param>
     /// <exception cref = "IllegalArgumentException">if the field name, value or type is null.</exception>
-    public StoredField(string name, string value, FieldType type) : base(name, value, type)
+    public StoredField(string name, string value, FieldType type) : base(name, CharBuffer.Wrap(value), type)
     {
     }
 

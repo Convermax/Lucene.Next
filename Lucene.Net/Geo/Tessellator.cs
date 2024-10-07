@@ -266,7 +266,7 @@ public sealed class Tessellator
     private static Node EliminateHoles<T>(IList<Node> holeList, Dictionary<Node, T> holeListPolygons, Node outerNode)
     {
         // Sort the hole vertices by x coordinate
-        holeList.Sort(((Node pNodeA, Node pNodeB) =>
+        holeList.Sort(WrapperUtils.Create<Node>((Node pNodeA, Node pNodeB) =>
         {
             double diff = pNodeA.GetX() - pNodeB.GetX();
             if (diff == 0)

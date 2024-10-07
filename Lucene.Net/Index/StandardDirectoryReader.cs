@@ -114,7 +114,7 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
                 SegmentCommitInfo info = infos.Info(i);
                 if (!(info.info.dir == dir))
                     Debug.Fail("info.info.dir==dir");
-                SegmentReader reader = readerFunction.Apply(info);
+                SegmentReader reader = readerFunction(info);
                 if (reader.NumDocs() > 0 || writer.GetConfig().mergePolicy.KeepFullyDeletedSegment((() => reader)))
                 {
                     // Steal the ref:
@@ -566,7 +566,7 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
         using (var _ = decRefDeleter)
         {
             // try to close each reader, even if an exception is thrown
-            IList<LeafReader> sequentialSubReaders = GetSequentialSubReaders();
+            IEnumerable<IndexReader> sequentialSubReaders = GetSequentialSubReaders();
             IOUtils.ApplyToAll(sequentialSubReaders, v=>v.DecRef());
         }
     }
@@ -676,7 +676,7 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
     {
         lock (readerClosedListeners)
         {
-            IOUtils.ApplyToAll(readerClosedListeners, ((l) => l.OnClose(cacheHelper.GetKey())));
+            IOUtils.ApplyToAll(readerClosedListeners, ((l) => l(cacheHelper.GetKey())));
         }
     }
 

@@ -318,7 +318,7 @@ internal abstract class DocValuesFieldUpdates : Accountable
 
             finished = true;
             // shrink wrap
-            if (size < docs.Count())
+            if (size < docs.Size())
             {
                 Resize(size);
             }
@@ -357,7 +357,7 @@ internal abstract class DocValuesFieldUpdates : Accountable
             // NOTE: we can have ties here, when the same docID was updated in the same segment, in
             // which case we rely on sort being
             // stable and preserving original order so the last update to that docID wins
-            int cmp = Long.Compare(this.pclass.docs[i] >>> 1, this.pclass.docs[j] >>> 1);
+            int cmp =(this.pclass.docs[i] >>> 1).CompareTo(this.pclass.docs[j] >>> 1);
             if (cmp == 0)
             {
                 cmp = (int)((ords[i] - ords[j]));
@@ -376,7 +376,7 @@ internal abstract class DocValuesFieldUpdates : Accountable
 
         protected override int ComparePivot(int j)
         {
-            int cmp = Long.Compare(pivotDoc, this.pclass.docs[j] >>> 1);
+            int cmp = pivotDoc.CompareTo(this.pclass.docs[j] >>> 1);
             if (cmp == 0)
             {
                 cmp = pivotOrd - (int)(ords[j]);
@@ -461,7 +461,7 @@ internal abstract class DocValuesFieldUpdates : Accountable
             }
 
             // grow the structures to have room for more elements
-            if (docs.Count() == size)
+            if (docs.Size() == size)
             {
                 Grow(size + 1);
             }

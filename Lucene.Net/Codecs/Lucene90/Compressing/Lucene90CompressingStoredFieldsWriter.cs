@@ -46,12 +46,12 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     /// Codec name for the index.
     /// </summary>
     public static readonly string INDEX_CODEC_NAME = "Lucene90FieldsIndex";
-    internal static readonly int STRING = 0x00;
-    internal static readonly int BYTE_ARR = 0x01;
-    internal static readonly int NUMERIC_INT = 0x02;
-    internal static readonly int NUMERIC_FLOAT = 0x03;
-    internal static readonly int NUMERIC_LONG = 0x04;
-    internal static readonly int NUMERIC_DOUBLE = 0x05;
+    internal const int STRING = 0x00;
+    internal const int BYTE_ARR = 0x01;
+    internal const int NUMERIC_INT = 0x02;
+    internal const int NUMERIC_FLOAT = 0x03;
+    internal const int NUMERIC_LONG = 0x04;
+    internal const int NUMERIC_DOUBLE = 0x05;
     internal static readonly int TYPE_BITS = PackedInts.BitsRequired(NUMERIC_DOUBLE);
     internal static readonly int TYPE_MASK = (int)(PackedInts.MaxValue(TYPE_BITS));
     internal static readonly int VERSION_START = 1;

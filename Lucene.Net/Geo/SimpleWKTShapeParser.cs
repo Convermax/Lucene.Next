@@ -18,6 +18,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Drawing;
 
 namespace Lucene.Geo;
 public class SimpleWKTShapeParser
@@ -68,7 +69,7 @@ public class SimpleWKTShapeParser
     /// </summary>
     private static object ParseGeometry(StreamTokenizer stream, ShapeType? shapeType)
     {
-        ShapeType type = ShapeType.ForName(NextWord(stream));
+        ShapeType type = ShapeTypeUtils.ForName(NextWord(stream));
         if (shapeType != null && shapeType != ShapeType.GEOMETRYCOLLECTION)
         {
             if (type.WktName().Equals(shapeType.WktName()) == false)
@@ -514,39 +515,46 @@ public class SimpleWKTShapeParser
         // // not part of the actual WKB spec
         // ENVELOPE("envelope")
         ENVELOPE
-    // --------------------
-    // TODO enum body members
-    // private final String shapeName;
-    // private static final Map<String, ShapeType> shapeTypeMap;
-    // private static final String BBOX = "BBOX";
-    // static {
-    //     Map<String, ShapeType> shapeTypes = new HashMap<>();
-    //     for (ShapeType type : values()) {
-    //         shapeTypes.put(type.shapeName, type);
-    //     }
-    //     shapeTypes.put(ENVELOPE.wktName().toLowerCase(Locale.ROOT), ENVELOPE);
-    //     shapeTypeMap = Collections.unmodifiableMap(shapeTypes);
-    // }
-    // ShapeType(String shapeName) {
-    //     this.shapeName = shapeName;
-    // }
-    // String typename() {
-    //     return shapeName;
-    // }
+    }
+}
+
+public static class ShapeTypeUtils
+{
+    private static Dictionary<SimpleWKTShapeParser.ShapeType, string> shapeNameMap = new Dictionary<SimpleWKTShapeParser.ShapeType, string>
+    {
+        { SimpleWKTShapeParser.ShapeType.POINT, "point" },
+        { SimpleWKTShapeParser.ShapeType.MULTIPOINT, "multipoint" },
+        { SimpleWKTShapeParser.ShapeType.MULTILINESTRING, "multilinestring" },
+        { SimpleWKTShapeParser.ShapeType.POLYGON, "polygon" },
+        { SimpleWKTShapeParser.ShapeType.MULTIPOLYGON, "multipolygon" },
+        { SimpleWKTShapeParser.ShapeType.GEOMETRYCOLLECTION, "geometrycollection" },
+        { SimpleWKTShapeParser.ShapeType.ENVELOPE, "envelope" }
+    };
+    private static Dictionary<string, SimpleWKTShapeParser.ShapeType> shapeTypeMap = shapeNameMap.ToDictionary(kv => kv.Value, kv => kv.Key);
+    private const string BBOX = "BBOX";
+  
+    public static string Typename(this SimpleWKTShapeParser.ShapeType type)
+    {
+        return shapeNameMap[type];
+    }
     // /**
     //  * wkt shape name
     //  */
-    // public String wktName() {
-    //     return this == ENVELOPE ? BBOX : this.shapeName;
-    // }
-    // public static ShapeType forName(String shapename) {
-    //     String typename = shapename.toLowerCase(Locale.ROOT);
-    //     ShapeType type = shapeTypeMap.get(typename);
-    //     if (type != null) {
-    //         return type;
-    //     }
-    //     throw new IllegalArgumentException("unknown geo_shape [" + shapename + "]");
-    // }
-    // --------------------
+    public static string WktName(this SimpleWKTShapeParser.ShapeType? type)
+    {
+        return type == SimpleWKTShapeParser.ShapeType.ENVELOPE ? BBOX : Typename(type.Value);
+    }
+    public static string WktName(this SimpleWKTShapeParser.ShapeType type)
+    {
+        return WktName(type);
+    }
+    public static SimpleWKTShapeParser.ShapeType ForName(string shapename)
+    {
+        string typename = shapename.ToLowerCase(Locale.ROOT);
+        if (shapeTypeMap.TryGetValue(typename, out var value))
+        {
+            return value;
+        }
+        throw new ArgumentException("unknown geo_shape [" + shapename + "]");
     }
 }

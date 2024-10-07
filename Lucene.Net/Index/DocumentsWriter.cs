@@ -83,7 +83,7 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
             // update / delete
             // otherwise we might lose an update / delete if this happens concurrently to a full flush.
             DocumentsWriterDeleteQueue deleteQueue = this.deleteQueue;
-            long seqNo = function.ApplyAsLong(deleteQueue);
+            long seqNo = function(deleteQueue);
             flushControl.DoOnDelete();
             if (ApplyAllDeletes())
             {
@@ -401,7 +401,7 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
         return hasEvents;
     }
 
-    internal long UpdateDocuments(IEnumerable<IEnumerable<IndexableField>> docs, DocumentsWriterDeleteQueue.Node<object> delNode)
+    internal long UpdateDocuments(IEnumerable<IEnumerable<IndexableField>> docs, DocumentsWriterDeleteQueue.INode delNode)
     {
         bool hasEvents = PreUpdate();
         DocumentsWriterPerThread dwpt = flushControl.ObtainAndLock();
@@ -414,7 +414,7 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
             EnsureOpen();
             try
             {
-                seqNo = dwpt.UpdateDocuments(docs, delNode, flushNotifications, numDocsInRAM.IncrementAndGet);
+                seqNo = dwpt.UpdateDocuments(docs, delNode, flushNotifications,() => numDocsInRAM.IncrementAndGet());
             }
             finally
             {
@@ -647,7 +647,7 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
         /// Called when files were written to disk that are not used anymore. It's the implementation's
         /// responsibility to clean these files up
         /// </summary>
-        void DeleteUnusedFiles(Collection<string> files);
+        void DeleteUnusedFiles(ICollection<string> files);
         /// <summary>
         /// Called when a segment failed to flush.
         /// </summary>

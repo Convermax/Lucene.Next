@@ -27,7 +27,7 @@ namespace Lucene.Index;
 internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
 {
     // the current end (latest delete operation) in the delete queue:
-    private volatile Node<object> tail;
+    private volatile INode tail;
     private volatile bool closed = false;
     /// <summary>
     /// Used to record deletes against all prior (already written to disk) segments. Whenever any
@@ -61,7 +61,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
         this.nextSeqNo = new AtomicInt64(startSeqNo);
         this.startSeqNo = startSeqNo;
         this.previousMaxSeqId = previousMaxSeqId;
-        long value = previousMaxSeqId.GetAsLong();
+        long value = previousMaxSeqId();
         if (!(value <= startSeqNo))
             Debug.Fail("illegal max sequence ID: " + value + " start was: " + startSeqNo);
         /*
@@ -112,7 +112,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
     /// <summary>
     /// invariant for document update
     /// </summary>
-    internal long Add(Node<object> deleteNode, Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice slice)
+    internal long Add(INode deleteNode, Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice slice)
     {
         long seqNo = Add(deleteNode);
         /*
@@ -133,7 +133,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
         return seqNo;
     }
 
-    internal long Add(Node<object> newNode)
+    internal long Add(INode newNode)
     {
         lock (this)
         {
@@ -199,7 +199,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
              * queue.
              */
             // take the current tail make this local any
-            Node<object> currentTail = tail;
+            INode currentTail = tail;
             // Changes after this call are applied later
             // and not relevant here
             if (callerSlice != null)
@@ -248,7 +248,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
         }
     }
 
-    private FrozenBufferedUpdates FreezeGlobalBufferInternal(Node<object> currentTail)
+    private FrozenBufferedUpdates FreezeGlobalBufferInternal(INode currentTail)
     {
         if (!(globalBufferLock.IsHeldByCurrentThread()))
             Debug.Fail("globalBufferLock.IsHeldByCurrentThread()");
@@ -352,9 +352,9 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
     {
         // No need to be volatile, slices are thread captive (only accessed by one thread)!
         // we don't apply this one
-        internal Node<object> sliceHead;
-        internal Node<object> sliceTail;
-        internal DeleteSlice(Node<object> currentTail)
+        internal INode sliceHead;
+        internal INode sliceTail;
+        internal DeleteSlice(INode currentTail)
         {
             if (!(currentTail != null))
                 Debug.Fail("currentTail!=null");
@@ -380,7 +380,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
              * tail in this slice are not equal then there will be at least one more
              * non-null node in the slice!
              */
-            Node<object> current = sliceHead;
+            INode current = sliceHead;
             do
             {
                 current = current.next;
@@ -413,7 +413,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
         /// </summary>
         internal virtual bool IsTailItem(object @object)
         {
-            return sliceTail.item == @object;
+            return sliceTail.Item == @object;
         }
 
         internal virtual bool IsEmpty()
@@ -435,7 +435,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
         globalBufferLock.Lock();
         try
         {
-            Node<object> currentTail = tail;
+            INode currentTail = tail;
             globalSlice.sliceHead = globalSlice.sliceTail = currentTail;
             globalBufferedUpdates.Clear();
         }
@@ -445,16 +445,18 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
         }
     }
 
-    internal class Node<T>
+    internal class Node<T>: INode
+        where T: class
     {
-        internal volatile Node<object> next;
         internal readonly T item;
         internal Node(T item)
         {
             this.item = item;
         }
 
-        internal virtual void Apply(BufferedUpdates bufferedDeletes, int docIDUpto)
+        internal override object Item => item;
+
+        internal override void Apply(BufferedUpdates bufferedDeletes, int docIDUpto)
         {
             throw new InvalidOperationException("sentinel item must never be applied");
         }
@@ -463,6 +465,14 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
         {
             return true;
         }
+    }
+
+    internal abstract class INode
+    {
+        internal volatile INode next;
+        internal abstract object Item { get; }
+
+        internal abstract void Apply(BufferedUpdates del, int docIDUpto);
     }
 
     private sealed class TermNode : Node<Term>
@@ -594,7 +604,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
         @lock.Lock();
         try
         {
-            Node<object> currentTail = tail;
+            INode currentTail = tail;
             if (globalSlice.sliceTail != currentTail)
             {
                 globalSlice.sliceTail = currentTail;
@@ -653,7 +663,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
         else
         {
             // if we haven't advanced the seqNo make sure we fall back to the previous queue
-            long value = previousMaxSeqId.GetAsLong();
+            long value = previousMaxSeqId();
             if (!(value < startSeqNo))
                 Debug.Fail("illegal max sequence ID: " + value + " start was: " + startSeqNo);
             return value;

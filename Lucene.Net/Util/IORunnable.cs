@@ -20,7 +20,4 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Util;
-public interface IORunnable
-{
-    void Run();
-}
+public delegate void IORunnable();

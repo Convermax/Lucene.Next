@@ -55,7 +55,7 @@ public class NamedThreadFactory : ThreadFactory
     {
         ThreadWrapper t = new ThreadWrapper(group, r, String.Format(Locale.ROOT, "%s-%d", this.threadNamePrefix, threadNumber.GetAndIncrement()), 0);
         t.SetDaemon(false);
-        t.SetPriority(Thread.NORM_PRIORITY);
+        t.SetPriority(ThreadingUtils.NORM_PRIORITY);
         return t;
     }
 }

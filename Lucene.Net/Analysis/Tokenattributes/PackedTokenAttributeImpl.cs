@@ -227,11 +227,11 @@ public class PackedTokenAttributeImpl : CharTermAttributeImpl, TypeAttribute, Po
     public override void ReflectWith(AttributeReflector reflector)
     {
         base.ReflectWith(reflector);
-        reflector.Reflect(typeof(OffsetAttribute), "startOffset", startOffset);
-        reflector.Reflect(typeof(OffsetAttribute), "endOffset", endOffset);
-        reflector.Reflect(typeof(PositionIncrementAttribute), "positionIncrement", positionIncrement);
-        reflector.Reflect(typeof(PositionLengthAttribute), "positionLength", positionLength);
-        reflector.Reflect(typeof(TypeAttribute), "type", type);
-        reflector.Reflect(typeof(TermFrequencyAttribute), "termFrequency", termFrequency);
+        reflector(typeof(OffsetAttribute), "startOffset", startOffset);
+        reflector(typeof(OffsetAttribute), "endOffset", endOffset);
+        reflector(typeof(PositionIncrementAttribute), "positionIncrement", positionIncrement);
+        reflector(typeof(PositionLengthAttribute), "positionLength", positionLength);
+        reflector(typeof(TypeAttribute), "type", type);
+        reflector(typeof(TermFrequencyAttribute), "termFrequency", termFrequency);
     }
 }

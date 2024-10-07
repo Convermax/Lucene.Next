@@ -8,6 +8,8 @@ namespace System;
 
 public static class ThreadingUtils
 {
+    public static object NORM_PRIORITY { get { throw new NotImplementedException(); } }
+
     public static void Lock(this Lock @lock)
     {
         @lock.Enter();
@@ -45,6 +47,30 @@ public static class ThreadingUtils
         @lock.Exit();
     }
     public static bool TryAcquire(this Semaphore sem)
+    {
+        throw new NotImplementedException();
+    }
+    public static void Acquire(this Semaphore sem, int val)
+    {
+        throw new NotImplementedException();
+    }
+    public static void Acquire(this Semaphore sem)
+    {
+        throw new NotImplementedException();
+    }
+
+
+    public static void OnSpinWait()
+    {
+        throw new NotImplementedException();
+    }
+
+    public static bool Interrupted()
+    {
+        throw new NotImplementedException();
+    }
+
+    public static bool HoldsLock(object writer)
     {
         throw new NotImplementedException();
     }

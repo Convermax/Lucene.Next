@@ -35,7 +35,7 @@ internal sealed class SegmentDocValues
         {
             // gen'd files are written outside CFS, so use SegInfo directory
             dvDir = si.info.dir;
-            segmentSuffix = Convert.ToString(gen, Character.MAX_RADIX);
+            segmentSuffix = Convert.ToString(gen, Character.MaxRadix);
         }
 
         // set SegmentReadState to list only the fields that are relevant to that gen

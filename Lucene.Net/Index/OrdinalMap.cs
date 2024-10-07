@@ -450,7 +450,7 @@ public class OrdinalMap : Accountable
         return ramBytesUsed;
     }
 
-    public virtual Collection<Accountable> GetChildResources()
+    public virtual ICollection<Accountable> GetChildResources()
     {
         IList<Accountable> resources = new List<Accountable>();
         resources.Add(Accountables.NamedAccountable("segment map", segmentMap));

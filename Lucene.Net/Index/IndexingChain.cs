@@ -27,6 +27,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Number = System.DummyNumber;
 
 namespace Lucene.Index;
 internal sealed class IndexingChain : Accountable
@@ -216,7 +217,7 @@ internal sealed class IndexingChain : Accountable
         }
 
         LeafReader docValuesReader = GetDocValuesLeafReader();
-        Func<IndexSorter.DocComparator, IndexSorter.DocComparator> comparatorWrapper = Function.Identity();
+        Func<IndexSorter.DocComparator, IndexSorter.DocComparator> comparatorWrapper = v =>v;
         if (state.segmentInfo.GetHasBlocks() && state.fieldInfos.GetParentField() != null)
         {
             DocIdSetIterator readerValues = docValuesReader.GetNumericDocValues(state.fieldInfos.GetParentField());
@@ -226,7 +227,7 @@ internal sealed class IndexingChain : Accountable
             }
 
             Lucene.Util.BitSet parents = Util.BitSet.Of(readerValues, state.segmentInfo.MaxDoc());
-            comparatorWrapper = ((@in) => WrapperUtils.Create<IndexSorter.DocComparator>((docID1, docID2) => @in.Compare(parents.NextSetBit(docID1), parents.NextSetBit(docID2))));
+            comparatorWrapper = ((@in) => ((docID1, docID2) => @in(parents.NextSetBit(docID1), parents.NextSetBit(docID2))));
         }
 
         if (state.segmentInfo.GetHasBlocks() && state.fieldInfos.GetParentField() == null && indexCreatedVersionMajor >= Util.Version.LUCENE_10_0_0.major)
@@ -1813,9 +1814,9 @@ internal sealed class IndexingChain : Accountable
         return bytesUsed.Get() + storedFieldsConsumer.accountable.RamBytesUsed() + termVectorsWriter.accountable.RamBytesUsed() + vectorValuesConsumer.GetAccountable().RamBytesUsed();
     }
 
-    public Collection<Accountable> GetChildResources()
+    public ICollection<Accountable> GetChildResources()
     {
-        return List.Of(storedFieldsConsumer.accountable, termVectorsWriter.accountable, vectorValuesConsumer.GetAccountable());
+        return ListUtils.Of(storedFieldsConsumer.accountable, termVectorsWriter.accountable, vectorValuesConsumer.GetAccountable());
     }
 
     /// <summary>
@@ -1832,11 +1833,11 @@ internal sealed class IndexingChain : Accountable
         internal TermsHashPerField termsHashPerField;
         // Non-null if this field ever had doc values in this
         // segment:
-        internal DocValuesWriter<object> docValuesWriter;
+        internal DocValuesWriter<DocIdSetIterator> docValuesWriter;
         // Non-null if this field ever had points in this segment:
         internal PointValuesWriter pointValuesWriter;
         // Non-null if this field had vectors in this segment
-        internal KnnFieldVectorsWriter<object> knnFieldVectorsWriter;
+        internal KnnFieldVectorsWriter knnFieldVectorsWriter;
         /// <summary>
         /// We use this to know when a PerField is seen for the first time in the current document.
         /// </summary>

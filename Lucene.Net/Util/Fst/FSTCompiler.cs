@@ -411,7 +411,7 @@ public class FSTCompiler<T>
             if (arc.isFinal)
             {
                 flags += FST<T>.BIT_FINAL_ARC;
-                if (arc.nextFinalOutput != NO_OUTPUT)
+                if (!Object.Equals(arc.nextFinalOutput, NO_OUTPUT))
                 {
                     flags += FST<T>.BIT_ARC_HAS_FINAL_OUTPUT;
                 }
@@ -428,7 +428,7 @@ public class FSTCompiler<T>
                 flags += FST<T>.BIT_STOP_NODE;
             }
 
-            if (arc.output != NO_OUTPUT)
+            if (!Object.Equals(arc.output, NO_OUTPUT))
             {
                 flags += FST<T>.BIT_ARC_HAS_OUTPUT;
             }
@@ -437,12 +437,12 @@ public class FSTCompiler<T>
             long labelStart = scratchBytes.GetPosition();
             WriteLabel(scratchBytes, arc.label);
             int numLabelBytes = (int)((scratchBytes.GetPosition() - labelStart));
-            if (arc.output != NO_OUTPUT)
+            if (!Object.Equals(arc.output, NO_OUTPUT))
             {
                 fst.outputs.Write(arc.output, scratchBytes); // System.out.println("    write output");
             }
 
-            if (arc.nextFinalOutput != NO_OUTPUT)
+            if (!Object.Equals(arc.nextFinalOutput, NO_OUTPUT))
             {
                 // System.out.println("    write final output");
                 fst.outputs.WriteFinalOutput(arc.nextFinalOutput, scratchBytes);
@@ -855,7 +855,7 @@ public class FSTCompiler<T>
             if (!(ValidOutput(lastOutput)))
                 Debug.Fail("ValidOutput(lastOutput)");
             T commonOutputPrefix;
-            if (lastOutput != NO_OUTPUT)
+            if (!Object.Equals(lastOutput, NO_OUTPUT))
             {
                 commonOutputPrefix = fst.outputs.Common(output, lastOutput);
                 if (!(ValidOutput(commonOutputPrefix)))
@@ -930,7 +930,7 @@ public class FSTCompiler<T>
 
     private bool ValidOutput(T output)
     {
-        return output == NO_OUTPUT || !output.Equals(NO_OUTPUT);
+        return Object.Equals(output, NO_OUTPUT) || !output.Equals(NO_OUTPUT);
     }
 
     /// <summary>

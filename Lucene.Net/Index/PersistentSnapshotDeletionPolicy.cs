@@ -164,10 +164,10 @@ public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
                 {
                     CodecUtil.WriteHeader(@out, CODEC_NAME, VERSION_CURRENT);
                     @out.WriteVInt(refCounts.Count);
-                    foreach (Entry<long, int> ent in refCounts.EntrySet())
+                    foreach (KeyValuePair<long, int?> ent in refCounts.EntrySet())
                     {
                         @out.WriteVLong(ent.GetKey());
-                        @out.WriteVInt(ent.GetValue());
+                        @out.WriteVInt(ent.GetValue().Value);
                     }
                 }
             }
@@ -267,7 +267,7 @@ public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
 
                         genLoaded = gen;
                         refCounts.Clear();
-                        refCounts.PutAll(m);
+                        refCounts.PutAll(m.ToDictionary(kv=>kv.Key, kv=>(int?)kv.Value));
                     }
                 }
             }

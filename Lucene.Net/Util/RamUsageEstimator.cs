@@ -20,6 +20,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Reflection;
 
 namespace Lucene.Util;
 public sealed class RamUsageEstimator
@@ -83,7 +84,7 @@ public sealed class RamUsageEstimator
         Dictionary<Type, int> primitiveSizesMap = new IdentityHashMap<Type, int>();
         primitiveSizesMap.Put(typeof(bool), 1);
         primitiveSizesMap.Put(typeof(byte), 1);
-        primitiveSizesMap.Put(typeof(char), Character.BYTES);
+        primitiveSizesMap.Put(typeof(char), sizeof(char));
         primitiveSizesMap.Put(typeof(short), sizeof(short));
         primitiveSizesMap.Put(typeof(int), sizeof(int));
         primitiveSizesMap.Put(typeof(float), sizeof(float));
@@ -287,7 +288,7 @@ public sealed class RamUsageEstimator
         }
 
         long sizeOfEntry = -1;
-        foreach (KeyValuePair<object, object> entry in map.EntrySet())
+        foreach (KeyValuePair<TK, TV> entry in map.EntrySet())
         {
             if (sizeOfEntry == -1)
             {
@@ -307,7 +308,7 @@ public sealed class RamUsageEstimator
     /// {@link #UNKNOWN_DEFAULT_RAM_BYTES_USED} when object type is not well known. This method
     /// recurses up to {@link #MAX_DEPTH}.
     /// </summary>
-    public static long SizeOfCollection(Collection<object> collection)
+    public static long SizeOfCollection(ICollection<object> collection)
     {
         return SizeOfCollection(collection, 0, UNKNOWN_DEFAULT_RAM_BYTES_USED);
     }
@@ -317,12 +318,12 @@ public sealed class RamUsageEstimator
     /// default object size when object type is not well known. This method recurses up to {@link
     /// #MAX_DEPTH}.
     /// </summary>
-    public static long SizeOfCollection(Collection<object> collection, long defSize)
+    public static long SizeOfCollection(ICollection<object> collection, long defSize)
     {
         return SizeOfCollection(collection, 0, defSize);
     }
 
-    private static long SizeOfCollection(Collection<object> collection, int depth, long defSize)
+    private static long SizeOfCollection(ICollection<object> collection, int depth, long defSize)
     {
         if (collection == null)
         {
@@ -633,7 +634,7 @@ public sealed class RamUsageEstimator
         if (obj == null)
             return 0;
         Type clz = obj.GetType();
-        if (clz.IsArray())
+        if (clz.IsArray)
         {
             return ShallowSizeOfArray(obj);
         }
@@ -652,9 +653,9 @@ public sealed class RamUsageEstimator
     /// <remarks>@see#shallowSizeOf(Object)</remarks>
     public static long ShallowSizeOfInstance(Type clazz)
     {
-        if (clazz.IsArray())
+        if (clazz.IsArray)
             throw new ArgumentException("This method does not work with array classes.");
-        if (clazz.IsPrimitive())
+        if (clazz.IsPrimitive)
             return primitiveSizes[clazz];
         long size = NUM_BYTES_OBJECT_HEADER;
         // Walk type hierarchy
@@ -663,7 +664,7 @@ public sealed class RamUsageEstimator
             Lucene.Document.Field[] fields = clazz.GetDeclaredFields();
             foreach (Lucene.Document.Field f in fields)
             {
-                if (!Modifier.IsStatic(f.GetModifiers()))
+                if (!f.IsStatic)
                 {
                     size = AdjustForField(size, f);
                 }
@@ -679,11 +680,11 @@ public sealed class RamUsageEstimator
     private static long ShallowSizeOfArray(object array)
     {
         long size = NUM_BYTES_ARRAY_HEADER;
-        int len = Array.GetLength(array);
+        int len = ((Array)array).Length;
         if (len > 0)
         {
             Type arrayElementClazz = array.GetType().GetComponentType();
-            if (arrayElementClazz.IsPrimitive())
+            if (arrayElementClazz.IsPrimitive)
             {
                 size += (long)(len) * primitiveSizes[arrayElementClazz];
             }
@@ -703,10 +704,10 @@ public sealed class RamUsageEstimator
     /// <p>The returned offset will be the maximum of whatever was measured so far and <code>f</code>
     /// field's offset and representation size (unaligned).
     /// </summary>
-    public static long AdjustForField(long sizeSoFar, Lucene.Document.Field f)
+    public static long AdjustForField(long sizeSoFar, System.Reflection.FieldInfo f)
     {
         Type type = f.GetType();
-        int fsize = type.IsPrimitive() ? primitiveSizes[type] : NUM_BYTES_OBJECT_REF;
+        int fsize = type.IsPrimitive ? primitiveSizes[type] : NUM_BYTES_OBJECT_REF;
         // TODO: No alignments based on field type/ subclass fields alignments?
         return sizeSoFar + fsize;
     }

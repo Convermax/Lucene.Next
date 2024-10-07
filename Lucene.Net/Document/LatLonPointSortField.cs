@@ -39,7 +39,7 @@ internal sealed class LatLonPointSortField : SortField
         this.longitude = longitude;
     }
 
-    public override FieldComparator<object> GetComparator(int numHits, Pruning pruning)
+    public override FieldComparator GetComparator(int numHits, Pruning pruning)
     {
         return new LatLonPointDistanceComparator(GetField(), latitude, longitude, numHits);
     }
@@ -72,7 +72,7 @@ internal sealed class LatLonPointSortField : SortField
             return true;
         if (!base.Equals(obj))
             return false;
-        if (GetType() != obj.GetType())
+        if (((object)this).GetType() != obj.GetType())
             return false;
         LatLonPointSortField other = (LatLonPointSortField)(obj);
         if (BitConverter.DoubleToInt64Bits(latitude) != BitConverter.DoubleToInt64Bits(other.latitude))

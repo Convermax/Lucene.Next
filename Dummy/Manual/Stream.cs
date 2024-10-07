@@ -13,11 +13,6 @@ public class Stream<T>
         throw new NotImplementedException();
     }
 
-    public Stream<T> Filter(Func<T, bool> value)
-    {
-        throw new NotImplementedException();
-    }
-
     public Optional<T> FindAny()
     {
         throw new NotImplementedException();
@@ -98,6 +93,16 @@ public class Stream<T>
     }
 
     public Stream<int> FlatMapToInt(Func<T, IntStream> stream)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Stream<T> Filter(Func<T, bool> value)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static Stream<T> OfNullable(T v)
     {
         throw new NotImplementedException();
     }

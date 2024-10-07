@@ -34,7 +34,7 @@ public sealed class SynonymQuery : Query
     public class Builder
     {
         private readonly string field;
-        private readonly IList<TermAndBoost> terms = new List();
+        private readonly IList<TermAndBoost> terms = new List<TermAndBoost>();
         /// <summary>
         /// Sole constructor
         /// </summary>
@@ -47,7 +47,7 @@ public sealed class SynonymQuery : Query
         /// <summary>
         /// Adds the provided {@code term} as a synonym.
         /// </summary>
-        public virtual Lucene.Search.BooleanQuery.Builder AddTerm(Term term)
+        public virtual Builder AddTerm(Term term)
         {
             return AddTerm(term, 1F);
         }
@@ -56,7 +56,7 @@ public sealed class SynonymQuery : Query
         /// Adds the provided {@code term} as a synonym, document frequencies of this term will be
         /// boosted by {@code boost}.
         /// </summary>
-        public virtual Lucene.Search.BooleanQuery.Builder AddTerm(Term term, float boost)
+        public virtual Builder AddTerm(Term term, float boost)
         {
             if (field.Equals(term.Field()) == false)
             {
@@ -70,9 +70,9 @@ public sealed class SynonymQuery : Query
         /// Adds the provided {@code term} as a synonym, document frequencies of this term will be
         /// boosted by {@code boost}.
         /// </summary>
-        public virtual Lucene.Search.BooleanQuery.Builder AddTerm(BytesRef term, float boost)
+        public virtual Builder AddTerm(BytesRef term, float boost)
         {
-            if (Float.IsNaN(boost) || Float.Compare(boost, 0F) <= 0 || Float.Compare(boost, 1F) > 0)
+            if (float.IsNaN(boost) || boost.CompareTo(0F) <= 0 || boost.CompareTo(1F) > 0)
             {
                 throw new ArgumentException("boost must be a positive float between 0 (exclusive) and 1 (inclusive)");
             }
@@ -180,7 +180,7 @@ public sealed class SynonymQuery : Query
         }
 
         QueryVisitor v = visitor.GetSubVisitor(BooleanClause.Occur.SHOULD, this);
-        Term[] ts = DummyArrays.Stream(terms).Map(((t) => new Term(field, t.term))).ToArray<Term[]>();
+        Term[] ts = DummyArrays.Stream(terms).Map(((t) => new Term(field, t.term))).ToArray();
         v.ConsumeTerms(this, ts);
     }
 
@@ -217,7 +217,7 @@ public sealed class SynonymQuery : Query
             FieldStats fieldStats = searcher.FieldStats(this.pclass.field);
             long docFreq = 0;
             long totalTermFreq = 0;
-            termStates = new TermStates[this.pclass.terms.length];
+            termStates = new TermStates[this.pclass.terms.Length];
             for (int i = 0; i < termStates.Length; i++)
             {
                 Term term = new Term(this.pclass.field, this.pclass.terms[i].term);
@@ -252,7 +252,7 @@ public sealed class SynonymQuery : Query
                 return base.Matches(context, doc);
             }
 
-            IList<Term> termList = DummyArrays.Stream(this.pclass.terms).Map(((t) => new Term(field, t.term))).ToList();
+            IList<Term> termList = DummyArrays.Stream(this.pclass.terms).Map(((t) => new Term(this.pclass.field, t.term))).ToList();
             return MatchesUtils.ForField(this.pclass.field, (() => DisjunctionMatchesIterator.FromTerms(context, doc, GetQuery(), this.pclass.field, termList)));
         }
 
@@ -298,8 +298,8 @@ public sealed class SynonymQuery : Query
 
         public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
         {
-            IOSupplier<TermState>[] termStateSuppliers = new IOSupplier[this.pclass.terms.length];
-            for (int i = 0; i < this.pclass.terms.length; i++)
+            IOSupplier<TermState>[] termStateSuppliers = new IOSupplier<TermState>[this.pclass.terms.Length];
+            for (int i = 0; i < this.pclass.terms.Length; i++)
             {
                 // schedule the I/O for terms dictionary lookups in the background
                 termStateSuppliers[i] = termStates[i][context];
@@ -321,14 +321,14 @@ public sealed class SynonymQuery : Query
                     return;
                 }
 
-                iterators = new List();
-                impacts = new List();
-                termBoosts = new List();
+                iterators = new List<PostingsEnum>();
+                impacts = new List<ImpactsEnum>();
+                termBoosts = new List<float>();
                 cost = 0L;
-                for (int i = 0; i < this.pclass.pclass.terms.length; i++)
+                for (int i = 0; i < this.pclass.pclass.terms.Length; i++)
                 {
                     IOSupplier<TermState> supplier = termStateSuppliers[i];
-                    TermState state = supplier == null ? null : supplier.Get();
+                    TermState state = supplier == null ? null : supplier();
                     if (state != null)
                     {
                         Lucene.Index.TermsEnum termsEnum = context.Reader().Terms(this.pclass.pclass.field).GetEnumerator();
@@ -427,7 +427,7 @@ public sealed class SynonymQuery : Query
                 }
                 catch (System.IO.IOException e)
                 {
-                    throw new System.IO.IOException(e);
+                    throw new System.IO.IOException(nameof(IOException), e);
                 }
 
                 return cost;
@@ -464,7 +464,7 @@ public sealed class SynonymQuery : Query
     class SubIterator
     {
         private readonly IEnumerator<Impact> iterator;
-        private int previousFreq;
+        internal int previousFreq;
         internal Impact current;
 
         public SubIterator(IEnumerator<Impact> iterator)
@@ -622,11 +622,17 @@ public sealed class SynonymQuery : Query
 
         private readonly ImpactsEnum[] impactsEnums;
         private readonly float[] boosts;
-        public AnonymousImpacts(ImpactsEnum[] impactsEnums, float[] boosts)
+        private Impacts[] impacts;
+        private readonly Impacts? lead;
+
+        public AnonymousImpacts(ImpactsEnum[] impactsEnums, float[] boosts, Impacts[] impacts, Impacts? lead)
         {
             this.impactsEnums = impactsEnums;
             this.boosts = boosts;
+            this.impacts = impacts;
+            this.lead = lead;
         }
+
     }
 
     private sealed class AnonymousImpactsSource : ImpactsSource
@@ -664,11 +670,11 @@ public sealed class SynonymQuery : Query
 
         public Impacts GetImpacts()
         {
-            Impacts[] impacts = new Impacts[impactsEnums.length];
+            Impacts[] impacts = new Impacts[impactsEnums.Length];
             // Use the impacts that have the lower next boundary as a lead.
             // It will decide on the number of levels and the block boundaries.
             Impacts tmpLead = null;
-            for (int i = 0; i < impactsEnums.length; ++i)
+            for (int i = 0; i < impactsEnums.Length; ++i)
             {
                 impacts[i] = impactsEnums[i].GetImpacts();
                 if (tmpLead == null || impacts[i].GetDocIdUpTo(0) < tmpLead.GetDocIdUpTo(0))
@@ -678,7 +684,7 @@ public sealed class SynonymQuery : Query
             }
 
             Impacts lead = tmpLead;
-            return new AnonymousImpacts();
+            return new AnonymousImpacts(impactsEnums, boosts, impacts, lead);
         }
 
         public void AdvanceShallow(int target)
@@ -693,9 +699,12 @@ public sealed class SynonymQuery : Query
         }
 
         private readonly ImpactsEnum[] impactsEnums;
-        public AnonymousImpactsSource(ImpactsEnum[] impactsEnums)
+        private readonly float[] boosts;
+
+        public AnonymousImpactsSource(ImpactsEnum[] impactsEnums, float[] boosts)
         {
             this.impactsEnums = impactsEnums;
+            this.boosts = boosts;
         }
     }
 
@@ -790,7 +799,7 @@ public sealed class SynonymQuery : Query
         internal readonly NumericDocValues norms;
         public FreqBoostTermScorer(float boost, TermScorer @in, Lucene.Search.Similarities.Similarity.SimScorer scorer, NumericDocValues norms) : base(@in)
         {
-            if (Float.IsNaN(boost) || Float.Compare(boost, 0F) < 0 || Float.Compare(boost, 1F) > 0)
+            if (float.IsNaN(boost) || boost.CompareTo(0F) < 0 || boost.CompareTo(1F) > 0)
             {
                 throw new ArgumentException("boost must be a positive float between 0 (exclusive) and 1 (inclusive)");
             }

@@ -177,7 +177,7 @@ public sealed class UnicodeUtil
     /// Calculates the number of UTF8 bytes necessary to write a UTF16 string.
     /// </summary>
     /// <returns>the number of bytes written</returns>
-    public static int CalcUTF16toUTF8Length(ICharSequence s, int offset, int len)
+    public static int CalcUTF16toUTF8Length(string s, int offset, int len)
     {
         int end = offset + len;
         int res = 0;

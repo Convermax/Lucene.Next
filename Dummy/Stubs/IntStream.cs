@@ -6,6 +6,11 @@ public class IntStream
         throw new NotImplementedException();
     }
 
+    public OptionalInt? FindAny()
+    {
+        throw new NotImplementedException();
+    }
+
     public int Sum()
     {
         throw new NotImplementedException();

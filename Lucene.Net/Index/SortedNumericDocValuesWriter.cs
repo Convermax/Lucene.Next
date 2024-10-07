@@ -162,7 +162,7 @@ internal class SortedNumericDocValuesWriter : DocValuesWriter<SortedNumericDocVa
         bytesUsed = newBytesUsed;
     }
 
-    internal override SortedNumericDocValues GetDocValues()
+    public virtual SortedNumericDocValues GetDocValues()
     {
         if (finalValues == null)
         {
@@ -216,7 +216,7 @@ internal class SortedNumericDocValuesWriter : DocValuesWriter<SortedNumericDocVa
         }
     }
 
-    internal override void Flush(SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap, DocValuesConsumer dvConsumer)
+    public virtual void Flush(SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap, DocValuesConsumer dvConsumer)
     {
         PackedLongValues values;
         PackedLongValues valueCounts;

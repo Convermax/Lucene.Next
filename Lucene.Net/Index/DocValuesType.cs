@@ -52,4 +52,30 @@ public enum DocValuesType
     /// presorted and allows access via document id, ordinal and by-value. Values must be {@code <  =  ///3 2 7 6 6 } bytes. 
     /// </summary>
     SORTED_SET
+// --------------------
+// TODO enum body members
+// // pkg-private for use in FieldInfo
+// final boolean supportsSkipIndex;
+// DocValuesType(boolean supportsSkipIndex) {
+//     this.supportsSkipIndex = supportsSkipIndex;
+// }
+// --------------------
+}
+
+public static class DocValuesTypeUtils
+{
+    static Dictionary<DocValuesType, bool> IndexMap = new Dictionary<DocValuesType, bool>
+    {
+        { DocValuesType.NONE, false },
+        { DocValuesType.NUMERIC, true },
+        { DocValuesType.BINARY, false },
+        { DocValuesType.SORTED, true },
+        { DocValuesType.SORTED_NUMERIC, true },
+        {  DocValuesType.SORTED_SET, true }
+    };
+
+    public static bool SupportsSkipIndex(this DocValuesType type)
+    {
+        return IndexMap[type];
+    }
 }

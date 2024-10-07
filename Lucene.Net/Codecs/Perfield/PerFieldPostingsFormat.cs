@@ -150,7 +150,7 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
 
         public override void Merge(MergeState mergeState, NormsProducer norms)
         {
-            IEnumerable<string> indexedFieldNames = (() => new MergedIterator(true, DummyArrays.Stream(mergeState.fieldsProducers).Filter(Objects.NonNull()).Map(FieldsProducer.GetEnumerator()).ToArray<Iterator[]>()));
+            IEnumerable<string> indexedFieldNames = WrapperUtils.Create(() => new MergedIterator<string>(true, DummyArrays.Stream(mergeState.fieldsProducers).Filter(Objects.NonNull).Map(v=>v.GetEnumerator()).ToArray()));
             Dictionary<PostingsFormat, FieldsGroup> formatToGroups = BuildFieldsGroupMapping(indexedFieldNames);
             // Merge postings
             try
@@ -237,7 +237,7 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
 
     private class FieldsReader : FieldsProducer
     {
-        private readonly Dictionary<string, FieldsProducer> fields = new TreeMap<string, FieldsProducer>();
+        private readonly IDictionary<string, FieldsProducer> fields = new TreeMap<string, FieldsProducer>();
         private readonly Dictionary<string, FieldsProducer> formats = new Dictionary<string, FieldsProducer>();
         private readonly string segment;
         // clone for merge

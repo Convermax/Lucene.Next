@@ -22,6 +22,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 using static Org.Apache.Lucene.Index.ReadersAndUpdates;
+using Org.Apache.Lucene.Document;
 
 namespace Lucene.Index;
 internal sealed class ReadersAndUpdates
@@ -728,7 +729,7 @@ internal sealed class ReadersAndUpdates
         lock (this)
         {
             long nextFieldInfosGen = info.GetNextFieldInfosGen();
-            string segmentSuffix = Convert.ToString(nextFieldInfosGen, Character.MAX_RADIX);
+            string segmentSuffix = Convert.ToString(nextFieldInfosGen, Character.MaxRadix);
             // we write approximately that many bytes (based on Lucene46DVF):
             // HEADER + FOOTER: 40
             // 90 bytes per-field (over estimating long name and attributes map)
@@ -857,6 +858,7 @@ internal sealed class ReadersAndUpdates
 
             // Prune the now-written DV updates:
             long bytesFreed = 0;
+            List<string> toRemove = new List<string>();
             IEnumerator<KeyValuePair<string, IList<DocValuesFieldUpdates>>> it = pendingDVUpdates.EntrySet().GetEnumerator();
             while (it.HasNext())
             {
@@ -879,12 +881,18 @@ internal sealed class ReadersAndUpdates
 
                 if (upto == 0)
                 {
-                    it.Remove();
+                    toRemove.Add(ent.Key);
+                    //it.Remove();
                 }
                 else
                 {
                     updates.SubList(upto, updates.Count).Clear();
                 }
+            }
+
+            foreach (var item in toRemove)
+            {
+                pendingDVUpdates.Remove(item);
             }
 
             long bytes = ramBytesUsed.AddAndGet(-bytesFreed);
@@ -1013,7 +1021,7 @@ internal sealed class ReadersAndUpdates
             if (!(pendingDeletes.VerifyDocCounts(reader)))
                 Debug.Fail("pendingDeletes.VerifyDocCounts(reader)");
             MergePolicy.MergeReader mergeReader = new MergePolicy.MergeReader(reader, pendingDeletes.GetHardLiveDocs());
-            readerConsumer.Accept(mergeReader);
+            readerConsumer(mergeReader);
             return mergeReader;
         }
     }

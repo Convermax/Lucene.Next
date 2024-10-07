@@ -40,7 +40,7 @@ public sealed class HeapPointReader : PointReader
 
     public PointValue PointValue()
     {
-        return points.Apply(curRead);
+        return points(curRead);
     }
 
     public void Dispose()

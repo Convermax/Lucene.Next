@@ -263,10 +263,10 @@ public class SegmentCommitInfo
     /// <summary>
     /// Returns all files in use by this segment.
     /// </summary>
-    public virtual Collection<string> Files()
+    public virtual ICollection<string> Files()
     {
         // Start from the wrapped info's files:
-        Collection<string> files = new HashSet<string>(info.Files());
+        ICollection<string> files = new HashSet<string>(info.Files());
         // TODO we could rely on TrackingDir.getCreatedFiles() (like we do for
         // updates) and then maybe even be able to remove LiveDocsFormat.files().
         // Must separately add any live docs files:

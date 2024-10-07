@@ -134,7 +134,7 @@ public class TermQuery : Query
             {
                 if (termsEnum == null)
                 {
-                    TermState state = stateSupplier.Get();
+                    TermState state = stateSupplier();
                     if (state == null)
                     {
                         return null;
@@ -229,7 +229,7 @@ public class TermQuery : Query
             if (!(termStates.WasBuiltFor(ReaderUtil.GetTopLevelContext(context))))
                 Debug.Fail("The top-reader used to create Weight is not the same as the current reader's top-reader (" + ReaderUtil.GetTopLevelContext(context));
             IOSupplier<TermState> supplier = termStates[context];
-            TermState state = supplier == null ? null : supplier.Get();
+            TermState state = supplier == null ? null : supplier();
             if (state == null)
             {
                 // term is not present in that reader

@@ -672,7 +672,7 @@ public sealed class SortingCodecReader : FilterCodecReader
     {
         public override NumericDocValues GetNorms(FieldInfo field)
         {
-            return new NumericDocValuesWriter.SortingNumericDocValues(GetOrCreateNorms(field.name, (() => GetNumericDocValues(@delegate.GetNorms(field)))));
+            return new NumericDocValuesWriter.SortingNumericDocValues(this.pclass.GetOrCreateNorms(field.name, (() => this.pclass.GetNumericDocValues(@delegate.GetNorms(field)))));
         }
 
         public override void CheckIntegrity()
@@ -686,6 +686,7 @@ public sealed class SortingCodecReader : FilterCodecReader
         }
 
         private readonly NormsProducer @delegate;
+        private readonly SortingCodecReader pclass;
         public AnonymousNormsProducer(NormsProducer @delegate)
         {
             this.@delegate = @delegate;
@@ -707,25 +708,25 @@ public sealed class SortingCodecReader : FilterCodecReader
     {
         public override NumericDocValues GetNumeric(FieldInfo field)
         {
-            return new NumericDocValuesWriter.SortingNumericDocValues(GetOrCreateDV(field.name, (() => GetNumericDocValues(@delegate.GetNumeric(field)))));
+            return new NumericDocValuesWriter.SortingNumericDocValues(this.pclass.GetOrCreateDV(field.name, (() => this.pclass.GetNumericDocValues(@delegate.GetNumeric(field)))));
         }
 
         public override BinaryDocValues GetBinary(FieldInfo field)
         {
-            return new BinaryDocValuesWriter.SortingBinaryDocValues(GetOrCreateDV(field.name, (() => new BinaryDocValuesWriter.BinaryDVs(MaxDoc(), docMap, @delegate.GetBinary(field)))));
+            return new BinaryDocValuesWriter.SortingBinaryDocValues(this.pclass.GetOrCreateDV(field.name, (() => new BinaryDocValuesWriter.BinaryDVs(this.pclass.MaxDoc(), this.pclass.docMap, @delegate.GetBinary(field)))));
         }
 
         public override SortedDocValues GetSorted(FieldInfo field)
         {
             SortedDocValues oldDocValues = @delegate.GetSorted(field);
-            return new SortedDocValuesWriter.SortingSortedDocValues(oldDocValues, GetOrCreateDV(field.name, (() =>
+            return new SortedDocValuesWriter.SortingSortedDocValues(oldDocValues, this.pclass.GetOrCreateDV(field.name, (() =>
             {
-                int[] ords = new int[MaxDoc()];
+                int[] ords = new int[this.pclass.MaxDoc()];
                 DummyArrays.Fill(ords, -1);
                 int docID;
                 while ((docID = oldDocValues.NextDoc()) != NO_MORE_DOCS)
                 {
-                    int newDocID = docMap.OldToNew(docID);
+                    int newDocID = this.pclass.docMap.OldToNew(docID);
                     ords[newDocID] = oldDocValues.OrdValue();
                 }
 
@@ -736,13 +737,13 @@ public sealed class SortingCodecReader : FilterCodecReader
         public override SortedNumericDocValues GetSortedNumeric(FieldInfo field)
         {
             SortedNumericDocValues oldDocValues = @delegate.GetSortedNumeric(field);
-            return new SortedNumericDocValuesWriter.SortingSortedNumericDocValues(oldDocValues, GetOrCreateDV(field.name, (() => new SortedNumericDocValuesWriter.LongValues(MaxDoc(), docMap, oldDocValues, PackedInts.FAST))));
+            return new SortedNumericDocValuesWriter.SortingSortedNumericDocValues(oldDocValues, this.pclass.GetOrCreateDV(field.name, (() => new SortedNumericDocValuesWriter.LongValues(this.pclass.MaxDoc(), this.pclass.docMap, oldDocValues, PackedInts.FAST))));
         }
 
         public override SortedSetDocValues GetSortedSet(FieldInfo field)
         {
             SortedSetDocValues oldDocValues = @delegate.GetSortedSet(field);
-            return new SortedSetDocValuesWriter.SortingSortedSetDocValues(oldDocValues, GetOrCreateDV(field.name, (() => new SortedSetDocValuesWriter.DocOrds(MaxDoc(), docMap, oldDocValues, PackedInts.FAST, SortedSetDocValuesWriter.DocOrds.START_BITS_PER_VALUE))));
+            return new SortedSetDocValuesWriter.SortingSortedSetDocValues(oldDocValues, this.pclass.GetOrCreateDV(field.name, (() => new SortedSetDocValuesWriter.DocOrds(this.pclass.MaxDoc(), this.pclass.docMap, oldDocValues, PackedInts.FAST, SortedSetDocValuesWriter.DocOrds.START_BITS_PER_VALUE))));
         }
 
         public override void CheckIntegrity()
@@ -762,6 +763,7 @@ public sealed class SortingCodecReader : FilterCodecReader
         }
 
         private readonly DocValuesProducer @delegate;
+        private readonly SortingCodecReader pclass;
         public AnonymousDocValuesProducer(DocValuesProducer @delegate)
         {
             this.@delegate = @delegate;
@@ -874,7 +876,7 @@ public sealed class SortingCodecReader : FilterCodecReader
             {
                 if (!(AssertCreatedOnlyOnce(field, norms)))
                     Debug.Fail("AssertCreatedOnlyOnce(field,norms)");
-                cachedObject = supplier.Get();
+                cachedObject = supplier();
                 cachedField = field;
                 cacheIsNorms = norms;
             }

@@ -54,7 +54,7 @@ public abstract class AttributeImpl : ICloneable, Lucene.Util.Attribute
         StringBuilder buffer = new StringBuilder();
         ReflectWith(((attClass, key, value) =>
         {
-            if (buffer.Length() > 0)
+            if (buffer.Length > 0)
             {
                 buffer.Append(',');
             }

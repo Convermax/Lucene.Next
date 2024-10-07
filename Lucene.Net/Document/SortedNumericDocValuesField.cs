@@ -56,7 +56,7 @@ public class SortedNumericDocValuesField : Lucene.Document.Field
     /// <param name = "name">field name</param>
     /// <param name = "value">64-bit long value</param>
     /// <exception cref = "IllegalArgumentException">if the field name is null</exception>
-    public SortedNumericDocValuesField(string name, long value) : this(name, Long.ValueOf(value), TYPE)
+    public SortedNumericDocValuesField(string name, long value) : this(name, value, TYPE)
     {
     }
 
@@ -109,7 +109,7 @@ public class SortedNumericDocValuesField : Lucene.Document.Field
     /// </remarks>
     public static Query NewSlowSetQuery(string field, params long[] values)
     {
-        return new SortedNumericDocValuesSetQuery(field, values.Clone());
+        return new SortedNumericDocValuesSetQuery(field, (long[])values.Clone());
     }
 
     /// <summary>

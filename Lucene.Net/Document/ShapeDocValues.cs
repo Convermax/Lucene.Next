@@ -91,7 +91,7 @@ public abstract class ShapeDocValues
     /// <summary>
     /// returns the encoded doc values field as a {@link BytesRef}
     /// </summary>
-    protected virtual BytesRef BinaryValue()
+    internal virtual BytesRef BinaryValue()
     {
         return this.data;
     }
@@ -166,7 +166,7 @@ public abstract class ShapeDocValues
         try
         {
             // dfs order serialization
-            IList<TreeNode> dfsSerialized = new List(tessellation.Count);
+            IList<TreeNode> dfsSerialized = new List<TreeNode>(tessellation.Count);
             BuildTree(tessellation, dfsSerialized);
             Writer w = new Writer(dfsSerialized);
             return w.GetBytesRef();
@@ -347,7 +347,7 @@ public abstract class ShapeDocValues
         int mid = (low + high) >>> 1;
         if (low < high)
         {
-            IComparer<TreeNode> comparator = splitX ? Comparator.ComparingInt(((TreeNode left) => left.minX)).ThenComparingInt(((left) => left.maxX)) : Comparator.ComparingInt(((TreeNode left) => left.minY)).ThenComparingInt(((left) => left.maxY));
+            IComparer<TreeNode> comparator = splitX ? Comparator.ComparingInt(((TreeNode left) => left.minX)).ThenComparingInt(((TreeNode left) => left.maxX)) : Comparator.ComparingInt(((TreeNode left) => left.minY)).ThenComparingInt(((TreeNode left) => left.maxY));
             ArrayUtil.Select(triangles, low, high + 1, mid, comparator);
         }
 
@@ -495,7 +495,7 @@ public abstract class ShapeDocValues
                 double by = encoder.DecodeY(t.bY);
                 if (t.type == TYPE.LINE)
                 {
-                    this.length = Math.Hypot(ax - bx, ay - by);
+                    this.length = MathUtils.Hypot(ax - bx, ay - by);
                     // weight by length
                     this.midX = (0.5D * (ax + bx)) * length;
                     // weight by length
@@ -677,15 +677,17 @@ public abstract class ShapeDocValues
         /// <summary>
         /// data input array to read the docvalue data
         /// </summary>
-        private readonly ByteArrayDataInput data;
+        internal readonly ShapeDocValues pclass;
+        internal readonly ByteArrayDataInput data;
         // scratch classes
         // scratch bbox instance
         private readonly BBox bbox;
         /// <summary>
         /// creates the docvalue reader from the binary value
         /// </summary>
-        internal Reader(BytesRef binaryValue)
+        internal Reader(ShapeDocValues pclass, BytesRef binaryValue)
         {
+            this.pclass = pclass;
             this.data = new ByteArrayDataInput(binaryValue.bytes, binaryValue.offset, binaryValue.length);
             // initialize scratch instances
             this.bbox = new BBox(int.MaxValue, -int.MaxValue, int.MaxValue, -int.MaxValue);
@@ -693,13 +695,13 @@ public abstract class ShapeDocValues
 
         public override DataInput Clone()
         {
-            return new Reader(this.data);
+            return new Reader(this.pclass, this.pclass.data);
         }
 
         /// <summary>
         /// rewinds the buffer to the beginning
         /// </summary>
-        protected void Rewind()
+        internal void Rewind()
         {
             this.data.Rewind();
         }
@@ -707,7 +709,7 @@ public abstract class ShapeDocValues
         /// <summary>
         /// reads the component bounding box
         /// </summary>
-        private SpatialQuery.EncodedRectangle ReadBBox()
+        internal SpatialQuery.EncodedRectangle ReadBBox()
         {
             return bbox.Reset(checked((int)data.ReadVLong() + int.MinValue), checked((int)data.ReadVLong() + int.MinValue), checked((int)data.ReadVLong() + int.MinValue), checked((int)data.ReadVLong() + int.MinValue));
         }
@@ -715,7 +717,7 @@ public abstract class ShapeDocValues
         /// <summary>
         /// resets the scratch bounding box
         /// </summary>
-        private SpatialQuery.EncodedRectangle ResetBBox(int minX, int maxX, int minY, int maxY)
+        internal SpatialQuery.EncodedRectangle ResetBBox(int minX, int maxX, int minY, int maxY)
         {
             return bbox.Reset(minX, maxX, minY, maxY);
         }
@@ -806,7 +808,7 @@ public abstract class ShapeDocValues
     /// </summary>
     public sealed class ShapeComparator
     {
-        private System.IO.TextReader dvReader;
+        private Reader dvReader;
         private readonly Encoder encoder;
         private readonly byte version;
         private readonly int numberOfTerms;
@@ -816,7 +818,7 @@ public abstract class ShapeDocValues
         private readonly Lucene.Document.ShapeField.DecodedTriangle.TYPE highestDimension;
         internal ShapeComparator(BytesRef binaryValue)
         {
-            this.dvReader = new System.IO.TextReader(binaryValue);
+            this.dvReader = new Reader(this.pclass, binaryValue);
             this.encoder = this.pclass.GetEncoder();
             this.version = dvReader.ReadByte();
             if (!(this.version == VERSION))
@@ -825,11 +827,11 @@ public abstract class ShapeDocValues
             this.boundingBox = dvReader.ReadBBox();
             this.centroidX = checked((int)(dvReader.ReadVLong() + int.MinValue));
             this.centroidY = checked((int)(dvReader.ReadVLong() + int.MinValue));
-            this.highestDimension = TYPE.Values()[dvReader.ReadVInt()];
+            this.highestDimension = Enum.GetValues<TYPE>()[dvReader.ReadVInt()];
             this.dvReader.Rewind();
         }
 
-        private int NumberOfTerms()
+        internal int NumberOfTerms()
         {
             return this.numberOfTerms;
         }

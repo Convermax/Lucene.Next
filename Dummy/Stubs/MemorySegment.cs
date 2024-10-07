@@ -49,6 +49,11 @@ public class MemorySegment
         throw new NotImplementedException();
     }
 
+    public bool IsLoaded()
+    {
+        throw new NotImplementedException();
+    }
+
     public void Load()
     {
         throw new NotImplementedException();

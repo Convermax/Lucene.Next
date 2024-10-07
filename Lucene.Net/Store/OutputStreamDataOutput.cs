@@ -30,7 +30,7 @@ public class OutputStreamDataOutput : Lucene.Store.DataOutput, IDisposable
 
     public override void WriteByte(byte b)
     {
-        os.Write(b);
+        os.WriteByte(b);
     }
 
     public override void WriteBytes(byte[] b, int offset, int length)

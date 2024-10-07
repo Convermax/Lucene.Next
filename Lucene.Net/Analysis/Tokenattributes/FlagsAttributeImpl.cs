@@ -74,6 +74,6 @@ public class FlagsAttributeImpl : AttributeImpl, Lucene.Analysis.Tokenattributes
 
     public override void ReflectWith(AttributeReflector reflector)
     {
-        reflector.Reflect(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute), "flags", flags);
+        reflector(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute), "flags", flags);
     }
 }

@@ -153,7 +153,7 @@ public class ScalarQuantizer
         int[] vectorsToTake = IntStream.Range(0, sampleSize).ToArray();
         for (int i = sampleSize; i < numFloatVecs; i++)
         {
-            int j = random.NextInt(i + 1);
+            int j = random.Next(i + 1);
             if (j < sampleSize)
             {
                 vectorsToTake[j] = i;

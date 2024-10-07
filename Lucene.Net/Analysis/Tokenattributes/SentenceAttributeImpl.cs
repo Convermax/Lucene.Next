@@ -64,7 +64,7 @@ public class SentenceAttributeImpl : AttributeImpl, SentenceAttribute
 
     public override void ReflectWith(AttributeReflector reflector)
     {
-        reflector.Reflect(typeof(SentenceAttribute), "sentences", index);
+        reflector(typeof(SentenceAttribute), "sentences", index);
     }
 
     public virtual int GetSentenceIndex()

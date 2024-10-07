@@ -180,7 +180,7 @@ internal sealed class IntersectTermsEnumFrame
         CompressionAlgorithm compressionAlg;
         try
         {
-            compressionAlg = CompressionAlgorithm.ByCode((int)(codeL) & 0x03);
+            compressionAlg = CompressionAlgorithmStatics.ByCode((int)(codeL) & 0x03);
         }
         catch (ArgumentException e)
         {

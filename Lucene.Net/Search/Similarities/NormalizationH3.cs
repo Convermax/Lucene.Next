@@ -37,7 +37,7 @@ public class NormalizationH3 : Normalization
     /// <param name = "mu">smoothing parameter <code>&mu;</code></param>
     public NormalizationH3(float mu)
     {
-        if (Float.IsFinite(mu) == false || mu < 0)
+        if (float.IsFinite(mu) == false || mu < 0)
         {
             throw new ArgumentException("illegal mu value: " + mu + ", must be a non-negative finite value");
         }

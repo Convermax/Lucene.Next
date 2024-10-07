@@ -434,7 +434,7 @@ public class RegExp
                 {
                     try
                     {
-                        aa = automaton_provider.GetAutomaton(s);
+                        aa = automaton_provider(s);
                     }
                     catch (System.IO.IOException e)
                     {
@@ -1032,10 +1032,7 @@ public class RegExp
     /// Custom Functional Interface for a Supplying methods with signature of RegExp(int int1, RegExp
     /// exp1, RegExp exp2)
     /// </summary>
-    private interface MakeRegexGroup
-    {
-        RegExp Get(int int1, RegExp exp1, RegExp exp2);
-    }
+    private delegate RegExp MakeRegexGroup(int int1, RegExp exp1, RegExp exp2);
 
     private RegExp IterativeParseExp(Func<RegExp> gather, Func<bool> stop, MakeRegexGroup associativeReduce)
     {
@@ -1043,7 +1040,7 @@ public class RegExp
         while (stop() == true)
         {
             RegExp e = gather.Get();
-            result = associativeReduce.Get(flags, result, e);
+            result = associativeReduce(flags, result, e);
         }
 
         return result;

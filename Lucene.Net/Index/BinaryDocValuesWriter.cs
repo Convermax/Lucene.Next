@@ -121,7 +121,7 @@ internal class BinaryDocValuesWriter : DocValuesWriter<BinaryDocValues>
         return new BufferedBinaryDocValues(finalLengths, maxLength, bytes.GetDataInput(), docsWithField.GetEnumerator());
     }
 
-    internal override void Flush(SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap, DocValuesConsumer dvConsumer)
+    public virtual void Flush(SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap, DocValuesConsumer dvConsumer)
     {
         FreezeBytes();
         if (finalLengths == null)

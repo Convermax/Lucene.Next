@@ -187,10 +187,10 @@ public sealed class IOUtils
     /// <param name = "stream">the stream to wrap in a reader</param>
     /// <param name = "charSet">the expected charset</param>
     /// <returns>a wrapping reader</returns>
-    public static System.IO.TextReader GetDecodingReader(System.IO.Stream stream, Charset charSet)
+    public static System.IO.StreamReader GetDecodingReader(System.IO.Stream stream, Charset charSet)
     {
         CharsetDecoder charSetDecoder = charSet.NewDecoder().OnMalformedInput(CodingErrorAction.REPORT).OnUnmappableCharacter(CodingErrorAction.REPORT);
-        return new System.IO.StreamReader(new System.IO.StreamReader(stream, charSetDecoder));
+        return new System.IO.StreamReader(stream, charSetDecoder.ToEncoding());
     }
 
     /// <summary>
@@ -217,7 +217,7 @@ public sealed class IOUtils
     /// 
     /// <p>Note that the files should not be null.
     /// </summary>
-    public static void DeleteFilesIgnoringExceptions(Lucene.Store.Directory dir, Collection<string> files)
+    public static void DeleteFilesIgnoringExceptions(Lucene.Store.Directory dir, ICollection<string> files)
     {
         foreach (string name in files)
         {
@@ -586,7 +586,7 @@ public sealed class IOUtils
             return;
         }
 
-        using (FileChannel file = FileChannel.Open(fileToSync, isDir ? StandardOpenOption.READ : StandardOpenOption.WRITE))
+        using (FileChannel file = FileChannel.Open(fileToSync, isDir ? OpenOption.READ : OpenOption.WRITE))
         {
             try
             {
@@ -632,8 +632,8 @@ public sealed class IOUtils
     /// The first exception thrown by the consumer is re-thrown and subsequent exceptions are
     /// suppressed.
     /// </summary>
-    public static void ApplyToAll<T>(Collection<T> collection, IOConsumer<T> consumer)
+    public static void ApplyToAll<T>(IEnumerable<T> collection, IOConsumer<T> consumer)
     {
-        IOUtils.Dispose(collection.Stream().Filter(Objects.NonNull).Map(((t) => (IDisposable)(WrapperUtils.Create(() => consumer.Accept(t))))).GetEnumerator());
+        IOUtils.Dispose(collection.Stream().Filter(Objects.NonNull).Map(((t) => (IDisposable)(WrapperUtils.Create(() => consumer(t))))).GetEnumerator());
     }
 }

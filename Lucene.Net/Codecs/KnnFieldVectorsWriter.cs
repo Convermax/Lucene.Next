@@ -21,7 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Codecs;
-public abstract class KnnFieldVectorsWriter<T> : Accountable
+public abstract class KnnFieldVectorsWriter<T> : KnnFieldVectorsWriter, Accountable
 {
     /// <summary>
     /// Sole constructor
@@ -42,4 +42,9 @@ public abstract class KnnFieldVectorsWriter<T> : Accountable
     /// <returns>a copy of the value; a new array</returns>
     public abstract T CopyValue(T vectorValue);
     public abstract long RamBytesUsed();
+}
+
+public interface KnnFieldVectorsWriter
+{
+
 }

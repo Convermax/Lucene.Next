@@ -376,7 +376,7 @@ internal class ReqOptSumScorer : Scorer
         }
     }
 
-    public override Collection<ChildScorable> GetChildren()
+    public override ICollection<ChildScorable> GetChildren()
     {
         List<ChildScorable> children = new List<ChildScorable>(2);
         children.Add(new ChildScorable(reqScorer, "MUST"));

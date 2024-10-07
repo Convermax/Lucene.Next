@@ -41,7 +41,7 @@ public abstract class AnalyzerWrapper : Analyzer
     /// </summary>
     /// <param name = "fieldName">Name of the field which is to be analyzed</param>
     /// <returns>Analyzer for the field with the given name. Assumed to be non-null</returns>
-    protected abstract Analyzer GetWrappedAnalyzer(string fieldName);
+    protected abstract AnalyzerWrapper GetWrappedAnalyzer(string fieldName);
     /// <summary>
     /// Wraps / alters the given TokenStreamComponents, taken from the wrapped Analyzer, to form new
     /// components. It is through this method that new TokenFilters can be added by AnalyzerWrappers.

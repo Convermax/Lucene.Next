@@ -220,7 +220,7 @@ public sealed class Automata
     /// Constructs sub-automaton corresponding to decimal numbers of value at least x.substring(n) and
     /// length x.substring(n).length().
     /// </summary>
-    private static int AtLeast(Automaton.Builder builder, string x, int n, Collection<int> initials, bool zeros)
+    private static int AtLeast(Automaton.Builder builder, string x, int n, ICollection<int> initials, bool zeros)
     {
         int s = builder.CreateState();
         if (x.Length == n)
@@ -274,7 +274,7 @@ public sealed class Automata
     /// y.substring(n) and of length x.substring(n).length() (which must be equal to
     /// y.substring(n).length()).
     /// </summary>
-    private static int Between(Automaton.Builder builder, string x, string y, int n, Collection<int> initials, bool zeros)
+    private static int Between(Automaton.Builder builder, string x, string y, int n, ICollection<int> initials, bool zeros)
     {
         int s = builder.CreateState();
         if (x.Length == n)
@@ -631,7 +631,7 @@ public sealed class Automata
             builder.CreateState();
         }
 
-        Collection<int> initials = new List<int>();
+        ICollection<int> initials = new List<int>();
         Between(builder, x, y, 0, initials, digits <= 0);
         Lucene.Util.Automaton.Automaton a1 = builder.Finish();
         if (digits <= 0)

@@ -49,8 +49,8 @@ public abstract class AttributeFactory
     }
 
     private static readonly MethodHandles.Lookup lookup = MethodHandles.PublicLookup();
-    private static readonly MethodType NO_ARG_CTOR = MethodType.MethodType(typeof(void));
-    private static readonly MethodType NO_ARG_RETURNING_ATTRIBUTEIMPL = MethodType.MethodType(typeof(AttributeImpl));
+    private static readonly MethodType NO_ARG_CTOR = MethodType.GetMethodType(typeof(void));
+    private static readonly MethodType NO_ARG_RETURNING_ATTRIBUTEIMPL = MethodType.GetMethodType(typeof(AttributeImpl));
     /// <summary>
     /// This is the default factory that creates {@link AttributeImpl}s using the class name of the
     /// supplied {@link Attribute} interface class by appending <code>Impl</code> to it.
@@ -63,8 +63,9 @@ public abstract class AttributeFactory
         {
             protected MethodHandle ComputeValue(Type attClass)
             {
-                return FindAttributeImplCtor(FindImplClass(attClass.AsSubclass(typeof(Lucene.Util.Attribute))));
+                return FindAttributeImplCtor(this.pclass.FindImplClass(attClass.AsSubclass(typeof(Lucene.Util.Attribute))));
             }
+            private readonly DefaultAttributeFactory pclass;
         }
 
         internal DefaultAttributeFactory()

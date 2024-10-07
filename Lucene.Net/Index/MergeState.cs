@@ -94,7 +94,7 @@ public class MergeState
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    internal MergeState(IList<CodecReader> readers, Lucene.Index.SegmentInfo segmentInfo, InfoStream infoStream, Executor intraMergeTaskExecutor)
+    internal MergeState(IReadOnlyList<CodecReader> readers, Lucene.Index.SegmentInfo segmentInfo, InfoStream infoStream, Executor intraMergeTaskExecutor)
     {
         VerifyIndexSort(readers, segmentInfo);
         this.infoStream = infoStream;
@@ -168,7 +168,7 @@ public class MergeState
     }
 
     // Remap docIDs around deletions
-    private DocMap[] BuildDeletionDocMaps(IList<CodecReader> readers)
+    private DocMap[] BuildDeletionDocMaps(IReadOnlyList<CodecReader> readers)
     {
         int totalDocs = 0;
         int numReaders = readers.Count;
@@ -209,7 +209,7 @@ public class MergeState
         return docMaps;
     }
 
-    private DocMap[] BuildDocMaps(IList<CodecReader> readers, Sort indexSort)
+    private DocMap[] BuildDocMaps(IReadOnlyList<CodecReader> readers, Sort indexSort)
     {
         if (indexSort == null)
         {
@@ -242,7 +242,7 @@ public class MergeState
         }
     }
 
-    private static void VerifyIndexSort(IList<CodecReader> readers, Lucene.Index.SegmentInfo segmentInfo)
+    private static void VerifyIndexSort(IReadOnlyList<CodecReader> readers, Lucene.Index.SegmentInfo segmentInfo)
     {
         Sort indexSort = segmentInfo.GetIndexSort();
         if (indexSort == null)
@@ -263,20 +263,12 @@ public class MergeState
     /// <summary>
     /// A map of doc IDs.
     /// </summary>
-    public interface DocMap
-    {
+
         /// <summary>
         /// Return the mapped docID or -1 if the given doc is not mapped.
         /// </summary>
-        int Get(int docID);
-        int this[int docID]
-        {
-            get
-            {
-                return Get(docID);
-            }
-        }
-    }
+        public delegate int DocMap(int docID);
+      
 
     internal static PackedLongValues RemoveDeletes(int maxDoc, Bits liveDocs)
     {

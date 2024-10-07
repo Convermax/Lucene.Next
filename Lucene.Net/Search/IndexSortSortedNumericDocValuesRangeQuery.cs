@@ -24,6 +24,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Number = System.DummyNumber;
 
 namespace Lucene.Search;
 public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQuery
@@ -213,7 +214,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
     /// </summary>
     private static ValueAndDoc FindNextValue(Lucene.Index.PointValues.PointTree pointTree, byte[] value, bool allowEqual, Lucene.Util.ArrayUtil.ByteArrayComparator comparator, bool lastDoc)
     {
-        int cmp = comparator.Compare(pointTree.GetMaxPackedValue(), 0, value, 0);
+        int cmp = comparator(pointTree.GetMaxPackedValue(), 0, value, 0);
         if (cmp < 0 || (cmp == 0 && allowEqual == false))
         {
             return null;
@@ -270,7 +271,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
         {
             if (vd.value == null)
             {
-                int cmp = comparator.Compare(packedValue, 0, value, 0);
+                int cmp = comparator(packedValue, 0, value, 0);
                 if (cmp > 0 || (cmp == 0 && allowEqual))
                 {
                     vd.value = (byte[])packedValue.Clone();
@@ -279,7 +280,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
             }
             else if (lastDoc && vd.done == false)
             {
-                int cmp = comparator.Compare(packedValue, 0, vd.value, 0);
+                int cmp = comparator(packedValue, 0, vd.value, 0);
                 if (!(cmp >= 0))
                     Debug.Fail("cmp>=0");
                 if (cmp > 0)
@@ -360,7 +361,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
                     }
                 }
 
-                int cmp = comparator.Compare(pointTree.GetMinPackedValue(), 0, value, 0);
+                int cmp = comparator(pointTree.GetMinPackedValue(), 0, value, 0);
                 if (cmp > 0)
                 {
                     // This node doesn't have `value`, so next nodes can't either
@@ -389,7 +390,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
             {
                 do
                 {
-                    int cmp = comparator.Compare(next.GetMinPackedValue(), 0, value, 0);
+                    int cmp = comparator(next.GetMinPackedValue(), 0, value, 0);
                     if (cmp > 0)
                     {
                         // This node doesn't have `value`, so next nodes can't either
@@ -425,7 +426,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
 
         public void Visit(int docID, byte[] packedValue)
         {
-            int cmp = comparator.Compare(value, 0, packedValue, 0);
+            int cmp = comparator(value, 0, packedValue, 0);
             if (cmp == 0)
             {
                 lastDoc[0] = docID;
@@ -443,7 +444,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
         if (!(points.GetNumDimensions() == 1))
             Debug.Fail("points.GetNumDimensions()==1");
         Lucene.Util.ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(points.GetBytesPerDimension());
-        return comparator.Compare(points.GetMinPackedValue(), 0, queryUpperPoint, 0) > 0 || comparator.Compare(points.GetMaxPackedValue(), 0, queryLowerPoint, 0) < 0;
+        return comparator(points.GetMinPackedValue(), 0, queryUpperPoint, 0) > 0 || comparator(points.GetMaxPackedValue(), 0, queryLowerPoint, 0) < 0;
     }
 
     private bool MatchAll(PointValues points, byte[] queryLowerPoint, byte[] queryUpperPoint)
@@ -451,7 +452,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
         if (!(points.GetNumDimensions() == 1))
             Debug.Fail("points.GetNumDimensions()==1");
         Lucene.Util.ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(points.GetBytesPerDimension());
-        return comparator.Compare(points.GetMinPackedValue(), 0, queryLowerPoint, 0) >= 0 && comparator.Compare(points.GetMaxPackedValue(), 0, queryUpperPoint, 0) <= 0;
+        return comparator(points.GetMinPackedValue(), 0, queryLowerPoint, 0) >= 0 && comparator(points.GetMaxPackedValue(), 0, queryUpperPoint, 0) <= 0;
     }
 
     private IteratorAndCount GetDocIdSetIteratorOrNullFromBkd(LeafReaderContext context, DocIdSetIterator @delegate)
@@ -623,7 +624,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
         while (low <= high)
         {
             int mid = (low + high) >>> 1;
-            if (comparator.Compare(mid) <= 0)
+            if (comparator(mid) <= 0)
             {
                 high = mid - 1;
                 comparator = LoadComparator(sortField, sortFieldType, lower, context);
@@ -644,7 +645,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
         while (low <= high)
         {
             int mid = (low + high) >>> 1;
-            if (comparator.Compare(mid) < 0)
+            if (comparator(mid) < 0)
             {
                 high = mid - 1;
                 comparator = LoadComparator(sortField, sortFieldType, upper, context);
@@ -679,10 +680,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
     /// <summary>
     /// Compares the given document's value with a stored reference value.
     /// </summary>
-    private interface ValueComparator
-    {
-        int Compare(int docID);
-    }
+        private delegate int ValueComparator(int docID);
 
     private static ValueComparator LoadComparator(SortField sortField, SortField.Type type, long topValue, LeafReaderContext context)
     {

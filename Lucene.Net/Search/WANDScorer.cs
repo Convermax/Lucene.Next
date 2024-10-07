@@ -265,7 +265,7 @@ internal sealed class WANDScorer : Scorer
         minCompetitiveScore = scaledMinScore;
     }
 
-    public override Collection<ChildScorable> GetChildren()
+    public override ICollection<ChildScorable> GetChildren()
     {
         IList<ChildScorable> matchingChildren = new List<ChildScorable>();
         AdvanceAllTail();

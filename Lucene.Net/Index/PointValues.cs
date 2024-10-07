@@ -113,7 +113,7 @@ public abstract class PointValues
                 for (int i = 0; i < numDimensions; ++i)
                 {
                     int offset = i * numBytesPerDimension;
-                    if (comparator.Compare(leafMinValue, offset, minValue, offset) < 0)
+                    if (comparator(leafMinValue, offset, minValue, offset) < 0)
                     {
                         Array.Copy(leafMinValue, offset, minValue, offset, numBytesPerDimension);
                     }
@@ -158,7 +158,7 @@ public abstract class PointValues
                 for (int i = 0; i < numDimensions; ++i)
                 {
                     int offset = i * numBytesPerDimension;
-                    if (comparator.Compare(leafMaxValue, offset, maxValue, offset) > 0)
+                    if (comparator(leafMaxValue, offset, maxValue, offset) > 0)
                     {
                         Array.Copy(leafMaxValue, offset, maxValue, offset, numBytesPerDimension);
                     }

@@ -98,7 +98,7 @@ internal class ReqExclScorer : Scorer
         reqScorer.SetMinCompetitiveScore(score);
     }
 
-    public override Collection<ChildScorable> GetChildren()
+    public override ICollection<ChildScorable> GetChildren()
     {
         return Collections.Singleton(new ChildScorable(reqScorer, "MUST"));
     }

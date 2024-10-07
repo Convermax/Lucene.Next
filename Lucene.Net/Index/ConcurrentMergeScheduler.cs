@@ -291,7 +291,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
     {
         lock (this)
         {
-            ThreadWrapper currentThread = Thread.CurrentThread;
+            ThreadWrapper currentThread = new ThreadWrapper(Thread.CurrentThread);
             // Paranoia: don't trust Thread.equals:
             for (int i = 0; i < mergeThreads.Count; i++)
             {
@@ -322,7 +322,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
 
     public override Lucene.Store.Directory WrapForMerge(Lucene.Index.MergePolicy.OneMerge merge, Lucene.Store.Directory @in)
     {
-        ThreadWrapper mergeThread = Thread.CurrentThread;
+        ThreadWrapper mergeThread = new ThreadWrapper(Thread.CurrentThread);
         if (!typeof(MergeThread).IsInstance(mergeThread))
         {
             throw new InvalidOperationException("wrapForMerge should be called from MergeThread. Current thread: " + mergeThread);
@@ -611,7 +611,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
     {
         lock (this)
         {
-            ThreadWrapper currentThread = Thread.CurrentThread;
+            ThreadWrapper currentThread = new ThreadWrapper(Thread.CurrentThread);
             int count = 0;
             foreach (MergeThread mergeThread in mergeThreads)
             {
@@ -713,7 +713,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
             long startStallTime = 0;
             while (mergeSource.HasPendingMerges() && MergeThreadCount() >= maxMergeCount)
             {
-                if (mergeThreads.Contains(Thread.CurrentThread))
+                if (mergeThreads.Any(v=>v == Thread.CurrentThread))
                 {
                     // Never stall a merge thread since this blocks the thread from
                     // finishing and calling updateMergeThreads, and blocking it
@@ -752,7 +752,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
             try
             {
                 // Defensively wait for only .25 seconds in case we are missing a .notify/All somewhere:
-                Wait(250);
+                this.Wait(250);
             }
             catch (InterruptedException ie)
             {
@@ -1080,7 +1080,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
 
     static ConcurrentMergeScheduler()
     {
-        TestSecrets.SetConcurrentMergeSchedulerAccess(ConcurrentMergeScheduler.SetSuppressExceptions());
+        TestSecrets.SetConcurrentMergeSchedulerAccess(v=>v.SetSuppressExceptions());
     }
 
     /// <summary>
@@ -1131,15 +1131,15 @@ public class ConcurrentMergeScheduler : MergeScheduler
                 {
                     try
                     {
-                        command.Run();
+                        command();
                     }
                     catch (Exception exc)
                     {
-                        if (suppressExceptions == false)
+                        if (this.pclass.suppressExceptions == false)
                         {
                             // suppressExceptions is normally only set during
                             // testing.
-                            HandleMergeException(exc);
+                            this.pclass.HandleMergeException(exc);
                         }
                     }
                     finally
@@ -1152,7 +1152,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
             }
             else
             {
-                command.Run();
+                command();
             }
         }
 

@@ -27,7 +27,7 @@ public sealed class NativeFSLockFactory : FSLockFactory
     /// Singleton instance
     /// </summary>
     public static readonly NativeFSLockFactory INSTANCE = new NativeFSLockFactory();
-    private static readonly HashSet<string> LOCK_HELD = Collections.SynchronizedSet(new HashSet<string>());
+    private static readonly ISet<string> LOCK_HELD = Collections.SynchronizedSet(new HashSet<string>());
     private NativeFSLockFactory()
     {
     }
@@ -77,7 +77,7 @@ public sealed class NativeFSLockFactory : FSLockFactory
             FileLock @lock = null;
             try
             {
-                channel = FileChannel.Open(realPath, StandardOpenOption.CREATE, StandardOpenOption.WRITE);
+                channel = FileChannel.Open(realPath, OpenOption.CREATE, OpenOption.WRITE);
                 @lock = channel.TryLock();
                 if (@lock != null)
                 {

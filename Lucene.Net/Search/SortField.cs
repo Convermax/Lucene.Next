@@ -363,7 +363,7 @@ public class SortField
     /// Returns the type of contents in the field.
     /// </summary>
     /// <returns>One of the constants SCORE, DOC, STRING, INT or FLOAT.</returns>
-    public virtual Type GetType()
+    public new virtual Type GetType()
     {
         return type;
     }
@@ -469,9 +469,9 @@ public class SortField
     ///     LeafFieldComparator#competitiveIterator()}</param>
     /// <returns>{@link FieldComparator} to use when sorting</returns>
     /// <remarks>@lucene.experimental</remarks>
-    public virtual FieldComparator<object> GetComparator(int numHits, Pruning pruning)
+    public virtual FieldComparator GetComparator(int numHits, Pruning pruning)
     {
-        FieldComparator<object> fieldComparator;
+        FieldComparator fieldComparator;
         switch (type)
         {
             case SortField.Type.SCORE:

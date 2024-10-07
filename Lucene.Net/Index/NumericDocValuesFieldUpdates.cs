@@ -28,10 +28,10 @@ internal sealed class NumericDocValuesFieldUpdates : DocValuesFieldUpdates
     // TODO: can't this just be NumericDocValues now?  avoid boxing the long value...
     internal sealed class Iterator : DocValuesFieldUpdates.AbstractIterator
     {
-        private readonly PagedGrowableWriter values;
+        private readonly AbstractPagedMutable values;
         private readonly long minValue;
         private long value;
-        internal Iterator(int size, long minValue, PagedGrowableWriter values, PagedMutable docs, long delGen) : base(size, docs, delGen)
+        internal Iterator(int size, long minValue, AbstractPagedMutable values, PagedMutable docs, long delGen) : base(size, docs, delGen)
         {
             this.values = values;
             this.minValue = minValue;
@@ -53,7 +53,7 @@ internal sealed class NumericDocValuesFieldUpdates : DocValuesFieldUpdates
         }
     }
 
-    private PagedGrowableWriter values;
+    private AbstractPagedMutable values;
     private readonly long minValue;
     internal NumericDocValuesFieldUpdates(long delGen, string field, int maxDoc) : base(maxDoc, delGen, field, DocValuesType.NUMERIC)
     {

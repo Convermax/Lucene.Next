@@ -84,6 +84,6 @@ public class PositionIncrementAttributeImpl : AttributeImpl, PositionIncrementAt
 
     public override void ReflectWith(AttributeReflector reflector)
     {
-        reflector.Reflect(typeof(PositionIncrementAttribute), "positionIncrement", positionIncrement);
+        reflector(typeof(PositionIncrementAttribute), "positionIncrement", positionIncrement);
     }
 }

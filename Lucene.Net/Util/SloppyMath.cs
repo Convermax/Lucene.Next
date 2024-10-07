@@ -57,10 +57,10 @@ public class SloppyMath
     /// </summary>
     public static double HaversinSortKey(double lat1, double lon1, double lat2, double lon2)
     {
-        double x1 = Math.ToRadians(lat1);
-        double x2 = Math.ToRadians(lat2);
+        double x1 = MathUtils.ToRadians(lat1);
+        double x2 = MathUtils.ToRadians(lat2);
         double h1 = 1 - Cos(x1 - x2);
-        double h2 = 1 - Cos(Math.ToRadians(lon1 - lon2));
+        double h2 = 1 - Cos(MathUtils.ToRadians(lon1 - lon2));
         double h = h1 + Cos(x1) * Cos(x2) * h2;
         // clobber crazy precision so subsequent rounding does not create ties.
         return BitConverter.Int64BitsToDouble(BitConversion.DoubleToRawInt64Bits(h) & 0xFFFFFFFFFFFFFFF8L);
@@ -226,7 +226,7 @@ public class SloppyMath
     internal static readonly double SIN_COS_MAX_VALUE_FOR_INT_MODULO = ((int.MaxValue >> 9) / SIN_COS_INDEXER) * 0.99;
     // Supposed to be >= sin(77.2deg), as fdlibm code is supposed to work with values > 0.975,
     // but seems to work well enough as long as value >= sin(25deg).
-    private static readonly double ASIN_MAX_VALUE_FOR_TABS = StrictMath.Sin(Math.ToRadians(73.0));
+    private static readonly double ASIN_MAX_VALUE_FOR_TABS = StrictMath.Sin(MathUtils.ToRadians(73.0));
     private static readonly int ASIN_TABS_SIZE = (1 << 13) + 1;
     private static readonly double ASIN_DELTA = ASIN_MAX_VALUE_FOR_TABS / (ASIN_TABS_SIZE - 1);
     private static readonly double ASIN_INDEXER = 1 / ASIN_DELTA;

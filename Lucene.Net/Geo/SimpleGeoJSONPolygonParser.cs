@@ -18,6 +18,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Number = System.DummyNumber;
 
 namespace Lucene.Geo;
 internal class SimpleGeoJSONPolygonParser
@@ -439,7 +440,7 @@ internal class SimpleGeoJSONPolygonParser
                         throw NewParseException("hit EOF inside string literal");
                     }
 
-                    b.Append(int.Parse(input.Substring(upto, upto + 4), 16));
+                    b.Append(Convert.ToInt32(input.Substring(upto, upto + 4), 16));
                 }
                 else if (ch == '\\')
                 {

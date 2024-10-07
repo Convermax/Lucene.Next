@@ -32,7 +32,7 @@ public sealed class KeepOnlyLastCommitDeletionPolicy : IndexDeletionPolicy
     /// <summary>
     /// Deletes all commits except the most recent one.
     /// </summary>
-    public override void OnInit(IList<IndexCommit> commits)
+    public override void OnInit(IReadOnlyList<IndexCommit> commits)
     {
         // Note that commits.size() should normally be 1:
         OnCommit(commits);
@@ -41,7 +41,7 @@ public sealed class KeepOnlyLastCommitDeletionPolicy : IndexDeletionPolicy
     /// <summary>
     /// Deletes all commits except the most recent one.
     /// </summary>
-    public override void OnCommit(IList<IndexCommit> commits)
+    public override void OnCommit(IReadOnlyList<IndexCommit> commits)
     {
         // Note that commits.size() should normally be 2 (if not
         // called by onInit above):

@@ -110,14 +110,14 @@ public sealed class ShapeField
         CONTAINS
     }
 
-    private static readonly int MINY_MINX_MAXY_MAXX_Y_X = 0;
-    private static readonly int MINY_MINX_Y_X_MAXY_MAXX = 1;
-    private static readonly int MAXY_MINX_Y_X_MINY_MAXX = 2;
-    private static readonly int MAXY_MINX_MINY_MAXX_Y_X = 3;
-    private static readonly int Y_MINX_MINY_X_MAXY_MAXX = 4;
-    private static readonly int Y_MINX_MINY_MAXX_MAXY_X = 5;
-    private static readonly int MAXY_MINX_MINY_X_Y_MAXX = 6;
-    private static readonly int MINY_MINX_Y_MAXX_MAXY_X = 7;
+    private const int MINY_MINX_MAXY_MAXX_Y_X = 0;
+    private const int MINY_MINX_Y_X_MAXY_MAXX = 1;
+    private const int MAXY_MINX_Y_X_MINY_MAXX = 2;
+    private const int MAXY_MINX_MINY_MAXX_Y_X = 3;
+    private const int Y_MINX_MINY_X_MAXY_MAXX = 4;
+    private const int Y_MINX_MINY_MAXX_MAXY_X = 5;
+    private const int MAXY_MINX_MINY_X_Y_MAXX = 6;
+    private const int MINY_MINX_Y_MAXX_MAXY_X = 7;
     /// <summary>
     /// A triangle is encoded using 6 points and an extra point with encoded information in three bits
     /// of how to reconstruct it. Triangles are encoded with CCW orientation and might be rotated to

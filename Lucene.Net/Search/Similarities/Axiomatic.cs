@@ -108,7 +108,7 @@ public abstract class Axiomatic : SimilarityBase
 
     protected override Explanation Explain(BasicStats stats, Explanation freq, double docLen)
     {
-        IList<Explanation> subs = new List();
+        IList<Explanation> subs = new List<Explanation>();
         double f = freq.GetValue().DoubleValue();
         Explain(subs, stats, f, docLen);
         double score = Tf(stats, f, docLen) * Ln(stats, f, docLen) * Tfln(stats, f, docLen) * Idf(stats, f, docLen) - Gamma(stats, f, docLen);

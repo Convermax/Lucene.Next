@@ -19,11 +19,12 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Runtime.Serialization;
 
 namespace Lucene.Document;
 public class DateTools
 {
-    internal static readonly TimeZone GMT = TimeZoneInfo.FindSystemTimeZoneById("GMT");
+    internal static readonly TimeZoneInfo GMT = TimeZoneInfo.FindSystemTimeZoneById("GMT");
     private static readonly ThreadLocal<Calendar> TL_CAL = new AnonymousThreadLocal();
     private sealed class AnonymousThreadLocal : ThreadLocal
     {
@@ -39,10 +40,10 @@ public class DateTools
     {
         protected SimpleDateFormat[] InitialValue()
         {
-            SimpleDateFormat[] arr = new SimpleDateFormat[Resolution.MILLISECOND.formatLen + 1];
+            SimpleDateFormat[] arr = new SimpleDateFormat[((int)Resolution.MILLISECOND) + 1];
             foreach (Resolution resolution in Enum.GetValues<Resolution>())
             {
-                arr[resolution.formatLen] = (SimpleDateFormat)(resolution.format.Clone());
+                arr[(int)resolution] = (SimpleDateFormat)(resolution.Format().Clone());
             }
 
             return arr;
@@ -76,7 +77,7 @@ public class DateTools
     public static string TimeToString(long time, Resolution resolution)
     {
         Date date = new Date(Round(time, resolution));
-        return TL_FORMATS.Value[resolution.formatLen].Format(date);
+        return TL_FORMATS.Value[(int)resolution].Format(date);
     }
 
     /// <summary>
@@ -242,25 +243,31 @@ public class DateTools
         //  */
         // MILLISECOND(17)
         MILLISECOND = 17
-    // --------------------
-    // TODO enum body members
-    // final int formatLen;
-    // // should be cloned before use, since it's not threadsafe
-    // final SimpleDateFormat format;
-    // Resolution(int formatLen) {
-    //     this.formatLen = formatLen;
-    //     // formatLen 10's place:                     11111111
-    //     // formatLen  1's place:            12345678901234567
-    //     this.format = new SimpleDateFormat("yyyyMMddHHmmssSSS".substring(0, formatLen), Locale.ROOT);
-    //     this.format.setTimeZone(GMT);
-    // }
-    // /**
-    //  * this method returns the name of the resolution in lowercase (for backwards compatibility)
-    //  */
-    // @Override
     // public String toString() {
     //     return super.toString().toLowerCase(Locale.ROOT);
     // }
     // --------------------
+    }
+}
+
+public static class ResolutionUtils
+{
+    static Dictionary<DateTools.Resolution, SimpleDateFormat> FormatMap = Enum.GetValues<DateTools.Resolution>()
+        .ToDictionary(v=>v, v=>ToFormat(v));
+
+    private static SimpleDateFormat ToFormat(DateTools.Resolution v)
+    {
+        SimpleDateFormat format = new SimpleDateFormat("yyyyMMddHHmmssSSS".Substring(0, (int)v), Locale.ROOT);
+        format.SetTimeZone(DateTools.GMT);
+        return format;
+    }
+
+    public static SimpleDateFormat Format(this DateTools.Resolution res)
+    {
+        return FormatMap[res];
+    }
+    public static string ToString(this DateTools.Resolution res)
+    {
+        return Enum.GetName(res).ToLowerCase(Locale.ROOT);
     }
 }

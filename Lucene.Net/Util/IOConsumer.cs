@@ -20,12 +20,10 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Util;
-public interface IOConsumer<T>
-{
-    /// <summary>
-    /// Performs this operation on the given argument.
-    /// </summary>
-    /// <param name = "input">the input argument</param>
-    /// <exception cref = "IOException">if producing the result throws an {@link IOException}</exception>
-    void Accept(T input);
-}
+
+/// <summary>
+/// Performs this operation on the given argument.
+/// </summary>
+/// <param name = "input">the input argument</param>
+/// <exception cref = "IOException">if producing the result throws an {@link IOException}</exception>
+public delegate void IOConsumer<T>(T input);

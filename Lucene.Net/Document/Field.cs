@@ -22,6 +22,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Number = System.DummyNumber;
 
 namespace Lucene.Document;
 public class Field : IndexableField
@@ -273,7 +274,7 @@ public class Field : IndexableField
 
     public virtual ICharSequence GetCharSequenceValue()
     {
-        return fieldsData is ICharSequence ? (ICharSequence)(fieldsData) : StringValue();
+        return fieldsData is ICharSequence ? (ICharSequence)(fieldsData) : CharBuffer.Wrap(StringValue());
     }
 
     /// <summary>

@@ -85,8 +85,8 @@ public class ParallelLeafReader : LeafReader
             }
         }
 
-        string softDeletesField = completeReaderSet.Stream().Map(((r) => r.GetFieldInfos().GetSoftDeletesField())).Filter(Objects.NonNull()).FindAny().OrElse(null);
-        string parentField = completeReaderSet.Stream().Map(((r) => r.GetFieldInfos().GetParentField())).Filter(Objects.NonNull()).FindAny().OrElse(null);
+        string softDeletesField = completeReaderSet.Stream().Map(((r) => r.GetFieldInfos().GetSoftDeletesField())).Filter(Objects.NonNull).FindAny().OrElse(null);
+        string parentField = completeReaderSet.Stream().Map(((r) => r.GetFieldInfos().GetParentField())).Filter(Objects.NonNull).FindAny().OrElse(null);
         // TODO: make this read-only in a cleaner way?
         FieldInfos.Builder builder = new FieldInfos.Builder(new FieldInfos.FieldNumbers(softDeletesField, parentField));
         Sort indexSort = null;
@@ -191,7 +191,7 @@ public class ParallelLeafReader : LeafReader
     // Single instance of this, per ParallelReader instance
     private sealed class ParallelFields : Fields
     {
-        internal readonly Dictionary<string, Terms> fields = new TreeMap<string, Terms>();
+        internal readonly IDictionary<string, Terms> fields = new TreeMap<string, Terms>();
         internal ParallelFields()
         {
         }

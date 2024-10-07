@@ -25,12 +25,12 @@ public class PrintStreamInfoStream : InfoStream
     // Used for printing messages
     private static readonly AtomicInt32 MESSAGE_ID = new AtomicInt32();
     protected readonly int messageID;
-    protected readonly System.IO.Stream stream;
-    public PrintStreamInfoStream(System.IO.Stream stream) : this(stream, MESSAGE_ID.GetAndIncrement())
+    protected readonly StreamWriter stream;
+    public PrintStreamInfoStream(StreamWriter stream) : this(stream, MESSAGE_ID.GetAndIncrement())
     {
     }
 
-    public PrintStreamInfoStream(System.IO.Stream stream, int messageID)
+    public PrintStreamInfoStream(StreamWriter stream, int messageID)
     {
         this.stream = stream;
         this.messageID = messageID;

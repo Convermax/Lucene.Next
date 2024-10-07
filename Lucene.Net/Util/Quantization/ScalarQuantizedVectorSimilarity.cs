@@ -77,7 +77,7 @@ public interface ScalarQuantizedVectorSimilarity
 
         public virtual float Score(byte[] queryVector, float queryOffset, byte[] storedVector, float vectorOffset)
         {
-            int dotProduct = comparator.Compare(storedVector, queryVector);
+            int dotProduct = comparator(storedVector, queryVector);
             // For the current implementation of scalar quantization, all dotproducts should be >= 0;
             if (!(dotProduct >= 0))
                 Debug.Fail("dotProduct>=0");
@@ -101,7 +101,7 @@ public interface ScalarQuantizedVectorSimilarity
 
         public virtual float Score(byte[] queryVector, float queryOffset, byte[] storedVector, float vectorOffset)
         {
-            int dotProduct = comparator.Compare(storedVector, queryVector);
+            int dotProduct = comparator(storedVector, queryVector);
             // For the current implementation of scalar quantization, all dotproducts should be >= 0;
             if (!(dotProduct >= 0))
                 Debug.Fail("dotProduct>=0");
@@ -113,8 +113,5 @@ public interface ScalarQuantizedVectorSimilarity
     /// <summary>
     /// Compares two byte vectors
     /// </summary>
-    public interface ByteVectorComparator
-    {
-        int Compare(byte[] v1, byte[] v2);
-    }
+    public delegate int ByteVectorComparator(byte[] v1, byte[] v2);
 }

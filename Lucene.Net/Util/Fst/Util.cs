@@ -35,7 +35,7 @@ public sealed class Util
     {
         // TODO: would be nice not to alloc this on every lookup
         FST<T>.Arc<T> arc = fst.GetFirstArc(new FST<T>.Arc<T>());
-        FST<T>.BytesReader fstReader = fst.GetBytesReader();
+        FST.BytesReader fstReader = fst.GetBytesReader();
         // Accumulate output as we go
         T output = fst.outputs.GetNoOutput();
         for (int i = 0; i < input.length; i++)
@@ -66,7 +66,7 @@ public sealed class Util
     {
         if (!(fst.metadata.inputType == FST.INPUT_TYPE.BYTE1))
             Debug.Fail("fst.metadata.inputType==FST.INPUT_TYPE.BYTE1");
-        FST<T>.BytesReader fstReader = fst.GetBytesReader();
+        FST.BytesReader fstReader = fst.GetBytesReader();
         // TODO: would be nice not to alloc this on every lookup
         FST<T>.Arc<T> arc = fst.GetFirstArc(new FST<T>.Arc<T>());
         // Accumulate output as we go
@@ -157,7 +157,7 @@ public sealed class Util
     public class TopNSearcher<T>
     {
         private readonly FST<T> fst;
-        private readonly FST<T>.BytesReader bytesReader;
+        private readonly FST.BytesReader bytesReader;
         private readonly int topN;
         private readonly int maxQueueDepth;
         private readonly FST<T>.Arc<T> scratchArc = new FST<T>.Arc<T>();
@@ -274,7 +274,7 @@ public sealed class Util
         public virtual TopResults<T> Search()
         {
             IList<Result<T>> results = new List<Result<T>>();
-            FST<T>.BytesReader fstReader = fst.GetBytesReader();
+            FST.BytesReader fstReader = fst.GetBytesReader();
             T NO_OUTPUT = fst.outputs.GetNoOutput();
             // TODO: we could enable FST to sorting arcs by weight
             // as it freezes... can easily do this on first pass
@@ -535,7 +535,7 @@ public sealed class Util
 
         EmitDotState(@out, "initial", "point", "white", "");
         T NO_OUTPUT = fst.outputs.GetNoOutput();
-        FST<T>.BytesReader r = fst.GetBytesReader();
+        FST.BytesReader r = fst.GetBytesReader();
         {
             string stateColor;
             if (fst.IsExpandedTarget(startArc, r))
@@ -552,7 +552,7 @@ public sealed class Util
             if (startArc.IsFinal())
             {
                 isFinal = true;
-                finalOutput = startArc.NextFinalOutput() == NO_OUTPUT ? null : startArc.NextFinalOutput();
+                finalOutput = Object.Equals(startArc.NextFinalOutput(), NO_OUTPUT) ? default(T) : startArc.NextFinalOutput();
             }
             else
             {
@@ -609,7 +609,7 @@ public sealed class Util
                             }
 
                             string finalOutput;
-                            if (arc.NextFinalOutput() != null && arc.NextFinalOutput() != NO_OUTPUT)
+                            if (arc.NextFinalOutput() != null && !Object.Equals(arc.NextFinalOutput(), NO_OUTPUT))
                             {
                                 finalOutput = fst.outputs.OutputToString(arc.NextFinalOutput());
                             }
@@ -628,7 +628,7 @@ public sealed class Util
                         }
 
                         string outs;
-                        if (arc.Output() != NO_OUTPUT)
+                        if (!Object.Equals(arc.Output() , NO_OUTPUT))
                         {
                             outs = "/" + fst.outputs.OutputToString(arc.Output());
                         }
@@ -637,7 +637,7 @@ public sealed class Util
                             outs = "";
                         }
 
-                        if (!FST<T>.TargetHasArcs(arc) && arc.IsFinal() && arc.NextFinalOutput() != NO_OUTPUT)
+                        if (!FST<T>.TargetHasArcs(arc) && arc.IsFinal() && !Object.Equals(arc.NextFinalOutput(), NO_OUTPUT))
                         {
                             // Tricky special case: sometimes, due to
                             // pruning, the builder can [sillily] produce
@@ -713,7 +713,7 @@ public sealed class Util
         if (label >= 0x20 && label <= 0x7d && label != 0x22 && label != 0x5c)
         {
             // " OR \
-            return Character.ToString((char)(label));
+            return checked((char)(label)).ToString();
         }
 
         return "0x" + Integer.ToHexString(label);
@@ -830,7 +830,7 @@ public sealed class Util
     /// <param name = "follow">the arc to follow reading the label from</param>
     /// <param name = "arc">the arc to read into in place</param>
     /// <param name = "in">the fst's {@link BytesReader}</param>
-    public static FST<T>.Arc<T> ReadCeilArc<T>(int label, FST<T> fst, FST<T>.Arc<T> follow, FST<T>.Arc<T> arc, FST<T>.BytesReader @in)
+    public static FST<T>.Arc<T> ReadCeilArc<T>(int label, FST<T> fst, FST<T>.Arc<T> follow, FST<T>.Arc<T> arc, FST.BytesReader @in)
     {
         if (label == FST<T>.END_LABEL)
         {
@@ -953,7 +953,7 @@ public sealed class Util
     {
         if (!(arc.NodeFlags() == FST.ARCS_FOR_BINARY_SEARCH))
             Debug.Fail("Arc is not encoded as packed array for binary search (nodeFlags=" + arc.NodeFlags() + ")");
-        FST<T>.BytesReader @in = fst.GetBytesReader();
+        FST.BytesReader @in = fst.GetBytesReader();
         int low = arc.ArcIdx();
         int mid;
         int high = arc.NumArcs() - 1;

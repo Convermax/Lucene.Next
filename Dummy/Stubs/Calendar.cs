@@ -31,4 +31,9 @@ public class Calendar
     {
         throw new NotImplementedException();
     }
+
+    public static Calendar GetInstance(TimeZoneInfo gMT, IFormatProvider? rOOT)
+    {
+        throw new NotImplementedException();
+    }
 }

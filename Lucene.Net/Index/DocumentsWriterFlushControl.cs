@@ -20,6 +20,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Org.Apache.Lucene.Document;
 
 namespace Lucene.Index;
 internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
@@ -316,7 +317,7 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
                 }
                 finally
                 {
-                    NotifyAll();
+                    this.NotifyAll();
                 }
             }
         }
@@ -759,17 +760,24 @@ internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
     {
         if (!(Thread.HoldsLock(this)))
             Debug.Fail("Thread.HoldsLock(this)");
+        Stack<DocumentsWriterPerThread> toRemove = new Stack<DocumentsWriterPerThread>();
         IEnumerator<DocumentsWriterPerThread> iterator = blockedFlushes.GetEnumerator();
         while (iterator.HasNext())
         {
             DocumentsWriterPerThread blockedFlush = iterator.Next();
             if (blockedFlush.deleteQueue == flushingQueue)
             {
-                iterator.Remove();
+                toRemove.Push(blockedFlush);
+                //iterator.Remove();
                 AddFlushingDWPT(blockedFlush);
                 // don't decr pending here - it's already done when DWPT is blocked
                 flushQueue.Add(blockedFlush);
             }
+        }
+        blockedFlushes.Clear();
+        foreach (var item in blockedFlushes.Reverse().Except(toRemove))
+        {
+            blockedFlushes.Add(item);
         }
     }
 

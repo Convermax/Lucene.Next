@@ -145,7 +145,7 @@ public abstract class RateLimiter
                             sleepNS = (int)((pauseNS % 1000000));
                         }
 
-                        Thread.Sleep(sleepMS, sleepNS);
+                        Thread.Sleep(TimeSpan.FromMilliseconds(sleepMS).Add(TimeSpan.FromTicks(sleepNS/100)));
                     }
                     catch (InterruptedException ie)
                     {

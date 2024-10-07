@@ -266,7 +266,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
             // Tell all comparators their top value:
             for (int i = 0; i < comparators.Length; i++)
             {
-                FieldComparator<object> comparator = (FieldComparator<object>)(comparators[i]);
+                FieldComparator comparator = (FieldComparator)(comparators[i]);
                 comparator.SetTopValue(after.fields[i]);
             }
         }
@@ -426,7 +426,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
         {
             if (!(bottom != null))
                 Debug.Fail("bottom!=null");
-            float minScore = (float)(firstComparator.Value(bottom.slot));
+            float minScore = (float)(firstComparator.ObjValue(bottom.slot));
             if (minScore > minCompetitiveScore)
             {
                 scorer.SetMinCompetitiveScore(minScore);

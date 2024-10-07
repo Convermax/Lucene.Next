@@ -31,5 +31,5 @@ public interface Matches : IEnumerable<string>
     /// Returns a collection of Matches that make up this instance; if it is not a composite, then this
     /// returns an empty list
     /// </summary>
-    Collection<Matches> GetSubMatches();
+    ICollection<Matches> GetSubMatches();
 }

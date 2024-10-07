@@ -88,13 +88,10 @@ internal sealed class BKDUtil
     /// <summary>
     /// Predicate for a fixed number of bytes.
     /// </summary>
-    public interface ByteArrayPredicate
-    {
-        /// <summary>
-        /// Test bytes starting from the given offsets.
-        /// </summary>
-        bool Test(byte[] a, int aOffset, byte[] b, int bOffset);
-    }
+    /// <summary>
+    /// Test bytes starting from the given offsets.
+    /// </summary>
+    public delegate bool ByteArrayPredicate(byte[] a, int aOffset, byte[] b, int bOffset);
 
     /// <summary>
     /// Return a predicate that tells whether the next {@code numBytes} bytes are equal.

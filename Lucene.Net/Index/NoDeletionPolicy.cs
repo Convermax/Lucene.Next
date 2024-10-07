@@ -30,11 +30,11 @@ public sealed class NoDeletionPolicy : IndexDeletionPolicy
     {
     }
 
-    public override void OnCommit(IList<IndexCommit> commits)
+    public override void OnCommit(IReadOnlyList<IndexCommit> commits)
     {
     }
 
-    public override void OnInit(IList<IndexCommit> commits)
+    public override void OnInit(IReadOnlyList<IndexCommit> commits)
     {
     }
 }

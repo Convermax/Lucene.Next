@@ -68,7 +68,7 @@ public abstract class DocIDMerger<T>
                     return this.mappedDocID = NO_MORE_DOCS;
                 }
 
-                int mappedDoc = docMap[doc];
+                int mappedDoc = docMap(doc);
                 if (mappedDoc != -1)
                 {
                     return this.mappedDocID = mappedDoc;

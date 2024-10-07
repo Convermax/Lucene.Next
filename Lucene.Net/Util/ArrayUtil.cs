@@ -911,14 +911,11 @@ public sealed class ArrayUtil
     /// <summary>
     /// Comparator for a fixed number of bytes.
     /// </summary>
-    public interface ByteArrayComparator
-    {
-        /// <summary>
-        /// Compare bytes starting from the given offsets. The return value has the same contract as
-        /// {@link Comparator#compare(Object, Object)}.
-        /// </summary>
-        int Compare(byte[] a, int aI, byte[] b, int bI);
-    }
+    /// <summary>
+    /// Compare bytes starting from the given offsets. The return value has the same contract as
+    /// {@link Comparator#compare(Object, Object)}.
+    /// </summary>
+    public delegate int ByteArrayComparator(byte[] a, int aI, byte[] b, int bI);
 
     /// <summary>
     /// Return a comparator for exactly the specified number of bytes.

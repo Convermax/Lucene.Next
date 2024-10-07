@@ -60,7 +60,7 @@ public sealed class MaxNonCompetitiveBoostAttributeImpl : AttributeImpl, MaxNonC
 
     public override void ReflectWith(AttributeReflector reflector)
     {
-        reflector.Reflect(typeof(MaxNonCompetitiveBoostAttribute), "maxNonCompetitiveBoost", maxNonCompetitiveBoost);
-        reflector.Reflect(typeof(MaxNonCompetitiveBoostAttribute), "competitiveTerm", competitiveTerm);
+        reflector(typeof(MaxNonCompetitiveBoostAttribute), "maxNonCompetitiveBoost", maxNonCompetitiveBoost);
+        reflector(typeof(MaxNonCompetitiveBoostAttribute), "competitiveTerm", competitiveTerm);
     }
 }

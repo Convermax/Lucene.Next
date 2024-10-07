@@ -558,7 +558,7 @@ public class PhraseQuery : Query
             {
                 Term t = this.pclass.terms[i];
                 IOSupplier<TermState> supplier = states[i][context];
-                TermState state = supplier == null ? null : supplier.Get();
+                TermState state = supplier == null ? null : supplier();
                 if (state == null)
                 {
                     /* term doesnt exist in this segment */

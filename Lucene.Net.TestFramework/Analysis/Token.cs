@@ -41,7 +41,7 @@ public class Token : PackedTokenAttributeImpl, Lucene.Analysis.Tokenattributes.F
     /// <param name = "text">term text</param>
     /// <param name = "start">start offset in the source text</param>
     /// <param name = "end">end offset in the source text</param>
-    public Token(CharSequence text, int start, int end)
+    public Token(ICharSequence text, int start, int end)
     {
         Append(text);
         SetOffset(start, end);
@@ -50,14 +50,14 @@ public class Token : PackedTokenAttributeImpl, Lucene.Analysis.Tokenattributes.F
     /// <summary>
     /// Constructs a Token with the given term text, position increment, start and end offsets
     /// </summary>
-    public Token(CharSequence text, int posInc, int start, int end)
+    public Token(ICharSequence text, int posInc, int start, int end)
     {
         Append(text);
         SetOffset(start, end);
         SetPositionIncrement(posInc);
     }
 
-    public Token(CharSequence text, int posInc, int start, int end, int posLength)
+    public Token(ICharSequence text, int posInc, int start, int end, int posLength)
     {
         Append(text);
         SetOffset(start, end);

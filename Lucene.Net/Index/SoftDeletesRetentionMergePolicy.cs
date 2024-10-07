@@ -32,7 +32,7 @@ public sealed class SoftDeletesRetentionMergePolicy : OneMergeWrappingMergePolic
     /// <param name = "field">the soft deletes field</param>
     /// <param name = "retentionQuerySupplier">a query supplier for the retention query</param>
     /// <param name = "in">the wrapped MergePolicy</param>
-    public SoftDeletesRetentionMergePolicy(string field, Func<Query> retentionQuerySupplier, MergePolicy @in) : base(@in, ((toWrap) => new AnonymousLuceneIndexMergePolicyOneMerge(toWrap.segments, this, toWrap)))
+    public SoftDeletesRetentionMergePolicy(string field, Func<Query> retentionQuerySupplier, MergePolicy @in) : base(@in, ((curr) => (toWrap) => new AnonymousLuceneIndexMergePolicyOneMerge(toWrap.segments, (SoftDeletesRetentionMergePolicy)curr, toWrap)))
     {
         Objects.RequireNonNull(field, "field must not be null");
         Objects.RequireNonNull(retentionQuerySupplier, "retentionQuerySupplier must not be null");
@@ -55,11 +55,11 @@ public sealed class SoftDeletesRetentionMergePolicy : OneMergeWrappingMergePolic
             return ApplyRetentionQuery(this.pclass.field, this.pclass.retentionQuerySupplier.Get(), wrapped);
         }
 
-        private readonly List<SegmentCommitInfo> arg1;
+        private readonly IList<SegmentCommitInfo> arg1;
         private readonly SoftDeletesRetentionMergePolicy pclass;
         private readonly OneMerge toWrap;
 
-        public AnonymousLuceneIndexMergePolicyOneMerge(List<SegmentCommitInfo> arg1, SoftDeletesRetentionMergePolicy pclass, OneMerge toWrap) : base(arg1)
+        public AnonymousLuceneIndexMergePolicyOneMerge(IList<SegmentCommitInfo> arg1, SoftDeletesRetentionMergePolicy pclass, OneMerge toWrap) : base(arg1)
         {
             this.pclass = pclass;
             this.toWrap = toWrap;
@@ -68,7 +68,7 @@ public sealed class SoftDeletesRetentionMergePolicy : OneMergeWrappingMergePolic
 
     public override bool KeepFullyDeletedSegment(IOSupplier<CodecReader> readerIOSupplier)
     {
-        CodecReader reader = readerIOSupplier.Get();
+        CodecReader reader = readerIOSupplier();
         /* we only need a single hit to keep it no need for soft deletes to be checked*/
         Scorer scorer = GetScorer(retentionQuerySupplier.Get(), FilterCodecReader.WrapLiveDocs(reader, null, reader.MaxDoc()));
         if (scorer != null)
@@ -153,7 +153,7 @@ public sealed class SoftDeletesRetentionMergePolicy : OneMergeWrappingMergePolic
         int numDeletesToMerge = base.NumDeletesToMerge(info, delCount, readerSupplier);
         if (numDeletesToMerge != 0 && info.GetSoftDelCount() > 0)
         {
-            CodecReader reader = readerSupplier.Get();
+            CodecReader reader = readerSupplier();
             if (reader.GetLiveDocs() != null)
             {
                 BooleanQuery.Builder builder = new BooleanQuery.Builder();

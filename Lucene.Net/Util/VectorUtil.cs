@@ -466,7 +466,7 @@ public sealed class VectorUtil
     {
         for (int i = 0; i < v.Length; i++)
         {
-            if (!FloatUtils.IsFinite(v[i]))
+            if (!float.IsFinite(v[i]))
             {
                 throw new ArgumentException("non-finite value at vector[" + i + "]=" + v[i]);
             }

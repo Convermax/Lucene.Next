@@ -9,7 +9,7 @@ public class FileChannel: IDisposable
         throw new NotImplementedException();
     }
 
-    public static FileChannel? Open(DirectoryInfo realPath, StandardOpenOption cREATE, StandardOpenOption wRITE)
+    public static FileChannel? Open(DirectoryInfo realPath, OpenOption cREATE, OpenOption wRITE)
     {
         throw new NotImplementedException();
     }

@@ -109,6 +109,7 @@ internal sealed class FeatureQuery : Query
             this.pclass = pclass;
             this.termsEnum = termsEnum;
             this.docFreq = docFreq;
+            this.boost = boost;
         }
     }
 

@@ -368,7 +368,7 @@ internal sealed class FSTSuffixNodeCache<T>
         // node!
         private long Hash(long nodeAddress, long hashSlot)
         {
-            FST<T>.BytesReader @in = GetBytesReader(nodeAddress, hashSlot);
+            FST.BytesReader @in = GetBytesReader(nodeAddress, hashSlot);
             int PRIME = 31;
             long h = 0;
             this.pclass.fstCompiler.fst.ReadFirstRealTargetArc(nodeAddress, this.pclass.scratchArc, @in);

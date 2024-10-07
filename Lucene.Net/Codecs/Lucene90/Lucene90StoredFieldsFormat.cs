@@ -71,7 +71,7 @@ public class Lucene90StoredFieldsFormat : StoredFieldsFormat
             throw new InvalidOperationException("missing value for " + MODE_KEY + " for segment: " + si.name);
         }
 
-        Mode mode = Mode.ValueOf(value);
+        Mode mode = Enum.Parse<Mode>(value);
         return Impl(mode).FieldsReader(directory, si, fn, context);
     }
 

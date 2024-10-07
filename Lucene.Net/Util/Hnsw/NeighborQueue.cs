@@ -23,7 +23,7 @@ using Xunit.Abstractions;
 namespace Lucene.Util.Hnsw;
 public class NeighborQueue
 {
-    private enum Order
+    internal enum Order
     {
         // MIN_HEAP {
         // 
@@ -195,5 +195,20 @@ public class NeighborQueue
     public override string ToString()
     {
         return "Neighbors[" + heap.Size() + "]";
+    }
+}
+internal static class OrderUtils
+{
+    public static long Apply(this NeighborQueue.Order order, long v)
+    {
+        switch (order)
+        {
+            case NeighborQueue.Order.MAX_HEAP:
+                return -1 - v;
+            case NeighborQueue.Order.MIN_HEAP:
+                return v;
+            default:
+                throw new NotImplementedException();
+        }
     }
 }

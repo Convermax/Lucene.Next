@@ -62,7 +62,7 @@ public class BytesTermAttributeImpl : AttributeImpl, BytesTermAttribute, TermToB
 
     public override void ReflectWith(AttributeReflector reflector)
     {
-        reflector.Reflect(typeof(TermToBytesRefAttribute), "bytes", bytes);
+        reflector(typeof(TermToBytesRefAttribute), "bytes", bytes);
     }
 
     public override bool Equals(object o)

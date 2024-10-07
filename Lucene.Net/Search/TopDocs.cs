@@ -134,7 +134,7 @@ public class TopDocs
     {
         // These are really FieldDoc instances:
         internal readonly ScoreDoc[][] shardHits;
-        internal readonly FieldComparator<object>[] comparators;
+        internal readonly FieldComparator[] comparators;
         internal readonly int[] reverseMul;
         internal readonly IComparer<ScoreDoc> tieBreaker;
         private ShardRefLessThan(Sort sort, TopDocs[] shardHits, IComparer<ScoreDoc> tieBreaker)
@@ -167,7 +167,7 @@ public class TopDocs
             }
 
             SortField[] sortFields = sort.GetSort();
-            comparators = new FieldComparator<object>[sortFields.Length];
+            comparators = new FieldComparator[sortFields.Length];
             reverseMul = new int[sortFields.Length];
             for (int compIDX = 0; compIDX < sortFields.Length; compIDX++)
             {
@@ -186,7 +186,7 @@ public class TopDocs
             FieldDoc secondFD = (FieldDoc)(shardHits[second.shardIndex][second.hitIndex]);
             for (int compIDX = 0; compIDX < comparators.Length; compIDX++)
             {
-                FieldComparator<object> comp = comparators[compIDX];
+                FieldComparator comp = comparators[compIDX];
                 int cmp = reverseMul[compIDX] * comp.CompareValues(firstFD.fields[compIDX], secondFD.fields[compIDX]);
                 if (cmp != 0)
                 {

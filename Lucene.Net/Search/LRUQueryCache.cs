@@ -509,7 +509,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
         return Interlocked.Read(ref ramBytesUsed);
     }
 
-    public virtual Collection<Accountable> GetChildResources()
+    public virtual ICollection<Accountable> GetChildResources()
     {
         IList<Accountable> accountables = new List();
         for (int i = 0; i < this.numberOfPartitions; i++)

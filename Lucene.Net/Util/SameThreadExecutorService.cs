@@ -26,7 +26,7 @@ public sealed class SameThreadExecutorService : AbstractExecutorService
     public void Execute(Runnable command)
     {
         CheckShutdown();
-        command.Run();
+        command();
     }
 
     public IList<Runnable> ShutdownNow()

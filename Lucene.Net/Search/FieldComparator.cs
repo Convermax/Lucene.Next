@@ -23,6 +23,7 @@ using Xunit.Abstractions;
 
 namespace Lucene.Search;
 public abstract class FieldComparator<T>: FieldComparator
+    where T: notnull
 {
 
     /// <summary>
@@ -65,9 +66,28 @@ public abstract class FieldComparator<T>: FieldComparator
             return ((IComparable<T>)(first)).CompareTo(second);
         }
     }
+
+    public override int CompareValues(object first, object second)
+    {
+        return CompareValues((T)first, (T)second);
+    }
+
+    public override void SetTopValue(object value)
+    {
+        SetTopValue((T)value);
+    }
+    public override object ObjValue(int slot)
+    {
+        T value = Value(slot);
+        return (object)value;
+    }
 }
 public abstract class FieldComparator
 {
+
+    public abstract void SetTopValue(object value);
+    public abstract object ObjValue(int slot);
+    public abstract int CompareValues(object first, object second);
     /// <summary>
     /// Compare hit at slot1 with hit at slot2.
     /// </summary>

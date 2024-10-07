@@ -58,7 +58,7 @@ public sealed class PagedMutable : AbstractPagedMutable<PagedMutable>
         return new PagedMutable(newSize, PageSize(), bitsPerValue, format);
     }
 
-    protected override long BaseRamBytesUsed()
+    public override long BaseRamBytesUsed()
     {
         return base.BaseRamBytesUsed() + RamUsageEstimator.NUM_BYTES_OBJECT_REF;
     }

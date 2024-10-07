@@ -119,7 +119,7 @@ public sealed class TermStates
             for (int ord = 0; ord < pendingTermLookups.Length; ++ord)
             {
                 PendingTermLookup pendingTermLookup = pendingTermLookups[ord];
-                if (pendingTermLookup != null && pendingTermLookup.supplier.Get())
+                if (pendingTermLookup != null && pendingTermLookup.supplier())
                 {
                     Lucene.Index.TermsEnum termsEnum = pendingTermLookup.termsEnum;
                     perReaderTermState.Register(termsEnum.TermState(), ord, termsEnum.DocFreq(), termsEnum.TotalTermFreq());

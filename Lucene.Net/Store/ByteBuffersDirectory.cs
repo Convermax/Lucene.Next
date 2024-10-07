@@ -42,7 +42,7 @@ public sealed class ByteBuffersDirectory : BaseDirectory
         private readonly AtomicInt64 counter = new AtomicInt64();
         public string Apply(string suffix)
         {
-            return suffix + "_" + Convert.ToString(counter.GetAndIncrement(), Character.MAX_RADIX);
+            return suffix + "_" + Convert.ToString(counter.GetAndIncrement(), Character.MaxRadix);
         }
     }
 
@@ -153,7 +153,7 @@ public sealed class ByteBuffersDirectory : BaseDirectory
         files.RemoveAt(source);
     }
 
-    public override void Sync(Collection<string> names)
+    public override void Sync(ICollection<string> names)
     {
         EnsureOpen();
     }

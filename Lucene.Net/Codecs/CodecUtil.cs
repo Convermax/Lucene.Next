@@ -351,7 +351,7 @@ public sealed class CodecUtil
         int suffixLength = @in.ReadByte() & 0xFF;
         byte[] suffixBytes = new byte[suffixLength];
         @in.ReadBytes(suffixBytes, 0, suffixBytes.Length);
-        string suffix = new string (suffixBytes, StandardCharsets.UTF_8);
+        string suffix = Encoding.UTF8.GetString(suffixBytes);
         if (!suffix.Equals(expectedSuffix))
         {
             throw new Lucene.Index.CorruptIndexException("file mismatch, expected suffix=" + expectedSuffix + ", got=" + suffix, @in);

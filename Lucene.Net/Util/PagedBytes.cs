@@ -238,7 +238,7 @@ public sealed class PagedBytes : Accountable
     /// <summary>
     /// Commits final byte[], trimming it if necessary and if trim=true
     /// </summary>
-    public System.IO.TextReader Freeze(bool trim)
+    public Reader Freeze(bool trim)
     {
         if (frozen)
         {

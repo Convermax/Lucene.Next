@@ -804,7 +804,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
                 }
                 catch (InvalidOperationException _)
                 {
-                    Thread.OnSpinWait();
+                    ThreadingUtils.OnSpinWait();
                 }
             }
         }

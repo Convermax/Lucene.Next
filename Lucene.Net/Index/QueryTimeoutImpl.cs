@@ -47,7 +47,7 @@ public class QueryTimeoutImpl : QueryTimeout
     /// </summary>
     public virtual long GetTimeoutAt()
     {
-        return timeoutAt;
+        return timeoutAt.Value;
     }
 
     /// <summary>

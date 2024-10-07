@@ -93,6 +93,7 @@ public sealed class SegmentReader : CodecReader
             DoClose();
             throw t;
         }
+        Init();
     }
 
     /// <summary>
@@ -133,6 +134,13 @@ public sealed class SegmentReader : CodecReader
             DoClose();
             throw t;
         }
+        Init();
+    }
+
+    private void Init()
+    {
+        readerCacheHelper = new AnonymousCacheHelper(this);
+        coreCacheHelper = new AnonymousCacheHelper1(this);
     }
 
     private static bool AssertLiveDocs(bool isNRT, Bits hardLiveDocs, Bits liveDocs)
@@ -197,7 +205,7 @@ public sealed class SegmentReader : CodecReader
         {
             // updates always outside of CFS
             FieldInfosFormat fisFormat = si.info.GetCodec().FieldInfosFormat();
-            string segmentSuffix = Convert.ToString(si.GetFieldInfosGen(), Character.MAX_RADIX);
+            string segmentSuffix = Convert.ToString(si.GetFieldInfosGen(), Character.MaxRadix);
             return fisFormat.Read(si.info.dir, si.info, segmentSuffix, IOContext.READONCE);
         }
     }
@@ -328,16 +336,16 @@ public sealed class SegmentReader : CodecReader
         return si.info.dir;
     }
 
-    private readonly HashSet<Lucene.Index.IndexReader.ClosedListener> readerClosedListeners = new CopyOnWriteArraySet();
+    private readonly HashSet<Lucene.Index.IndexReader.ClosedListener> readerClosedListeners = new CopyOnWriteArraySet<Lucene.Index.IndexReader.ClosedListener>();
     protected override void NotifyReaderClosedListeners()
     {
         lock (readerClosedListeners)
         {
-            IOUtils.ApplyToAll(readerClosedListeners, ((l) => l.OnClose(readerCacheHelper.GetKey())));
+            IOUtils.ApplyToAll(readerClosedListeners, ((l) => l(readerCacheHelper.GetKey())));
         }
     }
 
-    private readonly IndexReader.CacheHelper readerCacheHelper = new AnonymousCacheHelper(this);
+    private IndexReader.CacheHelper readerCacheHelper;
     private sealed class AnonymousCacheHelper : IndexReader.CacheHelper
     {
         private readonly IndexReader.CacheKey cacheKey = new IndexReader.CacheKey();
@@ -368,7 +376,7 @@ public sealed class SegmentReader : CodecReader
     /// Wrap the cache helper of the core to add ensureOpen() calls that make sure users do not
     /// register closed listeners on closed indices.
     /// </summary>
-    private readonly IndexReader.CacheHelper coreCacheHelper = new AnonymousCacheHelper1(this);
+    private IndexReader.CacheHelper coreCacheHelper;
     private sealed class AnonymousCacheHelper1 : IndexReader.CacheHelper
     {
         public Lucene.Index.IndexReader.CacheKey GetKey()

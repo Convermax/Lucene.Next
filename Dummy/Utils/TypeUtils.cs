@@ -17,9 +17,41 @@ public static class TypeUtils
     {
         throw new NotImplementedException();
     }
+    public static bool DesiredAssertionStatus(this Type type)
+    {
+        throw new NotImplementedException();
+    }
+    public static string GetImplementationVersion(this Assembly type)
+    {
+        throw new NotImplementedException();
+    }
+    public static Type AsSubclass(this Type type, Type other)
+    {
+        throw new NotImplementedException();
+    }
+    public static MethodInfo GetMethod(this Type type, string name,Type argtype)
+    {
+        throw new NotImplementedException();
+    }
+    public static ConstructorInfo GetConstructor(this Type type,params Type[] argtypes)
+    {
+        throw new NotImplementedException();
+    }
+    public static Type GetComponentType(this Type type)
+    {
+        throw new NotImplementedException();
+    }
+    public static Stream GetResourceAsStream(this Type type, string res)
+    {
+        throw new NotImplementedException();
+    }
     public static Type GetSuperclass(this Type type)
     {
         return type.BaseType;
+    }
+    public static Module GetModule(this Type type)
+    {
+        throw new NotImplementedException();
     }
     public static bool IsAnonymousClass(this Type type)
     {

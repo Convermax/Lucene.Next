@@ -9,6 +9,10 @@ namespace System;
 
 public class WrapperUtils
 {
+    public static Executor Create(Action<Runnable> action)
+    {
+        throw new NotImplementedException();
+    }
     public static IDisposable Create(Action action)
     {
         return new DispClass(action);

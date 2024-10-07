@@ -333,7 +333,7 @@ public sealed class SegmentInfo
     /// <summary>
     /// Sets the files written for this segment.
     /// </summary>
-    public void SetFiles(Collection<string> files)
+    public void SetFiles(ICollection<string> files)
     {
         setFiles = new HashSet<string>();
         AddFiles(files);
@@ -342,7 +342,7 @@ public sealed class SegmentInfo
     /// <summary>
     /// Add these files to the set of files written for this segment.
     /// </summary>
-    public void AddFiles(Collection<string> files)
+    public void AddFiles(ICollection<string> files)
     {
         CheckFileNames(files);
         foreach (string f in files)
@@ -360,7 +360,7 @@ public sealed class SegmentInfo
         setFiles.Add(NamedForThisSegment(file));
     }
 
-    private void CheckFileNames(Collection<string> files)
+    private void CheckFileNames(ICollection<string> files)
     {
         Matcher<string> m = IndexFileNames.CODEC_FILE_PATTERN.Matcher("");
         foreach (string file in files)

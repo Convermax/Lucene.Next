@@ -26,6 +26,10 @@ public static class StreamUtils
     {
         throw new NotImplementedException();
     }
+    public static void Println(this StreamWriter stream)
+    {
+        throw new NotImplementedException();
+    }
     public static long Skip(this Stream stream, long toSkip)
     {
         throw new NotImplementedException();
@@ -38,7 +42,15 @@ public static class StreamUtils
     {
         throw new NotImplementedException();
     }
+    public static void Printf(this StreamWriter stream, IFormatProvider loc, string val, params object[] args)
+    {
+        throw new NotImplementedException();
+    }
     public static void Print(this Stream stream, string val)
+    {
+        throw new NotImplementedException();
+    }
+    public static void Print(this StreamWriter stream, string val)
     {
         throw new NotImplementedException();
     }

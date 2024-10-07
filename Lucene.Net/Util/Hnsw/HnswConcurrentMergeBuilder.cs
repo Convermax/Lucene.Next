@@ -159,7 +159,7 @@ public class HnswConcurrentMergeBuilder : HnswBuilder
         /// we are able to dynamically allocate the work to multiple workers and try to make all of them
         /// finishing around the same time.
         /// </summary>
-        private void Run(int maxOrd)
+        internal void Run(int maxOrd)
         {
             int start = GetStartPos(maxOrd);
             int end;

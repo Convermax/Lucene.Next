@@ -111,7 +111,7 @@ public class MultiCollector : Collector
 
     public virtual ScoreMode ScoreMode()
     {
-        ScoreMode scoreMode = null;
+        ScoreMode? scoreMode = null;
         foreach (Collector collector in collectors)
         {
             if (scoreMode == null)
@@ -122,7 +122,7 @@ public class MultiCollector : Collector
             {
                 // If score modes disagree, we don't try to be smart and just use one of the COMPLETE score
                 // modes depending on whether scores are needed or not.
-                if (scoreMode.NeedsScores() || collector.ScoreMode().NeedsScores())
+                if (scoreMode.Value.NeedsScores() || collector.ScoreMode().NeedsScores())
                 {
                     scoreMode = Search.ScoreMode.COMPLETE;
                 }
@@ -133,7 +133,7 @@ public class MultiCollector : Collector
             }
         }
 
-        return scoreMode;
+        return scoreMode.Value;
     }
 
     public virtual LeafCollector GetLeafCollector(LeafReaderContext context)
@@ -173,12 +173,12 @@ public class MultiCollector : Collector
         {
             // Wraps single leaf collector that wants to skip low-scoring hits (ScoreMode.TOP_SCORES)
             // but the global score mode doesn't allow it.
-            if (leafCollectors.Count == 1 && (ScoreMode() == ScoreMode.TOP_SCORES || leafScoreMode != ScoreMode.TOP_SCORES))
+            if (leafCollectors.Count == 1 && (ScoreMode() == Search.ScoreMode.TOP_SCORES || leafScoreMode != Search.ScoreMode.TOP_SCORES))
             {
                 return leafCollectors[0];
             }
 
-            LeafCollector collector = new MultiLeafCollector(leafCollectors, ScoreMode() == ScoreMode.TOP_SCORES);
+            LeafCollector collector = new MultiLeafCollector(leafCollectors, ScoreMode() == Search.ScoreMode.TOP_SCORES);
             if (cacheScores)
             {
                 collector = ScoreCachingWrappingScorer.Wrap(collector);

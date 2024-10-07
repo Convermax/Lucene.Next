@@ -399,7 +399,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
                 // clauses, this means there were duplicates
                 BooleanQuery.Builder rewritten = new BooleanQuery.Builder();
                 rewritten.SetMinimumNumberShouldMatch(minimumNumberShouldMatch);
-                foreach (KeyValuePair<Lucene.Search.BooleanClause.Occur, Collection<Query>> entry in clauseSets.EntrySet())
+                foreach (var entry in clauseSets.EntrySet())
                 {
                     Lucene.Search.BooleanClause.Occur occur = entry.GetKey();
                     foreach (Query query in entry.GetValue())
@@ -413,11 +413,11 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
         }
 
         // Check whether some clauses are both required and excluded
-        Collection<Query> mustNotClauses = clauseSets[Occur.MUST_NOT];
+        ICollection<Query> mustNotClauses = clauseSets[Occur.MUST_NOT];
         if (!mustNotClauses.IsEmpty())
         {
             Predicate<Query> p = clauseSets[Occur.MUST].Contains;
-            if (mustNotClauses.Stream().AnyMatch(p.Or(clauseSets[Occur.FILTER].Contains)))
+            if (mustNotClauses.Stream().AnyMatch(v=>p(v)||(clauseSets[Occur.FILTER].Contains(v))))
             {
                 return new MatchNoDocsQuery("FILTER or MUST clause also in MUST_NOT");
             }
@@ -463,8 +463,8 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
         // convert FILTER clauses that are also SHOULD clauses to MUST clauses
         if (clauseSets[Occur.SHOULD].Count > 0 && clauseSets[Occur.FILTER].Count > 0)
         {
-            Collection<Query> filters = clauseSets[Occur.FILTER];
-            Collection<Query> shoulds = clauseSets[Occur.SHOULD];
+            ICollection<Query> filters = clauseSets[Occur.FILTER];
+            ICollection<Query> shoulds = clauseSets[Occur.SHOULD];
             HashSet<Query> intersection = new HashSet<Query>(filters);
             intersection.RetainAll(shoulds);
             if (intersection.IsEmpty() == false)
@@ -518,8 +518,8 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
         // Rewrite queries whose single scoring clause is a MUST clause on a
         // MatchAllDocsQuery to a ConstantScoreQuery
         {
-            Collection<Query> musts = clauseSets[Occur.MUST];
-            Collection<Query> filters = clauseSets[Occur.FILTER];
+            ICollection<Query> musts = clauseSets[Occur.MUST];
+            ICollection<Query> filters = clauseSets[Occur.FILTER];
             if (musts.Count == 1 && filters.Count > 0)
             {
                 Query must = musts.GetEnumerator().Next();

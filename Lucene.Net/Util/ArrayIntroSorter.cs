@@ -21,7 +21,6 @@ using Xunit.Abstractions;
 
 namespace Lucene.Util;
 internal sealed class ArrayIntroSorter<T> : IntroSorter
-    where T: class
 {
     private readonly T[] arr;
     private readonly IComparer<T> comparator;
@@ -33,7 +32,7 @@ internal sealed class ArrayIntroSorter<T> : IntroSorter
     {
         this.arr = arr;
         this.comparator = comparator;
-        pivot = null;
+        pivot = default;
     }
 
     protected override int Compare(int i, int j)

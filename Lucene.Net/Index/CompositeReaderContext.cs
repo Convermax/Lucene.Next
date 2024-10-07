@@ -27,7 +27,7 @@ public sealed class CompositeReaderContext : IndexReaderContext
     private readonly CompositeReader reader;
     internal static CompositeReaderContext Create(CompositeReader reader)
     {
-        return new Lucene.Search.BooleanQuery.Builder(reader).Build();
+        return new Builder(reader).Build();
     }
 
     /// <summary>
@@ -99,7 +99,7 @@ public sealed class CompositeReaderContext : IndexReaderContext
             else
             {
                 CompositeReader cr = (CompositeReader)(reader);
-                IList<IndexReader> sequentialSubReaders = cr.GetSequentialSubReaders();
+                IReadOnlyList<IndexReader> sequentialSubReaders = cr.GetSequentialSubReaders();
                 IList<IndexReaderContext> children = DummyArrays.AsList(new IndexReaderContext[sequentialSubReaders.Count]);
                 CompositeReaderContext newParent;
                 if (parent == null)

@@ -21,6 +21,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Number = System.DummyNumber;
 
 namespace Lucene.Index;
 public interface IndexableField
@@ -59,7 +60,7 @@ public interface IndexableField
     /// </summary>
     ICharSequence GetCharSequenceValue()
     {
-        return StringValue();
+        return CharBuffer.Wrap(StringValue());
     }
 
     /// <summary>

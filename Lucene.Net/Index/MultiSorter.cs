@@ -32,7 +32,7 @@ internal sealed class MultiSorter
     /// already be sorted by the same sort! Returns null if the merge sort is not needed (segments are
     /// already in index sort order).
     /// </summary>
-    internal static MergeState.DocMap[] Sort(Sort sort, IList<CodecReader> readers)
+    internal static MergeState.DocMap[] Sort(Sort sort, IReadOnlyList<CodecReader> readers)
     {
         SortField[] fields = sort.GetSort();
         int leafCount = readers.Count;

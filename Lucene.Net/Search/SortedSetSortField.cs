@@ -149,7 +149,7 @@ public class SortedSetSortField : SortField
             return true;
         if (!base.Equals(obj))
             return false;
-        if (GetType() != obj.GetType())
+        if (((object)this).GetType() != obj.GetType())
             return false;
         SortedSetSortField other = (SortedSetSortField)(obj);
         if (selector != other.selector)

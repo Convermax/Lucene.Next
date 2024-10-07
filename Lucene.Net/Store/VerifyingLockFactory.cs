@@ -52,7 +52,7 @@ public sealed class VerifyingLockFactory : LockFactory
 
         private void Verify(byte message)
         {
-            this.pclass.@out.Write(message);
+            this.pclass.@out.WriteByte(message);
             this.pclass.@out.Flush();
             int ret = this.pclass.@in.Read();
             if (ret < 0)

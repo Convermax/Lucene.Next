@@ -90,7 +90,7 @@ public class PairOutputs<A, B> : Outputs<PairOutputs<A, B>.Pair<A, B>>
             b = outputs2.GetNoOutput();
         }
 
-        if (a == outputs1.GetNoOutput() && b == outputs2.GetNoOutput())
+        if (Object.Equals(a, outputs1.GetNoOutput()) && Object.Equals( b, outputs2.GetNoOutput()))
         {
             return NO_OUTPUT;
         }
@@ -108,12 +108,12 @@ public class PairOutputs<A, B> : Outputs<PairOutputs<A, B>.Pair<A, B>>
     {
         bool noOutput1 = pair.output1.Equals(outputs1.GetNoOutput());
         bool noOutput2 = pair.output2.Equals(outputs2.GetNoOutput());
-        if (noOutput1 && pair.output1 != outputs1.GetNoOutput())
+        if (noOutput1 && !Object.Equals(pair.output1, outputs1.GetNoOutput()))
         {
             return false;
         }
 
-        if (noOutput2 && pair.output2 != outputs2.GetNoOutput())
+        if (noOutput2 && !Object.Equals(pair.output2, outputs2.GetNoOutput()))
         {
             return false;
         }

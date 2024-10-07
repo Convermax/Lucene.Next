@@ -97,7 +97,7 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
 
         public override void Merge(MergeState mergeState)
         {
-            Dictionary<DocValuesConsumer, Collection<string>> consumersToField = new IdentityHashMap<DocValuesConsumer, Collection<string>>();
+            Dictionary<DocValuesConsumer, ICollection<string>> consumersToField = new IdentityHashMap<DocValuesConsumer, ICollection<string>>();
             // Group each consumer by the fields it handles
             foreach (FieldInfo fi in mergeState.mergeFieldInfos)
             {
@@ -108,7 +108,7 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
 
                 // merge should ignore current format for the fields being merged
                 DocValuesConsumer consumer = GetInstance(fi, true);
-                Collection<string> fieldsForConsumer = consumersToField[consumer];
+                ICollection<string> fieldsForConsumer = consumersToField[consumer];
                 if (fieldsForConsumer == null)
                 {
                     fieldsForConsumer = new List<string>();
@@ -119,7 +119,7 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
             }
 
             // Delegate the merge to the appropriate consumer
-            foreach (KeyValuePair<DocValuesConsumer, Collection<string>> e in consumersToField.EntrySet())
+            foreach (KeyValuePair<DocValuesConsumer, ICollection<string>> e in consumersToField.EntrySet())
             {
                 e.GetKey().Merge(PerFieldMergeState.RestrictFields(mergeState, e.GetValue()));
             }
@@ -183,7 +183,7 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
                     // attributes yet.
                     if (suffixAtt != null)
                     {
-                        suffix = Integer.ValueOf(suffixAtt);
+                        suffix = int.Parse(suffixAtt);
                     }
                 }
 
@@ -201,7 +201,7 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
                     }
                 }
 
-                suffixes.Put(formatName, suffix);
+                suffixes.Put(formatName, suffix.Value);
                 string segmentSuffix = GetFullSegmentSuffix(segmentWriteState.segmentSuffix, GetSuffix(formatName, Convert.ToString(suffix)));
                 consumer = new ConsumerAndSuffix(format.FieldsConsumer(new SegmentWriteState(segmentWriteState, segmentSuffix)), suffix);
                 formats.Put(format, consumer);

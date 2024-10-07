@@ -84,7 +84,7 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
             formats = new Dictionary<KnnVectorsFormat, WriterAndSuffix>();
         }
 
-        public override KnnFieldVectorsWriter<object> AddField(FieldInfo fieldInfo)
+        public override KnnFieldVectorsWriter AddField(FieldInfo fieldInfo)
         {
             KnnVectorsWriter writer = GetInstance(fieldInfo);
             return writer.AddField(fieldInfo);

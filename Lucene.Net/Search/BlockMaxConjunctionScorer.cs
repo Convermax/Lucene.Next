@@ -30,7 +30,7 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
     /// <summary>
     /// Create a new {@link BlockMaxConjunctionScorer} from scoring clauses.
     /// </summary>
-    internal BlockMaxConjunctionScorer(Collection<Scorer> scorersList)
+    internal BlockMaxConjunctionScorer(ICollection<Scorer> scorersList)
     {
         this.scorers = scorersList.ToArray<Scorer[]>();
         // Sort scorer by cost
@@ -284,7 +284,7 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
         minScore = score;
     }
 
-    public override Collection<ChildScorable> GetChildren()
+    public override ICollection<ChildScorable> GetChildren()
     {
         List<ChildScorable> children = new List<ChildScorable>();
         foreach (Scorer scorer in scorers)

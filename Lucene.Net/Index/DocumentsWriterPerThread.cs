@@ -27,7 +27,7 @@ using Xunit.Abstractions;
 using System.Collections;
 
 namespace Lucene.Index;
-internal sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable 
+internal sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable, IDummyLockLike
 {
     private Exception abortingException;
     private void OnAbortingException(Exception throwable)
@@ -247,7 +247,7 @@ internal sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable
                     }
                     finally
                     {
-                        onNewDocOnRAM.Run();
+                        onNewDocOnRAM();
                     }
                 }
 
@@ -321,7 +321,7 @@ internal sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable
         }
     }
 
-    private long FinishDocuments(DocumentsWriterDeleteQueue.Node<object> deleteNode, int docIdUpTo)
+    private long FinishDocuments(DocumentsWriterDeleteQueue.INode deleteNode, int docIdUpTo)
     {
         /*
          * here we actually finish the document in two steps 1. push the delete into
@@ -600,7 +600,7 @@ internal sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable
             {
                 HashSet<string> originalFiles = newSegment.info.Files();
                 // TODO: like addIndexes, we are relying on createCompoundFile to successfully cleanup...
-                IndexWriter.CreateCompoundFile(infoStream, new TrackingDirectoryWrapper(directory), newSegment.info, context, flushNotifications.DeleteUnusedFiles());
+                IndexWriter.CreateCompoundFile(infoStream, new TrackingDirectoryWrapper(directory), newSegment.info, context, flushNotifications.DeleteUnusedFiles);
                 filesToDelete.AddAll(originalFiles);
                 newSegment.info.SetUseCompoundFile(true);
             }
@@ -668,11 +668,11 @@ internal sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable
         return (deleteDocIDs.Length * (long)(sizeof(int))) + pendingUpdates.RamBytesUsed() + indexingChain.RamBytesUsed();
     }
 
-    public Collection<Accountable> GetChildResources()
+    public ICollection<Accountable> GetChildResources()
     {
         if (!(@lock.IsHeldByCurrentThread()))
             Debug.Fail("@lock.IsHeldByCurrentThread()");
-        return List.Of(pendingUpdates, indexingChain);
+        return ListUtils.Of<Accountable>(pendingUpdates, indexingChain);
     }
 
     public override string ToString()

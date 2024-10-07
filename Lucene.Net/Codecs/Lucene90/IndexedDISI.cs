@@ -22,6 +22,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Lucene.Codecs.Lucene90;
 public sealed class IndexedDISI : AbstractDocIdSetIterator
@@ -764,6 +765,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
     // --------------------
     }
 
+
     /// <summary>
     /// If the distance between the current position and the target is > 8 words, the rank cache will
     /// be used to guarantee a worst-case of 1 rank-lookup and 7 word-read-and-count-bits operations.
@@ -773,7 +775,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
     /// <param name = "disi">standard DISI.</param>
     /// <param name = "targetInBlock">lower 16 bits of the target</param>
     /// <exception cref = "IOException">if a DISI seek failed.</exception>
-    private static void RankSkip(IndexedDISI disi, int targetInBlock)
+    internal static void RankSkip(IndexedDISI disi, int targetInBlock)
     {
         if (!(disi.denseRankPower >= 0))
             Debug.Fail(disi.denseRankPower);
@@ -790,4 +792,155 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
         disi.word = rankWord;
         disi.numberOfOnes = disi.denseOrigoIndex + denseNOO;
     }
+}
+
+
+internal static class MethodUitls
+{
+    public static bool AdvanceWithinBlock(this IndexedDISI.Method method, IndexedDISI disi, int target)
+    {
+        switch (method)
+        {
+            case IndexedDISI.Method.SPARSE:
+                {
+                    int targetInBlock = target & 0xFFFF;
+                    // TODO: binary search
+                    for (; disi.index < disi.nextBlockIndex;)
+                    {
+                        int doc = ShortUtils.ToUnsignedInt(disi.slice.ReadShort());
+                        disi.index++;
+                        if (doc >= targetInBlock)
+                        {
+                            disi.doc = disi.block | doc;
+                            disi.exists = true;
+                            disi.nextExistDocInBlock = doc;
+                            return true;
+                        }
+                    }
+                    return false;
+                }
+            case IndexedDISI.Method.DENSE:
+                {
+                    int targetInBlock = target & 0xFFFF;
+                    int targetWordIndex = targetInBlock >>> 6;
+                    // If possible, skip ahead using the rank cache
+                    // If the distance between the current position and the target is < rank-longs
+                    // there is no sense in using rank
+                    if (disi.denseRankPower != -1 && targetWordIndex - disi.wordIndex >= (1 << (disi.denseRankPower - 6)))
+                    {
+                        IndexedDISI.RankSkip(disi, targetInBlock);
+                    }
+                    for (int i = disi.wordIndex + 1; i <= targetWordIndex; ++i)
+                    {
+                        disi.word = disi.slice.ReadLong();
+                        disi.numberOfOnes += LongUtils.BitCount(disi.word);
+                    }
+                    disi.wordIndex = targetWordIndex;
+                    long leftBits = disi.word >>> target;
+                    if (leftBits != 0L)
+                    {
+                        disi.doc = target + LongUtils.NumberOfTrailingZeros(leftBits);
+                        disi.index = disi.numberOfOnes - LongUtils.BitCount(leftBits);
+                        return true;
+                    }
+                    // There were no set bits at the wanted position. Move forward until one is reached
+                    while (++disi.wordIndex < 1024)
+                    {
+                        // This could use the rank cache to skip empty spaces >= 512 bits, but it seems
+                        // unrealistic
+                        // that such blocks would be DENSE
+                        disi.word = disi.slice.ReadLong();
+                        if (disi.word != 0)
+                        {
+                            disi.index = disi.numberOfOnes;
+                            disi.numberOfOnes += LongUtils.BitCount(disi.word);
+                            disi.doc = disi.block | (disi.wordIndex << 6) | LongUtils.NumberOfTrailingZeros(disi.word);
+                            return true;
+                        }
+                    }
+                    // No set bits in the block at or after the wanted position.
+                    return false;
+
+                }
+            case IndexedDISI.Method.ALL:
+                {
+                    disi.doc = target;
+                    disi.index = target - disi.gap;
+                    return true;
+                }
+            default:
+                throw new NotImplementedException();
+        }
+    }
+
+    public static bool AdvanceExactWithinBlock(this IndexedDISI.Method method, IndexedDISI disi, int target)
+    {
+        switch (method)
+        {
+            case IndexedDISI.Method.SPARSE:
+                {
+                    int targetInBlock = target & 0xFFFF;
+                    // TODO: binary search
+                    if (disi.nextExistDocInBlock > targetInBlock)
+                    {
+                        //assert!disi.exists;
+                        return false;
+                    }
+                    if (target == disi.doc)
+                    {
+                        return disi.exists;
+                    }
+                    for (; disi.index < disi.nextBlockIndex;)
+                    {
+                        int doc = ShortUtils.ToUnsignedInt(disi.slice.ReadShort());
+                        disi.index++;
+                        if (doc >= targetInBlock)
+                        {
+                            disi.nextExistDocInBlock = doc;
+                            if (doc != targetInBlock)
+                            {
+                                disi.index--;
+                                disi.slice.Seek(disi.slice.GetFilePointer() - sizeof(short));
+                                break;
+                            }
+                            disi.exists = true;
+                            return true;
+                        }
+                    }
+                    disi.exists = false;
+                    return false;
+                }
+            case IndexedDISI.Method.DENSE:
+                {
+                    int targetInBlock = target & 0xFFFF;
+                    int targetWordIndex = targetInBlock >>> 6;
+                    // If possible, skip ahead using the rank cache
+                    // If the distance between the current position and the target is < rank-longs
+                    // there is no sense in using rank
+                    if (disi.denseRankPower != unchecked((byte)-1) && targetWordIndex - disi.wordIndex >= (1 << (disi.denseRankPower - 6)))
+                    {
+                        IndexedDISI.RankSkip(disi, targetInBlock);
+                    }
+                    for (int i = disi.wordIndex + 1; i <= targetWordIndex; ++i)
+                    {
+                        disi.word = disi.slice.ReadLong();
+                        disi.numberOfOnes += LongUtils.BitCount(disi.word);
+                    }
+                    disi.wordIndex = targetWordIndex;
+                    long leftBits = disi.word >>> target;
+                    disi.index = disi.numberOfOnes - LongUtils.BitCount(leftBits);
+                    return (leftBits & 1L) != 0;
+                }
+            case IndexedDISI.Method.ALL:
+                {
+                    disi.index = target - disi.gap;
+                    return true;
+                }
+            default:
+                throw new NotImplementedException();
+
+
+        }
+    }
+
 }

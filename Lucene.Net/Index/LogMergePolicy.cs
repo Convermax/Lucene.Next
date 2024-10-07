@@ -500,7 +500,7 @@ public abstract class LogMergePolicy : MergePolicy
     /// level. When multiple levels have too many segments, this method will return multiple merges,
     /// allowing the {@link MergeScheduler} to use concurrency.
     /// </summary>
-    public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger mergeTrigger, SegmentInfos infos, MergeContext mergeContext)
+    public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos infos, MergeContext mergeContext)
     {
         int numSegments = infos.Count();
         if (Verbose(mergeContext))

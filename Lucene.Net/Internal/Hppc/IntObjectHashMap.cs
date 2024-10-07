@@ -437,20 +437,20 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
 
     public override bool Equals(object obj)
     {
-        return (this == obj) || (obj != null && GetType() == obj.GetType() && EqualElements(GetType().Cast<IntObjectHashMap<object>>(obj)));
+        return (this == obj) || (obj != null && GetType() == obj.GetType() && EqualElements(GetType().Cast<IntObjectHashMap<VType>>(obj)));
     }
 
     /// <summary>
     /// Return true if all keys of some other container exist in this container.
     /// </summary>
-    protected virtual bool EqualElements(IntObjectHashMap<object> other)
+    protected virtual bool EqualElements(IntObjectHashMap<VType> other)
     {
         if (other.Count() != Size())
         {
             return false;
         }
 
-        foreach (IntObjectCursor<object> c in other)
+        foreach (IntObjectCursor<VType> c in other)
         {
             int key = c.key;
             if (!ContainsKey(key) || !Objects.Equals(c.value, Get(key)))

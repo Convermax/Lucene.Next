@@ -123,7 +123,7 @@ internal sealed class DocumentsWriterFlushQueue
                      * the downside is that we need to force a purge on fullFlush since there could
                      * be a ticket still in the queue.
                      */
-                    consumer.Accept(head);
+                    consumer(head);
                 }
                 finally
                 {

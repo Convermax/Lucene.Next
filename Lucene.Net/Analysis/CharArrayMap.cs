@@ -20,12 +20,14 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 using System.Collections;
+using J2N.Collections.ObjectModel;
 
 namespace Lucene.Analysis;
 public class CharArrayMap<V> : AbstractMap<object, V>
+    where V: class
 {
     // private only because missing generics
-    private static readonly CharArrayMap<object> EMPTY_MAP = new EmptyCharArrayMap<object>();
+    private static readonly CharArrayMap<V> EMPTY_MAP = new EmptyCharArrayMap<V>();
     private static readonly int INIT_SIZE = 8;
     private readonly bool ignoreCase;
     private int count;
@@ -271,7 +273,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
             for (int i = 0; i < len;)
             {
                 int codePointAt = Character.CodePointAt(text1, off + i, limit);
-                if (Character.ToLowerCase(codePointAt) != Character.CodePointAt(text2, i, text2.Length))
+                if (Character.ToLower(codePointAt) != Character.CodePointAt(text2, i, text2.Length))
                     return false;
                 i += Character.CharCount(codePointAt);
             }
@@ -298,7 +300,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
             for (int i = 0; i < len;)
             {
                 int codePointAt = Character.CodePointAt(text1, i);
-                if (Character.ToLowerCase(codePointAt) != Character.CodePointAt(text2, i, text2.Length))
+                if (Character.ToLower(codePointAt) != Character.CodePointAt(text2, i, text2.Length))
                     return false;
                 i += Character.CharCount(codePointAt);
             }
@@ -326,7 +328,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
             for (int i = offset; i < stop;)
             {
                 int codePointAt = Character.CodePointAt(text, i, stop);
-                code = code * 31 + Character.ToLowerCase(codePointAt);
+                code = code * 31 + Character.ToLower(codePointAt);
                 i += Character.CharCount(codePointAt);
             }
 
@@ -347,7 +349,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
             for (int i = 0; i < len;)
             {
                 int codePointAt = Character.CodePointAt(text, i);
-                code = code * 31 + Character.ToLowerCase(codePointAt);
+                code = code * 31 + Character.ToLower(codePointAt);
                 i += Character.CharCount(codePointAt);
             }
         }
@@ -375,7 +377,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     public override string ToString()
     {
         StringBuilder sb = new StringBuilder("{");
-        foreach (KeyValuePair<object, V> entry in EntrySet())
+        foreach (var entry in EntrySet())
         {
             if (sb.Length > 1)
                 sb.Append(", ");
@@ -386,7 +388,8 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     }
 
     private EntrySetClass entrySet = null;
-    private CharArraySet keySet = null;
+    //private CharArraySet keySet = null;
+    private IReadOnlyCollection<object> keySet = null;
     internal virtual EntrySetClass CreateEntrySet()
     {
         return new EntrySetClass(true);
@@ -412,43 +415,67 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     /// Returns an {@link CharArraySet} view on the map's keys. The set will use the same {@code
     /// matchVersion} as this map.
     /// </summary>
-    public virtual CharArraySet KeySet()
+    /// 
+    public virtual IReadOnlyCollection<object> KeySet()
+    //public virtual CharArraySet KeySet()
     {
         if (keySet == null)
         {
             // prevent adding of entries
-            keySet = new AnonymousCharArraySet((CharArrayMap<object>)(this));
+            keySet = new AnonymousCharArrayList((this));
+            //keySet = new AnonymousCharArraySet((this));
         }
 
         return keySet;
     }
-
-    private sealed class AnonymousCharArraySet : CharArraySet
+    private sealed class AnonymousCharArrayList : IReadOnlyCollection<object>
     {
-        internal AnonymousCharArraySet(CharArrayMap<object> map) : base(map)
+        private CharArrayMap<V> vs;
+
+        public AnonymousCharArrayList(CharArrayMap<V> vs)
         {
+            this.vs = vs;
         }
 
-        public override bool Add(object o)
+        public int Count => vs.Size();
+
+        public IEnumerator<object> GetEnumerator()
         {
-            throw new NotSupportedException();
+            return vs.OriginalKeySet().GetEnumerator();
         }
 
-        public override bool Add(ICharSequence text)
+        IEnumerator IEnumerable.GetEnumerator()
         {
-            throw new NotSupportedException();
-        }
-
-        public override bool Add(string text)
-        {
-            throw new NotSupportedException();
-        }
-
-        public override bool Add(char[] text)
-        {
-            throw new NotSupportedException();
+            return GetEnumerator();
         }
     }
+    //private sealed class AnonymousCharArraySet<T> : CharArraySet
+    //    where T : class
+    //{
+    //    internal AnonymousCharArraySet(CharArrayMap<T> map) : base(map)
+    //    {
+    //    }
+
+    //    public override bool Add(object o)
+    //    {
+    //        throw new NotSupportedException();
+    //    }
+
+    //    public override bool Add(ICharSequence text)
+    //    {
+    //        throw new NotSupportedException();
+    //    }
+
+    //    public override bool Add(string text)
+    //    {
+    //        throw new NotSupportedException();
+    //    }
+
+    //    public override bool Add(char[] text)
+    //    {
+    //        throw new NotSupportedException();
+    //    }
+    //}
 
     /// <summary>
     /// public iterator class so efficient methods are exposed to users
@@ -491,7 +518,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         /// </summary>
         public virtual string NextKeyString()
         {
-            return new string (NextKey());
+            return new string(NextKey());
         }
 
         /// <summary>
@@ -595,7 +622,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
 
         public override string ToString()
         {
-            return String.ValueOf(this.pclass.keys[pos]) + '=' + ((this.pclass.values[pos] == this) ? "(this Map)" : this.pclass.values[pos]);
+            return new StringBuilder().Append(this.pclass.keys[pos]).Append('=').Append((Object.Equals(this.pclass.values[pos], this)) ? "(this Map)" : this.pclass.values[pos]).ToString();
         }
 
         private readonly CharArrayMap<V> pclass;
@@ -656,6 +683,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     /// <returns>an new unmodifiable {@link CharArrayMap}.</returns>
     /// <exception cref = "NullPointerException">if the given map is <code>null</code>.</exception>
     public static CharArrayMap<V> UnmodifiableMap<V>(CharArrayMap<V> map)
+        where V : class
     {
         if (map == null)
             throw new NullReferenceException("Given map is null");
@@ -675,8 +703,9 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     ///     CharArrayMap} the ignoreCase property as well as the matchVersion will be of the given map
     ///     will be preserved.</returns>
     public static CharArrayMap<V> Copy<V>(Dictionary<object, V> map)
+        where V : class
     {
-        if (map == EMPTY_MAP)
+        if (Object.Equals(map, EMPTY_MAP))
             return EmptyMap<V>();
         if (map is CharArrayMap<V>)
         {
@@ -700,12 +729,14 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     /// Returns an empty, unmodifiable map.
     /// </summary>
     public static CharArrayMap<V> EmptyMap<V>()
+        where V : class
     {
-        return (CharArrayMap<V>)(EMPTY_MAP);
+        return (CharArrayMap<V>)(CharArrayMap<V>.EMPTY_MAP);
     }
 
     // package private CharArraySet instanceof check in CharArraySet
     internal class UnmodifiableCharArrayMap<V> : CharArrayMap<V>
+        where V : class
     {
         internal UnmodifiableCharArrayMap(CharArrayMap<V> map) : base(map)
         {
@@ -752,6 +783,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     /// speed. Contains checks will always return <code>false</code> or throw NPE if necessary.
     /// </summary>
     private sealed class EmptyCharArrayMap<V> : UnmodifiableCharArrayMap<V>
+        where V : class
     {
         internal EmptyCharArrayMap() : base(new CharArrayMap(0, false))
         {

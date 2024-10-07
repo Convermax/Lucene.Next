@@ -95,7 +95,7 @@ public sealed class Lucene103BlockTreeTermsReader : FieldsProducer
                         throw new Lucene.Index.CorruptIndexException("invalid numFields: " + numFields, metaIn);
                     }
 
-                    fieldMap = new IntObjectHashMap(numFields);
+                    fieldMap = new IntObjectHashMap<FieldReader>(numFields);
                     for (int i = 0; i < numFields; ++i)
                     {
                         int field = metaIn.ReadVInt();
@@ -202,7 +202,7 @@ public sealed class Lucene103BlockTreeTermsReader : FieldsProducer
 
     private static IList<string> SortFieldNames(IntObjectHashMap<FieldReader> fieldMap, FieldInfos fieldInfos)
     {
-        IList<string> fieldNames = new List<string>(fieldMap.Count);
+        IList<string> fieldNames = new List<string>(fieldMap.Size());
         foreach (IntCursor fieldNumber in fieldMap.Keys())
         {
             fieldNames.Add(fieldInfos.FieldInfo(fieldNumber.value).name);
@@ -256,6 +256,6 @@ public sealed class Lucene103BlockTreeTermsReader : FieldsProducer
 
     public override string ToString()
     {
-        return GetType().GetSimpleName() + "(fields=" + fieldMap.Count + ",delegate=" + postingsReader + ")";
+        return GetType().GetSimpleName() + "(fields=" + fieldMap.Size() + ",delegate=" + postingsReader + ")";
     }
 }

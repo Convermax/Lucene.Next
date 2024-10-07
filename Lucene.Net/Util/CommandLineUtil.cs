@@ -19,6 +19,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Reflection;
 
 namespace Lucene.Util;
 public sealed class CommandLineUtil
@@ -140,7 +141,7 @@ public sealed class CommandLineUtil
     public static FSDirectory NewFSDirectory(Type clazz, System.IO.DirectoryInfo path, LockFactory lf)
     {
         // Assuming every FSDirectory has a ctor(Path):
-        Constructor<FSDirectory> ctor = clazz.GetConstructor(typeof(System.IO.DirectoryInfo), typeof(LockFactory));
-        return ctor.NewInstance(path, lf);
+        ConstructorInfo ctor = clazz.GetConstructor(typeof(System.IO.DirectoryInfo), typeof(LockFactory));
+        return (FSDirectory)ctor.Invoke(path, new object[] { lf });
     }
 }

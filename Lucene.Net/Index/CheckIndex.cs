@@ -31,6 +31,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.IO;
 
 namespace Lucene.Index;
 public sealed class CheckIndex : IDisposable
@@ -38,7 +39,7 @@ public sealed class CheckIndex : IDisposable
     private readonly Lucene.Store.Directory dir;
     private readonly Lucene.Store.Lock writeLock;
     private readonly NumberFormat nf = NumberFormat.GetInstance(Locale.ROOT);
-    private System.IO.Stream infoStream;
+    private StreamWriter infoStream;
     private volatile bool closed;
     /// <summary>
     /// Returned from {@link #checkIndex()} detailing the health and status of the index.
@@ -610,7 +611,7 @@ public sealed class CheckIndex : IDisposable
     /// Set infoStream where messages should go. If null, no messages are printed. If verbose is true
     /// then more details are printed.
     /// </summary>
-    public void SetInfoStream(System.IO.Stream @out, bool verbose)
+    public void SetInfoStream(StreamWriter @out, bool verbose)
     {
         infoStream = @out;
         this.verbose = verbose;
@@ -619,12 +620,12 @@ public sealed class CheckIndex : IDisposable
     /// <summary>
     /// Set infoStream where messages should go. See {@link #setInfoStream(PrintStream,boolean)}.
     /// </summary>
-    public void SetInfoStream(System.IO.Stream @out)
+    public void SetInfoStream(StreamWriter @out)
     {
         SetInfoStream(@out, false);
     }
 
-    private static void Msg(System.IO.Stream @out, System.IO.MemoryStream msg)
+    private static void Msg(StreamWriter @out, System.IO.MemoryStream msg)
     {
         if (@out != null)
         {
@@ -632,7 +633,7 @@ public sealed class CheckIndex : IDisposable
         }
     }
 
-    private static void Msg(System.IO.Stream @out, string msg)
+    private static void Msg(StreamWriter @out, string msg)
     {
         if (@out != null)
         {
@@ -730,12 +731,12 @@ public sealed class CheckIndex : IDisposable
         // Sort descending by generation so that we always attempt to read the last commit first.  This
         // way if an index has a broken last commit AND a broken old commit, we report the last commit
         // error first:
-        allSegmentsFiles.Sort(((a, b) =>
+        allSegmentsFiles.Sort(WrapperUtils.Create<string>((a, b) =>
         {
             long genA = SegmentInfos.GenerationFromSegmentsFileName(a);
             long genB = SegmentInfos.GenerationFromSegmentsFileName(b);
             // reversed natural sort (largest generation first):
-            return -Long.Compare(genA, genB);
+            return -genA.CompareTo(genB);
         }));
         foreach (string fileName in allSegmentsFiles)
         {
@@ -942,7 +943,8 @@ public sealed class CheckIndex : IDisposable
 
                 SegmentInfos finalSis = lastCommit;
                 System.IO.MemoryStream output = new System.IO.MemoryStream();
-                System.IO.Stream stream = new System.IO.Stream(output, true, StandardCharsets.UTF_8);
+                StreamWriter stream = new StreamWriter(output, Encoding.UTF8);
+                stream.AutoFlush = true;
                 Msg(stream, (1 + i) + " of " + numSegments + ": name=" + info.info.name + " maxDoc=" + info.info.MaxDoc());
                 outputs[i] = output;
                 futures[i] = RunAsyncSegmentCheck<SegmentInfoStatus>((() => TestSegment(finalSis, info, stream)), executorService);
@@ -1013,7 +1015,7 @@ public sealed class CheckIndex : IDisposable
 
     private void UpdateMaxSegmentName(Status result, SegmentCommitInfo info)
     {
-        long segmentName = long.Parse(info.info.name.Substring(1), Character.MAX_RADIX);
+        long segmentName = Convert.ToInt64(info.info.name.Substring(1), Character.MaxRadix);
         if (segmentName > result.maxSegmentName)
         {
             result.maxSegmentName = segmentName;
@@ -1046,7 +1048,7 @@ public sealed class CheckIndex : IDisposable
         {
             try
             {
-                return callable.Call();
+                return callable();
             }
             catch (Exception e)
             {
@@ -1055,7 +1057,7 @@ public sealed class CheckIndex : IDisposable
         });
     }
 
-    private Status.SegmentInfoStatus TestSegment(SegmentInfos sis, SegmentCommitInfo info, System.IO.Stream infoStream)
+    private Status.SegmentInfoStatus TestSegment(SegmentInfos sis, SegmentCommitInfo info, StreamWriter infoStream)
     {
         Status.SegmentInfoStatus segInfoStat = new Status.SegmentInfoStatus();
         segInfoStat.name = info.info.name;
@@ -1273,7 +1275,7 @@ public sealed class CheckIndex : IDisposable
     /// <summary>
     /// Tests index sort order.
     /// </summary>
-    public static Status.IndexSortStatus TestSort(CodecReader reader, Sort sort, System.IO.Stream infoStream, bool failFast)
+    public static Status.IndexSortStatus TestSort(CodecReader reader, Sort sort, StreamWriter infoStream, bool failFast)
     {
         long startNS = DummySystem.NanoTime();
         Status.IndexSortStatus status = new Status.IndexSortStatus();
@@ -1363,7 +1365,7 @@ public sealed class CheckIndex : IDisposable
     /// <summary>
     /// Test live docs.
     /// </summary>
-    public static Status.LiveDocStatus TestLiveDocs(CodecReader reader, System.IO.Stream infoStream, bool failFast)
+    public static Status.LiveDocStatus TestLiveDocs(CodecReader reader, StreamWriter infoStream, bool failFast)
     {
         long startNS = DummySystem.NanoTime();
         Status.LiveDocStatus status = new Status.LiveDocStatus();
@@ -1457,7 +1459,7 @@ public sealed class CheckIndex : IDisposable
     /// <summary>
     /// Test field infos.
     /// </summary>
-    public static Status.FieldInfoStatus TestFieldInfos(CodecReader reader, System.IO.Stream infoStream, bool failFast)
+    public static Status.FieldInfoStatus TestFieldInfos(CodecReader reader, StreamWriter infoStream, bool failFast)
     {
         long startNS = DummySystem.NanoTime();
         Status.FieldInfoStatus status = new Status.FieldInfoStatus();
@@ -1499,7 +1501,7 @@ public sealed class CheckIndex : IDisposable
     /// <summary>
     /// Test field norms.
     /// </summary>
-    public static Status.FieldNormStatus TestFieldNorms(CodecReader reader, System.IO.Stream infoStream, bool failFast)
+    public static Status.FieldNormStatus TestFieldNorms(CodecReader reader, StreamWriter infoStream, bool failFast)
     {
         long startNS = DummySystem.NanoTime();
         Status.FieldNormStatus status = new Status.FieldNormStatus();
@@ -1551,7 +1553,7 @@ public sealed class CheckIndex : IDisposable
     /// checks Fields api is consistent with itself. searcher is optional, to verify with queries. Can
     /// be null.
     /// </summary>
-    private static Status.TermIndexStatus CheckFields(Fields fields, Bits liveDocs, int maxDoc, FieldInfos fieldInfos, NormsProducer normsProducer, bool doPrint, bool isVectors, System.IO.Stream infoStream, bool verbose, int level)
+    private static Status.TermIndexStatus CheckFields(Fields fields, Bits liveDocs, int maxDoc, FieldInfos fieldInfos, NormsProducer normsProducer, bool doPrint, bool isVectors, StreamWriter infoStream, bool verbose, int level)
     {
         // TODO: we should probably return our own stats thing...?!
         long startNS;
@@ -2499,7 +2501,7 @@ public sealed class CheckIndex : IDisposable
 
         for (; term != null; term = allTerms.Next())
         {
-            if (runAutomaton.Run(term.bytes, term.offset, term.length))
+            if (((ByteRunnable)runAutomaton).Run(term.bytes, term.offset, term.length))
             {
                 BytesRef autofilteredTerm = filteredTerms.Next();
                 if (Objects.Equals(term, autofilteredTerm) == false)
@@ -2649,7 +2651,7 @@ public sealed class CheckIndex : IDisposable
     /// <summary>
     /// Test the term index.
     /// </summary>
-    public static Status.TermIndexStatus TestPostings(CodecReader reader, System.IO.Stream infoStream)
+    public static Status.TermIndexStatus TestPostings(CodecReader reader, StreamWriter infoStream)
     {
         return TestPostings(reader, infoStream, false, Level.MIN_LEVEL_FOR_SLOW_CHECKS, false);
     }
@@ -2657,7 +2659,7 @@ public sealed class CheckIndex : IDisposable
     /// <summary>
     /// Test the term index.
     /// </summary>
-    public static Status.TermIndexStatus TestPostings(CodecReader reader, System.IO.Stream infoStream, bool verbose, int level, bool failFast)
+    public static Status.TermIndexStatus TestPostings(CodecReader reader, StreamWriter infoStream, bool verbose, int level, bool failFast)
     {
         // TODO: we should go and verify term vectors match, if the Level is high enough to
         // include slow checks
@@ -2711,7 +2713,7 @@ public sealed class CheckIndex : IDisposable
     /// <summary>
     /// Test the points index.
     /// </summary>
-    public static Status.PointsStatus TestPoints(CodecReader reader, System.IO.Stream infoStream, bool failFast)
+    public static Status.PointsStatus TestPoints(CodecReader reader, StreamWriter infoStream, bool failFast)
     {
         if (infoStream != null)
         {
@@ -2802,7 +2804,7 @@ public sealed class CheckIndex : IDisposable
     /// <summary>
     /// Test the vectors index.
     /// </summary>
-    public static Status.VectorValuesStatus TestVectors(CodecReader reader, System.IO.Stream infoStream, bool failFast)
+    public static Status.VectorValuesStatus TestVectors(CodecReader reader, StreamWriter infoStream, bool failFast)
     {
         if (infoStream != null)
         {
@@ -3217,14 +3219,14 @@ public sealed class CheckIndex : IDisposable
             {
                 int offset = bytesPerDim * dim;
                 // Compare to last cell:
-                if (comparator.Compare(packedValue, offset, lastMinPackedValue, offset) < 0)
+                if (comparator(packedValue, offset, lastMinPackedValue, offset) < 0)
                 {
                     // This doc's point, in this dimension, is lower than the minimum value of the last cell
                     // checked:
                     throw new CheckIndexException("packed points value " + DummyArrays.ToString(packedValue) + " for field=\"" + fieldName + "\", docID=" + docID + " is out-of-bounds of the last cell min=" + DummyArrays.ToString(lastMinPackedValue) + " max=" + DummyArrays.ToString(lastMaxPackedValue) + " dim=" + dim);
                 }
 
-                if (comparator.Compare(packedValue, offset, lastMaxPackedValue, offset) > 0)
+                if (comparator(packedValue, offset, lastMaxPackedValue, offset) > 0)
                 {
                     // This doc's point, in this dimension, is greater than the maximum value of the last cell
                     // checked:
@@ -3239,7 +3241,7 @@ public sealed class CheckIndex : IDisposable
             // improve block compression
             if (numDataDims == 1)
             {
-                int cmp = comparator.Compare(lastPackedValue, 0, packedValue, 0);
+                int cmp = comparator(lastPackedValue, 0, packedValue, 0);
                 if (cmp > 0)
                 {
                     throw new CheckIndexException("packed points value " + DummyArrays.ToString(packedValue) + " for field=\"" + fieldName + "\", for docID=" + docID + " is out-of-order vs the previous document's value " + DummyArrays.ToString(lastPackedValue));
@@ -3266,28 +3268,28 @@ public sealed class CheckIndex : IDisposable
             for (int dim = 0; dim < numIndexDims; dim++)
             {
                 int offset = bytesPerDim * dim;
-                if (comparator.Compare(minPackedValue, offset, maxPackedValue, offset) > 0)
+                if (comparator(minPackedValue, offset, maxPackedValue, offset) > 0)
                 {
                     throw new CheckIndexException("packed points cell minPackedValue " + DummyArrays.ToString(minPackedValue) + " is out-of-bounds of the cell's maxPackedValue " + DummyArrays.ToString(maxPackedValue) + " dim=" + dim + " field=\"" + fieldName + "\"");
                 }
 
                 // Make sure this cell is not outside the global min/max:
-                if (comparator.Compare(minPackedValue, offset, globalMinPackedValue, offset) < 0)
+                if (comparator(minPackedValue, offset, globalMinPackedValue, offset) < 0)
                 {
                     throw new CheckIndexException("packed points cell minPackedValue " + DummyArrays.ToString(minPackedValue) + " is out-of-bounds of the global minimum " + DummyArrays.ToString(globalMinPackedValue) + " dim=" + dim + " field=\"" + fieldName + "\"");
                 }
 
-                if (comparator.Compare(maxPackedValue, offset, globalMinPackedValue, offset) < 0)
+                if (comparator(maxPackedValue, offset, globalMinPackedValue, offset) < 0)
                 {
                     throw new CheckIndexException("packed points cell maxPackedValue " + DummyArrays.ToString(maxPackedValue) + " is out-of-bounds of the global minimum " + DummyArrays.ToString(globalMinPackedValue) + " dim=" + dim + " field=\"" + fieldName + "\"");
                 }
 
-                if (comparator.Compare(minPackedValue, offset, globalMaxPackedValue, offset) > 0)
+                if (comparator(minPackedValue, offset, globalMaxPackedValue, offset) > 0)
                 {
                     throw new CheckIndexException("packed points cell minPackedValue " + DummyArrays.ToString(minPackedValue) + " is out-of-bounds of the global maximum " + DummyArrays.ToString(globalMaxPackedValue) + " dim=" + dim + " field=\"" + fieldName + "\"");
                 }
 
-                if (comparator.Compare(maxPackedValue, offset, globalMaxPackedValue, offset) > 0)
+                if (comparator(maxPackedValue, offset, globalMaxPackedValue, offset) > 0)
                 {
                     throw new CheckIndexException("packed points cell maxPackedValue " + DummyArrays.ToString(maxPackedValue) + " is out-of-bounds of the global maximum " + DummyArrays.ToString(globalMaxPackedValue) + " dim=" + dim + " field=\"" + fieldName + "\"");
                 }
@@ -3333,7 +3335,7 @@ public sealed class CheckIndex : IDisposable
     /// <summary>
     /// Test stored fields.
     /// </summary>
-    public static Status.StoredFieldStatus TestStoredFields(CodecReader reader, System.IO.Stream infoStream, bool failFast)
+    public static Status.StoredFieldStatus TestStoredFields(CodecReader reader, StreamWriter infoStream, bool failFast)
     {
         long startNS = DummySystem.NanoTime();
         Status.StoredFieldStatus status = new Status.StoredFieldStatus();
@@ -3395,7 +3397,7 @@ public sealed class CheckIndex : IDisposable
     /// <summary>
     /// Test docvalues.
     /// </summary>
-    public static Status.DocValuesStatus TestDocValues(CodecReader reader, System.IO.Stream infoStream, bool failFast)
+    public static Status.DocValuesStatus TestDocValues(CodecReader reader, StreamWriter infoStream, bool failFast)
     {
         long startNS = DummySystem.NanoTime();
         Status.DocValuesStatus status = new Status.DocValuesStatus();
@@ -3938,7 +3940,7 @@ public sealed class CheckIndex : IDisposable
     /// <summary>
     /// Test term vectors.
     /// </summary>
-    public static Status.TermVectorStatus TestTermVectors(CodecReader reader, System.IO.Stream infoStream)
+    public static Status.TermVectorStatus TestTermVectors(CodecReader reader, StreamWriter infoStream)
     {
         return TestTermVectors(reader, infoStream, false, Level.MIN_LEVEL_FOR_INTEGRITY_CHECKS, false);
     }
@@ -3946,7 +3948,7 @@ public sealed class CheckIndex : IDisposable
     /// <summary>
     /// Test term vectors.
     /// </summary>
-    public static Status.TermVectorStatus TestTermVectors(CodecReader reader, System.IO.Stream infoStream, bool verbose, int level, bool failFast)
+    public static Status.TermVectorStatus TestTermVectors(CodecReader reader, StreamWriter infoStream, bool verbose, int level, bool failFast)
     {
         long startNS = DummySystem.NanoTime();
         Status.TermVectorStatus status = new Status.TermVectorStatus();
@@ -4053,7 +4055,7 @@ public sealed class CheckIndex : IDisposable
                                     else
                                     {
                                         IOBooleanSupplier termExistsSupplier = postingsTermsEnum.PrepareSeekExact(term);
-                                        termExists = termExistsSupplier != null && termExistsSupplier.Get();
+                                        termExists = termExistsSupplier != null && termExistsSupplier();
                                     }
 
                                     if (termExists == false)
@@ -4270,7 +4272,7 @@ public sealed class CheckIndex : IDisposable
         internal IList<string> onlySegments = new List<string>();
         internal string indexPath = null;
         internal string dirImpl = null;
-        internal System.IO.Stream @out = null;
+        internal StreamWriter @out = null;
         /// <summary>
         /// Sole constructor.
         /// </summary>
@@ -4297,7 +4299,7 @@ public sealed class CheckIndex : IDisposable
         /// <summary>
         /// Set the PrintStream to use for reporting results.
         /// </summary>
-        public virtual void SetOut(System.IO.Stream @out)
+        public virtual void SetOut(StreamWriter @out)
         {
             this.@out = @out;
         }
@@ -4545,7 +4547,7 @@ public sealed class CheckIndex : IDisposable
         return result.clean ? 0 : 1;
     }
 
-    private static Status.SoftDeletesStatus CheckSoftDeletes(string softDeletesField, SegmentCommitInfo info, SegmentReader reader, System.IO.Stream infoStream, bool failFast)
+    private static Status.SoftDeletesStatus CheckSoftDeletes(string softDeletesField, SegmentCommitInfo info, SegmentReader reader, StreamWriter infoStream, bool failFast)
     {
         Status.SoftDeletesStatus status = new Status.SoftDeletesStatus();
         if (infoStream != null)

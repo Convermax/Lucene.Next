@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 using System.Collections;
-
+using Number = System.DummyNumber;
 namespace Lucene.Codecs;
 public abstract class DocValuesConsumer : IDisposable
 {

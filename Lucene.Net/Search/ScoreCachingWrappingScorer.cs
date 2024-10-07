@@ -93,7 +93,7 @@ public sealed class ScoreCachingWrappingScorer : Scorable
         @in.SetMinCompetitiveScore(minScore);
     }
 
-    public override Collection<ChildScorable> GetChildren()
+    public override ICollection<ChildScorable> GetChildren()
     {
         return Collections.Singleton(new ChildScorable(@in, "CACHED"));
     }

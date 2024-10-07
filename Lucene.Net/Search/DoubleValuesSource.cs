@@ -21,6 +21,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Number = System.DummyNumber;
 
 namespace Lucene.Search;
 public abstract class DoubleValuesSource : SegmentCacheable
@@ -682,7 +683,7 @@ public abstract class DoubleValuesSource : SegmentCacheable
     {
         public override long LongValue()
         {
-            return converter.ApplyAsLong(@in.values.DoubleValue());
+            return converter(@in.values.DoubleValue());
         }
 
         public override bool AdvanceExact(int target)

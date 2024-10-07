@@ -197,7 +197,7 @@ public class FieldInfos : IEnumerable<FieldInfo>
         }
         else
         {
-            string softDeletesField = leaves.Stream().Map(((l) => l.Reader().GetFieldInfos().GetSoftDeletesField())).Filter(Objects.NonNull()).FindAny().OrElse(null);
+            string softDeletesField = leaves.Stream().Map(((l) => l.Reader().GetFieldInfos().GetSoftDeletesField())).Filter(Objects.NonNull).FindAny().OrElse(null);
             string parentField = GetAndValidateParentField(leaves);
             Builder builder = new Builder(new Lucene.Index.FieldInfos.FieldNumbers(softDeletesField, parentField));
             foreach (LeafReaderContext ctx in leaves)
@@ -236,7 +236,7 @@ public class FieldInfos : IEnumerable<FieldInfo>
     /// <summary>
     /// Returns a set of names of fields that have a terms index. The order is undefined.
     /// </summary>
-    public static Collection<string> GetIndexedFields(IndexReader reader)
+    public static ICollection<string> GetIndexedFields(IndexReader reader)
     {
         return reader.Leaves().Stream().FlatMap(((l) => StreamSupport.Stream(l.Reader().GetFieldInfos().Spliterator(), false).Filter(((fi) => fi.GetIndexOptions() != IndexOptions.NONE)))).Map(((fi) => fi.name)).Collect(Collectors.ToSet<string>());
     }

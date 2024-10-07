@@ -58,7 +58,7 @@ public sealed class LockValidatingDirectoryWrapper : FilterDirectory
         @in.SyncMetaData();
     }
 
-    public override void Sync(Collection<string> names)
+    public override void Sync(ICollection<string> names)
     {
         writeLock.EnsureValid();
         @in.Sync(names);

@@ -20,7 +20,4 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Util.Hnsw;
-public interface IntToIntFunction
-{
-    int Apply(int v);
-}
+public delegate int IntToIntFunction(int v);

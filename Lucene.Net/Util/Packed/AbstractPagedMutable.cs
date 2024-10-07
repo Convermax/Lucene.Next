@@ -20,9 +20,10 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Runtime.InteropServices;
 
 namespace Lucene.Util.Packed;
-public abstract class AbstractPagedMutable<T> : LongValues, Accountable, IWithSubMutables
+public abstract class AbstractPagedMutable<T> : LongValues, Accountable, IWithSubMutables, AbstractPagedMutable
     where T: class, IWithSubMutables
 {
     internal static readonly int MIN_BLOCK_SIZE = 1 << 6;
@@ -31,6 +32,7 @@ public abstract class AbstractPagedMutable<T> : LongValues, Accountable, IWithSu
     internal readonly int pageShift;
     internal readonly int pageMask;
     public PackedInts.Mutable[] subMutables { get; internal set; }
+
     internal readonly int bitsPerValue;
     internal AbstractPagedMutable(int bitsPerValue, long size, int pageSize)
     {
@@ -104,7 +106,7 @@ public abstract class AbstractPagedMutable<T> : LongValues, Accountable, IWithSu
         subMutables[pageIndex][indexInPage] = value;
     }
 
-    protected virtual long BaseRamBytesUsed()
+    public virtual long BaseRamBytesUsed()
     {
         return RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + RamUsageEstimator.NUM_BYTES_OBJECT_REF + sizeof(long) + 3 * sizeof(int);
     }
@@ -182,6 +184,21 @@ public abstract class AbstractPagedMutable<T> : LongValues, Accountable, IWithSu
         return GetType().GetSimpleName() + "(size=" + Size() + ",pageSize=" + PageSize() + ")";
     }
 
+    AbstractPagedMutable AbstractPagedMutable.Grow()
+    {
+        return (AbstractPagedMutable)Grow();
+    }
+
+    AbstractPagedMutable AbstractPagedMutable.Grow(long minSize)
+    {
+        return (AbstractPagedMutable)Grow(minSize);
+    }
+
+    AbstractPagedMutable AbstractPagedMutable.Resize(long newSize)
+    {
+        return (AbstractPagedMutable)Resize(newSize);
+    }
+
     public long this[long index]
     {
         get
@@ -199,4 +216,15 @@ public abstract class AbstractPagedMutable<T> : LongValues, Accountable, IWithSu
 public interface IWithSubMutables
 {
     PackedInts.Mutable[] subMutables { get; }
+}
+
+public interface AbstractPagedMutable
+{
+    long this[long index] { get; set; }
+    AbstractPagedMutable Grow();
+    AbstractPagedMutable Grow(long minSize);
+    AbstractPagedMutable Resize(long newSize);
+    long BaseRamBytesUsed();
+    long RamBytesUsed();
+
 }

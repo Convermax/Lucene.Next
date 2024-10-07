@@ -28,12 +28,12 @@ public class OneMergeWrappingMergePolicy : FilterMergePolicy
     /// </summary>
     /// <param name = "in">- the wrapped merge policy</param>
     /// <param name = "wrapOneMerge">- operator for wrapping OneMerge objects</param>
-    public OneMergeWrappingMergePolicy(MergePolicy @in, UnaryOperator<Lucene.Index.MergePolicy.OneMerge> wrapOneMerge) : base(@in)
+    public OneMergeWrappingMergePolicy(MergePolicy @in,Func<OneMergeWrappingMergePolicy, UnaryOperator<Lucene.Index.MergePolicy.OneMerge>> wrapOneMerge) : base(@in)
     {
-        this.wrapOneMerge = wrapOneMerge;
+        this.wrapOneMerge = wrapOneMerge(this);
     }
 
-    public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
+    public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
     {
         return WrapSpec(@in.FindMerges(mergeTrigger, segmentInfos, mergeContext));
     }
@@ -60,7 +60,7 @@ public class OneMergeWrappingMergePolicy : FilterMergePolicy
         {
             foreach (Lucene.Index.MergePolicy.OneMerge merge in spec.merges)
             {
-                wrapped.Add(wrapOneMerge.Apply(merge));
+                wrapped.Add(wrapOneMerge(merge));
             }
         }
 

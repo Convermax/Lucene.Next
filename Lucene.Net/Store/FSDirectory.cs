@@ -19,6 +19,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using ConcurrentCollections;
 
 namespace Lucene.Store;
 public abstract class FSDirectory : BaseDirectory
@@ -29,7 +30,7 @@ public abstract class FSDirectory : BaseDirectory
     /// Maps files that we are trying to delete (or we tried already but failed) before attempting to
     /// delete that key.
     /// </summary>
-    private readonly HashSet<string> pendingDeletes = new ConcurrentBag<string>();
+    private readonly ConcurrentHashSet<string> pendingDeletes = new ConcurrentHashSet<string>();
     private readonly AtomicInt32 opsSinceLastDelete = new AtomicInt32();
     /// <summary>
     /// Used to generate temp file names in {@link #createTempOutput}.
@@ -112,7 +113,7 @@ public abstract class FSDirectory : BaseDirectory
         return ListAll(dir, null);
     }
 
-    private static string[] ListAll(System.IO.DirectoryInfo dir, HashSet<string> skipNames)
+    private static string[] ListAll(System.IO.DirectoryInfo dir, IReadOnlyCollection<string> skipNames)
     {
         IList<string> entries = new List<string>();
         using (DirectoryStream<System.IO.DirectoryInfo> stream = Files.NewDirectoryStream(dir))
@@ -156,12 +157,12 @@ public abstract class FSDirectory : BaseDirectory
         EnsureOpen();
         MaybeDeletePendingFiles();
         // If this file was pending delete, we are now bringing it back to life:
-        if (pendingDeletes.Remove(name))
+        if (pendingDeletes.TryRemove(name))
         {
             // try again to delete it - this is the best effort
             PrivateDeleteFile(name, true);
             // watch out - if the delete fails it put
-            pendingDeletes.Remove(name);
+            pendingDeletes.TryRemove(name);
         }
 
         return new FSIndexOutput(this, name);
@@ -181,7 +182,7 @@ public abstract class FSDirectory : BaseDirectory
                     continue;
                 }
 
-                return new FSIndexOutput(this, name, StandardOpenOption.WRITE, StandardOpenOption.CREATE_NEW);
+                return new FSIndexOutput(this, name, OpenOption.WRITE, OpenOption.CREATE_NEW);
             }
             catch (FileAlreadyExistsException _)
             {
@@ -197,7 +198,7 @@ public abstract class FSDirectory : BaseDirectory
         }
     }
 
-    public override void Sync(Collection<string> names)
+    public override void Sync(ICollection<string> names)
     {
         EnsureOpen();
         foreach (string name in names)
@@ -217,12 +218,12 @@ public abstract class FSDirectory : BaseDirectory
         }
 
         MaybeDeletePendingFiles();
-        if (pendingDeletes.Remove(dest))
+        if (pendingDeletes.TryRemove(dest))
         {
             // try again to delete it - this is the best effort
             PrivateDeleteFile(dest, true);
             // watch out if the delete fails, it's back in here
-            pendingDeletes.Remove(dest);
+            pendingDeletes.TryRemove(dest);
         }
 
         Files.Move(directory.Resolve(source), directory.Resolve(dest), StandardCopyOption.ATOMIC_MOVE);
@@ -316,12 +317,12 @@ public abstract class FSDirectory : BaseDirectory
         try
         {
             Files.Delete(directory.Resolve(name));
-            pendingDeletes.Remove(name);
+            pendingDeletes.TryRemove(name);
         }
         catch (System.IO.FileNotFoundException e)
         {
             // We were asked to delete a non-existent file:
-            pendingDeletes.Remove(name);
+            pendingDeletes.TryRemove(name);
             if (isPendingDelete && Constants.WINDOWS)
             {
             }
@@ -358,7 +359,7 @@ public abstract class FSDirectory : BaseDirectory
         /// across writes.
         /// </summary>
         internal static readonly int CHUNK_SIZE = 8192;
-        public FSIndexOutput(FSDirectory pclass, string name) : this(pclass, name, StandardOpenOption.WRITE, StandardOpenOption.CREATE_NEW)
+        public FSIndexOutput(FSDirectory pclass, string name) : this(pclass, name, OpenOption.WRITE, OpenOption.CREATE_NEW)
         {
         }
 
@@ -403,7 +404,7 @@ public abstract class FSDirectory : BaseDirectory
             }
             else
             {
-                return Set.CopyOf(pendingDeletes);
+                return pendingDeletes.ToHashSet();
             }
         }
     }

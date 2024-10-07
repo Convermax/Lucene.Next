@@ -155,7 +155,7 @@ public class PriorityQueue<T> : IEnumerable<T>
     /// {@link #updateTop(Object)} with remaining elements, it should skip(continue) consumed elements
     /// with the delta size of queue.
     /// </summary>
-    public virtual void AddAll(Collection<T> elements)
+    public virtual void AddAll(ICollection<T> elements)
     {
         // Heap with size S always takes first S elements of the array,
         // and thus it's safe to fill array further - no actual non-sentinel value will be overwritten.

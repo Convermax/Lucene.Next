@@ -1102,8 +1102,8 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
         return positionsBuf.Length + startOffsetsBuf.Length + lengthsBuf.Length + payloadLengthsBuf.Length + termSuffixes.RamBytesUsed() + payloadBytes.RamBytesUsed() + lastTerm.bytes.Length + scratchBuffer.RamBytesUsed();
     }
 
-    public Collection<Accountable> GetChildResources()
+    public ICollection<Accountable> GetChildResources()
     {
-        return List.Of(termSuffixes, payloadBytes);
+        return ListUtils.Of<Accountable>(termSuffixes, payloadBytes);
     }
 }

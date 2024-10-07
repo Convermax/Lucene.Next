@@ -29,7 +29,7 @@ internal sealed class IndexFileDeleter : IDisposable
      * default delete policy (KeepOnlyLastCommitDeletionPolicy).
      * Other policies may leave commit points live for longer
      * in which case this list would be longer than 1: */
-    private IList<CommitPoint> commits = new List<CommitPoint>();
+    private List<CommitPoint> commits = new List<CommitPoint>();
     /* Holds files we had incref'd from the previous
      * non-commit checkpoint: */
     private readonly IList<string> lastFiles = new List<string>();
@@ -47,7 +47,7 @@ internal sealed class IndexFileDeleter : IDisposable
     // called only from assert
     private bool Locked()
     {
-        return writer == null || Thread.HoldsLock(writer);
+        return writer == null || ThreadingUtils.HoldsLock(writer);
     }
 
     /// <summary>
@@ -150,7 +150,7 @@ internal sealed class IndexFileDeleter : IDisposable
 
         // We keep commits list in sorted order (oldest to newest):
         CollectionUtil.TimSort(commits);
-        Collection<string> relevantFiles = new HashSet<string>(fileDeleter.GetAllFiles());
+        ICollection<string> relevantFiles = new HashSet<string>(fileDeleter.GetAllFiles());
         HashSet<string> pendingDeletions = directoryOrig.GetPendingDeletions();
         if (pendingDeletions.IsEmpty() == false)
         {
@@ -200,7 +200,7 @@ internal sealed class IndexFileDeleter : IDisposable
     /// where the previous IndexWriter did not gracefully close/rollback (e.g. os/machine crashed or
     /// lost power).
     /// </summary>
-    internal static void InflateGens(SegmentInfos infos, Collection<string> files, InfoStream infoStream)
+    internal static void InflateGens(SegmentInfos infos, ICollection<string> files, InfoStream infoStream)
     {
         long maxSegmentGen = long.MinValue;
         long maxSegmentName = long.MinValue;
@@ -246,7 +246,7 @@ internal sealed class IndexFileDeleter : IDisposable
                     continue;
                 }
 
-                maxSegmentName = Math.Max(maxSegmentName, long.Parse(segmentName.Substring(1), Character.MAX_RADIX));
+                maxSegmentName = Math.Max(maxSegmentName, Convert.ToInt64(segmentName.Substring(1), Character.MaxRadix));
                 long curGen = maxPerSegmentGen[segmentName];
                 if (curGen == null)
                 {
@@ -578,7 +578,7 @@ internal sealed class IndexFileDeleter : IDisposable
         }
     }
 
-    internal void IncRef(Collection<string> files)
+    internal void IncRef(ICollection<string> files)
     {
         if (!(Locked()))
             Debug.Fail("Locked()");
@@ -588,7 +588,7 @@ internal sealed class IndexFileDeleter : IDisposable
     /// <summary>
     /// Decrefs all provided files, even on exception; throws first exception hit, if any.
     /// </summary>
-    internal void DecRef(Collection<string> files)
+    internal void DecRef(ICollection<string> files)
     {
         if (!(Locked()))
             Debug.Fail("Locked()");
@@ -612,7 +612,7 @@ internal sealed class IndexFileDeleter : IDisposable
     /// <summary>
     /// Deletes the specified files, but only if they are new (have not yet been incref'd).
     /// </summary>
-    internal void DeleteNewFiles(Collection<string> files)
+    internal void DeleteNewFiles(ICollection<string> files)
     {
         if (!(Locked()))
             Debug.Fail("Locked()");
@@ -629,11 +629,11 @@ internal sealed class IndexFileDeleter : IDisposable
         internal string segmentsFileName;
         internal bool deleted;
         internal Lucene.Store.Directory directoryOrig;
-        internal Collection<CommitPoint> commitsToDelete;
+        internal ICollection<CommitPoint> commitsToDelete;
         internal long generation;
         internal readonly Dictionary<string, string> userData;
         private readonly int segmentCount;
-        public CommitPoint(Collection<CommitPoint> commitsToDelete, Lucene.Store.Directory directoryOrig, SegmentInfos segmentInfos)
+        public CommitPoint(ICollection<CommitPoint> commitsToDelete, Lucene.Store.Directory directoryOrig, SegmentInfos segmentInfos)
         {
             this.directoryOrig = directoryOrig;
             this.commitsToDelete = commitsToDelete;

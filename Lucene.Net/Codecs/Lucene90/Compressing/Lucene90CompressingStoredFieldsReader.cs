@@ -246,7 +246,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
         if (b == 0xFF)
         {
             // negative value
-            return Float.IntBitsToFloat(@in.ReadInt());
+            return FloatUtils.IntBitsToFloat(@in.ReadInt());
         }
         else if ((b & 0x80) != 0)
         {
@@ -257,7 +257,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
         {
             // positive float
             int bits = b << 24 | ((@in.ReadShort() & 0xFFFF) << 8) | (@in.ReadByte() & 0xFF);
-            return Float.IntBitsToFloat(bits);
+            return FloatUtils.IntBitsToFloat(bits);
         }
     }
 
@@ -276,7 +276,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
         else if (b == 0xFE)
         {
             // float
-            return Float.IntBitsToFloat(@in.ReadInt());
+            return FloatUtils.IntBitsToFloat(@in.ReadInt());
         }
         else if ((b & 0x80) != 0)
         {
@@ -445,7 +445,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
             startPointer = this.pclass.fieldsStream.GetFilePointer();
             if (this.pclass.merging)
             {
-                int totalLength = Math.ToIntExact(offsets[chunkDocs]);
+                int totalLength = checked((int)offsets[chunkDocs]);
                 // decompress eagerly
                 if (sliced)
                 {
@@ -484,10 +484,10 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
             }
 
             int index = docID - docBase;
-            int offset = Math.ToIntExact(offsets[index]);
-            int length = Math.ToIntExact(offsets[index + 1]) - offset;
-            int totalLength = Math.ToIntExact(offsets[chunkDocs]);
-            int numStoredFields = Math.ToIntExact(this.numStoredFields[index]);
+            int offset = checked((int)offsets[index]);
+            int length = checked((int)offsets[index + 1]) - offset;
+            int totalLength = checked((int)offsets[chunkDocs]);
+            int numStoredFields = checked((int)this.numStoredFields[index]);
             BytesRef bytes;
             if (this.pclass.merging)
             {
@@ -529,7 +529,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
 
         private sealed class AnonymousLuceneStoreDataInput : Lucene.Store.DataInput
         {
-            internal int decompressed = this.pclass.bytes.length;
+            internal int decompressed;
             internal void FillBuffer()
             {
                 if (!(decompressed <= length))
@@ -583,8 +583,8 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
                     FillBuffer();
                 }
 
-                this.pclass.bytes.offset += numBytes;
-                this.pclass.bytes.length -= numBytes;
+                this.pclass.bytes.offset += (int) numBytes;
+                this.pclass.bytes.length -= (int) numBytes;
             }
 
             private readonly BlockState pclass;
@@ -593,6 +593,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
             {
                 this.pclass = pclass;
                 this.length = length;
+                decompressed = this.pclass.bytes.length;
             }
         }
 
@@ -660,10 +661,10 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
                 Debug.Fail("bits=" + Integer.ToHexString(bits));
             switch (visitor.NeedsField(fieldInfo))
             {
-                case YES:
+                case StoredFieldVisitor.Status.YES:
                     ReadField(doc.@in, visitor, fieldInfo, bits);
                     break;
-                case NO:
+                case StoredFieldVisitor.Status.NO:
                     if (fieldIDX == doc.numStoredFields - 1)
                     {
                         // don't skipField on last field value; treat like STOP
@@ -672,7 +673,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
 
                     SkipField(doc.@in, bits);
                     break;
-                case STOP:
+                case StoredFieldVisitor.Status.STOP:
                     return;
             }
         }

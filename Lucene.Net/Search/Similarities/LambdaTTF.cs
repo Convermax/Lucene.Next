@@ -36,7 +36,7 @@ public class LambdaTTF : Lambda
         if (lambda == 1)
         {
             // Distribution SPL cannot work with values of lambda that are equal to 1
-            lambda = Math.NextUp(lambda);
+            lambda = MathUtils.NextUp(lambda);
         }
 
         return lambda;

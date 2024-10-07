@@ -79,6 +79,6 @@ public class PositionLengthAttributeImpl : AttributeImpl, PositionLengthAttribut
 
     public override void ReflectWith(AttributeReflector reflector)
     {
-        reflector.Reflect(typeof(PositionLengthAttribute), "positionLength", positionLength);
+        reflector(typeof(PositionLengthAttribute), "positionLength", positionLength);
     }
 }

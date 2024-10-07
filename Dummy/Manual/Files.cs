@@ -43,7 +43,7 @@ public static class Files
         throw new NotImplementedException();
     }
 
-    public static TextReader NewBufferedReader(DirectoryInfo stopwords, Charset uTF_8)
+    public static StreamReader NewBufferedReader(DirectoryInfo stopwords, Charset uTF_8)
     {
         throw new NotImplementedException();
     }

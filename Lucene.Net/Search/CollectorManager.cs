@@ -33,5 +33,5 @@ public interface CollectorManager<C, T>
     /// collector and then merge them using {@link TopDocs#merge(int, TopDocs[])}. This method must be
     /// called after collection is finished on all provided collectors.
     /// </summary>
-    T Reduce(Collection<C> collectors);
+    T Reduce(ICollection<C> collectors);
 }

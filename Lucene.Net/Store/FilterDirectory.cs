@@ -78,7 +78,7 @@ public abstract class FilterDirectory : Lucene.Store.Directory
         return @in.CreateTempOutput(prefix, suffix, context);
     }
 
-    public override void Sync(Collection<string> names)
+    public override void Sync(ICollection<string> names)
     {
         @in.Sync(names);
     }

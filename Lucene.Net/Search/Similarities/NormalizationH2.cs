@@ -33,7 +33,7 @@ public class NormalizationH2 : Normalization
     public NormalizationH2(float c)
     {
         // unbounded but typical range 0..10 or so
-        if (Float.IsFinite(c) == false || c < 0)
+        if (float.IsFinite(c) == false || c < 0)
         {
             throw new ArgumentException("illegal c value: " + c + ", must be a non-negative finite value");
         }

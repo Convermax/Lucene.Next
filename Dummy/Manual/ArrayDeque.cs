@@ -16,38 +16,17 @@ public class ArrayDeque<T> : Deque<T>
         this.numFields = numFields;
     }
 
-    public void AddLast(T buffer)
+    public void AddAll(IEnumerable<T> buffer)
     {
         throw new NotImplementedException();
     }
-
     public void ForEach(Action<T> blockReuse)
     {
         throw new NotImplementedException();
     }
 
-    public T GetFirst()
-    {
-        throw new NotImplementedException();
-    }
-
-
-    public bool IsEmpty()
-    {
-        throw new NotImplementedException();
-    }
-
-    public T Peek()
-    {
-        throw new NotImplementedException();
-    }
 
     public T PollFirst()
-    {
-        throw new NotImplementedException();
-    }
-
-    public void Pop()
     {
         throw new NotImplementedException();
     }

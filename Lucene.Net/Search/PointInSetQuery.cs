@@ -372,7 +372,7 @@ public abstract class PointInSetQuery : Query, Accountable
         {
             while (nextQueryPoint != null)
             {
-                int cmp = comparator.Compare(nextQueryPoint.bytes, nextQueryPoint.offset, packedValue, 0);
+                int cmp = comparator(nextQueryPoint.bytes, nextQueryPoint.offset, packedValue, 0);
                 if (cmp == 0)
                 {
                     return true;
@@ -396,7 +396,7 @@ public abstract class PointInSetQuery : Query, Accountable
         {
             while (nextQueryPoint != null)
             {
-                int cmpMin = comparator.Compare(nextQueryPoint.bytes, nextQueryPoint.offset, minPackedValue, 0);
+                int cmpMin = comparator(nextQueryPoint.bytes, nextQueryPoint.offset, minPackedValue, 0);
                 if (cmpMin < 0)
                 {
                     // query point is before the start of this cell
@@ -404,7 +404,7 @@ public abstract class PointInSetQuery : Query, Accountable
                     continue;
                 }
 
-                int cmpMax = comparator.Compare(nextQueryPoint.bytes, nextQueryPoint.offset, maxPackedValue, 0);
+                int cmpMax = comparator(nextQueryPoint.bytes, nextQueryPoint.offset, maxPackedValue, 0);
                 if (cmpMax > 0)
                 {
                     // query point is after the end of this cell
@@ -499,13 +499,13 @@ public abstract class PointInSetQuery : Query, Accountable
             for (int dim = 0; dim < this.pclass.numDims; dim++)
             {
                 int offset = dim * this.pclass.bytesPerDim;
-                int cmpMin = comparator.Compare(minPackedValue, offset, pointBytes, offset);
+                int cmpMin = comparator(minPackedValue, offset, pointBytes, offset);
                 if (cmpMin > 0)
                 {
                     return Relation.CELL_OUTSIDE_QUERY;
                 }
 
-                int cmpMax = comparator.Compare(maxPackedValue, offset, pointBytes, offset);
+                int cmpMax = comparator(maxPackedValue, offset, pointBytes, offset);
                 if (cmpMax < 0)
                 {
                     return Relation.CELL_OUTSIDE_QUERY;
@@ -533,7 +533,7 @@ public abstract class PointInSetQuery : Query, Accountable
         private readonly PointInSetQuery pclass;
     }
 
-    public virtual Collection<byte[]> GetPackedPoints()
+    public virtual ICollection<byte[]> GetPackedPoints()
     {
         return new AnonymousAbstractCollection(this);
     }

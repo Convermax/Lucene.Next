@@ -84,6 +84,6 @@ public class TermFrequencyAttributeImpl : AttributeImpl, TermFrequencyAttribute
 
     public override void ReflectWith(AttributeReflector reflector)
     {
-        reflector.Reflect(typeof(TermFrequencyAttribute), "termFrequency", termFrequency);
+        reflector(typeof(TermFrequencyAttribute), "termFrequency", termFrequency);
     }
 }

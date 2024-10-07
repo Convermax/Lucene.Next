@@ -437,20 +437,20 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap<VType>.Lon
 
     public override bool Equals(object obj)
     {
-        return (this == obj) || (obj != null && GetType() == obj.GetType() && EqualElements(GetType().Cast<LongObjectHashMap<object>>(obj)));
+        return (this == obj) || (obj != null && GetType() == obj.GetType() && EqualElements(GetType().Cast<LongObjectHashMap<VType>>(obj)));
     }
 
     /// <summary>
     /// Return true if all keys of some other container exist in this container.
     /// </summary>
-    protected virtual bool EqualElements(LongObjectHashMap<object> other)
+    protected virtual bool EqualElements(LongObjectHashMap<VType> other)
     {
         if (other.Count() != Size())
         {
             return false;
         }
 
-        foreach (LongObjectCursor<object> c in other)
+        foreach (LongObjectCursor<VType> c in other)
         {
             long key = c.key;
             if (!ContainsKey(key) || !Objects.Equals(c.value, Get(key)))

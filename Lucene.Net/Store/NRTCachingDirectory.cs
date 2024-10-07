@@ -158,7 +158,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
         }
     }
 
-    public override void Sync(Collection<string> fileNames)
+    public override void Sync(ICollection<string> fileNames)
     {
         if (VERBOSE)
         {

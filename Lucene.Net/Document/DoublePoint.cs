@@ -21,6 +21,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Number = System.DummyNumber;
 
 namespace Lucene.Document;
 public sealed class DoublePoint : Lucene.Document.Field
@@ -38,7 +39,7 @@ public sealed class DoublePoint : Lucene.Document.Field
             return +0D;
         }
 
-        return Math.NextUp(d);
+        return MathUtils.NextUp(d);
     }
 
     /// <summary>
@@ -54,7 +55,7 @@ public sealed class DoublePoint : Lucene.Document.Field
             return -0F;
         }
 
-        return Math.NextDown(d);
+        return MathUtils.NextDown(d);
     }
 
     private static FieldType GetType(int numDims)

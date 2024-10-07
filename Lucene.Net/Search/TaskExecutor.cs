@@ -57,8 +57,7 @@ public sealed class TaskExecutor
     /// <param name = "callables">the callables to execute</param>
     /// <returns>a list containing the results from the tasks execution</returns>
     /// <param name = "<T>">the return type of the task execution</param>
-    public IList<T> InvokeAll<T>(Collection<Callable<T>> callables)
-        where T: class
+    public IList<T> InvokeAll<T>(ICollection<Callable<T>> callables)
     {
         IList<RunnableFuture<T>> futures = new List(callables.Count);
         foreach (Callable<T> callable in callables)

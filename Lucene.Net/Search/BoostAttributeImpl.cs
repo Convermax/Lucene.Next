@@ -46,6 +46,6 @@ public sealed class BoostAttributeImpl : AttributeImpl, BoostAttribute
 
     public override void ReflectWith(AttributeReflector reflector)
     {
-        reflector.Reflect(typeof(BoostAttribute), "boost", boost);
+        reflector(typeof(BoostAttribute), "boost", boost);
     }
 }

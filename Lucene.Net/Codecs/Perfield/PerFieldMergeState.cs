@@ -29,7 +29,7 @@ internal sealed class PerFieldMergeState
     /// </summary>
     /// <param name = "fields">The fields to keep in the new instance.</param>
     /// <returns>The new MergeState with restricted fields</returns>
-    internal static MergeState RestrictFields(MergeState @in, Collection<string> fields)
+    internal static MergeState RestrictFields(MergeState @in, ICollection<string> fields)
     {
         var fieldInfos = new FieldInfos[@in.fieldInfos.Length];
         for (int i = 0; i < @in.fieldInfos.Length; i++)
@@ -62,7 +62,7 @@ internal sealed class PerFieldMergeState
         private readonly bool filteredHasNorms;
         private readonly bool filteredHasDocValues;
         private readonly bool filteredHasPointValues;
-        internal FilterFieldInfos(FieldInfos src, Collection<string> filterFields) : base(ToArray(src))
+        internal FilterFieldInfos(FieldInfos src, ICollection<string> filterFields) : base(ToArray(src))
         {
             bool hasVectors = false;
             bool hasPostings = false;
@@ -197,7 +197,7 @@ internal sealed class PerFieldMergeState
     {
         private readonly FieldsProducer @in;
         private readonly IList<string> filtered;
-        internal FilterFieldsProducer(FieldsProducer @in, Collection<string> filterFields)
+        internal FilterFieldsProducer(FieldsProducer @in, ICollection<string> filterFields)
         {
             this.@in = @in;
             this.filtered = new List<string>(filterFields);

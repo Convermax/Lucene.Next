@@ -18,6 +18,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Number = System.DummyNumber;
 
 namespace Lucene.Search;
 public sealed class Explanation
@@ -28,7 +29,7 @@ public sealed class Explanation
     /// <param name = "value">the contribution to the score of the document</param>
     /// <param name = "description">how {@code value} was computed</param>
     /// <param name = "details">sub explanations that contributed to this explanation</param>
-    public static Explanation Match(Number value, string description, Collection<Explanation> details)
+    public static Explanation Match(Number value, string description, ICollection<Explanation> details)
     {
         return new Explanation(true, value, description, details);
     }
@@ -47,7 +48,7 @@ public sealed class Explanation
     /// <summary>
     /// Create a new explanation for a document which does not match.
     /// </summary>
-    public static Explanation NoMatch(string description, Collection<Explanation> details)
+    public static Explanation NoMatch(string description, ICollection<Explanation> details)
     {
         return new Explanation(false, 0F, description, details);
     }
@@ -71,7 +72,7 @@ public sealed class Explanation
     /// <summary>
     /// Create a new explanation
     /// </summary>
-    private Explanation(bool match, Number value, string description, Collection<Explanation> details)
+    private Explanation(bool match, Number value, string description, ICollection<Explanation> details)
     {
         this.match = match;
         this.value = Objects.RequireNonNull(value);

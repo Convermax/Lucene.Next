@@ -36,7 +36,7 @@ public class FilterMergePolicy : MergePolicy, Unwrappable<MergePolicy>
         this.@in = @in;
     }
 
-    public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
+    public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
     {
         return @in.FindMerges(mergeTrigger, segmentInfos, mergeContext);
     }

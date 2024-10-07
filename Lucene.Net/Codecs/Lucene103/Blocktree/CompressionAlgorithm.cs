@@ -32,7 +32,7 @@ internal enum CompressionAlgorithm
     //     }
     // }
     // 
-    NO_COMPRESSION,
+    NO_COMPRESSION = 0x00,
     // LOWERCASE_ASCII(0x01) {
     // 
     //     @Override
@@ -41,7 +41,7 @@ internal enum CompressionAlgorithm
     //     }
     // }
     // 
-    LOWERCASE_ASCII,
+    LOWERCASE_ASCII = 0x01,
     // LZ4(0x02) {
     // 
     //     @Override
@@ -50,9 +50,9 @@ internal enum CompressionAlgorithm
     //     }
     // }
     // 
-    LZ4
+    LZ4 = 0x02
 }
-abstract class CompressionAlgorithmStatics
+internal static class CompressionAlgorithmStatics
 {
 
     private static CompressionAlgorithm[] BY_CODE = new CompressionAlgorithm[3];
@@ -75,10 +75,21 @@ abstract class CompressionAlgorithmStatics
         }
         return BY_CODE[code];
     }
-    public int code;
-    private CompressionAlgorithmStatics(int code)
+    public static void Read(this CompressionAlgorithm alg, DataInput @in, byte[] @out, int len)
     {
-        this.code = code;
+        switch (alg)
+        {
+            case CompressionAlgorithm.NO_COMPRESSION:
+                @in.ReadBytes(@out, 0, len);
+                break;
+            case CompressionAlgorithm.LOWERCASE_ASCII:
+                LowercaseAsciiCompression.Decompress(@in, @out, len);
+                break;
+            case CompressionAlgorithm.LZ4:
+                LZ4.Decompress(@in, len, @out, 0);
+                break;
+            default:
+                throw new NotImplementedException();
+        }
     }
-    public abstract void Read(DataInput @in, byte[] @out, int len);
 }

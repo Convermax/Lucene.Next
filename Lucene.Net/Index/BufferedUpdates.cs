@@ -234,10 +234,7 @@ public class BufferedUpdates : Accountable
             return deleteTerms.EntrySet().Stream().FlatMap(((entry) => entry.GetValue().KeySet().Stream().Map(((b) => new Term(entry.GetKey(), b))))).Collect(Collectors.ToSet<Term>());
         }
 
-        public interface DeletedTermConsumer<E>
-        {
-            void Accept(Term term, int docId);
-        }
+        public delegate void DeletedTermConsumer<E>(Term term, int docId);
 
         /// <summary>
         /// Consume all terms in a sorted order.
@@ -260,7 +257,7 @@ public class BufferedUpdates : Accountable
                 {
                     int index = indices[i];
                     terms.bytesRefHash.Get(index, scratch.bytes);
-                    consumer.Accept(scratch, terms.values[index]);
+                    consumer(scratch, terms.values[index]);
                 }
             }
         }

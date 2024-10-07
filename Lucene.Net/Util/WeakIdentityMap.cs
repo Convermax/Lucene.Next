@@ -20,12 +20,13 @@ using Xunit;
 using Xunit.Abstractions;
 using System.Collections;
 using System.Runtime.CompilerServices;
+using Org.Apache.Lucene.Search;
 
 namespace Lucene.Util;
 public sealed class WeakIdentityMap<K, V>
 {
     private readonly ReferenceQueue<IdentityWeakReference> queue = new ReferenceQueue<IdentityWeakReference>();
-    private readonly Dictionary<IdentityWeakReference, V> backingStore;
+    private readonly IDictionary<IdentityWeakReference, V> backingStore;
     private readonly bool reapOnRead;
     /// <summary>
     /// Creates a new {@code WeakIdentityMap} based on a non-synchronized {@link HashMap}. The map <a 
@@ -43,7 +44,7 @@ public sealed class WeakIdentityMap<K, V>
     ///     every read operation</a>.</param>
     public static WeakIdentityMap<K, V> NewHashMap<K, V>(bool reapOnRead)
     {
-        return new WeakIdentityMap<K, V>(new Dictionary<IdentityWeakReference, V>(), reapOnRead);
+        return new WeakIdentityMap<K, V>(new Dictionary<WeakIdentityMap<K, V>.IdentityWeakReference, V>(), reapOnRead);
     }
 
     /// <summary>
@@ -62,13 +63,13 @@ public sealed class WeakIdentityMap<K, V>
     ///     every read operation</a>.</param>
     public static WeakIdentityMap<K, V> NewConcurrentHashMap<K, V>(bool reapOnRead)
     {
-        return new WeakIdentityMap<K, V>(new ConcurrentDictionary<IdentityWeakReference, V>(), reapOnRead);
+        return new WeakIdentityMap<K, V>(new ConcurrentDictionary<WeakIdentityMap<K, V>.IdentityWeakReference, V>(), reapOnRead);
     }
 
     /// <summary>
     /// Private only constructor, to create use the static factory methods.
     /// </summary>
-    private WeakIdentityMap(Dictionary<IdentityWeakReference, V> backingStore, bool reapOnRead)
+    private WeakIdentityMap(IDictionary<IdentityWeakReference, V> backingStore, bool reapOnRead)
     {
         this.backingStore = backingStore;
         this.reapOnRead = reapOnRead;
@@ -157,7 +158,7 @@ public sealed class WeakIdentityMap<K, V>
         IEnumerator<IdentityWeakReference> iterator = backingStore.KeySet().GetEnumerator();
         // IMPORTANT: Don't use oal.util.FilterIterator here:
         // We need *strong* reference to current key after setNext()!!!
-        return new AnonymousIEnumerator(iterator);
+        return new AnonymousIEnumerator(iterator, backingStore);
     }
 
     private sealed class AnonymousIEnumerator : IEnumerator
@@ -201,13 +202,17 @@ public sealed class WeakIdentityMap<K, V>
         {
             if (!(!nextIsSet))
                 Debug.Fail("!nextIsSet");
+            List<IdentityWeakReference> toRemove = new List<IdentityWeakReference>();
+
             while (iterator.HasNext())
             {
-                next = iterator.Next().Get();
+                var val = iterator.Next();
+                next = val.Get();
                 if (next == null)
                 {
                     // the key was already GCed, we can remove it from backing map:
-                    iterator.Remove();
+                    //iterator.Remove();
+                    toRemove.Add(val);
                 }
                 else
                 {
@@ -217,10 +222,19 @@ public sealed class WeakIdentityMap<K, V>
                         next = null;
                     }
 
+                    foreach (var item in toRemove)
+                    {
+                        backingStore.Remove(item);
+                    }
+
                     return nextIsSet = true;
                 }
             }
 
+            foreach (var item in toRemove)
+            {
+                backingStore.Remove(item);
+            }
             return false;
         }
 
@@ -228,6 +242,7 @@ public sealed class WeakIdentityMap<K, V>
         public AnonymousIEnumerator(IEnumerator<IdentityWeakReference> iterator)
         {
             this.iterator = iterator;
+            this.backingStore = backingStore;
         }
     }
 

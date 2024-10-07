@@ -55,7 +55,7 @@ internal class VectorValuesConsumer
         }
     }
 
-    public virtual KnnFieldVectorsWriter<object> AddField(FieldInfo fieldInfo)
+    public virtual KnnFieldVectorsWriter AddField(FieldInfo fieldInfo)
     {
         InitKnnVectorsWriter(fieldInfo.name);
         return writer.AddField(fieldInfo);

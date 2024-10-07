@@ -36,7 +36,7 @@ internal sealed class DisjunctionScoreBlockBoundaryPropagator
     private readonly Scorer[] scorers;
     private readonly float[] maxScores;
     private int leadIndex = 0;
-    internal DisjunctionScoreBlockBoundaryPropagator(Collection<Scorer> scorers)
+    internal DisjunctionScoreBlockBoundaryPropagator(ICollection<Scorer> scorers)
     {
         this.scorers = scorers.ToArray();
         foreach (Scorer scorer in this.scorers)

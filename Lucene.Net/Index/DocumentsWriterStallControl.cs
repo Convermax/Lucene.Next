@@ -49,7 +49,7 @@ internal sealed class DocumentsWriterStallControl
                     wasStalled = true;
                 }
 
-                NotifyAll();
+                this.NotifyAll();
             }
         }
     }
@@ -72,7 +72,7 @@ internal sealed class DocumentsWriterStallControl
                         IncWaiters();
                         // Defensive, in case we have a concurrency bug that fails to .notify/All our thread:
                         // just wait for up to 1 second here, and let caller re-stall if it's still needed:
-                        Wait(1000);
+                        this.Wait(1000);
                         DecrWaiters();
                     }
                     catch (InterruptedException e)

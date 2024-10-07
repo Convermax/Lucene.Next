@@ -10,11 +10,7 @@ namespace System;
 
 public static class NumberUtils
 {
-    public static double DoubleValue(this Number num)
-    {
-        throw new NotImplementedException();
-    }
-    public static float FloatValue(this Number num)
+    public static float ToString(this BigInteger num, int radix)
     {
         throw new NotImplementedException();
     }

@@ -64,7 +64,7 @@ internal abstract class StableStringSorter : StringSorter
 
         protected override Lucene.Util.Sorter GetFallbackSorter(int k)
         {
-            return FallbackSorter(((o1, o2) => cmp.Compare(o1, o2, k)));
+            return this.pclass.FallbackSorter(WrapperUtils.Create<BytesRef>((o1, o2) => cmp.Compare(o1, o2, k)));
         }
 
         private readonly int maxLength;

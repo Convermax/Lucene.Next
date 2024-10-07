@@ -224,7 +224,7 @@ internal class SortedDocValuesWriter : DocValuesWriter<SortedDocValues>
         }
     }
 
-    internal override SortedDocValues GetDocValues()
+    public virtual SortedDocValues GetDocValues()
     {
         Finish();
         return new BufferedSortedDocValues(hash, finalOrds, finalSortedValues, finalOrdMap, docsWithField.GetEnumerator());
@@ -244,7 +244,7 @@ internal class SortedDocValuesWriter : DocValuesWriter<SortedDocValues>
         return ords;
     }
 
-    internal override void Flush(SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap, DocValuesConsumer dvConsumer)
+    public virtual void Flush(SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap, DocValuesConsumer dvConsumer)
     {
         Finish();
         dvConsumer.AddSortedField(fieldInfo, GetDocValuesProducer(fieldInfo, hash, finalOrds, finalSortedValues, finalOrdMap, docsWithField, sortMap));

@@ -82,6 +82,6 @@ public class TypeAttributeImpl : AttributeImpl, TypeAttribute
 
     public override void ReflectWith(AttributeReflector reflector)
     {
-        reflector.Reflect(typeof(TypeAttribute), "type", type);
+        reflector(typeof(TypeAttribute), "type", type);
     }
 }

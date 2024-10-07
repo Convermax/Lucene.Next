@@ -25,13 +25,13 @@ using Xunit.Abstractions;
 namespace Lucene.Search;
 internal sealed class BooleanScorerSupplier : ScorerSupplier
 {
-    private readonly Dictionary<BooleanClause.Occur, Collection<ScorerSupplier>> subs;
+    private readonly Dictionary<BooleanClause.Occur, ICollection<ScorerSupplier>> subs;
     private readonly ScoreMode scoreMode;
     private readonly int minShouldMatch;
     private readonly int maxDoc;
     private long cost = -1;
     private bool topLevelScoringClause;
-    internal BooleanScorerSupplier(Weight weight, Dictionary<Lucene.Search.BooleanClause.Occur, Collection<ScorerSupplier>> subs, ScoreMode scoreMode, int minShouldMatch, int maxDoc)
+    internal BooleanScorerSupplier(Weight weight, Dictionary<Lucene.Search.BooleanClause.Occur, ICollection<ScorerSupplier>> subs, ScoreMode scoreMode, int minShouldMatch, int maxDoc)
     {
         if (minShouldMatch < 0)
         {
@@ -421,7 +421,7 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
         }
 
         IList<Scorer> requiredScoring = new List<Scorer>();
-        Collection<ScorerSupplier> requiredScoringSupplier = subs[Occur.MUST];
+        ICollection<ScorerSupplier> requiredScoringSupplier = subs[Occur.MUST];
         foreach (ScorerSupplier ss in requiredScoringSupplier)
         {
             if (requiredScoringSupplier.Count == 1)
@@ -458,7 +458,7 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
 
         if (scoreMode == ScoreMode.TOP_SCORES && requiredScoring.Count > 1)
         {
-            requiredScoring = Collections.SingletonList(new BlockMaxConjunctionScorer(requiredScoring));
+            requiredScoring = Collections.SingletonList<Scorer>(new BlockMaxConjunctionScorer(requiredScoring));
         }
 
         Scorer conjunctionScorer;
@@ -514,7 +514,7 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
     /// Create a new scorer for the given required clauses. Note that {@code requiredScoring} is a
     /// subset of {@code required} containing required clauses that should participate in scoring.
     /// </summary>
-    private Scorer Req(Collection<ScorerSupplier> requiredNoScoring, Collection<ScorerSupplier> requiredScoring, long leadCost, bool topLevelScoringClause)
+    private Scorer Req(ICollection<ScorerSupplier> requiredNoScoring, ICollection<ScorerSupplier> requiredScoring, long leadCost, bool topLevelScoringClause)
     {
         if (requiredNoScoring.Count + requiredScoring.Count == 1)
         {

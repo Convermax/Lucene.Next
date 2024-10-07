@@ -74,7 +74,7 @@ public class TotalHitCountCollectorManager : CollectorManager<TotalHitCountColle
         return new TotalHitCountCollector();
     }
 
-    public virtual int Reduce(Collection<TotalHitCountCollector> collectors)
+    public virtual int Reduce(ICollection<TotalHitCountCollector> collectors)
     {
         // Make the same collector manager instance reusable across multiple searches. It isn't a strict
         // requirement but it is generally supported as collector managers normally don't hold state, as

@@ -277,7 +277,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
             }
 
             // Sort in ascending order of docid
-            DummyArrays.Sort(scoreDocs, Comparator.ComparingInt<ScoreDoc, int>(((scoreDoc) => scoreDoc.doc)));
+            DummyArrays.Sort(scoreDocs, Comparator.ComparingInt<ScoreDoc>(((scoreDoc) => scoreDoc.doc)));
             float[] cachedScore = new float[1];
             DocIdSetIterator iterator = new AnonymousDocIdSetIterator(this, scoreDocs, boost);
             return new VectorSimilarityScorerSupplier(iterator, cachedScore);
@@ -311,7 +311,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
 
             public override int Advance(int target)
             {
-                index = DummyArrays.BinarySearch(scoreDocs, new ScoreDoc(target, 0), Comparator.ComparingInt<ScoreDoc, int>(((scoreDoc) => scoreDoc.doc)));
+                index = DummyArrays.BinarySearch(scoreDocs, new ScoreDoc(target, 0), Comparator.ComparingInt<ScoreDoc>(((scoreDoc) => scoreDoc.doc)));
                 if (index < 0)
                 {
                     index = -1 - index;

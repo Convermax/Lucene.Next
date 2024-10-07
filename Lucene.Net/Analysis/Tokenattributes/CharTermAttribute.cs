@@ -59,8 +59,8 @@ public interface CharTermAttribute : Lucene.Util.Attribute, ICharSequence, IAppe
     /// </summary>
     CharTermAttribute SetEmpty();
     // the following methods are redefined to get rid of IOException declaration:
-    CharTermAttribute Append(ICharSequence csq);
-    CharTermAttribute Append(ICharSequence csq, int start, int end);
+    //CharTermAttribute Append(ICharSequence csq);
+    //CharTermAttribute Append(ICharSequence csq, int start, int end);
     new CharTermAttribute Append(char c);
     /// <summary>
     /// Appends the specified {@code String} to this character sequence.

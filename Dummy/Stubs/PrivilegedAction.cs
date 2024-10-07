@@ -1,4 +1,2 @@
 namespace System;
-public class PrivilegedAction<T1>
-{
-}
+public delegate T1 PrivilegedAction<T1>();

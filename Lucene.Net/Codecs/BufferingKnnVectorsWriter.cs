@@ -22,11 +22,12 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static Org.Apache.Lucene.Codecs.Lucene99.Lucene99ScalarQuantizedVectorsWriter;
 
 namespace Lucene.Codecs;
 public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
 {
-    private readonly IList<FieldWriter<object>> fields = new List<FieldWriter<object>>();
+    private readonly IList<FieldWriter> fields = new List<FieldWriter>();
     /// <summary>
     /// Sole constructor
     /// </summary>
@@ -34,9 +35,9 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
     {
     }
 
-    public override KnnFieldVectorsWriter<object> AddField(FieldInfo fieldInfo)
+    public override KnnFieldVectorsWriter AddField(FieldInfo fieldInfo)
     {
-        FieldWriter<object> newField;
+        FieldWriter newField;
         switch (fieldInfo.GetVectorEncoding())
         {
             case VectorEncoding.FLOAT32:
@@ -212,7 +213,7 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
     /// Write the provided byte vector field
     /// </summary>
     protected abstract void WriteField(FieldInfo fieldInfo, ByteVectorValues byteVectorValues, int maxDoc);
-    private abstract class FieldWriter<T> : KnnFieldVectorsWriter<T>
+    private abstract class FieldWriter<T> :  KnnFieldVectorsWriter<T>, FieldWriter
     {
         internal readonly FieldInfo fieldInfo;
         private readonly int dim;
@@ -252,6 +253,12 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
             return docsWithField.RamBytesUsed() + vectors.Count * (long)((RamUsageEstimator.NUM_BYTES_OBJECT_REF + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER)) + vectors.Count * (long)(dim) * fieldInfo.GetVectorEncoding().byteSize;
         }
     }
+
+    private interface FieldWriter: KnnFieldVectorsWriter
+    {
+
+    }
+
 
     private class BufferedFloatVectorValues : FloatVectorValues
     {

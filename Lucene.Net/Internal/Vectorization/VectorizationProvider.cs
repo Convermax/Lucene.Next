@@ -33,7 +33,7 @@ public abstract class VectorizationProvider
         var vs = OptionalInt.Empty();
         try
         {
-            vs = Stream.OfNullable(DummySystem.GetProperty("tests.vectorsize")).Filter(Predicate.Not(Set.Of("", "default").Contains)).MapToInt(int.Parse).FindAny();
+            vs = Stream<string>.OfNullable(DummySystem.GetProperty("tests.vectorsize")).Filter(v=>!Set.Of("", "default").Contains(v)).MapToInt(int.Parse).FindAny();
         }
         catch (SecurityException _)
         {
@@ -115,7 +115,7 @@ public abstract class VectorizationProvider
     // visible for tests
     internal static VectorizationProvider Lookup(bool testMode)
     {
-        int runtimeVersion = Runtime.Version().Feature();
+        int runtimeVersion = System.Environment.Version.Major;
         if (!(runtimeVersion >= 21))
             Debug.Fail("runtimeVersion>=21");
         if (runtimeVersion <= UPPER_JAVA_FEATURE_VERSION)

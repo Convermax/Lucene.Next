@@ -626,7 +626,7 @@ public sealed class FST<T> : Accountable
         {
             arc.flags = BIT_FINAL_ARC | BIT_LAST_ARC;
             arc.nextFinalOutput = metadata.emptyOutput;
-            if (metadata.emptyOutput != NO_OUTPUT)
+            if (!Object.Equals( metadata.emptyOutput, NO_OUTPUT))
             {
                 arc.flags = (byte)((arc.Flags() | BIT_ARC_HAS_FINAL_OUTPUT));
             }
@@ -824,7 +824,7 @@ public sealed class FST<T> : Accountable
     /// Returns whether <code>arc</code>'s target points to a node in expanded format (fixed length
     /// arcs).
     /// </summary>
-    internal bool IsExpandedTarget(Arc<T> follow, BytesReader @in)
+    internal bool IsExpandedTarget(Arc<T> follow, FST.BytesReader @in)
     {
         if (!TargetHasArcs(follow))
         {

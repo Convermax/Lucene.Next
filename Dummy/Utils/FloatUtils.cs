@@ -8,6 +8,8 @@ namespace System;
 
 public class FloatUtils
 {
+    public static float MIN_NORMAL { get{ throw new NotImplementedException(); } }
+
     public static int FloatToIntBits(float v)
     {
         throw new NotImplementedException();

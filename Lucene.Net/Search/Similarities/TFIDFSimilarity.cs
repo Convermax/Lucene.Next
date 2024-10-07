@@ -190,7 +190,7 @@ public abstract class TFIDFSimilarity : Similarity
             }
 
             subs.Add(idf);
-            Explanation tf = Explanation.Match(Tf(freq.GetValue().FloatValue()), "tf(freq=" + freq.GetValue() + "), with freq of:", freq);
+            Explanation tf = Explanation.Match(this.pclass.Tf(freq.GetValue().FloatValue()), "tf(freq=" + freq.GetValue() + "), with freq of:", freq);
             subs.Add(tf);
             float norm = normTable[(int)((encodedNorm & 0xFF))];
             Explanation fieldNorm = Explanation.Match(norm, "fieldNorm");

@@ -24,12 +24,12 @@ internal class ConjunctionScorer : Scorer
 {
     internal readonly DocIdSetIterator disi;
     internal readonly Scorer[] scorers;
-    internal readonly Collection<Scorer> required;
+    internal readonly ICollection<Scorer> required;
     /// <summary>
     /// Create a new {@link ConjunctionScorer}, note that {@code scorers} must be a subset of {@code
     /// required}.
     /// </summary>
-    internal ConjunctionScorer(Collection<Scorer> required, Collection<Scorer> scorers)
+    internal ConjunctionScorer(ICollection<Scorer> required, ICollection<Scorer> scorers)
     {
         if (!(required.ContainsAll(scorers)))
             Debug.Fail("required.ContainsAll(scorers)");
@@ -102,7 +102,7 @@ internal class ConjunctionScorer : Scorer
         }
     }
 
-    public override Collection<ChildScorable> GetChildren()
+    public override ICollection<ChildScorable> GetChildren()
     {
         List<ChildScorable> children = new List<ChildScorable>();
         foreach (Scorer scorer in required)

@@ -13,6 +13,10 @@ public static class AtomicUtils
     {
         return aint.Value;
     }
+    public static int AccumulateAndGet(this AtomicInt32 aint, int val, Func<int, int, int> fn)
+    {
+        throw new NotImplementedException();
+    }
     public static int Set(this AtomicInt32 aint, int val)
     {
         return aint.Value = val;

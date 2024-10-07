@@ -52,7 +52,7 @@ public sealed class GeoEncodingUtils
         // the maximum possible value cannot be encoded without overflow
         if (latitude == 90.0D)
         {
-            latitude = Math.NextDown(latitude);
+            latitude = MathUtils.NextDown(latitude);
         }
 
         return (int)(Math.Floor(latitude / LAT_DECODE));
@@ -70,7 +70,7 @@ public sealed class GeoEncodingUtils
         // the maximum possible value cannot be encoded without overflow
         if (latitude == 90.0D)
         {
-            latitude = Math.NextDown(latitude);
+            latitude = MathUtils.NextDown(latitude);
         }
 
         return (int)(Math.Ceiling(latitude / LAT_DECODE));
@@ -88,7 +88,7 @@ public sealed class GeoEncodingUtils
         // the maximum possible value cannot be encoded without overflow
         if (longitude == 180.0D)
         {
-            longitude = Math.NextDown(longitude);
+            longitude = MathUtils.NextDown(longitude);
         }
 
         return (int)(Math.Floor(longitude / LON_DECODE));
@@ -106,10 +106,10 @@ public sealed class GeoEncodingUtils
         // the maximum possible value cannot be encoded without overflow
         if (longitude == 180.0D)
         {
-            longitude = Math.NextDown(longitude);
+            longitude = MathUtils.NextDown(longitude);
         }
 
-        return (int)(Math.Ceil(longitude / LON_DECODE));
+        return (int)(Math.Ceiling(longitude / LON_DECODE));
     }
 
     /// <summary>

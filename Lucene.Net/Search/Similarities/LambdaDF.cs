@@ -36,7 +36,7 @@ public class LambdaDF : Lambda
         if (lambda == 1)
         {
             // Distribution SPL cannot work with values of lambda that are equal to 1
-            lambda = Math.NextDown(lambda);
+            lambda = MathUtils.NextDown(lambda);
         }
 
         return lambda;

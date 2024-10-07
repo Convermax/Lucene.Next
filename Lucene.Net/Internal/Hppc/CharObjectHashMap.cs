@@ -438,20 +438,20 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
 
     public override bool Equals(object obj)
     {
-        return (this == obj) || (obj != null && GetType() == obj.GetType() && EqualElements(GetType().Cast<CharObjectHashMap<object>>(obj)));
+        return (this == obj) || (obj != null && GetType() == obj.GetType() && EqualElements(GetType().Cast<CharObjectHashMap<VType>>(obj)));
     }
 
     /// <summary>
     /// Return true if all keys of some other container exist in this container.
     /// </summary>
-    protected virtual bool EqualElements(CharObjectHashMap<object> other)
+    protected virtual bool EqualElements(CharObjectHashMap<VType> other)
     {
         if (other.Count() != Size())
         {
             return false;
         }
 
-        foreach (CharObjectCursor<object> c in other)
+        foreach (CharObjectCursor<VType> c in other)
         {
             char key = c.key;
             if (!ContainsKey(key) || !Objects.Equals(c.value, Get(key)))

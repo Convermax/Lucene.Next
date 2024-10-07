@@ -20,6 +20,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static Org.Apache.Lucene.Util.Packed.PackedInts;
 
 namespace Lucene.Util.Packed;
 public class PackedInts
@@ -73,18 +74,7 @@ public class PackedInts
         /// <summary>
         /// Compact format, all bits are written contiguously.
         /// </summary>
-         // /**
-        //  * Compact format, all bits are written contiguously.
-        //  */
-        // PACKED(0) {
-        // 
-        //     @Override
-        //     public long byteCount(int packedIntsVersion, int valueCount, int bitsPerValue) {
-        //         return (long) Math.ceil((double) valueCount * bitsPerValue / 8);
-        //     }
-        // }
-        // 
-        PACKED,
+        PACKED = 0,
         /// <summary>
         /// A format that may insert padding bits to improve encoding and decoding speed. Since this
         /// format doesn't support all possible bits per value, you should never use it directly, but
@@ -92,101 +82,7 @@ public class PackedInts
         /// best suits your needs.
         /// </summary>
         /// <remarks>@deprecatedUse {@link #PACKED} instead.</remarks>
-         // /**
-        //  * A format that may insert padding bits to improve encoding and decoding speed. Since this
-        //  * format doesn't support all possible bits per value, you should never use it directly, but
-        //  * rather use {@link PackedInts#fastestFormatAndBits(int, int, float)} to find the format that
-        //  * best suits your needs.
-        //  *
-        //  * @deprecated Use {@link #PACKED} instead.
-        //  */
-        // @Deprecated
-        // PACKED_SINGLE_BLOCK(1) {
-        // 
-        //     @Override
-        //     public int longCount(int packedIntsVersion, int valueCount, int bitsPerValue) {
-        //         final int valuesPerBlock = 64 / bitsPerValue;
-        //         return (int) Math.ceil((double) valueCount / valuesPerBlock);
-        //     }
-        // 
-        //     @Override
-        //     public boolean isSupported(int bitsPerValue) {
-        //         return Packed64SingleBlock.isSupported(bitsPerValue);
-        //     }
-        // 
-        //     @Override
-        //     public float overheadPerValue(int bitsPerValue) {
-        //         assert isSupported(bitsPerValue);
-        //         final int valuesPerBlock = 64 / bitsPerValue;
-        //         final int overhead = 64 % bitsPerValue;
-        //         return (float) overhead / valuesPerBlock;
-        //     }
-        // }
-        // 
-        PACKED_SINGLE_BLOCK
-    // --------------------
-    // TODO enum body members
-    // /**
-    //  * Get a format according to its ID.
-    //  */
-    // public static Format byId(int id) {
-    //     for (Format format : Format.values()) {
-    //         if (format.getId() == id) {
-    //             return format;
-    //         }
-    //     }
-    //     throw new IllegalArgumentException("Unknown format id: " + id);
-    // }
-    // Format(int id) {
-    //     this.id = id;
-    // }
-    // public final int id;
-    // /**
-    //  * Returns the ID of the format.
-    //  */
-    // public int getId() {
-    //     return id;
-    // }
-    // /**
-    //  * Computes how many byte blocks are needed to store <code>values</code> values of size <code>
-    //  * bitsPerValue</code>.
-    //  */
-    // public long byteCount(int packedIntsVersion, int valueCount, int bitsPerValue) {
-    //     assert bitsPerValue >= 0 && bitsPerValue <= 64 : bitsPerValue;
-    //     // assume long-aligned
-    //     return 8L * longCount(packedIntsVersion, valueCount, bitsPerValue);
-    // }
-    // /**
-    //  * Computes how many long blocks are needed to store <code>values</code> values of size <code>
-    //  * bitsPerValue</code>.
-    //  */
-    // public int longCount(int packedIntsVersion, int valueCount, int bitsPerValue) {
-    //     assert bitsPerValue >= 0 && bitsPerValue <= 64 : bitsPerValue;
-    //     final long byteCount = byteCount(packedIntsVersion, valueCount, bitsPerValue);
-    //     assert byteCount < 8L * int.MaxValue;
-    //     return (int) ((byteCount + 7) >>> 3);
-    // }
-    // /**
-    //  * Tests whether the provided number of bits per value is supported by the format.
-    //  */
-    // public boolean isSupported(int bitsPerValue) {
-    //     return bitsPerValue >= 1 && bitsPerValue <= 64;
-    // }
-    // /**
-    //  * Returns the overhead per value, in bits.
-    //  */
-    // public float overheadPerValue(int bitsPerValue) {
-    //     assert isSupported(bitsPerValue);
-    //     return 0f;
-    // }
-    // /**
-    //  * Returns the overhead ratio (<code>overhead per value / bits per value</code>).
-    //  */
-    // public final float overheadRatio(int bitsPerValue) {
-    //     assert isSupported(bitsPerValue);
-    //     return overheadPerValue(bitsPerValue) / bitsPerValue;
-    // }
-    // --------------------
+        PACKED_SINGLE_BLOCK = 1
     }
 
     /// <summary>
@@ -996,5 +892,97 @@ public class PackedInts
         }
 
         return numBlocks;
+    }
+}
+
+public static class PackedIntsFormatUtils
+{
+    public static PackedInts.Format byId(int id)
+    {
+        foreach (PackedInts.Format format in Enum.GetValues<PackedInts.Format>())
+        {
+            if ((int)format == id)
+            {
+                return format;
+            }
+        }
+        throw new ArgumentException("Unknown format id: " + id);
+    }
+  
+    public static int GetId(this PackedInts.Format id)
+    {
+        return (int)id;
+    }
+    /**
+     * Computes how many byte blocks are needed to store <code>values</code> values of size <code>
+     * bitsPerValue</code>.
+     */
+    public static long ByteCount(this PackedInts.Format format,int packedIntsVersion, int valueCount, int bitsPerValue)
+    {
+        switch (format)
+        {
+            case PackedInts.Format.PACKED:
+                return (long)Math.Ceiling((double)valueCount * bitsPerValue / 8);
+        }
+        //assert bitsPerValue >= 0 && bitsPerValue <= 64 : bitsPerValue;
+        // assume long-aligned
+        return 8L * format.LongCount(packedIntsVersion, valueCount, bitsPerValue);
+    }
+    /**
+     * Computes how many long blocks are needed to store <code>values</code> values of size <code>
+     * bitsPerValue</code>.
+     */
+    public static int LongCount(this PackedInts.Format format, int packedIntsVersion, int valueCount, int bitsPerValue)
+    {
+        switch (format)
+        {
+            case PackedInts.Format.PACKED_SINGLE_BLOCK:
+                {
+                    int valuesPerBlock = 64 / bitsPerValue;
+                    return (int) Math.Ceiling((double) valueCount / valuesPerBlock);
+                }
+        }
+        //assert bitsPerValue >= 0 && bitsPerValue <= 64 : bitsPerValue;
+        long byteCount = ByteCount(format, packedIntsVersion, valueCount, bitsPerValue);
+        //assert byteCount< 8L * int.MaxValue;
+        return (int)((byteCount + 7) >>> 3);
+    }
+    /**
+     * Tests whether the provided number of bits per value is supported by the format.
+     */
+    public static bool IsSupported(this PackedInts.Format format, int bitsPerValue)
+    {
+        switch (format)
+        {
+            case PackedInts.Format.PACKED_SINGLE_BLOCK:
+                return Packed64SingleBlock.IsSupported(bitsPerValue);
+
+        }
+        return bitsPerValue >= 1 && bitsPerValue <= 64;
+    }
+    /**
+     * Returns the overhead per value, in bits.
+     */
+    public static float OverheadPerValue(this PackedInts.Format format, int bitsPerValue)
+    {
+        switch (format)
+        {
+            case PackedInts.Format.PACKED_SINGLE_BLOCK:
+
+                //assert isSupported(bitsPerValue);
+                int valuesPerBlock = 64 / bitsPerValue;
+                int overhead = 64 % bitsPerValue;
+                return (float)overhead / valuesPerBlock;
+        }
+        //assert isSupported(bitsPerValue);
+        return 0f;
+    }
+    /**
+     * Returns the overhead ratio (<code>overhead per value / bits per value</code>).
+     */
+    public static float OverheadRatio(this PackedInts.Format format, int bitsPerValue)
+    {
+        //assert isSupported(bitsPerValue);
+        return OverheadPerValue(format, bitsPerValue) / bitsPerValue;
     }
 }

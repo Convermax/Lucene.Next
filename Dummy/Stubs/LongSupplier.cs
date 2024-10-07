@@ -1,9 +1,3 @@
 
 namespace System;
-public class LongSupplier
-{
-    public long GetAsLong()
-    {
-        throw new NotImplementedException();
-    }
-}
+public delegate long LongSupplier();

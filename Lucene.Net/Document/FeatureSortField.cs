@@ -36,7 +36,7 @@ internal sealed class FeatureSortField : SortField
         this.featureName = Objects.RequireNonNull(featureName);
     }
 
-    public override FieldComparator<object> GetComparator(int numHits, Pruning pruning)
+    public override FieldComparator GetComparator(int numHits, Pruning pruning)
     {
         return new FeatureComparator(numHits, GetField(), featureName);
     }
@@ -55,7 +55,7 @@ internal sealed class FeatureSortField : SortField
             return true;
         if (!base.Equals(obj))
             return false;
-        if (GetType() != obj.GetType())
+        if (((object)this).GetType() != obj.GetType())
             return false;
         FeatureSortField other = (FeatureSortField)(obj);
         return Objects.Equals(featureName, other.featureName);

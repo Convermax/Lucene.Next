@@ -1,4 +1,5 @@
 using J2N.IO;
+using System.Reflection;
 
 namespace System;
 public class MethodHandles
@@ -8,7 +9,16 @@ public class MethodHandles
         throw new NotImplementedException();
     }
 
+    public static Lookup PublicLookup()
+    {
+        throw new NotImplementedException();
+    }
+
     public class Lookup
     {
+        public MethodHandle FindConstructor(Type clazz, MethodType nO_ARG_CTOR)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

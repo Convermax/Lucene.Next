@@ -62,7 +62,13 @@ public sealed class BytesRef : IComparable<BytesRef>, ICloneable
     /// </summary>
     public BytesRef(byte[] bytes) : this(bytes, 0, bytes.Length)
     {
+    } /// <summary>
+      /// This instance will directly reference bytes w/o making a copy. bytes should not be null
+      /// </summary>
+    public BytesRef(string str) : this(Encoding.UTF8.GetBytes(str))
+    {
     }
+
 
     /// <summary>
     /// Create a BytesRef pointing to a new array of size <code>capacity</code>. Offset and length will

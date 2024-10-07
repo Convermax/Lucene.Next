@@ -20,11 +20,12 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Lucene.Util.Hnsw;
-public interface HasKnnVectorValues
+namespace Lucene.Search;
+public interface CheckedIntConsumer<T>
 {
     /// <summary>
-    /// Returns the backing vector values, or null.
+    /// Process the given value.
     /// </summary>
-    KnnVectorValues Values();
+    /// <remarks>@seeIntConsumer#accept(int)</remarks>
+    void Accept(int value);
 }

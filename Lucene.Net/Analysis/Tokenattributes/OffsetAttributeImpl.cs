@@ -91,7 +91,7 @@ public class OffsetAttributeImpl : AttributeImpl, OffsetAttribute
 
     public override void ReflectWith(AttributeReflector reflector)
     {
-        reflector.Reflect(typeof(OffsetAttribute), "startOffset", startOffset);
-        reflector.Reflect(typeof(OffsetAttribute), "endOffset", endOffset);
+        reflector(typeof(OffsetAttribute), "startOffset", startOffset);
+        reflector(typeof(OffsetAttribute), "endOffset", endOffset);
     }
 }

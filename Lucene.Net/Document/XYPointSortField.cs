@@ -36,7 +36,7 @@ internal sealed class XYPointSortField : SortField
         this.y = y;
     }
 
-    public override FieldComparator<object> GetComparator(int numHits, Pruning pruning)
+    public override FieldComparator GetComparator(int numHits, Pruning pruning)
     {
         return new XYPointDistanceComparator(GetField(), x, y, numHits);
     }
@@ -68,7 +68,7 @@ internal sealed class XYPointSortField : SortField
             return true;
         if (!base.Equals(obj))
             return false;
-        if (GetType() != obj.GetType())
+        if (((object)this).GetType() != obj.GetType())
             return false;
         XYPointSortField other = (XYPointSortField)(obj);
         if (x != other.x || y != other.y)

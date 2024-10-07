@@ -98,7 +98,7 @@ public class IntHashSet : IEnumerable<IntCursor>, Accountable, ICloneable
     /// <summary>
     /// New instance copying elements from another collection.
     /// </summary>
-    public IntHashSet(Collection<int> collection) : this(collection.Count)
+    public IntHashSet(ICollection<int> collection) : this(collection.Count)
     {
         AddAll(collection);
     }
@@ -193,7 +193,7 @@ public class IntHashSet : IEnumerable<IntCursor>, Accountable, ICloneable
         return count;
     }
 
-    public virtual int AddAll(Collection<int> collection)
+    public virtual int AddAll(ICollection<int> collection)
     {
         int count = 0;
         foreach (int element in collection)

@@ -21,7 +21,7 @@ using Xunit.Abstractions;
 
 namespace Lucene.Index;
 internal sealed class LockableConcurrentApproximatePriorityQueue<T>
-    where T: class
+    where T : class, IDummyLockLike
 {
     private readonly ConcurrentApproximatePriorityQueue<T> queue;
     private readonly AtomicInt32 addAndUnlockCounter = new AtomicInt32();
@@ -78,4 +78,9 @@ internal sealed class LockableConcurrentApproximatePriorityQueue<T>
         entry.Unlock();
         addAndUnlockCounter.IncrementAndGet();
     }
+}
+public interface IDummyLockLike
+{
+    void Unlock();
+    bool TryLock();
 }
