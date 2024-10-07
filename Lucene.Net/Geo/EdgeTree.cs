@@ -296,7 +296,7 @@ internal sealed class EdgeTree
         }
 
         // sort the edges then build a balanced tree from them
-        Arrays.Sort(edges, ((left, right) =>
+        DummyArrays.Sort(edges, ((left, right) =>
         {
             int ret = Double.Compare(left.low, right.low);
             if (ret == 0)

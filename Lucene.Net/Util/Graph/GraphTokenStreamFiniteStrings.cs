@@ -203,7 +203,7 @@ public sealed class GraphTokenStreamFiniteStrings
         int[] depth = new int[det.GetNumStates()];
         int[] low = new int[det.GetNumStates()];
         int[] parent = new int[det.GetNumStates()];
-        Arrays.Fill(parent, -1);
+        DummyArrays.Fill(parent, -1);
         IntArrayList points = new IntArrayList();
         ArticulationPointsRecurse(undirect.Finish(), 0, 0, depth, low, parent, visited, points);
         return points.Reverse().ToArray();

@@ -366,7 +366,7 @@ public class TestLRUQueryCache : LuceneTestCase
         // with RamUsageTester
         Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig().SetMergeScheduler(new SerialMergeScheduler());
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
-        IList<string> colors = Arrays.AsList("blue", "red", "green", "yellow");
+        IList<string> colors = DummyArrays.AsList("blue", "red", "green", "yellow");
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
         StringField f = new StringField("color", "", Store.NO);
         doc.Add(f);
@@ -631,7 +631,7 @@ public class TestLRUQueryCache : LuceneTestCase
         int numDocs = AtLeast(10);
         for (int i = 0; i < numDocs; ++i)
         {
-            f.SetStringValue(RandomPicks.RandomFrom(Random(), Arrays.AsList("red", "blue", "green", "yellow")));
+            f.SetStringValue(RandomPicks.RandomFrom(Random(), DummyArrays.AsList("red", "blue", "green", "yellow")));
             w.AddDocument(doc);
             if (Random().NextBoolean())
             {
@@ -647,7 +647,7 @@ public class TestLRUQueryCache : LuceneTestCase
         Query[] queries = new Query[10 + Random().NextInt(10)];
         for (int i = 0; i < queries.Length; ++i)
         {
-            queries[i] = new BoostQuery(new TermQuery(new Term("color", RandomPicks.RandomFrom(Random(), Arrays.AsList("red", "blue", "green", "yellow")))), Random().NextFloat());
+            queries[i] = new BoostQuery(new TermQuery(new Term("color", RandomPicks.RandomFrom(Random(), DummyArrays.AsList("red", "blue", "green", "yellow")))), Random().NextFloat());
         }
 
         searcher.SetQueryCache(queryCache);
@@ -695,7 +695,7 @@ public class TestLRUQueryCache : LuceneTestCase
         LRUQueryCache queryCache = new LRUQueryCache(1, 10000000, ((context) => true), 1);
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        IList<string> colors = Arrays.AsList("blue", "red", "green", "yellow");
+        IList<string> colors = DummyArrays.AsList("blue", "red", "green", "yellow");
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
         StringField f = new StringField("color", "", Store.NO);
         doc.Add(f);
@@ -785,11 +785,11 @@ public class TestLRUQueryCache : LuceneTestCase
         RandomIndexWriter w1 = new RandomIndexWriter(Random(), dir1);
         Org.Apache.Lucene.Store.Directory dir2 = NewDirectory();
         RandomIndexWriter w2 = new RandomIndexWriter(Random(), dir2);
-        IList<string> colors = Arrays.AsList("blue", "red", "green", "yellow");
+        IList<string> colors = DummyArrays.AsList("blue", "red", "green", "yellow");
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
         StringField f = new StringField("color", "", Store.NO);
         doc.Add(f);
-        foreach (RandomIndexWriter w in Arrays.AsList(w1, w2))
+        foreach (RandomIndexWriter w in DummyArrays.AsList(w1, w2))
         {
             for (int i = 0; i < 10; ++i)
             {
@@ -829,7 +829,7 @@ public class TestLRUQueryCache : LuceneTestCase
         Query query = new TermQuery(new Term("color", "red"));
         Query query2 = new TermQuery(new Term("color", "blue"));
         Query query3 = new TermQuery(new Term("color", "green"));
-        foreach (IndexSearcher searcher in Arrays.AsList(searcher1, searcher2))
+        foreach (IndexSearcher searcher in DummyArrays.AsList(searcher1, searcher2))
         {
             searcher.SetQueryCache(queryCache);
             searcher.SetQueryCachingPolicy(ALWAYS_CACHE);
@@ -1057,7 +1057,7 @@ public class TestLRUQueryCache : LuceneTestCase
 
     private static Term RandomTerm()
     {
-        string term = RandomPicks.RandomFrom(Random(), Arrays.AsList("foo", "bar", "baz"));
+        string term = RandomPicks.RandomFrom(Random(), DummyArrays.AsList("foo", "bar", "baz"));
         return new Term("foo", term);
     }
 
@@ -1146,7 +1146,7 @@ public class TestLRUQueryCache : LuceneTestCase
             if (i == 0 || Random().NextInt(100) == 1)
             {
                 reader.Dispose();
-                f.SetStringValue(RandomPicks.RandomFrom(Random(), Arrays.AsList("foo", "bar", "bar baz")));
+                f.SetStringValue(RandomPicks.RandomFrom(Random(), DummyArrays.AsList("foo", "bar", "bar baz")));
                 w.AddDocument(doc);
                 if (Random().NextBoolean())
                 {
@@ -1958,7 +1958,7 @@ public class TestLRUQueryCache : LuceneTestCase
             }
 
             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-            foreach (string value in Arrays.AsList("foo", "bar", "baz"))
+            foreach (string value in DummyArrays.AsList("foo", "bar", "baz"))
             {
                 if (Random().NextBoolean())
                 {

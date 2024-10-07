@@ -222,13 +222,13 @@ public class TestConstantScoreScorer : LuceneTestCase
         IndexSearcher @is = NewSearcher(ir, true, true, false);
         TopScoreDocCollectorManager c = new TopScoreDocCollectorManager(10, 10);
         TopDocs topDocs = @is.Search(new ConstantScoreQuery(new TermQuery(new Term("key", "foo"))), c);
-        AssertEquals(11, topDocs.totalHits.value);
-        AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.relation);
+        AssertEquals(11, topDocs.totalHits.Value());
+        AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.Relation());
         c = new TopScoreDocCollectorManager(10, 10);
         Query query = new BooleanQuery.Builder().Add(new ConstantScoreQuery(new TermQuery(new Term("key", "foo"))), Occur.SHOULD).Add(new ConstantScoreQuery(new TermQuery(new Term("key", "bar"))), Occur.FILTER).Build();
         topDocs = @is.Search(query, c);
-        AssertEquals(11, topDocs.totalHits.value);
-        AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.relation);
+        AssertEquals(11, topDocs.totalHits.Value());
+        AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.Relation());
         iw.Dispose();
         ir.Dispose();
         dir.Dispose();

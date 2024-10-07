@@ -32,7 +32,7 @@ public class TestRuleRestoreSystemProperties : TestRuleAdapter
         }
     }
 
-    protected override void Before()
+    protected virtual void Before()
     {
         base.Before();
         foreach (string key in propertyNames)
@@ -41,7 +41,7 @@ public class TestRuleRestoreSystemProperties : TestRuleAdapter
         }
     }
 
-    protected override void AfterAlways(IList<Exception> errors)
+    protected virtual void AfterAlways(IList<Exception> errors)
     {
         foreach (string key in propertyNames)
         {

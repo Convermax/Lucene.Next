@@ -169,7 +169,7 @@ public class TestNearest : LuceneTestCase
         Org.Apache.Lucene.Index.DirectoryReader r = w.GetReader();
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: reader=" + r);
+            System.@out.Println("TEST: reader=" + r);
         }
 
         // with its own points impl:
@@ -179,7 +179,7 @@ public class TestNearest : LuceneTestCase
         {
             if (VERBOSE)
             {
-                Console.WriteLine("\nTEST: iter=" + iter);
+                System.@out.Println("\nTEST: iter=" + iter);
             }
 
             double pointLat = GeoTestUtil.NextLatitude();
@@ -193,11 +193,11 @@ public class TestNearest : LuceneTestCase
                 expectedHits[id] = hit;
             }
 
-            Arrays.Sort(expectedHits, new AnonymousIComparer());
+            DummyArrays.Sort(expectedHits, new AnonymousIComparer());
             int topN = TestUtil.NextInt(Random(), 1, lats.Length);
             if (VERBOSE)
             {
-                Console.WriteLine("\nhits for pointLat=" + pointLat + " pointLon=" + pointLon);
+                System.@out.Println("\nhits for pointLat=" + pointLat + " pointLon=" + pointLon);
             }
 
             // Also test with MatchAllDocsQuery, sorting by distance:
@@ -212,9 +212,9 @@ public class TestNearest : LuceneTestCase
                 Org.Apache.Lucene.Document.Document actualDoc = storedFields.Document(actual.doc);
                 if (VERBOSE)
                 {
-                    Console.WriteLine("hit " + i);
-                    Console.WriteLine("  expected id=" + expected.doc + " lat=" + lats[expected.doc] + " lon=" + lons[expected.doc] + " distance=" + ((double)(expected.fields[0])).DoubleValue() + " meters");
-                    Console.WriteLine("  actual id=" + actualDoc.GetField("id") + " distance=" + actual.fields[0] + " meters");
+                    System.@out.Println("hit " + i);
+                    System.@out.Println("  expected id=" + expected.doc + " lat=" + lats[expected.doc] + " lon=" + lons[expected.doc] + " distance=" + ((double)(expected.fields[0])).DoubleValue() + " meters");
+                    System.@out.Println("  actual id=" + actualDoc.GetField("id") + " distance=" + actual.fields[0] + " meters");
                 }
 
                 AssertEquals(expected.doc, actual.doc);

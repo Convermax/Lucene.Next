@@ -223,9 +223,9 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
                 AbstractKnnVectorQuery.DocAndScoreQuery query = new AbstractKnnVectorQuery.DocAndScoreQuery(docs, scores, maxScore, segments, indexReader.GetContext().Id());
                 Weight w = query.CreateWeight(searcher, ScoreMode.TOP_SCORES, 1F);
                 TopDocs topDocs = searcher.Search(query, 100);
-                AssertEquals(scoreDocs.Length, topDocs.totalHits.value);
-                AssertEquals(TotalHits.Relation.EQUAL_TO, topDocs.totalHits.relation);
-                Arrays.Sort(topDocs.scoreDocs, Comparator.ComparingInt(((scoreDoc) => scoreDoc.doc)));
+                AssertEquals(scoreDocs.Length, topDocs.totalHits.Value());
+                AssertEquals(TotalHits.Relation.EQUAL_TO, topDocs.totalHits.Relation());
+                DummyArrays.Sort(topDocs.scoreDocs, Comparator.ComparingInt(((scoreDoc) => scoreDoc.doc)));
                 AssertEquals(scoreDocs.Length, topDocs.scoreDocs.Length);
                 for (int i = 0; i < scoreDocs.Length; i++)
                 {

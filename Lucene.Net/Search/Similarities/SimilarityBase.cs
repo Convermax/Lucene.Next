@@ -1,4 +1,3 @@
-using Org.Apache.Lucene.Index;
 using Org.Apache.Lucene.Search;
 using Org.Apache.Lucene.Util;
 using J2N;
@@ -29,37 +28,17 @@ public abstract class SimilarityBase : Similarity
     /// </summary>
     private static readonly double LOG_2 = Math.Log(2);
     /// <summary>
-    /// True if overlap tokens (tokens with a position of increment of zero) are discounted from the
-    /// document's length.
+    /// Default constructor: parameter-free
     /// </summary>
-    protected bool discountOverlaps = true;
-    /// <summary>
-    /// Sole constructor. (For invocation by subclass constructors, typically implicit.)
-    /// </summary>
-    public SimilarityBase()
+    public SimilarityBase() : base()
     {
     }
 
     /// <summary>
-    /// Determines whether overlap tokens (Tokens with 0 position increment) are ignored when computing
-    /// norm. By default this is true, meaning overlap tokens do not count when computing norms.
+    /// Primary constructor.
     /// </summary>
-    /// <remarks>
-    /// @lucene.experimental
-    /// @see#computeNorm
-    /// </remarks>
-    public virtual void SetDiscountOverlaps(bool v)
+    public SimilarityBase(bool discountOverlaps) : base(discountOverlaps)
     {
-        discountOverlaps = v;
-    }
-
-    /// <summary>
-    /// Returns true if overlap tokens are discounted from the document's length.
-    /// </summary>
-    /// <remarks>@see#setDiscountOverlaps</remarks>
-    public virtual bool GetDiscountOverlaps()
-    {
-        return discountOverlaps;
     }
 
     public override Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)
@@ -165,28 +144,6 @@ public abstract class SimilarityBase : Similarity
     }
 
     /// <summary>
-    /// Encodes the document length in the same way as {@link BM25Similarity}.
-    /// </summary>
-    public override long ComputeNorm(FieldInvertState state)
-    {
-        int numTerms;
-        if (state.GetIndexOptions() == IndexOptions.DOCS && state.GetIndexCreatedVersionMajor() >= 8)
-        {
-            numTerms = state.GetUniqueTermCount();
-        }
-        else if (discountOverlaps)
-        {
-            numTerms = state.GetLength() - state.GetNumOverlap();
-        }
-        else
-        {
-            numTerms = state.GetLength();
-        }
-
-        return SmallFloat.IntToByte4(numTerms);
-    }
-
-    /// <summary>
     /// Returns the base two logarithm of {@code x}.
     /// </summary>
     public static double Log2(double x)
@@ -210,7 +167,7 @@ public abstract class SimilarityBase : Similarity
 
         internal double GetLengthValue(long norm)
         {
-            return LENGTH_TABLE[Byte.ToUnsignedInt((byte)(norm))];
+            return LENGTH_TABLE[(uint)((byte)(norm))];
         }
 
         public override float Score(float freq, long norm)

@@ -71,7 +71,7 @@ internal sealed class MappingMultiPostingsEnum : PostingsEnum
         subs.Clear();
         for (int i = 0; i < count; i++)
         {
-            MappingPostingsSub sub = allSubs[subsArray[i].slice.readerIndex];
+            MappingPostingsSub sub = allSubs[subsArray[i].slice.ReaderIndex()];
             sub.postings = subsArray[i].postingsEnum;
             subs.Add(sub);
         }

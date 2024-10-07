@@ -52,7 +52,7 @@ public class TestConjunctions : LuceneTestCase
         reader = writer.GetReader();
         writer.Dispose();
         searcher = NewSearcher(reader);
-        searcher.SetSimilarity(new TFSimilarity());
+        searcher.SetSimilarity(new RawTFSimilarity());
     }
 
     internal static Org.Apache.Lucene.Document.Document Doc(string v1, string v2)
@@ -69,7 +69,7 @@ public class TestConjunctions : LuceneTestCase
         bq.Add(new TermQuery(new Term(F1, "nutch")), BooleanClause.Occur.MUST);
         bq.Add(new TermQuery(new Term(F2, "is")), BooleanClause.Occur.MUST);
         TopDocs td = searcher.Search(bq.Build(), 3);
-        AssertEquals(1, td.totalHits.value);
+        AssertEquals(1, td.totalHits.Value());
         // f1:nutch + f2:is + f2:is
         AssertEquals(3F, td.scoreDocs[0].score, 0.001F);
     }
@@ -79,29 +79,6 @@ public class TestConjunctions : LuceneTestCase
         reader.Dispose();
         dir.Dispose();
         base.TearDown();
-    }
-
-    // Similarity that returns the TF as score
-    private class TFSimilarity : Similarity
-    {
-        public override long ComputeNorm(FieldInvertState state)
-        {
-            // we dont care
-            return 1;
-        }
-
-        public override Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)
-        {
-            return new AnonymousOrgApacheLuceneSearchSimilaritiesSimilaritySimScorer();
-        }
-
-        private sealed class AnonymousOrgApacheLuceneSearchSimilaritiesSimilaritySimScorer : Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer
-        {
-            public override float Score(float freq, long norm)
-            {
-                return freq;
-            }
-        }
     }
 
     public virtual void TestScorerGetChildren()

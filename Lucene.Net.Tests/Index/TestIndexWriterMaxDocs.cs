@@ -49,10 +49,10 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
             IndexSearcher searcher = new IndexSearcher(ir);
             TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(10, null, int.MaxValue, true);
             TopDocs hits = searcher.Search(new TermQuery(new Term("field", "text")), collectorManager);
-            AssertEquals(IndexWriter.MAX_DOCS, hits.totalHits.value);
+            AssertEquals(IndexWriter.MAX_DOCS, hits.totalHits.Value());
             // Sort by docID reversed:
             hits = searcher.Search(new TermQuery(new Term("field", "text")), 10, new Sort(new SortField(null, SortField.Type.DOC, true)));
-            AssertEquals(IndexWriter.MAX_DOCS, hits.totalHits.value);
+            AssertEquals(IndexWriter.MAX_DOCS, hits.totalHits.Value());
             AssertEquals(10, hits.scoreDocs.Length);
             AssertEquals(IndexWriter.MAX_DOCS - 1, hits.scoreDocs[0].doc);
             ir.Dispose();
@@ -321,7 +321,7 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
         Org.Apache.Lucene.Index.DirectoryReader ir = DirectoryReader.Open(dir);
         Org.Apache.Lucene.Index.DirectoryReader ir2 = DirectoryReader.Open(dir2);
         IndexReader[] subReaders = new IndexReader[copies + 1];
-        Arrays.Fill(subReaders, ir);
+        DummyArrays.Fill(subReaders, ir);
         subReaders[subReaders.Length - 1] = ir2;
         MultiReader mr = new MultiReader(subReaders);
         AssertEquals(IndexWriter.MAX_DOCS, mr.MaxDoc());
@@ -359,7 +359,7 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
         Org.Apache.Lucene.Index.DirectoryReader ir = DirectoryReader.Open(dir);
         Org.Apache.Lucene.Index.DirectoryReader ir2 = DirectoryReader.Open(dir2);
         IndexReader[] subReaders = new IndexReader[copies + 1];
-        Arrays.Fill(subReaders, ir);
+        DummyArrays.Fill(subReaders, ir);
         subReaders[subReaders.Length - 1] = ir2;
         ExpectThrows(typeof(ArgumentException), (() =>
         {

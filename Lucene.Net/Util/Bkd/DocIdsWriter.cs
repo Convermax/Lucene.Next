@@ -302,7 +302,7 @@ internal sealed class DocIdsWriter
 
         for (; i < count; ++i)
         {
-            docIDs[i] = (Short.ToUnsignedInt(@in.ReadShort()) << 8) | Byte.ToUnsignedInt(@in.ReadByte());
+            docIDs[i] = (Short.ToUnsignedInt(@in.ReadShort()) << 8) | (uint)(@in.ReadByte());
         }
     }
 
@@ -399,7 +399,7 @@ internal sealed class DocIdsWriter
 
         for (; i < count; ++i)
         {
-            visitor.Visit((Short.ToUnsignedInt(@in.ReadShort()) << 8) | Byte.ToUnsignedInt(@in.ReadByte()));
+            visitor.Visit((Short.ToUnsignedInt(@in.ReadShort()) << 8) | (uint)(@in.ReadByte()));
         }
     }
 

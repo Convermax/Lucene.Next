@@ -319,7 +319,6 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
 
     private readonly ByteBuffersDataOutput scratchBytes = ByteBuffersDataOutput.NewResettableInstance();
     private readonly IntsRefBuilder scratchIntsRef = new IntsRefBuilder();
-    internal static readonly BytesRef EMPTY_BYTES_REF = new BytesRef();
     private class StatsWriter
     {
         private readonly Org.Apache.Lucene.Store.DataOutput @out;
@@ -568,7 +567,7 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
                     }
 
                     LZ4.Compress(suffixWriter.Bytes(), 0, suffixWriter.Length(), spareWriter, compressionHashTable);
-                    if (spareWriter.Count() < suffixWriter.Length() - (suffixWriter.Length() >>> 2))
+                    if (spareWriter.Count < suffixWriter.Length() - (suffixWriter.Length() >>> 2))
                     {
                         // LZ4 saved more than 25%, go for it
                         compressionAlg = CompressionAlgorithm.LZ4;
@@ -680,7 +679,7 @@ public sealed class Lucene90BlockTreeTermsWriter : FieldsConsumer
         private void PushTerm(BytesRef text)
         {
             // Find common prefix between last term and current term:
-            int prefixLength = Arrays.Mismatch(lastTerm.Bytes(), 0, lastTerm.Length(), text.bytes, text.offset, text.offset + text.length);
+            int prefixLength = DummyArrays.Mismatch(lastTerm.Bytes(), 0, lastTerm.Length(), text.bytes, text.offset, text.offset + text.length);
             if (prefixLength == -1)
             {
                 prefixLength = 0;

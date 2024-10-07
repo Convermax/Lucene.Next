@@ -520,6 +520,7 @@ public class CompiledAutomaton : Accountable
         int prime = 31;
         int result = 1;
         result = prime * result + ((runAutomaton == null) ? 0 : runAutomaton.GetHashCode());
+        result = prime * result + ((nfaRunAutomaton == null) ? 0 : nfaRunAutomaton.GetHashCode());
         result = prime * result + ((term == null) ? 0 : term.GetHashCode());
         result = prime * result + ((type == null) ? 0 : type.GetHashCode());
         return result;
@@ -551,6 +552,6 @@ public class CompiledAutomaton : Accountable
 
     public virtual long RamBytesUsed()
     {
-        return BASE_RAM_BYTES + RamUsageEstimator.SizeOfObject(automaton) + RamUsageEstimator.SizeOfObject(commonSuffixRef) + RamUsageEstimator.SizeOfObject(runAutomaton) + RamUsageEstimator.SizeOfObject(term) + RamUsageEstimator.SizeOfObject(transition);
+        return BASE_RAM_BYTES + RamUsageEstimator.SizeOfObject(automaton) + RamUsageEstimator.SizeOfObject(commonSuffixRef) + RamUsageEstimator.SizeOfObject(runAutomaton) + RamUsageEstimator.SizeOfObject(nfaRunAutomaton) + RamUsageEstimator.SizeOfObject(term) + RamUsageEstimator.SizeOfObject(transition);
     }
 }

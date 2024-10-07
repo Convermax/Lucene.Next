@@ -1,3 +1,4 @@
+using static Org.Apache.Lucene.Codecs.KnnVectorsWriter.MergedVectorValues;
 using static Org.Apache.Lucene.Codecs.Lucene99.Lucene99HnswVectorsFormat;
 using static Org.Apache.Lucene.Codecs.Lucene99.Lucene99HnswVectorsReader;
 using Org.Apache.Lucene.Codecs;
@@ -189,7 +190,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
                 newNodes[n] = oldToNewMap[nodesOnLevel.NextInt()];
             }
 
-            Arrays.Sort(newNodes);
+            DummyArrays.Sort(newNodes);
             nodesByLevel.Add(newNodes);
             levelNodeOffsets[level] = new int[newNodes.Length];
             int nodeOffsetIndex = 0;
@@ -264,7 +265,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
             nnodes[i] = oldToNewMap[nnodes[i]];
         }
 
-        Arrays.Sort(nnodes, 0, size);
+        DummyArrays.Sort(nnodes, 0, size);
         // information
         for (int i = size - 1; i > 0; --i)
         {
@@ -293,19 +294,22 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
                 HnswGraphMerger merger = CreateGraphMerger(fieldInfo, scorerSupplier, mergeState.intraMergeTaskExecutor == null ? null : new TaskExecutor(mergeState.intraMergeTaskExecutor), numMergeWorkers);
                 for (int i = 0; i < mergeState.liveDocs.Length; i++)
                 {
-                    merger.AddReader(mergeState.knnVectorsReaders[i], mergeState.docMaps[i], mergeState.liveDocs[i]);
+                    if (HasVectorValues(mergeState.fieldInfos[i], fieldInfo.name))
+                    {
+                        merger.AddReader(mergeState.knnVectorsReaders[i], mergeState.docMaps[i], mergeState.liveDocs[i]);
+                    }
                 }
 
-                DocIdSetIterator mergedVectorIterator = null;
+                KnnVectorValues mergedVectorValues = null;
                 switch (fieldInfo.GetVectorEncoding())
                 {
                     case BYTE:
-                        mergedVectorIterator = KnnVectorsWriter.MergedVectorValues.MergeByteVectorValues(fieldInfo, mergeState);
+                        mergedVectorValues = KnnVectorsWriter.MergedVectorValues.MergeByteVectorValues(fieldInfo, mergeState);
                     case FLOAT32:
-                        mergedVectorIterator = KnnVectorsWriter.MergedVectorValues.MergeFloatVectorValues(fieldInfo, mergeState);
+                        mergedVectorValues = KnnVectorsWriter.MergedVectorValues.MergeFloatVectorValues(fieldInfo, mergeState);
                 }
 
-                graph = merger.Merge(mergedVectorIterator, segmentWriteState.infoStream, scorerSupplier.TotalVectorCount());
+                graph = merger.Merge(mergedVectorValues, segmentWriteState.infoStream, scorerSupplier.TotalVectorCount());
                 vectorIndexNodeOffsets = WriteGraph(graph);
             }
 
@@ -352,7 +356,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
                 vectorIndex.WriteVInt(size);
                 // Destructively modify; it's ok we are discarding it after this
                 int[] nnodes = neighbors.Nodes();
-                Arrays.Sort(nnodes, 0, size);
+                DummyArrays.Sort(nnodes, 0, size);
                 // information
                 for (int i = size - 1; i > 0; --i)
                 {
@@ -398,7 +402,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
                 {
                     int[] nol = new int[nodesOnLevel.Count()];
                     int numberConsumed = nodesOnLevel.Consume(nol);
-                    Arrays.Sort(nol);
+                    DummyArrays.Sort(nol);
                     // number of nodes on a level
                     meta.WriteVInt(nol.Length);
                     for (int i = nodesOnLevel.Count() - 1; i > 0; --i)
@@ -450,7 +454,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
         return new IncrementalHnswGraphMerger(fieldInfo, scorerSupplier, M, beamWidth);
     }
 
-    public void Dispose()
+    public override void Dispose()
     {
         IOUtils.Dispose(meta, vectorIndex, flatVectorWriter);
     }
@@ -489,8 +493,8 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
             this.fieldInfo = fieldInfo;
             RandomVectorScorerSupplier scorerSupplier = fieldInfo.GetVectorEncoding() switch
             {
-                BYTE => scorer.GetRandomVectorScorerSupplier(fieldInfo.GetVectorSimilarityFunction(), RandomAccessVectorValues.FromBytes((IList<byte[]>)(flatFieldVectorsWriter.GetVectors()), fieldInfo.GetVectorDimension())),
-                FLOAT32 => scorer.GetRandomVectorScorerSupplier(fieldInfo.GetVectorSimilarityFunction(), RandomAccessVectorValues.FromFloats((IList<float[]>)(flatFieldVectorsWriter.GetVectors()), fieldInfo.GetVectorDimension()))};
+                BYTE => scorer.GetRandomVectorScorerSupplier(fieldInfo.GetVectorSimilarityFunction(), ByteVectorValues.FromBytes((IList<byte[]>)(flatFieldVectorsWriter.GetVectors()), fieldInfo.GetVectorDimension())),
+                FLOAT32 => scorer.GetRandomVectorScorerSupplier(fieldInfo.GetVectorSimilarityFunction(), FloatVectorValues.FromFloats((IList<float[]>)(flatFieldVectorsWriter.GetVectors()), fieldInfo.GetVectorDimension()))};
             hnswGraphBuilder = HnswGraphBuilder.Create(scorerSupplier, M, beamWidth, HnswGraphBuilder.randSeed);
             hnswGraphBuilder.SetInfoStream(infoStream);
             this.flatFieldVectorsWriter = Objects.RequireNonNull(flatFieldVectorsWriter);

@@ -280,7 +280,7 @@ internal abstract class SpatialQuery : Query
         int hash = ClassHash();
         hash = 31 * hash + field.GetHashCode();
         hash = 31 * hash + queryRelation.GetHashCode();
-        hash = 31 * hash + Arrays.GetHashCode(geometries);
+        hash = 31 * hash + DummyArrays.GetHashCode(geometries);
         return hash;
     }
 
@@ -294,7 +294,7 @@ internal abstract class SpatialQuery : Query
     /// </summary>
     protected virtual bool EqualsTo(object o)
     {
-        return Objects.Equals(field, ((SpatialQuery)(o)).field) && this.queryRelation == ((SpatialQuery)(o)).queryRelation && Arrays.Equals(geometries, ((SpatialQuery)(o)).geometries);
+        return Objects.Equals(field, ((SpatialQuery)(o)).field) && this.queryRelation == ((SpatialQuery)(o)).queryRelation && DummyArrays.Equals(geometries, ((SpatialQuery)(o)).geometries);
     }
 
     /// <summary>

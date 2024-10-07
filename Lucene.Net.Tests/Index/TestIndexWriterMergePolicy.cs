@@ -755,7 +755,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
                         {
                             using (Org.Apache.Lucene.Index.DirectoryReader reader = writer.GetReader())
                             {
-                                AssertEquals(1, new IndexSearcher(reader).Search(new TermQuery(new Term("id", "1")), 10).totalHits.value);
+                                AssertEquals(1, new IndexSearcher(reader).Search(new TermQuery(new Term("id", "1")), 10).totalHits.Value());
                             }
                         }
                         else
@@ -768,7 +768,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
                             using (Org.Apache.Lucene.Index.DirectoryReader @delegate = DirectoryReader.Open(directory))
                             using (Org.Apache.Lucene.Index.DirectoryReader open = new SoftDeletesDirectoryReaderWrapper(@delegate, "___soft_deletes"))
                             {
-                                AssertEquals(1, new IndexSearcher(open).Search(new TermQuery(new Term("id", "1")), 10).totalHits.value);
+                                AssertEquals(1, new IndexSearcher(open).Search(new TermQuery(new Term("id", "1")), 10).totalHits.Value());
                             }
                         }
 
@@ -858,7 +858,9 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
 
     public virtual void TestSetDiagnostics()
     {
-        MergePolicy myMergePolicy = new AnonymousFilterMergePolicy(NewLogMergePolicy(4));
+        LogMergePolicy logMp = NewLogMergePolicy(4);
+        logMp.SetTargetSearchConcurrency(1);
+        MergePolicy myMergePolicy = new AnonymousFilterMergePolicy(logMp);
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(myMergePolicy).SetMaxBufferedDocs(2));
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();

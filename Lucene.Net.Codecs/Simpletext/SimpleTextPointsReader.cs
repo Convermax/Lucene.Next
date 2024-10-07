@@ -201,7 +201,7 @@ internal class SimpleTextPointsReader : PointsReader
         }
     }
 
-    public virtual void Dispose()
+    public override void Dispose()
     {
         dataIn.Dispose();
     }

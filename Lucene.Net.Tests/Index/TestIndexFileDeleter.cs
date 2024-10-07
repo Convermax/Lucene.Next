@@ -120,8 +120,8 @@ public class TestIndexFileDeleter : LuceneTestCase
         writer.Dispose();
         string[] files2 = dir.ListAll();
         dir.Dispose();
-        Arrays.Sort(files);
-        Arrays.Sort(files2);
+        DummyArrays.Sort(files);
+        DummyArrays.Sort(files2);
         HashSet<string> dif = DifFiles(files, files2);
         if (!Arrays.Equals(files, files2))
         {
@@ -225,7 +225,7 @@ public class TestIndexFileDeleter : LuceneTestCase
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
         AssertEquals(1, sis.GetGeneration());
         // no inflation
-        InflateGens(sis, Arrays.AsList(dir.ListAll()), InfoStream.GetDefault());
+        InflateGens(sis, DummyArrays.AsList(dir.ListAll()), InfoStream.GetDefault());
         AssertEquals(1, sis.GetGeneration());
         dir.Dispose();
     }
@@ -242,11 +242,11 @@ public class TestIndexFileDeleter : LuceneTestCase
         // add trash commit
         dir.CreateOutput(IndexFileNames.SEGMENTS + "_2", IOContext.DEFAULT).Dispose();
         // ensure inflation
-        InflateGens(sis, Arrays.AsList(dir.ListAll()), InfoStream.GetDefault());
+        InflateGens(sis, DummyArrays.AsList(dir.ListAll()), InfoStream.GetDefault());
         AssertEquals(2, sis.GetGeneration());
         // add another trash commit
         dir.CreateOutput(IndexFileNames.SEGMENTS + "_4", IOContext.DEFAULT).Dispose();
-        InflateGens(sis, Arrays.AsList(dir.ListAll()), InfoStream.GetDefault());
+        InflateGens(sis, DummyArrays.AsList(dir.ListAll()), InfoStream.GetDefault());
         AssertEquals(4, sis.GetGeneration());
         dir.Dispose();
     }
@@ -259,16 +259,16 @@ public class TestIndexFileDeleter : LuceneTestCase
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
         AssertEquals(0, sis.counter);
         // no inflation
-        InflateGens(sis, Arrays.AsList(dir.ListAll()), InfoStream.GetDefault());
+        InflateGens(sis, DummyArrays.AsList(dir.ListAll()), InfoStream.GetDefault());
         AssertEquals(0, sis.counter);
         // add trash per-segment file
         dir.CreateOutput(IndexFileNames.SegmentFileName("_0", "", "foo"), IOContext.DEFAULT).Dispose();
         // ensure inflation
-        InflateGens(sis, Arrays.AsList(dir.ListAll()), InfoStream.GetDefault());
+        InflateGens(sis, DummyArrays.AsList(dir.ListAll()), InfoStream.GetDefault());
         AssertEquals(1, sis.counter);
         // add trash per-segment file
         dir.CreateOutput(IndexFileNames.SegmentFileName("_3", "", "foo"), IOContext.DEFAULT).Dispose();
-        InflateGens(sis, Arrays.AsList(dir.ListAll()), InfoStream.GetDefault());
+        InflateGens(sis, DummyArrays.AsList(dir.ListAll()), InfoStream.GetDefault());
         AssertEquals(4, sis.counter);
         // ensure we write _4 segment next
         Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig(null));
@@ -293,12 +293,12 @@ public class TestIndexFileDeleter : LuceneTestCase
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
         AssertEquals(1, sis.Info(0).GetNextDelGen());
         // no inflation
-        InflateGens(sis, Arrays.AsList(dir.ListAll()), InfoStream.GetDefault());
+        InflateGens(sis, DummyArrays.AsList(dir.ListAll()), InfoStream.GetDefault());
         AssertEquals(1, sis.Info(0).GetNextDelGen());
         // add trash per-segment deletes file
         dir.CreateOutput(IndexFileNames.FileNameFromGeneration("_0", "del", 2), IOContext.DEFAULT).Dispose();
         // ensure inflation
-        InflateGens(sis, Arrays.AsList(dir.ListAll()), InfoStream.GetDefault());
+        InflateGens(sis, DummyArrays.AsList(dir.ListAll()), InfoStream.GetDefault());
         AssertEquals(3, sis.Info(0).GetNextDelGen());
         dir.Dispose();
     }
@@ -315,7 +315,7 @@ public class TestIndexFileDeleter : LuceneTestCase
         // add trash file
         dir.CreateOutput(IndexFileNames.SEGMENTS + "_", IOContext.DEFAULT).Dispose();
         // no inflation
-        InflateGens(sis, Arrays.AsList(dir.ListAll()), InfoStream.GetDefault());
+        InflateGens(sis, DummyArrays.AsList(dir.ListAll()), InfoStream.GetDefault());
         AssertEquals(1, sis.GetGeneration());
         dir.Dispose();
     }
@@ -334,7 +334,7 @@ public class TestIndexFileDeleter : LuceneTestCase
         // add trash file
         dir.CreateOutput("_1_A", IOContext.DEFAULT).Dispose();
         // no inflation
-        InflateGens(sis, Arrays.AsList(dir.ListAll()), InfoStream.GetDefault());
+        InflateGens(sis, DummyArrays.AsList(dir.ListAll()), InfoStream.GetDefault());
         AssertEquals(1, sis.Info(0).GetNextDelGen());
         dir.Dispose();
     }
@@ -455,7 +455,7 @@ public class TestIndexFileDeleter : LuceneTestCase
         {
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: iter=" + iter);
+                System.@out.Println("TEST: iter=" + iter);
             }
 
             MockDirectoryWrapper dir = NewMockDirectory();
@@ -468,7 +468,7 @@ public class TestIndexFileDeleter : LuceneTestCase
             // makes segments_1
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: now commit");
+                System.@out.Println("TEST: now commit");
             }
 
             w.Commit();
@@ -476,7 +476,7 @@ public class TestIndexFileDeleter : LuceneTestCase
             doFailExc.Set(true);
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: now close");
+                System.@out.Println("TEST: now close");
             }
 
             try
@@ -484,7 +484,7 @@ public class TestIndexFileDeleter : LuceneTestCase
                 w.Dispose();
                 if (VERBOSE)
                 {
-                    Console.WriteLine("TEST: no exception (ok)");
+                    System.@out.Println("TEST: no exception (ok)");
                 }
             }
             catch (Exception re)
@@ -493,7 +493,7 @@ public class TestIndexFileDeleter : LuceneTestCase
                 // good
                 if (VERBOSE)
                 {
-                    Console.WriteLine("TEST: got expected exception:");
+                    System.@out.Println("TEST: got expected exception:");
                     re.PrintStackTrace(System.@out);
                 }
             }
@@ -502,7 +502,7 @@ public class TestIndexFileDeleter : LuceneTestCase
                 // good
                 if (VERBOSE)
                 {
-                    Console.WriteLine("TEST: got expected exception:");
+                    System.@out.Println("TEST: got expected exception:");
                     fioe.PrintStackTrace(System.@out);
                 }
             }
@@ -515,7 +515,7 @@ public class TestIndexFileDeleter : LuceneTestCase
                 {
                     if (VERBOSE)
                     {
-                        Console.WriteLine("TEST: now read " + name);
+                        System.@out.Println("TEST: now read " + name);
                     }
 
                     SegmentInfos.ReadCommit(dir, name);

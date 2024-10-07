@@ -64,9 +64,9 @@ internal sealed class LatLonPointSortField : SortField
         int prime = 31;
         int result = base.GetHashCode();
         long temp;
-        temp = Double.DoubleToLongBits(latitude);
+        temp = BitConverter.DoubleToInt64Bits(latitude);
         result = prime * result + (int)((temp ^ (temp >>> 32)));
-        temp = Double.DoubleToLongBits(longitude);
+        temp = BitConverter.DoubleToInt64Bits(longitude);
         result = prime * result + (int)((temp ^ (temp >>> 32)));
         return result;
     }
@@ -80,9 +80,9 @@ internal sealed class LatLonPointSortField : SortField
         if (GetType() != obj.GetType())
             return false;
         LatLonPointSortField other = (LatLonPointSortField)(obj);
-        if (Double.DoubleToLongBits(latitude) != Double.DoubleToLongBits(other.latitude))
+        if (BitConverter.DoubleToInt64Bits(latitude) != BitConverter.DoubleToInt64Bits(other.latitude))
             return false;
-        if (Double.DoubleToLongBits(longitude) != Double.DoubleToLongBits(other.longitude))
+        if (BitConverter.DoubleToInt64Bits(longitude) != BitConverter.DoubleToInt64Bits(other.longitude))
             return false;
         return true;
     }

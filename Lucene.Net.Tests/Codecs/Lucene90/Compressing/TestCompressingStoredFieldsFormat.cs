@@ -118,7 +118,7 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
             @in.Reset(buffer, 0, @out.GetPosition());
             double y = Lucene90CompressingStoredFieldsReader.ReadZDouble(@in);
             AssertTrue(@in.Eof());
-            AssertEquals(Double.DoubleToLongBits(x), Double.DoubleToLongBits(y));
+            AssertEquals(BitConverter.DoubleToInt64Bits(x), BitConverter.DoubleToInt64Bits(y));
             // check that compression actually works
             if (i >= -1 && i <= 124)
             {
@@ -136,8 +136,8 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
             +0,
             Double.NEGATIVE_INFINITY,
             Double.POSITIVE_INFINITY,
-            Double.MIN_VALUE,
-            Double.MAX_VALUE,
+            double.MinValue,
+            Double.MaxValue,
             Double.NaN
         };
         foreach (double x in special)
@@ -146,7 +146,7 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
             @in.Reset(buffer, 0, @out.GetPosition());
             double y = Lucene90CompressingStoredFieldsReader.ReadZDouble(@in);
             AssertTrue(@in.Eof());
-            AssertEquals(Double.DoubleToLongBits(x), Double.DoubleToLongBits(y));
+            AssertEquals(BitConverter.DoubleToInt64Bits(x), BitConverter.DoubleToInt64Bits(y));
             @out.Reset(buffer);
         }
 
@@ -160,7 +160,7 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
             @in.Reset(buffer, 0, @out.GetPosition());
             double y = Lucene90CompressingStoredFieldsReader.ReadZDouble(@in);
             AssertTrue(@in.Eof());
-            AssertEquals(Double.DoubleToLongBits(x), Double.DoubleToLongBits(y));
+            AssertEquals(BitConverter.DoubleToInt64Bits(x), BitConverter.DoubleToInt64Bits(y));
             @out.Reset(buffer);
         }
 
@@ -173,7 +173,7 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
             @in.Reset(buffer, 0, @out.GetPosition());
             double y = Lucene90CompressingStoredFieldsReader.ReadZDouble(@in);
             AssertTrue(@in.Eof());
-            AssertEquals(Double.DoubleToLongBits(x), Double.DoubleToLongBits(y));
+            AssertEquals(BitConverter.DoubleToInt64Bits(x), BitConverter.DoubleToInt64Bits(y));
             @out.Reset(buffer);
         }
     }

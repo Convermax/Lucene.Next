@@ -33,7 +33,7 @@ public class PerThreadPKLookup
     {
         IList<LeafReaderContext> leaves = new List(r.Leaves());
         // Larger segments are more likely to have the id, so we sort largest to smallest by numDocs:
-        Collections.Sort(leaves, new AnonymousIComparer());
+        leaves.Sort(((c1, c2) => c2.Reader().NumDocs() - c1.Reader().NumDocs()));
         termsEnums = new Org.Apache.Lucene.Index.TermsEnum[leaves.Count];
         postingsEnums = new PostingsEnum[leaves.Count];
         liveDocs = new Bits[leaves.Count];
@@ -57,14 +57,6 @@ public class PerThreadPKLookup
         this.hasDeletions = hasDeletions;
     }
 
-    private sealed class AnonymousIComparer : IComparer<LeafReaderContext>
-    {
-        public int Compare(LeafReaderContext c1, LeafReaderContext c2)
-        {
-            return c2.Reader().NumDocs() - c1.Reader().NumDocs();
-        }
-    }
-
     /// <summary>
     /// Returns docID if found, else -1.
     /// </summary>
@@ -76,7 +68,6 @@ public class PerThreadPKLookup
             {
                 postingsEnums[seg] = termsEnums[seg].Postings(postingsEnums[seg], 0);
                 int docID = -1;
-                // TODO: Maybe we should check liveDoc whether null out of the loop?
                 while ((docID = postingsEnums[seg].NextDoc()) != PostingsEnum.NO_MORE_DOCS)
                 {
                     if (liveDocs[seg] == null || liveDocs[seg][docID])

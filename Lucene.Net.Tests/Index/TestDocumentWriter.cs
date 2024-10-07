@@ -360,26 +360,11 @@ public class TestDocumentWriter : LuceneTestCase
         DoTestRAMUsage(((field) => new KnnFloatVectorField(field, new float[] { 1, 2, 3, 4 }, VectorSimilarityFunction.EUCLIDEAN)));
     }
 
-    private class MockIndexableField : IndexableField
+    private record MockIndexableField(string field, BytesRef value, IndexableFieldType fieldType) : IndexableField
     {
-        private readonly string field;
-        private readonly BytesRef value;
-        private readonly IndexableFieldType fieldType;
-        internal MockIndexableField(string field, BytesRef value, IndexableFieldType fieldType)
-        {
-            this.field = field;
-            this.value = value;
-            this.fieldType = fieldType;
-        }
-
         public virtual string Name()
         {
             return field;
-        }
-
-        public virtual IndexableFieldType FieldType()
-        {
-            return fieldType;
         }
 
         public virtual TokenStream TokenStream(Analyzer analyzer, TokenStream reuse)
@@ -598,5 +583,10 @@ public class TestDocumentWriter : LuceneTestCase
                 }
             }
         }
+    }
+
+    public Org.Apache.Lucene.Index.IndexableFieldType FieldType()
+    {
+        throw new NotImplementedException();
     }
 }

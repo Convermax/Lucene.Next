@@ -23,7 +23,7 @@ namespace Org.Apache.Lucene.Analysis.Tokenattributes;
 public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToBytesRefAttribute
 {
     private static int MIN_BUFFER_SIZE = 10;
-    private char[] termBuffer = new char[ArrayUtil.Oversize(MIN_BUFFER_SIZE, Character.BYTES)];
+    private char[] termBuffer = new char[ArrayUtil.Oversize(MIN_BUFFER_SIZE, sizeof(char))];
     private int termLength = 0;
     /// <summary>
     /// May be used by subclasses to convert to different charsets / encodings for implementing {@link
@@ -54,7 +54,7 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
         if (termBuffer.Length < newSize)
         {
             // over allocation and preserve content
-            char[] newCharBuffer = new char[ArrayUtil.Oversize(newSize, Character.BYTES)];
+            char[] newCharBuffer = new char[ArrayUtil.Oversize(newSize, sizeof(char))];
             Array.Copy(termBuffer, 0, newCharBuffer, 0, termBuffer.Length);
             termBuffer = newCharBuffer;
         }
@@ -67,7 +67,7 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
         if (termBuffer.Length < newSize)
         {
             // over allocation:
-            termBuffer = new char[ArrayUtil.Oversize(newSize, Character.BYTES)];
+            termBuffer = new char[ArrayUtil.Oversize(newSize, sizeof(char))];
         }
     }
 
@@ -184,7 +184,7 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
         return this;
     }
 
-    public override CharTermAttribute Append(StringBuilder s)
+    public virtual CharTermAttribute Append(StringBuilder s)
     {
         if (s == null)
             return AppendNull();
@@ -281,6 +281,36 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
     {
         CharTermAttribute t = (CharTermAttribute)(target);
         t.CopyBuffer(termBuffer, 0, termLength);
+    }
+
+    public J2N.Text.IAppendable Append(string? value, int startIndex, int count)
+    {
+        throw new NotImplementedException();
+    }
+
+    public J2N.Text.IAppendable Append(System.Text.StringBuilder? value, int startIndex, int count)
+    {
+        throw new NotImplementedException();
+    }
+
+    public J2N.Text.IAppendable Append(char[]? value)
+    {
+        throw new NotImplementedException();
+    }
+
+    public J2N.Text.IAppendable Append(char[]? value, int startIndex, int count)
+    {
+        throw new NotImplementedException();
+    }
+
+    public J2N.Text.IAppendable Append(J2N.Text.ICharSequence? value)
+    {
+        throw new NotImplementedException();
+    }
+
+    public J2N.Text.IAppendable Append(J2N.Text.ICharSequence? value, int startIndex, int count)
+    {
+        throw new NotImplementedException();
     }
 
     J2N.Text.IAppendable J2N.Text.IAppendable.Append(char value)

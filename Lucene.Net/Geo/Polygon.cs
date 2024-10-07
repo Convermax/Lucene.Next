@@ -205,9 +205,9 @@ public sealed class Polygon : LatLonGeometry
     {
         int prime = 31;
         int result = 1;
-        result = prime * result + Arrays.GetHashCode(holes);
-        result = prime * result + Arrays.GetHashCode(polyLats);
-        result = prime * result + Arrays.GetHashCode(polyLons);
+        result = prime * result + DummyArrays.GetHashCode(holes);
+        result = prime * result + DummyArrays.GetHashCode(polyLats);
+        result = prime * result + DummyArrays.GetHashCode(polyLons);
         return result;
     }
 

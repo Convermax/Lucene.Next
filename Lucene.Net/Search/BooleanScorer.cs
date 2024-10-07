@@ -22,7 +22,7 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Search;
 internal sealed class BooleanScorer : BulkScorer
 {
-    internal static readonly int SHIFT = 11;
+    internal static readonly int SHIFT = 12;
     internal static readonly int SIZE = 1 << SHIFT;
     internal static readonly int MASK = SIZE - 1;
     internal static readonly int SET_SIZE = 1 << (SHIFT - 6);
@@ -276,7 +276,7 @@ internal sealed class BooleanScorer : BulkScorer
 
         docIdStreamView.@base = @base;
         collector.Collect(docIdStreamView);
-        Arrays.Fill(matching, 0);
+        DummyArrays.Fill(matching, 0);
     }
 
     private BulkScorerAndDoc Advance(int min)

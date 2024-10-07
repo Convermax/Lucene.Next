@@ -46,7 +46,7 @@ internal sealed class DocValuesLongHashSet : Accountable
         // make it a power of 2
         tableSize = 1 << PackedInts.BitsRequired(tableSize);
         table = new long[tableSize];
-        Arrays.Fill(table, MISSING);
+        DummyArrays.Fill(table, MISSING);
         mask = tableSize - 1;
         bool hasMissingValue = false;
         int size = 0;
@@ -123,7 +123,7 @@ internal sealed class DocValuesLongHashSet : Accountable
     /// </summary>
     internal LongStream Stream()
     {
-        LongStream stream = Arrays.Stream(table).Filter(((v) => v != MISSING));
+        LongStream stream = DummyArrays.Stream(table).Filter(((v) => v != MISSING));
         if (hasMissingValue)
         {
             stream = LongStream.Concat(LongStream.Of(MISSING), stream);
@@ -134,7 +134,7 @@ internal sealed class DocValuesLongHashSet : Accountable
 
     public override int GetHashCode()
     {
-        return Objects.Hash(size, minValue, maxValue, mask, hasMissingValue, Arrays.GetHashCode(table));
+        return Objects.Hash(size, minValue, maxValue, mask, hasMissingValue, DummyArrays.GetHashCode(table));
     }
 
     public override bool Equals(object obj)
@@ -142,7 +142,7 @@ internal sealed class DocValuesLongHashSet : Accountable
         if (obj != null && obj is DocValuesLongHashSet)
         {
             DocValuesLongHashSet that = (DocValuesLongHashSet)(obj);
-            return size == that.size && minValue == that.minValue && maxValue == that.maxValue && mask == that.mask && hasMissingValue == that.hasMissingValue && Arrays.Equals(table, that.table);
+            return size == that.size && minValue == that.minValue && maxValue == that.maxValue && mask == that.mask && hasMissingValue == that.hasMissingValue && DummyArrays.Equals(table, that.table);
         }
 
         return false;

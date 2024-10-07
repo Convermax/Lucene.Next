@@ -76,14 +76,14 @@ public class XYDocValuesPointInGeometryQuery : Query
         }
 
         XYDocValuesPointInGeometryQuery other = (XYDocValuesPointInGeometryQuery)(obj);
-        return field.Equals(other.field) && Arrays.Equals(geometries, other.geometries);
+        return field.Equals(other.field) && DummyArrays.Equals(geometries, other.geometries);
     }
 
     public override int GetHashCode()
     {
         int h = ClassHash();
         h = 31 * h + field.GetHashCode();
-        h = 31 * h + Arrays.GetHashCode(geometries);
+        h = 31 * h + DummyArrays.GetHashCode(geometries);
         return h;
     }
 

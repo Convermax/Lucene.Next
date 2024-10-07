@@ -30,7 +30,7 @@ public interface FlatVectorsScorer
     /// <param name = "vectorValues">the vector values to score</param>
     /// <returns>a {@link RandomVectorScorerSupplier} that can be used to score vectors</returns>
     /// <exception cref = "IOException">if an I/O error occurs</exception>
-    RandomVectorScorerSupplier GetRandomVectorScorerSupplier(VectorSimilarityFunction similarityFunction, RandomAccessVectorValues vectorValues);
+    RandomVectorScorerSupplier GetRandomVectorScorerSupplier(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues);
     /// <summary>
     /// Returns a {@link RandomVectorScorer} for the given set of vectors and target vector.
     /// </summary>
@@ -39,7 +39,7 @@ public interface FlatVectorsScorer
     /// <param name = "target">the target vector</param>
     /// <returns>a {@link RandomVectorScorer} for the given field and target vector.</returns>
     /// <exception cref = "IOException">if an I/O error occurs when reading from the index.</exception>
-    RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, RandomAccessVectorValues vectorValues, float[] target);
+    RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, float[] target);
     /// <summary>
     /// Returns a {@link RandomVectorScorer} for the given set of vectors and target vector.
     /// </summary>
@@ -48,5 +48,5 @@ public interface FlatVectorsScorer
     /// <param name = "target">the target vector</param>
     /// <returns>a {@link RandomVectorScorer} for the given field and target vector.</returns>
     /// <exception cref = "IOException">if an I/O error occurs when reading from the index.</exception>
-    RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, RandomAccessVectorValues vectorValues, byte[] target);
+    RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, byte[] target);
 }

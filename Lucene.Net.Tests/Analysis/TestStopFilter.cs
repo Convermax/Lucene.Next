@@ -178,7 +178,7 @@ public class TestStopFilter : BaseTokenStreamTestCase
     {
         if (VERBOSE)
         {
-            Console.WriteLine(s);
+            System.@out.Println(s);
         }
     }
 }

@@ -37,7 +37,7 @@ public abstract class InfoStream : IDisposable
             return false;
         }
 
-        public void Dispose()
+        public override void Dispose()
         {
         }
     }
@@ -80,4 +80,6 @@ public abstract class InfoStream : IDisposable
             defaultInfoStream = infoStream;
         }
     }
+
+    public abstract void Dispose();
 }

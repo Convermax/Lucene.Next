@@ -88,7 +88,7 @@ public class TestAutomatonQueryUnicode : LuceneTestCase
 
     private long AutomatonQueryNrHits(AutomatonQuery query)
     {
-        return searcher.Search(query, 5).totalHits.value;
+        return searcher.Search(query, 5).totalHits.Value();
     }
 
     private void AssertAutomatonHits(int expected, Org.Apache.Lucene.Util.Automaton.Automaton automaton)

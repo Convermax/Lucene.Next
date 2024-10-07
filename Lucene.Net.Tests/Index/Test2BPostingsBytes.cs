@@ -86,7 +86,7 @@ public class Test2BPostingsBytes : LuceneTestCase
         w.Dispose();
         Org.Apache.Lucene.Index.DirectoryReader oneThousand = DirectoryReader.Open(dir);
         Org.Apache.Lucene.Index.DirectoryReader[] subReaders = new Org.Apache.Lucene.Index.DirectoryReader[1000];
-        Arrays.Fill(subReaders, oneThousand);
+        DummyArrays.Fill(subReaders, oneThousand);
         BaseDirectoryWrapper dir2 = NewFSDirectory(CreateTempDir("2BPostingsBytes2"));
         if (dir2 is MockDirectoryWrapper)
         {
@@ -100,7 +100,7 @@ public class Test2BPostingsBytes : LuceneTestCase
         oneThousand.Dispose();
         Org.Apache.Lucene.Index.DirectoryReader oneMillion = DirectoryReader.Open(dir2);
         subReaders = new Org.Apache.Lucene.Index.DirectoryReader[2000];
-        Arrays.Fill(subReaders, oneMillion);
+        DummyArrays.Fill(subReaders, oneMillion);
         BaseDirectoryWrapper dir3 = NewFSDirectory(CreateTempDir("2BPostingsBytes3"));
         if (dir3 is MockDirectoryWrapper)
         {

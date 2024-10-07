@@ -489,7 +489,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
         }
 
         this.indexSort = sort;
-        this.indexSortFields = Arrays.Stream(sort.GetSort()).Map(SortField.GetField()).Collect(Collectors.ToSet());
+        this.indexSortFields = DummyArrays.Stream(sort.GetSort()).Map(SortField.GetField()).Collect(Collectors.ToSet());
         return this;
     }
 

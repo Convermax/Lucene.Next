@@ -4,7 +4,6 @@ using Org.Apache.Lucene.Codecs.Hnsw;
 using Org.Apache.Lucene.Codecs.Perfield;
 using Org.Apache.Lucene.Index;
 using Org.Apache.Lucene.Internal.Hppc;
-using Org.Apache.Lucene.Search;
 using Org.Apache.Lucene.Util;
 using J2N;
 using J2N.IO;
@@ -105,11 +104,11 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
     /// Builds a new HnswGraphBuilder using the biggest graph from the merge state as a starting point.
     /// If no valid readers were added to the merge state, a new graph is created.
     /// </summary>
-    /// <param name = "mergedVectorIterator">iterator over the vectors in the merged segment</param>
+    /// <param name = "mergedVectorValues">vector values in the merged segment</param>
     /// <param name = "maxOrd">max num of vectors that will be merged into the graph</param>
     /// <returns>HnswGraphBuilder</returns>
     /// <exception cref = "IOException">If an error occurs while reading from the merge state</exception>
-    protected virtual HnswBuilder CreateBuilder(DocIdSetIterator mergedVectorIterator, int maxOrd)
+    protected virtual HnswBuilder CreateBuilder(KnnVectorValues mergedVectorValues, int maxOrd)
     {
         if (initReader == null)
         {
@@ -118,13 +117,13 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
 
         HnswGraph initializerGraph = ((HnswGraphProvider)(initReader)).GetGraph(fieldInfo.name);
         Org.Apache.Lucene.Util.BitSet initializedNodes = new FixedBitSet(maxOrd);
-        int[] oldToNewOrdinalMap = GetNewOrdMapping(mergedVectorIterator, initializedNodes);
+        int[] oldToNewOrdinalMap = GetNewOrdMapping(mergedVectorValues, initializedNodes);
         return InitializedHnswGraphBuilder.FromGraph(scorerSupplier, M, beamWidth, HnswGraphBuilder.randSeed, initializerGraph, oldToNewOrdinalMap, initializedNodes, maxOrd);
     }
 
-    public virtual OnHeapHnswGraph Merge(DocIdSetIterator mergedVectorIterator, InfoStream infoStream, int maxOrd)
+    public virtual OnHeapHnswGraph Merge(KnnVectorValues mergedVectorValues, InfoStream infoStream, int maxOrd)
     {
-        HnswBuilder builder = CreateBuilder(mergedVectorIterator, maxOrd);
+        HnswBuilder builder = CreateBuilder(mergedVectorValues, maxOrd);
         builder.SetInfoStream(infoStream);
         return builder.Build(maxOrd);
     }
@@ -133,30 +132,28 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
     /// Creates a new mapping from old ordinals to new ordinals and returns the total number of vectors
     /// in the newly merged segment.
     /// </summary>
-    /// <param name = "mergedVectorIterator">iterator over the vectors in the merged segment</param>
+    /// <param name = "mergedVectorValues">vector values in the merged segment</param>
     /// <param name = "initializedNodes">track what nodes have been initialized</param>
     /// <returns>the mapping from old ordinals to new ordinals</returns>
     /// <exception cref = "IOException">If an error occurs while reading from the merge state</exception>
-    protected int[] GetNewOrdMapping(DocIdSetIterator mergedVectorIterator, Org.Apache.Lucene.Util.BitSet initializedNodes)
+    protected int[] GetNewOrdMapping(KnnVectorValues mergedVectorValues, Org.Apache.Lucene.Util.BitSet initializedNodes)
     {
-        DocIdSetIterator initializerIterator = null;
+        KnnVectorValues.DocIndexIterator initializerIterator = null;
         switch (fieldInfo.GetVectorEncoding())
         {
             case BYTE:
-                initializerIterator = initReader.GetByteVectorValues(fieldInfo.name);
+                initializerIterator = initReader.GetByteVectorValues(fieldInfo.name).GetEnumerator();
             case FLOAT32:
-                initializerIterator = initReader.GetFloatVectorValues(fieldInfo.name);
+                initializerIterator = initReader.GetFloatVectorValues(fieldInfo.name).GetEnumerator();
         }
 
         IntIntHashMap newIdToOldOrdinal = new IntIntHashMap(initGraphSize);
-        int oldOrd = 0;
         int maxNewDocID = -1;
-        for (int oldId = initializerIterator.NextDoc(); oldId != NO_MORE_DOCS; oldId = initializerIterator.NextDoc())
+        for (int docId = initializerIterator.NextDoc(); docId != NO_MORE_DOCS; docId = initializerIterator.NextDoc())
         {
-            int newId = initDocMap[oldId];
+            int newId = initDocMap[docId];
             maxNewDocID = Math.Max(newId, maxNewDocID);
-            newIdToOldOrdinal.Put(newId, oldOrd);
-            oldOrd++;
+            newIdToOldOrdinal.Put(newId, initializerIterator.Index());
         }
 
         if (maxNewDocID == -1)
@@ -165,17 +162,16 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
         }
 
         int[] oldToNewOrdinalMap = new int[initGraphSize];
-        int newOrd = 0;
+        KnnVectorValues.DocIndexIterator mergedVectorIterator = mergedVectorValues.GetEnumerator();
         for (int newDocId = mergedVectorIterator.NextDoc(); newDocId <= maxNewDocID; newDocId = mergedVectorIterator.NextDoc())
         {
             int hashDocIndex = newIdToOldOrdinal.IndexOf(newDocId);
             if (newIdToOldOrdinal.IndexExists(hashDocIndex))
             {
+                int newOrd = mergedVectorIterator.Index();
                 initializedNodes.Set(newOrd);
                 oldToNewOrdinalMap[newIdToOldOrdinal.IndexGet(hashDocIndex)] = newOrd;
             }
-
-            newOrd++;
         }
 
         return oldToNewOrdinalMap;

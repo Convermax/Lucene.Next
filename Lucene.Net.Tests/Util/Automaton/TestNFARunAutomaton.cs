@@ -30,6 +30,16 @@ namespace Org.Apache.Lucene.Util.Automaton;
 public class TestNFARunAutomaton : LuceneTestCase
 {
     private static readonly string FIELD = "field";
+    public virtual void TestRamUsageEstimation()
+    {
+        RegExp regExp = new RegExp(AutomatonTestUtil.RandomRegexp(Random()), RegExp.NONE);
+        Org.Apache.Lucene.Util.Automaton.Automaton nfa = regExp.ToAutomaton();
+        NFARunAutomaton runAutomaton = new NFARunAutomaton(nfa);
+        long estimation = runAutomaton.RamBytesUsed();
+        long actual = RamUsageTester.RamUsed(runAutomaton);
+        DummyAssert.AssertEquals((double)(actual), (double)(estimation), (double)(actual) * 0.3);
+    }
+
     public virtual void TestWithRandomRegex()
     {
         for (int i = 0; i < 100; i++)
@@ -210,7 +220,7 @@ public class TestNFARunAutomaton : LuceneTestCase
         for (int n = 0; n < repeat; n++)
         {
             int[] acceptedString = randomStringGen.GetRandomAcceptedString(Random());
-            AssertTrue("regExp: " + regExp + " testString: " + Arrays.ToString(acceptedString), candidate.Run(acceptedString));
+            AssertTrue("regExp: " + regExp + " testString: " + DummyArrays.ToString(acceptedString), candidate.Run(acceptedString));
         }
     }
 
@@ -219,7 +229,7 @@ public class TestNFARunAutomaton : LuceneTestCase
         for (int n = 0; n < repeat; n++)
         {
             int[] randomString = Random().Ints(Random().NextInt(50), 0, Character.MAX_CODE_POINT).ToArray();
-            AssertEquals("regExp: " + regExp + " testString: " + Arrays.ToString(randomString), Operations.Run(dfa, new IntsRef(randomString, 0, randomString.Length)), candidate.Run(randomString));
+            AssertEquals("regExp: " + regExp + " testString: " + DummyArrays.ToString(randomString), Operations.Run(dfa, new IntsRef(randomString, 0, randomString.Length)), candidate.Run(randomString));
         }
     }
 }

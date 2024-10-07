@@ -105,7 +105,7 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
             }
         }
 
-        public virtual void Dispose()
+        public override void Dispose()
         {
             IOUtils.Dispose(formats.Values());
         }
@@ -271,7 +271,7 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
             fields[field].Search(field, target, knnCollector, acceptDocs);
         }
 
-        public virtual void Dispose()
+        public override void Dispose()
         {
             IOUtils.Dispose(fields.Values());
         }
@@ -294,16 +294,8 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
         }
     }
 
-    private class WriterAndSuffix : IDisposable
+    private record WriterAndSuffix(KnnVectorsWriter writer, int suffix) : IDisposable
     {
-        internal readonly KnnVectorsWriter writer;
-        internal readonly int suffix;
-        internal WriterAndSuffix(KnnVectorsWriter writer, int suffix)
-        {
-            this.writer = writer;
-            this.suffix = suffix;
-        }
-
         public virtual void Dispose()
         {
             writer.Dispose();

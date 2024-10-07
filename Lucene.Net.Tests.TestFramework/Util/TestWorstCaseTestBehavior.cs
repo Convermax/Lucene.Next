@@ -59,14 +59,14 @@ public class TestWorstCaseTestBehavior : LuceneTestCase
             howMuch -= message.Length();
         }
 
-        Console.WriteLine(".");
+        System.@out.Println(".");
     }
 
     public virtual void TestProgressiveOutput()
     {
         for (int i = 0; i < 20; i++)
         {
-            Console.WriteLine("Emitting sysout line: " + i);
+            System.@out.Println("Emitting sysout line: " + i);
             System.err.Println("Emitting syserr line: " + i);
             System.@out.Flush();
             System.err.Flush();

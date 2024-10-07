@@ -1,5 +1,7 @@
+using static Org.Apache.Lucene.Search.DocIdSetIterator;
 using Org.Apache.Lucene.Search;
 using Org.Apache.Lucene.Util;
+using static Org.Apache.Lucene.Util.Hnsw.HnswUtil;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -53,6 +55,7 @@ public class HnswGraphBuilder : HnswBuilder
     private readonly GraphBuilderKnnCollector entryCandidates;
     private readonly GraphBuilderKnnCollector beamCandidates;
     protected readonly OnHeapHnswGraph hnsw;
+    protected readonly HnswLock hnswLock;
     private InfoStream infoStream = InfoStream.GetDefault();
     private bool frozen;
     public static HnswGraphBuilder Create(RandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, long seed)
@@ -80,7 +83,7 @@ public class HnswGraphBuilder : HnswBuilder
     {
     }
 
-    protected HnswGraphBuilder(RandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, long seed, OnHeapHnswGraph hnsw) : this(scorerSupplier, M, beamWidth, seed, hnsw, new HnswGraphSearcher(new NeighborQueue(beamWidth, true), new FixedBitSet(hnsw.Count)))
+    protected HnswGraphBuilder(RandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, long seed, OnHeapHnswGraph hnsw) : this(scorerSupplier, M, beamWidth, seed, hnsw, null, new HnswGraphSearcher(new NeighborQueue(beamWidth, true), new FixedBitSet(hnsw.Count)))
     {
     }
 
@@ -95,11 +98,11 @@ public class HnswGraphBuilder : HnswBuilder
     /// <param name = "seed">the seed for a random number generator used during graph construction. Provide this
     ///     to ensure repeatable construction.</param>
     /// <param name = "hnsw">the graph to build, can be previously initialized</param>
-    protected HnswGraphBuilder(RandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, long seed, OnHeapHnswGraph hnsw, HnswGraphSearcher graphSearcher)
+    protected HnswGraphBuilder(RandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, long seed, OnHeapHnswGraph hnsw, HnswLock hnswLock, HnswGraphSearcher graphSearcher)
     {
         if (M <= 0)
         {
-            throw new ArgumentException("maxConn must be positive");
+            throw new ArgumentException("M (max connections) must be positive");
         }
 
         if (beamWidth <= 0)
@@ -113,6 +116,7 @@ public class HnswGraphBuilder : HnswBuilder
         this.ml = M == 1 ? 1 : 1 / Math.Log(1 * M);
         this.random = new SplittableRandom(seed);
         this.hnsw = hnsw;
+        this.hnswLock = hnswLock;
         this.graphSearcher = graphSearcher;
         entryCandidates = new GraphBuilderKnnCollector(1);
         beamCandidates = new GraphBuilderKnnCollector(beamWidth);
@@ -141,7 +145,11 @@ public class HnswGraphBuilder : HnswBuilder
 
     public virtual OnHeapHnswGraph GetCompletedGraph()
     {
-        frozen = true;
+        if (!frozen)
+        {
+            Finish();
+        }
+
         return GetGraph();
     }
 
@@ -303,15 +311,18 @@ public class HnswGraphBuilder : HnswBuilder
             }
 
             int nbr = candidates.Nodes()[i];
-            NeighborArray nbrsOfNbr = hnsw.GetNeighbors(level, nbr);
-            nbrsOfNbr.rwlock.WriteLock().Lock();
-            try
+            if (hnswLock != null)
             {
-                nbrsOfNbr.AddAndEnsureDiversity(node, candidates.Scores()[i], nbr, scorerSupplier);
+                using (HnswLock.LockedRow rowLock = hnswLock.Write(level, nbr))
+                {
+                    NeighborArray nbrsOfNbr = rowLock.Row();
+                    nbrsOfNbr.AddAndEnsureDiversity(node, candidates.Scores()[i], nbr, scorerSupplier);
+                }
             }
-            finally
+            else
             {
-                nbrsOfNbr.rwlock.WriteLock().Unlock();
+                NeighborArray nbrsOfNbr = hnsw.GetNeighbors(level, nbr);
+                nbrsOfNbr.AddAndEnsureDiversity(node, candidates.Scores()[i], nbr, scorerSupplier);
             }
         }
     }
@@ -384,6 +395,140 @@ public class HnswGraphBuilder : HnswBuilder
         }
         while (randDouble == 0);
         return ((int)((-Log(randDouble) * ml)));
+    }
+
+    internal virtual void Finish()
+    {
+        // System.out.println("finish " + frozen);
+        ConnectComponents();
+        frozen = true;
+    }
+
+    private void ConnectComponents()
+    {
+        long start = System.NanoTime();
+        for (int level = 0; level < hnsw.NumLevels(); level++)
+        {
+            if (ConnectComponents(level) == false)
+            {
+                if (infoStream.IsEnabled(HNSW_COMPONENT))
+                {
+                    infoStream.Message(HNSW_COMPONENT, "connectComponents failed on level " + level);
+                }
+            }
+        }
+
+        if (infoStream.IsEnabled(HNSW_COMPONENT))
+        {
+            infoStream.Message(HNSW_COMPONENT, "connectComponents " + (System.NanoTime() - start) / 1000000 + " ms");
+        }
+    }
+
+    private bool ConnectComponents(int level)
+    {
+        FixedBitSet notFullyConnected = new FixedBitSet(hnsw.Count);
+        int maxConn = M;
+        if (level == 0)
+        {
+            maxConn *= 2;
+        }
+
+        IList<Component> components = HnswUtil.Components(hnsw, level, notFullyConnected, maxConn);
+        if (infoStream.IsEnabled(HNSW_COMPONENT))
+        {
+            infoStream.Message(HNSW_COMPONENT, "connect " + components.Count + " components on level=" + level);
+        }
+
+        // System.out.println("HnswGraphBuilder. level=" + level + ": " + components);
+        bool result = true;
+        if (components.Count > 1)
+        {
+            // connect other components to the largest one
+            Component c0 = components.Stream().Max(Comparator.ComparingInt(Component.Size())).Get();
+            if (c0.Start() == NO_MORE_DOCS)
+            {
+                // the component is already fully connected - no room for new connections
+                return false;
+            }
+
+            // while linking
+            GraphBuilderKnnCollector beam = new GraphBuilderKnnCollector(2);
+            int[] eps = new int[1];
+            foreach (Component c in components)
+            {
+                if (c != c0)
+                {
+                    if (c.Start() == NO_MORE_DOCS)
+                    {
+                        continue;
+                    }
+
+                    if (infoStream.IsEnabled(HNSW_COMPONENT))
+                    {
+                        infoStream.Message(HNSW_COMPONENT, "connect component " + c + " to " + c0);
+                    }
+
+                    beam.Clear();
+                    eps[0] = c0.Start();
+                    RandomVectorScorer scorer = scorerSupplier.Scorer(c.Start());
+                    // component that has room to make a connection
+                    graphSearcher.SearchLevel(beam, scorer, level, eps, hnsw, notFullyConnected);
+                    bool linked = false;
+                    while (beam.Count() > 0)
+                    {
+                        int c0node = beam.PopNode();
+                        if (c0node == c.Start() || notFullyConnected[c0node] == false)
+                        {
+                            continue;
+                        }
+
+                        float score = beam.MinimumScore();
+                        // System.out.println("link " + c0 + "." + c0node + " to " + c + "." + c.start());
+                        Link(level, c0node, c.Start(), score, notFullyConnected);
+                        linked = true;
+                        if (infoStream.IsEnabled(HNSW_COMPONENT))
+                        {
+                            infoStream.Message(HNSW_COMPONENT, "connected ok " + c0node + " -> " + c.Start());
+                        }
+                    }
+
+                    if (!linked)
+                    {
+                        if (infoStream.IsEnabled(HNSW_COMPONENT))
+                        {
+                            infoStream.Message(HNSW_COMPONENT, "not connected; no free nodes found");
+                        }
+
+                        result = false;
+                    }
+                }
+            }
+        }
+
+        return result;
+    }
+
+    // Update notFullyConnected.
+    private void Link(int level, int n0, int n1, float score, FixedBitSet notFullyConnected)
+    {
+        NeighborArray nbr0 = hnsw.GetNeighbors(level, n0);
+        NeighborArray nbr1 = hnsw.GetNeighbors(level, n1);
+        // We should have taken care of this check by searching for not-full nodes
+        int maxConn = nbr0.Nodes().Length - 1;
+        nbr0.AddOutOfOrder(n1, score);
+        if (nbr0.Count() == maxConn)
+        {
+            notFullyConnected.Clear(n0);
+        }
+
+        if (nbr1.Count() < maxConn)
+        {
+            nbr1.AddOutOfOrder(n0, score);
+            if (nbr1.Count() == maxConn)
+            {
+                notFullyConnected.Clear(n1);
+            }
+        }
     }
 
     /// <summary>

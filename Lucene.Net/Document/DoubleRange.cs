@@ -211,8 +211,8 @@ public class DoubleRange : Org.Apache.Lucene.Document.Field
     /// Create a query for matching indexed ranges that contain the defined range.
     /// </summary>
     /// <param name = "field">field name. must not be null.</param>
-    /// <param name = "min">array of min values. (accepts {@code Double.MIN_VALUE})</param>
-    /// <param name = "max">array of max values. (accepts {@code Double.MAX_VALUE})</param>
+    /// <param name = "min">array of min values. (accepts {@code double.MinValue})</param>
+    /// <param name = "max">array of max values. (accepts {@code Double.MaxValue})</param>
     /// <returns>query for matching ranges that contain the defined range</returns>
     /// <exception cref = "IllegalArgumentException">if {@code field} is null, {@code min} or {@code max} is
     ///     invalid</exception>
@@ -225,8 +225,8 @@ public class DoubleRange : Org.Apache.Lucene.Document.Field
     /// Create a query for matching indexed ranges that are within the defined range.
     /// </summary>
     /// <param name = "field">field name. must not be null.</param>
-    /// <param name = "min">array of min values. (accepts {@code Double.MIN_VALUE})</param>
-    /// <param name = "max">array of max values. (accepts {@code Double.MAX_VALUE})</param>
+    /// <param name = "min">array of min values. (accepts {@code double.MinValue})</param>
+    /// <param name = "max">array of max values. (accepts {@code Double.MaxValue})</param>
     /// <returns>query for matching ranges within the defined range</returns>
     /// <exception cref = "IllegalArgumentException">if {@code field} is null, {@code min} or {@code max} is
     ///     invalid</exception>
@@ -241,8 +241,8 @@ public class DoubleRange : Org.Apache.Lucene.Document.Field
     /// its the complement of union(WITHIN, DISJOINT).
     /// </summary>
     /// <param name = "field">field name. must not be null.</param>
-    /// <param name = "min">array of min values. (accepts {@code Double.MIN_VALUE})</param>
-    /// <param name = "max">array of max values. (accepts {@code Double.MAX_VALUE})</param>
+    /// <param name = "min">array of min values. (accepts {@code double.MinValue})</param>
+    /// <param name = "max">array of max values. (accepts {@code Double.MaxValue})</param>
     /// <returns>query for matching ranges within the defined range</returns>
     /// <exception cref = "IllegalArgumentException">if {@code field} is null, {@code min} or {@code max} is
     ///     invalid</exception>
@@ -295,6 +295,6 @@ public class DoubleRange : Org.Apache.Lucene.Document.Field
     /// <returns>The string representation for the range at the provided dimension</returns>
     private static string ToString(byte[] ranges, int dimension)
     {
-        return "[" + Double.ToString(DecodeMin(ranges, dimension)) + " : " + Double.ToString(DecodeMax(ranges, dimension)) + "]";
+        return "[" + Convert.ToString(DecodeMin(ranges, dimension)) + " : " + Convert.ToString(DecodeMax(ranges, dimension)) + "]";
     }
 }

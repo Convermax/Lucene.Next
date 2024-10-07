@@ -33,7 +33,7 @@ public class TestNoMergeScheduler : LuceneTestCase
     {
         AssertTrue(Modifier.IsFinal(typeof(NoMergeScheduler).GetModifiers()));
         Constructor<object>[] ctors = typeof(NoMergeScheduler).GetDeclaredConstructors();
-        AssertEquals("expected 1 private ctor only: " + Arrays.ToString(ctors), 1, ctors.Length);
+        AssertEquals("expected 1 private ctor only: " + DummyArrays.ToString(ctors), 1, ctors.Length);
         AssertTrue("that 1 should be private: " + ctors[0], Modifier.IsPrivate(ctors[0].GetModifiers()));
     }
 

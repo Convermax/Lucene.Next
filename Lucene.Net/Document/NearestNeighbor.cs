@@ -27,25 +27,18 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Document;
 internal class NearestNeighbor
 {
-    internal class Cell : IComparable<Cell>
+    /// <summary>
+    /// </summary>
+    /// <param name = "distanceSortKey">The closest distance from a point in this cell to the query point,
+    ///     computed as a sort key through {@link SloppyMath#haversinSortKey}. Note that this is an
+    ///     approximation to the closest distance, and there could be a point in the cell that is
+    ///     closer.</param>
+    record Cell(Org.Apache.Lucene.Index.PointValues.PointTree index, int readerIndex, byte[] minPacked, byte[] maxPacked, double distanceSortKey) : IComparable<Cell>
     {
-        internal readonly int readerIndex;
-        internal readonly byte[] minPacked;
-        internal readonly byte[] maxPacked;
-        internal readonly Org.Apache.Lucene.Index.PointValues.PointTree index;
-        /// <summary>
-        /// The closest distance from a point in this cell to the query point, computed as a sort key
-        /// through {@link SloppyMath#haversinSortKey}. Note that this is an approximation to the closest
-        /// distance, and there could be a point in the cell that is closer.
-        /// </summary>
-        internal readonly double distanceSortKey;
-        public Cell(Org.Apache.Lucene.Index.PointValues.PointTree index, int readerIndex, byte[] minPacked, byte[] maxPacked, double distanceSortKey)
+        Cell()
         {
-            this.index = index;
-            this.readerIndex = readerIndex;
-            this.minPacked = minPacked.Clone();
-            this.maxPacked = maxPacked.Clone();
-            this.distanceSortKey = distanceSortKey;
+            minPacked = minPacked.Clone();
+            maxPacked = maxPacked.Clone();
         }
 
         public virtual int CompareTo(Cell other)
@@ -203,7 +196,18 @@ internal class NearestNeighbor
     public static NearestHit[] Nearest(double pointLat, double pointLon, IList<PointValues> readers, IList<Bits> liveDocs, IntArrayList docBases, int n)
     {
         // TODO: if we used lucene's PQ we could just updateTop instead of poll/offer:
-        PriorityQueue<NearestHit> hitQueue = new PriorityQueue(n, new AnonymousIComparer());
+        PriorityQueue<NearestHit> hitQueue = new PriorityQueue(n, ((a, b) =>
+        {
+            // sort by opposite distanceSortKey natural order
+            int cmp = Double.Compare(a.distanceSortKey, b.distanceSortKey);
+            if (cmp != 0)
+            {
+                return -cmp;
+            }
+
+            // tie-break by higher docID:
+            return b.docID - a.docID;
+        }));
         // Holds all cells, sorted by closest to the point:
         PriorityQueue<Cell> cellQueue = new PriorityQueue();
         NearestVisitor visitor = new NearestVisitor(hitQueue, n, pointLat, pointLon);
@@ -255,22 +259,6 @@ internal class NearestNeighbor
         }
 
         return hits;
-    }
-
-    private sealed class AnonymousIComparer : IComparer<NearestHit>
-    {
-        public int Compare(NearestHit a, NearestHit b)
-        {
-            // sort by opposite distanceSortKey natural order
-            int cmp = Double.Compare(a.distanceSortKey, b.distanceSortKey);
-            if (cmp != 0)
-            {
-                return -cmp;
-            }
-
-            // tie-break by higher docID:
-            return b.docID - a.docID;
-        }
     }
 
     // NOTE: incoming args never cross the dateline, since they are a BKD cell

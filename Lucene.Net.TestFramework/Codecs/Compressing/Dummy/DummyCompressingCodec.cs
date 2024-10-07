@@ -73,7 +73,7 @@ public class DummyCompressingCodec : CompressingCodec
             @out.CopyBytes(buffersInput, buffersInput.Length());
         }
 
-        public void Dispose()
+        public override void Dispose()
         {
         }
     }

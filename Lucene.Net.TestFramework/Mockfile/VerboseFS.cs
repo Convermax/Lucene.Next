@@ -112,7 +112,7 @@ public class VerboseFS : FilterFileSystemProvider
         }
         finally
         {
-            Sop("copy" + Arrays.ToString(options) + ": " + Path(source) + " -> " + Path(target), exception);
+            Sop("copy" + DummyArrays.ToString(options) + ": " + Path(source) + " -> " + Path(target), exception);
         }
     }
 
@@ -129,7 +129,7 @@ public class VerboseFS : FilterFileSystemProvider
         }
         finally
         {
-            Sop("move" + Arrays.ToString(options) + ": " + Path(source) + " -> " + Path(target), exception);
+            Sop("move" + DummyArrays.ToString(options) + ": " + Path(source) + " -> " + Path(target), exception);
         }
     }
 
@@ -163,7 +163,7 @@ public class VerboseFS : FilterFileSystemProvider
         }
         finally
         {
-            Sop("newOutputStream" + Arrays.ToString(options) + ": " + Path(path), exception);
+            Sop("newOutputStream" + DummyArrays.ToString(options) + ": " + Path(path), exception);
         }
 
         throw new InvalidOperationException();

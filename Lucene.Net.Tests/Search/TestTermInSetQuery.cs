@@ -71,11 +71,11 @@ public class TestTermInSetQuery : LuceneTestCase
         IndexReader reader = iw.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
         iw.Dispose();
-        IList<BytesRef> queryTerms = Arrays.Stream(otherTerms).Collect(Collectors.ToList());
+        IList<BytesRef> queryTerms = DummyArrays.Stream(otherTerms).Collect(Collectors.ToList());
         queryTerms.Add(denseTerm);
         TermInSetQuery query = new TermInSetQuery(field, queryTerms);
         TopDocs topDocs = searcher.Search(query, numDocs);
-        AssertEquals(numDocs, topDocs.totalHits.value);
+        AssertEquals(numDocs, topDocs.totalHits.Value());
         reader.Dispose();
         dir.Dispose();
     }
@@ -96,12 +96,14 @@ public class TestTermInSetQuery : LuceneTestCase
 
             Org.Apache.Lucene.Store.Directory dir = NewDirectory();
             RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
-            int numDocs = AtLeast(100);
+            int numDocs = AtLeast(10000);
             for (int i = 0; i < numDocs; ++i)
             {
                 Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
                 BytesRef term = allTerms[Random().NextInt(allTerms.Count)];
                 doc.Add(new StringField(field, term, Store.NO));
+                // well:
+                doc.Add(SortedSetDocValuesField.IndexedField(field, term));
                 iw.AddDocument(doc);
             }
 
@@ -139,7 +141,9 @@ public class TestTermInSetQuery : LuceneTestCase
 
                 Query q1 = new ConstantScoreQuery(bq.Build());
                 Query q2 = new TermInSetQuery(field, queryTerms);
+                Query q3 = new TermInSetQuery(MultiTermQuery.DOC_VALUES_REWRITE, field, queryTerms);
                 AssertSameMatches(searcher, new BoostQuery(q1, boost), new BoostQuery(q2, boost), true);
+                AssertSameMatches(searcher, new BoostQuery(q1, boost), new BoostQuery(q3, boost), false);
             }
 
             reader.Dispose();
@@ -212,12 +216,54 @@ public class TestTermInSetQuery : LuceneTestCase
         }
     }
 
+    /// <summary>
+    /// Make sure the doc values skipper isn't making the incorrect assumption that the min/max terms
+    /// from a TermInSetQuery don't form a continuous range.
+    /// </summary>
+    public virtual void TestSkipperOptimizationGapAssumption()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
+        // [b, b]:
+        for (int i = 0; i < 10000; i++)
+        {
+            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            BytesRef term = new BytesRef("b");
+            doc.Add(new SortedSetDocValuesField("field", term));
+            doc.Add(SortedSetDocValuesField.IndexedField("idx_field", term));
+            iw.AddDocument(doc);
+        }
+
+        // Index a couple more docs with terms "a" and "c":
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        BytesRef term = new BytesRef("a");
+        doc.Add(new SortedSetDocValuesField("field", term));
+        doc.Add(SortedSetDocValuesField.IndexedField("idx_field", term));
+        iw.AddDocument(doc);
+        doc = new Org.Apache.Lucene.Document.Document();
+        term = new BytesRef("c");
+        doc.Add(new SortedSetDocValuesField("field", term));
+        doc.Add(SortedSetDocValuesField.IndexedField("idx_field", term));
+        iw.AddDocument(doc);
+        iw.Commit();
+        IndexReader reader = iw.GetReader();
+        IndexSearcher searcher = NewSearcher(reader);
+        iw.Dispose();
+        // blocks of only "b" docs up-front):
+        IList<BytesRef> queryTerms = List.Of(new BytesRef("a"), new BytesRef("c"));
+        Query q1 = new TermInSetQuery(MultiTermQuery.DOC_VALUES_REWRITE, "field", queryTerms);
+        Query q2 = new TermInSetQuery(MultiTermQuery.DOC_VALUES_REWRITE, "idx_field", queryTerms);
+        AssertSameMatches(searcher, q1, q2, false);
+        reader.Dispose();
+        dir.Dispose();
+    }
+
     private void AssertSameMatches(IndexSearcher searcher, Query q1, Query q2, bool scores)
     {
         int maxDoc = searcher.GetIndexReader().MaxDoc();
         TopDocs td1 = searcher.Search(q1, maxDoc, scores ? Sort.RELEVANCE : Sort.INDEXORDER);
         TopDocs td2 = searcher.Search(q2, maxDoc, scores ? Sort.RELEVANCE : Sort.INDEXORDER);
-        AssertEquals(td1.totalHits.value, td2.totalHits.value);
+        AssertEquals(td1.totalHits.Value(), td2.totalHits.Value());
         for (int i = 0; i < td1.scoreDocs.Length; ++i)
         {
             AssertEquals(td1.scoreDocs[i].doc, td2.scoreDocs[i].doc);
@@ -481,5 +527,18 @@ public class TestTermInSetQuery : LuceneTestCase
                 AssertTrue(a.Run(term.bytes, term.offset, term.length));
             }
         }
+    }
+
+    public virtual void TestTermsIterator()
+    {
+        TermInSetQuery empty = new TermInSetQuery("field", Collections.EmptyList());
+        BytesRefIterator it = empty.GetBytesRefIterator();
+        AssertNull(it.Next());
+        TermInSetQuery query = new TermInSetQuery("field", List.Of(NewBytesRef("term1"), NewBytesRef("term2"), NewBytesRef("term3")));
+        it = query.GetBytesRefIterator();
+        AssertEquals(NewBytesRef("term1"), it.Next());
+        AssertEquals(NewBytesRef("term2"), it.Next());
+        AssertEquals(NewBytesRef("term3"), it.Next());
+        AssertNull(it.Next());
     }
 }

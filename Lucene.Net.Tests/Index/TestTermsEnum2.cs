@@ -182,7 +182,7 @@ public class TestTermsEnum2 : LuceneTestCase
             }
 
             Org.Apache.Lucene.Util.Automaton.Automaton actual = Operations.Determinize(Automata.MakeStringUnion(found), DEFAULT_DETERMINIZE_WORK_LIMIT);
-            AssertTrue(Operations.SameLanguage(expected, actual));
+            AssertTrue(AutomatonTestUtil.SameLanguage(expected, actual));
         }
     }
 }

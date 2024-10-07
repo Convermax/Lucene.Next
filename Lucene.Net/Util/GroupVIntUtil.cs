@@ -33,9 +33,31 @@ public sealed class GroupVIntUtil
         0xFFFFFFFF
     };
     /// <summary>
-    /// Default implementation of read single group, for optimal performance, you should use {@link
-    /// DataInput#readGroupVInts(long[], int)} instead.
+    /// Read all the group varints, including the tail vints. we need a long[] because this is what
+    /// postings are using, all longs are actually required to be integers.
     /// </summary>
+    /// <param name = "dst">the array to read ints into.</param>
+    /// <param name = "limit">the number of int values to read.</param>
+    /// <remarks>@lucene.experimental</remarks>
+    public static void ReadGroupVInts(Org.Apache.Lucene.Store.DataInput @in, long[] dst, int limit)
+    {
+        int i;
+        for (i = 0; i <= limit - 4; i += 4)
+        {
+            @in.ReadGroupVInt(dst, i);
+        }
+
+        for (; i < limit; ++i)
+        {
+            dst[i] = @in.ReadVInt() & 0xFFFFFFFF;
+        }
+    }
+
+    /// <summary>
+    /// Default implementation of read single group, for optimal performance, you should use {@link
+    /// GroupVIntUtil#readGroupVInts(DataInput, long[], int)} instead.
+    /// </summary>
+    /// <param name = "in">the input to use to read data.</param>
     /// <param name = "dst">the array to read ints into.</param>
     /// <param name = "offset">the offset in the array to start storing ints.</param>
     public static void ReadGroupVInt(Org.Apache.Lucene.Store.DataInput @in, long[] dst, int offset)

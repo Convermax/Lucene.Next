@@ -21,9 +21,16 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Util.Automaton;
 public class StatePair
 {
+    // only mike knows what it does (do not expose)
     internal int s;
-    internal int s1;
-    internal int s2;
+    /// <summary>
+    /// first state
+    /// </summary>
+    public readonly int s1;
+    /// <summary>
+    /// second state
+    /// </summary>
+    public readonly int s2;
     internal StatePair(int s, int s1, int s2)
     {
         this.s = s;

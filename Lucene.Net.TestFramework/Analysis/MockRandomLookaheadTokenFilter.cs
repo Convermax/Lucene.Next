@@ -50,7 +50,7 @@ public sealed class MockRandomLookaheadTokenFilter : LookaheadTokenFilter<Lookah
     {
         if (DEBUG)
         {
-            Console.WriteLine("\n" + Thread.CurrentThread().GetName() + ": MRLTF.incrToken");
+            System.@out.Println("\n" + Thread.CurrentThread().GetName() + ": MRLTF.incrToken");
         }
 
         if (!end)
@@ -63,7 +63,7 @@ public sealed class MockRandomLookaheadTokenFilter : LookaheadTokenFilter<Lookah
                     {
                         if (DEBUG)
                         {
-                            Console.WriteLine("  peek; inputPos=" + inputPos + " END");
+                            System.@out.Println("  peek; inputPos=" + inputPos + " END");
                         }
 
                         break;
@@ -71,14 +71,14 @@ public sealed class MockRandomLookaheadTokenFilter : LookaheadTokenFilter<Lookah
 
                     if (DEBUG)
                     {
-                        Console.WriteLine("  peek; inputPos=" + inputPos + " token=" + termAtt);
+                        System.@out.Println("  peek; inputPos=" + inputPos + " token=" + termAtt);
                     }
                 }
                 else
                 {
                     if (DEBUG)
                     {
-                        Console.WriteLine("  done peek");
+                        System.@out.Println("  done peek");
                     }
 
                     break;
@@ -91,14 +91,14 @@ public sealed class MockRandomLookaheadTokenFilter : LookaheadTokenFilter<Lookah
         {
             if (DEBUG)
             {
-                Console.WriteLine("  return nextToken token=" + termAtt);
+                System.@out.Println("  return nextToken token=" + termAtt);
             }
         }
         else
         {
             if (DEBUG)
             {
-                Console.WriteLine("  return nextToken END");
+                System.@out.Println("  return nextToken END");
             }
         }
 

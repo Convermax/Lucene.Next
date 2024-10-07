@@ -76,7 +76,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
         {
             if (VERBOSE)
             {
-                Console.WriteLine("nrtdir.deleteFile name=" + name);
+                System.@out.Println("nrtdir.deleteFile name=" + name);
             }
 
             if (cacheDirectory.FileExists(name))
@@ -123,14 +123,14 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
     {
         if (VERBOSE)
         {
-            Console.WriteLine("nrtdir.createOutput name=" + name);
+            System.@out.Println("nrtdir.createOutput name=" + name);
         }
 
         if (DoCacheWrite(name, context))
         {
             if (VERBOSE)
             {
-                Console.WriteLine("  to cache");
+                System.@out.Println("  to cache");
             }
 
             return cacheDirectory.CreateOutput(name, context);
@@ -145,7 +145,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
     {
         if (VERBOSE)
         {
-            Console.WriteLine("nrtdir.sync files=" + fileNames);
+            System.@out.Println("nrtdir.sync files=" + fileNames);
         }
 
         foreach (string fileName in fileNames)
@@ -173,14 +173,14 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
         {
             if (VERBOSE)
             {
-                Console.WriteLine("nrtdir.openInput name=" + name);
+                System.@out.Println("nrtdir.openInput name=" + name);
             }
 
             if (cacheDirectory.FileExists(name))
             {
                 if (VERBOSE)
                 {
-                    Console.WriteLine("  from cache");
+                    System.@out.Println("  from cache");
                 }
 
                 return cacheDirectory.OpenInput(name, context);
@@ -238,7 +238,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
     {
         if (VERBOSE)
         {
-            Console.WriteLine("nrtdir.createTempOutput prefix=" + prefix + " suffix=" + suffix);
+            System.@out.Println("nrtdir.createTempOutput prefix=" + prefix + " suffix=" + suffix);
         }
 
         HashSet<string> toDelete = new HashSet();
@@ -329,7 +329,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
         {
             if (VERBOSE)
             {
-                Console.WriteLine("nrtdir.unCache name=" + fileName);
+                System.@out.Println("nrtdir.unCache name=" + fileName);
             }
 
             if (!cacheDirectory.FileExists(fileName))

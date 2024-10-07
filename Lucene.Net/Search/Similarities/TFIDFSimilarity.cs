@@ -1,4 +1,3 @@
-using Org.Apache.Lucene.Index;
 using Org.Apache.Lucene.Search;
 using Org.Apache.Lucene.Util;
 using J2N;
@@ -25,37 +24,17 @@ namespace Org.Apache.Lucene.Search.Similarities;
 public abstract class TFIDFSimilarity : Similarity
 {
     /// <summary>
-    /// Sole constructor. (For invocation by subclass constructors, typically implicit.)
+    /// Default constructor: parameter-free
     /// </summary>
-    public TFIDFSimilarity()
+    public TFIDFSimilarity() : base()
     {
     }
 
     /// <summary>
-    /// True if overlap tokens (tokens with a position of increment of zero) are discounted from the
-    /// document's length.
+    /// Primary constructor.
     /// </summary>
-    protected bool discountOverlaps = true;
-    /// <summary>
-    /// Determines whether overlap tokens (Tokens with 0 position increment) are ignored when computing
-    /// norm. By default this is true, meaning overlap tokens do not count when computing norms.
-    /// </summary>
-    /// <remarks>
-    /// @lucene.experimental
-    /// @see#computeNorm
-    /// </remarks>
-    public virtual void SetDiscountOverlaps(bool v)
+    public TFIDFSimilarity(bool discountOverlaps) : base(discountOverlaps)
     {
-        discountOverlaps = v;
-    }
-
-    /// <summary>
-    /// Returns true if overlap tokens are discounted from the document's length.
-    /// </summary>
-    /// <remarks>@see#setDiscountOverlaps</remarks>
-    public virtual bool GetDiscountOverlaps()
-    {
-        return discountOverlaps;
     }
 
     /// <summary>
@@ -136,7 +115,7 @@ public abstract class TFIDFSimilarity : Similarity
     /// <summary>
     /// Compute an index-time normalization value for this field instance.
     /// </summary>
-    /// <param name = "length">the number of terms in the field, optionally {@link #setDiscountOverlaps(boolean)
+    /// <param name = "length">the number of terms in the field, optionally {@link #getDiscountOverlaps()
     ///     discounting overlaps}</param>
     /// <returns>a length normalization value</returns>
     public abstract float LengthNorm(int length);
@@ -150,25 +129,6 @@ public abstract class TFIDFSimilarity : Similarity
         {
             LENGTH_TABLE[i] = SmallFloat.Byte4ToInt((byte)(i));
         }
-    }
-
-    public override long ComputeNorm(FieldInvertState state)
-    {
-        int numTerms;
-        if (state.GetIndexOptions() == IndexOptions.DOCS && state.GetIndexCreatedVersionMajor() >= 8)
-        {
-            numTerms = state.GetUniqueTermCount();
-        }
-        else if (discountOverlaps)
-        {
-            numTerms = state.GetLength() - state.GetNumOverlap();
-        }
-        else
-        {
-            numTerms = state.GetLength();
-        }
-
-        return SmallFloat.IntToByte4(numTerms);
     }
 
     public override Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)

@@ -68,7 +68,7 @@ public class TestParallelReaderEmptyIndex : LuceneTestCase
         {
             if (VERBOSE)
             {
-                Console.WriteLine("\nTEST: make 1st writer");
+                System.@out.Println("\nTEST: make 1st writer");
             }
 
             Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(rd1, NewIndexWriterConfig(new MockAnalyzer(Random())));
@@ -87,7 +87,7 @@ public class TestParallelReaderEmptyIndex : LuceneTestCase
             Org.Apache.Lucene.Index.IndexWriterConfig dontMergeConfig = new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE);
             if (VERBOSE)
             {
-                Console.WriteLine("\nTEST: make 2nd writer");
+                System.@out.Println("\nTEST: make 2nd writer");
             }
 
             Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(rd1, dontMergeConfig);

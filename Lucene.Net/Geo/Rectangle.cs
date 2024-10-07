@@ -211,13 +211,13 @@ public class Rectangle : LatLonGeometry
     {
         int result;
         long temp;
-        temp = Double.DoubleToLongBits(minLat);
+        temp = BitConverter.DoubleToInt64Bits(minLat);
         result = (int)((temp ^ (temp >>> 32)));
-        temp = Double.DoubleToLongBits(minLon);
+        temp = BitConverter.DoubleToInt64Bits(minLon);
         result = 31 * result + (int)((temp ^ (temp >>> 32)));
-        temp = Double.DoubleToLongBits(maxLat);
+        temp = BitConverter.DoubleToInt64Bits(maxLat);
         result = 31 * result + (int)((temp ^ (temp >>> 32)));
-        temp = Double.DoubleToLongBits(maxLon);
+        temp = BitConverter.DoubleToInt64Bits(maxLon);
         result = 31 * result + (int)((temp ^ (temp >>> 32)));
         return result;
     }

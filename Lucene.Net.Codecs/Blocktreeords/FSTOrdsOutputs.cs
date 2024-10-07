@@ -26,18 +26,14 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
 {
     public static readonly Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output NO_OUTPUT = new Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output(new BytesRef(), 0, 0);
     private static readonly BytesRef NO_BYTES = new BytesRef();
-    public sealed class Output
+    /// <summary>
+    /// </summary>
+    /// <param name = "startOrd">Inclusive:</param>
+    /// <param name = "endOrd">Inclusive:</param>
+    public record Output(BytesRef bytes, long startOrd, long endOrd)
     {
-        public readonly BytesRef bytes;
-        // Inclusive:
-        public readonly long startOrd;
-        // Inclusive:
-        public readonly long endOrd;
-        public Output(BytesRef bytes, long startOrd, long endOrd)
+        public Output()
         {
-            this.bytes = bytes;
-            this.startOrd = startOrd;
-            this.endOrd = endOrd;
         }
 
         public override string ToString()
@@ -53,27 +49,6 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
             }
 
             return startOrd + " to " + x;
-        }
-
-        public override int GetHashCode()
-        {
-            int hash = bytes.GetHashCode();
-            hash = (int)((hash ^ startOrd));
-            hash = (int)((hash ^ endOrd));
-            return hash;
-        }
-
-        public override bool Equals(object _other)
-        {
-            if (_other is Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output)
-            {
-                Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output other = (Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output)(_other);
-                return bytes.Equals(other.bytes) && startOrd == other.startOrd && endOrd == other.endOrd;
-            }
-            else
-            {
-                return false;
-            }
         }
     }
 

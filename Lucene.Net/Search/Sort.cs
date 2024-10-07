@@ -113,7 +113,7 @@ public sealed class Sort
         if (!(o is Sort))
             return false;
         Sort other = (Sort)(o);
-        return Arrays.Equals(this.fields, other.fields);
+        return DummyArrays.Equals(this.fields, other.fields);
     }
 
     /// <summary>
@@ -121,7 +121,7 @@ public sealed class Sort
     /// </summary>
     public override int GetHashCode()
     {
-        return 0x45aaf665 + Arrays.GetHashCode(fields);
+        return 0x45aaf665 + DummyArrays.GetHashCode(fields);
     }
 
     /// <summary>

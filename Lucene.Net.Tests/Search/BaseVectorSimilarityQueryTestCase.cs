@@ -1,9 +1,10 @@
+using static Org.Apache.Lucene.Search.DocIdSetIterator;
 using Org.Apache.Lucene.Document;
 using Org.Apache.Lucene.Index;
 using Org.Apache.Lucene.Store;
 using Org.Apache.Lucene.Tests.Index;
 using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Tests.Util.Hnsw;
+using Org.Apache.Lucene.Util.Hnsw;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -87,7 +88,7 @@ internal abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestC
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
             IndexSearcher searcher = NewSearcher(reader);
-            AssumeTrue("graph is disconnected", HnswTestUtil.GraphIsConnected(reader, vectorField));
+            AssumeTrue("graph is disconnected", HnswUtil.GraphIsRooted(reader, vectorField));
             // All vectors are above -Infinity
             Query query1 = GetVectorQuery(vectorField, GetRandomVector(dim), Float.NEGATIVE_INFINITY, Float.NEGATIVE_INFINITY, null);
             // Check that all vectors are found
@@ -108,7 +109,7 @@ internal abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestC
         using (Org.Apache.Lucene.Store.Directory indexStore = GetIndexStore(GetRandomVectors(numDocs, dim)))
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
-            AssumeTrue("graph is disconnected", HnswTestUtil.GraphIsConnected(reader, vectorField));
+            AssumeTrue("graph is disconnected", HnswUtil.GraphIsRooted(reader, vectorField));
             IndexSearcher searcher = NewSearcher(reader);
             Query query = GetVectorQuery(vectorField, GetRandomVector(dim), Float.NEGATIVE_INFINITY, Float.NEGATIVE_INFINITY, filter);
             ScoreDoc[] scoreDocs = searcher.Search(query, numDocs).scoreDocs;
@@ -186,7 +187,7 @@ internal abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestC
             w.Commit();
             using (IndexReader reader = DirectoryReader.Open(indexStore))
             {
-                AssumeTrue("graph is disconnected", HnswTestUtil.GraphIsConnected(reader, vectorField));
+                AssumeTrue("graph is disconnected", HnswUtil.GraphIsRooted(reader, vectorField));
                 IndexSearcher searcher = NewSearcher(reader);
                 Query query = GetVectorQuery(vectorField, GetRandomVector(dim), Float.NEGATIVE_INFINITY, Float.NEGATIVE_INFINITY, null);
                 ScoreDoc[] scoreDocs = searcher.Search(query, numDocs).scoreDocs;
@@ -239,7 +240,7 @@ internal abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestC
             for (int i = 0; i < scoreDocs1.Length; i++)
             {
                 int idx = i;
-                Optional<ScoreDoc> boostedDoc = Arrays.Stream(scoreDocs2).Filter(((d) => d.doc == scoreDocs1[idx].doc)).FindFirst();
+                Optional<ScoreDoc> boostedDoc = DummyArrays.Stream(scoreDocs2).Filter(((d) => d.doc == scoreDocs1[idx].doc)).FindFirst();
                 AssertTrue(boostedDoc.IsPresent());
                 AssertEquals(boost * scoreDocs1[i].score, boostedDoc.Get().score, delta);
             }
@@ -330,6 +331,43 @@ internal abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestC
         }
     }
 
+    /// <summary>
+    /// Test that the query times out correctly.
+    /// </summary>
+    public virtual void TestTimeout()
+    {
+        V[] vectors = GetRandomVectors(numDocs, dim);
+        V queryVector = GetRandomVector(dim);
+        using (Org.Apache.Lucene.Store.Directory indexStore = GetIndexStore(vectors))
+        using (IndexReader reader = DirectoryReader.Open(indexStore))
+        {
+            IndexSearcher searcher = NewSearcher(reader);
+            // This query is cacheable, explicitly prevent it
+            searcher.SetQueryCache(null);
+            Query query = new CountingQuery(GetVectorQuery(vectorField, queryVector, Float.NEGATIVE_INFINITY, Float.NEGATIVE_INFINITY, null));
+            // Expect some results without timeout
+            AssertEquals(numDocs, searcher.Count(query));
+            // Immediately timeout
+            searcher.SetTimeout((() => true));
+            // Expect no results with the timeout
+            AssertEquals(0, searcher.Count(query));
+            // Do not score all docs
+            searcher.SetTimeout(new CountingQueryTimeout(numDocs - 1));
+            int count = searcher.Count(query);
+            AssertTrue("0 < count=" + count + " < numDocs=" + numDocs, count > 0 && count < numDocs);
+            // Test timeout with filter
+            int numFiltered = Random().NextInt(numDocs / 2, numDocs);
+            Query filter = IntField.NewSetQuery(idField, GetFiltered(numFiltered));
+            Query filteredQuery = new CountingQuery(GetVectorQuery(vectorField, queryVector, Float.NEGATIVE_INFINITY, Float.NEGATIVE_INFINITY, filter));
+            // Set a timeout which is never met
+            searcher.SetTimeout((() => false));
+            AssertEquals(numFiltered, searcher.Count(filteredQuery));
+            searcher.SetTimeout(new CountingQueryTimeout(numFiltered - 1));
+            int filteredCount = searcher.Count(filteredQuery);
+            AssertTrue("0 < filteredCount=" + filteredCount + " < numFiltered=" + numFiltered, filteredCount > 0 && filteredCount < numFiltered);
+        }
+    }
+
     private float GetSimilarity(V[] vectors, V queryVector, int targetVisited)
     {
         AssertTrue(targetVisited >= 0 && targetVisited <= numDocs);
@@ -344,7 +382,7 @@ internal abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestC
             scores[i] = Compare(queryVector, vectors[i]);
         }
 
-        Arrays.Sort(scores);
+        DummyArrays.Sort(scores);
         return scores[numDocs - targetVisited];
     }
 
@@ -389,5 +427,115 @@ internal abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestC
         }
 
         return dir;
+    }
+
+    private class CountingQueryTimeout : QueryTimeout
+    {
+        private int remaining;
+        public CountingQueryTimeout(int count)
+        {
+            remaining = count;
+        }
+
+        public virtual bool ShouldExit()
+        {
+            if (remaining > 0)
+            {
+                remaining--;
+                return false;
+            }
+
+            return true;
+        }
+    }
+
+    /// <summary>
+    /// A {@link Query} that emulates {@link Weight#count(LeafReaderContext)} by counting number of
+    /// docs of underlying {@link Scorer#iterator()}. TODO: This is a workaround to count partial
+    /// results of {@link #delegate} because {@link TimeLimitingBulkScorer} immediately discards
+    /// results after timeout.
+    /// </summary>
+    private class CountingQuery : Query
+    {
+        private readonly Query @delegate;
+        private CountingQuery(Query @delegate)
+        {
+            this.@delegate = @delegate;
+        }
+
+        public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
+        {
+            return new AnonymousWeight(this, this, searcher, scoreMode, boost);
+        }
+
+        private sealed class AnonymousWeight : Weight
+        {
+            internal readonly Weight delegateWeight = this.pclass.@delegate.CreateWeight(searcher, scoreMode, boost);
+            public override Explanation Explain(LeafReaderContext context, int doc)
+            {
+                return delegateWeight.Explain(context, doc);
+            }
+
+            public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+            {
+                return delegateWeight.ScorerSupplier(context);
+            }
+
+            public override int Count(LeafReaderContext context)
+            {
+                Scorer scorer = Scorer(context);
+                if (scorer == null)
+                {
+                    return 0;
+                }
+
+                int count = 0;
+                DocIdSetIterator iterator = scorer.GetEnumerator();
+                while (iterator.NextDoc() != NO_MORE_DOCS)
+                {
+                    count++;
+                }
+
+                return count;
+            }
+
+            public override bool IsCacheable(LeafReaderContext ctx)
+            {
+                return delegateWeight.IsCacheable(ctx);
+            }
+
+            private readonly Org.Apache.Lucene.Search.Query query;
+            private readonly CountingQuery pclass;
+            private readonly IndexSearcher searcher;
+            private readonly ScoreMode scoreMode;
+            private readonly float boost;
+            public AnonymousWeight(Org.Apache.Lucene.Search.Query query, CountingQuery pclass, IndexSearcher searcher, ScoreMode scoreMode, float boost) : base(query)
+            {
+                this.pclass = pclass;
+                this.searcher = searcher;
+                this.scoreMode = scoreMode;
+                this.boost = boost;
+            }
+        }
+
+        public override string ToString(string field)
+        {
+            return String.Format(Locale.ROOT, "%s[%s]", GetType().GetSimpleName(), @delegate.ToString(field));
+        }
+
+        public override void Visit(QueryVisitor visitor)
+        {
+            visitor.VisitLeaf(this);
+        }
+
+        public override bool Equals(object obj)
+        {
+            return SameClassAs(obj) && @delegate.Equals(((CountingQuery)(obj)).@delegate);
+        }
+
+        public override int GetHashCode()
+        {
+            return @delegate.GetHashCode();
+        }
     }
 }

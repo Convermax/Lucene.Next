@@ -83,7 +83,7 @@ public class TestFixedLengthBytesRefArray : LuceneTestCase
             a.Append(value);
         }
 
-        Arrays.Sort(values);
+        DummyArrays.Sort(values);
         BytesRefIterator iterator = a.GetEnumerator(new AnonymousIComparer1());
         for (int i = 0; i < count; i++)
         {

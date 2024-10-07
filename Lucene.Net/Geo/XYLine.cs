@@ -144,13 +144,13 @@ public class XYLine : XYGeometry
         if (!(o is XYLine))
             return false;
         XYLine line = (XYLine)(o);
-        return Arrays.Equals(x, line.x) && Arrays.Equals(y, line.y);
+        return DummyArrays.Equals(x, line.x) && DummyArrays.Equals(y, line.y);
     }
 
     public override int GetHashCode()
     {
-        int result = Arrays.GetHashCode(x);
-        result = 31 * result + Arrays.GetHashCode(y);
+        int result = DummyArrays.GetHashCode(x);
+        result = 31 * result + DummyArrays.GetHashCode(y);
         return result;
     }
 

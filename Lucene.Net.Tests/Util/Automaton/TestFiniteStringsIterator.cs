@@ -31,7 +31,7 @@ public class TestFiniteStringsIterator : LuceneTestCase
         int numStrings = AtLeast(100);
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: numStrings=" + numStrings);
+            System.@out.Println("TEST: numStrings=" + numStrings);
         }
 
         HashSet<IntsRef> strings = new HashSet();
@@ -46,7 +46,7 @@ public class TestFiniteStringsIterator : LuceneTestCase
                 automata.Add(Automata.MakeString(s));
                 if (VERBOSE)
                 {
-                    Console.WriteLine("  add string=" + s);
+                    System.@out.Println("  add string=" + s);
                 }
             }
         }
@@ -58,14 +58,14 @@ public class TestFiniteStringsIterator : LuceneTestCase
             a = MinimizationOperations.Minimize(a, 1000000);
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: a.minimize numStates=" + a.GetNumStates());
+                System.@out.Println("TEST: a.minimize numStates=" + a.GetNumStates());
             }
         }
         else if (Random().NextBoolean())
         {
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: a.determinize");
+                System.@out.Println("TEST: a.determinize");
             }
 
             a = Operations.Determinize(a, 1000000);
@@ -74,7 +74,7 @@ public class TestFiniteStringsIterator : LuceneTestCase
         {
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: a.removeDeadStates");
+                System.@out.Println("TEST: a.removeDeadStates");
             }
 
             a = Operations.RemoveDeadStates(a);
@@ -85,7 +85,7 @@ public class TestFiniteStringsIterator : LuceneTestCase
         AssertFiniteStringsRecursive(a, actual);
         if (!strings.Equals(new HashSet(actual)))
         {
-            Console.WriteLine("strings.size()=" + strings.Count + " actual.size=" + actual.Count);
+            System.@out.Println("strings.size()=" + strings.Count + " actual.size=" + actual.Count);
             IList<IntsRef> x = new List(strings);
             Collections.Sort(x);
             IList<IntsRef> y = new List(actual);
@@ -93,7 +93,7 @@ public class TestFiniteStringsIterator : LuceneTestCase
             int end = Math.Min(x.Count, y.Count);
             for (int i = 0; i < end; i++)
             {
-                Console.WriteLine("  i=" + i + " string=" + ToString(x[i]) + " actual=" + ToString(y[i]));
+                System.@out.Println("  i=" + i + " string=" + ToString(x[i]) + " actual=" + ToString(y[i]));
             }
 
             Fail("wrong strings found");

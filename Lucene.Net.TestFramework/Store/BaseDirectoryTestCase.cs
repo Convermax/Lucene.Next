@@ -657,7 +657,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                     Random rnd = new Random(RandomizedTest.RandomLong());
                     while (!stop.Get())
                     {
-                        string[] files = Arrays.Stream(dir.ListAll()).Filter(((name) => !ExtrasFS.IsExtra(name))).ToArray<String[]>();
+                        string[] files = DummyArrays.Stream(dir.ListAll()).Filter(((name) => !ExtrasFS.IsExtra(name))).ToArray<String[]>();
                         if (files.length > 0)
                         {
                             do
@@ -1372,7 +1372,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                 @in.Dispose();
             }
 
-            HashSet<string> files = Arrays.Stream(dir.ListAll()).Filter(((file) => !ExtrasFS.IsExtra(file))).Collect(Collectors.ToSet());
+            HashSet<string> files = DummyArrays.Stream(dir.ListAll()).Filter(((file) => !ExtrasFS.IsExtra(file))).Collect(Collectors.ToSet());
             AssertEquals(new HashSet<string>(names), files);
         }
     }
@@ -1524,7 +1524,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
 
             string[] actual = dir.ListAll();
             string[] expected = actual.Clone();
-            Arrays.Sort(expected);
+            DummyArrays.Sort(expected);
             AssertArrayEquals(expected, actual);
         }
     }
@@ -1552,7 +1552,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             AssertEquals(43, @in.ReadByte());
             AssertEquals(12345, @in.ReadShort());
             AssertEquals(1234567890, @in.ReadInt());
-            @in.ReadGroupVInts(restored, 4);
+            GroupVIntUtil.ReadGroupVInts(@in, restored, 4);
             AssertArrayEquals(values, restored);
             AssertEquals(1234567890123456789, @in.ReadLong());
             @in.Dispose();
@@ -1583,7 +1583,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             @out.Dispose();
             using (IndexInput @in = dir.OpenInput("test", IOContext.DEFAULT))
             {
-                @in.ReadGroupVInts(restore, limit);
+                GroupVIntUtil.ReadGroupVInts(@in, restore, limit);
                 for (int i = 0; i < limit; i++)
                 {
                     AssertEquals(values[i], restore[i]);
@@ -1633,7 +1633,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
         IndexInput vIntIn = dir.OpenInput("vint", IOContext.DEFAULT);
         for (int iter = 0; iter < iterations; iter++)
         {
-            groupVIntIn.ReadGroupVInts(values, numValuesArray[iter]);
+            GroupVIntUtil.ReadGroupVInts(groupVIntIn, values, numValuesArray[iter]);
             for (int j = 0; j < numValuesArray[iter]; j++)
             {
                 AssertEquals(vIntIn.ReadVInt(), values[j]);

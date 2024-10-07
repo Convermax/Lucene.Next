@@ -562,7 +562,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
         SimpleTextUtil.WriteNewline(data);
     }
 
-    public virtual void Dispose()
+    public override void Dispose()
     {
         if (data != null)
         {

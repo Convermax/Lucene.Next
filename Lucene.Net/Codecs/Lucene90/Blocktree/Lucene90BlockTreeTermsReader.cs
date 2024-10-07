@@ -131,6 +131,12 @@ public sealed class Lucene90BlockTreeTermsReader : FieldsProducer
                         int docCount = metaIn.ReadVInt();
                         BytesRef minTerm = ReadBytesRef(metaIn);
                         BytesRef maxTerm = ReadBytesRef(metaIn);
+                        if (numTerms == 1)
+                        {
+                            // save heap for edge case of a single term only so min == max
+                            maxTerm = minTerm;
+                        }
+
                         if (docCount < 0 || docCount > state.segmentInfo.MaxDoc())
                         {
                             // #docs with field must be <= #docs
@@ -203,9 +209,8 @@ public sealed class Lucene90BlockTreeTermsReader : FieldsProducer
             throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid bytes length: " + numBytes, @in);
         }
 
-        BytesRef bytes = new BytesRef();
+        BytesRef bytes = new BytesRef(numBytes);
         bytes.length = numBytes;
-        bytes.bytes = new byte[numBytes];
         @in.ReadBytes(bytes.bytes, 0, numBytes);
         return bytes;
     }
@@ -261,7 +266,7 @@ public sealed class Lucene90BlockTreeTermsReader : FieldsProducer
         postingsReader.CheckIntegrity();
     }
 
-    public string ToString()
+    public override string ToString()
     {
         return GetType().GetSimpleName() + "(fields=" + fieldMap.Count + ",delegate=" + postingsReader + ")";
     }

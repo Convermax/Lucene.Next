@@ -104,7 +104,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
             Org.Apache.Lucene.Index.DirectoryReader r = w.GetReader();
             IndexSearcher s = NewSearcher(r);
             TopDocs hits = s.Search(new TermQuery(id), 1);
-            AssertEquals("maxDoc: " + r.MaxDoc(), 1, hits.totalHits.value);
+            AssertEquals("maxDoc: " + r.MaxDoc(), 1, hits.totalHits.Value());
             Org.Apache.Lucene.Document.Document doc = r.StoredFields().Document(hits.scoreDocs[0].doc);
             AssertEquals(maxThread, doc.GetField("thread").NumericValue().IntValue());
             r.Dispose();
@@ -131,7 +131,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
                     }
                     else
                     {
-                        seqNos[threadID] = w.UpdateDocuments(id, Arrays.AsList(doc));
+                        seqNos[threadID] = w.UpdateDocuments(id, DummyArrays.AsList(doc));
                     }
                 }
             }
@@ -213,8 +213,8 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
         {
             // this commit point should reflect all operations <= this seqNo
             long commitSeqNo = commits[i].seqNo;
-            Arrays.Fill(expectedThreadIDs, -1);
-            Arrays.Fill(seqNos, 0);
+            DummyArrays.Fill(expectedThreadIDs, -1);
+            DummyArrays.Fill(seqNos, 0);
             for (int threadID = 0; threadID < threadOps.Count; threadID++)
             {
                 long lastSeqNo = 0;
@@ -246,19 +246,19 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
                 TopDocs hits = s.Search(new TermQuery(new Term("id", "" + id)), 1);
                 if (expectedThreadIDs[id] != -1)
                 {
-                    AssertEquals(1, hits.totalHits.value);
+                    AssertEquals(1, hits.totalHits.Value());
                     Org.Apache.Lucene.Document.Document doc = r.StoredFields().Document(hits.scoreDocs[0].doc);
                     int actualThreadID = doc.GetField("thread").NumericValue().IntValue();
                     if (expectedThreadIDs[id] != actualThreadID)
                     {
-                        Console.WriteLine("FAIL: id=" + id + " expectedThreadID=" + expectedThreadIDs[id] + " vs actualThreadID=" + actualThreadID + " commitSeqNo=" + commitSeqNo + " numThreads=" + numThreads);
+                        System.@out.Println("FAIL: id=" + id + " expectedThreadID=" + expectedThreadIDs[id] + " vs actualThreadID=" + actualThreadID + " commitSeqNo=" + commitSeqNo + " numThreads=" + numThreads);
                         for (int threadID = 0; threadID < threadOps.Count; threadID++)
                         {
                             foreach (Operation op in threadOps[threadID])
                             {
                                 if (id == op.id)
                                 {
-                                    Console.WriteLine("  threadID=" + threadID + " seqNo=" + op.seqNo + " " + (op.what == 2 ? "updated" : "deleted"));
+                                    System.@out.Println("  threadID=" + threadID + " seqNo=" + op.seqNo + " " + (op.what == 2 ? "updated" : "deleted"));
                                 }
                             }
                         }
@@ -266,21 +266,21 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
                         AssertEquals("id=" + id, expectedThreadIDs[id], actualThreadID);
                     }
                 }
-                else if (hits.totalHits.value != 0)
+                else if (hits.totalHits.Value() != 0)
                 {
-                    Console.WriteLine("FAIL: id=" + id + " expectedThreadID=" + expectedThreadIDs[id] + " vs totalHits=" + hits.totalHits.value + " commitSeqNo=" + commitSeqNo + " numThreads=" + numThreads);
+                    System.@out.Println("FAIL: id=" + id + " expectedThreadID=" + expectedThreadIDs[id] + " vs totalHits=" + hits.totalHits.Value() + " commitSeqNo=" + commitSeqNo + " numThreads=" + numThreads);
                     for (int threadID = 0; threadID < threadOps.Count; threadID++)
                     {
                         foreach (Operation op in threadOps[threadID])
                         {
                             if (id == op.id)
                             {
-                                Console.WriteLine("  threadID=" + threadID + " seqNo=" + op.seqNo + " " + (op.what == 2 ? "updated" : "del"));
+                                System.@out.Println("  threadID=" + threadID + " seqNo=" + op.seqNo + " " + (op.what == 2 ? "updated" : "del"));
                             }
                         }
                     }
 
-                    AssertEquals(0, hits.totalHits.value);
+                    AssertEquals(0, hits.totalHits.Value());
                 }
             }
 
@@ -396,7 +396,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
         int numThreads = TestUtil.NextInt(Random(), 2, 10);
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: numThreads=" + numThreads);
+            System.@out.Println("TEST: numThreads=" + numThreads);
         }
 
         ThreadWrapper[] threads = new ThreadWrapper[numThreads];
@@ -464,8 +464,8 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
         {
             // this commit point should reflect all operations <= this seqNo
             long commitSeqNo = commits[i].seqNo;
-            Arrays.Fill(expectedThreadIDs, -1);
-            Arrays.Fill(seqNos, 0);
+            DummyArrays.Fill(expectedThreadIDs, -1);
+            DummyArrays.Fill(seqNos, 0);
             for (int threadID = 0; threadID < threadOps.Count; threadID++)
             {
                 long lastSeqNo = 0;
@@ -489,20 +489,20 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
                 // expectedThreadIDs[id]);
                 TopDocs hits = s.Search(new TermQuery(new Term("id", "" + id)), 1);
                 NumericDocValues docValues = MultiDocValues.GetNumericValues(r, "thread");
-                AssertEquals(1, hits.totalHits.value);
+                AssertEquals(1, hits.totalHits.Value());
                 int hitDoc = hits.scoreDocs[0].doc;
                 AssertEquals(hitDoc, docValues.Advance(hitDoc));
                 int actualThreadID = (int)(docValues.LongValue());
                 if (expectedThreadIDs[id] != actualThreadID)
                 {
-                    Console.WriteLine("FAIL: commit=" + i + " (of " + commits.Count + ") id=" + id + " expectedThreadID=" + expectedThreadIDs[id] + " vs actualThreadID=" + actualThreadID + " commitSeqNo=" + commitSeqNo + " numThreads=" + numThreads + " reader=" + r + " commit=" + indexCommits[i]);
+                    System.@out.Println("FAIL: commit=" + i + " (of " + commits.Count + ") id=" + id + " expectedThreadID=" + expectedThreadIDs[id] + " vs actualThreadID=" + actualThreadID + " commitSeqNo=" + commitSeqNo + " numThreads=" + numThreads + " reader=" + r + " commit=" + indexCommits[i]);
                     for (int threadID = 0; threadID < threadOps.Count; threadID++)
                     {
                         foreach (Operation op in threadOps[threadID])
                         {
                             if (id == op.id)
                             {
-                                Console.WriteLine("  threadID=" + threadID + " seqNo=" + op.seqNo);
+                                System.@out.Println("  threadID=" + threadID + " seqNo=" + op.seqNo);
                             }
                         }
                     }
@@ -633,7 +633,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
             // this commit point should reflect all operations <= this seqNo
             long commitSeqNo = commits[i].seqNo;
             // first find the highest seqNo of the last delete op, for each id, prior to this commit:
-            Arrays.Fill(lastDelSeqNos, -1);
+            DummyArrays.Fill(lastDelSeqNos, -1);
             for (int threadID = 0; threadID < threadOps.Count; threadID++)
             {
                 long lastSeqNo = 0;
@@ -651,7 +651,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
             }
 
             // then count how many adds happened since the last delete and before this commit:
-            Arrays.Fill(expectedCounts, 0);
+            DummyArrays.Fill(expectedCounts, 0);
             for (int threadID = 0; threadID < threadOps.Count; threadID++)
             {
                 foreach (Operation op in threadOps[threadID])
@@ -671,7 +671,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
                 int actualCount = s.Count(new TermQuery(new Term("id", "" + id)));
                 if (expectedCounts[id] != actualCount)
                 {
-                    Console.WriteLine("TEST: FAIL r=" + r + " id=" + id + " commitSeqNo=" + commitSeqNo);
+                    System.@out.Println("TEST: FAIL r=" + r + " id=" + id + " commitSeqNo=" + commitSeqNo);
                     for (int threadID = 0; threadID < threadOps.Count; threadID++)
                     {
                         int opCount2 = 0;
@@ -680,7 +680,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
                             if (op.id == id)
                             {
                                 bool shouldCount = op.seqNo <= commitSeqNo && op.seqNo > lastDelSeqNos[op.id];
-                                Console.WriteLine("  id=" + id + " what=" + op.what + " threadop=" + threadID + "-" + opCount2 + " seqNo=" + op.seqNo + " vs lastDelSeqNo=" + lastDelSeqNos[op.id] + " shouldCount=" + shouldCount);
+                                System.@out.Println("  id=" + id + " what=" + op.what + " threadop=" + threadID + "-" + opCount2 + " seqNo=" + op.seqNo + " vs lastDelSeqNo=" + lastDelSeqNos[op.id] + " shouldCount=" + shouldCount);
                             }
 
                             opCount2++;
@@ -691,17 +691,17 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
                     StoredFields storedFields = s.StoredFields();
                     foreach (ScoreDoc hit in hits.scoreDocs)
                     {
-                        Console.WriteLine("  hit: " + storedFields.Document(hit.doc)["threadop"]);
+                        System.@out.Println("  hit: " + storedFields.Document(hit.doc)["threadop"]);
                     }
 
                     foreach (LeafReaderContext ctx in r.Leaves())
                     {
-                        Console.WriteLine("  sub=" + ctx.Reader());
+                        System.@out.Println("  sub=" + ctx.Reader());
                         Bits liveDocs = ctx.Reader().GetLiveDocs();
                         storedFields = ctx.Reader().StoredFields();
                         for (int docID = 0; docID < ctx.Reader().MaxDoc(); docID++)
                         {
-                            Console.WriteLine("    docID=" + docID + " threadop=" + storedFields.Document(docID)["threadop"] + (liveDocs != null && liveDocs[docID] == false ? " (deleted)" : ""));
+                            System.@out.Println("    docID=" + docID + " threadop=" + storedFields.Document(docID)["threadop"] + (liveDocs != null && liveDocs[docID] == false ? " (deleted)" : ""));
                         }
                     }
 

@@ -118,11 +118,11 @@ public sealed class MockAnalyzer : Analyzer
                 {
                     if (val == int.MaxValue)
                     {
-                        Console.WriteLine("MockAnalyzer: field=" + fieldName + " gets variable length payloads");
+                        System.@out.Println("MockAnalyzer: field=" + fieldName + " gets variable length payloads");
                     }
                     else if (val != -1)
                     {
-                        Console.WriteLine("MockAnalyzer: field=" + fieldName + " gets fixed length=" + val + " payloads");
+                        System.@out.Println("MockAnalyzer: field=" + fieldName + " gets fixed length=" + val + " payloads");
                     }
                 }
 

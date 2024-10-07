@@ -1,4 +1,5 @@
 using Org.Apache.Lucene.Codecs.Hnsw;
+using Org.Apache.Lucene.Store;
 using Org.Apache.Lucene.Util;
 using J2N;
 using J2N.IO;
@@ -23,13 +24,13 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Internal.Vectorization;
 internal sealed class PanamaVectorizationProvider : VectorizationProvider
 {
-    private readonly VectorUtilSupport vectorUtilSupport;
     // Extracted to a method to be able to apply the SuppressForbidden annotation
     private static T DoPrivileged<T>(PrivilegedAction<T> action)
     {
         return AccessController.DoPrivileged(action);
     }
 
+    private readonly VectorUtilSupport vectorUtilSupport;
     internal PanamaVectorizationProvider()
     {
         // hack to work around for JDK-8309727:
@@ -42,14 +43,14 @@ internal sealed class PanamaVectorizationProvider : VectorizationProvider
             throw new NotSupportedException("We hit initialization failure described in JDK-8309727: " + se);
         }
 
-        if (PanamaVectorUtilSupport.VECTOR_BITSIZE < 128)
+        if (PanamaVectorConstants.PREFERRED_VECTOR_BITSIZE < 128)
         {
-            throw new NotSupportedException("Vector bit size is less than 128: " + PanamaVectorUtilSupport.VECTOR_BITSIZE);
+            throw new NotSupportedException("Vector bit size is less than 128: " + PanamaVectorConstants.PREFERRED_VECTOR_BITSIZE);
         }
 
         this.vectorUtilSupport = new PanamaVectorUtilSupport();
         var log = Logger.GetLogger(GetType().GetName());
-        log.Info(String.Format(Locale.ENGLISH, "Java vector incubator API enabled; uses preferredBitSize=%d%s%s", PanamaVectorUtilSupport.VECTOR_BITSIZE, Constants.HAS_FAST_VECTOR_FMA ? "; FMA enabled" : "", PanamaVectorUtilSupport.HAS_FAST_INTEGER_VECTORS ? "" : "; floating-point vectors only"));
+        log.Info(String.Format(Locale.ENGLISH, "Java vector incubator API enabled; uses preferredBitSize=%d%s%s", PanamaVectorConstants.PREFERRED_VECTOR_BITSIZE, Constants.HAS_FAST_VECTOR_FMA ? "; FMA enabled" : "", PanamaVectorConstants.HAS_FAST_INTEGER_VECTORS ? "" : "; floating-point vectors only"));
     }
 
     public override VectorUtilSupport GetVectorUtilSupport()
@@ -60,5 +61,19 @@ internal sealed class PanamaVectorizationProvider : VectorizationProvider
     public override FlatVectorsScorer GetLucene99FlatVectorsScorer()
     {
         return Lucene99MemorySegmentFlatVectorsScorer.INSTANCE;
+    }
+
+    public override PostingDecodingUtil NewPostingDecodingUtil(IndexInput input)
+    {
+        if (PanamaVectorConstants.HAS_FAST_INTEGER_VECTORS && input is MemorySegmentAccessInput msai)
+        {
+            MemorySegment ms = msai.SegmentSliceOrNull(0, input.Length());
+            if (ms != null)
+            {
+                return new MemorySegmentPostingDecodingUtil(input, ms);
+            }
+        }
+
+        return new PostingDecodingUtil(input);
     }
 }

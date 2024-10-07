@@ -73,7 +73,7 @@ internal class SortedNumericDocValuesWriter : DocValuesWriter<SortedNumericDocVa
 
         if (currentUpto > 1)
         {
-            Arrays.Sort(currentValues, 0, currentUpto);
+            DummyArrays.Sort(currentValues, 0, currentUpto);
         }
 
         for (int i = 0; i < currentUpto; i++)

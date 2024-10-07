@@ -56,7 +56,7 @@ internal class CrankyDocValuesFormat : DocValuesFormat
             this.random = random;
         }
 
-        public virtual void Dispose()
+        public override void Dispose()
         {
             @delegate.Dispose();
             if (random.NextInt(100) == 0)

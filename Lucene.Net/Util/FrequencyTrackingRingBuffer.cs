@@ -41,7 +41,7 @@ public sealed class FrequencyTrackingRingBuffer : Accountable
         buffer = new int[maxSize];
         position = 0;
         frequencies = new IntBag(maxSize);
-        Arrays.Fill(buffer, sentinel);
+        DummyArrays.Fill(buffer, sentinel);
         for (int i = 0; i < maxSize; ++i)
         {
             frequencies.Add(sentinel);

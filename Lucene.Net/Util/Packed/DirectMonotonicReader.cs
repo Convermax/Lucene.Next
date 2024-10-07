@@ -215,12 +215,12 @@ public sealed class DirectMonotonicReader : Org.Apache.Lucene.Search.LongValues
         return -1 - lo;
     }
 
-    public override bool AdvanceExact(int doc)
+    public override long LongValue()
     {
         throw new NotImplementedException();
     }
 
-    public override long LongValue()
+    public override bool AdvanceExact(int doc)
     {
         throw new NotImplementedException();
     }

@@ -58,7 +58,7 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
         AssertFalse(infos2.FieldInfo("field").GetDocValuesType() != DocValuesType.NONE);
         AssertFalse(infos2.FieldInfo("field").OmitsNorms());
         AssertFalse(infos2.FieldInfo("field").HasPayloads());
-        AssertFalse(infos2.FieldInfo("field").HasVectors());
+        AssertFalse(infos2.FieldInfo("field").HasTermVectors());
         AssertEquals(0, infos2.FieldInfo("field").GetPointDimensionCount());
         AssertEquals(0, infos2.FieldInfo("field").GetVectorDimension());
         AssertFalse(infos2.FieldInfo("field").IsSoftDeletesField());
@@ -269,13 +269,13 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
                 }
             }
 
-            bool hasDocValuesSkipIndex = false;
+            DocValuesSkipIndexType docValuesSkipIndexType = DocValuesSkipIndexType.NONE;
             if (EnumSet.Of(DocValuesType.NUMERIC, DocValuesType.SORTED, DocValuesType.SORTED_NUMERIC, DocValuesType.SORTED_SET).Contains(fieldType.DocValuesType()))
             {
-                hasDocValuesSkipIndex = fieldType.HasDocValuesSkipIndex();
+                docValuesSkipIndexType = fieldType.DocValuesSkipIndexType();
             }
 
-            FieldInfo fi = new FieldInfo(field, -1, storeTermVectors, omitNorms, storePayloads, fieldType.IndexOptions(), fieldType.DocValuesType(), hasDocValuesSkipIndex, -1, new Dictionary(), fieldType.PointDimensionCount(), fieldType.PointIndexDimensionCount(), fieldType.PointNumBytes(), fieldType.VectorDimension(), fieldType.VectorEncoding(), fieldType.VectorSimilarityFunction(), field.Equals(softDeletesField), field.Equals(parentField));
+            FieldInfo fi = new FieldInfo(field, -1, storeTermVectors, omitNorms, storePayloads, fieldType.IndexOptions(), fieldType.DocValuesType(), docValuesSkipIndexType, -1, new Dictionary(), fieldType.PointDimensionCount(), fieldType.PointIndexDimensionCount(), fieldType.PointNumBytes(), fieldType.VectorDimension(), fieldType.VectorEncoding(), fieldType.VectorSimilarityFunction(), field.Equals(softDeletesField), field.Equals(parentField));
             AddAttributes(fi);
             builder.Add(fi);
         }
@@ -322,7 +322,7 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
             type.SetDocValuesType(values[r.NextInt(values.Length)]);
             if (current == DocValuesType.NUMERIC || current == DocValuesType.SORTED_NUMERIC || current == DocValuesType.SORTED || current == DocValuesType.SORTED_SET)
             {
-                type.SetDocValuesSkipIndex(SupportDocValuesSkipIndex() && Random().NextBoolean());
+                type.SetDocValuesSkipIndexType(SupportDocValuesSkipIndex() ? DocValuesSkipIndexType.RANGE : DocValuesSkipIndexType.NONE);
             }
         }
 
@@ -374,11 +374,11 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
         AssertEquals(expected.number, actual.number);
         AssertEquals(expected.name, actual.name);
         AssertEquals(expected.GetDocValuesType(), actual.GetDocValuesType());
-        AssertEquals(expected.HasDocValuesSkipIndex(), actual.HasDocValuesSkipIndex());
+        AssertEquals(expected.DocValuesSkipIndexType(), actual.DocValuesSkipIndexType());
         AssertEquals(expected.GetIndexOptions(), actual.GetIndexOptions());
         AssertEquals(expected.HasNorms(), actual.HasNorms());
         AssertEquals(expected.HasPayloads(), actual.HasPayloads());
-        AssertEquals(expected.HasVectors(), actual.HasVectors());
+        AssertEquals(expected.HasTermVectors(), actual.HasTermVectors());
         AssertEquals(expected.OmitsNorms(), actual.OmitsNorms());
         AssertEquals(expected.GetDocValuesGen(), actual.GetDocValuesGen());
     }
@@ -399,6 +399,6 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
 
     private FieldInfo CreateFieldInfo()
     {
-        return new FieldInfo("field", -1, false, false, false, TextField.TYPE_STORED.IndexOptions(), DocValuesType.NONE, false, -1, new Dictionary(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, false, false);
+        return new FieldInfo("field", -1, false, false, false, TextField.TYPE_STORED.IndexOptions(), DocValuesType.NONE, DocValuesSkipIndexType.NONE, -1, new Dictionary(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, false, false);
     }
 }

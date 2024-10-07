@@ -140,7 +140,7 @@ public class TestRegexpQuery : LuceneTestCase
     {
         AutomatonProvider myProvider = new AnonymousAutomatonProvider();
         RegexpQuery query = new RegexpQuery(NewTerm("<quickBrown>"), RegExp.ALL, myProvider, DEFAULT_DETERMINIZE_WORK_LIMIT);
-        AssertEquals(1, searcher.Search(query, 5).totalHits.value);
+        AssertEquals(1, searcher.Search(query, 5).totalHits.Value());
     }
 
     private sealed class AnonymousAutomatonProvider : AutomatonProvider

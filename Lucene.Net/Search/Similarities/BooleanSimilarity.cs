@@ -1,4 +1,3 @@
-using Org.Apache.Lucene.Index;
 using Org.Apache.Lucene.Search;
 using J2N;
 using J2N.IO;
@@ -23,17 +22,11 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Search.Similarities;
 public class BooleanSimilarity : Similarity
 {
-    private static readonly Similarity BM25_SIM = new BM25Similarity();
     /// <summary>
     /// Sole constructor
     /// </summary>
     public BooleanSimilarity()
     {
-    }
-
-    public override long ComputeNorm(FieldInvertState state)
-    {
-        return BM25_SIM.ComputeNorm(state);
     }
 
     public override Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)

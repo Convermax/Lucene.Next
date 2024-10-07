@@ -61,8 +61,8 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
 
     public override void Clear()
     {
-        Arrays.Fill(bits, null);
-        Arrays.Fill(indices, 0);
+        DummyArrays.Fill(bits, null);
+        DummyArrays.Fill(indices, 0);
         nonZeroLongCount = 0;
         ramBytesUsed = BASE_RAM_BYTES_USED + RamUsageEstimator.SizeOf(indices) + RamUsageEstimator.ShallowSizeOf(bits);
     }
@@ -334,10 +334,10 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
     /// <summary>
     /// Return the first document that occurs on or after the provided block index.
     /// </summary>
-    private int FirstDoc(int i4096)
+    private int FirstDoc(int i4096, int i4096upper)
     {
         long index = 0;
-        while (i4096 < indices.Length)
+        while (i4096 < i4096upper)
         {
             index = indices[i4096];
             if (index != 0)
@@ -354,18 +354,36 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
 
     public override int NextSetBit(int i)
     {
-        int i4096 = i >>> 12;
+        // go OOB:
+        return NextSetBitInRange(i, length);
+    }
+
+    public override int NextSetBit(int start, int upperBound)
+    {
+        int res = NextSetBitInRange(start, upperBound);
+        return res < upperBound ? res : DocIdSetIterator.NO_MORE_DOCS;
+    }
+
+    /// <summary>
+    /// Returns the next set bit in the specified range, but treats `upperBound` as a best-effort hint
+    /// rather than a hard requirement. Note that this may return a result that is >= upperBound in
+    /// some cases, so callers must add their own check if `upperBound` is a hard requirement.
+    /// </summary>
+    private int NextSetBitInRange(int start, int upperBound)
+    {
+        int i4096 = start >>> 12;
         long index = indices[i4096];
         long[] bitArray = this.bits[i4096];
-        int i64 = i >>> 6;
-        int o = Long.BitCount(index & ((1 << i64) - 1));
-        if ((index & (1 << i64)) != 0)
+        int i64 = start >>> 6;
+        long i64bit = 1 << i64;
+        int o = Long.BitCount(index & (i64bit - 1));
+        if ((index & i64bit) != 0)
         {
             // shifts are mod 64
-            long bits = bitArray[o] >>> i;
+            long bits = bitArray[o] >>> start;
             if (bits != 0)
             {
-                return i + Long.NumberOfTrailingZeros(bits);
+                return start + Long.NumberOfTrailingZeros(bits);
             }
 
             o += 1;
@@ -375,7 +393,8 @@ public class SparseFixedBitSet : Org.Apache.Lucene.Util.BitSet
         if (indexBits == 0)
         {
             // no more bits are set in the current block of 4096 bits, go to the next one
-            return FirstDoc(i4096 + 1);
+            int i4096upper = upperBound == length ? indices.Length : BlockCount(upperBound);
+            return FirstDoc(i4096 + 1, i4096upper);
         }
 
         // there are still set bits

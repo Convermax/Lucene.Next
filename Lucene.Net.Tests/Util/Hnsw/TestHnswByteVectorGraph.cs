@@ -1,4 +1,3 @@
-using static Org.Apache.Lucene.Search.DocIdSetIterator;
 using Org.Apache.Lucene.Document;
 using Org.Apache.Lucene.Index;
 using Org.Apache.Lucene.Search;
@@ -46,7 +45,7 @@ public class TestHnswByteVectorGraph : HnswGraphTestCase<byte[]>
         return RandomVector8(Random(), dim);
     }
 
-    internal override AbstractMockVectorValues<byte[]> VectorValues(int size, int dimension)
+    internal override MockByteVectorValues VectorValues(int size, int dimension)
     {
         return MockByteVectorValues.FromValues(CreateRandomByteVectors(size, dimension, Random()));
     }
@@ -56,7 +55,7 @@ public class TestHnswByteVectorGraph : HnswGraphTestCase<byte[]>
         return v <= 127 && v >= -128 && v % 1 == 0;
     }
 
-    internal override AbstractMockVectorValues<byte[]> VectorValues(float[][] values)
+    internal override MockByteVectorValues VectorValues(float[][] values)
     {
         byte[][] bValues = new byte[values.Length][];
         // The case when all floats fit within a byte already.
@@ -83,36 +82,36 @@ public class TestHnswByteVectorGraph : HnswGraphTestCase<byte[]>
         return MockByteVectorValues.FromValues(bValues);
     }
 
-    internal override AbstractMockVectorValues<byte[]> VectorValues(int size, int dimension, AbstractMockVectorValues<byte[]> pregeneratedVectorValues, int pregeneratedOffset)
+    internal override MockByteVectorValues VectorValues(int size, int dimension, KnnVectorValues pregeneratedVectorValues, int pregeneratedOffset)
     {
+        MockByteVectorValues pvv = (MockByteVectorValues)(pregeneratedVectorValues);
         byte[][] vectors = new byte[size][];
-        byte[][] randomVectors = CreateRandomByteVectors(size - pregeneratedVectorValues.values.length, dimension, Random());
+        byte[][] randomVectors = CreateRandomByteVectors(size - pvv.values.length, dimension, Random());
         for (int i = 0; i < pregeneratedOffset; i++)
         {
             vectors[i] = randomVectors[i];
         }
 
-        int currentDoc;
-        while ((currentDoc = pregeneratedVectorValues.NextDoc()) != NO_MORE_DOCS)
+        for (int currentOrd = 0; currentOrd < pvv.Count(); currentOrd++)
         {
-            vectors[pregeneratedOffset + currentDoc] = pregeneratedVectorValues.values[currentDoc];
+            vectors[pregeneratedOffset + currentOrd] = pvv.values[currentOrd];
         }
 
-        for (int i = pregeneratedOffset + pregeneratedVectorValues.values.length; i < vectors.Length; i++)
+        for (int i = pregeneratedOffset + pvv.values.length; i < vectors.Length; i++)
         {
-            vectors[i] = randomVectors[i - pregeneratedVectorValues.values.length];
+            vectors[i] = randomVectors[i - pvv.values.length];
         }
 
         return MockByteVectorValues.FromValues(vectors);
     }
 
-    internal override AbstractMockVectorValues<byte[]> VectorValues(LeafReader reader, string fieldName)
+    internal override MockByteVectorValues VectorValues(LeafReader reader, string fieldName)
     {
         ByteVectorValues vectorValues = reader.GetByteVectorValues(fieldName);
         byte[][] vectors = new byte[reader.MaxDoc()][];
-        while (vectorValues.NextDoc() != NO_MORE_DOCS)
+        for (int i = 0; i < vectorValues.Count(); i++)
         {
-            vectors[vectorValues.DocID()] = ArrayUtil.CopyOfSubArray(vectorValues.VectorValue(), 0, vectorValues.VectorValue().Length);
+            vectors[vectorValues.OrdToDoc(i)] = ArrayUtil.CopyOfSubArray(vectorValues.VectorValue(i), 0, vectorValues.Dimension());
         }
 
         return MockByteVectorValues.FromValues(vectors);

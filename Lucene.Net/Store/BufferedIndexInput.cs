@@ -158,7 +158,7 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
         }
     }
 
-    protected override void ReadGroupVInt(long[] dst, int offset)
+    public override void ReadGroupVInt(long[] dst, int offset)
     {
         int len = GroupVIntUtil.ReadGroupVInt(this, buffer.Remaining(), ((p) => buffer.GetInt((int)(p))), buffer.Position(), dst, offset);
         if (len > 0)

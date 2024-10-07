@@ -115,7 +115,7 @@ public class TestPositiveScoresOnlyCollector : LuceneTestCase
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         Scorer s = new SimpleScorer();
-        TopDocsCollector<ScoreDoc> tdc = TopScoreDocCollector.Create(scores.Length, int.MaxValue);
+        TopDocsCollector<ScoreDoc> tdc = new TopScoreDocCollectorManager(scores.Length, null, int.MaxValue, false).NewCollector();
         Collector c = new PositiveScoresOnlyCollector(tdc);
         LeafCollector ac = c.GetLeafCollector(ir.Leaves()[0]);
         ac.SetScorer(s);
@@ -126,7 +126,7 @@ public class TestPositiveScoresOnlyCollector : LuceneTestCase
 
         TopDocs td = tdc.TopDocs();
         ScoreDoc[] sd = td.scoreDocs;
-        AssertEquals(numPositiveScores, td.totalHits.value);
+        AssertEquals(numPositiveScores, td.totalHits.Value());
         for (int i = 0; i < sd.Length; i++)
         {
             AssertTrue("only positive scores should return: " + sd[i].score, sd[i].score > 0);

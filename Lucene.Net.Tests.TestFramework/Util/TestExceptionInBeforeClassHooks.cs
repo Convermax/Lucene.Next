@@ -141,7 +141,7 @@ public class TestExceptionInBeforeClassHooks : WithNestedTests
         }
 
         Collections.Sort(foobars);
-        DummyAssert.AssertEquals("[foobar1, foobar2, foobar3]", Arrays.ToString(foobars.ToArray()));
+        DummyAssert.AssertEquals("[foobar1, foobar2, foobar3]", DummyArrays.ToString(foobars.ToArray()));
     }
 
     public virtual void TestExceptionWithinBefore()

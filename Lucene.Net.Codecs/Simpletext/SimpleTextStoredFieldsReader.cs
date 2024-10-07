@@ -191,7 +191,7 @@ public class SimpleTextStoredFieldsReader : StoredFieldsReader
         return new SimpleTextStoredFieldsReader(offsets, @in.Clone(), fieldInfos);
     }
 
-    public virtual void Dispose()
+    public override void Dispose()
     {
         try
         {
@@ -217,7 +217,7 @@ public class SimpleTextStoredFieldsReader : StoredFieldsReader
 
     private bool EqualsAt(BytesRef a, BytesRef b, int bOffset)
     {
-        return a.length == b.length - bOffset && Arrays.Equals(a.bytes, a.offset, a.offset + a.length, b.bytes, b.offset + bOffset, b.offset + b.length);
+        return a.length == b.length - bOffset && DummyArrays.Equals(a.bytes, a.offset, a.offset + a.length, b.bytes, b.offset + bOffset, b.offset + b.length);
     }
 
     public override string ToString()

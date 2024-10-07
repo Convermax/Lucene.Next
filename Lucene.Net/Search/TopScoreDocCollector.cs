@@ -198,63 +198,6 @@ public abstract class TopScoreDocCollector : TopDocsCollector<ScoreDoc>
         private readonly TopScoreDocCollector pclass;
     }
 
-    /// <summary>
-    /// Creates a new {@link TopScoreDocCollector} given the number of hits to collect and the number
-    /// of hits to count accurately.
-    /// 
-    /// <p><b>NOTE</b>: If the total hit count of the top docs is less than or exactly {@code
-    /// totalHitsThreshold} then this value is accurate. On the other hand, if the {@link
-    /// TopDocs#totalHits} value is greater than {@code totalHitsThreshold} then its value is a lower
-    /// bound of the hit count. A value of {@link Integer#MAX_VALUE} will make the hit count accurate
-    /// but will also likely make query processing slower.
-    /// 
-    /// <p><b>NOTE</b>: The instances returned by this method pre-allocate a full array of length
-    /// <code>numHits</code>, and fill the array with sentinel objects.
-    /// </summary>
-    /// <remarks>
-    /// @deprecatedThis method is deprecated in favor of the constructor of {@link
-    ///     TopScoreDocCollectorManager} due to its support for concurrency in IndexSearcher
-    /// </remarks>
-    public static TopScoreDocCollector Create(int numHits, int totalHitsThreshold)
-    {
-        return new TopScoreDocCollectorManager(numHits, null, totalHitsThreshold, false).NewCollector();
-    }
-
-    /// <summary>
-    /// Creates a new {@link TopScoreDocCollector} given the number of hits to collect, the bottom of
-    /// the previous page, and the number of hits to count accurately.
-    /// 
-    /// <p><b>NOTE</b>: If the total hit count of the top docs is less than or exactly {@code
-    /// totalHitsThreshold} then this value is accurate. On the other hand, if the {@link
-    /// TopDocs#totalHits} value is greater than {@code totalHitsThreshold} then its value is a lower
-    /// bound of the hit count. A value of {@link Integer#MAX_VALUE} will make the hit count accurate
-    /// but will also likely make query processing slower.
-    /// 
-    /// <p><b>NOTE</b>: The instances returned by this method pre-allocate a full array of length
-    /// <code>numHits</code>, and fill the array with sentinel objects.
-    /// </summary>
-    /// <remarks>
-    /// @deprecatedThis method is deprecated in favor of the constructor of {@link
-    ///     TopScoreDocCollectorManager} due to its support for concurrency in IndexSearcher
-    /// </remarks>
-    public static TopScoreDocCollector Create(int numHits, ScoreDoc after, int totalHitsThreshold)
-    {
-        return new TopScoreDocCollectorManager(numHits, after, totalHitsThreshold, false).NewCollector();
-    }
-
-    /// <summary>
-    /// Create a CollectorManager which uses a shared hit counter to maintain number of hits and a
-    /// shared {@link MaxScoreAccumulator} to propagate the minimum score accross segments
-    /// </summary>
-    /// <remarks>
-    /// @deprecatedThis method is deprecated in favor of the constructor of {@link
-    ///     TopScoreDocCollectorManager} due to its support for concurrency in IndexSearcher
-    /// </remarks>
-    public static CollectorManager<TopScoreDocCollector, TopDocs> CreateSharedManager(int numHits, ScoreDoc after, int totalHitsThreshold)
-    {
-        return new TopScoreDocCollectorManager(numHits, after, totalHitsThreshold, true);
-    }
-
     internal int docBase;
     internal ScoreDoc pqTop;
     internal readonly HitsThresholdChecker hitsThresholdChecker;
@@ -290,7 +233,7 @@ public abstract class TopScoreDocCollector : TopDocsCollector<ScoreDoc>
         if (maxMinScore != null)
         {
             // smaller than the ids in the current leaf
-            float score = docBase >= maxMinScore.docBase ? Math.NextUp(maxMinScore.score) : maxMinScore.score;
+            float score = docBase >= maxMinScore.DocId() ? Math.NextUp(maxMinScore.Score()) : maxMinScore.Score();
             if (score > minCompetitiveScore)
             {
                 scorer.SetMinCompetitiveScore(score);
@@ -313,8 +256,8 @@ public abstract class TopScoreDocCollector : TopDocsCollector<ScoreDoc>
                 minCompetitiveScore = localMinScore;
                 if (minScoreAcc != null)
                 {
-                    // the current maximum
-                    minScoreAcc.Accumulate(docBase, pqTop.score);
+                    // leaf partitions can require it if they are after the current maximum
+                    minScoreAcc.Accumulate(pqTop.doc, pqTop.score);
                 }
             }
         }

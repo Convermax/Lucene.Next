@@ -126,7 +126,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
 
     private static void AddSome(Org.Apache.Lucene.Document.Document doc, string[] values)
     {
-        IList<string> list = Arrays.AsList(values);
+        IList<string> list = DummyArrays.AsList(values);
         Collections.Shuffle(list, Random());
         int howMany = TestUtil.NextInt(Random(), 1, list.Count);
         for (int i = 0; i < howMany; i++)

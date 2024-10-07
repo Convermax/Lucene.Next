@@ -1,4 +1,4 @@
-using Org.Apache.Lucene.Codecs.Lucene99;
+using Org.Apache.Lucene.Codecs.Lucene912;
 using Org.Apache.Lucene.Index;
 using Org.Apache.Lucene.Internal.Hppc;
 using Org.Apache.Lucene.Search.Similarities;
@@ -343,7 +343,7 @@ public class PhraseQuery : Query
                 {
                     Term[] terms2 = new Term[terms.Length];
                     Array.Copy(terms, 0, terms2, 0, terms.Length);
-                    Arrays.Sort(terms2);
+                    DummyArrays.Sort(terms2);
                     this.terms = terms2;
                 }
             }
@@ -364,7 +364,7 @@ public class PhraseQuery : Query
                 Term[] terms2 = terms.ToArray(new Term[0]);
                 if (nTerms > 1)
                 {
-                    Arrays.Sort(terms2);
+                    DummyArrays.Sort(terms2);
                 }
 
                 this.terms = terms2;
@@ -428,17 +428,17 @@ public class PhraseQuery : Query
                 return false;
             if (terms == null)
                 return other.terms == null;
-            return Arrays.Equals(terms, other.terms);
+            return DummyArrays.Equals(terms, other.terms);
         }
     }
 
     /// <summary>
     /// A guess of the average number of simple operations for the initial seek and buffer refill per
     /// document for the positions of a term. See also {@link
-    /// Lucene99PostingsReader.BlockImpactsPostingsEnum#nextPosition()}.
+    /// Lucene912PostingsReader.BlockImpactsPostingsEnum#nextPosition()}.
     /// 
     /// <p>Aside: Instead of being constant this could depend among others on {@link
-    /// Lucene99PostingsFormat#BLOCK_SIZE}, {@link TermsEnum#docFreq()}, {@link
+    /// Lucene912PostingsFormat#BLOCK_SIZE}, {@link TermsEnum#docFreq()}, {@link
     /// TermsEnum#totalTermFreq()}, {@link DocIdSetIterator#cost()} (expected number of matching docs),
     /// {@link LeafReader#maxDoc()} (total number of docs in the segment), and the seek time and block
     /// size of the device storing the index.
@@ -446,7 +446,7 @@ public class PhraseQuery : Query
     private static readonly int TERM_POSNS_SEEK_OPS_PER_DOC = 128;
     /// <summary>
     /// Number of simple operations in {@link
-    /// Lucene99PostingsReader.BlockImpactsPostingsEnum#nextPosition()} when no seek or buffer refill
+    /// Lucene912PostingsReader.BlockImpactsPostingsEnum#nextPosition()} when no seek or buffer refill
     /// is done.
     /// </summary>
     private static readonly int TERM_OPS_PER_POS = 7;
@@ -669,7 +669,7 @@ public class PhraseQuery : Query
 
     private bool EqualsTo(PhraseQuery other)
     {
-        return slop == other.slop && Arrays.Equals(terms, other.terms) && Arrays.Equals(positions, other.positions);
+        return slop == other.slop && DummyArrays.Equals(terms, other.terms) && DummyArrays.Equals(positions, other.positions);
     }
 
     /// <summary>
@@ -679,8 +679,8 @@ public class PhraseQuery : Query
     {
         int h = ClassHash();
         h = 31 * h + slop;
-        h = 31 * h + Arrays.GetHashCode(terms);
-        h = 31 * h + Arrays.GetHashCode(positions);
+        h = 31 * h + DummyArrays.GetHashCode(terms);
+        h = 31 * h + DummyArrays.GetHashCode(positions);
         return h;
     }
 }

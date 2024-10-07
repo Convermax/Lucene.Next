@@ -26,16 +26,8 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Index;
 public sealed class SortingCodecReader : FilterCodecReader
 {
-    private class SortingBits : Bits
+    private record SortingBits(Bits @in, Org.Apache.Lucene.Index.Sorter.DocMap docMap) : Bits
     {
-        private readonly Bits @in;
-        private readonly Org.Apache.Lucene.Index.Sorter.DocMap docMap;
-        internal SortingBits(Bits @in, Org.Apache.Lucene.Index.Sorter.DocMap docMap)
-        {
-            this.@in = @in;
-            this.docMap = docMap;
-        }
-
         public virtual bool Get(int index)
         {
             return @in[docMap.NewToOld(index)];
@@ -194,127 +186,180 @@ public sealed class SortingCodecReader : FilterCodecReader
     }
 
     /// <summary>
-    /// Sorting FloatVectorValues that iterate over documents in the order of the provided sortMap
+    /// Factory for SortingValuesIterator. This enables us to create new iterators as needed without
+    /// recomputing the sorting mappings.
     /// </summary>
-    private class SortingFloatVectorValues : FloatVectorValues
+    internal class SortingIteratorSupplier : Func<SortingValuesIterator>
     {
-        internal readonly int size;
-        internal readonly int dimension;
-        internal readonly FixedBitSet docsWithField;
-        internal readonly float[][] vectors;
-        private int docId = -1;
-        internal SortingFloatVectorValues(FloatVectorValues @delegate, Org.Apache.Lucene.Index.Sorter.DocMap sortMap)
+        private readonly FixedBitSet docBits;
+        private readonly int[] docToOrd;
+        private readonly int size;
+        internal SortingIteratorSupplier(FixedBitSet docBits, int[] docToOrd, int size)
         {
-            this.size = @delegate.Count();
-            this.dimension = @delegate.Dimension();
-            docsWithField = new FixedBitSet(sortMap.Count);
-            vectors = new float[sortMap.Count()][];
-            for (int doc = @delegate.NextDoc(); doc != NO_MORE_DOCS; doc = @delegate.NextDoc())
+            this.docBits = docBits;
+            this.docToOrd = docToOrd;
+            this.size = size;
+        }
+
+        public virtual SortingValuesIterator Get()
+        {
+            return new SortingValuesIterator(docBits, docToOrd, size);
+        }
+
+        public virtual int Size()
+        {
+            return size;
+        }
+    }
+
+    /// <summary>
+    /// Creates a factory for SortingValuesIterator. Does the work of computing the (new docId to old
+    /// ordinal) mapping, and caches the result, enabling it to create new iterators cheaply.
+    /// </summary>
+    /// <param name = "values">the values over which to iterate</param>
+    /// <param name = "docMap">the mapping from "old" docIds to "new" (sorted) docIds.</param>
+    public static SortingIteratorSupplier IteratorSupplier(KnnVectorValues values, Org.Apache.Lucene.Index.Sorter.DocMap docMap)
+    {
+        int[] docToOrd = new int[docMap.Count()];
+        FixedBitSet docBits = new FixedBitSet(docMap.Count);
+        int count = 0;
+        // because the iterator cannot be positioned on such docs
+        KnnVectorValues.DocIndexIterator iter = values.GetEnumerator();
+        for (int doc = iter.NextDoc(); doc != NO_MORE_DOCS; doc = iter.NextDoc())
+        {
+            int newDocId = docMap.OldToNew(doc);
+            if (newDocId != -1)
             {
-                int newDocID = sortMap.OldToNew(doc);
-                docsWithField.Set(newDocID);
-                vectors[newDocID] = @delegate.VectorValue().Clone();
+                docToOrd[newDocId] = iter.Index();
+                docBits.Set(newDocId);
+                ++count;
             }
+        }
+
+        return new SortingIteratorSupplier(docBits, docToOrd, count);
+    }
+
+    /// <summary>
+    /// Iterator over KnnVectorValues accepting a mapping to differently-sorted docs. Consequently
+    /// index() may skip around, not increasing monotonically as iteration proceeds.
+    /// </summary>
+    public class SortingValuesIterator : KnnVectorValues.DocIndexIterator
+    {
+        private readonly FixedBitSet docBits;
+        private readonly DocIdSetIterator docsWithValues;
+        private readonly int[] docToOrd;
+        internal int doc = -1;
+        internal SortingValuesIterator(FixedBitSet docBits, int[] docToOrd, int size)
+        {
+            this.docBits = docBits;
+            this.docToOrd = docToOrd;
+            docsWithValues = new BitSetIterator(docBits, size);
         }
 
         public override int DocID()
         {
-            return docId;
+            return doc;
+        }
+
+        public override int Index()
+        {
+            return docToOrd[doc];
         }
 
         public override int NextDoc()
         {
-            return Advance(docId + 1);
+            if (doc != NO_MORE_DOCS)
+            {
+                doc = docsWithValues.NextDoc();
+            }
+
+            return doc;
         }
 
-        public override float[] VectorValue()
+        public override long Cost()
         {
-            return vectors[docId];
-        }
-
-        public override int Dimension()
-        {
-            return dimension;
-        }
-
-        public override int Size()
-        {
-            return size;
+            return docBits.Cardinality();
         }
 
         public override int Advance(int target)
-        {
-            if (target >= docsWithField.Length())
-            {
-                return NO_MORE_DOCS;
-            }
-
-            return docId = docsWithField.NextSetBit(target);
-        }
-
-        public override VectorScorer Scorer(float[] target)
         {
             throw new NotSupportedException();
         }
     }
 
-    private class SortingByteVectorValues : ByteVectorValues
+    /// <summary>
+    /// Sorting FloatVectorValues that maps ordinals using the provided sortMap
+    /// </summary>
+    private class SortingFloatVectorValues : FloatVectorValues
     {
-        internal readonly int size;
-        internal readonly int dimension;
-        internal readonly FixedBitSet docsWithField;
-        internal readonly byte[][] vectors;
-        private int docId = -1;
-        internal SortingByteVectorValues(ByteVectorValues @delegate, Org.Apache.Lucene.Index.Sorter.DocMap sortMap)
+        internal readonly FloatVectorValues @delegate;
+        internal readonly SortingIteratorSupplier iteratorSupplier;
+        internal SortingFloatVectorValues(FloatVectorValues @delegate, Org.Apache.Lucene.Index.Sorter.DocMap sortMap)
         {
-            this.size = @delegate.Count();
-            this.dimension = @delegate.Dimension();
-            docsWithField = new FixedBitSet(sortMap.Count);
-            vectors = new byte[sortMap.Count()][];
-            for (int doc = @delegate.NextDoc(); doc != NO_MORE_DOCS; doc = @delegate.NextDoc())
-            {
-                int newDocID = sortMap.OldToNew(doc);
-                docsWithField.Set(newDocID);
-                vectors[newDocID] = @delegate.VectorValue().Clone();
-            }
+            this.@delegate = @delegate;
+            // SortingValuesIterator consumes the iterator and records the docs and ord mapping
+            iteratorSupplier = IteratorSupplier(@delegate, sortMap);
         }
 
-        public override int DocID()
+        public override float[] VectorValue(int ord)
         {
-            return docId;
-        }
-
-        public override int NextDoc()
-        {
-            return Advance(docId + 1);
-        }
-
-        public override byte[] VectorValue()
-        {
-            return vectors[docId];
+            // ords are interpreted in the delegate's ord-space.
+            return @delegate.VectorValue(ord);
         }
 
         public override int Dimension()
         {
-            return dimension;
+            return @delegate.Dimension();
         }
 
         public override int Size()
         {
-            return size;
+            return iteratorSupplier.Count();
         }
 
-        public override int Advance(int target)
+        public override FloatVectorValues Copy()
         {
-            if (target >= docsWithField.Length())
-            {
-                return NO_MORE_DOCS;
-            }
-
-            return docId = docsWithField.NextSetBit(target);
+            throw new NotSupportedException();
         }
 
-        public override VectorScorer Scorer(byte[] target)
+        public override DocIndexIterator GetEnumerator()
+        {
+            return iteratorSupplier.Get();
+        }
+    }
+
+    private class SortingByteVectorValues : ByteVectorValues
+    {
+        internal readonly ByteVectorValues @delegate;
+        internal readonly SortingIteratorSupplier iteratorSupplier;
+        internal SortingByteVectorValues(ByteVectorValues @delegate, Org.Apache.Lucene.Index.Sorter.DocMap sortMap)
+        {
+            this.@delegate = @delegate;
+            // SortingValuesIterator consumes the iterator and records the docs and ord mapping
+            iteratorSupplier = IteratorSupplier(@delegate, sortMap);
+        }
+
+        public override byte[] VectorValue(int ord)
+        {
+            return @delegate.VectorValue(ord);
+        }
+
+        public override DocIndexIterator GetEnumerator()
+        {
+            return iteratorSupplier.Get();
+        }
+
+        public override int Dimension()
+        {
+            return @delegate.Dimension();
+        }
+
+        public override int Size()
+        {
+            return iteratorSupplier.Count();
+        }
+
+        public override ByteVectorValues Copy()
         {
             throw new NotSupportedException();
         }
@@ -336,7 +381,7 @@ public sealed class SortingCodecReader : FilterCodecReader
     public static CodecReader Wrap(CodecReader reader, Org.Apache.Lucene.Index.Sorter.DocMap docMap, Sort sort)
     {
         LeafMetaData metaData = reader.GetMetaData();
-        LeafMetaData newMetaData = new LeafMetaData(metaData.GetCreatedVersionMajor(), metaData.GetMinVersion(), sort, metaData.HasBlocks());
+        LeafMetaData newMetaData = new LeafMetaData(metaData.CreatedVersionMajor(), metaData.MinVersion(), sort, metaData.HasBlocks());
         if (docMap == null)
         {
             // the reader is already sorted
@@ -467,7 +512,7 @@ public sealed class SortingCodecReader : FilterCodecReader
             @delegate.CheckIntegrity();
         }
 
-        public void Dispose()
+        public override void Dispose()
         {
             @delegate.Dispose();
         }
@@ -518,7 +563,7 @@ public sealed class SortingCodecReader : FilterCodecReader
             return new SortingPointValues(@delegate.GetValues(field), this.pclass.docMap);
         }
 
-        public void Dispose()
+        public override void Dispose()
         {
             @delegate.Dispose();
         }
@@ -565,7 +610,7 @@ public sealed class SortingCodecReader : FilterCodecReader
             throw new NotSupportedException();
         }
 
-        public void Dispose()
+        public override void Dispose()
         {
             @delegate.Dispose();
         }
@@ -597,7 +642,7 @@ public sealed class SortingCodecReader : FilterCodecReader
             @delegate.CheckIntegrity();
         }
 
-        public void Dispose()
+        public override void Dispose()
         {
             @delegate.Dispose();
         }
@@ -633,7 +678,7 @@ public sealed class SortingCodecReader : FilterCodecReader
             return new SortedDocValuesWriter.SortingSortedDocValues(oldDocValues, GetOrCreateDV(field.name, (() =>
             {
                 int[] ords = new int[MaxDoc()];
-                Arrays.Fill(ords, -1);
+                DummyArrays.Fill(ords, -1);
                 int docID;
                 while ((docID = oldDocValues.NextDoc()) != NO_MORE_DOCS)
                 {
@@ -662,7 +707,7 @@ public sealed class SortingCodecReader : FilterCodecReader
             @delegate.CheckIntegrity();
         }
 
-        public void Dispose()
+        public override void Dispose()
         {
             @delegate.Dispose();
         }
@@ -707,6 +752,11 @@ public sealed class SortingCodecReader : FilterCodecReader
 
     private sealed class AnonymousTermVectorsReader : TermVectorsReader
     {
+        public override void Prefetch(int doc)
+        {
+            @delegate.Prefetch(this.pclass.docMap.NewToOld(doc));
+        }
+
         public override Fields Get(int doc)
         {
             return @delegate[this.pclass.docMap.NewToOld(doc)];
@@ -722,7 +772,7 @@ public sealed class SortingCodecReader : FilterCodecReader
             return NewTermVectorsReader(@delegate.Clone());
         }
 
-        public void Dispose()
+        public override void Dispose()
         {
             @delegate.Dispose();
         }
@@ -791,9 +841,9 @@ public sealed class SortingCodecReader : FilterCodecReader
         {
             bool isSortField = false;
             // In the event that we accidentally cache twice, its better not to throw an NPE
-            if (metaData.GetSort() != null)
+            if (metaData.Sort() != null)
             {
-                foreach (SortField sf in metaData.GetSort().GetSort())
+                foreach (SortField sf in metaData.Sort().GetSort())
                 {
                     if (field.Equals(sf.GetField()))
                     {

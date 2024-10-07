@@ -32,12 +32,12 @@ public abstract class LongValues
             return index;
         }
 
-        public override bool AdvanceExact(int doc)
+        public override long LongValue()
         {
             throw new NotImplementedException();
         }
 
-        public override long LongValue()
+        public override bool AdvanceExact(int doc)
         {
             throw new NotImplementedException();
         }
@@ -51,12 +51,12 @@ public abstract class LongValues
             return 0;
         }
 
-        public override bool AdvanceExact(int doc)
+        public override long LongValue()
         {
             throw new NotImplementedException();
         }
 
-        public override long LongValue()
+        public override bool AdvanceExact(int doc)
         {
             throw new NotImplementedException();
         }

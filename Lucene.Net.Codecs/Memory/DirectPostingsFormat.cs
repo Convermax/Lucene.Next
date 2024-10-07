@@ -1,5 +1,5 @@
 using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Lucene99;
+using Org.Apache.Lucene.Codecs.Lucene912;
 using Org.Apache.Lucene.Index;
 using Org.Apache.Lucene.Store;
 using Org.Apache.Lucene.Util;
@@ -48,12 +48,12 @@ public sealed class DirectPostingsFormat : PostingsFormat
 
     public override FieldsConsumer FieldsConsumer(SegmentWriteState state)
     {
-        return PostingsFormat.ForName("Lucene99").FieldsConsumer(state);
+        return PostingsFormat.ForName("Lucene912").FieldsConsumer(state);
     }
 
     public override FieldsProducer FieldsProducer(SegmentReadState state)
     {
-        FieldsProducer postings = PostingsFormat.ForName("Lucene99").FieldsProducer(state);
+        FieldsProducer postings = PostingsFormat.ForName("Lucene912").FieldsProducer(state);
         if (state.context.Context() != IOContext.Context.MERGE)
         {
             FieldsProducer loadedPostings;
@@ -110,7 +110,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
         {
         }
 
-        public string ToString()
+        public override string ToString()
         {
             return GetType().GetSimpleName() + "(fields=" + fields.Count + ")";
         }

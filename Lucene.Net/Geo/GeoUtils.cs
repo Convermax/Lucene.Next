@@ -101,18 +101,18 @@ public sealed class GeoUtils
     public static double DistanceQuerySortKey(double radius)
     {
         // effectively infinite
-        if (radius >= HaversinMeters(Double.MAX_VALUE))
+        if (radius >= HaversinMeters(Double.MaxValue))
         {
-            return HaversinMeters(Double.MAX_VALUE);
+            return HaversinMeters(Double.MaxValue);
         }
 
         // this is a search through non-negative long space only
         long lo = 0;
-        long hi = Double.DoubleToRawLongBits(Double.MAX_VALUE);
+        long hi = BitConverter.DoubleToRawInt64Bits(Double.MaxValue);
         while (lo <= hi)
         {
             long mid = (lo + hi) >>> 1;
-            double sortKey = Double.LongBitsToDouble(mid);
+            double sortKey = BitConverter.Int64BitsToDouble(mid);
             double midRadius = HaversinMeters(sortKey);
             if (midRadius == radius)
             {
@@ -129,7 +129,7 @@ public sealed class GeoUtils
         }
 
         // calculate exactly via our haversin method.
-        double ceil = Double.LongBitsToDouble(lo);
+        double ceil = BitConverter.Int64BitsToDouble(lo);
         return ceil;
     }
 

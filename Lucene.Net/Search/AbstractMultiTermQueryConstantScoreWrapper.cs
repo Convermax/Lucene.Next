@@ -135,40 +135,19 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
         /// were already collected will be in {@code collectedTerms}.
         /// </summary>
         protected abstract WeightOrDocIdSetIterator RewriteInner(LeafReaderContext context, int fieldDocCount, Terms terms, Org.Apache.Lucene.Index.TermsEnum termsEnum, IList<TermAndState> collectedTerms);
-        private IOSupplier<WeightOrDocIdSetIterator> Rewrite(LeafReaderContext context, Terms terms)
+        private WeightOrDocIdSetIterator RewriteAsBooleanQuery(LeafReaderContext context, IList<TermAndState> collectedTerms)
         {
-            int fieldDocCount = terms.GetDocCount();
-            Org.Apache.Lucene.Index.TermsEnum termsEnum = q.GetTermsEnum(terms);
-            IList<TermAndState> collectedTerms = new List();
-            bool collectResult = CollectTerms(fieldDocCount, termsEnum, collectedTerms);
-            if (collectResult && collectedTerms.IsEmpty())
+            BooleanQuery.Builder bq = new BooleanQuery.Builder();
+            foreach (TermAndState t in collectedTerms)
             {
-                return null;
+                TermStates termStates = new TermStates(searcher.GetTopReaderContext());
+                termStates.Register(t.state, context.ord, t.docFreq, t.totalTermFreq);
+                bq.Add(new TermQuery(new Term(q.field, t.term), termStates), BooleanClause.Occur.SHOULD);
             }
 
-            return (() =>
-            {
-                if (collectResult)
-                {
-                    // build a boolean query
-                    BooleanQuery.Builder bq = new BooleanQuery.Builder();
-                    foreach (TermAndState t in collectedTerms)
-                    {
-                        TermStates termStates = new TermStates(searcher.GetTopReaderContext());
-                        termStates.Register(t.state, context.ord, t.docFreq, t.totalTermFreq);
-                        bq.Add(new TermQuery(new Term(q.field, t.term), termStates), BooleanClause.Occur.SHOULD);
-                    }
-
-                    Query q = new ConstantScoreQuery(bq.Build());
-                    Weight weight = searcher.Rewrite(q).CreateWeight(searcher, scoreMode, Score());
-                    return new WeightOrDocIdSetIterator(weight);
-                }
-                else
-                {
-                    // Invoke rewriteInner logic to handle rewriting:
-                    return RewriteInner(context, fieldDocCount, terms, termsEnum, collectedTerms);
-                }
-            });
+            Query q = new ConstantScoreQuery(bq.Build());
+            Weight weight = searcher.Rewrite(q).CreateWeight(searcher, scoreMode, Score());
+            return new WeightOrDocIdSetIterator(weight);
         }
 
         private bool CollectTerms(int fieldDocCount, Org.Apache.Lucene.Index.TermsEnum termsEnum, IList<TermAndState> terms)
@@ -228,10 +207,45 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
                 return null;
             }
 
-            long cost = EstimateCost(terms, q.GetTermsCount());
-            IOSupplier<WeightOrDocIdSetIterator> weightOrIteratorSupplier = Rewrite(context, terms);
-            if (weightOrIteratorSupplier == null)
-                return null;
+            int fieldDocCount = terms.GetDocCount();
+            Org.Apache.Lucene.Index.TermsEnum termsEnum = q.GetTermsEnum(terms);
+            IList<TermAndState> collectedTerms = new List();
+            bool collectResult = CollectTerms(fieldDocCount, termsEnum, collectedTerms);
+            long cost;
+            if (collectResult)
+            {
+                // Return a null supplier if no query terms were in the segment:
+                if (collectedTerms.IsEmpty())
+                {
+                    return null;
+                }
+
+                // rewriting on #get). Not sure what the performance hit would be of doing this though.
+                long sumTermCost = 0;
+                foreach (TermAndState collectedTerm in collectedTerms)
+                {
+                    sumTermCost += collectedTerm.docFreq;
+                }
+
+                cost = sumTermCost;
+            }
+            else
+            {
+                cost = EstimateCost(terms, q.GetTermsCount());
+            }
+
+            IOSupplier<WeightOrDocIdSetIterator> weightOrIteratorSupplier = (() =>
+            {
+                if (collectResult)
+                {
+                    return RewriteAsBooleanQuery(context, collectedTerms);
+                }
+                else
+                {
+                    // Invoke rewriteInner logic to handle rewriting:
+                    return RewriteInner(context, fieldDocCount, terms, termsEnum, collectedTerms);
+                }
+            });
             return new AnonymousScorerSupplier(this, weightOrIteratorSupplier, context, cost);
         }
 

@@ -34,7 +34,7 @@ public class TestMinimize : LuceneTestCase
             Org.Apache.Lucene.Util.Automaton.Automaton a = AutomatonTestUtil.RandomAutomaton(Random());
             Org.Apache.Lucene.Util.Automaton.Automaton la = Operations.Determinize(Operations.RemoveDeadStates(a), int.MaxValue);
             Org.Apache.Lucene.Util.Automaton.Automaton lb = MinimizationOperations.Minimize(a, int.MaxValue);
-            AssertTrue(Operations.SameLanguage(la, lb));
+            AssertTrue(AutomatonTestUtil.SameLanguage(la, lb));
         }
     }
 
@@ -50,7 +50,7 @@ public class TestMinimize : LuceneTestCase
             Org.Apache.Lucene.Util.Automaton.Automaton a = AutomatonTestUtil.RandomAutomaton(Random());
             a = AutomatonTestUtil.MinimizeSimple(a);
             Org.Apache.Lucene.Util.Automaton.Automaton b = MinimizationOperations.Minimize(a, int.MaxValue);
-            AssertTrue(Operations.SameLanguage(a, b));
+            AssertTrue(AutomatonTestUtil.SameLanguage(a, b));
             AssertEquals(a.GetNumStates(), b.GetNumStates());
             int numStates = a.GetNumStates();
             int sum1 = 0;

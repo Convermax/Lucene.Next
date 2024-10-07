@@ -148,7 +148,7 @@ public class FixedGapTermsIndexWriter : TermsIndexWriterBase
             }
             else
             {
-                indexedTermLength = this.pclass.IndexedTermPrefixLength(lastTerm.Get(), text);
+                indexedTermLength = IndexedTermPrefixLength(lastTerm.Get(), text);
             }
 
             this.pclass.// against prior term
@@ -181,7 +181,7 @@ public class FixedGapTermsIndexWriter : TermsIndexWriterBase
         private readonly FixedGapTermsIndexWriter pclass;
     }
 
-    public virtual void Dispose()
+    public override void Dispose()
     {
         if (@out != null)
         {

@@ -137,16 +137,16 @@ public class TestArrayUtil : LuceneTestCase
         {
             int[] a1 = CreateRandomArray(2000), a2 = a1.Clone();
             ArrayUtil.IntroSort(a1);
-            Arrays.Sort(a2);
+            DummyArrays.Sort(a2);
             AssertArrayEquals(a2, a1);
             a1 = CreateRandomArray(2000);
             a2 = a1.Clone();
             ArrayUtil.IntroSort(a1, Collections.ReverseOrder());
-            Arrays.Sort(a2, Collections.ReverseOrder());
+            DummyArrays.Sort(a2, Collections.ReverseOrder());
             AssertArrayEquals(a2, a1);
             // working:
             ArrayUtil.IntroSort(a1);
-            Arrays.Sort(a2);
+            DummyArrays.Sort(a2);
             AssertArrayEquals(a2, a1);
         }
     }
@@ -171,7 +171,7 @@ public class TestArrayUtil : LuceneTestCase
         {
             int[] a1 = CreateSparseRandomArray(40000), a2 = a1.Clone();
             ArrayUtil.IntroSort(a1);
-            Arrays.Sort(a2);
+            DummyArrays.Sort(a2);
             AssertArrayEquals(a2, a1);
         }
     }
@@ -183,29 +183,22 @@ public class TestArrayUtil : LuceneTestCase
         {
             int[] a1 = CreateRandomArray(2000), a2 = a1.Clone();
             ArrayUtil.TimSort(a1);
-            Arrays.Sort(a2);
+            DummyArrays.Sort(a2);
             AssertArrayEquals(a2, a1);
             a1 = CreateRandomArray(2000);
             a2 = a1.Clone();
             ArrayUtil.TimSort(a1, Collections.ReverseOrder());
-            Arrays.Sort(a2, Collections.ReverseOrder());
+            DummyArrays.Sort(a2, Collections.ReverseOrder());
             AssertArrayEquals(a2, a1);
             // working:
             ArrayUtil.TimSort(a1);
-            Arrays.Sort(a2);
+            DummyArrays.Sort(a2);
             AssertArrayEquals(a2, a1);
         }
     }
 
-    internal class Item : IComparable<Item>
+    record Item(int val, int order) : IComparable<Item>
     {
-        internal readonly int val, order;
-        internal Item(int val, int order)
-        {
-            this.val = val;
-            this.order = order;
-        }
-
         public virtual int CompareTo(Item other)
         {
             return this.order - other.order;
@@ -229,11 +222,11 @@ public class TestArrayUtil : LuceneTestCase
         }
 
         if (VERBOSE)
-            Console.WriteLine("Before: " + Arrays.ToString(items));
+            System.@out.Println("Before: " + DummyArrays.ToString(items));
         // if you replace this with ArrayUtil.quickSort(), test should fail:
         ArrayUtil.TimSort(items);
         if (VERBOSE)
-            Console.WriteLine("Sorted: " + Arrays.ToString(items));
+            System.@out.Println("Sorted: " + DummyArrays.ToString(items));
         Item last = items[0];
         for (int i = 1; i < items.Length; i++)
         {
@@ -261,11 +254,11 @@ public class TestArrayUtil : LuceneTestCase
         }
 
         if (VERBOSE)
-            Console.WriteLine("Before: " + Arrays.ToString(items));
+            System.@out.Println("Before: " + DummyArrays.ToString(items));
         // if you replace this with ArrayUtil.quickSort(), test should fail:
         ArrayUtil.TimSort(items);
         if (VERBOSE)
-            Console.WriteLine("Sorted: " + Arrays.ToString(items));
+            System.@out.Println("Sorted: " + DummyArrays.ToString(items));
         Item last = items[0];
         for (int i = 1; i < items.Length; i++)
         {
@@ -312,7 +305,7 @@ public class TestArrayUtil : LuceneTestCase
 
         int k = TestUtil.NextInt(Random(), from, to - 1);
         int[] expected = arr.Clone();
-        Arrays.Sort(expected, from, to);
+        DummyArrays.Sort(expected, from, to);
         int[] actual = arr.Clone();
         ArrayUtil.Select(actual, from, to, k, Comparator.NaturalOrder());
         AssertEquals(expected[k], actual[k]);
@@ -491,7 +484,7 @@ public class TestArrayUtil : LuceneTestCase
 
         for (int i = 0; i < sizeof(int); ++i)
         {
-            int expected = Arrays.CompareUnsigned(a, aOffset, aOffset + sizeof(int), b, bOffset, bOffset + sizeof(int));
+            int expected = DummyArrays.CompareUnsigned(a, aOffset, aOffset + sizeof(int), b, bOffset, bOffset + sizeof(int));
             int actual = ArrayUtil.CompareUnsigned4(a, aOffset, b, bOffset);
             AssertEquals(Integer.Signum(expected), Integer.Signum(actual));
             b[bOffset + i] = a[aOffset + i];
@@ -518,7 +511,7 @@ public class TestArrayUtil : LuceneTestCase
 
         for (int i = 0; i < sizeof(long) ; ++i)
         {
-            int expected = Arrays.CompareUnsigned(a, aOffset, aOffset + sizeof(long) , b, bOffset, bOffset + sizeof(long) );
+            int expected = DummyArrays.CompareUnsigned(a, aOffset, aOffset + sizeof(long) , b, bOffset, bOffset + sizeof(long) );
             int actual = ArrayUtil.CompareUnsigned8(a, aOffset, b, bOffset);
             AssertEquals(Integer.Signum(expected), Integer.Signum(actual));
             b[bOffset + i] = a[aOffset + i];

@@ -60,7 +60,7 @@ internal class TermsEnumIndex
 
             if (o < term.length)
             {
-                l = (l << (sizeof(byte) * 8)) | Byte.ToUnsignedLong(term.bytes[term.offset + o]);
+                l = (l << (sizeof(byte) * 8)) | (ulong)(term.bytes[term.offset + o]);
             }
 
             l <<= (sizeof(long)  - term.length) << 3;
@@ -154,7 +154,7 @@ internal class TermsEnumIndex
             return cmp;
         }
 
-        return Arrays.CompareUnsigned(currentTerm.bytes, currentTerm.offset, currentTerm.offset + currentTerm.length, that.currentTerm.bytes, that.currentTerm.offset, that.currentTerm.offset + that.currentTerm.length);
+        return DummyArrays.CompareUnsigned(currentTerm.bytes, currentTerm.offset, currentTerm.offset + currentTerm.length, that.currentTerm.bytes, that.currentTerm.offset, that.currentTerm.offset + that.currentTerm.length);
     }
 
     public override string ToString()
@@ -183,6 +183,6 @@ internal class TermsEnumIndex
             return false;
         }
 
-        return Arrays.Equals(currentTerm.bytes, currentTerm.offset, currentTerm.offset + currentTerm.length, that.term.Bytes(), 0, that.term.Length());
+        return DummyArrays.Equals(currentTerm.bytes, currentTerm.offset, currentTerm.offset + currentTerm.length, that.term.Bytes(), 0, that.term.Length());
     }
 }

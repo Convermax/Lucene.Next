@@ -255,7 +255,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
                             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
                             doc.Add(new StringField("id", id, Field.Store.YES));
                             doc.Add(new IntPoint("seq_id", seqId));
-                            writer.SoftUpdateDocuments(new Term("id", id), Arrays.AsList(doc, doc), new NumericDocValuesField("soft_delete", 1));
+                            writer.SoftUpdateDocuments(new Term("id", id), DummyArrays.AsList(doc, doc), new NumericDocValuesField("soft_delete", 1));
                         }
                         else
                         {
@@ -299,12 +299,12 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
             TopDocs topDocs = searcher.Search(new TermQuery(new Term("id", id)), 10);
             if (updateSeveralDocs)
             {
-                AssertEquals(2, topDocs.totalHits.value);
+                AssertEquals(2, topDocs.totalHits.Value());
                 AssertEquals(Math.Abs(topDocs.scoreDocs[0].doc - topDocs.scoreDocs[1].doc), 1);
             }
             else
             {
-                AssertEquals(1, topDocs.totalHits.value);
+                AssertEquals(1, topDocs.totalHits.Value());
             }
         }
 
@@ -329,17 +329,17 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
         LeafReader leafReader = leafReaderContext.Reader();
         searcher = new IndexSearcher(new AnonymousFilterLeafReader(leafReader));
         TopDocs seq_id = searcher.Search(IntPoint.NewRangeQuery("seq_id", seqIds.IntValue() - 50, int.MaxValue), 10);
-        AssertTrue(seq_id.totalHits.value + " hits", seq_id.totalHits.value >= 50);
+        AssertTrue(seq_id.totalHits.Value() + " hits", seq_id.totalHits.Value() >= 50);
         searcher = new IndexSearcher(reader);
         foreach (string id in ids)
         {
             if (updateSeveralDocs)
             {
-                AssertEquals(2, searcher.Search(new TermQuery(new Term("id", id)), 10).totalHits.value);
+                AssertEquals(2, searcher.Search(new TermQuery(new Term("id", id)), 10).totalHits.Value());
             }
             else
             {
-                AssertEquals(1, searcher.Search(new TermQuery(new Term("id", id)), 10).totalHits.value);
+                AssertEquals(1, searcher.Search(new TermQuery(new Term("id", id)), 10).totalHits.Value());
             }
         }
 
@@ -632,7 +632,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
             using (Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
             {
                 TopDocs topDocs = new IndexSearcher(new IncludeSoftDeletesWrapper(reader)).Search(new TermQuery(new Term("id", "1")), 1);
-                AssertEquals(1, topDocs.totalHits.value);
+                AssertEquals(1, topDocs.totalHits.Value());
                 if (writer.TryDeleteDocument(reader, topDocs.scoreDocs[0].doc) > 0)
                 {
                     break;
@@ -763,7 +763,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
             using (Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
             {
                 TopDocs topDocs = new IndexSearcher(new IncludeSoftDeletesWrapper(reader)).Search(new TermQuery(doc), 10);
-                AssertEquals(1, topDocs.totalHits.value);
+                AssertEquals(1, topDocs.totalHits.Value());
                 int theDoc = topDocs.scoreDocs[0].doc;
                 seqId = writer.TryUpdateDocValue(reader, theDoc, fields);
             }
@@ -780,7 +780,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
             using (Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
             {
                 TopDocs topDocs = new IndexSearcher(new IncludeSoftDeletesWrapper(reader)).Search(new TermQuery(doc), 10);
-                AssertEquals(1, topDocs.totalHits.value);
+                AssertEquals(1, topDocs.totalHits.Value());
                 int theDoc = topDocs.scoreDocs[0].doc;
                 seqId = writer.TryDeleteDocument(reader, theDoc);
             }

@@ -250,7 +250,7 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, QuantizedVecto
         return new OffHeapHnswGraph(entry, vectorIndex);
     }
 
-    public void Dispose()
+    public override void Dispose()
     {
         IOUtils.Dispose(flatVectorsReader, vectorIndex);
     }
@@ -369,7 +369,7 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, QuantizedVecto
 
         public override void Seek(int level, int targetOrd)
         {
-            int targetIndex = level == 0 ? targetOrd : Arrays.BinarySearch(nodesByLevel[level], 0, nodesByLevel[level].Length, targetOrd);
+            int targetIndex = level == 0 ? targetOrd : DummyArrays.BinarySearch(nodesByLevel[level], 0, nodesByLevel[level].Length, targetOrd);
             // unsafe; no bounds checking
             dataIn.Seek(graphLevelNodeOffsets[targetIndex + graphLevelNodeIndexOffsets[level]]);
             arcCount = dataIn.ReadVInt();

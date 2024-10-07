@@ -43,8 +43,8 @@ public class TestBagOfPositions : LuceneTestCase
 
         if (VERBOSE)
         {
-            Console.WriteLine("maxTermsPerDoc=" + maxTermsPerDoc);
-            Console.WriteLine("numTerms=" + numTerms);
+            System.@out.Println("maxTermsPerDoc=" + maxTermsPerDoc);
+            System.@out.Println("numTerms=" + numTerms);
         }
 
         for (int i = 0; i < numTerms; i++)
@@ -63,8 +63,8 @@ public class TestBagOfPositions : LuceneTestCase
         int threadCount = TestUtil.NextInt(Random(), 1, 5);
         if (VERBOSE)
         {
-            Console.WriteLine("config: " + iw.w.GetConfig());
-            Console.WriteLine("threadCount=" + threadCount);
+            System.@out.Println("config: " + iw.w.GetConfig());
+            System.@out.Println("threadCount=" + threadCount);
         }
 
         FieldType fieldType = new FieldType(TextField.TYPE_NOT_STORED);

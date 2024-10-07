@@ -54,17 +54,31 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
             minSegmentBytes = Math.Min(minSegmentBytes, weightedByteSize);
         }
 
+        Collections.Sort(segmentSizes);
         double delPercentage = 100 * totalDelCount / totalMaxDoc;
         AssertTrue("Percentage of deleted docs " + delPercentage + " is larger than the target: " + tmp.GetDeletesPctAllowed(), delPercentage <= tmp.GetDeletesPctAllowed());
         long levelSizeBytes = Math.Max(minSegmentBytes, (long)((tmp.GetFloorSegmentMB() * 1024 * 1024)));
         long bytesLeft = totalBytes;
         double allowedSegCount = 0;
+        IList<long> biggestSegments = segmentSizes;
+        if (biggestSegments.Count > tmp.GetTargetSearchConcurrency() - 1)
+        {
+            biggestSegments = biggestSegments.SubList(biggestSegments.Count - tmp.GetTargetSearchConcurrency() + 1, biggestSegments.Count);
+        }
+
+        // Allow whole segments for the targetSearchConcurrency-1 biggest segments
+        foreach (long size in biggestSegments)
+        {
+            bytesLeft -= size;
+            allowedSegCount++;
+        }
+
         // size divided by 2 don't need merging anymore
         int mergeFactor = (int)(Math.Min(tmp.GetSegmentsPerTier(), tmp.GetMaxMergeAtOnce()));
         while (true)
         {
             double segCountLevel = bytesLeft / (double)(levelSizeBytes);
-            if (segCountLevel < tmp.GetSegmentsPerTier() || levelSizeBytes >= maxMergedSegmentBytes / 2)
+            if (segCountLevel <= tmp.GetSegmentsPerTier() || levelSizeBytes >= maxMergedSegmentBytes / 2)
             {
                 allowedSegCount += Math.Ceil(segCountLevel);
                 break;
@@ -77,7 +91,6 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
 
         allowedSegCount = Math.Max(allowedSegCount, tmp.GetSegmentsPerTier());
         // enough
-        Collections.Sort(segmentSizes);
         bool hasBalancedMerges = false;
         for (int i = 0; i < segmentSizes.Count - mergeFactor; ++i)
         {
@@ -100,8 +113,12 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
             }
         }
 
+        // should be 2 segments to merge
+        int maxDocsPerSegment = tmp.GetMaxAllowedDocs(infos.TotalMaxDoc(), totalDelCount);
+        IList<int> segmentDocs = infos.AsList().Stream().Map(((info) => info.info.MaxDoc() - info.GetDelCount())).Sorted().ToList();
+        bool eligibleDocsMerge = segmentDocs.Count >= 2 && segmentDocs[0] + segmentDocs[1] < maxDocsPerSegment;
         int numSegments = infos.AsList().Count;
-        AssertTrue(String.Format(Locale.ROOT, "mergeFactor=%d minSegmentBytes=%,d maxMergedSegmentBytes=%,d segmentsPerTier=%g maxMergeAtOnce=%d numSegments=%d allowed=%g totalBytes=%,d delPercentage=%g deletesPctAllowed=%g", mergeFactor, minSegmentBytes, maxMergedSegmentBytes, tmp.GetSegmentsPerTier(), tmp.GetMaxMergeAtOnce(), numSegments, allowedSegCount, totalBytes, delPercentage, tmp.GetDeletesPctAllowed()), numSegments <= allowedSegCount || hasBalancedMerges == false);
+        AssertTrue(String.Format(Locale.ROOT, "mergeFactor=%d minSegmentBytes=%,d maxMergedSegmentBytes=%,d segmentsPerTier=%g maxMergeAtOnce=%d numSegments=%d allowed=%g totalBytes=%,d delPercentage=%g deletesPctAllowed=%g targetNumSegments=%d", mergeFactor, minSegmentBytes, maxMergedSegmentBytes, tmp.GetSegmentsPerTier(), tmp.GetMaxMergeAtOnce(), numSegments, allowedSegCount, totalBytes, delPercentage, tmp.GetDeletesPctAllowed(), tmp.GetTargetSearchConcurrency()), numSegments <= allowedSegCount || hasBalancedMerges == false || eligibleDocsMerge == false);
     }
 
     protected override void AssertMerge(MergePolicy policy, Org.Apache.Lucene.Index.MergePolicy.MergeSpecification merges)
@@ -137,7 +154,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         AssertEquals(80, w.GetDocStats().numDocs);
         if (VERBOSE)
         {
-            Console.WriteLine("\nTEST: delete docs");
+            System.@out.Println("\nTEST: delete docs");
         }
 
         w.DeleteDocuments(new Term("content", "0"));
@@ -146,7 +163,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         AssertEquals(60, w.GetDocStats().numDocs);
         if (VERBOSE)
         {
-            Console.WriteLine("\nTEST: forceMergeDeletes2");
+            System.@out.Println("\nTEST: forceMergeDeletes2");
         }
 
         ((TieredMergePolicy)(w.GetConfig().GetMergePolicy())).SetForceMergeDeletesPctAllowed(10);
@@ -164,7 +181,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         {
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: iter=" + iter);
+                System.@out.Println("TEST: iter=" + iter);
             }
 
             Org.Apache.Lucene.Store.Directory dir = NewDirectory();
@@ -193,7 +210,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
             int targetCount = TestUtil.NextInt(Random(), 1, segmentCount);
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: merge to " + targetCount + " segs (current count=" + segmentCount + ")");
+                System.@out.Println("TEST: merge to " + targetCount + " segs (current count=" + segmentCount + ")");
             }
 
             w.ForceMerge(targetCount);
@@ -243,7 +260,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         r.Dispose();
         if (VERBOSE)
         {
-            Console.WriteLine("\nTEST: delete doc");
+            System.@out.Println("\nTEST: delete doc");
         }
 
         w.DeleteDocuments(new Term("id", "" + (42 + 17)));
@@ -417,13 +434,13 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         int maxSegmentCountAfterForceMerge = Random().NextInt(10) + 3;
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: maxSegmentCountAfterForceMerge=" + maxSegmentCountAfterForceMerge);
+            System.@out.Println("TEST: maxSegmentCountAfterForceMerge=" + maxSegmentCountAfterForceMerge);
         }
 
         Org.Apache.Lucene.Index.MergePolicy.MergeSpecification specification = tmp.FindForcedMerges(infos, maxSegmentCountAfterForceMerge, SegmentsToMerge(infos), new MockMergeContext(SegmentCommitInfo.GetDelCount()));
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: specification=" + specification);
+            System.@out.Println("TEST: specification=" + specification);
         }
 
         AssertMaxMergedSize(specification, maxMergedSegmentSizeMB, indexTotalSizeMB, maxSegmentCountAfterForceMerge);
@@ -434,7 +451,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         int manySegmentsCount = AtLeast(100);
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: manySegmentsCount=" + manySegmentsCount);
+            System.@out.Println("TEST: manySegmentsCount=" + manySegmentsCount);
         }
 
         oneSegmentSizeMB = 0.1;
@@ -447,7 +464,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         specification = tmp.FindForcedMerges(infos, maxSegmentCountAfterForceMerge, SegmentsToMerge(infos), new MockMergeContext(SegmentCommitInfo.GetDelCount()));
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: specification=" + specification);
+            System.@out.Println("TEST: specification=" + specification);
         }
 
         AssertMaxMergedSize(specification, maxMergedSegmentSizeMB, indexTotalSizeMB, maxSegmentCountAfterForceMerge);
@@ -479,7 +496,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         Dictionary<SegmentCommitInfo, bool> segmentsToMerge = new Dictionary();
         foreach (SegmentCommitInfo info in infos)
         {
-            segmentsToMerge.Put(info, Boolean.TRUE);
+            segmentsToMerge.Put(info, true);
         }
 
         return segmentsToMerge;
@@ -745,7 +762,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         TieredMergePolicy mp = new TieredMergePolicy();
         for (int i = 0; i < 11; ++i)
         {
-            segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), 1, 0, Double.MIN_VALUE, IndexWriter.SOURCE_FLUSH));
+            segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), 1, 0, double.MinValue, IndexWriter.SOURCE_FLUSH));
         }
 
         Org.Apache.Lucene.Index.MergePolicy.MergeSpecification spec = mp.FindFullFlushMerges(MergeTrigger.FULL_FLUSH, segmentInfos, mergeContext);

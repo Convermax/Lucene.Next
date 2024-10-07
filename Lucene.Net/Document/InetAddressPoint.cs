@@ -64,7 +64,7 @@ public class InetAddressPoint : Org.Apache.Lucene.Document.Field
     {
         MIN_VALUE = Decode(new byte[BYTES]);
         byte[] maxValueBytes = new byte[BYTES];
-        Arrays.Fill(maxValueBytes, (byte)(0xFF));
+        DummyArrays.Fill(maxValueBytes, (byte)(0xFF));
         MAX_VALUE = Decode(maxValueBytes);
     }
 
@@ -298,17 +298,9 @@ public class InetAddressPoint : Org.Apache.Lucene.Document.Field
             sortedValues[i] = Encode(values[i]);
         }
 
-        Arrays.Sort(sortedValues, new AnonymousIComparer());
+        DummyArrays.Sort(sortedValues, ((a, b) => DummyArrays.CompareUnsigned(a, 0, BYTES, b, 0, BYTES)));
         BytesRef encoded = new BytesRef(new byte[BYTES]);
         return new AnonymousPointInSetQuery(field, 1, BYTES, new AnonymousStream());
-    }
-
-    private sealed class AnonymousIComparer : IComparer<byte[]>
-    {
-        public int Compare(byte[] a, byte[] b)
-        {
-            return Arrays.CompareUnsigned(a, 0, BYTES, b, 0, BYTES);
-        }
     }
 
     private sealed class AnonymousPointInSetQuery : PointInSetQuery

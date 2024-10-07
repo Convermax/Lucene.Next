@@ -196,7 +196,7 @@ internal sealed class IntersectTermsEnumFrame
 
         if (allEqual)
         {
-            Arrays.Fill(suffixLengthBytes, 0, numSuffixLengthBytes, ite.@in.ReadByte());
+            DummyArrays.Fill(suffixLengthBytes, 0, numSuffixLengthBytes, ite.@in.ReadByte());
         }
         else
         {

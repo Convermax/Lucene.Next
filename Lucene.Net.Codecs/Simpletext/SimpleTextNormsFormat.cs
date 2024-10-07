@@ -54,7 +54,7 @@ public class SimpleTextNormsFormat : NormsFormat
             return impl.GetNumeric(field);
         }
 
-        public virtual void Dispose()
+        public override void Dispose()
         {
             impl.Dispose();
         }
@@ -98,7 +98,7 @@ public class SimpleTextNormsFormat : NormsFormat
             }
         }
 
-        public virtual void Dispose()
+        public override void Dispose()
         {
             impl.Dispose();
         }

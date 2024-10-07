@@ -63,7 +63,7 @@ public class AssertingNormsFormat : NormsFormat
             @in.AddNormsField(field, valuesProducer);
         }
 
-        public virtual void Dispose()
+        public override void Dispose()
         {
             @in.Dispose();
             // close again
@@ -96,7 +96,7 @@ public class AssertingNormsFormat : NormsFormat
             return new AssertingLeafReader.AssertingNumericDocValues(values, maxDoc);
         }
 
-        public virtual void Dispose()
+        public override void Dispose()
         {
             @in.Dispose();
             // close again

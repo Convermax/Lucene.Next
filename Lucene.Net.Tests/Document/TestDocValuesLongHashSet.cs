@@ -138,7 +138,7 @@ public class TestDocValuesLongHashSet : LuceneTestCase
             }
 
             HashSet<long> set1 = LongStream.Of(values).Boxed().Collect(Collectors.ToSet());
-            Arrays.Sort(values);
+            DummyArrays.Sort(values);
             DocValuesLongHashSet set2 = new DocValuesLongHashSet(values);
             AssertEquals(set1, set2);
         }

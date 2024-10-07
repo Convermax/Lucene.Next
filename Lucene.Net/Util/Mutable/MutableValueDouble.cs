@@ -61,7 +61,7 @@ public class MutableValueDouble : MutableValue
 
     public override int GetHashCode()
     {
-        long x = Double.DoubleToLongBits(value);
+        long x = BitConverter.DoubleToInt64Bits(value);
         return (int)(x) + (int)((x >>> 32));
     }
 }

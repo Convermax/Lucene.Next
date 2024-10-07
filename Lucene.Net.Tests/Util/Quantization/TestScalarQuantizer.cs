@@ -2,6 +2,7 @@ using static Org.Apache.Lucene.Util.Quantization.ScalarQuantizer;
 using Org.Apache.Lucene.Index;
 using Org.Apache.Lucene.Search;
 using Org.Apache.Lucene.Tests.Util;
+using Org.Apache.Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -32,6 +33,14 @@ public class TestScalarQuantizer : LuceneTestCase
             int dims = Random().NextInt(9) + 1;
             int numVecs = Random().NextInt(9) + 10;
             float[][] floats = RandomFloats(numVecs, dims);
+            if (function == VectorSimilarityFunction.COSINE)
+            {
+                foreach (float[] v in floats)
+                {
+                    VectorUtil.L2normalize(v);
+                }
+            }
+
             foreach (byte bits in new byte[]
             {
                 4,
@@ -41,6 +50,11 @@ public class TestScalarQuantizer : LuceneTestCase
             )
             {
                 FloatVectorValues floatVectorValues = FromFloats(floats);
+                if (function == VectorSimilarityFunction.COSINE)
+                {
+                    function = VectorSimilarityFunction.DOT_PRODUCT;
+                }
+
                 ScalarQuantizer scalarQuantizer = Random().NextBoolean() ? ScalarQuantizer.FromVectors(floatVectorValues, 0.9F, numVecs, bits) : ScalarQuantizer.FromVectorsAutoInterval(floatVectorValues, function, numVecs, bits);
                 // tiny
                 AssertNotNull(scalarQuantizer);
@@ -73,7 +87,8 @@ public class TestScalarQuantizer : LuceneTestCase
             {
                 FloatVectorValues floatVectorValues = FromFloats(floats);
                 ExpectThrows(typeof(InvalidOperationException), (() => ScalarQuantizer.FromVectors(floatVectorValues, 0.9F, numVecs, bits)));
-                ExpectThrows(typeof(InvalidOperationException), (() => ScalarQuantizer.FromVectorsAutoInterval(floatVectorValues, function, numVecs, bits)));
+                VectorSimilarityFunction actualFunction = function == VectorSimilarityFunction.COSINE ? VectorSimilarityFunction.DOT_PRODUCT : function;
+                ExpectThrows(typeof(InvalidOperationException), (() => ScalarQuantizer.FromVectorsAutoInterval(floatVectorValues, actualFunction, numVecs, bits)));
             }
         }
     }
@@ -180,6 +195,11 @@ public class TestScalarQuantizer : LuceneTestCase
         int numVecs = 100;
         VectorSimilarityFunction similarityFunction = VectorSimilarityFunction.DOT_PRODUCT;
         float[][] floats = RandomFloats(numVecs, dims);
+        foreach (float[] v in floats)
+        {
+            VectorUtil.L2normalize(v);
+        }
+
         FloatVectorValues floatVectorValues = FromFloats(floats);
         ScalarQuantizer scalarQuantizer = ScalarQuantizer.FromVectorsAutoInterval(floatVectorValues, similarityFunction, numVecs, (byte)(4));
         AssertNotNull(scalarQuantizer);
@@ -268,13 +288,32 @@ public class TestScalarQuantizer : LuceneTestCase
     {
         protected readonly float[][] floats;
         protected readonly HashSet<int> deletedVectors;
+        protected readonly int[] ordToDoc;
         protected readonly int numLiveVectors;
-        protected int curDoc = -1;
         internal TestSimpleFloatVectorValues(float[][] values, HashSet<int> deletedVectors)
         {
             this.floats = values;
             this.deletedVectors = deletedVectors;
-            this.numLiveVectors = deletedVectors == null ? values.Length : values.Length - deletedVectors.Count;
+            numLiveVectors = deletedVectors == null ? values.Length : values.Length - deletedVectors.Count;
+            ordToDoc = new int[numLiveVectors];
+            if (deletedVectors == null)
+            {
+                for (int i = 0; i < numLiveVectors; i++)
+                {
+                    ordToDoc[i] = i;
+                }
+            }
+            else
+            {
+                int ord = 0;
+                for (int doc = 0; doc < values.Length; doc++)
+                {
+                    if (!deletedVectors.Contains(doc))
+                    {
+                        ordToDoc[ord++] = doc;
+                    }
+                }
+            }
         }
 
         public override int Dimension()
@@ -287,48 +326,75 @@ public class TestScalarQuantizer : LuceneTestCase
             return floats.Length;
         }
 
-        public override float[] VectorValue()
+        public override float[] VectorValue(int ord)
         {
-            if (curDoc == -1 || curDoc >= floats.Length)
-            {
-                throw new System.IO.IOException("Current doc not set or too many iterations");
-            }
-
-            return floats[curDoc];
+            return floats[OrdToDoc(ord)];
         }
 
-        public override int DocID()
+        public override int OrdToDoc(int ord)
         {
-            if (curDoc >= floats.Length)
-            {
-                return NO_MORE_DOCS;
-            }
-
-            return curDoc;
+            return ordToDoc[ord];
         }
 
-        public override int NextDoc()
+        public override DocIndexIterator GetEnumerator()
         {
-            while (++curDoc < floats.Length)
+            return new AnonymousDocIndexIterator(this);
+        }
+
+        private sealed class AnonymousDocIndexIterator : DocIndexIterator
+        {
+            internal int ord = -1;
+            internal int doc = -1;
+            public override int DocID()
             {
-                if (deletedVectors == null || !deletedVectors.Contains(curDoc))
+                return doc;
+            }
+
+            public override int NextDoc()
+            {
+                while (doc < this.pclass.floats.length - 1)
                 {
-                    return curDoc;
+                    ++doc;
+                    if (this.pclass.deletedVectors == null || !this.pclass.deletedVectors.Contains(doc))
+                    {
+                        ++ord;
+                        return doc;
+                    }
                 }
+
+                return doc = NO_MORE_DOCS;
             }
 
-            return DocID();
-        }
+            public override int Index()
+            {
+                return ord;
+            }
 
-        public override int Advance(int target)
-        {
-            curDoc = target - 1;
-            return NextDoc();
+            public override long Cost()
+            {
+                return this.pclass.floats.length - this.pclass.deletedVectors.Count;
+            }
+
+            public override int Advance(int target)
+            {
+                throw new NotSupportedException();
+            }
+
+            private readonly TestSimpleFloatVectorValues pclass;
+            public AnonymousDocIndexIterator(TestSimpleFloatVectorValues pclass)
+            {
+                this.pclass = pclass;
+            }
         }
 
         public override VectorScorer Scorer(float[] target)
         {
             throw new NotSupportedException();
+        }
+
+        public override TestSimpleFloatVectorValues Copy()
+        {
+            return this;
         }
     }
 }

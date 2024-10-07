@@ -74,7 +74,7 @@ public sealed class ByteBuffersDataInput : Org.Apache.Lucene.Store.DataInput, Ac
     public long RamBytesUsed()
     {
         // any special distinction for what the type of buffer is (direct vs. heap-based).
-        return (long)(RamUsageEstimator.NUM_BYTES_OBJECT_REF) * blocks.Length + Arrays.Stream(blocks).MapToLong(((buf) => buf.Capacity())).Sum();
+        return (long)(RamUsageEstimator.NUM_BYTES_OBJECT_REF) * blocks.Length + DummyArrays.Stream(blocks).MapToLong(((buf) => buf.Capacity())).Sum();
     }
 
     public override byte ReadByte()
@@ -246,7 +246,7 @@ public sealed class ByteBuffersDataInput : Org.Apache.Lucene.Store.DataInput, Ac
         }
     }
 
-    protected override void ReadGroupVInt(long[] dst, int offset)
+    public override void ReadGroupVInt(long[] dst, int offset)
     {
         ByteBuffer block = blocks[BlockIndex(pos)];
         int blockOffset = BlockOffset(pos);
@@ -612,7 +612,7 @@ public sealed class ByteBuffersDataInput : Org.Apache.Lucene.Store.DataInput, Ac
             ByteBuffer cloned = buffers[0].AsReadOnlyBuffer().Order(ByteOrder.LITTLE_ENDIAN);
             cloned.Position(Math.ToIntExact(cloned.Position() + offset));
             cloned.Limit(Math.ToIntExact(cloned.Position() + length));
-            return Arrays.AsList(cloned);
+            return DummyArrays.AsList(cloned);
         }
         else
         {

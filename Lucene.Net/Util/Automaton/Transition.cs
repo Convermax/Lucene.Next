@@ -1,3 +1,4 @@
+using Org.Apache.Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -19,8 +20,12 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Util.Automaton;
-public class Transition
+public class Transition : Accountable
 {
+    /// <summary>
+    /// static estimation of bytes used
+    /// </summary>
+    public static readonly long BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(Transition));
     /// <summary>
     /// Sole constructor.
     /// </summary>
@@ -52,5 +57,10 @@ public class Transition
     public override string ToString()
     {
         return source + " --> " + dest + " " + (char)(min) + "-" + (char)(max);
+    }
+
+    public virtual long RamBytesUsed()
+    {
+        return BYTES_USED;
     }
 }

@@ -164,7 +164,7 @@ public class TestMultiCollector : LuceneTestCase
         collector1 = new TerminateAfterCollector(collector1, 1);
         collector2 = new TerminateAfterCollector(collector2, 2);
         Scorable scorer = new Score();
-        IList<Collector> collectors = Arrays.AsList(collector1, collector2);
+        IList<Collector> collectors = DummyArrays.AsList(collector1, collector2);
         Collections.Shuffle(collectors, Random());
         Collector collector = MultiCollector.Wrap(collectors);
         LeafCollector leafCollector = collector.GetLeafCollector(null);

@@ -1,5 +1,6 @@
+using static Org.Apache.Lucene.Codecs.KnnVectorsWriter.MergedVectorValues;
 using static Org.Apache.Lucene.Codecs.Lucene99.Lucene99FlatVectorsFormat;
-using static Org.Apache.Lucene.Codecs.Lucene99.Lucene99ScalarQuantizedVectorsFormat;
+using Org.Apache.Lucene.Codecs.Lucene99;
 using static Org.Apache.Lucene.Search.DocIdSetIterator;
 using static Org.Apache.Lucene.Util.RamUsageEstimator;
 using Org.Apache.Lucene.Codecs;
@@ -447,7 +448,7 @@ public sealed class Lucene99ScalarQuantizedVectorsWriter : FlatVectorsWriter
         for (int i = 0; i < mergeState.liveDocs.Length; i++)
         {
             FloatVectorValues fvv;
-            if (mergeState.knnVectorsReaders[i] != null && (fvv = mergeState.knnVectorsReaders[i].GetFloatVectorValues(fieldInfo.name)) != null && fvv.Count() > 0)
+            if (HasVectorValues(mergeState.fieldInfos[i], fieldInfo.name) && (fvv = mergeState.knnVectorsReaders[i].GetFloatVectorValues(fieldInfo.name)) != null && fvv.Count() > 0)
             {
                 ScalarQuantizer quantizationState = GetQuantizedState(mergeState.knnVectorsReaders[i], fieldInfo.name);
                 // If we have quantization state, we can utilize that to make merging cheaper
@@ -461,9 +462,9 @@ public sealed class Lucene99ScalarQuantizedVectorsWriter : FlatVectorsWriter
         if (mergedQuantiles == null || bits <= 4 || ShouldRecomputeQuantiles(mergedQuantiles, quantizationStates))
         {
             int numVectors = 0;
-            FloatVectorValues vectorValues = KnnVectorsWriter.MergedVectorValues.MergeFloatVectorValues(fieldInfo, mergeState);
+            DocIdSetIterator iter = KnnVectorsWriter.MergedVectorValues.MergeFloatVectorValues(fieldInfo, mergeState).GetEnumerator();
             // iterate vectorValues and increment numVectors
-            for (int doc = vectorValues.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = vectorValues.NextDoc())
+            for (int doc = iter.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = iter.NextDoc())
             {
                 numVectors++;
             }
@@ -476,6 +477,12 @@ public sealed class Lucene99ScalarQuantizedVectorsWriter : FlatVectorsWriter
 
     internal static ScalarQuantizer BuildScalarQuantizer(FloatVectorValues floatVectorValues, int numVectors, VectorSimilarityFunction vectorSimilarityFunction, float confidenceInterval, byte bits)
     {
+        if (vectorSimilarityFunction == VectorSimilarityFunction.COSINE)
+        {
+            floatVectorValues = new NormalizedFloatVectorValues(floatVectorValues);
+            vectorSimilarityFunction = VectorSimilarityFunction.DOT_PRODUCT;
+        }
+
         if (confidenceInterval != null && confidenceInterval == DYNAMIC_CONFIDENCE_INTERVAL)
         {
             return ScalarQuantizer.FromVectorsAutoInterval(floatVectorValues, vectorSimilarityFunction, numVectors, bits);
@@ -510,10 +517,11 @@ public sealed class Lucene99ScalarQuantizedVectorsWriter : FlatVectorsWriter
     {
         DocsWithFieldSet docsWithField = new DocsWithFieldSet();
         byte[] compressedVector = compress ? OffHeapQuantizedByteVectorValues.CompressedArray(quantizedByteVectorValues.Dimension(), bits) : null;
-        for (int docV = quantizedByteVectorValues.NextDoc(); docV != NO_MORE_DOCS; docV = quantizedByteVectorValues.NextDoc())
+        KnnVectorValues.DocIndexIterator iter = quantizedByteVectorValues.GetEnumerator();
+        for (int docV = iter.NextDoc(); docV != NO_MORE_DOCS; docV = iter.NextDoc())
         {
             // write vector
-            byte[] binaryValue = quantizedByteVectorValues.VectorValue();
+            byte[] binaryValue = quantizedByteVectorValues.VectorValue(iter.Index());
             if (compressedVector != null)
             {
                 OffHeapQuantizedByteVectorValues.CompressBytes(binaryValue, compressedVector);
@@ -524,14 +532,14 @@ public sealed class Lucene99ScalarQuantizedVectorsWriter : FlatVectorsWriter
                 output.WriteBytes(binaryValue, binaryValue.Length);
             }
 
-            output.WriteInt(Float.FloatToIntBits(quantizedByteVectorValues.GetScoreCorrectionConstant()));
+            output.WriteInt(Float.FloatToIntBits(quantizedByteVectorValues.GetScoreCorrectionConstant(iter.Index())));
             docsWithField.Add(docV);
         }
 
         return docsWithField;
     }
 
-    public void Dispose()
+    public override void Dispose()
     {
         IOUtils.Dispose(meta, quantizedVectorData, rawVectorDelegate);
     }
@@ -581,8 +589,7 @@ public sealed class Lucene99ScalarQuantizedVectorsWriter : FlatVectorsWriter
                 return new ScalarQuantizer(0, 0, bits);
             }
 
-            FloatVectorValues floatVectorValues = new FloatVectorWrapper(floatVectors, normalize);
-            ScalarQuantizer quantizer = BuildScalarQuantizer(floatVectorValues, floatVectors.Count, fieldInfo.GetVectorSimilarityFunction(), confidenceInterval, bits);
+            ScalarQuantizer quantizer = BuildScalarQuantizer(new FloatVectorWrapper(floatVectors), floatVectors.Count, fieldInfo.GetVectorSimilarityFunction(), confidenceInterval, bits);
             if (infoStream.IsEnabled(QUANTIZED_VECTOR_COMPONENT))
             {
                 infoStream.Message(QUANTIZED_VECTOR_COMPONENT, "quantized field=" + " confidenceInterval=" + confidenceInterval + " bits=" + bits + " minQuantile=" + quantizer.GetLowerQuantile() + " maxQuantile=" + quantizer.GetUpperQuantile());
@@ -622,19 +629,14 @@ public sealed class Lucene99ScalarQuantizedVectorsWriter : FlatVectorsWriter
     internal class FloatVectorWrapper : FloatVectorValues
     {
         private readonly IList<float[]> vectorList;
-        private readonly float[] copy;
-        private readonly bool normalize;
-        protected int curDoc = -1;
-        internal FloatVectorWrapper(IList<float[]> vectorList, bool normalize)
+        internal FloatVectorWrapper(IList<float[]> vectorList)
         {
             this.vectorList = vectorList;
-            this.copy = new float[vectorList[0].length];
-            this.normalize = normalize;
         }
 
         public override int Dimension()
         {
-            return vectorList[0].length;
+            return vectorList[0].Length;
         }
 
         public override int Size()
@@ -642,62 +644,45 @@ public sealed class Lucene99ScalarQuantizedVectorsWriter : FlatVectorsWriter
             return vectorList.Count;
         }
 
-        public override float[] VectorValue()
+        public override FloatVectorValues Copy()
         {
-            if (curDoc == -1 || curDoc >= vectorList.Count)
+            return this;
+        }
+
+        public override float[] VectorValue(int ord)
+        {
+            if (ord < 0 || ord >= vectorList.Count)
             {
-                throw new System.IO.IOException("Current doc not set or too many iterations");
+                throw new System.IO.IOException("vector ord " + ord + " out of bounds");
             }
 
-            if (normalize)
-            {
-                Array.Copy(vectorList[curDoc], 0, copy, 0, copy.Length);
-                VectorUtil.L2normalize(copy);
-                return copy;
-            }
-
-            return vectorList[curDoc];
+            return vectorList[ord];
         }
 
-        public override int DocID()
+        public override DocIndexIterator GetEnumerator()
         {
-            if (curDoc >= vectorList.Count)
-            {
-                return NO_MORE_DOCS;
-            }
-
-            return curDoc;
-        }
-
-        public override int NextDoc()
-        {
-            curDoc++;
-            return DocID();
-        }
-
-        public override int Advance(int target)
-        {
-            curDoc = target;
-            return DocID();
-        }
-
-        public override VectorScorer Scorer(float[] target)
-        {
-            throw new NotSupportedException();
+            return CreateDenseIterator();
         }
     }
 
     internal class QuantizedByteVectorValueSub : DocIDMerger.Sub
     {
         private readonly QuantizedByteVectorValues values;
+        private readonly KnnVectorValues.DocIndexIterator iterator;
         internal QuantizedByteVectorValueSub(MergeState.DocMap docMap, QuantizedByteVectorValues values) : base(docMap)
         {
             this.values = values;
+            iterator = values.GetEnumerator();
         }
 
         public override int NextDoc()
         {
-            return values.NextDoc();
+            return iterator.NextDoc();
+        }
+
+        public virtual int Index()
+        {
+            return iterator.Index();
         }
     }
 
@@ -711,14 +696,20 @@ public sealed class Lucene99ScalarQuantizedVectorsWriter : FlatVectorsWriter
             IList<QuantizedByteVectorValueSub> subs = new List();
             for (int i = 0; i < mergeState.knnVectorsReaders.Length; i++)
             {
-                if (mergeState.knnVectorsReaders[i] != null && mergeState.knnVectorsReaders[i].GetFloatVectorValues(fieldInfo.name) != null)
+                if (HasVectorValues(mergeState.fieldInfos[i], fieldInfo.name))
                 {
                     QuantizedVectorsReader reader = GetQuantizedKnnVectorsReader(mergeState.knnVectorsReaders[i], fieldInfo.name);
                     QuantizedByteVectorValueSub sub;
                     // Or we have never been quantized.
                     if (reader == null || reader.GetQuantizationState(fieldInfo.name) == null || scalarQuantizer.GetBits() <= 4 || ShouldRequantize(reader.GetQuantizationState(fieldInfo.name), scalarQuantizer))
                     {
-                        sub = new QuantizedByteVectorValueSub(mergeState.docMaps[i], new QuantizedFloatVectorValues(mergeState.knnVectorsReaders[i].GetFloatVectorValues(fieldInfo.name), fieldInfo.GetVectorSimilarityFunction(), scalarQuantizer));
+                        FloatVectorValues toQuantize = mergeState.knnVectorsReaders[i].GetFloatVectorValues(fieldInfo.name);
+                        if (fieldInfo.GetVectorSimilarityFunction() == VectorSimilarityFunction.COSINE)
+                        {
+                            toQuantize = new NormalizedFloatVectorValues(toQuantize);
+                        }
+
+                        sub = new QuantizedByteVectorValueSub(mergeState.docMaps[i], new QuantizedFloatVectorValues(toQuantize, fieldInfo.GetVectorSimilarityFunction(), scalarQuantizer));
                     }
                     else
                     {
@@ -735,7 +726,6 @@ public sealed class Lucene99ScalarQuantizedVectorsWriter : FlatVectorsWriter
         private readonly IList<QuantizedByteVectorValueSub> subs;
         private readonly DocIDMerger<QuantizedByteVectorValueSub> docIdMerger;
         private readonly int size;
-        private int docId;
         private QuantizedByteVectorValueSub current;
         private MergedQuantizedVectorValues(IList<QuantizedByteVectorValueSub> subs, MergeState mergeState)
         {
@@ -748,37 +738,16 @@ public sealed class Lucene99ScalarQuantizedVectorsWriter : FlatVectorsWriter
             }
 
             size = totalSize;
-            docId = -1;
         }
 
-        public override byte[] VectorValue()
+        public override byte[] VectorValue(int ord)
         {
-            return current.values.VectorValue();
+            return current.values.VectorValue(current.Index());
         }
 
-        public override int DocID()
+        public override DocIndexIterator GetEnumerator()
         {
-            return docId;
-        }
-
-        public override int NextDoc()
-        {
-            current = docIdMerger.Next();
-            if (current == null)
-            {
-                docId = NO_MORE_DOCS;
-            }
-            else
-            {
-                docId = current.mappedDocID;
-            }
-
-            return docId;
-        }
-
-        public override int Advance(int target)
-        {
-            throw new NotSupportedException();
+            return new CompositeIterator();
         }
 
         public override int Size()
@@ -791,14 +760,59 @@ public sealed class Lucene99ScalarQuantizedVectorsWriter : FlatVectorsWriter
             return subs[0].values.Dimension();
         }
 
-        public override float GetScoreCorrectionConstant()
+        public override float GetScoreCorrectionConstant(int ord)
         {
-            return current.values.GetScoreCorrectionConstant();
+            return current.values.GetScoreCorrectionConstant(current.Index());
         }
 
-        public override VectorScorer Scorer(float[] target)
+        private class CompositeIterator : DocIndexIterator
         {
-            throw new NotSupportedException();
+            private int docId;
+            private int ord;
+            public CompositeIterator()
+            {
+                docId = -1;
+                ord = -1;
+            }
+
+            public override int Index()
+            {
+                return ord;
+            }
+
+            public override int DocID()
+            {
+                return docId;
+            }
+
+            public override int NextDoc()
+            {
+                this.pclass.current = this.pclass.docIdMerger.Next();
+                if (this.pclass.current == null)
+                {
+                    docId = NO_MORE_DOCS;
+                    ord = NO_MORE_DOCS;
+                }
+                else
+                {
+                    docId = this.pclass.current.mappedDocID;
+                    ++ord;
+                }
+
+                return docId;
+            }
+
+            public override int Advance(int target)
+            {
+                throw new NotSupportedException();
+            }
+
+            public override long Cost()
+            {
+                return this.pclass.size;
+            }
+
+            private readonly MergedQuantizedVectorValues pclass;
         }
     }
 
@@ -807,7 +821,7 @@ public sealed class Lucene99ScalarQuantizedVectorsWriter : FlatVectorsWriter
         private readonly FloatVectorValues values;
         private readonly ScalarQuantizer quantizer;
         private readonly byte[] quantizedVector;
-        private readonly float[] normalizedVector;
+        private int lastOrd = -1;
         private float offsetValue = 0F;
         private readonly VectorSimilarityFunction vectorSimilarityFunction;
         public QuantizedFloatVectorValues(FloatVectorValues values, VectorSimilarityFunction vectorSimilarityFunction, ScalarQuantizer quantizer)
@@ -816,18 +830,15 @@ public sealed class Lucene99ScalarQuantizedVectorsWriter : FlatVectorsWriter
             this.quantizer = quantizer;
             this.quantizedVector = new byte[values.Dimension()];
             this.vectorSimilarityFunction = vectorSimilarityFunction;
-            if (vectorSimilarityFunction == VectorSimilarityFunction.COSINE)
-            {
-                this.normalizedVector = new float[values.Dimension()];
-            }
-            else
-            {
-                this.normalizedVector = null;
-            }
         }
 
-        public override float GetScoreCorrectionConstant()
+        public override float GetScoreCorrectionConstant(int ord)
         {
+            if (ord != lastOrd)
+            {
+                throw new InvalidOperationException("attempt to retrieve score correction for different ord " + ord + " than the quantization was done for: " + lastOrd);
+            }
+
             return offsetValue;
         }
 
@@ -841,36 +852,15 @@ public sealed class Lucene99ScalarQuantizedVectorsWriter : FlatVectorsWriter
             return values.Count();
         }
 
-        public override byte[] VectorValue()
+        public override byte[] VectorValue(int ord)
         {
+            if (ord != lastOrd)
+            {
+                offsetValue = Quantize(ord);
+                lastOrd = ord;
+            }
+
             return quantizedVector;
-        }
-
-        public override int DocID()
-        {
-            return values.DocID();
-        }
-
-        public override int NextDoc()
-        {
-            int doc = values.NextDoc();
-            if (doc != NO_MORE_DOCS)
-            {
-                Quantize();
-            }
-
-            return doc;
-        }
-
-        public override int Advance(int target)
-        {
-            int doc = values.Advance(target);
-            if (doc != NO_MORE_DOCS)
-            {
-                Quantize();
-            }
-
-            return doc;
         }
 
         public override VectorScorer Scorer(float[] target)
@@ -878,18 +868,19 @@ public sealed class Lucene99ScalarQuantizedVectorsWriter : FlatVectorsWriter
             throw new NotSupportedException();
         }
 
-        private void Quantize()
+        private float Quantize(int ord)
         {
-            if (vectorSimilarityFunction == VectorSimilarityFunction.COSINE)
-            {
-                Array.Copy(values.VectorValue(), 0, normalizedVector, 0, normalizedVector.Length);
-                VectorUtil.L2normalize(normalizedVector);
-                offsetValue = quantizer.Quantize(normalizedVector, quantizedVector, vectorSimilarityFunction);
-            }
-            else
-            {
-                offsetValue = quantizer.Quantize(values.VectorValue(), quantizedVector, vectorSimilarityFunction);
-            }
+            return quantizer.Quantize(values.VectorValue(ord), quantizedVector, vectorSimilarityFunction);
+        }
+
+        public override int OrdToDoc(int ord)
+        {
+            return values.OrdToDoc(ord);
+        }
+
+        public override DocIndexIterator GetEnumerator()
+        {
+            return values.GetEnumerator();
         }
     }
 
@@ -939,9 +930,9 @@ public sealed class Lucene99ScalarQuantizedVectorsWriter : FlatVectorsWriter
             this.oldScalarQuantizer = oldScalarQuantizer;
         }
 
-        public override float GetScoreCorrectionConstant()
+        public override float GetScoreCorrectionConstant(int ord)
         {
-            return scalarQuantizer.RecalculateCorrectiveOffset(@in.VectorValue(), oldScalarQuantizer, vectorSimilarityFunction);
+            return scalarQuantizer.RecalculateCorrectiveOffset(@in.VectorValue(ord), oldScalarQuantizer, vectorSimilarityFunction);
         }
 
         public override int Dimension()
@@ -954,29 +945,62 @@ public sealed class Lucene99ScalarQuantizedVectorsWriter : FlatVectorsWriter
             return @in.Count();
         }
 
-        public override byte[] VectorValue()
+        public override byte[] VectorValue(int ord)
         {
-            return @in.VectorValue();
+            return @in.VectorValue(ord);
         }
 
-        public override int DocID()
+        public override int OrdToDoc(int ord)
         {
-            return @in.DocID();
+            return @in.OrdToDoc(ord);
         }
 
-        public override int NextDoc()
+        public override DocIndexIterator GetEnumerator()
         {
-            return @in.NextDoc();
+            return @in.GetEnumerator();
+        }
+    }
+
+    internal sealed class NormalizedFloatVectorValues : FloatVectorValues
+    {
+        private readonly FloatVectorValues values;
+        private readonly float[] normalizedVector;
+        public NormalizedFloatVectorValues(FloatVectorValues values)
+        {
+            this.values = values;
+            this.normalizedVector = new float[values.Dimension()];
         }
 
-        public override int Advance(int target)
+        public override int Dimension()
         {
-            return @in.Advance(target);
+            return values.Dimension();
         }
 
-        public override VectorScorer Scorer(float[] target)
+        public override int Size()
         {
-            throw new NotSupportedException();
+            return values.Count();
+        }
+
+        public override int OrdToDoc(int ord)
+        {
+            return values.OrdToDoc(ord);
+        }
+
+        public override float[] VectorValue(int ord)
+        {
+            Array.Copy(values.VectorValue(ord), 0, normalizedVector, 0, normalizedVector.Length);
+            VectorUtil.L2normalize(normalizedVector);
+            return normalizedVector;
+        }
+
+        public override DocIndexIterator GetEnumerator()
+        {
+            return values.GetEnumerator();
+        }
+
+        public override NormalizedFloatVectorValues Copy()
+        {
+            return new NormalizedFloatVectorValues(values.Copy());
         }
     }
 }

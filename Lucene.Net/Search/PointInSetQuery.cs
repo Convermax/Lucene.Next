@@ -486,6 +486,37 @@ public abstract class PointInSetQuery : Query, Accountable
             return BytesRef.DeepCopyOf(next).bytes;
         }
 
+        byte[] System.Collections.Generic.IEnumerator<byte[]>.Current
+        {
+            get
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public bool MoveNext()
+        {
+            throw new NotImplementedException();
+        }
+
+        public void Reset()
+        {
+            throw new NotImplementedException();
+        }
+
+        object System.Collections.IEnumerator.Current
+        {
+            get
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public void Dispose()
+        {
+            throw new NotImplementedException();
+        }
+
         private readonly int size;
         private readonly PrefixCodedTerms.TermIterator iterator;
         public AnonymousIEnumerator(int size, PrefixCodedTerms.TermIterator iterator)

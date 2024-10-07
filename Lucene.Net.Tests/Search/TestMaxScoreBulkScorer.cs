@@ -49,7 +49,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
     {
         using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
         {
-            foreach (string[] values in Arrays.AsList(new string[] { "A", "B" }, new string[] { "A" }, new string[] { }, new string[] { "A", "B", "C" }, new string[] { "B" }, new string[] { "B", "C" }))
+            foreach (string[] values in DummyArrays.AsList(new string[] { "A", "B" }, new string[] { "A" }, new string[] { }, new string[] { "A", "B", "C" }, new string[] { "B" }, new string[] { "B", "C" }))
             {
                 Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
                 foreach (string value in values)
@@ -83,8 +83,8 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                 scorer1 = new CapMaxScoreWindowAt2048Scorer(scorer1);
                 Scorer scorer2 = searcher.CreateWeight(searcher.Rewrite(clause2), ScoreMode.TOP_SCORES, 1F).Scorer(context);
                 scorer2 = new CapMaxScoreWindowAt2048Scorer(scorer2);
-                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), Arrays.AsList(scorer1, scorer2));
-                scorer.Score(new AnonymousLeafCollector(), null);
+                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), DummyArrays.AsList(scorer1, scorer2));
+                scorer.Score(new AnonymousLeafCollector(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
             }
         }
     }
@@ -107,19 +107,19 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                     AssertEquals(2 + 1, scorer.Score(), 0);
                     break;
                 case 1:
-                    AssertEquals(2048, doc);
+                    AssertEquals(4096, doc);
                     AssertEquals(2, scorer.Score(), 0);
                     break;
                 case 2:
-                    AssertEquals(6144, doc);
+                    AssertEquals(12288, doc);
                     AssertEquals(2 + 1, scorer.Score(), 0);
                     break;
                 case 3:
-                    AssertEquals(8192, doc);
+                    AssertEquals(16384, doc);
                     AssertEquals(1, scorer.Score(), 0);
                     break;
                 case 4:
-                    AssertEquals(10240, doc);
+                    AssertEquals(20480, doc);
                     AssertEquals(1, scorer.Score(), 0);
                     break;
                 default:
@@ -144,8 +144,8 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                 scorer1 = new CapMaxScoreWindowAt2048Scorer(scorer1);
                 Scorer scorer2 = searcher.CreateWeight(searcher.Rewrite(clause2), ScoreMode.TOP_SCORES, 1F).Scorer(context);
                 scorer2 = new CapMaxScoreWindowAt2048Scorer(scorer2);
-                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), Arrays.AsList(scorer1, scorer2));
-                scorer.Score(new AnonymousLeafCollector1(), null);
+                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), DummyArrays.AsList(scorer1, scorer2));
+                scorer.Score(new AnonymousLeafCollector1(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
             }
         }
     }
@@ -168,13 +168,13 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                     AssertEquals(2 + 1, scorer.Score(), 0);
                     break;
                 case 1:
-                    AssertEquals(2048, doc);
+                    AssertEquals(4096, doc);
                     AssertEquals(2, scorer.Score(), 0);
                     // simulate top-2 retrieval
                     scorer.SetMinCompetitiveScore(Math.NextUp(2));
                     break;
                 case 2:
-                    AssertEquals(6144, doc);
+                    AssertEquals(12288, doc);
                     AssertEquals(2 + 1, scorer.Score(), 0);
                     scorer.SetMinCompetitiveScore(Math.NextUp(2 + 1));
                     break;
@@ -203,8 +203,8 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                 scorer2 = new CapMaxScoreWindowAt2048Scorer(scorer2);
                 Scorer scorer3 = searcher.CreateWeight(searcher.Rewrite(clause3), ScoreMode.TOP_SCORES, 1F).Scorer(context);
                 scorer3 = new CapMaxScoreWindowAt2048Scorer(scorer3);
-                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), Arrays.AsList(scorer1, scorer2, scorer3));
-                scorer.Score(new AnonymousLeafCollector2(), null);
+                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), DummyArrays.AsList(scorer1, scorer2, scorer3));
+                scorer.Score(new AnonymousLeafCollector2(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
             }
         }
     }
@@ -227,19 +227,19 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                     AssertEquals(2 + 1, scorer.Score(), 0);
                     break;
                 case 1:
-                    AssertEquals(2048, doc);
+                    AssertEquals(4096, doc);
                     AssertEquals(2, scorer.Score(), 0);
                     break;
                 case 2:
-                    AssertEquals(6144, doc);
+                    AssertEquals(12288, doc);
                     AssertEquals(2 + 1 + 3, scorer.Score(), 0);
                     break;
                 case 3:
-                    AssertEquals(8192, doc);
+                    AssertEquals(16384, doc);
                     AssertEquals(1, scorer.Score(), 0);
                     break;
                 case 4:
-                    AssertEquals(10240, doc);
+                    AssertEquals(20480, doc);
                     AssertEquals(1 + 3, scorer.Score(), 0);
                     break;
                 default:
@@ -267,8 +267,8 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                 scorer2 = new CapMaxScoreWindowAt2048Scorer(scorer2);
                 Scorer scorer3 = searcher.CreateWeight(searcher.Rewrite(clause3), ScoreMode.TOP_SCORES, 1F).Scorer(context);
                 scorer3 = new CapMaxScoreWindowAt2048Scorer(scorer3);
-                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), Arrays.AsList(scorer1, scorer2, scorer3));
-                scorer.Score(new AnonymousLeafCollector3(), null);
+                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), DummyArrays.AsList(scorer1, scorer2, scorer3));
+                scorer.Score(new AnonymousLeafCollector3(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
             }
         }
     }
@@ -291,18 +291,18 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                     AssertEquals(2 + 1, scorer.Score(), 0);
                     break;
                 case 1:
-                    AssertEquals(2048, doc);
+                    AssertEquals(4096, doc);
                     AssertEquals(2, scorer.Score(), 0);
                     // simulate top-2 retrieval
                     scorer.SetMinCompetitiveScore(Math.NextUp(2));
                     break;
                 case 2:
-                    AssertEquals(6144, doc);
+                    AssertEquals(12288, doc);
                     AssertEquals(2 + 1 + 3, scorer.Score(), 0);
                     scorer.SetMinCompetitiveScore(Math.NextUp(2 + 1));
                     break;
                 case 3:
-                    AssertEquals(10240, doc);
+                    AssertEquals(20480, doc);
                     AssertEquals(1 + 3, scorer.Score(), 0);
                     scorer.SetMinCompetitiveScore(Math.NextUp(1 + 3));
                     break;
@@ -400,7 +400,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         {
             BulkScorer scorer = weight.BulkScorer(searcher.GetIndexReader().Leaves()[0]);
             LeafCollector collector = new AnonymousLeafCollector4();
-            scorer.Score(collector, liveDocs);
+            scorer.Score(collector, liveDocs, 0, DocIdSetIterator.NO_MORE_DOCS);
             collector.Finish();
         }
 
@@ -453,7 +453,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         FakeScorer fox = new FakeScorer("fox");
         fox.cost = 900;
         fox.maxScore = 1.1F;
-        MaxScoreBulkScorer scorer = new MaxScoreBulkScorer(10000, Arrays.AsList(the, quick, fox));
+        MaxScoreBulkScorer scorer = new MaxScoreBulkScorer(10000, DummyArrays.AsList(the, quick, fox));
         the.docID = 4;
         the.maxScoreUpTo = 130;
         quick.docID = 4;

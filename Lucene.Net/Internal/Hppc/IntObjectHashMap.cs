@@ -376,7 +376,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap.IntObjectCur
     {
         assigned = 0;
         hasEmptyKey = false;
-        Arrays.Fill(keys, 0);
+        DummyArrays.Fill(keys, 0);
     }
 
     public virtual void Release()
@@ -398,7 +398,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap.IntObjectCur
         return Size() == 0;
     }
 
-    public virtual int GetHashCode()
+    public override int GetHashCode()
     {
         int h = hasEmptyKey ? 0xDEADBEEF : 0;
         foreach (IntObjectCursor<VType> c in this)
@@ -409,7 +409,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap.IntObjectCur
         return h;
     }
 
-    public virtual bool Equals(object obj)
+    public override bool Equals(object obj)
     {
         return (this == obj) || (obj != null && GetType() == obj.GetType() && EqualElements(GetType().Cast(obj)));
     }
@@ -530,6 +530,21 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap.IntObjectCur
 
             return Done();
         }
+
+        public override void Reset()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void Dispose()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override bool MoveNext()
+        {
+            throw new NotImplementedException();
+        }
     }
 
     /// <summary>
@@ -615,6 +630,21 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap.IntObjectCur
 
             return Done();
         }
+
+        public override void Dispose()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override bool MoveNext()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void Reset()
+        {
+            throw new NotImplementedException();
+        }
     }
 
     /// <summary>
@@ -699,6 +729,21 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap.IntObjectCur
 
             return Done();
         }
+
+        public override void Dispose()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override bool MoveNext()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void Reset()
+        {
+            throw new NotImplementedException();
+        }
     }
 
     public virtual IntObjectHashMap<VType> Clone()
@@ -722,7 +767,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap.IntObjectCur
     /// <summary>
     /// Convert the contents of this map to a human-friendly string.
     /// </summary>
-    public virtual string ToString()
+    public override string ToString()
     {
         StringBuilder buffer = new StringBuilder();
         buffer.Append("[");

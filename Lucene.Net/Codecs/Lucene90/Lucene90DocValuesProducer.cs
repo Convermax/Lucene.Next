@@ -129,7 +129,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             }
 
             byte type = meta.ReadByte();
-            if (info.HasDocValuesSkipIndex())
+            if (info.DocValuesSkipIndexType() != DocValuesSkipIndexType.NONE)
             {
                 skippers.Put(info.name, ReadDocValueSkipperMeta(meta));
             }
@@ -319,7 +319,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         return entry;
     }
 
-    public void Dispose()
+    public override void Dispose()
     {
         data.Dispose();
     }
@@ -821,12 +821,12 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return entry.minValue;
         }
 
-        public override bool AdvanceExact(int doc)
+        public override long LongValue()
         {
             throw new NotImplementedException();
         }
 
-        public override long LongValue()
+        public override bool AdvanceExact(int doc)
         {
             throw new NotImplementedException();
         }
@@ -853,12 +853,12 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             }
         }
 
-        public override bool AdvanceExact(int doc)
+        public override long LongValue()
         {
             throw new NotImplementedException();
         }
 
-        public override long LongValue()
+        public override bool AdvanceExact(int doc)
         {
             throw new NotImplementedException();
         }
@@ -879,12 +879,12 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return table[(int)(values[index])];
         }
 
-        public override bool AdvanceExact(int doc)
+        public override long LongValue()
         {
             throw new NotImplementedException();
         }
 
-        public override long LongValue()
+        public override bool AdvanceExact(int doc)
         {
             throw new NotImplementedException();
         }
@@ -905,12 +905,12 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return values[index] * gcd + minValue;
         }
 
-        public override bool AdvanceExact(int doc)
+        public override long LongValue()
         {
             throw new NotImplementedException();
         }
 
-        public override long LongValue()
+        public override bool AdvanceExact(int doc)
         {
             throw new NotImplementedException();
         }
@@ -933,12 +933,12 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return values[index] + minValue;
         }
 
-        public override bool AdvanceExact(int doc)
+        public override long LongValue()
         {
             throw new NotImplementedException();
         }
 
-        public override long LongValue()
+        public override bool AdvanceExact(int doc)
         {
             throw new NotImplementedException();
         }
@@ -1498,7 +1498,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             else
             {
                 Org.Apache.Lucene.Store.DataInput input = blockInput;
-                int token = Byte.ToUnsignedInt(input.ReadByte());
+                int token = (uint)(input.ReadByte());
                 int prefixLength = token & 0x0F;
                 int suffixLength = 1 + (token >>> 4);
                 if (prefixLength == 15)
@@ -2211,38 +2211,68 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             input.Prefetch(0, 1);
         }
 
+        // TODO: should we write to disk the actual max level for this segment?
         return new AnonymousDocValuesSkipper(entry, input);
     }
 
     private sealed class AnonymousDocValuesSkipper : DocValuesSkipper
     {
-        internal int minDocID = -1;
-        internal int maxDocID = -1;
-        internal long minValue, maxValue;
-        internal int docCount;
+        internal readonly int[] minDocID = new int[SKIP_INDEX_MAX_LEVEL];
+        internal readonly int[] maxDocID = new int[SKIP_INDEX_MAX_LEVEL];
+        AnonymousDocValuesSkipper()
+        {
+            for (int i = 0; i < SKIP_INDEX_MAX_LEVEL; i++)
+            {
+                minDocID[i] = maxDocID[i] = -1;
+            }
+        }
+
+        internal readonly long[] minValue = new long[SKIP_INDEX_MAX_LEVEL];
+        internal readonly long[] maxValue = new long[SKIP_INDEX_MAX_LEVEL];
+        internal readonly int[] docCount = new int[SKIP_INDEX_MAX_LEVEL];
+        internal int levels = 1;
         public override void Advance(int target)
         {
             if (target > entry.maxDocId)
             {
-                minDocID = DocIdSetIterator.NO_MORE_DOCS;
-                maxDocID = DocIdSetIterator.NO_MORE_DOCS;
+                // skipper is exhausted
+                for (int i = 0; i < SKIP_INDEX_MAX_LEVEL; i++)
+                {
+                    minDocID[i] = maxDocID[i] = DocIdSetIterator.NO_MORE_DOCS;
+                }
             }
             else
             {
                 while (true)
                 {
-                    maxDocID = input.ReadInt();
-                    if (maxDocID >= target)
+                    levels = input.ReadByte();
+                    bool valid = true;
+                    // check if current interval is competitive or we can jump to the next position
+                    for (int level = levels - 1; level >= 0; level--)
                     {
-                        minDocID = input.ReadInt();
-                        maxValue = input.ReadLong();
-                        minValue = input.ReadLong();
-                        docCount = input.ReadInt();
-                        break;
+                        if ((maxDocID[level] = input.ReadInt()) < target)
+                        {
+                            // the jump for the level
+                            input.SkipBytes(SKIP_INDEX_JUMP_LENGTH_PER_LEVEL[level]);
+                            valid = false;
+                            break;
+                        }
+
+                        minDocID[level] = input.ReadInt();
+                        maxValue[level] = input.ReadLong();
+                        minValue[level] = input.ReadLong();
+                        docCount[level] = input.ReadInt();
                     }
-                    else
+
+                    if (valid)
                     {
-                        input.SkipBytes(24);
+                        // adjust levels
+                        while (levels < SKIP_INDEX_MAX_LEVEL && maxDocID[levels] >= target)
+                        {
+                            levels++;
+                        }
+
+                        break;
                     }
                 }
             }
@@ -2250,32 +2280,32 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
         public override int NumLevels()
         {
-            return 1;
+            return levels;
         }
 
         public override int MinDocID(int level)
         {
-            return minDocID;
+            return minDocID[level];
         }
 
         public override int MaxDocID(int level)
         {
-            return maxDocID;
+            return maxDocID[level];
         }
 
         public override long MinValue(int level)
         {
-            return minValue;
+            return minValue[level];
         }
 
         public override long MaxValue(int level)
         {
-            return maxValue;
+            return maxValue[level];
         }
 
         public override int DocCount(int level)
         {
-            return docCount;
+            return docCount[level];
         }
 
         public override long MinValue()

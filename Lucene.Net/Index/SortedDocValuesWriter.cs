@@ -121,7 +121,7 @@ internal class SortedDocValuesWriter : DocValuesWriter<SortedDocValues>
     private static int[] SortDocValues(int maxDoc, Org.Apache.Lucene.Index.Sorter.DocMap sortMap, SortedDocValues oldValues)
     {
         int[] ords = new int[maxDoc];
-        Arrays.Fill(ords, -1);
+        DummyArrays.Fill(ords, -1);
         int docID;
         while ((docID = oldValues.NextDoc()) != NO_MORE_DOCS)
         {

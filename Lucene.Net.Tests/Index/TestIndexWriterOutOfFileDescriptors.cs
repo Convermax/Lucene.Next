@@ -44,7 +44,7 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
             Org.Apache.Lucene.Index.IndexWriter w = null;
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: iter=" + iter);
+                System.@out.Println("TEST: iter=" + iter);
             }
 
             try
@@ -71,7 +71,7 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
                     {
                         if (VERBOSE)
                         {
-                            Console.WriteLine("TEST: addIndexes LR[]");
+                            System.@out.Println("TEST: addIndexes LR[]");
                         }
 
                         TestUtil.AddIndexesSlowly(w, r);
@@ -80,7 +80,7 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
                     {
                         if (VERBOSE)
                         {
-                            Console.WriteLine("TEST: addIndexes Directory[]");
+                            System.@out.Println("TEST: addIndexes Directory[]");
                         }
 
                         w.AddIndexes(new Org.Apache.Lucene.Store.Directory[] { dirCopy });
@@ -90,7 +90,7 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
                 {
                     if (VERBOSE)
                     {
-                        Console.WriteLine("TEST: addDocument");
+                        System.@out.Println("TEST: addDocument");
                     }
 
                     w.AddDocument(docs.NextDoc());
@@ -133,14 +133,14 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
                 any = true;
                 if (VERBOSE)
                 {
-                    Console.WriteLine("TEST: iter=" + iter + ": success");
+                    System.@out.Println("TEST: iter=" + iter + ": success");
                 }
             }
             catch (InvalidOperationException ioe)
             {
                 if (VERBOSE)
                 {
-                    Console.WriteLine("TEST: iter=" + iter + ": exception");
+                    System.@out.Println("TEST: iter=" + iter + ": exception");
                     ioe.PrintStackTrace();
                 }
 
@@ -154,7 +154,7 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    Console.WriteLine("TEST: iter=" + iter + ": exception");
+                    System.@out.Println("TEST: iter=" + iter + ": exception");
                     ioe.PrintStackTrace();
                 }
 
@@ -168,7 +168,7 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    Console.WriteLine("TEST: iter=" + iter + ": exception");
+                    System.@out.Println("TEST: iter=" + iter + ": exception");
                     ioe.PrintStackTrace();
                 }
 

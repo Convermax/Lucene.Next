@@ -74,7 +74,7 @@ public class TestIndexWriterMerging : LuceneTestCase
             if (!temp.GetField("count").StringValue().Equals((i + startAt) + ""))
             {
                 fail = true;
-                Console.WriteLine("Document " + (i + startAt) + " is returning document " + temp.GetField("count").StringValue());
+                System.@out.Println("Document " + (i + startAt) + " is returning document " + temp.GetField("count").StringValue());
             }
         }
 
@@ -314,7 +314,7 @@ public class TestIndexWriterMerging : LuceneTestCase
         {
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: pass=" + pass);
+                System.@out.Println("TEST: pass=" + pass);
             }
 
             Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy()).SetCommitOnClose(false);
@@ -329,7 +329,7 @@ public class TestIndexWriterMerging : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    Console.WriteLine("TEST: iter=" + iter);
+                    System.@out.Println("TEST: iter=" + iter);
                 }
 
                 for (int j = 0; j < 199; j++)

@@ -70,7 +70,8 @@ public class TestBlockMaxConjunction : LuceneTestCase
 
         IndexReader reader = DirectoryReader.Open(w);
         w.Dispose();
-        IndexSearcher searcher = NewSearcher(reader);
+        // concurrency for its assertions to always be valid
+        IndexSearcher searcher = NewSearcher(reader, Random().NextBoolean(), Random().NextBoolean(), false);
         for (int iter = 0; iter < 100; ++iter)
         {
             int start = Random().NextInt(10);

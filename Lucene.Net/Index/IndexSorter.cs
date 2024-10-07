@@ -166,7 +166,7 @@ public interface IndexSorter
             int[] values = new int[maxDoc];
             if (this.missingValue != null)
             {
-                Arrays.Fill(values, this.missingValue);
+                DummyArrays.Fill(values, this.missingValue);
             }
 
             while (true)
@@ -247,7 +247,7 @@ public interface IndexSorter
             long[] values = new long[maxDoc];
             if (this.missingValue != null)
             {
-                Arrays.Fill(values, this.missingValue);
+                DummyArrays.Fill(values, this.missingValue);
             }
 
             while (true)
@@ -313,7 +313,7 @@ public interface IndexSorter
             float[] values = new float[maxDoc];
             if (this.missingValue != null)
             {
-                Arrays.Fill(values, this.missingValue);
+                DummyArrays.Fill(values, this.missingValue);
             }
 
             while (true)
@@ -359,7 +359,7 @@ public interface IndexSorter
         public ComparableProvider[] GetComparableProviders(IList<LeafReader> readers)
         {
             ComparableProvider[] providers = new ComparableProvider[readers.Count];
-            long missingValueBits = Double.DoubleToLongBits(missingValue != null ? missingValue : 0F);
+            long missingValueBits = BitConverter.DoubleToInt64Bits(missingValue != null ? missingValue : 0F);
             for (int readerIndex = 0; readerIndex < readers.Count; readerIndex++)
             {
                 NumericDocValues values = valuesProvider[readers[readerIndex]];
@@ -379,7 +379,7 @@ public interface IndexSorter
             double[] values = new double[maxDoc];
             if (missingValue != null)
             {
-                Arrays.Fill(values, missingValue);
+                DummyArrays.Fill(values, missingValue);
             }
 
             while (true)
@@ -390,7 +390,7 @@ public interface IndexSorter
                     break;
                 }
 
-                values[docID] = Double.LongBitsToDouble(dvs.LongValue());
+                values[docID] = BitConverter.Int64BitsToDouble(dvs.LongValue());
             }
 
             return ((docID1, docID2) => reverseMul * Double.Compare(values[docID1], values[docID2]));
@@ -478,7 +478,7 @@ public interface IndexSorter
             }
 
             int[] ords = new int[maxDoc];
-            Arrays.Fill(ords, missingOrd);
+            DummyArrays.Fill(ords, missingOrd);
             int docID;
             while ((docID = sorted.NextDoc()) != NO_MORE_DOCS)
             {

@@ -24,10 +24,20 @@ public class DFISimilarity : SimilarityBase
 {
     private readonly Independence independence;
     /// <summary>
-    /// Create DFI with the specified divergence from independence measure
+    /// Create DFI with the specified divergence from independence measure and using default
+    /// discountOverlaps value
     /// </summary>
     /// <param name = "independenceMeasure">measure of divergence from independence</param>
-    public DFISimilarity(Independence independenceMeasure)
+    public DFISimilarity(Independence independenceMeasure) : this(independenceMeasure, true)
+    {
+    }
+
+    /// <summary>
+    /// Create DFI with the specified parameters
+    /// </summary>
+    /// <param name = "independenceMeasure">measure of divergence from independence</param>
+    /// <param name = "discountOverlaps">true if overlap tokens should not impact document length for scoring.</param>
+    public DFISimilarity(Independence independenceMeasure, bool discountOverlaps) : base(discountOverlaps)
     {
         this.independence = independenceMeasure;
     }

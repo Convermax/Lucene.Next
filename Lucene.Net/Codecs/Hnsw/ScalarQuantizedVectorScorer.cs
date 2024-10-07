@@ -45,9 +45,9 @@ public class ScalarQuantizedVectorScorer : FlatVectorsScorer
         nonQuantizedDelegate = flatVectorsScorer;
     }
 
-    public virtual RandomVectorScorerSupplier GetRandomVectorScorerSupplier(VectorSimilarityFunction similarityFunction, RandomAccessVectorValues vectorValues)
+    public virtual RandomVectorScorerSupplier GetRandomVectorScorerSupplier(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues)
     {
-        if (vectorValues is RandomAccessQuantizedByteVectorValues quantizedByteVectorValues)
+        if (vectorValues is QuantizedByteVectorValues quantizedByteVectorValues)
         {
             return new ScalarQuantizedRandomVectorScorerSupplier(similarityFunction, quantizedByteVectorValues.GetScalarQuantizer(), quantizedByteVectorValues);
         }
@@ -56,9 +56,9 @@ public class ScalarQuantizedVectorScorer : FlatVectorsScorer
         return nonQuantizedDelegate.GetRandomVectorScorerSupplier(similarityFunction, vectorValues);
     }
 
-    public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, RandomAccessVectorValues vectorValues, float[] target)
+    public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, float[] target)
     {
-        if (vectorValues is RandomAccessQuantizedByteVectorValues quantizedByteVectorValues)
+        if (vectorValues is QuantizedByteVectorValues quantizedByteVectorValues)
         {
             ScalarQuantizer scalarQuantizer = quantizedByteVectorValues.GetScalarQuantizer();
             byte[] targetBytes = new byte[target.Length];
@@ -80,11 +80,11 @@ public class ScalarQuantizedVectorScorer : FlatVectorsScorer
             return scalarQuantizedVectorSimilarity.Score(targetBytes, offsetCorrection, nodeVector, nodeOffset);
         }
 
-        private readonly Org.Apache.Lucene.Util.Hnsw.RandomAccessVectorValues quantizedByteVectorValues;
+        private readonly Org.Apache.Lucene.Index.KnnVectorValues quantizedByteVectorValues;
         private readonly ScalarQuantizedVectorSimilarity scalarQuantizedVectorSimilarity;
         private readonly byte[] targetBytes;
         private readonly float offsetCorrection;
-        public AnonymousAbstractRandomVectorScorer(Org.Apache.Lucene.Util.Hnsw.RandomAccessVectorValues quantizedByteVectorValues, ScalarQuantizedVectorSimilarity scalarQuantizedVectorSimilarity, byte[] targetBytes, float offsetCorrection) : base(quantizedByteVectorValues)
+        public AnonymousAbstractRandomVectorScorer(Org.Apache.Lucene.Index.KnnVectorValues quantizedByteVectorValues, ScalarQuantizedVectorSimilarity scalarQuantizedVectorSimilarity, byte[] targetBytes, float offsetCorrection) : base(quantizedByteVectorValues)
         {
             this.quantizedByteVectorValues = quantizedByteVectorValues;
             this.scalarQuantizedVectorSimilarity = scalarQuantizedVectorSimilarity;
@@ -93,7 +93,7 @@ public class ScalarQuantizedVectorScorer : FlatVectorsScorer
         }
     }
 
-    public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, RandomAccessVectorValues vectorValues, byte[] target)
+    public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, byte[] target)
     {
         return nonQuantizedDelegate.GetRandomVectorScorer(similarityFunction, vectorValues, target);
     }
@@ -109,17 +109,17 @@ public class ScalarQuantizedVectorScorer : FlatVectorsScorer
     /// <remarks>@lucene.experimental</remarks>
     public class ScalarQuantizedRandomVectorScorerSupplier : RandomVectorScorerSupplier
     {
-        private readonly RandomAccessQuantizedByteVectorValues values;
+        private readonly QuantizedByteVectorValues values;
         private readonly ScalarQuantizedVectorSimilarity similarity;
         private readonly VectorSimilarityFunction vectorSimilarityFunction;
-        public ScalarQuantizedRandomVectorScorerSupplier(VectorSimilarityFunction similarityFunction, ScalarQuantizer scalarQuantizer, RandomAccessQuantizedByteVectorValues values)
+        public ScalarQuantizedRandomVectorScorerSupplier(VectorSimilarityFunction similarityFunction, ScalarQuantizer scalarQuantizer, QuantizedByteVectorValues values)
         {
             this.similarity = ScalarQuantizedVectorSimilarity.FromVectorSimilarity(similarityFunction, scalarQuantizer.GetConstantMultiplier(), scalarQuantizer.GetBits());
             this.values = values;
             this.vectorSimilarityFunction = similarityFunction;
         }
 
-        private ScalarQuantizedRandomVectorScorerSupplier(ScalarQuantizedVectorSimilarity similarity, VectorSimilarityFunction vectorSimilarityFunction, RandomAccessQuantizedByteVectorValues values)
+        private ScalarQuantizedRandomVectorScorerSupplier(ScalarQuantizedVectorSimilarity similarity, VectorSimilarityFunction vectorSimilarityFunction, QuantizedByteVectorValues values)
         {
             this.similarity = similarity;
             this.values = values;
@@ -128,7 +128,7 @@ public class ScalarQuantizedVectorScorer : FlatVectorsScorer
 
         public virtual RandomVectorScorer Scorer(int ord)
         {
-            RandomAccessQuantizedByteVectorValues vectorsCopy = values.Copy();
+            QuantizedByteVectorValues vectorsCopy = values.Copy();
             byte[] queryVector = values.VectorValue(ord);
             float queryOffset = values.GetScoreCorrectionConstant(ord);
             return new AnonymousAbstractRandomVectorScorer1(vectorsCopy, this, vectorsCopy, queryVector, queryOffset);
@@ -143,12 +143,12 @@ public class ScalarQuantizedVectorScorer : FlatVectorsScorer
                 return this.pclass.similarity.Score(queryVector, queryOffset, nodeVector, nodeOffset);
             }
 
-            private readonly Org.Apache.Lucene.Util.Hnsw.RandomAccessVectorValues vectorsCopy;
+            private readonly Org.Apache.Lucene.Index.KnnVectorValues vectorsCopy;
             private readonly ScalarQuantizedRandomVectorScorerSupplier pclass;
-            private readonly RandomAccessQuantizedByteVectorValues vectorsCopy;
+            private readonly QuantizedByteVectorValues vectorsCopy;
             private readonly byte[] queryVector;
             private readonly float queryOffset;
-            public AnonymousAbstractRandomVectorScorer1(Org.Apache.Lucene.Util.Hnsw.RandomAccessVectorValues vectorsCopy, ScalarQuantizedRandomVectorScorerSupplier pclass, RandomAccessQuantizedByteVectorValues vectorsCopy, byte[] queryVector, float queryOffset) : base(vectorsCopy)
+            public AnonymousAbstractRandomVectorScorer1(Org.Apache.Lucene.Index.KnnVectorValues vectorsCopy, ScalarQuantizedRandomVectorScorerSupplier pclass, QuantizedByteVectorValues vectorsCopy, byte[] queryVector, float queryOffset) : base(vectorsCopy)
             {
                 this.vectorsCopy = vectorsCopy;
                 this.pclass = pclass;
@@ -161,6 +161,11 @@ public class ScalarQuantizedVectorScorer : FlatVectorsScorer
         public virtual RandomVectorScorerSupplier Copy()
         {
             return new ScalarQuantizedRandomVectorScorerSupplier(similarity, vectorSimilarityFunction, values.Copy());
+        }
+
+        public override string ToString()
+        {
+            return "ScalarQuantizedRandomVectorScorerSupplier(vectorSimilarityFunction=" + vectorSimilarityFunction + ")";
         }
     }
 }

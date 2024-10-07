@@ -117,7 +117,7 @@ internal abstract class AbstractKnnVectorQuery : Query
 
         // We pass cost + 1 here to account for the edge case when we explore exactly cost vectors
         TopDocs results = ApproximateSearch(ctx, acceptDocs, cost + 1, timeLimitingKnnCollectorManager);
-        if (results.totalHits.relation == TotalHits.Relation.EQUAL_TO || (queryTimeout != null && queryTimeout.ShouldExit()))
+        if (results.totalHits.Relation() == TotalHits.Relation.EQUAL_TO || (queryTimeout != null && queryTimeout.ShouldExit()))
         {
             return results;
         }
@@ -243,7 +243,7 @@ internal abstract class AbstractKnnVectorQuery : Query
     {
         int len = topK.scoreDocs.Length;
         float maxScore = topK.scoreDocs[0].score;
-        Arrays.Sort(topK.scoreDocs, Comparator.ComparingInt(((a) => a.doc)));
+        DummyArrays.Sort(topK.scoreDocs, Comparator.ComparingInt(((a) => a.doc)));
         int[] docs = new int[len];
         float[] scores = new float[len];
         for (int i = 0; i < len; i++)
@@ -269,7 +269,7 @@ internal abstract class AbstractKnnVectorQuery : Query
         for (int i = 1; i < starts.Length - 1; i++)
         {
             int upper = leaves[i].docBase;
-            resultIndex = Arrays.BinarySearch(docs, resultIndex, docs.Length, upper);
+            resultIndex = DummyArrays.BinarySearch(docs, resultIndex, docs.Length, upper);
             if (resultIndex < 0)
             {
                 resultIndex = -1 - resultIndex;
@@ -459,7 +459,7 @@ internal abstract class AbstractKnnVectorQuery : Query
         {
             public override Explanation Explain(LeafReaderContext context, int doc)
             {
-                int found = Arrays.BinarySearch(this.pclass.docs, doc + context.docBase);
+                int found = DummyArrays.BinarySearch(this.pclass.docs, doc + context.docBase);
                 if (found < 0)
                 {
                     return Explanation.NoMatch("not in top " + this.pclass.docs.length + " docs");
@@ -516,12 +516,12 @@ internal abstract class AbstractKnnVectorQuery : Query
                 return false;
             }
 
-            return contextIdentity == ((DocAndScoreQuery)(obj)).contextIdentity && Arrays.Equals(docs, ((DocAndScoreQuery)(obj)).docs) && Arrays.Equals(scores, ((DocAndScoreQuery)(obj)).scores);
+            return contextIdentity == ((DocAndScoreQuery)(obj)).contextIdentity && DummyArrays.Equals(docs, ((DocAndScoreQuery)(obj)).docs) && DummyArrays.Equals(scores, ((DocAndScoreQuery)(obj)).scores);
         }
 
         public override int GetHashCode()
         {
-            return Objects.Hash(ClassHash(), contextIdentity, Arrays.GetHashCode(docs), Arrays.GetHashCode(scores));
+            return Objects.Hash(ClassHash(), contextIdentity, DummyArrays.GetHashCode(docs), DummyArrays.GetHashCode(scores));
         }
     }
 }

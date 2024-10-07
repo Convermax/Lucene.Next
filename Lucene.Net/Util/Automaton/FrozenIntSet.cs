@@ -48,6 +48,6 @@ internal sealed class FrozenIntSet : IntSet
 
     public override string ToString()
     {
-        return Arrays.ToString(values);
+        return DummyArrays.ToString(values);
     }
 }

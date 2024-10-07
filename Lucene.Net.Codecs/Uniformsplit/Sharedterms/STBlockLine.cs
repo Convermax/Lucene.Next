@@ -42,7 +42,7 @@ public class STBlockLine : BlockLine
     {
         foreach (FieldMetadataTermState fieldTermState in termStates)
         {
-            collector.Add(fieldTermState.fieldMetadata);
+            collector.Add(fieldTermState.FieldMetadata());
         }
     }
 
@@ -65,10 +65,10 @@ public class STBlockLine : BlockLine
             if (size == 1)
             {
                 // When there is only 1 field, write its id as negative, followed by the field TermState.
-                int fieldID = line.termStates[0].fieldMetadata.GetFieldInfo().number;
+                int fieldID = line.termStates[0].FieldMetadata().GetFieldInfo().number;
                 termStatesOutput.WriteZInt(-fieldID);
                 fieldMetadataTermState = line.termStates[0];
-                encoder.WriteTermState(termStatesOutput, fieldMetadataTermState.fieldMetadata.GetFieldInfo(), fieldMetadataTermState.state);
+                encoder.WriteTermState(termStatesOutput, fieldMetadataTermState.FieldMetadata().GetFieldInfo(), fieldMetadataTermState.State());
                 return;
             }
 
@@ -77,14 +77,14 @@ public class STBlockLine : BlockLine
             for (int i = 0; i < size; i++)
             {
                 fieldMetadataTermState = line.termStates[i];
-                termStatesOutput.WriteVInt(fieldMetadataTermState.fieldMetadata.GetFieldInfo().number);
+                termStatesOutput.WriteVInt(fieldMetadataTermState.FieldMetadata().GetFieldInfo().number);
             }
 
             // Second iteration writes the corresponding field TermStates.
             for (int i = 0; i < size; i++)
             {
                 fieldMetadataTermState = line.termStates[i];
-                encoder.WriteTermState(termStatesOutput, fieldMetadataTermState.fieldMetadata.GetFieldInfo(), fieldMetadataTermState.state);
+                encoder.WriteTermState(termStatesOutput, fieldMetadataTermState.FieldMetadata().GetFieldInfo(), fieldMetadataTermState.State());
             }
         }
 

@@ -735,7 +735,7 @@ public class BlockTermsReader : FieldsProducer
         private readonly BlockTermsReader pclass;
     }
 
-    public virtual string ToString()
+    public override string ToString()
     {
         return GetType().GetSimpleName() + "(index=" + indexReader + ",delegate=" + postingsReader + ")";
     }

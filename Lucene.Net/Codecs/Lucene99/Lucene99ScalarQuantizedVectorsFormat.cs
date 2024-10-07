@@ -23,8 +23,8 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Codecs.Lucene99;
 public class Lucene99ScalarQuantizedVectorsFormat : FlatVectorsFormat
 {
-    // We only allow unsigned byte (8), signed byte (7), and half-byte (4)
-    private static readonly int ALLOWED_BITS = (1 << 8) | (1 << 7) | (1 << 4);
+    // (https://github.com/apache/lucene/issues/13519)
+    private static readonly int ALLOWED_BITS = (1 << 7) | (1 << 4);
     public static readonly string QUANTIZED_VECTOR_COMPONENT = "QVEC";
     public static readonly string NAME = "Lucene99ScalarQuantizedVectorsFormat";
     internal static readonly int VERSION_START = 0;
@@ -58,7 +58,7 @@ public class Lucene99ScalarQuantizedVectorsFormat : FlatVectorsFormat
     /// <summary>
     /// Constructs a format using default graph construction parameters
     /// </summary>
-    public Lucene99ScalarQuantizedVectorsFormat() : this(null, 7, true)
+    public Lucene99ScalarQuantizedVectorsFormat() : this(null, 7, false)
     {
     }
 
@@ -70,9 +70,10 @@ public class Lucene99ScalarQuantizedVectorsFormat : FlatVectorsFormat
     ///     determined by sampling many confidence intervals and determining the most accurate pair.</param>
     /// <param name = "bits">the number of bits to use for scalar quantization (must be between 1 and 8,
     ///     inclusive)</param>
-    /// <param name = "compress">whether to compress the vectors, if true, the vectors that are quantized with
-    ///     lte 4 bits will be compressed into a single byte. If false, the vectors will be stored as
-    ///     is. This provides a trade-off of memory usage and speed.</param>
+    /// <param name = "compress">whether to compress the quantized vectors by another 50% when bits=4. If
+    ///     `true`, pairs of (4 bit quantized) dimensions are packed into a single byte. This must be
+    ///     `false` when bits=7. This provides a trade-off of 50% reduction in hot vector memory usage
+    ///     during searching, at some decode speed penalty.</param>
     public Lucene99ScalarQuantizedVectorsFormat(float confidenceInterval, int bits, bool compress) : base(NAME)
     {
         if (confidenceInterval != null && confidenceInterval != DYNAMIC_CONFIDENCE_INTERVAL && (confidenceInterval < MINIMUM_CONFIDENCE_INTERVAL || confidenceInterval > MAXIMUM_CONFIDENCE_INTERVAL))
@@ -82,7 +83,13 @@ public class Lucene99ScalarQuantizedVectorsFormat : FlatVectorsFormat
 
         if (bits < 1 || bits > 8 || (ALLOWED_BITS & (1 << bits)) == 0)
         {
-            throw new ArgumentException("bits must be one of: 4, 7, 8; bits=" + bits);
+            throw new ArgumentException("bits must be one of: 4, 7; bits=" + bits);
+        }
+
+        if (bits > 4 && compress)
+        {
+            // compress=true otherwise silently does nothing when bits=7?
+            throw new ArgumentException("compress=true only applies when bits=4");
         }
 
         this.bits = (byte)(bits);

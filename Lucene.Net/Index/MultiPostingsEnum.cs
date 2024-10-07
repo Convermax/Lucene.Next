@@ -133,7 +133,7 @@ public sealed class MultiPostingsEnum : PostingsEnum
             {
                 upto++;
                 current = subs[upto].postingsEnum;
-                currentBase = subs[upto].slice.start;
+                currentBase = subs[upto].slice.Start();
             }
         }
     }
@@ -152,7 +152,7 @@ public sealed class MultiPostingsEnum : PostingsEnum
                 {
                     upto++;
                     current = subs[upto].postingsEnum;
-                    currentBase = subs[upto].slice.start;
+                    currentBase = subs[upto].slice.Start();
                 }
             }
 
@@ -224,6 +224,6 @@ public sealed class MultiPostingsEnum : PostingsEnum
 
     public override string ToString()
     {
-        return "MultiDocsAndPositionsEnum(" + Arrays.ToString(GetSubs()) + ")";
+        return "MultiDocsAndPositionsEnum(" + DummyArrays.ToString(GetSubs()) + ")";
     }
 }

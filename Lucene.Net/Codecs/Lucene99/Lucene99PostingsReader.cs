@@ -327,7 +327,7 @@ public sealed class Lucene99PostingsReader : PostingsReaderBase
             if (indexHasFreq == false || needsFreq == false)
             {
                 // not fill more than `docFreq` entries.
-                Arrays.Fill(freqBuffer, 0, Math.Min(ForUtil.BLOCK_SIZE, docFreq), 1);
+                DummyArrays.Fill(freqBuffer, 0, Math.Min(ForUtil.BLOCK_SIZE, docFreq), 1);
             }
 
             accum = 0;
@@ -1086,7 +1086,7 @@ public sealed class Lucene99PostingsReader : PostingsReaderBase
             this.docIn = this.docIn.Clone();
             docFreq = termState.docFreq;
             this.pclass.SeekAndPrefetchPostings(docIn, termState);
-            this.pclass.// Impacts almost certainly need skip data
+            this.pclass. // Impacts almost certainly need skip data
             PrefetchSkipData(docIn, termState.docStartFP, termState.skipOffset);
             doc = -1;
             accum = 0;
@@ -1099,7 +1099,7 @@ public sealed class Lucene99PostingsReader : PostingsReaderBase
             this.isFreqsRead = true;
             if (indexHasFreqs == false)
             {
-                Arrays.Fill(freqBuffer, 1);
+                DummyArrays.Fill(freqBuffer, 1);
             }
         }
 

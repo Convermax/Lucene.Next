@@ -64,7 +64,7 @@ public abstract class FilterFileSystemProvider : FileSystemProvider
         return scheme;
     }
 
-    public override FileSystem NewFileSystem(Uri uri, Dictionary<string, object> env)
+    public virtual FileSystem NewFileSystem(Uri uri, Dictionary<string, object> env)
     {
         if (fileSystem == null)
         {
@@ -74,7 +74,7 @@ public abstract class FilterFileSystemProvider : FileSystemProvider
         return fileSystem;
     }
 
-    public override FileSystem NewFileSystem(System.IO.DirectoryInfo path, Dictionary<string, object> env)
+    public virtual FileSystem NewFileSystem(System.IO.DirectoryInfo path, Dictionary<string, object> env)
     {
         if (fileSystem == null)
         {
@@ -184,17 +184,17 @@ public abstract class FilterFileSystemProvider : FileSystemProvider
         return @delegate.NewOutputStream(ToDelegate(path), options);
     }
 
-    public override FileChannel NewFileChannel(System.IO.DirectoryInfo path, HashSet<OpenOption> options, params FileAttribute<object>[] attrs)
+    public virtual FileChannel NewFileChannel(System.IO.DirectoryInfo path, HashSet<OpenOption> options, params FileAttribute<object>[] attrs)
     {
         return @delegate.NewFileChannel(ToDelegate(path), options, attrs);
     }
 
-    public override AsynchronousFileChannel NewAsynchronousFileChannel(System.IO.DirectoryInfo path, HashSet<OpenOption> options, ExecutorService executor, params FileAttribute<object>[] attrs)
+    public virtual AsynchronousFileChannel NewAsynchronousFileChannel(System.IO.DirectoryInfo path, HashSet<OpenOption> options, ExecutorService executor, params FileAttribute<object>[] attrs)
     {
         return @delegate.NewAsynchronousFileChannel(ToDelegate(path), options, executor, attrs);
     }
 
-    public override SeekableByteChannel NewByteChannel(System.IO.DirectoryInfo path, HashSet<OpenOption> options, params FileAttribute<object>[] attrs)
+    public virtual SeekableByteChannel NewByteChannel(System.IO.DirectoryInfo path, HashSet<OpenOption> options, params FileAttribute<object>[] attrs)
     {
         return @delegate.NewByteChannel(ToDelegate(path), options, attrs);
     }

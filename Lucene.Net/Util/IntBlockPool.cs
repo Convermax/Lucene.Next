@@ -118,11 +118,11 @@ public class IntBlockPool
                 for (int i = 0; i < bufferUpto; i++)
                 {
                     // Fully zero fill buffers that we fully used
-                    Arrays.Fill(buffers[i], 0);
+                    DummyArrays.Fill(buffers[i], 0);
                 }
 
                 // Partial zero fill the final buffer
-                Arrays.Fill(buffers[bufferUpto], 0, intUpto, 0);
+                DummyArrays.Fill(buffers[bufferUpto], 0, intUpto, 0);
             }
 
             if (bufferUpto > 0 || !reuseFirst)
@@ -130,7 +130,7 @@ public class IntBlockPool
                 int offset = reuseFirst ? 1 : 0;
                 // Recycle all but the first buffer
                 allocator.RecycleIntBlocks(buffers, offset, 1 + bufferUpto);
-                Arrays.Fill(buffers, offset, bufferUpto + 1, null);
+                DummyArrays.Fill(buffers, offset, bufferUpto + 1, null);
             }
 
             if (reuseFirst)

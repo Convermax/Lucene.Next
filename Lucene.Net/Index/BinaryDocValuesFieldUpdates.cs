@@ -122,7 +122,7 @@ internal sealed class BinaryDocValuesFieldUpdates : DocValuesFieldUpdates
         return base.RamBytesUsed() + offsets.RamBytesUsed() + lengths.RamBytesUsed() + RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + 2 * sizeof(int) + 3 * (long)(RamUsageEstimator.NUM_BYTES_OBJECT_REF) + values.Bytes().Length;
     }
 
-    public override void Add(int docId, System.IEnumerator iterator)
+    public override void Add(int docId, System.Collections.Generic.IEnumerator iterator)
     {
         throw new NotImplementedException();
     }

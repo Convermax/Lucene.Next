@@ -137,7 +137,7 @@ internal sealed class NumericDocValuesFieldUpdates : DocValuesFieldUpdates
         }
     }
 
-    public override void Add(int docId, System.IEnumerator iterator)
+    public override void Add(int docId, System.Collections.Generic.IEnumerator iterator)
     {
         throw new NotImplementedException();
     }

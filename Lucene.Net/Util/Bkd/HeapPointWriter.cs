@@ -35,11 +35,11 @@ public sealed class HeapPointWriter : PointWriter
     public HeapPointWriter(BKDConfig config, int size)
     {
         this.config = config;
-        this.block = new byte[config.bytesPerDoc * size];
+        this.block = new byte[config.BytesPerDoc() * size];
         this.size = size;
-        this.dimComparator = ArrayUtil.GetUnsignedComparator(config.bytesPerDim);
-        this.dataDimsAndDocLength = config.bytesPerDoc - config.packedIndexBytesLength;
-        this.scratch = new byte[config.bytesPerDoc];
+        this.dimComparator = ArrayUtil.GetUnsignedComparator(config.BytesPerDim());
+        this.dataDimsAndDocLength = config.BytesPerDoc() - config.PackedIndexBytesLength();
+        this.scratch = new byte[config.BytesPerDoc()];
         if (size > 0)
         {
             pointValue = new HeapPointValue(config, block);
@@ -56,23 +56,23 @@ public sealed class HeapPointWriter : PointWriter
     /// </summary>
     public PointValue GetPackedValueSlice(int index)
     {
-        pointValue.SetOffset(index * config.bytesPerDoc);
+        pointValue.SetOffset(index * config.BytesPerDoc());
         return pointValue;
     }
 
     public void Append(byte[] packedValue, int docID)
     {
-        int position = nextWrite * config.bytesPerDoc;
-        Array.Copy(packedValue, 0, block, position, config.packedBytesLength);
-        BitUtil.VH_BE_INT.Set(block, position + config.packedBytesLength, docID);
+        int position = nextWrite * config.BytesPerDoc();
+        Array.Copy(packedValue, 0, block, position, config.PackedBytesLength());
+        BitUtil.VH_BE_INT.Set(block, position + config.PackedBytesLength(), docID);
         nextWrite++;
     }
 
     public void Append(PointValue pointValue)
     {
         BytesRef packedValueDocID = pointValue.PackedValueDocIDBytes();
-        int position = nextWrite * config.bytesPerDoc;
-        Array.Copy(packedValueDocID.bytes, packedValueDocID.offset, block, position, config.bytesPerDoc);
+        int position = nextWrite * config.BytesPerDoc();
+        Array.Copy(packedValueDocID.bytes, packedValueDocID.offset, block, position, config.BytesPerDoc());
         nextWrite++;
     }
 
@@ -81,14 +81,14 @@ public sealed class HeapPointWriter : PointWriter
     /// </summary>
     internal void Swap(int i, int j)
     {
-        int indexI = i * config.bytesPerDoc;
-        int indexJ = j * config.bytesPerDoc;
+        int indexI = i * config.BytesPerDoc();
+        int indexJ = j * config.BytesPerDoc();
         // scratch1 = values[i]
-        Array.Copy(block, indexI, scratch, 0, config.bytesPerDoc);
+        Array.Copy(block, indexI, scratch, 0, config.BytesPerDoc());
         // values[i] = values[j]
-        Array.Copy(block, indexJ, block, indexI, config.bytesPerDoc);
+        Array.Copy(block, indexJ, block, indexI, config.BytesPerDoc());
         // values[j] = scratch1
-        Array.Copy(scratch, 0, block, indexJ, config.bytesPerDoc);
+        Array.Copy(scratch, 0, block, indexJ, config.BytesPerDoc());
     }
 
     /// <summary>
@@ -96,7 +96,7 @@ public sealed class HeapPointWriter : PointWriter
     /// </summary>
     internal int ByteAt(int i, int k)
     {
-        return block[i * config.bytesPerDoc + k] & 0xff;
+        return block[i * config.BytesPerDoc() + k] & 0xff;
     }
 
     /// <summary>
@@ -105,7 +105,7 @@ public sealed class HeapPointWriter : PointWriter
     /// </summary>
     internal void CopyDim(int i, int dim, byte[] bytes, int offset)
     {
-        Array.Copy(block, i * config.bytesPerDoc + dim, bytes, offset, config.bytesPerDim);
+        Array.Copy(block, i * config.BytesPerDoc() + dim, bytes, offset, config.BytesPerDim());
     }
 
     /// <summary>
@@ -114,7 +114,7 @@ public sealed class HeapPointWriter : PointWriter
     /// </summary>
     internal void CopyDataDimsAndDoc(int i, byte[] bytes, int offset)
     {
-        Array.Copy(block, i * config.bytesPerDoc + config.packedIndexBytesLength, bytes, offset, dataDimsAndDocLength);
+        Array.Copy(block, i * config.BytesPerDoc() + config.PackedIndexBytesLength(), bytes, offset, dataDimsAndDocLength);
     }
 
     /// <summary>
@@ -123,8 +123,8 @@ public sealed class HeapPointWriter : PointWriter
     /// </summary>
     internal int CompareDim(int i, int j, int dim)
     {
-        int iOffset = i * config.bytesPerDoc + dim;
-        int jOffset = j * config.bytesPerDoc + dim;
+        int iOffset = i * config.BytesPerDoc() + dim;
+        int jOffset = j * config.BytesPerDoc() + dim;
         return CompareDim(block, iOffset, block, jOffset);
     }
 
@@ -134,7 +134,7 @@ public sealed class HeapPointWriter : PointWriter
     /// </summary>
     internal int CompareDim(int j, byte[] dimValue, int offset, int dim)
     {
-        int jOffset = j * config.bytesPerDoc + dim;
+        int jOffset = j * config.BytesPerDoc() + dim;
         return CompareDim(dimValue, offset, block, jOffset);
     }
 
@@ -149,8 +149,8 @@ public sealed class HeapPointWriter : PointWriter
     /// </summary>
     internal int CompareDataDimsAndDoc(int i, int j)
     {
-        int iOffset = i * config.bytesPerDoc + config.packedIndexBytesLength;
-        int jOffset = j * config.bytesPerDoc + config.packedIndexBytesLength;
+        int iOffset = i * config.BytesPerDoc() + config.PackedIndexBytesLength();
+        int jOffset = j * config.BytesPerDoc() + config.PackedIndexBytesLength();
         return CompareDataDimsAndDoc(block, iOffset, block, jOffset);
     }
 
@@ -160,13 +160,13 @@ public sealed class HeapPointWriter : PointWriter
     /// </summary>
     internal int CompareDataDimsAndDoc(int j, byte[] dataDimsAndDocs, int offset)
     {
-        int jOffset = j * config.bytesPerDoc + config.packedIndexBytesLength;
+        int jOffset = j * config.BytesPerDoc() + config.PackedIndexBytesLength();
         return CompareDataDimsAndDoc(dataDimsAndDocs, offset, block, jOffset);
     }
 
     private int CompareDataDimsAndDoc(byte[] blockI, int offsetI, byte[] blockJ, int offsetJ)
     {
-        return Arrays.CompareUnsigned(blockI, offsetI, offsetI + dataDimsAndDocLength, blockJ, offsetJ, offsetJ + dataDimsAndDocLength);
+        return DummyArrays.CompareUnsigned(blockI, offsetI, offsetI + dataDimsAndDocLength, blockJ, offsetJ, offsetJ + dataDimsAndDocLength);
     }
 
     /// <summary>
@@ -177,12 +177,12 @@ public sealed class HeapPointWriter : PointWriter
         int leafCardinality = 1;
         for (int i = from + 1; i < to; i++)
         {
-            int pointOffset = (i - 1) * config.bytesPerDoc;
-            int nextPointOffset = pointOffset + config.bytesPerDoc;
-            for (int dim = 0; dim < config.numDims; dim++)
+            int pointOffset = (i - 1) * config.BytesPerDoc();
+            int nextPointOffset = pointOffset + config.BytesPerDoc();
+            for (int dim = 0; dim < config.NumDims(); dim++)
             {
-                int start = dim * config.bytesPerDim + commonPrefixLengths[dim];
-                int end = dim * config.bytesPerDim + config.bytesPerDim;
+                int start = dim * config.BytesPerDim() + commonPrefixLengths[dim];
+                int end = dim * config.BytesPerDim() + config.BytesPerDim();
                 if (Arrays.Mismatch(block, nextPointOffset + start, nextPointOffset + end, block, pointOffset + start, pointOffset + end) != -1)
                 {
                     leafCardinality++;
@@ -228,9 +228,9 @@ public sealed class HeapPointWriter : PointWriter
         private readonly int packedValueLength;
         internal HeapPointValue(BKDConfig config, byte[] value)
         {
-            this.packedValueLength = config.packedBytesLength;
+            this.packedValueLength = config.PackedBytesLength();
             this.packedValue = new BytesRef(value, 0, packedValueLength);
-            this.packedValueDocID = new BytesRef(value, 0, config.bytesPerDoc);
+            this.packedValueDocID = new BytesRef(value, 0, config.BytesPerDoc());
         }
 
         /// <summary>

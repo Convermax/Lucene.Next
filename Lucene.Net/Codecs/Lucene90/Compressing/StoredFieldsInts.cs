@@ -137,7 +137,7 @@ internal class StoredFieldsInts
         switch (bpv)
         {
             case 0:
-                Arrays.Fill(values, offset, offset + count, @in.ReadVInt());
+                DummyArrays.Fill(values, offset, offset + count, @in.ReadVInt());
                 break;
             case 8:
                 ReadInts8(@in, count, values, offset);
@@ -177,7 +177,7 @@ internal class StoredFieldsInts
 
         for (; k < count; k++)
         {
-            values[offset + k] = Byte.ToUnsignedInt(@in.ReadByte());
+            values[offset + k] = (uint)(@in.ReadByte());
         }
     }
 

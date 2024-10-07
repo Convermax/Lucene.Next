@@ -164,15 +164,15 @@ public class TestBooleanQuery : LuceneTestCase
         // PhraseQuery w/ no terms added returns a null scorer
         PhraseQuery pq = new PhraseQuery("field", new string[0]);
         q.Add(pq, BooleanClause.Occur.SHOULD);
-        AssertEquals(1, s.Search(q.Build(), 10).totalHits.value);
+        AssertEquals(1, s.Search(q.Build(), 10).totalHits.Value());
         // IndexSearcher.
         q = new BooleanQuery.Builder();
         pq = new PhraseQuery("field", new string[0]);
         q.Add(new TermQuery(new Term("field", "a")), BooleanClause.Occur.SHOULD);
         q.Add(pq, BooleanClause.Occur.MUST);
-        AssertEquals(0, s.Search(q.Build(), 10).totalHits.value);
+        AssertEquals(0, s.Search(q.Build(), 10).totalHits.Value());
         DisjunctionMaxQuery dmq = new DisjunctionMaxQuery(Arrays.AsList(new TermQuery(new Term("field", "a")), pq), 1F);
-        AssertEquals(1, s.Search(dmq, 10).totalHits.value);
+        AssertEquals(1, s.Search(dmq, 10).totalHits.Value());
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -201,12 +201,12 @@ public class TestBooleanQuery : LuceneTestCase
         query.Add(wildcardQuery, BooleanClause.Occur.MUST_NOT);
         MultiReader multireader = new MultiReader(reader1, reader2);
         IndexSearcher searcher = NewSearcher(multireader);
-        AssertEquals(0, searcher.Search(query.Build(), 10).totalHits.value);
+        AssertEquals(0, searcher.Search(query.Build(), 10).totalHits.Value());
         ExecutorService es = Executors.NewCachedThreadPool(new NamedThreadFactory("NRT search threads"));
         searcher = new IndexSearcher(multireader, es);
         if (VERBOSE)
-            Console.WriteLine("rewritten form: " + searcher.Rewrite(query.Build()));
-        AssertEquals(0, searcher.Search(query.Build(), 10).totalHits.value);
+            System.@out.Println("rewritten form: " + searcher.Rewrite(query.Build()));
+        AssertEquals(0, searcher.Search(query.Build(), 10).totalHits.Value());
         es.Shutdown();
         es.AwaitTermination(1, TimeUnit.SECONDS);
         multireader.Dispose();
@@ -262,7 +262,7 @@ public class TestBooleanQuery : LuceneTestCase
         {
             if (VERBOSE)
             {
-                Console.WriteLine("iter=" + iter);
+                System.@out.Println("iter=" + iter);
             }
 
             IList<string> terms = new List(Arrays.AsList("a", "b", "c", "d", "e", "f"));
@@ -274,7 +274,7 @@ public class TestBooleanQuery : LuceneTestCase
 
             if (VERBOSE)
             {
-                Console.WriteLine("  terms=" + terms);
+                System.@out.Println("  terms=" + terms);
             }
 
             BooleanQuery.Builder q = new BooleanQuery.Builder();
@@ -294,7 +294,7 @@ public class TestBooleanQuery : LuceneTestCase
 
             if (VERBOSE)
             {
-                Console.WriteLine("  " + hits.Count + " hits");
+                System.@out.Println("  " + hits.Count + " hits");
             }
 
             // verify exact match:
@@ -304,7 +304,7 @@ public class TestBooleanQuery : LuceneTestCase
                 scorer = weight.Scorer(s.leafContexts[0]);
                 if (VERBOSE)
                 {
-                    Console.WriteLine("  iter2=" + iter2);
+                    System.@out.Println("  iter2=" + iter2);
                 }
 
                 int upto = -1;
@@ -362,7 +362,7 @@ public class TestBooleanQuery : LuceneTestCase
         bq.Add(new TermQuery(new Term("field", "b")), BooleanClause.Occur.SHOULD);
         // No doc can match: BQ has only 2 clauses and we are asking for minShouldMatch=4
         bq.SetMinimumNumberShouldMatch(4);
-        AssertEquals(0, s.Search(bq.Build(), 1).totalHits.value);
+        AssertEquals(0, s.Search(bq.Build(), 1).totalHits.Value());
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -388,7 +388,7 @@ public class TestBooleanQuery : LuceneTestCase
         w.Commit();
         Org.Apache.Lucene.Index.DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = new IndexSearcher(reader);
-        foreach (IList<string> requiredTerms in Arrays.AsList(Arrays.AsList("a", "d"), Arrays.AsList("a", "b", "d"), Arrays.AsList("d"), Arrays.AsList("e"), Arrays.AsList()))
+        foreach (IList<string> requiredTerms in DummyArrays.AsList(Arrays.AsList("a", "d"), DummyArrays.AsList("a", "b", "d"), DummyArrays.AsList("d"), DummyArrays.AsList("e"), DummyArrays.AsList()))
         {
             BooleanQuery.Builder bq1 = new BooleanQuery.Builder();
             BooleanQuery.Builder bq2 = new BooleanQuery.Builder();
@@ -926,7 +926,7 @@ public class TestBooleanQuery : LuceneTestCase
     // test BlockMaxMaxscoreScorer
     public virtual void TestDisjunctionTwoClausesMatchesCountAndScore()
     {
-        IList<string[]> docContent = Arrays.AsList(new string[] { "A", "B" }, new string[] { "A" }, new string[] { }, new string[] { "A", "B", "C" }, new string[] { "B" }, new string[] { "B", "C" });
+        IList<string[]> docContent = DummyArrays.AsList(new string[] { "A", "B" }, new string[] { "A" }, new string[] { }, new string[] { "A", "B", "C" }, new string[] { "B" }, new string[] { "B", "C" });
         // result sorted by score
         int[][] matchDocScore = new[]
         {

@@ -64,7 +64,7 @@ public class TestAllFilesDetectMismatchedChecksum : LuceneTestCase
             long number = Random().NextInt(10);
             pointNumber.SetLongValue(number);
             dvNumber.SetLongValue(number);
-            Arrays.Fill(vector.VectorValue(), i % 4);
+            DummyArrays.Fill(vector.VectorValue(), i % 4);
             riw.AddDocument(doc);
         }
 
@@ -94,7 +94,7 @@ public class TestAllFilesDetectMismatchedChecksum : LuceneTestCase
             long flipOffset = TestUtil.NextLong(Random(), Math.Max(0, victimLength - CodecUtil.FooterLength()), victimLength - 1);
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: now corrupt file " + victim + " by changing byte at offset " + flipOffset + " (length= " + victimLength + ")");
+                System.@out.Println("TEST: now corrupt file " + victim + " by changing byte at offset " + flipOffset + " (length= " + victimLength + ")");
             }
 
             foreach (string name in dir.ListAll())
@@ -106,7 +106,7 @@ public class TestAllFilesDetectMismatchedChecksum : LuceneTestCase
                 else
                 {
                     using (Org.Apache.Lucene.Store.IndexOutput @out = dirCopy.CreateOutput(name, IOContext.DEFAULT))
-                    using (IndexInput @in = dir.OpenInput(name, IOContext.DEFAULT))
+                    using (IndexInput @in = dir.OpenInput(name, IOContext.READONCE))
                     {
                         @out.CopyBytes(@in, flipOffset);
                         @out.WriteByte((byte)((@in.ReadByte() + TestUtil.NextInt(Random(), 0x01, 0xFF))));

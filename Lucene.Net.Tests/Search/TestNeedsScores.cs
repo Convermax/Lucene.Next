@@ -66,7 +66,7 @@ public class TestNeedsScores : LuceneTestCase
         bq.Add(new AssertNeedsScores(required, ScoreMode.TOP_SCORES), BooleanClause.Occur.MUST);
         bq.Add(new AssertNeedsScores(prohibited, ScoreMode.COMPLETE_NO_SCORES), BooleanClause.Occur.MUST_NOT);
         // we exclude 3
-        AssertEquals(4, searcher.Search(bq.Build(), 5).totalHits.value);
+        AssertEquals(4, searcher.Search(bq.Build(), 5).totalHits.Value());
     }
 
     /// <summary>
@@ -78,13 +78,13 @@ public class TestNeedsScores : LuceneTestCase
         // COMPLETE_NO_SCORES
         Query constantScore = new ConstantScoreQuery(new AssertNeedsScores(term, ScoreMode.COMPLETE_NO_SCORES));
         AssertEquals(5, searcher.Count(constantScore));
-        TopDocs hits = searcher.Search(constantScore, TopScoreDocCollector.CreateSharedManager(5, null, int.MaxValue));
-        AssertEquals(5, hits.totalHits.value);
+        TopDocs hits = searcher.Search(constantScore, new TopScoreDocCollectorManager(5, null, int.MaxValue, true));
+        AssertEquals(5, hits.totalHits.Value());
         // the hit count should use TOP_DOCS
         constantScore = new ConstantScoreQuery(new AssertNeedsScores(term, ScoreMode.TOP_DOCS));
-        AssertEquals(5, searcher.Search(constantScore, 5).totalHits.value);
-        AssertEquals(5, searcher.Search(constantScore, 5, new Sort(SortField.FIELD_DOC)).totalHits.value);
-        AssertEquals(5, searcher.Search(constantScore, 5, new Sort(SortField.FIELD_DOC, SortField.FIELD_SCORE)).totalHits.value);
+        AssertEquals(5, searcher.Search(constantScore, 5).totalHits.Value());
+        AssertEquals(5, searcher.Search(constantScore, 5, new Sort(SortField.FIELD_DOC)).totalHits.Value());
+        AssertEquals(5, searcher.Search(constantScore, 5, new Sort(SortField.FIELD_DOC, SortField.FIELD_SCORE)).totalHits.Value());
     }
 
     /// <summary>
@@ -93,7 +93,7 @@ public class TestNeedsScores : LuceneTestCase
     public virtual void TestSortByField()
     {
         Query query = new AssertNeedsScores(new MatchAllDocsQuery(), ScoreMode.TOP_DOCS);
-        AssertEquals(5, searcher.Search(query, 5, Sort.INDEXORDER).totalHits.value);
+        AssertEquals(5, searcher.Search(query, 5, Sort.INDEXORDER).totalHits.Value());
     }
 
     /// <summary>
@@ -102,7 +102,7 @@ public class TestNeedsScores : LuceneTestCase
     public virtual void TestSortByScore()
     {
         Query query = new AssertNeedsScores(new MatchAllDocsQuery(), ScoreMode.TOP_SCORES);
-        AssertEquals(5, searcher.Search(query, 5, Sort.RELEVANCE).totalHits.value);
+        AssertEquals(5, searcher.Search(query, 5, Sort.RELEVANCE).totalHits.Value());
     }
 
     /// <summary>

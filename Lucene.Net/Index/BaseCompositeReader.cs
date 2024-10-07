@@ -49,7 +49,7 @@ public abstract class BaseCompositeReader<R> : CompositeReader
     {
         if (subReadersSorter != null)
         {
-            Arrays.Sort(subReaders, subReadersSorter);
+            DummyArrays.Sort(subReaders, subReadersSorter);
         }
 
         this.subReaders = subReaders;
@@ -72,7 +72,7 @@ public abstract class BaseCompositeReader<R> : CompositeReader
             if (this is Org.Apache.Lucene.Index.DirectoryReader)
             {
                 // LUCENE-6299)
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("Too many documents: an index cannot exceed " + IndexWriter.GetActualMaxDocs() + " but readers have total maxDoc=" + maxDoc, Arrays.ToString(subReaders));
+                throw new Org.Apache.Lucene.Index.CorruptIndexException("Too many documents: an index cannot exceed " + IndexWriter.GetActualMaxDocs() + " but readers have total maxDoc=" + maxDoc, DummyArrays.ToString(subReaders));
             }
             else
             {
@@ -94,6 +94,18 @@ public abstract class BaseCompositeReader<R> : CompositeReader
 
     private sealed class AnonymousTermVectors : TermVectors
     {
+        public override void Prefetch(int docID)
+        {
+            // find subreader num
+            int i = this.pclass.ReaderIndex(docID);
+            if (subVectors[i] == null)
+            {
+                subVectors[i] = this.pclass.subReaders[i].TermVectors();
+            }
+
+            subVectors[i].Prefetch(docID - this.pclass.starts[i]);
+        }
+
         public override Fields Get(int docID)
         {
             // find subreader num

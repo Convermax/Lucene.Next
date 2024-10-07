@@ -183,7 +183,7 @@ public class TestDocsAndPositions : LuceneTestCase
                     int howMany = Random().NextInt(20) == 0 ? pos.Length - Random().NextInt(pos.Length) : pos.Length;
                     for (int j = 0; j < howMany; j++)
                     {
-                        AssertEquals("iteration: " + i + " initDoc: " + initDoc + " doc: " + docID + " base: " + leafReaderContext.docBase + " positions: " + Arrays.ToString(pos), pos[j].IntValue(), docsAndPosEnum.NextPosition());
+                        AssertEquals("iteration: " + i + " initDoc: " + initDoc + " doc: " + docID + " base: " + leafReaderContext.docBase + " positions: " + DummyArrays.ToString(pos), pos[j].IntValue(), docsAndPosEnum.NextPosition());
                     }
 
                     if (Random().NextInt(10) == 0)

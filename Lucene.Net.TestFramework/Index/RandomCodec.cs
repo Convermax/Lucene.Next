@@ -227,7 +227,7 @@ public class RandomCodec : AssertingCodec
         protected override int Split(byte[] minPackedValue, byte[] maxPackedValue, int[] parentDims)
         {
             // possible, but we just pick a random one ;)
-            return random.NextInt(config.numIndexDims);
+            return random.NextInt(config.NumIndexDims());
         }
     }
 }

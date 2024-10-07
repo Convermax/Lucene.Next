@@ -329,7 +329,7 @@ public class TestStandardAnalyzer : BaseTokenStreamTestCase
     {
         StringBuilder sb = new StringBuilder();
         char[] whitespace = new char[4094];
-        Arrays.Fill(whitespace, ' ');
+        DummyArrays.Fill(whitespace, ' ');
         sb.Append(whitespace);
         sb.Append("testing 1234");
         string input = sb.ToString();

@@ -60,7 +60,7 @@ public sealed class BytesRefHash : Accountable
         hashMask = hashSize - 1;
         this.pool = new BytesRefBlockPool(pool);
         ids = new int[hashSize];
-        Arrays.Fill(ids, -1);
+        DummyArrays.Fill(ids, -1);
         this.bytesStartArray = bytesStartArray;
         bytesStart = bytesStartArray.Init();
         Counter bytesUsed = bytesStartArray.BytesUsed();
@@ -132,7 +132,7 @@ public sealed class BytesRefHash : Accountable
         int[] compact = Compact();
         int tmpOffset = count;
         new AnonymousStringSorter(BytesRefComparator.NATURAL, this, compact).Sort(0, count);
-        Arrays.Fill(compact, tmpOffset, compact.Length, -1);
+        DummyArrays.Fill(compact, tmpOffset, compact.Length, -1);
         return compact;
     }
 
@@ -143,7 +143,7 @@ public sealed class BytesRefHash : Accountable
         {
             this.k = k;
             histogram[prefixCommonBucket] = prefixCommonLen;
-            Arrays.Fill(compact, tmpOffset + from - prefixCommonLen, tmpOffset + from, prefixCommonBucket);
+            DummyArrays.Fill(compact, tmpOffset + from - prefixCommonLen, tmpOffset + from, prefixCommonBucket);
             for (int i = from; i < to; ++i)
             {
                 int b = GetBucket(i, k);
@@ -224,7 +224,7 @@ public sealed class BytesRefHash : Accountable
             bytesUsed.AddAndGet(sizeof(int) * (long)(-(hashSize - newSize)));
             hashSize = newSize;
             ids = new int[hashSize];
-            Arrays.Fill(ids, -1);
+            DummyArrays.Fill(ids, -1);
             hashHalfSize = newSize / 2;
             hashMask = newSize - 1;
             return true;
@@ -254,7 +254,7 @@ public sealed class BytesRefHash : Accountable
             return;
         }
 
-        Arrays.Fill(ids, -1);
+        DummyArrays.Fill(ids, -1);
     }
 
     public void Clear()
@@ -393,7 +393,7 @@ public sealed class BytesRefHash : Accountable
         int newMask = newSize - 1;
         bytesUsed.AddAndGet(sizeof(int) * (long)(newSize));
         int[] newHash = new int[newSize];
-        Arrays.Fill(newHash, -1);
+        DummyArrays.Fill(newHash, -1);
         for (int i = 0; i < hashSize; i++)
         {
             int e0 = ids[i];

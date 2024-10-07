@@ -28,6 +28,8 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Codecs.Lucene90.Compressing;
 public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
 {
+    private static readonly int PREFETCH_CACHE_SIZE = 1 << 4;
+    private static readonly int PREFETCH_CACHE_MASK = PREFETCH_CACHE_SIZE - 1;
     private readonly FieldInfos fieldInfos;
     internal readonly FieldsIndex indexReader;
     internal readonly IndexInput vectorsStream;
@@ -48,6 +50,9 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
     // end of the data section
     private readonly long maxPointer;
     private BlockState blockState = new BlockState(-1, -1, 0);
+    // clustering similar documents together. NOTE: this cache must be small since it's fully scanned.
+    private readonly long[] prefetchedBlockIDCache;
+    private int prefetchedBlockIDCacheIndex;
     // used by clone
     private Lucene90CompressingTermVectorsReader(Lucene90CompressingTermVectorsReader reader)
     {
@@ -65,6 +70,8 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
         this.numDirtyChunks = reader.numDirtyChunks;
         this.numDirtyDocs = reader.numDirtyDocs;
         this.maxPointer = reader.maxPointer;
+        this.prefetchedBlockIDCache = new long[PREFETCH_CACHE_SIZE];
+        DummyArrays.Fill(prefetchedBlockIDCache, -1);
         this.closed = false;
     }
 
@@ -117,6 +124,8 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             this.reader = new BlockPackedReaderIterator(vectorsStream, packedIntsVersion, PACKED_BLOCK_SIZE, 0);
             CodecUtil.CheckFooter(metaIn, null);
             metaIn.Dispose();
+            this.prefetchedBlockIDCache = new long[PREFETCH_CACHE_SIZE];
+            DummyArrays.Fill(prefetchedBlockIDCache, -1);
             success = true;
         }
         catch (Exception t)
@@ -221,7 +230,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
         }
     }
 
-    public void Dispose()
+    public override void Dispose()
     {
         if (!closed)
         {
@@ -256,17 +265,25 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
         return blockState.docBase <= docID && docID < blockState.docBase + blockState.chunkDocs;
     }
 
-    private class BlockState
+    private record BlockState(long startPointer, int docBase, int chunkDocs)
     {
-        internal readonly long startPointer;
-        internal readonly int docBase;
-        internal readonly int chunkDocs;
-        internal BlockState(long startPointer, int docBase, int chunkDocs)
+    }
+
+    public override void Prefetch(int docID)
+    {
+        long blockID = indexReader.GetBlockID(docID);
+        foreach (long prefetchedBlockID in prefetchedBlockIDCache)
         {
-            this.startPointer = startPointer;
-            this.docBase = docBase;
-            this.chunkDocs = chunkDocs;
+            if (prefetchedBlockID == blockID)
+            {
+                return;
+            }
         }
+
+        long blockStartPointer = indexReader.GetBlockStartPointer(blockID);
+        long blockLength = indexReader.GetBlockLength(blockID);
+        vectorsStream.Prefetch(blockStartPointer, blockLength);
+        prefetchedBlockIDCache[prefetchedBlockIDCacheIndex++ & PREFETCH_CACHE_MASK] = blockID;
     }
 
     public override Fields Get(int doc)
@@ -840,6 +857,37 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             public void Remove()
             {
                 throw new NotSupportedException();
+            }
+
+            string System.Collections.Generic.IEnumerator<string>.Current
+            {
+                get
+                {
+                    throw new NotImplementedException();
+                }
+            }
+
+            public bool MoveNext()
+            {
+                throw new NotImplementedException();
+            }
+
+            public void Reset()
+            {
+                throw new NotImplementedException();
+            }
+
+            object System.Collections.IEnumerator.Current
+            {
+                get
+                {
+                    throw new NotImplementedException();
+                }
+            }
+
+            public void Dispose()
+            {
+                throw new NotImplementedException();
             }
 
             private readonly TVFields pclass;

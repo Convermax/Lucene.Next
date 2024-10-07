@@ -1,5 +1,6 @@
 using Org.Apache.Lucene.Index;
 using Org.Apache.Lucene.Tests.Util;
+using Org.Apache.Lucene.Util;
 using Org.Apache.Lucene.Util.Quantization;
 using J2N;
 using J2N.IO;
@@ -69,9 +70,13 @@ public class TestLucene99ScalarQuantizedVectorsWriter : LuceneTestCase
                 i + 3
             };
             vectors.Add(vector);
+            if (vectorSimilarityFunction == VectorSimilarityFunction.DOT_PRODUCT)
+            {
+                VectorUtil.L2normalize(vector);
+            }
         }
 
-        FloatVectorValues vectorValues = new Lucene99ScalarQuantizedVectorsWriter.FloatVectorWrapper(vectors, vectorSimilarityFunction == VectorSimilarityFunction.COSINE || vectorSimilarityFunction == VectorSimilarityFunction.DOT_PRODUCT);
+        FloatVectorValues vectorValues = new Lucene99ScalarQuantizedVectorsWriter.FloatVectorWrapper(vectors);
         ScalarQuantizer scalarQuantizer = Lucene99ScalarQuantizedVectorsWriter.BuildScalarQuantizer(vectorValues, 30, vectorSimilarityFunction, confidenceInterval, bits);
         AssertEquals(expectedQuantiles[0], scalarQuantizer.GetLowerQuantile(), 0.0001F);
         AssertEquals(expectedQuantiles[1], scalarQuantizer.GetUpperQuantile(), 0.0001F);

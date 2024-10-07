@@ -23,9 +23,16 @@ namespace Org.Apache.Lucene.Search.Similarities;
 public class ClassicSimilarity : TFIDFSimilarity
 {
     /// <summary>
-    /// Sole constructor: parameter-free
+    /// Default constructor: parameter-free
     /// </summary>
-    public ClassicSimilarity()
+    public ClassicSimilarity() : base()
+    {
+    }
+
+    /// <summary>
+    /// Primary constructor.
+    /// </summary>
+    public ClassicSimilarity(bool discountOverlaps) : base(discountOverlaps)
     {
     }
 

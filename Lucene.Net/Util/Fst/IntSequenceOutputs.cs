@@ -36,7 +36,7 @@ public sealed class IntSequenceOutputs : Outputs<IntsRef>
 
     public override IntsRef Common(IntsRef output1, IntsRef output2)
     {
-        int mismatchPos = Arrays.Mismatch(output1.ints, output1.offset, output1.offset + output1.length, output2.ints, output2.offset, output2.offset + output2.length);
+        int mismatchPos = DummyArrays.Mismatch(output1.ints, output1.offset, output1.offset + output1.length, output2.ints, output2.offset, output2.offset + output2.length);
         if (mismatchPos == 0)
         {
             // no common prefix

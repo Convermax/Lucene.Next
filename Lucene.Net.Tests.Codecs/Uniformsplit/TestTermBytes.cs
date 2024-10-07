@@ -149,6 +149,6 @@ public class TestTermBytes : LuceneTestCase
 
     private static Dictionary<string, string> ToMap(string[][] src)
     {
-        return Arrays.Stream(src).Collect(Collectors.ToMap(((kv) => kv[0]), ((kv) => kv[1])));
+        return DummyArrays.Stream(src).Collect(Collectors.ToMap(((kv) => kv[0]), ((kv) => kv[1])));
     }
 }

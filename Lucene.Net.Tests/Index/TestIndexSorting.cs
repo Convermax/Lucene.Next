@@ -72,7 +72,7 @@ public class TestIndexSorting : LuceneTestCase
                 writer.Finish();
             }
 
-            public void Dispose()
+            public override void Dispose()
             {
                 writer.Dispose();
             }
@@ -116,7 +116,8 @@ public class TestIndexSorting : LuceneTestCase
         Sort indexSort = new Sort(sortField, new SortField("id", SortField.Type.INT));
         iwc.SetIndexSort(indexSort);
         LogMergePolicy policy = NewLogMergePolicy();
-        // make sure that merge factor is always > 2
+        // avoid creating merges that are accidentally sorted
+        policy.SetTargetSearchConcurrency(1);
         if (policy.GetMergeFactor() <= 2)
         {
             policy.SetMergeFactor(3);
@@ -1227,11 +1228,11 @@ public class TestIndexSorting : LuceneTestCase
         AssertEquals(3, leaf.MaxDoc());
         NumericDocValues values = leaf.GetNumericDocValues("foo");
         AssertEquals(0, values.NextDoc());
-        AssertEquals(-1, Double.LongBitsToDouble(values.LongValue()), 0);
+        AssertEquals(-1, BitConverter.Int64BitsToDouble(values.LongValue()), 0);
         AssertEquals(1, values.NextDoc());
-        AssertEquals(7, Double.LongBitsToDouble(values.LongValue()), 0);
+        AssertEquals(7, BitConverter.Int64BitsToDouble(values.LongValue()), 0);
         AssertEquals(2, values.NextDoc());
-        AssertEquals(18, Double.LongBitsToDouble(values.LongValue()), 0);
+        AssertEquals(18, BitConverter.Int64BitsToDouble(values.LongValue()), 0);
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -1314,16 +1315,16 @@ public class TestIndexSorting : LuceneTestCase
             if (reverse)
             {
                 AssertEquals(0, values.NextDoc());
-                AssertEquals(18, Double.LongBitsToDouble(values.LongValue()), 0);
+                AssertEquals(18, BitConverter.Int64BitsToDouble(values.LongValue()), 0);
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(7, Double.LongBitsToDouble(values.LongValue()), 0);
+                AssertEquals(7, BitConverter.Int64BitsToDouble(values.LongValue()), 0);
             }
             else
             {
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(7, Double.LongBitsToDouble(values.LongValue()), 0);
+                AssertEquals(7, BitConverter.Int64BitsToDouble(values.LongValue()), 0);
                 AssertEquals(2, values.NextDoc());
-                AssertEquals(18, Double.LongBitsToDouble(values.LongValue()), 0);
+                AssertEquals(18, BitConverter.Int64BitsToDouble(values.LongValue()), 0);
             }
 
             r.Dispose();
@@ -1432,16 +1433,16 @@ public class TestIndexSorting : LuceneTestCase
             if (reverse)
             {
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(18, Double.LongBitsToDouble(values.LongValue()), 0);
+                AssertEquals(18, BitConverter.Int64BitsToDouble(values.LongValue()), 0);
                 AssertEquals(2, values.NextDoc());
-                AssertEquals(7, Double.LongBitsToDouble(values.LongValue()), 0);
+                AssertEquals(7, BitConverter.Int64BitsToDouble(values.LongValue()), 0);
             }
             else
             {
                 AssertEquals(0, values.NextDoc());
-                AssertEquals(7, Double.LongBitsToDouble(values.LongValue()), 0);
+                AssertEquals(7, BitConverter.Int64BitsToDouble(values.LongValue()), 0);
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(18, Double.LongBitsToDouble(values.LongValue()), 0);
+                AssertEquals(18, BitConverter.Int64BitsToDouble(values.LongValue()), 0);
             }
 
             AssertEquals(NO_MORE_DOCS, values.NextDoc());
@@ -1896,11 +1897,11 @@ public class TestIndexSorting : LuceneTestCase
             TopDocs topDocs = searcher.Search(termQuery, 1);
             if (deleted[i])
             {
-                AssertEquals(0, topDocs.totalHits.value);
+                AssertEquals(0, topDocs.totalHits.Value());
             }
             else
             {
-                AssertEquals(1, topDocs.totalHits.value);
+                AssertEquals(1, topDocs.totalHits.Value());
                 NumericDocValues values = MultiDocValues.GetNumericValues(reader, "id");
                 AssertEquals(topDocs.scoreDocs[0].doc, values.Advance(topDocs.scoreDocs[0].doc));
                 AssertEquals(i, values.LongValue());
@@ -1961,11 +1962,11 @@ public class TestIndexSorting : LuceneTestCase
             TopDocs topDocs = searcher.Search(termQuery, 1);
             if (deleted[i])
             {
-                AssertEquals(0, topDocs.totalHits.value);
+                AssertEquals(0, topDocs.totalHits.Value());
             }
             else
             {
-                AssertEquals(1, topDocs.totalHits.value);
+                AssertEquals(1, topDocs.totalHits.Value());
                 NumericDocValues values = MultiDocValues.GetNumericValues(reader, "id");
                 AssertEquals(topDocs.scoreDocs[0].doc, values.Advance(topDocs.scoreDocs[0].doc));
                 AssertEquals(i, values.LongValue());
@@ -2077,11 +2078,11 @@ public class TestIndexSorting : LuceneTestCase
             TopDocs topDocs = searcher.Search(new TermQuery(new Term("id", Convert.ToString(i))), 1);
             if (values.ContainsKey(i) == false)
             {
-                AssertEquals(0, topDocs.totalHits.value);
+                AssertEquals(0, topDocs.totalHits.Value());
             }
             else
             {
-                AssertEquals(1, topDocs.totalHits.value);
+                AssertEquals(1, topDocs.totalHits.Value());
                 NumericDocValues dvs = MultiDocValues.GetNumericValues(reader, "foo");
                 int docID = topDocs.scoreDocs[0].doc;
                 AssertEquals(docID, dvs.Advance(docID));
@@ -2218,7 +2219,7 @@ public class TestIndexSorting : LuceneTestCase
         for (int i = 0; i < numDocs; ++i)
         {
             TopDocs topDocs = searcher.Search(new TermQuery(new Term("id", Convert.ToString(i))), 1);
-            AssertEquals(1, topDocs.totalHits.value);
+            AssertEquals(1, topDocs.totalHits.Value());
             NumericDocValues dvs = MultiDocValues.GetNumericValues(reader, "bar");
             int hitDoc = topDocs.scoreDocs[0].doc;
             AssertEquals(hitDoc, dvs.Advance(hitDoc));
@@ -2238,7 +2239,7 @@ public class TestIndexSorting : LuceneTestCase
         iwc1.SetIndexSort(indexSort);
         Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc1);
         w.AddDocument(new Org.Apache.Lucene.Document.Document());
-        IList<Sort> indexSorts = Arrays.AsList(null, new Sort(new SortField("bar", SortField.Type.LONG)));
+        IList<Sort> indexSorts = DummyArrays.AsList(null, new Sort(new SortField("bar", SortField.Type.LONG)));
         foreach (Sort sort in indexSorts)
         {
             Org.Apache.Lucene.Store.Directory dir2 = NewDirectory();
@@ -2349,8 +2350,8 @@ public class TestIndexSorting : LuceneTestCase
             Query query = new TermQuery(new Term("id", Convert.ToString(i)));
             TopDocs topDocs = searcher.Search(query, 1);
             TopDocs topDocs2 = searcher2.Search(query, 1);
-            AssertEquals(topDocs.totalHits.value, topDocs2.totalHits.value);
-            if (topDocs.totalHits.value == 1)
+            AssertEquals(topDocs.totalHits.Value(), topDocs2.totalHits.Value());
+            if (topDocs.totalHits.Value() == 1)
             {
                 NumericDocValues dvs1 = MultiDocValues.GetNumericValues(reader, "foo");
                 int hitDoc1 = topDocs.scoreDocs[0].doc;
@@ -2526,7 +2527,7 @@ public class TestIndexSorting : LuceneTestCase
         iwc1.SetMergePolicy(NewLogMergePolicy());
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: now index pre-sorted");
+            System.@out.Println("TEST: now index pre-sorted");
         }
 
         RandomIndexWriter w1 = new RandomIndexWriter(random1, dir1, iwc1);
@@ -2547,7 +2548,7 @@ public class TestIndexSorting : LuceneTestCase
         Collections.Shuffle(docs, Random());
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: now index with index-time sorting");
+            System.@out.Println("TEST: now index with index-time sorting");
         }
 
         RandomIndexWriter w2 = new RandomIndexWriter(random2, dir2, iwc2);
@@ -2567,7 +2568,7 @@ public class TestIndexSorting : LuceneTestCase
 
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: now force merge");
+            System.@out.Println("TEST: now force merge");
         }
 
         w2.ForceMerge(1);
@@ -2575,10 +2576,10 @@ public class TestIndexSorting : LuceneTestCase
         Org.Apache.Lucene.Index.DirectoryReader r2 = w2.GetReader();
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: now compare r1=" + r1 + " r2=" + r2);
+            System.@out.Println("TEST: now compare r1=" + r1 + " r2=" + r2);
         }
 
-        AssertEquals(sort, GetOnlyLeafReader(r2).GetMetaData().GetSort());
+        AssertEquals(sort, GetOnlyLeafReader(r2).GetMetaData().Sort());
         AssertReaderEquals("left: sorted by hand; right: sorted by Lucene", r1, r2);
         IOUtils.Dispose(w1, w2, r1, r2, dir1, dir2);
     }
@@ -2749,7 +2750,7 @@ public class TestIndexSorting : LuceneTestCase
         Sort sort = RandomSort();
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: numDocs=" + numDocs + " use sort=" + sort);
+            System.@out.Println("TEST: numDocs=" + numDocs + " use sort=" + sort);
         }
 
         // no index sorting, all search-time sorting:
@@ -2769,13 +2770,13 @@ public class TestIndexSorting : LuceneTestCase
             docs.Add(docValues);
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: doc id=" + id);
-                Console.WriteLine("  int=" + docValues.intValue);
-                Console.WriteLine("  long=" + docValues.longValue);
-                Console.WriteLine("  float=" + docValues.floatValue);
-                Console.WriteLine("  double=" + docValues.doubleValue);
-                Console.WriteLine("  bytes=" + NewBytesRef(docValues.bytesValue));
-                Console.WriteLine("  mvf=" + Arrays.ToString(docValues.floatValues));
+                System.@out.Println("TEST: doc id=" + id);
+                System.@out.Println("  int=" + docValues.intValue);
+                System.@out.Println("  long=" + docValues.longValue);
+                System.@out.Println("  float=" + docValues.floatValue);
+                System.@out.Println("  double=" + docValues.doubleValue);
+                System.@out.Println("  bytes=" + NewBytesRef(docValues.bytesValue));
+                System.@out.Println("  mvf=" + DummyArrays.ToString(docValues.floatValues));
             }
 
             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
@@ -2832,7 +2833,7 @@ public class TestIndexSorting : LuceneTestCase
             int maxSegmentCount = TestUtil.NextInt(Random(), 1, 5);
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: now forceMerge(" + maxSegmentCount + ")");
+                System.@out.Println("TEST: now forceMerge(" + maxSegmentCount + ")");
             }
 
             w2.ForceMerge(maxSegmentCount);
@@ -2845,23 +2846,23 @@ public class TestIndexSorting : LuceneTestCase
             int numHits = TestUtil.NextInt(Random(), 1, numDocs);
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: iter=" + iter + " numHits=" + numHits);
+                System.@out.Println("TEST: iter=" + iter + " numHits=" + numHits);
             }
 
             TopDocs hits1 = s1.Search(new MatchAllDocsQuery(), new TopFieldCollectorManager(sort, numHits, int.MaxValue));
             TopDocs hits2 = s2.Search(new MatchAllDocsQuery(), new TopFieldCollectorManager(sort, numHits, 1));
             if (VERBOSE)
             {
-                Console.WriteLine("  topDocs query-time sort: totalHits=" + hits1.totalHits.value);
+                System.@out.Println("  topDocs query-time sort: totalHits=" + hits1.totalHits.Value());
                 foreach (ScoreDoc scoreDoc in hits1.scoreDocs)
                 {
-                    Console.WriteLine("    " + scoreDoc.doc);
+                    System.@out.Println("    " + scoreDoc.doc);
                 }
 
-                Console.WriteLine("  topDocs index-time sort: totalHits=" + hits2.totalHits.value);
+                System.@out.Println("  topDocs index-time sort: totalHits=" + hits2.totalHits.Value());
                 foreach (ScoreDoc scoreDoc in hits2.scoreDocs)
                 {
-                    Console.WriteLine("    " + scoreDoc.doc);
+                    System.@out.Println("    " + scoreDoc.doc);
                 }
             }
 
@@ -3451,7 +3452,7 @@ public class TestIndexSorting : LuceneTestCase
             iwc.SetIndexSort(indexSort);
             using (Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc))
             {
-                IList<Runnable> runnabels = Arrays.AsList((() =>
+                IList<Runnable> runnabels = DummyArrays.AsList((() =>
                 {
                     ArgumentException ex = ExpectThrows(typeof(ArgumentException), (() =>
                     {

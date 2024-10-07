@@ -22,35 +22,35 @@ namespace Org.Apache.Lucene.Util;
 public sealed class SameThreadExecutorService : AbstractExecutorService
 {
     private volatile bool shutdown;
-    public override void Execute(Runnable command)
+    public void Execute(Runnable command)
     {
         CheckShutdown();
         command.Run();
     }
 
-    public override IList<Runnable> ShutdownNow()
+    public IList<Runnable> ShutdownNow()
     {
         Shutdown();
         return Collections.EmptyList();
     }
 
-    public override void Shutdown()
+    public void Shutdown()
     {
         this.shutdown = true;
     }
 
-    public override bool IsTerminated()
+    public bool IsTerminated()
     {
         // introduce an atomic counter, but there seems to be no point).
         return shutdown == true;
     }
 
-    public override bool IsShutdown()
+    public bool IsShutdown()
     {
         return shutdown == true;
     }
 
-    public override bool AwaitTermination(long timeout, TimeUnit unit)
+    public bool AwaitTermination(long timeout, TimeUnit unit)
     {
         // See comment in isTerminated();
         return true;

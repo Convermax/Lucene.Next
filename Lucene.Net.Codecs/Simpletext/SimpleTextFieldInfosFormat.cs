@@ -82,7 +82,7 @@ public class SimpleTextFieldInfosFormat : FieldInfosFormat
                 string dvType = ReadString(DOCVALUES.length, scratch);
                 DocValuesType docValuesType = DocValuesType(dvType);
                 SimpleTextUtil.ReadLine(input, scratch);
-                bool docValueSkipper = bool.Parse(ReadString(DOCVALUES_SKIP_INDEX.length, scratch));
+                DocValuesSkipIndexType docValueSkipper = DocValuesSkipIndexType(ReadString(DOCVALUES_SKIP_INDEX.length, scratch));
                 SimpleTextUtil.ReadLine(input, scratch);
                 long dvGen = long.Parse(ReadString(DOCVALUES_GEN.length, scratch));
                 SimpleTextUtil.ReadLine(input, scratch);
@@ -141,6 +141,11 @@ public class SimpleTextFieldInfosFormat : FieldInfosFormat
         return DocValuesType.ValueOf(dvType);
     }
 
+    public virtual DocValuesSkipIndexType DocValuesSkipIndexType(string dvSkipIndexType)
+    {
+        return DocValuesSkipIndexType.ValueOf(dvSkipIndexType);
+    }
+
     public virtual VectorEncoding VectorEncoding(string vectorEncoding)
     {
         return VectorEncoding.ValueOf(vectorEncoding);
@@ -180,7 +185,7 @@ public class SimpleTextFieldInfosFormat : FieldInfosFormat
                 SimpleTextUtil.Write(@out, indexOptions.ToString(), scratch);
                 SimpleTextUtil.WriteNewline(@out);
                 SimpleTextUtil.Write(@out, STORETV);
-                SimpleTextUtil.Write(@out, Convert.ToString(fi.HasVectors()), scratch);
+                SimpleTextUtil.Write(@out, Convert.ToString(fi.HasTermVectors()), scratch);
                 SimpleTextUtil.WriteNewline(@out);
                 SimpleTextUtil.Write(@out, PAYLOADS);
                 SimpleTextUtil.Write(@out, Convert.ToString(fi.HasPayloads()), scratch);
@@ -192,7 +197,7 @@ public class SimpleTextFieldInfosFormat : FieldInfosFormat
                 SimpleTextUtil.Write(@out, GetDocValuesType(fi.GetDocValuesType()), scratch);
                 SimpleTextUtil.WriteNewline(@out);
                 SimpleTextUtil.Write(@out, DOCVALUES_SKIP_INDEX);
-                SimpleTextUtil.Write(@out, Convert.ToString(fi.HasDocValuesSkipIndex()), scratch);
+                SimpleTextUtil.Write(@out, GetDocValuesSkipIndexType(fi.DocValuesSkipIndexType()), scratch);
                 SimpleTextUtil.WriteNewline(@out);
                 SimpleTextUtil.Write(@out, DOCVALUES_GEN);
                 SimpleTextUtil.Write(@out, Convert.ToString(fi.GetDocValuesGen()), scratch);
@@ -258,6 +263,11 @@ public class SimpleTextFieldInfosFormat : FieldInfosFormat
     }
 
     private static string GetDocValuesType(DocValuesType type)
+    {
+        return type.ToString();
+    }
+
+    private static string GetDocValuesSkipIndexType(DocValuesSkipIndexType type)
     {
         return type.ToString();
     }

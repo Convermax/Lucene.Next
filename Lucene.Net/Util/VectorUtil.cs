@@ -22,6 +22,7 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Util;
 public sealed class VectorUtil
 {
+    private static readonly float EPSILON = 0.0001F;
     private static readonly VectorUtilSupport IMPL = VectorizationProvider.GetInstance().GetVectorUtilSupport();
     private VectorUtil()
     {
@@ -46,7 +47,6 @@ public sealed class VectorUtil
     /// Returns the cosine similarity between the two vectors.
     /// </summary>
     /// <exception cref = "IllegalArgumentException">if the vectors' dimensions differ.</exception>
-    /// <remarks>@deprecateduse dot-product instead using normalized vectors</remarks>
     public static float Cosine(float[] a, float[] b)
     {
         if (a.Length != b.Length)
@@ -61,7 +61,6 @@ public sealed class VectorUtil
     /// <summary>
     /// Returns the cosine similarity between the two vectors.
     /// </summary>
-    /// <remarks>@deprecateduse dot-product instead using normalized vectors</remarks>
     public static float Cosine(byte[] a, byte[] b)
     {
         if (a.Length != b.Length)
@@ -111,6 +110,12 @@ public sealed class VectorUtil
         return v;
     }
 
+    public static bool IsUnitVector(float[] v)
+    {
+        double l1norm = IMPL.DotProduct(v, v);
+        return Math.Abs(l1norm - 1) <= EPSILON;
+    }
+
     /// <summary>
     /// Modifies the argument to be unit length, dividing by its l2-norm.
     /// </summary>
@@ -133,7 +138,7 @@ public sealed class VectorUtil
             }
         }
 
-        if (Math.Abs(l1norm - 1) <= 1E-05)
+        if (Math.Abs(l1norm - 1) <= EPSILON)
         {
             return v;
         }

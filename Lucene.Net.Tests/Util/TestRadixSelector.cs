@@ -80,7 +80,7 @@ public class TestRadixSelector : LuceneTestCase
     {
         int k = TestUtil.NextInt(Random(), from, to - 1);
         BytesRef[] expected = arr.Clone();
-        Arrays.Sort(expected, from, to);
+        DummyArrays.Sort(expected, from, to);
         BytesRef[] actual = arr.Clone();
         int enforcedMaxLen = Random().NextBoolean() ? maxLen : int.MaxValue;
         RadixSelector selector = new AnonymousRadixSelector(enforcedMaxLen, actual, enforcedMaxLen);
@@ -120,7 +120,7 @@ public class TestRadixSelector : LuceneTestCase
             }
             else
             {
-                return Byte.ToUnsignedInt(b.bytes[b.offset + k]);
+                return (uint)(b.bytes[b.offset + k]);
             }
         }
 

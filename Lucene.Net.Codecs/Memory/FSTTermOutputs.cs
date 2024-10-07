@@ -82,7 +82,7 @@ internal class FSTTermOutputs : Outputs<FSTTermOutputs.TermData>
 
         public override string ToString()
         {
-            return "FSTTermOutputs$TermData bytes=" + Arrays.ToString(bytes) + " docFreq=" + docFreq + " totalTermFreq=" + totalTermFreq;
+            return "FSTTermOutputs$TermData bytes=" + DummyArrays.ToString(bytes) + " docFreq=" + docFreq + " totalTermFreq=" + totalTermFreq;
         }
 
         public override bool Equals(object other_)
@@ -332,6 +332,6 @@ internal class FSTTermOutputs : Outputs<FSTTermOutputs.TermData>
             return true;
         }
 
-        return t1.bytes != null && t2.bytes != null && Arrays.Equals(t1.bytes, t2.bytes);
+        return t1.bytes != null && t2.bytes != null && DummyArrays.Equals(t1.bytes, t2.bytes);
     }
 }

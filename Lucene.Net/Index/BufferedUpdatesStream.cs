@@ -92,17 +92,12 @@ internal sealed class BufferedUpdatesStream : Accountable
         return bytesUsed.Get();
     }
 
-    internal class ApplyDeletesResult
+    /// <summary>
+    /// </summary>
+    /// <param name = "anyDeletes">True if any actual deletes took place:</param>
+    /// <param name = "allDeleted">If non-null, contains segments that are 100% deleted</param>
+    record ApplyDeletesResult(bool anyDeletes, IList<SegmentCommitInfo> allDeleted)
     {
-        // True if any actual deletes took place:
-        internal readonly bool anyDeletes;
-        // If non-null, contains segments that are 100% deleted
-        internal readonly IList<SegmentCommitInfo> allDeleted;
-        internal ApplyDeletesResult(bool anyDeletes, IList<SegmentCommitInfo> allDeleted)
-        {
-            this.anyDeletes = anyDeletes;
-            this.allDeleted = allDeleted;
-        }
     }
 
     /// <summary>

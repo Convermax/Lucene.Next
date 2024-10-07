@@ -42,7 +42,7 @@ public class TestDoc : LuceneTestCase
         base.SetUp();
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: setUp");
+            System.@out.Println("TEST: setUp");
         }
 
         workDir = CreateTempDir("TestDoc");

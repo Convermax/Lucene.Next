@@ -219,7 +219,7 @@ public sealed class DeflateWithPresetDictCompressionMode : CompressionMode
             }
         }
 
-        public virtual void Dispose()
+        public override void Dispose()
         {
             if (closed == false)
             {

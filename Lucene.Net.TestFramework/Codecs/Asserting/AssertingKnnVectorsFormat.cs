@@ -76,7 +76,7 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
             @delegate.Finish();
         }
 
-        public virtual void Dispose()
+        public override void Dispose()
         {
             @delegate.Dispose();
         }
@@ -128,7 +128,7 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
             @delegate.Search(field, target, knnCollector, acceptDocs);
         }
 
-        public virtual void Dispose()
+        public override void Dispose()
         {
             @delegate.Dispose();
             @delegate.Dispose();

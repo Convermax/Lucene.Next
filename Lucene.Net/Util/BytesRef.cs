@@ -67,14 +67,14 @@ public sealed class BytesRef : IComparable<BytesRef>, ICloneable
     /// </summary>
     public BytesRef(int capacity)
     {
-        this.bytes = new byte[capacity];
+        this.bytes = capacity == 0 ? EMPTY_BYTES : new byte[capacity];
     }
 
     /// <summary>
     /// Initialize the byte[] from the UTF8 bytes for the provided String.
     /// </summary>
     /// <param name = "text">This must be well-formed unicode text, with no unpaired surrogates.</param>
-    public BytesRef(CharSequence text) : this(new byte[UnicodeUtil.MaxUTF8Length(text.length())])
+    public BytesRef(CharSequence text) : this(UnicodeUtil.MaxUTF8Length(text.length()))
     {
         length = UnicodeUtil.UTF16toUTF8(text, 0, text.length(), bytes);
     }
@@ -86,7 +86,7 @@ public sealed class BytesRef : IComparable<BytesRef>, ICloneable
     /// <remarks>@lucene.internal</remarks>
     public bool BytesEquals(BytesRef other)
     {
-        return Arrays.Equals(this.bytes, this.offset, this.offset + this.length, other.bytes, other.offset, other.offset + other.length);
+        return DummyArrays.Equals(this.bytes, this.offset, this.offset + this.length, other.bytes, other.offset, other.offset + other.length);
     }
 
     /// <summary>
@@ -163,7 +163,7 @@ public sealed class BytesRef : IComparable<BytesRef>, ICloneable
     /// </summary>
     public int CompareTo(BytesRef other)
     {
-        return Arrays.CompareUnsigned(this.bytes, this.offset, this.offset + this.length, other.bytes, other.offset, other.offset + other.length);
+        return DummyArrays.CompareUnsigned(this.bytes, this.offset, this.offset + this.length, other.bytes, other.offset, other.offset + other.length);
     }
 
     /// <summary>

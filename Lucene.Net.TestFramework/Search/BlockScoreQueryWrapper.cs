@@ -105,7 +105,7 @@ public sealed class BlockScoreQueryWrapper : Query
 
         public override int Advance(int target)
         {
-            i = Arrays.BinarySearch(docs, target);
+            i = DummyArrays.BinarySearch(docs, target);
             if (i < 0)
             {
                 i = -1 - i;
@@ -135,7 +135,7 @@ public sealed class BlockScoreQueryWrapper : Query
 
         private int StartOfBlock(int target)
         {
-            int i = Arrays.BinarySearch(docs, target);
+            int i = DummyArrays.BinarySearch(docs, target);
             if (i < 0)
             {
                 i = -1 - i;

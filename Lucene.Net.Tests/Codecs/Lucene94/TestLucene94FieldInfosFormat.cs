@@ -34,7 +34,7 @@ public class TestLucene94FieldInfosFormat : BaseFieldInfoFormatTestCase
     public virtual void TestVectorSimilarityFuncs()
     {
         // differences should be considered carefully.
-        var expectedValues = Arrays.Stream(VectorSimilarityFunction.Values()).ToList();
+        var expectedValues = DummyArrays.Stream(VectorSimilarityFunction.Values()).ToList();
         AssertEquals(Lucene94FieldInfosFormat.SIMILARITY_FUNCTIONS, expectedValues);
     }
 }

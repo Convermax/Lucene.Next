@@ -238,9 +238,9 @@ public sealed class Sorter
             comparatorWrapper = ((@in) => ((docID1, docID2) => @in.Compare(parents.NextSetBit(docID1), parents.NextSetBit(docID2))));
         }
 
-        if (metaData.HasBlocks() && fieldInfos.GetParentField() == null && metaData.GetCreatedVersionMajor() >= Version.LUCENE_10_0_0.major)
+        if (metaData.HasBlocks() && fieldInfos.GetParentField() == null && metaData.CreatedVersionMajor() >= Version.LUCENE_10_0_0.major)
         {
-            throw new Org.Apache.Lucene.Index.CorruptIndexException("parent field is not set but the index has blocks. indexCreatedVersionMajor: " + metaData.GetCreatedVersionMajor(), "Sorter");
+            throw new Org.Apache.Lucene.Index.CorruptIndexException("parent field is not set but the index has blocks. indexCreatedVersionMajor: " + metaData.CreatedVersionMajor(), "Sorter");
         }
 
         for (int i = 0; i < fields.Length; i++)

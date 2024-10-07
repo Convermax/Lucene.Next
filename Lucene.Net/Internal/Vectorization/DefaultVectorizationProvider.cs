@@ -1,4 +1,5 @@
 using Org.Apache.Lucene.Codecs.Hnsw;
+using Org.Apache.Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -36,5 +37,10 @@ internal sealed class DefaultVectorizationProvider : VectorizationProvider
     public override FlatVectorsScorer GetLucene99FlatVectorsScorer()
     {
         return DefaultFlatVectorScorer.INSTANCE;
+    }
+
+    public override PostingDecodingUtil NewPostingDecodingUtil(IndexInput input)
+    {
+        return new PostingDecodingUtil(input);
     }
 }

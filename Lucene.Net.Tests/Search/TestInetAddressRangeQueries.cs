@@ -50,10 +50,10 @@ public class TestInetAddressRangeQueries : BaseRangeFieldQueryTestCase
             case 0:
                 return InetAddress.GetByAddress(b);
             case 1:
-                Arrays.Fill(b, (byte)(0xff));
+                DummyArrays.Fill(b, (byte)(0xff));
                 return InetAddress.GetByAddress(b);
             case 2:
-                Arrays.Fill(b, (byte)(42));
+                DummyArrays.Fill(b, (byte)(42));
                 return InetAddress.GetByAddress(b);
             default:
                 Random().NextBytes(b);
@@ -189,25 +189,25 @@ public class TestInetAddressRangeQueries : BaseRangeFieldQueryTestCase
         protected override bool IsEqual(Range o)
         {
             IpRange other = (IpRange)(o);
-            return Arrays.Equals(min, other.min) && Arrays.Equals(max, other.max);
+            return DummyArrays.Equals(min, other.min) && DummyArrays.Equals(max, other.max);
         }
 
         protected override bool IsDisjoint(Range o)
         {
             IpRange other = (IpRange)(o);
-            return Arrays.CompareUnsigned(min, 0, min.Length, other.max, 0, min.Length) > 0 || Arrays.CompareUnsigned(max, 0, max.Length, other.min, 0, max.Length) < 0;
+            return DummyArrays.CompareUnsigned(min, 0, min.Length, other.max, 0, min.Length) > 0 || DummyArrays.CompareUnsigned(max, 0, max.Length, other.min, 0, max.Length) < 0;
         }
 
         protected override bool IsWithin(Range o)
         {
             IpRange other = (IpRange)(o);
-            return Arrays.CompareUnsigned(min, 0, min.Length, other.min, 0, min.Length) >= 0 && Arrays.CompareUnsigned(max, 0, max.Length, other.max, 0, max.Length) <= 0;
+            return DummyArrays.CompareUnsigned(min, 0, min.Length, other.min, 0, min.Length) >= 0 && DummyArrays.CompareUnsigned(max, 0, max.Length, other.max, 0, max.Length) <= 0;
         }
 
         protected override bool Contains(Range o)
         {
             IpRange other = (IpRange)(o);
-            return Arrays.CompareUnsigned(min, 0, min.Length, other.min, 0, min.Length) <= 0 && Arrays.CompareUnsigned(max, 0, max.Length, other.max, 0, max.Length) >= 0;
+            return DummyArrays.CompareUnsigned(min, 0, min.Length, other.min, 0, min.Length) <= 0 && DummyArrays.CompareUnsigned(max, 0, max.Length, other.max, 0, max.Length) >= 0;
         }
 
         public override string ToString()

@@ -42,7 +42,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
     };
     public static bool IsSupported(int bitsPerValue)
     {
-        return Arrays.BinarySearch(SUPPORTED_BITS_PER_VALUE, bitsPerValue) >= 0;
+        return DummyArrays.BinarySearch(SUPPORTED_BITS_PER_VALUE, bitsPerValue) >= 0;
     }
 
     private static int RequiredCapacity(int valueCount, int valuesPerBlock)
@@ -59,7 +59,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
 
     public override void Clear()
     {
-        Arrays.Fill(blocks, 0);
+        DummyArrays.Fill(blocks, 0);
     }
 
     public virtual long RamBytesUsed()
@@ -174,7 +174,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
             blockValue = blockValue | (val << (i * bitsPerValue));
         }
 
-        Arrays.Fill(blocks, fromBlock, toBlock, blockValue);
+        DummyArrays.Fill(blocks, fromBlock, toBlock, blockValue);
         // fill the gap
         for (int i = valuesPerBlock * toBlock; i < toIndex; ++i)
         {

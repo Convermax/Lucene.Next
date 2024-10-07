@@ -188,20 +188,8 @@ public class PackedInts
     /// <summary>
     /// Simple class that holds a format and a number of bits per value.
     /// </summary>
-    public class FormatAndBits
+    public record FormatAndBits(Format format, int bitsPerValue)
     {
-        public readonly Format format;
-        public readonly int bitsPerValue;
-        public FormatAndBits(Format format, int bitsPerValue)
-        {
-            this.format = format;
-            this.bitsPerValue = bitsPerValue;
-        }
-
-        public override string ToString()
-        {
-            return "FormatAndBits(format=" + format + " bitsPerValue=" + bitsPerValue + ")";
-        }
     }
 
     /// <summary>
@@ -614,7 +602,7 @@ public class PackedInts
         public int Get(int index, long[] arr, int off, int len)
         {
             len = Math.Min(len, valueCount - index);
-            Arrays.Fill(arr, off, off + len, 0);
+            DummyArrays.Fill(arr, off, off + len, 0);
             return len;
         }
 

@@ -215,7 +215,7 @@ public abstract class PointsWriter : IDisposable
 
     private sealed class AnonymousPointsReader : PointsReader
     {
-        public void Dispose()
+        public override void Dispose()
         {
         }
 
@@ -266,4 +266,5 @@ public abstract class PointsWriter : IDisposable
     /// Called once at the end before close
     /// </summary>
     public abstract void Finish();
+    public abstract void Dispose();
 }

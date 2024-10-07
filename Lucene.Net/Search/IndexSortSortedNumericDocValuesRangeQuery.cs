@@ -400,7 +400,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : Query
 
     private IteratorAndCount GetDocIdSetIteratorOrNullFromBkd(LeafReaderContext context, DocIdSetIterator @delegate)
     {
-        Sort indexSort = context.Reader().GetMetaData().GetSort();
+        Sort indexSort = context.Reader().GetMetaData().Sort();
         if (indexSort == null || indexSort.GetSort().Length == 0 || indexSort.GetSort()[0].GetField().Equals(field) == false)
         {
             return null;
@@ -525,7 +525,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : Query
                 return itAndCount;
             }
 
-            Sort indexSort = context.Reader().GetMetaData().GetSort();
+            Sort indexSort = context.Reader().GetMetaData().Sort();
             if (indexSort != null && indexSort.GetSort().Length > 0 && indexSort.GetSort()[0].GetField().Equals(field))
             {
                 SortField sortField = indexSort.GetSort()[0];

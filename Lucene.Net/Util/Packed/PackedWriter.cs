@@ -82,7 +82,7 @@ internal sealed class PackedWriter : PackedInts.Writer
         encoder.Encode(nextValues, 0, nextBlocks, 0, iterations);
         int blockCount = (int)(format.ByteCount(PackedInts.VERSION_CURRENT, off, bitsPerValue));
         @out.WriteBytes(nextBlocks, blockCount);
-        Arrays.Fill(nextValues, 0);
+        DummyArrays.Fill(nextValues, 0);
         off = 0;
     }
 

@@ -57,7 +57,7 @@ public class DocumentStoredFieldVisitor : StoredFieldVisitor
     public override void StringField(FieldInfo fieldInfo, string value)
     {
         FieldType ft = new FieldType(TextField.TYPE_STORED);
-        ft.SetStoreTermVectors(fieldInfo.HasVectors());
+        ft.SetStoreTermVectors(fieldInfo.HasTermVectors());
         ft.SetOmitNorms(fieldInfo.OmitsNorms());
         ft.SetIndexOptions(fieldInfo.GetIndexOptions());
         doc.Add(new StoredField(fieldInfo.name, Objects.RequireNonNull(value, "String value should not be null"), ft));

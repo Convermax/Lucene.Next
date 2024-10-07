@@ -297,11 +297,11 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, Accountable
         {
             if (newSize < elementsCount)
             {
-                Arrays.Fill(buffer, newSize, elementsCount, 0F);
+                DummyArrays.Fill(buffer, newSize, elementsCount, 0F);
             }
             else
             {
-                Arrays.Fill(buffer, elementsCount, newSize, 0F);
+                DummyArrays.Fill(buffer, elementsCount, newSize, 0F);
             }
         }
         else
@@ -335,7 +335,7 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, Accountable
     /// </summary>
     public virtual void Clear()
     {
-        Arrays.Fill(buffer, 0, elementsCount, 0F);
+        DummyArrays.Fill(buffer, 0, elementsCount, 0F);
         this.elementsCount = 0;
     }
 
@@ -374,7 +374,7 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, Accountable
         }
     }
 
-    public virtual int GetHashCode()
+    public override int GetHashCode()
     {
         int h = 1, max = elementsCount;
         for (int i = 0; i < max; i++)
@@ -389,7 +389,7 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, Accountable
     /// Returns <code>true</code> only if the other object is an instance of the same class and with
     /// the same elements.
     /// </summary>
-    public virtual bool Equals(object obj)
+    public override bool Equals(object obj)
     {
         return (this == obj) || (obj != null && GetType() == obj.GetType() && EqualElements(GetType().Cast(obj)));
     }
@@ -419,9 +419,9 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, Accountable
     /// <summary>
     /// Convert the contents of this list to a human-friendly string.
     /// </summary>
-    public virtual string ToString()
+    public override string ToString()
     {
-        return Arrays.ToString(this.ToArray());
+        return DummyArrays.ToString(this.ToArray());
     }
 
     public virtual long RamBytesUsed()
@@ -434,7 +434,7 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, Accountable
     /// </summary>
     public virtual FloatArrayList Sort()
     {
-        Arrays.Sort(buffer, 0, elementsCount);
+        DummyArrays.Sort(buffer, 0, elementsCount);
         return this;
     }
 
@@ -475,6 +475,21 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, Accountable
                 return Done();
             cursor.value = buffer[++cursor.index];
             return cursor;
+        }
+
+        public override void Dispose()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override bool MoveNext()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void Reset()
+        {
+            throw new NotImplementedException();
         }
     }
 

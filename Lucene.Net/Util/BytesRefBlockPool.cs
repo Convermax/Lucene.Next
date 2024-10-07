@@ -145,7 +145,7 @@ public class BytesRefBlockPool : Accountable
     /// <pre>
     ///     BytesRef bytes = new BytesRef();
     ///     fillTerm(bytes, start);
-    ///     Arrays.equals(bytes.bytes, bytes.offset, bytes.offset + length, b.bytes, b.offset, b.offset + b.length);
+    ///     DummyArrays.equals(bytes.bytes, bytes.offset, bytes.offset + length, b.bytes, b.offset, b.offset + b.length);
     ///  </pre>
     /// 
     /// It just saves the work of filling the BytesRef.
@@ -169,7 +169,7 @@ public class BytesRefBlockPool : Accountable
             offset = pos + 2;
         }
 
-        return Arrays.Equals(bytes, offset, offset + length, b.bytes, b.offset, b.offset + b.length);
+        return DummyArrays.Equals(bytes, offset, offset + length, b.bytes, b.offset, b.offset + b.length);
     }
 
     public virtual long RamBytesUsed()

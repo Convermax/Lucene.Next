@@ -80,7 +80,7 @@ public class FiniteStringsIterator
         this.@string.SetLength(0);
         this.emitEmptyString = a.IsAccept(0);
         // Start iteration with node startState.
-        if (a.GetNumTransitions(startState) > 0)
+        if (a.GetNumStates() > startState && a.GetNumTransitions(startState) > 0)
         {
             pathStates.Set(startState);
             nodes[0].ResetState(a, startState);

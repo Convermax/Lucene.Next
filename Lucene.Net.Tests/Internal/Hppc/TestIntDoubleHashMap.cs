@@ -54,8 +54,8 @@ public class TestIntDoubleHashMap : LuceneTestCase
     private static void AssertSortedListEquals(int[] array, params int[] elements)
     {
         AssertEquals(elements.Length, array.Length);
-        Arrays.Sort(array);
-        Arrays.Sort(elements);
+        DummyArrays.Sort(array);
+        DummyArrays.Sort(elements);
         AssertArrayEquals(elements, array);
     }
 
@@ -65,8 +65,8 @@ public class TestIntDoubleHashMap : LuceneTestCase
     private static void AssertSortedListEquals(double[] array, params double[] elements)
     {
         AssertEquals(elements.Length, array.Length);
-        Arrays.Sort(array);
-        Arrays.Sort(elements);
+        DummyArrays.Sort(array);
+        DummyArrays.Sort(elements);
         AssertArrayEquals(elements, array);
     }
 

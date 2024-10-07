@@ -62,7 +62,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         Dictionary<string, Org.Apache.Lucene.Document.Document> docs = new Dictionary();
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: build index docCount=" + docCount);
+            System.@out.Println("TEST: build index docCount=" + docCount);
         }
 
         FieldType customType2 = new FieldType();
@@ -76,7 +76,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
             docs.Put(id, doc);
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: add doc id=" + id);
+                System.@out.Println("TEST: add doc id=" + id);
             }
 
             foreach (int field in fieldIDs)
@@ -100,7 +100,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
                 string delID = "" + rand.NextInt(i);
                 if (VERBOSE)
                 {
-                    Console.WriteLine("TEST: delete doc id=" + delID);
+                    System.@out.Println("TEST: delete doc id=" + delID);
                 }
 
                 w.DeleteDocuments(new Term("id", delID));
@@ -110,7 +110,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
 
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: " + docs.Count + " docs in index; now load fields");
+            System.@out.Println("TEST: " + docs.Count + " docs in index; now load fields");
         }
 
         if (docs.Count > 0)
@@ -123,7 +123,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
                 StoredFields storedFields = r.StoredFields();
                 if (VERBOSE)
                 {
-                    Console.WriteLine("TEST: cycle x=" + x + " r=" + r);
+                    System.@out.Println("TEST: cycle x=" + x + " r=" + r);
                 }
 
                 int num = AtLeast(100);
@@ -132,11 +132,11 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
                     string testID = idsList[rand.NextInt(idsList.Length)];
                     if (VERBOSE)
                     {
-                        Console.WriteLine("TEST: test id=" + testID);
+                        System.@out.Println("TEST: test id=" + testID);
                     }
 
                     TopDocs hits = s.Search(new TermQuery(new Term("id", testID)), 1);
-                    AssertEquals(1, hits.totalHits.value);
+                    AssertEquals(1, hits.totalHits.Value());
                     Org.Apache.Lucene.Document.Document doc = storedFields.Document(hits.scoreDocs[0].doc);
                     Org.Apache.Lucene.Document.Document docExp = docs[testID];
                     for (int i = 0; i < fieldCount; i++)
@@ -334,7 +334,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         int i = Random().NextBoolean() ? Random().NextInt(42) : Random().NextInt();
         float f = Random().NextFloat();
         double d = Random().NextDouble();
-        IList<Org.Apache.Lucene.Document.Field> fields = Arrays.AsList(new Org.Apache.Lucene.Document.Field("bytes", bytes, ft), new Org.Apache.Lucene.Document.Field("string", @string, ft), new StoredField("long", l), new StoredField("int", i), new StoredField("float", f), new StoredField("double", d));
+        IList<Org.Apache.Lucene.Document.Field> fields = DummyArrays.AsList(new Org.Apache.Lucene.Document.Field("bytes", bytes, ft), new Org.Apache.Lucene.Document.Field("string", @string, ft), new StoredField("long", l), new StoredField("int", i), new StoredField("float", f), new StoredField("double", d));
         for (int k = 0; k < 100; ++k)
         {
             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
@@ -470,9 +470,9 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
                 {
                     StoredFields storedFields = rd.StoredFields();
                     TopDocs topDocs = searcher.Search(query, 1);
-                    if (topDocs.totalHits.value != 1)
+                    if (topDocs.totalHits.Value() != 1)
                     {
-                        throw new InvalidOperationException("Expected 1 hit, got " + topDocs.totalHits.value);
+                        throw new InvalidOperationException("Expected 1 hit, got " + topDocs.totalHits.Value());
                     }
 
                     Org.Apache.Lucene.Document.Document sdoc = storedFields.Document(topDocs.scoreDocs[0].doc);
@@ -784,7 +784,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         Org.Apache.Lucene.Document.Document[] docs = new Org.Apache.Lucene.Document.Document[numDocs];
         for (int i = 0; i < numDocs; ++i)
         {
-            docs[i] = RandomPicks.RandomFrom(Random(), Arrays.AsList(emptyDoc, bigDoc1, bigDoc2));
+            docs[i] = RandomPicks.RandomFrom(Random(), DummyArrays.AsList(emptyDoc, bigDoc1, bigDoc2));
         }
 
         for (int i = 0; i < numDocs; ++i)
@@ -807,7 +807,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         {
             Query query = new TermQuery(new Term("id", "" + i));
             TopDocs topDocs = searcher.Search(query, 1);
-            AssertEquals("" + i, 1, topDocs.totalHits.value);
+            AssertEquals("" + i, 1, topDocs.totalHits.Value());
             Org.Apache.Lucene.Document.Document doc = storedFields.Document(topDocs.scoreDocs[0].doc);
             AssertNotNull(doc);
             IndexableField[] fieldValues = doc.GetFields("fld");
@@ -997,11 +997,11 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
                         string testID = addedIds[Random().NextInt(addedIds.Count)];
                         if (VERBOSE)
                         {
-                            Console.WriteLine("TEST: test id=" + testID);
+                            System.@out.Println("TEST: test id=" + testID);
                         }
 
                         TopDocs hits = searcher.Search(new TermQuery(new Term("id", testID)), 1);
-                        AssertEquals(1, hits.totalHits.value);
+                        AssertEquals(1, hits.totalHits.Value());
                         IList<IndexableField> expectedFields = docs[testID].GetFields().Stream().Filter(((f) => f.FieldType().Stored())).ToList();
                         Org.Apache.Lucene.Document.Document actualDoc = actualStoredFields.Document(hits.scoreDocs[0].doc);
                         AssertEquals(expectedFields.Count, actualDoc.GetFields().Count);

@@ -104,7 +104,7 @@ internal class NormValuesWriter
         {
         }
 
-        public void Dispose()
+        public override void Dispose()
         {
         }
     }

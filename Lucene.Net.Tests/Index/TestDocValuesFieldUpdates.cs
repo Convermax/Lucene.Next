@@ -48,7 +48,7 @@ public class TestDocValuesFieldUpdates : LuceneTestCase
         updates2.Finish();
         updates3.Finish();
         updates4.Finish();
-        IList<DocValuesFieldUpdates.Iterator> iterators = Arrays.AsList(updates1.GetEnumerator(), updates2.GetEnumerator(), updates3.GetEnumerator(), updates4.GetEnumerator());
+        IList<DocValuesFieldUpdates.Iterator> iterators = DummyArrays.AsList(updates1.GetEnumerator(), updates2.GetEnumerator(), updates3.GetEnumerator(), updates4.GetEnumerator());
         Collections.Shuffle(iterators, Random());
         DocValuesFieldUpdates.Iterator iterator = DocValuesFieldUpdates.MergedIterator(iterators.ToArray(new DocValuesFieldUpdates.Iterator[0]));
         AssertEquals(0, iterator.NextDoc());
@@ -157,7 +157,7 @@ public class TestDocValuesFieldUpdates : LuceneTestCase
         {
             if (Random().NextBoolean())
             {
-                values[i] = Boolean.TRUE;
+                values[i] = true;
                 any = true;
                 update.Add(i, value);
             }
@@ -169,7 +169,7 @@ public class TestDocValuesFieldUpdates : LuceneTestCase
             }
             else
             {
-                values[i] = Boolean.FALSE;
+                values[i] = false;
             }
         }
 
@@ -181,7 +181,7 @@ public class TestDocValuesFieldUpdates : LuceneTestCase
                 {
                     if (values[i] == null)
                     {
-                        values[i] = Boolean.TRUE;
+                        values[i] = true;
                         update.Add(i, value);
                     }
                     else if (values[i])

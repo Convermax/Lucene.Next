@@ -1,4 +1,3 @@
-using static Org.Apache.Lucene.Search.DocIdSetIterator;
 using Org.Apache.Lucene.Document;
 using Org.Apache.Lucene.Index;
 using Org.Apache.Lucene.Search;
@@ -46,46 +45,46 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
         return RandomVector(Random(), dim);
     }
 
-    internal override AbstractMockVectorValues<float[]> VectorValues(int size, int dimension)
+    internal override MockVectorValues VectorValues(int size, int dimension)
     {
         return MockVectorValues.FromValues(CreateRandomFloatVectors(size, dimension, Random()));
     }
 
-    internal override AbstractMockVectorValues<float[]> VectorValues(float[][] values)
+    internal override MockVectorValues VectorValues(float[][] values)
     {
         return MockVectorValues.FromValues(values);
     }
 
-    internal override AbstractMockVectorValues<float[]> VectorValues(LeafReader reader, string fieldName)
+    internal override MockVectorValues VectorValues(LeafReader reader, string fieldName)
     {
         FloatVectorValues vectorValues = reader.GetFloatVectorValues(fieldName);
         float[][] vectors = new float[reader.MaxDoc()][];
-        while (vectorValues.NextDoc() != NO_MORE_DOCS)
+        for (int i = 0; i < vectorValues.Count(); i++)
         {
-            vectors[vectorValues.DocID()] = ArrayUtil.CopyOfSubArray(vectorValues.VectorValue(), 0, vectorValues.VectorValue().Length);
+            vectors[vectorValues.OrdToDoc(i)] = ArrayUtil.CopyOfSubArray(vectorValues.VectorValue(i), 0, vectorValues.Dimension());
         }
 
         return MockVectorValues.FromValues(vectors);
     }
 
-    internal override AbstractMockVectorValues<float[]> VectorValues(int size, int dimension, AbstractMockVectorValues<float[]> pregeneratedVectorValues, int pregeneratedOffset)
+    internal override MockVectorValues VectorValues(int size, int dimension, KnnVectorValues pregeneratedVectorValues, int pregeneratedOffset)
     {
+        MockVectorValues pvv = (MockVectorValues)(pregeneratedVectorValues);
         float[][] vectors = new float[size][];
-        float[][] randomVectors = CreateRandomFloatVectors(size - pregeneratedVectorValues.values.length, dimension, Random());
+        float[][] randomVectors = CreateRandomFloatVectors(size - pvv.values.length, dimension, Random());
         for (int i = 0; i < pregeneratedOffset; i++)
         {
             vectors[i] = randomVectors[i];
         }
 
-        int currentDoc;
-        while ((currentDoc = pregeneratedVectorValues.NextDoc()) != NO_MORE_DOCS)
+        for (int currentOrd = 0; currentOrd < pvv.Count(); currentOrd++)
         {
-            vectors[pregeneratedOffset + currentDoc] = pregeneratedVectorValues.values[currentDoc];
+            vectors[pregeneratedOffset + currentOrd] = pvv.values[currentOrd];
         }
 
-        for (int i = pregeneratedOffset + pregeneratedVectorValues.values.length; i < vectors.Length; i++)
+        for (int i = pregeneratedOffset + pvv.values.length; i < vectors.Length; i++)
         {
-            vectors[i] = randomVectors[i - pregeneratedVectorValues.values.length];
+            vectors[i] = randomVectors[i - pvv.values.length];
         }
 
         return MockVectorValues.FromValues(vectors);
@@ -114,7 +113,7 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
     {
         int nDoc = 1000;
         similarityFunction = VectorSimilarityFunction.EUCLIDEAN;
-        RandomAccessVectorValues.Floats vectors = CircularVectorValues(nDoc);
+        FloatVectorValues vectors = CircularVectorValues(nDoc);
         RandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectors);
         HnswGraphBuilder builder = HnswGraphBuilder.Create(scorerSupplier, 16, 100, Random().NextInt());
         OnHeapHnswGraph hnsw = builder.Build(vectors.Count);

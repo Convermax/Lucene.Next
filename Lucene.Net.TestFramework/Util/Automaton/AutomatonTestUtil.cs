@@ -173,15 +173,8 @@ public class AutomatonTestUtil
         private readonly Dictionary<Transition, bool> leadsToAccept;
         private readonly Org.Apache.Lucene.Util.Automaton.Automaton a;
         private readonly Transition[][] transitions;
-        private class ArrivingTransition
+        private record ArrivingTransition(int from, Transition t)
         {
-            internal readonly int from;
-            internal readonly Transition t;
-            public ArrivingTransition(int from, Transition t)
-            {
-                this.from = from;
-                this.t = t;
-            }
         }
 
         public RandomAcceptedStrings(Org.Apache.Lucene.Util.Automaton.Automaton a)
@@ -234,7 +227,7 @@ public class AutomatonTestUtil
                         {
                             q.Add(from);
                             seen.Add(from);
-                            leadsToAccept.Put(at.t, Boolean.TRUE);
+                            leadsToAccept.Put(at.t, true);
                         }
                     }
                 }
@@ -578,6 +571,109 @@ public class AutomatonTestUtil
                 }
 
                 lastMax = t.max;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Returns true if these two automata accept exactly the same language. This is a costly
+    /// computation! Both automata must be determinized and have no dead states!
+    /// </summary>
+    public static bool SameLanguage(Org.Apache.Lucene.Util.Automaton.Automaton a1, Org.Apache.Lucene.Util.Automaton.Automaton a2)
+    {
+        if (a1 == a2)
+        {
+            return true;
+        }
+
+        return SubsetOf(a2, a1) && SubsetOf(a1, a2);
+    }
+
+    /// <summary>
+    /// Returns true if the language of <code>a1</code> is a subset of the language of <code>a2</code>.
+    /// Both automata must be determinized and must have no dead states.
+    /// 
+    /// <p>Complexity: quadratic in number of states.
+    /// </summary>
+    public static bool SubsetOf(Org.Apache.Lucene.Util.Automaton.Automaton a1, Org.Apache.Lucene.Util.Automaton.Automaton a2)
+    {
+        if (a1.IsDeterministic() == false)
+        {
+            throw new ArgumentException("a1 must be deterministic");
+        }
+
+        if (a2.IsDeterministic() == false)
+        {
+            throw new ArgumentException("a2 must be deterministic");
+        }
+
+        if (a1.GetNumStates() == 0)
+        {
+            // Empty language is alwyas a subset of any other language
+            return true;
+        }
+        else if (a2.GetNumStates() == 0)
+        {
+            return Operations.IsEmpty(a1);
+        }
+
+        // TODO: cutover to iterators instead
+        Transition[][] transitions1 = a1.GetSortedTransitions();
+        Transition[][] transitions2 = a2.GetSortedTransitions();
+        ArrayDeque<StatePair> worklist = new ArrayDeque();
+        HashSet<StatePair> visited = new HashSet();
+        StatePair p = new StatePair(0, 0);
+        worklist.Add(p);
+        visited.Add(p);
+        while (worklist.Count() > 0)
+        {
+            p = worklist.RemoveFirst();
+            if (a1.IsAccept(p.s1) && a2.IsAccept(p.s2) == false)
+            {
+                return false;
+            }
+
+            Transition[] t1 = transitions1[p.s1];
+            Transition[] t2 = transitions2[p.s2];
+            for (int n1 = 0, b2 = 0; n1 < t1.Length; n1++)
+            {
+                while (b2 < t2.Length && t2[b2].max < t1[n1].min)
+                {
+                    b2++;
+                }
+
+                int min1 = t1[n1].min, max1 = t1[n1].max;
+                for (int n2 = b2; n2 < t2.Length && t1[n1].max >= t2[n2].min; n2++)
+                {
+                    if (t2[n2].min > min1)
+                    {
+                        return false;
+                    }
+
+                    if (t2[n2].max < Character.MAX_CODE_POINT)
+                    {
+                        min1 = t2[n2].max + 1;
+                    }
+                    else
+                    {
+                        min1 = Character.MAX_CODE_POINT;
+                        max1 = Character.MIN_CODE_POINT;
+                    }
+
+                    StatePair q = new StatePair(t1[n1].dest, t2[n2].dest);
+                    if (!visited.Contains(q))
+                    {
+                        worklist.Add(q);
+                        visited.Add(q);
+                    }
+                }
+
+                if (min1 <= max1)
+                {
+                    return false;
+                }
             }
         }
 

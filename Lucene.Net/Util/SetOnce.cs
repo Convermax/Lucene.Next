@@ -92,4 +92,9 @@ public sealed class SetOnce<T> : ICloneable
         Wrapper<T> wrapper = set.Get();
         return wrapper == null ? null : wrapper.@object;
     }
+
+    public object Clone()
+    {
+        throw new NotImplementedException();
+    }
 }

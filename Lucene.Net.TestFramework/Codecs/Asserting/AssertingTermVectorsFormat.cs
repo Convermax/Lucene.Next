@@ -46,7 +46,7 @@ public class AssertingTermVectorsFormat : TermVectorsFormat
             this.@in = @in;
         }
 
-        public virtual void Dispose()
+        public override void Dispose()
         {
             @in.Dispose();
             // close again

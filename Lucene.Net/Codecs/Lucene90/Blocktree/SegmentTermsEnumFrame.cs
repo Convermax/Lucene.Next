@@ -49,7 +49,7 @@ internal sealed class SegmentTermsEnumFrame
     internal int rewindPos;
     internal readonly ByteArrayDataInput floorDataReader = new ByteArrayDataInput();
     // Length of prefix shared by all terms in this block
-    internal int prefix;
+    internal int prefixLength;
     // Number of entries (term or sub-block) in this block
     internal int entCount;
     // isn't loaded yet
@@ -168,7 +168,7 @@ internal sealed class SegmentTermsEnumFrame
 
         if (allEqual)
         {
-            Arrays.Fill(suffixLengthBytes, 0, numSuffixLengthBytes, ste.@in.ReadByte());
+            DummyArrays.Fill(suffixLengthBytes, 0, numSuffixLengthBytes, ste.@in.ReadByte());
         }
         else
         {
@@ -235,11 +235,11 @@ internal sealed class SegmentTermsEnumFrame
     public void NextLeaf()
     {
         nextEnt++;
-        suffix = suffixLengthsReader.ReadVInt();
+        suffixLength = suffixLengthsReader.ReadVInt();
         startBytePos = suffixesReader.GetPosition();
-        ste.term.SetLength(prefix + suffix);
+        ste.term.SetLength(prefixLength + suffixLength);
         ste.term.Grow(ste.term.Length());
-        suffixesReader.ReadBytes(ste.term.Bytes(), prefix, suffix);
+        suffixesReader.ReadBytes(ste.term.Bytes(), prefixLength, suffixLength);
         ste.termExists = true;
     }
 
@@ -264,11 +264,11 @@ internal sealed class SegmentTermsEnumFrame
 
             nextEnt++;
             int code = suffixLengthsReader.ReadVInt();
-            suffix = code >>> 1;
+            suffixLength = code >>> 1;
             startBytePos = suffixesReader.GetPosition();
-            ste.term.SetLength(prefix + suffix);
+            ste.term.SetLength(prefixLength + suffixLength);
             ste.term.Grow(ste.term.Length());
-            suffixesReader.ReadBytes(ste.term.Bytes(), prefix, suffix);
+            suffixesReader.ReadBytes(ste.term.Bytes(), prefixLength, suffixLength);
             if ((code & 1) == 0)
             {
                 // A normal term
@@ -292,13 +292,13 @@ internal sealed class SegmentTermsEnumFrame
     // floor blocks we "typically" get
     public void ScanToFloorFrame(BytesRef target)
     {
-        if (!isFloor || target.length <= prefix)
+        if (!isFloor || target.length <= prefixLength)
         {
             // }
             return;
         }
 
-        int targetLabel = target.bytes[target.offset + prefix] & 0xFF;
+        int targetLabel = target.bytes[target.offset + prefixLength] & 0xFF;
         if (targetLabel < nextFloorLabel)
         {
             // }
@@ -391,7 +391,7 @@ internal sealed class SegmentTermsEnumFrame
     // Used only by assert
     private bool PrefixMatches(BytesRef target)
     {
-        for (int bytePos = 0; bytePos < prefix; bytePos++)
+        for (int bytePos = 0; bytePos < prefixLength; bytePos++)
         {
             if (target.bytes[target.offset + bytePos] != ste.term.ByteAt(bytePos))
             {
@@ -457,7 +457,7 @@ internal sealed class SegmentTermsEnumFrame
     }
 
     private int startBytePos;
-    private int suffix;
+    private int suffixLength;
     private long subCode;
     internal CompressionAlgorithm compressionAlg = CompressionAlgorithm.NO_COMPRESSION;
     // scan the entries to check if the suffix matches.
@@ -479,11 +479,11 @@ internal sealed class SegmentTermsEnumFrame
         do
         {
             nextEnt++;
-            suffix = suffixLengthsReader.ReadVInt();
+            suffixLength = suffixLengthsReader.ReadVInt();
             startBytePos = suffixesReader.GetPosition();
-            suffixesReader.SkipBytes(suffix);
-            // Loop over bytes in the suffix, comparing to the target
-            int cmp = Arrays.CompareUnsigned(suffixBytes, startBytePos, startBytePos + suffix, target.bytes, target.offset + prefix, target.offset + target.length);
+            suffixesReader.SkipBytes(suffixLength);
+            // Compare suffix and target.
+            int cmp = DummyArrays.CompareUnsigned(suffixBytes, startBytePos, startBytePos + suffixLength, target.bytes, target.offset + prefixLength, target.offset + target.length);
             if (cmp < 0)
             {
             }
@@ -527,7 +527,7 @@ internal sealed class SegmentTermsEnumFrame
             return SeekStatus.END;
         }
 
-        suffix = suffixLengthsReader.ReadVInt();
+        suffixLength = suffixLengthsReader.ReadVInt();
         // But we need to keep the same status with scanToTermLeaf.
         int start = nextEnt;
         int end = entCount - 1;
@@ -537,9 +537,9 @@ internal sealed class SegmentTermsEnumFrame
         {
             int mid = (start + end) >>> 1;
             nextEnt = mid + 1;
-            startBytePos = mid * suffix;
-            // Binary search bytes in the suffix, comparing to the target.
-            cmp = Arrays.CompareUnsigned(suffixBytes, startBytePos, startBytePos + suffix, target.bytes, target.offset + prefix, target.offset + target.length);
+            startBytePos = mid * suffixLength;
+            // Compare suffix and target.
+            cmp = DummyArrays.CompareUnsigned(suffixBytes, startBytePos, startBytePos + suffixLength, target.bytes, target.offset + prefixLength, target.offset + target.length);
             if (cmp < 0)
             {
                 start = mid + 1;
@@ -551,7 +551,7 @@ internal sealed class SegmentTermsEnumFrame
             else
             {
                 // Exact match!
-                suffixesReader.SetPosition(startBytePos + suffix);
+                suffixesReader.SetPosition(startBytePos + suffixLength);
                 FillTerm();
                 // if (DEBUG) System.out.println("        found!");
                 return SeekStatus.FOUND;
@@ -566,17 +566,17 @@ internal sealed class SegmentTermsEnumFrame
             // We need to advance to the greater term.
             if (cmp < 0)
             {
-                startBytePos += suffix;
+                startBytePos += suffixLength;
                 nextEnt++;
             }
 
-            suffixesReader.SetPosition(startBytePos + suffix);
+            suffixesReader.SetPosition(startBytePos + suffixLength);
             FillTerm();
         }
         else
         {
             seekStatus = SeekStatus.END;
-            suffixesReader.SetPosition(startBytePos + suffix);
+            suffixesReader.SetPosition(startBytePos + suffixLength);
             if (exactOnly)
             {
                 FillTerm();
@@ -606,9 +606,9 @@ internal sealed class SegmentTermsEnumFrame
         {
             nextEnt++;
             int code = suffixLengthsReader.ReadVInt();
-            suffix = code >>> 1;
+            suffixLength = code >>> 1;
             startBytePos = suffixesReader.GetPosition();
-            suffixesReader.SkipBytes(suffix);
+            suffixesReader.SkipBytes(suffixLength);
             ste.termExists = (code & 1) == 0;
             if (ste.termExists)
             {
@@ -621,7 +621,8 @@ internal sealed class SegmentTermsEnumFrame
                 lastSubFP = fp - subCode;
             }
 
-            int cmp = Arrays.CompareUnsigned(suffixBytes, startBytePos, startBytePos + suffix, target.bytes, target.offset + prefix, target.offset + target.length);
+            // Compare suffix and target.
+            int cmp = DummyArrays.CompareUnsigned(suffixBytes, startBytePos, startBytePos + suffixLength, target.bytes, target.offset + prefixLength, target.offset + target.length);
             if (cmp < 0)
             {
             }
@@ -632,7 +633,7 @@ internal sealed class SegmentTermsEnumFrame
                 if (!exactOnly && !ste.termExists)
                 {
                     // sub-frame(s):
-                    ste.currentFrame = ste.PushFrame(null, ste.currentFrame.lastSubFP, prefix + suffix);
+                    ste.currentFrame = ste.PushFrame(null, ste.currentFrame.lastSubFP, prefixLength + suffixLength);
                     ste.currentFrame.LoadBlock();
                     while (ste.currentFrame.Next())
                     {
@@ -664,9 +665,9 @@ internal sealed class SegmentTermsEnumFrame
 
     private void FillTerm()
     {
-        int termLength = prefix + suffix;
+        int termLength = prefixLength + suffixLength;
         ste.term.SetLength(termLength);
         ste.term.Grow(termLength);
-        Array.Copy(suffixBytes, startBytePos, ste.term.Bytes(), prefix, suffix);
+        Array.Copy(suffixBytes, startBytePos, ste.term.Bytes(), prefixLength, suffixLength);
     }
 }

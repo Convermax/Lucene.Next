@@ -105,7 +105,7 @@ public class TestConstantScoreQuery : LuceneTestCase
                 Collection<Scorable.ChildScorable> children = s.GetChildren();
                 if (children.Count == 0)
                     return s;
-                s = children.Stream().FindFirst().Get().child;
+                s = children.Stream().FindFirst().Get().Child();
             }
             catch (Exception e)
             {

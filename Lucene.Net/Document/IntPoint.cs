@@ -216,7 +216,7 @@ public sealed class IntPoint : Org.Apache.Lucene.Document.Field
     {
         // Don't unexpectedly change the user's incoming values array:
         int[] sortedValues = values.Clone();
-        Arrays.Sort(sortedValues);
+        DummyArrays.Sort(sortedValues);
         BytesRef encoded = new BytesRef(new byte[sizeof(int)]);
         return new AnonymousPointInSetQuery(field, 1, sizeof(int), new AnonymousStream());
     }

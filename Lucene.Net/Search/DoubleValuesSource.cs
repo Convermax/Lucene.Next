@@ -1,5 +1,6 @@
 using Org.Apache.Lucene.Index;
 using Org.Apache.Lucene.Search.Comparators;
+using Org.Apache.Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -83,12 +84,20 @@ public abstract class DoubleValuesSource : SegmentCacheable
         return new LongDoubleValuesSource(this);
     }
 
-    private class LongDoubleValuesSource : LongValuesSource
+    /// <summary>
+    /// Convert to {@link LongValuesSource} by calling {@link NumericUtils#doubleToSortableLong}
+    /// </summary>
+    public LongValuesSource ToSortableLongDoubleValuesSource()
+    {
+        return new SortableLongDoubleValuesSource(this);
+    }
+
+    private class SortableLongDoubleValuesSource : LongValuesSource
     {
         private readonly DoubleValuesSource inner;
-        private LongDoubleValuesSource(DoubleValuesSource inner)
+        private SortableLongDoubleValuesSource(DoubleValuesSource inner)
         {
-            this.inner = inner;
+            this.inner = Objects.RequireNonNull(inner);
         }
 
         public override Org.Apache.Lucene.Search.LongValues GetValues(LeafReaderContext ctx, DoubleValues scores)
@@ -101,7 +110,7 @@ public abstract class DoubleValuesSource : SegmentCacheable
         {
             public override long LongValue()
             {
-                return (long)(@in.DoubleValue());
+                return NumericUtils.DoubleToSortableLong(@in.DoubleValue());
             }
 
             public override bool AdvanceExact(int doc)
@@ -111,6 +120,75 @@ public abstract class DoubleValuesSource : SegmentCacheable
 
             private readonly DoubleValues @in;
             public AnonymousOrgApacheLuceneSearchLongValues(DoubleValues @in)
+            {
+                this.@in = @in;
+            }
+        }
+
+        public override bool NeedsScores()
+        {
+            return inner.NeedsScores();
+        }
+
+        public override int GetHashCode()
+        {
+            return inner.GetHashCode();
+        }
+
+        public override bool Equals(object o)
+        {
+            if (this == o)
+                return true;
+            if (o == null || GetType() != o.GetType())
+                return false;
+            SortableLongDoubleValuesSource that = (SortableLongDoubleValuesSource)(o);
+            return Objects.Equals(inner, that.inner);
+        }
+
+        public override string ToString()
+        {
+            return "sortableLong(" + inner.ToString() + ")";
+        }
+
+        public override LongValuesSource Rewrite(IndexSearcher searcher)
+        {
+            return inner.Rewrite(searcher).ToLongValuesSource();
+        }
+
+        public override bool IsCacheable(LeafReaderContext ctx)
+        {
+            return false;
+        }
+    }
+
+    private class LongDoubleValuesSource : LongValuesSource
+    {
+        private readonly DoubleValuesSource inner;
+        private LongDoubleValuesSource(DoubleValuesSource inner)
+        {
+            this.inner = inner;
+        }
+
+        public override Org.Apache.Lucene.Search.LongValues GetValues(LeafReaderContext ctx, DoubleValues scores)
+        {
+            DoubleValues @in = inner.GetValues(ctx, scores);
+            return new AnonymousOrgApacheLuceneSearchLongValues1(@in);
+        }
+
+        private sealed class AnonymousOrgApacheLuceneSearchLongValues1 : Org.Apache.Lucene.Search.LongValues
+        {
+            public override long LongValue()
+            {
+                return (long)(@in.DoubleValue());
+            }
+
+            public override bool AdvanceExact(int doc)
+            {
+                return @in.AdvanceExact(doc);
+            }
+
+            private readonly DoubleValues @in;
+            public AnonymousOrgApacheLuceneSearchLongValues1(DoubleValues @in)
             {
                 this.@in = @in;
             }

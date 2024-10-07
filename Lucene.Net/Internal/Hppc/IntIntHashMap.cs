@@ -412,7 +412,7 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
     {
         assigned = 0;
         hasEmptyKey = false;
-        Arrays.Fill(keys, 0);
+        DummyArrays.Fill(keys, 0);
     }
 
     public virtual void Release()
@@ -434,7 +434,7 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
         return Size() == 0;
     }
 
-    public virtual int GetHashCode()
+    public override int GetHashCode()
     {
         int h = hasEmptyKey ? 0xDEADBEEF : 0;
         foreach (IntIntCursor c in this)
@@ -445,7 +445,7 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
         return h;
     }
 
-    public virtual bool Equals(object obj)
+    public override bool Equals(object obj)
     {
         return (this == obj) || (obj != null && GetType() == obj.GetType() && EqualElements(GetType().Cast(obj)));
     }
@@ -550,6 +550,21 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
 
             return Done();
         }
+
+        public override void Dispose()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override bool MoveNext()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void Reset()
+        {
+            throw new NotImplementedException();
+        }
     }
 
     public virtual IEnumerator<IntIntCursor> GetEnumerator()
@@ -570,7 +585,7 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
     /// </summary>
     public sealed class KeysContainer : IntContainer
     {
-        public IEnumerator<IntCursor> GetEnumerator()
+        public override IEnumerator<IntCursor> GetEnumerator()
         {
             return new KeysIterator();
         }
@@ -618,6 +633,21 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
 
             return Done();
         }
+
+        public override void Dispose()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override bool MoveNext()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void Reset()
+        {
+            throw new NotImplementedException();
+        }
     }
 
     /// <summary>
@@ -633,7 +663,7 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
     /// </summary>
     private sealed class ValuesContainer : IntContainer
     {
-        public IEnumerator<IntCursor> GetEnumerator()
+        public override IEnumerator<IntCursor> GetEnumerator()
         {
             return new ValuesIterator();
         }
@@ -660,6 +690,9 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
 
             return array;
         }
+
+        public abstract System.Collections.Generic.IEnumerator<Org.Apache.Lucene.Internal.Hppc.IntCursor> GetEnumerator();
+        public abstract System.Collections.IEnumerator GetEnumerator();
     }
 
     /// <summary>
@@ -703,6 +736,21 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
 
             return Done();
         }
+
+        public override void Dispose()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override bool MoveNext()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void Reset()
+        {
+            throw new NotImplementedException();
+        }
     }
 
     public virtual IntIntHashMap Clone()
@@ -726,7 +774,7 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
     /// <summary>
     /// Convert the contents of this map to a human-friendly string.
     /// </summary>
-    public virtual string ToString()
+    public override string ToString()
     {
         StringBuilder buffer = new StringBuilder();
         buffer.Append("[");

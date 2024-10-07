@@ -31,7 +31,7 @@ public sealed class DoublePoint : Org.Apache.Lucene.Document.Field
     /// </summary>
     public static double NextUp(double d)
     {
-        if (Double.DoubleToLongBits(d) == 0x8000000000000000)
+        if (BitConverter.DoubleToInt64Bits(d) == 0x8000000000000000)
         {
             // -0d
             return +0;
@@ -47,7 +47,7 @@ public sealed class DoublePoint : Org.Apache.Lucene.Document.Field
     /// </summary>
     public static double NextDown(double d)
     {
-        if (Double.DoubleToLongBits(d) == 0)
+        if (BitConverter.DoubleToInt64Bits(d) == 0)
         {
             // +0d
             return -0F;
@@ -239,7 +239,7 @@ public sealed class DoublePoint : Org.Apache.Lucene.Document.Field
     {
         protected override string ToString(int dimension, byte[] value)
         {
-            return Double.ToString(DecodeDimension(value, 0));
+            return Convert.ToString(DecodeDimension(value, 0));
         }
     }
 
@@ -253,7 +253,7 @@ public sealed class DoublePoint : Org.Apache.Lucene.Document.Field
     {
         // Don't unexpectedly change the user's incoming values array:
         double[] sortedValues = values.Clone();
-        Arrays.Sort(sortedValues);
+        DummyArrays.Sort(sortedValues);
         BytesRef encoded = new BytesRef(new byte[sizeof(double)]);
         return new AnonymousPointInSetQuery(field, 1, sizeof(double), new AnonymousStream());
     }
@@ -262,7 +262,7 @@ public sealed class DoublePoint : Org.Apache.Lucene.Document.Field
     {
         protected override string ToString(byte[] value)
         {
-            return Double.ToString(DecodeDimension(value, 0));
+            return Convert.ToString(DecodeDimension(value, 0));
         }
     }
 

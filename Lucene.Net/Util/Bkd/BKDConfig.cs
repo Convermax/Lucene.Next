@@ -20,7 +20,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Util.Bkd;
-public sealed class BKDConfig
+public record BKDConfig(int numDims, int numIndexDims, int bytesPerDim, int maxPointsInLeafNode)
 {
     /// <summary>
     /// Default maximum number of point in each leaf block
@@ -34,48 +34,7 @@ public sealed class BKDConfig
     /// Maximum number of index dimensions
     /// </summary>
     public static readonly int MAX_INDEX_DIMS = 8;
-    /// <summary>
-    /// How many dimensions we are storing at the leaf (data) nodes
-    /// </summary>
-    public readonly int numDims;
-    /// <summary>
-    /// How many dimensions we are indexing in the internal nodes
-    /// </summary>
-    public readonly int numIndexDims;
-    /// <summary>
-    /// How many bytes each value in each dimension takes.
-    /// </summary>
-    public readonly int bytesPerDim;
-    /// <summary>
-    /// max points allowed on a Leaf block
-    /// </summary>
-    public readonly int maxPointsInLeafNode;
-    /// <summary>
-    /// numDataDims * bytesPerDim
-    /// </summary>
-    public readonly int packedBytesLength;
-    /// <summary>
-    /// numIndexDims * bytesPerDim
-    /// </summary>
-    public readonly int packedIndexBytesLength;
-    /// <summary>
-    /// packedBytesLength plus docID size
-    /// </summary>
-    public readonly int bytesPerDoc;
-    public BKDConfig(int numDims, int numIndexDims, int bytesPerDim, int maxPointsInLeafNode)
-    {
-        VerifyParams(numDims, numIndexDims, bytesPerDim, maxPointsInLeafNode);
-        this.numDims = numDims;
-        this.numIndexDims = numIndexDims;
-        this.bytesPerDim = bytesPerDim;
-        this.maxPointsInLeafNode = maxPointsInLeafNode;
-        this.packedIndexBytesLength = numIndexDims * bytesPerDim;
-        this.packedBytesLength = numDims * bytesPerDim;
-        // dimensional values (numDims * bytesPerDim) + docID (int)
-        this.bytesPerDoc = this.packedBytesLength + sizeof(int);
-    }
-
-    private static void VerifyParams(int numDims, int numIndexDims, int bytesPerDim, int maxPointsInLeafNode)
+    public BKDConfig()
     {
         // Check inputs are on bounds
         if (numDims < 1 || numDims > MAX_DIMS)
@@ -107,5 +66,29 @@ public sealed class BKDConfig
         {
             throw new ArgumentException("maxPointsInLeafNode must be <= ArrayUtil.MAX_ARRAY_LENGTH (= " + ArrayUtil.MAX_ARRAY_LENGTH + "); got " + maxPointsInLeafNode);
         }
+    }
+
+    /// <summary>
+    /// numDims * bytesPerDim
+    /// </summary>
+    public virtual int PackedBytesLength()
+    {
+        return numDims * bytesPerDim;
+    }
+
+    /// <summary>
+    /// numIndexDims * bytesPerDim
+    /// </summary>
+    public virtual int PackedIndexBytesLength()
+    {
+        return numIndexDims * bytesPerDim;
+    }
+
+    /// <summary>
+    /// (numDims * bytesPerDim) + sizeof(int) (packedBytesLength plus docID size)
+    /// </summary>
+    public virtual int BytesPerDoc()
+    {
+        return PackedBytesLength() + sizeof(int);
     }
 }

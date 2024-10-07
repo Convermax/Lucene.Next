@@ -113,7 +113,7 @@ public class TestMergeSchedulerExternal : LuceneTestCase
         logMP.SetMergeFactor(10);
         try
         {
-            for (int i = 0; i < 20; i++)
+            for (int i = 0; i < 60; i++)
             {
                 writer.AddDocument(doc);
             }
@@ -139,8 +139,8 @@ public class TestMergeSchedulerExternal : LuceneTestCase
         }
         catch (InvalidOperationException ae)
         {
-            Console.WriteLine("TEST FAILED; IW infoStream output:");
-            Console.WriteLine(baos.ToString(UTF_8));
+            System.@out.Println("TEST FAILED; IW infoStream output:");
+            System.@out.Println(baos.ToString(UTF_8));
             throw ae;
         }
 
@@ -156,7 +156,7 @@ public class TestMergeSchedulerExternal : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    Console.WriteLine("executing merge " + merge.SegString());
+                    System.@out.Println("executing merge " + merge.SegString());
                 }
 
                 mergeSource.Merge(merge);

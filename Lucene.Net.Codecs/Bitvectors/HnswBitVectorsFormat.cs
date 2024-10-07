@@ -156,7 +156,7 @@ public sealed class HnswBitVectorsFormat : KnnVectorsFormat
             @delegate.Flush(maxDoc, sortMap);
         }
 
-        public virtual void Dispose()
+        public override void Dispose()
         {
             @delegate.Dispose();
         }

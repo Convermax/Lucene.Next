@@ -67,7 +67,7 @@ public abstract class EmptyDocValuesProducer : DocValuesProducer
     /// <summary>
     /// Closes this doc values producer.
     /// </summary>
-    public virtual void Dispose()
+    public override void Dispose()
     {
         throw new NotSupportedException();
     }

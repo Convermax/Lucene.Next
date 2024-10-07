@@ -115,7 +115,7 @@ public class VariableGapTermsIndexWriter : TermsIndexWriterBase
 
         public override bool IsIndexTerm(BytesRef term, TermStats stats)
         {
-            if (stats.docFreq >= docFreqThresh || count >= interval)
+            if (stats.DocFreq() >= docFreqThresh || count >= interval)
             {
                 count = 1;
                 return true;
@@ -229,7 +229,7 @@ public class VariableGapTermsIndexWriter : TermsIndexWriterBase
             }
 
             int lengthSave = text.length;
-            text.length = this.pclass.IndexedTermPrefixLength(lastTerm.Get(), text);
+            text.length = IndexedTermPrefixLength(lastTerm.Get(), text);
             try
             {
                 fstCompiler.Add(Util.ToIntsRef(text, scratchIntsRef), termsFilePointer);
@@ -256,7 +256,7 @@ public class VariableGapTermsIndexWriter : TermsIndexWriterBase
         private readonly VariableGapTermsIndexWriter pclass;
     }
 
-    public virtual void Dispose()
+    public override void Dispose()
     {
         try
         {

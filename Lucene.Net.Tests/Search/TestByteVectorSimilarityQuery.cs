@@ -45,7 +45,7 @@ public class TestByteVectorSimilarityQuery : BaseVectorSimilarityQueryTestCase<b
 
     internal override bool CheckEquals(byte[] vector1, byte[] vector2)
     {
-        return Arrays.Equals(vector1, vector2);
+        return DummyArrays.Equals(vector1, vector2);
     }
 
     internal override KnnByteVectorField GetVectorField(string name, byte[] vector, VectorSimilarityFunction function)

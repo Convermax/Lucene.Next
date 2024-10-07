@@ -531,41 +531,10 @@ public class ExitableDirectoryReader : FilterDirectoryReader
 
         private class ExitableFloatVectorValues : FloatVectorValues
         {
-            private int docToCheck;
             private readonly FloatVectorValues vectorValues;
             public ExitableFloatVectorValues(FloatVectorValues vectorValues)
             {
                 this.vectorValues = vectorValues;
-                docToCheck = 0;
-            }
-
-            public override int Advance(int target)
-            {
-                int advance = vectorValues.Advance(target);
-                if (advance >= docToCheck)
-                {
-                    CheckAndThrow();
-                    docToCheck = advance + DOCS_BETWEEN_TIMEOUT_CHECK;
-                }
-
-                return advance;
-            }
-
-            public override int DocID()
-            {
-                return vectorValues.DocID();
-            }
-
-            public override int NextDoc()
-            {
-                int nextDoc = vectorValues.NextDoc();
-                if (nextDoc >= docToCheck)
-                {
-                    CheckAndThrow();
-                    docToCheck = nextDoc + DOCS_BETWEEN_TIMEOUT_CHECK;
-                }
-
-                return nextDoc;
             }
 
             public override int Dimension()
@@ -573,14 +542,24 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 return vectorValues.Dimension();
             }
 
-            public override float[] VectorValue()
+            public override float[] VectorValue(int ord)
             {
-                return vectorValues.VectorValue();
+                return vectorValues.VectorValue(ord);
+            }
+
+            public override int OrdToDoc(int ord)
+            {
+                return vectorValues.OrdToDoc(ord);
             }
 
             public override int Size()
             {
                 return vectorValues.Count();
+            }
+
+            public override DocIndexIterator GetEnumerator()
+            {
+                return CreateExitableIterator(vectorValues.GetEnumerator(), this.pclass.queryTimeout);
             }
 
             public override VectorScorer Scorer(float[] target)
@@ -588,20 +567,9 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 return vectorValues.Scorer(target);
             }
 
-            /// <summary>
-            /// Throws {@link ExitingReaderException} if {@link QueryTimeout#shouldExit()} returns true, or
-            /// if {@link Thread#interrupted()} returns true.
-            /// </summary>
-            private void CheckAndThrow()
+            public override FloatVectorValues Copy()
             {
-                if (this.pclass.queryTimeout.ShouldExit())
-                {
-                    throw new ExitingReaderException("The request took too long to iterate over vector values. Timeout: " + this.pclass.queryTimeout.ToString() + ", FloatVectorValues=" + this.pclass.pclass.@in);
-                }
-                else if (Thread.Interrupted())
-                {
-                    throw new ExitingReaderException("Interrupted while iterating over vector values. FloatVectorValues=" + this.pclass.pclass.@in);
-                }
+                throw new NotSupportedException();
             }
 
             private readonly ExitableFilterAtomicReader pclass;
@@ -609,41 +577,10 @@ public class ExitableDirectoryReader : FilterDirectoryReader
 
         private class ExitableByteVectorValues : ByteVectorValues
         {
-            private int docToCheck;
             private readonly ByteVectorValues vectorValues;
             public ExitableByteVectorValues(ByteVectorValues vectorValues)
             {
                 this.vectorValues = vectorValues;
-                docToCheck = 0;
-            }
-
-            public override int Advance(int target)
-            {
-                int advance = vectorValues.Advance(target);
-                if (advance >= docToCheck)
-                {
-                    CheckAndThrow();
-                    docToCheck = advance + DOCS_BETWEEN_TIMEOUT_CHECK;
-                }
-
-                return advance;
-            }
-
-            public override int DocID()
-            {
-                return vectorValues.DocID();
-            }
-
-            public override int NextDoc()
-            {
-                int nextDoc = vectorValues.NextDoc();
-                if (nextDoc >= docToCheck)
-                {
-                    CheckAndThrow();
-                    docToCheck = nextDoc + DOCS_BETWEEN_TIMEOUT_CHECK;
-                }
-
-                return nextDoc;
             }
 
             public override int Dimension()
@@ -656,9 +593,19 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 return vectorValues.Count();
             }
 
-            public override byte[] VectorValue()
+            public override byte[] VectorValue(int ord)
             {
-                return vectorValues.VectorValue();
+                return vectorValues.VectorValue(ord);
+            }
+
+            public override int OrdToDoc(int ord)
+            {
+                return vectorValues.OrdToDoc(ord);
+            }
+
+            public override DocIndexIterator GetEnumerator()
+            {
+                return CreateExitableIterator(vectorValues.GetEnumerator(), this.pclass.queryTimeout);
             }
 
             public override VectorScorer Scorer(byte[] target)
@@ -666,26 +613,81 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 return vectorValues.Scorer(target);
             }
 
-            /// <summary>
-            /// Throws {@link ExitingReaderException} if {@link QueryTimeout#shouldExit()} returns true, or
-            /// if {@link Thread#interrupted()} returns true.
-            /// </summary>
-            private void CheckAndThrow()
+            public override ByteVectorValues Copy()
             {
-                if (this.pclass.queryTimeout.ShouldExit())
-                {
-                    throw new ExitingReaderException("The request took too long to iterate over vector values. Timeout: " + this.pclass.queryTimeout.ToString() + ", ByteVectorValues=" + this.pclass.pclass.@in);
-                }
-                else if (Thread.Interrupted())
-                {
-                    throw new ExitingReaderException("Interrupted while iterating over vector values. ByteVectorValues=" + this.pclass.pclass.@in);
-                }
+                throw new NotSupportedException();
             }
 
             private readonly ExitableFilterAtomicReader pclass;
         }
+    }
+
+    private static KnnVectorValues.DocIndexIterator CreateExitableIterator(KnnVectorValues.DocIndexIterator @delegate, QueryTimeout queryTimeout)
+    {
+        return new AnonymousDocIndexIterator(this, @delegate);
+    }
+
+    private sealed class AnonymousDocIndexIterator : KnnVectorValues.DocIndexIterator
+    {
+        private int nextCheck;
+        public override int Index()
+        {
+            return @delegate.Index();
+        }
+
+        public override int DocID()
+        {
+            return @delegate.DocID();
+        }
+
+        public override int NextDoc()
+        {
+            int doc = @delegate.NextDoc();
+            if (doc >= nextCheck)
+            {
+                CheckAndThrow();
+                nextCheck = doc + ExitableFilterAtomicReader.DOCS_BETWEEN_TIMEOUT_CHECK;
+            }
+
+            return doc;
+        }
+
+        public override long Cost()
+        {
+            return @delegate.Cost();
+        }
+
+        public override int Advance(int target)
+        {
+            int doc = @delegate.Advance(target);
+            if (doc >= nextCheck)
+            {
+                CheckAndThrow();
+                nextCheck = doc + ExitableFilterAtomicReader.DOCS_BETWEEN_TIMEOUT_CHECK;
+            }
+
+            return doc;
+        }
+
+        private void CheckAndThrow()
+        {
+            if (this.pclass.queryTimeout.ShouldExit())
+            {
+                throw new ExitingReaderException("The request took too long to iterate over knn vector values. Timeout: " + this.pclass.queryTimeout.ToString() + ", KnnVectorValues=" + @delegate);
+            }
+            else if (Thread.Interrupted())
+            {
+                throw new ExitingReaderException("Interrupted while iterating over knn vector values. KnnVectorValues=" + @delegate);
+            }
+        }
 
         private readonly ExitableDirectoryReader pclass;
+        private readonly KnnVectorValues.DocIndexIterator @delegate;
+        public AnonymousDocIndexIterator(ExitableDirectoryReader pclass, KnnVectorValues.DocIndexIterator @delegate)
+        {
+            this.pclass = pclass;
+            this.@delegate = @delegate;
+        }
     }
 
     /// <summary>
@@ -799,7 +801,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
         {
             if (queryTimeout.ShouldExit())
             {
-                throw new ExitingReaderException("The request took too long to intersect point values. Timeout: " + queryTimeout.ToString() + ", PointValues=" + pointValues);
+                throw new ExitingReaderException("The request took too long to intersect point values. Timeout: " + queryTimeout + ", PointValues=" + pointValues);
             }
             else if (Thread.Interrupted())
             {
@@ -938,7 +940,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
     /// </summary>
     public class ExitableTerms : Org.Apache.Lucene.Index.FilterLeafReader.FilterTerms
     {
-        private QueryTimeout queryTimeout;
+        private readonly QueryTimeout queryTimeout;
         /// <summary>
         /// Constructor *
         /// </summary>

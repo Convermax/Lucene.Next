@@ -322,7 +322,7 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
 
         public virtual void FinishTerm(BytesRef text, TermStats stats)
         {
-            current.totalTermFreq = stats.totalTermFreq;
+            current.totalTermFreq = stats.TotalTermFreq();
             field.termToDocs.Put(current.term, current);
         }
 

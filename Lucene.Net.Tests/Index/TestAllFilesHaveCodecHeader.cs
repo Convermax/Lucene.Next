@@ -85,7 +85,7 @@ public class TestAllFilesHaveCodecHeader : LuceneTestCase
 
     private void CheckHeader(Org.Apache.Lucene.Store.Directory dir, string file, Dictionary<string, string> namesToExtensions, byte[] id)
     {
-        using (IndexInput @in = dir.OpenInput(file, NewIOContext(Random())))
+        using (IndexInput @in = dir.OpenInput(file, IOContext.READONCE))
         {
             int val = CodecUtil.ReadBEInt(@in);
             AssertEquals(file + " has no codec header, instead found: " + val, CodecUtil.CODEC_MAGIC, val);

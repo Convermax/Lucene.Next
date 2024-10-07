@@ -129,7 +129,7 @@ internal class SegmentDocValuesProducer : DocValuesProducer
         }
     }
 
-    public virtual void Dispose()
+    public override void Dispose()
     {
         // there is separate ref tracking
         throw new NotSupportedException();

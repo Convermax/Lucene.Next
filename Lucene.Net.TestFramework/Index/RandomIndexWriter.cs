@@ -71,7 +71,7 @@ public class RandomIndexWriter : IDisposable
         {
             if (LuceneTestCase.VERBOSE)
             {
-                Console.WriteLine("RIW: open writer from reader");
+                System.@out.Println("RIW: open writer from reader");
             }
 
             reader = DirectoryReader.Open(dir);
@@ -167,7 +167,7 @@ public class RandomIndexWriter : IDisposable
 
         if (LuceneTestCase.VERBOSE)
         {
-            Console.WriteLine("RIW dir=" + dir);
+            System.@out.Println("RIW dir=" + dir);
         }
 
         // any forced merges:
@@ -220,6 +220,37 @@ public class RandomIndexWriter : IDisposable
             done = true;
             return doc;
         }
+
+        System.Collections.Generic.IEnumerable<System.T> System.Collections.Generic.IEnumerator<System.Collections.Generic.IEnumerable<System.T>>.Current
+        {
+            get
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public bool MoveNext()
+        {
+            throw new NotImplementedException();
+        }
+
+        public void Reset()
+        {
+            throw new NotImplementedException();
+        }
+
+        object System.Collections.IEnumerator.Current
+        {
+            get
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public void Dispose()
+        {
+            throw new NotImplementedException();
+        }
     }
 
     private sealed class AnonymousIEnumerable : IEnumerable<IEnumerable<T>>
@@ -248,7 +279,7 @@ public class RandomIndexWriter : IDisposable
             {
                 if (LuceneTestCase.VERBOSE)
                 {
-                    Console.WriteLine("RIW.add/updateDocument: now doing a flush at docCount=" + docCount);
+                    System.@out.Println("RIW.add/updateDocument: now doing a flush at docCount=" + docCount);
                 }
 
                 w.Flush();
@@ -257,7 +288,7 @@ public class RandomIndexWriter : IDisposable
             {
                 if (LuceneTestCase.VERBOSE)
                 {
-                    Console.WriteLine("RIW.add/updateDocument: now doing a commit at docCount=" + docCount);
+                    System.@out.Println("RIW.add/updateDocument: now doing a commit at docCount=" + docCount);
                 }
 
                 w.Commit();
@@ -276,7 +307,7 @@ public class RandomIndexWriter : IDisposable
     {
         if (LuceneTestCase.VERBOSE)
         {
-            Console.WriteLine("RIW.add/updateDocument: now flushing the largest writer at docCount=" + docCount);
+            System.@out.Println("RIW.add/updateDocument: now flushing the largest writer at docCount=" + docCount);
         }
 
         int threadPoolSize = INDEX_WRITER_ACCESS.GetDocWriterThreadPoolSize(w);
@@ -342,7 +373,7 @@ public class RandomIndexWriter : IDisposable
         {
             if (r.NextInt(5) == 3)
             {
-                seqNo = w.SoftUpdateDocuments(t, Arrays.AsList(doc), new NumericDocValuesField(config.GetSoftDeletesField(), 1));
+                seqNo = w.SoftUpdateDocuments(t, DummyArrays.AsList(doc), new NumericDocValuesField(config.GetSoftDeletesField(), 1));
             }
             else
             {
@@ -353,7 +384,7 @@ public class RandomIndexWriter : IDisposable
         {
             if (r.NextInt(5) == 3)
             {
-                seqNo = w.UpdateDocuments(t, Arrays.AsList(doc));
+                seqNo = w.UpdateDocuments(t, DummyArrays.AsList(doc));
             }
             else
             {
@@ -527,7 +558,7 @@ public class RandomIndexWriter : IDisposable
                 // full forceMerge
                 if (LuceneTestCase.VERBOSE)
                 {
-                    Console.WriteLine("RIW: doRandomForceMerge(1)");
+                    System.@out.Println("RIW: doRandomForceMerge(1)");
                 }
 
                 w.ForceMerge(1);
@@ -538,7 +569,7 @@ public class RandomIndexWriter : IDisposable
                 int limit = TestUtil.NextInt(r, 1, segCount);
                 if (LuceneTestCase.VERBOSE)
                 {
-                    Console.WriteLine("RIW: doRandomForceMerge(" + limit + ")");
+                    System.@out.Println("RIW: doRandomForceMerge(" + limit + ")");
                 }
 
                 w.ForceMerge(limit);
@@ -550,7 +581,7 @@ public class RandomIndexWriter : IDisposable
             {
                 if (LuceneTestCase.VERBOSE)
                 {
-                    Console.WriteLine("RIW: do random forceMergeDeletes()");
+                    System.@out.Println("RIW: do random forceMergeDeletes()");
                 }
 
                 w.ForceMergeDeletes();
@@ -572,7 +603,7 @@ public class RandomIndexWriter : IDisposable
             // if we have soft deletes we can't open from a directory
             if (LuceneTestCase.VERBOSE)
             {
-                Console.WriteLine("RIW.getReader: use NRT reader");
+                System.@out.Println("RIW.getReader: use NRT reader");
             }
 
             if (r.NextInt(5) == 1)
@@ -586,7 +617,7 @@ public class RandomIndexWriter : IDisposable
         {
             if (LuceneTestCase.VERBOSE)
             {
-                Console.WriteLine("RIW.getReader: open new reader");
+                System.@out.Println("RIW.getReader: open new reader");
             }
 
             w.Commit();
@@ -672,7 +703,7 @@ public class RandomIndexWriter : IDisposable
             this.testPoint = testPoint;
         }
 
-        public void Dispose()
+        public override void Dispose()
         {
             @delegate.Dispose();
         }

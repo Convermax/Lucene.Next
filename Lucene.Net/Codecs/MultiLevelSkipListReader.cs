@@ -200,9 +200,9 @@ public abstract class MultiLevelSkipListReader : IDisposable
     {
         this.skipPointer[0] = skipPointer;
         this.docCount = df;
-        Arrays.Fill(skipDoc, 0);
-        Arrays.Fill(numSkipped, 0);
-        Arrays.Fill(childPointer, 0);
+        DummyArrays.Fill(skipDoc, 0);
+        DummyArrays.Fill(numSkipped, 0);
+        DummyArrays.Fill(childPointer, 0);
         for (int i = 1; i < numberOfSkipLevels; i++)
         {
             skipStream[i] = null;

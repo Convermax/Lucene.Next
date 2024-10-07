@@ -56,7 +56,7 @@ public class TestTermsEnum : LuceneTestCase
 
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: " + terms.Count + " terms");
+            System.@out.Println("TEST: " + terms.Count + " terms");
         }
 
         int upto = -1;
@@ -69,7 +69,7 @@ public class TestTermsEnum : LuceneTestCase
                 // next
                 if (VERBOSE)
                 {
-                    Console.WriteLine("TEST: iter next");
+                    System.@out.Println("TEST: iter next");
                 }
 
                 isEnd = termsEnum.Next() == null;
@@ -78,7 +78,7 @@ public class TestTermsEnum : LuceneTestCase
                 {
                     if (VERBOSE)
                     {
-                        Console.WriteLine("  end");
+                        System.@out.Println("  end");
                     }
 
                     AssertEquals(upto, terms.Count);
@@ -88,7 +88,7 @@ public class TestTermsEnum : LuceneTestCase
                 {
                     if (VERBOSE)
                     {
-                        Console.WriteLine("  got term=" + termsEnum.Term().Utf8ToString() + " expected=" + terms[upto].Utf8ToString());
+                        System.@out.Println("  got term=" + termsEnum.Term().Utf8ToString() + " expected=" + terms[upto].Utf8ToString());
                     }
 
                     AssertTrue(upto < terms.Count);
@@ -125,14 +125,14 @@ public class TestTermsEnum : LuceneTestCase
                 {
                     if (VERBOSE)
                     {
-                        Console.WriteLine("TEST: iter seekCeil target=" + target.Utf8ToString() + " exists=" + exists);
+                        System.@out.Println("TEST: iter seekCeil target=" + target.Utf8ToString() + " exists=" + exists);
                     }
 
                     // seekCeil
                     TermsEnum.SeekStatus status = termsEnum.SeekCeil(target);
                     if (VERBOSE)
                     {
-                        Console.WriteLine("  got " + status);
+                        System.@out.Println("  got " + status);
                     }
 
                     if (upto < 0)
@@ -159,14 +159,14 @@ public class TestTermsEnum : LuceneTestCase
                 {
                     if (VERBOSE)
                     {
-                        Console.WriteLine("TEST: iter seekExact target=" + target.Utf8ToString() + " exists=" + exists);
+                        System.@out.Println("TEST: iter seekExact target=" + target.Utf8ToString() + " exists=" + exists);
                     }
 
                     // seekExact
                     bool result = termsEnum.SeekExact(target);
                     if (VERBOSE)
                     {
-                        Console.WriteLine("  got " + result);
+                        System.@out.Println("  got " + result);
                     }
 
                     if (upto < 0)
@@ -194,7 +194,7 @@ public class TestTermsEnum : LuceneTestCase
         doc.Add(new NumericDocValuesField("id", id));
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: addDoc id:" + id + " terms=" + terms);
+            System.@out.Println("TEST: addDoc id:" + id + " terms=" + terms);
         }
 
         foreach (string s2 in terms)
@@ -255,15 +255,15 @@ public class TestTermsEnum : LuceneTestCase
                 termsSet.Add(b);
             }
 
-            Arrays.Sort(termsArray);
+            DummyArrays.Sort(termsArray);
         }
 
         if (VERBOSE)
         {
-            Console.WriteLine("\nTEST: indexed terms (unicode order):");
+            System.@out.Println("\nTEST: indexed terms (unicode order):");
             foreach (BytesRef t in termsArray)
             {
-                Console.WriteLine("  " + t.Utf8ToString() + " -> id:" + termToID[t]);
+                System.@out.Println("  " + t.Utf8ToString() + " -> id:" + termToID[t]);
             }
         }
 
@@ -289,7 +289,7 @@ public class TestTermsEnum : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    Console.WriteLine("\nTEST: empty automaton");
+                    System.@out.Println("\nTEST: empty automaton");
                 }
 
                 a = Automata.MakeEmpty();
@@ -298,7 +298,7 @@ public class TestTermsEnum : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    Console.WriteLine("\nTEST: keepPct=" + keepPct);
+                    System.@out.Println("\nTEST: keepPct=" + keepPct);
                 }
 
                 foreach (string s in terms)
@@ -332,16 +332,16 @@ public class TestTermsEnum : LuceneTestCase
                 AssertTrue(Accepts(c, b));
             }
 
-            Arrays.Sort(acceptTermsArray);
+            DummyArrays.Sort(acceptTermsArray);
             if (VERBOSE)
             {
-                Console.WriteLine("\nTEST: accept terms (unicode order):");
+                System.@out.Println("\nTEST: accept terms (unicode order):");
                 foreach (BytesRef t in acceptTermsArray)
                 {
-                    Console.WriteLine("  " + t.Utf8ToString() + (termsSet.Contains(t) ? " (exists)" : ""));
+                    System.@out.Println("  " + t.Utf8ToString() + (termsSet.Contains(t) ? " (exists)" : ""));
                 }
 
-                Console.WriteLine(a.ToDot());
+                System.@out.Println(a.ToDot());
             }
 
             for (int iter2 = 0; iter2 < 100; iter2++)
@@ -349,19 +349,19 @@ public class TestTermsEnum : LuceneTestCase
                 BytesRef startTerm = acceptTermsArray.Length == 0 || Random().NextBoolean() ? null : acceptTermsArray[Random().NextInt(acceptTermsArray.Length)];
                 if (VERBOSE)
                 {
-                    Console.WriteLine("\nTEST: iter2=" + iter2 + " startTerm=" + (startTerm == null ? "<null>" : startTerm.Utf8ToString()));
+                    System.@out.Println("\nTEST: iter2=" + iter2 + " startTerm=" + (startTerm == null ? "<null>" : startTerm.Utf8ToString()));
                     if (startTerm != null)
                     {
                         int state = 0;
                         for (int idx = 0; idx < startTerm.length; idx++)
                         {
                             int label = startTerm.bytes[startTerm.offset + idx] & 0xff;
-                            Console.WriteLine("  state=" + state + " label=" + label);
+                            System.@out.Println("  state=" + state + " label=" + label);
                             state = c.runAutomaton.Step(state, label);
                             AssertTrue(state != -1);
                         }
 
-                        Console.WriteLine("  state=" + state);
+                        System.@out.Println("  state=" + state);
                     }
                 }
 
@@ -373,7 +373,7 @@ public class TestTermsEnum : LuceneTestCase
                 }
                 else
                 {
-                    loc = Arrays.BinarySearch(termsArray, BytesRef.DeepCopyOf(startTerm));
+                    loc = DummyArrays.BinarySearch(termsArray, BytesRef.DeepCopyOf(startTerm));
                     if (loc < 0)
                     {
                         loc = -(loc + 1);
@@ -397,7 +397,7 @@ public class TestTermsEnum : LuceneTestCase
                     BytesRef actual = te.Next();
                     if (VERBOSE)
                     {
-                        Console.WriteLine("TEST:   next() expected=" + expected.Utf8ToString() + " actual=" + (actual == null ? "null" : actual.Utf8ToString()));
+                        System.@out.Println("TEST:   next() expected=" + expected.Utf8ToString() + " actual=" + (actual == null ? "null" : actual.Utf8ToString()));
                     }
 
                     AssertEquals(expected, actual);
@@ -671,15 +671,8 @@ public class TestTermsEnum : LuceneTestCase
         }
     }
 
-    private class TermAndState
+    private record TermAndState(BytesRef term, TermState state)
     {
-        public readonly BytesRef term;
-        public readonly TermState state;
-        public TermAndState(BytesRef term, TermState state)
-        {
-            this.term = term;
-            this.state = state;
-        }
     }
 
     private void TestRandomSeeks(IndexReader r, params string[] validTermStrings)
@@ -690,13 +683,13 @@ public class TestTermsEnum : LuceneTestCase
             validTerms[termIDX] = NewBytesRef(validTermStrings[termIDX]);
         }
 
-        Arrays.Sort(validTerms);
+        DummyArrays.Sort(validTerms);
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: " + validTerms.Length + " terms:");
+            System.@out.Println("TEST: " + validTerms.Length + " terms:");
             foreach (BytesRef t in validTerms)
             {
-                Console.WriteLine("  " + t.Utf8ToString() + " " + t);
+                System.@out.Println("  " + t.Utf8ToString() + " " + t);
             }
         }
 
@@ -715,21 +708,21 @@ public class TestTermsEnum : LuceneTestCase
                 termState = null;
                 if (VERBOSE)
                 {
-                    Console.WriteLine("\nTEST: invalid term=" + t.Utf8ToString());
+                    System.@out.Println("\nTEST: invalid term=" + t.Utf8ToString());
                 }
 
-                loc = Arrays.BinarySearch(validTerms, t);
+                loc = DummyArrays.BinarySearch(validTerms, t);
             }
             else if (termStates.Count != 0 && Random().NextInt(4) == 1)
             {
                 TermAndState ts = termStates[Random().NextInt(termStates.Count)];
                 t = ts.term;
-                loc = Arrays.BinarySearch(validTerms, t);
+                loc = DummyArrays.BinarySearch(validTerms, t);
                 AssertTrue(loc >= 0);
                 termState = ts.state;
                 if (VERBOSE)
                 {
-                    Console.WriteLine("\nTEST: valid termState term=" + t.Utf8ToString());
+                    System.@out.Println("\nTEST: valid termState term=" + t.Utf8ToString());
                 }
             }
             else
@@ -740,7 +733,7 @@ public class TestTermsEnum : LuceneTestCase
                 termState = null;
                 if (VERBOSE)
                 {
-                    Console.WriteLine("\nTEST: valid term=" + t.Utf8ToString());
+                    System.@out.Println("\nTEST: valid term=" + t.Utf8ToString());
                 }
             }
 
@@ -750,7 +743,7 @@ public class TestTermsEnum : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    Console.WriteLine("  seekExact termState");
+                    System.@out.Println("  seekExact termState");
                 }
 
                 te.SeekExact(t, termState);
@@ -759,7 +752,7 @@ public class TestTermsEnum : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    Console.WriteLine("  seekExact");
+                    System.@out.Println("  seekExact");
                 }
 
                 AssertEquals(loc >= 0, te.SeekExact(t));
@@ -768,13 +761,13 @@ public class TestTermsEnum : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    Console.WriteLine("  seekCeil");
+                    System.@out.Println("  seekCeil");
                 }
 
                 TermsEnum.SeekStatus result = te.SeekCeil(t);
                 if (VERBOSE)
                 {
-                    Console.WriteLine("  got " + result);
+                    System.@out.Println("  got " + result);
                 }
 
                 if (loc >= 0)
@@ -816,7 +809,7 @@ public class TestTermsEnum : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    Console.WriteLine("\nTEST: next loc=" + loc + " of " + validTerms.Length);
+                    System.@out.Println("\nTEST: next loc=" + loc + " of " + validTerms.Length);
                 }
 
                 BytesRef t2 = te.Next();
@@ -990,7 +983,7 @@ public class TestTermsEnum : LuceneTestCase
         int numTerms = AtLeast(100);
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: " + numTerms + " terms; prefix=" + prefix);
+            System.@out.Println("TEST: " + numTerms + " terms; prefix=" + prefix);
         }
 
         while (terms.Count < numTerms)
@@ -1009,7 +1002,7 @@ public class TestTermsEnum : LuceneTestCase
         IndexReader r = w.GetReader();
         if (VERBOSE)
         {
-            Console.WriteLine("\nTEST: reader=" + r);
+            System.@out.Println("\nTEST: reader=" + r);
         }
 
         Org.Apache.Lucene.Index.TermsEnum termsEnum = MultiTerms.GetTerms(r, "id").GetEnumerator();
@@ -1035,8 +1028,8 @@ public class TestTermsEnum : LuceneTestCase
 
             if (VERBOSE)
             {
-                Console.WriteLine("\nTEST: try term=" + term);
-                Console.WriteLine("  shouldExist?=" + shouldExist);
+                System.@out.Println("\nTEST: try term=" + term);
+                System.@out.Println("  shouldExist?=" + shouldExist);
             }
 
             BytesRef termBytesRef = NewBytesRef(term);
@@ -1096,7 +1089,7 @@ public class TestTermsEnum : LuceneTestCase
         {
             if (VERBOSE)
             {
-                Console.WriteLine("\nTEST: termCount=" + termCount + " add term=" + termsList[termCount].Utf8ToString());
+                System.@out.Println("\nTEST: termCount=" + termCount + " add term=" + termsList[termCount].Utf8ToString());
             }
 
             sb.Append(' ');

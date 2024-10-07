@@ -32,7 +32,7 @@ public class KnnByteVectorQuery : AbstractKnnVectorQuery
     /// Find the <code>k</code> nearest documents to the target vector according to the vectors in the
     /// given field. <code>target</code> vector.
     /// </summary>
-    /// <param name = "field">a field that has been indexed as a {@link KnnFloatVectorField}.</param>
+    /// <param name = "field">a field that has been indexed as a {@link KnnByteVectorField}.</param>
     /// <param name = "target">the target of the search</param>
     /// <param name = "k">the number of documents to find</param>
     /// <exception cref = "IllegalArgumentException">if <code>k</code> is less than 1</exception>
@@ -44,7 +44,7 @@ public class KnnByteVectorQuery : AbstractKnnVectorQuery
     /// Find the <code>k</code> nearest documents to the target vector according to the vectors in the
     /// given field. <code>target</code> vector.
     /// </summary>
-    /// <param name = "field">a field that has been indexed as a {@link KnnFloatVectorField}.</param>
+    /// <param name = "field">a field that has been indexed as a {@link KnnByteVectorField}.</param>
     /// <param name = "target">the target of the search</param>
     /// <param name = "k">the number of documents to find</param>
     /// <param name = "filter">a filter applied before the vector search</param>
@@ -100,12 +100,12 @@ public class KnnByteVectorQuery : AbstractKnnVectorQuery
         if (base.Equals(o) == false)
             return false;
         KnnByteVectorQuery that = (KnnByteVectorQuery)(o);
-        return Arrays.Equals(target, that.target);
+        return DummyArrays.Equals(target, that.target);
     }
 
     public override int GetHashCode()
     {
-        return Objects.Hash(base.GetHashCode(), Arrays.GetHashCode(target));
+        return Objects.Hash(base.GetHashCode(), DummyArrays.GetHashCode(target));
     }
 
     /// <summary>

@@ -187,7 +187,7 @@ public class SimpleTextTermVectorsReader : TermVectorsReader
         return new SimpleTextTermVectorsReader(offsets, @in.Clone());
     }
 
-    public virtual void Dispose()
+    public override void Dispose()
     {
         try
         {

@@ -26,7 +26,7 @@ public class TestSetupTeardownChaining : WithNestedTests
         public override void SetUp()
         {
             // missing call.
-            Console.WriteLine("Hello.");
+            System.@out.Println("Hello.");
         }
 
         public virtual void TestMe()

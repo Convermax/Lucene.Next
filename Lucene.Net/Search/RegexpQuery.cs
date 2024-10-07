@@ -63,15 +63,15 @@ public class RegexpQuery : AutomatonQuery
     /// Constructs a query for terms matching <code>term</code>.
     /// </summary>
     /// <param name = "term">regular expression.</param>
-    /// <param name = "syntax_flags">optional RegExp syntax features from {@link RegExp} automaton for the
-    ///     regexp can result in. Set higher to allow more complex queries and lower to prevent memory
+    /// <param name = "syntaxFlags">optional RegExp syntax features from {@link RegExp} automaton for the regexp
+    ///     can result in. Set higher to allow more complex queries and lower to prevent memory
     ///     exhaustion.</param>
-    /// <param name = "match_flags">boolean 'or' of match behavior options such as case insensitivity</param>
+    /// <param name = "matchFlags">boolean 'or' of match behavior options such as case insensitivity</param>
     /// <param name = "determinizeWorkLimit">maximum effort to spend while compiling the automaton from this
     ///     regexp. Set higher to allow more complex queries and lower to prevent memory exhaustion.
     ///     Use {@link Operations#DEFAULT_DETERMINIZE_WORK_LIMIT} as a decent default if you don't
     ///     otherwise know what to specify.</param>
-    public RegexpQuery(Term term, int syntax_flags, int match_flags, int determinizeWorkLimit) : this(term, syntax_flags, match_flags, DEFAULT_PROVIDER, determinizeWorkLimit, CONSTANT_SCORE_BLENDED_REWRITE)
+    public RegexpQuery(Term term, int syntaxFlags, int matchFlags, int determinizeWorkLimit) : this(term, syntaxFlags, matchFlags, DEFAULT_PROVIDER, determinizeWorkLimit, CONSTANT_SCORE_BLENDED_REWRITE)
     {
     }
 
@@ -79,13 +79,13 @@ public class RegexpQuery : AutomatonQuery
     /// Constructs a query for terms matching <code>term</code>.
     /// </summary>
     /// <param name = "term">regular expression.</param>
-    /// <param name = "syntax_flags">optional RegExp features from {@link RegExp}</param>
+    /// <param name = "syntaxFlags">optional RegExp features from {@link RegExp}</param>
     /// <param name = "provider">custom AutomatonProvider for named automata</param>
     /// <param name = "determinizeWorkLimit">maximum effort to spend while compiling the automaton from this
     ///     regexp. Set higher to allow more complex queries and lower to prevent memory exhaustion.
     ///     Use {@link Operations#DEFAULT_DETERMINIZE_WORK_LIMIT} as a decent default if you don't
     ///     otherwise know what to specify.</param>
-    public RegexpQuery(Term term, int syntax_flags, AutomatonProvider provider, int determinizeWorkLimit) : this(term, syntax_flags, 0, provider, determinizeWorkLimit, CONSTANT_SCORE_BLENDED_REWRITE)
+    public RegexpQuery(Term term, int syntaxFlags, AutomatonProvider provider, int determinizeWorkLimit) : this(term, syntaxFlags, 0, provider, determinizeWorkLimit, CONSTANT_SCORE_BLENDED_REWRITE)
     {
     }
 
@@ -93,15 +93,15 @@ public class RegexpQuery : AutomatonQuery
     /// Constructs a query for terms matching <code>term</code>.
     /// </summary>
     /// <param name = "term">regular expression.</param>
-    /// <param name = "syntax_flags">optional RegExp features from {@link RegExp}</param>
-    /// <param name = "match_flags">boolean 'or' of match behavior options such as case insensitivity</param>
+    /// <param name = "syntaxFlags">optional RegExp features from {@link RegExp}</param>
+    /// <param name = "matchFlags">boolean 'or' of match behavior options such as case insensitivity</param>
     /// <param name = "provider">custom AutomatonProvider for named automata</param>
     /// <param name = "determinizeWorkLimit">maximum effort to spend while compiling the automaton from this
     ///     regexp. Set higher to allow more complex queries and lower to prevent memory exhaustion.
     ///     Use {@link Operations#DEFAULT_DETERMINIZE_WORK_LIMIT} as a decent default if you don't
     ///     otherwise know what to specify.</param>
     /// <param name = "rewriteMethod">the rewrite method to use to build the final query</param>
-    public RegexpQuery(Term term, int syntax_flags, int match_flags, AutomatonProvider provider, int determinizeWorkLimit, Org.Apache.Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod) : this(term, syntax_flags, match_flags, provider, determinizeWorkLimit, rewriteMethod, true)
+    public RegexpQuery(Term term, int syntaxFlags, int matchFlags, AutomatonProvider provider, int determinizeWorkLimit, Org.Apache.Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod) : this(term, syntaxFlags, matchFlags, provider, determinizeWorkLimit, rewriteMethod, true)
     {
     }
 
@@ -109,8 +109,8 @@ public class RegexpQuery : AutomatonQuery
     /// Constructs a query for terms matching <code>term</code>.
     /// </summary>
     /// <param name = "term">regular expression.</param>
-    /// <param name = "syntax_flags">optional RegExp features from {@link RegExp}</param>
-    /// <param name = "match_flags">boolean 'or' of match behavior options such as case insensitivity</param>
+    /// <param name = "syntaxFlags">optional RegExp features from {@link RegExp}</param>
+    /// <param name = "matchFlags">boolean 'or' of match behavior options such as case insensitivity</param>
     /// <param name = "provider">custom AutomatonProvider for named automata</param>
     /// <param name = "determinizeWorkLimit">maximum effort to spend while compiling the automaton from this
     ///     regexp. Set higher to allow more complex queries and lower to prevent memory exhaustion.
@@ -124,7 +124,7 @@ public class RegexpQuery : AutomatonQuery
     ///     that {@link org.apache.lucene.util.automaton.NFARunAutomaton} is not thread-safe, so better
     ///     to avoid rewritten method like {@link #CONSTANT_SCORE_BLENDED_REWRITE} when searcher is
     ///     configured with an executor service</param>
-    public RegexpQuery(Term term, int syntax_flags, int match_flags, AutomatonProvider provider, int determinizeWorkLimit, Org.Apache.Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod, bool doDeterminization) : base(term, ToAutomaton(new RegExp(term.Text(), syntax_flags, match_flags), determinizeWorkLimit, provider, doDeterminization), false, rewriteMethod)
+    public RegexpQuery(Term term, int syntaxFlags, int matchFlags, AutomatonProvider provider, int determinizeWorkLimit, Org.Apache.Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod, bool doDeterminization) : base(term, ToAutomaton(new RegExp(term.Text(), syntaxFlags, matchFlags), determinizeWorkLimit, provider, doDeterminization), false, rewriteMethod)
     {
     }
 

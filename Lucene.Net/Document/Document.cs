@@ -247,7 +247,7 @@ public sealed class Document : IEnumerable<IndexableField>
     /// <summary>
     /// Prints the fields of a document for human consumption.
     /// </summary>
-    public string ToString()
+    public override string ToString()
     {
         StringBuilder buffer = new StringBuilder();
         buffer.Append("Document<");

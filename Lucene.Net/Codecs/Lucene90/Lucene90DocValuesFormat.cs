@@ -78,5 +78,28 @@ public sealed class Lucene90DocValuesFormat : DocValuesFormat
     internal static readonly int TERMS_DICT_REVERSE_INDEX_SHIFT = 10;
     internal static readonly int TERMS_DICT_REVERSE_INDEX_SIZE = 1 << TERMS_DICT_REVERSE_INDEX_SHIFT;
     internal static readonly int TERMS_DICT_REVERSE_INDEX_MASK = TERMS_DICT_REVERSE_INDEX_SIZE - 1;
+    // number of documents in an interval
     private static readonly int DEFAULT_SKIP_INDEX_INTERVAL_SIZE = 4096;
+    //   * 4 bytes: number of documents
+    private static readonly long SKIP_INDEX_INTERVAL_BYTES = 29;
+    // intervals.
+    internal static readonly int SKIP_INDEX_LEVEL_SHIFT = 3;
+    // we currently need (1 * 8 * 8 * 8)  = 512 accumulators on heap
+    internal static readonly int SKIP_INDEX_MAX_LEVEL = 4;
+    // current interval that is being read.
+    internal static readonly long[] SKIP_INDEX_JUMP_LENGTH_PER_LEVEL = new long[SKIP_INDEX_MAX_LEVEL];
+    static Lucene90DocValuesFormat()
+    {
+        // Size of the interval minus read bytes (1 byte for level and 4 bytes for maxDocID)
+        SKIP_INDEX_JUMP_LENGTH_PER_LEVEL[0] = SKIP_INDEX_INTERVAL_BYTES - 5;
+        for (int level = 1; level < SKIP_INDEX_MAX_LEVEL; level++)
+        {
+            // jump from previous level
+            SKIP_INDEX_JUMP_LENGTH_PER_LEVEL[level] = SKIP_INDEX_JUMP_LENGTH_PER_LEVEL[level - 1];
+            // nodes added by new level
+            SKIP_INDEX_JUMP_LENGTH_PER_LEVEL[level] += (1 << (level * SKIP_INDEX_LEVEL_SHIFT)) * SKIP_INDEX_INTERVAL_BYTES;
+            // remove the byte levels added in the previous level
+            SKIP_INDEX_JUMP_LENGTH_PER_LEVEL[level] -= (1 << ((level - 1) * SKIP_INDEX_LEVEL_SHIFT));
+        }
+    }
 }

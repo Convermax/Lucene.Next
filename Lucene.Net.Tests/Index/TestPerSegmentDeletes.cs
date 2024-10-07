@@ -187,7 +187,7 @@ public class TestPerSegmentDeletes : LuceneTestCase
             return;
         for (int x = 0; x < bits.Length(); x++)
         {
-            Console.WriteLine(x + ":" + bits[x]);
+            System.@out.Println(x + ":" + bits[x]);
         }
     }
 

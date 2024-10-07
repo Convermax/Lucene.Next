@@ -120,9 +120,9 @@ internal sealed class OrdsIntersectTermsEnumFrame
 
     internal void Load(Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output output)
     {
-        if (output != null && output.bytes != null && transitionCount != 0)
+        if (output != null && output.Bytes() != null && transitionCount != 0)
         {
-            BytesRef frameIndexData = output.bytes;
+            BytesRef frameIndexData = output.Bytes();
             // Floor frame
             if (floorData.Length < frameIndexData.length)
             {

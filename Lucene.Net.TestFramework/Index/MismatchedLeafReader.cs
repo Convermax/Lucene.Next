@@ -1,6 +1,4 @@
 using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
-using Org.Apache.Lucene.Util;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -41,19 +39,21 @@ public class MismatchedLeafReader : FilterLeafReader
     public override StoredFields StoredFields()
     {
         StoredFields inStoredFields = @in.StoredFields();
-        return new AnonymousStoredFields(inStoredFields);
+        return new AnonymousStoredFields(this, inStoredFields);
     }
 
     private sealed class AnonymousStoredFields : StoredFields
     {
         public override void Document(int docID, StoredFieldVisitor visitor)
         {
-            inStoredFields.Document(docID, new MismatchedVisitor(visitor));
+            inStoredFields.Document(docID, new MismatchedVisitor(visitor, this.pclass.shuffled));
         }
 
+        private readonly MismatchedLeafReader pclass;
         private readonly StoredFields inStoredFields;
-        public AnonymousStoredFields(StoredFields inStoredFields)
+        public AnonymousStoredFields(MismatchedLeafReader pclass, StoredFields inStoredFields)
         {
+            this.pclass = pclass;
             this.inStoredFields = inStoredFields;
         }
     }
@@ -66,16 +66,6 @@ public class MismatchedLeafReader : FilterLeafReader
     public override CacheHelper GetReaderCacheHelper()
     {
         return @in.GetReaderCacheHelper();
-    }
-
-    public override void SearchNearestVectors(string field, float[] target, KnnCollector knnCollector, Bits acceptDocs)
-    {
-        @in.SearchNearestVectors(field, target, knnCollector, acceptDocs);
-    }
-
-    public override void SearchNearestVectors(string field, byte[] target, KnnCollector knnCollector, Bits acceptDocs)
-    {
-        @in.SearchNearestVectors(field, target, knnCollector, acceptDocs);
     }
 
     internal static FieldInfos ShuffleInfos(FieldInfos infos, Random random)
@@ -93,7 +83,7 @@ public class MismatchedLeafReader : FilterLeafReader
         {
             FieldInfo oldInfo = shuffled[i];
             // TODO: should we introduce "gaps" too?
-            FieldInfo newInfo = new FieldInfo(oldInfo.name, i, oldInfo.HasVectors(), oldInfo.OmitsNorms(), oldInfo.HasPayloads(), oldInfo.GetIndexOptions(), oldInfo.GetDocValuesType(), oldInfo.HasDocValuesSkipIndex(), oldInfo.GetDocValuesGen(), oldInfo.Attributes(), oldInfo.GetPointDimensionCount(), oldInfo.GetPointIndexDimensionCount(), oldInfo.GetPointNumBytes(), oldInfo.GetVectorDimension(), oldInfo.GetVectorEncoding(), oldInfo.GetVectorSimilarityFunction(), oldInfo.IsSoftDeletesField(), oldInfo.IsParentField());
+            FieldInfo newInfo = new FieldInfo(oldInfo.name, i, oldInfo.HasTermVectors(), oldInfo.OmitsNorms(), oldInfo.HasPayloads(), oldInfo.GetIndexOptions(), oldInfo.GetDocValuesType(), oldInfo.DocValuesSkipIndexType(), oldInfo.GetDocValuesGen(), oldInfo.Attributes(), oldInfo.GetPointDimensionCount(), oldInfo.GetPointIndexDimensionCount(), oldInfo.GetPointNumBytes(), oldInfo.GetVectorDimension(), oldInfo.GetVectorEncoding(), oldInfo.GetVectorSimilarityFunction(), oldInfo.IsSoftDeletesField(), oldInfo.IsParentField());
             shuffled[i] = newInfo;
         }
 
@@ -104,9 +94,11 @@ public class MismatchedLeafReader : FilterLeafReader
     internal class MismatchedVisitor : StoredFieldVisitor
     {
         internal readonly StoredFieldVisitor @in;
-        internal MismatchedVisitor(StoredFieldVisitor @in)
+        internal readonly FieldInfos shuffled;
+        internal MismatchedVisitor(StoredFieldVisitor @in, FieldInfos shuffled)
         {
             this.@in = @in;
+            this.shuffled = shuffled;
         }
 
         public override void BinaryField(FieldInfo fieldInfo, byte[] value)
@@ -146,7 +138,7 @@ public class MismatchedLeafReader : FilterLeafReader
 
         internal virtual FieldInfo Renumber(FieldInfo original)
         {
-            FieldInfo renumbered = this.pclass.shuffled.FieldInfo(original.name);
+            FieldInfo renumbered = shuffled.FieldInfo(original.name);
             if (renumbered == null)
             {
                 throw new InvalidOperationException("stored fields sending bogus infos!");
@@ -154,7 +146,5 @@ public class MismatchedLeafReader : FilterLeafReader
 
             return renumbered;
         }
-
-        private readonly MismatchedLeafReader pclass;
     }
 }

@@ -189,7 +189,7 @@ public class TestOfflineSorter : LuceneTestCase
         Org.Apache.Lucene.Store.IndexOutput unsorted = dir.CreateTempOutput("unsorted", "tmp", IOContext.DEFAULT);
         WriteAll(unsorted, data);
         Org.Apache.Lucene.Store.IndexOutput golden = dir.CreateTempOutput("golden", "tmp", IOContext.DEFAULT);
-        Arrays.Sort(data, unsignedByteOrderComparator);
+        DummyArrays.Sort(data, unsignedByteOrderComparator);
         WriteAll(golden, data);
         string sorted = sorter.Sort(unsorted.GetName());
         // System.out.println(sortInfo);

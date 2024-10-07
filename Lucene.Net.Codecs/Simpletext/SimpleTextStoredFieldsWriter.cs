@@ -106,7 +106,7 @@ public class SimpleTextStoredFieldsWriter : StoredFieldsWriter
         Write(TYPE_DOUBLE);
         NewLine();
         Write(VALUE);
-        Write(Double.ToString(value));
+        Write(Convert.ToString(value));
         NewLine();
     }
 

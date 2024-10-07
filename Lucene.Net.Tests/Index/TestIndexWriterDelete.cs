@@ -75,14 +75,14 @@ public class TestIndexWriterDelete : LuceneTestCase
         AssertEquals(1, hitCount);
         if (VERBOSE)
         {
-            Console.WriteLine("\nTEST: now delete by term=" + term);
+            System.@out.Println("\nTEST: now delete by term=" + term);
         }
 
         modifier.DeleteDocuments(term);
         modifier.Commit();
         if (VERBOSE)
         {
-            Console.WriteLine("\nTEST: now getHitCount");
+            System.@out.Println("\nTEST: now getHitCount");
         }
 
         hitCount = GetHitCount(dir, term);
@@ -126,7 +126,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         {
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: t=" + t);
+                System.@out.Println("TEST: t=" + t);
             }
 
             Org.Apache.Lucene.Store.Directory dir = NewDirectory();
@@ -235,7 +235,7 @@ public class TestIndexWriterDelete : LuceneTestCase
     {
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: now start");
+            System.@out.Println("TEST: now start");
         }
 
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
@@ -249,7 +249,7 @@ public class TestIndexWriterDelete : LuceneTestCase
 
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: now commit");
+            System.@out.Println("TEST: now commit");
         }
 
         modifier.Commit();
@@ -261,7 +261,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         // Delete all
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: now delete all");
+            System.@out.Println("TEST: now delete all");
         }
 
         modifier.DeleteAll();
@@ -274,7 +274,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         UpdateDoc(modifier, 102, value);
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: now 2nd commit");
+            System.@out.Println("TEST: now 2nd commit");
         }
 
         // commit the delete all
@@ -307,19 +307,19 @@ public class TestIndexWriterDelete : LuceneTestCase
         {
             if (VERBOSE)
             {
-                Console.WriteLine("\nTEST: now deleteAll");
+                System.@out.Println("\nTEST: now deleteAll");
             }
 
             modifier.DeleteAll();
             if (VERBOSE)
             {
-                Console.WriteLine("del all");
+                System.@out.Println("del all");
             }
         }
 
         if (VERBOSE)
         {
-            Console.WriteLine("\nTEST: now final deleteAll");
+            System.@out.Println("\nTEST: now final deleteAll");
         }
 
         modifier.DeleteAll();
@@ -330,14 +330,14 @@ public class TestIndexWriterDelete : LuceneTestCase
 
         if (VERBOSE)
         {
-            Console.WriteLine("\nTEST: now close");
+            System.@out.Println("\nTEST: now close");
         }
 
         modifier.Dispose();
         Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
         if (VERBOSE)
         {
-            Console.WriteLine("\nTEST: got reader=" + reader);
+            System.@out.Println("\nTEST: got reader=" + reader);
         }
 
         AssertEquals(0, reader.MaxDoc());
@@ -366,7 +366,7 @@ public class TestIndexWriterDelete : LuceneTestCase
                     modifier.AddDocument(doc);
                     if (VERBOSE)
                     {
-                        Console.WriteLine("\tThread[" + offset + "]: add doc: " + id);
+                        System.@out.Println("\tThread[" + offset + "]: add doc: " + id);
                     }
                 }
             }
@@ -379,7 +379,7 @@ public class TestIndexWriterDelete : LuceneTestCase
                 doneLatch.CountDown();
                 if (VERBOSE)
                 {
-                    Console.WriteLine("\tThread[" + offset + "]: done indexing");
+                    System.@out.Println("\tThread[" + offset + "]: done indexing");
                 }
             }
         }
@@ -534,7 +534,7 @@ public class TestIndexWriterDelete : LuceneTestCase
     {
         IndexReader reader = DirectoryReader.Open(dir);
         IndexSearcher searcher = NewSearcher(reader);
-        long hitCount = searcher.Search(new TermQuery(term), 1000).totalHits.value;
+        long hitCount = searcher.Search(new TermQuery(term), 1000).totalHits.Value();
         reader.Dispose();
         return hitCount;
     }
@@ -582,7 +582,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         {
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: cycle");
+                System.@out.Println("TEST: cycle");
             }
 
             MockDirectoryWrapper dir = new MockDirectoryWrapper(Random(), TestUtil.RamCopyOf(startDir));
@@ -595,7 +595,7 @@ public class TestIndexWriterDelete : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    Console.WriteLine("TEST: x=" + x);
+                    System.@out.Println("TEST: x=" + x);
                 }
 
                 double rate = 0.1;
@@ -622,7 +622,7 @@ public class TestIndexWriterDelete : LuceneTestCase
 
                     if (VERBOSE)
                     {
-                        Console.WriteLine("\ncycle: " + diskFree + " bytes");
+                        System.@out.Println("\ncycle: " + diskFree + " bytes");
                     }
 
                     testName = "disk full during reader.close() @ " + thisDiskFree + " bytes";
@@ -634,7 +634,7 @@ public class TestIndexWriterDelete : LuceneTestCase
                     rate = 0;
                     if (VERBOSE)
                     {
-                        Console.WriteLine("\ncycle: same writer: unlimited disk space");
+                        System.@out.Println("\ncycle: same writer: unlimited disk space");
                     }
 
                     testName = "reader re-use after disk full";
@@ -688,7 +688,7 @@ public class TestIndexWriterDelete : LuceneTestCase
                 {
                     if (VERBOSE)
                     {
-                        Console.WriteLine("  hit IOException: " + e);
+                        System.@out.Println("  hit IOException: " + e);
                         e.PrintStackTrace(System.@out);
                     }
 
@@ -711,7 +711,7 @@ public class TestIndexWriterDelete : LuceneTestCase
                     // open files which cause exc in MockRAMDir.close
                     if (VERBOSE)
                     {
-                        Console.WriteLine("TEST: now rollback");
+                        System.@out.Println("TEST: now rollback");
                     }
 
                     modifier.Rollback();
@@ -830,13 +830,13 @@ public class TestIndexWriterDelete : LuceneTestCase
 
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: now full merge");
+            System.@out.Println("TEST: now full merge");
         }
 
         modifier.ForceMerge(1);
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: now commit");
+            System.@out.Println("TEST: now commit");
         }
 
         modifier.Commit();
@@ -845,26 +845,26 @@ public class TestIndexWriterDelete : LuceneTestCase
         AssertEquals(1, hitCount);
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: delete term=" + term);
+            System.@out.Println("TEST: delete term=" + term);
         }
 
         modifier.DeleteDocuments(term);
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: add empty doc");
+            System.@out.Println("TEST: add empty doc");
         }
 
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
         modifier.AddDocument(doc);
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: now commit for failure");
+            System.@out.Println("TEST: now commit for failure");
         }
 
         Exception expected = ExpectThrows(typeof(Exception), modifier.Commit());
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: hit exc:");
+            System.@out.Println("TEST: hit exc:");
             expected.PrintStackTrace(System.@out);
         }
 
@@ -914,7 +914,7 @@ public class TestIndexWriterDelete : LuceneTestCase
 
             if (VERBOSE)
             {
-                Console.WriteLine("FAIL EVAL:");
+                System.@out.Println("FAIL EVAL:");
             }
 
             new Exception().PrintStackTrace(System.@out);
@@ -927,7 +927,7 @@ public class TestIndexWriterDelete : LuceneTestCase
                     failed = true;
                     if (VERBOSE)
                     {
-                        Console.WriteLine("TEST: mock failure: now fail");
+                        System.@out.Println("TEST: mock failure: now fail");
                         new Exception().PrintStackTrace(System.@out);
                     }
 
@@ -941,7 +941,7 @@ public class TestIndexWriterDelete : LuceneTestCase
                 {
                     if (VERBOSE)
                     {
-                        Console.WriteLine("TEST: mock failure: saw applyDeletes");
+                        System.@out.Println("TEST: mock failure: saw applyDeletes");
                         new Exception().PrintStackTrace(System.@out);
                     }
 
@@ -995,7 +995,7 @@ public class TestIndexWriterDelete : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    Console.WriteLine("TEST: got expected exc:");
+                    System.@out.Println("TEST: got expected exc:");
                     io.PrintStackTrace(System.@out);
                 }
 
@@ -1073,7 +1073,7 @@ public class TestIndexWriterDelete : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    Console.WriteLine("TEST: delete id=" + ids[upto]);
+                    System.@out.Println("TEST: delete id=" + ids[upto]);
                 }
 
                 w.DeleteDocuments(new Term("id", "" + ids[upto++]));
@@ -1081,7 +1081,7 @@ public class TestIndexWriterDelete : LuceneTestCase
 
             if (VERBOSE)
             {
-                Console.WriteLine("\nTEST: now open reader");
+                System.@out.Println("\nTEST: now open reader");
             }
 
             IndexReader r = w.GetReader();
@@ -1114,7 +1114,7 @@ public class TestIndexWriterDelete : LuceneTestCase
             bool doIndexing = r.NextBoolean();
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: iter doIndexing=" + doIndexing);
+                System.@out.Println("TEST: iter doIndexing=" + doIndexing);
             }
 
             if (doIndexing)
@@ -1182,7 +1182,7 @@ public class TestIndexWriterDelete : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    Console.WriteLine("TEST: deletes created @ count=" + count);
+                    System.@out.Println("TEST: deletes created @ count=" + count);
                 }
 
                 break;
@@ -1233,7 +1233,7 @@ public class TestIndexWriterDelete : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    Console.WriteLine("TEST: deletes created @ id=" + id);
+                    System.@out.Println("TEST: deletes created @ id=" + id);
                 }
 
                 break;
@@ -1423,7 +1423,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         // First one triggers, but does not reflect, the merge:
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: now get reader");
+            System.@out.Println("TEST: now get reader");
         }
 
         DirectoryReader.Open(w).Dispose();
@@ -1448,7 +1448,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         {
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: add doc " + i);
+                System.@out.Println("TEST: add doc " + i);
             }
 
             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
@@ -1458,7 +1458,7 @@ public class TestIndexWriterDelete : LuceneTestCase
 
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: commit1");
+            System.@out.Println("TEST: commit1");
         }
 
         w.Commit();
@@ -1470,7 +1470,7 @@ public class TestIndexWriterDelete : LuceneTestCase
 
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: commit2");
+            System.@out.Println("TEST: commit2");
         }
 
         w.Dispose();

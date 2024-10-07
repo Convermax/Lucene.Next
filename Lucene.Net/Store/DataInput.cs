@@ -82,31 +82,10 @@ public abstract class DataInput : ICloneable
     }
 
     /// <summary>
-    /// Read all the group varints, including the tail vints. we need a long[] because this is what
-    /// postings are using, all longs are actually required to be integers.
-    /// </summary>
-    /// <param name = "dst">the array to read ints into.</param>
-    /// <param name = "limit">the number of int values to read.</param>
-    /// <remarks>@lucene.experimental</remarks>
-    public void ReadGroupVInts(long[] dst, int limit)
-    {
-        int i;
-        for (i = 0; i <= limit - 4; i += 4)
-        {
-            ReadGroupVInt(dst, i);
-        }
-
-        for (; i < limit; ++i)
-        {
-            dst[i] = ReadVInt() & 0xFFFFFFFF;
-        }
-    }
-
-    /// <summary>
-    /// Override if you have a efficient implementation. In general this is when the input supports
+    /// Override if you have an efficient implementation. In general this is when the input supports
     /// random access.
     /// </summary>
-    protected virtual void ReadGroupVInt(long[] dst, int offset)
+    public virtual void ReadGroupVInt(long[] dst, int offset)
     {
         GroupVIntUtil.ReadGroupVInt(this, dst, offset);
     }

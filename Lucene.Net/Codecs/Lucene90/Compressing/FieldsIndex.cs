@@ -46,6 +46,7 @@ internal abstract class FieldsIndex : ICloneable, IDisposable
     /// </summary>
     internal abstract void CheckIntegrity();
     public abstract FieldsIndex Clone();
+    public abstract void Dispose();
     object System.ICloneable.Clone()
     {
         return Clone();

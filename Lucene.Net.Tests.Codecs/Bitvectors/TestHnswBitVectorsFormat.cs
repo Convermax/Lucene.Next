@@ -1,6 +1,6 @@
 using static Org.Apache.Lucene.Tests.Index.BaseKnnVectorsFormatTestCase;
 using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Lucene99;
+using Org.Apache.Lucene.Codecs.Lucene100;
 using Org.Apache.Lucene.Document;
 using Org.Apache.Lucene.Index;
 using Org.Apache.Lucene.Search;
@@ -31,10 +31,10 @@ public class TestHnswBitVectorsFormat : BaseIndexFileFormatTestCase
 {
     protected override Codec GetCodec()
     {
-        return new AnonymousLucene99Codec();
+        return new AnonymousLucene100Codec();
     }
 
-    private sealed class AnonymousLucene99Codec : Lucene99Codec
+    private sealed class AnonymousLucene100Codec : Lucene100Codec
     {
         public override KnnVectorsFormat GetKnnVectorsFormatForField(string field)
         {

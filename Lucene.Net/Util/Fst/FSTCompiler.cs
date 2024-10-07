@@ -681,12 +681,13 @@ public class FSTCompiler<T>
         for (int idx = lastInput.Length(); idx >= downTo; idx--)
         {
             UnCompiledNode<T> node = frontier[idx];
-            UnCompiledNode<T> parent = frontier[idx - 1];
+            int prevIdx = idx - 1;
+            UnCompiledNode<T> parent = frontier[prevIdx];
             T nextFinalOutput = node.output;
             // TODO: is node.numArcs == 0 always false?  we no longer prune any nodes from FST:
             bool isFinal = node.isFinal || node.numArcs == 0;
             // undecided:
-            parent.ReplaceLast(lastInput.IntAt(idx - 1), CompileNode(node), nextFinalOutput, isFinal);
+            parent.ReplaceLast(lastInput.IntAt(prevIdx), CompileNode(node), nextFinalOutput, isFinal);
         }
     }
 
@@ -719,13 +720,8 @@ public class FSTCompiler<T>
         int pos1 = 0;
         int pos2 = input.offset;
         int pos1Stop = Math.Min(lastInput.Length(), input.length);
-        while (true)
+        while (pos1 < pos1Stop && lastInput.IntAt(pos1) == input.ints[pos2])
         {
-            if (pos1 >= pos1Stop || lastInput.IntAt(pos1) != input.ints[pos2])
-            {
-                break;
-            }
-
             pos1++;
             pos2++;
         }

@@ -276,10 +276,10 @@ public class TestNumericUtils : LuceneTestCase
     public static readonly double[] DOUBLE_NANs = new[]
     {
         Double.NaN,
-        Double.LongBitsToDouble(0x7ff0000000000001),
-        Double.LongBitsToDouble(0x7fffffffffffffff),
-        Double.LongBitsToDouble(0xfff0000000000001),
-        Double.LongBitsToDouble(0xffffffffffffffff)
+        BitConverter.Int64BitsToDouble(0x7ff0000000000001),
+        BitConverter.Int64BitsToDouble(0x7fffffffffffffff),
+        BitConverter.Int64BitsToDouble(0xfff0000000000001),
+        BitConverter.Int64BitsToDouble(0xffffffffffffffff)
     };
     public virtual void TestSortableDoubleNaN()
     {
@@ -374,7 +374,7 @@ public class TestNumericUtils : LuceneTestCase
     public virtual void TestIllegalAdd()
     {
         byte[] bytes = new byte[4];
-        Arrays.Fill(bytes, (byte)(0xff));
+        DummyArrays.Fill(bytes, (byte)(0xff));
         byte[] one = new byte[4];
         one[3] = 1;
         ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
@@ -476,10 +476,10 @@ public class TestNumericUtils : LuceneTestCase
         byte[] encoded = new byte[sizeof(double)];
         for (int i = 0; i < 10000; i++)
         {
-            double value = Double.LongBitsToDouble(TestUtil.NextLong(Random(), long.MinValue, long.MaxValue));
+            double value = BitConverter.Int64BitsToDouble(TestUtil.NextLong(Random(), long.MinValue, long.MaxValue));
             NumericUtils.LongToSortableBytes(NumericUtils.DoubleToSortableLong(value), encoded, 0);
             double actual = NumericUtils.SortableLongToDouble(NumericUtils.SortableBytesToLong(encoded, 0));
-            AssertEquals(Double.DoubleToLongBits(value), Double.DoubleToLongBits(actual));
+            AssertEquals(BitConverter.DoubleToInt64Bits(value), BitConverter.DoubleToInt64Bits(actual));
         }
     }
 
@@ -491,7 +491,7 @@ public class TestNumericUtils : LuceneTestCase
         for (int i = 0; i < 10000; i++)
         {
             BigInteger value = TestUtil.NextBigInteger(Random(), 16);
-            int length = value.ToByteArray().length;
+            int length = value.ToByteArray().Length;
             // make sure sign extension is tested: sometimes pad to more bytes when encoding.
             int maxLength = TestUtil.NextInt(Random(), length, length + 3);
             byte[] encoded = new byte[maxLength];
@@ -560,9 +560,9 @@ public class TestNumericUtils : LuceneTestCase
         BytesRef right = new BytesRef(new byte[sizeof(double)]);
         for (int i = 0; i < 10000; i++)
         {
-            double leftValue = Double.LongBitsToDouble(TestUtil.NextLong(Random(), long.MinValue, long.MaxValue));
+            double leftValue = BitConverter.Int64BitsToDouble(TestUtil.NextLong(Random(), long.MinValue, long.MaxValue));
             NumericUtils.LongToSortableBytes(NumericUtils.DoubleToSortableLong(leftValue), left.bytes, left.offset);
-            double rightValue = Double.LongBitsToDouble(TestUtil.NextLong(Random(), long.MinValue, long.MaxValue));
+            double rightValue = BitConverter.Int64BitsToDouble(TestUtil.NextLong(Random(), long.MinValue, long.MaxValue));
             NumericUtils.LongToSortableBytes(NumericUtils.DoubleToSortableLong(rightValue), right.bytes, right.offset);
             AssertEquals(Integer.Signum(Double.Compare(leftValue, rightValue)), Integer.Signum(left.CompareTo(right)));
         }

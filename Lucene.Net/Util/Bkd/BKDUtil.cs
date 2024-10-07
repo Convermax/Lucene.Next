@@ -73,7 +73,7 @@ internal sealed class BKDUtil
 
     internal static int CommonPrefixLengthN(byte[] a, int aOffset, byte[] b, int bOffset, int numBytes)
     {
-        int cmp = Arrays.Mismatch(a, aOffset, aOffset + numBytes, b, bOffset, bOffset + numBytes);
+        int cmp = DummyArrays.Mismatch(a, aOffset, aOffset + numBytes, b, bOffset, bOffset + numBytes);
         if (cmp == -1)
         {
             return numBytes;
@@ -112,7 +112,7 @@ internal sealed class BKDUtil
         }
         else
         {
-            return ((a, aOffset, b, bOffset) => Arrays.Equals(a, aOffset, aOffset + numBytes, b, bOffset, bOffset + numBytes));
+            return ((a, aOffset, b, bOffset) => DummyArrays.Equals(a, aOffset, aOffset + numBytes, b, bOffset, bOffset + numBytes));
         }
     }
 

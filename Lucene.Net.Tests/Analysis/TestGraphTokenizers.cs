@@ -150,7 +150,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
         {
             if (VERBOSE)
             {
-                Console.WriteLine("\nTEST: iter=" + iter);
+                System.@out.Println("\nTEST: iter=" + iter);
             }
 
             // seed:
@@ -175,7 +175,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
         {
             if (VERBOSE)
             {
-                Console.WriteLine("\nTEST: iter=" + iter);
+                System.@out.Println("\nTEST: iter=" + iter);
             }
 
             // seed:
@@ -245,7 +245,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
         {
             if (VERBOSE)
             {
-                Console.WriteLine("\nTEST: iter=" + iter);
+                System.@out.Println("\nTEST: iter=" + iter);
             }
 
             // seed:
@@ -275,7 +275,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
         {
             if (VERBOSE)
             {
-                Console.WriteLine("\nTEST: iter=" + iter);
+                System.@out.Println("\nTEST: iter=" + iter);
             }
 
             // seed:
@@ -305,7 +305,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
         {
             if (VERBOSE)
             {
-                Console.WriteLine("\nTEST: iter=" + iter);
+                System.@out.Println("\nTEST: iter=" + iter);
             }
 
             // seed:
@@ -332,7 +332,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
         {
             if (VERBOSE)
             {
-                Console.WriteLine("\nTEST: iter=" + iter);
+                System.@out.Println("\nTEST: iter=" + iter);
             }
 
             // seed:
@@ -359,7 +359,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
         {
             if (VERBOSE)
             {
-                Console.WriteLine("\nTEST: iter=" + iter);
+                System.@out.Println("\nTEST: iter=" + iter);
             }
 
             // seed:
@@ -386,7 +386,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
         {
             if (VERBOSE)
             {
-                Console.WriteLine("\nTEST: iter=" + iter);
+                System.@out.Println("\nTEST: iter=" + iter);
             }
 
             // seed:
@@ -570,7 +570,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
     {
         Org.Apache.Lucene.Util.Automaton.Automaton expectedDet = Operations.Determinize(Operations.RemoveDeadStates(expected), DEFAULT_DETERMINIZE_WORK_LIMIT);
         Org.Apache.Lucene.Util.Automaton.Automaton actualDet = Operations.Determinize(Operations.RemoveDeadStates(actual), DEFAULT_DETERMINIZE_WORK_LIMIT);
-        if (Operations.SameLanguage(expectedDet, actualDet) == false)
+        if (AutomatonTestUtil.SameLanguage(expectedDet, actualDet) == false)
         {
             HashSet<string> expectedPaths = ToPathStrings(expectedDet);
             HashSet<string> actualPaths = ToPathStrings(actualDet);

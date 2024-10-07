@@ -31,7 +31,7 @@ public class TestFailIfDirectoryNotClosed : WithNestedTests
         public virtual void TestDummy()
         {
             Org.Apache.Lucene.Store.Directory dir = LuceneTestCase.NewDirectory();
-            Console.WriteLine(dir.ToString());
+            System.@out.Println(dir.ToString());
         }
     }
 

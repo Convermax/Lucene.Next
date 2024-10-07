@@ -1,4 +1,3 @@
-using Org.Apache.Lucene.Index;
 using Org.Apache.Lucene.Search;
 using Org.Apache.Lucene.Util;
 using J2N;
@@ -26,7 +25,6 @@ public class BM25Similarity : Similarity
 {
     private readonly float k1;
     private readonly float b;
-    private readonly bool discountOverlaps;
     /// <summary>
     /// BM25 with the supplied parameter values.
     /// </summary>
@@ -36,7 +34,7 @@ public class BM25Similarity : Similarity
     ///     are discounted from the document's length.</param>
     /// <exception cref = "IllegalArgumentException">if {@code k1} is infinite or negative, or if {@code b} is not
     ///     within the range {@code [0..1]}</exception>
-    public BM25Similarity(float k1, float b, bool discountOverlaps)
+    public BM25Similarity(float k1, float b, bool discountOverlaps) : base(discountOverlaps)
     {
         if (Float.IsFinite(k1) == false || k1 < 0)
         {
@@ -50,7 +48,6 @@ public class BM25Similarity : Similarity
 
         this.k1 = k1;
         this.b = b;
-        this.discountOverlaps = discountOverlaps;
     }
 
     /// <summary>
@@ -110,15 +107,6 @@ public class BM25Similarity : Similarity
     }
 
     /// <summary>
-    /// Returns true if overlap tokens are discounted from the document's length.
-    /// </summary>
-    /// <remarks>@see#BM25Similarity(float, float, boolean)</remarks>
-    public virtual bool GetDiscountOverlaps()
-    {
-        return discountOverlaps;
-    }
-
-    /// <summary>
     /// Cache of decoded bytes.
     /// </summary>
     private static readonly float[] LENGTH_TABLE = new float[256];
@@ -128,25 +116,6 @@ public class BM25Similarity : Similarity
         {
             LENGTH_TABLE[i] = SmallFloat.Byte4ToInt((byte)(i));
         }
-    }
-
-    public override long ComputeNorm(FieldInvertState state)
-    {
-        int numTerms;
-        if (state.GetIndexOptions() == IndexOptions.DOCS && state.GetIndexCreatedVersionMajor() >= 8)
-        {
-            numTerms = state.GetUniqueTermCount();
-        }
-        else if (discountOverlaps)
-        {
-            numTerms = state.GetLength() - state.GetNumOverlap();
-        }
-        else
-        {
-            numTerms = state.GetLength();
-        }
-
-        return SmallFloat.IntToByte4(numTerms);
     }
 
     /// <summary>

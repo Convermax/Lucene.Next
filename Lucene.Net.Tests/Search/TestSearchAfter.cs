@@ -129,7 +129,7 @@ public class TestSearchAfter : LuceneTestCase
             document.Add(new StoredField("id", "" + i));
             if (VERBOSE)
             {
-                Console.WriteLine("  add doc id=" + i);
+                System.@out.Println("  add doc id=" + i);
             }
 
             foreach (Org.Apache.Lucene.Document.Field field in fields)
@@ -140,7 +140,7 @@ public class TestSearchAfter : LuceneTestCase
                     document.Add(field);
                     if (VERBOSE)
                     {
-                        Console.WriteLine("    " + field);
+                        System.@out.Println("    " + field);
                     }
                 }
             }
@@ -157,7 +157,7 @@ public class TestSearchAfter : LuceneTestCase
         searcher = NewSearcher(reader);
         if (VERBOSE)
         {
-            Console.WriteLine("  searcher=" + searcher);
+            System.@out.Println("  searcher=" + searcher);
         }
     }
 
@@ -217,24 +217,24 @@ public class TestSearchAfter : LuceneTestCase
         int pageSize = TestUtil.NextInt(Random(), 1, maxDoc * 2);
         if (VERBOSE)
         {
-            Console.WriteLine("\nassertQuery " + (iter++) + ": query=" + query + " sort=" + sort + " pageSize=" + pageSize);
+            System.@out.Println("\nassertQuery " + (iter++) + ": query=" + query + " sort=" + sort + " pageSize=" + pageSize);
         }
 
         bool doScores;
         CollectorManager<object, TopDocs> allManager;
         if (sort == null)
         {
-            allManager = TopScoreDocCollector.CreateSharedManager(maxDoc, null, int.MaxValue);
+            allManager = new TopScoreDocCollectorManager(maxDoc, null, int.MaxValue);
             doScores = false;
         }
         else if (sort == Sort.RELEVANCE)
         {
-            allManager = TopFieldCollector.CreateSharedManager(sort, maxDoc, null, int.MaxValue);
+            allManager = new TopFieldCollectorManager(sort, maxDoc, null, int.MaxValue, true);
             doScores = true;
         }
         else
         {
-            allManager = TopFieldCollector.CreateSharedManager(sort, maxDoc, null, int.MaxValue);
+            allManager = new TopFieldCollectorManager(sort, maxDoc, null, int.MaxValue, true);
             doScores = Random().NextBoolean();
         }
 
@@ -246,18 +246,18 @@ public class TestSearchAfter : LuceneTestCase
 
         if (VERBOSE)
         {
-            Console.WriteLine("  all.totalHits.value=" + all.totalHits.value);
+            System.@out.Println("  all.totalHits.value()=" + all.totalHits.Value());
             int upto = 0;
             StoredFields storedFields = searcher.StoredFields();
             foreach (ScoreDoc scoreDoc in all.scoreDocs)
             {
-                Console.WriteLine("    hit " + (upto++) + ": id=" + storedFields.Document(scoreDoc.doc)["id"] + " " + scoreDoc);
+                System.@out.Println("    hit " + (upto++) + ": id=" + storedFields.Document(scoreDoc.doc)["id"] + " " + scoreDoc);
             }
         }
 
         int pageStart = 0;
         ScoreDoc lastBottom = null;
-        while (pageStart < all.totalHits.value)
+        while (pageStart < all.totalHits.Value())
         {
             TopDocs paged;
             CollectorManager<object, TopDocs> pagedManager;
@@ -265,26 +265,19 @@ public class TestSearchAfter : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    Console.WriteLine("  iter lastBottom=" + lastBottom);
+                    System.@out.Println("  iter lastBottom=" + lastBottom);
                 }
 
-                pagedManager = TopScoreDocCollector.CreateSharedManager(pageSize, lastBottom, int.MaxValue);
+                pagedManager = new TopScoreDocCollectorManager(pageSize, lastBottom, int.MaxValue, true);
             }
             else
             {
                 if (VERBOSE)
                 {
-                    Console.WriteLine("  iter lastBottom=" + lastBottom);
+                    System.@out.Println("  iter lastBottom=" + lastBottom);
                 }
 
-                if (sort == Sort.RELEVANCE)
-                {
-                    pagedManager = TopFieldCollector.CreateSharedManager(sort, pageSize, (FieldDoc)(lastBottom), int.MaxValue);
-                }
-                else
-                {
-                    pagedManager = TopFieldCollector.CreateSharedManager(sort, pageSize, (FieldDoc)(lastBottom), int.MaxValue);
-                }
+                pagedManager = new TopFieldCollectorManager(sort, pageSize, (FieldDoc)(lastBottom), int.MaxValue, true);
             }
 
             paged = searcher.Search(query, pagedManager);
@@ -295,7 +288,7 @@ public class TestSearchAfter : LuceneTestCase
 
             if (VERBOSE)
             {
-                Console.WriteLine("    " + paged.scoreDocs.Length + " hits on page");
+                System.@out.Println("    " + paged.scoreDocs.Length + " hits on page");
             }
 
             if (paged.scoreDocs.Length == 0)
@@ -313,7 +306,7 @@ public class TestSearchAfter : LuceneTestCase
 
     internal virtual void AssertPage(int pageStart, TopDocs all, TopDocs paged)
     {
-        AssertEquals(all.totalHits.value, paged.totalHits.value);
+        AssertEquals(all.totalHits.Value(), paged.totalHits.Value());
         StoredFields storedFields = searcher.StoredFields();
         for (int i = 0; i < paged.scoreDocs.Length; i++)
         {
@@ -321,9 +314,9 @@ public class TestSearchAfter : LuceneTestCase
             ScoreDoc sd2 = paged.scoreDocs[i];
             if (VERBOSE)
             {
-                Console.WriteLine("    hit " + (pageStart + i));
-                Console.WriteLine("      expected id=" + storedFields.Document(sd1.doc)["id"] + " " + sd1);
-                Console.WriteLine("        actual id=" + storedFields.Document(sd2.doc)["id"] + " " + sd2);
+                System.@out.Println("    hit " + (pageStart + i));
+                System.@out.Println("      expected id=" + storedFields.Document(sd1.doc)["id"] + " " + sd1);
+                System.@out.Println("        actual id=" + storedFields.Document(sd2.doc)["id"] + " " + sd2);
             }
 
             AssertEquals(sd1.doc, sd2.doc);

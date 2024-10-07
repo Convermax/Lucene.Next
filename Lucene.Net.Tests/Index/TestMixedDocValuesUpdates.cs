@@ -511,7 +511,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         foreach (LeafReaderContext c in reader.Leaves())
         {
             TopDocs topDocs = new IndexSearcher(c.Reader()).Search(new TermQuery(new Term("id", "" + doc)), 10);
-            if (topDocs.totalHits.value == 1)
+            if (topDocs.totalHits.Value() == 1)
             {
                 AssertNull(numericIdValues);
                 AssertNull(binaryIdValues);
@@ -522,7 +522,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
             }
             else
             {
-                AssertEquals(0, topDocs.totalHits.value);
+                AssertEquals(0, topDocs.totalHits.Value());
             }
         }
 
@@ -617,7 +617,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
                 {
                     long value = values[i];
                     TopDocs topDocs = new IndexSearcher(reader).Search(new TermQuery(new Term("id", "" + i)), 10);
-                    AssertEquals(topDocs.totalHits.value, 1);
+                    AssertEquals(topDocs.totalHits.Value(), 1);
                     int docID = topDocs.scoreDocs[0].doc;
                     IList<LeafReaderContext> leaves = reader.Leaves();
                     int subIndex = ReaderUtil.SubIndex(docID, leaves);
@@ -653,7 +653,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
             using (Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
             {
                 TopDocs topDocs = new IndexSearcher(reader).Search(new TermQuery(doc), 10);
-                AssertEquals(1, topDocs.totalHits.value);
+                AssertEquals(1, topDocs.totalHits.Value());
                 int theDoc = topDocs.scoreDocs[0].doc;
                 seqId = writer.TryUpdateDocValue(reader, theDoc, fields);
             }
@@ -760,7 +760,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         {
             IndexSearcher searcher = new IndexSearcher(reader);
             TopDocs is_live = searcher.Search(new FieldExistsQuery("is_live"), 5);
-            AssertEquals(numHits, is_live.totalHits.value);
+            AssertEquals(numHits, is_live.totalHits.Value());
             StoredFields storedFields = reader.StoredFields();
             foreach (ScoreDoc doc in is_live.scoreDocs)
             {

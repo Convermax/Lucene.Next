@@ -47,22 +47,10 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
     /// <summary>
     /// Group of fields written by one PostingsFormat
     /// </summary>
-    internal class FieldsGroup
+    /// <param name = "state">Custom SegmentWriteState for this group of fields, with the segmentSuffix
+    ///     uniqueified for this PostingsFormat</param>
+    record FieldsGroup(IList<string> fields, int suffix, SegmentWriteState state)
     {
-        internal readonly IList<string> fields;
-        internal readonly int suffix;
-        /// <summary>
-        /// Custom SegmentWriteState for this group of fields, with the segmentSuffix uniqueified for
-        /// this PostingsFormat
-        /// </summary>
-        internal readonly SegmentWriteState state;
-        private FieldsGroup(IList<string> fields, int suffix, SegmentWriteState state)
-        {
-            this.fields = fields;
-            this.suffix = suffix;
-            this.state = state;
-        }
-
         internal class Builder
         {
             internal readonly HashSet<string> fields;
@@ -164,7 +152,7 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
 
         public override void Merge(MergeState mergeState, NormsProducer norms)
         {
-            IEnumerable<string> indexedFieldNames = (() => new MergedIterator(true, Arrays.Stream(mergeState.fieldsProducers).Filter(Objects.NonNull()).Map(FieldsProducer.GetEnumerator()).ToArray<Iterator[]>()));
+            IEnumerable<string> indexedFieldNames = (() => new MergedIterator(true, DummyArrays.Stream(mergeState.fieldsProducers).Filter(Objects.NonNull()).Map(FieldsProducer.GetEnumerator()).ToArray<Iterator[]>()));
             Dictionary<PostingsFormat, FieldsGroup> formatToGroups = BuildFieldsGroupMapping(indexedFieldNames);
             // Merge postings
             bool success = false;
@@ -362,7 +350,7 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
             return new FieldsReader(this);
         }
 
-        public virtual string ToString()
+        public override string ToString()
         {
             return "PerFieldPostings(segment=" + segment + " formats=" + formats.Count + ")";
         }

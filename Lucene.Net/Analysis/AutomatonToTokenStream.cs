@@ -179,28 +179,14 @@ public class AutomatonToTokenStream
     /// <summary>
     /// Edge between position nodes. These edges will be output as tokens in the TokenStream
     /// </summary>
-    private class EdgeToken
+    private record EdgeToken(int destination, int value)
     {
-        public readonly int destination;
-        public readonly int value;
-        public EdgeToken(int destination, int value)
-        {
-            this.destination = destination;
-            this.value = value;
-        }
     }
 
     /// <summary>
     /// Node that contains original node id and position in TokenStream
     /// </summary>
-    private class RemapNode
+    private record RemapNode(int id, int pos)
     {
-        public readonly int id;
-        public readonly int pos;
-        public RemapNode(int id, int pos)
-        {
-            this.id = id;
-            this.pos = pos;
-        }
     }
 }

@@ -2,7 +2,7 @@ using Org.Apache.Lucene.Codecs;
 using Org.Apache.Lucene.Codecs.Blockterms;
 using Org.Apache.Lucene.Codecs.Blocktreeords;
 using Org.Apache.Lucene.Codecs.Lucene90.Blocktree;
-using Org.Apache.Lucene.Codecs.Lucene99;
+using Org.Apache.Lucene.Codecs.Lucene912;
 using Org.Apache.Lucene.Codecs.Memory;
 using Org.Apache.Lucene.Index;
 using Org.Apache.Lucene.Store;
@@ -51,7 +51,7 @@ public sealed class MockRandomPostingsFormat : PostingsFormat
 
     private sealed class AnonymousRandom : Random
     {
-        protected int Next(int arg0)
+        protected override int Next(int arg0)
         {
             throw new InvalidOperationException("Please use MockRandomPostingsFormat(Random)");
         }
@@ -74,13 +74,13 @@ public sealed class MockRandomPostingsFormat : PostingsFormat
         int skipInterval = TestUtil.NextInt(seedRandom, minSkipInterval, 10);
         if (LuceneTestCase.VERBOSE)
         {
-            Console.WriteLine("MockRandomCodec: skipInterval=" + skipInterval);
+            System.@out.Println("MockRandomCodec: skipInterval=" + skipInterval);
         }
 
         long seed = seedRandom.NextLong();
         if (LuceneTestCase.VERBOSE)
         {
-            Console.WriteLine("MockRandomCodec: writing to seg=" + state.segmentInfo.name + " formatID=" + state.segmentSuffix + " seed=" + seed);
+            System.@out.Println("MockRandomCodec: writing to seg=" + state.segmentInfo.name + " formatID=" + state.segmentSuffix + " seed=" + seed);
         }
 
         string seedFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, SEED_EXT);
@@ -94,7 +94,7 @@ public sealed class MockRandomPostingsFormat : PostingsFormat
         Random random = new Random(seed);
         // consume a random for buffersize
         random.NextInt();
-        PostingsWriterBase postingsWriter = new Lucene99PostingsWriter(state);
+        PostingsWriterBase postingsWriter = new Lucene912PostingsWriter(state);
         FieldsConsumer fields;
         int t1 = random.NextInt(4);
         if (t1 == 0)
@@ -117,7 +117,7 @@ public sealed class MockRandomPostingsFormat : PostingsFormat
         {
             if (LuceneTestCase.VERBOSE)
             {
-                Console.WriteLine("MockRandomCodec: writing BlockTree terms dict");
+                System.@out.Println("MockRandomCodec: writing BlockTree terms dict");
             }
 
             // slow to write
@@ -141,7 +141,7 @@ public sealed class MockRandomPostingsFormat : PostingsFormat
         {
             if (LuceneTestCase.VERBOSE)
             {
-                Console.WriteLine("MockRandomCodec: writing Block terms dict");
+                System.@out.Println("MockRandomCodec: writing Block terms dict");
             }
 
             bool success = false;
@@ -153,7 +153,7 @@ public sealed class MockRandomPostingsFormat : PostingsFormat
                     int termIndexInterval = TestUtil.NextInt(random, 1, 100);
                     if (LuceneTestCase.VERBOSE)
                     {
-                        Console.WriteLine("MockRandomCodec: fixed-gap terms index (tii=" + termIndexInterval + ")");
+                        System.@out.Println("MockRandomCodec: fixed-gap terms index (tii=" + termIndexInterval + ")");
                     }
 
                     indexWriter = new FixedGapTermsIndexWriter(state, termIndexInterval);
@@ -168,7 +168,7 @@ public sealed class MockRandomPostingsFormat : PostingsFormat
                         selector = new VariableGapTermsIndexWriter.EveryNTermSelector(tii);
                         if (LuceneTestCase.VERBOSE)
                         {
-                            Console.WriteLine("MockRandomCodec: variable-gap terms index (tii=" + tii + ")");
+                            System.@out.Println("MockRandomCodec: variable-gap terms index (tii=" + tii + ")");
                         }
                     }
                     else if (n2 == 1)
@@ -183,7 +183,7 @@ public sealed class MockRandomPostingsFormat : PostingsFormat
                         int gap = TestUtil.NextInt(random, 2, 40);
                         if (LuceneTestCase.VERBOSE)
                         {
-                            Console.WriteLine("MockRandomCodec: random-gap terms index (max gap=" + gap + ")");
+                            System.@out.Println("MockRandomCodec: random-gap terms index (max gap=" + gap + ")");
                         }
 
                         selector = new AnonymousIndexTermSelector(seed2, gap);
@@ -228,7 +228,7 @@ public sealed class MockRandomPostingsFormat : PostingsFormat
             // Use OrdsBlockTree terms dict
             if (LuceneTestCase.VERBOSE)
             {
-                Console.WriteLine("MockRandomCodec: writing OrdsBlockTree");
+                System.@out.Println("MockRandomCodec: writing OrdsBlockTree");
             }
 
             // slow to write
@@ -287,7 +287,7 @@ public sealed class MockRandomPostingsFormat : PostingsFormat
         CodecUtil.CheckFooter(@in);
         if (LuceneTestCase.VERBOSE)
         {
-            Console.WriteLine("MockRandomCodec: reading from seg=" + state.segmentInfo.name + " formatID=" + state.segmentSuffix + " seed=" + seed);
+            System.@out.Println("MockRandomCodec: reading from seg=" + state.segmentInfo.name + " formatID=" + state.segmentSuffix + " seed=" + seed);
         }
 
         @in.Dispose();
@@ -295,10 +295,10 @@ public sealed class MockRandomPostingsFormat : PostingsFormat
         int readBufferSize = TestUtil.NextInt(random, 1, 4096);
         if (LuceneTestCase.VERBOSE)
         {
-            Console.WriteLine("MockRandomCodec: readBufferSize=" + readBufferSize);
+            System.@out.Println("MockRandomCodec: readBufferSize=" + readBufferSize);
         }
 
-        PostingsReaderBase postingsReader = new Lucene99PostingsReader(state);
+        PostingsReaderBase postingsReader = new Lucene912PostingsReader(state);
         FieldsProducer fields;
         int t1 = random.NextInt(4);
         if (t1 == 0)
@@ -322,7 +322,7 @@ public sealed class MockRandomPostingsFormat : PostingsFormat
             // Use BlockTree terms dict
             if (LuceneTestCase.VERBOSE)
             {
-                Console.WriteLine("MockRandomCodec: reading BlockTree terms dict");
+                System.@out.Println("MockRandomCodec: reading BlockTree terms dict");
             }
 
             bool success = false;
@@ -343,7 +343,7 @@ public sealed class MockRandomPostingsFormat : PostingsFormat
         {
             if (LuceneTestCase.VERBOSE)
             {
-                Console.WriteLine("MockRandomCodec: reading Block terms dict");
+                System.@out.Println("MockRandomCodec: reading Block terms dict");
             }
 
             TermsIndexReaderBase indexReader;
@@ -355,7 +355,7 @@ public sealed class MockRandomPostingsFormat : PostingsFormat
                 {
                     if (LuceneTestCase.VERBOSE)
                     {
-                        Console.WriteLine("MockRandomCodec: fixed-gap terms index");
+                        System.@out.Println("MockRandomCodec: fixed-gap terms index");
                     }
 
                     indexReader = new FixedGapTermsIndexReader(state);
@@ -374,7 +374,7 @@ public sealed class MockRandomPostingsFormat : PostingsFormat
 
                     if (LuceneTestCase.VERBOSE)
                     {
-                        Console.WriteLine("MockRandomCodec: variable-gap terms index");
+                        System.@out.Println("MockRandomCodec: variable-gap terms index");
                     }
 
                     indexReader = new VariableGapTermsIndexReader(state);
@@ -416,7 +416,7 @@ public sealed class MockRandomPostingsFormat : PostingsFormat
             // Use OrdsBlockTree terms dict
             if (LuceneTestCase.VERBOSE)
             {
-                Console.WriteLine("MockRandomCodec: reading OrdsBlockTree terms dict");
+                System.@out.Println("MockRandomCodec: reading OrdsBlockTree terms dict");
             }
 
             bool success = false;

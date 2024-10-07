@@ -47,7 +47,6 @@ public sealed class FieldReader : Terms
         this.sumTotalTermFreq = sumTotalTermFreq;
         this.sumDocFreq = sumDocFreq;
         this.docCount = docCount;
-        this.rootCode = rootCode;
         this.minTerm = minTerm;
         this.maxTerm = maxTerm;
         // }
@@ -55,6 +54,24 @@ public sealed class FieldReader : Terms
         // Initialize FST always off-heap.
         var metadata = FST.ReadMetadata(metaIn, ByteSequenceOutputs.GetSingleton());
         index = FST.FromFSTReader(metadata, new OffHeapFSTStore(indexIn, indexStartFP, metadata));
+        /*
+         if (false) {
+         final String dotFileName = segment + "_" + fieldInfo.name + ".dot";
+         Writer w = new OutputStreamWriter(new FileOutputStream(dotFileName));
+         Util.toDot(index, w, false, false);
+         System.out.println("FST INDEX: SAVED to " + dotFileName);
+         w.close();
+         }
+         */
+        BytesRef emptyOutput = metadata.GetEmptyOutput();
+        if (rootCode.Equals(emptyOutput) == false)
+        {
+            this.rootCode = rootCode;
+        }
+        else
+        {
+            this.rootCode = emptyOutput;
+        }
     }
 
     internal long ReadVLongOutput(Org.Apache.Lucene.Store.DataInput @in)

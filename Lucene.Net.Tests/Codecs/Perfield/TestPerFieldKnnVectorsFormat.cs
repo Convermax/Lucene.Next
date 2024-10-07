@@ -264,7 +264,7 @@ public class TestPerFieldKnnVectorsFormat : BaseKnnVectorsFormatTestCase
                 writer.Finish();
             }
 
-            public void Dispose()
+            public override void Dispose()
             {
                 writer.Dispose();
             }

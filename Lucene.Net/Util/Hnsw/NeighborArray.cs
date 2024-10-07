@@ -27,7 +27,6 @@ public class NeighborArray
     private readonly float[] scores;
     private readonly int[] nodes;
     private int sortedNodeSize;
-    public readonly ReadWriteLock rwlock = new ReentrantReadWriteLock(true);
     public NeighborArray(int maxSize, bool descOrder)
     {
         nodes = new int[maxSize];
@@ -124,7 +123,7 @@ public class NeighborArray
             count++;
         }
 
-        Arrays.Sort(uncheckedIndexes);
+        DummyArrays.Sort(uncheckedIndexes);
         return uncheckedIndexes;
     }
 
@@ -214,7 +213,7 @@ public class NeighborArray
 
     private int AscSortFindRightMostInsertionPoint(float newScore, int bound)
     {
-        int insertionPoint = Arrays.BinarySearch(scores, 0, bound, newScore);
+        int insertionPoint = DummyArrays.BinarySearch(scores, 0, bound, newScore);
         if (insertionPoint >= 0)
         {
             // find the right most position with the same score

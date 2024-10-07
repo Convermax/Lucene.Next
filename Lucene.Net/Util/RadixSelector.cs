@@ -153,7 +153,7 @@ public abstract class RadixSelector : Selector
     private void RadixSelect(int from, int to, int k, int d, int l)
     {
         int[] histogram = this.histogram;
-        Arrays.Fill(histogram, 0);
+        DummyArrays.Fill(histogram, 0);
         int commonPrefixLength = ComputeCommonPrefixLengthAndBuildHistogram(from, to, d, histogram);
         if (commonPrefixLength > 0)
         {

@@ -109,7 +109,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(10).SetMergePolicy(NewLogMergePolicy()));
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: config1=" + writer.GetConfig());
+            System.@out.Println("TEST: config1=" + writer.GetConfig());
         }
 
         for (int j = 0; j < 500; j++)
@@ -127,13 +127,13 @@ public class TestIndexWriterForceMerge : LuceneTestCase
             startDiskUsage += dir.FileLength(f);
             if (VERBOSE)
             {
-                Console.WriteLine(f + ": " + dir.FileLength(f));
+                System.@out.Println(f + ": " + dir.FileLength(f));
             }
         }
 
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: start disk usage = " + startDiskUsage);
+            System.@out.Println("TEST: start disk usage = " + startDiskUsage);
         }
 
         string startListing = ListFiles(dir);
@@ -142,7 +142,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
         writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetMergePolicy(NewLogMergePolicy()));
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: config2=" + writer.GetConfig());
+            System.@out.Println("TEST: config2=" + writer.GetConfig());
         }
 
         writer.ForceMerge(1);
@@ -153,13 +153,13 @@ public class TestIndexWriterForceMerge : LuceneTestCase
             finalDiskUsage += dir.FileLength(f);
             if (VERBOSE)
             {
-                Console.WriteLine(f + ": " + dir.FileLength(f));
+                System.@out.Println(f + ": " + dir.FileLength(f));
             }
         }
 
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: final disk usage = " + finalDiskUsage);
+            System.@out.Println("TEST: final disk usage = " + finalDiskUsage);
         }
 
         // size
@@ -445,7 +445,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
                 @in.Merge(mergeState);
             }
 
-            public void Dispose()
+            public override void Dispose()
             {
                 @in.Dispose();
             }

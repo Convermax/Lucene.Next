@@ -48,7 +48,7 @@ public class TestDeterminism : LuceneTestCase
             a = AutomatonTestUtil.DeterminizeSimple(a);
             Org.Apache.Lucene.Util.Automaton.Automaton b = Operations.Determinize(a, int.MaxValue);
             // TODO: more verifications possible?
-            AssertTrue(Operations.SameLanguage(a, b));
+            AssertTrue(AutomatonTestUtil.SameLanguage(a, b));
         }
     }
 
@@ -57,13 +57,13 @@ public class TestDeterminism : LuceneTestCase
         a = Operations.Determinize(Operations.RemoveDeadStates(a), DEFAULT_DETERMINIZE_WORK_LIMIT);
         // complement(complement(a)) = a
         Org.Apache.Lucene.Util.Automaton.Automaton equivalent = Operations.Complement(Operations.Complement(a, DEFAULT_DETERMINIZE_WORK_LIMIT), DEFAULT_DETERMINIZE_WORK_LIMIT);
-        AssertTrue(Operations.SameLanguage(a, equivalent));
+        AssertTrue(AutomatonTestUtil.SameLanguage(a, equivalent));
         // a union a = a
         equivalent = Operations.Determinize(Operations.RemoveDeadStates(Operations.Union(a, a)), DEFAULT_DETERMINIZE_WORK_LIMIT);
-        AssertTrue(Operations.SameLanguage(a, equivalent));
+        AssertTrue(AutomatonTestUtil.SameLanguage(a, equivalent));
         // a intersect a = a
         equivalent = Operations.Determinize(Operations.RemoveDeadStates(Operations.Intersection(a, a)), DEFAULT_DETERMINIZE_WORK_LIMIT);
-        AssertTrue(Operations.SameLanguage(a, equivalent));
+        AssertTrue(AutomatonTestUtil.SameLanguage(a, equivalent));
         // a minus a = empty
         Org.Apache.Lucene.Util.Automaton.Automaton empty = Operations.Minus(a, a, DEFAULT_DETERMINIZE_WORK_LIMIT);
         AssertTrue(Operations.IsEmpty(empty));
@@ -75,7 +75,7 @@ public class TestDeterminism : LuceneTestCase
             // System.out.println("optional " + optional);
             equivalent = Operations.Minus(optional, Automata.MakeEmptyString(), DEFAULT_DETERMINIZE_WORK_LIMIT);
             // System.out.println("equiv " + equivalent);
-            AssertTrue(Operations.SameLanguage(a, equivalent));
+            AssertTrue(AutomatonTestUtil.SameLanguage(a, equivalent));
         }
     }
 }

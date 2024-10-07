@@ -498,10 +498,10 @@ public class CheckHits
             return base.Search(query, n, sort);
         }
 
-        public override void Search(Query query, Collector results)
+        public override void Search(Query query, Collector collector)
         {
             CheckExplanations(query);
-            base.Search(query, results);
+            base.Search(query, collector);
         }
 
         public override T Search<C, T>(Query query, CollectorManager<C, T> collectorManager)
@@ -594,6 +594,8 @@ public class CheckHits
         private readonly Weight weight;
         private LeafReaderContext context;
         internal int lastCheckedDoc = -1;
+        // reliably used to signal that we are collecting the first doc for a given segment partition.
+        internal bool collectedOnce = false;
         public MatchesAsserter(Query query, IndexSearcher searcher)
         {
             this.weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.COMPLETE_NO_SCORES, 1);
@@ -609,11 +611,12 @@ public class CheckHits
         {
             Matches matches = this.weight.Matches(context, doc);
             AssertNotNull("Unexpected null Matches object in doc" + doc + " for query " + this.weight.GetQuery(), matches);
-            if (lastCheckedDoc != doc - 1)
+            if (collectedOnce && lastCheckedDoc != doc - 1)
             {
                 AssertNull("Unexpected non-null Matches object in non-matching doc" + doc + " for query " + this.weight.GetQuery(), this.weight.Matches(context, doc - 1));
             }
 
+            collectedOnce = true;
             lastCheckedDoc = doc;
         }
 

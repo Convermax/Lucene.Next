@@ -81,7 +81,7 @@ public class TestTermVectorsReader : LuceneTestCase
     public override void SetUp()
     {
         base.SetUp();
-        Arrays.Sort(testTerms);
+        DummyArrays.Sort(testTerms);
         int tokenUpto = 0;
         Random rnd = Random();
         for (int i = 0; i < testTerms.Length; i++)
@@ -100,7 +100,7 @@ public class TestTermVectorsReader : LuceneTestCase
             }
         }
 
-        Arrays.Sort(tokens);
+        DummyArrays.Sort(tokens);
         dir = NewDirectory();
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MyAnalyzer()).SetMaxBufferedDocs(-1).SetMergePolicy(NewLogMergePolicy(false, 10)).SetUseCompoundFile(false));
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
@@ -212,7 +212,7 @@ public class TestTermVectorsReader : LuceneTestCase
         foreach (LeafReaderContext ctx in reader.Leaves())
         {
             SegmentReader sr = (SegmentReader)(ctx.Reader());
-            AssertTrue(sr.GetFieldInfos().HasVectors());
+            AssertTrue(sr.GetFieldInfos().HasTermVectors());
         }
 
         reader.Dispose();

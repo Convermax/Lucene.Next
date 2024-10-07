@@ -25,16 +25,16 @@ public sealed class MultiLeafKnnCollector : KnnCollector
 {
     // greediness of globally non-competitive search: (0,1]
     private static readonly float DEFAULT_GREEDINESS = 0.9F;
+    private static readonly int DEFAULT_INTERVAL = 0xff;
     // the global queue of the highest similarities collected so far across all segments
     private readonly BlockingFloatHeap globalSimilarityQueue;
     // the size of this queue is defined by greediness
     private readonly FloatHeap nonCompetitiveQueue;
-    private readonly float greediness;
     // the queue of the local similarities to periodically update with the global queue
     private readonly FloatHeap updatesQueue;
     private readonly float[] updatesScratch;
-    // 255
-    private readonly int interval = 0xff;
+    // interval to synchronize the local and global queues, as a number of visited vectors
+    private readonly int interval;
     private bool kResultsCollected = false;
     private float cachedGlobalMinSim = Float.NEGATIVE_INFINITY;
     private readonly AbstractKnnCollector subCollector;
@@ -45,9 +45,32 @@ public sealed class MultiLeafKnnCollector : KnnCollector
     /// <param name = "globalSimilarityQueue">the global queue of the highest similarities collected so far
     ///     across all segments</param>
     /// <param name = "subCollector">the local collector</param>
-    public MultiLeafKnnCollector(int k, BlockingFloatHeap globalSimilarityQueue, AbstractKnnCollector subCollector)
+    public MultiLeafKnnCollector(int k, BlockingFloatHeap globalSimilarityQueue, AbstractKnnCollector subCollector) : this(k, DEFAULT_GREEDINESS, DEFAULT_INTERVAL, globalSimilarityQueue, subCollector)
     {
-        this.greediness = DEFAULT_GREEDINESS;
+    }
+
+    /// <summary>
+    /// Create a new MultiLeafKnnCollector.
+    /// </summary>
+    /// <param name = "k">the number of neighbors to collect</param>
+    /// <param name = "greediness">the greediness of the global search</param>
+    /// <param name = "interval">(by number of collected values) the interval to synchronize the local and
+    ///     global queues</param>
+    /// <param name = "globalSimilarityQueue">the global queue of the highest similarities collected so far</param>
+    /// <param name = "subCollector">the local collector</param>
+    public MultiLeafKnnCollector(int k, float greediness, int interval, BlockingFloatHeap globalSimilarityQueue, AbstractKnnCollector subCollector)
+    {
+        if (greediness < 0 || greediness > 1)
+        {
+            throw new ArgumentException("greediness must be in [0,1]");
+        }
+
+        if (interval <= 0)
+        {
+            throw new ArgumentException("interval must be positive");
+        }
+
+        this.interval = interval;
         this.subCollector = subCollector;
         this.globalSimilarityQueue = globalSimilarityQueue;
         this.nonCompetitiveQueue = new FloatHeap(Math.Max(1, Math.Round((1 - greediness) * k)));

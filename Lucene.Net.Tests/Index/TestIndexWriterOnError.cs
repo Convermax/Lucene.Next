@@ -207,9 +207,9 @@ public class TestIndexWriterOnError : LuceneTestCase
                 }
                 catch (Exception t)
                 {
-                    Console.WriteLine("Unexpected exception: dumping fake-exception-log:...");
+                    System.@out.Println("Unexpected exception: dumping fake-exception-log:...");
                     exceptionStream.Flush();
-                    Console.WriteLine(exceptionLog.ToString(UTF_8));
+                    System.@out.Println(exceptionLog.ToString(UTF_8));
                     System.@out.Flush();
                     Rethrow.Rethrow(t);
                 }
@@ -218,8 +218,8 @@ public class TestIndexWriterOnError : LuceneTestCase
         dir.Dispose();
         if (VERBOSE)
         {
-            Console.WriteLine("TEST PASSED: dumping fake-exception-log:...");
-            Console.WriteLine(exceptionLog.ToString(UTF_8));
+            System.@out.Println("TEST PASSED: dumping fake-exception-log:...");
+            System.@out.Println(exceptionLog.ToString(UTF_8));
         }
     }
 

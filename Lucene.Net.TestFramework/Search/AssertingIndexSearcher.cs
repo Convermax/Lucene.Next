@@ -59,7 +59,7 @@ public class AssertingIndexSearcher : IndexSearcher
         return rewritten;
     }
 
-    protected override void Search(IList<LeafReaderContext> leaves, Weight weight, Collector collector)
+    protected override void Search(LeafReaderContextPartition[] leaves, Weight weight, Collector collector)
     {
         AssertingCollector assertingCollector = AssertingCollector.Wrap(collector);
         base.Search(leaves, weight, assertingCollector);

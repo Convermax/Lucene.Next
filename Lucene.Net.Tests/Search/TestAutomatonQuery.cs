@@ -72,10 +72,10 @@ public class TestAutomatonQuery : LuceneTestCase
     {
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: run aq=" + query);
+            System.@out.Println("TEST: run aq=" + query);
         }
 
-        return searcher.Search(query, 5).totalHits.value;
+        return searcher.Search(query, 5).totalHits.Value();
     }
 
     private void AssertAutomatonHits(int expected, Org.Apache.Lucene.Util.Automaton.Automaton automaton)

@@ -33,13 +33,13 @@ public class NumericDocValuesField : Org.Apache.Lucene.Document.Field
         TYPE.SetDocValuesType(DocValuesType.NUMERIC);
         TYPE.Freeze();
         INDEXED_TYPE = new FieldType(TYPE);
-        INDEXED_TYPE.SetDocValuesSkipIndex(true);
+        INDEXED_TYPE.SetDocValuesSkipIndexType(DocValuesSkipIndexType.RANGE);
         INDEXED_TYPE.Freeze();
     }
 
     /// <summary>
     /// Creates a new {@link NumericDocValuesField} with the specified 64-bit long value that also
-    /// creates a {@link FieldType#hasDocValuesSkipIndex() skip index}.
+    /// creates a {@link FieldType#docValuesSkipIndexType() skip index}.
     /// </summary>
     /// <param name = "name">field name</param>
     /// <param name = "value">64-bit long value</param>

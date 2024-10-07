@@ -41,7 +41,7 @@ public class AssertingDocValuesFormat : DocValuesFormat
     public override DocValuesProducer FieldsProducer(SegmentReadState state)
     {
         DocValuesProducer producer = @in.FieldsProducer(state);
-        return new AssertingDocValuesProducer(producer, state.segmentInfo.MaxDoc(), false);
+        return new AssertingDocValuesProducer(producer, state.fieldInfos, state.segmentInfo.MaxDoc(), false);
     }
 
     internal class AssertingDocValuesConsumer : DocValuesConsumer
@@ -171,7 +171,7 @@ public class AssertingDocValuesFormat : DocValuesFormat
             @in.AddSortedSetField(field, valuesProducer);
         }
 
-        public virtual void Dispose()
+        public override void Dispose()
         {
             @in.Dispose();
             // close again
@@ -182,12 +182,14 @@ public class AssertingDocValuesFormat : DocValuesFormat
     internal class AssertingDocValuesProducer : DocValuesProducer
     {
         private readonly DocValuesProducer @in;
+        private readonly FieldInfos fieldInfos;
         private readonly int maxDoc;
         private readonly bool merging;
         private readonly ThreadWrapper creationThread;
-        internal AssertingDocValuesProducer(DocValuesProducer @in, int maxDoc, bool merging)
+        internal AssertingDocValuesProducer(DocValuesProducer @in, FieldInfos fieldInfos, int maxDoc, bool merging)
         {
             this.@in = @in;
+            this.fieldInfos = fieldInfos;
             this.maxDoc = maxDoc;
             this.merging = merging;
             this.creationThread = Thread.CurrentThread();
@@ -254,7 +256,7 @@ public class AssertingDocValuesFormat : DocValuesFormat
             return new AssertingLeafReader.AssertingDocValuesSkipper(skipper);
         }
 
-        public virtual void Dispose()
+        public override void Dispose()
         {
             @in.Dispose();
             // close again
@@ -268,7 +270,7 @@ public class AssertingDocValuesFormat : DocValuesFormat
 
         public override DocValuesProducer GetMergeInstance()
         {
-            return new AssertingDocValuesProducer(@in.GetMergeInstance(), maxDoc, true);
+            return new AssertingDocValuesProducer(@in.GetMergeInstance(), fieldInfos, maxDoc, true);
         }
 
         public override string ToString()

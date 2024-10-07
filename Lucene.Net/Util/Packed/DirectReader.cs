@@ -154,7 +154,7 @@ public class DirectReader
                     }
                     else
                     {
-                        buffer[i] = Byte.ToUnsignedLong(slice.ReadByte(offset));
+                        buffer[i] = (ulong)(slice.ReadByte(offset));
                     }
 
                     offset += bytesPerValue;
@@ -203,12 +203,12 @@ public class DirectReader
             }
         }
 
-        public override bool AdvanceExact(int doc)
+        public override long LongValue()
         {
             throw new NotImplementedException();
         }
 
-        public override long LongValue()
+        public override bool AdvanceExact(int doc)
         {
             throw new NotImplementedException();
         }
@@ -249,12 +249,12 @@ public class DirectReader
             }
         }
 
-        public override bool AdvanceExact(int doc)
+        public override long LongValue()
         {
             throw new NotImplementedException();
         }
 
-        public override long LongValue()
+        public override bool AdvanceExact(int doc)
         {
             throw new NotImplementedException();
         }
@@ -283,12 +283,12 @@ public class DirectReader
             }
         }
 
-        public override bool AdvanceExact(int doc)
+        public override long LongValue()
         {
             throw new NotImplementedException();
         }
 
-        public override long LongValue()
+        public override bool AdvanceExact(int doc)
         {
             throw new NotImplementedException();
         }
@@ -317,12 +317,12 @@ public class DirectReader
             }
         }
 
-        public override bool AdvanceExact(int doc)
+        public override long LongValue()
         {
             throw new NotImplementedException();
         }
 
-        public override long LongValue()
+        public override bool AdvanceExact(int doc)
         {
             throw new NotImplementedException();
         }
@@ -350,12 +350,12 @@ public class DirectReader
             }
         }
 
-        public override bool AdvanceExact(int doc)
+        public override long LongValue()
         {
             throw new NotImplementedException();
         }
 
-        public override long LongValue()
+        public override bool AdvanceExact(int doc)
         {
             throw new NotImplementedException();
         }
@@ -385,12 +385,12 @@ public class DirectReader
             }
         }
 
-        public override bool AdvanceExact(int doc)
+        public override long LongValue()
         {
             throw new NotImplementedException();
         }
 
-        public override long LongValue()
+        public override bool AdvanceExact(int doc)
         {
             throw new NotImplementedException();
         }
@@ -418,12 +418,12 @@ public class DirectReader
             }
         }
 
-        public override bool AdvanceExact(int doc)
+        public override long LongValue()
         {
             throw new NotImplementedException();
         }
 
-        public override long LongValue()
+        public override bool AdvanceExact(int doc)
         {
             throw new NotImplementedException();
         }
@@ -453,12 +453,12 @@ public class DirectReader
             }
         }
 
-        public override bool AdvanceExact(int doc)
+        public override long LongValue()
         {
             throw new NotImplementedException();
         }
 
-        public override long LongValue()
+        public override bool AdvanceExact(int doc)
         {
             throw new NotImplementedException();
         }
@@ -486,12 +486,12 @@ public class DirectReader
             }
         }
 
-        public override bool AdvanceExact(int doc)
+        public override long LongValue()
         {
             throw new NotImplementedException();
         }
 
-        public override long LongValue()
+        public override bool AdvanceExact(int doc)
         {
             throw new NotImplementedException();
         }
@@ -521,12 +521,12 @@ public class DirectReader
             }
         }
 
-        public override bool AdvanceExact(int doc)
+        public override long LongValue()
         {
             throw new NotImplementedException();
         }
 
-        public override long LongValue()
+        public override bool AdvanceExact(int doc)
         {
             throw new NotImplementedException();
         }
@@ -554,12 +554,12 @@ public class DirectReader
             }
         }
 
-        public override bool AdvanceExact(int doc)
+        public override long LongValue()
         {
             throw new NotImplementedException();
         }
 
-        public override long LongValue()
+        public override bool AdvanceExact(int doc)
         {
             throw new NotImplementedException();
         }
@@ -587,12 +587,12 @@ public class DirectReader
             }
         }
 
-        public override bool AdvanceExact(int doc)
+        public override long LongValue()
         {
             throw new NotImplementedException();
         }
 
-        public override long LongValue()
+        public override bool AdvanceExact(int doc)
         {
             throw new NotImplementedException();
         }
@@ -620,12 +620,12 @@ public class DirectReader
             }
         }
 
-        public override bool AdvanceExact(int doc)
+        public override long LongValue()
         {
             throw new NotImplementedException();
         }
 
-        public override long LongValue()
+        public override bool AdvanceExact(int doc)
         {
             throw new NotImplementedException();
         }
@@ -653,12 +653,12 @@ public class DirectReader
             }
         }
 
-        public override bool AdvanceExact(int doc)
+        public override long LongValue()
         {
             throw new NotImplementedException();
         }
 
-        public override long LongValue()
+        public override bool AdvanceExact(int doc)
         {
             throw new NotImplementedException();
         }
@@ -686,12 +686,12 @@ public class DirectReader
             }
         }
 
-        public override bool AdvanceExact(int doc)
+        public override long LongValue()
         {
             throw new NotImplementedException();
         }
 
-        public override long LongValue()
+        public override bool AdvanceExact(int doc)
         {
             throw new NotImplementedException();
         }

@@ -96,7 +96,7 @@ public class TestSynonymQuery : LuceneTestCase
 
     public virtual void TestScores()
     {
-        DoTestScores(2);
+        DoTestScores(1);
         DoTestScores(int.MaxValue);
     }
 
@@ -120,13 +120,13 @@ public class TestSynonymQuery : LuceneTestCase
         SynonymQuery query = new SynonymQuery.Builder("f").AddTerm(new Term("f", "a"), boost == 0 ? 1F : boost).AddTerm(new Term("f", "b"), boost == 0 ? 1F : boost).Build();
         TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(Math.Min(reader.NumDocs(), totalHitsThreshold), totalHitsThreshold);
         TopDocs topDocs = searcher.Search(query, collectorManager);
-        if (topDocs.totalHits.value < totalHitsThreshold)
+        if (topDocs.totalHits.Value() < totalHitsThreshold)
         {
             AssertEquals(new TotalHits(11, TotalHits.Relation.EQUAL_TO), topDocs.totalHits);
         }
         else
         {
-            AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.relation);
+            AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.Relation());
         }
 
         // All docs must have the same score
@@ -142,7 +142,7 @@ public class TestSynonymQuery : LuceneTestCase
 
     public virtual void TestBoosts()
     {
-        DoTestBoosts(2);
+        DoTestBoosts(1);
         DoTestBoosts(int.MaxValue);
     }
 
@@ -182,14 +182,14 @@ public class TestSynonymQuery : LuceneTestCase
         SynonymQuery query = new SynonymQuery.Builder("f").AddTerm(new Term("f", "a"), 0.25F).AddTerm(new Term("f", "b"), 0.5F).AddTerm(new Term("f", "c")).Build();
         TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(Math.Min(reader.NumDocs(), totalHitsThreshold), totalHitsThreshold);
         TopDocs topDocs = searcher.Search(query, collectorManager);
-        if (topDocs.totalHits.value < totalHitsThreshold)
+        if (topDocs.totalHits.Value() < totalHitsThreshold)
         {
-            AssertEquals(TotalHits.Relation.EQUAL_TO, topDocs.totalHits.relation);
-            AssertEquals(22, topDocs.totalHits.value);
+            AssertEquals(TotalHits.Relation.EQUAL_TO, topDocs.totalHits.Relation());
+            AssertEquals(22, topDocs.totalHits.Value());
         }
         else
         {
-            AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.relation);
+            AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.Relation());
         }
 
         // All docs must have the same score
@@ -265,7 +265,7 @@ public class TestSynonymQuery : LuceneTestCase
 
             public override IList<Org.Apache.Lucene.Index.Impact> GetImpacts(int level)
             {
-                return Arrays.AsList(this.pclass.impacts[level]);
+                return DummyArrays.AsList(this.pclass.impacts[level]);
             }
 
             private readonly DummyImpactsEnum pclass;

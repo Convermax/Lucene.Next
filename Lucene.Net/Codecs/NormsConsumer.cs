@@ -178,8 +178,10 @@ public abstract class NormsConsumer : IDisposable
         {
         }
 
-        public void Dispose()
+        public override void Dispose()
         {
         }
     }
+
+    public abstract void Dispose();
 }

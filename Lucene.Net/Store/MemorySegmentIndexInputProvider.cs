@@ -20,22 +20,24 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Store;
-internal sealed class MemorySegmentIndexInputProvider : MMapDirectory.MMapIndexInputProvider
+internal sealed class MemorySegmentIndexInputProvider : MMapDirectory.MMapIndexInputProvider<ConcurrentDictionary<string, RefCountedSharedArena>>
 {
     private readonly Optional<NativeAccess> nativeAccess;
-    internal MemorySegmentIndexInputProvider()
+    private readonly int sharedArenaMaxPermits;
+    internal MemorySegmentIndexInputProvider(int maxPermits)
     {
         this.nativeAccess = NativeAccess.GetImplementation();
+        this.sharedArenaMaxPermits = CheckMaxPermits(maxPermits);
     }
 
-    public IndexInput OpenInput(System.IO.DirectoryInfo path, Org.Apache.Lucene.Store.IOContext context, int chunkSizePower, bool preload)
+    public IndexInput OpenInput(System.IO.DirectoryInfo path, Org.Apache.Lucene.Store.IOContext context, int chunkSizePower, bool preload, Optional<string> group, ConcurrentDictionary<string, RefCountedSharedArena> arenas)
     {
         string resourceDescription = "MemorySegmentIndexInput(path=\"" + path.ToString() + "\")";
         // Work around for JDK-8259028: we need to unwrap our test-only file system layers
         path = Unwrappable.UnwrapAll(path);
         bool success = false;
         bool confined = context == IOContext.READONCE;
-        Arena arena = confined ? Arena.OfConfined() : Arena.OfShared();
+        Arena arena = confined ? Arena.OfConfined() : GetSharedArena(group, arenas);
         try
         {
             using (var fc = FileChannel.Open(path, StandardOpenOption.READ))
@@ -102,5 +104,58 @@ internal sealed class MemorySegmentIndexInputProvider : MMapDirectory.MMapIndexI
         }
 
         return segments;
+    }
+
+    public ConcurrentDictionary<string, RefCountedSharedArena> Attachment()
+    {
+        return new ConcurrentDictionary();
+    }
+
+    private static int CheckMaxPermits(int maxPermits)
+    {
+        if (RefCountedSharedArena.ValidMaxPermits(maxPermits))
+        {
+            return maxPermits;
+        }
+
+        Logger.GetLogger(typeof(MemorySegmentIndexInputProvider).GetName()).Warning("Invalid value for sysprop " + MMapDirectory.SHARED_ARENA_MAX_PERMITS_SYSPROP + ", must be positive and <= 0x07FF. The default value will be used.");
+        return RefCountedSharedArena.DEFAULT_MAX_PERMITS;
+    }
+
+    /// <summary>
+    /// Gets an arena for the given group, potentially aggregating files from the same segment into a
+    /// single ref counted shared arena. A ref counted shared arena, if created will be added to the
+    /// given arenas map.
+    /// </summary>
+    private Arena GetSharedArena(Optional<string> group, ConcurrentDictionary<string, RefCountedSharedArena> arenas)
+    {
+        if (group.IsEmpty())
+        {
+            return Arena.OfShared();
+        }
+
+        string key = group.Get();
+        var refCountedArena = arenas.ComputeIfAbsent(key, ((s) => new RefCountedSharedArena(s, (() => arenas.Remove(s)), sharedArenaMaxPermits)));
+        if (refCountedArena.Acquire())
+        {
+            return refCountedArena;
+        }
+        else
+        {
+            return arenas.Compute(key, ((s, v) =>
+            {
+                if (v != null && v.Acquire())
+                {
+                    return v;
+                }
+                else
+                {
+                    v = new RefCountedSharedArena(s, (() => arenas.Remove(s)), sharedArenaMaxPermits);
+                    // guaranteed to succeed
+                    v.Acquire();
+                    return v;
+                }
+            }));
+        }
     }
 }

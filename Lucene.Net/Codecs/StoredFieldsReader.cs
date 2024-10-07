@@ -48,6 +48,7 @@ public abstract class StoredFieldsReader : StoredFields, ICloneable, IDisposable
         return this;
     }
 
+    public abstract void Dispose();
     object System.ICloneable.Clone()
     {
         return Clone();

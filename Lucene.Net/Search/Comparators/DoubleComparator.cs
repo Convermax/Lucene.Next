@@ -76,7 +76,7 @@ public class DoubleComparator : NumericComparator<double>
         {
             if (docValues.AdvanceExact(doc))
             {
-                return Double.LongBitsToDouble(docValues.LongValue());
+                return BitConverter.Int64BitsToDouble(docValues.LongValue());
             }
             else
             {

@@ -212,7 +212,7 @@ public abstract class CodecReader : LeafReader
     {
         EnsureOpen();
         FieldInfo fi = GetFieldInfos().FieldInfo(field);
-        if (fi == null || fi.HasDocValuesSkipIndex() == false)
+        if (fi == null || fi.DocValuesSkipIndexType() == DocValuesSkipIndexType.NONE)
         {
             return null;
         }

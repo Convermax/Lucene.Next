@@ -59,10 +59,10 @@ public class TestForTooMuchCloning : LuceneTestCase
         int cloneCount = dir.GetInputCloneCount();
         // across all terms;
         TopDocs hits = s.Search(new TermRangeQuery("field", new BytesRef(), new BytesRef("\uffff"), true, true), 10);
-        AssertTrue(hits.totalHits.value > 0);
+        AssertTrue(hits.totalHits.Value() > 0);
         int queryCloneCount = dir.GetInputCloneCount() - cloneCount;
-        // System.out.println("query clone count=" + queryCloneCount);
-        AssertTrue("too many calls to IndexInput.clone during TermRangeQuery: " + queryCloneCount, queryCloneCount < 50);
+        // perform.
+        AssertTrue("too many calls to IndexInput.clone during TermRangeQuery: " + queryCloneCount, queryCloneCount <= Math.Max(s.GetLeafContexts().Count, s.GetSlices().Length) * 5);
         r.Dispose();
         dir.Dispose();
     }

@@ -68,6 +68,11 @@ public abstract class LogMergePolicy : MergePolicy
     /// </summary>
     protected bool calibrateSizeByDeletes = true;
     /// <summary>
+    /// Target search concurrency. This merge policy will avoid creating segments that have more than
+    /// {@code maxDoc / targetSearchConcurrency} documents.
+    /// </summary>
+    protected int targetSearchConcurrency = 1;
+    /// <summary>
     /// Sole constructor. (For invocation by subclass constructors, typically implicit.)
     /// </summary>
     public LogMergePolicy() : base(DEFAULT_NO_CFS_RATIO, MergePolicy.DEFAULT_MAX_CFS_SEGMENT_SIZE)
@@ -113,6 +118,33 @@ public abstract class LogMergePolicy : MergePolicy
     public virtual bool GetCalibrateSizeByDeletes()
     {
         return calibrateSizeByDeletes;
+    }
+
+    /// <summary>
+    /// Sets the target search concurrency. This prevents creating segments that are bigger than
+    /// maxDoc/targetSearchConcurrency, which in turn makes the work parallelizable into
+    /// targetSearchConcurrency slices of similar doc counts.
+    /// 
+    /// <p><b>NOTE:</b> Configuring a value greater than 1 will increase the number of segments in the
+    /// index linearly with the value of {@code targetSearchConcurrency} and also increase write
+    /// amplification.
+    /// </summary>
+    public virtual void SetTargetSearchConcurrency(int targetSearchConcurrency)
+    {
+        if (targetSearchConcurrency < 1)
+        {
+            throw new ArgumentException("targetSearchConcurrency must be >= 1 (got " + targetSearchConcurrency + ")");
+        }
+
+        this.targetSearchConcurrency = targetSearchConcurrency;
+    }
+
+    /// <summary>
+    /// Returns the target search concurrency.
+    /// </summary>
+    public virtual int GetTargetSearchConcurrency()
+    {
+        return targetSearchConcurrency;
     }
 
     /// <summary>
@@ -429,16 +461,8 @@ public abstract class LogMergePolicy : MergePolicy
         return spec;
     }
 
-    private class SegmentInfoAndLevel : IComparable<SegmentInfoAndLevel>
+    private record SegmentInfoAndLevel(SegmentCommitInfo info, float level) : IComparable<SegmentInfoAndLevel>
     {
-        internal readonly SegmentCommitInfo info;
-        internal readonly float level;
-        public SegmentInfoAndLevel(SegmentCommitInfo info, float level)
-        {
-            this.info = info;
-            this.level = level;
-        }
-
         // Sorts largest to smallest
         public virtual int CompareTo(SegmentInfoAndLevel other)
         {
@@ -464,9 +488,11 @@ public abstract class LogMergePolicy : MergePolicy
         IList<SegmentInfoAndLevel> levels = new List(numSegments);
         float norm = (float)(Math.Log(mergeFactor));
         HashSet<SegmentCommitInfo> mergingSegments = mergeContext.GetMergingSegments();
+        int totalDocCount = 0;
         for (int i = 0; i < numSegments; i++)
         {
             SegmentCommitInfo info = infos.Info(i);
+            totalDocCount += SizeDocs(info, mergeContext);
             long size = Size(info, mergeContext);
             // Floor tiny segments
             if (size < 1)
@@ -539,6 +565,7 @@ public abstract class LogMergePolicy : MergePolicy
                 Message("  level " + levelBottom + " to " + maxLevel + ": " + (1 + upto - start) + " segments", mergeContext);
             }
 
+            int maxMergeDocs = Math.Min(this.maxMergeDocs, Math.CeilDiv(totalDocCount, targetSearchConcurrency));
             // Finally, record all merges that are viable at this level:
             int end = start + mergeFactor;
             while (end <= 1 + upto)

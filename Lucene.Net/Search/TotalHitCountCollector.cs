@@ -51,6 +51,11 @@ public class TotalHitCountCollector : Collector
             throw new CollectionTerminatedException();
         }
 
+        return CreateLeafCollector();
+    }
+
+    protected LeafCollector CreateLeafCollector()
+    {
         return new AnonymousLeafCollector(this);
     }
 

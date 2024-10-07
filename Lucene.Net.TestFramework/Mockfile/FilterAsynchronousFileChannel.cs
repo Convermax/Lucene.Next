@@ -62,7 +62,7 @@ public class FilterAsynchronousFileChannel : AsynchronousFileChannel
         @delegate.Force(metaData);
     }
 
-    public override void Lock<A>(long position, long size, bool shared, A attachment, CompletionHandler<FileLock, A> handler)
+    public virtual void Lock<A>(long position, long size, bool shared, A attachment, CompletionHandler<FileLock, A> handler)
     {
         @delegate.Lock(position, size, shared, attachment, handler);
     }
@@ -77,22 +77,22 @@ public class FilterAsynchronousFileChannel : AsynchronousFileChannel
         return @delegate.TryLock(position, size, shared);
     }
 
-    public override void Read<A>(ByteBuffer dst, long position, A attachment, CompletionHandler<int, A> handler)
+    public virtual void Read<A>(ByteBuffer dst, long position, A attachment, CompletionHandler<int, A> handler)
     {
         @delegate.Read(dst, position, attachment, handler);
     }
 
-    public override Future<int> Read(ByteBuffer dst, long position)
+    public virtual Future<int> Read(ByteBuffer dst, long position)
     {
         return @delegate.Read(dst, position);
     }
 
-    public override void Write<A>(ByteBuffer src, long position, A attachment, CompletionHandler<int, A> handler)
+    public virtual void Write<A>(ByteBuffer src, long position, A attachment, CompletionHandler<int, A> handler)
     {
         @delegate.Write(src, position, attachment, handler);
     }
 
-    public override Future<int> Write(ByteBuffer src, long position)
+    public virtual Future<int> Write(ByteBuffer src, long position)
     {
         return @delegate.Write(src, position);
     }

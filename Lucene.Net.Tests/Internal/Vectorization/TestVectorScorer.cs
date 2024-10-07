@@ -270,18 +270,8 @@ public class TestVectorScorer : LuceneTestCase
     }
 
     // A callable that scores the given ord and scorer and asserts the expected result.
-    internal class AssertingScoreCallable : Callable<Optional<Exception>>
+    record AssertingScoreCallable(RandomVectorScorer scorer, int ord, float expectedScore) : Callable<Optional<Exception>>
     {
-        internal readonly RandomVectorScorer scorer;
-        internal readonly int ord;
-        internal readonly float expectedScore;
-        internal AssertingScoreCallable(RandomVectorScorer scorer, int ord, float expectedScore)
-        {
-            this.scorer = scorer;
-            this.ord = ord;
-            this.expectedScore = expectedScore;
-        }
-
         public virtual Optional<Exception> Call()
         {
             try
@@ -348,9 +338,57 @@ public class TestVectorScorer : LuceneTestCase
         }
     }
 
-    internal virtual RandomAccessVectorValues VectorValues(int dims, int size, IndexInput @in, VectorSimilarityFunction sim)
+    // Tests that the FlatVectorsScorer handles float vectors correctly.
+    public virtual void TestWithFloatValues()
+    {
+        using (Org.Apache.Lucene.Store.Directory dir = new MMapDirectory(CreateTempDir("testWithFloatValues")))
+        {
+            string fileName = "floatvalues";
+            using (Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
+            {
+                // single vector, with one dimension
+                var vec = FloatToByteArray(1F);
+                @out.WriteBytes(vec, 0, vec.Length);
+            }
+
+            using (IndexInput @in = dir.OpenInput(fileName, IOContext.DEFAULT))
+            {
+                for (int times = 0; times < TIMES; times++)
+                {
+                    foreach (var sim in List.Of(COSINE, EUCLIDEAN, DOT_PRODUCT, MAXIMUM_INNER_PRODUCT))
+                    {
+                        var vectorValues = FloatVectorValues(1, 1, @in, sim);
+                        var supplier1 = DEFAULT_SCORER.GetRandomVectorScorerSupplier(sim, vectorValues);
+                        var supplier2 = MEMSEG_SCORER.GetRandomVectorScorerSupplier(sim, vectorValues);
+                        // in it, since it's based on float vectors.
+                        AssertTrue(supplier1.ToString().ToLowerCase(ROOT).Contains("float"));
+                        AssertTrue(supplier2.ToString().ToLowerCase(ROOT).Contains("float"));
+                        AssertTrue(supplier1.Scorer(0).ToString().ToLowerCase(ROOT).Contains("float"));
+                        AssertTrue(supplier2.Scorer(0).ToString().ToLowerCase(ROOT).Contains("float"));
+                        float expected = supplier1.Scorer(0).Score(0);
+                        AssertEquals(supplier2.Scorer(0).Score(0), expected, DELTA);
+                        var scorer1 = DEFAULT_SCORER.GetRandomVectorScorer(sim, vectorValues, new float[] { 1F });
+                        var scorer2 = MEMSEG_SCORER.GetRandomVectorScorer(sim, vectorValues, new float[] { 1F });
+                        AssertTrue(scorer1.ToString().ToLowerCase(ROOT).Contains("float"));
+                        AssertTrue(scorer2.ToString().ToLowerCase(ROOT).Contains("float"));
+                        expected = scorer1.Score(0);
+                        AssertEquals(scorer2.Score(0), expected, DELTA);
+                        ExpectThrows(typeof(Exception), (() => DEFAULT_SCORER.GetRandomVectorScorer(sim, vectorValues, new byte[] { 1 })));
+                        ExpectThrows(typeof(Exception), (() => MEMSEG_SCORER.GetRandomVectorScorer(sim, vectorValues, new byte[] { 1 })));
+                    }
+                }
+            }
+        }
+    }
+
+    internal virtual KnnVectorValues VectorValues(int dims, int size, IndexInput @in, VectorSimilarityFunction sim)
     {
         return new OffHeapByteVectorValues.DenseOffHeapVectorValues(dims, size, @in.Slice("byteValues", 0, @in.Length()), dims, MEMSEG_SCORER, sim);
+    }
+
+    internal virtual KnnVectorValues FloatVectorValues(int dims, int size, IndexInput @in, VectorSimilarityFunction sim)
+    {
+        return new OffHeapFloatVectorValues.DenseOffHeapVectorValues(dims, size, @in.Slice("floatValues", 0, @in.Length()), dims, MEMSEG_SCORER, sim);
     }
 
     // creates the vector based on the given ordinal, which is reproducible given the ord and dims
@@ -382,6 +420,14 @@ public class TestVectorScorer : LuceneTestCase
         }
     }
 
+    /// <summary>
+    /// Converts a float value to a byte array.
+    /// </summary>
+    public static byte[] FloatToByteArray(float value)
+    {
+        return ByteBuffer.Allocate(4).Order(ByteOrder.LITTLE_ENDIAN).PutFloat(value).Array();
+    }
+
     internal static int RandomIntBetween(int minInclusive, int maxInclusive)
     {
         return RandomNumbers.RandomIntBetween(Random(), minInclusive, maxInclusive);
@@ -405,13 +451,13 @@ public class TestVectorScorer : LuceneTestCase
     internal static Func<int, byte[]> BYTE_ARRAY_MAX_FUNC = ((size) =>
     {
         byte[] ba = new byte[size];
-        Arrays.Fill(ba, byte.MaxValue);
+        DummyArrays.Fill(ba, byte.MaxValue);
         return ba;
     });
     internal static Func<int, byte[]> BYTE_ARRAY_MIN_FUNC = ((size) =>
     {
         byte[] ba = new byte[size];
-        Arrays.Fill(ba, byte.MinValue);
+        DummyArrays.Fill(ba, byte.MinValue);
         return ba;
     });
     // a loop iteration times

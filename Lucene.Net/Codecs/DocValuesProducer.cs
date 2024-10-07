@@ -64,7 +64,7 @@ public abstract class DocValuesProducer : IDisposable
     /// <summary>
     /// Returns a {@link DocValuesSkipper} for this field. The returned instance need not be
     /// thread-safe: it will only be used by a single thread. The return value is undefined if {@link
-    /// FieldInfo#hasDocValuesSkipIndex()} doesn't return {@code true}.
+    /// FieldInfo#docValuesSkipIndexType()} returns {@link DocValuesSkipIndexType#NONE}.
     /// </summary>
     public abstract DocValuesSkipper GetSkipper(FieldInfo field);
     /// <summary>
@@ -85,4 +85,6 @@ public abstract class DocValuesProducer : IDisposable
     {
         return this;
     }
+
+    public abstract void Dispose();
 }

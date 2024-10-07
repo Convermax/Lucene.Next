@@ -262,7 +262,7 @@ public class TestCharArraySet : LuceneTestCase
     {
         CharArraySet setIgnoreCase = new CharArraySet(10, true);
         CharArraySet setCaseSensitive = new CharArraySet(10, false);
-        IList<string> stopwords = Arrays.AsList(TEST_STOP_WORDS);
+        IList<string> stopwords = DummyArrays.AsList(TEST_STOP_WORDS);
         IList<string> stopwordsUpper = new List();
         foreach (string @string in stopwords)
         {
@@ -311,7 +311,7 @@ public class TestCharArraySet : LuceneTestCase
     {
         CharArraySet setIgnoreCase = new CharArraySet(10, true);
         CharArraySet setCaseSensitive = new CharArraySet(10, false);
-        IList<string> stopwords = Arrays.AsList(TEST_STOP_WORDS);
+        IList<string> stopwords = DummyArrays.AsList(TEST_STOP_WORDS);
         IList<string> stopwordsUpper = new List();
         foreach (string @string in stopwords)
         {
@@ -358,7 +358,7 @@ public class TestCharArraySet : LuceneTestCase
     /// </summary>
     public virtual void TestCopyJDKSet()
     {
-        IList<string> stopwords = Arrays.AsList(TEST_STOP_WORDS);
+        IList<string> stopwords = DummyArrays.AsList(TEST_STOP_WORDS);
         IList<string> stopwordsUpper = new List();
         foreach (string @string in stopwords)
         {

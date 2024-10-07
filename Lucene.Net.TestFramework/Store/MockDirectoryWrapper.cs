@@ -258,7 +258,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
         {
             if (LuceneTestCase.VERBOSE)
             {
-                Console.WriteLine("MDW: corrupt unknown files");
+                System.@out.Println("MDW: corrupt unknown files");
             }
 
             HashSet<string> knownFiles = new HashSet();
@@ -268,7 +268,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                 {
                     if (LuceneTestCase.VERBOSE)
                     {
-                        Console.WriteLine("MDW: read " + fileName + " to gather files it references");
+                        System.@out.Println("MDW: read " + fileName + " to gather files it references");
                     }
 
                     SegmentInfos infos;
@@ -280,7 +280,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                     {
                         if (LuceneTestCase.VERBOSE)
                         {
-                            Console.WriteLine("MDW: exception reading segment infos " + fileName + "; files: " + Arrays.ToString(ListAll()));
+                            System.@out.Println("MDW: exception reading segment infos " + fileName + "; files: " + DummyArrays.ToString(ListAll()));
                         }
 
                         throw ioe;
@@ -510,7 +510,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
 
                 if (LuceneTestCase.VERBOSE)
                 {
-                    Console.WriteLine("MockDirectoryWrapper: " + action + " unsynced file: " + name);
+                    System.@out.Println("MockDirectoryWrapper: " + action + " unsynced file: " + name);
                 }
             }
         }
@@ -626,7 +626,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
             System.IO.IOException ioe = new System.IO.IOException("a random IOException" + (message == null ? "" : " (" + message + ")"));
             if (LuceneTestCase.VERBOSE)
             {
-                Console.WriteLine(Thread.CurrentThread().GetName() + ": MockDirectoryWrapper: now throw random exception" + (message == null ? "" : " (" + message + ")"));
+                System.@out.Println(Thread.CurrentThread().GetName() + ": MockDirectoryWrapper: now throw random exception" + (message == null ? "" : " (" + message + ")"));
                 ioe.PrintStackTrace(System.@out);
             }
 
@@ -640,7 +640,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
         {
             if (LuceneTestCase.VERBOSE)
             {
-                Console.WriteLine(Thread.CurrentThread().GetName() + ": MockDirectoryWrapper: now throw random exception during open file=" + name);
+                System.@out.Println(Thread.CurrentThread().GetName() + ": MockDirectoryWrapper: now throw random exception during open file=" + name);
                 new Exception().PrintStackTrace(System.@out);
             }
 
@@ -788,7 +788,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
         {
             if (LuceneTestCase.VERBOSE)
             {
-                Console.WriteLine("MockDirectoryWrapper: throttling indexOutput (" + name + ")");
+                System.@out.Println("MockDirectoryWrapper: throttling indexOutput (" + name + ")");
             }
 
             return throttledOutput.NewFromDelegate(output);
@@ -890,6 +890,11 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
 
             context = LuceneTestCase.NewIOContext(randomState, context);
             bool confined = context == IOContext.READONCE;
+            if (name.StartsWith(IndexFileNames.SEGMENTS) && confined == false)
+            {
+                throw new Exception("MockDirectoryWrapper: opening segments file [" + name + "] with a non-READONCE context[" + context + "]");
+            }
+
             IndexInput delegateInput = @in.OpenInput(name, context);
             IndexInput ii;
             int randomInt = randomState.NextInt(500);
@@ -897,7 +902,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
             {
                 if (LuceneTestCase.VERBOSE)
                 {
-                    Console.WriteLine("MockDirectoryWrapper: using SlowClosingMockIndexInputWrapper for file " + name);
+                    System.@out.Println("MockDirectoryWrapper: using SlowClosingMockIndexInputWrapper for file " + name);
                 }
 
                 ii = new SlowClosingMockIndexInputWrapper(this, name, delegateInput, confined);
@@ -906,7 +911,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
             {
                 if (LuceneTestCase.VERBOSE)
                 {
-                    Console.WriteLine("MockDirectoryWrapper: using SlowOpeningMockIndexInputWrapper for file " + name);
+                    System.@out.Println("MockDirectoryWrapper: using SlowOpeningMockIndexInputWrapper for file " + name);
                 }
 
                 ii = new SlowOpeningMockIndexInputWrapper(this, name, delegateInput, confined);
@@ -988,14 +993,14 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                     {
                         if (LuceneTestCase.VERBOSE)
                         {
-                            Console.WriteLine("\nNOTE: MockDirectoryWrapper: now crush");
+                            System.@out.Println("\nNOTE: MockDirectoryWrapper: now crush");
                         }
 
                         // corrupt any unsynced-files
                         Crash();
                         if (LuceneTestCase.VERBOSE)
                         {
-                            Console.WriteLine("\nNOTE: MockDirectoryWrapper: now run CheckIndex");
+                            System.@out.Println("\nNOTE: MockDirectoryWrapper: now run CheckIndex");
                         }
 
                         // Hence passing concurrent = false to this method to turn off concurrent checks.
@@ -1007,7 +1012,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                     {
                         if (LuceneTestCase.VERBOSE)
                         {
-                            Console.WriteLine("MDW: now assert no unref'd files at close");
+                            System.@out.Println("MDW: now assert no unref'd files at close");
                         }
 
                         // now look for unreferenced files: discount ones that we tried to delete but could not
@@ -1058,7 +1063,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                                 extras += "\n\nThese files were added (waaaaaaaaaat!): " + added;
                             }
 
-                            throw new Exception("unreferenced files: before delete:\n    " + Arrays.ToString(startFiles) + "\n  after delete:\n    " + Arrays.ToString(endFiles) + extras);
+                            throw new Exception("unreferenced files: before delete:\n    " + DummyArrays.ToString(startFiles) + "\n  after delete:\n    " + DummyArrays.ToString(endFiles) + extras);
                         }
 
                         Org.Apache.Lucene.Index.DirectoryReader ir1 = DirectoryReader.Open(this);
@@ -1204,7 +1209,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                     {
                         if (LuceneTestCase.VERBOSE)
                         {
-                            Console.WriteLine("MockDirectoryWrapper: throw exc");
+                            System.@out.Println("MockDirectoryWrapper: throw exc");
                             t.PrintStackTrace(System.@out);
                         }
 

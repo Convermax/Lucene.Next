@@ -358,7 +358,7 @@ internal sealed class ReadersAndUpdates
                         }
 
                         DocValuesFieldUpdates.Iterator[] subs = new DocValuesFieldUpdates.Iterator[updatesToApply.Count];
-                        for (int i = 0; i < subs.length; i++)
+                        for (int i = 0; i < subs.Length; i++)
                         {
                             subs[i] = updatesToApply[i].GetEnumerator();
                         }
@@ -757,7 +757,7 @@ internal sealed class ReadersAndUpdates
 
     private FieldInfo CloneFieldInfo(FieldInfo fi, int fieldNumber)
     {
-        return new FieldInfo(fi.name, fieldNumber, fi.HasVectors(), fi.OmitsNorms(), fi.HasPayloads(), fi.GetIndexOptions(), fi.GetDocValuesType(), fi.HasDocValuesSkipIndex(), fi.GetDocValuesGen(), new Dictionary(fi.Attributes()), fi.GetPointDimensionCount(), fi.GetPointIndexDimensionCount(), fi.GetPointNumBytes(), fi.GetVectorDimension(), fi.GetVectorEncoding(), fi.GetVectorSimilarityFunction(), fi.IsSoftDeletesField(), fi.IsParentField());
+        return new FieldInfo(fi.name, fieldNumber, fi.HasTermVectors(), fi.OmitsNorms(), fi.HasPayloads(), fi.GetIndexOptions(), fi.GetDocValuesType(), fi.DocValuesSkipIndexType(), fi.GetDocValuesGen(), new Dictionary(fi.Attributes()), fi.GetPointDimensionCount(), fi.GetPointIndexDimensionCount(), fi.GetPointNumBytes(), fi.GetVectorDimension(), fi.GetVectorEncoding(), fi.GetVectorSimilarityFunction(), fi.IsSoftDeletesField(), fi.IsParentField());
     }
 
     private SegmentReader CreateNewReaderWithLatestLiveDocs(SegmentReader reader)

@@ -412,7 +412,7 @@ public sealed class FeatureField : Org.Apache.Lucene.Document.Field
         {
             float featureValue = DecodeFeatureValue(freq);
             float score = Scorer(weight).Score(freq, 1);
-            return Explanation.Match(score, "Sigmoid function on the " + field + " field for the " + feature + " feature, computed as w * S^a / (S^a + k^a) from:", Explanation.Match(weight, "w, weight of this function"), Explanation.Match(pivot, "k, pivot feature value that would give a score contribution equal to w/2"), Explanation.Match(pivot, "a, exponent, higher values make the function grow slower before k and faster after k"), Explanation.Match(featureValue, "S, feature value"));
+            return Explanation.Match(score, "Sigmoid function on the " + field + " field for the " + feature + " feature, computed as w * S^a / (S^a + k^a) from:", Explanation.Match(weight, "w, weight of this function"), Explanation.Match(pivot, "k, pivot feature value that would give a score contribution equal to w/2"), Explanation.Match(a, "a, exponent, higher values make the function grow slower before k and faster after k"), Explanation.Match(featureValue, "S, feature value"));
         }
     }
 

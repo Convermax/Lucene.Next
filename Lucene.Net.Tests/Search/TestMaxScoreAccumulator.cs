@@ -26,29 +26,29 @@ public class TestMaxScoreAccumulator : LuceneTestCase
     {
         MaxScoreAccumulator acc = new MaxScoreAccumulator();
         acc.Accumulate(0, 0F);
-        AssertEquals(0F, acc.Get().score, 0);
-        AssertEquals(0, acc.Get().docBase, 0);
+        AssertEquals(0F, acc.Get().Score(), 0);
+        AssertEquals(0, acc.Get().DocId(), 0);
         acc.Accumulate(10, 0F);
-        AssertEquals(0F, acc.Get().score, 0);
-        AssertEquals(0, acc.Get().docBase, 0);
+        AssertEquals(0F, acc.Get().Score(), 0);
+        AssertEquals(0, acc.Get().DocId(), 0);
         acc.Accumulate(100, 1000F);
-        AssertEquals(1000F, acc.Get().score, 0);
-        AssertEquals(100, acc.Get().docBase, 0);
+        AssertEquals(1000F, acc.Get().Score(), 0);
+        AssertEquals(100, acc.Get().DocId(), 0);
         acc.Accumulate(1000, 5F);
-        AssertEquals(1000F, acc.Get().score, 0);
-        AssertEquals(100, acc.Get().docBase, 0);
+        AssertEquals(1000F, acc.Get().Score(), 0);
+        AssertEquals(100, acc.Get().DocId(), 0);
         acc.Accumulate(99, 1000F);
-        AssertEquals(1000F, acc.Get().score, 0);
-        AssertEquals(99, acc.Get().docBase, 0);
+        AssertEquals(1000F, acc.Get().Score(), 0);
+        AssertEquals(99, acc.Get().DocId(), 0);
         acc.Accumulate(1000, 1001F);
-        AssertEquals(1001F, acc.Get().score, 0);
-        AssertEquals(1000, acc.Get().docBase, 0);
+        AssertEquals(1001F, acc.Get().Score(), 0);
+        AssertEquals(1000, acc.Get().DocId(), 0);
         acc.Accumulate(10, 1001F);
-        AssertEquals(1001F, acc.Get().score, 0);
-        AssertEquals(10, acc.Get().docBase, 0);
+        AssertEquals(1001F, acc.Get().Score(), 0);
+        AssertEquals(10, acc.Get().DocId(), 0);
         acc.Accumulate(100, 1001F);
-        AssertEquals(1001F, acc.Get().score, 0);
-        AssertEquals(10, acc.Get().docBase, 0);
+        AssertEquals(1001F, acc.Get().Score(), 0);
+        AssertEquals(10, acc.Get().DocId(), 0);
     }
 
     public virtual void TestRandom()
@@ -60,7 +60,7 @@ public class TestMaxScoreAccumulator : LuceneTestCase
         for (int i = 0; i < numDocs; i++)
         {
             MaxScoreAccumulator.DocAndScore res = new MaxScoreAccumulator.DocAndScore(Random().NextInt(maxDocs), Random().NextFloat());
-            acc.Accumulate(res.docBase, res.score);
+            acc.Accumulate(res.DocId(), res.Score());
             if (res.CompareTo(max) > 0)
             {
                 max = res;

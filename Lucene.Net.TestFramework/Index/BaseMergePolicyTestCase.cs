@@ -75,7 +75,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
                 mayMerge.Set(segmentCount > maxNumSegments);
                 if (VERBOSE)
                 {
-                    Console.WriteLine("TEST: now forceMerge(maxNumSegments=" + maxNumSegments + ") vs segmentCount=" + segmentCount);
+                    System.@out.Println("TEST: now forceMerge(maxNumSegments=" + maxNumSegments + ") vs segmentCount=" + segmentCount);
                 }
 
                 writer.ForceMerge(maxNumSegments);
@@ -96,7 +96,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
                     MergePolicy.OneMerge merge = mergeSource.GetNextMerge();
                     if (merge != null)
                     {
-                        Console.WriteLine("TEST: we should not need any merging, yet merge policy returned merge " + merge);
+                        System.@out.Println("TEST: we should not need any merging, yet merge policy returned merge " + merge);
                         throw new InvalidOperationException();
                     }
                 }
@@ -418,7 +418,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
 
         if (VERBOSE)
         {
-            Console.WriteLine("Write amplification for append-only: " + (double)((stats.flushBytesWritten + stats.mergeBytesWritten)) / stats.flushBytesWritten);
+            System.@out.Println("Write amplification for append-only: " + (double)((stats.flushBytesWritten + stats.mergeBytesWritten)) / stats.flushBytesWritten);
         }
     }
 
@@ -487,10 +487,10 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
 
         if (VERBOSE)
         {
-            Console.WriteLine("Write amplification for update: " + (double)((stats.flushBytesWritten + stats.mergeBytesWritten)) / stats.flushBytesWritten);
+            System.@out.Println("Write amplification for update: " + (double)((stats.flushBytesWritten + stats.mergeBytesWritten)) / stats.flushBytesWritten);
             int totalDelCount = segmentInfos.AsList().Stream().MapToInt(SegmentCommitInfo.GetDelCount()).Sum();
             int totalMaxDoc = segmentInfos.AsList().Stream().Map(((s) => s.info)).MapToInt(Org.Apache.Lucene.Index.SegmentInfo.MaxDoc()).Sum();
-            Console.WriteLine("Final live ratio: " + (1 - (double)(totalDelCount) / totalMaxDoc));
+            System.@out.Println("Final live ratio: " + (1 - (double)(totalDelCount) / totalMaxDoc));
         }
     }
 

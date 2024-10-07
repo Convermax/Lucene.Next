@@ -70,8 +70,8 @@ public class TestSwappedIndexFiles : LuceneTestCase
     {
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: dir1 files: " + Arrays.ToString(dir1.ListAll()));
-            Console.WriteLine("TEST: dir2 files: " + Arrays.ToString(dir2.ListAll()));
+            System.@out.Println("TEST: dir1 files: " + DummyArrays.ToString(dir1.ListAll()));
+            System.@out.Println("TEST: dir2 files: " + DummyArrays.ToString(dir2.ListAll()));
         }
 
         foreach (string name in dir1.ListAll())
@@ -89,7 +89,7 @@ public class TestSwappedIndexFiles : LuceneTestCase
     {
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: swap file " + victim);
+            System.@out.Println("TEST: swap file " + victim);
         }
 
         using (BaseDirectoryWrapper dirCopy = NewDirectory())

@@ -67,7 +67,7 @@ public class TestFSTDictionary : LuceneTestCase
 
     public virtual void TestSerialization()
     {
-        IList<string> vocab = Arrays.AsList("aswoon", "asyl", "asyla", "asyllabic");
+        IList<string> vocab = DummyArrays.AsList("aswoon", "asyl", "asyla", "asyllabic");
         foreach (bool shouldEncode in new bool[]
         {
             false,

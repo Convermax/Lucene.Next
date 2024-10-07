@@ -39,22 +39,10 @@ public class BlockTermsWriter : FieldsConsumer
     internal FieldInfo currentField;
     private readonly TermsIndexWriterBase termsIndexWriter;
     private readonly int maxDoc;
-    private class FieldMetaData
+    private record FieldMetaData(FieldInfo fieldInfo, long numTerms, long termsStartPointer, long sumTotalTermFreq, long sumDocFreq, int docCount)
     {
-        public readonly FieldInfo fieldInfo;
-        public readonly long numTerms;
-        public readonly long termsStartPointer;
-        public readonly long sumTotalTermFreq;
-        public readonly long sumDocFreq;
-        public readonly int docCount;
-        public FieldMetaData(FieldInfo fieldInfo, long numTerms, long termsStartPointer, long sumTotalTermFreq, long sumDocFreq, int docCount)
+        private FieldMetaData()
         {
-            this.fieldInfo = fieldInfo;
-            this.termsStartPointer = termsStartPointer;
-            this.numTerms = numTerms;
-            this.sumTotalTermFreq = sumTotalTermFreq;
-            this.sumDocFreq = sumDocFreq;
-            this.docCount = docCount;
         }
     }
 

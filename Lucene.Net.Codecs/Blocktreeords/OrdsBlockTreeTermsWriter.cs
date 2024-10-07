@@ -70,28 +70,10 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
     internal readonly int maxItemsInBlock;
     internal readonly PostingsWriterBase postingsWriter;
     internal readonly FieldInfos fieldInfos;
-    private class FieldMetaData
+    private record FieldMetaData(FieldInfo fieldInfo, Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output rootCode, long numTerms, long indexStartFP, long sumTotalTermFreq, long sumDocFreq, int docCount, BytesRef minTerm, BytesRef maxTerm)
     {
-        public readonly FieldInfo fieldInfo;
-        public readonly Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output rootCode;
-        public readonly long numTerms;
-        public readonly long indexStartFP;
-        public readonly long sumTotalTermFreq;
-        public readonly long sumDocFreq;
-        public readonly int docCount;
-        public readonly BytesRef minTerm;
-        public readonly BytesRef maxTerm;
-        public FieldMetaData(FieldInfo fieldInfo, Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output rootCode, long numTerms, long indexStartFP, long sumTotalTermFreq, long sumDocFreq, int docCount, BytesRef minTerm, BytesRef maxTerm)
+        private FieldMetaData()
         {
-            this.fieldInfo = fieldInfo;
-            this.rootCode = rootCode;
-            this.indexStartFP = indexStartFP;
-            this.numTerms = numTerms;
-            this.sumTotalTermFreq = sumTotalTermFreq;
-            this.sumDocFreq = sumDocFreq;
-            this.docCount = docCount;
-            this.minTerm = minTerm;
-            this.maxTerm = maxTerm;
         }
     }
 
@@ -195,15 +177,8 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
         }
     }
 
-    private sealed class SubIndex
+    private record SubIndex(FST<Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> index, long termOrdStart)
     {
-        public readonly FST<Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> index;
-        public readonly long termOrdStart;
-        public SubIndex(FST<Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> index, long termOrdStart)
-        {
-            this.index = index;
-            this.termOrdStart = termOrdStart;
-        }
     }
 
     private sealed class PendingBlock : PendingEntry
@@ -290,7 +265,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                 // }
                 Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output output = indexEnt.output;
                 // long blockTermCount = output.endOrd - output.startOrd + 1;
-                Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output newOutput = FST_OUTPUTS.NewOutput(output.bytes, termOrdOffset + output.startOrd, output.endOrd - termOrdOffset);
+                Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output newOutput = FST_OUTPUTS.NewOutput(output.Bytes(), termOrdOffset + output.StartOrd(), output.EndOrd() - termOrdOffset);
                 // + newOutput  + " endOrd=" + (termOrdOffset+long.MaxValue-output.endOrd));
                 fstCompiler.Add(Util.ToIntsRef(indexEnt.input, scratchIntsRef), newOutput);
             }
@@ -630,8 +605,8 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                 // longsSize=" + field.longsSize);
                 @out.WriteVInt(field.fieldInfo.number);
                 @out.WriteVLong(field.numTerms);
-                @out.WriteVInt(field.rootCode.bytes.length);
-                @out.WriteBytes(field.rootCode.bytes.bytes, field.rootCode.bytes.offset, field.rootCode.bytes.length);
+                @out.WriteVInt(field.rootCode.Bytes().length);
+                @out.WriteBytes(field.rootCode.Bytes().bytes, field.rootCode.Bytes().offset, field.rootCode.Bytes().length);
                 if (field.fieldInfo.GetIndexOptions() != IndexOptions.DOCS)
                 {
                     @out.WriteVLong(field.sumTotalTermFreq);

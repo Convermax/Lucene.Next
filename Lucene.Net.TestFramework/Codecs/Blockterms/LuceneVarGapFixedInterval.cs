@@ -1,7 +1,6 @@
 using Org.Apache.Lucene.Codecs;
 using Org.Apache.Lucene.Codecs.Blockterms;
-// javadocs
-using Org.Apache.Lucene.Codecs.Lucene99;
+using Org.Apache.Lucene.Codecs.Lucene912;
 using Org.Apache.Lucene.Index;
 using J2N;
 using J2N.IO;
@@ -38,7 +37,7 @@ public sealed class LuceneVarGapFixedInterval : PostingsFormat
 
     public override FieldsConsumer FieldsConsumer(SegmentWriteState state)
     {
-        PostingsWriterBase docs = new Lucene99PostingsWriter(state);
+        PostingsWriterBase docs = new Lucene912PostingsWriter(state);
         // Or... you must make a new Codec for this?
         TermsIndexWriterBase indexWriter;
         bool success = false;
@@ -81,7 +80,7 @@ public sealed class LuceneVarGapFixedInterval : PostingsFormat
 
     public override FieldsProducer FieldsProducer(SegmentReadState state)
     {
-        PostingsReaderBase postings = new Lucene99PostingsReader(state);
+        PostingsReaderBase postings = new Lucene912PostingsReader(state);
         TermsIndexReaderBase indexReader;
         bool success = false;
         try

@@ -164,7 +164,7 @@ public sealed class FixedBitSet : Org.Apache.Lucene.Util.BitSet
 
     public override void Clear()
     {
-        Arrays.Fill(bits, 0);
+        DummyArrays.Fill(bits, 0);
     }
 
     /// <summary>
@@ -289,15 +289,33 @@ public sealed class FixedBitSet : Org.Apache.Lucene.Util.BitSet
 
     public override int NextSetBit(int index)
     {
-        int i = index >> 6;
+        // go OOB:
+        return NextSetBitInRange(index, numBits);
+    }
+
+    public override int NextSetBit(int start, int upperBound)
+    {
+        int res = NextSetBitInRange(start, upperBound);
+        return res < upperBound ? res : DocIdSetIterator.NO_MORE_DOCS;
+    }
+
+    /// <summary>
+    /// Returns the next set bit in the specified range, but treats `upperBound` as a best-effort hint
+    /// rather than a hard requirement. Note that this may return a result that is >= upperBound in
+    /// some cases, so callers must add their own check if `upperBound` is a hard requirement.
+    /// </summary>
+    private int NextSetBitInRange(int start, int upperBound)
+    {
+        int i = start >> 6;
         // skip all the bits to the right of index
-        long word = bits[i] >> index;
+        long word = bits[i] >> start;
         if (word != 0)
         {
-            return index + Long.NumberOfTrailingZeros(word);
+            return start + Long.NumberOfTrailingZeros(word);
         }
 
-        while (++i < numWords)
+        int limit = upperBound == numBits ? numWords : Bits2words(upperBound);
+        while (++i < limit)
         {
             word = bits[i];
             if (word != 0)
@@ -451,7 +469,7 @@ public sealed class FixedBitSet : Org.Apache.Lucene.Util.BitSet
 
         if (this.numWords > otherNumWords)
         {
-            Arrays.Fill(thisArr, otherNumWords, this.numWords, 0);
+            DummyArrays.Fill(thisArr, otherNumWords, this.numWords, 0);
         }
     }
 
@@ -586,7 +604,7 @@ public sealed class FixedBitSet : Org.Apache.Lucene.Util.BitSet
         }
 
         bits[startWord] |= startmask;
-        Arrays.Fill(bits, startWord + 1, endWord, -1);
+        DummyArrays.Fill(bits, startWord + 1, endWord, -1);
         bits[endWord] |= endmask;
     }
 
@@ -611,7 +629,7 @@ public sealed class FixedBitSet : Org.Apache.Lucene.Util.BitSet
         }
 
         bits[startWord] &= startmask;
-        Arrays.Fill(bits, startWord + 1, endWord, 0);
+        DummyArrays.Fill(bits, startWord + 1, endWord, 0);
         bits[endWord] &= endmask;
     }
 
@@ -641,7 +659,7 @@ public sealed class FixedBitSet : Org.Apache.Lucene.Util.BitSet
         }
 
         // Depends on the ghost bits being clear!
-        return Arrays.Equals(bits, other.bits);
+        return DummyArrays.Equals(bits, other.bits);
     }
 
     public override int GetHashCode()

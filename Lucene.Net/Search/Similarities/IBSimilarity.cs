@@ -36,7 +36,7 @@ public class IBSimilarity : SimilarityBase
     /// </summary>
     protected readonly Normalization normalization;
     /// <summary>
-    /// Creates IBSimilarity from the three components.
+    /// Creates IBSimilarity from the three components and using default discountOverlaps value.
     /// 
     /// <p>Note that <code>null</code> values are not allowed: if you want no normalization, instead
     /// pass {@link NoNormalization}.
@@ -44,7 +44,21 @@ public class IBSimilarity : SimilarityBase
     /// <param name = "distribution">probabilistic distribution modeling term occurrence</param>
     /// <param name = "lambda">distribution's &lambda;<sub>w</sub> parameter</param>
     /// <param name = "normalization">term frequency normalization</param>
-    public IBSimilarity(Distribution distribution, Lambda lambda, Normalization normalization)
+    public IBSimilarity(Distribution distribution, Lambda lambda, Normalization normalization) : this(distribution, lambda, normalization, true)
+    {
+    }
+
+    /// <summary>
+    /// Creates IBSimilarity from the three components and with the specified discountOverlaps value.
+    /// 
+    /// <p>Note that <code>null</code> values are not allowed: if you want no normalization, instead
+    /// pass {@link NoNormalization}.
+    /// </summary>
+    /// <param name = "distribution">probabilistic distribution modeling term occurrence</param>
+    /// <param name = "lambda">distribution's &lambda;<sub>w</sub> parameter</param>
+    /// <param name = "normalization">term frequency normalization</param>
+    /// <param name = "discountOverlaps">true if overlap tokens should not impact document length for scoring.</param>
+    public IBSimilarity(Distribution distribution, Lambda lambda, Normalization normalization, bool discountOverlaps) : base(discountOverlaps)
     {
         this.distribution = distribution;
         this.lambda = lambda;

@@ -375,10 +375,10 @@ public class TestBooleanRewrites : LuceneTestCase
 
     private void AssertEquals(TopDocs td1, TopDocs td2)
     {
-        AssertEquals(td1.totalHits.value, td2.totalHits.value);
+        AssertEquals(td1.totalHits.Value(), td2.totalHits.Value());
         AssertEquals(td1.scoreDocs.Length, td2.scoreDocs.Length);
-        Dictionary<int, float> expectedScores = Arrays.Stream(td1.scoreDocs).Collect(Collectors.ToMap(((sd) => sd.doc), ((sd) => sd.score)));
-        HashSet<int> actualResultSet = Arrays.Stream(td2.scoreDocs).Map(((sd) => sd.doc)).Collect(Collectors.ToSet());
+        Dictionary<int, float> expectedScores = DummyArrays.Stream(td1.scoreDocs).Collect(Collectors.ToMap(((sd) => sd.doc), ((sd) => sd.score)));
+        HashSet<int> actualResultSet = DummyArrays.Stream(td2.scoreDocs).Map(((sd) => sd.doc)).Collect(Collectors.ToSet());
         AssertEquals("Set of matching documents differs", expectedScores.KeySet(), actualResultSet);
         foreach (ScoreDoc scoreDoc in td2.scoreDocs)
         {

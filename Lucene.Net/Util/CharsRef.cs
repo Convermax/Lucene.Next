@@ -120,7 +120,7 @@ public sealed class CharsRef : IComparable<CharsRef>, CharSequence, ICloneable
 
     public bool CharsEquals(CharsRef other)
     {
-        return Arrays.Equals(this.chars, this.offset, this.offset + this.length, other.chars, other.offset, other.offset + other.length);
+        return DummyArrays.Equals(this.chars, this.offset, this.offset + this.length, other.chars, other.offset, other.offset + other.length);
     }
 
     /// <summary>
@@ -128,7 +128,7 @@ public sealed class CharsRef : IComparable<CharsRef>, CharSequence, ICloneable
     /// </summary>
     public int CompareTo(CharsRef other)
     {
-        return Arrays.Compare(this.chars, this.offset, this.offset + this.length, other.chars, other.offset, other.offset + other.length);
+        return DummyArrays.Compare(this.chars, this.offset, this.offset + this.length, other.chars, other.offset, other.offset + other.length);
     }
 
     public override string ToString()
@@ -182,7 +182,7 @@ public sealed class CharsRef : IComparable<CharsRef>, CharSequence, ICloneable
         {
             int aEnd = a.offset + a.length;
             int bEnd = b.offset + b.length;
-            int i = Arrays.Mismatch(a.chars, a.offset, aEnd, b.chars, b.offset, bEnd);
+            int i = DummyArrays.Mismatch(a.chars, a.offset, aEnd, b.chars, b.offset, bEnd);
             if (i >= 0 && i < Math.Min(a.length, b.length))
             {
                 char aChar = a.chars[a.offset + i];

@@ -1,5 +1,5 @@
-using static Org.Apache.Lucene.Search.DocIdSetIterator;
 using Org.Apache.Lucene.Codecs;
+using Org.Apache.Lucene.Codecs.Lucene100;
 using Org.Apache.Lucene.Codecs.Perfield;
 using Org.Apache.Lucene.Document;
 using Org.Apache.Lucene.Index;
@@ -43,16 +43,16 @@ public class TestLucene99HnswQuantizedVectorsFormat : BaseKnnVectorsFormatTestCa
             confidenceInterval = 0F;
         }
 
-        format = new Lucene99HnswScalarQuantizedVectorsFormat(Lucene99HnswVectorsFormat.DEFAULT_MAX_CONN, Lucene99HnswVectorsFormat.DEFAULT_BEAM_WIDTH, 1, bits, Random().NextBoolean(), confidenceInterval, null);
+        format = GetKnnFormat(bits);
         base.SetUp();
     }
 
     protected override Codec GetCodec()
     {
-        return new AnonymousLucene99Codec(this);
+        return new AnonymousLucene100Codec(this);
     }
 
-    private sealed class AnonymousLucene99Codec : Lucene99Codec
+    private sealed class AnonymousLucene100Codec : Lucene100Codec
     {
         public override KnnVectorsFormat GetKnnVectorsFormatForField(string field)
         {
@@ -60,9 +60,112 @@ public class TestLucene99HnswQuantizedVectorsFormat : BaseKnnVectorsFormatTestCa
         }
 
         private readonly TestLucene99HnswQuantizedVectorsFormat pclass;
-        public AnonymousLucene99Codec(TestLucene99HnswQuantizedVectorsFormat pclass)
+        public AnonymousLucene100Codec(TestLucene99HnswQuantizedVectorsFormat pclass)
         {
             this.pclass = pclass;
+        }
+    }
+
+    private KnnVectorsFormat GetKnnFormat(int bits)
+    {
+        return new Lucene99HnswScalarQuantizedVectorsFormat(Lucene99HnswVectorsFormat.DEFAULT_MAX_CONN, Lucene99HnswVectorsFormat.DEFAULT_BEAM_WIDTH, 1, bits, bits == 4 ? Random().NextBoolean() : false, confidenceInterval, null);
+    }
+
+    // requantize the vectors.
+    public virtual void TestMixedQuantizedBits()
+    {
+        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        {
+            // add first vector using 4 bit quantization, then close index:
+            using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(new AnonymousLucene100Codec1())))
+            {
+                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                doc.Add(new KnnFloatVectorField("f", new float[] { 0.6F, 0.8F }, VectorSimilarityFunction.DOT_PRODUCT));
+                w.AddDocument(doc);
+            }
+
+            // create another writer using 7 bit quantization and add 2nd vector
+            using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(new AnonymousLucene100Codec2())))
+            {
+                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                doc.Add(new KnnFloatVectorField("f", new float[] { 0.8F, 0.6F }, VectorSimilarityFunction.DOT_PRODUCT));
+                w.AddDocument(doc);
+                w.ForceMerge(1);
+            }
+
+            // confirm searching works: we find both vectors
+            using (IndexReader reader = DirectoryReader.Open(dir))
+            {
+                IndexSearcher searcher = NewSearcher(reader);
+                KnnFloatVectorQuery q = new KnnFloatVectorQuery("f", new float[] { 0.7F, 0.7F }, 10);
+                TopDocs topDocs = searcher.Search(q, 100);
+                AssertEquals(2, topDocs.totalHits.Value());
+            }
+        }
+    }
+
+    private sealed class AnonymousLucene100Codec1 : Lucene100Codec
+    {
+        public override KnnVectorsFormat GetKnnVectorsFormatForField(string field)
+        {
+            return this.pclass.GetKnnFormat(4);
+        }
+    }
+
+    private sealed class AnonymousLucene100Codec2 : Lucene100Codec
+    {
+        public override KnnVectorsFormat GetKnnVectorsFormatForField(string field)
+        {
+            return this.pclass.GetKnnFormat(7);
+        }
+    }
+
+    // without quantization
+    public virtual void TestMixedQuantizedUnQuantized()
+    {
+        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        {
+            // add first vector using no quantization
+            using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(new AnonymousLucene100Codec3())))
+            {
+                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                doc.Add(new KnnFloatVectorField("f", new float[] { 0.6F, 0.8F }, VectorSimilarityFunction.DOT_PRODUCT));
+                w.AddDocument(doc);
+            }
+
+            // create another writer using (7 bit) quantization and add 2nd vector
+            using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(new AnonymousLucene100Codec4())))
+            {
+                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                doc.Add(new KnnFloatVectorField("f", new float[] { 0.8F, 0.6F }, VectorSimilarityFunction.DOT_PRODUCT));
+                w.AddDocument(doc);
+                w.ForceMerge(1);
+            }
+
+            // confirm searching works: we find both vectors
+            using (IndexReader reader = DirectoryReader.Open(dir))
+            {
+                IndexSearcher searcher = NewSearcher(reader);
+                KnnFloatVectorQuery q = new KnnFloatVectorQuery("f", new float[] { 0.7F, 0.7F }, 10);
+                TopDocs topDocs = searcher.Search(q, 100);
+                AssertEquals(2, topDocs.totalHits.Value());
+            }
+        }
+    }
+
+    private sealed class AnonymousLucene100Codec3 : Lucene100Codec
+    {
+        public override KnnVectorsFormat GetKnnVectorsFormatForField(string field)
+        {
+            return new Lucene99HnswVectorsFormat();
+        }
+    }
+
+    private sealed class AnonymousLucene100Codec4 : Lucene100Codec
+    {
+        public override KnnVectorsFormat GetKnnVectorsFormatForField(string field)
+        {
+            return this.pclass.GetKnnFormat(7);
         }
     }
 
@@ -87,7 +190,7 @@ public class TestLucene99HnswQuantizedVectorsFormat : BaseKnnVectorsFormatTestCa
             }
         };
         using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
-        using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(new AnonymousLucene99Codec1())))
+        using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(new AnonymousLucene100Codec5())))
         {
             foreach (float[] vector in vectors)
             {
@@ -104,7 +207,7 @@ public class TestLucene99HnswQuantizedVectorsFormat : BaseKnnVectorsFormatTestCa
                 TopKnnCollector topKnnCollector = new TopKnnCollector(5, int.MaxValue);
                 r.SearchNearestVectors("f", new float[] { 0.6F, 0.8F }, topKnnCollector, null);
                 TopDocs topDocs = topKnnCollector.TopDocs();
-                AssertEquals(3, topDocs.totalHits.value);
+                AssertEquals(3, topDocs.totalHits.Value());
                 foreach (ScoreDoc scoreDoc in topDocs.scoreDocs)
                 {
                     AssertTrue(scoreDoc.score >= 0F);
@@ -113,7 +216,7 @@ public class TestLucene99HnswQuantizedVectorsFormat : BaseKnnVectorsFormatTestCa
         }
     }
 
-    private sealed class AnonymousLucene99Codec1 : Lucene99Codec
+    private sealed class AnonymousLucene100Codec5 : Lucene100Codec
     {
         public override KnnVectorsFormat GetKnnVectorsFormatForField(string field)
         {
@@ -123,10 +226,8 @@ public class TestLucene99HnswQuantizedVectorsFormat : BaseKnnVectorsFormatTestCa
 
     public virtual void TestQuantizedVectorsWriteAndRead()
     {
-        // create lucene directory with codec
         int numVectors = 1 + Random().NextInt(50);
         VectorSimilarityFunction similarityFunction = RandomSimilarity();
-        bool normalize = similarityFunction == VectorSimilarityFunction.COSINE;
         int dim = Random().NextInt(64) + 1;
         if (dim % 2 == 1)
         {
@@ -139,13 +240,14 @@ public class TestLucene99HnswQuantizedVectorsFormat : BaseKnnVectorsFormatTestCa
             vectors.Add(RandomVector(dim));
         }
 
-        ScalarQuantizer scalarQuantizer = confidenceInterval != null && confidenceInterval == 0F ? ScalarQuantizer.FromVectorsAutoInterval(new Lucene99ScalarQuantizedVectorsWriter.FloatVectorWrapper(vectors, normalize), similarityFunction, numVectors, (byte)(bits)) : ScalarQuantizer.FromVectors(new Lucene99ScalarQuantizedVectorsWriter.FloatVectorWrapper(vectors, normalize), confidenceInterval == null ? Lucene99ScalarQuantizedVectorsFormat.CalculateDefaultConfidenceInterval(dim) : confidenceInterval, numVectors, (byte)(bits));
+        FloatVectorValues toQuantize = new Lucene99ScalarQuantizedVectorsWriter.FloatVectorWrapper(vectors);
+        ScalarQuantizer scalarQuantizer = Lucene99ScalarQuantizedVectorsWriter.BuildScalarQuantizer(toQuantize, numVectors, similarityFunction, confidenceInterval, (byte)(bits));
         float[] expectedCorrections = new float[numVectors];
         byte[][] expectedVectors = new byte[numVectors][];
         for (int i = 0; i < numVectors; i++)
         {
             float[] vector = vectors[i];
-            if (normalize)
+            if (similarityFunction == VectorSimilarityFunction.COSINE)
             {
                 float[] copy = new float[vector.Length];
                 Array.Copy(vector, 0, copy, 0, copy.Length);
@@ -158,6 +260,7 @@ public class TestLucene99HnswQuantizedVectorsFormat : BaseKnnVectorsFormatTestCa
         }
 
         float[] randomlyReusedVector = new float[dim];
+        // create lucene directory with codec
         using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
         using (Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig().SetMaxBufferedDocs(numVectors + 1).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetMergePolicy(NoMergePolicy.INSTANCE)))
         {
@@ -196,17 +299,16 @@ public class TestLucene99HnswQuantizedVectorsFormat : BaseKnnVectorsFormatTestCa
                     {
                         AssertNotNull(hnswReader.GetQuantizationState("f"));
                         QuantizedByteVectorValues quantizedByteVectorValues = hnswReader.GetQuantizedVectorValues("f");
-                        int docId = -1;
-                        while ((docId = quantizedByteVectorValues.NextDoc()) != NO_MORE_DOCS)
+                        for (int ord = 0; ord < quantizedByteVectorValues.Count(); ord++)
                         {
-                            byte[] vector = quantizedByteVectorValues.VectorValue();
-                            float offset = quantizedByteVectorValues.GetScoreCorrectionConstant();
+                            byte[] vector = quantizedByteVectorValues.VectorValue(ord);
+                            float offset = quantizedByteVectorValues.GetScoreCorrectionConstant(ord);
                             for (int i = 0; i < dim; i++)
                             {
-                                AssertEquals(vector[i], expectedVectors[docId][i]);
+                                AssertEquals(vector[i], expectedVectors[ord][i]);
                             }
 
-                            AssertEquals(offset, expectedCorrections[docId], 1E-05F);
+                            AssertEquals(offset, expectedCorrections[ord], 1E-05F);
                         }
                     }
                     else
@@ -259,7 +361,7 @@ public class TestLucene99HnswQuantizedVectorsFormat : BaseKnnVectorsFormatTestCa
     public virtual void TestVectorSimilarityFuncs()
     {
         // differences should be considered carefully.
-        var expectedValues = Arrays.Stream(VectorSimilarityFunction.Values()).ToList();
+        var expectedValues = DummyArrays.Stream(VectorSimilarityFunction.Values()).ToList();
         AssertEquals(Lucene99HnswVectorsReader.SIMILARITY_FUNCTIONS, expectedValues);
     }
 }

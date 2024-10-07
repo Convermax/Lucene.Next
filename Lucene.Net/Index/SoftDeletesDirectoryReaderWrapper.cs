@@ -132,6 +132,11 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
         }
 
         int numSoftDeletes = PendingSoftDeletes.ApplySoftDeletes(iterator, bits);
+        if (numSoftDeletes == 0)
+        {
+            return reader;
+        }
+
         int numDeletes = reader.NumDeletedDocs() + numSoftDeletes;
         int numDocs = reader.MaxDoc() - numDeletes;
         return reader is CodecReader ? new SoftDeletesFilterCodecReader((CodecReader)(reader), bits, numDocs) : new SoftDeletesFilterLeafReader(reader, bits, numDocs);

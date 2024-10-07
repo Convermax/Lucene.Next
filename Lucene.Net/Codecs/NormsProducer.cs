@@ -53,4 +53,6 @@ public abstract class NormsProducer : IDisposable
     {
         return this;
     }
+
+    public abstract void Dispose();
 }

@@ -104,7 +104,8 @@ public abstract class FieldComparator<T>
     /// <summary>
     /// Sorts by descending relevance. NOTE: if you are sorting only by descending relevance and then
     /// secondarily by ascending docID, performance is faster using {@link TopScoreDocCollector}
-    /// directly (which {@link IndexSearcher#search} uses when no {@link Sort} is specified).
+    /// directly (which {@link IndexSearcher#search(Query, int)} uses when no {@link Sort} is
+    /// specified).
     /// </summary>
     public sealed class RelevanceComparator : FieldComparator<float>, LeafFieldComparator
     {

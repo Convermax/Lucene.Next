@@ -47,7 +47,7 @@ public abstract class PointsFormat
     public static readonly PointsFormat EMPTY = new AnonymousPointsFormat();
     private sealed class AnonymousPointsReader : PointsReader
     {
-        public void Dispose()
+        public override void Dispose()
         {
         }
 

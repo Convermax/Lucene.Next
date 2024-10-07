@@ -166,7 +166,7 @@ public class TestIndexWriterNRTIsCurrent : LuceneTestCase
 
             if (VERBOSE)
             {
-                Console.WriteLine("writer stopped - forced by reader: " + holder.stop);
+                System.@out.Println("writer stopped - forced by reader: " + holder.stop);
             }
         }
     }
@@ -204,7 +204,7 @@ public class TestIndexWriterNRTIsCurrent : LuceneTestCase
                         bool current = reader.IsCurrent();
                         if (VERBOSE)
                         {
-                            Console.WriteLine("Thread: " + Thread.CurrentThread() + " Reader: " + reader + " isCurrent:" + current);
+                            System.@out.Println("Thread: " + Thread.CurrentThread() + " Reader: " + reader + " isCurrent:" + current);
                         }
 
                         AssertFalse(current);
@@ -213,7 +213,7 @@ public class TestIndexWriterNRTIsCurrent : LuceneTestCase
                     {
                         if (VERBOSE)
                         {
-                            Console.WriteLine("FAILED Thread: " + Thread.CurrentThread() + " Reader: " + reader + " isCurrent: false");
+                            System.@out.Println("FAILED Thread: " + Thread.CurrentThread() + " Reader: " + reader + " isCurrent: false");
                         }
 
                         failed = e;

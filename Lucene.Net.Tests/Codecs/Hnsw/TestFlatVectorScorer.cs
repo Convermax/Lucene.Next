@@ -4,7 +4,6 @@ using Org.Apache.Lucene.Codecs.Lucene99;
 using Org.Apache.Lucene.Index;
 using Org.Apache.Lucene.Store;
 using Org.Apache.Lucene.Tests.Util;
-using Org.Apache.Lucene.Util.Hnsw;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -193,12 +192,12 @@ public class TestFlatVectorScorer : LuceneTestCase
         }
     }
 
-    internal virtual RandomAccessVectorValues ByteVectorValues(int dims, int size, IndexInput @in, VectorSimilarityFunction sim)
+    internal virtual ByteVectorValues ByteVectorValues(int dims, int size, IndexInput @in, VectorSimilarityFunction sim)
     {
         return new OffHeapByteVectorValues.DenseOffHeapVectorValues(dims, size, @in.Slice("byteValues", 0, @in.Length()), dims, flatVectorsScorer, sim);
     }
 
-    internal virtual RandomAccessVectorValues FloatVectorValues(int dims, int size, IndexInput @in, VectorSimilarityFunction sim)
+    internal virtual FloatVectorValues FloatVectorValues(int dims, int size, IndexInput @in, VectorSimilarityFunction sim)
     {
         return new OffHeapFloatVectorValues.DenseOffHeapVectorValues(dims, size, @in.Slice("floatValues", 0, @in.Length()), dims * sizeof(float), flatVectorsScorer, sim);
     }

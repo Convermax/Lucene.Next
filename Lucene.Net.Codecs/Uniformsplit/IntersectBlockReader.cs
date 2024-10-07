@@ -510,7 +510,7 @@ public class IntersectBlockReader : BlockReader
                 if (!this.pclass.finite && ++curGen == 0)
                 {
                     // average perf).
-                    Arrays.Fill(visited, (short)(-1));
+                    DummyArrays.Fill(visited, (short)(-1));
                 }
 
                 linear = false;

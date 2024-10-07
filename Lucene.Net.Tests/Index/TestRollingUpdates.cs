@@ -50,7 +50,7 @@ public class TestRollingUpdates : LuceneTestCase
         int numUpdates = (int)((SIZE * (2 + (TEST_NIGHTLY ? 200 * Random().NextDouble() : 5 * Random().NextDouble()))));
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: numUpdates=" + numUpdates);
+            System.@out.Println("TEST: numUpdates=" + numUpdates);
         }
 
         int updateCount = 0;
@@ -70,7 +70,7 @@ public class TestRollingUpdates : LuceneTestCase
 
             if (VERBOSE)
             {
-                Console.WriteLine("  docIter=" + docIter + " id=" + id);
+                System.@out.Println("  docIter=" + docIter + " id=" + id);
             }
 
             ((Org.Apache.Lucene.Document.Field)(doc.GetField("docid"))).SetStringValue(myID);
@@ -79,17 +79,17 @@ public class TestRollingUpdates : LuceneTestCase
             if (s != null && updateCount < SIZE)
             {
                 TopDocs hits = s.Search(new TermQuery(idTerm), 1);
-                AssertEquals(1, hits.totalHits.value);
+                AssertEquals(1, hits.totalHits.Value());
                 doUpdate = w.TryDeleteDocument(r, hits.scoreDocs[0].doc) == -1;
                 if (VERBOSE)
                 {
                     if (doUpdate)
                     {
-                        Console.WriteLine("  tryDeleteDocument failed");
+                        System.@out.Println("  tryDeleteDocument failed");
                     }
                     else
                     {
-                        Console.WriteLine("  tryDeleteDocument succeeded");
+                        System.@out.Println("  tryDeleteDocument succeeded");
                     }
                 }
             }
@@ -98,7 +98,7 @@ public class TestRollingUpdates : LuceneTestCase
                 doUpdate = true;
                 if (VERBOSE)
                 {
-                    Console.WriteLine("  no searcher: doUpdate=true");
+                    System.@out.Println("  no searcher: doUpdate=true");
                 }
             }
 
@@ -131,7 +131,7 @@ public class TestRollingUpdates : LuceneTestCase
                 bool applyDeletions = Random().NextBoolean();
                 if (VERBOSE)
                 {
-                    Console.WriteLine("TEST: reopen applyDeletions=" + applyDeletions);
+                    System.@out.Println("TEST: reopen applyDeletions=" + applyDeletions);
                 }
 
                 r = w.GetReader(applyDeletions, false);

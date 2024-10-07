@@ -51,7 +51,7 @@ public abstract class RunAutomaton : Accountable
         size = Math.Max(1, a.GetNumStates());
         accept = new FixedBitSet(size);
         transitions = new int[size * points.Length];
-        Arrays.Fill(transitions, -1);
+        DummyArrays.Fill(transitions, -1);
         Transition transition = new Transition();
         for (int n = 0; n < size; n++)
         {

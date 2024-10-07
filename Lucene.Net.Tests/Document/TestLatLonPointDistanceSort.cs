@@ -114,7 +114,7 @@ public class TestLatLonPointDistanceSort : LuceneTestCase
         }
     }
 
-    // we sort these with Arrays.sort and compare with lucene's results
+    // we sort these with DummyArrays.sort and compare with lucene's results
     internal class Result : IComparable<Result>
     {
         internal int id;
@@ -141,7 +141,7 @@ public class TestLatLonPointDistanceSort : LuceneTestCase
             int prime = 31;
             int result = 1;
             long temp;
-            temp = Double.DoubleToLongBits(distance);
+            temp = BitConverter.DoubleToInt64Bits(distance);
             result = prime * result + (int)((temp ^ (temp >>> 32)));
             result = prime * result + id;
             return result;
@@ -156,7 +156,7 @@ public class TestLatLonPointDistanceSort : LuceneTestCase
             if (GetType() != obj.GetType())
                 return false;
             Result other = (Result)(obj);
-            if (Double.DoubleToLongBits(distance) != Double.DoubleToLongBits(other.distance))
+            if (BitConverter.DoubleToInt64Bits(distance) != BitConverter.DoubleToInt64Bits(other.distance))
                 return false;
             if (id != other.id)
                 return false;
@@ -226,7 +226,7 @@ public class TestLatLonPointDistanceSort : LuceneTestCase
                 expected[doc] = new Result(id, distance);
             }
 
-            Arrays.Sort(expected);
+            DummyArrays.Sort(expected);
             // randomize the topN a bit
             int topN = TestUtil.NextInt(Random(), 1, reader.MaxDoc());
             // sort by distance, then ID

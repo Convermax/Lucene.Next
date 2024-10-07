@@ -92,7 +92,7 @@ public class TestAllFilesCheckIndexHeader : LuceneTestCase
             int wrongBytes = TestUtil.NextInt(Random(), 1, (int)(Math.Min(100, victimLength)));
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: now break file " + victim + " by randomizing first " + wrongBytes + " of " + victimLength);
+                System.@out.Println("TEST: now break file " + victim + " by randomizing first " + wrongBytes + " of " + victimLength);
             }
 
             foreach (string name in dir.ListAll())
@@ -107,7 +107,7 @@ public class TestAllFilesCheckIndexHeader : LuceneTestCase
                     while (true)
                     {
                         using (Org.Apache.Lucene.Store.IndexOutput @out = dirCopy.CreateOutput(name, IOContext.DEFAULT))
-                        using (IndexInput @in = dir.OpenInput(name, IOContext.DEFAULT))
+                        using (IndexInput @in = dir.OpenInput(name, IOContext.READONCE))
                         {
                             // keeps same file length, but replaces the first wrongBytes with random bytes:
                             byte[] bytes = new byte[wrongBytes];

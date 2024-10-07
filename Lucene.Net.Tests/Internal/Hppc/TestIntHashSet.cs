@@ -463,7 +463,7 @@ public class TestIntHashSet : LuceneTestCase
     private static void AssertSortedListEquals(int[] array, int[] elements)
     {
         AssertEquals(elements.Length, array.Length);
-        Arrays.Sort(array);
+        DummyArrays.Sort(array);
         AssertArrayEquals(elements, array);
     }
 }

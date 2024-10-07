@@ -50,7 +50,7 @@ public sealed class BitMixer
 
     public static int Mix(double key)
     {
-        return (int)(Mix64(Double.DoubleToLongBits(key)));
+        return (int)(Mix64(BitConverter.DoubleToInt64Bits(key)));
     }
 
     public static int Mix(long key)
@@ -122,7 +122,7 @@ public sealed class BitMixer
 
     public static int MixPhi(double k)
     {
-        long h = Double.DoubleToLongBits(k) * PHI_C64;
+        long h = BitConverter.DoubleToInt64Bits(k) * PHI_C64;
         return (int)((h ^ (h >>> 32)));
     }
 

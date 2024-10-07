@@ -120,12 +120,12 @@ public class MonotonicBlockPackedReader : Org.Apache.Lucene.Search.LongValues, A
             return value | ((blocks[blockOffset] & 0xFF) >>> (BLOCK_SIZE - endBits));
         }
 
-        public override bool AdvanceExact(int doc)
+        public override long LongValue()
         {
             throw new NotImplementedException();
         }
 
-        public override long LongValue()
+        public override bool AdvanceExact(int doc)
         {
             throw new NotImplementedException();
         }
@@ -173,12 +173,12 @@ public class MonotonicBlockPackedReader : Org.Apache.Lucene.Search.LongValues, A
         return GetType().GetSimpleName() + "(blocksize=" + (1 << blockShift) + ",size=" + valueCount + ",avgBPV=" + avgBPV + ")";
     }
 
-    public override bool AdvanceExact(int doc)
+    public override long LongValue()
     {
         throw new NotImplementedException();
     }
 
-    public override long LongValue()
+    public override bool AdvanceExact(int doc)
     {
         throw new NotImplementedException();
     }

@@ -105,6 +105,37 @@ public class FilterFileSystem : FileSystem
             iterator.Remove();
         }
 
+        System.IO.DirectoryInfo System.Collections.Generic.IEnumerator<System.IO.DirectoryInfo>.Current
+        {
+            get
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public bool MoveNext()
+        {
+            throw new NotImplementedException();
+        }
+
+        public void Reset()
+        {
+            throw new NotImplementedException();
+        }
+
+        object System.Collections.IEnumerator.Current
+        {
+            get
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public void Dispose()
+        {
+            throw new NotImplementedException();
+        }
+
         private readonly FilterFileSystem pclass;
         private readonly IEnumerator<System.IO.DirectoryInfo> iterator;
         public AnonymousIEnumerator(FilterFileSystem pclass, IEnumerator<System.IO.DirectoryInfo> iterator)
@@ -139,6 +170,37 @@ public class FilterFileSystem : FileSystem
         public void Remove()
         {
             iterator.Remove();
+        }
+
+        System.FileStore System.Collections.Generic.IEnumerator<System.FileStore>.Current
+        {
+            get
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public bool MoveNext()
+        {
+            throw new NotImplementedException();
+        }
+
+        public void Reset()
+        {
+            throw new NotImplementedException();
+        }
+
+        object System.Collections.IEnumerator.Current
+        {
+            get
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public void Dispose()
+        {
+            throw new NotImplementedException();
         }
 
         private readonly FilterFileSystem pclass;

@@ -89,7 +89,7 @@ internal class CrankyPointsFormat : PointsFormat
             }
         }
 
-        public virtual void Dispose()
+        public override void Dispose()
         {
             @delegate.Dispose();
             if (random.NextInt(100) == 0)
@@ -288,7 +288,7 @@ internal class CrankyPointsFormat : PointsFormat
             }
         }
 
-        public virtual void Dispose()
+        public override void Dispose()
         {
             @delegate.Dispose();
             if (random.NextInt(100) == 0)

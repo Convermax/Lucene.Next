@@ -243,4 +243,55 @@ public class TestSoftDeletesDirectoryReaderWrapper : LuceneTestCase
         AssertEquals(1, leafCalled.Get());
         IOUtils.Dispose(reader, writer, dir);
     }
+
+    public virtual void TestAvoidWrappingReadersWithoutSoftDeletes()
+    {
+        Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        string softDeletesField = "soft_deletes";
+        iwc.SetSoftDeletesField(softDeletesField);
+        MergePolicy mergePolicy = iwc.mergePolicy;
+        iwc.SetMergePolicy(new SoftDeletesRetentionMergePolicy(softDeletesField, MatchAllDocsQuery.New(), mergePolicy));
+        using (Org.Apache.Lucene.Store.Directory dir = NewDirectory())
+        using (Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc))
+        {
+            int numDocs = 1 + Random().NextInt(10);
+            for (int i = 0; i < numDocs; i++)
+            {
+                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                string docId = Convert.ToString(i);
+                doc.Add(new StringField("id", docId, Field.Store.YES));
+                writer.AddDocument(doc);
+            }
+
+            int numDeletes = 1 + Random().NextInt(5);
+            for (int i = 0; i < numDeletes; i++)
+            {
+                Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+                string docId = Convert.ToString(Random().NextInt(numDocs));
+                doc.Add(new StringField("id", docId, Field.Store.YES));
+                writer.SoftUpdateDocument(new Term("id", docId), doc, new NumericDocValuesField(softDeletesField, 0));
+            }
+
+            writer.Flush();
+            using (Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
+            {
+                SoftDeletesDirectoryReaderWrapper wrapped = new SoftDeletesDirectoryReaderWrapper(reader, softDeletesField);
+                AssertEquals(numDocs, wrapped.NumDocs());
+                AssertEquals(numDeletes, wrapped.NumDeletedDocs());
+            }
+
+            writer.GetConfig().SetMergePolicy(new SoftDeletesRetentionMergePolicy(softDeletesField, MatchNoDocsQuery.New(), mergePolicy));
+            writer.ForceMerge(1);
+            using (Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
+            {
+                SoftDeletesDirectoryReaderWrapper wrapped = new SoftDeletesDirectoryReaderWrapper(reader, softDeletesField);
+                AssertEquals(numDocs, wrapped.NumDocs());
+                AssertEquals(0, wrapped.NumDeletedDocs());
+                foreach (LeafReaderContext leaf in wrapped.Leaves())
+                {
+                    AssertThat(leaf.Reader(), InstanceOf(typeof(SegmentReader)));
+                }
+            }
+        }
+    }
 }

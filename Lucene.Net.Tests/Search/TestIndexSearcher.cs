@@ -169,9 +169,9 @@ public class TestIndexSearcher : LuceneTestCase
             IndexReader reader = w.GetReader();
             IndexSearcher searcher = NewSearcher(reader);
             // Test multiple queries, some of them are optimized by IndexSearcher.count()
-            foreach (Query query in Arrays.AsList(new MatchAllDocsQuery(), new MatchNoDocsQuery(), new TermQuery(new Term("foo", "bar")), new ConstantScoreQuery(new TermQuery(new Term("foo", "baz"))), new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "baz")), Occur.SHOULD).Build()))
+            foreach (Query query in DummyArrays.AsList(new MatchAllDocsQuery(), new MatchNoDocsQuery(), new TermQuery(new Term("foo", "bar")), new ConstantScoreQuery(new TermQuery(new Term("foo", "baz"))), new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "baz")), Occur.SHOULD).Build()))
             {
-                AssertEquals(searcher.Count(query), searcher.Search(query, 1).totalHits.value);
+                AssertEquals(searcher.Count(query), searcher.Search(query, 1).totalHits.Value());
             }
 
             reader.Dispose();
@@ -258,7 +258,7 @@ public class TestIndexSearcher : LuceneTestCase
             // without executor
             IndexSearcher.LeafSlice[] slices = new IndexSearcher(r).GetSlices();
             AssertEquals(1, slices.Length);
-            AssertEquals(r.Leaves().Count, slices[0].leaves.Length);
+            AssertEquals(r.Leaves().Count, slices[0].partitions.Length);
         }
 
         {
@@ -267,7 +267,7 @@ public class TestIndexSearcher : LuceneTestCase
             IndexSearcher.LeafSlice[] slices = searcher.GetSlices();
             foreach (IndexSearcher.LeafSlice slice in slices)
             {
-                AssertEquals(1, slice.leaves.Length);
+                AssertEquals(1, slice.partitions.Length);
             }
 
             AssertEquals(r.Leaves().Count, slices.Length);
@@ -280,7 +280,7 @@ public class TestIndexSearcher : LuceneTestCase
     {
         protected override LeafSlice[] Slices(IList<LeafReaderContext> leaves)
         {
-            return Slices(leaves, 1, 1);
+            return Slices(leaves, 1, 1, false);
         }
     }
 
@@ -304,7 +304,7 @@ public class TestIndexSearcher : LuceneTestCase
             List<LeafSlice> slices = new List();
             foreach (LeafReaderContext ctx in leaves)
             {
-                slices.Add(new LeafSlice(Arrays.AsList(ctx)));
+                slices.Add(new LeafSlice(Collections.SingletonList(LeafReaderContextPartition.CreateForEntireSegment(ctx))));
             }
 
             return slices.ToArray(new LeafSlice[0]);
@@ -315,5 +315,27 @@ public class TestIndexSearcher : LuceneTestCase
     {
         IndexSearcher indexSearcher = new IndexSearcher(reader);
         AssertNotNull(indexSearcher.GetTaskExecutor());
+    }
+
+    public virtual void TestSegmentPartitionsSameSlice()
+    {
+        IndexSearcher indexSearcher = new AnonymousIndexSearcher2(reader, Runnable.Run());
+        AssumeTrue("Needs at least 2 docs in the same segment", indexSearcher.leafContexts.Stream().AllMatch(((ctx) => ctx.Reader().MaxDoc() > 1)));
+        InvalidOperationException e = ExpectThrows(typeof(InvalidOperationException), indexSearcher.GetSlices());
+        AssertEquals("The same slice targets multiple leaf partitions of the same leaf reader context. A physical segment should rather get partitioned to be searched concurrently from as many slices as the number of leaf partitions it is split into.", e.GetMessage());
+    }
+
+    private sealed class AnonymousIndexSearcher2 : IndexSearcher
+    {
+        protected override LeafSlice[] Slices(IList<LeafReaderContext> leaves)
+        {
+            IList<LeafSlice> slices = new List();
+            foreach (LeafReaderContext ctx in leaves)
+            {
+                slices.Add(new LeafSlice(new List(List.Of(LeafReaderContextPartition.CreateFromAndTo(ctx, 0, 1), LeafReaderContextPartition.CreateFromAndTo(ctx, 1, ctx.Reader().MaxDoc())))));
+            }
+
+            return slices.ToArray(new LeafSlice[0]);
+        }
     }
 }

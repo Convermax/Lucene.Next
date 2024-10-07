@@ -206,10 +206,25 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
                 return new ConstantScoreScorer(Score(), scoreMode, DocIdSetIterator.Empty());
             }
 
+            // all terms matched in this segment
+            if (skipper != null && skipper.DocCount() == context.Reader().MaxDoc() && skipper.MinValue() >= minOrd && skipper.MaxValue() <= maxOrd)
+            {
+                return new ConstantScoreScorer(Score(), scoreMode, DocIdSetIterator.All(skipper.DocCount()));
+            }
+
             SortedDocValues singleton = DocValues.UnwrapSingleton(values);
             TwoPhaseIterator iterator;
             if (singleton != null)
             {
+                if (skipper != null)
+                {
+                    DocIdSetIterator psIterator = GetDocIdSetIteratorOrNullForPrimarySort(context.Reader(), singleton, skipper, minOrd, maxOrd);
+                    if (psIterator != null)
+                    {
+                        return new ConstantScoreScorer(Score(), scoreMode, psIterator);
+                    }
+                }
+
                 iterator = new AnonymousTwoPhaseIterator(singleton, singleton, minOrd, maxOrd);
             }
             else
@@ -219,7 +234,7 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
 
             if (skipper != null)
             {
-                iterator = new DocValuesRangeIterator(iterator, skipper, minOrd, maxOrd);
+                iterator = new DocValuesRangeIterator(iterator, skipper, minOrd, maxOrd, false);
             }
 
             return new ConstantScoreScorer(Score(), scoreMode, iterator);
@@ -233,11 +248,13 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
         private readonly AnonymousConstantScoreWeight pclass;
         private readonly SortedSetDocValues values;
         private readonly DocValuesSkipper skipper;
-        public AnonymousScorerSupplier(AnonymousConstantScoreWeight pclass, SortedSetDocValues values, DocValuesSkipper skipper)
+        private readonly LeafReaderContext context;
+        public AnonymousScorerSupplier(AnonymousConstantScoreWeight pclass, SortedSetDocValues values, DocValuesSkipper skipper, LeafReaderContext context)
         {
             this.pclass = pclass;
             this.values = values;
             this.skipper = skipper;
+            this.context = context;
         }
     }
 
@@ -253,7 +270,7 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
             DocValuesSkipper skipper = context.Reader().GetDocValuesSkipper(this.pclass.field);
             SortedSetDocValues values = DocValues.GetSortedSet(context.Reader(), this.pclass.field);
             // implement ScorerSupplier, since we do some expensive stuff to make a scorer
-            return new AnonymousScorerSupplier(this, values, skipper);
+            return new AnonymousScorerSupplier(this, values, skipper, context);
         }
 
         public override bool IsCacheable(LeafReaderContext ctx)
@@ -269,5 +286,87 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
             this.boost = boost;
             this.pclass = pclass;
         }
+    }
+
+    private DocIdSetIterator GetDocIdSetIteratorOrNullForPrimarySort(LeafReader reader, SortedDocValues sortedDocValues, DocValuesSkipper skipper, long minOrd, long maxOrd)
+    {
+        if (skipper.DocCount() != reader.MaxDoc())
+        {
+            return null;
+        }
+
+        Sort indexSort = reader.GetMetaData().Sort();
+        if (indexSort == null || indexSort.GetSort().Length == 0 || indexSort.GetSort()[0].GetField().Equals(field) == false)
+        {
+            return null;
+        }
+
+        int minDocID;
+        int maxDocID;
+        if (indexSort.GetSort()[0].GetReverse())
+        {
+            if (skipper.MaxValue() <= maxOrd)
+            {
+                minDocID = 0;
+            }
+            else
+            {
+                skipper.Advance(long.MinValue, maxOrd);
+                minDocID = NextDoc(skipper.MinDocID(0), sortedDocValues, ((l) => l <= maxOrd));
+            }
+
+            if (skipper.MinValue() >= minOrd)
+            {
+                maxDocID = skipper.DocCount();
+            }
+            else
+            {
+                skipper.Advance(long.MinValue, minOrd);
+                maxDocID = NextDoc(skipper.MinDocID(0), sortedDocValues, ((l) => l < minOrd));
+            }
+        }
+        else
+        {
+            if (skipper.MinValue() >= minOrd)
+            {
+                minDocID = 0;
+            }
+            else
+            {
+                skipper.Advance(minOrd, long.MaxValue);
+                minDocID = NextDoc(skipper.MinDocID(0), sortedDocValues, ((l) => l >= minOrd));
+            }
+
+            if (skipper.MaxValue() <= maxOrd)
+            {
+                maxDocID = skipper.DocCount();
+            }
+            else
+            {
+                skipper.Advance(maxOrd, long.MaxValue);
+                maxDocID = NextDoc(skipper.MinDocID(0), sortedDocValues, ((l) => l > maxOrd));
+            }
+        }
+
+        return minDocID == maxDocID ? DocIdSetIterator.Empty() : DocIdSetIterator.Range(minDocID, maxDocID);
+    }
+
+    private static int NextDoc(int startDoc, SortedDocValues docValues, LongPredicate predicate)
+    {
+        int doc = docValues.DocID();
+        if (startDoc > doc)
+        {
+            doc = docValues.Advance(startDoc);
+        }
+
+        for (; doc < DocIdSetIterator.NO_MORE_DOCS; doc = docValues.NextDoc())
+        {
+            if (predicate.Test(docValues.OrdValue()))
+            {
+                break;
+            }
+        }
+
+        return doc;
     }
 }

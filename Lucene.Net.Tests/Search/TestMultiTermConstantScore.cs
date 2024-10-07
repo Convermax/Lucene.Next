@@ -92,7 +92,7 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
         TermRangeQuery query = TermRangeQuery.NewStringRange(f, l, h, il, ih, method);
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: query=" + query + " method=" + method);
+            System.@out.Println("TEST: query=" + query + " method=" + method);
         }
 
         return query;
@@ -230,7 +230,7 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
         IndexSearcher search = NewSearcher(reader);
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: reader=" + reader);
+            System.@out.Println("TEST: reader=" + reader);
         }
 
         int medId = ((maxId - minId) / 2);

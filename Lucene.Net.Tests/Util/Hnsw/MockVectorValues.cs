@@ -1,3 +1,4 @@
+using Org.Apache.Lucene.Index;
 using Org.Apache.Lucene.Tests.Util;
 using Org.Apache.Lucene.Util;
 using J2N;
@@ -21,8 +22,12 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Util.Hnsw;
-internal class MockVectorValues : AbstractMockVectorValues<float[]>, RandomAccessVectorValues.Floats
+internal class MockVectorValues : FloatVectorValues
 {
+    private readonly int dimension;
+    private readonly float[][] denseValues;
+    protected readonly float[][] values;
+    private readonly int numVectors;
     private readonly float[] scratch;
     internal static MockVectorValues FromValues(float[][] values)
     {
@@ -48,9 +53,23 @@ internal class MockVectorValues : AbstractMockVectorValues<float[]>, RandomAcces
         return new MockVectorValues(values, dimension, denseValues, count);
     }
 
-    internal MockVectorValues(float[][] values, int dimension, float[][] denseValues, int numVectors) : base(values, dimension, denseValues, numVectors)
+    internal MockVectorValues(float[][] values, int dimension, float[][] denseValues, int numVectors)
     {
+        this.dimension = dimension;
+        this.values = values;
+        this.denseValues = denseValues;
+        this.numVectors = numVectors;
         this.scratch = new float[dimension];
+    }
+
+    public override int Size()
+    {
+        return values.Length;
+    }
+
+    public override int Dimension()
+    {
+        return dimension;
     }
 
     public override MockVectorValues Copy()
@@ -58,37 +77,22 @@ internal class MockVectorValues : AbstractMockVectorValues<float[]>, RandomAcces
         return new MockVectorValues(ArrayUtil.CopyArray(values), dimension, ArrayUtil.CopyArray(denseValues), numVectors);
     }
 
-    public override float[] VectorValue()
+    public override float[] VectorValue(int ord)
     {
         if (LuceneTestCase.Random().NextBoolean())
         {
-            return values[pos];
+            return values[ord];
         }
         else
         {
             // twice in a single computation.
-            Array.Copy(values[pos], 0, scratch, 0, dimension);
+            Array.Copy(values[ord], 0, scratch, 0, dimension);
             return scratch;
         }
     }
 
-    public override float[] VectorValue(int targetOrd)
+    public override DocIndexIterator GetEnumerator()
     {
-        return denseValues[targetOrd];
-    }
-
-    public override int GetVectorByteLength()
-    {
-        throw new NotImplementedException();
-    }
-
-    Org.Apache.Lucene.Util.Hnsw.RandomAccessVectorValues.Floats Org.Apache.Lucene.Util.Hnsw.RandomAccessVectorValues.Floats.Copy()
-    {
-        return Copy();
-    }
-
-    Org.Apache.Lucene.Util.Hnsw.RandomAccessVectorValues Org.Apache.Lucene.Util.Hnsw.RandomAccessVectorValues.Copy()
-    {
-        return Copy();
+        return CreateDenseIterator();
     }
 }

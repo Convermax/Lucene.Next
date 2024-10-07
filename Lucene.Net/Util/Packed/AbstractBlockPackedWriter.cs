@@ -105,7 +105,7 @@ internal abstract class AbstractBlockPackedWriter
             Flush();
         }
 
-        Arrays.Fill(values, 0);
+        DummyArrays.Fill(values, 0);
         off = values.Length;
         ord += values.Length;
     }
@@ -146,7 +146,7 @@ internal abstract class AbstractBlockPackedWriter
 
         if (off < values.Length)
         {
-            Arrays.Fill(values, off, values.Length, 0);
+            DummyArrays.Fill(values, off, values.Length, 0);
         }
 
         encoder.Encode(values, 0, blocks, 0, iterations);

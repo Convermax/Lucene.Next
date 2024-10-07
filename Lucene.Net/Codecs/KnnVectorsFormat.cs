@@ -143,7 +143,7 @@ public abstract class KnnVectorsFormat : NamedSPILoader.NamedSPI
             throw new NotSupportedException();
         }
 
-        public void Dispose()
+        public override void Dispose()
         {
         }
     }

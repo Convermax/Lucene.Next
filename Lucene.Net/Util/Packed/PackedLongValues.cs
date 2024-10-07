@@ -187,6 +187,8 @@ public class PackedLongValues : Org.Apache.Lucene.Search.LongValues, Accountable
 
             return result;
         }
+
+        private readonly PackedLongValues pclass;
     }
 
     /// <summary>
@@ -334,12 +336,12 @@ public class PackedLongValues : Org.Apache.Lucene.Search.LongValues, Accountable
         }
     }
 
-    public override bool AdvanceExact(int doc)
+    public override long LongValue()
     {
         throw new NotImplementedException();
     }
 
-    public override long LongValue()
+    public override bool AdvanceExact(int doc)
     {
         throw new NotImplementedException();
     }

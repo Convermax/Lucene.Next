@@ -407,13 +407,17 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
         }
         finally
         {
-            if (dwpt.IsFlushPending() || dwpt.IsAborted())
+            // reused
+            lock (flushControl)
             {
-                dwpt.Unlock();
-            }
-            else
-            {
-                perThreadPool.MarksAsFreeAndUnlock(dwpt);
+                if (dwpt.IsFlushPending() || dwpt.IsAborted() || dwpt.IsQueueAdvanced())
+                {
+                    dwpt.Unlock();
+                }
+                else
+                {
+                    perThreadPool.MarksAsFreeAndUnlock(dwpt);
+                }
             }
         }
 

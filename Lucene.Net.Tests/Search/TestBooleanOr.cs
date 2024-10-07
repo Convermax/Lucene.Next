@@ -41,7 +41,7 @@ public class TestBooleanOr : LuceneTestCase
     private long Search(Query q)
     {
         QueryUtils.Check(Random(), q, searcher);
-        return searcher.Search(q, 1000).totalHits.value;
+        return searcher.Search(q, 1000).totalHits.Value();
     }
 
     public virtual void TestElements()
@@ -253,11 +253,11 @@ public class TestBooleanOr : LuceneTestCase
     // next matching docs which are less than the actual next match
     public virtual void TestSubScorerNextIsNotMatch()
     {
-        IList<BulkScorer> optionalScorers = Arrays.AsList(Scorer(100000, 1000001, 9999999), Scorer(4000, 1000051), Scorer(5000, 100000, 9999998, 9999999));
+        IList<BulkScorer> optionalScorers = DummyArrays.AsList(Scorer(100000, 1000001, 9999999), Scorer(4000, 1000051), Scorer(5000, 100000, 9999998, 9999999));
         Collections.Shuffle(optionalScorers, Random());
         BooleanScorer scorer = new BooleanScorer(optionalScorers, 1, Random().NextBoolean());
         IList<int> matches = new List();
-        scorer.Score(new AnonymousLeafCollector(), null);
+        scorer.Score(new AnonymousLeafCollector(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
         AssertEquals(Arrays.AsList(4000, 5000, 100000, 1000001, 1000051, 9999998, 9999999), matches);
     }
 

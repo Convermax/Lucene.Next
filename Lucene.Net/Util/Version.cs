@@ -22,108 +22,20 @@ namespace Org.Apache.Lucene.Util;
 public sealed class Version
 {
     /// <summary>
-    /// Match settings and bugs in Lucene's 9.0.0 release.
-    /// </summary>
-    /// <remarks>@deprecated(9.1.0) Use latest</remarks>
-    public static readonly Org.Apache.Lucene.Util.Version LUCENE_9_0_0 = new Org.Apache.Lucene.Util.Version(9, 0, 0);
-    /// <summary>
-    /// Match settings and bugs in Lucene's 9.1.0 release.
-    /// </summary>
-    /// <remarks>@deprecated(9.2.0) Use latest</remarks>
-    public static readonly Org.Apache.Lucene.Util.Version LUCENE_9_1_0 = new Org.Apache.Lucene.Util.Version(9, 1, 0);
-    /// <summary>
-    /// Match settings and bugs in Lucene's 9.2.0 release.
-    /// </summary>
-    /// <remarks>@deprecated(9.3.0) Use latest</remarks>
-    public static readonly Org.Apache.Lucene.Util.Version LUCENE_9_2_0 = new Org.Apache.Lucene.Util.Version(9, 2, 0);
-    /// <summary>
-    /// Match settings and bugs in Lucene's 9.3.0 release.
-    /// </summary>
-    /// <remarks>@deprecated(9.4.0) Use latest</remarks>
-    public static readonly Org.Apache.Lucene.Util.Version LUCENE_9_3_0 = new Org.Apache.Lucene.Util.Version(9, 3, 0);
-    /// <summary>
-    /// Match settings and bugs in Lucene's 9.4.0 release.
     /// </summary>
     /// <remarks>@deprecatedUse latest</remarks>
-    public static readonly Org.Apache.Lucene.Util.Version LUCENE_9_4_0 = new Org.Apache.Lucene.Util.Version(9, 4, 0);
+    public static readonly Org.Apache.Lucene.Util.Version LUCENE_10_0_0 = new Org.Apache.Lucene.Util.Version(10, 0, 0);
     /// <summary>
-    /// Match settings and bugs in Lucene's 9.4.1 release.
-    /// </summary>
-    /// <remarks>
-    /// @deprecatedUse latest
-    /// @deprecated(9.4.2) Use latest
-    /// </remarks>
-    public static readonly Org.Apache.Lucene.Util.Version LUCENE_9_4_1 = new Org.Apache.Lucene.Util.Version(9, 4, 1);
-    /// <summary>
-    /// Match settings and bugs in Lucene's 9.4.2 release.
+    /// Match settings and bugs in Lucene's 10.1.0 release.
     /// </summary>
     /// <remarks>@deprecatedUse latest</remarks>
-    public static readonly Org.Apache.Lucene.Util.Version LUCENE_9_4_2 = new Org.Apache.Lucene.Util.Version(9, 4, 2);
+    public static readonly Org.Apache.Lucene.Util.Version LUCENE_10_1_0 = new Org.Apache.Lucene.Util.Version(10, 1, 0);
     /// <summary>
-    /// Match settings and bugs in Lucene's 9.5.0 release.
-    /// </summary>
-    /// <remarks>@deprecated(9.6.0) Use latest</remarks>
-    public static readonly Org.Apache.Lucene.Util.Version LUCENE_9_5_0 = new Org.Apache.Lucene.Util.Version(9, 5, 0);
-    /// <summary>
-    /// Match settings and bugs in Lucene's 9.6.0 release.
-    /// </summary>
-    /// <remarks>@deprecated(9.7.0) Use latest</remarks>
-    public static readonly Org.Apache.Lucene.Util.Version LUCENE_9_6_0 = new Org.Apache.Lucene.Util.Version(9, 6, 0);
-    /// <summary>
-    /// Match settings and bugs in Lucene's 9.7.0 release.
-    /// </summary>
-    /// <remarks>@deprecated(9.8.0) Use latest</remarks>
-    public static readonly Org.Apache.Lucene.Util.Version LUCENE_9_7_0 = new Org.Apache.Lucene.Util.Version(9, 7, 0);
-    /// <summary>
-    /// Match settings and bugs in Lucene's 9.8.0 release.
-    /// </summary>
-    /// <remarks>@deprecated(9.9.0) Use latest</remarks>
-    public static readonly Org.Apache.Lucene.Util.Version LUCENE_9_8_0 = new Org.Apache.Lucene.Util.Version(9, 8, 0);
-    /// <summary>
-    /// Match settings and bugs in Lucene's 9.9.0 release.
-    /// </summary>
-    /// <remarks>@deprecated(9.9.1) Use latest</remarks>
-    public static readonly Org.Apache.Lucene.Util.Version LUCENE_9_9_0 = new Org.Apache.Lucene.Util.Version(9, 9, 0);
-    /// <summary>
-    /// Match settings and bugs in Lucene's 9.9.1 release.
-    /// </summary>
-    /// <remarks>@deprecated(9.9.2) Use latest</remarks>
-    public static readonly Org.Apache.Lucene.Util.Version LUCENE_9_9_1 = new Org.Apache.Lucene.Util.Version(9, 9, 1);
-    /// <summary>
-    /// Match settings and bugs in Lucene's 9.9.2 release.
-    /// </summary>
-    /// <remarks>@deprecated(9.10.0) Use latest</remarks>
-    public static readonly Org.Apache.Lucene.Util.Version LUCENE_9_9_2 = new Org.Apache.Lucene.Util.Version(9, 9, 2);
-    /// <summary>
-    /// Match settings and bugs in Lucene's 9.10.0 release.
-    /// </summary>
-    /// <remarks>@deprecated(9.11.0) Use latest</remarks>
-    public static readonly Org.Apache.Lucene.Util.Version LUCENE_9_10_0 = new Org.Apache.Lucene.Util.Version(9, 10, 0);
-    /// <summary>
-    /// Match settings and bugs in Lucene's 9.11.0 release.
-    /// </summary>
-    /// <remarks>
-    /// @deprecatedUse latest
-    /// @deprecated(9.12.0) Use latest
-    /// @deprecated(9.11.1) Use latest
-    /// </remarks>
-    public static readonly Org.Apache.Lucene.Util.Version LUCENE_9_11_0 = new Org.Apache.Lucene.Util.Version(9, 11, 0);
-    /// <summary>
-    /// Match settings and bugs in Lucene's 9.11.1 release.
-    /// </summary>
-    /// <remarks>@deprecatedUse latest</remarks>
-    public static readonly Org.Apache.Lucene.Util.Version LUCENE_9_11_1 = new Org.Apache.Lucene.Util.Version(9, 11, 1);
-    /// <summary>
-    /// Match settings and bugs in Lucene's 9.12.0 release.
-    /// </summary>
-    /// <remarks>@deprecatedUse latest</remarks>
-    public static readonly Org.Apache.Lucene.Util.Version LUCENE_9_12_0 = new Org.Apache.Lucene.Util.Version(9, 12, 0);
-    /// <summary>
-    /// Match settings and bugs in Lucene's 10.0.0 release.
+    /// Match settings and bugs in Lucene's 11.0.0 release.
     /// 
     /// <p>Use this to get the latest &amp; greatest settings, bug fixes, etc, for Lucene.
     /// </summary>
-    public static readonly Org.Apache.Lucene.Util.Version LUCENE_10_0_0 = new Org.Apache.Lucene.Util.Version(10, 0, 0);
+    public static readonly Org.Apache.Lucene.Util.Version LUCENE_11_0_0 = new Org.Apache.Lucene.Util.Version(11, 0, 0);
     /// <summary>
     /// <b>WARNING</b>: if you use this setting, and then upgrade to a newer release of Lucene, sizable
     /// changes may happen. If backwards compatibility is important then you should instead explicitly
@@ -134,7 +46,7 @@ public sealed class Version
     /// <b>re-test your entire application</b> to ensure it behaves as expected, as some defaults may
     /// have changed and may break functionality in your application.
     /// </summary>
-    public static readonly Org.Apache.Lucene.Util.Version LATEST = LUCENE_10_0_0;
+    public static readonly Org.Apache.Lucene.Util.Version LATEST = LUCENE_11_0_0;
     /// <summary>
     /// Constant for backwards compatibility.
     /// </summary>

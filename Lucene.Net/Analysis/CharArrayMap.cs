@@ -79,8 +79,8 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     public virtual void Clear()
     {
         count = 0;
-        Arrays.Fill(keys, null);
-        Arrays.Fill(values, null);
+        DummyArrays.Fill(keys, null);
+        DummyArrays.Fill(values, null);
     }
 
     /// <summary>
@@ -522,6 +522,37 @@ public class CharArrayMap<V> : AbstractMap<object, V>
             throw new NotSupportedException();
         }
 
+        System.Collections.Generic.KeyValuePair<object, V> System.Collections.Generic.IEnumerator<System.Collections.Generic.KeyValuePair<object, V>>.Current
+        {
+            get
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public bool MoveNext()
+        {
+            throw new NotImplementedException();
+        }
+
+        public void Reset()
+        {
+            throw new NotImplementedException();
+        }
+
+        object System.Collections.IEnumerator.Current
+        {
+            get
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public void Dispose()
+        {
+            throw new NotImplementedException();
+        }
+
         private readonly CharArrayMap pclass;
     }
 
@@ -555,7 +586,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
             return old;
         }
 
-        public string ToString()
+        public override string ToString()
         {
             return new StringBuilder().Append(this.pclass.keys[pos]).Append('=').Append((this.pclass.values[pos] == this) ? "(this Map)" : this.pclass.values[pos]).ToString();
         }

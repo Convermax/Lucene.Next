@@ -30,7 +30,7 @@ internal sealed class SortedNumericDocValuesSetQuery : Query, Accountable
     internal SortedNumericDocValuesSetQuery(string field, long[] numbers)
     {
         this.field = Objects.RequireNonNull(field);
-        Arrays.Sort(numbers);
+        DummyArrays.Sort(numbers);
         this.numbers = new DocValuesLongHashSet(numbers);
     }
 

@@ -29,7 +29,7 @@ internal sealed class SortingStoredFieldsConsumer : StoredFieldsConsumer
     internal static readonly CompressionMode NO_COMPRESSION = new AnonymousCompressionMode();
     private sealed class AnonymousCompressor : Compressor
     {
-        public void Dispose()
+        public override void Dispose()
         {
         }
 

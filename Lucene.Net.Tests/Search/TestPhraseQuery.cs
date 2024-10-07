@@ -650,7 +650,7 @@ public class TestPhraseQuery : LuceneTestCase
         IndexReader r = DirectoryReader.Open(w);
         w.Dispose();
         IndexSearcher searcher = NewSearcher(r);
-        foreach (Query query in Arrays.AsList(new PhraseQuery("f", "b", "c"), new PhraseQuery("f", "e", "f"), new PhraseQuery("f", "d", "d")))
+        foreach (Query query in DummyArrays.AsList(new PhraseQuery("f", "b", "c"), new PhraseQuery("f", "e", "f"), new PhraseQuery("f", "d", "d")))
         {
             for (int topN = 1; topN <= 2; ++topN)
             {
@@ -747,7 +747,7 @@ public class TestPhraseQuery : LuceneTestCase
 
             public override IList<Org.Apache.Lucene.Index.Impact> GetImpacts(int level)
             {
-                return Arrays.AsList(this.pclass.impacts[level]);
+                return DummyArrays.AsList(this.pclass.impacts[level]);
             }
 
             private readonly DummyImpactsEnum pclass;

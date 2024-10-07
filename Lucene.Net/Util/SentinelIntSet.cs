@@ -55,7 +55,7 @@ public class SentinelIntSet
 
     public virtual void Clear()
     {
-        Arrays.Fill(keys, emptyVal);
+        DummyArrays.Fill(keys, emptyVal);
         count = 0;
     }
 
@@ -159,7 +159,7 @@ public class SentinelIntSet
         int[] oldKeys = keys;
         keys = new int[newSize];
         if (emptyVal != 0)
-            Arrays.Fill(keys, emptyVal);
+            DummyArrays.Fill(keys, emptyVal);
         foreach (int key in oldKeys)
         {
             if (key == emptyVal)

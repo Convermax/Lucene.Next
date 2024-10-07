@@ -84,7 +84,7 @@ public class TestAllFilesHaveChecksumFooter : LuceneTestCase
 
     private void CheckFooter(Org.Apache.Lucene.Store.Directory dir, string file)
     {
-        using (IndexInput @in = dir.OpenInput(file, NewIOContext(Random())))
+        using (IndexInput @in = dir.OpenInput(file, IOContext.READONCE))
         {
             CodecUtil.ChecksumEntireFile(@in);
         }

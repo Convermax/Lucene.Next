@@ -80,7 +80,7 @@ public class TestTermScorer : LuceneTestCase
         BulkScorer ts = weight.BulkScorer(context);
         // other values
         IList<TestHit> docs = new List();
-        ts.Score(new AnonymousSimpleCollector(), null);
+        ts.Score(new AnonymousSimpleCollector(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
         AssertTrue("docs Size: " + docs.Count + " is not: " + 2, docs.Count == 2);
         TestHit doc0 = docs[0];
         TestHit doc5 = docs[1];

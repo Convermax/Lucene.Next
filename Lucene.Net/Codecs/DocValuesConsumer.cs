@@ -632,7 +632,7 @@ public abstract class DocValuesConsumer : IDisposable
                 FieldInfo readerFieldInfo = mergeState.fieldInfos[i].FieldInfo(fieldInfo.name);
                 if (readerFieldInfo != null && readerFieldInfo.GetDocValuesType() == DocValuesType.SORTED)
                 {
-                    values = docValuesProducer.GetSorted(fieldInfo);
+                    values = docValuesProducer.GetSorted(readerFieldInfo);
                 }
             }
 
@@ -1118,6 +1118,37 @@ public abstract class DocValuesConsumer : IDisposable
             throw new NotSupportedException();
         }
 
+        J2N.Numerics.Number System.Collections.Generic.IEnumerator<J2N.Numerics.Number>.Current
+        {
+            get
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public bool MoveNext()
+        {
+            throw new NotImplementedException();
+        }
+
+        public void Reset()
+        {
+            throw new NotImplementedException();
+        }
+
+        object System.Collections.IEnumerator.Current
+        {
+            get
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public void Dispose()
+        {
+            throw new NotImplementedException();
+        }
+
         private readonly IEnumerator<Number> countIterator;
         private readonly IEnumerator<Number> valuesIterator;
         public AnonymousIEnumerator(IEnumerator<Number> countIterator, IEnumerator<Number> valuesIterator)
@@ -1149,4 +1180,6 @@ public abstract class DocValuesConsumer : IDisposable
             this.values = values;
         }
     }
+
+    public abstract void Dispose();
 }

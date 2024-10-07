@@ -303,13 +303,13 @@ public class TestSloppyPhraseQuery : LuceneTestCase
         builder.Add(new Term("lyrics", "drug"), 4);
         PhraseQuery pq = builder.Build();
         // "drug the drug"~1
-        AssertEquals(1, @is.Search(pq, 4).totalHits.value);
+        AssertEquals(1, @is.Search(pq, 4).totalHits.Value());
         builder.SetSlop(1);
         pq = builder.Build();
-        AssertEquals(3, @is.Search(pq, 4).totalHits.value);
+        AssertEquals(3, @is.Search(pq, 4).totalHits.Value());
         builder.SetSlop(2);
         pq = builder.Build();
-        AssertEquals(4, @is.Search(pq, 4).totalHits.value);
+        AssertEquals(4, @is.Search(pq, 4).totalHits.Value());
         ir.Dispose();
         dir.Dispose();
     }

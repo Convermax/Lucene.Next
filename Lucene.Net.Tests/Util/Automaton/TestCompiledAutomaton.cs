@@ -60,13 +60,13 @@ public class TestCompiledAutomaton : LuceneTestCase
             termBytes[idx] = new BytesRef(terms[idx]);
         }
 
-        Arrays.Sort(termBytes);
+        DummyArrays.Sort(termBytes);
         if (VERBOSE)
         {
-            Console.WriteLine("\nTEST: terms in unicode order");
+            System.@out.Println("\nTEST: terms in unicode order");
             foreach (BytesRef t in termBytes)
             {
-                Console.WriteLine("  " + t.Utf8ToString());
+                System.@out.Println("  " + t.Utf8ToString());
             }
         }
 
@@ -75,10 +75,10 @@ public class TestCompiledAutomaton : LuceneTestCase
             string s = Random().NextInt(10) == 1 ? terms[Random().NextInt(terms.Length)] : RandomString();
             if (VERBOSE)
             {
-                Console.WriteLine("\nTEST: floor(" + s + ")");
+                System.@out.Println("\nTEST: floor(" + s + ")");
             }
 
-            int loc = Arrays.BinarySearch(termBytes, new BytesRef(s));
+            int loc = DummyArrays.BinarySearch(termBytes, new BytesRef(s));
             string expected;
             if (loc >= 0)
             {
@@ -100,7 +100,7 @@ public class TestCompiledAutomaton : LuceneTestCase
 
             if (VERBOSE)
             {
-                Console.WriteLine("  expected=" + expected);
+                System.@out.Println("  expected=" + expected);
             }
 
             TestFloor(c, s, expected);

@@ -128,8 +128,8 @@ public class TestIndexWriter : LuceneTestCase
         string[] startFiles = dir.ListAll();
         new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()))).Rollback();
         string[] endFiles = dir.ListAll();
-        Arrays.Sort(startFiles);
-        Arrays.Sort(endFiles);
+        DummyArrays.Sort(startFiles);
+        DummyArrays.Sort(endFiles);
         if (!Arrays.Equals(startFiles, endFiles))
         {
             Fail(message + ": before delete:\n    " + String.Join("\n    ", startFiles) + "\n  after delete:\n    " + String.Join("\n    ", endFiles));
@@ -428,7 +428,7 @@ public class TestIndexWriter : LuceneTestCase
         writer.Commit();
         if (VERBOSE)
         {
-            Console.WriteLine("\nTEST: now add empty doc");
+            System.@out.Println("\nTEST: now add empty doc");
         }
 
         writer.AddDocument(new Org.Apache.Lucene.Document.Document());
@@ -489,7 +489,7 @@ public class TestIndexWriter : LuceneTestCase
         {
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: iter=" + i);
+                System.@out.Println("TEST: iter=" + i);
             }
 
             Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy()));
@@ -666,7 +666,7 @@ public class TestIndexWriter : LuceneTestCase
     {
         internal readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
         internal readonly PositionIncrementAttribute posIncrAtt = AddAttribute(typeof(PositionIncrementAttribute));
-        internal readonly IEnumerator<string> terms = Arrays.AsList("a", "b", "c").GetEnumerator();
+        internal readonly IEnumerator<string> terms = DummyArrays.AsList("a", "b", "c").GetEnumerator();
         internal bool first = true;
         public override bool IncrementToken()
         {
@@ -1022,7 +1022,7 @@ public class TestIndexWriter : LuceneTestCase
         {
             try
             {
-                log.Println("index files: " + Arrays.ToString(dir.ListAll()));
+                log.Println("index files: " + DummyArrays.ToString(dir.ListAll()));
             }
             catch (System.IO.IOException ioe)
             {
@@ -1322,8 +1322,8 @@ public class TestIndexWriter : LuceneTestCase
         }
         else
         {
-            Arrays.Sort(origFiles);
-            Arrays.Sort(files);
+            DummyArrays.Sort(origFiles);
+            DummyArrays.Sort(files);
             AssertArrayEquals(origFiles, files);
         }
 
@@ -1396,7 +1396,7 @@ public class TestIndexWriter : LuceneTestCase
         foreach (LeafReaderContext ctx in r0.Leaves())
         {
             SegmentReader sr = (SegmentReader)(ctx.Reader());
-            AssertFalse(sr.GetFieldInfos().HasVectors());
+            AssertFalse(sr.GetFieldInfos().HasTermVectors());
         }
 
         r0.Dispose();
@@ -1460,7 +1460,7 @@ public class TestIndexWriter : LuceneTestCase
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, new StringSplitAnalyzer());
         char[] chars = new char[IndexWriter.MAX_TERM_LENGTH];
-        Arrays.Fill(chars, 'x');
+        DummyArrays.Fill(chars, 'x');
         Org.Apache.Lucene.Document.Document hugeDoc = new Org.Apache.Lucene.Document.Document();
         string bigTerm = new string (chars);
         // This contents produces a too-long term:
@@ -1807,7 +1807,7 @@ public class TestIndexWriter : LuceneTestCase
         builder.Add(new Term("body", "test"), 2);
         PhraseQuery pq = builder.Build();
         // body:"just ? test"
-        AssertEquals(1, @is.Search(pq, 5).totalHits.value);
+        AssertEquals(1, @is.Search(pq, 5).totalHits.Value());
         ir.Dispose();
         dir.Dispose();
     }
@@ -1842,7 +1842,7 @@ public class TestIndexWriter : LuceneTestCase
         builder.Add(new Term("body", "test"), 3);
         PhraseQuery pq = builder.Build();
         // body:"just ? ? test"
-        AssertEquals(1, @is.Search(pq, 5).totalHits.value);
+        AssertEquals(1, @is.Search(pq, 5).totalHits.Value());
         ir.Dispose();
         dir.Dispose();
     }
@@ -2218,6 +2218,37 @@ public class TestIndexWriter : LuceneTestCase
         public void Remove()
         {
         }
+
+        Org.Apache.Lucene.Document.Document System.Collections.Generic.IEnumerator<Org.Apache.Lucene.Document.Document>.Current
+        {
+            get
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public bool MoveNext()
+        {
+            throw new NotImplementedException();
+        }
+
+        public void Reset()
+        {
+            throw new NotImplementedException();
+        }
+
+        object System.Collections.IEnumerator.Current
+        {
+            get
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public void Dispose()
+        {
+            throw new NotImplementedException();
+        }
     }
 
     private sealed class AnonymousIEnumerable : IEnumerable<Org.Apache.Lucene.Document.Document>
@@ -2313,7 +2344,7 @@ public class TestIndexWriter : LuceneTestCase
 
             if (VERBOSE)
             {
-                Console.WriteLine("\nTEST: i=" + i);
+                System.@out.Println("\nTEST: i=" + i);
             }
 
             try
@@ -2339,7 +2370,7 @@ public class TestIndexWriter : LuceneTestCase
 
             if (VERBOSE)
             {
-                Console.WriteLine("  at close: " + Arrays.ToString(dir.ListAll()));
+                System.@out.Println("  at close: " + DummyArrays.ToString(dir.ListAll()));
             }
 
             if (mode != 0)
@@ -2544,7 +2575,7 @@ public class TestIndexWriter : LuceneTestCase
             }
         }
 
-        public void Dispose()
+        public override void Dispose()
         {
         }
     }
@@ -3454,8 +3485,8 @@ public class TestIndexWriter : LuceneTestCase
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE).SetSoftDeletesField("soft_delete"));
         ExpectThrows(typeof(ArgumentException), (() => writer.SoftUpdateDocument(null, new Org.Apache.Lucene.Document.Document(), new NumericDocValuesField("soft_delete", 1))));
         ExpectThrows(typeof(ArgumentException), (() => writer.SoftUpdateDocument(new Term("id", "1"), new Org.Apache.Lucene.Document.Document())));
-        ExpectThrows(typeof(ArgumentException), (() => writer.SoftUpdateDocuments(null, Arrays.AsList(new Org.Apache.Lucene.Document.Document()), new NumericDocValuesField("soft_delete", 1))));
-        ExpectThrows(typeof(ArgumentException), (() => writer.SoftUpdateDocuments(new Term("id", "1"), Arrays.AsList(new Org.Apache.Lucene.Document.Document()))));
+        ExpectThrows(typeof(ArgumentException), (() => writer.SoftUpdateDocuments(null, DummyArrays.AsList(new Org.Apache.Lucene.Document.Document()), new NumericDocValuesField("soft_delete", 1))));
+        ExpectThrows(typeof(ArgumentException), (() => writer.SoftUpdateDocuments(new Term("id", "1"), DummyArrays.AsList(new Org.Apache.Lucene.Document.Document()))));
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         doc.Add(new StringField("version", "1", Field.Store.YES));
@@ -3469,7 +3500,7 @@ public class TestIndexWriter : LuceneTestCase
         AssertEquals(2, reader.DocFreq(new Term("id", "1")));
         IndexSearcher searcher = new IndexSearcher(reader);
         TopDocs topDocs = searcher.Search(new TermQuery(new Term("id", "1")), 10);
-        AssertEquals(1, topDocs.totalHits.value);
+        AssertEquals(1, topDocs.totalHits.Value());
         Org.Apache.Lucene.Document.Document document = reader.StoredFields().Document(topDocs.scoreDocs[0].doc);
         AssertEquals("2", document["version"]);
         // update the on-disk version
@@ -3484,7 +3515,7 @@ public class TestIndexWriter : LuceneTestCase
         oldReader.Dispose();
         searcher = new IndexSearcher(reader);
         topDocs = searcher.Search(new TermQuery(new Term("id", "1")), 10);
-        AssertEquals(1, topDocs.totalHits.value);
+        AssertEquals(1, topDocs.totalHits.Value());
         document = reader.StoredFields().Document(topDocs.scoreDocs[0].doc);
         AssertEquals("3", document["version"]);
         // now delete it
@@ -3496,7 +3527,7 @@ public class TestIndexWriter : LuceneTestCase
         oldReader.Dispose();
         searcher = new IndexSearcher(reader);
         topDocs = searcher.Search(new TermQuery(new Term("id", "1")), 10);
-        AssertEquals(0, topDocs.totalHits.value);
+        AssertEquals(0, topDocs.totalHits.Value());
         int numSoftDeleted = 0;
         foreach (SegmentCommitInfo info in writer.CloneSegmentInfos())
         {
@@ -3562,16 +3593,16 @@ public class TestIndexWriter : LuceneTestCase
                             {
                                 if (Random().NextBoolean())
                                 {
-                                    writer.UpdateDocuments(new Term("id", id), Arrays.AsList(doc, doc));
+                                    writer.UpdateDocuments(new Term("id", id), DummyArrays.AsList(doc, doc));
                                 }
                                 else
                                 {
-                                    writer.UpdateDocuments(new TermQuery(new Term("id", id)), Arrays.AsList(doc, doc));
+                                    writer.UpdateDocuments(new TermQuery(new Term("id", id)), DummyArrays.AsList(doc, doc));
                                 }
                             }
                             else
                             {
-                                writer.SoftUpdateDocuments(new Term("id", id), Arrays.AsList(doc, doc), new NumericDocValuesField("soft_delete", 1));
+                                writer.SoftUpdateDocuments(new Term("id", id), DummyArrays.AsList(doc, doc), new NumericDocValuesField("soft_delete", 1));
                             }
                         }
                         else
@@ -3617,12 +3648,12 @@ public class TestIndexWriter : LuceneTestCase
             TopDocs topDocs = searcher.Search(new TermQuery(new Term("id", id)), 10);
             if (updateSeveralDocs)
             {
-                AssertEquals(2, topDocs.totalHits.value);
+                AssertEquals(2, topDocs.totalHits.Value());
                 AssertEquals(Math.Abs(topDocs.scoreDocs[0].doc - topDocs.scoreDocs[1].doc), 1);
             }
             else
             {
-                AssertEquals(1, topDocs.totalHits.value);
+                AssertEquals(1, topDocs.totalHits.Value());
             }
         }
 
@@ -3829,7 +3860,7 @@ public class TestIndexWriter : LuceneTestCase
         Predicate<string> filter = ((file) => file.StartsWith("segments") == false && file.Equals("write.lock") == false);
         // remove segment files we don't know if we have committed and what is kept around
         HashSet<string> segFiles = new HashSet(writer.CloneSegmentInfos().Files(true)).Stream().Filter(filter).Collect(Collectors.ToSet());
-        HashSet<string> dirFiles = Arrays.Stream(writer.GetDirectory().ListAll()).Filter(((file) => !ExtrasFS.IsExtra(file))).Filter(filter).Collect(Collectors.ToSet());
+        HashSet<string> dirFiles = DummyArrays.Stream(writer.GetDirectory().ListAll()).Filter(((file) => !ExtrasFS.IsExtra(file))).Filter(filter).Collect(Collectors.ToSet());
         AssertEquals(segFiles.Count, dirFiles.Count);
     }
 
@@ -4563,7 +4594,7 @@ public class TestIndexWriter : LuceneTestCase
                             IndexSearcher acquire = manager.Acquire();
                             try
                             {
-                                AssertEquals(1, acquire.Search(new TermQuery(new Term("id", id)), 10).totalHits.value);
+                                AssertEquals(1, acquire.Search(new TermQuery(new Term("id", id)), 10).totalHits.Value());
                             }
                             finally
                             {
@@ -4675,7 +4706,7 @@ public class TestIndexWriter : LuceneTestCase
             return "TP".Equals(component);
         }
 
-        public void Dispose()
+        public override void Dispose()
         {
         }
 
@@ -5135,7 +5166,8 @@ public class TestIndexWriter : LuceneTestCase
                 Org.Apache.Lucene.Document.Document doc2 = new Org.Apache.Lucene.Document.Document();
                 doc2.Add(new SortedNumericDocValuesField("test", Random().NextLong()));
                 ArgumentException ex = ExpectThrows(typeof(ArgumentException), (() => writer.AddDocument(doc2)));
-                AssertEquals("Inconsistency of field data structures across documents for field [test] of doc [1]. doc values skip index: expected 'true', but it has 'false'.", ex.GetMessage());
+                ex.PrintStackTrace();
+                AssertEquals("Inconsistency of field data structures across documents for field [test] of doc [1]. doc values skip index type: expected 'RANGE', but it has 'NONE'.", ex.GetMessage());
             }
         }
 
@@ -5149,7 +5181,7 @@ public class TestIndexWriter : LuceneTestCase
                 Org.Apache.Lucene.Document.Document doc2 = new Org.Apache.Lucene.Document.Document();
                 doc2.Add(SortedSetDocValuesField.IndexedField("test", TestUtil.RandomBinaryTerm(Random())));
                 ArgumentException ex = ExpectThrows(typeof(ArgumentException), (() => writer.AddDocument(doc2)));
-                AssertEquals("Inconsistency of field data structures across documents for field [test] of doc [1]. doc values skip index: expected 'false', but it has 'true'.", ex.GetMessage());
+                AssertEquals("Inconsistency of field data structures across documents for field [test] of doc [1]. doc values skip index type: expected 'NONE', but it has 'RANGE'.", ex.GetMessage());
             }
         }
     }
@@ -5167,7 +5199,7 @@ public class TestIndexWriter : LuceneTestCase
             FieldType fieldType = new FieldType();
             fieldType.SetStored(true);
             fieldType.SetDocValuesType(docValuesType);
-            fieldType.SetDocValuesSkipIndex(true);
+            fieldType.SetDocValuesSkipIndexType(DocValuesSkipIndexType.RANGE);
             fieldType.Freeze();
             using (Org.Apache.Lucene.Store.Directory dir = NewMockDirectory())
             {
@@ -5176,7 +5208,7 @@ public class TestIndexWriter : LuceneTestCase
                     Org.Apache.Lucene.Document.Document doc1 = new Org.Apache.Lucene.Document.Document();
                     doc1.Add(new Org.Apache.Lucene.Document.Field("test", new byte[10], fieldType));
                     ArgumentException ex = ExpectThrows(typeof(ArgumentException), (() => writer.AddDocument(doc1)));
-                    AssertTrue(ex.GetMessage().StartsWith("field 'test' cannot have docValuesSkipIndex set to true"));
+                    AssertTrue(ex.GetMessage().StartsWith("field 'test' cannot have docValuesSkipIndexType=RANGE"));
                 }
             }
         }

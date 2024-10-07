@@ -98,13 +98,14 @@ public sealed class Lucene99ScalarQuantizedVectorsReader : FlatVectorsReader, Qu
         }
 
         long quantizedVectorBytes;
-        if (fieldEntry.bits <= 4 && fieldEntry.compress)
+        if (fieldEntry.compress)
         {
+            // two dimensions -> one byte
             quantizedVectorBytes = ((dimension + 1) >> 1) + sizeof(float);
         }
         else
         {
-            // int8 quantized and calculated stored offset.
+            // one dimension -> one byte
             quantizedVectorBytes = dimension + sizeof(float);
         }
 
@@ -124,9 +125,14 @@ public sealed class Lucene99ScalarQuantizedVectorsReader : FlatVectorsReader, Qu
     public override FloatVectorValues GetFloatVectorValues(string field)
     {
         FieldEntry fieldEntry = fields[field];
-        if (fieldEntry == null || fieldEntry.vectorEncoding != VectorEncoding.FLOAT32)
+        if (fieldEntry == null)
         {
-            return null;
+            throw new ArgumentException("field=\"" + field + "\" not found");
+        }
+
+        if (fieldEntry.vectorEncoding != VectorEncoding.FLOAT32)
+        {
+            throw new ArgumentException("field=\"" + field + "\" is encoded as: " + fieldEntry.vectorEncoding + " expected: " + VectorEncoding.FLOAT32);
         }
 
         FloatVectorValues rawVectorValues = rawVectorsReader.GetFloatVectorValues(field);
@@ -187,7 +193,7 @@ public sealed class Lucene99ScalarQuantizedVectorsReader : FlatVectorsReader, Qu
         return rawVectorsReader.GetRandomVectorScorer(field, target);
     }
 
-    public void Dispose()
+    public override void Dispose()
     {
         IOUtils.Dispose(quantizedVectorData, rawVectorsReader);
     }
@@ -296,8 +302,8 @@ public sealed class Lucene99ScalarQuantizedVectorsReader : FlatVectorsReader, Qu
     private sealed class QuantizedVectorValues : FloatVectorValues
     {
         private readonly FloatVectorValues rawVectorValues;
-        private readonly OffHeapQuantizedByteVectorValues quantizedVectorValues;
-        internal QuantizedVectorValues(FloatVectorValues rawVectorValues, OffHeapQuantizedByteVectorValues quantizedVectorValues)
+        private readonly QuantizedByteVectorValues quantizedVectorValues;
+        internal QuantizedVectorValues(FloatVectorValues rawVectorValues, QuantizedByteVectorValues quantizedVectorValues)
         {
             this.rawVectorValues = rawVectorValues;
             this.quantizedVectorValues = quantizedVectorValues;
@@ -313,33 +319,29 @@ public sealed class Lucene99ScalarQuantizedVectorsReader : FlatVectorsReader, Qu
             return rawVectorValues.Count();
         }
 
-        public override float[] VectorValue()
+        public override float[] VectorValue(int ord)
         {
-            return rawVectorValues.VectorValue();
+            return rawVectorValues.VectorValue(ord);
         }
 
-        public override int DocID()
+        public override int OrdToDoc(int ord)
         {
-            return rawVectorValues.DocID();
+            return rawVectorValues.OrdToDoc(ord);
         }
 
-        public override int NextDoc()
+        public override QuantizedVectorValues Copy()
         {
-            int rawDocId = rawVectorValues.NextDoc();
-            int quantizedDocId = quantizedVectorValues.NextDoc();
-            return quantizedDocId;
-        }
-
-        public override int Advance(int target)
-        {
-            int rawDocId = rawVectorValues.Advance(target);
-            int quantizedDocId = quantizedVectorValues.Advance(target);
-            return quantizedDocId;
+            return new QuantizedVectorValues(rawVectorValues.Copy(), quantizedVectorValues.Copy());
         }
 
         public override VectorScorer Scorer(float[] query)
         {
             return quantizedVectorValues.Scorer(query);
+        }
+
+        public override DocIndexIterator GetEnumerator()
+        {
+            return rawVectorValues.GetEnumerator();
         }
     }
 }

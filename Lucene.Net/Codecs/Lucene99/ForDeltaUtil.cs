@@ -79,7 +79,7 @@ public class ForDeltaUtil
     /// </summary>
     internal virtual void DecodeAndPrefixSum(Org.Apache.Lucene.Store.DataInput @in, long @base, long[] longs)
     {
-        int bitsPerValue = Byte.ToUnsignedInt(@in.ReadByte());
+        int bitsPerValue = (uint)(@in.ReadByte());
         if (bitsPerValue == 0)
         {
             PrefixSumOfOnes(longs, @base);

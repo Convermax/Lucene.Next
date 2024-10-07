@@ -145,6 +145,37 @@ public class AttributeSource
             return state != null;
         }
 
+        Org.Apache.Lucene.Util.AttributeImpl System.Collections.Generic.IEnumerator<Org.Apache.Lucene.Util.AttributeImpl>.Current
+        {
+            get
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public bool MoveNext()
+        {
+            throw new NotImplementedException();
+        }
+
+        public void Reset()
+        {
+            throw new NotImplementedException();
+        }
+
+        object System.Collections.IEnumerator.Current
+        {
+            get
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public void Dispose()
+        {
+            throw new NotImplementedException();
+        }
+
         private readonly State initState;
         public AnonymousIEnumerator(State initState)
         {

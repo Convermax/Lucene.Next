@@ -129,6 +129,11 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
     public override FloatVectorValues GetFloatVectorValues(string field)
     {
         FieldEntry fieldEntry = fields[field];
+        if (fieldEntry == null)
+        {
+            throw new ArgumentException("field=\"" + field + "\" not found");
+        }
+
         if (fieldEntry.vectorEncoding != VectorEncoding.FLOAT32)
         {
             throw new ArgumentException("field=\"" + field + "\" is encoded as: " + fieldEntry.vectorEncoding + " expected: " + VectorEncoding.FLOAT32);
@@ -140,6 +145,11 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
     public override ByteVectorValues GetByteVectorValues(string field)
     {
         FieldEntry fieldEntry = fields[field];
+        if (fieldEntry == null)
+        {
+            throw new ArgumentException("field=\"" + field + "\" not found");
+        }
+
         if (fieldEntry.vectorEncoding != VectorEncoding.BYTE)
         {
             throw new ArgumentException("field=\"" + field + "\" is encoded as: " + fieldEntry.vectorEncoding + " expected: " + VectorEncoding.BYTE);
@@ -170,7 +180,7 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
         return vectorScorer.GetRandomVectorScorer(fieldEntry.similarityFunction, OffHeapByteVectorValues.Load(fieldEntry.similarityFunction, vectorScorer, fieldEntry.ordToDoc, fieldEntry.vectorEncoding, fieldEntry.dimension, fieldEntry.vectorDataOffset, fieldEntry.vectorDataLength, vectorData), target);
     }
 
-    public void Dispose()
+    public override void Dispose()
     {
         IOUtils.Dispose(vectorData);
     }
@@ -193,7 +203,8 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
             int byteSize = info.GetVectorEncoding() switch
             {
                 BYTE => sizeof(byte),
-                FLOAT32 => sizeof(float)};
+                FLOAT32 => sizeof(float)
+            };
             long vectorBytes = Math.MultiplyExact((long)(infoVectorDimension), byteSize);
             long numBytes = Math.MultiplyExact(vectorBytes, size);
             if (numBytes != vectorDataLength)

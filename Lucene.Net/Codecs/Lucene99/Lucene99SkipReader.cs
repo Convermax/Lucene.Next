@@ -82,13 +82,13 @@ public class Lucene99SkipReader : MultiLevelSkipListReader
         lastDocPointer = docBasePointer;
         lastPosPointer = posBasePointer;
         lastPayPointer = payBasePointer;
-        Arrays.Fill(docPointer, docBasePointer);
+        DummyArrays.Fill(docPointer, docBasePointer);
         if (posPointer != null)
         {
-            Arrays.Fill(posPointer, posBasePointer);
+            DummyArrays.Fill(posPointer, posBasePointer);
             if (payPointer != null)
             {
-                Arrays.Fill(payPointer, payBasePointer);
+                DummyArrays.Fill(payPointer, payBasePointer);
             }
         }
         else

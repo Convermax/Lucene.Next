@@ -1,3 +1,4 @@
+using Org.Apache.Lucene.Analysis.Tokenattributes;
 using Org.Apache.Lucene.Document;
 using Org.Apache.Lucene.Index;
 using Org.Apache.Lucene.Search;
@@ -25,14 +26,50 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Search.Similarities;
 public abstract class Similarity
 {
-    // Explicitly declared so that we have non-empty javadoc
-    protected Similarity()
+    /// <summary>
+    /// True if overlap tokens (tokens with a position of increment of zero) are discounted from the
+    /// document's length.
+    /// </summary>
+    private readonly bool discountOverlaps;
+    /// <summary>
+    /// Returns true if overlap tokens are discounted from the document's length.
+    /// </summary>
+    /// <remarks>@see#computeNorm</remarks>
+    public bool GetDiscountOverlaps()
+    {
+        return discountOverlaps;
+    }
+
+    /// <summary>
+    /// Default constructor. (For invocation by subclass constructors, typically implicit.)
+    /// </summary>
+    protected Similarity() : this(true)
     {
     }
 
     /// <summary>
-    /// Computes the normalization value for a field, given the accumulated state of term processing
-    /// for this field (see {@link FieldInvertState}).
+    /// Expert constructor that allows adjustment of {@link #getDiscountOverlaps()} at index-time.
+    /// 
+    /// <p>Overlap tokens are tokens such as synonyms, that have a {@link PositionIncrementAttribute}
+    /// of zero from the analysis chain.
+    /// 
+    /// <p><b>NOTE</b>: If you modify this parameter, you'll need to re-index for it to take effect.
+    /// </summary>
+    /// <param name = "discountOverlaps">true if overlap tokens should not impact document length for scoring.</param>
+    protected Similarity(bool discountOverlaps)
+    {
+        this.discountOverlaps = discountOverlaps;
+    }
+
+    /// <summary>
+    /// Computes the normalization value for a field at index-time.
+    /// 
+    /// <p>The default implementation uses {@link SmallFloat#intToByte4} to encode the number of terms
+    /// as a single byte.
+    /// 
+    /// <p><b>WARNING</b>: The default implementation is used by Lucene's supplied Similarity classes,
+    /// which means you can change the Similarity at runtime without reindexing. If you override this
+    /// method, you'll need to re-index documents for it to take effect.
     /// 
     /// <p>Matches in longer fields are less precise, so implementations of this method usually set
     /// smaller values when <code>state.getLength()</code> is large, and larger values when <code>
@@ -44,10 +81,28 @@ public abstract class Similarity
     /// 
     /// <p>{@code 0} is not a legal norm, so {@code 1} is the norm that produces the highest scores.
     /// </summary>
-    /// <param name = "state">current processing state for this field</param>
+    /// <param name = "state">accumulated state of term processing for this field</param>
     /// <returns>computed norm value</returns>
     /// <remarks>@lucene.experimental</remarks>
-    public abstract long ComputeNorm(FieldInvertState state);
+    public virtual long ComputeNorm(FieldInvertState state)
+    {
+        int numTerms;
+        if (state.GetIndexOptions() == IndexOptions.DOCS)
+        {
+            numTerms = state.GetUniqueTermCount();
+        }
+        else if (discountOverlaps)
+        {
+            numTerms = state.GetLength() - state.GetNumOverlap();
+        }
+        else
+        {
+            numTerms = state.GetLength();
+        }
+
+        return SmallFloat.IntToByte4(numTerms);
+    }
+
     /// <summary>
     /// Compute any collection-level weight (e.g. IDF, average document length, etc) needed for scoring
     /// a query.

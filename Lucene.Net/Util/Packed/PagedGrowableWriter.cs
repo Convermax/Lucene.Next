@@ -58,12 +58,12 @@ public sealed class PagedGrowableWriter : AbstractPagedMutable<PagedGrowableWrit
         return base.BaseRamBytesUsed() + sizeof(float);
     }
 
-    public override bool AdvanceExact(int doc)
+    public override long LongValue()
     {
         throw new NotImplementedException();
     }
 
-    public override long LongValue()
+    public override bool AdvanceExact(int doc)
     {
         throw new NotImplementedException();
     }

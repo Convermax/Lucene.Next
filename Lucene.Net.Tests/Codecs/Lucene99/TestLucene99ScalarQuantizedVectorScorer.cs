@@ -1,6 +1,7 @@
 using static Org.Apache.Lucene.Codecs.Lucene99.OffHeapQuantizedByteVectorValues;
 using Org.Apache.Lucene.Codecs;
 using Org.Apache.Lucene.Codecs.Hnsw;
+using Org.Apache.Lucene.Codecs.Lucene100;
 using Org.Apache.Lucene.Codecs.Perfield;
 using Org.Apache.Lucene.Document;
 using Org.Apache.Lucene.Index;
@@ -34,10 +35,10 @@ public class TestLucene99ScalarQuantizedVectorScorer : LuceneTestCase
 {
     private static Codec GetCodec(int bits, bool compress)
     {
-        return new AnonymousLucene99Codec(bits, compress);
+        return new AnonymousLucene100Codec(bits, compress);
     }
 
-    private sealed class AnonymousLucene99Codec : Lucene99Codec
+    private sealed class AnonymousLucene100Codec : Lucene100Codec
     {
         public override KnnVectorsFormat GetKnnVectorsFormatForField(string field)
         {
@@ -46,7 +47,7 @@ public class TestLucene99ScalarQuantizedVectorScorer : LuceneTestCase
 
         private readonly int bits;
         private readonly bool compress;
-        public AnonymousLucene99Codec(int bits, bool compress)
+        public AnonymousLucene100Codec(int bits, bool compress)
         {
             this.bits = bits;
             this.compress = compress;
@@ -106,7 +107,7 @@ public class TestLucene99ScalarQuantizedVectorScorer : LuceneTestCase
             using (IndexInput @in = dir.OpenInput(fileName, IOContext.DEFAULT))
             {
                 Lucene99ScalarQuantizedVectorScorer scorer = new Lucene99ScalarQuantizedVectorScorer(new DefaultFlatVectorScorer());
-                RandomAccessQuantizedByteVectorValues values = new AnonymousRandomAccessQuantizedByteVectorValues(compress, bits, scalarQuantizer);
+                QuantizedByteVectorValues values = new AnonymousQuantizedByteVectorValues(compress, bits, scalarQuantizer);
                 float[] queryVector = new float[32];
                 for (int i = 0; i < 32; i++)
                 {
@@ -123,62 +124,52 @@ public class TestLucene99ScalarQuantizedVectorScorer : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousRandomAccessQuantizedByteVectorValues : RandomAccessQuantizedByteVectorValues
+    private sealed class AnonymousQuantizedByteVectorValues : QuantizedByteVectorValues
     {
-        public int Dimension()
+        public override int Dimension()
         {
             return 32;
         }
 
-        public int GetVectorByteLength()
+        public override int GetVectorByteLength()
         {
             return compress && bits == 4 ? 16 : 32;
         }
 
-        public int Size()
+        public override int Size()
         {
             return 2;
         }
 
-        public byte[] VectorValue(int ord)
+        public override byte[] VectorValue(int ord)
         {
             return new byte[32];
         }
 
-        public float GetScoreCorrectionConstant(int ord)
+        public override float GetScoreCorrectionConstant(int ord)
         {
             return -50;
         }
 
-        public RandomAccessQuantizedByteVectorValues Copy()
+        public override QuantizedByteVectorValues Copy()
         {
             return this;
         }
 
-        public IndexInput GetSlice()
+        public override IndexInput GetSlice()
         {
             return @in;
         }
 
-        public ScalarQuantizer GetScalarQuantizer()
+        public override ScalarQuantizer GetScalarQuantizer()
         {
             return scalarQuantizer;
-        }
-
-        Org.Apache.Lucene.Util.Hnsw.RandomAccessVectorValues.Bytes Org.Apache.Lucene.Util.Hnsw.RandomAccessVectorValues.Bytes.Copy()
-        {
-            return Copy();
-        }
-
-        Org.Apache.Lucene.Util.Hnsw.RandomAccessVectorValues Org.Apache.Lucene.Util.Hnsw.RandomAccessVectorValues.Copy()
-        {
-            return Copy();
         }
 
         private readonly bool compress;
         private readonly int bits;
         private readonly ScalarQuantizer scalarQuantizer;
-        public AnonymousRandomAccessQuantizedByteVectorValues(bool compress, int bits, ScalarQuantizer scalarQuantizer)
+        public AnonymousQuantizedByteVectorValues(bool compress, int bits, ScalarQuantizer scalarQuantizer)
         {
             this.compress = compress;
             this.bits = bits;
@@ -198,7 +189,7 @@ public class TestLucene99ScalarQuantizedVectorScorer : LuceneTestCase
 
     public virtual void TestScoringInt7()
     {
-        VectorScoringTest(7, Random().NextBoolean());
+        VectorScoringTest(7, false);
     }
 
     private void VectorScoringTest(int bits, bool compress)

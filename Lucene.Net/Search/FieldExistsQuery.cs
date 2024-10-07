@@ -188,8 +188,8 @@ public class FieldExistsQuery : Query
                 // the field indexes vectors
                 iterator = fieldInfo.GetVectorEncoding() switch
                 {
-                    FLOAT32 => context.Reader().GetFloatVectorValues(this.pclass.field),
-                    BYTE => context.Reader().GetByteVectorValues(this.pclass.field)};
+                    FLOAT32 => context.Reader().GetFloatVectorValues(this.pclass.field).GetEnumerator(),
+                    BYTE => context.Reader().GetByteVectorValues(this.pclass.field).GetEnumerator()};
             }
             else if (fieldInfo.GetDocValuesType() != DocValuesType.NONE)
             {

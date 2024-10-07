@@ -71,7 +71,7 @@ internal sealed class TestRuleTemporaryFilesCleanup : TestRuleAdapter
         }
     }
 
-    protected override void Before()
+    protected void Before()
     {
         base.Before();
         fileSystem = InitializeFileSystem();
@@ -162,7 +162,7 @@ internal sealed class TestRuleTemporaryFilesCleanup : TestRuleAdapter
 
         if (LuceneTestCase.VERBOSE)
         {
-            Console.WriteLine("filesystem: " + fs.Provider());
+            System.@out.Println("filesystem: " + fs.Provider());
         }
 
         return fs.Provider().GetFileSystem(URI.Create("file:///"));
@@ -175,7 +175,7 @@ internal sealed class TestRuleTemporaryFilesCleanup : TestRuleAdapter
         return javaTempDir.ToRealPath();
     }
 
-    protected override void AfterAlways(IList<Exception> errors)
+    protected void AfterAlways(IList<Exception> errors)
     {
         // Drain cleanup queue and clear it.
         System.IO.DirectoryInfo[] everything;

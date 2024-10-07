@@ -128,7 +128,7 @@ public class TestDeletionPolicy : LuceneTestCase
         {
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: onInit");
+                System.@out.Println("TEST: onInit");
             }
 
             this.pclass.VerifyCommitOrder(commits);
@@ -141,7 +141,7 @@ public class TestDeletionPolicy : LuceneTestCase
         {
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: onCommit");
+                System.@out.Println("TEST: onCommit");
             }
 
             this.pclass.VerifyCommitOrder(commits);
@@ -306,7 +306,7 @@ public class TestDeletionPolicy : LuceneTestCase
         {
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: cycle pass=" + pass);
+                System.@out.Println("TEST: cycle pass=" + pass);
             }
 
             bool useCompoundFile = (pass % 2) != 0;
@@ -336,7 +336,7 @@ public class TestDeletionPolicy : LuceneTestCase
                 mp.SetNoCFSRatio(useCompoundFile ? 1 : 0);
                 if (VERBOSE)
                 {
-                    Console.WriteLine("TEST: open writer for forceMerge");
+                    System.@out.Println("TEST: open writer for forceMerge");
                 }
 
                 writer = new Org.Apache.Lucene.Index.IndexWriter(dir, conf);

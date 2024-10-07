@@ -33,7 +33,7 @@ public class FieldType : IndexableFieldType
     private IndexOptions indexOptions = IndexOptions.NONE;
     private bool frozen;
     private DocValuesType docValuesType = DocValuesType.NONE;
-    private bool docValuesSkipIndex;
+    private DocValuesSkipIndexType docValuesSkipIndex = DocValuesSkipIndexType.NONE;
     private int dimensionCount;
     private int indexDimensionCount;
     private int dimensionNumBytes;
@@ -55,7 +55,7 @@ public class FieldType : IndexableFieldType
         this.omitNorms = @ref.OmitNorms();
         this.indexOptions = @ref.IndexOptions();
         this.docValuesType = @ref.DocValuesType();
-        this.docValuesSkipIndex = @ref.HasDocValuesSkipIndex();
+        this.docValuesSkipIndex = @ref.DocValuesSkipIndexType();
         this.dimensionCount = @ref.PointDimensionCount();
         this.indexDimensionCount = @ref.PointIndexDimensionCount();
         this.dimensionNumBytes = @ref.PointNumBytes();
@@ -544,7 +544,7 @@ public class FieldType : IndexableFieldType
         docValuesType = type;
     }
 
-    public virtual bool HasDocValuesSkipIndex()
+    public virtual DocValuesSkipIndexType DocValuesSkipIndexType()
     {
         return docValuesSkipIndex;
     }
@@ -555,7 +555,7 @@ public class FieldType : IndexableFieldType
     /// correlate with fields that are part of the index sort, so that values can be expected to be
     /// clustered in the doc ID space.
     /// </summary>
-    public virtual void SetDocValuesSkipIndex(bool docValuesSkipIndex)
+    public virtual void SetDocValuesSkipIndexType(DocValuesSkipIndexType docValuesSkipIndex)
     {
         CheckIfFrozen();
         this.docValuesSkipIndex = docValuesSkipIndex;
@@ -569,7 +569,7 @@ public class FieldType : IndexableFieldType
         result = prime * result + indexDimensionCount;
         result = prime * result + dimensionNumBytes;
         result = prime * result + ((docValuesType == null) ? 0 : docValuesType.GetHashCode());
-        result = prime * result + Boolean.GetHashCode(docValuesSkipIndex);
+        result = prime * result + (docValuesSkipIndex == null ? 0 : docValuesSkipIndex.GetHashCode());
         result = prime * result + indexOptions.GetHashCode();
         result = prime * result + (omitNorms ? 1231 : 1237);
         result = prime * result + (storeTermVectorOffsets ? 1231 : 1237);

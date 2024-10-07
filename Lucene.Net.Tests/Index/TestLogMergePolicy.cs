@@ -236,9 +236,11 @@ public class TestLogMergePolicy : BaseMergePolicyTestCase
         MergeContext mergeContext = new MockMergeContext(SegmentCommitInfo.GetDelCount());
         SegmentInfos segmentInfos = new SegmentInfos(Version.LATEST.major);
         LogMergePolicy mp = MergePolicy();
-        for (int i = 0; i < mp.GetMergeFactor(); ++i)
+        // Number of segments guaranteed to trigger a merge.
+        int numSegmentsForMerging = mp.GetMergeFactor() + mp.GetTargetSearchConcurrency();
+        for (int i = 0; i < numSegmentsForMerging; ++i)
         {
-            segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), 1, 0, Double.MIN_VALUE, IndexWriter.SOURCE_FLUSH));
+            segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), 1, 0, double.MinValue, IndexWriter.SOURCE_FLUSH));
         }
 
         Org.Apache.Lucene.Index.MergePolicy.MergeSpecification spec = mp.FindFullFlushMerges(MergeTrigger.FULL_FLUSH, segmentInfos, mergeContext);
@@ -248,6 +250,6 @@ public class TestLogMergePolicy : BaseMergePolicyTestCase
             segmentInfos = ApplyMerge(segmentInfos, merge, "_" + segNameGenerator.GetAndIncrement(), stats);
         }
 
-        AssertEquals(1, segmentInfos.Count);
+        AssertTrue(segmentInfos.Count() < numSegmentsForMerging);
     }
 }

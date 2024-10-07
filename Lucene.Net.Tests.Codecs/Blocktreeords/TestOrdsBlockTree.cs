@@ -83,7 +83,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
             terms.Add(term);
             if (VERBOSE)
             {
-                Console.WriteLine("i=" + i + " term=" + term);
+                System.@out.Println("i=" + i + " term=" + term);
             }
 
             doc.Add(NewTextField("field", term, Field.Store.NO));
@@ -97,7 +97,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
             terms.Add(term);
             if (VERBOSE)
             {
-                Console.WriteLine("i=" + i + " term=" + term);
+                System.@out.Println("i=" + i + " term=" + term);
             }
 
             doc.Add(NewTextField("field", term, Field.Store.NO));
@@ -106,7 +106,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
 
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: now forceMerge");
+            System.@out.Println("TEST: now forceMerge");
         }
 
         w.ForceMerge(1);
@@ -133,7 +133,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
             {
                 if (VERBOSE)
                 {
-                    Console.WriteLine("TEST: iter=" + iter + " seek to ord=" + ord + " of " + terms.Count);
+                    System.@out.Println("TEST: iter=" + iter + " seek to ord=" + ord + " of " + terms.Count);
                 }
 
                 te.SeekExact(ord);
@@ -142,7 +142,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
             {
                 if (VERBOSE)
                 {
-                    Console.WriteLine("TEST: iter=" + iter + " seek to term=" + terms[ord] + " ord=" + ord + " of " + terms.Count);
+                    System.@out.Println("TEST: iter=" + iter + " seek to term=" + terms[ord] + " ord=" + ord + " of " + terms.Count);
                 }
 
                 te.SeekExact(term);
@@ -169,7 +169,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
             terms.Add(term);
             if (VERBOSE)
             {
-                Console.WriteLine("i=" + i + " term=" + term);
+                System.@out.Println("i=" + i + " term=" + term);
             }
 
             doc.Add(NewTextField("field", term, Field.Store.NO));
@@ -183,7 +183,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
             terms.Add(term);
             if (VERBOSE)
             {
-                Console.WriteLine("i=" + i + " term=" + term);
+                System.@out.Println("i=" + i + " term=" + term);
             }
 
             doc.Add(NewTextField("field", term, Field.Store.NO));
@@ -197,7 +197,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
             terms.Add(term);
             if (VERBOSE)
             {
-                Console.WriteLine("i=" + i + " term=" + term);
+                System.@out.Println("i=" + i + " term=" + term);
             }
 
             doc.Add(NewTextField("field", term, Field.Store.NO));
@@ -211,7 +211,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
         {
             while (te.Next() != null)
             {
-                Console.WriteLine("TERM: " + te.Ord() + " " + te.Term().Utf8ToString());
+                System.@out.Println("TERM: " + te.Ord() + " " + te.Term().Utf8ToString());
             }
         }
 
@@ -232,7 +232,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
         {
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: seek to ord=" + i);
+                System.@out.Println("TEST: seek to ord=" + i);
             }
 
             te.SeekExact(i);
@@ -268,7 +268,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
             string term = "" + (char)(i);
             if (VERBOSE)
             {
-                Console.WriteLine("i=" + i + " term=" + term + " bytes=" + new BytesRef(term));
+                System.@out.Println("i=" + i + " term=" + term + " bytes=" + new BytesRef(term));
             }
 
             doc.Add(NewStringField("field", term, Field.Store.NO));
@@ -283,7 +283,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
             BytesRef term;
             while ((term = te.Next()) != null)
             {
-                Console.WriteLine("  " + te.Ord() + ": " + term.Utf8ToString());
+                System.@out.Println("  " + te.Ord() + ": " + term.Utf8ToString());
             }
         }
 
@@ -311,7 +311,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
             terms.Add(term);
             if (VERBOSE)
             {
-                Console.WriteLine("i=" + i + " term=" + term);
+                System.@out.Println("i=" + i + " term=" + term);
             }
 
             doc.Add(NewStringField("field", term, Field.Store.NO));
@@ -325,7 +325,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
             terms.Add(term);
             if (VERBOSE)
             {
-                Console.WriteLine("i=" + i + " term=" + term + " bytes=" + new BytesRef(term));
+                System.@out.Println("i=" + i + " term=" + term + " bytes=" + new BytesRef(term));
             }
 
             doc.Add(NewStringField("field", term, Field.Store.NO));
@@ -341,7 +341,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
         {
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: " + te.Ord() + ": " + term.Utf8ToString());
+                System.@out.Println("TEST: " + te.Ord() + ": " + term.Utf8ToString());
             }
 
             AssertEquals(ord, te.Ord());
@@ -369,7 +369,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
                 terms.Add(term);
                 if (VERBOSE)
                 {
-                    Console.WriteLine("term=" + term);
+                    System.@out.Println("term=" + term);
                 }
 
                 doc.Add(NewTextField("body", term, Field.Store.NO));
@@ -387,7 +387,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
                 string term = "" + (char)((97 + i)) + (char)((97 + j));
                 if (VERBOSE)
                 {
-                    Console.WriteLine("TEST: check term=" + term);
+                    System.@out.Println("TEST: check term=" + term);
                 }
 
                 AssertEquals(term, te.Next().Utf8ToString());

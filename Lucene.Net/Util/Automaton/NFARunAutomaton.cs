@@ -21,13 +21,14 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Util.Automaton;
-public class NFARunAutomaton : ByteRunnable, TransitionAccessor
+public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
 {
     /// <summary>
     /// state ordinal of "no such state"
     /// </summary>
-    public static readonly int MISSING = -1;
+    private static readonly int MISSING = -1;
     private static readonly int NOT_COMPUTED = -2;
+    private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(NFARunAutomaton));
     private readonly Org.Apache.Lucene.Util.Automaton.Automaton automaton;
     private readonly int[] points;
     // could init lazily?
@@ -236,7 +237,12 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor
         SetTransitionAccordingly(t);
     }
 
-    private class DState
+    public virtual long RamBytesUsed()
+    {
+        return BASE_RAM_BYTES + RamUsageEstimator.SizeOfObject(automaton) + RamUsageEstimator.SizeOfObject(points) + RamUsageEstimator.SizeOfMap(dStateToOrd) + RamUsageEstimator.SizeOfObject(dStates) + RamUsageEstimator.SizeOfObject(classmap);
+    }
+
+    private class DState : Accountable
     {
         private readonly int[] nfaStates;
         // this field is lazily init'd when first time caller wants to add a new transition
@@ -382,7 +388,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor
             if (this.pclass.transitionSet.count == 0)
             {
                 // no outgoing transitions
-                Arrays.Fill(transitions, MISSING);
+                DummyArrays.Fill(transitions, MISSING);
                 computedTransitions = transitions.Length;
                 return;
             }
@@ -432,7 +438,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor
                 this.pclass.transitionSet.points[i].starts.next = 0;
             }
 
-            Arrays.Fill(transitions, charClass, transitions.Length, MISSING);
+            DummyArrays.Fill(transitions, charClass, transitions.Length, MISSING);
             computedTransitions = transitions.Length;
         }
 
@@ -441,7 +447,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor
             if (transitions == null)
             {
                 transitions = new int[this.pclass.points.length];
-                Arrays.Fill(transitions, NOT_COMPUTED);
+                DummyArrays.Fill(transitions, NOT_COMPUTED);
             }
         }
 
@@ -457,7 +463,12 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor
             if (o == null || GetType() != o.GetType())
                 return false;
             DState dState = (DState)(o);
-            return hashCode == dState.hashCode && Arrays.Equals(nfaStates, dState.nfaStates);
+            return hashCode == dState.hashCode && DummyArrays.Equals(nfaStates, dState.nfaStates);
+        }
+
+        public virtual long RamBytesUsed()
+        {
+            return RamUsageEstimator.AlignObjectSize(sizeof(int) * 3 + 1 + Transition.BYTES_USED * 2 + RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + RamUsageEstimator.NUM_BYTES_OBJECT_REF * 4) + RamUsageEstimator.SizeOfObject(nfaStates) + RamUsageEstimator.SizeOfObject(transitions);
         }
 
         private readonly NFARunAutomaton pclass;

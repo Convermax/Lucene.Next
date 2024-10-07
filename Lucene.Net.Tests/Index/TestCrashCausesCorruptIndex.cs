@@ -90,7 +90,7 @@ public class TestCrashCausesCorruptIndex : LuceneTestCase
         IndexSearcher indexSearcher = NewSearcher(indexReader);
         TopDocs topDocs = indexSearcher.Search(new TermQuery(new Term(TEXT_FIELD, "fleas")), 10);
         AssertNotNull(topDocs);
-        AssertEquals(expectedTotalHits, topDocs.totalHits.value);
+        AssertEquals(expectedTotalHits, topDocs.totalHits.Value());
         indexReader.Dispose();
         realDirectory.Dispose();
     }
@@ -141,7 +141,7 @@ public class TestCrashCausesCorruptIndex : LuceneTestCase
                 indexOutput.Dispose();
                 if (VERBOSE)
                 {
-                    Console.WriteLine("TEST: now crash");
+                    System.@out.Println("TEST: now crash");
                     new Exception().PrintStackTrace(System.@out);
                 }
 

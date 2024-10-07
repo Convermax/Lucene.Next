@@ -1,3 +1,4 @@
+using Org.Apache.Lucene.Index;
 using Org.Apache.Lucene.Search;
 using Org.Apache.Lucene.Store;
 using Org.Apache.Lucene.Util;
@@ -335,6 +336,50 @@ public sealed class IndexedDISI : DocIdSetIterator
     internal int denseOrigoIndex;
     // ALL variables
     internal int gap;
+    /// <summary>
+    /// Returns an iterator that delegates to the IndexedDISI. Advancing this iterator will advance the
+    /// underlying IndexedDISI, and vice-versa.
+    /// </summary>
+    public static KnnVectorValues.DocIndexIterator AsDocIndexIterator(IndexedDISI disi)
+    {
+        // can we replace with fromDISI?
+        return new AnonymousDocIndexIterator(disi);
+    }
+
+    private sealed class AnonymousDocIndexIterator : KnnVectorValues.DocIndexIterator
+    {
+        public override int DocID()
+        {
+            return disi.DocID();
+        }
+
+        public override int Index()
+        {
+            return disi.Index();
+        }
+
+        public override int NextDoc()
+        {
+            return disi.NextDoc();
+        }
+
+        public override int Advance(int target)
+        {
+            return disi.Advance(target);
+        }
+
+        public override long Cost()
+        {
+            return disi.Cost();
+        }
+
+        private readonly IndexedDISI disi;
+        public AnonymousDocIndexIterator(IndexedDISI disi)
+        {
+            this.disi = disi;
+        }
+    }
+
     public override int DocID()
     {
         return doc;
@@ -613,7 +658,7 @@ public sealed class IndexedDISI : DocIdSetIterator
         int rank = (disi.denseRankTable[rankIndex << 1] & 0xFF) << 8 | (disi.denseRankTable[(rankIndex << 1) + 1] & 0xFF);
         // Position the counting logic just after the rank point
         int rankAlignedWordIndex = rankIndex << disi.denseRankPower >> 6;
-        disi.slice.Seek(disi.denseBitmapOffset + rankAlignedWordIndex * (long)(sizeof(long) ));
+        disi.slice.Seek(disi.denseBitmapOffset + rankAlignedWordIndex * (long)(sizeof(long)));
         long rankWord = disi.slice.ReadLong();
         int denseNOO = rank + Long.BitCount(rankWord);
         disi.wordIndex = rankAlignedWordIndex;

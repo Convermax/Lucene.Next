@@ -201,6 +201,21 @@ public sealed class FieldFilterLeafReader : FilterLeafReader
                 return this.pclass.pclass.HasField(field);
             }
 
+            public override bool MoveNext()
+            {
+                throw new NotImplementedException();
+            }
+
+            public override void Dispose()
+            {
+                throw new NotImplementedException();
+            }
+
+            public override void Reset()
+            {
+                throw new NotImplementedException();
+            }
+
             private readonly System.Collections.Generic.IEnumerator<string> baseIterator;
             private readonly FieldFilterFields pclass;
             public AnonymousFilterIterator(System.Collections.Generic.IEnumerator<string> baseIterator, FieldFilterFields pclass) : base(baseIterator)

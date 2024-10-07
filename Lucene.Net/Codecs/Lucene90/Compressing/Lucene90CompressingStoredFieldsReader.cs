@@ -67,7 +67,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
         this.numDirtyChunks = reader.numDirtyChunks;
         this.numDirtyDocs = reader.numDirtyDocs;
         this.prefetchedBlockIDCache = new long[PREFETCH_CACHE_SIZE];
-        Arrays.Fill(prefetchedBlockIDCache, -1);
+        DummyArrays.Fill(prefetchedBlockIDCache, -1);
         this.merging = merging;
         this.state = new BlockState();
         this.closed = false;
@@ -96,7 +96,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
             chunkSize = metaIn.ReadVInt();
             decompressor = compressionMode.NewDecompressor();
             this.prefetchedBlockIDCache = new long[PREFETCH_CACHE_SIZE];
-            Arrays.Fill(prefetchedBlockIDCache, -1);
+            DummyArrays.Fill(prefetchedBlockIDCache, -1);
             this.merging = false;
             this.state = new BlockState();
             // such as file truncation.
@@ -165,7 +165,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
     /// <summary>
     /// Close the underlying {@link IndexInput}s.
     /// </summary>
-    public void Dispose()
+    public override void Dispose()
     {
         if (!closed)
         {
@@ -265,7 +265,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
         if (b == 0xFF)
         {
             // negative value
-            return Double.LongBitsToDouble(@in.ReadLong());
+            return BitConverter.Int64BitsToDouble(@in.ReadLong());
         }
         else if (b == 0xFE)
         {
@@ -281,7 +281,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
         {
             // positive double
             long bits = ((long)(b)) << 56 | ((@in.ReadInt() & 0xFFFFFFFF) << 24) | ((@in.ReadShort() & 0xFFFF) << 8) | (@in.ReadByte() & 0xFF);
-            return Double.LongBitsToDouble(bits);
+            return BitConverter.Int64BitsToDouble(bits);
         }
     }
 

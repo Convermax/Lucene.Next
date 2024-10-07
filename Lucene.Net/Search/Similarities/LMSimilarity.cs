@@ -29,7 +29,14 @@ public abstract class LMSimilarity : SimilarityBase
     /// <summary>
     /// Creates a new instance with the specified collection language model.
     /// </summary>
-    public LMSimilarity(CollectionModel collectionModel)
+    public LMSimilarity(CollectionModel collectionModel) : this(collectionModel, true)
+    {
+    }
+
+    /// <summary>
+    /// Creates a new instance with the specified collection language model and discountOverlaps.
+    /// </summary>
+    public LMSimilarity(CollectionModel collectionModel, bool discountOverlaps) : base(discountOverlaps)
     {
         this.collectionModel = collectionModel;
     }

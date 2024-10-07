@@ -1,4 +1,4 @@
-using static Org.Apache.Lucene.Codecs.Lucene99.Lucene99PostingsFormat;
+using static Org.Apache.Lucene.Codecs.Lucene912.Lucene912PostingsFormat;
 using J2N;
 using J2N.IO;
 using J2N.Collections;

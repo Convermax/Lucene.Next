@@ -237,7 +237,7 @@ public sealed class LongPoint : Org.Apache.Lucene.Document.Field
     {
         // Don't unexpectedly change the user's incoming values array:
         long[] sortedValues = values.Clone();
-        Arrays.Sort(sortedValues);
+        DummyArrays.Sort(sortedValues);
         BytesRef encoded = new BytesRef(new byte[sizeof(long) ]);
         return new AnonymousPointInSetQuery(field, 1, sizeof(long) , new AnonymousStream());
     }

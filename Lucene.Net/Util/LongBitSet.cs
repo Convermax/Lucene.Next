@@ -308,7 +308,7 @@ public sealed class LongBitSet : Accountable
 
         if (numWords > other.numWords)
         {
-            Arrays.Fill(bits, other.numWords, numWords, 0);
+            DummyArrays.Fill(bits, other.numWords, numWords, 0);
         }
     }
 
@@ -410,7 +410,7 @@ public sealed class LongBitSet : Accountable
         }
 
         bits[startWord] |= startmask;
-        Arrays.Fill(bits, startWord + 1, endWord, -1);
+        DummyArrays.Fill(bits, startWord + 1, endWord, -1);
         bits[endWord] |= endmask;
     }
 
@@ -440,7 +440,7 @@ public sealed class LongBitSet : Accountable
         }
 
         bits[startWord] &= startmask;
-        Arrays.Fill(bits, startWord + 1, endWord, 0);
+        DummyArrays.Fill(bits, startWord + 1, endWord, 0);
         bits[endWord] &= endmask;
     }
 
@@ -473,7 +473,7 @@ public sealed class LongBitSet : Accountable
         }
 
         // Depends on the ghost bits being clear!
-        return Arrays.Equals(bits, other.bits);
+        return DummyArrays.Equals(bits, other.bits);
     }
 
     public override int GetHashCode()

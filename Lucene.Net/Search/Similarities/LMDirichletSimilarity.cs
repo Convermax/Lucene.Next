@@ -29,7 +29,14 @@ public class LMDirichletSimilarity : LMSimilarity
     /// <summary>
     /// Instantiates the similarity with the provided &mu; parameter.
     /// </summary>
-    public LMDirichletSimilarity(CollectionModel collectionModel, float mu) : base(collectionModel)
+    public LMDirichletSimilarity(CollectionModel collectionModel, float mu) : this(collectionModel, true, mu)
+    {
+    }
+
+    /// <summary>
+    /// Instantiates the similarity with the provided parameters.
+    /// </summary>
+    public LMDirichletSimilarity(CollectionModel collectionModel, bool discountOverlaps, float mu) : base(collectionModel, discountOverlaps)
     {
         if (Float.IsFinite(mu) == false || mu < 0)
         {

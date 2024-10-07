@@ -216,7 +216,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
 
             if (Rarely())
             {
-                Arrays.Fill(payloads, RandomPayload());
+                DummyArrays.Fill(payloads, RandomPayload());
             }
             else
             {
@@ -347,7 +347,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
             this.fieldNames = new string[fieldCount];
             fieldTypes = new FieldType[fieldCount];
             tokenStreams = new RandomTokenStream[fieldCount];
-            Arrays.Fill(fieldTypes, this.pclass.FieldType(options));
+            DummyArrays.Fill(fieldTypes, this.pclass.FieldType(options));
             HashSet<string> usedFileNames = new HashSet();
             for (int i = 0; i < fieldCount; ++i)
             {
@@ -459,7 +459,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         }
 
         BytesRef[] sortedTerms = uniqueTerms.ToArray(new BytesRef[0]);
-        Arrays.Sort(sortedTerms);
+        DummyArrays.Sort(sortedTerms);
         Org.Apache.Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
         for (int i = 0; i < sortedTerms.Length; ++i)
         {

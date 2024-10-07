@@ -133,7 +133,7 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
         {
             Scorer req = Excl(Req(subs[Occur.FILTER], subs[Occur.MUST], leadCost, false), subs[Occur.MUST_NOT], leadCost);
             Scorer opt = Opt(subs[Occur.SHOULD], minShouldMatch, scoreMode, leadCost, false);
-            return new ConjunctionScorer(Arrays.AsList(req, opt), Arrays.AsList(req, opt));
+            return new ConjunctionScorer(Arrays.AsList(req, opt), DummyArrays.AsList(req, opt));
         }
         else
         {

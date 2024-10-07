@@ -44,7 +44,7 @@ public abstract class Codec : NamedSPILoader.NamedSPI
             return LOADER;
         }
 
-        internal static Codec defaultCodec = LOADER.Lookup("Lucene99");
+        internal static Codec defaultCodec = LOADER.Lookup("Lucene100");
     }
 
     private readonly string name;

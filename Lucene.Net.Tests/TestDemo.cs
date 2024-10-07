@@ -51,7 +51,7 @@ public class TestDemo : LuceneTestCase
                 AssertEquals(1, searcher.Count(new TermQuery(new Term("fieldname", longTerm))));
                 Query query = new TermQuery(new Term("fieldname", "text"));
                 TopDocs hits = searcher.Search(query, 1);
-                AssertEquals(1, hits.totalHits.value);
+                AssertEquals(1, hits.totalHits.Value());
                 // Iterate through the results.
                 StoredFields storedFields = searcher.StoredFields();
                 for (int i = 0; i < hits.scoreDocs.Length; i++)

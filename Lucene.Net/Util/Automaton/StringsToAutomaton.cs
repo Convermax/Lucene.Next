@@ -61,7 +61,7 @@ internal sealed class StringsToAutomaton
         /// </summary>
         internal State GetState(int label)
         {
-            int index = Arrays.BinarySearch(labels, label);
+            int index = DummyArrays.BinarySearch(labels, label);
             return index >= 0 ? states[index] : null;
         }
 
@@ -77,7 +77,7 @@ internal sealed class StringsToAutomaton
         public override bool Equals(object obj)
         {
             State other = (State)(obj);
-            return is_final == other.is_final && Arrays.Equals(this.labels, other.labels) && ReferenceEquals(this.states, other.states);
+            return is_final == other.is_final && DummyArrays.Equals(this.labels, other.labels) && ReferenceEquals(this.states, other.states);
         }
 
         /// <summary>

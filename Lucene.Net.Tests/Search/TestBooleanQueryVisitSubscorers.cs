@@ -56,7 +56,7 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
         searcher = NewSearcher(reader, true, false);
         searcher.SetSimilarity(new ClassicSimilarity());
         scorerSearcher = new ScorerIndexSearcher(reader);
-        scorerSearcher.SetSimilarity(new CountingSimilarity());
+        scorerSearcher.SetSimilarity(new RawTFSimilarity());
     }
 
     public override void TearDown()
@@ -154,7 +154,7 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
     {
         public readonly Dictionary<int, int> docCounts = new Dictionary();
         private readonly HashSet<Scorer> tqsSet = new HashSet();
-        internal MyCollector() : base(TopScoreDocCollector.Create(10, int.MaxValue))
+        internal MyCollector() : base(new TopScoreDocCollectorManager(10, null, int.MaxValue, false).NewCollector())
         {
         }
 
@@ -208,7 +208,7 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
             {
                 foreach (Scorable.ChildScorable child in scorer.GetChildren())
                 {
-                    FillLeaves(child.child, set);
+                    FillLeaves(child.Child(), set);
                 }
             }
         }
@@ -351,8 +351,8 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
             builder.Append(scorer.GetType().GetSimpleName());
             foreach (Scorable.ChildScorable childScorer in scorer.GetChildren())
             {
-                Indent(builder, indent + 1).Append(childScorer.relationship).Append(" ");
-                SummarizeScorer(builder, childScorer.child, indent + 2);
+                Indent(builder, indent + 1).Append(childScorer.Relationship()).Append(" ");
+                SummarizeScorer(builder, childScorer.Child(), indent + 2);
             }
         }
 
@@ -369,28 +369,6 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
             }
 
             return builder;
-        }
-    }
-
-    // Similarity that just returns the frequency as the score
-    private class CountingSimilarity : Similarity
-    {
-        public override long ComputeNorm(FieldInvertState state)
-        {
-            return 1;
-        }
-
-        public override Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, CollectionStatistics collectionStats, params TermStatistics[] termStats)
-        {
-            return new AnonymousOrgApacheLuceneSearchSimilaritiesSimilaritySimScorer();
-        }
-
-        private sealed class AnonymousOrgApacheLuceneSearchSimilaritiesSimilaritySimScorer : Org.Apache.Lucene.Search.Similarities.Similarity.SimScorer
-        {
-            public override float Score(float freq, long norm)
-            {
-                return freq;
-            }
         }
     }
 }

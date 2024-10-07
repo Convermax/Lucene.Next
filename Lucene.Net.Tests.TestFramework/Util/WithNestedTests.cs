@@ -92,8 +92,8 @@ public abstract class WithNestedTests
         {
             if (marker.HadFailures() && this.pclass.suppressOutputStreams)
             {
-                Console.WriteLine("sysout from nested test: " + this.pclass.GetSysOut() + "\n");
-                Console.WriteLine("syserr from nested test: " + this.pclass.GetSysErr());
+                System.@out.Println("sysout from nested test: " + this.pclass.GetSysOut() + "\n");
+                System.@out.Println("syserr from nested test: " + this.pclass.GetSysErr());
             }
         }
     }

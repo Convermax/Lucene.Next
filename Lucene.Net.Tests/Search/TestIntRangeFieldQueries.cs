@@ -207,7 +207,7 @@ public class TestIntRangeFieldQueries : BaseRangeFieldQueryTestCase
         protected override bool IsEqual(Range other)
         {
             IntTestRange o = (IntTestRange)(other);
-            return Arrays.Equals(min, o.min) && Arrays.Equals(max, o.max);
+            return DummyArrays.Equals(min, o.min) && DummyArrays.Equals(max, o.max);
         }
 
         protected override bool IsDisjoint(Range o)

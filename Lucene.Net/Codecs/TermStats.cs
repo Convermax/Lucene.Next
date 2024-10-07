@@ -1,4 +1,3 @@
-using Org.Apache.Lucene.Index;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -20,22 +19,6 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Codecs;
-public class TermStats
+public record TermStats(int docFreq, long totalTermFreq)
 {
-    /// <summary>
-    /// How many documents have at least one occurrence of this term.
-    /// </summary>
-    public readonly int docFreq;
-    /// <summary>
-    /// Total number of times this term occurs across all documents in the field.
-    /// </summary>
-    public readonly long totalTermFreq;
-    /// <summary>
-    /// Sole constructor.
-    /// </summary>
-    public TermStats(int docFreq, long totalTermFreq)
-    {
-        this.docFreq = docFreq;
-        this.totalTermFreq = totalTermFreq;
-    }
 }

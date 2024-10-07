@@ -50,7 +50,7 @@ public sealed class MutablePointTreeReaderUtils
 
         // index sorting is not enabled.
         int bitsPerDocId = sortedByDocID ? 0 : PackedInts.BitsRequired(maxDoc - 1);
-        new AnonymousStableMSBRadixSorter(config.packedBytesLength + (bitsPerDocId + 7) / 8, reader, config, bitsPerDocId).Sort(from, to);
+        new AnonymousStableMSBRadixSorter(config.PackedBytesLength() + (bitsPerDocId + 7) / 8, reader, config, bitsPerDocId).Sort(from, to);
     }
 
     private sealed class AnonymousStableMSBRadixSorter : StableMSBRadixSorter
@@ -72,13 +72,13 @@ public sealed class MutablePointTreeReaderUtils
 
         protected override int ByteAt(int i, int k)
         {
-            if (k < config.packedBytesLength)
+            if (k < config.PackedBytesLength())
             {
-                return Byte.ToUnsignedInt(reader.GetByteAt(i, k));
+                return (uint)(reader.GetByteAt(i, k));
             }
             else
             {
-                int shift = bitsPerDocId - ((k - config.packedBytesLength + 1) << 3);
+                int shift = bitsPerDocId - ((k - config.PackedBytesLength() + 1) << 3);
                 return (reader.GetDocID(i) >>> Math.Max(0, shift)) & 0xff;
             }
         }
@@ -102,8 +102,8 @@ public sealed class MutablePointTreeReaderUtils
     /// </summary>
     public static void SortByDim(BKDConfig config, int sortedDim, int[] commonPrefixLengths, MutablePointTree reader, int from, int to, BytesRef scratch1, BytesRef scratch2)
     {
-        Org.Apache.Lucene.Util.ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(config.bytesPerDim);
-        int start = sortedDim * config.bytesPerDim;
+        Org.Apache.Lucene.Util.ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(config.BytesPerDim());
+        int start = sortedDim * config.BytesPerDim();
         // there are not many values to sort
         new AnonymousIntroSorter(scratch1, reader, scratch2, comparator, start, config).Sort(from, to);
     }
@@ -129,7 +129,7 @@ public sealed class MutablePointTreeReaderUtils
             int cmp = comparator.Compare(pivot.bytes, pivot.offset + start, scratch2.bytes, scratch2.offset + start);
             if (cmp == 0)
             {
-                cmp = Arrays.CompareUnsigned(pivot.bytes, pivot.offset + config.packedIndexBytesLength, pivot.offset + config.packedBytesLength, scratch2.bytes, scratch2.offset + config.packedIndexBytesLength, scratch2.offset + config.packedBytesLength);
+                cmp = DummyArrays.CompareUnsigned(pivot.bytes, pivot.offset + config.PackedIndexBytesLength(), pivot.offset + config.PackedBytesLength(), scratch2.bytes, scratch2.offset + config.PackedIndexBytesLength(), scratch2.offset + config.PackedBytesLength());
                 if (cmp == 0)
                 {
                     cmp = pivotDoc - reader.GetDocID(j);
@@ -162,9 +162,9 @@ public sealed class MutablePointTreeReaderUtils
     /// </summary>
     public static void Partition(BKDConfig config, int maxDoc, int splitDim, int commonPrefixLen, MutablePointTree reader, int from, int to, int mid, BytesRef scratch1, BytesRef scratch2)
     {
-        int dimOffset = splitDim * config.bytesPerDim + commonPrefixLen;
-        int dimCmpBytes = config.bytesPerDim - commonPrefixLen;
-        int dataCmpBytes = (config.numDims - config.numIndexDims) * config.bytesPerDim + dimCmpBytes;
+        int dimOffset = splitDim * config.BytesPerDim() + commonPrefixLen;
+        int dimCmpBytes = config.BytesPerDim() - commonPrefixLen;
+        int dataCmpBytes = (config.NumDims() - config.NumIndexDims()) * config.BytesPerDim() + dimCmpBytes;
         int bitsPerDocId = PackedInts.BitsRequired(maxDoc - 1);
         new AnonymousRadixSelector(dataCmpBytes + (bitsPerDocId + 7) / 8, splitDim, config, dimCmpBytes, reader, dimOffset, dataCmpBytes, bitsPerDocId).Select(from, to, mid);
     }
@@ -199,7 +199,7 @@ public sealed class MutablePointTreeReaderUtils
             if (k < dataCmpBytes)
             {
                 reader.GetValue(j, scratch2);
-                int cmp = Arrays.CompareUnsigned(pivot.bytes, pivot.offset + dataStart, pivot.offset + dataEnd, scratch2.bytes, scratch2.offset + dataStart, scratch2.offset + dataEnd);
+                int cmp = DummyArrays.CompareUnsigned(pivot.bytes, pivot.offset + dataStart, pivot.offset + dataEnd, scratch2.bytes, scratch2.offset + dataStart, scratch2.offset + dataEnd);
                 if (cmp != 0)
                 {
                     return cmp;
@@ -228,10 +228,10 @@ public sealed class MutablePointTreeReaderUtils
     {
         protected override Selector GetFallbackSelector(int k)
         {
-            int dimStart = splitDim * config.bytesPerDim;
-            int dataStart = (k < dimCmpBytes) ? config.packedIndexBytesLength : config.packedIndexBytesLength + k - dimCmpBytes;
-            int dataEnd = config.numDims * config.bytesPerDim;
-            Org.Apache.Lucene.Util.ArrayUtil.ByteArrayComparator dimComparator = ArrayUtil.GetUnsignedComparator(config.bytesPerDim);
+            int dimStart = splitDim * config.BytesPerDim();
+            int dataStart = (k < dimCmpBytes) ? config.PackedIndexBytesLength() : config.PackedIndexBytesLength() + k - dimCmpBytes;
+            int dataEnd = config.NumDims() * config.BytesPerDim();
+            Org.Apache.Lucene.Util.ArrayUtil.ByteArrayComparator dimComparator = ArrayUtil.GetUnsignedComparator(config.BytesPerDim());
             return new AnonymousIntroSelector(k, dimComparator, dimStart, dataStart, dataEnd);
         }
 
@@ -244,11 +244,11 @@ public sealed class MutablePointTreeReaderUtils
         {
             if (k < dimCmpBytes)
             {
-                return Byte.ToUnsignedInt(reader.GetByteAt(i, dimOffset + k));
+                return (uint)(reader.GetByteAt(i, dimOffset + k));
             }
             else if (k < dataCmpBytes)
             {
-                return Byte.ToUnsignedInt(reader.GetByteAt(i, config.packedIndexBytesLength + k - dimCmpBytes));
+                return (uint)(reader.GetByteAt(i, config.PackedIndexBytesLength() + k - dimCmpBytes));
             }
             else
             {

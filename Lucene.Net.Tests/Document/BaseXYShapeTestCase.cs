@@ -46,7 +46,7 @@ public abstract class BaseXYShapeTestCase : BaseSpatialTestCase
     /// </summary>
     protected override Query NewLineQuery(string field, Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation, params object[] lines)
     {
-        return XYShape.NewLineQuery(field, queryRelation, Arrays.Stream(lines).ToArray<XYLine[]>());
+        return XYShape.NewLineQuery(field, queryRelation, DummyArrays.Stream(lines).ToArray<XYLine[]>());
     }
 
     /// <summary>
@@ -54,12 +54,12 @@ public abstract class BaseXYShapeTestCase : BaseSpatialTestCase
     /// </summary>
     protected override Query NewPolygonQuery(string field, Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation, params object[] polygons)
     {
-        return XYShape.NewPolygonQuery(field, queryRelation, Arrays.Stream(polygons).ToArray<XYPolygon[]>());
+        return XYShape.NewPolygonQuery(field, queryRelation, DummyArrays.Stream(polygons).ToArray<XYPolygon[]>());
     }
 
     protected override Query NewPointsQuery(string field, Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation, params object[] points)
     {
-        return XYShape.NewPointQuery(field, queryRelation, Arrays.Stream(points).ToArray<float[][]>());
+        return XYShape.NewPointQuery(field, queryRelation, DummyArrays.Stream(points).ToArray<float[][]>());
     }
 
     protected override Query NewDistanceQuery(string field, Org.Apache.Lucene.Document.ShapeField.QueryRelation queryRelation, object circle)
@@ -69,7 +69,7 @@ public abstract class BaseXYShapeTestCase : BaseSpatialTestCase
 
     protected override Component2D ToPoint2D(params object[] points)
     {
-        float[][] p = Arrays.Stream(points).ToArray<float[][]>();
+        float[][] p = DummyArrays.Stream(points).ToArray<float[][]>();
         XYPoint[] pointArray = new XYPoint[points.Length];
         for (int i = 0; i < points.Length; i++)
         {

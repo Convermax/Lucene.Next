@@ -35,12 +35,23 @@ public abstract class Axiomatic : SimilarityBase
     /// </summary>
     protected readonly int queryLen;
     /// <summary>
-    /// Constructor setting all Axiomatic hyperparameters
+    /// Constructor setting all Axiomatic hyperparameters and using default discountOverlaps value.
     /// </summary>
     /// <param name = "s">hyperparam for the growth function</param>
     /// <param name = "queryLen">the query length</param>
     /// <param name = "k">hyperparam for the primitive weighting function</param>
-    public Axiomatic(float s, int queryLen, float k)
+    public Axiomatic(float s, int queryLen, float k) : this(true, s, queryLen, k)
+    {
+    }
+
+    /// <summary>
+    /// Constructor setting all Axiomatic hyperparameters
+    /// </summary>
+    /// <param name = "discountOverlaps">true if overlap tokens should not impact document length for scoring.</param>
+    /// <param name = "s">hyperparam for the growth function</param>
+    /// <param name = "queryLen">the query length</param>
+    /// <param name = "k">hyperparam for the primitive weighting function</param>
+    public Axiomatic(bool discountOverlaps, float s, int queryLen, float k) : base(discountOverlaps)
     {
         if (Float.IsFinite(s) == false || Float.IsNaN(s) || s < 0 || s > 1)
         {

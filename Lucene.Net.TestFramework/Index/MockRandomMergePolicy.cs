@@ -199,7 +199,7 @@ public class MockRandomMergePolicy : MergePolicy
                 // simple no-op FilterReader
                 if (LuceneTestCase.VERBOSE)
                 {
-                    Console.WriteLine("NOTE: MockRandomMergePolicy now swaps in a SlowCodecReaderWrapper for merging reader=" + reader);
+                    System.@out.Println("NOTE: MockRandomMergePolicy now swaps in a SlowCodecReaderWrapper for merging reader=" + reader);
                 }
 
                 return SlowCodecReaderWrapper.Wrap(new AnonymousFilterLeafReader(new MergeReaderWrapper(reader)));
@@ -209,10 +209,10 @@ public class MockRandomMergePolicy : MergePolicy
                 // and maybe the situation can be improved in the future.
                 if (LuceneTestCase.VERBOSE)
                 {
-                    Console.WriteLine("NOTE: MockRandomMergePolicy now swaps in a MismatchedLeafReader for merging reader=" + reader);
+                    System.@out.Println("NOTE: MockRandomMergePolicy now swaps in a MismatchedLeafReader for merging reader=" + reader);
                 }
 
-                return SlowCodecReaderWrapper.Wrap(new MismatchedLeafReader(new MergeReaderWrapper(reader), r));
+                return new MismatchedCodecReader(reader, r);
             }
             else
             {
@@ -234,17 +234,39 @@ public class MockRandomMergePolicy : MergePolicy
             }
         }
 
-        public override Org.Apache.Lucene.Index.Sorter.DocMap Reorder(CodecReader reader, Org.Apache.Lucene.Store.Directory dir)
+        public override Org.Apache.Lucene.Index.Sorter.DocMap Reorder(CodecReader reader, Org.Apache.Lucene.Store.Directory dir, Executor executor)
         {
             if (r.NextBoolean())
             {
                 if (LuceneTestCase.VERBOSE)
                 {
-                    Console.WriteLine("NOTE: MockRandomMergePolicy now reverses reader=" + reader);
+                    System.@out.Println("NOTE: MockRandomMergePolicy now reverses reader=" + reader);
                 }
 
                 // Reverse the doc ID order
                 return Reverse(reader);
+            }
+
+            if (executor != null && r.NextBoolean())
+            {
+                // submit random work to the executor
+                Runnable dummyRunnable = (() =>
+                {
+                });
+                FutureTask<DummyVoid> task = new FutureTask(dummyRunnable, null);
+                executor.Execute(task);
+                try
+                {
+                    task.Get();
+                }
+                catch (InterruptedException e)
+                {
+                    throw new ThreadInterruptedException(e);
+                }
+                catch (ExecutionException e)
+                {
+                    throw IOUtils.RethrowAlways(e.GetCause());
+                }
             }
 
             return null;

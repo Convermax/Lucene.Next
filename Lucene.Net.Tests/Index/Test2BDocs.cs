@@ -45,14 +45,14 @@ public class Test2BDocs : LuceneTestCase
             w.AddDocument(doc);
             if (i % (10 * 1000 * 1000) == 0)
             {
-                Console.WriteLine("indexed: " + i);
+                System.@out.Println("indexed: " + i);
                 System.@out.Flush();
             }
         }
 
         w.ForceMerge(1);
         w.Dispose();
-        Console.WriteLine("verifying...");
+        System.@out.Println("verifying...");
         System.@out.Flush();
         Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir);
         BytesRef term = new BytesRef(1);
@@ -105,6 +105,6 @@ public class Test2BDocs : LuceneTestCase
         r.Dispose();
         dir.Dispose();
         long end = System.NanoTime();
-        Console.WriteLine("Skip count=" + skips + " seconds=" + TimeUnit.NANOSECONDS.ToSeconds(end - start));
+        System.@out.Println("Skip count=" + skips + " seconds=" + TimeUnit.NANOSECONDS.ToSeconds(end - start));
     }
 }

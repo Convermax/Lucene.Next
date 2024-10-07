@@ -72,7 +72,7 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
         }));
         ExpectThrows(typeof(ObjectDisposedException), (() =>
         {
-            two.ReadGroupVInts(values, values.length);
+            GroupVIntUtil.ReadGroupVInts(two, values, values.length);
         }));
         AssertEquals(5, three.ReadVInt());
         one.Dispose();
@@ -106,7 +106,7 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
         }));
         ExpectThrows(typeof(ObjectDisposedException), (() =>
         {
-            one.ReadGroupVInts(values, values.length);
+            GroupVIntUtil.ReadGroupVInts(one, values, values.length);
         }));
         AssertEquals(2, two.ReadInt());
         // reopen a new slice "another":

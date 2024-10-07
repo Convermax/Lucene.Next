@@ -265,14 +265,14 @@ public class TestTermRangeQuery : LuceneTestCase
         InitializeIndex(new string[] { "A", "B", "", "C", "D" }, analyzer);
         IndexReader reader = DirectoryReader.Open(dir);
         IndexSearcher searcher = NewSearcher(reader);
-        long numHits = searcher.Search(query, 1000).totalHits.value;
+        long numHits = searcher.Search(query, 1000).totalHits.Value();
         // When Lucene-38 is fixed, use the assert on the next line:
         AssertEquals("A,B,<empty string>,C,D => A, B & <empty string> are in range", 3, numHits);
         reader.Dispose();
         InitializeIndex(new string[] { "A", "B", "", "D" }, analyzer);
         reader = DirectoryReader.Open(dir);
         searcher = NewSearcher(reader);
-        numHits = searcher.Search(query, 1000).totalHits.value;
+        numHits = searcher.Search(query, 1000).totalHits.Value();
         // When Lucene-38 is fixed, use the assert on the next line:
         AssertEquals("A,B,<empty string>,D => A, B & <empty string> are in range", 3, numHits);
         // assertEquals("A,B,<empty string>,D => A, B & <empty string> are in range", 2, hits.length());
@@ -280,7 +280,7 @@ public class TestTermRangeQuery : LuceneTestCase
         AddDoc("C");
         reader = DirectoryReader.Open(dir);
         searcher = NewSearcher(reader);
-        numHits = searcher.Search(query, 1000).totalHits.value;
+        numHits = searcher.Search(query, 1000).totalHits.Value();
         // When Lucene-38 is fixed, use the assert on the next line:
         AssertEquals("C added, still A, B & <empty string> are in range", 3, numHits);
         // assertEquals("C added, still A, B & <empty string> are in range", 2, hits.length());
@@ -296,7 +296,7 @@ public class TestTermRangeQuery : LuceneTestCase
         InitializeIndex(new string[] { "A", "B", "", "C", "D" }, analyzer);
         IndexReader reader = DirectoryReader.Open(dir);
         IndexSearcher searcher = NewSearcher(reader);
-        long numHits = searcher.Search(query, 1000).totalHits.value;
+        long numHits = searcher.Search(query, 1000).totalHits.Value();
         // When Lucene-38 is fixed, use the assert on the next line:
         AssertEquals("A,B,<empty string>,C,D => A,B,<empty string>,C in range", 4, numHits);
         // assertEquals("A,B,<empty string>,C,D => A,B,<empty string>,C in range", 3, hits.length());
@@ -304,7 +304,7 @@ public class TestTermRangeQuery : LuceneTestCase
         InitializeIndex(new string[] { "A", "B", "", "D" }, analyzer);
         reader = DirectoryReader.Open(dir);
         searcher = NewSearcher(reader);
-        numHits = searcher.Search(query, 1000).totalHits.value;
+        numHits = searcher.Search(query, 1000).totalHits.Value();
         // When Lucene-38 is fixed, use the assert on the next line:
         AssertEquals("A,B,<empty string>,D - A, B and <empty string> in range", 3, numHits);
         // assertEquals("A,B,<empty string>,D => A, B and <empty string> in range", 2, hits.length());
@@ -312,7 +312,7 @@ public class TestTermRangeQuery : LuceneTestCase
         AddDoc("C");
         reader = DirectoryReader.Open(dir);
         searcher = NewSearcher(reader);
-        numHits = searcher.Search(query, 1000).totalHits.value;
+        numHits = searcher.Search(query, 1000).totalHits.Value();
         // When Lucene-38 is fixed, use the assert on the next line:
         AssertEquals("C added => A,B,<empty string>,C in range", 4, numHits);
         // assertEquals("C added => A,B,<empty string>,C in range", 3, hits.length());

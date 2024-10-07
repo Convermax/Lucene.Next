@@ -83,7 +83,7 @@ public sealed class AssertingPostingsFormat : PostingsFormat
             return new AssertingFieldsProducer(@in.GetMergeInstance());
         }
 
-        public virtual string ToString()
+        public override string ToString()
         {
             return GetType().GetSimpleName() + "(" + @in.ToString() + ")";
         }

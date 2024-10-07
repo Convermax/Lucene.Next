@@ -251,7 +251,7 @@ internal class Packed64 : PackedInts.MutableImpl
 
     public override void Clear()
     {
-        Arrays.Fill(blocks, 0);
+        DummyArrays.Fill(blocks, 0);
     }
 
     public long this[int index]

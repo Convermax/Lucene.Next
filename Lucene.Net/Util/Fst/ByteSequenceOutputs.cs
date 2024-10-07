@@ -36,7 +36,7 @@ public sealed class ByteSequenceOutputs : Outputs<BytesRef>
 
     public override BytesRef Common(BytesRef output1, BytesRef output2)
     {
-        int mismatchPos = Arrays.Mismatch(output1.bytes, output1.offset, output1.offset + output1.length, output2.bytes, output2.offset, output2.offset + output2.length);
+        int mismatchPos = DummyArrays.Mismatch(output1.bytes, output1.offset, output1.offset + output1.length, output2.bytes, output2.offset, output2.offset + output2.length);
         if (mismatchPos == 0)
         {
             // no common prefix

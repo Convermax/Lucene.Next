@@ -36,7 +36,7 @@ public class TestNoDeletionPolicy : LuceneTestCase
     {
         AssertTrue(Modifier.IsFinal(typeof(NoDeletionPolicy).GetModifiers()));
         Constructor<object>[] ctors = typeof(NoDeletionPolicy).GetDeclaredConstructors();
-        AssertEquals("expected 1 private ctor only: " + Arrays.ToString(ctors), 1, ctors.Length);
+        AssertEquals("expected 1 private ctor only: " + DummyArrays.ToString(ctors), 1, ctors.Length);
         AssertTrue("that 1 should be private: " + ctors[0], Modifier.IsPrivate(ctors[0].GetModifiers()));
     }
 

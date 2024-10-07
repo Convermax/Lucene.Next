@@ -186,7 +186,7 @@ public class TestSmallFloat : LuceneTestCase
         for (int iter = 0; iter < iters; ++iter)
         {
             int i = Random().NextInt(1 << TestUtil.NextInt(Random(), 5, 30));
-            int idx = Arrays.BinarySearch(decoded, i);
+            int idx = DummyArrays.BinarySearch(decoded, i);
             if (idx < 0)
             {
                 idx = -2 - idx;

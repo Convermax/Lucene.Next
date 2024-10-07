@@ -45,6 +45,21 @@ public class TestFilterIterator : LuceneTestCase
         {
             return false;
         }
+
+        public override bool MoveNext()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void Dispose()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void Reset()
+        {
+            throw new NotImplementedException();
+        }
     }
 
     public virtual void TestA1()
@@ -60,6 +75,21 @@ public class TestFilterIterator : LuceneTestCase
         protected override bool PredicateFunction(string s)
         {
             return "a".Equals(s);
+        }
+
+        public override bool MoveNext()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void Dispose()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void Reset()
+        {
+            throw new NotImplementedException();
         }
     }
 
@@ -77,6 +107,21 @@ public class TestFilterIterator : LuceneTestCase
         {
             return "a".Equals(s);
         }
+
+        public override bool MoveNext()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void Dispose()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void Reset()
+        {
+            throw new NotImplementedException();
+        }
     }
 
     public virtual void TestB1()
@@ -93,6 +138,21 @@ public class TestFilterIterator : LuceneTestCase
         {
             return "b".Equals(s);
         }
+
+        public override bool MoveNext()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void Dispose()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void Reset()
+        {
+            throw new NotImplementedException();
+        }
     }
 
     public virtual void TestB2()
@@ -108,6 +168,21 @@ public class TestFilterIterator : LuceneTestCase
         protected override bool PredicateFunction(string s)
         {
             return "b".Equals(s);
+        }
+
+        public override bool MoveNext()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void Dispose()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void Reset()
+        {
+            throw new NotImplementedException();
         }
     }
 
@@ -129,6 +204,21 @@ public class TestFilterIterator : LuceneTestCase
         {
             return true;
         }
+
+        public override bool MoveNext()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void Dispose()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void Reset()
+        {
+            throw new NotImplementedException();
+        }
     }
 
     public virtual void TestAll2()
@@ -145,6 +235,21 @@ public class TestFilterIterator : LuceneTestCase
         protected override bool PredicateFunction(string s)
         {
             return true;
+        }
+
+        public override bool MoveNext()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void Dispose()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void Reset()
+        {
+            throw new NotImplementedException();
         }
     }
 
@@ -163,6 +268,21 @@ public class TestFilterIterator : LuceneTestCase
         protected override bool PredicateFunction(string s)
         {
             return true;
+        }
+
+        public override bool MoveNext()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void Dispose()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void Reset()
+        {
+            throw new NotImplementedException();
         }
     }
 }

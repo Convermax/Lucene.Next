@@ -119,7 +119,7 @@ public abstract class LookaheadTokenFilter<T> : TokenFilter
     {
         if (DEBUG)
         {
-            Console.WriteLine("LTF.peekToken inputPos=" + inputPos + " outputPos=" + outputPos + " tokenPending=" + tokenPending);
+            System.@out.Println("LTF.peekToken inputPos=" + inputPos + " outputPos=" + outputPos + " tokenPending=" + tokenPending);
         }
 
         if (tokenPending)
@@ -131,7 +131,7 @@ public abstract class LookaheadTokenFilter<T> : TokenFilter
         bool gotToken = input.IncrementToken();
         if (DEBUG)
         {
-            Console.WriteLine("  input.incrToken() returned " + gotToken);
+            System.@out.Println("  input.incrToken() returned " + gotToken);
         }
 
         if (gotToken)
@@ -139,7 +139,7 @@ public abstract class LookaheadTokenFilter<T> : TokenFilter
             inputPos += posIncAtt.GetPositionIncrement();
             if (DEBUG)
             {
-                Console.WriteLine("  now inputPos=" + inputPos);
+                System.@out.Println("  now inputPos=" + inputPos);
             }
 
             Position startPosData = positions[inputPos];
@@ -181,7 +181,7 @@ public abstract class LookaheadTokenFilter<T> : TokenFilter
         // System.out.println("  nextToken: tokenPending=" + tokenPending);
         if (DEBUG)
         {
-            Console.WriteLine("LTF.nextToken inputPos=" + inputPos + " outputPos=" + outputPos + " tokenPending=" + tokenPending);
+            System.@out.Println("LTF.nextToken inputPos=" + inputPos + " outputPos=" + outputPos + " tokenPending=" + tokenPending);
         }
 
         Position posData = positions[outputPos];
@@ -193,7 +193,7 @@ public abstract class LookaheadTokenFilter<T> : TokenFilter
             {
                 if (DEBUG)
                 {
-                    Console.WriteLine("  return previously buffered token");
+                    System.@out.Println("  return previously buffered token");
                 }
 
                 // This position has buffered tokens to serve up:
@@ -216,7 +216,7 @@ public abstract class LookaheadTokenFilter<T> : TokenFilter
                     // without having captured/restored its state:
                     if (DEBUG)
                     {
-                        Console.WriteLine("  pass-through: return pending token");
+                        System.@out.Println("  pass-through: return pending token");
                     }
 
                     tokenPending = false;
@@ -226,7 +226,7 @@ public abstract class LookaheadTokenFilter<T> : TokenFilter
                 {
                     if (DEBUG)
                     {
-                        Console.WriteLine("  END");
+                        System.@out.Println("  END");
                     }
 
                     AfterPosition();
@@ -235,7 +235,7 @@ public abstract class LookaheadTokenFilter<T> : TokenFilter
                         // position:
                         if (DEBUG)
                         {
-                            Console.WriteLine("  return inserted token");
+                            System.@out.Println("  return inserted token");
                         }
 
                         insertPending = false;
@@ -252,7 +252,7 @@ public abstract class LookaheadTokenFilter<T> : TokenFilter
                     // This position had at least one token leaving
                     if (DEBUG)
                     {
-                        Console.WriteLine("  call afterPosition");
+                        System.@out.Println("  call afterPosition");
                     }
 
                     AfterPosition();
@@ -261,7 +261,7 @@ public abstract class LookaheadTokenFilter<T> : TokenFilter
                         // position:
                         if (DEBUG)
                         {
-                            Console.WriteLine("  return inserted token");
+                            System.@out.Println("  return inserted token");
                         }
 
                         insertPending = false;
@@ -273,7 +273,7 @@ public abstract class LookaheadTokenFilter<T> : TokenFilter
                 outputPos++;
                 if (DEBUG)
                 {
-                    Console.WriteLine("  next position: outputPos=" + outputPos);
+                    System.@out.Println("  next position: outputPos=" + outputPos);
                 }
 
                 positions.FreeBefore(outputPos);

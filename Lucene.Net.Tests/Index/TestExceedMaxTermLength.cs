@@ -92,7 +92,7 @@ public class TestExceedMaxTermLength : LuceneTestCase
         try
         {
             FieldType ft = new FieldType();
-            ft.SetIndexOptions(RandomPicks.RandomFrom(Random(), Arrays.AsList(IndexOptions.DOCS, IndexOptions.DOCS_AND_FREQS)));
+            ft.SetIndexOptions(RandomPicks.RandomFrom(Random(), DummyArrays.AsList(IndexOptions.DOCS, IndexOptions.DOCS_AND_FREQS)));
             ft.SetStored(Random().NextBoolean());
             ft.SetTokenized(false);
             ft.Freeze();

@@ -106,20 +106,14 @@ public class TestCollectorManager : LuceneTestCase
         return generated;
     }
 
-    private sealed class CompositeCollectorManager : CollectorManager<Collector, IList<int>>
+    private record CompositeCollectorManager(IList<Predicate<int>> predicates) : CollectorManager<Collector, IList<int>>
     {
-        private readonly IList<Predicate<int>> predicates;
-        internal CompositeCollectorManager(IList<Predicate<int>> predicates)
-        {
-            this.predicates = predicates;
-        }
-
-        public Collector NewCollector()
+        public virtual Collector NewCollector()
         {
             return MultiCollector.Wrap(predicates.Stream().Map(SimpleListCollector.New()).ToArray<Collector[]>());
         }
 
-        public IList<int> Reduce(Collection<Collector> collectors)
+        public virtual IList<int> Reduce(Collection<Collector> collectors)
         {
             IList<int> all = new List();
             foreach (Collector m in collectors)

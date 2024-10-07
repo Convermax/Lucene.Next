@@ -97,7 +97,7 @@ public sealed class IntArrayDocIdSet : DocIdSet
                 bound *= 2;
             }
 
-            i = Arrays.BinarySearch(docs, i + bound / 2, Math.Min(i + bound + 1, length), target);
+            i = DummyArrays.BinarySearch(docs, i + bound / 2, Math.Min(i + bound + 1, length), target);
             if (i < 0)
             {
                 i = -1 - i;

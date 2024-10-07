@@ -458,13 +458,14 @@ public class TestKnnGraph : LuceneTestCase
                 // stored vector values are the same as original
                 int nextDocWithVectors = 0;
                 StoredFields storedFields = reader.StoredFields();
+                KnnVectorValues.DocIndexIterator iterator = vectorValues.GetEnumerator();
                 for (int i = 0; i < reader.MaxDoc(); i++)
                 {
-                    nextDocWithVectors = vectorValues.Advance(i);
+                    nextDocWithVectors = iterator.Advance(i);
                     while (i < nextDocWithVectors && i < reader.MaxDoc())
                     {
                         int id = int.Parse(storedFields.Document(i)["id"]);
-                        AssertNull("document " + id + " has no vector, but was expected to", values[id]);
+                        AssertNull("document " + id + ", expected to have no vector, does have one", values[id]);
                         ++i;
                     }
 
@@ -475,19 +476,19 @@ public class TestKnnGraph : LuceneTestCase
 
                     int id = int.Parse(storedFields.Document(i)["id"]);
                     // documents with KnnGraphValues have the expected vectors
-                    float[] scratch = vectorValues.VectorValue();
-                    AssertArrayEquals("vector did not match for doc " + i + ", id=" + id + ": " + Arrays.ToString(scratch), values[id], scratch, 0);
+                    float[] scratch = vectorValues.VectorValue(iterator.Index());
+                    AssertArrayEquals("vector did not match for doc " + i + ", id=" + id + ": " + DummyArrays.ToString(scratch), values[id], scratch, 0);
                     numDocsWithVectors++;
                 }
 
                 // if IndexDisi.doc == NO_MORE_DOCS, we should not call IndexDisi.nextDoc()
                 if (nextDocWithVectors != NO_MORE_DOCS)
                 {
-                    AssertEquals(NO_MORE_DOCS, vectorValues.NextDoc());
+                    AssertEquals(NO_MORE_DOCS, iterator.NextDoc());
                 }
                 else
                 {
-                    AssertEquals(NO_MORE_DOCS, vectorValues.DocID());
+                    AssertEquals(NO_MORE_DOCS, iterator.DocID());
                 }
 
                 // is respected.
@@ -516,7 +517,7 @@ public class TestKnnGraph : LuceneTestCase
                         else
                         {
                             int[] friendsCopy = new int[friends.Count];
-                            Arrays.SetAll(friendsCopy, friends.Get());
+                            DummyArrays.SetAll(friendsCopy, friends.Get());
                             graphOnLevel[node] = friendsCopy;
                         }
 
@@ -630,7 +631,7 @@ public class TestKnnGraph : LuceneTestCase
         string idString = Convert.ToString(id);
         doc.Add(new StringField("id", idString, Field.Store.YES));
         doc.Add(new SortedDocValuesField("id", new BytesRef(idString)));
-        // XSSystem.out.println("add " + idString + " " + Arrays.toString(vector));
+        // XSSystem.out.println("add " + idString + " " + DummyArrays.toString(vector));
         iw.UpdateDocument(new Term("id", idString), doc);
     }
 }

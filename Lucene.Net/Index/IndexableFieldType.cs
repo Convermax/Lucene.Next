@@ -76,7 +76,7 @@ public interface IndexableFieldType
     /// <summary>
     /// Whether a skip index for doc values should be created on this field.
     /// </summary>
-    bool HasDocValuesSkipIndex();
+    DocValuesSkipIndexType DocValuesSkipIndexType();
     /// <summary>
     /// If this is positive (representing the number of point dimensions), the field is indexed as a
     /// point.

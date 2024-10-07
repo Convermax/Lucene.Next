@@ -36,7 +36,7 @@ public sealed class PagedMutable : AbstractPagedMutable<PagedMutable>
         FillPages();
     }
 
-    internal PagedMutable(long size, int pageSize, PackedInts.FormatAndBits formatAndBits) : this(size, pageSize, formatAndBits.bitsPerValue, formatAndBits.format)
+    internal PagedMutable(long size, int pageSize, PackedInts.FormatAndBits formatAndBits) : this(size, pageSize, formatAndBits.BitsPerValue(), formatAndBits.Format())
     {
     }
 
@@ -60,12 +60,12 @@ public sealed class PagedMutable : AbstractPagedMutable<PagedMutable>
         return base.BaseRamBytesUsed() + RamUsageEstimator.NUM_BYTES_OBJECT_REF;
     }
 
-    public override bool AdvanceExact(int doc)
+    public override long LongValue()
     {
         throw new NotImplementedException();
     }
 
-    public override long LongValue()
+    public override bool AdvanceExact(int doc)
     {
         throw new NotImplementedException();
     }

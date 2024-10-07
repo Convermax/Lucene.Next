@@ -4,6 +4,7 @@ using Org.Apache.Lucene.Document;
 using Org.Apache.Lucene.Index;
 using static Org.Apache.Lucene.Index.CheckIndex.Status;
 using static Org.Apache.Lucene.Index.TermsEnum;
+using Org.Apache.Lucene.Search;
 using Org.Apache.Lucene.Store;
 using Org.Apache.Lucene.Tests.Analysis;
 using Org.Apache.Lucene.Tests.Util;
@@ -796,6 +797,14 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
             }
 
             docCount += skipper.DocCount(0);
+            for (int level = 1; level < skipper.NumLevels(); level++)
+            {
+                AssertTrue(skipper.MinDocID(0) >= skipper.MinDocID(level));
+                AssertTrue(skipper.MaxDocID(0) <= skipper.MaxDocID(level));
+                AssertTrue(skipper.MinValue(0) >= skipper.MinValue(level));
+                AssertTrue(skipper.MaxValue(0) <= skipper.MaxValue(level));
+                AssertTrue(skipper.DocCount(0) < skipper.DocCount(level));
+            }
         }
 
         AssertEquals(docCount, skipper.DocCount());
@@ -809,9 +818,10 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
             return;
         }
 
+        int nextLevel = 0;
         while (true)
         {
-            int doc = Random().NextInt(skipper.MaxDocID(0), maxDoc + 1) + 1;
+            int doc = Random().NextInt(skipper.MaxDocID(nextLevel), maxDoc + 1) + 1;
             skipper.Advance(doc);
             if (skipper.MinDocID(0) == NO_MORE_DOCS)
             {
@@ -821,11 +831,16 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
 
             if (iterator.AdvanceExact(doc))
             {
-                AssertTrue(iterator.DocID() >= skipper.MinDocID(0));
-                AssertTrue(iterator.DocID() <= skipper.MaxDocID(0));
-                AssertTrue(iterator.MinValue() >= skipper.MinValue(0));
-                AssertTrue(iterator.MaxValue() <= skipper.MaxValue(0));
+                for (int level = 0; level < skipper.NumLevels(); level++)
+                {
+                    AssertTrue(iterator.DocID() >= skipper.MinDocID(level));
+                    AssertTrue(iterator.DocID() <= skipper.MaxDocID(level));
+                    AssertTrue(iterator.MinValue() >= skipper.MinValue(level));
+                    AssertTrue(iterator.MaxValue() <= skipper.MaxValue(level));
+                }
             }
+
+            nextLevel = Random().NextInt(skipper.NumLevels());
         }
     }
 
@@ -843,5 +858,66 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         long MaxValue();
         long MinValue();
         int DocID();
+    }
+
+    public virtual void TestMismatchedFields()
+    {
+        Org.Apache.Lucene.Store.Directory dir1 = NewDirectory();
+        Org.Apache.Lucene.Index.IndexWriter w1 = new Org.Apache.Lucene.Index.IndexWriter(dir1, NewIndexWriterConfig());
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        doc.Add(new BinaryDocValuesField("binary", new BytesRef("lucene")));
+        doc.Add(new NumericDocValuesField("numeric", 0));
+        doc.Add(new SortedDocValuesField("sorted", new BytesRef("search")));
+        doc.Add(new SortedNumericDocValuesField("sorted_numeric", 1));
+        doc.Add(new SortedSetDocValuesField("sorted_set", new BytesRef("engine")));
+        w1.AddDocument(doc);
+        Org.Apache.Lucene.Store.Directory dir2 = NewDirectory();
+        Org.Apache.Lucene.Index.IndexWriter w2 = new Org.Apache.Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig().SetMergeScheduler(new SerialMergeScheduler()));
+        w2.AddDocument(doc);
+        w2.Commit();
+        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w1);
+        w1.Dispose();
+        w2.AddIndexes(new MismatchedCodecReader((CodecReader)(GetOnlyLeafReader(reader)), Random()));
+        reader.Dispose();
+        w2.ForceMerge(1);
+        reader = DirectoryReader.Open(w2);
+        w2.Dispose();
+        LeafReader leafReader = GetOnlyLeafReader(reader);
+        BinaryDocValues bdv = leafReader.GetBinaryDocValues("binary");
+        AssertNotNull(bdv);
+        AssertEquals(0, bdv.NextDoc());
+        AssertEquals(new BytesRef("lucene"), bdv.BinaryValue());
+        AssertEquals(1, bdv.NextDoc());
+        AssertEquals(new BytesRef("lucene"), bdv.BinaryValue());
+        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, bdv.NextDoc());
+        NumericDocValues ndv = leafReader.GetNumericDocValues("numeric");
+        AssertNotNull(ndv);
+        AssertEquals(0, ndv.NextDoc());
+        AssertEquals(0, ndv.LongValue());
+        AssertEquals(1, ndv.NextDoc());
+        AssertEquals(0, ndv.LongValue());
+        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, ndv.NextDoc());
+        SortedDocValues sdv = leafReader.GetSortedDocValues("sorted");
+        AssertNotNull(sdv);
+        AssertEquals(0, sdv.NextDoc());
+        AssertEquals(new BytesRef("search"), sdv.LookupOrd(sdv.OrdValue()));
+        AssertEquals(1, sdv.NextDoc());
+        AssertEquals(new BytesRef("search"), sdv.LookupOrd(sdv.OrdValue()));
+        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, sdv.NextDoc());
+        SortedNumericDocValues sndv = leafReader.GetSortedNumericDocValues("sorted_numeric");
+        AssertNotNull(sndv);
+        AssertEquals(0, sndv.NextDoc());
+        AssertEquals(1, sndv.NextValue());
+        AssertEquals(1, sndv.NextDoc());
+        AssertEquals(1, sndv.NextValue());
+        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, sndv.NextDoc());
+        SortedSetDocValues ssdv = leafReader.GetSortedSetDocValues("sorted_set");
+        AssertNotNull(ssdv);
+        AssertEquals(0, ssdv.NextDoc());
+        AssertEquals(new BytesRef("engine"), ssdv.LookupOrd(ssdv.NextOrd()));
+        AssertEquals(1, ssdv.NextDoc());
+        AssertEquals(new BytesRef("engine"), ssdv.LookupOrd(ssdv.NextOrd()));
+        AssertEquals(DocIdSetIterator.NO_MORE_DOCS, ssdv.NextDoc());
+        IOUtils.Dispose(reader, w2, dir1, dir2);
     }
 }

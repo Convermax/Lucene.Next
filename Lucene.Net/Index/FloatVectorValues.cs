@@ -21,7 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Index;
-public abstract class FloatVectorValues : DocIdSetIterator
+public abstract class FloatVectorValues : KnnVectorValues
 {
     /// <summary>
     /// Sole constructor
@@ -31,26 +31,12 @@ public abstract class FloatVectorValues : DocIdSetIterator
     }
 
     /// <summary>
-    /// Return the dimension of the vectors
-    /// </summary>
-    public abstract int Dimension();
-    /// <summary>
-    /// Return the number of vectors for this field.
-    /// </summary>
-    /// <returns>the number of vectors returned by this iterator</returns>
-    public abstract int Size();
-    public override long Cost()
-    {
-        return Size();
-    }
-
-    /// <summary>
-    /// Return the vector value for the current document ID. It is illegal to call this method when the
-    /// iterator is not positioned: before advancing, or after failing to advance. The returned array
-    /// may be shared across calls, re-used, and modified as the iterator advances.
+    /// Return the vector value for the given vector ordinal which must be in [0, size() - 1],
+    /// otherwise IndexOutOfBoundsException is thrown. The returned array may be shared across calls.
     /// </summary>
     /// <returns>the vector value</returns>
-    public abstract float[] VectorValue();
+    public abstract float[] VectorValue(int ord);
+    public abstract override FloatVectorValues Copy();
     /// <summary>
     /// Checks the Vector Encoding of a field
     /// </summary>
@@ -70,11 +56,64 @@ public abstract class FloatVectorValues : DocIdSetIterator
 
     /// <summary>
     /// Return a {@link VectorScorer} for the given query vector and the current {@link
-    /// FloatVectorValues}. The iterator for the scorer is not the same instance as the iterator for
-    /// this {@link FloatVectorValues}. It is a copy, and iteration over the scorer will not affect the
-    /// iteration of this {@link FloatVectorValues}.
+    /// FloatVectorValues}.
     /// </summary>
-    /// <param name = "query">the query vector</param>
+    /// <param name = "target">the query vector</param>
     /// <returns>a {@link VectorScorer} instance or null</returns>
-    public abstract VectorScorer Scorer(float[] query);
+    public virtual VectorScorer Scorer(float[] target)
+    {
+        throw new NotSupportedException();
+    }
+
+    public override VectorEncoding GetEncoding()
+    {
+        return VectorEncoding.FLOAT32;
+    }
+
+    /// <summary>
+    /// Creates a {@link FloatVectorValues} from a list of float arrays.
+    /// </summary>
+    /// <param name = "vectors">the list of float arrays</param>
+    /// <param name = "dim">the dimension of the vectors</param>
+    /// <returns>a {@link FloatVectorValues} instance</returns>
+    public static FloatVectorValues FromFloats(IList<float[]> vectors, int dim)
+    {
+        return new AnonymousFloatVectorValues(vectors, dim);
+    }
+
+    private sealed class AnonymousFloatVectorValues : FloatVectorValues
+    {
+        public override int Size()
+        {
+            return vectors.Count;
+        }
+
+        public override int Dimension()
+        {
+            return dim;
+        }
+
+        public override float[] VectorValue(int targetOrd)
+        {
+            return vectors[targetOrd];
+        }
+
+        public override FloatVectorValues Copy()
+        {
+            return this;
+        }
+
+        public override DocIndexIterator GetEnumerator()
+        {
+            return CreateDenseIterator();
+        }
+
+        private readonly IList<float[]> vectors;
+        private readonly int dim;
+        public AnonymousFloatVectorValues(IList<float[]> vectors, int dim)
+        {
+            this.vectors = vectors;
+            this.dim = dim;
+        }
+    }
 }

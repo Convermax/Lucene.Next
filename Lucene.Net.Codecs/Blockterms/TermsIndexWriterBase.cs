@@ -35,4 +35,5 @@ public abstract class TermsIndexWriterBase : IDisposable
     }
 
     public abstract FieldWriter AddField(FieldInfo fieldInfo, long termsFilePointer);
+    public abstract void Dispose();
 }

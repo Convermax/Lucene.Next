@@ -71,7 +71,7 @@ public class RandomPostingsTester
         int numFields = TestUtil.NextInt(random, 1, 5);
         if (LuceneTestCase.VERBOSE)
         {
-            Console.WriteLine("TEST: " + numFields + " fields");
+            System.@out.Println("TEST: " + numFields + " fields");
         }
 
         maxDoc = 0;
@@ -85,7 +85,7 @@ public class RandomPostingsTester
                 continue;
             }
 
-            fieldInfoArray[fieldUpto] = new FieldInfo(field, fieldUpto, false, false, true, IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS, DocValuesType.NONE, false, -1, new Dictionary(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, false, false);
+            fieldInfoArray[fieldUpto] = new FieldInfo(field, fieldUpto, false, false, true, IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS, DocValuesType.NONE, DocValuesSkipIndexType.NONE, -1, new Dictionary(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, false, false);
             fieldUpto++;
             SortedDictionary<BytesRef, SeedAndOrd> postings = new TreeMap();
             fields.Put(field, postings);
@@ -170,7 +170,7 @@ public class RandomPostingsTester
 
         if (LuceneTestCase.VERBOSE)
         {
-            Console.WriteLine("TEST: done init postings; " + allTerms.Count() + " total terms, across " + fieldInfos.Count() + " fields");
+            System.@out.Println("TEST: done init postings; " + allTerms.Count() + " total terms, across " + fieldInfos.Count() + " fields");
         }
     }
 
@@ -656,10 +656,10 @@ public class RandomPostingsTester
     public virtual FieldsProducer BuildIndex(Codec codec, Org.Apache.Lucene.Store.Directory dir, IndexOptions maxAllowed, bool allowPayloads, bool alwaysTestMax)
     {
         Org.Apache.Lucene.Index.SegmentInfo segmentInfo = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "_0", maxDoc, false, false, codec, Collections.EmptyMap(), StringHelper.RandomId(), new Dictionary(), null);
-        int maxIndexOption = Arrays.AsList(IndexOptions.Values()).IndexOf(maxAllowed);
+        int maxIndexOption = DummyArrays.AsList(IndexOptions.Values()).IndexOf(maxAllowed);
         if (LuceneTestCase.VERBOSE)
         {
-            Console.WriteLine("\nTEST: now build index");
+            System.@out.Println("\nTEST: now build index");
         }
 
         FieldInfo[] newFieldInfoArray = new FieldInfo[fields.Count];
@@ -669,7 +669,7 @@ public class RandomPostingsTester
             // field with:
             IndexOptions indexOptions = IndexOptions.Values()[alwaysTestMax ? maxIndexOption : TestUtil.NextInt(random, 1, maxIndexOption)];
             bool doPayloads = indexOptions.CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) >= 0 && allowPayloads;
-            newFieldInfoArray[fieldUpto] = new FieldInfo(oldFieldInfo.name, fieldUpto, false, false, doPayloads, indexOptions, DocValuesType.NONE, false, -1, new Dictionary(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, false, false);
+            newFieldInfoArray[fieldUpto] = new FieldInfo(oldFieldInfo.name, fieldUpto, false, false, doPayloads, indexOptions, DocValuesType.NONE, DocValuesSkipIndexType.NONE, -1, new Dictionary(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, false, false);
         }
 
         FieldInfos newFieldInfos = new FieldInfos(newFieldInfoArray);
@@ -699,10 +699,10 @@ public class RandomPostingsTester
 
         if (LuceneTestCase.VERBOSE)
         {
-            Console.WriteLine("TEST: after indexing: files=");
+            System.@out.Println("TEST: after indexing: files=");
             foreach (string file in dir.ListAll())
             {
-                Console.WriteLine("  " + file + ": " + dir.FileLength(file) + " bytes");
+                System.@out.Println("  " + file + ": " + dir.FileLength(file) + " bytes");
             }
         }
 
@@ -753,7 +753,7 @@ public class RandomPostingsTester
 
     private sealed class AnonymousNormsProducer : NormsProducer
     {
-        public void Dispose()
+        public override void Dispose()
         {
         }
 
@@ -784,7 +784,7 @@ public class RandomPostingsTester
     {
         if (LuceneTestCase.VERBOSE)
         {
-            Console.WriteLine("  verifyEnum: options=" + options + " maxTestOptions=" + maxTestOptions);
+            System.@out.Println("  verifyEnum: options=" + options + " maxTestOptions=" + maxTestOptions);
         }
 
         // expected term:
@@ -824,7 +824,7 @@ public class RandomPostingsTester
 
                 if (LuceneTestCase.VERBOSE)
                 {
-                    Console.WriteLine("  get DocsEnum (but we won't check positions) flags=" + flags);
+                    System.@out.Println("  get DocsEnum (but we won't check positions) flags=" + flags);
                 }
 
                 threadState.reusePostingsEnum = termsEnum.Postings(prevPostingsEnum, flags);
@@ -834,7 +834,7 @@ public class RandomPostingsTester
             {
                 if (LuceneTestCase.VERBOSE)
                 {
-                    Console.WriteLine("  get DocsEnum");
+                    System.@out.Println("  get DocsEnum");
                 }
 
                 if (options.Contains(Option.REUSE_ENUMS) && random.NextInt(10) < 9)
@@ -866,7 +866,7 @@ public class RandomPostingsTester
 
             if (LuceneTestCase.VERBOSE)
             {
-                Console.WriteLine("  get DocsEnum flags=" + flags);
+                System.@out.Println("  get DocsEnum flags=" + flags);
             }
 
             threadState.reusePostingsEnum = termsEnum.Postings(prevPostingsEnum, flags);
@@ -880,15 +880,15 @@ public class RandomPostingsTester
         {
             if (prevPostingsEnum == null)
             {
-                Console.WriteLine("  got enum=" + postingsEnum);
+                System.@out.Println("  got enum=" + postingsEnum);
             }
             else if (prevPostingsEnum == postingsEnum)
             {
-                Console.WriteLine("  got reuse enum=" + postingsEnum);
+                System.@out.Println("  got reuse enum=" + postingsEnum);
             }
             else
             {
-                Console.WriteLine("  got enum=" + postingsEnum + " (reuse of " + prevPostingsEnum + " failed)");
+                System.@out.Println("  got enum=" + postingsEnum + " (reuse of " + prevPostingsEnum + " failed)");
             }
         }
 
@@ -899,7 +899,7 @@ public class RandomPostingsTester
             stopAt = random.NextInt(expected.docFreq - 1);
             if (LuceneTestCase.VERBOSE)
             {
-                Console.WriteLine("  will not consume all docs (" + stopAt + " vs " + expected.docFreq + ")");
+                System.@out.Println("  will not consume all docs (" + stopAt + " vs " + expected.docFreq + ")");
             }
         }
         else
@@ -907,7 +907,7 @@ public class RandomPostingsTester
             stopAt = expected.docFreq;
             if (LuceneTestCase.VERBOSE)
             {
-                Console.WriteLine("  consume all docs");
+                System.@out.Println("  consume all docs");
             }
         }
 
@@ -924,26 +924,26 @@ public class RandomPostingsTester
         {
             if (options.Contains(Option.SKIPPING))
             {
-                Console.WriteLine("  skipChance=" + skipChance + " numSkips=" + numSkips);
+                System.@out.Println("  skipChance=" + skipChance + " numSkips=" + numSkips);
             }
             else
             {
-                Console.WriteLine("  no skipping");
+                System.@out.Println("  no skipping");
             }
 
             if (doCheckFreqs)
             {
-                Console.WriteLine("  freqAskChance=" + freqAskChance);
+                System.@out.Println("  freqAskChance=" + freqAskChance);
             }
 
             if (doCheckPayloads)
             {
-                Console.WriteLine("  payloadCheckChance=" + payloadCheckChance);
+                System.@out.Println("  payloadCheckChance=" + payloadCheckChance);
             }
 
             if (doCheckOffsets)
             {
-                Console.WriteLine("  offsetCheckChance=" + offsetCheckChance);
+                System.@out.Println("  offsetCheckChance=" + offsetCheckChance);
             }
         }
 
@@ -992,7 +992,7 @@ public class RandomPostingsTester
                     int target = random.NextBoolean() ? maxDoc : PostingsEnum.NO_MORE_DOCS;
                     if (LuceneTestCase.VERBOSE)
                     {
-                        Console.WriteLine("  now advance to end (target=" + target + ")");
+                        System.@out.Println("  now advance to end (target=" + target + ")");
                     }
 
                     AssertEquals("DocsEnum should have ended but didn't", PostingsEnum.NO_MORE_DOCS, postingsEnum.Advance(target));
@@ -1004,11 +1004,11 @@ public class RandomPostingsTester
                     {
                         if (targetDocID != -1)
                         {
-                            Console.WriteLine("  now advance to random target=" + targetDocID + " (" + expected.upto + " of " + stopAt + ") current=" + postingsEnum.DocID());
+                            System.@out.Println("  now advance to random target=" + targetDocID + " (" + expected.upto + " of " + stopAt + ") current=" + postingsEnum.DocID());
                         }
                         else
                         {
-                            Console.WriteLine("  now advance to known-exists target=" + expected.DocID() + " (" + expected.upto + " of " + stopAt + ") current=" + postingsEnum.DocID());
+                            System.@out.Println("  now advance to known-exists target=" + expected.DocID() + " (" + expected.upto + " of " + stopAt + ") current=" + postingsEnum.DocID());
                         }
                     }
 
@@ -1021,7 +1021,7 @@ public class RandomPostingsTester
                 expected.NextDoc();
                 if (LuceneTestCase.VERBOSE)
                 {
-                    Console.WriteLine("  now nextDoc to " + expected.DocID() + " (" + expected.upto + " of " + stopAt + ")");
+                    System.@out.Println("  now nextDoc to " + expected.DocID() + " (" + expected.upto + " of " + stopAt + ")");
                 }
 
                 int docID = postingsEnum.NextDoc();
@@ -1036,7 +1036,7 @@ public class RandomPostingsTester
             {
                 if (LuceneTestCase.VERBOSE)
                 {
-                    Console.WriteLine("    now freq()=" + expected.Freq());
+                    System.@out.Println("    now freq()=" + expected.Freq());
                 }
 
                 int freq = postingsEnum.Freq();
@@ -1061,7 +1061,7 @@ public class RandomPostingsTester
                     int pos = expected.NextPosition();
                     if (LuceneTestCase.VERBOSE)
                     {
-                        Console.WriteLine("    now nextPosition to " + pos);
+                        System.@out.Println("    now nextPosition to " + pos);
                     }
 
                     AssertEquals("position is wrong", pos, postingsEnum.NextPosition());
@@ -1072,7 +1072,7 @@ public class RandomPostingsTester
                         {
                             if (LuceneTestCase.VERBOSE)
                             {
-                                Console.WriteLine("      now check expectedPayload length=" + (expectedPayload == null ? 0 : expectedPayload.length));
+                                System.@out.Println("      now check expectedPayload length=" + (expectedPayload == null ? 0 : expectedPayload.length));
                             }
 
                             if (expectedPayload == null || expectedPayload.length == 0)
@@ -1098,7 +1098,7 @@ public class RandomPostingsTester
                         {
                             if (LuceneTestCase.VERBOSE)
                             {
-                                Console.WriteLine("      skip check payload length=" + (expectedPayload == null ? 0 : expectedPayload.length));
+                                System.@out.Println("      skip check payload length=" + (expectedPayload == null ? 0 : expectedPayload.length));
                             }
                         }
                     }
@@ -1109,7 +1109,7 @@ public class RandomPostingsTester
                         {
                             if (LuceneTestCase.VERBOSE)
                             {
-                                Console.WriteLine("      now check offsets: startOff=" + expected.StartOffset() + " endOffset=" + expected.EndOffset());
+                                System.@out.Println("      now check offsets: startOff=" + expected.StartOffset() + " endOffset=" + expected.EndOffset());
                             }
 
                             AssertEquals("startOffset is wrong", expected.StartOffset(), postingsEnum.StartOffset());
@@ -1119,7 +1119,7 @@ public class RandomPostingsTester
                         {
                             if (LuceneTestCase.VERBOSE)
                             {
-                                Console.WriteLine("      skip check offsets");
+                                System.@out.Println("      skip check offsets");
                             }
                         }
                     }
@@ -1127,7 +1127,7 @@ public class RandomPostingsTester
                     {
                         if (LuceneTestCase.VERBOSE)
                         {
-                            Console.WriteLine("      now check offsets are -1");
+                            System.@out.Println("      now check offsets are -1");
                         }
 
                         AssertEquals("startOffset isn't -1", -1, postingsEnum.StartOffset());
@@ -1404,11 +1404,11 @@ public class RandomPostingsTester
                 {
                     if (useTermOrd)
                     {
-                        Console.WriteLine("\nTEST: seek to term=" + fieldAndTerm.field + ":" + fieldAndTerm.term.Utf8ToString() + " using ord=" + fieldAndTerm.ord);
+                        System.@out.Println("\nTEST: seek to term=" + fieldAndTerm.field + ":" + fieldAndTerm.term.Utf8ToString() + " using ord=" + fieldAndTerm.ord);
                     }
                     else
                     {
-                        Console.WriteLine("\nTEST: seek to term=" + fieldAndTerm.field + ":" + fieldAndTerm.term.Utf8ToString());
+                        System.@out.Println("\nTEST: seek to term=" + fieldAndTerm.field + ":" + fieldAndTerm.term.Utf8ToString());
                     }
                 }
             }
@@ -1419,7 +1419,7 @@ public class RandomPostingsTester
                 fieldAndTerm = termStateTerms[idx];
                 if (LuceneTestCase.VERBOSE)
                 {
-                    Console.WriteLine("\nTEST: seek using TermState to term=" + fieldAndTerm.field + ":" + fieldAndTerm.term.Utf8ToString());
+                    System.@out.Println("\nTEST: seek using TermState to term=" + fieldAndTerm.field + ":" + fieldAndTerm.term.Utf8ToString());
                 }
 
                 termState = termStates[idx];
@@ -1504,7 +1504,7 @@ public class RandomPostingsTester
                 // Try same term again
                 if (LuceneTestCase.VERBOSE)
                 {
-                    Console.WriteLine("TEST: try enum again on same term");
+                    System.@out.Println("TEST: try enum again on same term");
                 }
 
                 VerifyEnum(random, threadState, fieldAndTerm.field, fieldAndTerm.term, termsEnum, maxTestOptions, maxIndexOptions, options, alwaysTestMax);
@@ -1620,7 +1620,7 @@ public class RandomPostingsTester
         FieldsProducer fieldsProducer = BuildIndex(codec, dir, options, withPayloads, true);
         TestFields(fieldsProducer);
         IndexOptions[] allOptions = IndexOptions.Values();
-        int maxIndexOption = Arrays.AsList(allOptions).IndexOf(options);
+        int maxIndexOption = DummyArrays.AsList(allOptions).IndexOf(options);
         for (int i = 0; i <= maxIndexOption; i++)
         {
             TestTerms(fieldsProducer, EnumSet.AllOf(typeof(Option)), allOptions[i], options, true);

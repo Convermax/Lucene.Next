@@ -26,7 +26,7 @@ public class TestUtil : LuceneTestCase
     public virtual void TestBinarySearch()
     {
         // requiring binary search.
-        IList<string> letters = Arrays.AsList("A", "E", "J", "K", "L", "O", "T", "z");
+        IList<string> letters = DummyArrays.AsList("A", "E", "J", "K", "L", "O", "T", "z");
         FST<object> fst = BuildFST(letters, true, false);
         FST.Arc<object> arc = fst.GetFirstArc(new FST.Arc());
         arc = fst.ReadFirstTargetArc(arc, arc, fst.GetBytesReader());
@@ -46,7 +46,7 @@ public class TestUtil : LuceneTestCase
 
     public virtual void TestContinuous()
     {
-        IList<string> letters = Arrays.AsList("A", "B", "C", "D", "E", "F", "G", "H");
+        IList<string> letters = DummyArrays.AsList("A", "B", "C", "D", "E", "F", "G", "H");
         FST<object> fst = BuildFST(letters, true, false);
         FST.Arc<object> first = fst.GetFirstArc(new FST.Arc());
         FST.Arc<object> arc = new FST.Arc();
@@ -67,19 +67,19 @@ public class TestUtil : LuceneTestCase
 
     public virtual void TestReadCeilArcPackedArray()
     {
-        IList<string> letters = Arrays.AsList("A", "E", "J", "K", "L", "O", "T", "z");
+        IList<string> letters = DummyArrays.AsList("A", "E", "J", "K", "L", "O", "T", "z");
         VerifyReadCeilArc(letters, true, false);
     }
 
     public virtual void TestReadCeilArcArrayWithGaps()
     {
-        IList<string> letters = Arrays.AsList("A", "E", "J", "K", "L", "O", "T");
+        IList<string> letters = DummyArrays.AsList("A", "E", "J", "K", "L", "O", "T");
         VerifyReadCeilArc(letters, true, true);
     }
 
     public virtual void TestReadCeilArcList()
     {
-        IList<string> letters = Arrays.AsList("A", "E", "J", "K", "L", "O", "T", "z");
+        IList<string> letters = DummyArrays.AsList("A", "E", "J", "K", "L", "O", "T", "z");
         VerifyReadCeilArc(letters, false, false);
     }
 

@@ -322,7 +322,7 @@ public class TestWildcardQuery : LuceneTestCase
         foreach (Query q in matchAll)
         {
             if (VERBOSE)
-                Console.WriteLine("matchAll: q=" + q + " " + q.GetType().GetName());
+                System.@out.Println("matchAll: q=" + q + " " + q.GetType().GetName());
             ScoreDoc[] hits = searcher.Search(q, 1000).scoreDocs;
             AssertEquals(docs.Length, hits.Length);
         }
@@ -331,7 +331,7 @@ public class TestWildcardQuery : LuceneTestCase
         foreach (Query q in matchNone)
         {
             if (VERBOSE)
-                Console.WriteLine("matchNone: q=" + q + " " + q.GetType().GetName());
+                System.@out.Println("matchNone: q=" + q + " " + q.GetType().GetName());
             ScoreDoc[] hits = searcher.Search(q, 1000).scoreDocs;
             AssertEquals(0, hits.Length);
         }
@@ -343,7 +343,7 @@ public class TestWildcardQuery : LuceneTestCase
             {
                 Query q = matchOneDocPrefix[i][j];
                 if (VERBOSE)
-                    Console.WriteLine("match 1 prefix: doc=" + docs[i] + " q=" + q + " " + q.GetType().GetName());
+                    System.@out.Println("match 1 prefix: doc=" + docs[i] + " q=" + q + " " + q.GetType().GetName());
                 ScoreDoc[] hits = searcher.Search(q, 1000).scoreDocs;
                 AssertEquals(1, hits.Length);
                 AssertEquals(i, hits[0].doc);
@@ -357,7 +357,7 @@ public class TestWildcardQuery : LuceneTestCase
             {
                 Query q = matchOneDocWild[i][j];
                 if (VERBOSE)
-                    Console.WriteLine("match 1 wild: doc=" + docs[i] + " q=" + q + " " + q.GetType().GetName());
+                    System.@out.Println("match 1 wild: doc=" + docs[i] + " q=" + q + " " + q.GetType().GetName());
                 ScoreDoc[] hits = searcher.Search(q, 1000).scoreDocs;
                 AssertEquals(1, hits.Length);
                 AssertEquals(i, hits[0].doc);
@@ -385,6 +385,45 @@ public class TestWildcardQuery : LuceneTestCase
         IndexSearcher searcher = NewSearcher(reader);
         Query query = new WildcardQuery(new Term("body", big + "*"));
         AssertMatches(searcher, query, 1);
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestCostEstimate()
+    {
+        Org.Apache.Lucene.Store.Directory dir = NewDirectory();
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
+        for (int i = 0; i < 1000; i++)
+        {
+            Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+            doc.Add(NewStringField("body", "foo bar", Field.Store.NO));
+            writer.AddDocument(doc);
+            doc = new Org.Apache.Lucene.Document.Document();
+            doc.Add(NewStringField("body", "foo wuzzle", Field.Store.NO));
+            writer.AddDocument(doc);
+            doc = new Org.Apache.Lucene.Document.Document();
+            doc.Add(NewStringField("body", "bar " + i, Field.Store.NO));
+            writer.AddDocument(doc);
+        }
+
+        writer.Flush();
+        writer.ForceMerge(1);
+        writer.Dispose();
+        IndexReader reader = DirectoryReader.Open(dir);
+        IndexSearcher searcher = NewSearcher(reader);
+        LeafReaderContext lrc = reader.Leaves()[0];
+        WildcardQuery query = new WildcardQuery(new Term("body", "foo*"));
+        Query rewritten = searcher.Rewrite(query);
+        Weight weight = rewritten.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1F);
+        ScorerSupplier supplier = weight.ScorerSupplier(lrc);
+        // Sum the terms doc freqs
+        AssertEquals(2000, supplier.Cost());
+        query = new WildcardQuery(new Term("body", "bar*"));
+        rewritten = searcher.Rewrite(query);
+        weight = rewritten.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1F);
+        supplier = weight.ScorerSupplier(lrc);
+        // Too many terms, assume worst-case all terms match
+        AssertEquals(3000, supplier.Cost());
         reader.Dispose();
         dir.Dispose();
     }

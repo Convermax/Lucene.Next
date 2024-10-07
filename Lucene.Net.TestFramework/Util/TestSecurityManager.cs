@@ -43,7 +43,7 @@ public sealed class TestSecurityManager : SecurityManager
     /// similar methods
     /// </summary>
     /// <exception cref = "SecurityException">if the caller of this method is not the test runner itself.</exception>
-    public override void CheckExit(int status)
+    public void CheckExit(int status)
     {
         if (StackWalker.GetInstance().Walk(((s) => // skip all internal stack frames
  s.DropWhile(Predicate.Not(TestSecurityManager.IsExitStackFrame())).DropWhile(TestSecurityManager.IsExitStackFrame()).Limit(1).Map(StackFrame.GetClassName()).NoneMatch(((c) => c.StartsWith(JUNIT4_TEST_RUNNER_PACKAGE) || c.StartsWith(ECLIPSE_TEST_RUNNER_PACKAGE) || c.StartsWith(IDEA_TEST_RUNNER_PACKAGE) || c.StartsWith(GRADLE_TEST_RUNNER_PACKAGE))))))

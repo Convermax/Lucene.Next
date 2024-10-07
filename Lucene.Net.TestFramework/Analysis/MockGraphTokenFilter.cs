@@ -42,7 +42,7 @@ public sealed class MockGraphTokenFilter : LookaheadTokenFilter<LookaheadTokenFi
     {
         if (DEBUG)
         {
-            Console.WriteLine("MockGraphTF.afterPos");
+            System.@out.Println("MockGraphTF.afterPos");
         }
 
         if (random.NextInt(7) == 5)
@@ -50,7 +50,7 @@ public sealed class MockGraphTokenFilter : LookaheadTokenFilter<LookaheadTokenFi
             int posLength = TestUtil.NextInt(random, 1, 5);
             if (DEBUG)
             {
-                Console.WriteLine("  do insert! posLen=" + posLength);
+                System.@out.Println("  do insert! posLen=" + posLength);
             }
 
             Position posEndData = positions[outputPos + posLength];
@@ -74,7 +74,7 @@ public sealed class MockGraphTokenFilter : LookaheadTokenFilter<LookaheadTokenFi
                 offsetAtt.SetOffset(positions[outputPos].startOffset, posEndData.endOffset);
                 if (DEBUG)
                 {
-                    Console.WriteLine("  inject: outputPos=" + outputPos + " startOffset=" + offsetAtt.StartOffset() + " endOffset=" + offsetAtt.EndOffset() + " posLength=" + posLenAtt.GetPositionLength());
+                    System.@out.Println("  inject: outputPos=" + outputPos + " startOffset=" + offsetAtt.StartOffset() + " endOffset=" + offsetAtt.EndOffset() + " posLength=" + posLenAtt.GetPositionLength());
                 }
             }
             else
@@ -100,7 +100,7 @@ public sealed class MockGraphTokenFilter : LookaheadTokenFilter<LookaheadTokenFi
     {
         if (DEBUG)
         {
-            Console.WriteLine("MockGraphTF.incr inputPos=" + inputPos + " outputPos=" + outputPos);
+            System.@out.Println("MockGraphTF.incr inputPos=" + inputPos + " outputPos=" + outputPos);
         }
 
         if (random == null)

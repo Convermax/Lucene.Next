@@ -202,21 +202,20 @@ public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
                     return new ConstantScoreScorer(Score(), scoreMode, DocIdSetIterator.Empty());
                 }
 
+                // Leverage a DV skipper if one was indexed for the field:
+                DocValuesSkipper skipper = context.Reader().GetDocValuesSkipper(this.pclass.query.field);
                 // because we require long index (ord):
                 LongBitSet termSet = new LongBitSet(values.GetValueCount());
+                long minOrd = termsEnum.Ord();
                 long maxOrd = -1;
                 do
                 {
                     long ord = termsEnum.Ord();
-                    if (ord >= 0)
-                    {
-                        maxOrd = ord;
-                        termSet.Set(ord);
-                    }
+                    maxOrd = ord;
+                    termSet.Set(ord);
                 }
                 while (termsEnum.Next() != null);
-                // no terms matched in this segment
-                if (maxOrd < 0)
+                if (skipper != null && (minOrd > skipper.MaxValue() || maxOrd < skipper.MinValue()))
                 {
                     return new ConstantScoreScorer(Score(), scoreMode, DocIdSetIterator.Empty());
                 }
@@ -233,6 +232,11 @@ public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
                     iterator = new AnonymousTwoPhaseIterator1(values, max, termSet);
                 }
 
+                if (skipper != null)
+                {
+                    iterator = new DocValuesRangeIterator(iterator, skipper, minOrd, maxOrd, true);
+                }
+
                 return new ConstantScoreScorer(Score(), scoreMode, iterator);
             }
 
@@ -242,10 +246,14 @@ public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
                 return values.Cost();
             }
 
+            private readonly AnonymousConstantScoreWeight pclass;
             private readonly SortedSetDocValues values;
-            public AnonymousScorerSupplier(SortedSetDocValues values)
+            private readonly LeafReaderContext context;
+            public AnonymousScorerSupplier(AnonymousConstantScoreWeight pclass, SortedSetDocValues values, LeafReaderContext context)
             {
+                this.pclass = pclass;
                 this.values = values;
+                this.context = context;
             }
         }
 
@@ -275,7 +283,7 @@ public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
                     return null;
                 }
 
-                return new AnonymousScorerSupplier(values);
+                return new AnonymousScorerSupplier(this, values, context);
             }
 
             public override bool IsCacheable(LeafReaderContext ctx)

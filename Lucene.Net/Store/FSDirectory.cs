@@ -127,7 +127,7 @@ public abstract class FSDirectory : BaseDirectory
 
         string[] array = entries.ToArray(new string[0]);
         // specifics leak out of this abstraction:
-        Arrays.Sort(array);
+        DummyArrays.Sort(array);
         return array;
     }
 

@@ -256,7 +256,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         Codec codec = GetCodec();
         Org.Apache.Lucene.Index.SegmentInfo segmentInfo = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "_0", 1, false, false, codec, Collections.EmptyMap(), StringHelper.RandomId(), Collections.EmptyMap(), null);
         FieldInfo proto = oneDocReader.GetFieldInfos().FieldInfo("field");
-        FieldInfo field = new FieldInfo(proto.name, proto.number, proto.HasVectors(), proto.OmitsNorms(), proto.HasPayloads(), proto.GetIndexOptions(), proto.GetDocValuesType(), proto.HasDocValuesSkipIndex(), proto.GetDocValuesGen(), new Dictionary(), proto.GetPointDimensionCount(), proto.GetPointIndexDimensionCount(), proto.GetPointNumBytes(), proto.GetVectorDimension(), proto.GetVectorEncoding(), proto.GetVectorSimilarityFunction(), proto.IsSoftDeletesField(), proto.IsParentField());
+        FieldInfo field = new FieldInfo(proto.name, proto.number, proto.HasTermVectors(), proto.OmitsNorms(), proto.HasPayloads(), proto.GetIndexOptions(), proto.GetDocValuesType(), proto.DocValuesSkipIndexType(), proto.GetDocValuesGen(), new Dictionary(), proto.GetPointDimensionCount(), proto.GetPointIndexDimensionCount(), proto.GetPointNumBytes(), proto.GetVectorDimension(), proto.GetVectorEncoding(), proto.GetVectorSimilarityFunction(), proto.IsSoftDeletesField(), proto.IsParentField());
         FieldInfos fieldInfos = new FieldInfos(new FieldInfo[] { field });
         SegmentWriteState writeState = new SegmentWriteState(null, dir, segmentInfo, fieldInfos, null, new Org.Apache.Lucene.Store.IOContext(new FlushInfo(1, 20)));
         SegmentReadState readState = new SegmentReadState(dir, segmentInfo, fieldInfos, IOContext.DEFAULT);
@@ -371,7 +371,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
 
     private sealed class AnonymousNormsProducer : NormsProducer
     {
-        public void Dispose()
+        public override void Dispose()
         {
         }
 
@@ -540,7 +540,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         {
         }
 
-        public void Dispose()
+        public override void Dispose()
         {
         }
     }
@@ -674,17 +674,17 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         }
         catch (Exception t)
         {
-            Console.WriteLine("Unexpected exception: dumping fake-exception-log:...");
+            System.@out.Println("Unexpected exception: dumping fake-exception-log:...");
             exceptionStream.Flush();
-            Console.WriteLine(exceptionLog.ToString(UTF_8));
+            System.@out.Println(exceptionLog.ToString(UTF_8));
             System.@out.Flush();
             Rethrow.Rethrow(t);
         }
 
         if (VERBOSE)
         {
-            Console.WriteLine("TEST PASSED: dumping fake-exception-log:...");
-            Console.WriteLine(exceptionLog.ToString(UTF_8));
+            System.@out.Println("TEST PASSED: dumping fake-exception-log:...");
+            System.@out.Println(exceptionLog.ToString(UTF_8));
         }
     }
 
@@ -940,7 +940,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         leafReader.CheckIntegrity();
         Dictionary<string, FixedBitSet> readBytesMap = readBytesWrapperDir.GetReadBytes();
         HashSet<string> unreadFiles = new HashSet(dir.GetFiles());
-        Console.WriteLine(Arrays.ToString(dir.ListAll()));
+        System.@out.Println(Arrays.ToString(dir.ListAll()));
         unreadFiles.RemoveAll(readBytesMap.KeySet());
         unreadFiles.Remove(IndexWriter.WRITE_LOCK_NAME);
         AssertTrue("Some files have not been open: " + unreadFiles, unreadFiles.IsEmpty());

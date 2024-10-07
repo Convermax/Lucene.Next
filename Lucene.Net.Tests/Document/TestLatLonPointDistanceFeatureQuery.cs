@@ -140,7 +140,7 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
         IndexSearcher searcher = NewSearcher(reader);
         Query q = LatLonPoint.NewDistanceFeatureQuery("foo", 3, 10, 10, 5000);
         TopDocs topHits = searcher.Search(q, 2);
-        AssertEquals(0, topHits.totalHits.value);
+        AssertEquals(0, topHits.totalHits.Value());
     }
 
     public virtual void TestMissingValue()

@@ -87,4 +87,31 @@ public abstract class DocValuesSkipper
     /// Return the global number of documents with a value for the field.
     /// </summary>
     public abstract int DocCount();
+    /// <summary>
+    /// Advance this skipper so that all levels intersects the range given by {@code minValue} and
+    /// {@code maxValue}. If there are no intersecting levels, the skipper is exhausted.
+    /// </summary>
+    public void Advance(long minValue, long maxValue)
+    {
+        if (MinDocID(0) == -1)
+        {
+            // #advance has not been called yet
+            Advance(0);
+        }
+
+        // check if the current interval intersects the provided range
+        while (MinDocID(0) != DocIdSetIterator.NO_MORE_DOCS && ((MinValue(0) > maxValue || MaxValue(0) < minValue)))
+        {
+            int maxDocID = MaxDocID(0);
+            int nextLevel = 1;
+            // check if the next levels intersects to skip as many docs as possible
+            while (nextLevel < NumLevels() && (MinValue(nextLevel) > maxValue || MaxValue(nextLevel) < minValue))
+            {
+                maxDocID = MaxDocID(nextLevel);
+                nextLevel++;
+            }
+
+            Advance(maxDocID + 1);
+        }
+    }
 }

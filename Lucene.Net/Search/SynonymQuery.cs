@@ -110,7 +110,7 @@ public sealed class SynonymQuery : Query
     /// </summary>
     public IList<Term> GetTerms()
     {
-        return Arrays.Stream(terms).Map(((t) => new Term(field, t.term))).ToList();
+        return DummyArrays.Stream(terms).Map(((t) => new Term(field, t.term))).ToList();
     }
 
     /// <summary>
@@ -146,12 +146,12 @@ public sealed class SynonymQuery : Query
 
     public override int GetHashCode()
     {
-        return 31 * ClassHash() + Arrays.GetHashCode(terms);
+        return 31 * ClassHash() + DummyArrays.GetHashCode(terms);
     }
 
     public override bool Equals(object other)
     {
-        return SameClassAs(other) && field.Equals(((SynonymQuery)(other)).field) && Arrays.Equals(terms, ((SynonymQuery)(other)).terms);
+        return SameClassAs(other) && field.Equals(((SynonymQuery)(other)).field) && DummyArrays.Equals(terms, ((SynonymQuery)(other)).terms);
     }
 
     public override Query Rewrite(IndexSearcher indexSearcher)
@@ -178,7 +178,7 @@ public sealed class SynonymQuery : Query
         }
 
         QueryVisitor v = visitor.GetSubVisitor(BooleanClause.Occur.SHOULD, this);
-        Term[] ts = Arrays.Stream(terms).Map(((t) => new Term(field, t.term))).ToArray<Term[]>();
+        Term[] ts = DummyArrays.Stream(terms).Map(((t) => new Term(field, t.term))).ToArray<Term[]>();
         v.ConsumeTerms(this, ts);
     }
 
@@ -248,7 +248,7 @@ public sealed class SynonymQuery : Query
                 return base.Matches(context, doc);
             }
 
-            IList<Term> termList = Arrays.Stream(this.pclass.terms).Map(((t) => new Term(field, t.term))).ToList();
+            IList<Term> termList = DummyArrays.Stream(this.pclass.terms).Map(((t) => new Term(field, t.term))).ToList();
             return MatchesUtils.ForField(this.pclass.field, (() => DisjunctionMatchesIterator.FromTerms(context, doc, GetQuery(), this.pclass.field, termList)));
         }
 
@@ -758,29 +758,7 @@ public sealed class SynonymQuery : Query
         }
     }
 
-    private class TermAndBoost
+    private record TermAndBoost(BytesRef term, float boost)
     {
-        internal readonly BytesRef term;
-        internal readonly float boost;
-        internal TermAndBoost(BytesRef term, float boost)
-        {
-            this.term = term;
-            this.boost = boost;
-        }
-
-        public override bool Equals(object o)
-        {
-            if (this == o)
-                return true;
-            if (o == null || GetType() != o.GetType())
-                return false;
-            TermAndBoost that = (TermAndBoost)(o);
-            return Float.Compare(that.boost, boost) == 0 && Objects.Equals(term, that.term);
-        }
-
-        public override int GetHashCode()
-        {
-            return Objects.Hash(term, boost);
-        }
     }
 }

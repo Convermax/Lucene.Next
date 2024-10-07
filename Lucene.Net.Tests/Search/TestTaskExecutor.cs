@@ -113,7 +113,7 @@ public class TestTaskExecutor : LuceneTestCase
     {
         protected override LeafSlice[] Slices(IList<LeafReaderContext> leaves)
         {
-            return Slices(leaves, 1, 1);
+            return Slices(leaves, 1, 1, false);
         }
     }
 
@@ -193,7 +193,7 @@ public class TestTaskExecutor : LuceneTestCase
     {
         protected override LeafSlice[] Slices(IList<LeafReaderContext> leaves)
         {
-            return Slices(leaves, 1, 1);
+            return Slices(leaves, 1, 1, false);
         }
     }
 
@@ -361,5 +361,29 @@ public class TestTaskExecutor : LuceneTestCase
 
         AssertEquals(0, throwable.GetSuppressed().length);
         AssertEquals(throwingTask, executedTasks.Get());
+    }
+
+    public virtual void TestTaskRejectionDoesNotFailExecution()
+    {
+        using (ThreadPoolExecutor threadPoolExecutor = new ThreadPoolExecutor(1, 1, 0, TimeUnit.MILLISECONDS, new ArrayBlockingQueue(1)))
+        {
+            // enough tasks to cause queuing and rejections on the executor
+            int taskCount = 1000;
+            List<Callable<DummyVoid>> callables = new List(taskCount);
+            AtomicInt32 executedTasks = new AtomicInt32(0);
+            for (int i = 0; i < taskCount; i++)
+            {
+                callables.Add((() =>
+                {
+                    executedTasks.IncrementAndGet();
+                    return null;
+                }));
+            }
+
+            TaskExecutor taskExecutor = new TaskExecutor(threadPoolExecutor);
+            var res = taskExecutor.InvokeAll(callables);
+            AssertEquals(taskCount, res.Count);
+            AssertEquals(taskCount, executedTasks.Get());
+        }
     }
 }

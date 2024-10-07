@@ -67,7 +67,7 @@ internal sealed class FieldUpdatesBuffer
 
     private static long SizeOfString(string @string)
     {
-        return STRING_SHALLOW_SIZE + (@string.Length() * (long)(Character.BYTES));
+        return STRING_SHALLOW_SIZE + (@string.Length() * (long)(sizeof(char)));
     }
 
     internal FieldUpdatesBuffer(Counter bytesUsed, DocValuesUpdate.NumericDocValuesUpdate initialValue, int docUpTo) : this(bytesUsed, initialValue, docUpTo, true)
@@ -130,7 +130,7 @@ internal sealed class FieldUpdatesBuffer
                 string[] array = ArrayUtil.Grow(fields, ord + 1);
                 if (fields.Length == 1)
                 {
-                    Arrays.Fill(array, 1, ord, fields[0]);
+                    DummyArrays.Fill(array, 1, ord, fields[0]);
                 }
 
                 bytesUsed.AddAndGet((array.Length - fields.Length) * (long)(RamUsageEstimator.NUM_BYTES_OBJECT_REF));
@@ -153,7 +153,7 @@ internal sealed class FieldUpdatesBuffer
                 int[] array = ArrayUtil.Grow(docsUpTo, ord + 1);
                 if (docsUpTo.Length == 1)
                 {
-                    Arrays.Fill(array, 1, ord, docsUpTo[0]);
+                    DummyArrays.Fill(array, 1, ord, docsUpTo[0]);
                 }
 
                 bytesUsed.AddAndGet((array.Length - docsUpTo.Length) * (long)(sizeof(int)));
@@ -199,7 +199,7 @@ internal sealed class FieldUpdatesBuffer
                 long[] array = ArrayUtil.Grow(numericValues, ord + 1);
                 if (numericValues.Length == 1)
                 {
-                    Arrays.Fill(array, 1, ord, numericValues[0]);
+                    DummyArrays.Fill(array, 1, ord, numericValues[0]);
                 }
 
                 bytesUsed.AddAndGet((array.Length - numericValues.Length) * (long)(sizeof(long)));

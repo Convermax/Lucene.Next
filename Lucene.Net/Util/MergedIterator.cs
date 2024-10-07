@@ -155,4 +155,35 @@ public sealed class MergedIterator<T> : IEnumerator<T>
             }
         }
     }
+
+    T System.Collections.Generic.IEnumerator<T>.Current
+    {
+        get
+        {
+            throw new NotImplementedException();
+        }
+    }
+
+    public bool MoveNext()
+    {
+        throw new NotImplementedException();
+    }
+
+    public void Reset()
+    {
+        throw new NotImplementedException();
+    }
+
+    object System.Collections.IEnumerator.Current
+    {
+        get
+        {
+            throw new NotImplementedException();
+        }
+    }
+
+    public void Dispose()
+    {
+        throw new NotImplementedException();
+    }
 }

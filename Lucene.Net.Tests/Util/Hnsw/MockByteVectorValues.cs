@@ -1,3 +1,4 @@
+using Org.Apache.Lucene.Index;
 using Org.Apache.Lucene.Tests.Util;
 using Org.Apache.Lucene.Util;
 using J2N;
@@ -21,8 +22,13 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Util.Hnsw;
-internal class MockByteVectorValues : AbstractMockVectorValues<byte[]>, RandomAccessVectorValues.Bytes
+internal class MockByteVectorValues : ByteVectorValues
 {
+    private readonly int dimension;
+    private readonly byte[][] denseValues;
+    protected readonly byte[][] values;
+    private readonly int numVectors;
+    private readonly BytesRef binaryValue;
     private readonly byte[] scratch;
     internal static MockByteVectorValues FromValues(byte[][] values)
     {
@@ -48,9 +54,26 @@ internal class MockByteVectorValues : AbstractMockVectorValues<byte[]>, RandomAc
         return new MockByteVectorValues(values, dimension, denseValues, count);
     }
 
-    internal MockByteVectorValues(byte[][] values, int dimension, byte[][] denseValues, int numVectors) : base(values, dimension, denseValues, numVectors)
+    internal MockByteVectorValues(byte[][] values, int dimension, byte[][] denseValues, int numVectors)
     {
+        this.dimension = dimension;
+        this.values = values;
+        this.denseValues = denseValues;
+        this.numVectors = numVectors;
+        // used by tests that build a graph from bytes rather than floats
+        binaryValue = new BytesRef(dimension);
+        binaryValue.length = dimension;
         scratch = new byte[dimension];
+    }
+
+    public override int Size()
+    {
+        return values.Length;
+    }
+
+    public override int Dimension()
+    {
+        return dimension;
     }
 
     public override MockByteVectorValues Copy()
@@ -60,35 +83,20 @@ internal class MockByteVectorValues : AbstractMockVectorValues<byte[]>, RandomAc
 
     public override byte[] VectorValue(int ord)
     {
-        return values[ord];
-    }
-
-    public override byte[] VectorValue()
-    {
         if (LuceneTestCase.Random().NextBoolean())
         {
-            return values[pos];
+            return values[ord];
         }
         else
         {
             // single computation.
-            Array.Copy(values[pos], 0, scratch, 0, dimension);
+            Array.Copy(values[ord], 0, scratch, 0, dimension);
             return scratch;
         }
     }
 
-    public override int GetVectorByteLength()
+    public override DocIndexIterator GetEnumerator()
     {
-        throw new NotImplementedException();
-    }
-
-    Org.Apache.Lucene.Util.Hnsw.RandomAccessVectorValues.Bytes Org.Apache.Lucene.Util.Hnsw.RandomAccessVectorValues.Bytes.Copy()
-    {
-        return Copy();
-    }
-
-    Org.Apache.Lucene.Util.Hnsw.RandomAccessVectorValues Org.Apache.Lucene.Util.Hnsw.RandomAccessVectorValues.Copy()
-    {
-        return Copy();
+        return CreateDenseIterator();
     }
 }

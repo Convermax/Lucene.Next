@@ -414,7 +414,7 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
             {
                 infoStream.Message("DWPT", "new segment has " + (flushState.liveDocs == null ? 0 : flushState.delCountOnFlush) + " deleted docs");
                 infoStream.Message("DWPT", "new segment has " + flushState.softDelCountOnFlush + " soft-deleted docs");
-                infoStream.Message("DWPT", "new segment has " + (flushState.fieldInfos.HasVectors() ? "vectors" : "no vectors") + "; " + (flushState.fieldInfos.HasNorms() ? "norms" : "no norms") + "; " + (flushState.fieldInfos.HasDocValues() ? "docValues" : "no docValues") + "; " + (flushState.fieldInfos.HasProx() ? "prox" : "no prox") + "; " + (flushState.fieldInfos.HasFreq() ? "freqs" : "no freqs"));
+                infoStream.Message("DWPT", "new segment has " + (flushState.fieldInfos.HasTermVectors() ? "vectors" : "no vectors") + "; " + (flushState.fieldInfos.HasNorms() ? "norms" : "no norms") + "; " + (flushState.fieldInfos.HasDocValues() ? "docValues" : "no docValues") + "; " + (flushState.fieldInfos.HasProx() ? "prox" : "no prox") + "; " + (flushState.fieldInfos.HasFreq() ? "freqs" : "no freqs"));
                 infoStream.Message("DWPT", "flushedFiles=" + segmentInfoPerCommit.Files());
                 infoStream.Message("DWPT", "flushed codec=" + codec);
             }
@@ -453,7 +453,7 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
         finally
         {
             MaybeAbort("flush", flushNotifications);
-            hasFlushed.Set(Boolean.TRUE);
+            hasFlushed.Set(true);
         }
     }
 
@@ -586,7 +586,12 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
     /// </summary>
     internal bool IsFlushPending()
     {
-        return flushPending.Get() == Boolean.TRUE;
+        return flushPending.Get() == true;
+    }
+
+    internal bool IsQueueAdvanced()
+    {
+        return deleteQueue.IsAdvanced();
     }
 
     /// <summary>
@@ -594,7 +599,7 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
     /// </summary>
     internal void SetFlushPending()
     {
-        flushPending.Set(Boolean.TRUE);
+        flushPending.Set(true);
     }
 
     /// <summary>
@@ -671,15 +676,15 @@ internal sealed class DocumentsWriterPerThread : Accountable, Org.Apache.Lucene.
     /// </summary>
     internal bool HasFlushed()
     {
-        return hasFlushed.Get() == Boolean.TRUE;
+        return hasFlushed.Get() == true;
     }
 
-    public override void Dispose()
+    public override void EnsureValid()
     {
         throw new NotImplementedException();
     }
 
-    public override void EnsureValid()
+    public override void Dispose()
     {
         throw new NotImplementedException();
     }

@@ -21,13 +21,6 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Codecs.Uniformsplit.Sharedterms;
-public class FieldMetadataTermState
+public record FieldMetadataTermState(FieldMetadata fieldMetadata, BlockTermState state)
 {
-    public readonly FieldMetadata fieldMetadata;
-    public readonly BlockTermState state;
-    public FieldMetadataTermState(FieldMetadata fieldMetadata, BlockTermState state)
-    {
-        this.fieldMetadata = fieldMetadata;
-        this.state = state;
-    }
 }

@@ -307,7 +307,7 @@ public sealed class GeoEncodingUtils
         public virtual bool Test(int lat, int lon)
         {
             int lat2 = ((lat - int.MinValue) >>> latShift);
-            if (lat2 < latBase || lat2 >= latBase + maxLatDelta)
+            if (lat2 < latBase || lat2 - latBase >= maxLatDelta)
             {
                 return false;
             }
@@ -354,7 +354,7 @@ public sealed class GeoEncodingUtils
         public virtual bool Test(int lat, int lon)
         {
             int lat2 = ((lat - int.MinValue) >>> latShift);
-            if (lat2 < latBase || lat2 >= latBase + maxLatDelta)
+            if (lat2 < latBase || lat2 - latBase >= maxLatDelta)
             {
                 return false;
             }

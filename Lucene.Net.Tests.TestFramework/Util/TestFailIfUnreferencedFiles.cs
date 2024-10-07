@@ -53,7 +53,7 @@ public class TestFailIfUnreferencedFiles : WithNestedTests
         // We are suppressing output anyway so dump the failures.
         foreach (Org.Apache.Lucene.Tests.Store.MockDirectoryWrapper.Failure f in r.GetFailures())
         {
-            Console.WriteLine(f.GetTrace());
+            System.@out.Println(f.GetTrace());
         }
 
         DummyAssert.AssertEquals("Expected exactly one failure.", 1, r.GetFailureCount());

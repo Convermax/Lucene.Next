@@ -40,15 +40,15 @@ internal class LongRangeSlowRangeQuery : BinaryRangeFieldRangeQuery
         }
 
         LongRangeSlowRangeQuery that = (LongRangeSlowRangeQuery)(obj);
-        return Objects.Equals(field, that.field) && Arrays.Equals(min, that.min) && Arrays.Equals(max, that.max);
+        return Objects.Equals(field, that.field) && DummyArrays.Equals(min, that.min) && DummyArrays.Equals(max, that.max);
     }
 
     public override int GetHashCode()
     {
         int h = ClassHash();
         h = 31 * h + field.GetHashCode();
-        h = 31 * h + Arrays.GetHashCode(min);
-        h = 31 * h + Arrays.GetHashCode(max);
+        h = 31 * h + DummyArrays.GetHashCode(min);
+        h = 31 * h + DummyArrays.GetHashCode(max);
         return h;
     }
 

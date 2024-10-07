@@ -27,7 +27,7 @@ public class TestFSTDirectAddressing : LuceneTestCase
 {
     public virtual void TestDenseWithGap()
     {
-        IList<string> words = Arrays.AsList("ah", "bi", "cj", "dk", "fl", "gm");
+        IList<string> words = DummyArrays.AsList("ah", "bi", "cj", "dk", "fl", "gm");
         IList<BytesRef> entries = new List();
         foreach (string word in words)
         {
@@ -100,14 +100,14 @@ public class TestFSTDirectAddressing : LuceneTestCase
 
     private static void PrintStats(FSTCompiler<object> fstCompiler, long ramBytesUsed, double directAddressingMemoryIncreasePercent)
     {
-        Console.WriteLine("directAddressingMaxOversizingFactor = " + fstCompiler.GetDirectAddressingMaxOversizingFactor());
-        Console.WriteLine("ramBytesUsed = " + String.Format(Locale.ENGLISH, "%.2f MB", ramBytesUsed / 1024 / 1024) + String.Format(Locale.ENGLISH, " (%.2f %% increase with direct addressing)", directAddressingMemoryIncreasePercent));
-        Console.WriteLine("num nodes = " + fstCompiler.nodeCount);
+        System.@out.Println("directAddressingMaxOversizingFactor = " + fstCompiler.GetDirectAddressingMaxOversizingFactor());
+        System.@out.Println("ramBytesUsed = " + String.Format(Locale.ENGLISH, "%.2f MB", ramBytesUsed / 1024 / 1024) + String.Format(Locale.ENGLISH, " (%.2f %% increase with direct addressing)", directAddressingMemoryIncreasePercent));
+        System.@out.Println("num nodes = " + fstCompiler.nodeCount);
         long fixedLengthArcNodeCount = fstCompiler.directAddressingNodeCount + fstCompiler.binarySearchNodeCount + fstCompiler.continuousNodeCount;
-        Console.WriteLine("num fixed-length-arc nodes = " + fixedLengthArcNodeCount + String.Format(Locale.ENGLISH, " (%.2f %% of all nodes)", ((double)(fixedLengthArcNodeCount) / fstCompiler.nodeCount * 100)));
-        Console.WriteLine("num binary-search nodes = " + (fstCompiler.binarySearchNodeCount) + String.Format(Locale.ENGLISH, " (%.2f %% of fixed-length-arc nodes)", ((double)((fstCompiler.binarySearchNodeCount)) / fixedLengthArcNodeCount * 100)));
-        Console.WriteLine("num direct-addressing nodes = " + (fstCompiler.directAddressingNodeCount) + String.Format(Locale.ENGLISH, " (%.2f %% of fixed-length-arc nodes)", ((double)((fstCompiler.directAddressingNodeCount)) / fixedLengthArcNodeCount * 100)));
-        Console.WriteLine("num continuous-arcs nodes = " + (fstCompiler.continuousNodeCount) + String.Format(Locale.ENGLISH, " (%.2f %% of fixed-length-arc nodes)", ((double)((fstCompiler.continuousNodeCount)) / fixedLengthArcNodeCount * 100)));
+        System.@out.Println("num fixed-length-arc nodes = " + fixedLengthArcNodeCount + String.Format(Locale.ENGLISH, " (%.2f %% of all nodes)", ((double)(fixedLengthArcNodeCount) / fstCompiler.nodeCount * 100)));
+        System.@out.Println("num binary-search nodes = " + (fstCompiler.binarySearchNodeCount) + String.Format(Locale.ENGLISH, " (%.2f %% of fixed-length-arc nodes)", ((double)((fstCompiler.binarySearchNodeCount)) / fixedLengthArcNodeCount * 100)));
+        System.@out.Println("num direct-addressing nodes = " + (fstCompiler.directAddressingNodeCount) + String.Format(Locale.ENGLISH, " (%.2f %% of fixed-length-arc nodes)", ((double)((fstCompiler.directAddressingNodeCount)) / fixedLengthArcNodeCount * 100)));
+        System.@out.Println("num continuous-arcs nodes = " + (fstCompiler.continuousNodeCount) + String.Format(Locale.ENGLISH, " (%.2f %% of fixed-length-arc nodes)", ((double)((fstCompiler.continuousNodeCount)) / fixedLengthArcNodeCount * 100)));
     }
 
     private static FSTCompiler<object> CreateFSTCompiler(float directAddressingMaxOversizingFactor)
@@ -187,7 +187,7 @@ public class TestFSTDirectAddressing : LuceneTestCase
             }
         }
 
-        Console.WriteLine("continuous arcs = " + continuousArcCount + ", direct addressing arcs = " + directAddressingArcCount + ", binary search arcs = " + binarySearchArcCount + " list arcs = " + listArcCount);
+        System.@out.Println("continuous arcs = " + continuousArcCount + ", direct addressing arcs = " + directAddressingArcCount + ", binary search arcs = " + binarySearchArcCount + " list arcs = " + listArcCount);
     }
 
     private static void MeasureFSTOversizing(string wordsFilePath)
@@ -227,24 +227,24 @@ public class TestFSTDirectAddressing : LuceneTestCase
     {
         using (InputStreamDataInput @in = new InputStreamDataInput(NewInputStream(Paths[fstFilePath])))
         {
-            Console.WriteLine("Reading FST");
+            System.@out.Println("Reading FST");
             long startTimeMs = System.NanoTime();
             FST<CharsRef> originalFst = new FST(ReadMetadata(@in, CharSequenceOutputs.GetSingleton()), @in);
             long endTimeMs = System.NanoTime();
-            Console.WriteLine("time = " + TimeUnit.NANOSECONDS.ToMillis(endTimeMs - startTimeMs) + " ms");
+            System.@out.Println("time = " + TimeUnit.NANOSECONDS.ToMillis(endTimeMs - startTimeMs) + " ms");
             foreach (float oversizingFactor in List.Of(0F, 0F, 0F, 1F, 1F, 1F))
             {
-                Console.WriteLine("\nFST construction (oversizingFactor=" + oversizingFactor + ")");
+                System.@out.Println("\nFST construction (oversizingFactor=" + oversizingFactor + ")");
                 startTimeMs = System.NanoTime();
                 FST<CharsRef> fst = Recompile(originalFst, oversizingFactor);
                 endTimeMs = System.NanoTime();
-                Console.WriteLine("time = " + TimeUnit.NANOSECONDS.ToMillis(endTimeMs - startTimeMs) + " ms");
-                Console.WriteLine("FST RAM = " + fst.RamBytesUsed() + " B");
-                Console.WriteLine("FST enum");
+                System.@out.Println("time = " + TimeUnit.NANOSECONDS.ToMillis(endTimeMs - startTimeMs) + " ms");
+                System.@out.Println("FST RAM = " + fst.RamBytesUsed() + " B");
+                System.@out.Println("FST enum");
                 startTimeMs = System.NanoTime();
                 Walk(fst);
                 endTimeMs = System.NanoTime();
-                Console.WriteLine("time = " + TimeUnit.NANOSECONDS.ToMillis(endTimeMs - startTimeMs) + " ms");
+                System.@out.Println("time = " + TimeUnit.NANOSECONDS.ToMillis(endTimeMs - startTimeMs) + " ms");
             }
         }
     }

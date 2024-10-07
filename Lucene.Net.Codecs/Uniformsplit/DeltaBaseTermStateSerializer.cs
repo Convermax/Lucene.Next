@@ -1,6 +1,6 @@
-using static Org.Apache.Lucene.Codecs.Lucene99.Lucene99PostingsFormat;
+using static Org.Apache.Lucene.Codecs.Lucene912.Lucene912PostingsFormat;
 using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Lucene99;
+using Org.Apache.Lucene.Codecs.Lucene912;
 using Org.Apache.Lucene.Index;
 using Org.Apache.Lucene.Store;
 using Org.Apache.Lucene.Util;
@@ -78,7 +78,7 @@ public class DeltaBaseTermStateSerializer : Accountable
     /// <summary>
     /// Writes a {@link BlockTermState} to the provided {@link DataOutput}.
     /// 
-    /// <p>Simpler variant of {@link Lucene99PostingsWriter#encodeTerm(DataOutput, FieldInfo,
+    /// <p>Simpler variant of {@link Lucene912PostingsWriter#encodeTerm(DataOutput, FieldInfo,
     /// BlockTermState, boolean)}.
     /// </summary>
     public virtual void WriteTermState(Org.Apache.Lucene.Store.DataOutput termStatesOutput, FieldInfo fieldInfo, BlockTermState termState)
@@ -132,17 +132,12 @@ public class DeltaBaseTermStateSerializer : Accountable
                 termStatesOutput.WriteVLong(intTermState.lastPosBlockOffset);
             }
         }
-
-        if (intTermState.skipOffset != -1)
-        {
-            termStatesOutput.WriteVLong(intTermState.skipOffset);
-        }
     }
 
     /// <summary>
     /// Reads a {@link BlockTermState} from the provided {@link DataInput}.
     /// 
-    /// <p>Simpler variant of {@link Lucene99PostingsReader#decodeTerm(DataInput, FieldInfo,
+    /// <p>Simpler variant of {@link Lucene912PostingsReader#decodeTerm(DataInput, FieldInfo,
     /// BlockTermState, boolean)}.
     /// </summary>
     /// <param name = "reuse">{@link BlockTermState} to reuse; or null to create a new one.</param>
@@ -178,11 +173,6 @@ public class DeltaBaseTermStateSerializer : Accountable
             }
         }
 
-        if (intTermState.docFreq > BLOCK_SIZE)
-        {
-            intTermState.skipOffset = termStatesInput.ReadVLong();
-        }
-
         return intTermState;
     }
 
@@ -199,7 +189,6 @@ public class DeltaBaseTermStateSerializer : Accountable
         termState.docStartFP = 0;
         termState.posStartFP = 0;
         termState.payStartFP = 0;
-        termState.skipOffset = -1;
         termState.lastPosBlockOffset = -1;
         termState.singletonDocID = -1;
         return termState;

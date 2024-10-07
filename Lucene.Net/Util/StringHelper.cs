@@ -30,7 +30,7 @@ public abstract class StringHelper
     /// <returns>The number of common elements (from the start of each).</returns>
     public static int BytesDifference(BytesRef priorTerm, BytesRef currentTerm)
     {
-        int mismatch = Arrays.Mismatch(priorTerm.bytes, priorTerm.offset, priorTerm.offset + priorTerm.length, currentTerm.bytes, currentTerm.offset, currentTerm.offset + currentTerm.length);
+        int mismatch = DummyArrays.Mismatch(priorTerm.bytes, priorTerm.offset, priorTerm.offset + priorTerm.length, currentTerm.bytes, currentTerm.offset, currentTerm.offset + currentTerm.length);
         if (mismatch < 0)
         {
             throw new ArgumentException("terms out of order: priorTerm=" + priorTerm + ",currentTerm=" + currentTerm);
@@ -69,7 +69,7 @@ public abstract class StringHelper
             return false;
         }
 
-        return Arrays.Equals(@ref, 0, prefix.length, prefix.bytes, prefix.offset, prefix.offset + prefix.length);
+        return DummyArrays.Equals(@ref, 0, prefix.length, prefix.bytes, prefix.offset, prefix.offset + prefix.length);
     }
 
     /// <summary>
@@ -88,7 +88,7 @@ public abstract class StringHelper
             return false;
         }
 
-        return Arrays.Equals(@ref.bytes, @ref.offset, @ref.offset + prefix.length, prefix.bytes, prefix.offset, prefix.offset + prefix.length);
+        return DummyArrays.Equals(@ref.bytes, @ref.offset, @ref.offset + prefix.length, prefix.bytes, prefix.offset, prefix.offset + prefix.length);
     }
 
     /// <summary>
@@ -107,7 +107,7 @@ public abstract class StringHelper
             return false;
         }
 
-        return Arrays.Equals(@ref.bytes, @ref.offset + startAt, @ref.offset + startAt + suffix.length, suffix.bytes, suffix.offset, suffix.offset + suffix.length);
+        return DummyArrays.Equals(@ref.bytes, @ref.offset + startAt, @ref.offset + startAt + suffix.length, suffix.bytes, suffix.offset, suffix.offset + suffix.length);
     }
 
     // instances:
@@ -189,7 +189,7 @@ public abstract class StringHelper
     {
         // 128 bit unsigned mask
         byte[] maskBytes128 = new byte[16];
-        Arrays.Fill(maskBytes128, (byte)(0xff));
+        DummyArrays.Fill(maskBytes128, (byte)(0xff));
         mask128 = new BigInteger(1, maskBytes128);
         string prop = System.GetProperty("tests.seed");
         // State for xorshift128:
@@ -257,7 +257,7 @@ public abstract class StringHelper
 
         // 64-bit unsigned mask
         byte[] maskBytes64 = new byte[8];
-        Arrays.Fill(maskBytes64, (byte)(0xff));
+        DummyArrays.Fill(maskBytes64, (byte)(0xff));
         BigInteger mask64 = new BigInteger(1, maskBytes64);
         // First make unsigned versions of x0, x1:
         BigInteger unsignedX0 = BigInteger.ValueOf(x0).And(mask64);

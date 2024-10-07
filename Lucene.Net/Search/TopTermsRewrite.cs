@@ -55,7 +55,7 @@ public abstract class TopTermsRewrite<B> : TermCollectingRewrite<B>
         CollectTerms(indexSearcher.GetIndexReader(), query, new AnonymousTermCollector());
         B b = GetTopLevelBuilder();
         ScoreTerm[] scoreTerms = stQueue.ToArray(new ScoreTerm[stQueue.Count()]);
-        ArrayUtil.TimSort(scoreTerms, scoreTermSortByTermComp);
+        ArrayUtil.TimSort(scoreTerms, ((st1, st2) => st1.bytes.Get().CompareTo(st2.bytes.Get())));
         foreach (ScoreTerm st in scoreTerms)
         {
             Term term = new Term(query.field, st.bytes.ToBytesRef());
@@ -173,15 +173,6 @@ public abstract class TopTermsRewrite<B> : TermCollectingRewrite<B>
         if (size != other.size)
             return false;
         return true;
-    }
-
-    private static readonly IComparer<ScoreTerm> scoreTermSortByTermComp = new AnonymousIComparer();
-    private sealed class AnonymousIComparer : IComparer<ScoreTerm>
-    {
-        public int Compare(ScoreTerm st1, ScoreTerm st2)
-        {
-            return st1.bytes.Get().CompareTo(st2.bytes.Get());
-        }
     }
 
     internal sealed class ScoreTerm : IComparable<ScoreTerm>

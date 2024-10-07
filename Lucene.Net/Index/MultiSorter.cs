@@ -59,9 +59,9 @@ internal sealed class MultiSorter
                     providers[j] = ((docId) => provider.GetAsComparableLong(parents.NextSetBit(docId)));
                 }
 
-                if (metaData.HasBlocks() && fieldInfos.GetParentField() == null && metaData.GetCreatedVersionMajor() >= Version.LUCENE_10_0_0.major)
+                if (metaData.HasBlocks() && fieldInfos.GetParentField() == null && metaData.CreatedVersionMajor() >= Version.LUCENE_10_0_0.major)
                 {
-                    throw new Org.Apache.Lucene.Index.CorruptIndexException("parent field is not set but the index has blocks and uses index sorting. indexCreatedVersionMajor: " + metaData.GetCreatedVersionMajor(), "IndexingChain");
+                    throw new Org.Apache.Lucene.Index.CorruptIndexException("parent field is not set but the index has blocks and uses index sorting. indexCreatedVersionMajor: " + metaData.CreatedVersionMajor(), "IndexingChain");
                 }
             }
 

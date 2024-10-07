@@ -1,5 +1,6 @@
 using static Org.Apache.Lucene.Search.DocIdSetIterator;
 using Org.Apache.Lucene.Codecs;
+using Org.Apache.Lucene.Codecs.Lucene100;
 using Org.Apache.Lucene.Codecs.Perfield;
 using Org.Apache.Lucene.Document;
 using Org.Apache.Lucene.Index;
@@ -42,16 +43,16 @@ public class TestLucene99ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTest
             confidenceInterval = 0F;
         }
 
-        format = new Lucene99ScalarQuantizedVectorsFormat(confidenceInterval, bits, Random().NextBoolean());
+        format = new Lucene99ScalarQuantizedVectorsFormat(confidenceInterval, bits, bits == 4 ? Random().NextBoolean() : false);
         base.SetUp();
     }
 
     protected override Codec GetCodec()
     {
-        return new AnonymousLucene99Codec(this);
+        return new AnonymousLucene100Codec(this);
     }
 
-    private sealed class AnonymousLucene99Codec : Lucene99Codec
+    private sealed class AnonymousLucene100Codec : Lucene100Codec
     {
         public override KnnVectorsFormat GetKnnVectorsFormatForField(string field)
         {
@@ -59,7 +60,7 @@ public class TestLucene99ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTest
         }
 
         private readonly TestLucene99ScalarQuantizedVectorsFormat pclass;
-        public AnonymousLucene99Codec(TestLucene99ScalarQuantizedVectorsFormat pclass)
+        public AnonymousLucene100Codec(TestLucene99ScalarQuantizedVectorsFormat pclass)
         {
             this.pclass = pclass;
         }
@@ -110,7 +111,7 @@ public class TestLucene99ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTest
             vectors.Add(RandomVector(dim));
         }
 
-        ScalarQuantizer scalarQuantizer = confidenceInterval != null && confidenceInterval == 0F ? ScalarQuantizer.FromVectorsAutoInterval(new Lucene99ScalarQuantizedVectorsWriter.FloatVectorWrapper(vectors, normalize), similarityFunction, numVectors, (byte)(bits)) : ScalarQuantizer.FromVectors(new Lucene99ScalarQuantizedVectorsWriter.FloatVectorWrapper(vectors, normalize), confidenceInterval == null ? Lucene99ScalarQuantizedVectorsFormat.CalculateDefaultConfidenceInterval(dim) : confidenceInterval, numVectors, (byte)(bits));
+        ScalarQuantizer scalarQuantizer = Lucene99ScalarQuantizedVectorsWriter.BuildScalarQuantizer(new Lucene99ScalarQuantizedVectorsWriter.FloatVectorWrapper(vectors), numVectors, similarityFunction, confidenceInterval, (byte)(bits));
         float[] expectedCorrections = new float[numVectors];
         byte[][] expectedVectors = new byte[numVectors][];
         for (int i = 0; i < numVectors; i++)
@@ -168,10 +169,11 @@ public class TestLucene99ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTest
                         AssertNotNull(quantizedReader.GetQuantizationState("f"));
                         QuantizedByteVectorValues quantizedByteVectorValues = quantizedReader.GetQuantizedVectorValues("f");
                         int docId = -1;
-                        while ((docId = quantizedByteVectorValues.NextDoc()) != NO_MORE_DOCS)
+                        KnnVectorValues.DocIndexIterator iter = quantizedByteVectorValues.GetEnumerator();
+                        for (docId = iter.NextDoc(); docId != NO_MORE_DOCS; docId = iter.NextDoc())
                         {
-                            byte[] vector = quantizedByteVectorValues.VectorValue();
-                            float offset = quantizedByteVectorValues.GetScoreCorrectionConstant();
+                            byte[] vector = quantizedByteVectorValues.VectorValue(iter.Index());
+                            float offset = quantizedByteVectorValues.GetScoreCorrectionConstant(iter.Index());
                             for (int i = 0; i < dim; i++)
                             {
                                 AssertEquals(vector[i], expectedVectors[docId][i]);

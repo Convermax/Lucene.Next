@@ -469,7 +469,7 @@ public class TestCharHashSet : LuceneTestCase
     private static void AssertSortedListEquals(char[] array, char[] elements)
     {
         AssertEquals(elements.Length, array.Length);
-        Arrays.Sort(array);
+        DummyArrays.Sort(array);
         AssertArrayEquals(elements, array);
     }
 }

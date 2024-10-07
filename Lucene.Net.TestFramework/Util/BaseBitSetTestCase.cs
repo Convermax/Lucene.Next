@@ -155,6 +155,36 @@ public abstract class BaseBitSetTestCase<T> : LuceneTestCase
     }
 
     /// <summary>
+    /// Test {@link BitSet#nextSetBit(int, int)}.
+    /// </summary>
+    public virtual void TestNextSetBitInRange()
+    {
+        Random random = Random();
+        int numBits = 1 + Random().NextInt(100000);
+        foreach (float percentSet in new float[]
+        {
+            0,
+            0.01F,
+            0.1F,
+            0.5F,
+            0.9F,
+            0.99F,
+            1F
+        }
+
+        )
+        {
+            Org.Apache.Lucene.Util.BitSet set1 = new JavaUtilBitSet(RandomSet(numBits, percentSet), numBits);
+            T set2 = CopyOf(set1, numBits);
+            for (int start = 0; start < numBits; ++start)
+            {
+                int end = RandomNumbers.RandomIntBetween(random, start + 1, numBits);
+                AssertEquals("start=" + start + ", end=" + end + ", numBits=" + numBits, set1.NextSetBit(start, end), set2.NextSetBit(start, end));
+            }
+        }
+    }
+
+    /// <summary>
     /// Test the {@link BitSet#set} method.
     /// </summary>
     public virtual void TestSet()
@@ -447,10 +477,10 @@ public abstract class BaseBitSetTestCase<T> : LuceneTestCase
             return bitSet.PreviousSetBit(index);
         }
 
-        public override int NextSetBit(int i)
+        public override int NextSetBit(int start, int upperBound)
         {
-            int next = bitSet.NextSetBit(i);
-            if (next == -1)
+            int next = bitSet.NextSetBit(start);
+            if (next == -1 || next >= upperBound)
             {
                 next = DocIdSetIterator.NO_MORE_DOCS;
             }

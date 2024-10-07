@@ -30,7 +30,7 @@ public sealed class Multiset<T> : AbstractCollection<T>
     {
     }
 
-    public override IEnumerator<T> GetEnumerator()
+    public IEnumerator<T> GetEnumerator()
     {
         IEnumerator<KeyValuePair<T, int>> mapIterator = map.EntrySet().GetEnumerator();
         return new AnonymousIEnumerator(mapIterator);
@@ -58,6 +58,37 @@ public sealed class Multiset<T> : AbstractCollection<T>
             return current;
         }
 
+        T System.Collections.Generic.IEnumerator<T>.Current
+        {
+            get
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public bool MoveNext()
+        {
+            throw new NotImplementedException();
+        }
+
+        public void Reset()
+        {
+            throw new NotImplementedException();
+        }
+
+        object System.Collections.IEnumerator.Current
+        {
+            get
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public void Dispose()
+        {
+            throw new NotImplementedException();
+        }
+
         private readonly IEnumerator<KeyValuePair<T, int>> mapIterator;
         public AnonymousIEnumerator(IEnumerator<KeyValuePair<T, int>> mapIterator)
         {
@@ -65,25 +96,25 @@ public sealed class Multiset<T> : AbstractCollection<T>
         }
     }
 
-    public override int Size()
+    public int Size()
     {
         return size;
     }
 
-    public override void Clear()
+    public void Clear()
     {
         map.Clear();
         size = 0;
     }
 
-    public override bool Add(T e)
+    public bool Add(T e)
     {
         map.Put(e, map.GetOrDefault(e, 0) + 1);
         size += 1;
         return true;
     }
 
-    public override bool Remove(object o)
+    public bool Remove(object o)
     {
         int count = map[o];
         if (count == null)
@@ -103,7 +134,7 @@ public sealed class Multiset<T> : AbstractCollection<T>
         return true;
     }
 
-    public override bool Contains(object o)
+    public bool Contains(object o)
     {
         return map.ContainsKey(o);
     }

@@ -32,7 +32,7 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
     {
         this.scorers = scorersList.ToArray(new Scorer[scorersList.Count]);
         // Sort scorer by cost
-        Arrays.Sort(this.scorers, Comparator.ComparingLong(((s) => s.GetEnumerator().Cost())));
+        DummyArrays.Sort(this.scorers, Comparator.ComparingLong(((s) => s.GetEnumerator().Cost())));
         this.approximations = new DocIdSetIterator[scorers.Length];
         IList<TwoPhaseIterator> twoPhaseList = new List();
         for (int i = 0; i < scorers.Length; i++)
@@ -53,7 +53,7 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
         }
 
         this.twoPhases = twoPhaseList.ToArray(new TwoPhaseIterator[twoPhaseList.Count]);
-        Arrays.Sort(this.twoPhases, Comparator.ComparingDouble(TwoPhaseIterator.MatchCost()));
+        DummyArrays.Sort(this.twoPhases, Comparator.ComparingDouble(TwoPhaseIterator.MatchCost()));
     }
 
     public override TwoPhaseIterator TwoPhaseIterator()

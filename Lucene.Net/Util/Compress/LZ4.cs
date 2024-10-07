@@ -56,7 +56,7 @@ public sealed class LZ4
     private static int CommonBytes(byte[] b, int o1, int o2, int limit)
     {
         // never -1 because lengths always differ
-        return Arrays.Mismatch(b, o1, limit, b, o2, limit);
+        return DummyArrays.Mismatch(b, o1, limit, b, o2, limit);
     }
 
     /// <summary>
@@ -406,9 +406,9 @@ public sealed class LZ4
         public HighCompressionHashTable()
         {
             hashTable = new int[HASH_TABLE_SIZE_HC];
-            Arrays.Fill(hashTable, -1);
+            DummyArrays.Fill(hashTable, -1);
             chainTable = new short[MAX_DISTANCE];
-            Arrays.Fill(chainTable, (short)(0xFFFF));
+            DummyArrays.Fill(chainTable, (short)(0xFFFF));
         }
 
         internal override void Reset(byte[] bytes, int off, int len)
@@ -421,19 +421,19 @@ public sealed class LZ4
                 int endOffset = end == 0 ? 0 : ((end - 1) & MASK) + 1;
                 if (startOffset < endOffset)
                 {
-                    Arrays.Fill(chainTable, startOffset, endOffset, (short)(0xFFFF));
+                    DummyArrays.Fill(chainTable, startOffset, endOffset, (short)(0xFFFF));
                 }
                 else
                 {
-                    Arrays.Fill(chainTable, 0, endOffset, (short)(0xFFFF));
-                    Arrays.Fill(chainTable, startOffset, chainTable.Length, (short)(0xFFFF));
+                    DummyArrays.Fill(chainTable, 0, endOffset, (short)(0xFFFF));
+                    DummyArrays.Fill(chainTable, startOffset, chainTable.Length, (short)(0xFFFF));
                 }
             }
             else
             {
                 // that it's fine to reset both tables
-                Arrays.Fill(hashTable, -1);
-                Arrays.Fill(chainTable, (short)(0xFFFF));
+                DummyArrays.Fill(hashTable, -1);
+                DummyArrays.Fill(chainTable, (short)(0xFFFF));
             }
 
             this.bytes = bytes;

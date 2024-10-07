@@ -1,6 +1,8 @@
 using Org.Apache.Lucene.Codecs;
 using Org.Apache.Lucene.Codecs.Blocktreeords;
+using Org.Apache.Lucene.Codecs.Lucene100;
 using Org.Apache.Lucene.Codecs.Lucene90;
+using Org.Apache.Lucene.Codecs.Lucene912;
 using Org.Apache.Lucene.Codecs.Lucene99;
 using Org.Apache.Lucene.Codecs.Perfield;
 using Org.Apache.Lucene.Document;
@@ -277,15 +279,15 @@ public sealed class TestUtil
             CheckIndex.Status indexStatus = checker.CheckIndex(null);
             if (indexStatus == null || indexStatus.clean == false)
             {
-                Console.WriteLine("CheckIndex failed");
-                Console.WriteLine(output.ToString(UTF_8));
+                System.@out.Println("CheckIndex failed");
+                System.@out.Println(output.ToString(UTF_8));
                 throw new Exception("CheckIndex failed");
             }
             else
             {
                 if (LuceneTestCase.INFOSTREAM)
                 {
-                    Console.WriteLine(output.ToString(UTF_8));
+                    System.@out.Println(output.ToString(UTF_8));
                 }
 
                 return indexStatus;
@@ -332,7 +334,7 @@ public sealed class TestUtil
         CheckReaderSanity(reader);
         if (LuceneTestCase.INFOSTREAM)
         {
-            Console.WriteLine(bos.ToString(UTF_8));
+            System.@out.Println(bos.ToString(UTF_8));
         }
 
         // FieldInfos should be cached at the reader and always return the same instance
@@ -406,6 +408,76 @@ public sealed class TestUtil
                     break;
             }
         }
+    }
+
+    /// <summary>
+    /// Returns true if the arguments are equal or within the range of allowed error (inclusive).
+    /// Returns {@code false} if either of the arguments is NaN.
+    /// 
+    /// <p>Two float numbers are considered equal if there are {@code (maxUlps - 1)} (or fewer)
+    /// floating point numbers between them, i.e. two adjacent floating point numbers are considered
+    /// equal.
+    /// 
+    /// <p>Adapted from org.apache.commons.numbers.core.Precision
+    /// 
+    /// <p>github: https://github.com/apache/commons-numbers release 1.2
+    /// </summary>
+    /// <param name = "x">first value</param>
+    /// <param name = "y">second value</param>
+    /// <param name = "maxUlps">{@code (maxUlps - 1)} is the number of floating point values between {@code x}
+    ///     and {@code y}.</param>
+    /// <returns>{@code true} if there are fewer than {@code maxUlps} floating point values between
+    ///     {@code x} and {@code y}.</returns>
+    public static bool FloatUlpEquals(float x, float y, short maxUlps)
+    {
+        int xInt = Float.FloatToRawIntBits(x);
+        int yInt = Float.FloatToRawIntBits(y);
+        if ((xInt ^ yInt) < 0)
+        {
+            // Remove the sign bit to obtain the absolute ULP above zero.
+            int deltaPlus = xInt & int.MaxValue;
+            int deltaMinus = yInt & int.MaxValue;
+            // Avoid possible overflow from adding the deltas by splitting the comparison
+            return deltaPlus <= maxUlps && deltaMinus <= (maxUlps - deltaPlus);
+        }
+
+        // Numbers have same sign, there is no risk of overflow.
+        return Math.Abs(xInt - yInt) <= maxUlps && !Float.IsNaN(x) && !Float.IsNaN(y);
+    }
+
+    /// <summary>
+    /// Returns true if the arguments are equal or within the range of allowed error (inclusive).
+    /// Returns {@code false} if either of the arguments is NaN.
+    /// 
+    /// <p>Two double numbers are considered equal if there are {@code (maxUlps - 1)} (or fewer)
+    /// floating point numbers between them, i.e. two adjacent floating point numbers are considered
+    /// equal.
+    /// 
+    /// <p>Adapted from org.apache.commons.numbers.core.Precision
+    /// 
+    /// <p>github: https://github.com/apache/commons-numbers release 1.2
+    /// </summary>
+    /// <param name = "x">first value</param>
+    /// <param name = "y">second value</param>
+    /// <param name = "maxUlps">{@code (maxUlps - 1)} is the number of floating point values between {@code x}
+    ///     and {@code y}.</param>
+    /// <returns>{@code true} if there are fewer than {@code maxUlps} floating point values between
+    ///     {@code x} and {@code y}.</returns>
+    public static bool DoubleUlpEquals(double x, double y, int maxUlps)
+    {
+        long xInt = BitConverter.DoubleToRawInt64Bits(x);
+        long yInt = BitConverter.DoubleToRawInt64Bits(y);
+        if ((xInt ^ yInt) < 0)
+        {
+            // Remove the sign bit to obtain the absolute ULP above zero.
+            long deltaPlus = xInt & long.MaxValue;
+            long deltaMinus = yInt & long.MaxValue;
+            // Avoid possible overflow from adding the deltas by splitting the comparison
+            return deltaPlus <= maxUlps && deltaMinus <= (maxUlps - deltaPlus);
+        }
+
+        // Numbers have same sign, there is no risk of overflow.
+        return Math.Abs(xInt - yInt) <= maxUlps && !Double.IsNaN(x) && !Double.IsNaN(y);
     }
 
     /// <summary>
@@ -570,7 +642,7 @@ public sealed class TestUtil
     /// <summary>
     /// Operators for {@link #randomRegexpishString(Random, int)}.
     /// </summary>
-    private static readonly IList<string> ops = Arrays.AsList(".", "?", "{0," + maxRecursionBound + "}", "{1," + maxRecursionBound + "}", "(", ")", "-", "[", "]", "|");
+    private static readonly IList<string> ops = DummyArrays.AsList(".", "?", "{0," + maxRecursionBound + "}", "{1," + maxRecursionBound + "}", "(", ")", "-", "[", "]", "|");
     /// <summary>
     /// Returns a String that's "regexpish" (contains lots of operators typically found in regular
     /// expressions) If you call this enough times, you might get a valid regex!
@@ -1589,7 +1661,7 @@ public sealed class TestUtil
         // otherwise in a real debugging situation we won't know whats going on!
         if (LuceneTestCase.VERBOSE)
         {
-            Console.WriteLine("forcing postings format to:" + format);
+            System.@out.Println("forcing postings format to:" + format);
         }
 
         return new AnonymousAssertingCodec(format);
@@ -1618,7 +1690,7 @@ public sealed class TestUtil
         // otherwise in a real debugging situation we won't know whats going on!
         if (LuceneTestCase.VERBOSE)
         {
-            Console.WriteLine("TestUtil: forcing docvalues format to:" + format);
+            System.@out.Println("TestUtil: forcing docvalues format to:" + format);
         }
 
         return new AnonymousAssertingCodec1(format);
@@ -1644,7 +1716,7 @@ public sealed class TestUtil
     /// </summary>
     public static Codec GetDefaultCodec()
     {
-        return new Lucene99Codec();
+        return new Lucene100Codec();
     }
 
     /// <summary>
@@ -1653,7 +1725,7 @@ public sealed class TestUtil
     /// </summary>
     public static PostingsFormat GetDefaultPostingsFormat()
     {
-        return new Lucene99PostingsFormat();
+        return new Lucene912PostingsFormat();
     }
 
     /// <summary>
@@ -1663,7 +1735,7 @@ public sealed class TestUtil
     /// <remarks>@lucene.internal this may disappear at any time</remarks>
     public static PostingsFormat GetDefaultPostingsFormat(int minItemsPerBlock, int maxItemsPerBlock)
     {
-        return new Lucene99PostingsFormat(minItemsPerBlock, maxItemsPerBlock);
+        return new Lucene912PostingsFormat(minItemsPerBlock, maxItemsPerBlock);
     }
 
     /// <summary>
@@ -1821,21 +1893,21 @@ public sealed class TestUtil
     /// </summary>
     public static void AssertConsistent(TopDocs expected, TopDocs actual)
     {
-        DummyAssert.AssertEquals("wrong total hits", expected.totalHits.value == 0, actual.totalHits.value == 0);
-        if (expected.totalHits.relation == TotalHits.Relation.EQUAL_TO)
+        DummyAssert.AssertEquals("wrong total hits", expected.totalHits.Value() == 0, actual.totalHits.Value() == 0);
+        if (expected.totalHits.Relation() == TotalHits.Relation.EQUAL_TO)
         {
-            if (actual.totalHits.relation == TotalHits.Relation.EQUAL_TO)
+            if (actual.totalHits.Relation() == TotalHits.Relation.EQUAL_TO)
             {
-                DummyAssert.AssertEquals("wrong total hits", expected.totalHits.value, actual.totalHits.value);
+                DummyAssert.AssertEquals("wrong total hits", expected.totalHits.Value(), actual.totalHits.Value());
             }
             else
             {
-                DummyAssert.AssertTrue("wrong total hits", expected.totalHits.value >= actual.totalHits.value);
+                DummyAssert.AssertTrue("wrong total hits", expected.totalHits.Value() >= actual.totalHits.Value());
             }
         }
-        else if (actual.totalHits.relation == TotalHits.Relation.EQUAL_TO)
+        else if (actual.totalHits.Relation() == TotalHits.Relation.EQUAL_TO)
         {
-            DummyAssert.AssertTrue("wrong total hits", expected.totalHits.value <= actual.totalHits.value);
+            DummyAssert.AssertTrue("wrong total hits", expected.totalHits.Value() <= actual.totalHits.Value());
         }
 
         DummyAssert.AssertEquals("wrong hit count", expected.scoreDocs.Length, actual.scoreDocs.Length);
@@ -2029,8 +2101,8 @@ public sealed class TestUtil
                 }
                 catch (StringIndexOutOfBoundsException jdkBug)
                 {
-                    Console.WriteLine("WARNING: your jdk is buggy!");
-                    Console.WriteLine("Pattern.compile(\"" + p.Pattern() + "\").matcher(\"AB\\uD840\\uDC00C\").replaceAll(\"_\"); should not throw IndexOutOfBounds!");
+                    System.@out.Println("WARNING: your jdk is buggy!");
+                    System.@out.Println("Pattern.compile(\"" + p.Pattern() + "\").matcher(\"AB\\uD840\\uDC00C\").replaceAll(\"_\"); should not throw IndexOutOfBounds!");
                 }
 
                 // unicode characters is a valid utf16 string. See LUCENE-4078 for discussion.

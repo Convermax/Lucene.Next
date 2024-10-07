@@ -41,7 +41,7 @@ public class TestInfoStream : LuceneTestCase
 
     private sealed class AnonymousInfoStream : InfoStream
     {
-        public void Dispose()
+        public override void Dispose()
         {
         }
 
@@ -75,7 +75,7 @@ public class TestInfoStream : LuceneTestCase
 
     private sealed class AnonymousInfoStream1 : InfoStream
     {
-        public void Dispose()
+        public override void Dispose()
         {
         }
 

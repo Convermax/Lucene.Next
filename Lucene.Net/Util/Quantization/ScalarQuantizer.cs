@@ -169,7 +169,7 @@ public class ScalarQuantizer
             }
         }
 
-        Arrays.Sort(vectorsToTake);
+        DummyArrays.Sort(vectorsToTake);
         return vectorsToTake;
     }
 
@@ -199,13 +199,14 @@ public class ScalarQuantizer
             return new ScalarQuantizer(0F, 0F, bits);
         }
 
+        KnnVectorValues.DocIndexIterator iterator = floatVectorValues.GetEnumerator();
         if (confidenceInterval == 1F)
         {
             float min = Float.POSITIVE_INFINITY;
             float max = Float.NEGATIVE_INFINITY;
-            while (floatVectorValues.NextDoc() != NO_MORE_DOCS)
+            while (iterator.NextDoc() != NO_MORE_DOCS)
             {
-                foreach (float v in floatVectorValues.VectorValue())
+                foreach (float v in floatVectorValues.VectorValue(iterator.Index()))
                 {
                     min = Math.Min(min, v);
                     max = Math.Max(max, v);
@@ -227,9 +228,9 @@ public class ScalarQuantizer
         {
             int scratchSize = Math.Min(SCRATCH_SIZE, totalVectorCount);
             int i = 0;
-            while (floatVectorValues.NextDoc() != NO_MORE_DOCS)
+            while (iterator.NextDoc() != NO_MORE_DOCS)
             {
-                float[] vectorValue = floatVectorValues.VectorValue();
+                float[] vectorValue = floatVectorValues.VectorValue(iterator.Index());
                 Array.Copy(vectorValue, 0, quantileGatheringScratch, i * vectorValue.Length, vectorValue.Length);
                 i++;
                 if (i == scratchSize)
@@ -252,11 +253,11 @@ public class ScalarQuantizer
             while (index <= i)
             {
                 // We cannot use `advance(docId)` as MergedVectorValues does not support it
-                floatVectorValues.NextDoc();
+                iterator.NextDoc();
                 index++;
             }
 
-            float[] vectorValue = floatVectorValues.VectorValue();
+            float[] vectorValue = floatVectorValues.VectorValue(iterator.Index());
             Array.Copy(vectorValue, 0, quantileGatheringScratch, idx * vectorValue.Length, vectorValue.Length);
             idx++;
             if (idx == SCRATCH_SIZE)
@@ -288,13 +289,14 @@ public class ScalarQuantizer
             1 - Math.Min(32, floatVectorValues.Dimension() / 10F) / (floatVectorValues.Dimension() + 1),
             1 - 1F / (floatVectorValues.Dimension() + 1)
         };
+        KnnVectorValues.DocIndexIterator iterator = floatVectorValues.GetEnumerator();
         if (totalVectorCount <= sampleSize)
         {
             int scratchSize = Math.Min(SCRATCH_SIZE, totalVectorCount);
             int i = 0;
-            while (floatVectorValues.NextDoc() != NO_MORE_DOCS)
+            while (iterator.NextDoc() != NO_MORE_DOCS)
             {
-                GatherSample(floatVectorValues, quantileGatheringScratch, sampledDocs, i);
+                GatherSample(floatVectorValues.VectorValue(iterator.Index()), quantileGatheringScratch, sampledDocs, i);
                 i++;
                 if (i == scratchSize)
                 {
@@ -316,11 +318,11 @@ public class ScalarQuantizer
                 while (index <= i)
                 {
                     // We cannot use `advance(docId)` as MergedVectorValues does not support it
-                    floatVectorValues.NextDoc();
+                    iterator.NextDoc();
                     index++;
                 }
 
-                GatherSample(floatVectorValues, quantileGatheringScratch, sampledDocs, idx);
+                GatherSample(floatVectorValues.VectorValue(iterator.Index()), quantileGatheringScratch, sampledDocs, idx);
                 idx++;
                 if (idx == SCRATCH_SIZE)
                 {
@@ -367,9 +369,8 @@ public class ScalarQuantizer
         }
     }
 
-    private static void GatherSample(FloatVectorValues floatVectorValues, float[] quantileGatheringScratch, IList<float[]> sampledDocs, int i)
+    private static void GatherSample(float[] vectorValue, float[] quantileGatheringScratch, IList<float[]> sampledDocs, int i)
     {
-        float[] vectorValue = floatVectorValues.VectorValue();
         float[] copy = new float[vectorValue.Length];
         Array.Copy(vectorValue, 0, copy, 0, vectorValue.Length);
         sampledDocs.Add(copy);
@@ -513,7 +514,7 @@ public class ScalarQuantizer
         // If we have 1 or 2 values, we can't calculate the quantiles, simply return the min and max
         if (arr.Length <= 2)
         {
-            Arrays.Sort(arr);
+            DummyArrays.Sort(arr);
             return new float[]
             {
                 arr[0],
@@ -571,20 +572,8 @@ public class ScalarQuantizer
         }
     }
 
-    private class ScoreDocsAndScoreVariance
+    private record ScoreDocsAndScoreVariance(ScoreDoc[] scoreDocs, float scoreVariance)
     {
-        private readonly ScoreDoc[] scoreDocs;
-        private readonly float scoreVariance;
-        public ScoreDocsAndScoreVariance(ScoreDoc[] scoreDocs, float scoreVariance)
-        {
-            this.scoreDocs = scoreDocs;
-            this.scoreVariance = scoreVariance;
-        }
-
-        public virtual ScoreDoc[] GetScoreDocs()
-        {
-            return scoreDocs;
-        }
     }
 
     private class OnlineMeanAndVar
@@ -632,8 +621,8 @@ public class ScalarQuantizer
             this.function = function;
             this.nearestNeighbors = nearestNeighbors;
             this.vectors = vectors;
-            this.query = new byte[vectors[0].length];
-            this.vector = new byte[vectors[0].length];
+            this.query = new byte[vectors[0].Length];
+            this.vector = new byte[vectors[0].Length];
             this.bits = bits;
         }
 
@@ -646,7 +635,7 @@ public class ScalarQuantizer
             {
                 float queryCorrection = quantizer.Quantize(vectors[i], query, function);
                 ScoreDocsAndScoreVariance scoreDocsAndScoreVariance = nearestNeighbors[i];
-                ScoreDoc[] scoreDocs = scoreDocsAndScoreVariance.GetScoreDocs();
+                ScoreDoc[] scoreDocs = scoreDocsAndScoreVariance.ScoreDocs();
                 float scoreVariance = scoreDocsAndScoreVariance.scoreVariance;
                 // scores now
                 errors.Reset();

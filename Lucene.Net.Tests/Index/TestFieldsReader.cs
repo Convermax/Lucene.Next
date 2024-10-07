@@ -38,7 +38,7 @@ public class TestFieldsReader : LuceneTestCase
         foreach (IndexableField field in testDoc.GetFields())
         {
             IndexableFieldType ift = field.FieldType();
-            fieldInfos.Add(new FieldInfo(field.Name(), -1, false, ift.OmitNorms(), false, ift.IndexOptions(), ift.DocValuesType(), ift.HasDocValuesSkipIndex(), -1, new Dictionary(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, false, false));
+            fieldInfos.Add(new FieldInfo(field.Name(), -1, false, ift.OmitNorms(), false, ift.IndexOptions(), ift.DocValuesType(), ift.DocValuesSkipIndexType(), -1, new Dictionary(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, false, false));
         }
 
         dir = NewDirectory();

@@ -127,14 +127,14 @@ public abstract class Directory : IDisposable
     public abstract void Dispose();
     /// <summary>
     /// Copies an existing {@code src} file from directory {@code from} to a non-existent file {@code
-    /// dest} in this directory.
+    /// dest} in this directory. The given IOContext is only used for opening the destination file.
     /// </summary>
     public virtual void CopyFrom(Org.Apache.Lucene.Store.Directory from, string src, string dest, Org.Apache.Lucene.Store.IOContext context)
     {
         bool success = false;
         try
         {
-            using (IndexInput @is = from.OpenInput(src, context))
+            using (IndexInput @is = from.OpenInput(src, IOContext.READONCE))
             using (Org.Apache.Lucene.Store.IndexOutput os = CreateOutput(dest, context))
             {
                 os.CopyBytes(@is, @is.Length());

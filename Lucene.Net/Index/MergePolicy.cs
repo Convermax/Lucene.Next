@@ -297,7 +297,7 @@ public abstract class MergePolicy
         /// Wrap a reader prior to merging in order to add/remove fields or documents.
         /// 
         /// <p><b>NOTE:</b> It is illegal to reorder doc IDs here, use {@link
-        /// #reorder(CodecReader,Directory)} instead.
+        /// #reorder(CodecReader,Directory,Executor)} instead.
         /// </summary>
         public virtual CodecReader WrapForMerge(CodecReader reader)
         {
@@ -314,8 +314,10 @@ public abstract class MergePolicy
         /// </summary>
         /// <param name = "reader">The reader to reorder.</param>
         /// <param name = "dir">The {@link Directory} of the index, which may be used to create temporary files.</param>
+        /// <param name = "executor">An executor that can be used to parallelize the reordering logic. May be
+        ///     {@code null} if no concurrency is supported.</param>
         /// <remarks>@lucene.experimental</remarks>
-        public virtual Org.Apache.Lucene.Index.Sorter.DocMap Reorder(CodecReader reader, Org.Apache.Lucene.Store.Directory dir)
+        public virtual Org.Apache.Lucene.Index.Sorter.DocMap Reorder(CodecReader reader, Org.Apache.Lucene.Store.Directory dir, Executor executor)
         {
             return null;
         }

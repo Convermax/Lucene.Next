@@ -124,12 +124,12 @@ public class Stats
             nonFloorBlockCount++;
         }
 
-        if (blockCountByPrefixLen.Length <= frame.prefix)
+        if (blockCountByPrefixLen.Length <= frame.prefixLength)
         {
-            blockCountByPrefixLen = ArrayUtil.Grow(blockCountByPrefixLen, 1 + frame.prefix);
+            blockCountByPrefixLen = ArrayUtil.Grow(blockCountByPrefixLen, 1 + frame.prefixLength);
         }
 
-        blockCountByPrefixLen[frame.prefix]++;
+        blockCountByPrefixLen[frame.prefixLength]++;
         startBlockCount++;
         totalBlockSuffixBytes += frame.totalSuffixBytes;
         totalUncompressedBlockSuffixBytes += frame.suffixesReader.Length();

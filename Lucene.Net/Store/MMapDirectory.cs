@@ -1,3 +1,5 @@
+using static Org.Apache.Lucene.Index.IndexFileNames;
+using Org.Apache.Lucene.Index;
 using Org.Apache.Lucene.Util;
 using J2N;
 using J2N.IO;
@@ -33,6 +35,44 @@ public class MMapDirectory : FSDirectory
     /// </summary>
     public static readonly BiPredicate<string, Org.Apache.Lucene.Store.IOContext> NO_FILES = ((filename, context) => false);
     /// <summary>
+    /// This sysprop allows to control the total maximum number of mmapped files that can be associated
+    /// with a single shared {@link java.lang.foreign.Arena foreign Arena}. For example, to set the max
+    /// number of permits to 256, pass the following on the command line pass {@code
+    /// -Dorg.apache.lucene.store.MMapDirectory.sharedArenaMaxPermits=256}. Setting a value of 1
+    /// associates one file to one shared arena.
+    /// </summary>
+    /// <remarks>@lucene.internal</remarks>
+    public static readonly string SHARED_ARENA_MAX_PERMITS_SYSPROP = "org.apache.lucene.store.MMapDirectory.sharedArenaMaxPermits";
+    /// <summary>
+    /// Argument for {@link #setGroupingFunction(Function)} that configures no grouping.
+    /// </summary>
+    public static readonly Func<string, Optional<string>> NO_GROUPING = ((filename) => Optional.Empty());
+    /// <summary>
+    /// Argument for {@link #setGroupingFunction(Function)} that configures grouping by segment.
+    /// </summary>
+    public static readonly Func<string, Optional<string>> GROUP_BY_SEGMENT = ((filename) =>
+    {
+        if (!CODEC_FILE_PATTERN.Matcher(filename).Matches())
+        {
+            return Optional.Empty();
+        }
+
+        string groupKey = IndexFileNames.ParseSegmentName(filename).Substring(1);
+        try
+        {
+            // keep the original generation (=0) in base group, later generations in extra group
+            if (IndexFileNames.ParseGeneration(filename) > 0)
+            {
+                groupKey += "-g";
+            }
+        }
+        catch (NumberFormatException unused)
+        {
+        }
+
+        return Optional.Of(groupKey);
+    });
+    /// <summary>
     /// Argument for {@link #setPreload(BiPredicate)} that configures files to be preloaded upon
     /// opening them if they use the {@link ReadAdvice#RANDOM_PRELOAD} advice.
     /// </summary>
@@ -47,6 +87,11 @@ public class MMapDirectory : FSDirectory
     /// </ul>
     /// </summary>
     public static readonly long DEFAULT_MAX_CHUNK_SIZE;
+    /// <summary>
+    /// A provider specific context object or null, that will be passed to openInput.
+    /// </summary>
+    internal readonly object attachment = PROVIDER.Attachment();
+    private Func<string, Optional<string>> groupingFunction = GROUP_BY_SEGMENT;
     internal readonly int chunkSizePower;
     /// <summary>
     /// Create a new MMapDirectory for the named location. The directory is created at the named
@@ -127,6 +172,21 @@ public class MMapDirectory : FSDirectory
     }
 
     /// <summary>
+    /// Configures a grouping function for files that are part of the same logical group. The gathering
+    /// of files into a logical group is a hint that allows for better handling of resources.
+    /// 
+    /// <p>By default, grouping is {@link #GROUP_BY_SEGMENT}. To disable, invoke this method with
+    /// {@link #NO_GROUPING}.
+    /// </summary>
+    /// <param name = "groupingFunction">a function that accepts a file name and returns an optional group key.
+    ///     If the optional is present, then its value is the logical group to which the file belongs.
+    ///     Otherwise, the file name if not associated with any logical group.</param>
+    public virtual void SetGroupingFunction(Func<string, Optional<string>> groupingFunction)
+    {
+        this.groupingFunction = groupingFunction;
+    }
+
+    /// <summary>
     /// Returns the current mmap chunk size.
     /// </summary>
     /// <remarks>@see#MMapDirectory(Path, LockFactory, long)</remarks>
@@ -143,16 +203,24 @@ public class MMapDirectory : FSDirectory
         EnsureOpen();
         EnsureCanRead(name);
         System.IO.DirectoryInfo path = directory.Resolve(name);
-        return PROVIDER.OpenInput(path, context, chunkSizePower, preload.Test(name, context));
+        return PROVIDER.OpenInput(path, context, chunkSizePower, preload.Test(name, context), groupingFunction.Apply(name), attachment);
     }
 
     // visible for tests:
-    internal static readonly MMapIndexInputProvider PROVIDER;
-    public interface MMapIndexInputProvider
+    internal static readonly MMapIndexInputProvider<object> PROVIDER;
+    public interface MMapIndexInputProvider<A>
     {
-        IndexInput OpenInput(System.IO.DirectoryInfo path, Org.Apache.Lucene.Store.IOContext context, int chunkSizePower, bool preload);
+        IndexInput OpenInput(System.IO.DirectoryInfo path, Org.Apache.Lucene.Store.IOContext context, int chunkSizePower, bool preload, Optional<string> group, A attachment);
         long GetDefaultMaxChunkSize();
         bool SupportsMadvise();
+        /// <summary>
+        /// An optional attachment of the provider, that will be passed to openInput.
+        /// </summary>
+        A Attachment()
+        {
+            return null;
+        }
+
         System.IO.IOException ConvertMapFailedIOException(System.IO.IOException ioe, string resourceDescription, long bufSize)
         {
             string originalMessage;
@@ -193,17 +261,42 @@ public class MMapDirectory : FSDirectory
         }
     }
 
-    private static MMapIndexInputProvider LookupProvider()
+    private static int GetSharedArenaMaxPermitsSysprop()
     {
+        // default value
+        int ret = 1024;
+        try
+        {
+            string str = System.GetProperty(SHARED_ARENA_MAX_PERMITS_SYSPROP);
+            if (str != null)
+            {
+                ret = int.Parse(str);
+            }
+        }
+        catch (NumberFormatException ignored)
+        {
+            Logger.GetLogger(typeof(MMapDirectory).GetName()).Warning("Cannot read sysprop " + SHARED_ARENA_MAX_PERMITS_SYSPROP + ", so the default value will be used.");
+        }
+        catch (SecurityException ignored)
+        {
+            Logger.GetLogger(typeof(MMapDirectory).GetName()).Warning("Cannot read sysprop " + SHARED_ARENA_MAX_PERMITS_SYSPROP + ", so the default value will be used.");
+        }
+
+        return ret;
+    }
+
+    private static MMapIndexInputProvider<A> LookupProvider<A>()
+    {
+        var maxPermits = GetSharedArenaMaxPermitsSysprop();
         var lookup = MethodHandles.Lookup();
         try
         {
             var cls = lookup.FindClass("org.apache.lucene.store.MemorySegmentIndexInputProvider");
             // access through the lookup:
-            var constr = lookup.FindConstructor(cls, MethodType.MethodType(typeof(void)));
+            var constr = lookup.FindConstructor(cls, MethodType.MethodType(typeof(void), typeof(int)));
             try
             {
-                return (MMapIndexInputProvider)(constr.Invoke());
+                return (MMapIndexInputProvider<A>)(constr.Invoke(maxPermits));
             }
             catch (Exception e)
             {

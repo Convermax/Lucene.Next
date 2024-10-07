@@ -504,7 +504,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
         {
             // test DocBaseBitSetIterator
             FixedBitSet fixedBitSet2 = MakeFixedBitSet(bits2, numBits2);
-            int[] offsetBits = Arrays.Stream(bits1).Map(((i) => i - offset1)).ToArray();
+            int[] offsetBits = DummyArrays.Stream(bits1).Map(((i) => i - offset1)).ToArray();
             DocIdSetIterator disi = new DocBaseBitSetIterator(MakeFixedBitSet(offsetBits, numBits1 - offset1), count1, offset1);
             fixedBitSet2.AndNot(disi);
             DoGet(bitSet2, fixedBitSet2);

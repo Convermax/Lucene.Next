@@ -54,9 +54,9 @@ internal sealed class MaxScoreAccumulator
         return v2;
     }
 
-    internal void Accumulate(int docBase, float score)
+    internal void Accumulate(int docId, float score)
     {
-        long encode = (((long)(Float.FloatToIntBits(score))) << 32) | docBase;
+        long encode = (((long)(Float.FloatToIntBits(score))) << 32) | docId;
         acc.Accumulate(encode);
     }
 
@@ -69,50 +69,22 @@ internal sealed class MaxScoreAccumulator
         }
 
         float score = Float.IntBitsToFloat((int)((value >> 32)));
-        int docBase = (int)(value);
-        return new DocAndScore(docBase, score);
+        int docId = (int)(value);
+        return new DocAndScore(docId, score);
     }
 
-    internal class DocAndScore : IComparable<DocAndScore>
+    record DocAndScore(int docId, float score) : IComparable<DocAndScore>
     {
-        internal readonly int docBase;
-        internal readonly float score;
-        internal DocAndScore(int docBase, float score)
-        {
-            this.docBase = docBase;
-            this.score = score;
-        }
-
         public virtual int CompareTo(DocAndScore o)
         {
             int cmp = Float.Compare(score, o.score);
             if (cmp == 0)
             {
-                // competitive since we tie break on doc ID.
-                return Integer.Compare(o.docBase, docBase);
+                // tie-break on doc id, lower id has the priority
+                return Integer.Compare(o.docId, docId);
             }
 
             return cmp;
-        }
-
-        public override bool Equals(object o)
-        {
-            if (this == o)
-                return true;
-            if (o == null || GetType() != o.GetType())
-                return false;
-            DocAndScore result = (DocAndScore)(o);
-            return docBase == result.docBase && Float.Compare(result.score, score) == 0;
-        }
-
-        public override int GetHashCode()
-        {
-            return Objects.Hash(docBase, score);
-        }
-
-        public override string ToString()
-        {
-            return "DocAndScore{" + "docBase=" + docBase + ", score=" + score + '}';
         }
     }
 }

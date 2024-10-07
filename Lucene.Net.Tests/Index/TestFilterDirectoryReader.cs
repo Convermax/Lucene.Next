@@ -59,7 +59,7 @@ public class TestFilterDirectoryReader : LuceneTestCase
         Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w);
         Org.Apache.Lucene.Index.DirectoryReader wrapped = new DummyFilterDirectoryReader(reader);
         // idempotent)
-        IList<Org.Apache.Lucene.Index.DirectoryReader> readers = Arrays.AsList(reader, wrapped);
+        IList<Org.Apache.Lucene.Index.DirectoryReader> readers = DummyArrays.AsList(reader, wrapped);
         Collections.Shuffle(readers, Random());
         IOUtils.Dispose(readers);
         w.Dispose();

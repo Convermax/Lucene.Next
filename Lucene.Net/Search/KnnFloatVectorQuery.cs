@@ -100,13 +100,13 @@ public class KnnFloatVectorQuery : AbstractKnnVectorQuery
         if (base.Equals(o) == false)
             return false;
         KnnFloatVectorQuery that = (KnnFloatVectorQuery)(o);
-        return Arrays.Equals(target, that.target);
+        return DummyArrays.Equals(target, that.target);
     }
 
     public override int GetHashCode()
     {
         int result = base.GetHashCode();
-        result = 31 * result + Arrays.GetHashCode(target);
+        result = 31 * result + DummyArrays.GetHashCode(target);
         return result;
     }
 

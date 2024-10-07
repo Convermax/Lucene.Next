@@ -76,8 +76,8 @@ internal sealed class SimpleTextBKDReader : PointValues
         private SimpleTextPointTree(IndexInput @in, int nodeID, int level, byte[] minPackedValue, byte[] maxPackedValue)
         {
             this.@in = @in;
-            this.scratchDocIDs = new int[this.pclass.config.maxPointsInLeafNode];
-            this.scratchPackedValue = new byte[this.pclass.config.packedBytesLength];
+            this.scratchDocIDs = new int[this.pclass.config.MaxPointsInLeafNode()];
+            this.scratchPackedValue = new byte[this.pclass.config.PackedBytesLength()];
             this.nodeID = nodeID;
             this.rootNode = nodeID;
             this.level = level;
@@ -122,7 +122,7 @@ internal sealed class SimpleTextBKDReader : PointValues
         {
             int address = nodeID * this.pclass.bytesPerIndexEntry;
             // final int splitDimPos;
-            if (this.pclass.config.numIndexDims == 1)
+            if (this.pclass.config.NumIndexDims() == 1)
             {
                 splitDims[level] = 0;
             }
@@ -131,18 +131,18 @@ internal sealed class SimpleTextBKDReader : PointValues
                 splitDims[level] = (this.pclass.splitPackedValues[address++] & 0xff);
             }
 
-            int splitDimPos = splitDims[level] * this.pclass.config.bytesPerDim;
+            int splitDimPos = splitDims[level] * this.pclass.config.BytesPerDim();
             if (splitDimValueStack[level] == null)
             {
-                splitDimValueStack[level] = new byte[this.pclass.config.bytesPerDim];
+                splitDimValueStack[level] = new byte[this.pclass.config.BytesPerDim()];
             }
 
             // save the dimension we are going to change
-            Array.Copy(maxPackedValue, splitDimPos, splitDimValueStack[level], 0, this.pclass.config.bytesPerDim);
+            Array.Copy(maxPackedValue, splitDimPos, splitDimValueStack[level], 0, this.pclass.config.BytesPerDim());
             nodeID *= 2;
             level++;
             // add the split dim value:
-            Array.Copy(this.pclass.splitPackedValues, address, maxPackedValue, splitDimPos, this.pclass.config.bytesPerDim);
+            Array.Copy(this.pclass.splitPackedValues, address, maxPackedValue, splitDimPos, this.pclass.config.BytesPerDim());
         }
 
         public virtual bool MoveToSibling()
@@ -160,7 +160,7 @@ internal sealed class SimpleTextBKDReader : PointValues
         private void PushRight()
         {
             int address = nodeID * this.pclass.bytesPerIndexEntry;
-            if (this.pclass.config.numIndexDims == 1)
+            if (this.pclass.config.NumIndexDims() == 1)
             {
                 splitDims[level] = 0;
             }
@@ -169,13 +169,13 @@ internal sealed class SimpleTextBKDReader : PointValues
                 splitDims[level] = (this.pclass.splitPackedValues[address++] & 0xff);
             }
 
-            int splitDimPos = splitDims[level] * this.pclass.config.bytesPerDim;
+            int splitDimPos = splitDims[level] * this.pclass.config.BytesPerDim();
             // save the dimension we are going to change
-            Array.Copy(minPackedValue, splitDimPos, splitDimValueStack[level], 0, this.pclass.config.bytesPerDim);
+            Array.Copy(minPackedValue, splitDimPos, splitDimValueStack[level], 0, this.pclass.config.BytesPerDim());
             nodeID = 2 * nodeID + 1;
             level++;
             // add the split dim value:
-            Array.Copy(this.pclass.splitPackedValues, address, minPackedValue, splitDimPos, this.pclass.config.bytesPerDim);
+            Array.Copy(this.pclass.splitPackedValues, address, minPackedValue, splitDimPos, this.pclass.config.BytesPerDim());
         }
 
         public virtual bool MoveToParent()
@@ -196,11 +196,11 @@ internal sealed class SimpleTextBKDReader : PointValues
             // restore the split dimension
             if (isLeft)
             {
-                Array.Copy(splitDimValueStack[level], 0, maxPackedValue, splitDims[level] * this.pclass.config.bytesPerDim, this.pclass.config.bytesPerDim);
+                Array.Copy(splitDimValueStack[level], 0, maxPackedValue, splitDims[level] * this.pclass.config.BytesPerDim(), this.pclass.config.BytesPerDim());
             }
             else
             {
-                Array.Copy(splitDimValueStack[level], 0, minPackedValue, splitDims[level] * this.pclass.config.bytesPerDim, this.pclass.config.bytesPerDim);
+                Array.Copy(splitDimValueStack[level], 0, minPackedValue, splitDims[level] * this.pclass.config.BytesPerDim(), this.pclass.config.BytesPerDim());
             }
         }
 
@@ -246,7 +246,7 @@ internal sealed class SimpleTextBKDReader : PointValues
         private long SizeFromBalancedTree(int leftMostLeafNode, int rightMostLeafNode)
         {
             // number of points that need to be distributed between leaves, one per leaf
-            int extraPoints = Math.ToIntExact(((long)(this.pclass.config.maxPointsInLeafNode) * this.pclass.leafNodeOffset) - this.pclass.pointCount);
+            int extraPoints = Math.ToIntExact(((long)(this.pclass.config.MaxPointsInLeafNode()) * this.pclass.leafNodeOffset) - this.pclass.pointCount);
             // offset where we stop adding one point to the leaves
             int nodeOffset = this.pclass.leafNodeOffset - extraPoints;
             long count = 0;
@@ -255,11 +255,11 @@ internal sealed class SimpleTextBKDReader : PointValues
                 // offsetPosition provides which extra point will be added to this node
                 if (BalanceTreeNodePosition(0, this.pclass.leafNodeOffset, node - this.pclass.leafNodeOffset, 0, 0) < nodeOffset)
                 {
-                    count += this.pclass.config.maxPointsInLeafNode;
+                    count += this.pclass.config.MaxPointsInLeafNode();
                 }
                 else
                 {
-                    count += this.pclass.config.maxPointsInLeafNode - 1;
+                    count += this.pclass.config.MaxPointsInLeafNode() - 1;
                 }
             }
 
@@ -358,7 +358,7 @@ internal sealed class SimpleTextBKDReader : PointValues
                 {
                     ReadLine(@in, scratch);
                     BytesRef br = SimpleTextUtil.FromBytesRefString(StripPrefix(scratch, BLOCK_VALUE));
-                    Array.Copy(br.bytes, br.offset, scratchPackedValue, 0, this.pclass.config.packedBytesLength);
+                    Array.Copy(br.bytes, br.offset, scratchPackedValue, 0, this.pclass.config.PackedBytesLength());
                     visitor.Visit(scratchDocIDs[i], scratchPackedValue);
                 }
             }
@@ -433,17 +433,17 @@ internal sealed class SimpleTextBKDReader : PointValues
 
     public override int GetNumDimensions()
     {
-        return config.numDims;
+        return config.NumDims();
     }
 
     public override int GetNumIndexDimensions()
     {
-        return config.numIndexDims;
+        return config.NumIndexDims();
     }
 
     public override int GetBytesPerDimension()
     {
-        return config.bytesPerDim;
+        return config.BytesPerDim();
     }
 
     public override long Size()

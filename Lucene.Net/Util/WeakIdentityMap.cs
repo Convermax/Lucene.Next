@@ -216,6 +216,37 @@ public sealed class WeakIdentityMap<K, V>
             return false;
         }
 
+        K System.Collections.Generic.IEnumerator<K>.Current
+        {
+            get
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public bool MoveNext()
+        {
+            throw new NotImplementedException();
+        }
+
+        public void Reset()
+        {
+            throw new NotImplementedException();
+        }
+
+        object System.Collections.IEnumerator.Current
+        {
+            get
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public void Dispose()
+        {
+            throw new NotImplementedException();
+        }
+
         private readonly IEnumerator<IdentityWeakReference> iterator;
         public AnonymousIEnumerator(IEnumerator<IdentityWeakReference> iterator)
         {

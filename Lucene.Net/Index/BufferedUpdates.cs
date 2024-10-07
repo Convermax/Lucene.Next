@@ -345,13 +345,5 @@ internal class BufferedUpdates : Accountable
 
             return values[e];
         }
-
-        public int this[Org.Apache.Lucene.Util.BytesRef key]
-        {
-            get
-            {
-                return Get(key);
-            }
-        }
     }
 }

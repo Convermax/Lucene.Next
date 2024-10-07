@@ -180,4 +180,157 @@ public class TestMMapDirectory : BaseDirectoryTestCase
             throw ee.GetCause();
         }
     }
+
+    public virtual void TestArenas()
+    {
+        Func<string> randomGenerationOrNone = (() => Random().NextBoolean() ? "_" + Random().NextInt(5) : "");
+        // First, create a number of segment specific file name lists to test with
+        var exts = List.Of(".si", ".cfs", ".cfe", ".dvd", ".dvm", ".nvd", ".nvm", ".fdt", ".vec", ".vex", ".vemf");
+        var names = IntStream.Range(0, 50).MapToObj(((i) => "_" + i + randomGenerationOrNone.Get())).FlatMap(((s) => exts.Stream().Map(((ext) => s + ext)))).Collect(ToList());
+        // Second, create a number of non-segment file names
+        IntStream.Range(0, 50).MapToObj(((i) => "foo" + i)).ForEach(names.Add());
+        Collections.Shuffle(names, Random());
+        int size = 6;
+        byte[] bytes = new byte[size];
+        Random().NextBytes(bytes);
+        using (var dir = new MMapDirectory(CreateTempDir("testArenas")))
+        {
+            foreach (var name in names)
+            {
+                using (Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput(name, IOContext.DEFAULT))
+                {
+                    @out.WriteBytes(bytes, 0, bytes.Length);
+                }
+            }
+
+            int nThreads = 10;
+            int perListSize = (names.Count() + nThreads) / nThreads;
+            IList<IList<string>> nameLists = IntStream.Range(0, nThreads).MapToObj(((i) => names.SubList(perListSize * i, Math.Min(perListSize * i + perListSize, names.Count)))).ToList();
+            var threadFactory = new NamedThreadFactory("testArenas");
+            using (var executor = Executors.NewFixedThreadPool(nThreads, threadFactory))
+            {
+                var tasks = nameLists.Stream().Map(((l) => new IndicesOpenTask(l, dir))).ToList();
+                var futures = tasks.Stream().Map(executor.Submit()).ToList();
+                foreach (var future in futures)
+                {
+                    future.Get();
+                }
+            }
+
+            if (!(dir.attachment is ConcurrentDictionary<object, object> map))
+            {
+                throw new InvalidOperationException("unexpected attachment: " + dir.attachment);
+            }
+
+            AssertEquals(0, map.Count);
+        }
+    }
+
+    internal class IndicesOpenTask : Callable<DummyVoid>
+    {
+        internal readonly IList<string> names;
+        internal readonly Org.Apache.Lucene.Store.Directory dir;
+        internal IndicesOpenTask(IList<string> names, Org.Apache.Lucene.Store.Directory dir)
+        {
+            this.names = names;
+            this.dir = dir;
+        }
+
+        public virtual DummyVoid Call()
+        {
+            IList<IndexInput> closeables = new List();
+            foreach (var name in names)
+            {
+                closeables.Add(dir.OpenInput(name, IOContext.DEFAULT));
+            }
+
+            foreach (IndexInput closeable in closeables)
+            {
+                closeable.Dispose();
+            }
+
+            return null;
+        }
+    }
+
+    // Opens more files in the same group than the ref counting limit.
+    public virtual void TestArenasManySegmentFiles()
+    {
+        var names = IntStream.Range(0, 1024).MapToObj(((i) => "_001.ext" + i)).ToList();
+        int size = 4;
+        byte[] bytes = new byte[size];
+        Random().NextBytes(bytes);
+        using (var dir = new MMapDirectory(CreateTempDir("testArenasManySegmentFiles")))
+        {
+            foreach (var name in names)
+            {
+                using (Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput(name, IOContext.DEFAULT))
+                {
+                    @out.WriteBytes(bytes, 0, bytes.Length);
+                }
+            }
+
+            IList<IndexInput> closeables = new List();
+            foreach (var name in names)
+            {
+                closeables.Add(dir.OpenInput(name, IOContext.DEFAULT));
+            }
+
+            foreach (IndexInput closeable in closeables)
+            {
+                closeable.Dispose();
+            }
+
+            if (!(dir.attachment is ConcurrentDictionary<object, object> map))
+            {
+                throw new InvalidOperationException("unexpected attachment: " + dir.attachment);
+            }
+
+            AssertEquals(0, map.Count);
+        }
+    }
+
+    public virtual void TestGroupBySegmentFunc()
+    {
+        var func = MMapDirectory.GROUP_BY_SEGMENT;
+        AssertEquals("0", func.Apply("_0.doc").OrElseThrow());
+        AssertEquals("51", func.Apply("_51.si").OrElseThrow());
+        AssertEquals("51-g", func.Apply("_51_1.si").OrElseThrow());
+        AssertEquals("51-g", func.Apply("_51_1_gg_ff.si").OrElseThrow());
+        AssertEquals("51-g", func.Apply("_51_2_gg_ff.si").OrElseThrow());
+        AssertEquals("51-g", func.Apply("_51_3_gg_ff.si").OrElseThrow());
+        AssertEquals("5987654321", func.Apply("_5987654321.si").OrElseThrow());
+        AssertEquals("f", func.Apply("_f.si").OrElseThrow());
+        AssertEquals("ff", func.Apply("_ff.si").OrElseThrow());
+        AssertEquals("51a", func.Apply("_51a.si").OrElseThrow());
+        AssertEquals("f51a", func.Apply("_f51a.si").OrElseThrow());
+        AssertEquals("segment", func.Apply("_segment.si").OrElseThrow());
+        // old style
+        AssertEquals("5", func.Apply("_5_Lucene90FieldsIndex-doc_ids_0.tmp").OrElseThrow());
+        AssertFalse(func.Apply("").IsPresent());
+        AssertFalse(func.Apply("_").IsPresent());
+        AssertFalse(func.Apply("_.si").IsPresent());
+        AssertFalse(func.Apply("foo").IsPresent());
+        AssertFalse(func.Apply("_foo").IsPresent());
+        AssertFalse(func.Apply("__foo").IsPresent());
+        AssertFalse(func.Apply("_segment").IsPresent());
+        AssertFalse(func.Apply("segment.si").IsPresent());
+    }
+
+    public virtual void TestNoGroupingFunc()
+    {
+        var func = MMapDirectory.NO_GROUPING;
+        AssertFalse(func.Apply("_0.doc").IsPresent());
+        AssertFalse(func.Apply("_0.si").IsPresent());
+        AssertFalse(func.Apply("_54.si").IsPresent());
+        AssertFalse(func.Apply("_ff.si").IsPresent());
+        AssertFalse(func.Apply("_.si").IsPresent());
+        AssertFalse(func.Apply("foo").IsPresent());
+        AssertFalse(func.Apply("_foo").IsPresent());
+        AssertFalse(func.Apply("__foo").IsPresent());
+        AssertFalse(func.Apply("_segment").IsPresent());
+        AssertFalse(func.Apply("_segment.si").IsPresent());
+        AssertFalse(func.Apply("segment.si").IsPresent());
+        AssertFalse(func.Apply("_51a.si").IsPresent());
+    }
 }

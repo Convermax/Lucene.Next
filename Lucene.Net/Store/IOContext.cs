@@ -95,7 +95,7 @@ public record IOContext(Context context, MergeInfo mergeInfo, FlushInfo flushInf
     {
     }
 
-    private static readonly Org.Apache.Lucene.Store.IOContext[] READADVICE_TO_IOCONTEXT = Arrays.Stream(ReadAdvice.Values()).Map(Org.Apache.Lucene.Store.IOContext.New()).ToArray<IOContext[]>();
+    private static readonly Org.Apache.Lucene.Store.IOContext[] READADVICE_TO_IOCONTEXT = DummyArrays.Stream(ReadAdvice.Values()).Map(Org.Apache.Lucene.Store.IOContext.New()).ToArray<IOContext[]>();
     /// <summary>
     /// Return an updated {@link IOContext} that has the provided {@link ReadAdvice} if the {@link
     /// Context} is a {@link Context#DEFAULT} context, otherwise return this existing instance. This

@@ -52,7 +52,7 @@ internal sealed class Lucene90NormsConsumer : NormsConsumer
         }
     }
 
-    public void Dispose()
+    public override void Dispose()
     {
         bool success = false;
         try

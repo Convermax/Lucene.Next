@@ -100,7 +100,7 @@ public sealed class SegmentInfo
         this.id = id;
         if (id.Length != StringHelper.ID_LENGTH)
         {
-            throw new ArgumentException("invalid id: " + Arrays.ToString(id));
+            throw new ArgumentException("invalid id: " + DummyArrays.ToString(id));
         }
 
         this.attributes = Map.CopyOf(Objects.RequireNonNull(attributes));

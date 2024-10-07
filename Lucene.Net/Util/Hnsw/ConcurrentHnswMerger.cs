@@ -36,7 +36,7 @@ public class ConcurrentHnswMerger : IncrementalHnswGraphMerger
         this.numWorker = numWorker;
     }
 
-    protected override HnswBuilder CreateBuilder(DocIdSetIterator mergedVectorIterator, int maxOrd)
+    protected override HnswBuilder CreateBuilder(KnnVectorValues mergedVectorValues, int maxOrd)
     {
         if (initReader == null)
         {
@@ -45,7 +45,7 @@ public class ConcurrentHnswMerger : IncrementalHnswGraphMerger
 
         HnswGraph initializerGraph = ((HnswGraphProvider)(initReader)).GetGraph(fieldInfo.name);
         Org.Apache.Lucene.Util.BitSet initializedNodes = new FixedBitSet(maxOrd);
-        int[] oldToNewOrdinalMap = GetNewOrdMapping(mergedVectorIterator, initializedNodes);
+        int[] oldToNewOrdinalMap = GetNewOrdMapping(mergedVectorValues, initializedNodes);
         return new HnswConcurrentMergeBuilder(taskExecutor, numWorker, scorerSupplier, M, beamWidth, InitializedHnswGraphBuilder.InitGraph(M, initializerGraph, oldToNewOrdinalMap, maxOrd), initializedNodes);
     }
 }

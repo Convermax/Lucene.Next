@@ -41,25 +41,27 @@ public class ScorerIndexSearcher : IndexSearcher
     {
     }
 
-    protected override void Search(IList<LeafReaderContext> leaves, Weight weight, Collector collector)
+    protected override void SearchLeaf(LeafReaderContext ctx, int minDocId, int maxDocId, Weight weight, Collector collector)
     {
-        collector.SetWeight(weight);
-        foreach (LeafReaderContext ctx in leaves)
+        // can though be used externally, hence it is better to provide a clear and hard error.
+        if (minDocId != 0 || maxDocId != DocIdSetIterator.NO_MORE_DOCS)
         {
-            // Scorer.getChildren
-            Scorer scorer = weight.Scorer(ctx);
-            if (scorer != null)
+            throw new InvalidOperationException("intra-segment concurrency is not supported by this searcher");
+        }
+
+        // Scorer.getChildren
+        Scorer scorer = weight.Scorer(ctx);
+        if (scorer != null)
+        {
+            DocIdSetIterator iterator = scorer.GetEnumerator();
+            LeafCollector leafCollector = collector.GetLeafCollector(ctx);
+            leafCollector.SetScorer(scorer);
+            Bits liveDocs = ctx.Reader().GetLiveDocs();
+            for (int doc = iterator.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = iterator.NextDoc())
             {
-                DocIdSetIterator iterator = scorer.GetEnumerator();
-                LeafCollector leafCollector = collector.GetLeafCollector(ctx);
-                leafCollector.SetScorer(scorer);
-                Bits liveDocs = ctx.Reader().GetLiveDocs();
-                for (int doc = iterator.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = iterator.NextDoc())
+                if (liveDocs == null || liveDocs[doc])
                 {
-                    if (liveDocs == null || liveDocs[doc])
-                    {
-                        leafCollector.Collect(doc);
-                    }
+                    leafCollector.Collect(doc);
                 }
             }
         }

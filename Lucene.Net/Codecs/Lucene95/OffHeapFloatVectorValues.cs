@@ -27,7 +27,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Codecs.Lucene95;
-public abstract class OffHeapFloatVectorValues : FloatVectorValues, RandomAccessVectorValues.Floats
+public abstract class OffHeapFloatVectorValues : FloatVectorValues, HasIndexSlice
 {
     protected readonly int dimension;
     protected readonly int size;
@@ -63,7 +63,7 @@ public abstract class OffHeapFloatVectorValues : FloatVectorValues, RandomAccess
         return slice;
     }
 
-    public virtual float[] VectorValue(int targetOrd)
+    public override float[] VectorValue(int targetOrd)
     {
         if (lastOrd == targetOrd)
         {
@@ -101,34 +101,8 @@ public abstract class OffHeapFloatVectorValues : FloatVectorValues, RandomAccess
     /// </summary>
     public class DenseOffHeapVectorValues : OffHeapFloatVectorValues
     {
-        private int doc = -1;
         public DenseOffHeapVectorValues(int dimension, int size, IndexInput slice, int byteSize, FlatVectorsScorer flatVectorsScorer, VectorSimilarityFunction similarityFunction) : base(dimension, size, slice, byteSize, flatVectorsScorer, similarityFunction)
         {
-        }
-
-        public override float[] VectorValue()
-        {
-            return VectorValue(doc);
-        }
-
-        public override int DocID()
-        {
-            return doc;
-        }
-
-        public override int NextDoc()
-        {
-            return Advance(doc + 1);
-        }
-
-        public override int Advance(int target)
-        {
-            if (target >= size)
-            {
-                return doc = NO_MORE_DOCS;
-            }
-
-            return doc = target;
         }
 
         public override DenseOffHeapVectorValues Copy()
@@ -136,42 +110,48 @@ public abstract class OffHeapFloatVectorValues : FloatVectorValues, RandomAccess
             return new DenseOffHeapVectorValues(dimension, size, slice.Clone(), byteSize, flatVectorsScorer, similarityFunction);
         }
 
-        public virtual Bits GetAcceptOrds(Bits acceptDocs)
+        public override int OrdToDoc(int ord)
+        {
+            return ord;
+        }
+
+        public override Bits GetAcceptOrds(Bits acceptDocs)
         {
             return acceptDocs;
+        }
+
+        public override DocIndexIterator GetEnumerator()
+        {
+            return CreateDenseIterator();
         }
 
         public override VectorScorer Scorer(float[] query)
         {
             DenseOffHeapVectorValues copy = Copy();
+            DocIndexIterator iterator = copy.GetEnumerator();
             RandomVectorScorer randomVectorScorer = flatVectorsScorer.GetRandomVectorScorer(similarityFunction, copy, query);
-            return new AnonymousVectorScorer(randomVectorScorer, copy);
+            return new AnonymousVectorScorer(randomVectorScorer, iterator);
         }
 
         private sealed class AnonymousVectorScorer : VectorScorer
         {
             public float Score()
             {
-                return randomVectorScorer.Score(copy.doc);
+                return randomVectorScorer.Score(iterator.DocID());
             }
 
             public DocIdSetIterator GetEnumerator()
             {
-                return copy;
+                return iterator;
             }
 
             private readonly RandomVectorScorer randomVectorScorer;
-            private readonly DenseOffHeapVectorValues copy;
-            public AnonymousVectorScorer(RandomVectorScorer randomVectorScorer, DenseOffHeapVectorValues copy)
+            private readonly DocIndexIterator iterator;
+            public AnonymousVectorScorer(RandomVectorScorer randomVectorScorer, DocIndexIterator iterator)
             {
                 this.randomVectorScorer = randomVectorScorer;
-                this.copy = copy;
+                this.iterator = iterator;
             }
-        }
-
-        public override int GetVectorByteLength()
-        {
-            throw new NotImplementedException();
         }
     }
 
@@ -191,37 +171,17 @@ public abstract class OffHeapFloatVectorValues : FloatVectorValues, RandomAccess
             this.disi = new IndexedDISI(dataIn, configuration.docsWithFieldOffset, configuration.docsWithFieldLength, configuration.jumpTableEntryCount, configuration.denseRankPower, configuration.size);
         }
 
-        public override float[] VectorValue()
-        {
-            return VectorValue(disi.Index());
-        }
-
-        public override int DocID()
-        {
-            return disi.DocID();
-        }
-
-        public override int NextDoc()
-        {
-            return disi.NextDoc();
-        }
-
-        public override int Advance(int target)
-        {
-            return disi.Advance(target);
-        }
-
         public override SparseOffHeapVectorValues Copy()
         {
             return new SparseOffHeapVectorValues(configuration, dataIn, slice.Clone(), dimension, byteSize, flatVectorsScorer, similarityFunction);
         }
 
-        public virtual int OrdToDoc(int ord)
+        public override int OrdToDoc(int ord)
         {
             return (int)(ordToDoc[ord]);
         }
 
-        public virtual Bits GetAcceptOrds(Bits acceptDocs)
+        public override Bits GetAcceptOrds(Bits acceptDocs)
         {
             if (acceptDocs == null)
             {
@@ -252,37 +212,38 @@ public abstract class OffHeapFloatVectorValues : FloatVectorValues, RandomAccess
             }
         }
 
+        public override DocIndexIterator GetEnumerator()
+        {
+            return IndexedDISI.AsDocIndexIterator(disi);
+        }
+
         public override VectorScorer Scorer(float[] query)
         {
             SparseOffHeapVectorValues copy = Copy();
+            DocIndexIterator iterator = copy.GetEnumerator();
             RandomVectorScorer randomVectorScorer = flatVectorsScorer.GetRandomVectorScorer(similarityFunction, copy, query);
-            return new AnonymousVectorScorer1(randomVectorScorer, copy);
+            return new AnonymousVectorScorer1(randomVectorScorer, iterator);
         }
 
         private sealed class AnonymousVectorScorer1 : VectorScorer
         {
             public float Score()
             {
-                return randomVectorScorer.Score(copy.disi.Index());
+                return randomVectorScorer.Score(iterator.Index());
             }
 
             public DocIdSetIterator GetEnumerator()
             {
-                return copy;
+                return iterator;
             }
 
             private readonly RandomVectorScorer randomVectorScorer;
-            private readonly SparseOffHeapVectorValues copy;
-            public AnonymousVectorScorer1(RandomVectorScorer randomVectorScorer, SparseOffHeapVectorValues copy)
+            private readonly DocIndexIterator iterator;
+            public AnonymousVectorScorer1(RandomVectorScorer randomVectorScorer, DocIndexIterator iterator)
             {
                 this.randomVectorScorer = randomVectorScorer;
-                this.copy = copy;
+                this.iterator = iterator;
             }
-        }
-
-        public override int GetVectorByteLength()
-        {
-            throw new NotImplementedException();
         }
 
         private readonly OffHeapFloatVectorValues pclass;
@@ -294,7 +255,6 @@ public abstract class OffHeapFloatVectorValues : FloatVectorValues, RandomAccess
         {
         }
 
-        private int doc = -1;
         public override int Dimension()
         {
             return base.Dimension();
@@ -303,26 +263,6 @@ public abstract class OffHeapFloatVectorValues : FloatVectorValues, RandomAccess
         public override int Size()
         {
             return 0;
-        }
-
-        public override float[] VectorValue()
-        {
-            throw new NotSupportedException();
-        }
-
-        public override int DocID()
-        {
-            return doc;
-        }
-
-        public override int NextDoc()
-        {
-            return Advance(doc + 1);
-        }
-
-        public override int Advance(int target)
-        {
-            return doc = NO_MORE_DOCS;
         }
 
         public override EmptyOffHeapVectorValues Copy()
@@ -335,12 +275,12 @@ public abstract class OffHeapFloatVectorValues : FloatVectorValues, RandomAccess
             throw new NotSupportedException();
         }
 
-        public virtual int OrdToDoc(int ord)
+        public override DocIndexIterator GetEnumerator()
         {
-            throw new NotSupportedException();
+            return CreateDenseIterator();
         }
 
-        public virtual Bits GetAcceptOrds(Bits acceptDocs)
+        public override Bits GetAcceptOrds(Bits acceptDocs)
         {
             return null;
         }
@@ -349,14 +289,5 @@ public abstract class OffHeapFloatVectorValues : FloatVectorValues, RandomAccess
         {
             return null;
         }
-
-        public override int GetVectorByteLength()
-        {
-            throw new NotImplementedException();
-        }
     }
-
-    public abstract Org.Apache.Lucene.Util.Hnsw.RandomAccessVectorValues.Floats Copy();
-    public abstract Org.Apache.Lucene.Util.Hnsw.RandomAccessVectorValues Copy();
-    public abstract int GetVectorByteLength();
 }

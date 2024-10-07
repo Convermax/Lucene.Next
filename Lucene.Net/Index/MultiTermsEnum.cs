@@ -22,15 +22,6 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Index;
 public sealed class MultiTermsEnum : BaseTermsEnum
 {
-    private static readonly IComparer<TermsEnumWithSlice> INDEX_COMPARATOR = new AnonymousIComparer();
-    private sealed class AnonymousIComparer : IComparer<TermsEnumWithSlice>
-    {
-        public int Compare(TermsEnumWithSlice o1, TermsEnumWithSlice o2)
-        {
-            return o1.subIndex - o2.subIndex;
-        }
-    }
-
     private readonly TermMergeQueue queue;
     // all of our subs (one per sub-reader)
     private readonly TermsEnumWithSlice[] subs;
@@ -360,7 +351,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
         }
 
         int upto = 0;
-        ArrayUtil.TimSort(top, 0, numTop, INDEX_COMPARATOR);
+        ArrayUtil.TimSort(top, 0, numTop, ((o1, o2) => o1.subIndex - o2.subIndex));
         for (int i = 0; i < numTop; i++)
         {
             TermsEnumWithSlice entry = top[i];
@@ -449,6 +440,6 @@ public sealed class MultiTermsEnum : BaseTermsEnum
 
     public override string ToString()
     {
-        return "MultiTermsEnum(" + Arrays.ToString(subs) + ")";
+        return "MultiTermsEnum(" + DummyArrays.ToString(subs) + ")";
     }
 }

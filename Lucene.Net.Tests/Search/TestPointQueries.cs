@@ -53,7 +53,7 @@ public class TestPointQueries : LuceneTestCase
 
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: will generate long values " + valueMid + " +/- " + valueRange);
+                System.@out.Println("TEST: will generate long values " + valueMid + " +/- " + valueRange);
             }
         }
         else
@@ -62,7 +62,7 @@ public class TestPointQueries : LuceneTestCase
             valueRange = 0;
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: will generate all long values");
+                System.@out.Println("TEST: will generate all long values");
             }
         }
     }
@@ -177,10 +177,10 @@ public class TestPointQueries : LuceneTestCase
         doc.Add(new DoublePoint("point", +0));
         w.AddDocument(doc);
         doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new DoublePoint("point", Double.MIN_VALUE));
+        doc.Add(new DoublePoint("point", double.MinValue));
         w.AddDocument(doc);
         doc = new Org.Apache.Lucene.Document.Document();
-        doc.Add(new DoublePoint("point", Double.MAX_VALUE));
+        doc.Add(new DoublePoint("point", Double.MaxValue));
         w.AddDocument(doc);
         doc = new Org.Apache.Lucene.Document.Document();
         doc.Add(new DoublePoint("point", Double.POSITIVE_INFINITY));
@@ -194,18 +194,18 @@ public class TestPointQueries : LuceneTestCase
         AssertEquals(1, s.Count(DoublePoint.NewExactQuery("point", Double.NEGATIVE_INFINITY)));
         AssertEquals(1, s.Count(DoublePoint.NewExactQuery("point", -0)));
         AssertEquals(1, s.Count(DoublePoint.NewExactQuery("point", +0)));
-        AssertEquals(1, s.Count(DoublePoint.NewExactQuery("point", Double.MIN_VALUE)));
-        AssertEquals(1, s.Count(DoublePoint.NewExactQuery("point", Double.MAX_VALUE)));
+        AssertEquals(1, s.Count(DoublePoint.NewExactQuery("point", double.MinValue)));
+        AssertEquals(1, s.Count(DoublePoint.NewExactQuery("point", Double.MaxValue)));
         AssertEquals(1, s.Count(DoublePoint.NewExactQuery("point", Double.POSITIVE_INFINITY)));
         AssertEquals(1, s.Count(DoublePoint.NewExactQuery("point", Double.NaN)));
         // set query
         double[] set = new double[]
         {
-            Double.MAX_VALUE,
+            Double.MaxValue,
             Double.NaN,
             +0,
             Double.NEGATIVE_INFINITY,
-            Double.MIN_VALUE,
+            double.MinValue,
             -0,
             Double.POSITIVE_INFINITY
         };
@@ -213,9 +213,9 @@ public class TestPointQueries : LuceneTestCase
         // ranges
         AssertEquals(2, s.Count(DoublePoint.NewRangeQuery("point", Double.NEGATIVE_INFINITY, -0)));
         AssertEquals(2, s.Count(DoublePoint.NewRangeQuery("point", -0, 0)));
-        AssertEquals(2, s.Count(DoublePoint.NewRangeQuery("point", 0, Double.MIN_VALUE)));
-        AssertEquals(2, s.Count(DoublePoint.NewRangeQuery("point", Double.MIN_VALUE, Double.MAX_VALUE)));
-        AssertEquals(2, s.Count(DoublePoint.NewRangeQuery("point", Double.MAX_VALUE, Double.POSITIVE_INFINITY)));
+        AssertEquals(2, s.Count(DoublePoint.NewRangeQuery("point", 0, double.MinValue)));
+        AssertEquals(2, s.Count(DoublePoint.NewRangeQuery("point", double.MinValue, Double.MaxValue)));
+        AssertEquals(2, s.Count(DoublePoint.NewRangeQuery("point", Double.MaxValue, Double.POSITIVE_INFINITY)));
         AssertEquals(2, s.Count(DoublePoint.NewRangeQuery("point", Double.POSITIVE_INFINITY, Double.NaN)));
         w.Dispose();
         r.Dispose();
@@ -288,10 +288,10 @@ public class TestPointQueries : LuceneTestCase
         long[] values = new long[numValues];
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: use same value=" + value);
+            System.@out.Println("TEST: use same value=" + value);
         }
 
-        Arrays.Fill(values, value);
+        DummyArrays.Fill(values, value);
         VerifyLongs(values, null);
     }
 
@@ -316,7 +316,7 @@ public class TestPointQueries : LuceneTestCase
         int numValues = TestUtil.NextInt(Random(), count, count * 2);
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: numValues=" + numValues);
+            System.@out.Println("TEST: numValues=" + numValues);
         }
 
         long[] values = new long[numValues];
@@ -354,7 +354,7 @@ public class TestPointQueries : LuceneTestCase
             byte[] tmp = new byte[8];
             NumericUtils.LongToSortableBytes(v, tmp, 0);
             long v2 = NumericUtils.SortableBytesToLong(tmp, 0);
-            AssertEquals("got bytes=" + Arrays.ToString(tmp), v, v2);
+            AssertEquals("got bytes=" + DummyArrays.ToString(tmp), v, v2);
         }
     }
 
@@ -390,8 +390,8 @@ public class TestPointQueries : LuceneTestCase
         int deletedPct = Random().NextInt(100);
         if (VERBOSE)
         {
-            Console.WriteLine("  missingPct=" + missingPct);
-            Console.WriteLine("  deletedPct=" + deletedPct);
+            System.@out.Println("  missingPct=" + missingPct);
+            System.@out.Println("  deletedPct=" + deletedPct);
         }
 
         Org.Apache.Lucene.Util.BitSet missing = new Org.Apache.Lucene.Util.BitSet();
@@ -418,7 +418,7 @@ public class TestPointQueries : LuceneTestCase
                     missing.Set(id);
                     if (VERBOSE)
                     {
-                        Console.WriteLine("  missing id=" + id);
+                        System.@out.Println("  missing id=" + id);
                     }
                 }
 
@@ -432,7 +432,7 @@ public class TestPointQueries : LuceneTestCase
                         deleted.Set(idToDelete);
                         if (VERBOSE)
                         {
-                            Console.WriteLine("  delete id=" + idToDelete);
+                            System.@out.Println("  delete id=" + idToDelete);
                         }
                     }
                 }
@@ -457,7 +457,7 @@ public class TestPointQueries : LuceneTestCase
         {
             if (VERBOSE)
             {
-                Console.WriteLine("  forceMerge(1)");
+                System.@out.Println("  forceMerge(1)");
             }
 
             w.ForceMerge(1);
@@ -469,7 +469,7 @@ public class TestPointQueries : LuceneTestCase
         int numThreads = TestUtil.NextInt(Random(), 2, 5);
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: use " + numThreads + " query threads; searcher=" + s);
+            System.@out.Println("TEST: use " + numThreads + " query threads; searcher=" + s);
         }
 
         IList<ThreadWrapper> threads = new List();
@@ -525,12 +525,12 @@ public class TestPointQueries : LuceneTestCase
                 Query query;
                 if (VERBOSE)
                 {
-                    Console.WriteLine("\n" + Thread.CurrentThread().GetName() + ": TEST: iter=" + iter + " value=" + lower + " TO " + upper);
+                    System.@out.Println("\n" + Thread.CurrentThread().GetName() + ": TEST: iter=" + iter + " value=" + lower + " TO " + upper);
                     byte[] tmp = new byte[8];
                     NumericUtils.LongToSortableBytes(lower, tmp, 0);
-                    Console.WriteLine("  lower bytes=" + Arrays.ToString(tmp));
+                    System.@out.Println("  lower bytes=" + DummyArrays.ToString(tmp));
                     NumericUtils.LongToSortableBytes(upper, tmp, 0);
-                    Console.WriteLine("  upper bytes=" + Arrays.ToString(tmp));
+                    System.@out.Println("  upper bytes=" + DummyArrays.ToString(tmp));
                 }
 
                 if (Random().NextBoolean())
@@ -548,13 +548,13 @@ public class TestPointQueries : LuceneTestCase
 
                 if (VERBOSE)
                 {
-                    Console.WriteLine(Thread.CurrentThread().GetName() + ":  using query: " + query);
+                    System.@out.Println(Thread.CurrentThread().GetName() + ":  using query: " + query);
                 }
 
                 FixedBitSet hits = s.Search(query, FixedBitSetCollector.CreateManager(r.MaxDoc()));
                 if (VERBOSE)
                 {
-                    Console.WriteLine(Thread.CurrentThread().GetName() + ":  hitCount: " + hits.Cardinality());
+                    System.@out.Println(Thread.CurrentThread().GetName() + ":  hitCount: " + hits.Cardinality());
                 }
 
                 NumericDocValues docIDToID = MultiDocValues.GetNumericValues(r, "id");
@@ -611,7 +611,7 @@ public class TestPointQueries : LuceneTestCase
         int sameValuePct = Random().NextInt(100);
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: sameValuePct=" + sameValuePct);
+            System.@out.Println("TEST: sameValuePct=" + sameValuePct);
         }
 
         byte[][][] docValues = new byte[numValues][][];
@@ -620,7 +620,7 @@ public class TestPointQueries : LuceneTestCase
         int id = 0;
         if (VERBOSE)
         {
-            Console.WriteLine("Picking values: " + numValues);
+            System.@out.Println("Picking values: " + numValues);
         }
 
         for (int ord = 0; ord < numValues; ord++)
@@ -681,15 +681,15 @@ public class TestPointQueries : LuceneTestCase
         int numValues = docValues.Length;
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: numValues=" + numValues + " numDims=" + numDims + " numBytesPerDim=" + numBytesPerDim);
+            System.@out.Println("TEST: numValues=" + numValues + " numDims=" + numDims + " numBytesPerDim=" + numBytesPerDim);
         }
 
         int missingPct = Random().NextInt(100);
         int deletedPct = Random().NextInt(100);
         if (VERBOSE)
         {
-            Console.WriteLine("  missingPct=" + missingPct);
-            Console.WriteLine("  deletedPct=" + deletedPct);
+            System.@out.Println("  missingPct=" + missingPct);
+            System.@out.Println("  deletedPct=" + deletedPct);
         }
 
         Org.Apache.Lucene.Util.BitSet missing = new Org.Apache.Lucene.Util.BitSet();
@@ -702,7 +702,7 @@ public class TestPointQueries : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    Console.WriteLine("Adding docs: " + ord);
+                    System.@out.Println("Adding docs: " + ord);
                 }
             }
 
@@ -714,7 +714,7 @@ public class TestPointQueries : LuceneTestCase
                     missing.Set(id);
                     if (VERBOSE)
                     {
-                        Console.WriteLine("  missing id=" + id);
+                        System.@out.Println("  missing id=" + id);
                     }
                 }
 
@@ -728,7 +728,7 @@ public class TestPointQueries : LuceneTestCase
                         deleted.Set(idToDelete);
                         if (VERBOSE)
                         {
-                            Console.WriteLine("  delete id=" + idToDelete);
+                            System.@out.Println("  delete id=" + idToDelete);
                         }
                     }
                 }
@@ -744,10 +744,10 @@ public class TestPointQueries : LuceneTestCase
                 doc.Add(new BinaryPoint("value", docValues[ord]));
                 if (VERBOSE)
                 {
-                    Console.WriteLine("id=" + id);
+                    System.@out.Println("id=" + id);
                     for (int dim = 0; dim < numDims; dim++)
                     {
-                        Console.WriteLine("  dim=" + dim + " value=" + BytesToString(docValues[ord][dim]));
+                        System.@out.Println("  dim=" + dim + " value=" + BytesToString(docValues[ord][dim]));
                     }
                 }
             }
@@ -758,7 +758,7 @@ public class TestPointQueries : LuceneTestCase
         {
             if (VERBOSE)
             {
-                Console.WriteLine("  forceMerge(1)");
+                System.@out.Println("  forceMerge(1)");
             }
 
             w.ForceMerge(1);
@@ -770,7 +770,7 @@ public class TestPointQueries : LuceneTestCase
         int numThreads = TestUtil.NextInt(Random(), 2, 5);
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: use " + numThreads + " query threads; searcher=" + s);
+            System.@out.Println("TEST: use " + numThreads + " query threads; searcher=" + s);
         }
 
         IList<ThreadWrapper> threads = new List();
@@ -832,23 +832,23 @@ public class TestPointQueries : LuceneTestCase
 
                 if (VERBOSE)
                 {
-                    Console.WriteLine("\n" + Thread.CurrentThread().GetName() + ": TEST: iter=" + iter);
+                    System.@out.Println("\n" + Thread.CurrentThread().GetName() + ": TEST: iter=" + iter);
                     for (int dim = 0; dim < numDims; dim++)
                     {
-                        Console.WriteLine("  dim=" + dim + " " + BytesToString(lower[dim]) + " TO " + BytesToString(upper[dim]));
+                        System.@out.Println("  dim=" + dim + " " + BytesToString(lower[dim]) + " TO " + BytesToString(upper[dim]));
                     }
                 }
 
                 Query query = BinaryPoint.NewRangeQuery("value", lower, upper);
                 if (VERBOSE)
                 {
-                    Console.WriteLine(Thread.CurrentThread().GetName() + ":  using query: " + query);
+                    System.@out.Println(Thread.CurrentThread().GetName() + ":  using query: " + query);
                 }
 
                 FixedBitSet hits = s.Search(query, FixedBitSetCollector.CreateManager(r.MaxDoc()));
                 if (VERBOSE)
                 {
-                    Console.WriteLine(Thread.CurrentThread().GetName() + ":  hitCount: " + hits.Cardinality());
+                    System.@out.Println(Thread.CurrentThread().GetName() + ":  hitCount: " + hits.Cardinality());
                 }
 
                 Org.Apache.Lucene.Util.BitSet expected = new Org.Apache.Lucene.Util.BitSet();
@@ -869,10 +869,10 @@ public class TestPointQueries : LuceneTestCase
                     int id = (int)(docIDToID.LongValue());
                     if (hits[docID] != expected[id])
                     {
-                        Console.WriteLine("FAIL: iter=" + iter + " id=" + id + " docID=" + docID + " expected=" + expected[id] + " but got " + hits[docID] + " deleted?=" + deleted[id] + " missing?=" + missing[id]);
+                        System.@out.Println("FAIL: iter=" + iter + " id=" + id + " docID=" + docID + " expected=" + expected[id] + " but got " + hits[docID] + " deleted?=" + deleted[id] + " missing?=" + missing[id]);
                         for (int dim = 0; dim < numDims; dim++)
                         {
-                            Console.WriteLine("  dim=" + dim + " range: " + BytesToString(lower[dim]) + " TO " + BytesToString(upper[dim]));
+                            System.@out.Println("  dim=" + dim + " range: " + BytesToString(lower[dim]) + " TO " + BytesToString(upper[dim]));
                             failCount++;
                         }
                     }
@@ -1197,7 +1197,7 @@ public class TestPointQueries : LuceneTestCase
             double maxMBSortInHeap = 5 + (3 * Random().NextDouble());
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: using Lucene60PointsFormat with maxPointsInLeafNode=" + maxPointsInLeafNode + " and maxMBSortInHeap=" + maxMBSortInHeap);
+                System.@out.Println("TEST: using Lucene60PointsFormat with maxPointsInLeafNode=" + maxPointsInLeafNode + " and maxMBSortInHeap=" + maxMBSortInHeap);
             }
 
             return new AnonymousFilterCodec("Lucene84", Codec.GetDefault());
@@ -1334,7 +1334,7 @@ public class TestPointQueries : LuceneTestCase
         int numDocs = TestUtil.NextInt(Random(), 1, 10000);
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: numValues=" + numValues + " numDocs=" + numDocs);
+            System.@out.Println("TEST: numValues=" + numValues + " numDocs=" + numDocs);
         }
 
         Org.Apache.Lucene.Store.Directory dir;
@@ -1364,7 +1364,7 @@ public class TestPointQueries : LuceneTestCase
         {
             if (VERBOSE)
             {
-                Console.WriteLine("  forceMerge(1)");
+                System.@out.Println("  forceMerge(1)");
             }
 
             w.ForceMerge(1);
@@ -1376,7 +1376,7 @@ public class TestPointQueries : LuceneTestCase
         int numThreads = TestUtil.NextInt(Random(), 2, 5);
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: use " + numThreads + " query threads; searcher=" + s);
+            System.@out.Println("TEST: use " + numThreads + " query threads; searcher=" + s);
         }
 
         IList<ThreadWrapper> threads = new List();
@@ -1444,7 +1444,7 @@ public class TestPointQueries : LuceneTestCase
 
                 if (VERBOSE)
                 {
-                    Console.WriteLine("TEST: thread=" + Thread.CurrentThread() + " values=" + valuesToQuery + " expectedCount=" + expectedCount);
+                    System.@out.Println("TEST: thread=" + Thread.CurrentThread() + " values=" + valuesToQuery + " expectedCount=" + expectedCount);
                 }
 
                 AssertEquals(expectedCount, s.Count(IntPoint.NewSetQuery("int", this.pclass.ToArray(valuesToQuery))));
@@ -1491,7 +1491,7 @@ public class TestPointQueries : LuceneTestCase
         }
 
         // Sort:
-        Arrays.Sort(packedValues, new AnonymousIComparer());
+        DummyArrays.Sort(packedValues, new AnonymousIComparer());
         BytesRef value = new BytesRef();
         value.length = numDims * sizeof(int);
         return new AnonymousPointInSetQuery(field, numDims, sizeof(int), new AnonymousStream());
@@ -1501,7 +1501,7 @@ public class TestPointQueries : LuceneTestCase
     {
         public int Compare(byte[] a, byte[] b)
         {
-            return Arrays.CompareUnsigned(a, 0, a.Length, b, 0, a.Length);
+            return DummyArrays.CompareUnsigned(a, 0, a.Length, b, 0, a.Length);
         }
     }
 
@@ -1692,10 +1692,10 @@ public class TestPointQueries : LuceneTestCase
     /// </summary>
     public virtual void TestPointIntSetBoxed()
     {
-        AssertEquals(IntPoint.NewSetQuery("foo", 1, 2, 3), IntPoint.NewSetQuery("foo", Arrays.AsList(1, 2, 3)));
-        AssertEquals(FloatPoint.NewSetQuery("foo", 1F, 2F, 3F), FloatPoint.NewSetQuery("foo", Arrays.AsList(1F, 2F, 3F)));
-        AssertEquals(LongPoint.NewSetQuery("foo", 1, 2, 3), LongPoint.NewSetQuery("foo", Arrays.AsList(1, 2, 3)));
-        AssertEquals(DoublePoint.NewSetQuery("foo", 1, 2, 3), DoublePoint.NewSetQuery("foo", Arrays.AsList(1, 2, 3)));
+        AssertEquals(IntPoint.NewSetQuery("foo", 1, 2, 3), IntPoint.NewSetQuery("foo", DummyArrays.AsList(1, 2, 3)));
+        AssertEquals(FloatPoint.NewSetQuery("foo", 1F, 2F, 3F), FloatPoint.NewSetQuery("foo", DummyArrays.AsList(1F, 2F, 3F)));
+        AssertEquals(LongPoint.NewSetQuery("foo", 1, 2, 3), LongPoint.NewSetQuery("foo", DummyArrays.AsList(1, 2, 3)));
+        AssertEquals(DoublePoint.NewSetQuery("foo", 1, 2, 3), DoublePoint.NewSetQuery("foo", DummyArrays.AsList(1, 2, 3)));
     }
 
     public virtual void TestBasicMultiValuedPointInSetQuery()
@@ -1955,7 +1955,7 @@ public class TestPointQueries : LuceneTestCase
     {
         protected override string ToString(byte[] point)
         {
-            return Arrays.ToString(point);
+            return DummyArrays.ToString(point);
         }
     }
 
@@ -2142,7 +2142,7 @@ public class TestPointQueries : LuceneTestCase
         AssertFalse(q1.Equals(DoublePoint.NewRangeQuery("a", 1, 1000)));
         byte[] zeros = new byte[5];
         byte[] ones = new byte[5];
-        Arrays.Fill(ones, (byte)(0xff));
+        DummyArrays.Fill(ones, (byte)(0xff));
         q1 = BinaryPoint.NewRangeQuery("a", new byte[][] { zeros }, new byte[][] { ones });
         q2 = BinaryPoint.NewRangeQuery("a", new byte[][] { zeros }, new byte[][] { ones });
         AssertEquals(q1, q2);
@@ -2197,7 +2197,7 @@ public class TestPointQueries : LuceneTestCase
         AssertTrue(Arrays.Equals(pq1.GetLowerPoint(), pq2.GetLowerPoint()));
         AssertTrue(Arrays.Equals(pq1.GetUpperPoint(), pq2.GetUpperPoint()));
         byte[] ones = new byte[5];
-        Arrays.Fill(ones, (byte)(0xff));
+        DummyArrays.Fill(ones, (byte)(0xff));
         q1 = BinaryPoint.NewExactQuery("a", ones);
         q2 = BinaryPoint.NewExactQuery("a", ones);
         AssertEquals(q1, q2);
@@ -2238,7 +2238,7 @@ public class TestPointQueries : LuceneTestCase
         AssertFalse(q1.Equals(DoublePoint.NewSetQuery("a", 1, 17, 1000)));
         byte[] zeros = new byte[5];
         byte[] ones = new byte[5];
-        Arrays.Fill(ones, (byte)(0xff));
+        DummyArrays.Fill(ones, (byte)(0xff));
         q1 = BinaryPoint.NewSetQuery("a", new byte[][] { zeros, ones });
         q2 = BinaryPoint.NewSetQuery("a", new byte[][] { zeros, ones });
         AssertEquals(q1, q2);
@@ -2268,10 +2268,10 @@ public class TestPointQueries : LuceneTestCase
     public virtual void TestNextUp()
     {
         AssertTrue(Double.Compare(0, DoublePoint.NextUp(-0)) == 0);
-        AssertTrue(Double.Compare(Double.MIN_VALUE, DoublePoint.NextUp(0)) == 0);
-        AssertTrue(Double.Compare(Double.POSITIVE_INFINITY, DoublePoint.NextUp(Double.MAX_VALUE)) == 0);
+        AssertTrue(Double.Compare(double.MinValue, DoublePoint.NextUp(0)) == 0);
+        AssertTrue(Double.Compare(Double.POSITIVE_INFINITY, DoublePoint.NextUp(Double.MaxValue)) == 0);
         AssertTrue(Double.Compare(Double.POSITIVE_INFINITY, DoublePoint.NextUp(Double.POSITIVE_INFINITY)) == 0);
-        AssertTrue(Double.Compare(-Double.MAX_VALUE, DoublePoint.NextUp(Double.NEGATIVE_INFINITY)) == 0);
+        AssertTrue(Double.Compare(-Double.MaxValue, DoublePoint.NextUp(Double.NEGATIVE_INFINITY)) == 0);
         AssertTrue(Float.Compare(0F, FloatPoint.NextUp(-0F)) == 0);
         AssertTrue(Float.Compare(float.MinValue, FloatPoint.NextUp(0F)) == 0);
         AssertTrue(Float.Compare(Float.POSITIVE_INFINITY, FloatPoint.NextUp(float.MaxValue)) == 0);
@@ -2282,10 +2282,10 @@ public class TestPointQueries : LuceneTestCase
     public virtual void TestNextDown()
     {
         AssertTrue(Double.Compare(-0, DoublePoint.NextDown(0)) == 0);
-        AssertTrue(Double.Compare(-Double.MIN_VALUE, DoublePoint.NextDown(-0)) == 0);
-        AssertTrue(Double.Compare(Double.NEGATIVE_INFINITY, DoublePoint.NextDown(-Double.MAX_VALUE)) == 0);
+        AssertTrue(Double.Compare(-double.MinValue, DoublePoint.NextDown(-0)) == 0);
+        AssertTrue(Double.Compare(Double.NEGATIVE_INFINITY, DoublePoint.NextDown(-Double.MaxValue)) == 0);
         AssertTrue(Double.Compare(Double.NEGATIVE_INFINITY, DoublePoint.NextDown(Double.NEGATIVE_INFINITY)) == 0);
-        AssertTrue(Double.Compare(Double.MAX_VALUE, DoublePoint.NextDown(Double.POSITIVE_INFINITY)) == 0);
+        AssertTrue(Double.Compare(Double.MaxValue, DoublePoint.NextDown(Double.POSITIVE_INFINITY)) == 0);
         AssertTrue(Float.Compare(-0F, FloatPoint.NextDown(0F)) == 0);
         AssertTrue(Float.Compare(-float.MinValue, FloatPoint.NextDown(-0F)) == 0);
         AssertTrue(Float.Compare(Float.NEGATIVE_INFINITY, FloatPoint.NextDown(-float.MaxValue)) == 0);
@@ -2304,7 +2304,7 @@ public class TestPointQueries : LuceneTestCase
         {
             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
             int[] values = new int[numDims];
-            Arrays.Fill(values, i);
+            DummyArrays.Fill(values, i);
             doc.Add(new IntPoint("f", values));
             w.AddDocument(doc);
         }
@@ -2315,15 +2315,15 @@ public class TestPointQueries : LuceneTestCase
         IndexSearcher searcher = NewSearcher(r);
         int[] low = new int[numDims];
         int[] high = new int[numDims];
-        Arrays.Fill(high, numDocs - 2);
+        DummyArrays.Fill(high, numDocs - 2);
         AssertEquals(high[0] - low[0] + 1, searcher.Count(IntPoint.NewRangeQuery("f", low, high)));
-        Arrays.Fill(low, 1);
+        DummyArrays.Fill(low, 1);
         AssertEquals(high[0] - low[0] + 1, searcher.Count(IntPoint.NewRangeQuery("f", low, high)));
-        Arrays.Fill(high, numDocs - 1);
+        DummyArrays.Fill(high, numDocs - 1);
         AssertEquals(high[0] - low[0] + 1, searcher.Count(IntPoint.NewRangeQuery("f", low, high)));
-        Arrays.Fill(low, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE + 1);
+        DummyArrays.Fill(low, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE + 1);
         AssertEquals(high[0] - low[0] + 1, searcher.Count(IntPoint.NewRangeQuery("f", low, high)));
-        Arrays.Fill(high, numDocs - BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE);
+        DummyArrays.Fill(high, numDocs - BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE);
         AssertEquals(high[0] - low[0] + 1, searcher.Count(IntPoint.NewRangeQuery("f", low, high)));
         r.Dispose();
         dir.Dispose();

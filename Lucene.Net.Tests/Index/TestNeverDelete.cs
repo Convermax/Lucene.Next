@@ -51,7 +51,7 @@ public class TestNeverDelete : LuceneTestCase
             IndexCommit ic = r.GetIndexCommit();
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: check files: " + ic.GetFileNames());
+                System.@out.Println("TEST: check files: " + ic.GetFileNames());
             }
 
             allFiles.AddAll(ic.GetFileNames());

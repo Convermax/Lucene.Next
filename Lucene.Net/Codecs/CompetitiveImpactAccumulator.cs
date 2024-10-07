@@ -32,13 +32,7 @@ public sealed class CompetitiveImpactAccumulator
     public CompetitiveImpactAccumulator()
     {
         maxFreqs = new int[256];
-        IComparer<Org.Apache.Lucene.Index.Impact> comparator = new AnonymousIComparer();
-        otherFreqNormPairs = new TreeSet(comparator);
-    }
-
-    private sealed class AnonymousIComparer : IComparer<Org.Apache.Lucene.Index.Impact>
-    {
-        public int Compare(Org.Apache.Lucene.Index.Impact o1, Org.Apache.Lucene.Index.Impact o2)
+        otherFreqNormPairs = new TreeSet(((o1, o2) =>
         {
             // greater freqs compare greater
             int cmp = Integer.Compare(o1.freq, o2.freq);
@@ -49,7 +43,7 @@ public sealed class CompetitiveImpactAccumulator
             }
 
             return cmp;
-        }
+        }));
     }
 
     /// <summary>
@@ -57,7 +51,7 @@ public sealed class CompetitiveImpactAccumulator
     /// </summary>
     public void Clear()
     {
-        Arrays.Fill(maxFreqs, 0);
+        DummyArrays.Fill(maxFreqs, 0);
         otherFreqNormPairs.Clear();
     }
 
@@ -69,7 +63,7 @@ public sealed class CompetitiveImpactAccumulator
     {
         if (norm >= byte.MinValue && norm <= byte.MaxValue)
         {
-            int index = Byte.ToUnsignedInt((byte)(norm));
+            int index = (uint)((byte)(norm));
             maxFreqs[index] = Math.Max(maxFreqs[index], freq);
         }
         else
@@ -111,7 +105,7 @@ public sealed class CompetitiveImpactAccumulator
     /// <summary>
     /// Get the set of competitive freq and norm pairs, ordered by increasing freq and norm.
     /// </summary>
-    public Collection<Org.Apache.Lucene.Index.Impact> GetCompetitiveFreqNormPairs()
+    public IList<Org.Apache.Lucene.Index.Impact> GetCompetitiveFreqNormPairs()
     {
         IList<Org.Apache.Lucene.Index.Impact> impacts = new List();
         int maxFreqForLowerNorms = 0;
@@ -137,7 +131,7 @@ public sealed class CompetitiveImpactAccumulator
             Add(impact, freqNormPairs);
         }
 
-        return Collections.UnmodifiableSet(freqNormPairs);
+        return List.CopyOf(freqNormPairs);
     }
 
     private void Add(Org.Apache.Lucene.Index.Impact newEntry, TreeSet<Org.Apache.Lucene.Index.Impact> freqNormPairs)

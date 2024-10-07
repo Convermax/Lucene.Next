@@ -149,12 +149,33 @@ public class TestRuleLimitSysouts : TestRuleAdapter
             limitPredicate.Check(before, after);
         }
 
-        public override long Seek(long offset, System.IO.SeekOrigin origin)
+        public override void SetLength(long value)
         {
             throw new NotImplementedException();
         }
 
         public override bool CanSeek
+        {
+            get
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public override long Position
+        {
+            get
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public override long Seek(long offset, System.IO.SeekOrigin origin)
+        {
+            throw new NotImplementedException();
+        }
+
+        public override bool CanRead
         {
             get
             {
@@ -175,27 +196,6 @@ public class TestRuleLimitSysouts : TestRuleAdapter
             throw new NotImplementedException();
         }
 
-        public override long Length
-        {
-            get
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        public override void SetLength(long value)
-        {
-            throw new NotImplementedException();
-        }
-
-        public override long Position
-        {
-            get
-            {
-                throw new NotImplementedException();
-            }
-        }
-
         public override long Position
         {
             set
@@ -204,7 +204,7 @@ public class TestRuleLimitSysouts : TestRuleAdapter
             }
         }
 
-        public override bool CanRead
+        public override long Length
         {
             get
             {
@@ -220,7 +220,7 @@ public class TestRuleLimitSysouts : TestRuleAdapter
 
     /// <summary>
     /// </summary>
-    protected override void Before()
+    protected virtual void Before()
     {
         if (IsEnforced())
         {
@@ -284,7 +284,7 @@ public class TestRuleLimitSysouts : TestRuleAdapter
     /// We're only interested in failing the suite if it was successful (otherwise just propagate the
     /// original problem and don't bother doing anything else).
     /// </summary>
-    protected override void AfterIfSuccessful()
+    protected virtual void AfterIfSuccessful()
     {
         if (IsEnforced())
         {
@@ -304,7 +304,7 @@ public class TestRuleLimitSysouts : TestRuleAdapter
         }
     }
 
-    protected override void AfterAlways(IList<Exception> errors)
+    protected virtual void AfterAlways(IList<Exception> errors)
     {
         ResetCaptureState();
     }

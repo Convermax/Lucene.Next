@@ -431,7 +431,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
         }
 
         int[] fieldNums = fieldNumsSet.ToArray();
-        Arrays.Sort(fieldNums);
+        DummyArrays.Sort(fieldNums);
         int numDistinctFields = fieldNums.Length;
         int bitsRequired = PackedInts.BitsRequired(fieldNums[numDistinctFields - 1]);
         int token = (Math.Min(numDistinctFields - 1, 0x07) << 5) | bitsRequired;
@@ -459,7 +459,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
         {
             foreach (FieldData fd in dd.fields)
             {
-                int fieldNumIndex = Arrays.BinarySearch(fieldNums, fd.fieldNum);
+                int fieldNumIndex = DummyArrays.BinarySearch(fieldNums, fd.fieldNum);
                 writer.Add(fieldNumIndex);
             }
         }
@@ -474,13 +474,13 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
         // check if fields always have the same flags
         bool nonChangingFlags = true;
         int[] fieldFlags = new int[fieldNums.Length];
-        Arrays.Fill(fieldFlags, -1);
+        DummyArrays.Fill(fieldFlags, -1);
         outer:
             foreach (DocData dd in pendingDocs)
             {
                 foreach (FieldData fd in dd.fields)
                 {
-                    int fieldNumOff = Arrays.BinarySearch(fieldNums, fd.fieldNum);
+                    int fieldNumOff = DummyArrays.BinarySearch(fieldNums, fd.fieldNum);
                     if (fieldFlags[fieldNumOff] == -1)
                     {
                         fieldFlags[fieldNumOff] = fd.flags;
@@ -642,7 +642,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
                 hasOffsets |= fd.hasOffsets;
                 if (fd.hasOffsets && fd.hasPositions)
                 {
-                    int fieldNumOff = Arrays.BinarySearch(fieldNums, fd.fieldNum);
+                    int fieldNumOff = DummyArrays.BinarySearch(fieldNums, fd.fieldNum);
                     int pos = 0;
                     for (int i = 0; i < fd.numTerms; ++i)
                     {
@@ -679,7 +679,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
             {
                 if ((fd.flags & OFFSETS) != 0)
                 {
-                    int fieldNumOff = Arrays.BinarySearch(fieldNums, fd.fieldNum);
+                    int fieldNumOff = DummyArrays.BinarySearch(fieldNums, fd.fieldNum);
                     float cpt = charsPerTerm[fieldNumOff];
                     int pos = 0;
                     for (int i = 0; i < fd.numTerms; ++i)

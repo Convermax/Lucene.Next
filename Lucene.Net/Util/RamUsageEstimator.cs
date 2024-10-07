@@ -82,7 +82,7 @@ public sealed class RamUsageEstimator
         Dictionary<Type, int> primitiveSizesMap = new IdentityHashMap();
         primitiveSizesMap.Put(typeof(bool), 1);
         primitiveSizesMap.Put(typeof(byte), 1);
-        primitiveSizesMap.Put(typeof(char), Integer.ValueOf(Character.BYTES));
+        primitiveSizesMap.Put(typeof(char), Integer.ValueOf(sizeof(char)));
         primitiveSizesMap.Put(typeof(short), Integer.ValueOf(sizeof(short)));
         primitiveSizesMap.Put(typeof(int), Integer.ValueOf(sizeof(int)));
         primitiveSizesMap.Put(typeof(float), Integer.ValueOf(sizeof(float)));
@@ -186,7 +186,7 @@ public sealed class RamUsageEstimator
     /// </summary>
     public static long SizeOf(char[] arr)
     {
-        return AlignObjectSize((long)(NUM_BYTES_ARRAY_HEADER) + (long)(Character.BYTES) * arr.Length);
+        return AlignObjectSize((long)(NUM_BYTES_ARRAY_HEADER) + (long)(sizeof(char)) * arr.Length);
     }
 
     /// <summary>
@@ -569,7 +569,7 @@ public sealed class RamUsageEstimator
         }
 
         // char[] + hashCode
-        long size = STRING_SIZE + (long)(NUM_BYTES_ARRAY_HEADER) + (long)(Character.BYTES) * s.Length();
+        long size = STRING_SIZE + (long)(NUM_BYTES_ARRAY_HEADER) + (long)(sizeof(char)) * s.Length();
         return AlignObjectSize(size);
     }
 

@@ -359,24 +359,27 @@ public abstract class NumericComparator<T> : FieldComparator<T>
 
         private bool IsMissingValueCompetitive()
         {
-            // if not, check if we can compare with topValue
+            // if competitive, then check if we can compare with topValue
             if (this.pclass.queueFull)
             {
                 int result = Long.Compare(this.pclass.missingValueAsLong, BottomAsComparableLong());
                 // in asc sort missingValue is competitive when it's smaller or equal to bottom
-                return this.pclass.reverse ? (this.pclass.pruning == Pruning.GREATER_THAN_OR_EQUAL_TO ? result > 0 : result >= 0) : (this.pclass.pruning == Pruning.GREATER_THAN_OR_EQUAL_TO ? result < 0 : result <= 0);
+                bool competitive = this.pclass.reverse ? (this.pclass.pruning == Pruning.GREATER_THAN_OR_EQUAL_TO ? result > 0 : result >= 0) : (this.pclass.pruning == Pruning.GREATER_THAN_OR_EQUAL_TO ? result < 0 : result <= 0);
+                if (competitive == false)
+                {
+                    return false;
+                }
             }
-            else if (leafTopSet)
+
+            if (leafTopSet)
             {
                 int result = Long.Compare(this.pclass.missingValueAsLong, TopAsComparableLong());
                 // in asc sort missingValue is competitive when it's greater or equal to topValue
                 return this.pclass.reverse ? (result <= 0) : (result >= 0);
             }
-            else
-            {
-                // by default competitive
-                return true;
-            }
+
+            // by default competitive
+            return true;
         }
 
         public virtual DocIdSetIterator CompetitiveIterator()

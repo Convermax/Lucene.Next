@@ -377,7 +377,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap.CharObject
     {
         assigned = 0;
         hasEmptyKey = false;
-        Arrays.Fill(keys, EMPTY_KEY);
+        DummyArrays.Fill(keys, EMPTY_KEY);
     }
 
     public virtual void Release()
@@ -399,7 +399,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap.CharObject
         return Size() == 0;
     }
 
-    public virtual int GetHashCode()
+    public override int GetHashCode()
     {
         int h = hasEmptyKey ? 0xDEADBEEF : 0;
         foreach (CharObjectCursor<VType> c in this)
@@ -410,7 +410,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap.CharObject
         return h;
     }
 
-    public virtual bool Equals(object obj)
+    public override bool Equals(object obj)
     {
         return (this == obj) || (obj != null && GetType() == obj.GetType() && EqualElements(GetType().Cast(obj)));
     }
@@ -531,6 +531,21 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap.CharObject
 
             return Done();
         }
+
+        public override void Dispose()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override bool MoveNext()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void Reset()
+        {
+            throw new NotImplementedException();
+        }
     }
 
     /// <summary>
@@ -616,6 +631,21 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap.CharObject
 
             return Done();
         }
+
+        public override void Dispose()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override bool MoveNext()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void Reset()
+        {
+            throw new NotImplementedException();
+        }
     }
 
     /// <summary>
@@ -700,6 +730,21 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap.CharObject
 
             return Done();
         }
+
+        public override void Dispose()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override bool MoveNext()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void Reset()
+        {
+            throw new NotImplementedException();
+        }
     }
 
     public virtual CharObjectHashMap<VType> Clone()
@@ -723,7 +768,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap.CharObject
     /// <summary>
     /// Convert the contents of this map to a human-friendly string.
     /// </summary>
-    public virtual string ToString()
+    public override string ToString()
     {
         StringBuilder buffer = new StringBuilder();
         buffer.Append("[");

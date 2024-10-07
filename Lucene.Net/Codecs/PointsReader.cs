@@ -52,4 +52,6 @@ public abstract class PointsReader : IDisposable
     {
         return this;
     }
+
+    public abstract void Dispose();
 }

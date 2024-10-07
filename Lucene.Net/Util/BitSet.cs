@@ -92,7 +92,17 @@ public abstract class BitSet : Bits, Accountable
     /// Returns the index of the first set bit starting at the index specified. {@link
     /// DocIdSetIterator#NO_MORE_DOCS} is returned if there are no more set bits.
     /// </summary>
-    public abstract int NextSetBit(int index);
+    public virtual int NextSetBit(int index)
+    {
+        // implementation.
+        return NextSetBit(index, Length());
+    }
+
+    /// <summary>
+    /// Returns the index of the first set bit from start (inclusive) until end (exclusive). {@link
+    /// DocIdSetIterator#NO_MORE_DOCS} is returned if there are no more set bits.
+    /// </summary>
+    public abstract int NextSetBit(int start, int end);
     /// <summary>
     /// Assert that the current doc is -1.
     /// </summary>

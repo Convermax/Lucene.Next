@@ -69,6 +69,37 @@ public class FilterDirectoryStream : DirectoryStream<System.IO.DirectoryInfo>
             delegateIterator.Remove();
         }
 
+        System.IO.DirectoryInfo System.Collections.Generic.IEnumerator<System.IO.DirectoryInfo>.Current
+        {
+            get
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public bool MoveNext()
+        {
+            throw new NotImplementedException();
+        }
+
+        public void Reset()
+        {
+            throw new NotImplementedException();
+        }
+
+        object System.Collections.IEnumerator.Current
+        {
+            get
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public void Dispose()
+        {
+            throw new NotImplementedException();
+        }
+
         private readonly FilterDirectoryStream pclass;
         private readonly IEnumerator<System.IO.DirectoryInfo> delegateIterator;
         public AnonymousIEnumerator(FilterDirectoryStream pclass, IEnumerator<System.IO.DirectoryInfo> delegateIterator)

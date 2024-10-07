@@ -286,7 +286,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
 
     // -0 isn't compressed.
     internal static readonly int NEGATIVE_ZERO_FLOAT = Float.FloatToIntBits(-0F);
-    internal static readonly long NEGATIVE_ZERO_DOUBLE = Double.DoubleToLongBits(-0);
+    internal static readonly long NEGATIVE_ZERO_DOUBLE = BitConverter.DoubleToInt64Bits(-0);
     // for compression of timestamps
     internal static readonly long SECOND = 1000;
     internal static readonly long HOUR = 60 * 60 * SECOND;
@@ -352,7 +352,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     internal static void WriteZDouble(Org.Apache.Lucene.Store.DataOutput @out, double d)
     {
         int intVal = (int)(d);
-        long doubleBits = Double.DoubleToLongBits(d);
+        long doubleBits = BitConverter.DoubleToInt64Bits(d);
         if (d == intVal && intVal >= -1 && intVal <= 0x7C && doubleBits != NEGATIVE_ZERO_DOUBLE)
         {
             // small integer value [-1..124]: single byte

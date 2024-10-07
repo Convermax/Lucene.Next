@@ -27,13 +27,13 @@ public class DoubleDocValuesField : NumericDocValuesField
     /// <param name = "name">field name</param>
     /// <param name = "value">64-bit double value</param>
     /// <exception cref = "IllegalArgumentException">if the field name is null</exception>
-    public DoubleDocValuesField(string name, double value) : base(name, Double.DoubleToRawLongBits(value))
+    public DoubleDocValuesField(string name, double value) : base(name, BitConverter.DoubleToRawInt64Bits(value))
     {
     }
 
     public override void SetDoubleValue(double value)
     {
-        base.SetLongValue(Double.DoubleToRawLongBits(value));
+        base.SetLongValue(BitConverter.DoubleToRawInt64Bits(value));
     }
 
     public override void SetLongValue(long value)

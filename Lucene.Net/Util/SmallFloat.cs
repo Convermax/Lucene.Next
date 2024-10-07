@@ -190,7 +190,7 @@ public class SmallFloat
     /// </summary>
     public static int Byte4ToInt(byte b)
     {
-        int i = Byte.ToUnsignedInt(b);
+        int i = (uint)(b);
         if (i < NUM_FREE_VALUES)
         {
             return i;

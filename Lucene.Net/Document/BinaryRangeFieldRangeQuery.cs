@@ -54,14 +54,14 @@ internal abstract class BinaryRangeFieldRangeQuery : Query
         }
 
         BinaryRangeFieldRangeQuery that = (BinaryRangeFieldRangeQuery)(obj);
-        return Objects.Equals(field, that.field) && Arrays.Equals(queryPackedValue, that.queryPackedValue);
+        return Objects.Equals(field, that.field) && DummyArrays.Equals(queryPackedValue, that.queryPackedValue);
     }
 
     public override int GetHashCode()
     {
         int h = ClassHash();
         h = 31 * h + field.GetHashCode();
-        h = 31 * h + Arrays.GetHashCode(queryPackedValue);
+        h = 31 * h + DummyArrays.GetHashCode(queryPackedValue);
         return h;
     }
 

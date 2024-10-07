@@ -451,5 +451,36 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
         {
             return fieldInfos.FieldInfo(fieldNames.Next());
         }
+
+        Org.Apache.Lucene.Index.FieldInfo System.Collections.Generic.IEnumerator<Org.Apache.Lucene.Index.FieldInfo>.Current
+        {
+            get
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public bool MoveNext()
+        {
+            throw new NotImplementedException();
+        }
+
+        public void Reset()
+        {
+            throw new NotImplementedException();
+        }
+
+        object System.Collections.IEnumerator.Current
+        {
+            get
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public void Dispose()
+        {
+            throw new NotImplementedException();
+        }
     }
 }

@@ -125,7 +125,7 @@ public class FileSwitchDirectory : Org.Apache.Lucene.Store.Directory
         }
 
         string[] result = files.ToArray(new string[files.Count]);
-        Arrays.Sort(result);
+        DummyArrays.Sort(result);
         return result;
     }
 

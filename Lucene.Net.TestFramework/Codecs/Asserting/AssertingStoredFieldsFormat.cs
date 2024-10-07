@@ -51,7 +51,7 @@ public class AssertingStoredFieldsFormat : StoredFieldsFormat
             this.creationThread = Thread.CurrentThread();
         }
 
-        public virtual void Dispose()
+        public override void Dispose()
         {
             @in.Dispose();
             // close again

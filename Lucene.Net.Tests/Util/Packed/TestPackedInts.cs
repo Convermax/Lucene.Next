@@ -210,7 +210,7 @@ public class TestPackedInts : LuceneTestCase
         {
             if (VERBOSE)
             {
-                Console.WriteLine("\nTEST: iter=" + iter);
+                System.@out.Println("\nTEST: iter=" + iter);
             }
 
             int valueCount = TEST_NIGHTLY ? AtLeast(random, 100000) : AtLeast(random, 10000);
@@ -225,7 +225,7 @@ public class TestPackedInts : LuceneTestCase
 
             if (VERBOSE)
             {
-                Console.WriteLine("  valueCount=" + valueCount + " bits1=" + bits1 + " bits2=" + bits2);
+                System.@out.Println("  valueCount=" + valueCount + " bits1=" + bits1 + " bits2=" + bits2);
             }
 
             PackedInts.Mutable packed1 = PackedInts.GetMutable(valueCount, bits1, PackedInts.COMPACT);
@@ -247,7 +247,7 @@ public class TestPackedInts : LuceneTestCase
                 int offset;
                 if (VERBOSE)
                 {
-                    Console.WriteLine("  copy " + len + " values @ " + start);
+                    System.@out.Println("  copy " + len + " values @ " + start);
                 }
 
                 if (len == valueCount)
@@ -454,7 +454,7 @@ public class TestPackedInts : LuceneTestCase
         AssertEquals(0, packedInts[TestUtil.NextInt(Random(), 0, size - 1)]);
         long[] arr = new long[size + 10];
         int r;
-        Arrays.Fill(arr, 1);
+        DummyArrays.Fill(arr, 1);
         r = packedInts.Get(0, arr, 0, size - 1);
         AssertEquals(size - 1, r);
         for (r--; r >= 0; r--)
@@ -462,7 +462,7 @@ public class TestPackedInts : LuceneTestCase
             AssertEquals(0, arr[r]);
         }
 
-        Arrays.Fill(arr, 1);
+        DummyArrays.Fill(arr, 1);
         r = packedInts.Get(10, arr, 0, size + 10);
         AssertEquals(size - 10, r);
         for (int i = 0; i < size - 10; i++)
@@ -940,7 +940,7 @@ public class TestPackedInts : LuceneTestCase
 
         )
         {
-            foreach (DataType dataType in Arrays.AsList(DataType.DELTA_PACKED))
+            foreach (DataType dataType in DummyArrays.AsList(DataType.DELTA_PACKED))
             {
                 int pageSize = 1 << TestUtil.NextInt(Random(), 6, 20);
                 float acceptableOverheadRatio = ratioOptions[TestUtil.NextInt(Random(), 0, ratioOptions.Length - 1)];

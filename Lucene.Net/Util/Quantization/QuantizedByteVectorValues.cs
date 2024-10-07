@@ -1,5 +1,7 @@
+using Org.Apache.Lucene.Codecs.Lucene95;
 using Org.Apache.Lucene.Index;
 using Org.Apache.Lucene.Search;
+using Org.Apache.Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -21,28 +23,31 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Util.Quantization;
-public abstract class QuantizedByteVectorValues : DocIdSetIterator
+public abstract class QuantizedByteVectorValues : ByteVectorValues, HasIndexSlice
 {
-    public abstract float GetScoreCorrectionConstant();
-    public abstract byte[] VectorValue();
-    /// <summary>
-    /// Return the dimension of the vectors
-    /// </summary>
-    public abstract int Dimension();
-    /// <summary>
-    /// Return the number of vectors for this field.
-    /// </summary>
-    /// <returns>the number of vectors returned by this iterator</returns>
-    public abstract int Size();
-    public override long Cost()
+    public virtual ScalarQuantizer GetScalarQuantizer()
     {
-        return Size();
+        throw new NotSupportedException();
     }
 
+    public abstract float GetScoreCorrectionConstant(int ord);
     /// <summary>
     /// Return a {@link VectorScorer} for the given query vector.
     /// </summary>
     /// <param name = "query">the query vector</param>
     /// <returns>a {@link VectorScorer} instance or null</returns>
-    public abstract VectorScorer Scorer(float[] query);
+    public virtual VectorScorer Scorer(float[] query)
+    {
+        throw new NotSupportedException();
+    }
+
+    public override QuantizedByteVectorValues Copy()
+    {
+        return this;
+    }
+
+    public virtual IndexInput GetSlice()
+    {
+        return null;
+    }
 }

@@ -32,7 +32,7 @@ internal abstract class Lucene99MemorySegmentByteVectorScorer : RandomVectorScor
     /// Return an optional whose value, if present, is the scorer. Otherwise, an empty optional is
     /// returned.
     /// </summary>
-    public static Optional<Lucene99MemorySegmentByteVectorScorer> Create(VectorSimilarityFunction type, IndexInput input, RandomAccessVectorValues values, byte[] queryVector)
+    public static Optional<Lucene99MemorySegmentByteVectorScorer> Create(VectorSimilarityFunction type, IndexInput input, KnnVectorValues values, byte[] queryVector)
     {
         input = FilterIndexInput.UnwrapOnlyTest(input);
         if (!(input is MemorySegmentAccessInput msInput))
@@ -49,7 +49,7 @@ internal abstract class Lucene99MemorySegmentByteVectorScorer : RandomVectorScor
             MAXIMUM_INNER_PRODUCT => Optional.Of(new MaxInnerProductScorer(msInput, values, queryVector))};
     }
 
-    internal Lucene99MemorySegmentByteVectorScorer(MemorySegmentAccessInput input, RandomAccessVectorValues values, byte[] queryVector) : base(values)
+    internal Lucene99MemorySegmentByteVectorScorer(MemorySegmentAccessInput input, KnnVectorValues values, byte[] queryVector) : base(values)
     {
         this.input = input;
         this.vectorByteSize = values.GetVectorByteLength();
@@ -93,7 +93,7 @@ internal abstract class Lucene99MemorySegmentByteVectorScorer : RandomVectorScor
 
     internal sealed class CosineScorer : Lucene99MemorySegmentByteVectorScorer
     {
-        internal CosineScorer(MemorySegmentAccessInput input, RandomAccessVectorValues values, byte[] query) : base(input, values, query)
+        internal CosineScorer(MemorySegmentAccessInput input, KnnVectorValues values, byte[] query) : base(input, values, query)
         {
         }
 
@@ -107,7 +107,7 @@ internal abstract class Lucene99MemorySegmentByteVectorScorer : RandomVectorScor
 
     internal sealed class DotProductScorer : Lucene99MemorySegmentByteVectorScorer
     {
-        internal DotProductScorer(MemorySegmentAccessInput input, RandomAccessVectorValues values, byte[] query) : base(input, values, query)
+        internal DotProductScorer(MemorySegmentAccessInput input, KnnVectorValues values, byte[] query) : base(input, values, query)
         {
         }
 
@@ -122,7 +122,7 @@ internal abstract class Lucene99MemorySegmentByteVectorScorer : RandomVectorScor
 
     internal sealed class EuclideanScorer : Lucene99MemorySegmentByteVectorScorer
     {
-        internal EuclideanScorer(MemorySegmentAccessInput input, RandomAccessVectorValues values, byte[] query) : base(input, values, query)
+        internal EuclideanScorer(MemorySegmentAccessInput input, KnnVectorValues values, byte[] query) : base(input, values, query)
         {
         }
 
@@ -136,7 +136,7 @@ internal abstract class Lucene99MemorySegmentByteVectorScorer : RandomVectorScor
 
     internal sealed class MaxInnerProductScorer : Lucene99MemorySegmentByteVectorScorer
     {
-        internal MaxInnerProductScorer(MemorySegmentAccessInput input, RandomAccessVectorValues values, byte[] query) : base(input, values, query)
+        internal MaxInnerProductScorer(MemorySegmentAccessInput input, KnnVectorValues values, byte[] query) : base(input, values, query)
         {
         }
 

@@ -181,7 +181,7 @@ public sealed class IOUtils
 
     public static void DeleteFilesIgnoringExceptions(Org.Apache.Lucene.Store.Directory dir, params string[] files)
     {
-        DeleteFilesIgnoringExceptions(dir, Arrays.AsList(files));
+        DeleteFilesIgnoringExceptions(dir, DummyArrays.AsList(files));
     }
 
     /// <summary>

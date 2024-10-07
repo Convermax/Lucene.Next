@@ -68,7 +68,7 @@ public class TestDisjunctionScoreBlockBoundaryPropagator : LuceneTestCase
         Scorer scorer2 = new FakeScorer(50, 1.5F);
         Scorer scorer3 = new FakeScorer(30, 2F);
         Scorer scorer4 = new FakeScorer(80, 3F);
-        IList<Scorer> scorers = Arrays.AsList(scorer1, scorer2, scorer3, scorer4);
+        IList<Scorer> scorers = DummyArrays.AsList(scorer1, scorer2, scorer3, scorer4);
         Collections.Shuffle(scorers, Random());
         DisjunctionScoreBlockBoundaryPropagator propagator = new DisjunctionScoreBlockBoundaryPropagator(scorers);
         AssertEquals(20, propagator.AdvanceShallow(0));

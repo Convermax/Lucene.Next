@@ -114,11 +114,11 @@ public class TestFileSwitchDirectory : BaseDirectoryTestCase
                 name = @out.GetName();
             }
 
-            AssertEquals(1, Arrays.Stream(directory.ListAll()).Filter(((f) => f.Equals(name))).Count());
-            AssertEquals(0, Arrays.Stream(directory.ListAll()).Filter(((f) => f.Equals("foo.cfs"))).Count());
+            AssertEquals(1, DummyArrays.Stream(directory.ListAll()).Filter(((f) => f.Equals(name))).Count());
+            AssertEquals(0, DummyArrays.Stream(directory.ListAll()).Filter(((f) => f.Equals("foo.cfs"))).Count());
             directory.Rename(name, "foo.cfs");
-            AssertEquals(1, Arrays.Stream(directory.ListAll()).Filter(((f) => f.Equals("foo.cfs"))).Count());
-            AssertEquals(0, Arrays.Stream(directory.ListAll()).Filter(((f) => f.Equals(name))).Count());
+            AssertEquals(1, DummyArrays.Stream(directory.ListAll()).Filter(((f) => f.Equals("foo.cfs"))).Count());
+            AssertEquals(0, DummyArrays.Stream(directory.ListAll()).Filter(((f) => f.Equals(name))).Count());
         }
 
         using (Org.Apache.Lucene.Store.Directory directory = NewFSSwitchDirectory(Collections.Singleton("bar")))
@@ -181,7 +181,7 @@ public class TestFileSwitchDirectory : BaseDirectoryTestCase
         using (FileSwitchDirectory dir = new FileSwitchDirectory(Collections.Singleton("tim"), new NIOFSDirectory(indexPath), new NIOFSDirectory(indexPath), true))
         {
             dir.CreateOutput("foo.tim", IOContext.DEFAULT).Dispose();
-            Func<string[], long> stripExtra = ((array) => Arrays.Stream(array).Filter(((f) => f.StartsWith("extra") == false)).Count());
+            Func<string[], long> stripExtra = ((array) => DummyArrays.Stream(array).Filter(((f) => f.StartsWith("extra") == false)).Count());
             using (IndexInput indexInput = dir.OpenInput("foo.tim", IOContext.DEFAULT))
             {
                 dir.DeleteFile("foo.tim");

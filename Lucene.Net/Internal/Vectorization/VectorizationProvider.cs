@@ -1,4 +1,5 @@
 using Org.Apache.Lucene.Codecs.Hnsw;
+using Org.Apache.Lucene.Store;
 using Org.Apache.Lucene.Util;
 using J2N;
 using J2N.IO;
@@ -74,12 +75,16 @@ public abstract class VectorizationProvider
     /// Returns a FlatVectorsScorer that supports the Lucene99 format.
     /// </summary>
     public abstract FlatVectorsScorer GetLucene99FlatVectorsScorer();
+    /// <summary>
+    /// Create a new {@link PostingDecodingUtil} for the given {@link IndexInput}.
+    /// </summary>
+    public abstract PostingDecodingUtil NewPostingDecodingUtil(IndexInput input);
     private static readonly Logger LOG = Logger.GetLogger(typeof(VectorizationProvider).GetName());
     // visible for tests
     internal static VectorizationProvider Lookup(bool testMode)
     {
         int runtimeVersion = Runtime.Version().Feature();
-        if (runtimeVersion <= 22)
+        if (runtimeVersion <= 23)
         {
             // only use vector module with Hotspot VM
             if (!Constants.IS_HOTSPOT_VM)
@@ -179,7 +184,7 @@ public abstract class VectorizationProvider
     }
 
     // add all possible callers here as FQCN:
-    private static readonly HashSet<string> VALID_CALLERS = Set.Of("org.apache.lucene.codecs.hnsw.FlatVectorScorerUtil", "org.apache.lucene.util.VectorUtil");
+    private static readonly HashSet<string> VALID_CALLERS = Set.Of("org.apache.lucene.codecs.hnsw.FlatVectorScorerUtil", "org.apache.lucene.util.VectorUtil", "org.apache.lucene.codecs.lucene912.Lucene912PostingsReader", "org.apache.lucene.codecs.lucene912.PostingIndexInput");
     private static void EnsureCaller()
     {
         bool validCaller = StackWalker.GetInstance().Walk(((s) => s.Skip(2).Limit(1).Map(StackFrame.GetClassName()).AllMatch(VALID_CALLERS.Contains())));

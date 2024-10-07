@@ -36,7 +36,7 @@ public class DFRSimilarity : SimilarityBase
     /// </summary>
     protected readonly Normalization normalization;
     /// <summary>
-    /// Creates DFRSimilarity from the three components.
+    /// Creates DFRSimilarity from the three components and using default discountOverlaps value.
     /// 
     /// <p>Note that <code>null</code> values are not allowed: if you want no normalization, instead
     /// pass {@link NoNormalization}.
@@ -44,7 +44,22 @@ public class DFRSimilarity : SimilarityBase
     /// <param name = "basicModel">Basic model of information content</param>
     /// <param name = "afterEffect">First normalization of information gain</param>
     /// <param name = "normalization">Second (length) normalization</param>
-    public DFRSimilarity(BasicModel basicModel, AfterEffect afterEffect, Normalization normalization)
+    public DFRSimilarity(BasicModel basicModel, AfterEffect afterEffect, Normalization normalization) : this(basicModel, afterEffect, normalization, true)
+    {
+    }
+
+    /// <summary>
+    /// Creates DFRSimilarity from the three components and with the specified discountOverlaps value.
+    /// 
+    /// <p>Note that <code>null</code> values are not allowed: if you want no normalization, instead
+    /// pass {@link NoNormalization}.
+    /// </summary>
+    /// <param name = "basicModel">Basic model of information content</param>
+    /// <param name = "afterEffect">First normalization of information gain</param>
+    /// <param name = "normalization">Second (length) normalization</param>
+    /// <param name = "discountOverlaps">True if overlap tokens (tokens with a position of increment of zero)
+    ///     are discounted from the document's length.</param>
+    public DFRSimilarity(BasicModel basicModel, AfterEffect afterEffect, Normalization normalization, bool discountOverlaps) : base(discountOverlaps)
     {
         if (basicModel == null || afterEffect == null || normalization == null)
         {

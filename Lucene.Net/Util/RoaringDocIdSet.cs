@@ -363,8 +363,6 @@ public class RoaringDocIdSet : DocIdSet
         {
             return this.pclass.cardinality;
         }
-
-        private readonly RoaringDocIdSet pclass;
     }
 
     /// <summary>

@@ -29,27 +29,27 @@ public class TestTopDocsMerge : LuceneTestCase
 {
     private class ShardSearcher : IndexSearcher
     {
-        private readonly IList<LeafReaderContext> ctx;
+        private readonly LeafReaderContext ctx;
         public ShardSearcher(LeafReaderContext ctx, IndexReaderContext parent) : base(parent)
         {
-            this.ctx = Collections.SingletonList(ctx);
+            this.ctx = ctx;
         }
 
         public virtual void Search(Weight weight, Collector collector)
         {
-            Search(ctx, weight, collector);
+            SearchLeaf(ctx, 0, DocIdSetIterator.NO_MORE_DOCS, weight, collector);
         }
 
         public virtual TopDocs Search(Weight weight, int topN)
         {
-            TopScoreDocCollector collector = TopScoreDocCollector.Create(topN, int.MaxValue);
-            Search(ctx, weight, collector);
+            TopScoreDocCollector collector = new TopScoreDocCollectorManager(topN, null, int.MaxValue, false).NewCollector();
+            SearchLeaf(ctx, 0, DocIdSetIterator.NO_MORE_DOCS, weight, collector);
             return collector.TopDocs();
         }
 
         public override string ToString()
         {
-            return "ShardSearcher(" + ctx[0] + ")";
+            return "ShardSearcher(" + ctx + ")";
         }
     }
 
@@ -150,7 +150,7 @@ public class TestTopDocsMerge : LuceneTestCase
         };
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: make index");
+            System.@out.Println("TEST: make index");
         }
 
         {
@@ -192,7 +192,7 @@ public class TestTopDocsMerge : LuceneTestCase
                 doc.Add(new NumericDocValuesField("int", intValue));
                 if (VERBOSE)
                 {
-                    Console.WriteLine("  doc=" + doc);
+                    System.@out.Println("  doc=" + doc);
                 }
 
                 w.AddDocument(doc);
@@ -266,7 +266,7 @@ public class TestTopDocsMerge : LuceneTestCase
             int numHits = TestUtil.NextInt(Random(), 1, numDocs + 5);
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: search query=" + query + " sort=" + sort + " numHits=" + numHits);
+                System.@out.Println("TEST: search query=" + query + " sort=" + sort + " numHits=" + numHits);
             }
 
             int from = -1;
@@ -300,29 +300,27 @@ public class TestTopDocsMerge : LuceneTestCase
             }
             else
             {
-                TopFieldCollector c = TopFieldCollector.Create(sort, numHits, int.MaxValue);
-                searcher.Search(query, c);
+                TopFieldDocs topFieldDocs = searcher.Search(query, new TopFieldCollectorManager(sort, numHits, int.MaxValue));
                 if (useFrom)
                 {
                     from = TestUtil.NextInt(Random(), 0, numHits - 1);
                     size = numHits - from;
-                    TopDocs tempTopHits = c.TopDocs();
-                    if (from < tempTopHits.scoreDocs.Length)
+                    if (from < topFieldDocs.scoreDocs.Length)
                     {
                         // than TopDocs#merge currently has
-                        ScoreDoc[] newScoreDocs = new ScoreDoc[Math.Min(size, tempTopHits.scoreDocs.Length - from)];
-                        Array.Copy(tempTopHits.scoreDocs, from, newScoreDocs, 0, newScoreDocs.Length);
-                        tempTopHits.scoreDocs = newScoreDocs;
-                        topHits = tempTopHits;
+                        ScoreDoc[] newScoreDocs = new ScoreDoc[Math.Min(size, topFieldDocs.scoreDocs.Length - from)];
+                        Array.Copy(topFieldDocs.scoreDocs, from, newScoreDocs, 0, newScoreDocs.Length);
+                        topFieldDocs.scoreDocs = newScoreDocs;
+                        topHits = topFieldDocs;
                     }
                     else
                     {
-                        topHits = new TopDocs(tempTopHits.totalHits, new ScoreDoc[0]);
+                        topHits = new TopDocs(topFieldDocs.totalHits, new ScoreDoc[0]);
                     }
                 }
                 else
                 {
-                    topHits = c.TopDocs(0, numHits);
+                    topHits = topFieldDocs;
                 }
             }
 
@@ -330,16 +328,16 @@ public class TestTopDocsMerge : LuceneTestCase
             {
                 if (useFrom)
                 {
-                    Console.WriteLine("from=" + from + " size=" + size);
+                    System.@out.Println("from=" + from + " size=" + size);
                 }
 
-                Console.WriteLine("  top search: " + topHits.totalHits.value + " totalHits; hits=" + (topHits.scoreDocs == null ? "null" : topHits.scoreDocs.Length));
+                System.@out.Println("  top search: " + topHits.totalHits.Value() + " totalHits; hits=" + (topHits.scoreDocs == null ? "null" : topHits.scoreDocs.Length));
                 if (topHits.scoreDocs != null)
                 {
                     for (int hitIDX = 0; hitIDX < topHits.scoreDocs.Length; hitIDX++)
                     {
                         ScoreDoc sd = topHits.scoreDocs[hitIDX];
-                        Console.WriteLine("    doc=" + sd.doc + " score=" + sd.score);
+                        System.@out.Println("    doc=" + sd.doc + " score=" + sd.score);
                     }
                 }
             }
@@ -366,7 +364,7 @@ public class TestTopDocsMerge : LuceneTestCase
                 }
                 else
                 {
-                    TopFieldCollector c = TopFieldCollector.Create(sort, numHits, int.MaxValue);
+                    TopFieldCollector c = new TopFieldCollectorManager(sort, numHits, null, int.MaxValue, false).NewCollector();
                     subSearcher.Search(w, c);
                     subHits = c.TopDocs(0, numHits);
                 }
@@ -379,12 +377,12 @@ public class TestTopDocsMerge : LuceneTestCase
                 shardHits[shardIDX] = subHits;
                 if (VERBOSE)
                 {
-                    Console.WriteLine("  shard=" + shardIDX + " " + subHits.totalHits.value + " totalHits hits=" + (subHits.scoreDocs == null ? "null" : subHits.scoreDocs.Length));
+                    System.@out.Println("  shard=" + shardIDX + " " + subHits.totalHits.Value() + " totalHits hits=" + (subHits.scoreDocs == null ? "null" : subHits.scoreDocs.Length));
                     if (subHits.scoreDocs != null)
                     {
                         foreach (ScoreDoc sd in subHits.scoreDocs)
                         {
-                            Console.WriteLine("    doc=" + sd.doc + " score=" + sd.score);
+                            System.@out.Println("    doc=" + sd.doc + " score=" + sd.score);
                         }
                     }
                 }

@@ -277,14 +277,8 @@ public sealed class MinimizationOperations
         return Operations.RemoveDeadStates(result);
     }
 
-    internal sealed class IntPair
+    record IntPair(int n1, int n2)
     {
-        internal readonly int n1, n2;
-        internal IntPair(int n1, int n2)
-        {
-            this.n1 = n1;
-            this.n2 = n2;
-        }
     }
 
     internal sealed class StateList

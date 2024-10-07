@@ -87,7 +87,7 @@ public class TestFSTs : LuceneTestCase
         {
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: inputMode=" + InputModeToString(inputMode));
+                System.@out.Println("TEST: inputMode=" + InputModeToString(inputMode));
             }
 
             for (int idx = 0; idx < strings.Length; idx++)
@@ -100,7 +100,7 @@ public class TestFSTs : LuceneTestCase
                 terms2[idx] = ToIntsRef(strings2[idx], inputMode);
             }
 
-            Arrays.Sort(terms2);
+            DummyArrays.Sort(terms2);
             DoTest(inputMode, terms);
             // FSA
             {
@@ -157,7 +157,7 @@ public class TestFSTs : LuceneTestCase
     // given set of terms, test the different outputs for them
     private void DoTest(int inputMode, IntsRef[] terms)
     {
-        Arrays.Sort(terms);
+        DummyArrays.Sort(terms);
         // NoOutputs (simple FSA)
         {
             Outputs<object> outputs = NoOutputs.GetSingleton();
@@ -293,7 +293,7 @@ public class TestFSTs : LuceneTestCase
         {
             if (VERBOSE)
             {
-                Console.WriteLine("\nTEST: iter " + iter);
+                System.@out.Println("\nTEST: iter " + iter);
             }
 
             for (int inputMode = 0; inputMode < 2; inputMode++)
@@ -362,11 +362,11 @@ public class TestFSTs : LuceneTestCase
         {
             if (storeOrd)
             {
-                Console.WriteLine("FST stores ord");
+                System.@out.Println("FST stores ord");
             }
             else
             {
-                Console.WriteLine("FST stores docFreq");
+                System.@out.Println("FST stores docFreq");
             }
         }
 
@@ -377,7 +377,7 @@ public class TestFSTs : LuceneTestCase
             Org.Apache.Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: got termsEnum=" + termsEnum);
+                System.@out.Println("TEST: got termsEnum=" + termsEnum);
             }
 
             BytesRef term;
@@ -401,7 +401,7 @@ public class TestFSTs : LuceneTestCase
                     {
                         if (VERBOSE)
                         {
-                            Console.WriteLine("TEST: codec doesn't support ord; FST stores docFreq");
+                            System.@out.Println("TEST: codec doesn't support ord; FST stores docFreq");
                         }
 
                         storeOrd = false;
@@ -422,14 +422,14 @@ public class TestFSTs : LuceneTestCase
                 ord++;
                 if (VERBOSE && ord % 100000 == 0 && LuceneTestCase.TEST_NIGHTLY)
                 {
-                    Console.WriteLine(ord + " terms...");
+                    System.@out.Println(ord + " terms...");
                 }
             }
 
             FST<long> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
             if (VERBOSE)
             {
-                Console.WriteLine("FST: " + docCount + " docs; " + ord + " terms; " + fstCompiler.GetNodeCount() + " nodes; " + fstCompiler.GetArcCount() + " arcs;" + " " + fst.RamBytesUsed() + " bytes");
+                System.@out.Println("FST: " + docCount + " docs; " + ord + " terms; " + fstCompiler.GetNodeCount() + " nodes; " + fstCompiler.GetArcCount() + " arcs;" + " " + fst.RamBytesUsed() + " bytes");
             }
 
             if (ord > 0)
@@ -443,7 +443,7 @@ public class TestFSTs : LuceneTestCase
                     BytesRef randomTerm = NewBytesRef(GetRandomString(random));
                     if (VERBOSE)
                     {
-                        Console.WriteLine("TEST: seek non-exist " + randomTerm.Utf8ToString() + " " + randomTerm);
+                        System.@out.Println("TEST: seek non-exist " + randomTerm.Utf8ToString() + " " + randomTerm);
                     }
 
                     TermsEnum.SeekStatus seekResult = termsEnum.SeekCeil(randomTerm);
@@ -459,10 +459,10 @@ public class TestFSTs : LuceneTestCase
                         {
                             if (VERBOSE)
                             {
-                                Console.WriteLine("TEST: next");
+                                System.@out.Println("TEST: next");
                                 if (storeOrd)
                                 {
-                                    Console.WriteLine("  ord=" + termsEnum.Ord());
+                                    System.@out.Println("  ord=" + termsEnum.Ord());
                                 }
                             }
 
@@ -470,7 +470,7 @@ public class TestFSTs : LuceneTestCase
                             {
                                 if (VERBOSE)
                                 {
-                                    Console.WriteLine("  term=" + termsEnum.Term().Utf8ToString());
+                                    System.@out.Println("  term=" + termsEnum.Term().Utf8ToString());
                                 }
 
                                 AssertNotNull(fstEnum.Next());
@@ -480,13 +480,13 @@ public class TestFSTs : LuceneTestCase
                             {
                                 if (VERBOSE)
                                 {
-                                    Console.WriteLine("  end!");
+                                    System.@out.Println("  end!");
                                 }
 
                                 BytesRefFSTEnum.InputOutput<long> nextResult = fstEnum.Next();
                                 if (nextResult != null)
                                 {
-                                    Console.WriteLine("expected null but got: input=" + nextResult.input.Utf8ToString() + " output=" + outputs.OutputToString(nextResult.output));
+                                    System.@out.Println("expected null but got: input=" + nextResult.input.Utf8ToString() + " output=" + outputs.OutputToString(nextResult.output));
                                     Fail();
                                 }
 
@@ -573,35 +573,35 @@ public class TestFSTs : LuceneTestCase
                 }
 
                 long tMid = System.NanoTime();
-                Console.WriteLine(((tMid - tStart) / (double)(TimeUnit.SECONDS.ToNanos(1))) + " sec to add all terms");
+                System.@out.Println(((tMid - tStart) / (double)(TimeUnit.SECONDS.ToNanos(1))) + " sec to add all terms");
                 FST<T> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
                 long tEnd = System.NanoTime();
-                Console.WriteLine(((tEnd - tMid) / (double)(TimeUnit.SECONDS.ToNanos(1))) + " sec to finish/pack");
+                System.@out.Println(((tEnd - tMid) / (double)(TimeUnit.SECONDS.ToNanos(1))) + " sec to finish/pack");
                 if (dirOut == null)
                 {
                     return;
                 }
 
-                Console.WriteLine(ord + " terms; " + fstCompiler.GetNodeCount() + " nodes; " + fstCompiler.GetArcCount() + " arcs; tot size " + fst.RamBytesUsed());
+                System.@out.Println(ord + " terms; " + fstCompiler.GetNodeCount() + " nodes; " + fstCompiler.GetArcCount() + " arcs; tot size " + fst.RamBytesUsed());
                 if (fstCompiler.GetNodeCount() < 100)
                 {
                     Writer w = Files.NewBufferedWriter(Paths["out.dot"], StandardCharsets.UTF_8);
                     Util.ToDot(fst, w, false, false);
                     w.Dispose();
-                    Console.WriteLine("Wrote FST to out.dot");
+                    System.@out.Println("Wrote FST to out.dot");
                 }
 
                 Org.Apache.Lucene.Store.Directory dir = FSDirectory.Open(dirOut);
                 Org.Apache.Lucene.Store.IndexOutput @out = dir.CreateOutput("fst.bin", IOContext.DEFAULT);
                 fst.Save(@out, @out);
                 @out.Dispose();
-                Console.WriteLine("Saved FST to fst.bin.");
+                System.@out.Println("Saved FST to fst.bin.");
                 if (!verify)
                 {
                     return;
                 }
 
-                Console.WriteLine("\nNow verify...");
+                System.@out.Println("\nNow verify...");
                 @is.Dispose();
                 @is = Files.NewBufferedReader(wordsFileIn, StandardCharsets.UTF_8);
                 ord = 0;
@@ -630,7 +630,7 @@ public class TestFSTs : LuceneTestCase
                     ord++;
                     if (ord % 500000 == 0)
                     {
-                        Console.WriteLine((System.NanoTime() - tStart) / (double)(TimeUnit.SECONDS.ToNanos(1)) + "sec: " + ord + "...");
+                        System.@out.Println((System.NanoTime() - tStart) / (double)(TimeUnit.SECONDS.ToNanos(1)) + "sec: " + ord + "...");
                     }
 
                     if (ord >= limit)
@@ -640,7 +640,7 @@ public class TestFSTs : LuceneTestCase
                 }
 
                 double totSec = (System.NanoTime() - tStart) / (double)(TimeUnit.SECONDS.ToNanos(1));
-                Console.WriteLine("Verify took " + totSec + " sec + (" + (int)(((totSec * 1000000000 / ord))) + " nsec per lookup)");
+                System.@out.Println("Verify took " + totSec + " sec + (" + (int)(((totSec * 1000000000 / ord))) + " nsec per lookup)");
             }
             finally
             {
@@ -887,7 +887,7 @@ public class TestFSTs : LuceneTestCase
         {
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: cycle=" + cycle);
+                System.@out.Println("TEST: cycle=" + cycle);
             }
 
             RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(IndexWriterConfig.OpenMode.CREATE));
@@ -898,7 +898,7 @@ public class TestFSTs : LuceneTestCase
             // final int NUM_IDS = (int) (377 * (1.0+random.nextDouble()));
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: NUM_IDS=" + NUM_IDS);
+                System.@out.Println("TEST: NUM_IDS=" + NUM_IDS);
             }
 
             HashSet<string> allIDs = new HashSet();
@@ -964,7 +964,7 @@ public class TestFSTs : LuceneTestCase
                 bool exists = !outOfBounds.Contains(id);
                 if (VERBOSE)
                 {
-                    Console.WriteLine("TEST: TermQuery " + (exists ? "" : "non-exist ") + " id=" + id);
+                    System.@out.Println("TEST: TermQuery " + (exists ? "" : "non-exist ") + " id=" + id);
                 }
 
                 AssertEquals((exists ? "" : "non-exist ") + "id=" + id, exists ? 1 : 0, s.Count(new TermQuery(new Term("id", id))));
@@ -984,7 +984,7 @@ public class TestFSTs : LuceneTestCase
                     nextID = null;
                     if (VERBOSE)
                     {
-                        Console.WriteLine("TEST: exactOnly " + (exists ? "" : "non-exist ") + "id=" + id);
+                        System.@out.Println("TEST: exactOnly " + (exists ? "" : "non-exist ") + "id=" + id);
                     }
                 }
                 else
@@ -1005,7 +1005,7 @@ public class TestFSTs : LuceneTestCase
 
                     if (VERBOSE)
                     {
-                        Console.WriteLine("TEST: not exactOnly id=" + id + " nextID=" + nextID);
+                        System.@out.Println("TEST: not exactOnly id=" + id + " nextID=" + nextID);
                     }
                 }
 
@@ -1057,7 +1057,7 @@ public class TestFSTs : LuceneTestCase
         int NUM_TERMS = (int)((1000 * RANDOM_MULTIPLIER * (1 + Random().NextDouble())));
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: NUM_TERMS=" + NUM_TERMS);
+            System.@out.Println("TEST: NUM_TERMS=" + NUM_TERMS);
         }
 
         HashSet<string> allTerms = new HashSet();
@@ -1075,13 +1075,13 @@ public class TestFSTs : LuceneTestCase
         // turn writer into reader:
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: get reader");
+            System.@out.Println("TEST: get reader");
         }
 
         IndexReader r = w.GetReader();
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: got reader=" + r);
+            System.@out.Println("TEST: got reader=" + r);
         }
 
         IndexSearcher s = NewSearcher(r);
@@ -1093,7 +1093,7 @@ public class TestFSTs : LuceneTestCase
         {
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: term=" + term);
+                System.@out.Println("TEST: term=" + term);
             }
 
             AssertEquals("term=" + term, 1, s.Count(new TermQuery(new Term("field", term))));
@@ -1118,7 +1118,7 @@ public class TestFSTs : LuceneTestCase
         StringBuilder b = new StringBuilder();
         s.Generate(@out, b, 'a', 'i', 10);
         string[] input = @out.ToArray(new string[0]);
-        Arrays.Sort(input);
+        DummyArrays.Sort(input);
         FST<object> fst = s.Compile(input);
         FST.Arc<object> arc = fst.GetFirstArc(new FST.Arc());
         s.VerifyStateAndBelow(fst, arc, 1);
@@ -1135,7 +1135,7 @@ public class TestFSTs : LuceneTestCase
         System.IO.StringWriter w = new System.IO.StringWriter();
         Util.ToDot(fst, w, false, false);
         w.Dispose();
-        Console.WriteLine(w.ToString());
+        System.@out.Println(w.ToString());
         AssertTrue(w.ToString().Contains("label=\"t/[7]\""));
     }
 
@@ -1268,12 +1268,12 @@ public class TestFSTs : LuceneTestCase
         Util.TopResults<long> res = Util.ShortestPaths(fst, fst.GetFirstArc(new FST.Arc()), outputs.GetNoOutput(), minLongComparator, 3, true);
         AssertTrue(res.isComplete);
         AssertEquals(3, res.topN.Count);
-        AssertEquals(Util.ToIntsRef(NewBytesRef("aac"), scratch), res.topN[0].input);
-        AssertEquals(7, res.topN[0].output.LongValue());
-        AssertEquals(Util.ToIntsRef(NewBytesRef("ax"), scratch), res.topN[1].input);
-        AssertEquals(17, res.topN[1].output.LongValue());
-        AssertEquals(Util.ToIntsRef(NewBytesRef("aab"), scratch), res.topN[2].input);
-        AssertEquals(22, res.topN[2].output.LongValue());
+        AssertEquals(Util.ToIntsRef(NewBytesRef("aac"), scratch), res.topN[0].Input());
+        AssertEquals(7, res.topN[0].Output().LongValue());
+        AssertEquals(Util.ToIntsRef(NewBytesRef("ax"), scratch), res.topN[1].Input());
+        AssertEquals(17, res.topN[1].Output().LongValue());
+        AssertEquals(Util.ToIntsRef(NewBytesRef("aab"), scratch), res.topN[2].Input());
+        AssertEquals(22, res.topN[2].Output().LongValue());
     }
 
     public virtual void TestRejectNoLimits()
@@ -1295,8 +1295,8 @@ public class TestFSTs : LuceneTestCase
         // rejected(4) + topN(2) <= maxQueueSize(6)
         AssertTrue(res.isComplete);
         AssertEquals(1, res.topN.Count);
-        AssertEquals(Util.ToIntsRef(NewBytesRef("aac"), scratch), res.topN[0].input);
-        AssertEquals(7, res.topN[0].output.LongValue());
+        AssertEquals(Util.ToIntsRef(NewBytesRef("aac"), scratch), res.topN[0].Input());
+        AssertEquals(7, res.topN[0].Output().LongValue());
         rejectCount.Set(0);
         searcher = new AnonymousTopNSearcher1(fst, 2, 5, minLongComparator, rejectCount);
         searcher.AddStartPaths(fst.GetFirstArc(new FST.Arc()), outputs.GetNoOutput(), true, new IntsRefBuilder());
@@ -1375,21 +1375,21 @@ public class TestFSTs : LuceneTestCase
         Util.TopResults<Pair<long, long>> res = Util.ShortestPaths(fst, fst.GetFirstArc(new FST.Arc()), outputs.GetNoOutput(), minPairWeightComparator, 3, true);
         AssertTrue(res.isComplete);
         AssertEquals(3, res.topN.Count);
-        AssertEquals(Util.ToIntsRef(NewBytesRef("aac"), scratch), res.topN[0].input);
+        AssertEquals(Util.ToIntsRef(NewBytesRef("aac"), scratch), res.topN[0].Input());
         // weight
-        AssertEquals(7, res.topN[0].output.output1.LongValue());
+        AssertEquals(7, res.topN[0].Output().output1.LongValue());
         // output
-        AssertEquals(36, res.topN[0].output.output2.LongValue());
-        AssertEquals(Util.ToIntsRef(NewBytesRef("ax"), scratch), res.topN[1].input);
+        AssertEquals(36, res.topN[0].Output().output2.LongValue());
+        AssertEquals(Util.ToIntsRef(NewBytesRef("ax"), scratch), res.topN[1].Input());
         // weight
-        AssertEquals(17, res.topN[1].output.output1.LongValue());
+        AssertEquals(17, res.topN[1].Output().output1.LongValue());
         // output
-        AssertEquals(85, res.topN[1].output.output2.LongValue());
-        AssertEquals(Util.ToIntsRef(NewBytesRef("aab"), scratch), res.topN[2].input);
+        AssertEquals(85, res.topN[1].Output().output2.LongValue());
+        AssertEquals(Util.ToIntsRef(NewBytesRef("aab"), scratch), res.topN[2].Input());
         // weight
-        AssertEquals(22, res.topN[2].output.output1.LongValue());
+        AssertEquals(22, res.topN[2].Output().output1.LongValue());
         // output
-        AssertEquals(57, res.topN[2].output.output2.LongValue());
+        AssertEquals(57, res.topN[2].Output().output2.LongValue());
     }
 
     public virtual void TestShortestPathsRandom()
@@ -1468,26 +1468,20 @@ public class TestFSTs : LuceneTestCase
             for (int hit = 0; hit < r.topN.Count; hit++)
             {
                 // System.out.println("  check hit " + hit);
-                AssertEquals(matches[hit].input, r.topN[hit].input);
-                AssertEquals(matches[hit].output, r.topN[hit].output);
+                AssertEquals(matches[hit].Input(), r.topN[hit].Input());
+                AssertEquals(matches[hit].Output(), r.topN[hit].Output());
             }
         }
     }
 
-    private class TieBreakByInputComparator<T> : IComparer<Result<T>>
+    private record TieBreakByInputComparator<T>(IComparer<T> comparator) : IComparer<Result<T>>
     {
-        private readonly IComparer<T> comparator;
-        public TieBreakByInputComparator(IComparer<T> comparator)
-        {
-            this.comparator = comparator;
-        }
-
         public virtual int Compare(Result<T> a, Result<T> b)
         {
-            int cmp = comparator.Compare(a.output, b.output);
+            int cmp = comparator.Compare(a.Output(), b.Output());
             if (cmp == 0)
             {
-                return a.input.CompareTo(b.input);
+                return a.Input().CompareTo(b.Input());
             }
             else
             {
@@ -1591,8 +1585,8 @@ public class TestFSTs : LuceneTestCase
             for (int hit = 0; hit < r.topN.Count; hit++)
             {
                 // System.out.println("  check hit " + hit);
-                AssertEquals(matches[hit].input, r.topN[hit].input);
-                AssertEquals(matches[hit].output, r.topN[hit].output);
+                AssertEquals(matches[hit].Input(), r.topN[hit].Input());
+                AssertEquals(matches[hit].Output(), r.topN[hit].Output());
             }
         }
     }

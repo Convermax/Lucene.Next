@@ -60,7 +60,7 @@ public class TestDocIdsWriter : LuceneTestCase
                     docIDs[i] = TestUtil.NextInt(Random(), 0, (1 << bpv) - 1);
                 }
 
-                Arrays.Sort(docIDs);
+                DummyArrays.Sort(docIDs);
                 Test(dir, docIDs);
             }
         }

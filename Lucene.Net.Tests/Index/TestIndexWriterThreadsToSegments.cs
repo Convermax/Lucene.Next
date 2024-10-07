@@ -141,7 +141,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
                 int maxExpectedSegments = oldSegmentCount + maxThreadCountPerIter.Get();
                 if (VERBOSE)
                 {
-                    Console.WriteLine("TEST: iter done; now verify oldSegCount=" + oldSegmentCount + " newSegCount=" + r2.Leaves().Count + " maxExpected=" + maxExpectedSegments);
+                    System.@out.Println("TEST: iter done; now verify oldSegCount=" + oldSegmentCount + " newSegCount=" + r2.Leaves().Count + " maxExpected=" + maxExpectedSegments);
                 }
 
                 // conflicted with one another (should be uncommon...?):
@@ -160,7 +160,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
             maxThreadCountPerIter.Set(TestUtil.NextInt(Random(), 1, MAX_THREADS_AT_ONCE));
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: iter set maxThreadCount=" + maxThreadCountPerIter.Get());
+                System.@out.Println("TEST: iter set maxThreadCount=" + maxThreadCountPerIter.Get());
             }
         }
 
@@ -218,7 +218,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
                     {
                         if (VERBOSE)
                         {
-                            Console.WriteLine("TEST: " + Thread.CurrentThread().GetName() + ": do index");
+                            System.@out.Println("TEST: " + Thread.CurrentThread().GetName() + ": do index");
                         }
 
                         // We get to index on this cycle:
@@ -234,7 +234,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
                         // We lose: no indexing for us on this cycle
                         if (VERBOSE)
                         {
-                            Console.WriteLine("TEST: " + Thread.CurrentThread().GetName() + ": don't index");
+                            System.@out.Println("TEST: " + Thread.CurrentThread().GetName() + ": don't index");
                         }
                     }
 

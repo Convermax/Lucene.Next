@@ -40,12 +40,15 @@ public class TestShapeDocValues : LuceneTestCase
     public virtual void TestLatLonPolygonBBox()
     {
         Polygon p = GeoTestUtil.NextPolygon();
-        Rectangle expected = (Rectangle)(ComputeBoundingBox(p));
-        LatLonShapeDocValuesField dv = LatLonShape.CreateDocValueField(FIELD_NAME, p);
-        AssertEquals(expected.minLat, dv.GetBoundingBox().minLat, TOLERANCE);
-        AssertEquals(expected.maxLat, dv.GetBoundingBox().maxLat, TOLERANCE);
-        AssertEquals(expected.minLon, dv.GetBoundingBox().minLon, TOLERANCE);
-        AssertEquals(expected.maxLon, dv.GetBoundingBox().maxLon, TOLERANCE);
+        if (Area(p) != 0)
+        {
+            Rectangle expected = (Rectangle)(ComputeBoundingBox(p));
+            LatLonShapeDocValuesField dv = LatLonShape.CreateDocValueField(FIELD_NAME, p);
+            AssertEquals(expected.minLat, dv.GetBoundingBox().minLat, TOLERANCE);
+            AssertEquals(expected.maxLat, dv.GetBoundingBox().maxLat, TOLERANCE);
+            AssertEquals(expected.minLon, dv.GetBoundingBox().minLon, TOLERANCE);
+            AssertEquals(expected.maxLon, dv.GetBoundingBox().maxLon, TOLERANCE);
+        }
     }
 
     public virtual void TestXYPolygonBBox()
@@ -123,10 +126,10 @@ public class TestShapeDocValues : LuceneTestCase
         Func<double[], double[], Geometry> createRectangle = p is Polygon ? ((min, max) => new Rectangle(min[1], max[1], min[0], max[0])) : ((min, max) => new XYRectangle(min[0].FloatValue(), max[0].FloatValue(), min[1].FloatValue(), max[1].FloatValue()));
         double ax, bx, cx;
         double ay, by, cy;
-        double minX = Double.MAX_VALUE;
-        double minY = Double.MAX_VALUE;
-        double maxX = -Double.MAX_VALUE;
-        double maxY = -Double.MAX_VALUE;
+        double minX = Double.MaxValue;
+        double minY = Double.MaxValue;
+        double maxX = -Double.MaxValue;
+        double maxY = -Double.MaxValue;
         foreach (ShapeField.DecodedTriangle t in tess)
         {
             ax = decodeX.Apply(t.aX);
@@ -227,5 +230,13 @@ public class TestShapeDocValues : LuceneTestCase
         }
 
         return tess;
+    }
+
+    /// <summary>
+    /// Compute signed area of rectangle
+    /// </summary>
+    private static double Area(Polygon p)
+    {
+        return (p.maxLon - p.minLon) * (p.maxLat - p.minLat);
     }
 }

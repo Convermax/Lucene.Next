@@ -67,7 +67,7 @@ public sealed class JavaLoggingInfoStream : InfoStream
         return GetLogger(component).IsLoggable(level);
     }
 
-    public void Dispose()
+    public override void Dispose()
     {
         cache.Clear();
     }

@@ -1,4 +1,5 @@
 using static Org.Apache.Lucene.Search.DocIdSetIterator;
+using static Org.Apache.Lucene.Search.IndexSearcher;
 using Org.Apache.Lucene.Analysis;
 using Org.Apache.Lucene.Codecs;
 using Org.Apache.Lucene.Codecs.Bitvectors;
@@ -134,7 +135,7 @@ public abstract class LuceneTestCase : DummyAssert
     static LuceneTestCase()
     {
         bool defaultValue = false;
-        foreach (string property in Arrays.AsList("tests.leaveTemporary", "tests.leavetemporary", "tests.leavetmpdir"))
+        foreach (string property in DummyArrays.AsList("tests.leaveTemporary", "tests.leavetemporary", "tests.leavetmpdir"))
         {
             defaultValue |= SystemPropertyAsBoolean(property, false);
         }
@@ -145,7 +146,7 @@ public abstract class LuceneTestCase : DummyAssert
     /// <summary>
     /// Filesystem-based {@link Directory} implementations.
     /// </summary>
-    private static readonly IList<string> FS_DIRECTORIES = Arrays.AsList("NIOFSDirectory", "MMapDirectory");
+    private static readonly IList<string> FS_DIRECTORIES = DummyArrays.AsList("NIOFSDirectory", "MMapDirectory");
     /// <summary>
     /// All {@link Directory} implementations.
     /// </summary>
@@ -478,6 +479,16 @@ public abstract class LuceneTestCase : DummyAssert
         RandomizedTest.AssumeNoException(msg, e);
     }
 
+    public static void AssertFloatUlpEquals(float x, float y, short maxUlps)
+    {
+        AssertTrue(x + " and " + y + " are not within " + maxUlps + " ULPs of each other", TestUtil.FloatUlpEquals(x, y, maxUlps));
+    }
+
+    public static void AssertDoubleUlpEquals(double x, double y, int maxUlps)
+    {
+        AssertTrue(x + " and " + y + " are not within " + maxUlps + " ULPs of each other", TestUtil.DoubleUlpEquals(x, y, maxUlps));
+    }
+
     /// <summary>
     /// Return <code>args</code> as a {@link Set} instance. The order of elements is not preserved in
     /// iterators.
@@ -518,7 +529,7 @@ public abstract class LuceneTestCase : DummyAssert
     /// <remarks>@see#dumpIterator(String, Iterator, PrintStream)</remarks>
     public static void DumpArray(string label, object[] objs, System.IO.Stream stream)
     {
-        IEnumerator<object> iter = (null == objs) ? null : Arrays.AsList(objs).GetEnumerator();
+        IEnumerator<object> iter = (null == objs) ? null : DummyArrays.AsList(objs).GetEnumerator();
         DumpIterator(label, iter, stream);
     }
 
@@ -570,11 +581,11 @@ public abstract class LuceneTestCase : DummyAssert
             ConcurrentMergeScheduler cms;
             if (r.NextBoolean())
             {
-                cms = new ConcurrentMergeScheduler();
+                cms = new TestConcurrentMergeScheduler();
             }
             else
             {
-                cms = new AnonymousConcurrentMergeScheduler();
+                cms = new AnonymousTestConcurrentMergeScheduler();
             }
 
             int maxThreadCount = TestUtil.NextInt(r, 1, 4);
@@ -592,7 +603,7 @@ public abstract class LuceneTestCase : DummyAssert
         else
         {
             // defaults can change, hurting reproducibility:
-            ConcurrentMergeScheduler cms = new ConcurrentMergeScheduler();
+            ConcurrentMergeScheduler cms = RandomBoolean() ? new TestConcurrentMergeScheduler() : new ConcurrentMergeScheduler();
             // stalled:
             cms.SetMaxMergesAndThreads(3, 1);
             c.SetMergeScheduler(cms);
@@ -650,7 +661,7 @@ public abstract class LuceneTestCase : DummyAssert
         return c;
     }
 
-    private sealed class AnonymousConcurrentMergeScheduler : ConcurrentMergeScheduler
+    private sealed class AnonymousTestConcurrentMergeScheduler : TestConcurrentMergeScheduler
     {
         protected override bool MaybeStall(MergeSource mergeSource)
         {
@@ -713,6 +724,7 @@ public abstract class LuceneTestCase : DummyAssert
     {
         LogMergePolicy logmp = r.NextBoolean() ? new LogDocMergePolicy() : new LogByteSizeMergePolicy();
         logmp.SetCalibrateSizeByDeletes(r.NextBoolean());
+        logmp.SetTargetSearchConcurrency(TestUtil.NextInt(Random(), 1, 16));
         if (Rarely(r))
         {
             logmp.SetMergeFactor(TestUtil.NextInt(r, 2, 9));
@@ -779,6 +791,15 @@ public abstract class LuceneTestCase : DummyAssert
             tmp.SetSegmentsPerTier(TestUtil.NextInt(r, 10, 50));
         }
 
+        if (Rarely(r))
+        {
+            tmp.SetTargetSearchConcurrency(TestUtil.NextInt(r, 10, 50));
+        }
+        else
+        {
+            tmp.SetTargetSearchConcurrency(TestUtil.NextInt(r, 2, 20));
+        }
+
         ConfigureRandom(r, tmp);
         tmp.SetDeletesPctAllowed(20 + Random().NextDouble() * 30);
         return tmp;
@@ -791,7 +812,7 @@ public abstract class LuceneTestCase : DummyAssert
         return logmp;
     }
 
-    public static MergePolicy NewLogMergePolicy(bool useCFS, int mergeFactor)
+    public static LogMergePolicy NewLogMergePolicy(bool useCFS, int mergeFactor)
     {
         LogMergePolicy logmp = NewLogMergePolicy();
         logmp.SetNoCFSRatio(useCFS ? 1 : 0);
@@ -799,7 +820,7 @@ public abstract class LuceneTestCase : DummyAssert
         return logmp;
     }
 
-    public static MergePolicy NewLogMergePolicy(int mergeFactor)
+    public static LogMergePolicy NewLogMergePolicy(int mergeFactor)
     {
         LogMergePolicy logmp = NewLogMergePolicy();
         logmp.SetMergeFactor(mergeFactor);
@@ -991,8 +1012,8 @@ public abstract class LuceneTestCase : DummyAssert
             // its possible to be empty, if we "change" a value to what it had before.
             if (diff.Length() > 0)
             {
-                Console.WriteLine("NOTE: LuceneTestCase: randomly changed IWC's live settings:");
-                Console.WriteLine(diff);
+                System.@out.Println("NOTE: LuceneTestCase: randomly changed IWC's live settings:");
+                System.@out.Println(diff);
             }
         }
     }
@@ -1153,7 +1174,7 @@ public abstract class LuceneTestCase : DummyAssert
 
     private static Org.Apache.Lucene.Store.Directory NewFileSwitchDirectory(Random random, Org.Apache.Lucene.Store.Directory dir1, Org.Apache.Lucene.Store.Directory dir2)
     {
-        IList<string> fileExtensions = Arrays.AsList("fdt", "fdx", "tim", "tip", "si", "fnm", "pos", "dii", "dim", "nvm", "nvd", "dvm", "dvd");
+        IList<string> fileExtensions = DummyArrays.AsList("fdt", "fdx", "tim", "tip", "si", "fnm", "pos", "dii", "dim", "nvm", "nvd", "dvm", "dvd");
         Collections.Shuffle(fileExtensions, random);
         fileExtensions = fileExtensions.SubList(0, 1 + random.NextInt(fileExtensions.Count));
         return new FileSwitchDirectory(new HashSet(fileExtensions), dir1, dir2, true);
@@ -1281,7 +1302,7 @@ public abstract class LuceneTestCase : DummyAssert
 
                     if (VERBOSE)
                     {
-                        Console.WriteLine("NOTE: LuceneTestCase: upgrade name=" + name + " type=" + newType);
+                        System.@out.Println("NOTE: LuceneTestCase: upgrade name=" + name + " type=" + newType);
                     }
                 }
             }
@@ -1308,7 +1329,7 @@ public abstract class LuceneTestCase : DummyAssert
         }
     }
 
-    private static readonly string[] availableLanguageTags = Arrays.Stream(Locale.GetAvailableLocales()).Map(Locale.ToLanguageTag()).Sorted().Distinct().ToArray<String[]>();
+    private static readonly string[] availableLanguageTags = DummyArrays.Stream(Locale.GetAvailableLocales()).Map(Locale.ToLanguageTag()).Sorted().Distinct().ToArray<String[]>();
     /// <summary>
     /// Return a random Locale from the available locales on the system.
     /// </summary>
@@ -1432,7 +1453,7 @@ public abstract class LuceneTestCase : DummyAssert
                     // will create no FC insanity in atomic case, as ParallelLeafReader has own cache key:
                     if (VERBOSE)
                     {
-                        Console.WriteLine("NOTE: LuceneTestCase.wrapReader: wrapping previous reader=" + r + " with ParallelLeaf/CompositeReader");
+                        System.@out.Println("NOTE: LuceneTestCase.wrapReader: wrapping previous reader=" + r + " with ParallelLeaf/CompositeReader");
                     }
 
                     r = (r is LeafReader) ? new ParallelLeafReader((LeafReader)(r)) : new ParallelCompositeReader((CompositeReader)(r));
@@ -1453,7 +1474,7 @@ public abstract class LuceneTestCase : DummyAssert
                         // will create no FC insanity as ParallelLeafReader has own cache key:
                         if (VERBOSE)
                         {
-                            Console.WriteLine("NOTE: LuceneTestCase.wrapReader: wrapping previous reader=" + r + " with ParallelLeafReader");
+                            System.@out.Println("NOTE: LuceneTestCase.wrapReader: wrapping previous reader=" + r + " with ParallelLeafReader");
                         }
 
                         r = new ParallelLeafReader(new FieldFilterLeafReader(ar, fields, false), new FieldFilterLeafReader(ar, fields, true));
@@ -1464,7 +1485,7 @@ public abstract class LuceneTestCase : DummyAssert
                     // along our reader:
                     if (VERBOSE)
                     {
-                        Console.WriteLine("NOTE: LuceneTestCase.wrapReader: wrapping previous reader=" + r + " with AssertingLeaf/DirectoryReader");
+                        System.@out.Println("NOTE: LuceneTestCase.wrapReader: wrapping previous reader=" + r + " with AssertingLeaf/DirectoryReader");
                     }
 
                     if (r is LeafReader)
@@ -1480,7 +1501,7 @@ public abstract class LuceneTestCase : DummyAssert
                 case 3:
                     if (VERBOSE)
                     {
-                        Console.WriteLine("NOTE: LuceneTestCase.wrapReader: wrapping previous reader=" + r + " with MismatchedLeaf/DirectoryReader");
+                        System.@out.Println("NOTE: LuceneTestCase.wrapReader: wrapping previous reader=" + r + " with MismatchedLeaf/Directory/CodecReader");
                     }
 
                     if (r is LeafReader)
@@ -1491,12 +1512,16 @@ public abstract class LuceneTestCase : DummyAssert
                     {
                         r = new MismatchedDirectoryReader((Org.Apache.Lucene.Index.DirectoryReader)(r), random);
                     }
+                    else if (r is CodecReader)
+                    {
+                        r = new MismatchedCodecReader((CodecReader)(r), random);
+                    }
 
                     break;
                 case 4:
                     if (VERBOSE)
                     {
-                        Console.WriteLine("NOTE: LuceneTestCase.wrapReader: wrapping previous reader=" + r + " with MergingCodecReader");
+                        System.@out.Println("NOTE: LuceneTestCase.wrapReader: wrapping previous reader=" + r + " with MergingCodecReader");
                     }
 
                     if (r is CodecReader)
@@ -1530,7 +1555,7 @@ public abstract class LuceneTestCase : DummyAssert
 
         if (VERBOSE)
         {
-            Console.WriteLine("wrapReader wrapped: " + r);
+            System.@out.Println("wrapReader wrapped: " + r);
         }
 
         return r;
@@ -1645,7 +1670,7 @@ public abstract class LuceneTestCase : DummyAssert
         // executor.prestartAllCoreThreads();
         if (VERBOSE)
         {
-            Console.WriteLine("NOTE: Created shared ExecutorService with " + threads + " threads");
+            System.@out.Println("NOTE: Created shared ExecutorService with " + threads + " threads");
         }
     }
 
@@ -1691,8 +1716,39 @@ public abstract class LuceneTestCase : DummyAssert
     /// </summary>
     public static IndexSearcher NewSearcher(IndexReader r, bool maybeWrap, bool wrapWithAssertions, bool useThreads)
     {
+        if (useThreads)
+        {
+            return NewSearcher(r, maybeWrap, wrapWithAssertions, Concurrency.INTRA_SEGMENT);
+        }
+
+        return NewSearcher(r, maybeWrap, wrapWithAssertions, Concurrency.NONE);
+    }
+
+    /// <summary>
+    /// What level of concurrency is supported by the searcher being created
+    /// </summary>
+    public enum Concurrency
+    {
+        /// <summary>
+        /// No concurrency, meaning an executor won't be provided to the searcher
+        /// </summary>
+        NONE,
+        /// <summary>
+        /// Inter-segment concurrency, meaning an executor will be provided to the searcher and slices
+        /// will be randomly created to concurrently search entire segments
+        /// </summary>
+        INTER_SEGMENT,
+        /// <summary>
+        /// Intra-segment concurrency, meaning an executor will be provided to the searcher and slices
+        /// will be randomly created to concurrently search segment partitions
+        /// </summary>
+        INTRA_SEGMENT
+    }
+
+    public static IndexSearcher NewSearcher(IndexReader r, bool maybeWrap, bool wrapWithAssertions, Concurrency concurrency)
+    {
         Random random = Random();
-        if (useThreads == false)
+        if (concurrency == Concurrency.NONE)
         {
             if (maybeWrap)
             {
@@ -1745,7 +1801,7 @@ public abstract class LuceneTestCase : DummyAssert
                 ex = executor;
                 if (VERBOSE)
                 {
-                    Console.WriteLine("NOTE: newSearcher using shared ExecutorService");
+                    System.@out.Println("NOTE: newSearcher using shared ExecutorService");
                 }
             }
 
@@ -1756,16 +1812,16 @@ public abstract class LuceneTestCase : DummyAssert
             {
                 if (random.NextBoolean())
                 {
-                    ret = new AnonymousAssertingIndexSearcher(random, r, ex, maxDocPerSlice, maxSegmentsPerSlice);
+                    ret = new AnonymousAssertingIndexSearcher(random, r, ex, maxDocPerSlice, maxSegmentsPerSlice, concurrency);
                 }
                 else
                 {
-                    ret = new AnonymousAssertingIndexSearcher1(random, r.GetContext(), ex, maxDocPerSlice, maxSegmentsPerSlice);
+                    ret = new AnonymousAssertingIndexSearcher1(random, r.GetContext(), ex, maxDocPerSlice, maxSegmentsPerSlice, concurrency);
                 }
             }
             else
             {
-                ret = new AnonymousIndexSearcher(r, ex, maxDocPerSlice, maxSegmentsPerSlice);
+                ret = new AnonymousIndexSearcher(r, ex, maxDocPerSlice, maxSegmentsPerSlice, concurrency);
             }
 
             ret.SetSimilarity(classEnvRule.similarity);
@@ -1783,7 +1839,7 @@ public abstract class LuceneTestCase : DummyAssert
     {
         protected override LeafSlice[] Slices(IList<LeafReaderContext> leaves)
         {
-            return Slices(leaves, maxDocPerSlice, maxSegmentsPerSlice);
+            return LuceneTestCase.Slices(leaves, maxDocPerSlice, maxSegmentsPerSlice, concurrency);
         }
 
         private readonly object random;
@@ -1791,13 +1847,15 @@ public abstract class LuceneTestCase : DummyAssert
         private readonly object ex;
         private readonly int maxDocPerSlice;
         private readonly int maxSegmentsPerSlice;
-        public AnonymousAssertingIndexSearcher(object random, object r, object ex, int maxDocPerSlice, int maxSegmentsPerSlice) : base(random, r, ex)
+        private readonly Concurrency concurrency;
+        public AnonymousAssertingIndexSearcher(object random, object r, object ex, int maxDocPerSlice, int maxSegmentsPerSlice, Concurrency concurrency) : base(random, r, ex)
         {
             this.random = random;
             this.r = r;
             this.ex = ex;
             this.maxDocPerSlice = maxDocPerSlice;
             this.maxSegmentsPerSlice = maxSegmentsPerSlice;
+            this.concurrency = concurrency;
         }
     }
 
@@ -1805,7 +1863,7 @@ public abstract class LuceneTestCase : DummyAssert
     {
         protected override LeafSlice[] Slices(IList<LeafReaderContext> leaves)
         {
-            return Slices(leaves, maxDocPerSlice, maxSegmentsPerSlice);
+            return LuceneTestCase.Slices(leaves, maxDocPerSlice, maxSegmentsPerSlice, concurrency);
         }
 
         private readonly object random;
@@ -1813,12 +1871,14 @@ public abstract class LuceneTestCase : DummyAssert
         private readonly object ex;
         private readonly int maxDocPerSlice;
         private readonly int maxSegmentsPerSlice;
-        public AnonymousAssertingIndexSearcher1(object random, object arg1, object ex, int maxDocPerSlice, int maxSegmentsPerSlice) : base(random, arg1, ex)
+        private readonly Concurrency concurrency;
+        public AnonymousAssertingIndexSearcher1(object random, object arg1, object ex, int maxDocPerSlice, int maxSegmentsPerSlice, Concurrency concurrency) : base(random, arg1, ex)
         {
             this.random = random;
             this.ex = ex;
             this.maxDocPerSlice = maxDocPerSlice;
             this.maxSegmentsPerSlice = maxSegmentsPerSlice;
+            this.concurrency = concurrency;
         }
     }
 
@@ -1826,20 +1886,33 @@ public abstract class LuceneTestCase : DummyAssert
     {
         protected override LeafSlice[] Slices(IList<LeafReaderContext> leaves)
         {
-            return Slices(leaves, maxDocPerSlice, maxSegmentsPerSlice);
+            return LuceneTestCase.Slices(leaves, maxDocPerSlice, maxSegmentsPerSlice, concurrency);
         }
 
         private readonly object r;
         private readonly object ex;
         private readonly int maxDocPerSlice;
         private readonly int maxSegmentsPerSlice;
-        public AnonymousIndexSearcher(object r, object ex, int maxDocPerSlice, int maxSegmentsPerSlice) : base(r, ex)
+        private readonly Concurrency concurrency;
+        public AnonymousIndexSearcher(object r, object ex, int maxDocPerSlice, int maxSegmentsPerSlice, Concurrency concurrency) : base(r, ex)
         {
             this.r = r;
             this.ex = ex;
             this.maxDocPerSlice = maxDocPerSlice;
             this.maxSegmentsPerSlice = maxSegmentsPerSlice;
+            this.concurrency = concurrency;
         }
+    }
+
+    /// <summary>
+    /// Creates leaf slices according to the concurrency argument, that optionally leverage
+    /// intra-segment concurrency by splitting segments into multiple partitions according to the
+    /// maxDocsPerSlice argument.
+    /// </summary>
+    private static LeafSlice[] Slices(IList<LeafReaderContext> leaves, int maxDocsPerSlice, int maxSegmentsPerSlice, Concurrency concurrency)
+    {
+        // Rarely test slices without partitions even though intra-segment concurrency is supported
+        return IndexSearcher.Slices(leaves, maxDocsPerSlice, maxSegmentsPerSlice, concurrency == Concurrency.INTRA_SEGMENT && Frequently());
     }
 
     /// <summary>
@@ -2888,7 +2961,7 @@ public abstract class LuceneTestCase : DummyAssert
     {
         try
         {
-            dir.OpenInput(fileName, IOContext.DEFAULT).Dispose();
+            dir.OpenInput(fileName, IOContext.READONCE).Dispose();
             return true;
         }
         catch (System.IO.FileNotFoundException e)
@@ -2977,7 +3050,7 @@ public abstract class LuceneTestCase : DummyAssert
         // be sure to have required permission, otherwise doPrivileged runs with *no* permissions:
         AccessController.CheckPermission(new SecurityPermission("createAccessControlContext"));
         PermissionCollection perms = new Permissions();
-        Arrays.Stream(permissions).ForEach(perms.Add());
+        DummyArrays.Stream(permissions).ForEach(perms.Add());
         AccessControlContext ctx = new AccessControlContext(new ProtectionDomain[] { new ProtectionDomain(null, perms) });
         try
         {
@@ -3150,5 +3223,18 @@ public abstract class LuceneTestCase : DummyAssert
     {
         IList<KnnVectorsFormat> availableFormats = KnnVectorsFormat.AvailableKnnVectorsFormats().Stream().Map(KnnVectorsFormat.ForName()).Filter(((format) => SupportsVectorEncoding(format, vectorEncoding))).Filter(((format) => SupportsVectorSearch(format))).ToList();
         return RandomPicks.RandomFrom(Random(), availableFormats);
+    }
+
+    /// <summary>
+    /// This is a test merge scheduler that will always use the intra merge executor to ensure we test
+    /// it.
+    /// </summary>
+    internal class TestConcurrentMergeScheduler : ConcurrentMergeScheduler
+    {
+        public override Executor GetIntraMergeExecutor(MergePolicy.OneMerge merge)
+        {
+            // Always do the intra merge executor to ensure we test it
+            return intraMergeExecutor;
+        }
     }
 }

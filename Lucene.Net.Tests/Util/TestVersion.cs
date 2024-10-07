@@ -33,26 +33,29 @@ public class TestVersion : LuceneTestCase
             }
         }
 
-        AssertTrue(Version.LUCENE_10_0_0.OnOrAfter(Version.LUCENE_9_0_0));
+        AssertTrue(Version.LUCENE_11_0_0.OnOrAfter(Version.FromBits(9, 0, 0)));
+        AssertTrue(Version.LUCENE_11_0_0.OnOrAfter(Version.LUCENE_10_0_0));
+        AssertTrue(Version.LUCENE_11_0_0.OnOrAfter(Version.LUCENE_10_1_0));
     }
 
     public virtual void TestToString()
     {
-        AssertEquals("9.0.0", Version.LUCENE_9_0_0.ToString());
+        AssertEquals("9.0.0", Version.FromBits(9, 0, 0).ToString());
         AssertEquals("10.0.0", Version.LUCENE_10_0_0.ToString());
+        AssertEquals("10.1.0", Version.LUCENE_10_1_0.ToString());
+        AssertEquals("11.0.0", Version.LUCENE_11_0_0.ToString());
     }
 
     public virtual void TestParseLeniently()
     {
+        AssertEquals(Version.LUCENE_11_0_0, Version.ParseLeniently("11.0"));
+        AssertEquals(Version.LUCENE_11_0_0, Version.ParseLeniently("11.0.0"));
+        AssertEquals(Version.LUCENE_11_0_0, Version.ParseLeniently("LUCENE_11_0"));
+        AssertEquals(Version.LUCENE_11_0_0, Version.ParseLeniently("LUCENE_11_0_0"));
         AssertEquals(Version.LUCENE_10_0_0, Version.ParseLeniently("10.0"));
         AssertEquals(Version.LUCENE_10_0_0, Version.ParseLeniently("10.0.0"));
         AssertEquals(Version.LUCENE_10_0_0, Version.ParseLeniently("LUCENE_10_0"));
         AssertEquals(Version.LUCENE_10_0_0, Version.ParseLeniently("LUCENE_10_0_0"));
-        AssertEquals(Version.LUCENE_9_0_0, Version.ParseLeniently("9.0"));
-        AssertEquals(Version.LUCENE_9_0_0, Version.ParseLeniently("9.0.0"));
-        AssertEquals(Version.LUCENE_9_0_0, Version.ParseLeniently("LUCENE_90"));
-        AssertEquals(Version.LUCENE_9_0_0, Version.ParseLeniently("LUCENE_9_0"));
-        AssertEquals(Version.LUCENE_9_0_0, Version.ParseLeniently("LUCENE_9_0_0"));
         AssertEquals(Version.LATEST, Version.ParseLeniently("LATEST"));
         AssertEquals(Version.LATEST, Version.ParseLeniently("latest"));
         AssertEquals(Version.LATEST, Version.ParseLeniently("LUCENE_CURRENT"));
@@ -104,7 +107,7 @@ public class TestVersion : LuceneTestCase
     public virtual void TestParse()
     {
         AssertEquals(Version.LUCENE_10_0_0, Version.Parse("10.0.0"));
-        AssertEquals(Version.LUCENE_9_0_0, Version.Parse("9.0.0"));
+        AssertEquals(Version.LUCENE_11_0_0, Version.Parse("11.0.0"));
         // Version does not pass judgement on the major version:
         AssertEquals(1, Version.Parse("1.0").major);
         AssertEquals(7, Version.Parse("7.0.0").major);
@@ -112,7 +115,9 @@ public class TestVersion : LuceneTestCase
 
     public virtual void TestForwardsCompatibility()
     {
-        AssertTrue(Version.Parse("9.10.20").OnOrAfter(Version.LUCENE_9_0_0));
+        AssertTrue(Version.Parse("11.10.20").OnOrAfter(Version.LUCENE_11_0_0));
+        AssertTrue(Version.Parse("10.10.20").OnOrAfter(Version.LUCENE_10_0_0));
+        AssertTrue(Version.Parse("9.10.20").OnOrAfter(Version.FromBits(9, 0, 0)));
     }
 
     public virtual void TestParseExceptions()

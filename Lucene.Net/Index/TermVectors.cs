@@ -1,4 +1,5 @@
 using Org.Apache.Lucene.Analysis.Tokenattributes;
+using Org.Apache.Lucene.Store;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -26,6 +27,20 @@ public abstract class TermVectors
     /// Sole constructor. (For invocation by subclass constructors, typically implicit.)
     /// </summary>
     protected TermVectors()
+    {
+    }
+
+    /// <summary>
+    /// Optional method: Give a hint to this {@link TermVectors} instance that the given document will
+    /// be read in the near future. This typically delegates to {@link IndexInput#prefetch} and is
+    /// useful to parallelize I/O across multiple documents.
+    /// 
+    /// <p>NOTE: This API is expected to be called on a small enough set of doc IDs that they could all
+    /// fit in the page cache. If you plan on retrieving a very large number of documents, it may be a
+    /// good idea to perform calls to {@link #prefetch} and {@link #get} in batches instead of
+    /// prefetching all documents up-front.
+    /// </summary>
+    public virtual void Prefetch(int docID)
     {
     }
 

@@ -19,44 +19,21 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Util;
-public class TermAndVector
+public record TermAndVector(BytesRef term, float[] vector)
 {
-    private readonly BytesRef term;
-    private readonly float[] vector;
-    public TermAndVector(BytesRef term, float[] vector)
-    {
-        this.term = term;
-        this.vector = vector;
-    }
-
-    public virtual BytesRef GetTerm()
-    {
-        return this.term;
-    }
-
-    public virtual float[] GetVector()
-    {
-        return this.vector;
-    }
-
     public virtual int Size()
     {
         return vector.Length;
     }
 
-    public virtual void NormalizeVector()
+    /// <summary>
+    /// Return a {@link TermAndVector} whose vector is normalized according to the L2 norm.
+    /// </summary>
+    public virtual TermAndVector NormalizeVector()
     {
-        float vectorLength = 0;
-        for (int i = 0; i < vector.Length; i++)
-        {
-            vectorLength += vector[i] * vector[i];
-        }
-
-        vectorLength = (float)(Math.Sqrt(vectorLength));
-        for (int i = 0; i < vector.Length; i++)
-        {
-            vector[i] /= vectorLength;
-        }
+        float[] vector = this.vector.Clone();
+        VectorUtil.L2normalize(vector);
+        return new TermAndVector(term, vector);
     }
 
     public override string ToString()

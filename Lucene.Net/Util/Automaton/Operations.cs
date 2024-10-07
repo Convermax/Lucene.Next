@@ -142,6 +142,43 @@ public sealed class Operations
     /// </summary>
     public static Org.Apache.Lucene.Util.Automaton.Automaton Optional(Org.Apache.Lucene.Util.Automaton.Automaton a)
     {
+        if (a.IsAccept(0))
+        {
+            // If the initial state is accepted, then the empty string is already accepted.
+            return a;
+        }
+
+        bool hasTransitionsToInitialState = false;
+        Transition t = new Transition();
+        outer:
+            for (int state = 0; state < a.GetNumStates(); ++state)
+            {
+                int count = a.InitTransition(state, t);
+                for (int i = 0; i < count; ++i)
+                {
+                    a.GetNextTransition(t);
+                    if (t.dest == 0)
+                    {
+                        hasTransitionsToInitialState = true;
+                        break;
+                    }
+                }
+            }
+
+        if (hasTransitionsToInitialState == false)
+        {
+            // state as accepted.
+            Org.Apache.Lucene.Util.Automaton.Automaton result = new Org.Apache.Lucene.Util.Automaton.Automaton();
+            result.Copy(a);
+            if (result.GetNumStates() == 0)
+            {
+                result.CreateState();
+            }
+
+            result.SetAccept(0, true);
+            return result;
+        }
+
         Org.Apache.Lucene.Util.Automaton.Automaton result = new Org.Apache.Lucene.Util.Automaton.Automaton();
         result.CreateState();
         result.SetAccept(0, true);
@@ -169,33 +206,73 @@ public sealed class Operations
             return a;
         }
 
+        if (a.IsAccept(0) && a.GetAcceptStates().Cardinality() == 1)
+        {
+            // If state 0 is the only accept state, then this automaton already repeats itself.
+            return a;
+        }
+
         Automaton.Builder builder = new Automaton.Builder();
+        // Create the initial state, which is accepted
         builder.CreateState();
         builder.SetAccept(0, true);
-        builder.Copy(a);
         Transition t = new Transition();
+        int[] stateMap = new int[a.GetNumStates()];
+        for (int state = 0; state < a.GetNumStates(); ++state)
+        {
+            if (a.IsAccept(state) == false)
+            {
+                stateMap[state] = builder.CreateState();
+            }
+            else if (a.GetNumTransitions(state) == 0)
+            {
+                // Accept states that have no transitions get merged into state 0.
+                stateMap[state] = 0;
+            }
+            else
+            {
+                int newState = builder.CreateState();
+                stateMap[state] = newState;
+                builder.SetAccept(newState, true);
+            }
+        }
+
+        // Now copy the automaton while renumbering states.
+        for (int state = 0; state < a.GetNumStates(); ++state)
+        {
+            int src = stateMap[state];
+            int count = a.InitTransition(state, t);
+            for (int i = 0; i < count; i++)
+            {
+                a.GetNextTransition(t);
+                int dest = stateMap[t.dest];
+                builder.AddTransition(src, dest, t.min, t.max);
+            }
+        }
+
+        // Now copy transitions of the initial state to our new initial state.
         int count = a.InitTransition(0, t);
         for (int i = 0; i < count; i++)
         {
             a.GetNextTransition(t);
-            builder.AddTransition(0, t.dest + 1, t.min, t.max);
+            builder.AddTransition(0, stateMap[t.dest], t.min, t.max);
         }
 
-        int numStates = a.GetNumStates();
-        for (int s = 0; s < numStates; s++)
+        // itself.
+        for (int s = a.GetAcceptStates().NextSetBit(0); s != -1; s = a.GetAcceptStates().NextSetBit(s + 1))
         {
-            if (a.IsAccept(s))
+            if (stateMap[s] != 0)
             {
                 count = a.InitTransition(0, t);
                 for (int i = 0; i < count; i++)
                 {
                     a.GetNextTransition(t);
-                    builder.AddTransition(s + 1, t.dest + 1, t.min, t.max);
+                    builder.AddTransition(stateMap[s], stateMap[t.dest], t.min, t.max);
                 }
             }
         }
 
-        return builder.Finish();
+        return RemoveDeadStates(builder.Finish());
     }
 
     /// <summary>
@@ -404,20 +481,6 @@ public sealed class Operations
     }
 
     /// <summary>
-    /// Returns true if these two automata accept exactly the same language. This is a costly
-    /// computation! Both automata must be determinized and have no dead states!
-    /// </summary>
-    public static bool SameLanguage(Org.Apache.Lucene.Util.Automaton.Automaton a1, Org.Apache.Lucene.Util.Automaton.Automaton a2)
-    {
-        if (a1 == a2)
-        {
-            return true;
-        }
-
-        return SubsetOf(a2, a1) && SubsetOf(a1, a2);
-    }
-
-    /// <summary>
     /// Returns true if this automaton has any states that cannot be reached from the initial state or
     /// cannot reach an accept state. Cost is O(numTransitions+numStates).
     /// </summary>
@@ -449,95 +512,6 @@ public sealed class Operations
         Org.Apache.Lucene.Util.BitSet reachableFromAccept = GetLiveStatesToAccept(a);
         reachableFromAccept.AndNot(reachableFromInitial);
         return reachableFromAccept.IsEmpty() == false;
-    }
-
-    /// <summary>
-    /// Returns true if the language of <code>a1</code> is a subset of the language of <code>a2</code>.
-    /// Both automata must be determinized and must have no dead states.
-    /// 
-    /// <p>Complexity: quadratic in number of states.
-    /// </summary>
-    public static bool SubsetOf(Org.Apache.Lucene.Util.Automaton.Automaton a1, Org.Apache.Lucene.Util.Automaton.Automaton a2)
-    {
-        if (a1.IsDeterministic() == false)
-        {
-            throw new ArgumentException("a1 must be deterministic");
-        }
-
-        if (a2.IsDeterministic() == false)
-        {
-            throw new ArgumentException("a2 must be deterministic");
-        }
-
-        if (a1.GetNumStates() == 0)
-        {
-            // Empty language is alwyas a subset of any other language
-            return true;
-        }
-        else if (a2.GetNumStates() == 0)
-        {
-            return IsEmpty(a1);
-        }
-
-        // TODO: cutover to iterators instead
-        Transition[][] transitions1 = a1.GetSortedTransitions();
-        Transition[][] transitions2 = a2.GetSortedTransitions();
-        ArrayDeque<StatePair> worklist = new ArrayDeque();
-        HashSet<StatePair> visited = new HashSet();
-        StatePair p = new StatePair(0, 0);
-        worklist.Add(p);
-        visited.Add(p);
-        while (worklist.Count() > 0)
-        {
-            p = worklist.RemoveFirst();
-            if (a1.IsAccept(p.s1) && a2.IsAccept(p.s2) == false)
-            {
-                return false;
-            }
-
-            Transition[] t1 = transitions1[p.s1];
-            Transition[] t2 = transitions2[p.s2];
-            for (int n1 = 0, b2 = 0; n1 < t1.Length; n1++)
-            {
-                while (b2 < t2.Length && t2[b2].max < t1[n1].min)
-                {
-                    b2++;
-                }
-
-                int min1 = t1[n1].min, max1 = t1[n1].max;
-                for (int n2 = b2; n2 < t2.Length && t1[n1].max >= t2[n2].min; n2++)
-                {
-                    if (t2[n2].min > min1)
-                    {
-                        return false;
-                    }
-
-                    if (t2[n2].max < Character.MAX_CODE_POINT)
-                    {
-                        min1 = t2[n2].max + 1;
-                    }
-                    else
-                    {
-                        min1 = Character.MAX_CODE_POINT;
-                        max1 = Character.MIN_CODE_POINT;
-                    }
-
-                    StatePair q = new StatePair(t1[n1].dest, t2[n2].dest);
-                    if (!visited.Contains(q))
-                    {
-                        worklist.Add(q);
-                        visited.Add(q);
-                    }
-                }
-
-                if (min1 <= max1)
-                {
-                    return false;
-                }
-            }
-        }
-
-        return true;
     }
 
     /// <summary>
@@ -925,7 +899,11 @@ public sealed class Operations
     }
 
     /// <summary>
-    /// Returns true if the given automaton accepts all strings. The automaton must be minimized.
+    /// Returns true if the given automaton accepts all strings.
+    /// 
+    /// <p>The automaton must be deterministic, or this method may return false.
+    /// 
+    /// <p>Complexity: linear in number of states and transitions.
     /// </summary>
     public static bool IsTotal(Org.Apache.Lucene.Util.Automaton.Automaton a)
     {
@@ -934,18 +912,46 @@ public sealed class Operations
 
     /// <summary>
     /// Returns true if the given automaton accepts all strings for the specified min/max range of the
-    /// alphabet. The automaton must be minimized.
+    /// alphabet.
+    /// 
+    /// <p>The automaton must be deterministic, or this method may return false.
+    /// 
+    /// <p>Complexity: linear in number of states and transitions.
     /// </summary>
     public static bool IsTotal(Org.Apache.Lucene.Util.Automaton.Automaton a, int minAlphabet, int maxAlphabet)
     {
-        if (a.IsAccept(0) && a.GetNumTransitions(0) == 1)
+        Org.Apache.Lucene.Util.BitSet states = GetLiveStates(a);
+        Transition spare = new Transition();
+        int seenStates = 0;
+        for (int state = states.NextSetBit(0); state >= 0; state = states.NextSetBit(state + 1))
         {
-            Transition t = new Transition();
-            a.GetTransition(0, 0, t);
-            return t.dest == 0 && t.min == minAlphabet && t.max == maxAlphabet;
+            // all reachable states must be accept states
+            if (a.IsAccept(state) == false)
+                return false;
+            // all reachable states must contain transitions covering minAlphabet-maxAlphabet
+            int previousLabel = minAlphabet - 1;
+            for (int transition = 0; transition < a.GetNumTransitions(state); transition++)
+            {
+                a.GetTransition(state, transition, spare);
+                // no gaps are allowed
+                if (spare.min > previousLabel + 1)
+                    return false;
+                previousLabel = spare.max;
+            }
+
+            if (previousLabel < maxAlphabet)
+                return false;
+            if (state == int.MaxValue)
+            {
+                // or (state+1) would overflow
+                break;
+            }
+
+            seenStates++;
         }
 
-        return false;
+        // we've checked all the states, automaton is either total or empty
+        return seenStates > 0;
     }
 
     /// <summary>
@@ -1104,6 +1110,11 @@ public sealed class Operations
     {
         int numStates = a.GetNumStates();
         Org.Apache.Lucene.Util.BitSet liveSet = GetLiveStates(a);
+        if (liveSet.Cardinality() == numStates)
+        {
+            return a;
+        }
+
         int[] map = new int[numStates];
         Org.Apache.Lucene.Util.Automaton.Automaton result = new Org.Apache.Lucene.Util.Automaton.Automaton();
         // System.out.println("liveSet: " + liveSet + " numStates=" + numStates);

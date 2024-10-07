@@ -195,7 +195,7 @@ public class AutomatonTermsEnum : FilteredTermsEnum
             if (!finite && ++curGen == 0)
             {
                 // average perf).
-                Arrays.Fill(visited, (short)(-1));
+                DummyArrays.Fill(visited, (short)(-1));
             }
 
             linear = false;

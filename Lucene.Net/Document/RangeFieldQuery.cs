@@ -451,7 +451,7 @@ public abstract class RangeFieldQuery : Query
         hash = 31 * hash + field.GetHashCode();
         hash = 31 * hash + numDims;
         hash = 31 * hash + queryType.GetHashCode();
-        hash = 31 * hash + Arrays.GetHashCode(ranges);
+        hash = 31 * hash + DummyArrays.GetHashCode(ranges);
         return hash;
     }
 
@@ -465,7 +465,7 @@ public abstract class RangeFieldQuery : Query
     /// </summary>
     protected virtual bool EqualsTo(RangeFieldQuery other)
     {
-        return Objects.Equals(field, other.field) && numDims == other.numDims && Arrays.Equals(ranges, other.ranges) && other.queryType == queryType;
+        return Objects.Equals(field, other.field) && numDims == other.numDims && DummyArrays.Equals(ranges, other.ranges) && other.queryType == queryType;
     }
 
     public override string ToString(string field)

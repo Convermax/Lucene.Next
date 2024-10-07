@@ -884,7 +884,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
     {
         if (VERBOSE)
         {
-            Console.WriteLine(Thread.CurrentThread().GetName() + ": NOTE: BaseTokenStreamTestCase: get first token stream now text=" + text);
+            System.@out.Println(Thread.CurrentThread().GetName() + ": NOTE: BaseTokenStreamTestCase: get first token stream now text=" + text);
         }
 
         int remainder = random.NextInt(10);
@@ -934,7 +934,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
                 {
                     if (VERBOSE)
                     {
-                        Console.WriteLine(Thread.CurrentThread().GetName() + ": NOTE: BaseTokenStreamTestCase: re-run analysis w/ exception");
+                        System.@out.Println(Thread.CurrentThread().GetName() + ": NOTE: BaseTokenStreamTestCase: re-run analysis w/ exception");
                     }
 
                     MockReaderWrapper evilReader = new MockReaderWrapper(random, new System.IO.StringReader(text));
@@ -980,7 +980,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
                     int numTokensToRead = random.NextInt(tokens.Count);
                     if (VERBOSE)
                     {
-                        Console.WriteLine(Thread.CurrentThread().GetName() + ": NOTE: BaseTokenStreamTestCase: re-run analysis, only consuming " + numTokensToRead + " of " + tokens.Count + " tokens");
+                        System.@out.Println(Thread.CurrentThread().GetName() + ": NOTE: BaseTokenStreamTestCase: re-run analysis, only consuming " + numTokensToRead + " of " + tokens.Count + " tokens");
                     }
 
                     reader = new System.IO.StringReader(text);
@@ -1014,7 +1014,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
 
         if (VERBOSE)
         {
-            Console.WriteLine(Thread.CurrentThread().GetName() + ": NOTE: BaseTokenStreamTestCase: re-run analysis; " + tokens.Count + " tokens");
+            System.@out.Println(Thread.CurrentThread().GetName() + ": NOTE: BaseTokenStreamTestCase: re-run analysis; " + tokens.Count + " tokens");
         }
 
         reader = new System.IO.StringReader(text);
@@ -1024,7 +1024,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         {
             if (VERBOSE)
             {
-                Console.WriteLine(Thread.CurrentThread().GetName() + ": NOTE: BaseTokenStreamTestCase: using spoon-feed reader");
+                System.@out.Println(Thread.CurrentThread().GetName() + ": NOTE: BaseTokenStreamTestCase: using spoon-feed reader");
             }
 
             reader = new MockReaderWrapper(random, reader);
@@ -1071,7 +1071,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    Console.WriteLine(Thread.CurrentThread().GetName() + ": NOTE: BaseTokenStreamTestCase: indexing using spoon-feed reader");
+                    System.@out.Println(Thread.CurrentThread().GetName() + ": NOTE: BaseTokenStreamTestCase: indexing using spoon-feed reader");
                 }
 
                 reader = new MockReaderWrapper(random, reader);

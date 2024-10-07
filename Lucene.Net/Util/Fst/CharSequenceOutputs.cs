@@ -36,7 +36,7 @@ public sealed class CharSequenceOutputs : Outputs<CharsRef>
 
     public override CharsRef Common(CharsRef output1, CharsRef output2)
     {
-        int mismatchPos = Arrays.Mismatch(output1.chars, output1.offset, output1.offset + output1.length, output2.chars, output2.offset, output2.offset + output2.length);
+        int mismatchPos = DummyArrays.Mismatch(output1.chars, output1.offset, output1.offset + output1.length, output2.chars, output2.offset, output2.offset + output2.length);
         if (mismatchPos == 0)
         {
             // no common prefix

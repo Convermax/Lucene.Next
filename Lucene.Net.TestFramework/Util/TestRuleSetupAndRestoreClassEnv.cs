@@ -1,6 +1,6 @@
 using static Org.Apache.Lucene.Tests.Util.LuceneTestCase;
 using Org.Apache.Lucene.Codecs;
-using Org.Apache.Lucene.Codecs.Lucene99;
+using Org.Apache.Lucene.Codecs.Lucene100;
 using Org.Apache.Lucene.Codecs.Simpletext;
 using Org.Apache.Lucene.Search.Similarities;
 using Org.Apache.Lucene.Tests.Codecs.Asserting;
@@ -88,8 +88,8 @@ internal sealed class TestRuleSetupAndRestoreClassEnv : AbstractBeforeAfterRule
         // if verbose: print some debugging stuff about which codecs are loaded.
         if (VERBOSE)
         {
-            Console.WriteLine("Loaded codecs: " + Codec.AvailableCodecs());
-            Console.WriteLine("Loaded postingsFormats: " + PostingsFormat.AvailablePostingsFormats());
+            System.@out.Println("Loaded codecs: " + Codec.AvailableCodecs());
+            System.@out.Println("Loaded postingsFormats: " + PostingsFormat.AvailablePostingsFormats());
         }
 
         savedInfoStream = InfoStream.GetDefault();
@@ -164,9 +164,9 @@ internal sealed class TestRuleSetupAndRestoreClassEnv : AbstractBeforeAfterRule
         {
             codec = CompressingCodec.RandomInstance(random);
         }
-        else if ("Lucene99".Equals(TEST_CODEC) || ("random".Equals(TEST_CODEC) && randomVal == 5 && !ShouldAvoidCodec("Lucene99")))
+        else if ("Lucene100".Equals(TEST_CODEC) || ("random".Equals(TEST_CODEC) && randomVal == 5 && !ShouldAvoidCodec("Lucene100")))
         {
-            codec = new Lucene99Codec(RandomPicks.RandomFrom(random, Lucene99Codec.Mode.Values()));
+            codec = new Lucene100Codec(RandomPicks.RandomFrom(random, Lucene100Codec.Mode.Values()));
         }
         else if (!"random".Equals(TEST_CODEC))
         {
@@ -201,7 +201,7 @@ internal sealed class TestRuleSetupAndRestoreClassEnv : AbstractBeforeAfterRule
         }
         catch (AssumptionViolatedException e)
         {
-            System.err.Println("NOTE: " + e.GetMessage() + " Suppressed codecs: " + Arrays.ToString(avoidCodecs.ToArray()));
+            System.err.Println("NOTE: " + e.GetMessage() + " Suppressed codecs: " + DummyArrays.ToString(avoidCodecs.ToArray()));
             throw e;
         }
 

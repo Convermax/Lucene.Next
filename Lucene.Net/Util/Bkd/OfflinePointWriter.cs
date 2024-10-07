@@ -60,7 +60,7 @@ public sealed class OfflinePointWriter : PointWriter
 
     public PointReader GetReader(long start, long length)
     {
-        byte[] buffer = new byte[config.bytesPerDoc];
+        byte[] buffer = new byte[config.BytesPerDoc()];
         return GetReader(start, length, buffer);
     }
 

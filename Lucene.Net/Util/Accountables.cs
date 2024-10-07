@@ -97,16 +97,8 @@ public class Accountables
             resources.Add(NamedAccountable(prefix + " '" + kv.GetKey() + "'", kv.GetValue()));
         }
 
-        Collections.Sort(resources, new AnonymousIComparer());
+        resources.Sort(((o1, o2) => o1.ToString().CompareTo(o2.ToString())));
         return Collections.UnmodifiableList(resources);
-    }
-
-    private sealed class AnonymousIComparer : IComparer<Accountable>
-    {
-        public int Compare(Accountable o1, Accountable o2)
-        {
-            return o1.ToString().CompareTo(o2.ToString());
-        }
     }
 
     /// <summary>

@@ -499,7 +499,7 @@ internal sealed class IndexingChain : Accountable
         }
         finally
         {
-            Arrays.Fill(fieldHash, null);
+            DummyArrays.Fill(fieldHash, null);
         }
     }
 
@@ -671,7 +671,7 @@ internal sealed class IndexingChain : Accountable
             ValidateMaxVectorDimension(pf.fieldName, s.vectorDimension, indexWriterConfig.GetCodec().KnnVectorsFormat().GetMaxDimensions(pf.fieldName));
         }
 
-        FieldInfo fi = fieldInfos.Add(new FieldInfo(pf.fieldName, -1, s.storeTermVector, s.omitNorms, false, s.indexOptions, s.docValuesType, s.hasDocValuesSkipIndex, -1, s.attributes, s.pointDimensionCount, s.pointIndexDimensionCount, s.pointNumBytes, s.vectorDimension, s.vectorEncoding, s.vectorSimilarityFunction, pf.fieldName.Equals(fieldInfos.GetSoftDeletesFieldName()), pf.fieldName.Equals(fieldInfos.GetParentFieldName())));
+        FieldInfo fi = fieldInfos.Add(new FieldInfo(pf.fieldName, -1, s.storeTermVector, s.omitNorms, false, s.indexOptions, s.docValuesType, s.docValuesSkipIndex, -1, s.attributes, s.pointDimensionCount, s.pointIndexDimensionCount, s.pointNumBytes, s.vectorDimension, s.vectorEncoding, s.vectorSimilarityFunction, pf.fieldName.Equals(fieldInfos.GetSoftDeletesFieldName()), pf.fieldName.Equals(fieldInfos.GetParentFieldName())));
         pf.SetFieldInfo(fi);
         if (fi.GetIndexOptions() != IndexOptions.NONE)
         {
@@ -841,11 +841,11 @@ internal sealed class IndexingChain : Accountable
 
         if (fieldType.DocValuesType() != DocValuesType.NONE)
         {
-            schema.SetDocValues(fieldType.DocValuesType(), fieldType.HasDocValuesSkipIndex());
+            schema.SetDocValues(fieldType.DocValuesType(), fieldType.DocValuesSkipIndexType());
         }
-        else if (fieldType.HasDocValuesSkipIndex())
+        else if (fieldType.DocValuesSkipIndexType() != DocValuesSkipIndexType.NONE)
         {
-            throw new ArgumentException("field '" + schema.name + "' cannot have docValuesSkipIndex set to true without doc values");
+            throw new ArgumentException("field '" + schema.name + "' cannot have docValuesSkipIndexType=" + fieldType.DocValuesSkipIndexType() + " without doc values");
         }
 
         if (fieldType.PointDimensionCount() != 0)
@@ -1102,7 +1102,7 @@ internal sealed class IndexingChain : Accountable
                 norms = new NormValuesWriter(fieldInfo, this.pclass.bytesUsed);
             }
 
-            if (fieldInfo.HasVectors())
+            if (fieldInfo.HasTermVectors())
             {
                 this.pclass.termVectorsWriter.SetHasVectors();
             }
@@ -1238,7 +1238,7 @@ internal sealed class IndexingChain : Accountable
                             byte[] prefix = new byte[30];
                             BytesRef bigTerm = invertState.termAttribute.GetBytesRef();
                             Array.Copy(bigTerm.bytes, bigTerm.offset, prefix, 0, 30);
-                            string msg = "Document contains at least one immense term in field=\"" + fieldInfo.name + "\" (whose UTF8 encoding is longer than the max length " + IndexWriter.MAX_TERM_LENGTH + "), all of which were skipped.  Please correct the analyzer to not produce such terms.  The prefix of the first immense term is: '" + Arrays.ToString(prefix) + "...', original message: " + e.GetMessage();
+                            string msg = "Document contains at least one immense term in field=\"" + fieldInfo.name + "\" (whose UTF8 encoding is longer than the max length " + IndexWriter.MAX_TERM_LENGTH + "), all of which were skipped.  Please correct the analyzer to not produce such terms.  The prefix of the first immense term is: '" + DummyArrays.ToString(prefix) + "...', original message: " + e.GetMessage();
                             if (infoStream.IsEnabled("IW"))
                             {
                                 infoStream.Message("IW", "ERROR: " + msg);
@@ -1305,7 +1305,7 @@ internal sealed class IndexingChain : Accountable
             {
                 byte[] prefix = new byte[30];
                 Array.Copy(binaryValue.bytes, binaryValue.offset, prefix, 0, 30);
-                string msg = "Document contains at least one immense term in field=\"" + fieldInfo.name + "\" (whose length is longer than the max length " + IndexWriter.MAX_TERM_LENGTH + "), all of which were skipped. The prefix of the first immense term is: '" + Arrays.ToString(prefix) + "...'";
+                string msg = "Document contains at least one immense term in field=\"" + fieldInfo.name + "\" (whose length is longer than the max length " + IndexWriter.MAX_TERM_LENGTH + "), all of which were skipped. The prefix of the first immense term is: '" + DummyArrays.ToString(prefix) + "...'";
                 if (infoStream.IsEnabled("IW"))
                 {
                     infoStream.Message("IW", "ERROR: " + msg);
@@ -1376,7 +1376,7 @@ internal sealed class IndexingChain : Accountable
         private bool storeTermVector = false;
         private IndexOptions indexOptions = IndexOptions.NONE;
         private DocValuesType docValuesType = DocValuesType.NONE;
-        private bool hasDocValuesSkipIndex = false;
+        private DocValuesSkipIndexType docValuesSkipIndex = DocValuesSkipIndexType.NONE;
         private int pointDimensionCount = 0;
         private int pointIndexDimensionCount = 0;
         private int pointNumBytes = 0;
@@ -1440,17 +1440,17 @@ internal sealed class IndexingChain : Accountable
             }
         }
 
-        internal void SetDocValues(DocValuesType newDocValuesType, bool newHasDocValuesSkipIndex)
+        internal void SetDocValues(DocValuesType newDocValuesType, DocValuesSkipIndexType newDocValuesSkipIndex)
         {
             if (docValuesType == DocValuesType.NONE)
             {
                 this.docValuesType = newDocValuesType;
-                this.hasDocValuesSkipIndex = newHasDocValuesSkipIndex;
+                this.docValuesSkipIndex = newDocValuesSkipIndex;
             }
             else
             {
                 AssertSame("doc values type", docValuesType, newDocValuesType);
-                AssertSame("doc values skip index", hasDocValuesSkipIndex, newHasDocValuesSkipIndex);
+                AssertSame("doc values skip index type", docValuesSkipIndex, newDocValuesSkipIndex);
             }
         }
 
@@ -1505,9 +1505,9 @@ internal sealed class IndexingChain : Accountable
         {
             AssertSame("index options", fi.GetIndexOptions(), indexOptions);
             AssertSame("omit norms", fi.OmitsNorms(), omitNorms);
-            AssertSame("store term vector", fi.HasVectors(), storeTermVector);
+            AssertSame("store term vector", fi.HasTermVectors(), storeTermVector);
             AssertSame("doc values type", fi.GetDocValuesType(), docValuesType);
-            AssertSame("doc values skip index", fi.HasDocValuesSkipIndex(), hasDocValuesSkipIndex);
+            AssertSame("doc values skip index type", fi.DocValuesSkipIndexType(), docValuesSkipIndex);
             AssertSame("vector similarity function", fi.GetVectorSimilarityFunction(), vectorSimilarityFunction);
             AssertSame("vector encoding", fi.GetVectorEncoding(), vectorEncoding);
             AssertSame("vector dimension", fi.GetVectorDimension(), vectorDimension);

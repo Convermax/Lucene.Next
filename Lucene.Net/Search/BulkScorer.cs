@@ -23,17 +23,6 @@ namespace Org.Apache.Lucene.Search;
 public abstract class BulkScorer
 {
     /// <summary>
-    /// Scores and collects all matching documents.
-    /// </summary>
-    /// <param name = "collector">The collector to which all matching documents are passed.</param>
-    /// <param name = "acceptDocs">{@link Bits} that represents the allowed documents to match, or {@code null}
-    ///     if they are all allowed to match.</param>
-    public virtual void Score(LeafCollector collector, Bits acceptDocs)
-    {
-        int next = Score(collector, acceptDocs, 0, DocIdSetIterator.NO_MORE_DOCS);
-    }
-
-    /// <summary>
     /// Collects matching documents in a range and return an estimation of the next matching document
     /// which is on or after {@code max}.
     /// 

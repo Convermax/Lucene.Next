@@ -164,7 +164,7 @@ public sealed class SlowCodecReaderWrapper
         {
         }
 
-        public void Dispose()
+        public override void Dispose()
         {
         }
 
@@ -206,7 +206,7 @@ public sealed class SlowCodecReaderWrapper
         {
         }
 
-        public void Dispose()
+        public override void Dispose()
         {
         }
 
@@ -233,7 +233,7 @@ public sealed class SlowCodecReaderWrapper
         {
         }
 
-        public void Dispose()
+        public override void Dispose()
         {
         }
 
@@ -285,7 +285,7 @@ public sealed class SlowCodecReaderWrapper
         {
         }
 
-        public void Dispose()
+        public override void Dispose()
         {
         }
 
@@ -332,7 +332,7 @@ public sealed class SlowCodecReaderWrapper
         {
         }
 
-        public void Dispose()
+        public override void Dispose()
         {
         }
 
@@ -362,6 +362,11 @@ public sealed class SlowCodecReaderWrapper
 
     private sealed class AnonymousTermVectorsReader : TermVectorsReader
     {
+        public override void Prefetch(int docID)
+        {
+            termVectors.Prefetch(docID);
+        }
+
         public override Fields Get(int docID)
         {
             return termVectors[docID];
@@ -376,7 +381,7 @@ public sealed class SlowCodecReaderWrapper
         {
         }
 
-        public void Dispose()
+        public override void Dispose()
         {
         }
 

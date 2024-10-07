@@ -104,7 +104,7 @@ internal sealed class PForUtil
         {
             for (int i = 0; i < numExceptions; ++i)
             {
-                exceptions[2 * i + 1] = (byte)((Byte.ToUnsignedLong(exceptions[2 * i + 1]) << patchedBitsRequired));
+                exceptions[2 * i + 1] = (byte)(((ulong)(exceptions[2 * i + 1]) << patchedBitsRequired));
             }
 
             @out.WriteByte((byte)((numExceptions << 5)));
@@ -125,12 +125,12 @@ internal sealed class PForUtil
     /// </summary>
     internal void Decode(Org.Apache.Lucene.Store.DataInput @in, long[] longs)
     {
-        int token = Byte.ToUnsignedInt(@in.ReadByte());
+        int token = (uint)(@in.ReadByte());
         int bitsPerValue = token & 0x1f;
         int numExceptions = token >>> 5;
         if (bitsPerValue == 0)
         {
-            Arrays.Fill(longs, 0, ForUtil.BLOCK_SIZE, @in.ReadVLong());
+            DummyArrays.Fill(longs, 0, ForUtil.BLOCK_SIZE, @in.ReadVLong());
         }
         else
         {
@@ -139,7 +139,7 @@ internal sealed class PForUtil
 
         for (int i = 0; i < numExceptions; ++i)
         {
-            longs[Byte.ToUnsignedInt(@in.ReadByte())] |= Byte.ToUnsignedLong(@in.ReadByte()) << bitsPerValue;
+            longs[(uint)(@in.ReadByte())] |= (ulong)(@in.ReadByte()) << bitsPerValue;
         }
     }
 
@@ -148,7 +148,7 @@ internal sealed class PForUtil
     /// </summary>
     internal void Skip(Org.Apache.Lucene.Store.DataInput @in)
     {
-        int token = Byte.ToUnsignedInt(@in.ReadByte());
+        int token = (uint)(@in.ReadByte());
         int bitsPerValue = token & 0x1f;
         int numExceptions = token >>> 5;
         if (bitsPerValue == 0)

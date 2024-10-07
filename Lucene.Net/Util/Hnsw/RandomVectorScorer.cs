@@ -1,3 +1,4 @@
+using Org.Apache.Lucene.Index;
 using Org.Apache.Lucene.Util;
 using J2N;
 using J2N.IO;
@@ -57,12 +58,12 @@ public interface RandomVectorScorer
     /// </summary>
     internal abstract class AbstractRandomVectorScorer : RandomVectorScorer
     {
-        private readonly RandomAccessVectorValues values;
+        private readonly KnnVectorValues values;
         /// <summary>
         /// Creates a new scorer for the given vector values.
         /// </summary>
         /// <param name = "values">the vector values</param>
-        public AbstractRandomVectorScorer(RandomAccessVectorValues values)
+        public AbstractRandomVectorScorer(KnnVectorValues values)
         {
             this.values = values;
         }

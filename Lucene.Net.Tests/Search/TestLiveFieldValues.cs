@@ -37,7 +37,7 @@ public class TestLiveFieldValues : LuceneTestCase
         int numThreads = TestUtil.NextInt(Random(), 2, 5);
         if (VERBOSE)
         {
-            Console.WriteLine(numThreads + " threads");
+            System.@out.Println(numThreads + " threads");
         }
 
         CountDownLatch startingGun = new CountDownLatch(1);
@@ -84,8 +84,8 @@ public class TestLiveFieldValues : LuceneTestCase
         {
             TermQuery tq = new TermQuery(new Term("id", id));
             TopDocs hits = s.Search(tq, 1);
-            AssertTrue(hits.totalHits.value <= 1);
-            if (hits.totalHits.value == 0)
+            AssertTrue(hits.totalHits.Value() <= 1);
+            if (hits.totalHits.Value() == 0)
             {
                 return null;
             }
@@ -142,14 +142,14 @@ public class TestLiveFieldValues : LuceneTestCase
                             IndexSearcher s = mgr.Acquire();
                             try
                             {
-                                Console.WriteLine("TEST: reopen " + s);
+                                System.@out.Println("TEST: reopen " + s);
                             }
                             finally
                             {
                                 mgr.Release(s);
                             }
 
-                            Console.WriteLine("TEST: " + values.Count + " values");
+                            System.@out.Println("TEST: " + values.Count + " values");
                         }
                     }
 

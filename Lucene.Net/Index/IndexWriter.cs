@@ -127,7 +127,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     {
         private volatile bool closed;
         // for a certain thread are processed once the thread returns from IW
-        private readonly Semaphore prmits = new Semaphore(int.MaxValue);
+        private readonly Semaphore permits = new Semaphore(int.MaxValue);
         private readonly Queue<Event> queue = new ConcurrentQueue();
         private readonly Org.Apache.Lucene.Index.IndexWriter writer;
         internal EventQueue(Org.Apache.Lucene.Index.IndexWriter writer)
@@ -137,14 +137,14 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
         private void Acquire()
         {
-            if (prmits.TryAcquire() == false)
+            if (permits.TryAcquire() == false)
             {
                 throw new ObjectDisposedException("queue is closed");
             }
 
             if (closed)
             {
-                prmits.Release();
+                permits.Release();
                 throw new ObjectDisposedException("queue is closed");
             }
         }
@@ -158,7 +158,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             }
             finally
             {
-                prmits.Release();
+                permits.Release();
             }
         }
 
@@ -171,7 +171,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             }
             finally
             {
-                prmits.Release();
+                permits.Release();
             }
         }
 
@@ -197,10 +197,10 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 }
                 else
                 {
-                    // now we acquire all the prmits to ensure we are the only one processing the queue
+                    // now we acquire all the permits to ensure we are the only one processing the queue
                     try
                     {
-                        prmits.Acquire(int.MaxValue);
+                        permits.Acquire(int.MaxValue);
                     }
                     catch (InterruptedException e)
                     {
@@ -213,7 +213,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                     }
                     finally
                     {
-                        prmits.Release(int.MaxValue);
+                        permits.Release(int.MaxValue);
                     }
                 }
             }
@@ -894,7 +894,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 string lastSegmentsFile = SegmentInfos.GetLastCommitSegmentsFileName(files);
                 if (lastSegmentsFile == null)
                 {
-                    throw new IndexNotFoundException("no segments* file found in " + directory + ": files: " + Arrays.ToString(files));
+                    throw new IndexNotFoundException("no segments* file found in " + directory + ": files: " + DummyArrays.ToString(files));
                 }
 
                 // retrying it does is not necessary here (we hold the write lock):
@@ -1011,7 +1011,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             return false;
         }
 
-        return Arrays.AsList(fields1).Equals(Arrays.AsList(fields2).SubList(0, fields1.Length));
+        return DummyArrays.AsList(fields1).Equals(Arrays.AsList(fields2).SubList(0, fields1.Length));
     }
 
     // TODO: fix tests abusing this method!
@@ -1988,7 +1988,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             segmentsToMerge.Clear();
             foreach (SegmentCommitInfo info in segmentInfos)
             {
-                segmentsToMerge.Put(info, Boolean.TRUE);
+                segmentsToMerge.Put(info, true);
             }
 
             mergeMaxNumSegments = maxNumSegments;
@@ -1999,7 +1999,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 if (merge.info != null)
                 {
                     // set the merge.info in _mergeInit
-                    segmentsToMerge.Put(merge.info, Boolean.TRUE);
+                    segmentsToMerge.Put(merge.info, true);
                 }
             }
 
@@ -2009,7 +2009,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 if (merge.info != null)
                 {
                     // set the merge.info in _mergeInit
-                    segmentsToMerge.Put(merge.info, Boolean.TRUE);
+                    segmentsToMerge.Put(merge.info, true);
                 }
             }
         }
@@ -3035,17 +3035,17 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     private void ValidateMergeReader(CodecReader leaf)
     {
         LeafMetaData segmentMeta = leaf.GetMetaData();
-        if (segmentInfos.GetIndexCreatedVersionMajor() != segmentMeta.GetCreatedVersionMajor())
+        if (segmentInfos.GetIndexCreatedVersionMajor() != segmentMeta.CreatedVersionMajor())
         {
-            throw new ArgumentException("Cannot merge a segment that has been created with major version " + segmentMeta.GetCreatedVersionMajor() + " into this index which has been created by major version " + segmentInfos.GetIndexCreatedVersionMajor());
+            throw new ArgumentException("Cannot merge a segment that has been created with major version " + segmentMeta.CreatedVersionMajor() + " into this index which has been created by major version " + segmentInfos.GetIndexCreatedVersionMajor());
         }
 
-        if (segmentInfos.GetIndexCreatedVersionMajor() >= 7 && segmentMeta.GetMinVersion() == null)
+        if (segmentInfos.GetIndexCreatedVersionMajor() >= 7 && segmentMeta.MinVersion() == null)
         {
             throw new InvalidOperationException("Indexes created on or after Lucene 7 must record the created version major, but " + leaf + " hides it");
         }
 
-        Sort leafIndexSort = segmentMeta.GetSort();
+        Sort leafIndexSort = segmentMeta.Sort();
         if (config.GetIndexSort() != null && (leafIndexSort == null || IsCongruentSort(config.GetIndexSort(), leafIndexSort) == false))
         {
             throw new ArgumentException("cannot change index sort from " + leafIndexSort + " to " + config.GetIndexSort());
@@ -3374,17 +3374,18 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         bool hasIndexSort = config.GetIndexSort() != null;
         // Don't reorder if blocks can't be identified using the parent field.
         bool hasBlocksButNoParentField = readers.Stream().Map(LeafReader.GetMetaData()).AnyMatch(LeafMetaData.HasBlocks()) && readers.Stream().Map(CodecReader.GetFieldInfos()).Map(FieldInfos.GetParentField()).AnyMatch(Objects.IsNull());
+        Executor intraMergeExecutor = mergeScheduler.GetIntraMergeExecutor(merge);
         if (hasIndexSort == false && hasBlocksButNoParentField == false && readers.IsEmpty() == false)
         {
             CodecReader mergedReader = SlowCompositeCodecReaderWrapper.Wrap(readers);
-            DocMap docMap = merge.Reorder(mergedReader, directory);
+            DocMap docMap = merge.Reorder(mergedReader, directory, intraMergeExecutor);
             if (docMap != null)
             {
                 readers = Collections.SingletonList(SortingCodecReader.Wrap(mergedReader, docMap, null));
             }
         }
 
-        SegmentMerger merger = new SegmentMerger(readers, segInfo, infoStream, trackingDir, globalFieldNumberMap, context, mergeScheduler.GetIntraMergeExecutor(merge));
+        SegmentMerger merger = new SegmentMerger(readers, segInfo, infoStream, trackingDir, globalFieldNumberMap, context, intraMergeExecutor);
         if (!merger.ShouldMerge())
         {
             return;
@@ -3890,10 +3891,10 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             return toWrap.WrapForMerge(reader);
         }
 
-        public override Org.Apache.Lucene.Index.Sorter.DocMap Reorder(CodecReader reader, Org.Apache.Lucene.Store.Directory dir)
+        public override Org.Apache.Lucene.Index.Sorter.DocMap Reorder(CodecReader reader, Org.Apache.Lucene.Store.Directory dir, Executor executor)
         {
             // must delegate
-            return toWrap.Reorder(reader, dir);
+            return toWrap.Reorder(reader, dir, executor);
         }
 
         public override void SetMergeInfo(SegmentCommitInfo info)
@@ -4618,7 +4619,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 // cascade the forceMerge:
                 if (!segmentsToMerge.ContainsKey(merge.info))
                 {
-                    segmentsToMerge.Put(merge.info, Boolean.FALSE);
+                    segmentsToMerge.Put(merge.info, false);
                 }
             }
 
@@ -5124,6 +5125,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 mergeReaders.Add(wrappedReader);
             }
 
+            Executor intraMergeExecutor = mergeScheduler.GetIntraMergeExecutor(merge);
             MergeState.DocMap[] reorderDocMaps = null;
             // Don't reorder if an explicit sort is configured.
             bool hasIndexSort = config.GetIndexSort() != null;
@@ -5133,7 +5135,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             {
                 // Create a merged view of the input segments. This effectively does the merge.
                 CodecReader mergedView = SlowCompositeCodecReaderWrapper.Wrap(mergeReaders);
-                Org.Apache.Lucene.Index.Sorter.DocMap docMap = merge.Reorder(mergedView, directory);
+                Org.Apache.Lucene.Index.Sorter.DocMap docMap = merge.Reorder(mergedView, directory, intraMergeExecutor);
                 if (docMap != null)
                 {
                     reorderDocMaps = new MergeState.DocMap[mergeReaders.Count];
@@ -5156,7 +5158,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 }
             }
 
-            SegmentMerger merger = new SegmentMerger(mergeReaders, merge.info.info, infoStream, dirWrapper, globalFieldNumberMap, context, mergeScheduler.GetIntraMergeExecutor(merge));
+            SegmentMerger merger = new SegmentMerger(mergeReaders, merge.info.info, infoStream, dirWrapper, globalFieldNumberMap, context, intraMergeExecutor);
             merge.info.SetSoftDelCount(Math.ToIntExact(softDeleteCount.Get()));
             merge.CheckAborted();
             MergeState mergeState = merger.mergeState;
@@ -5198,7 +5200,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                     long t1 = System.NanoTime();
                     double sec = (t1 - merge.mergeStartNS) / (double)(TimeUnit.SECONDS.ToNanos(1));
                     double segmentMB = (merge.info.SizeInBytes() / 1024 / 1024);
-                    infoStream.Message("IW", ("merge codec=" + codec) + (" maxDoc=" + merge.info.info.MaxDoc()) + ("; merged segment has " + (mergeState.mergeFieldInfos.HasVectors() ? "vectors" : "no vectors")) + ("; " + (mergeState.mergeFieldInfos.HasNorms() ? "norms" : "no norms")) + ("; " + (mergeState.mergeFieldInfos.HasDocValues() ? "docValues" : "no docValues")) + ("; " + (mergeState.mergeFieldInfos.HasProx() ? "prox" : "no prox")) + ("; " + (mergeState.mergeFieldInfos.HasFreq() ? "freqs" : "no freqs")) + ("; " + (mergeState.mergeFieldInfos.HasPointValues() ? "points" : "no points")) + ("; " + String.Format(Locale.ROOT, "%.1f sec%s to merge segment [%.2f MB, %.2f MB/sec]", sec, pauseInfo, segmentMB, segmentMB / sec)));
+                    infoStream.Message("IW", ("merge codec=" + codec) + (" maxDoc=" + merge.info.info.MaxDoc()) + ("; merged segment has " + (mergeState.mergeFieldInfos.HasTermVectors() ? "vectors" : "no vectors")) + ("; " + (mergeState.mergeFieldInfos.HasNorms() ? "norms" : "no norms")) + ("; " + (mergeState.mergeFieldInfos.HasDocValues() ? "docValues" : "no docValues")) + ("; " + (mergeState.mergeFieldInfos.HasProx() ? "prox" : "no prox")) + ("; " + (mergeState.mergeFieldInfos.HasFreq() ? "freqs" : "no freqs")) + ("; " + (mergeState.mergeFieldInfos.HasPointValues() ? "points" : "no points")) + ("; " + String.Format(Locale.ROOT, "%.1f sec%s to merge segment [%.2f MB, %.2f MB/sec]", sec, pauseInfo, segmentMB, segmentMB / sec)));
                 }
                 else
                 {
@@ -6323,20 +6325,20 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 deleter.DecRef(delFiles);
             }
 
-            if (result.anyDeletes)
+            if (result.AnyDeletes())
             {
                 maybeMerge.Set(true);
                 Checkpoint();
             }
 
-            if (result.allDeleted != null)
+            if (result.AllDeleted() != null)
             {
                 if (infoStream.IsEnabled("IW"))
                 {
-                    infoStream.Message("IW", "drop 100% deleted segments: " + SegString(result.allDeleted));
+                    infoStream.Message("IW", "drop 100% deleted segments: " + SegString(result.AllDeleted()));
                 }
 
-                foreach (SegmentCommitInfo info in result.allDeleted)
+                foreach (SegmentCommitInfo info in result.AllDeleted())
                 {
                     DropDeletedSegment(info);
                 }
@@ -6492,14 +6494,8 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         }
     }
 
-    private class IndexWriterMergeSource : MergeScheduler.MergeSource
+    private record IndexWriterMergeSource(Org.Apache.Lucene.Index.IndexWriter writer) : MergeScheduler.MergeSource
     {
-        private readonly Org.Apache.Lucene.Index.IndexWriter writer;
-        private IndexWriterMergeSource(Org.Apache.Lucene.Index.IndexWriter writer)
-        {
-            this.writer = writer;
-        }
-
         public virtual MergePolicy.OneMerge GetNextMerge()
         {
             MergePolicy.OneMerge nextMerge = writer.GetNextMerge();

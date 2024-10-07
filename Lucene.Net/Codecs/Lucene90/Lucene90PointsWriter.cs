@@ -188,7 +188,7 @@ public class Lucene90PointsWriter : PointsWriter
                                 FieldInfo readerFieldInfo = readerFieldInfos.FieldInfo(fieldInfo.name);
                                 if (readerFieldInfo != null && readerFieldInfo.GetPointDimensionCount() > 0)
                                 {
-                                    PointValues aPointValues = reader90.readers[readerFieldInfo.number];
+                                    PointValues aPointValues = reader90.GetValues(readerFieldInfo.name);
                                     if (aPointValues != null)
                                     {
                                         pointValues.Add(aPointValues);
@@ -232,7 +232,7 @@ public class Lucene90PointsWriter : PointsWriter
         CodecUtil.WriteFooter(metaOut);
     }
 
-    public virtual void Dispose()
+    public override void Dispose()
     {
         IOUtils.Dispose(metaOut, indexOut, dataOut);
     }

@@ -1,6 +1,5 @@
 using Org.Apache.Lucene.Document;
 using Org.Apache.Lucene.Index;
-using static Org.Apache.Lucene.Index.IndexWriterConfig;
 using Org.Apache.Lucene.Store;
 using Org.Apache.Lucene.Tests.Analysis;
 using Org.Apache.Lucene.Tests.Util;
@@ -30,38 +29,7 @@ public class TestScorerPerf : LuceneTestCase
 {
     // set to false when doing performance testing
     private readonly bool validate = true;
-    public virtual void CreateRandomTerms(int nDocs, int nTerms, double power, Org.Apache.Lucene.Store.Directory dir)
-    {
-        int[] freq = new int[nTerms];
-        Term[] terms = new Term[nTerms];
-        for (int i = 0; i < nTerms; i++)
-        {
-            // make first terms less frequent
-            int f = (nTerms + 1) - i;
-            freq[i] = (int)(Math.Ceil(Math.Pow(f, power)));
-            terms[i] = new Term("f", Character.ToString((char)(('A' + i))));
-        }
-
-        Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE));
-        for (int i = 0; i < nDocs; i++)
-        {
-            Org.Apache.Lucene.Document.Document d = new Org.Apache.Lucene.Document.Document();
-            for (int j = 0; j < nTerms; j++)
-            {
-                if (Random().NextInt(freq[j]) == 0)
-                {
-                    d.Add(NewStringField("f", terms[j].Text(), Field.Store.NO));
-                }
-            }
-
-            iw.AddDocument(d);
-        }
-
-        iw.ForceMerge(1);
-        iw.Dispose();
-    }
-
-    public virtual FixedBitSet RandBitSet(int sz, int numBitsToSet)
+    private static FixedBitSet RandBitSet(int sz, int numBitsToSet)
     {
         FixedBitSet set = new FixedBitSet(sz);
         for (int i = 0; i < numBitsToSet; i++)
@@ -72,7 +40,7 @@ public class TestScorerPerf : LuceneTestCase
         return set;
     }
 
-    public virtual FixedBitSet[] RandBitSets(int numSets, int setSize)
+    private static FixedBitSet[] RandBitSets(int numSets, int setSize)
     {
         FixedBitSet[] sets = new FixedBitSet[numSets];
         for (int i = 0; i < sets.Length; i++)
@@ -83,22 +51,14 @@ public class TestScorerPerf : LuceneTestCase
         return sets;
     }
 
-    private sealed class CountingHitCollectorManager : CollectorManager<CountingHitCollector, CountingHitCollector>
+    private record CountingHitCollectorManager() : CollectorManager<CountingHitCollector, CountingHitCollector>
     {
-        private readonly bool validate;
-        private readonly FixedBitSet result;
-        internal CountingHitCollectorManager(bool validate, FixedBitSet result)
+        public virtual CountingHitCollector NewCollector()
         {
-            this.validate = validate;
-            this.result = result;
+            return new CountingHitCollector();
         }
 
-        public CountingHitCollector NewCollector()
-        {
-            return validate ? new MatchingHitCollector(result) : new CountingHitCollector();
-        }
-
-        public CountingHitCollector Reduce(Collection<CountingHitCollector> collectors)
+        public virtual CountingHitCollector Reduce(Collection<CountingHitCollector> collectors)
         {
             CountingHitCollector result = new CountingHitCollector();
             foreach (CountingHitCollector collector in collectors)
@@ -111,7 +71,7 @@ public class TestScorerPerf : LuceneTestCase
         }
     }
 
-    public class CountingHitCollector : SimpleCollector
+    private class CountingHitCollector : SimpleCollector
     {
         internal int count = 0;
         internal int sum = 0;
@@ -128,11 +88,6 @@ public class TestScorerPerf : LuceneTestCase
             return count;
         }
 
-        public virtual int GetSum()
-        {
-            return sum;
-        }
-
         protected override void DoSetNextReader(LeafReaderContext context)
         {
             docBase = context.docBase;
@@ -141,27 +96,6 @@ public class TestScorerPerf : LuceneTestCase
         public override ScoreMode ScoreMode()
         {
             return ScoreMode.COMPLETE_NO_SCORES;
-        }
-    }
-
-    public class MatchingHitCollector : CountingHitCollector
-    {
-        internal FixedBitSet answer;
-        internal int pos = -1;
-        public MatchingHitCollector(FixedBitSet answer)
-        {
-            this.answer = answer;
-        }
-
-        public virtual void Collect(int doc, float score)
-        {
-            pos = answer.NextSetBit(pos + 1);
-            if (pos != doc + docBase)
-            {
-                throw new Exception("Expected doc " + pos + " but got " + (doc + docBase));
-            }
-
-            base.Collect(doc);
         }
     }
 
@@ -223,7 +157,7 @@ public class TestScorerPerf : LuceneTestCase
         }
     }
 
-    internal virtual FixedBitSet AddClause(FixedBitSet[] sets, BooleanQuery.Builder bq, FixedBitSet result)
+    private FixedBitSet AddClause(FixedBitSet[] sets, BooleanQuery.Builder bq, FixedBitSet result)
     {
         FixedBitSet rnd = sets[Random().NextInt(sets.Length)];
         Query q = new BitSetQuery(rnd);
@@ -231,17 +165,20 @@ public class TestScorerPerf : LuceneTestCase
         if (validate)
         {
             if (result == null)
+            {
                 result = rnd.Clone();
+            }
             else
+            {
                 result.And(rnd);
+            }
         }
 
         return result;
     }
 
-    public virtual int DoConjunctions(IndexSearcher s, FixedBitSet[] sets, int iter, int maxClauses)
+    private void DoConjunctions(IndexSearcher s, FixedBitSet[] sets, int iter, int maxClauses)
     {
-        int ret = 0;
         for (int i = 0; i < iter; i++)
         {
             // min 2 clauses
@@ -253,18 +190,16 @@ public class TestScorerPerf : LuceneTestCase
                 result = AddClause(sets, bq, result);
             }
 
-            CountingHitCollector hc = s.Search(bq.Build(), new CountingHitCollectorManager(validate, result));
-            ret += hc.GetSum();
+            CountingHitCollector hc = s.Search(bq.Build(), new CountingHitCollectorManager());
             if (validate)
+            {
                 AssertEquals(result.Cardinality(), hc.GetCount());
+            }
         }
-
-        return ret;
     }
 
-    public virtual int DoNestedConjunctions(IndexSearcher s, FixedBitSet[] sets, int iter, int maxOuterClauses, int maxClauses)
+    private void DoNestedConjunctions(IndexSearcher s, FixedBitSet[] sets, int iter, int maxOuterClauses, int maxClauses)
     {
-        int ret = 0;
         long nMatches = 0;
         for (int i = 0; i < iter; i++)
         {
@@ -284,115 +219,18 @@ public class TestScorerPerf : LuceneTestCase
                 oq.Add(bq.Build(), BooleanClause.Occur.MUST);
             }
 
-            CountingHitCollector hc = s.Search(oq.Build(), new CountingHitCollectorManager(validate, result));
+            CountingHitCollector hc = s.Search(oq.Build(), new CountingHitCollectorManager());
             nMatches += hc.GetCount();
-            ret += hc.GetSum();
             if (validate)
+            {
                 AssertEquals(result.Cardinality(), hc.GetCount());
+            }
         }
 
         if (VERBOSE)
-            Console.WriteLine("Average number of matches=" + (nMatches / iter));
-        return ret;
-    }
-
-    public virtual int DoTermConjunctions(Term[] terms, IndexSearcher s, int termsInIndex, int maxClauses, int iter)
-    {
-        int ret = 0;
-        long nMatches = 0;
-        for (int i = 0; i < iter; i++)
         {
-            // min 2 clauses
-            int nClauses = Random().NextInt(maxClauses - 1) + 2;
-            BooleanQuery.Builder bq = new BooleanQuery.Builder();
-            Org.Apache.Lucene.Util.BitSet termflag = new Org.Apache.Lucene.Util.BitSet(termsInIndex);
-            for (int j = 0; j < nClauses; j++)
-            {
-                int tnum;
-                // don't pick same clause twice
-                tnum = Random().NextInt(termsInIndex);
-                if (termflag[tnum])
-                    tnum = termflag.NextClearBit(tnum);
-                if (tnum < 0 || tnum >= termsInIndex)
-                    tnum = termflag.NextClearBit(0);
-                termflag.Set(tnum);
-                Query tq = new TermQuery(terms[tnum]);
-                bq.Add(tq, BooleanClause.Occur.MUST);
-            }
-
-            CountingHitCollector hc = s.Search(bq.Build(), new CountingHitCollectorManager(false, null));
-            nMatches += hc.GetCount();
-            ret += hc.GetSum();
+            System.@out.Println("Average number of matches=" + (nMatches / iter));
         }
-
-        if (VERBOSE)
-            Console.WriteLine("Average number of matches=" + (nMatches / iter));
-        return ret;
-    }
-
-    public virtual int DoNestedTermConjunctions(IndexSearcher s, Term[] terms, int termsInIndex, int maxOuterClauses, int maxClauses, int iter)
-    {
-        int ret = 0;
-        long nMatches = 0;
-        for (int i = 0; i < iter; i++)
-        {
-            int oClauses = Random().NextInt(maxOuterClauses - 1) + 2;
-            BooleanQuery.Builder oq = new BooleanQuery.Builder();
-            for (int o = 0; o < oClauses; o++)
-            {
-                // min 2 clauses
-                int nClauses = Random().NextInt(maxClauses - 1) + 2;
-                BooleanQuery.Builder bq = new BooleanQuery.Builder();
-                Org.Apache.Lucene.Util.BitSet termflag = new Org.Apache.Lucene.Util.BitSet(termsInIndex);
-                for (int j = 0; j < nClauses; j++)
-                {
-                    int tnum;
-                    // don't pick same clause twice
-                    tnum = Random().NextInt(termsInIndex);
-                    if (termflag[tnum])
-                        tnum = termflag.NextClearBit(tnum);
-                    if (tnum < 0 || tnum >= 25)
-                        tnum = termflag.NextClearBit(0);
-                    termflag.Set(tnum);
-                    Query tq = new TermQuery(terms[tnum]);
-                    bq.Add(tq, BooleanClause.Occur.MUST);
-                }
-
-                oq.Add(bq.Build(), BooleanClause.Occur.MUST);
-            }
-
-            CountingHitCollector hc = s.Search(oq.Build(), new CountingHitCollectorManager(false, null));
-            nMatches += hc.GetCount();
-            ret += hc.GetSum();
-        }
-
-        if (VERBOSE)
-            Console.WriteLine("Average number of matches=" + (nMatches / iter));
-        return ret;
-    }
-
-    public virtual int DoSloppyPhrase(IndexSearcher s, int termsInIndex, int maxClauses, int iter)
-    {
-        int ret = 0;
-        for (int i = 0; i < iter; i++)
-        {
-            // min 2 clauses
-            int nClauses = Random().NextInt(maxClauses - 1) + 2;
-            PhraseQuery.Builder builder = new PhraseQuery.Builder();
-            for (int j = 0; j < nClauses; j++)
-            {
-                int tnum = Random().NextInt(termsInIndex);
-                builder.Add(new Term("f", Character.ToString((char)((tnum + 'A')))));
-            }
-
-            // slop could be random too
-            builder.SetSlop(termsInIndex);
-            PhraseQuery q = builder.Build();
-            CountingHitCollector hc = s.Search(q, new CountingHitCollectorManager(false, null));
-            ret += hc.GetSum();
-        }
-
-        return ret;
     }
 
     public virtual void TestConjunctions()

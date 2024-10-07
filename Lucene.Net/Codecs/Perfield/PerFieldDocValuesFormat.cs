@@ -48,10 +48,8 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
         return new FieldsWriter(state);
     }
 
-    internal class ConsumerAndSuffix : IDisposable
+    record ConsumerAndSuffix(DocValuesConsumer consumer, int suffix) : IDisposable
     {
-        internal DocValuesConsumer consumer;
-        internal int suffix;
         public virtual void Dispose()
         {
             consumer.Dispose();
@@ -200,9 +198,7 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
 
                 suffixes.Put(formatName, suffix);
                 string segmentSuffix = GetFullSegmentSuffix(segmentWriteState.segmentSuffix, GetSuffix(formatName, Convert.ToString(suffix)));
-                consumer = new ConsumerAndSuffix();
-                consumer.consumer = format.FieldsConsumer(new SegmentWriteState(segmentWriteState, segmentSuffix));
-                consumer.suffix = suffix;
+                consumer = new ConsumerAndSuffix(format.FieldsConsumer(new SegmentWriteState(segmentWriteState, segmentSuffix)), suffix);
                 formats.Put(format, consumer);
             }
             else
@@ -215,7 +211,7 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
             return consumer.consumer;
         }
 
-        public virtual void Dispose()
+        public override void Dispose()
         {
             // Close all subs
             IOUtils.Dispose(formats.Values());
@@ -344,7 +340,7 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
             return producer == null ? null : producer.GetSkipper(field);
         }
 
-        public virtual void Dispose()
+        public override void Dispose()
         {
             IOUtils.Dispose(formats.Values());
         }

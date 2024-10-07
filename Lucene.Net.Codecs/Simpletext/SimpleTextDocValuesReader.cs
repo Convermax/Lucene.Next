@@ -823,7 +823,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
         }
     }
 
-    public virtual void Dispose()
+    public override void Dispose()
     {
         data.Dispose();
     }

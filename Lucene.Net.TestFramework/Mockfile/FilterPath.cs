@@ -223,6 +223,37 @@ public class FilterPath : System.IO.DirectoryInfo, Unwrappable<System.IO.Directo
             iterator.Remove();
         }
 
+        System.IO.DirectoryInfo System.Collections.Generic.IEnumerator<System.IO.DirectoryInfo>.Current
+        {
+            get
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public bool MoveNext()
+        {
+            throw new NotImplementedException();
+        }
+
+        public void Reset()
+        {
+            throw new NotImplementedException();
+        }
+
+        object System.Collections.IEnumerator.Current
+        {
+            get
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public void Dispose()
+        {
+            throw new NotImplementedException();
+        }
+
         private readonly IEnumerator<System.IO.DirectoryInfo> iterator;
         public AnonymousIEnumerator(IEnumerator<System.IO.DirectoryInfo> iterator)
         {

@@ -260,7 +260,7 @@ public class TestBooleanScorer : LuceneTestCase
             }
 
             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
-            foreach (string value in Arrays.AsList("foo", "bar", "baz"))
+            foreach (string value in DummyArrays.AsList("foo", "bar", "baz"))
             {
                 if (Random().NextBoolean())
                 {

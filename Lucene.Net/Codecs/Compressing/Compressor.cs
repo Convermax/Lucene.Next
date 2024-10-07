@@ -35,4 +35,5 @@ public abstract class Compressor : IDisposable
     /// from the stream.
     /// </summary>
     public abstract void Compress(ByteBuffersDataInput buffersInput, Org.Apache.Lucene.Store.DataOutput @out);
+    public abstract void Dispose();
 }

@@ -208,11 +208,11 @@ public class LatLonPoint : Org.Apache.Lucene.Document.Field
         {
             if (dimension == 0)
             {
-                return Double.ToString(DecodeLatitude(value, 0));
+                return Convert.ToString(DecodeLatitude(value, 0));
             }
             else if (dimension == 1)
             {
-                return Double.ToString(DecodeLongitude(value, 0));
+                return Convert.ToString(DecodeLongitude(value, 0));
             }
             else
             {

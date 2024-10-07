@@ -127,7 +127,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
     // Pushes a frame we seek'd to
     internal OrdsSegmentTermsEnumFrame PushFrame(FST.Arc<Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> arc, Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output frameData, int length)
     {
-        scratchReader.Reset(frameData.bytes.bytes, frameData.bytes.offset, frameData.bytes.length);
+        scratchReader.Reset(frameData.Bytes().bytes, frameData.Bytes().offset, frameData.Bytes().length);
         long code = scratchReader.ReadVLong();
         long fpSeek = code >>> OrdsBlockTreeTermsWriter.OUTPUT_FLAGS_NUM_BITS;
         // System.out.println("    fpSeek=" + fpSeek);
@@ -138,11 +138,11 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
         // Must setFloorData before pushFrame in case pushFrame tries to rewind:
         if (f.isFloor)
         {
-            f.termOrdOrig = frameData.startOrd;
-            f.SetFloorData(scratchReader, frameData.bytes);
+            f.termOrdOrig = frameData.StartOrd();
+            f.SetFloorData(scratchReader, frameData.Bytes());
         }
 
-        PushFrame(arc, fpSeek, length, frameData.startOrd);
+        PushFrame(arc, fpSeek, length, frameData.StartOrd());
         return f;
     }
 
@@ -600,7 +600,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                     }
                     else if (isSeekFrame && !f.isFloor)
                     {
-                        ByteArrayDataInput reader = new ByteArrayDataInput(output.bytes.bytes, output.bytes.offset, output.bytes.length);
+                        ByteArrayDataInput reader = new ByteArrayDataInput(output.Bytes().bytes, output.Bytes().offset, output.Bytes().length);
                         long codeOrig = reader.ReadVLong();
                         long code = (f.fp << OrdsBlockTreeTermsWriter.OUTPUT_FLAGS_NUM_BITS) | (f.hasTerms ? OrdsBlockTreeTermsWriter.OUTPUT_FLAG_HAS_TERMS : 0) | (f.isFloor ? OrdsBlockTreeTermsWriter.OUTPUT_FLAG_IS_FLOOR : 0);
                         if (codeOrig != code)
@@ -861,7 +861,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
             {
                 Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output finalOutput = OrdsBlockTreeTermsWriter.FST_OUTPUTS.Add(output, arc.NextFinalOutput());
                 // (long.MaxValue-finalOutput.endOrd));
-                if (targetOrd >= finalOutput.startOrd && targetOrd <= long.MaxValue - finalOutput.endOrd)
+                if (targetOrd >= finalOutput.StartOrd() && targetOrd <= long.MaxValue - finalOutput.EndOrd())
                 {
                     // assert bestOutput == null;
                     bestOutput = finalOutput;
@@ -900,11 +900,11 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                         }
 
                         // minArcOutput.startOrd + "-" + (long.MaxValue-minArcOutput.endOrd));
-                        if (targetOrd > long.MaxValue - minArcOutput.endOrd)
+                        if (targetOrd > long.MaxValue - minArcOutput.EndOrd())
                         {
                             low = mid + 1;
                         }
-                        else if (targetOrd < minArcOutput.startOrd)
+                        else if (targetOrd < minArcOutput.StartOrd())
                         {
                             high = mid - 1;
                         }
@@ -937,8 +937,8 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                     {
                         // this arc:
                         Org.Apache.Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output minArcOutput = OrdsBlockTreeTermsWriter.FST_OUTPUTS.Add(output, arc.Output());
-                        long endOrd = long.MaxValue - minArcOutput.endOrd;
-                        if (targetOrd >= minArcOutput.startOrd && targetOrd <= endOrd)
+                        long endOrd = long.MaxValue - minArcOutput.EndOrd();
+                        if (targetOrd >= minArcOutput.StartOrd() && targetOrd <= endOrd)
                         {
                             // Recurse on this arc:
                             output = minArcOutput;

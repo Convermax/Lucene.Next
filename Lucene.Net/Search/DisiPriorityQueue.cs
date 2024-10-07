@@ -217,7 +217,7 @@ public sealed class DisiPriorityQueue : IEnumerable<DisiWrapper>
     /// </summary>
     public void Clear()
     {
-        Arrays.Fill(heap, null);
+        DummyArrays.Fill(heap, null);
         size = 0;
     }
 
@@ -270,7 +270,7 @@ public sealed class DisiPriorityQueue : IEnumerable<DisiWrapper>
 
     public IEnumerator<DisiWrapper> GetEnumerator()
     {
-        return Arrays.AsList(heap).SubList(0, size).GetEnumerator();
+        return DummyArrays.AsList(heap).SubList(0, size).GetEnumerator();
     }
 
     System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()

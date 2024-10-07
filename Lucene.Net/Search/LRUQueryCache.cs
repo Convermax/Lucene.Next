@@ -504,7 +504,7 @@ public class LRUQueryCache : QueryCache, Accountable
     {
         FixedBitSet bitSet = new FixedBitSet(maxDoc);
         int[] count = new int[1];
-        scorer.Score(new AnonymousLeafCollector(), null);
+        scorer.Score(new AnonymousLeafCollector(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
         return new CacheAndCount(new BitDocIdSet(bitSet, count[0]), count[0]);
     }
 
@@ -524,7 +524,7 @@ public class LRUQueryCache : QueryCache, Accountable
     private static CacheAndCount CacheIntoRoaringDocIdSet(BulkScorer scorer, int maxDoc)
     {
         RoaringDocIdSet.Builder builder = new RoaringDocIdSet.Builder(maxDoc);
-        scorer.Score(new AnonymousLeafCollector1(), null);
+        scorer.Score(new AnonymousLeafCollector1(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
         RoaringDocIdSet cache = builder.Build();
         return new CacheAndCount(cache, cache.Cardinality());
     }
@@ -862,17 +862,10 @@ public class LRUQueryCache : QueryCache, Accountable
 
         public override int Count(LeafReaderContext context)
         {
-            // If the wrapped weight can count quickly then use that
-            int innerCount = @in.Count(context);
-            if (innerCount != -1)
-            {
-                return innerCount;
-            }
-
             // Our cache won't have an accurate count if there are deletions
             if (context.Reader().HasDeletions())
             {
-                return -1;
+                return @in.Count(context);
             }
 
             // Otherwise check if the count is in the cache
@@ -884,26 +877,26 @@ public class LRUQueryCache : QueryCache, Accountable
             if (@in.IsCacheable(context) == false)
             {
                 // this segment is not suitable for caching
-                return -1;
+                return @in.Count(context);
             }
 
             // before we take a lock because of #get
             if (ShouldCache(context) == false)
             {
-                return -1;
+                return @in.Count(context);
             }
 
             IndexReader.CacheHelper cacheHelper = context.Reader().GetCoreCacheHelper();
             if (cacheHelper == null)
             {
                 // this reader has no cacheHelper
-                return -1;
+                return @in.Count(context);
             }
 
             // If the lock is already busy, prefer using the uncached version than waiting
             if (this.pclass.readLock.TryLock() == false)
             {
-                return -1;
+                return @in.Count(context);
             }
 
             CacheAndCount cached;
@@ -916,13 +909,14 @@ public class LRUQueryCache : QueryCache, Accountable
                 this.pclass.readLock.Unlock();
             }
 
-            if (cached == null)
+            if (cached != null)
             {
-                // Not cached
-                return -1;
+                // cached
+                return cached.Count();
             }
 
-            return cached.Count();
+            // Not cached, check if the wrapped weight can count quickly then use that
+            return @in.Count(context);
         }
 
         public override bool IsCacheable(LeafReaderContext ctx)

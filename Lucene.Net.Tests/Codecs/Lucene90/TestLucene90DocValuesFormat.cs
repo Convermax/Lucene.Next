@@ -112,7 +112,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
             DoTestTermsEnumRandom(TestUtil.NextInt(Random(), 1025, 5121), (() =>
             {
                 char[] chars = new char[Random().NextInt(500)];
-                Arrays.Fill(chars, 'a');
+                DummyArrays.Fill(chars, 'a');
                 if (chars.Length > 0)
                 {
                     chars[Random().NextInt(chars.Length)] = 'b';
@@ -657,7 +657,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
                 doc.Add(new SortedNumericDocValuesField("dv", value));
             }
 
-            Arrays.Sort(valueArray);
+            DummyArrays.Sort(valueArray);
             writeDocValues.Add(valueArray);
             for (int j = 0; j < valueCount; j++)
             {

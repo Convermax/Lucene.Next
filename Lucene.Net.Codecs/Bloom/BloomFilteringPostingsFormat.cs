@@ -328,8 +328,10 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
 
             public override string ToString()
             {
-                return GetType().GetSimpleName() + "(filter=" + filter.ToString() + ")";
+                return this.pclass.pclass.GetType().GetSimpleName() + "(filter=" + filter.ToString() + ")";
             }
+
+            private readonly BloomFilteredFieldsProducer pclass;
         }
 
         public override void CheckIntegrity()
@@ -337,10 +339,12 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
             delegateFieldsProducer.CheckIntegrity();
         }
 
-        public virtual string ToString()
+        public override string ToString()
         {
             return GetType().GetSimpleName() + "(fields=" + bloomsByFieldName.Count + ",delegate=" + delegateFieldsProducer + ")";
         }
+
+        private readonly BloomFilteringPostingsFormat pclass;
     }
 
     internal class BloomFilteredFieldsConsumer : FieldsConsumer

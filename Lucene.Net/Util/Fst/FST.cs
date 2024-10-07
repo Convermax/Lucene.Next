@@ -441,22 +441,12 @@ public sealed class FST<T> : Accountable
 
         INPUT_TYPE inputType;
         byte t = metaIn.ReadByte();
-        switch (t)
+        inputType = t switch
         {
-            case 0:
-                inputType = INPUT_TYPE.BYTE1;
-                break;
-            case 1:
-                inputType = INPUT_TYPE.BYTE2;
-                break;
-            case 2:
-                inputType = INPUT_TYPE.BYTE4;
-                break;
-            default:
-                throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid input type " + t, metaIn);
-                break;
-        }
-
+            0 => INPUT_TYPE.BYTE1,
+            1 => INPUT_TYPE.BYTE2,
+            2 => INPUT_TYPE.BYTE4,
+            _ => new Org.Apache.Lucene.Index.CorruptIndexException("invalid input type " + t, metaIn)};
         long startNode = metaIn.ReadVLong();
         long numBytes = metaIn.ReadVLong();
         return new FSTMetadata(inputType, outputs, emptyOutput, startNode, version, numBytes);
@@ -494,63 +484,8 @@ public sealed class FST<T> : Accountable
     /// <param name = "out">the DataOutput to write the FST bytes to</param>
     public void Save(Org.Apache.Lucene.Store.DataOutput metaOut, Org.Apache.Lucene.Store.DataOutput @out)
     {
-        SaveMetadata(metaOut);
+        metadata.Save(metaOut);
         fstReader.WriteTo(@out);
-    }
-
-    /// <summary>
-    /// Save the metadata to a DataOutput
-    /// </summary>
-    /// <param name = "metaOut">the DataOutput to write the metadata to</param>
-    public void SaveMetadata(Org.Apache.Lucene.Store.DataOutput metaOut)
-    {
-        CodecUtil.WriteHeader(metaOut, FILE_FORMAT_NAME, VERSION_CURRENT);
-        // to the root node, instead of special casing here:
-        if (metadata.emptyOutput != null)
-        {
-            // Accepts empty string
-            metaOut.WriteByte((byte)(1));
-            // Serialize empty-string output:
-            ByteBuffersDataOutput ros = new ByteBuffersDataOutput();
-            outputs.WriteFinalOutput(metadata.emptyOutput, ros);
-            byte[] emptyOutputBytes = ros.ToArrayCopy();
-            int emptyLen = emptyOutputBytes.Length;
-            // reverse
-            int stopAt = emptyLen / 2;
-            int upto = 0;
-            while (upto < stopAt)
-            {
-                byte b = emptyOutputBytes[upto];
-                emptyOutputBytes[upto] = emptyOutputBytes[emptyLen - upto - 1];
-                emptyOutputBytes[emptyLen - upto - 1] = b;
-                upto++;
-            }
-
-            metaOut.WriteVInt(emptyLen);
-            metaOut.WriteBytes(emptyOutputBytes, 0, emptyLen);
-        }
-        else
-        {
-            metaOut.WriteByte((byte)(0));
-        }
-
-        byte t;
-        if (metadata.inputType == INPUT_TYPE.BYTE1)
-        {
-            t = 0;
-        }
-        else if (metadata.inputType == INPUT_TYPE.BYTE2)
-        {
-            t = 1;
-        }
-        else
-        {
-            t = 2;
-        }
-
-        metaOut.WriteByte(t);
-        metaOut.WriteVLong(metadata.startNode);
-        metaOut.WriteVLong(NumBytes());
     }
 
     /// <summary>
@@ -677,7 +612,6 @@ public sealed class FST<T> : Accountable
             arc.output = follow.NextFinalOutput();
             arc.flags = BIT_LAST_ARC;
             arc.nodeFlags = arc.flags;
-            return arc;
         }
         else
         {
@@ -748,9 +682,9 @@ public sealed class FST<T> : Accountable
                 arc.nextArc = @in.GetPosition();
                 ReadNextRealArc(arc, @in);
             }
-
-            return arc;
         }
+
+        return arc;
     }
 
     private long ReadUnpackedNodeTarget(BytesReader @in)
@@ -1344,6 +1278,71 @@ public sealed class FST<T> : Accountable
         public int GetVersion()
         {
             return version;
+        }
+
+        public T GetEmptyOutput()
+        {
+            return emptyOutput;
+        }
+
+        public long GetNumBytes()
+        {
+            return numBytes;
+        }
+
+        /// <summary>
+        /// Save the metadata to a DataOutput
+        /// </summary>
+        /// <param name = "metaOut">the DataOutput to write the metadata to</param>
+        public void Save(Org.Apache.Lucene.Store.DataOutput metaOut)
+        {
+            CodecUtil.WriteHeader(metaOut, FILE_FORMAT_NAME, VERSION_CURRENT);
+            // to the root node, instead of special casing here:
+            if (emptyOutput != null)
+            {
+                // Accepts empty string
+                metaOut.WriteByte((byte)(1));
+                // Serialize empty-string output:
+                ByteBuffersDataOutput ros = new ByteBuffersDataOutput();
+                outputs.WriteFinalOutput(emptyOutput, ros);
+                byte[] emptyOutputBytes = ros.ToArrayCopy();
+                int emptyLen = emptyOutputBytes.Length;
+                // reverse
+                int stopAt = emptyLen / 2;
+                int upto = 0;
+                while (upto < stopAt)
+                {
+                    byte b = emptyOutputBytes[upto];
+                    emptyOutputBytes[upto] = emptyOutputBytes[emptyLen - upto - 1];
+                    emptyOutputBytes[emptyLen - upto - 1] = b;
+                    upto++;
+                }
+
+                metaOut.WriteVInt(emptyLen);
+                metaOut.WriteBytes(emptyOutputBytes, 0, emptyLen);
+            }
+            else
+            {
+                metaOut.WriteByte((byte)(0));
+            }
+
+            byte t;
+            if (inputType == INPUT_TYPE.BYTE1)
+            {
+                t = 0;
+            }
+            else if (inputType == INPUT_TYPE.BYTE2)
+            {
+                t = 1;
+            }
+            else
+            {
+                t = 2;
+            }
+
+            metaOut.WriteByte(t);
+            metaOut.WriteVLong(startNode);
+            metaOut.WriteVLong(numBytes);
         }
     }
 }

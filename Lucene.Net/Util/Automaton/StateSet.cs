@@ -102,7 +102,7 @@ internal sealed class StateSet : IntSet
         }
 
         // we need to sort this array since "equals" method depend on this
-        Arrays.Sort(arrayCache);
+        DummyArrays.Sort(arrayCache);
         arrayUpdated = true;
         return arrayCache;
     }

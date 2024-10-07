@@ -137,7 +137,7 @@ internal class TermVectorsConsumer : TermsHash
     internal virtual void ResetFields()
     {
         // don't hang onto stuff from previous doc
-        Arrays.Fill(perFields, null);
+        DummyArrays.Fill(perFields, null);
         numVectorFields = 0;
     }
 

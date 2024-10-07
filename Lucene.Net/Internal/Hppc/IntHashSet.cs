@@ -330,7 +330,7 @@ public class IntHashSet : IEnumerable<IntCursor>, Accountable, ICloneable
     {
         assigned = 0;
         hasEmptyKey = false;
-        Arrays.Fill(keys, 0);
+        DummyArrays.Fill(keys, 0);
     }
 
     public virtual void Release()
@@ -369,7 +369,7 @@ public class IntHashSet : IEnumerable<IntCursor>, Accountable, ICloneable
         return assigned + (hasEmptyKey ? 1 : 0);
     }
 
-    public virtual int GetHashCode()
+    public override int GetHashCode()
     {
         int h = hasEmptyKey ? 0xDEADBEEF : 0;
         int[] keys = this.keys;
@@ -385,7 +385,7 @@ public class IntHashSet : IEnumerable<IntCursor>, Accountable, ICloneable
         return h;
     }
 
-    public virtual bool Equals(object obj)
+    public override bool Equals(object obj)
     {
         return (this == obj) || (obj != null && GetType() == obj.GetType() && SameKeys(GetType().Cast(obj)));
     }
@@ -489,6 +489,21 @@ public class IntHashSet : IEnumerable<IntCursor>, Accountable, ICloneable
             }
 
             return Done();
+        }
+
+        public override void Dispose()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override bool MoveNext()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void Reset()
+        {
+            throw new NotImplementedException();
         }
     }
 

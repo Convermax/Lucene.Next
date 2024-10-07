@@ -554,7 +554,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    Console.WriteLine("TEST: modify index");
+                    System.@out.Println("TEST: modify index");
                 }
 
                 Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
@@ -757,7 +757,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    Console.WriteLine("TEST: now fail; exc:");
+                    System.@out.Println("TEST: now fail; exc:");
                     new Exception().PrintStackTrace(System.@out);
                 }
 

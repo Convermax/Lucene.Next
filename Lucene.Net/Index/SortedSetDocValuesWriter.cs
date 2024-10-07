@@ -90,7 +90,7 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
 
         if (currentUpto > 1)
         {
-            Arrays.Sort(currentValues, 0, currentUpto);
+            DummyArrays.Sort(currentValues, 0, currentUpto);
         }
 
         int lastValue = -1;
@@ -290,7 +290,7 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
                     currentDoc[i] = ordMap[Math.ToIntExact(ordsIter.Next())];
                 }
 
-                Arrays.Sort(currentDoc, 0, ordCount);
+                DummyArrays.Sort(currentDoc, 0, ordCount);
                 ordUpto = 0;
             }
 

@@ -77,7 +77,7 @@ public class TestReqExclBulkScorer : LuceneTestCase
         FixedBitSet actualMatches = new FixedBitSet(maxDoc);
         if (Random().NextBoolean())
         {
-            reqExcl.Score(new AnonymousLeafCollector(), null);
+            reqExcl.Score(new AnonymousLeafCollector(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
         }
         else
         {

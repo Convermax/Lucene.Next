@@ -1,4 +1,5 @@
 using Org.Apache.Lucene.Codecs.Hnsw;
+using Org.Apache.Lucene.Codecs.Lucene95;
 using Org.Apache.Lucene.Index;
 using Org.Apache.Lucene.Util.Hnsw;
 using Org.Apache.Lucene.Util.Quantization;
@@ -32,12 +33,12 @@ public class Lucene99MemorySegmentFlatVectorsScorer : FlatVectorsScorer
         this.@delegate = @delegate;
     }
 
-    public virtual RandomVectorScorerSupplier GetRandomVectorScorerSupplier(VectorSimilarityFunction similarityType, RandomAccessVectorValues vectorValues)
+    public virtual RandomVectorScorerSupplier GetRandomVectorScorerSupplier(VectorSimilarityFunction similarityType, KnnVectorValues vectorValues)
     {
         // currently only supports binary vectors
-        if (vectorValues is RandomAccessVectorValues.Bytes && vectorValues.GetSlice() != null)
+        if (vectorValues is ByteVectorValues bvv && bvv is HasIndexSlice byteVectorValues && byteVectorValues.GetSlice() != null)
         {
-            var scorer = Lucene99MemorySegmentByteVectorScorerSupplier.Create(similarityType, vectorValues.GetSlice(), vectorValues);
+            var scorer = Lucene99MemorySegmentByteVectorScorerSupplier.Create(similarityType, byteVectorValues.GetSlice(), vectorValues);
             if (scorer.IsPresent())
             {
                 return scorer.Get();
@@ -47,18 +48,18 @@ public class Lucene99MemorySegmentFlatVectorsScorer : FlatVectorsScorer
         return @delegate.GetRandomVectorScorerSupplier(similarityType, vectorValues);
     }
 
-    public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityType, RandomAccessVectorValues vectorValues, float[] target)
+    public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityType, KnnVectorValues vectorValues, float[] target)
     {
         // currently only supports binary vectors, so always delegate
         return @delegate.GetRandomVectorScorer(similarityType, vectorValues, target);
     }
 
-    public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityType, RandomAccessVectorValues vectorValues, byte[] queryVector)
+    public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityType, KnnVectorValues vectorValues, byte[] queryVector)
     {
         CheckDimensions(queryVector.Length, vectorValues.Dimension());
-        if (vectorValues is RandomAccessVectorValues.Bytes && vectorValues.GetSlice() != null)
+        if (vectorValues is ByteVectorValues bvv && bvv is HasIndexSlice byteVectorValues && byteVectorValues.GetSlice() != null)
         {
-            var scorer = Lucene99MemorySegmentByteVectorScorer.Create(similarityType, vectorValues.GetSlice(), vectorValues, queryVector);
+            var scorer = Lucene99MemorySegmentByteVectorScorer.Create(similarityType, byteVectorValues.GetSlice(), vectorValues, queryVector);
             if (scorer.IsPresent())
             {
                 return scorer.Get();

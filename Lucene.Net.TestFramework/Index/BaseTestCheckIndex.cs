@@ -53,8 +53,8 @@ public class BaseTestCheckIndex : LuceneTestCase
         CheckIndex.Status indexStatus = checker.CheckIndex();
         if (indexStatus.clean == false)
         {
-            Console.WriteLine("CheckIndex failed");
-            Console.WriteLine(bos.ToString(UTF_8));
+            System.@out.Println("CheckIndex failed");
+            System.@out.Println(bos.ToString(UTF_8));
             Fail();
         }
 

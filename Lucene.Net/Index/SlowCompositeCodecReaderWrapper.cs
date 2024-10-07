@@ -65,20 +65,20 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
             LeafMetaData readerMeta = reader.GetMetaData();
             if (majorVersion == -1)
             {
-                majorVersion = readerMeta.GetCreatedVersionMajor();
+                majorVersion = readerMeta.CreatedVersionMajor();
             }
-            else if (majorVersion != readerMeta.GetCreatedVersionMajor())
+            else if (majorVersion != readerMeta.CreatedVersionMajor())
             {
                 throw new ArgumentException("Cannot combine leaf readers created with different major versions");
             }
 
             if (minVersion == null)
             {
-                minVersion = readerMeta.GetMinVersion();
+                minVersion = readerMeta.MinVersion();
             }
-            else if (minVersion.OnOrAfter(readerMeta.GetMinVersion()))
+            else if (minVersion.OnOrAfter(readerMeta.MinVersion()))
             {
-                minVersion = readerMeta.GetMinVersion();
+                minVersion = readerMeta.MinVersion();
             }
 
             hasBlocks |= readerMeta.HasBlocks();
@@ -93,7 +93,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
     private int DocIdToReaderId(int doc)
     {
         Objects.CheckIndex(doc, docStarts[docStarts.Length - 1]);
-        int readerId = Arrays.BinarySearch(docStarts, doc);
+        int readerId = DummyArrays.BinarySearch(docStarts, doc);
         if (readerId < 0)
         {
             readerId = -2 - readerId;
@@ -104,7 +104,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
 
     public override StoredFieldsReader GetFieldsReader()
     {
-        StoredFieldsReader[] readers = Arrays.Stream(codecReaders).Map(CodecReader.GetFieldsReader()).ToArray<StoredFieldsReader[]>();
+        StoredFieldsReader[] readers = DummyArrays.Stream(codecReaders).Map(CodecReader.GetFieldsReader()).ToArray<StoredFieldsReader[]>();
         return new SlowCompositeStoredFieldsReaderWrapper(readers, docStarts);
     }
 
@@ -124,7 +124,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
             this.docStarts = docStarts;
         }
 
-        public virtual void Dispose()
+        public override void Dispose()
         {
             IOUtils.Dispose(readers);
         }
@@ -201,7 +201,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
 
     public override TermVectorsReader GetTermVectorsReader()
     {
-        TermVectorsReader[] readers = Arrays.Stream(codecReaders).Map(CodecReader.GetTermVectorsReader()).ToArray<TermVectorsReader[]>();
+        TermVectorsReader[] readers = DummyArrays.Stream(codecReaders).Map(CodecReader.GetTermVectorsReader()).ToArray<TermVectorsReader[]>();
         return new SlowCompositeTermVectorsReaderWrapper(readers, docStarts);
     }
 
@@ -215,7 +215,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
             this.docStarts = docStarts;
         }
 
-        public virtual void Dispose()
+        public override void Dispose()
         {
             IOUtils.Dispose(readers);
         }
@@ -233,6 +233,16 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
                 {
                     reader.CheckIntegrity();
                 }
+            }
+        }
+
+        public override void Prefetch(int doc)
+        {
+            int readerId = this.pclass.DocIdToReaderId(doc);
+            TermVectorsReader reader = readers[readerId];
+            if (reader != null)
+            {
+                reader.Prefetch(doc - docStarts[readerId]);
             }
         }
 
@@ -263,10 +273,10 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
         internal SlowCompositeNormsProducer(CodecReader[] codecReaders)
         {
             this.codecReaders = codecReaders;
-            this.producers = Arrays.Stream(codecReaders).Map(this.pclass.CodecReader.GetNormsReader()).ToArray<NormsProducer[]>();
+            this.producers = DummyArrays.Stream(codecReaders).Map(this.pclass.CodecReader.GetNormsReader()).ToArray<NormsProducer[]>();
         }
 
-        public virtual void Dispose()
+        public override void Dispose()
         {
             IOUtils.Dispose(producers);
         }
@@ -290,62 +300,32 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
         private readonly SlowCompositeCodecReaderWrapper pclass;
     }
 
-    private class DocValuesSub<T>
+    private record DocValuesSub<T>(T sub, int docStart, int ordStart)
     {
-        private readonly T sub;
-        private readonly int docStart;
-        private readonly int docEnd;
-        internal DocValuesSub(T sub, int docStart, int docEnd)
-        {
-            this.sub = sub;
-            this.docStart = docStart;
-            this.docEnd = docEnd;
-        }
     }
 
-    private class MergedDocIdSetIterator<T> : DocIdSetIterator
+    private class MergedDocIterator<T> : KnnVectorValues.DocIndexIterator
     {
         internal readonly IEnumerator<DocValuesSub<T>> it;
-        internal readonly long cost;
         internal DocValuesSub<T> current;
-        internal int currentIndex = 0;
+        internal KnnVectorValues.DocIndexIterator currentIterator;
+        internal int ord = -1;
         internal int doc = -1;
-        internal MergedDocIdSetIterator(IList<DocValuesSub<T>> subs)
+        internal MergedDocIterator(IList<DocValuesSub<T>> subs)
         {
-            long cost = 0;
-            foreach (DocValuesSub<T> sub in subs)
-            {
-                if (sub.sub != null)
-                {
-                    cost += sub.sub.Cost();
-                }
-            }
-
-            this.cost = cost;
             this.it = subs.GetEnumerator();
             current = it.Next();
-        }
-
-        private bool AdvanceSub(int target)
-        {
-            while (current.sub == null || current.docEnd <= target)
-            {
-                if (it.HasNext() == false)
-                {
-                    doc = NO_MORE_DOCS;
-                    return false;
-                }
-
-                current = it.Next();
-                currentIndex++;
-            }
-
-            return true;
+            currentIterator = CurrentIterator();
         }
 
         public override int DocID()
         {
             return doc;
+        }
+
+        public override int Index()
+        {
+            return ord;
         }
 
         public override int NextDoc()
@@ -354,47 +334,46 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
             {
                 if (current.sub != null)
                 {
-                    int next = current.sub.NextDoc();
+                    int next = currentIterator.NextDoc();
                     if (next != NO_MORE_DOCS)
                     {
+                        ++ord;
                         return doc = current.docStart + next;
                     }
                 }
 
                 if (it.HasNext() == false)
                 {
+                    ord = NO_MORE_DOCS;
                     return doc = NO_MORE_DOCS;
                 }
 
                 current = it.Next();
-                currentIndex++;
+                currentIterator = CurrentIterator();
+                ord = current.ordStart - 1;
             }
         }
 
-        public override int Advance(int target)
+        private KnnVectorValues.DocIndexIterator CurrentIterator()
         {
-            while (true)
+            if (current.sub != null)
             {
-                if (AdvanceSub(target) == false)
-                {
-                    return DocIdSetIterator.NO_MORE_DOCS;
-                }
-
-                int next = current.sub.Advance(target - current.docStart);
-                if (next == DocIdSetIterator.NO_MORE_DOCS)
-                {
-                    target = current.docEnd;
-                }
-                else
-                {
-                    return doc = current.docStart + next;
-                }
+                return current.sub.GetEnumerator();
+            }
+            else
+            {
+                return null;
             }
         }
 
         public override long Cost()
         {
-            return cost;
+            throw new NotSupportedException();
+        }
+
+        public override int Advance(int target)
+        {
+            throw new NotSupportedException();
         }
     }
 
@@ -412,11 +391,11 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
         internal SlowCompositeDocValuesProducerWrapper(CodecReader[] codecReaders, int[] docStarts)
         {
             this.codecReaders = codecReaders;
-            this.producers = Arrays.Stream(codecReaders).Map(this.pclass.CodecReader.GetDocValuesReader()).ToArray<DocValuesProducer[]>();
+            this.producers = DummyArrays.Stream(codecReaders).Map(this.pclass.CodecReader.GetDocValuesReader()).ToArray<DocValuesProducer[]>();
             this.docStarts = docStarts;
         }
 
-        public virtual void Dispose()
+        public override void Dispose()
         {
             IOUtils.Dispose(producers);
         }
@@ -535,7 +514,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
 
     public override FieldsProducer GetPostingsReader()
     {
-        FieldsProducer[] producers = Arrays.Stream(codecReaders).Map(CodecReader.GetPostingsReader()).ToArray<FieldsProducer[]>();
+        FieldsProducer[] producers = DummyArrays.Stream(codecReaders).Map(CodecReader.GetPostingsReader()).ToArray<FieldsProducer[]>();
         return new SlowCompositeFieldsProducerWrapper(producers, docStarts);
     }
 
@@ -600,11 +579,9 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
         return new SlowCompositePointsReaderWrapper(codecReaders, docStarts);
     }
 
-    private class PointValuesSub
+    private record PointValuesSub(PointValues sub, int docBase)
     {
-        private readonly PointValues sub;
-        private readonly int docBase;
-        internal PointValuesSub(PointValues sub, int docBase)
+        private PointValuesSub(PointValues sub, int docBase)
         {
             this.sub = Objects.RequireNonNull(sub);
             this.docBase = docBase;
@@ -619,11 +596,11 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
         internal SlowCompositePointsReaderWrapper(CodecReader[] codecReaders, int[] docStarts)
         {
             this.codecReaders = codecReaders;
-            this.readers = Arrays.Stream(codecReaders).Map(this.pclass.CodecReader.GetPointsReader()).ToArray<PointsReader[]>();
+            this.readers = DummyArrays.Stream(codecReaders).Map(this.pclass.CodecReader.GetPointsReader()).ToArray<PointsReader[]>();
             this.docStarts = docStarts;
         }
 
-        public virtual void Dispose()
+        public override void Dispose()
         {
             IOUtils.Dispose(readers);
         }
@@ -723,7 +700,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
                 long size = 0;
                 foreach (PointValuesSub sub in values)
                 {
-                    size += sub.sub.Count;
+                    size += sub.sub.Count();
                 }
 
                 return size;
@@ -898,11 +875,11 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
         internal SlowCompositeKnnVectorsReaderWrapper(CodecReader[] codecReaders, int[] docStarts)
         {
             this.codecReaders = codecReaders;
-            this.readers = Arrays.Stream(codecReaders).Map(this.pclass.CodecReader.GetVectorReader()).ToArray<KnnVectorsReader[]>();
+            this.readers = DummyArrays.Stream(codecReaders).Map(this.pclass.CodecReader.GetVectorReader()).ToArray<KnnVectorsReader[]>();
             this.docStarts = docStarts;
         }
 
-        public virtual void Dispose()
+        public override void Dispose()
         {
             IOUtils.Dispose(readers);
         }
@@ -927,6 +904,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
             foreach (CodecReader reader in codecReaders)
             {
                 FloatVectorValues values = reader.GetFloatVectorValues(field);
+                subs.Add(new DocValuesSub(values, docStarts[i], size));
                 if (values != null)
                 {
                     if (dimension == -1)
@@ -937,61 +915,67 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
                     size += values.Count();
                 }
 
-                subs.Add(new DocValuesSub(values, docStarts[i], docStarts[i + 1]));
                 i++;
             }
 
-            int finalDimension = dimension;
-            int finalSize = size;
-            MergedDocIdSetIterator<FloatVectorValues> mergedIterator = new MergedDocIdSetIterator(subs);
-            return new AnonymousFloatVectorValues(finalDimension, finalSize, mergedIterator);
+            return new MergedFloatVectorValues(dimension, size, subs);
         }
 
-        private sealed class AnonymousFloatVectorValues : FloatVectorValues
+        internal class MergedFloatVectorValues : FloatVectorValues
         {
+            internal readonly int dimension;
+            internal readonly int size;
+            internal readonly DocValuesSub<object>[] subs;
+            internal readonly MergedDocIterator<FloatVectorValues> iter;
+            internal readonly int[] starts;
+            internal int lastSubIndex;
+            internal MergedFloatVectorValues(int dimension, int size, IList<DocValuesSub<FloatVectorValues>> subs)
+            {
+                this.dimension = dimension;
+                this.size = size;
+                this.subs = subs.ToArray(new DocValuesSub<object>[0]);
+                iter = new MergedDocIterator(subs);
+                // to avoid checking for out-of-array bounds
+                starts = new int[subs.Count + 1];
+                for (int i = 0; i < subs.Count; i++)
+                {
+                    starts[i] = subs[i].ordStart;
+                }
+
+                starts[starts.Length - 1] = size;
+            }
+
+            public override MergedDocIterator<FloatVectorValues> GetEnumerator()
+            {
+                return iter;
+            }
+
             public override int Dimension()
             {
-                return finalDimension;
+                return dimension;
             }
 
             public override int Size()
             {
-                return finalSize;
+                return size;
             }
 
-            public override float[] VectorValue()
+            public override FloatVectorValues Copy()
             {
-                return mergedIterator.current.sub.VectorValue();
+                IList<DocValuesSub<FloatVectorValues>> subsCopy = new List();
+                foreach (object sub in subs)
+                {
+                    subsCopy.Add((DocValuesSub<FloatVectorValues>)(sub));
+                }
+
+                return new MergedFloatVectorValues(dimension, size, subsCopy);
             }
 
-            public override int DocID()
+            public override float[] VectorValue(int ord)
             {
-                return mergedIterator.DocID();
-            }
-
-            public override int NextDoc()
-            {
-                return mergedIterator.NextDoc();
-            }
-
-            public override int Advance(int target)
-            {
-                return mergedIterator.Advance(target);
-            }
-
-            public override VectorScorer Scorer(float[] target)
-            {
-                throw new NotSupportedException();
-            }
-
-            private readonly int finalDimension;
-            private readonly int finalSize;
-            private readonly MergedDocIdSetIterator<FloatVectorValues> mergedIterator;
-            public AnonymousFloatVectorValues(int finalDimension, int finalSize, MergedDocIdSetIterator<FloatVectorValues> mergedIterator)
-            {
-                this.finalDimension = finalDimension;
-                this.finalSize = finalSize;
-                this.mergedIterator = mergedIterator;
+                // SortingCodecReader that rely on it.
+                lastSubIndex = FindSub(ord, lastSubIndex, starts);
+                return ((FloatVectorValues)(subs[lastSubIndex].sub)).VectorValue(ord - subs[lastSubIndex].ordStart);
             }
         }
 
@@ -1004,6 +988,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
             foreach (CodecReader reader in codecReaders)
             {
                 ByteVectorValues values = reader.GetByteVectorValues(field);
+                subs.Add(new DocValuesSub(values, docStarts[i], size));
                 if (values != null)
                 {
                     if (dimension == -1)
@@ -1014,61 +999,104 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
                     size += values.Count();
                 }
 
-                subs.Add(new DocValuesSub(values, docStarts[i], docStarts[i + 1]));
                 i++;
             }
 
-            int finalDimension = dimension;
-            int finalSize = size;
-            MergedDocIdSetIterator<ByteVectorValues> mergedIterator = new MergedDocIdSetIterator(subs);
-            return new AnonymousByteVectorValues(finalDimension, finalSize, mergedIterator);
+            return new MergedByteVectorValues(dimension, size, subs);
         }
 
-        private sealed class AnonymousByteVectorValues : ByteVectorValues
+        internal class MergedByteVectorValues : ByteVectorValues
         {
+            internal readonly int dimension;
+            internal readonly int size;
+            internal readonly DocValuesSub<object>[] subs;
+            internal readonly MergedDocIterator<ByteVectorValues> iter;
+            internal readonly int[] starts;
+            internal int lastSubIndex;
+            internal MergedByteVectorValues(int dimension, int size, IList<DocValuesSub<ByteVectorValues>> subs)
+            {
+                this.dimension = dimension;
+                this.size = size;
+                this.subs = subs.ToArray(new DocValuesSub<object>[0]);
+                iter = new MergedDocIterator(subs);
+                // to avoid checking for out-of-array bounds
+                starts = new int[subs.Count + 1];
+                for (int i = 0; i < subs.Count; i++)
+                {
+                    starts[i] = subs[i].ordStart;
+                }
+
+                starts[starts.Length - 1] = size;
+            }
+
+            public override MergedDocIterator<ByteVectorValues> GetEnumerator()
+            {
+                return iter;
+            }
+
             public override int Dimension()
             {
-                return finalDimension;
+                return dimension;
             }
 
             public override int Size()
             {
-                return finalSize;
+                return size;
             }
 
-            public override byte[] VectorValue()
+            public override byte[] VectorValue(int ord)
             {
-                return mergedIterator.current.sub.VectorValue();
+                // repetition.
+                lastSubIndex = FindSub(ord, lastSubIndex, starts);
+                return ((ByteVectorValues)(subs[lastSubIndex].sub)).VectorValue(ord - subs[lastSubIndex].ordStart);
             }
 
-            public override int DocID()
+            public override ByteVectorValues Copy()
             {
-                return mergedIterator.DocID();
+                IList<DocValuesSub<ByteVectorValues>> newSubs = new List();
+                foreach (object sub in subs)
+                {
+                    newSubs.Add((DocValuesSub<ByteVectorValues>)(sub));
+                }
+
+                return new MergedByteVectorValues(dimension, size, newSubs);
+            }
+        }
+
+        private static int FindSub(int ord, int lastSubIndex, int[] starts)
+        {
+            if (ord >= starts[lastSubIndex])
+            {
+                if (ord >= starts[lastSubIndex + 1])
+                {
+                    return BinarySearchStarts(starts, ord, lastSubIndex + 1, starts.Length);
+                }
+            }
+            else
+            {
+                return BinarySearchStarts(starts, ord, 0, lastSubIndex);
             }
 
-            public override int NextDoc()
-            {
-                return mergedIterator.NextDoc();
-            }
+            return lastSubIndex;
+        }
 
-            public override int Advance(int target)
+        private static int BinarySearchStarts(int[] starts, int ord, int from, int to)
+        {
+            int pos = DummyArrays.BinarySearch(starts, from, to, ord);
+            if (pos < 0)
             {
-                return mergedIterator.Advance(target);
+                // subtract one since binarySearch returns an *insertion point*
+                return -2 - pos;
             }
-
-            public override VectorScorer Scorer(byte[] target)
+            else
             {
-                throw new NotSupportedException();
-            }
+                while (pos < starts.Length - 1 && starts[pos + 1] == ord)
+                {
+                    // but we always want the last one
+                    ++pos;
+                }
 
-            private readonly int finalDimension;
-            private readonly int finalSize;
-            private readonly MergedDocIdSetIterator<ByteVectorValues> mergedIterator;
-            public AnonymousByteVectorValues(int finalDimension, int finalSize, MergedDocIdSetIterator<ByteVectorValues> mergedIterator)
-            {
-                this.finalDimension = finalDimension;
-                this.finalSize = finalSize;
-                this.mergedIterator = mergedIterator;
+                return pos;
             }
         }
 

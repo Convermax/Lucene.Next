@@ -29,7 +29,19 @@ public sealed class TaskExecutor
     /// <param name = "executor">the executor to be used for running tasks concurrently</param>
     public TaskExecutor(Executor executor)
     {
-        this.executor = Objects.RequireNonNull(executor, "Executor is null");
+        Objects.RequireNonNull(executor, "Executor is null");
+        this.executor = ((r) =>
+        {
+            try
+            {
+                executor.Execute(r);
+            }
+            catch (RejectedExecutionException rejectedExecutionException)
+            {
+                // result in failure
+                r.Run();
+            }
+        });
     }
 
     /// <summary>
@@ -75,29 +87,26 @@ public sealed class TaskExecutor
 
         internal RunnableFuture<T> CreateTask(Callable<T> callable)
         {
-            AtomicBoolean startedOrCancelled = new AtomicBoolean(false);
-            return new AnonymousFutureTask((() =>
-            {
-                if (startedOrCancelled.CompareAndSet(false, true))
-                {
-                    try
-                    {
-                        return callable.Call();
-                    }
-                    catch (Exception t)
-                    {
-                        CancelAll();
-                        throw t;
-                    }
-                }
-
-                // ignored anyway.
-                return null;
-            }), startedOrCancelled);
+            return new AnonymousFutureTask(callable, this);
         }
 
         private sealed class AnonymousFutureTask : FutureTask
         {
+            private readonly AtomicBoolean startedOrCancelled = new AtomicBoolean(false);
+            public void Run()
+            {
+                if (startedOrCancelled.CompareAndSet(false, true))
+                {
+                    base.Run();
+                }
+            }
+
+            protected void SetException(Exception t)
+            {
+                base.SetException(t);
+                this.pclass.CancelAll();
+            }
+
             public bool Cancel(bool mayInterruptIfRunning)
             {
                 /*
@@ -107,14 +116,22 @@ public sealed class TaskExecutor
                  wait for them to finish instead of throwing CancellationException. A cleaner way would have been to override FutureTask#get and
                  make it wait for cancelled tasks, but FutureTask#awaitDone is private. Tasks that are cancelled before they are started will be no-op.
                  */
-                return startedOrCancelled.CompareAndSet(false, true);
+                if (startedOrCancelled.CompareAndSet(false, true))
+                {
+                    // ignored anyway.
+                    Set(null);
+                    return true;
+                }
+
+                return false;
             }
 
-            private readonly object arg1;
-            private readonly AtomicBoolean startedOrCancelled;
-            public AnonymousFutureTask(object arg1, AtomicBoolean startedOrCancelled) : base(arg1)
+            private readonly object callable;
+            private readonly TaskGroup pclass;
+            public AnonymousFutureTask(object callable, TaskGroup pclass) : base(callable)
             {
-                this.startedOrCancelled = startedOrCancelled;
+                this.callable = callable;
+                this.pclass = pclass;
             }
         }
 

@@ -92,13 +92,13 @@ public class TestDoubleValuesSource : LuceneTestCase
         DoubleValuesSource onefield = DoubleValuesSource.FromDoubleField("onefield");
         // sort decreasing, missing last
         SortField oneFieldSort = onefield.GetSortField(true);
-        oneFieldSort.SetMissingValue(Double.MIN_VALUE);
+        oneFieldSort.SetMissingValue(double.MinValue);
         TopDocs results = searcher.Search(new MatchAllDocsQuery(), 1, new Sort(oneFieldSort));
         FieldDoc first = (FieldDoc)(results.scoreDocs[0]);
         AssertEquals(LEAST_DOUBLE_VALUE, first.fields[0]);
         // sort increasing, missing last
         oneFieldSort = onefield.GetSortField(false);
-        oneFieldSort.SetMissingValue(Double.MAX_VALUE);
+        oneFieldSort.SetMissingValue(Double.MaxValue);
         results = searcher.Search(new MatchAllDocsQuery(), 1, new Sort(oneFieldSort));
         first = (FieldDoc)(results.scoreDocs[0]);
         AssertEquals(LEAST_DOUBLE_VALUE, first.fields[0]);
@@ -208,7 +208,7 @@ public class TestDoubleValuesSource : LuceneTestCase
         Sort mutatedSort = ConvertSortToSortable(sort);
         TopDocs actual = searcher.Search(query, size, mutatedSort, Random().NextBoolean());
         CheckHits.CheckEqual(query, expected.scoreDocs, actual.scoreDocs);
-        if (size < actual.totalHits.value)
+        if (size < actual.totalHits.Value())
         {
             expected = searcher.SearchAfter(expected.scoreDocs[size - 1], query, size, sort);
             actual = searcher.SearchAfter(actual.scoreDocs[size - 1], query, size, mutatedSort);

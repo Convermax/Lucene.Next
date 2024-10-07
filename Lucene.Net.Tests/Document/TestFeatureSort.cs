@@ -50,7 +50,7 @@ public class TestFeatureSort : LuceneTestCase
         StoredFields storedFields = searcher.StoredFields();
         Sort sort = new Sort(FeatureField.NewFeatureSort("field", "name"));
         TopDocs td = searcher.Search(new MatchAllDocsQuery(), 10, sort);
-        AssertEquals(3, td.totalHits.value);
+        AssertEquals(3, td.totalHits.Value());
         // numeric order
         AssertEquals("30.1", storedFields.Document(td.scoreDocs[0].doc)["value"]);
         AssertEquals("4.2", storedFields.Document(td.scoreDocs[1].doc)["value"]);
@@ -80,7 +80,7 @@ public class TestFeatureSort : LuceneTestCase
         Sort sort = new Sort(FeatureField.NewFeatureSort("field", "name"));
         StoredFields storedFields = searcher.StoredFields();
         TopDocs td = searcher.Search(new MatchAllDocsQuery(), 10, sort);
-        AssertEquals(3, td.totalHits.value);
+        AssertEquals(3, td.totalHits.Value());
         // null is treated as 0
         AssertEquals("4.2", storedFields.Document(td.scoreDocs[0].doc)["value"]);
         AssertEquals("1.3", storedFields.Document(td.scoreDocs[1].doc)["value"]);
@@ -111,7 +111,7 @@ public class TestFeatureSort : LuceneTestCase
         Sort sort = new Sort(FeatureField.NewFeatureSort("field", "name"));
         StoredFields storedFields = searcher.StoredFields();
         TopDocs td = searcher.Search(new MatchAllDocsQuery(), 10, sort);
-        AssertEquals(3, td.totalHits.value);
+        AssertEquals(3, td.totalHits.Value());
         // null is treated as 0
         AssertEquals("4.2", storedFields.Document(td.scoreDocs[0].doc)["value"]);
         AssertEquals("1.3", storedFields.Document(td.scoreDocs[1].doc)["value"]);
@@ -143,7 +143,7 @@ public class TestFeatureSort : LuceneTestCase
         Sort sort = new Sort(FeatureField.NewFeatureSort("field", "name"));
         StoredFields storedFields = searcher.StoredFields();
         TopDocs td = searcher.Search(new MatchAllDocsQuery(), 10, sort);
-        AssertEquals(3, td.totalHits.value);
+        AssertEquals(3, td.totalHits.Value());
         // null is treated as 0
         AssertEquals("4.2", storedFields.Document(td.scoreDocs[0].doc)["value"]);
         AssertEquals("1.3", storedFields.Document(td.scoreDocs[1].doc)["value"]);
@@ -181,7 +181,7 @@ public class TestFeatureSort : LuceneTestCase
         Sort sort = new Sort(FeatureField.NewFeatureSort("field", "name"));
         StoredFields storedFields = searcher.StoredFields();
         TopDocs td = searcher.Search(new MatchAllDocsQuery(), 10, sort);
-        AssertEquals(7, td.totalHits.value);
+        AssertEquals(7, td.totalHits.Value());
         // null is treated as 0
         AssertEquals("4.2", storedFields.Document(td.scoreDocs[0].doc)["value"]);
         AssertEquals("1.3", storedFields.Document(td.scoreDocs[1].doc)["value"]);

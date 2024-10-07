@@ -331,9 +331,9 @@ public abstract class PointRangeQuery : Query
         private readonly Org.Apache.Lucene.Util.ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(this.pclass.bytesPerDim);
         private bool Matches(byte[] packedValue)
         {
-            for (int dim = 0; dim < this.pclass.numDims; dim++)
+            int offset = 0;
+            for (int dim = 0; dim < this.pclass.numDims; dim++, offset += this.pclass.bytesPerDim)
             {
-                int offset = dim * this.pclass.bytesPerDim;
                 if (comparator.Compare(packedValue, offset, this.pclass.lowerPoint, offset) < 0)
                 {
                     // Doc's value is too low, in this dimension
@@ -353,9 +353,9 @@ public abstract class PointRangeQuery : Query
         private Org.Apache.Lucene.Index.PointValues.Relation Relate(byte[] minPackedValue, byte[] maxPackedValue)
         {
             bool crosses = false;
-            for (int dim = 0; dim < this.pclass.numDims; dim++)
+            int offset = 0;
+            for (int dim = 0; dim < this.pclass.numDims; dim++, offset += this.pclass.bytesPerDim)
             {
-                int offset = dim * this.pclass.bytesPerDim;
                 if (comparator.Compare(minPackedValue, offset, this.pclass.upperPoint, offset) > 0 || comparator.Compare(maxPackedValue, offset, this.pclass.lowerPoint, offset) < 0)
                 {
                     return Relation.CELL_OUTSIDE_QUERY;
@@ -601,8 +601,8 @@ public abstract class PointRangeQuery : Query
     {
         int hash = ClassHash();
         hash = 31 * hash + field.GetHashCode();
-        hash = 31 * hash + Arrays.GetHashCode(lowerPoint);
-        hash = 31 * hash + Arrays.GetHashCode(upperPoint);
+        hash = 31 * hash + DummyArrays.GetHashCode(lowerPoint);
+        hash = 31 * hash + DummyArrays.GetHashCode(upperPoint);
         hash = 31 * hash + numDims;
         hash = 31 * hash + Objects.GetHashCode(bytesPerDim);
         return hash;
@@ -615,7 +615,7 @@ public abstract class PointRangeQuery : Query
 
     private bool EqualsTo(PointRangeQuery other)
     {
-        return Objects.Equals(field, other.field) && numDims == other.numDims && bytesPerDim == other.bytesPerDim && Arrays.Equals(lowerPoint, other.lowerPoint) && Arrays.Equals(upperPoint, other.upperPoint);
+        return Objects.Equals(field, other.field) && numDims == other.numDims && bytesPerDim == other.bytesPerDim && DummyArrays.Equals(lowerPoint, other.lowerPoint) && DummyArrays.Equals(upperPoint, other.upperPoint);
     }
 
     public override string ToString(string field)

@@ -42,17 +42,17 @@ public sealed class Lucene99HnswVectorsFormat : KnnVectorsFormat
     /// <summary>
     /// Default number of maximum connections per node
     /// </summary>
-    public static readonly int DEFAULT_MAX_CONN = 16;
+    public static readonly int DEFAULT_MAX_CONN = HnswGraphBuilder.DEFAULT_MAX_CONN;
     /// <summary>
-    /// The maximum size of the queue to maintain while searching during graph construction This
-    /// maximum value preserves the ratio of the DEFAULT_BEAM_WIDTH/DEFAULT_MAX_CONN i.e. `6.25 * 16 =
-    /// 3200`
+    /// The maximum size of the queue to maintain while searching during graph construction. This
+    /// maximum value preserves the ratio of the `DEFAULT_BEAM_WIDTH`/`DEFAULT_MAX_CONN` (i.e. `6.25 *
+    /// 16 = 3200`).
     /// </summary>
     public static readonly int MAXIMUM_BEAM_WIDTH = 3200;
     /// <summary>
     /// Default number of the size of the queue maintained while searching during a graph construction.
     /// </summary>
-    public static readonly int DEFAULT_BEAM_WIDTH = 100;
+    public static readonly int DEFAULT_BEAM_WIDTH = HnswGraphBuilder.DEFAULT_BEAM_WIDTH;
     /// <summary>
     /// Default to use single thread merge
     /// </summary>
@@ -70,7 +70,7 @@ public sealed class Lucene99HnswVectorsFormat : KnnVectorsFormat
     /// </summary>
     private readonly int beamWidth;
     /// <summary>
-    /// The format for storing, reading, merging vectors on disk
+    /// The format for storing, reading, and merging vectors on disk.
     /// </summary>
     private static readonly FlatVectorsFormat flatVectorsFormat = new Lucene99FlatVectorsFormat(FlatVectorScorerUtil.GetLucene99FlatVectorsScorer());
     private readonly int numMergeWorkers;

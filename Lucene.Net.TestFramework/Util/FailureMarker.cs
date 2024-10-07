@@ -22,7 +22,7 @@ namespace Org.Apache.Lucene.Tests.Util;
 public class FailureMarker : RunListener
 {
     internal static readonly AtomicInt32 failures = new AtomicInt32();
-    public override void TestFailure(Org.Apache.Lucene.Tests.Store.MockDirectoryWrapper.Failure failure)
+    public virtual void TestFailure(Org.Apache.Lucene.Tests.Store.MockDirectoryWrapper.Failure failure)
     {
         failures.IncrementAndGet();
     }

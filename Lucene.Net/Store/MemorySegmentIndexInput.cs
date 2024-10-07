@@ -479,7 +479,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, RandomAccessInput,
         }
     }
 
-    protected override void ReadGroupVInt(long[] dst, int offset)
+    public override void ReadGroupVInt(long[] dst, int offset)
     {
         try
         {
@@ -734,7 +734,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, RandomAccessInput,
 
         // make sure all accesses to this IndexInput instance throw NPE:
         curSegment = null;
-        Arrays.Fill(segments, null);
+        DummyArrays.Fill(segments, null);
     }
 
     /// <summary>
@@ -866,7 +866,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, RandomAccessInput,
             }
         }
 
-        public override MemorySegment SegmentSliceOrNull(long pos, int len)
+        public override MemorySegment SegmentSliceOrNull(long pos, long len)
         {
             try
             {
@@ -939,7 +939,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, RandomAccessInput,
             return base.ReadLong(pos + offset);
         }
 
-        public override MemorySegment SegmentSliceOrNull(long pos, int len)
+        public override MemorySegment SegmentSliceOrNull(long pos, long len)
         {
             if (pos + len > length)
             {
@@ -964,12 +964,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, RandomAccessInput,
         }
     }
 
-    public abstract System.MemorySegment SegmentSliceOrNull(long pos, int len);
-    MemorySegment Org.Apache.Lucene.Store.MemorySegmentAccessInput.SegmentSliceOrNull(long pos, int len)
-    {
-        return SegmentSliceOrNull(pos, len);
-    }
-
+    public abstract System.MemorySegment SegmentSliceOrNull(long pos, long len);
     Org.Apache.Lucene.Store.MemorySegmentAccessInput Org.Apache.Lucene.Store.MemorySegmentAccessInput.Clone()
     {
         return Clone();

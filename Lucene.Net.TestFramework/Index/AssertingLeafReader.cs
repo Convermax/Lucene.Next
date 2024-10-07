@@ -109,6 +109,12 @@ public class AssertingLeafReader : FilterLeafReader
             this.@in = @in;
         }
 
+        public override void Prefetch(int docID)
+        {
+            AssertThread("TermVectors", creationThread);
+            @in.Prefetch(docID);
+        }
+
         public override Fields Get(int doc)
         {
             AssertThread("TermVectors", creationThread);
@@ -1322,7 +1328,7 @@ public class AssertingLeafReader : FilterLeafReader
 
             if (numDataDims == 1)
             {
-                int cmp = Arrays.CompareUnsigned(lastDocValue, 0, bytesPerDim, packedValue, 0, bytesPerDim);
+                int cmp = DummyArrays.CompareUnsigned(lastDocValue, 0, bytesPerDim, packedValue, 0, bytesPerDim);
                 if (cmp < 0)
                 {
                 }

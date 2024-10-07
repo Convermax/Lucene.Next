@@ -51,14 +51,14 @@ public class Test2BSortedDocValuesOrds : LuceneTestCase
             w.AddDocument(doc);
             if (i % 100000 == 0)
             {
-                Console.WriteLine("indexed: " + i);
+                System.@out.Println("indexed: " + i);
                 System.@out.Flush();
             }
         }
 
         w.ForceMerge(1);
         w.Dispose();
-        Console.WriteLine("verifying...");
+        System.@out.Println("verifying...");
         System.@out.Flush();
         Org.Apache.Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir);
         int counter = 0;

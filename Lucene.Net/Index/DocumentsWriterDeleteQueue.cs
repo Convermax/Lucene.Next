@@ -499,7 +499,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
 
         public override string ToString()
         {
-            return "dels=" + Arrays.ToString(item);
+            return "dels=" + DummyArrays.ToString(item);
         }
     }
 
@@ -671,6 +671,9 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
     /// </summary>
     internal bool IsAdvanced()
     {
-        return advanced;
+        lock (this)
+        {
+            return advanced;
+        }
     }
 }

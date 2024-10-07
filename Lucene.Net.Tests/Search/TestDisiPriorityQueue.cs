@@ -63,7 +63,7 @@ public class TestDisiPriorityQueue : LuceneTestCase
 
         while (pq.Count() > 0)
         {
-            Arrays.Sort(all, Comparator.ComparingInt(((w) => w.doc)));
+            DummyArrays.Sort(all, Comparator.ComparingInt(((w) => w.doc)));
             DisiWrapper top = pq.Top();
             AssertEquals(all[0].doc, top.doc);
             top.doc = top.iterator.NextDoc();

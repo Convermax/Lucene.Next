@@ -168,7 +168,7 @@ public abstract class TimSorter : Org.Apache.Lucene.Index.Sorter
     internal virtual void Reset(int from, int to)
     {
         stackSize = 0;
-        Arrays.Fill(runEnds, 0);
+        DummyArrays.Fill(runEnds, 0);
         runEnds[0] = from;
         this.to = to;
         int length = to - from;

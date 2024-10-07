@@ -91,7 +91,7 @@ public class TestSegmentReader : LuceneTestCase
                 notIndexedFieldNames.Add(name);
             }
 
-            if (fieldInfo.HasVectors())
+            if (fieldInfo.HasTermVectors())
             {
                 tvFieldNames.Add(name);
             }

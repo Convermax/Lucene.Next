@@ -1,4 +1,5 @@
 using Org.Apache.Lucene.Tests.Util;
+using Org.Apache.Lucene.Tests.Util.Automaton;
 using Org.Apache.Lucene.Util;
 using J2N;
 using J2N.IO;
@@ -258,5 +259,17 @@ public class TestRegExp : LuceneTestCase
     public virtual void TestRegExpNoStackOverflow()
     {
         new RegExp("(a)|".Repeat(50000) + "(a)");
+    }
+
+    /// <summary>
+    /// Tests the deprecate complement flag. Keep the simple test only, no random tests to let it cause
+    /// us pain.
+    /// </summary>
+    /// <remarks>@deprecatedRemove in Lucene 11</remarks>
+    public virtual void TestDeprecatedComplement()
+    {
+        Org.Apache.Lucene.Util.Automaton.Automaton expected = Operations.Complement(Automata.MakeString("abcd"), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
+        Org.Apache.Lucene.Util.Automaton.Automaton actual = new RegExp("~(abcd)", RegExp.DEPRECATED_COMPLEMENT).ToAutomaton();
+        AssertTrue(AutomatonTestUtil.SameLanguage(expected, actual));
     }
 }

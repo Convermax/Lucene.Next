@@ -68,13 +68,13 @@ public class TestCodecs : LuceneTestCase
             else
             {
                 IndexOptions indexOptions = omitTF ? IndexOptions.DOCS : IndexOptions.DOCS_AND_FREQS_AND_POSITIONS;
-                fieldInfo = fieldInfos.Add(new FieldInfo(name, -1, false, false, storePayloads, indexOptions, DocValuesType.NONE, false, -1, new Dictionary(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, false, false));
+                fieldInfo = fieldInfos.Add(new FieldInfo(name, -1, false, false, storePayloads, indexOptions, DocValuesType.NONE, DocValuesSkipIndexType.NONE, -1, new Dictionary(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, false, false));
             }
 
             this.terms = terms;
             for (int i = 0; i < terms.Length; i++)
                 terms[i].field = this;
-            Arrays.Sort(terms);
+            DummyArrays.Sort(terms);
         }
 
         public virtual int CompareTo(FieldData other)
@@ -256,7 +256,7 @@ public class TestCodecs : LuceneTestCase
         FieldInfos fieldInfos = builder.Finish();
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: now write postings");
+            System.@out.Println("TEST: now write postings");
         }
 
         Codec codec = Codec.GetDefault();
@@ -264,7 +264,7 @@ public class TestCodecs : LuceneTestCase
         this.Write(si, fieldInfos, dir, fields);
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: now read postings");
+            System.@out.Println("TEST: now read postings");
         }
 
         FieldsProducer terms = codec.PostingsFormat().FieldsProducer(new SegmentReadState(dir, si, fieldInfos, NewIOContext(Random())));
@@ -415,7 +415,7 @@ public class TestCodecs : LuceneTestCase
                 // Test seek to non-existent terms:
                 if (VERBOSE)
                 {
-                    Console.WriteLine("TEST: seek non-exist terms");
+                    System.@out.Println("TEST: seek non-exist terms");
                 }
 
                 for (int i = 0; i < 100; i++)
@@ -428,7 +428,7 @@ public class TestCodecs : LuceneTestCase
                 // Seek to each term, backwards:
                 if (VERBOSE)
                 {
-                    Console.WriteLine("TEST: seek terms backwards");
+                    System.@out.Println("TEST: seek terms backwards");
                 }
 
                 for (int i = field.terms.Length - 1; i >= 0; i--)
@@ -572,6 +572,37 @@ public class TestCodecs : LuceneTestCase
             public void Remove()
             {
                 throw new NotSupportedException();
+            }
+
+            string System.Collections.Generic.IEnumerator<string>.Current
+            {
+                get
+                {
+                    throw new NotImplementedException();
+                }
+            }
+
+            public bool MoveNext()
+            {
+                throw new NotImplementedException();
+            }
+
+            public void Reset()
+            {
+                throw new NotImplementedException();
+            }
+
+            object System.Collections.IEnumerator.Current
+            {
+                get
+                {
+                    throw new NotImplementedException();
+                }
+            }
+
+            public void Dispose()
+            {
+                throw new NotImplementedException();
             }
 
             private readonly DataFields pclass;
@@ -807,7 +838,7 @@ public class TestCodecs : LuceneTestCase
     {
         Codec codec = si.GetCodec();
         SegmentWriteState state = new SegmentWriteState(InfoStream.GetDefault(), dir, si, fieldInfos, null, NewIOContext(Random()));
-        Arrays.Sort(fields);
+        DummyArrays.Sort(fields);
         FieldsConsumer consumer = codec.PostingsFormat().FieldsConsumer(state);
         NormsProducer fakeNorms = new AnonymousNormsProducer();
         bool success = false;
@@ -873,7 +904,7 @@ public class TestCodecs : LuceneTestCase
 
     private sealed class AnonymousNormsProducer : NormsProducer
     {
-        public void Dispose()
+        public override void Dispose()
         {
         }
 

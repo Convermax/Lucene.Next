@@ -37,23 +37,8 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
         }
     }
 
-    private class FieldAndShardVersion
+    private record FieldAndShardVersion(int nodeID, long version, string field)
     {
-        private readonly long version;
-        private readonly int nodeID;
-        private readonly string field;
-        public FieldAndShardVersion(int nodeID, long version, string field)
-        {
-            this.nodeID = nodeID;
-            this.version = version;
-            this.field = field;
-        }
-
-        public override int GetHashCode()
-        {
-            return (int)((version * nodeID + field.GetHashCode()));
-        }
-
         public override bool Equals(object _other)
         {
             if (!(_other is FieldAndShardVersion))
@@ -71,23 +56,8 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
         }
     }
 
-    private class TermAndShardVersion
+    private record TermAndShardVersion(int nodeID, long version, Term term)
     {
-        private readonly long version;
-        private readonly int nodeID;
-        private readonly Term term;
-        public TermAndShardVersion(int nodeID, long version, Term term)
-        {
-            this.nodeID = nodeID;
-            this.version = version;
-            this.term = term;
-        }
-
-        public override int GetHashCode()
-        {
-            return (int)((version * nodeID + term.GetHashCode()));
-        }
-
         public override bool Equals(object _other)
         {
             if (!(_other is TermAndShardVersion))
@@ -111,7 +81,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
     {
         if (VERBOSE)
         {
-            Console.WriteLine("REOPEN: nodeID=" + nodeID + " version=" + version + " maxDoc=" + newSearcher.GetIndexReader().MaxDoc());
+            System.@out.Println("REOPEN: nodeID=" + nodeID + " version=" + version + " maxDoc=" + newSearcher.GetIndexReader().MaxDoc());
         }
 
         // other nodes:
@@ -618,7 +588,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
             }
             catch (Exception t)
             {
-                Console.WriteLine("FAILED:");
+                System.@out.Println("FAILED:");
                 t.PrintStackTrace(System.@out);
                 throw new Exception(t);
             }
@@ -684,14 +654,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
     /// <summary>
     /// An IndexSearcher and associated version (lease)
     /// </summary>
-    protected class SearcherAndVersion
+    protected record SearcherAndVersion(IndexSearcher searcher, long version)
     {
-        public readonly IndexSearcher searcher;
-        public readonly long version;
-        public SearcherAndVersion(IndexSearcher searcher, long version)
-        {
-            this.searcher = searcher;
-            this.version = version;
-        }
     }
 }

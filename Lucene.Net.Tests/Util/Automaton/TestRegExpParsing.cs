@@ -1,4 +1,5 @@
 using Org.Apache.Lucene.Tests.Util;
+using Org.Apache.Lucene.Tests.Util.Automaton;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -591,11 +592,11 @@ public class TestRegExpParsing : LuceneTestCase
     {
         expected = Operations.Determinize(expected, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
         actual = Operations.Determinize(actual, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
-        bool result = Operations.SameLanguage(expected, actual);
+        bool result = AutomatonTestUtil.SameLanguage(expected, actual);
         if (result == false)
         {
-            Console.WriteLine(expected.ToDot());
-            Console.WriteLine(actual.ToDot());
+            System.@out.Println(expected.ToDot());
+            System.@out.Println(actual.ToDot());
         }
 
         AssertTrue(result);

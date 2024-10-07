@@ -210,7 +210,7 @@ public sealed class BlockPackedReaderIterator
         long minValue = minEquals0 ? 0 : ZigZagDecode(1 + ReadVLong(@in));
         if (bitsPerValue == 0)
         {
-            Arrays.Fill(values, minValue);
+            DummyArrays.Fill(values, minValue);
         }
         else
         {

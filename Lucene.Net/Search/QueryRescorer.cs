@@ -41,7 +41,7 @@ public abstract class QueryRescorer : Rescorer
     public override TopDocs Rescore(IndexSearcher searcher, TopDocs firstPassTopDocs, int topN)
     {
         ScoreDoc[] hits = firstPassTopDocs.scoreDocs.Clone();
-        Arrays.Sort(hits, new AnonymousIComparer());
+        DummyArrays.Sort(hits, ((a, b) => a.doc - b.doc));
         IList<LeafReaderContext> leaves = searcher.GetIndexReader().Leaves();
         Query rewritten = searcher.Rewrite(query);
         Weight weight = searcher.CreateWeight(rewritten, ScoreMode.COMPLETE, 1);
@@ -98,30 +98,7 @@ public abstract class QueryRescorer : Rescorer
             hitUpto++;
         }
 
-        IComparer<ScoreDoc> sortDocComparator = new AnonymousIComparer1();
-        if (topN < hits.Length)
-        {
-            ArrayUtil.Select(hits, 0, hits.Length, topN, sortDocComparator);
-            ScoreDoc[] subset = new ScoreDoc[topN];
-            Array.Copy(hits, 0, subset, 0, topN);
-            hits = subset;
-        }
-
-        Arrays.Sort(hits, sortDocComparator);
-        return new TopDocs(firstPassTopDocs.totalHits, hits);
-    }
-
-    private sealed class AnonymousIComparer : IComparer<ScoreDoc>
-    {
-        public int Compare(ScoreDoc a, ScoreDoc b)
-        {
-            return a.doc - b.doc;
-        }
-    }
-
-    private sealed class AnonymousIComparer1 : IComparer<ScoreDoc>
-    {
-        public int Compare(ScoreDoc a, ScoreDoc b)
+        IComparer<ScoreDoc> sortDocComparator = ((a, b) =>
         {
             // Sort by score descending, then docID ascending:
             if (a.score > b.score)
@@ -137,7 +114,17 @@ public abstract class QueryRescorer : Rescorer
                 // because docIDs are >= 0:
                 return a.doc - b.doc;
             }
+        });
+        if (topN < hits.Length)
+        {
+            ArrayUtil.Select(hits, 0, hits.Length, topN, sortDocComparator);
+            ScoreDoc[] subset = new ScoreDoc[topN];
+            Array.Copy(hits, 0, subset, 0, topN);
+            hits = subset;
         }
+
+        DummyArrays.Sort(hits, sortDocComparator);
+        return new TopDocs(firstPassTopDocs.totalHits, hits);
     }
 
     public override Explanation Explain(IndexSearcher searcher, Explanation firstPassExplanation, int docID)

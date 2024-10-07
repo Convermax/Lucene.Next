@@ -22,16 +22,8 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Util;
 public abstract class BaseSortTestCase : LuceneTestCase
 {
-    public class Entry : java.lang.Comparable<Org.Apache.Lucene.Util.BaseSortTestCase.Entry>
+    public record Entry(int value, int ord) : IComparable<Org.Apache.Lucene.Util.BaseSortTestCase.Entry>
     {
-        public readonly int value;
-        public readonly int ord;
-        public Entry(int value, int ord)
-        {
-            this.value = value;
-            this.ord = ord;
-        }
-
         public virtual int CompareTo(Org.Apache.Lucene.Util.BaseSortTestCase.Entry other)
         {
             return Integer.Compare(value, other.value);
@@ -49,7 +41,7 @@ public abstract class BaseSortTestCase : LuceneTestCase
     {
         AssertEquals(original.Length, sorted.Length);
         Org.Apache.Lucene.Util.BaseSortTestCase.Entry[] actuallySorted = ArrayUtil.CopyArray(original);
-        Arrays.Sort(actuallySorted);
+        DummyArrays.Sort(actuallySorted);
         for (int i = 0; i < original.Length; ++i)
         {
             AssertEquals(actuallySorted[i].value, sorted[i].value);

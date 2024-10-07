@@ -27,18 +27,34 @@ internal abstract class HitsThresholdChecker
     private class GlobalHitsThresholdChecker : HitsThresholdChecker
     {
         private readonly LongAdder globalHitCount = new LongAdder();
+        // does. This does not affect correctness.
+        private bool thresholdReached = false;
         internal GlobalHitsThresholdChecker(int totalHitsThreshold) : base(totalHitsThreshold)
         {
         }
 
         internal override void IncrementHitCount()
         {
-            globalHitCount.Increment();
+            if (thresholdReached == false)
+            {
+                globalHitCount.Increment();
+            }
         }
 
         internal override bool IsThresholdReached()
         {
-            return globalHitCount.LongValue() > GetHitsThreshold();
+            if (thresholdReached)
+            {
+                return true;
+            }
+
+            if (globalHitCount.LongValue() > GetHitsThreshold())
+            {
+                thresholdReached = true;
+                return true;
+            }
+
+            return false;
         }
 
         internal override ScoreMode ScoreMode()

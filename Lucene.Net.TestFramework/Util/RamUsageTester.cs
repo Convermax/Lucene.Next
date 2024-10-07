@@ -272,22 +272,15 @@ public sealed class RamUsageTester
 
         private long CharArraySize(int len)
         {
-            return RamUsageEstimator.AlignObjectSize((long)(RamUsageEstimator.NUM_BYTES_ARRAY_HEADER) + (long)(Character.BYTES) * len);
+            return RamUsageEstimator.AlignObjectSize((long)(RamUsageEstimator.NUM_BYTES_ARRAY_HEADER) + (long)(sizeof(char)) * len);
         }
     }
 
     /// <summary>
     /// Cached information about a given class.
     /// </summary>
-    private sealed class ClassCache
+    private record ClassCache(long alignedShallowInstanceSize, Org.Apache.Lucene.Document.Field[] referenceFields)
     {
-        public readonly long alignedShallowInstanceSize;
-        public readonly Org.Apache.Lucene.Document.Field[] referenceFields;
-        public ClassCache(long alignedShallowInstanceSize, Org.Apache.Lucene.Document.Field[] referenceFields)
-        {
-            this.alignedShallowInstanceSize = alignedShallowInstanceSize;
-            this.referenceFields = referenceFields;
-        }
     }
 
     /// <summary>

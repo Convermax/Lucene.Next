@@ -104,7 +104,7 @@ public sealed class LongsRef : IComparable<LongsRef>, ICloneable
 
     public bool LongsEquals(LongsRef other)
     {
-        return Arrays.Equals(this.longs, this.offset, this.offset + this.length, other.longs, other.offset, other.offset + other.length);
+        return DummyArrays.Equals(this.longs, this.offset, this.offset + this.length, other.longs, other.offset, other.offset + other.length);
     }
 
     /// <summary>
@@ -112,7 +112,7 @@ public sealed class LongsRef : IComparable<LongsRef>, ICloneable
     /// </summary>
     public int CompareTo(LongsRef other)
     {
-        return Arrays.Compare(this.longs, this.offset, this.offset + this.length, other.longs, other.offset, other.offset + other.length);
+        return DummyArrays.Compare(this.longs, this.offset, this.offset + this.length, other.longs, other.offset, other.offset + other.length);
     }
 
     public override string ToString()

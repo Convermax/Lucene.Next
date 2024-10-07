@@ -383,12 +383,12 @@ public class OrdinalMap : Accountable
             return ord + newDeltas[(int)(ord)];
         }
 
-        public override bool AdvanceExact(int doc)
+        public override long LongValue()
         {
             throw new NotImplementedException();
         }
 
-        public override long LongValue()
+        public override bool AdvanceExact(int doc)
         {
             throw new NotImplementedException();
         }
@@ -407,12 +407,12 @@ public class OrdinalMap : Accountable
             return ord + deltas[ord];
         }
 
-        public override bool AdvanceExact(int doc)
+        public override long LongValue()
         {
             throw new NotImplementedException();
         }
 
-        public override long LongValue()
+        public override bool AdvanceExact(int doc)
         {
             throw new NotImplementedException();
         }

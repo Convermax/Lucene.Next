@@ -82,13 +82,13 @@ public class TestCrash : LuceneTestCase
         // before any documents were added.
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: initIndex");
+            System.@out.Println("TEST: initIndex");
         }
 
         Org.Apache.Lucene.Index.IndexWriter writer = InitIndex(Random(), true);
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: done initIndex");
+            System.@out.Println("TEST: done initIndex");
         }
 
         MockDirectoryWrapper dir = (MockDirectoryWrapper)(writer.GetDirectory());
@@ -96,7 +96,7 @@ public class TestCrash : LuceneTestCase
         dir.SetAssertNoUnrefencedFilesOnClose(false);
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: now crash");
+            System.@out.Println("TEST: now crash");
         }
 
         Crash(writer);
@@ -161,7 +161,7 @@ public class TestCrash : LuceneTestCase
         dir.Crash();
         /*
          String[] l = dir.list();
-         Arrays.sort(l);
+         DummyArrays.sort(l);
          for(int i=0;i<l.length;i++)
          System.out.println("file " + i + " = " + l[i] + " " + dir.fileLength(l[i]) + " bytes");
          */

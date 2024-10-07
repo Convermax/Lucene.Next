@@ -1,4 +1,3 @@
-using Org.Apache.Lucene.Index;
 using Org.Apache.Lucene.Search;
 using Org.Apache.Lucene.Util;
 using J2N;
@@ -55,26 +54,6 @@ internal sealed class AssertingBulkScorer : BulkScorer
     public override long Cost()
     {
         return @in.Cost();
-    }
-
-    public override void Score(LeafCollector collector, Bits acceptDocs)
-    {
-        collector = new AssertingLeafCollector(collector, 0, PostingsEnum.NO_MORE_DOCS);
-        if (random.NextBoolean())
-        {
-            try
-            {
-                int next = Score(collector, acceptDocs, 0, PostingsEnum.NO_MORE_DOCS);
-            }
-            catch (NotSupportedException e)
-            {
-                @in.Score(collector, acceptDocs);
-            }
-        }
-        else
-        {
-            @in.Score(collector, acceptDocs);
-        }
     }
 
     public override int Score(LeafCollector collector, Bits acceptDocs, int min, int max)

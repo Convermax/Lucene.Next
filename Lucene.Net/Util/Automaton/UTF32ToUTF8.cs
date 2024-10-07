@@ -346,7 +346,7 @@ public sealed class UTF32ToUTF8
         }
 
         int[] map = new int[utf32.GetNumStates()];
-        Arrays.Fill(map, -1);
+        DummyArrays.Fill(map, -1);
         IntArrayList pending = new IntArrayList();
         int utf32State = 0;
         pending.Add(utf32State);

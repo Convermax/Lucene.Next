@@ -118,7 +118,7 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
         IndexSearcher searcher = NewSearcher(reader);
         Query q = LongField.NewDistanceFeatureQuery("foo", 3, 10, 5);
         TopDocs topHits = searcher.Search(q, 2);
-        AssertEquals(0, topHits.totalHits.value);
+        AssertEquals(0, topHits.totalHits.Value());
     }
 
     public virtual void TestMissingValue()

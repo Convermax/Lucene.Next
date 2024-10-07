@@ -98,7 +98,7 @@ public sealed class CompositeReaderContext : IndexReaderContext
             {
                 CompositeReader cr = (CompositeReader)(reader);
                 IList<IndexReader> sequentialSubReaders = cr.GetSequentialSubReaders();
-                IList<IndexReaderContext> children = Arrays.AsList(new IndexReaderContext[sequentialSubReaders.Count]);
+                IList<IndexReaderContext> children = DummyArrays.AsList(new IndexReaderContext[sequentialSubReaders.Count]);
                 CompositeReaderContext newParent;
                 if (parent == null)
                 {

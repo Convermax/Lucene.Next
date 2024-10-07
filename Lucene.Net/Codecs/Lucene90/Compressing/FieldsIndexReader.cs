@@ -87,7 +87,7 @@ internal sealed class FieldsIndexReader : FieldsIndex
         startPointers = DirectMonotonicReader.GetInstance(startPointersMeta, startPointersSlice);
     }
 
-    public void Dispose()
+    public override void Dispose()
     {
         indexInput.Dispose();
     }

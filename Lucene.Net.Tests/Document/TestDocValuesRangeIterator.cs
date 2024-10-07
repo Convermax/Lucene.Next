@@ -195,11 +195,11 @@ public class TestDocValuesRangeIterator : LuceneTestCase
         private readonly Org.Apache.Lucene.Search.DocIdSetIterator values;
         private readonly AtomicBoolean twoPhaseCalled;
         private readonly // value
-        NumericDocValues values;
+ NumericDocValues values;
         private readonly long queryMin;
         private readonly long queryMax;
         public AnonymousTwoPhaseIterator(Org.Apache.Lucene.Search.DocIdSetIterator values, AtomicBoolean twoPhaseCalled, // value
-        NumericDocValues values, long queryMin, long queryMax) : base(values)
+ NumericDocValues values, long queryMin, long queryMax) : base(values)
         {
             this.values = values;
             this.twoPhaseCalled = twoPhaseCalled;

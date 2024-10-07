@@ -58,7 +58,7 @@ public class TestCodecLoadingDeadlock : DummyAssert
         {
             if (!success)
             {
-                Console.WriteLine("Subprocess emitted the following output:");
+                System.@out.Println("Subprocess emitted the following output:");
                 System.@out.Write(Files.ReadAllBytes(output));
             }
         }
@@ -128,7 +128,7 @@ public class TestCodecLoadingDeadlock : DummyAssert
             System.err.Println("Pool didn't return after " + MAX_TIME_SECONDS + " seconds, classloader deadlock? Dumping stack traces.");
             foreach (ThreadWrapper t in allThreads)
             {
-                System.err.Println("# Thread: " + t + ", " + "state: " + t.GetState() + ", " + "stack:\n\t" + Arrays.Stream(t.GetStackTrace()).Map(@object.ToString()).Collect(Collectors.Joining("\t")) + "\n");
+                System.err.Println("# Thread: " + t + ", " + "state: " + t.GetState() + ", " + "stack:\n\t" + DummyArrays.Stream(t.GetStackTrace()).Map(@object.ToString()).Collect(Collectors.Joining("\t")) + "\n");
             }
 
             // signal failure to caller

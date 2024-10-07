@@ -308,7 +308,7 @@ public class TestExitableDirectoryReader : LuceneTestCase
         writer.Dispose();
         Org.Apache.Lucene.Index.DirectoryReader directoryReader;
         Org.Apache.Lucene.Index.DirectoryReader exitableDirectoryReader;
-        foreach (DvFactory dvFactory in Arrays.AsList(((r) => r.GetSortedDocValues("sorted")), ((r) => r.GetSortedSetDocValues("sortedset")), ((r) => r.GetSortedNumericDocValues("sortednumeric")), ((r) => r.GetNumericDocValues("numeric")), ((r) => r.GetBinaryDocValues("binary"))))
+        foreach (DvFactory dvFactory in DummyArrays.AsList(((r) => r.GetSortedDocValues("sorted")), ((r) => r.GetSortedSetDocValues("sortedset")), ((r) => r.GetSortedNumericDocValues("sortednumeric")), ((r) => r.GetNumericDocValues("numeric")), ((r) => r.GetBinaryDocValues("binary"))))
         {
             directoryReader = DirectoryReader.Open(directory);
             exitableDirectoryReader = new ExitableDirectoryReader(directoryReader, ImmediateQueryTimeout());
@@ -391,15 +391,15 @@ public class TestExitableDirectoryReader : LuceneTestCase
         {
             ExpectThrows(typeof(ExitingReaderException), (() =>
             {
-                DocIdSetIterator iter = leaf.GetFloatVectorValues("vector");
-                ScanAndRetrieve(leaf, iter);
+                KnnVectorValues values = leaf.GetFloatVectorValues("vector");
+                ScanAndRetrieve(leaf, values);
             }));
             ExpectThrows(typeof(ExitingReaderException), (() => leaf.SearchNearestVectors("vector", TestVectorUtil.RandomVector(dimension), 5, leaf.GetLiveDocs(), int.MaxValue)));
         }
         else
         {
-            DocIdSetIterator iter = leaf.GetFloatVectorValues("vector");
-            ScanAndRetrieve(leaf, iter);
+            KnnVectorValues values = leaf.GetFloatVectorValues("vector");
+            ScanAndRetrieve(leaf, values);
             leaf.SearchNearestVectors("vector", TestVectorUtil.RandomVector(dimension), 5, leaf.GetLiveDocs(), int.MaxValue);
         }
 
@@ -452,15 +452,15 @@ public class TestExitableDirectoryReader : LuceneTestCase
         {
             ExpectThrows(typeof(ExitingReaderException), (() =>
             {
-                DocIdSetIterator iter = leaf.GetByteVectorValues("vector");
-                ScanAndRetrieve(leaf, iter);
+                KnnVectorValues values = leaf.GetByteVectorValues("vector");
+                ScanAndRetrieve(leaf, values);
             }));
             ExpectThrows(typeof(ExitingReaderException), (() => leaf.SearchNearestVectors("vector", TestVectorUtil.RandomVectorBytes(dimension), 5, leaf.GetLiveDocs(), int.MaxValue)));
         }
         else
         {
-            DocIdSetIterator iter = leaf.GetByteVectorValues("vector");
-            ScanAndRetrieve(leaf, iter);
+            KnnVectorValues values = leaf.GetByteVectorValues("vector");
+            ScanAndRetrieve(leaf, values);
             leaf.SearchNearestVectors("vector", TestVectorUtil.RandomVectorBytes(dimension), 5, leaf.GetLiveDocs(), int.MaxValue);
         }
 
@@ -468,11 +468,18 @@ public class TestExitableDirectoryReader : LuceneTestCase
         directory.Dispose();
     }
 
-    private static void ScanAndRetrieve(LeafReader leaf, DocIdSetIterator iter)
+    private static void ScanAndRetrieve(LeafReader leaf, KnnVectorValues values)
     {
+        KnnVectorValues.DocIndexIterator iter = values.GetEnumerator();
         for (iter.NextDoc(); iter.DocID() != DocIdSetIterator.NO_MORE_DOCS && iter.DocID() < leaf.MaxDoc();)
         {
-            int nextDocId = iter.DocID() + 1;
+            int docId = iter.DocID();
+            if (docId >= leaf.MaxDoc())
+            {
+                break;
+            }
+
+            int nextDocId = docId + 1;
             if (Random().NextBoolean() && nextDocId < leaf.MaxDoc())
             {
                 iter.Advance(nextDocId);
@@ -482,9 +489,9 @@ public class TestExitableDirectoryReader : LuceneTestCase
                 iter.NextDoc();
             }
 
-            if (Random().NextBoolean() && iter.DocID() != DocIdSetIterator.NO_MORE_DOCS && iter is FloatVectorValues)
+            if (Random().NextBoolean() && iter.DocID() != DocIdSetIterator.NO_MORE_DOCS && values is FloatVectorValues)
             {
-                ((FloatVectorValues)(iter)).VectorValue();
+                ((FloatVectorValues)(values)).VectorValue(iter.Index());
             }
         }
     }

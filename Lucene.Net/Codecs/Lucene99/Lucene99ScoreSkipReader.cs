@@ -33,7 +33,7 @@ internal sealed class Lucene99ScoreSkipReader : Lucene99SkipReader
     public Lucene99ScoreSkipReader(IndexInput skipStream, int maxSkipLevels, bool hasPos, bool hasOffsets, bool hasPayloads) : base(skipStream, maxSkipLevels, hasPos, hasOffsets, hasPayloads)
     {
         this.impactData = new byte[maxSkipLevels][];
-        Arrays.Fill(impactData, new byte[0]);
+        DummyArrays.Fill(impactData, new byte[0]);
         this.impactDataLength = new int[maxSkipLevels];
         this.perLevelImpacts = new MutableImpactList[maxSkipLevels];
         for (int i = 0; i < perLevelImpacts.Length; ++i)
@@ -168,12 +168,12 @@ internal sealed class Lucene99ScoreSkipReader : Lucene99SkipReader
         {
             new Org.Apache.Lucene.Index.Impact(int.MaxValue, 1)
         };
-        public override Org.Apache.Lucene.Index.Impact Get(int index)
+        public virtual Org.Apache.Lucene.Index.Impact Get(int index)
         {
             return impacts[index];
         }
 
-        public override int Size()
+        public virtual int Size()
         {
             return length;
         }

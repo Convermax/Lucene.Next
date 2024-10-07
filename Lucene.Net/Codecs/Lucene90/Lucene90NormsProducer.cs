@@ -587,7 +587,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
         }
     }
 
-    public void Dispose()
+    public override void Dispose()
     {
         data.Dispose();
     }
@@ -600,5 +600,10 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
     public override string ToString()
     {
         return GetType().GetSimpleName() + "(fields=" + norms.Count + ")";
+    }
+
+    public object Clone()
+    {
+        throw new NotImplementedException();
     }
 }

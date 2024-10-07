@@ -64,15 +64,8 @@ public sealed class Lucene90CompoundFormat : CompoundFormat
         }
     }
 
-    private class SizedFile
+    private record SizedFile(string name, long length)
     {
-        private readonly string name;
-        private readonly long length;
-        private SizedFile(string name, long length)
-        {
-            this.name = name;
-            this.length = length;
-        }
     }
 
     private class SizedFileQueue : PriorityQueue<SizedFile>

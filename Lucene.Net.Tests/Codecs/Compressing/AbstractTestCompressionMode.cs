@@ -159,7 +159,7 @@ public abstract class AbstractTestCompressionMode : LuceneTestCase
     public virtual void TestConstant()
     {
         byte[] decompressed = new byte[TestUtil.NextInt(Random(), 1, 10000)];
-        Arrays.Fill(decompressed, (byte)(Random().NextInt()));
+        DummyArrays.Fill(decompressed, (byte)(Random().NextInt()));
         Test(decompressed);
     }
 

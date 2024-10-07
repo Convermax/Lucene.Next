@@ -437,7 +437,7 @@ public class TestMatchesIterator : MatchesTestBase
                 actualCount++;
             }
 
-            AssertEquals("Sub-iterator count is not right for: " + Arrays.ToString(counts), expectedCount, actualCount);
+            AssertEquals("Sub-iterator count is not right for: " + DummyArrays.ToString(counts), expectedCount, actualCount);
         }
     }
 

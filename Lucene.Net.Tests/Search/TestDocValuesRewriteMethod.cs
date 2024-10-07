@@ -31,8 +31,7 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Search;
 public class TestDocValuesRewriteMethod : LuceneTestCase
 {
-    protected IndexSearcher searcher1;
-    protected IndexSearcher searcher2;
+    protected IndexSearcher searcher;
     private IndexReader reader;
     private Org.Apache.Lucene.Store.Directory dir;
     protected string fieldName;
@@ -54,6 +53,7 @@ public class TestDocValuesRewriteMethod : LuceneTestCase
                 string s = TestUtil.RandomUnicodeString(Random());
                 doc.Add(NewStringField(fieldName, s, Field.Store.NO));
                 doc.Add(new SortedSetDocValuesField(fieldName, new BytesRef(s)));
+                doc.Add(SortedSetDocValuesField.IndexedField(fieldName + "_with-skip", new BytesRef(s)));
                 terms.Add(s);
             }
 
@@ -64,10 +64,10 @@ public class TestDocValuesRewriteMethod : LuceneTestCase
         {
             // utf16 order
             Collections.Sort(terms);
-            Console.WriteLine("UTF16 order:");
+            System.@out.Println("UTF16 order:");
             foreach (string s in terms)
             {
-                Console.WriteLine("  " + UnicodeUtil.ToHexString(s) + " " + s);
+                System.@out.Println("  " + UnicodeUtil.ToHexString(s) + " " + s);
             }
         }
 
@@ -78,8 +78,7 @@ public class TestDocValuesRewriteMethod : LuceneTestCase
         }
 
         reader = writer.GetReader();
-        searcher1 = NewSearcher(reader);
-        searcher2 = NewSearcher(reader);
+        searcher = NewSearcher(reader);
         writer.Dispose();
     }
 
@@ -101,7 +100,7 @@ public class TestDocValuesRewriteMethod : LuceneTestCase
             string reg = AutomatonTestUtil.RandomRegexp(Random());
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: regexp=" + reg);
+                System.@out.Println("TEST: regexp=" + reg);
             }
 
             AssertSame(reg);
@@ -114,10 +113,13 @@ public class TestDocValuesRewriteMethod : LuceneTestCase
     protected virtual void AssertSame(string regexp)
     {
         RegexpQuery docValues = new RegexpQuery(new Term(fieldName, regexp), RegExp.NONE, 0, ((name) => null), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT, new DocValuesRewriteMethod());
+        RegexpQuery docValuesWithSkip = new RegexpQuery(new Term(fieldName + "_with-skip", regexp), RegExp.NONE, 0, ((name) => null), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT, new DocValuesRewriteMethod());
         RegexpQuery inverted = new RegexpQuery(new Term(fieldName, regexp), RegExp.NONE);
-        TopDocs invertedDocs = searcher1.Search(inverted, 25);
-        TopDocs docValuesDocs = searcher2.Search(docValues, 25);
+        TopDocs invertedDocs = searcher.Search(inverted, 25);
+        TopDocs docValuesDocs = searcher.Search(docValues, 25);
+        TopDocs docValuesWithSkipDocs = searcher.Search(docValuesWithSkip, 25);
         CheckHits.CheckEqual(inverted, invertedDocs.scoreDocs, docValuesDocs.scoreDocs);
+        CheckHits.CheckEqual(inverted, invertedDocs.scoreDocs, docValuesWithSkipDocs.scoreDocs);
     }
 
     public virtual void TestEquals()

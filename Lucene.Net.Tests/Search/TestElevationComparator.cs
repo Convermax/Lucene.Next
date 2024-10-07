@@ -73,7 +73,7 @@ public class TestElevationComparator : LuceneTestCase
         newq.Add(query, BooleanClause.Occur.SHOULD);
         newq.Add(GetElevatedQuery(new string[] { "id", "a", "id", "x" }), BooleanClause.Occur.SHOULD);
         Sort sort = new Sort(new SortField("id", new ElevationComparatorSource(priority), false), new SortField(null, SortField.Type.SCORE, reversed));
-        TopDocs topDocs = searcher.Search(newq.Build(), TopFieldCollector.CreateSharedManager(sort, 50, null, int.MaxValue));
+        TopDocs topDocs = searcher.Search(newq.Build(), new TopFieldCollectorManager(sort, 50, null, int.MaxValue, true));
         int nDocsReturned = topDocs.scoreDocs.Length;
         AssertEquals(4, nDocsReturned);
         // 0 & 3 were elevated

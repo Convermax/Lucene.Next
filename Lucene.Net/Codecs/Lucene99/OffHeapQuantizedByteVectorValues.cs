@@ -29,7 +29,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Codecs.Lucene99;
-public abstract class OffHeapQuantizedByteVectorValues : QuantizedByteVectorValues, RandomAccessQuantizedByteVectorValues
+public abstract class OffHeapQuantizedByteVectorValues : QuantizedByteVectorValues
 {
     protected readonly int dimension;
     protected readonly int size;
@@ -112,7 +112,7 @@ public abstract class OffHeapQuantizedByteVectorValues : QuantizedByteVectorValu
         this.vectorsScorer = vectorsScorer;
     }
 
-    public virtual ScalarQuantizer GetScalarQuantizer()
+    public override ScalarQuantizer GetScalarQuantizer()
     {
         return scalarQuantizer;
     }
@@ -127,7 +127,7 @@ public abstract class OffHeapQuantizedByteVectorValues : QuantizedByteVectorValu
         return size;
     }
 
-    public virtual byte[] VectorValue(int targetOrd)
+    public override byte[] VectorValue(int targetOrd)
     {
         if (lastOrd == targetOrd)
         {
@@ -142,12 +142,7 @@ public abstract class OffHeapQuantizedByteVectorValues : QuantizedByteVectorValu
         return binaryValue;
     }
 
-    public override float GetScoreCorrectionConstant()
-    {
-        return scoreCorrectionConstant[0];
-    }
-
-    public virtual float GetScoreCorrectionConstant(int targetOrd)
+    public override float GetScoreCorrectionConstant(int targetOrd)
     {
         if (lastOrd == targetOrd)
         {
@@ -159,12 +154,12 @@ public abstract class OffHeapQuantizedByteVectorValues : QuantizedByteVectorValu
         return scoreCorrectionConstant[0];
     }
 
-    public virtual IndexInput GetSlice()
+    public override IndexInput GetSlice()
     {
         return slice;
     }
 
-    public virtual int GetVectorByteLength()
+    public override int GetVectorByteLength()
     {
         return numBytes;
     }
@@ -193,34 +188,8 @@ public abstract class OffHeapQuantizedByteVectorValues : QuantizedByteVectorValu
     /// </summary>
     public class DenseOffHeapVectorValues : OffHeapQuantizedByteVectorValues
     {
-        private int doc = -1;
         public DenseOffHeapVectorValues(int dimension, int size, ScalarQuantizer scalarQuantizer, bool compress, VectorSimilarityFunction similarityFunction, FlatVectorsScorer vectorsScorer, IndexInput slice) : base(dimension, size, scalarQuantizer, similarityFunction, vectorsScorer, compress, slice)
         {
-        }
-
-        public override byte[] VectorValue()
-        {
-            return VectorValue(doc);
-        }
-
-        public override int DocID()
-        {
-            return doc;
-        }
-
-        public override int NextDoc()
-        {
-            return Advance(doc + 1);
-        }
-
-        public override int Advance(int target)
-        {
-            if (target >= size)
-            {
-                return doc = NO_MORE_DOCS;
-            }
-
-            return doc = target;
         }
 
         public override DenseOffHeapVectorValues Copy()
@@ -228,7 +197,7 @@ public abstract class OffHeapQuantizedByteVectorValues : QuantizedByteVectorValu
             return new DenseOffHeapVectorValues(dimension, size, scalarQuantizer, compress, similarityFunction, vectorsScorer, slice.Clone());
         }
 
-        public virtual Bits GetAcceptOrds(Bits acceptDocs)
+        public override Bits GetAcceptOrds(Bits acceptDocs)
         {
             return acceptDocs;
         }
@@ -236,29 +205,35 @@ public abstract class OffHeapQuantizedByteVectorValues : QuantizedByteVectorValu
         public override VectorScorer Scorer(float[] target)
         {
             DenseOffHeapVectorValues copy = Copy();
+            DocIndexIterator iterator = copy.GetEnumerator();
             RandomVectorScorer vectorScorer = vectorsScorer.GetRandomVectorScorer(similarityFunction, copy, target);
-            return new AnonymousVectorScorer(vectorScorer, copy);
+            return new AnonymousVectorScorer(vectorScorer, iterator);
         }
 
         private sealed class AnonymousVectorScorer : VectorScorer
         {
             public float Score()
             {
-                return vectorScorer.Score(copy.doc);
+                return vectorScorer.Score(iterator.Index());
             }
 
             public DocIdSetIterator GetEnumerator()
             {
-                return copy;
+                return iterator;
             }
 
             private readonly RandomVectorScorer vectorScorer;
-            private readonly DenseOffHeapVectorValues copy;
-            public AnonymousVectorScorer(RandomVectorScorer vectorScorer, DenseOffHeapVectorValues copy)
+            private readonly DocIndexIterator iterator;
+            public AnonymousVectorScorer(RandomVectorScorer vectorScorer, DocIndexIterator iterator)
             {
                 this.vectorScorer = vectorScorer;
-                this.copy = copy;
+                this.iterator = iterator;
             }
+        }
+
+        public override DocIndexIterator GetEnumerator()
+        {
+            return CreateDenseIterator();
         }
     }
 
@@ -277,24 +252,9 @@ public abstract class OffHeapQuantizedByteVectorValues : QuantizedByteVectorValu
             this.disi = configuration.GetIndexedDISI(dataIn);
         }
 
-        public override byte[] VectorValue()
+        public override DocIndexIterator GetEnumerator()
         {
-            return VectorValue(disi.Index());
-        }
-
-        public override int DocID()
-        {
-            return disi.DocID();
-        }
-
-        public override int NextDoc()
-        {
-            return disi.NextDoc();
-        }
-
-        public override int Advance(int target)
-        {
-            return disi.Advance(target);
+            return IndexedDISI.AsDocIndexIterator(disi);
         }
 
         public override SparseOffHeapVectorValues Copy()
@@ -302,12 +262,12 @@ public abstract class OffHeapQuantizedByteVectorValues : QuantizedByteVectorValu
             return new SparseOffHeapVectorValues(configuration, dimension, size, scalarQuantizer, compress, dataIn, similarityFunction, vectorsScorer, slice.Clone());
         }
 
-        public virtual int OrdToDoc(int ord)
+        public override int OrdToDoc(int ord)
         {
             return (int)(ordToDoc[ord]);
         }
 
-        public virtual Bits GetAcceptOrds(Bits acceptDocs)
+        public override Bits GetAcceptOrds(Bits acceptDocs)
         {
             if (acceptDocs == null)
             {
@@ -341,28 +301,29 @@ public abstract class OffHeapQuantizedByteVectorValues : QuantizedByteVectorValu
         public override VectorScorer Scorer(float[] target)
         {
             SparseOffHeapVectorValues copy = Copy();
+            DocIndexIterator iterator = copy.GetEnumerator();
             RandomVectorScorer vectorScorer = vectorsScorer.GetRandomVectorScorer(similarityFunction, copy, target);
-            return new AnonymousVectorScorer1(vectorScorer, copy);
+            return new AnonymousVectorScorer1(vectorScorer, iterator);
         }
 
         private sealed class AnonymousVectorScorer1 : VectorScorer
         {
             public float Score()
             {
-                return vectorScorer.Score(copy.disi.Index());
+                return vectorScorer.Score(iterator.Index());
             }
 
             public DocIdSetIterator GetEnumerator()
             {
-                return copy;
+                return iterator;
             }
 
             private readonly RandomVectorScorer vectorScorer;
-            private readonly SparseOffHeapVectorValues copy;
-            public AnonymousVectorScorer1(RandomVectorScorer vectorScorer, SparseOffHeapVectorValues copy)
+            private readonly DocIndexIterator iterator;
+            public AnonymousVectorScorer1(RandomVectorScorer vectorScorer, DocIndexIterator iterator)
             {
                 this.vectorScorer = vectorScorer;
-                this.copy = copy;
+                this.iterator = iterator;
             }
         }
 
@@ -375,7 +336,6 @@ public abstract class OffHeapQuantizedByteVectorValues : QuantizedByteVectorValu
         {
         }
 
-        private int doc = -1;
         public override int Dimension()
         {
             return base.Dimension();
@@ -386,24 +346,9 @@ public abstract class OffHeapQuantizedByteVectorValues : QuantizedByteVectorValu
             return 0;
         }
 
-        public override byte[] VectorValue()
+        public override DocIndexIterator GetEnumerator()
         {
-            throw new NotSupportedException();
-        }
-
-        public override int DocID()
-        {
-            return doc;
-        }
-
-        public override int NextDoc()
-        {
-            return Advance(doc + 1);
-        }
-
-        public override int Advance(int target)
-        {
-            return doc = NO_MORE_DOCS;
+            return CreateDenseIterator();
         }
 
         public override EmptyOffHeapVectorValues Copy()
@@ -416,12 +361,12 @@ public abstract class OffHeapQuantizedByteVectorValues : QuantizedByteVectorValu
             throw new NotSupportedException();
         }
 
-        public virtual int OrdToDoc(int ord)
+        public override int OrdToDoc(int ord)
         {
             throw new NotSupportedException();
         }
 
-        public virtual Bits GetAcceptOrds(Bits acceptDocs)
+        public override Bits GetAcceptOrds(Bits acceptDocs)
         {
             return null;
         }
@@ -431,8 +376,4 @@ public abstract class OffHeapQuantizedByteVectorValues : QuantizedByteVectorValu
             return null;
         }
     }
-
-    public abstract Org.Apache.Lucene.Util.Quantization.RandomAccessQuantizedByteVectorValues Copy();
-    public abstract Org.Apache.Lucene.Util.Hnsw.RandomAccessVectorValues.Bytes Copy();
-    public abstract Org.Apache.Lucene.Util.Hnsw.RandomAccessVectorValues Copy();
 }

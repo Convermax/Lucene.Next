@@ -123,16 +123,8 @@ public class SimpleTextLiveDocsFormat : LiveDocsFormat
     }
 
     // read-only
-    internal class SimpleTextBits : Bits
+    record SimpleTextBits(Org.Apache.Lucene.Util.BitSet bits, int size) : Bits
     {
-        internal readonly Org.Apache.Lucene.Util.BitSet bits;
-        internal readonly int size;
-        internal SimpleTextBits(Org.Apache.Lucene.Util.BitSet bits, int size)
-        {
-            this.bits = bits;
-            this.size = size;
-        }
-
         public virtual bool Get(int index)
         {
             return bits[index];

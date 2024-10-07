@@ -56,12 +56,12 @@ public class TestDirectory : LuceneTestCase
                 IndexInput input = d2.OpenInput(fname, NewIOContext(Random()));
                 AssertEquals((byte)(i), input.ReadByte());
                 // read array with buffering enabled
-                Arrays.Fill(largeReadBuffer, (byte)(0));
+                DummyArrays.Fill(largeReadBuffer, (byte)(0));
                 input.ReadBytes(largeReadBuffer, 0, largeReadBuffer.Length, true);
                 AssertArrayEquals(largeBuffer, largeReadBuffer);
                 // read again without using buffer
                 input.Seek(1);
-                Arrays.Fill(largeReadBuffer, (byte)(0));
+                DummyArrays.Fill(largeReadBuffer, (byte)(0));
                 input.ReadBytes(largeReadBuffer, 0, largeReadBuffer.Length, false);
                 AssertArrayEquals(largeBuffer, largeReadBuffer);
                 input.Dispose();

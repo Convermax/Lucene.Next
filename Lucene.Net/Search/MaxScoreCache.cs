@@ -60,7 +60,7 @@ public sealed class MaxScoreCache
             int oldLength = maxScoreCache.Length;
             maxScoreCache = ArrayUtil.Grow(maxScoreCache, size);
             maxScoreCacheUpTo = ArrayUtil.GrowExact(maxScoreCacheUpTo, maxScoreCache.Length);
-            Arrays.Fill(maxScoreCacheUpTo, oldLength, maxScoreCacheUpTo.Length, -1);
+            DummyArrays.Fill(maxScoreCacheUpTo, oldLength, maxScoreCacheUpTo.Length, -1);
         }
     }
 

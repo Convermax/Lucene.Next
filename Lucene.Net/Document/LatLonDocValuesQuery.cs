@@ -91,7 +91,7 @@ internal class LatLonDocValuesQuery : Query
         }
 
         LatLonDocValuesQuery other = (LatLonDocValuesQuery)(obj);
-        return field.Equals(other.field) && queryRelation == other.queryRelation && Arrays.Equals(geometries, other.geometries);
+        return field.Equals(other.field) && queryRelation == other.queryRelation && DummyArrays.Equals(geometries, other.geometries);
     }
 
     public override int GetHashCode()
@@ -99,7 +99,7 @@ internal class LatLonDocValuesQuery : Query
         int h = ClassHash();
         h = 31 * h + field.GetHashCode();
         h = 31 * h + queryRelation.GetHashCode();
-        h = 31 * h + Arrays.GetHashCode(geometries);
+        h = 31 * h + DummyArrays.GetHashCode(geometries);
         return h;
     }
 

@@ -48,7 +48,7 @@ public sealed class RunListenerPrintReproduceInfo : RunListener
     /// true if we should skip the reproduce string (diagnostics are independent)
     /// </summary>
     private bool suppressReproduceLine;
-    public override void TestRunStarted(Description description)
+    public void TestRunStarted(Description description)
     {
         suiteFailed = false;
         testFailed = false;
@@ -58,13 +58,13 @@ public sealed class RunListenerPrintReproduceInfo : RunListener
         testClassesRun.Add(targetClass.GetSimpleName());
     }
 
-    public override void TestStarted(Description description)
+    public void TestStarted(Description description)
     {
         this.testFailed = false;
         this.scope = LifecycleScope.TEST;
     }
 
-    public override void TestFailure(Org.Apache.Lucene.Tests.Store.MockDirectoryWrapper.Failure failure)
+    public void TestFailure(Org.Apache.Lucene.Tests.Store.MockDirectoryWrapper.Failure failure)
     {
         if (scope == LifecycleScope.TEST)
         {
@@ -78,7 +78,7 @@ public sealed class RunListenerPrintReproduceInfo : RunListener
         printDiagnosticsAfterClass = true;
     }
 
-    public override void TestFinished(Description description)
+    public void TestFinished(Description description)
     {
         if (testFailed)
         {
@@ -105,7 +105,7 @@ public sealed class RunListenerPrintReproduceInfo : RunListener
         return methodName;
     }
 
-    public override void TestRunFinished(Result result)
+    public void TestRunFinished(Result result)
     {
         if (printDiagnosticsAfterClass || LuceneTestCase.VERBOSE)
         {
@@ -129,7 +129,7 @@ public sealed class RunListenerPrintReproduceInfo : RunListener
         }
 
         System.err.Println("NOTE: " + (System.GetProperty("os.name") + " ") + (System.GetProperty("os.version") + " ") + (System.GetProperty("os.arch") + "/" + System.GetProperty("java.vendor")) + (" " + System.GetProperty("java.version")) + (" " + (Constants.JRE_IS_64BIT ? "(64-bit)" : "(32-bit)") + "/" + "cpus=" + Runtime.GetRuntime().AvailableProcessors() + ",") + ("threads=" + Thread.ActiveCount() + ",") + ("free=" + Runtime.GetRuntime().FreeMemory() + ",") + ("total=" + Runtime.GetRuntime().TotalMemory()));
-        System.err.Println("NOTE: All tests run in this JVM: " + Arrays.ToString(testClassesRun.ToArray()));
+        System.err.Println("NOTE: All tests run in this JVM: " + DummyArrays.ToString(testClassesRun.ToArray()));
     }
 
     private void ReportAdditionalFailureInfo(string testName)

@@ -735,8 +735,8 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
                 lastGen = gen;
                 string[] files = directory.ListAll();
                 string[] files2 = directory.ListAll();
-                Arrays.Sort(files);
-                Arrays.Sort(files2);
+                DummyArrays.Sort(files);
+                DummyArrays.Sort(files2);
                 if (!Arrays.Equals(files, files2))
                 {
                     // listAll() is weakly consistent, this means we hit "concurrent modification exception"
@@ -751,7 +751,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
 
                 if (gen == -1)
                 {
-                    throw new IndexNotFoundException("no segments* file found in " + directory + ": files: " + Arrays.ToString(files));
+                    throw new IndexNotFoundException("no segments* file found in " + directory + ": files: " + DummyArrays.ToString(files));
                 }
                 else if (gen > lastGen)
                 {

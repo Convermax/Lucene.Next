@@ -55,7 +55,7 @@ public class RegExp
         /// </summary>
         REGEXP_REPEAT_MINMAX,
         /// <summary>
-        /// The complement of an expression
+        /// The complement of a character class
         /// </summary>
         REGEXP_COMPLEMENT,
         /// <summary>
@@ -93,7 +93,12 @@ public class RegExp
         /// <summary>
         /// An expression for a pre-defined class e.g. \w
         /// </summary>
-        REGEXP_PRE_CLASS
+        REGEXP_PRE_CLASS,
+        /// <summary>
+        /// The complement of an expression.
+        /// </summary>
+        /// <remarks>@deprecatedWill be removed in Lucene 11</remarks>
+        REGEXP_DEPRECATED_COMPLEMENT
     }
 
     /// <summary>
@@ -128,6 +133,14 @@ public class RegExp
     /// Allows case insensitive matching of ASCII characters.
     /// </summary>
     public static readonly int ASCII_CASE_INSENSITIVE = 0x0100;
+    /// <summary>
+    /// Allows regexp parsing of the complement (<code>~</code>).
+    /// 
+    /// <p>Note that processing the complement can require exponential time, but will be bounded by an
+    /// internal limit. Regexes exceeding the limit will fail with TooComplexToDeterminizeException.
+    /// </summary>
+    /// <remarks>@deprecatedThis method will be removed in Lucene 11</remarks>
+    public static readonly int DEPRECATED_COMPLEMENT = 0x10000;
     /// <summary>
     /// The type of expression
     /// </summary>
@@ -184,7 +197,7 @@ public class RegExp
     /// <exception cref = "IllegalArgumentException">if an error occurred while parsing the regular expression</exception>
     public RegExp(string s, int syntax_flags, int match_flags)
     {
-        if (syntax_flags > ALL)
+        if ((syntax_flags & ~DEPRECATED_COMPLEMENT) > ALL)
         {
             throw new ArgumentException("Illegal syntax flag");
         }
@@ -326,6 +339,11 @@ public class RegExp
                 // this is just a list of characters (e.g. "a") or ranges (e.g. "b-d")
                 a = exp1.ToAutomaton(automata, automaton_provider);
                 a = Operations.Complement(a, int.MaxValue);
+                break;
+            case REGEXP_DEPRECATED_COMPLEMENT:
+                // but bounded by DEFAULT_DETERMINIZE_WORK_LIMIT: must not be configurable.
+                a = exp1.ToAutomaton(automata, automaton_provider);
+                a = Operations.Complement(a, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
                 break;
             case REGEXP_CHAR:
                 if (Check(ASCII_CASE_INSENSITIVE))
@@ -504,6 +522,7 @@ public class RegExp
                 b.Append("){").Append(min).Append(",").Append(max).Append("}");
                 break;
             case REGEXP_COMPLEMENT:
+            case REGEXP_DEPRECATED_COMPLEMENT:
                 b.Append("~(");
                 exp1.ToStringBuilder(b);
                 b.Append(")");
@@ -574,6 +593,7 @@ public class RegExp
             case REGEXP_OPTIONAL:
             case REGEXP_REPEAT:
             case REGEXP_COMPLEMENT:
+            case REGEXP_DEPRECATED_COMPLEMENT:
                 b.Append(indent);
                 b.Append(kind);
                 b.Append('\n');
@@ -687,6 +707,7 @@ public class RegExp
             case REGEXP_REPEAT_MIN:
             case REGEXP_REPEAT_MINMAX:
             case REGEXP_COMPLEMENT:
+            case REGEXP_DEPRECATED_COMPLEMENT:
                 exp1.GetIdentifiers(set);
                 break;
             case REGEXP_AUTOMATON:
@@ -776,6 +797,15 @@ public class RegExp
     internal static RegExp MakeComplement(int flags, RegExp exp)
     {
         return NewContainerNode(flags, Kind.REGEXP_COMPLEMENT, exp, null);
+    }
+
+    /// <summary>
+    /// Creates node that will compute complement of arbitrary expression.
+    /// </summary>
+    /// <remarks>@deprecatedWill be removed in Lucene 11</remarks>
+    internal static RegExp MakeDeprecatedComplement(int flags, RegExp exp)
+    {
+        return NewContainerNode(flags, Kind.REGEXP_DEPRECATED_COMPLEMENT, exp, null);
     }
 
     internal static RegExp MakeChar(int flags, int c)
@@ -942,7 +972,10 @@ public class RegExp
 
     internal RegExp ParseComplExp()
     {
-        return ParseCharClassExp();
+        if (Check(DEPRECATED_COMPLEMENT) && Match('~'))
+            return MakeDeprecatedComplement(flags, ParseComplExp());
+        else
+            return ParseCharClassExp();
     }
 
     internal RegExp ParseCharClassExp()

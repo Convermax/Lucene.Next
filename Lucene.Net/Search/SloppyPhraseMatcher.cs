@@ -574,7 +574,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
         for (int i = 0; i < rptGroups.Length; i++)
         {
             PhrasePositions[] rg = rgs[i].ToArray(new PhrasePositions[0]);
-            Arrays.Sort(rg, cmprtr);
+            DummyArrays.Sort(rg, cmprtr);
             rptGroups[i] = rg;
             for (int j = 0; j < rg.Length; j++)
             {

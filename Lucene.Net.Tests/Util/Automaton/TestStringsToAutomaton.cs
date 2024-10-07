@@ -1,4 +1,5 @@
 using Org.Apache.Lucene.Tests.Util;
+using Org.Apache.Lucene.Tests.Util.Automaton;
 using Org.Apache.Lucene.Util;
 using Org.Apache.Lucene.Util.Fst;
 using J2N;
@@ -87,7 +88,7 @@ public class TestStringsToAutomaton : LuceneTestCase
     public virtual void TestLargeTerms()
     {
         byte[] b10k = new byte[10000];
-        Arrays.Fill(b10k, (byte)('a'));
+        DummyArrays.Fill(b10k, (byte)('a'));
         ArgumentException e = ExpectThrows(typeof(ArgumentException), (() => Build(Collections.Singleton(new BytesRef(b10k)), false)));
         AssertTrue(e.GetMessage().StartsWith("This builder doesn't allow terms that are larger than " + Automata.MAX_STRING_UNION_TERM_LENGTH + " UTF-8 bytes"));
         byte[] b1k = ArrayUtil.CopyOfSubArray(b10k, 0, 1000);
@@ -152,7 +153,7 @@ public class TestStringsToAutomaton : LuceneTestCase
     {
         AssertEquals(a.GetNumStates(), b.GetNumStates());
         AssertEquals(a.GetNumTransitions(), b.GetNumTransitions());
-        AssertTrue(Operations.SameLanguage(a, b));
+        AssertTrue(AutomatonTestUtil.SameLanguage(a, b));
     }
 
     private IList<BytesRef> BasicTerms()

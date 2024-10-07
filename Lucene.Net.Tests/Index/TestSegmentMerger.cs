@@ -98,7 +98,7 @@ public class TestSegmentMerger : LuceneTestCase
         int tvCount = 0;
         foreach (FieldInfo fieldInfo in mergedReader.GetFieldInfos())
         {
-            if (fieldInfo.HasVectors())
+            if (fieldInfo.HasTermVectors())
             {
                 tvCount++;
             }

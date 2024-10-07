@@ -34,6 +34,7 @@ public class TieredMergePolicy : MergePolicy
     private double segsPerTier = 10;
     private double forceMergeDeletesPctAllowed = 10;
     private double deletesPctAllowed = 20;
+    private int targetSearchConcurrency = 1;
     /// <summary>
     /// Sole constructor, setting all settings to their defaults.
     /// </summary>
@@ -215,6 +216,31 @@ public class TieredMergePolicy : MergePolicy
         return segsPerTier;
     }
 
+    /// <summary>
+    /// Sets the target search concurrency. This prevents creating segments that are bigger than
+    /// maxDoc/targetSearchConcurrency, which in turn makes the work parallelizable into
+    /// targetSearchConcurrency slices of similar doc counts. It also makes merging less aggressive, as
+    /// higher values result in indices that do less merging and have more segments
+    /// </summary>
+    public virtual TieredMergePolicy SetTargetSearchConcurrency(int targetSearchConcurrency)
+    {
+        if (targetSearchConcurrency < 1)
+        {
+            throw new ArgumentException("targetSearchConcurrency must be >= 1 (got " + targetSearchConcurrency + ")");
+        }
+
+        this.targetSearchConcurrency = targetSearchConcurrency;
+        return this;
+    }
+
+    /// <summary>
+    /// Returns the target search concurrency.
+    /// </summary>
+    public virtual int GetTargetSearchConcurrency()
+    {
+        return targetSearchConcurrency;
+    }
+
     private class SegmentSizeAndDocs
     {
         private readonly SegmentCommitInfo segInfo;
@@ -328,7 +354,11 @@ public class TieredMergePolicy : MergePolicy
         int allowedDelCount = (int)((deletesPctAllowed * totalMaxDoc / 100));
         // If we're above certain thresholds of deleted docs, we can merge very large segments.
         int tooBigCount = 0;
+        // segments on the highest tier without over-merging on the lower tiers.
+        int concurrencyCount = 0;
         iter = sortedInfos.GetEnumerator();
+        double allowedSegCount = 0;
+        // 2> overall percent deleted docs large and this segment is large and has few deleted docs
         while (iter.HasNext())
         {
             SegmentSizeAndDocs segSizeDocs = iter.Next();
@@ -336,19 +366,24 @@ public class TieredMergePolicy : MergePolicy
             if (segSizeDocs.sizeInBytes > maxMergedSegmentBytes / 2 && (totalDelPct <= deletesPctAllowed || segDelPct <= deletesPctAllowed))
             {
                 iter.Remove();
-                // Just for reporting purposes.
                 tooBigCount++;
                 totIndexBytes -= segSizeDocs.sizeInBytes;
                 allowedDelCount -= segSizeDocs.delCount;
+            }
+            else if (concurrencyCount + tooBigCount < targetSearchConcurrency - 1)
+            {
+                // avoid over merging on the lower levels.
+                concurrencyCount++;
+                allowedSegCount++;
+                totIndexBytes -= segSizeDocs.sizeInBytes;
             }
         }
 
         allowedDelCount = Math.Max(0, allowedDelCount);
         int mergeFactor = (int)(Math.Min(maxMergeAtOnce, segsPerTier));
-        // Compute max allowed segments in the index
+        // Compute max allowed segments for the remainder of the index
         long levelSize = Math.Max(minSegmentBytes, floorSegmentBytes);
         long bytesLeft = totIndexBytes;
-        double allowedSegCount = 0;
         while (true)
         {
             double segCountLevel = bytesLeft / (double)(levelSize);
@@ -364,16 +399,17 @@ public class TieredMergePolicy : MergePolicy
         }
 
         // if segment sizes are below the floor size
-        allowedSegCount = Math.Max(allowedSegCount, segsPerTier);
+        allowedSegCount = Math.Max(allowedSegCount, Math.Max(segsPerTier, targetSearchConcurrency));
+        int allowedDocCount = GetMaxAllowedDocs(totalMaxDoc, totalDelDocs);
         if (Verbose(mergeContext) && tooBigCount > 0)
         {
-            Message("  allowedSegmentCount=" + allowedSegCount + " vs count=" + infos.Count() + " (eligible count=" + sortedInfos.Count() + ") tooBigCount= " + tooBigCount, mergeContext);
+            Message("  allowedSegmentCount=" + allowedSegCount + " vs count=" + infos.Count() + " (eligible count=" + sortedInfos.Count() + ") tooBigCount= " + tooBigCount + "  allowedDocCount=" + allowedDocCount + " vs doc count=" + infos.TotalMaxDoc(), mergeContext);
         }
 
-        return DoFindMerges(sortedInfos, maxMergedSegmentBytes, mergeFactor, (int)(allowedSegCount), allowedDelCount, MERGE_TYPE.NATURAL, mergeContext, mergingBytes >= maxMergedSegmentBytes);
+        return DoFindMerges(sortedInfos, maxMergedSegmentBytes, mergeFactor, (int)(allowedSegCount), allowedDelCount, allowedDocCount, MERGE_TYPE.NATURAL, mergeContext, mergingBytes >= maxMergedSegmentBytes);
     }
 
-    private Org.Apache.Lucene.Index.MergePolicy.MergeSpecification DoFindMerges(IList<SegmentSizeAndDocs> sortedEligibleInfos, long maxMergedSegmentBytes, int mergeFactor, int allowedSegCount, int allowedDelCount, MERGE_TYPE mergeType, MergeContext mergeContext, bool maxMergeIsRunning)
+    private Org.Apache.Lucene.Index.MergePolicy.MergeSpecification DoFindMerges(IList<SegmentSizeAndDocs> sortedEligibleInfos, long maxMergedSegmentBytes, int mergeFactor, int allowedSegCount, int allowedDelCount, int allowedDocCount, MERGE_TYPE mergeType, MergeContext mergeContext, bool maxMergeIsRunning)
     {
         IList<SegmentSizeAndDocs> sortedEligible = new List(sortedEligibleInfos);
         Dictionary<SegmentCommitInfo, SegmentSizeAndDocs> segInfosSizes = new Dictionary();
@@ -437,13 +473,16 @@ public class TieredMergePolicy : MergePolicy
                 IList<SegmentCommitInfo> candidate = new List();
                 bool hitTooLarge = false;
                 long bytesThisMerge = 0;
-                for (int idx = startIdx; idx < sortedEligible.Count && candidate.Count < mergeFactor && bytesThisMerge < maxMergedSegmentBytes; idx++)
+                long docCountThisMerge = 0;
+                for (int idx = startIdx; idx < sortedEligible.Count && candidate.Count < mergeFactor && bytesThisMerge < maxMergedSegmentBytes && (bytesThisMerge < floorSegmentBytes || docCountThisMerge <= allowedDocCount); idx++)
                 {
                     SegmentSizeAndDocs segSizeDocs = sortedEligible[idx];
                     long segBytes = segSizeDocs.sizeInBytes;
-                    if (totAfterMergeBytes + segBytes > maxMergedSegmentBytes)
+                    int segDocCount = segSizeDocs.maxDoc - segSizeDocs.delCount;
+                    if (totAfterMergeBytes + segBytes > maxMergedSegmentBytes || (totAfterMergeBytes > floorSegmentBytes && docCountThisMerge + segDocCount > allowedDocCount))
                     {
-                        hitTooLarge = true;
+                        // time (until they accumulate enough deletes).
+                        hitTooLarge |= totAfterMergeBytes + segBytes > maxMergedSegmentBytes;
                         if (candidate.Count == 0)
                         {
                             // singleton merges
@@ -457,6 +496,7 @@ public class TieredMergePolicy : MergePolicy
 
                     candidate.Add(segSizeDocs.segInfo);
                     bytesThisMerge += segBytes;
+                    docCountThisMerge += segDocCount;
                     totAfterMergeBytes += segBytes;
                 }
 
@@ -777,15 +817,13 @@ public class TieredMergePolicy : MergePolicy
         // NOTE: this makes BaseMergePOlicyTestCase.testFindForcedDeletesMerges work
         HashSet<SegmentCommitInfo> merging = mergeContext.GetMergingSegments();
         bool haveWork = false;
+        int totalDelCount = 0;
         foreach (SegmentCommitInfo info in infos)
         {
             int delCount = mergeContext.NumDeletesToMerge(info);
+            totalDelCount += delCount;
             double pctDeletes = 100 * ((double)(delCount)) / info.info.MaxDoc();
-            if (pctDeletes > forceMergeDeletesPctAllowed && !merging.Contains(info))
-            {
-                haveWork = true;
-                break;
-            }
+            haveWork = haveWork || (pctDeletes > forceMergeDeletesPctAllowed && !merging.Contains(info));
         }
 
         if (haveWork == false)
@@ -810,7 +848,12 @@ public class TieredMergePolicy : MergePolicy
             Message("eligible=" + sortedInfos, mergeContext);
         }
 
-        return DoFindMerges(sortedInfos, maxMergedSegmentBytes, int.MaxValue, int.MaxValue, 0, MERGE_TYPE.FORCE_MERGE_DELETES, mergeContext, false);
+        return DoFindMerges(sortedInfos, maxMergedSegmentBytes, int.MaxValue, int.MaxValue, 0, GetMaxAllowedDocs(infos.TotalMaxDoc(), totalDelCount), MERGE_TYPE.FORCE_MERGE_DELETES, mergeContext, false);
+    }
+
+    internal virtual int GetMaxAllowedDocs(int totalMaxDoc, int totalDelDocs)
+    {
+        return Math.CeilDiv(totalMaxDoc - totalDelDocs, targetSearchConcurrency);
     }
 
     private long FloorSize(long bytes)
@@ -828,7 +871,8 @@ public class TieredMergePolicy : MergePolicy
         sb.Append("segmentsPerTier=").Append(segsPerTier).Append(", ");
         sb.Append("maxCFSSegmentSizeMB=").Append(GetMaxCFSSegmentSizeMB()).Append(", ");
         sb.Append("noCFSRatio=").Append(noCFSRatio).Append(", ");
-        sb.Append("deletesPctAllowed=").Append(deletesPctAllowed);
+        sb.Append("deletesPctAllowed=").Append(deletesPctAllowed).Append(", ");
+        sb.Append("targetSearchConcurrency=").Append(targetSearchConcurrency);
         return sb.ToString();
     }
 }

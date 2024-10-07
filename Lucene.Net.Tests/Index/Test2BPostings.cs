@@ -57,7 +57,7 @@ public class Test2BPostings : LuceneTestCase
             w.AddDocument(doc);
             if (VERBOSE && i % 100000 == 0)
             {
-                Console.WriteLine(i + " of " + numDocs + "...");
+                System.@out.Println(i + " of " + numDocs + "...");
             }
         }
 

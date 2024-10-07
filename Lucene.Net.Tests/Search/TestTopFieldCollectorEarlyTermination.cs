@@ -163,21 +163,21 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
 
                 TopDocs td1 = searcher.Search(query, manager1);
                 TopDocs td2 = searcher.Search(query, manager2);
-                AssertNotEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, td1.totalHits.relation);
+                AssertNotEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, td1.totalHits.Relation());
                 if (paging == false && maxSegmentSize > numHits && query is MatchAllDocsQuery)
                 {
                     // Make sure that we sometimes early terminate
-                    AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, td2.totalHits.relation);
+                    AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, td2.totalHits.Relation());
                 }
 
-                if (td2.totalHits.relation == TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO)
+                if (td2.totalHits.Relation() == TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO)
                 {
-                    AssertTrue(td2.totalHits.value >= td1.scoreDocs.Length);
-                    AssertTrue(td2.totalHits.value <= reader.MaxDoc());
+                    AssertTrue(td2.totalHits.Value() >= td1.scoreDocs.Length);
+                    AssertTrue(td2.totalHits.Value() <= reader.MaxDoc());
                 }
                 else
                 {
-                    AssertEquals(td2.totalHits.value, td1.totalHits.value);
+                    AssertEquals(td2.totalHits.Value(), td1.totalHits.Value());
                 }
 
                 CheckHits.CheckEqual(query, td1.scoreDocs, td2.scoreDocs);

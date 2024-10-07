@@ -76,4 +76,12 @@ public abstract class FilterIterator<T, InnerT> : IEnumerator<T>
 
         return false;
     }
+
+    public abstract T System.Collections.Generic.IEnumerator<T>.Current { get; }
+
+    public abstract bool MoveNext();
+    public abstract void Reset();
+    public abstract object System.Collections.IEnumerator.Current { get; }
+
+    public abstract void Dispose();
 }

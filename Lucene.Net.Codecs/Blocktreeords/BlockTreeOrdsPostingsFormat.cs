@@ -1,6 +1,6 @@
 using Org.Apache.Lucene.Codecs;
 using Org.Apache.Lucene.Codecs.Lucene90.Blocktree;
-using Org.Apache.Lucene.Codecs.Lucene99;
+using Org.Apache.Lucene.Codecs.Lucene912;
 using Org.Apache.Lucene.Index;
 using Org.Apache.Lucene.Util;
 using J2N;
@@ -59,7 +59,7 @@ public class BlockTreeOrdsPostingsFormat : PostingsFormat
 
     public override FieldsConsumer FieldsConsumer(SegmentWriteState state)
     {
-        PostingsWriterBase postingsWriter = new Lucene99PostingsWriter(state);
+        PostingsWriterBase postingsWriter = new Lucene912PostingsWriter(state);
         bool success = false;
         try
         {
@@ -78,7 +78,7 @@ public class BlockTreeOrdsPostingsFormat : PostingsFormat
 
     public override FieldsProducer FieldsProducer(SegmentReadState state)
     {
-        PostingsReaderBase postingsReader = new Lucene99PostingsReader(state);
+        PostingsReaderBase postingsReader = new Lucene912PostingsReader(state);
         bool success = false;
         try
         {

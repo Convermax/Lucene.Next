@@ -1,4 +1,5 @@
 using Org.Apache.Lucene.Index;
+using static Org.Apache.Lucene.Index.SortingCodecReader;
 using Org.Apache.Lucene.Search;
 using Org.Apache.Lucene.Util;
 using J2N;
@@ -75,13 +76,13 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
             switch (fieldData.fieldInfo.GetVectorEncoding())
             {
                 case FLOAT32:
-                    BufferedFloatVectorValues bufferedFloatVectorValues = new BufferedFloatVectorValues(fieldData.docsWithField, (IList<float[]>)(fieldData.vectors), fieldData.fieldInfo.GetVectorDimension());
-                    FloatVectorValues floatVectorValues = sortMap != null ? new SortingFloatVectorValues(bufferedFloatVectorValues, sortMap) : bufferedFloatVectorValues;
+                    BufferedFloatVectorValues bufferedFloatVectorValues = new BufferedFloatVectorValues((IList<float[]>)(fieldData.vectors), fieldData.fieldInfo.GetVectorDimension(), fieldData.docsWithField);
+                    FloatVectorValues floatVectorValues = sortMap != null ? new SortingFloatVectorValues(bufferedFloatVectorValues, fieldData.docsWithField, sortMap) : bufferedFloatVectorValues;
                     WriteField(fieldData.fieldInfo, floatVectorValues, maxDoc);
                     break;
                 case BYTE:
-                    BufferedByteVectorValues bufferedByteVectorValues = new BufferedByteVectorValues(fieldData.docsWithField, (IList<byte[]>)(fieldData.vectors), fieldData.fieldInfo.GetVectorDimension());
-                    ByteVectorValues byteVectorValues = sortMap != null ? new SortingByteVectorValues(bufferedByteVectorValues, sortMap) : bufferedByteVectorValues;
+                    BufferedByteVectorValues bufferedByteVectorValues = new BufferedByteVectorValues((IList<byte[]>)(fieldData.vectors), fieldData.fieldInfo.GetVectorDimension(), fieldData.docsWithField);
+                    ByteVectorValues byteVectorValues = sortMap != null ? new SortingByteVectorValues(bufferedByteVectorValues, fieldData.docsWithField, sortMap) : bufferedByteVectorValues;
                     WriteField(fieldData.fieldInfo, byteVectorValues, maxDoc);
                     break;
             }
@@ -93,134 +94,76 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
     /// </summary>
     private class SortingFloatVectorValues : FloatVectorValues
     {
-        private readonly BufferedFloatVectorValues randomAccess;
-        private readonly int[] docIdOffsets;
-        private int docId = -1;
-        internal SortingFloatVectorValues(BufferedFloatVectorValues @delegate, Org.Apache.Lucene.Index.Sorter.DocMap sortMap)
+        private readonly BufferedFloatVectorValues @delegate;
+        private readonly Func<SortingValuesIterator> iteratorSupplier;
+        internal SortingFloatVectorValues(BufferedFloatVectorValues @delegate, DocsWithFieldSet docsWithField, Org.Apache.Lucene.Index.Sorter.DocMap sortMap)
         {
-            this.randomAccess = @delegate.Copy();
-            this.docIdOffsets = new int[sortMap.Count()];
-            // 0 means no vector for this (field, document)
-            int offset = 1;
-            int docID;
-            while ((docID = @delegate.NextDoc()) != NO_MORE_DOCS)
-            {
-                int newDocID = sortMap.OldToNew(docID);
-                docIdOffsets[newDocID] = offset++;
-            }
+            this.@delegate = @delegate.Copy();
+            iteratorSupplier = SortingCodecReader.IteratorSupplier(@delegate, sortMap);
         }
 
-        public override int DocID()
+        public override float[] VectorValue(int ord)
         {
-            return docId;
-        }
-
-        public override int NextDoc()
-        {
-            while (docId < docIdOffsets.Length - 1)
-            {
-                ++docId;
-                if (docIdOffsets[docId] != 0)
-                {
-                    return docId;
-                }
-            }
-
-            docId = NO_MORE_DOCS;
-            return docId;
-        }
-
-        public override float[] VectorValue()
-        {
-            return randomAccess.VectorValue(docIdOffsets[docId] - 1);
+            return @delegate.VectorValue(ord);
         }
 
         public override int Dimension()
         {
-            return randomAccess.Dimension();
+            return @delegate.Dimension();
         }
 
         public override int Size()
         {
-            return randomAccess.Count();
+            return @delegate.Count();
         }
 
-        public override int Advance(int target)
+        public override SortingFloatVectorValues Copy()
         {
             throw new NotSupportedException();
         }
 
-        public override VectorScorer Scorer(float[] target)
+        public override DocIndexIterator GetEnumerator()
         {
-            throw new NotSupportedException();
+            return iteratorSupplier.Get();
         }
     }
 
     /// <summary>
-    /// Sorting FloatVectorValues that iterate over documents in the order of the provided sortMap
+    /// Sorting ByteVectorValues that iterate over documents in the order of the provided sortMap
     /// </summary>
     private class SortingByteVectorValues : ByteVectorValues
     {
-        private readonly BufferedByteVectorValues randomAccess;
-        private readonly int[] docIdOffsets;
-        private int docId = -1;
-        internal SortingByteVectorValues(BufferedByteVectorValues @delegate, Org.Apache.Lucene.Index.Sorter.DocMap sortMap)
+        private readonly BufferedByteVectorValues @delegate;
+        private readonly Func<SortingValuesIterator> iteratorSupplier;
+        internal SortingByteVectorValues(BufferedByteVectorValues @delegate, DocsWithFieldSet docsWithField, Org.Apache.Lucene.Index.Sorter.DocMap sortMap)
         {
-            this.randomAccess = @delegate.Copy();
-            this.docIdOffsets = new int[sortMap.Count()];
-            // 0 means no vector for this (field, document)
-            int offset = 1;
-            int docID;
-            while ((docID = @delegate.NextDoc()) != NO_MORE_DOCS)
-            {
-                int newDocID = sortMap.OldToNew(docID);
-                docIdOffsets[newDocID] = offset++;
-            }
+            this.@delegate = @delegate;
+            iteratorSupplier = SortingCodecReader.IteratorSupplier(@delegate, sortMap);
         }
 
-        public override int DocID()
+        public override byte[] VectorValue(int ord)
         {
-            return docId;
-        }
-
-        public override int NextDoc()
-        {
-            while (docId < docIdOffsets.Length - 1)
-            {
-                ++docId;
-                if (docIdOffsets[docId] != 0)
-                {
-                    return docId;
-                }
-            }
-
-            docId = NO_MORE_DOCS;
-            return docId;
-        }
-
-        public override byte[] VectorValue()
-        {
-            return randomAccess.VectorValue(docIdOffsets[docId] - 1);
+            return @delegate.VectorValue(ord);
         }
 
         public override int Dimension()
         {
-            return randomAccess.Dimension();
+            return @delegate.Dimension();
         }
 
         public override int Size()
         {
-            return randomAccess.Count();
+            return @delegate.Count();
         }
 
-        public override int Advance(int target)
+        public override SortingByteVectorValues Copy()
         {
             throw new NotSupportedException();
         }
 
-        public override VectorScorer Scorer(byte[] target)
+        public override DocIndexIterator GetEnumerator()
         {
-            throw new NotSupportedException();
+            return iteratorSupplier.Get();
         }
     }
 
@@ -288,31 +231,28 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
         public abstract override T CopyValue(T vectorValue);
         public override long RamBytesUsed()
         {
-            if (vectors.Count == 0)
+            if (vectors.IsEmpty())
+            {
                 return 0;
+            }
+
             return docsWithField.RamBytesUsed() + vectors.Count * (long)((RamUsageEstimator.NUM_BYTES_OBJECT_REF + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER)) + vectors.Count * (long)(dim) * sizeof(float);
         }
     }
 
     private class BufferedFloatVectorValues : FloatVectorValues
     {
-        internal readonly DocsWithFieldSet docsWithField;
         // These are always the vectors of a VectorValuesWriter, which are copied when added to it
         internal readonly IList<float[]> vectors;
         internal readonly int dimension;
-        internal DocIdSetIterator docsWithFieldIter;
-        internal int ord = -1;
-        internal BufferedFloatVectorValues(DocsWithFieldSet docsWithField, IList<float[]> vectors, int dimension)
+        private readonly DocIdSet docsWithField;
+        private readonly DocIndexIterator iterator;
+        internal BufferedFloatVectorValues(IList<float[]> vectors, int dimension, DocIdSet docsWithField)
         {
-            this.docsWithField = docsWithField;
             this.vectors = vectors;
             this.dimension = dimension;
-            docsWithFieldIter = docsWithField.GetEnumerator();
-        }
-
-        public virtual BufferedFloatVectorValues Copy()
-        {
-            return new BufferedFloatVectorValues(docsWithField, vectors, dimension);
+            this.docsWithField = docsWithField;
+            this.iterator = FromDISI(docsWithField.GetEnumerator());
         }
 
         public override int Dimension()
@@ -325,62 +265,40 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
             return vectors.Count;
         }
 
-        public override float[] VectorValue()
+        public override int OrdToDoc(int ord)
         {
-            return vectors[ord];
+            return ord;
         }
 
-        internal virtual float[] VectorValue(int targetOrd)
+        public override float[] VectorValue(int targetOrd)
         {
             return vectors[targetOrd];
         }
 
-        public override int DocID()
+        public override DocIndexIterator GetEnumerator()
         {
-            return docsWithFieldIter.DocID();
+            return iterator;
         }
 
-        public override int NextDoc()
+        public override BufferedFloatVectorValues Copy()
         {
-            int docID = docsWithFieldIter.NextDoc();
-            if (docID != NO_MORE_DOCS)
-            {
-                ++ord;
-            }
-
-            return docID;
-        }
-
-        public override int Advance(int target)
-        {
-            throw new NotSupportedException();
-        }
-
-        public override VectorScorer Scorer(float[] target)
-        {
-            throw new NotSupportedException();
+            return new BufferedFloatVectorValues(vectors, dimension, docsWithField);
         }
     }
 
     private class BufferedByteVectorValues : ByteVectorValues
     {
-        internal readonly DocsWithFieldSet docsWithField;
         // These are always the vectors of a VectorValuesWriter, which are copied when added to it
         internal readonly IList<byte[]> vectors;
         internal readonly int dimension;
-        internal DocIdSetIterator docsWithFieldIter;
-        internal int ord = -1;
-        internal BufferedByteVectorValues(DocsWithFieldSet docsWithField, IList<byte[]> vectors, int dimension)
+        private readonly DocIdSet docsWithField;
+        private readonly DocIndexIterator iterator;
+        internal BufferedByteVectorValues(IList<byte[]> vectors, int dimension, DocIdSet docsWithField)
         {
-            this.docsWithField = docsWithField;
             this.vectors = vectors;
             this.dimension = dimension;
-            docsWithFieldIter = docsWithField.GetEnumerator();
-        }
-
-        public virtual BufferedByteVectorValues Copy()
-        {
-            return new BufferedByteVectorValues(docsWithField, vectors, dimension);
+            this.docsWithField = docsWithField;
+            iterator = FromDISI(docsWithField.GetEnumerator());
         }
 
         public override int Dimension()
@@ -393,40 +311,19 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
             return vectors.Count;
         }
 
-        public override byte[] VectorValue()
-        {
-            return vectors[ord];
-        }
-
-        internal virtual byte[] VectorValue(int targetOrd)
+        public override byte[] VectorValue(int targetOrd)
         {
             return vectors[targetOrd];
         }
 
-        public override int DocID()
+        public override DocIndexIterator GetEnumerator()
         {
-            return docsWithFieldIter.DocID();
+            return iterator;
         }
 
-        public override int NextDoc()
+        public override BufferedByteVectorValues Copy()
         {
-            int docID = docsWithFieldIter.NextDoc();
-            if (docID != NO_MORE_DOCS)
-            {
-                ++ord;
-            }
-
-            return docID;
-        }
-
-        public override int Advance(int target)
-        {
-            throw new NotSupportedException();
-        }
-
-        public override VectorScorer Scorer(byte[] target)
-        {
-            throw new NotSupportedException();
+            return new BufferedByteVectorValues(vectors, dimension, docsWithField);
         }
     }
 }

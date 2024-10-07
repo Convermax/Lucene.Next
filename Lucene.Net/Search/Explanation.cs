@@ -40,7 +40,7 @@ public sealed class Explanation
     /// <param name = "details">sub explanations that contributed to this explanation</param>
     public static Explanation Match(Number value, string description, params Explanation[] details)
     {
-        return new Explanation(true, value, description, Arrays.AsList(details));
+        return new Explanation(true, value, description, DummyArrays.AsList(details));
     }
 
     /// <summary>
@@ -56,7 +56,7 @@ public sealed class Explanation
     /// </summary>
     public static Explanation NoMatch(string description, params Explanation[] details)
     {
-        return new Explanation(false, 0F, description, Arrays.AsList(details));
+        return new Explanation(false, 0F, description, DummyArrays.AsList(details));
     }
 
     // whether the document matched

@@ -111,4 +111,6 @@ public abstract class KnnVectorsReader : IDisposable
     {
         return this;
     }
+
+    public abstract void Dispose();
 }

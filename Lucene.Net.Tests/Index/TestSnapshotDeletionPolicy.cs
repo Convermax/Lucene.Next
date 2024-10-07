@@ -226,7 +226,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
     internal byte[] buffer = new byte[4096];
     private void ReadFile(Org.Apache.Lucene.Store.Directory dir, string name)
     {
-        IndexInput input = dir.OpenInput(name, NewIOContext(Random()));
+        IndexInput input = dir.OpenInput(name, IOContext.READONCE);
         try
         {
             long size = dir.FileLength(name);

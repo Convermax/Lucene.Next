@@ -24,38 +24,42 @@ namespace Org.Apache.Lucene.Codecs.Hnsw;
 public class DefaultFlatVectorScorer : FlatVectorsScorer
 {
     public static readonly DefaultFlatVectorScorer INSTANCE = new DefaultFlatVectorScorer();
-    public virtual RandomVectorScorerSupplier GetRandomVectorScorerSupplier(VectorSimilarityFunction similarityFunction, RandomAccessVectorValues vectorValues)
+    public virtual RandomVectorScorerSupplier GetRandomVectorScorerSupplier(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues)
     {
-        if (vectorValues is RandomAccessVectorValues.Floats floatVectorValues)
+        switch (vectorValues.GetEncoding())
         {
-            return new FloatScoringSupplier(floatVectorValues, similarityFunction);
-        }
-        else if (vectorValues is RandomAccessVectorValues.Bytes byteVectorValues)
-        {
-            return new ByteScoringSupplier(byteVectorValues, similarityFunction);
+            case FLOAT32:
+            {
+                return new FloatScoringSupplier((FloatVectorValues)(vectorValues), similarityFunction);
+            }
+
+            case BYTE:
+            {
+                return new ByteScoringSupplier((ByteVectorValues)(vectorValues), similarityFunction);
+            }
         }
 
-        throw new ArgumentException("vectorValues must be an instance of RandomAccessVectorValues.Floats or RandomAccessVectorValues.Bytes");
+        throw new ArgumentException("vectorValues must be an instance of FloatVectorValues or ByteVectorValues, got a " + vectorValues.GetType().GetName());
     }
 
-    public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, RandomAccessVectorValues vectorValues, float[] target)
+    public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, float[] target)
     {
         if (target.Length != vectorValues.Dimension())
         {
             throw new ArgumentException("vector query dimension: " + target.Length + " differs from field dimension: " + vectorValues.Dimension());
         }
 
-        return new FloatVectorScorer((RandomAccessVectorValues.Floats)(vectorValues), target, similarityFunction);
+        return new FloatVectorScorer((FloatVectorValues)(vectorValues), target, similarityFunction);
     }
 
-    public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, RandomAccessVectorValues vectorValues, byte[] target)
+    public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, byte[] target)
     {
         if (target.Length != vectorValues.Dimension())
         {
             throw new ArgumentException("vector query dimension: " + target.Length + " differs from field dimension: " + vectorValues.Dimension());
         }
 
-        return new ByteVectorScorer((RandomAccessVectorValues.Bytes)(vectorValues), target, similarityFunction);
+        return new ByteVectorScorer((ByteVectorValues)(vectorValues), target, similarityFunction);
     }
 
     public override string ToString()
@@ -68,11 +72,11 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
     /// </summary>
     private sealed class ByteScoringSupplier : RandomVectorScorerSupplier
     {
-        private readonly RandomAccessVectorValues.Bytes vectors;
-        private readonly RandomAccessVectorValues.Bytes vectors1;
-        private readonly RandomAccessVectorValues.Bytes vectors2;
+        private readonly ByteVectorValues vectors;
+        private readonly ByteVectorValues vectors1;
+        private readonly ByteVectorValues vectors2;
         private readonly VectorSimilarityFunction similarityFunction;
-        private ByteScoringSupplier(RandomAccessVectorValues.Bytes vectors, VectorSimilarityFunction similarityFunction)
+        private ByteScoringSupplier(ByteVectorValues vectors, VectorSimilarityFunction similarityFunction)
         {
             this.vectors = vectors;
             vectors1 = vectors.Copy();
@@ -92,10 +96,10 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
                 return this.pclass.similarityFunction.Compare(this.pclass.vectors1.VectorValue(ord), this.pclass.vectors2.VectorValue(node));
             }
 
-            private readonly Org.Apache.Lucene.Util.Hnsw.RandomAccessVectorValues vectors;
+            private readonly Org.Apache.Lucene.Index.KnnVectorValues vectors;
             private readonly ByteScoringSupplier pclass;
             private readonly int ord;
-            public AnonymousAbstractRandomVectorScorer(Org.Apache.Lucene.Util.Hnsw.RandomAccessVectorValues vectors, ByteScoringSupplier pclass, int ord) : base(vectors)
+            public AnonymousAbstractRandomVectorScorer(Org.Apache.Lucene.Index.KnnVectorValues vectors, ByteScoringSupplier pclass, int ord) : base(vectors)
             {
                 this.vectors = vectors;
                 this.pclass = pclass;
@@ -107,6 +111,11 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
         {
             return new ByteScoringSupplier(vectors, similarityFunction);
         }
+
+        public override string ToString()
+        {
+            return "ByteScoringSupplier(similarityFunction=" + similarityFunction + ")";
+        }
     }
 
     /// <summary>
@@ -114,11 +123,11 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
     /// </summary>
     private sealed class FloatScoringSupplier : RandomVectorScorerSupplier
     {
-        private readonly RandomAccessVectorValues.Floats vectors;
-        private readonly RandomAccessVectorValues.Floats vectors1;
-        private readonly RandomAccessVectorValues.Floats vectors2;
+        private readonly FloatVectorValues vectors;
+        private readonly FloatVectorValues vectors1;
+        private readonly FloatVectorValues vectors2;
         private readonly VectorSimilarityFunction similarityFunction;
-        private FloatScoringSupplier(RandomAccessVectorValues.Floats vectors, VectorSimilarityFunction similarityFunction)
+        private FloatScoringSupplier(FloatVectorValues vectors, VectorSimilarityFunction similarityFunction)
         {
             this.vectors = vectors;
             vectors1 = vectors.Copy();
@@ -138,10 +147,10 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
                 return this.pclass.similarityFunction.Compare(this.pclass.vectors1.VectorValue(ord), this.pclass.vectors2.VectorValue(node));
             }
 
-            private readonly Org.Apache.Lucene.Util.Hnsw.RandomAccessVectorValues vectors;
+            private readonly Org.Apache.Lucene.Index.KnnVectorValues vectors;
             private readonly FloatScoringSupplier pclass;
             private readonly int ord;
-            public AnonymousAbstractRandomVectorScorer1(Org.Apache.Lucene.Util.Hnsw.RandomAccessVectorValues vectors, FloatScoringSupplier pclass, int ord) : base(vectors)
+            public AnonymousAbstractRandomVectorScorer1(Org.Apache.Lucene.Index.KnnVectorValues vectors, FloatScoringSupplier pclass, int ord) : base(vectors)
             {
                 this.vectors = vectors;
                 this.pclass = pclass;
@@ -153,6 +162,11 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
         {
             return new FloatScoringSupplier(vectors, similarityFunction);
         }
+
+        public override string ToString()
+        {
+            return "FloatScoringSupplier(similarityFunction=" + similarityFunction + ")";
+        }
     }
 
     /// <summary>
@@ -160,10 +174,10 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
     /// </summary>
     private class FloatVectorScorer : RandomVectorScorer.AbstractRandomVectorScorer
     {
-        private readonly RandomAccessVectorValues.Floats values;
+        private readonly FloatVectorValues values;
         private readonly float[] query;
         private readonly VectorSimilarityFunction similarityFunction;
-        public FloatVectorScorer(RandomAccessVectorValues.Floats values, float[] query, VectorSimilarityFunction similarityFunction) : base(values)
+        public FloatVectorScorer(FloatVectorValues values, float[] query, VectorSimilarityFunction similarityFunction) : base(values)
         {
             this.values = values;
             this.query = query;
@@ -181,10 +195,10 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
     /// </summary>
     private class ByteVectorScorer : RandomVectorScorer.AbstractRandomVectorScorer
     {
-        private readonly RandomAccessVectorValues.Bytes values;
+        private readonly ByteVectorValues values;
         private readonly byte[] query;
         private readonly VectorSimilarityFunction similarityFunction;
-        public ByteVectorScorer(RandomAccessVectorValues.Bytes values, byte[] query, VectorSimilarityFunction similarityFunction) : base(values)
+        public ByteVectorScorer(ByteVectorValues values, byte[] query, VectorSimilarityFunction similarityFunction) : base(values)
         {
             this.values = values;
             this.query = query;

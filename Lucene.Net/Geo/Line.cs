@@ -145,13 +145,13 @@ public class Line : LatLonGeometry
         if (!(o is Line))
             return false;
         Line line = (Line)(o);
-        return Arrays.Equals(lats, line.lats) && Arrays.Equals(lons, line.lons);
+        return DummyArrays.Equals(lats, line.lats) && DummyArrays.Equals(lons, line.lons);
     }
 
     public override int GetHashCode()
     {
-        int result = Arrays.GetHashCode(lats);
-        result = 31 * result + Arrays.GetHashCode(lons);
+        int result = DummyArrays.GetHashCode(lats);
+        result = 31 * result + DummyArrays.GetHashCode(lons);
         return result;
     }
 

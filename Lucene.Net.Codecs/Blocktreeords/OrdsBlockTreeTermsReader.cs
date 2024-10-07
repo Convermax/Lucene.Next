@@ -178,7 +178,7 @@ public sealed class OrdsBlockTreeTermsReader : FieldsProducer
         postingsReader.CheckIntegrity();
     }
 
-    public string ToString()
+    public override string ToString()
     {
         return GetType().GetSimpleName() + "(fields=" + fields.Count + ",delegate=" + postingsReader.ToString() + ")";
     }

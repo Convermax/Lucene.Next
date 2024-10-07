@@ -76,16 +76,12 @@ public enum VectorSimilarityFunction
     /// should only use this function if you need to preserve the original vectors and cannot normalize
     /// them in advance. The similarity score is normalised to assure it is positive.
     /// </summary>
-    /// <remarks>@deprecatedUse MAXIMUM_INNER_PRODUCT or DOT_PRODUCT instead</remarks>
      // /**
     //  * Cosine similarity. NOTE: the preferred way to perform cosine similarity is to normalize all
     //  * vectors to unit length, and instead use {@link VectorSimilarityFunction#DOT_PRODUCT}. You
     //  * should only use this function if you need to preserve the original vectors and cannot normalize
     //  * them in advance. The similarity score is normalised to assure it is positive.
-    //  *
-    //  * @deprecated Use MAXIMUM_INNER_PRODUCT or DOT_PRODUCT instead
     //  */
-    // @Deprecated
     // COSINE {
     // 
     //     @Override

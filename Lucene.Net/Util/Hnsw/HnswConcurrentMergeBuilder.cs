@@ -28,6 +28,7 @@ public class HnswConcurrentMergeBuilder : HnswBuilder
     private static readonly int DEFAULT_BATCH_SIZE = 2048;
     private readonly TaskExecutor taskExecutor;
     private readonly ConcurrentMergeWorker[] workers;
+    private readonly HnswLock hnswLock;
     private InfoStream infoStream = InfoStream.GetDefault();
     private bool frozen;
     public HnswConcurrentMergeBuilder(TaskExecutor taskExecutor, int numWorker, RandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, OnHeapHnswGraph hnsw, Org.Apache.Lucene.Util.BitSet initializedNodes)
@@ -35,9 +36,10 @@ public class HnswConcurrentMergeBuilder : HnswBuilder
         this.taskExecutor = taskExecutor;
         AtomicInt32 workProgress = new AtomicInt32(0);
         workers = new ConcurrentMergeWorker[numWorker];
+        hnswLock = new HnswLock(hnsw);
         for (int i = 0; i < numWorker; i++)
         {
-            workers[i] = new ConcurrentMergeWorker(scorerSupplier.Copy(), M, beamWidth, HnswGraphBuilder.randSeed, hnsw, initializedNodes, workProgress);
+            workers[i] = new ConcurrentMergeWorker(scorerSupplier.Copy(), M, beamWidth, HnswGraphBuilder.randSeed, hnsw, hnswLock, initializedNodes, workProgress);
         }
     }
 
@@ -65,6 +67,7 @@ public class HnswConcurrentMergeBuilder : HnswBuilder
         }
 
         taskExecutor.InvokeAll(futures);
+        Finish();
         frozen = true;
         return workers[0].GetCompletedGraph();
     }
@@ -85,8 +88,19 @@ public class HnswConcurrentMergeBuilder : HnswBuilder
 
     public virtual OnHeapHnswGraph GetCompletedGraph()
     {
-        frozen = true;
+        if (frozen == false)
+        {
+            // should already have been called in build(), but just in case
+            Finish();
+            frozen = true;
+        }
+
         return GetGraph();
+    }
+
+    private void Finish()
+    {
+        workers[0].Finish();
     }
 
     public virtual OnHeapHnswGraph GetGraph()
@@ -112,7 +126,7 @@ public class HnswConcurrentMergeBuilder : HnswBuilder
         private readonly AtomicInt32 workProgress;
         private readonly Org.Apache.Lucene.Util.BitSet initializedNodes;
         private int batchSize = DEFAULT_BATCH_SIZE;
-        private ConcurrentMergeWorker(RandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, long seed, OnHeapHnswGraph hnsw, Org.Apache.Lucene.Util.BitSet initializedNodes, AtomicInt32 workProgress) : base(scorerSupplier, M, beamWidth, seed, hnsw, new MergeSearcher(new NeighborQueue(beamWidth, true), new FixedBitSet(hnsw.MaxNodeId() + 1)))
+        private ConcurrentMergeWorker(RandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, long seed, OnHeapHnswGraph hnsw, HnswLock hnswLock, Org.Apache.Lucene.Util.BitSet initializedNodes, AtomicInt32 workProgress) : base(scorerSupplier, M, beamWidth, seed, hnsw, hnswLock, new MergeSearcher(new NeighborQueue(beamWidth, true), hnswLock, new FixedBitSet(hnsw.MaxNodeId() + 1)))
         {
             this.workProgress = workProgress;
             this.initializedNodes = initializedNodes;
@@ -169,19 +183,20 @@ public class HnswConcurrentMergeBuilder : HnswBuilder
     /// </summary>
     private class MergeSearcher : HnswGraphSearcher
     {
+        private readonly HnswLock hnswLock;
         private int[] nodeBuffer;
         private int upto;
         private int size;
-        private MergeSearcher(NeighborQueue candidates, Org.Apache.Lucene.Util.BitSet visited) : base(candidates, visited)
+        private MergeSearcher(NeighborQueue candidates, HnswLock hnswLock, Org.Apache.Lucene.Util.BitSet visited) : base(candidates, visited)
         {
+            this.hnswLock = hnswLock;
         }
 
         internal override void GraphSeek(HnswGraph graph, int level, int targetNode)
         {
-            NeighborArray neighborArray = ((OnHeapHnswGraph)(graph)).GetNeighbors(level, targetNode);
-            neighborArray.rwlock.ReadLock().Lock();
-            try
+            using (HnswLock.LockedRow rowLock = hnswLock.Read(level, targetNode))
             {
+                NeighborArray neighborArray = rowLock.Row();
                 if (nodeBuffer == null || nodeBuffer.Length < neighborArray.Count())
                 {
                     nodeBuffer = new int[neighborArray.Count()];
@@ -190,10 +205,6 @@ public class HnswConcurrentMergeBuilder : HnswBuilder
                 size = neighborArray.Count();
                 if (size >= 0)
                     Array.Copy(neighborArray.Nodes(), 0, nodeBuffer, 0, size);
-            }
-            finally
-            {
-                neighborArray.rwlock.ReadLock().Unlock();
             }
 
             upto = -1;

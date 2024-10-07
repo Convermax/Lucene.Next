@@ -216,7 +216,7 @@ internal sealed class XYPointInGeometryQuery : Query
         int prime = 31;
         int result = ClassHash();
         result = prime * result + field.GetHashCode();
-        result = prime * result + Arrays.GetHashCode(xyGeometries);
+        result = prime * result + DummyArrays.GetHashCode(xyGeometries);
         return result;
     }
 
@@ -227,7 +227,7 @@ internal sealed class XYPointInGeometryQuery : Query
 
     private bool EqualsTo(XYPointInGeometryQuery other)
     {
-        return field.Equals(other.field) && Arrays.Equals(xyGeometries, other.xyGeometries);
+        return field.Equals(other.field) && DummyArrays.Equals(xyGeometries, other.xyGeometries);
     }
 
     public override string ToString(string field)

@@ -530,15 +530,8 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
         private readonly TermOrdValComparator pclass;
     }
 
-    private class PostingsEnumAndOrd
+    private record PostingsEnumAndOrd(PostingsEnum postings, int ord)
     {
-        private readonly PostingsEnum postings;
-        private readonly int ord;
-        internal PostingsEnumAndOrd(PostingsEnum postings, int ord)
-        {
-            this.postings = postings;
-            this.ord = ord;
-        }
     }
 
     private class CompetitiveIterator : DocIdSetIterator

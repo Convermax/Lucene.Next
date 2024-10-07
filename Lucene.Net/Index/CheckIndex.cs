@@ -668,7 +668,7 @@ public sealed class CheckIndex : IDisposable
         string lastSegmentsFile = SegmentInfos.GetLastCommitSegmentsFileName(files);
         if (lastSegmentsFile == null)
         {
-            throw new IndexNotFoundException("no segments* file found in " + dir + ": files: " + Arrays.ToString(files));
+            throw new IndexNotFoundException("no segments* file found in " + dir + ": files: " + DummyArrays.ToString(files));
         }
 
         SegmentInfos lastCommit = null;
@@ -1239,9 +1239,9 @@ public sealed class CheckIndex : IDisposable
             {
                 LeafMetaData metaData = reader.GetMetaData();
                 FieldInfos fieldInfos = reader.GetFieldInfos();
-                if (metaData.HasBlocks() && fieldInfos.GetParentField() == null && metaData.GetCreatedVersionMajor() >= Version.LUCENE_10_0_0.major)
+                if (metaData.HasBlocks() && fieldInfos.GetParentField() == null && metaData.CreatedVersionMajor() >= Version.LUCENE_10_0_0.major)
                 {
-                    throw new InvalidOperationException("parent field is not set but the index has document blocks and was created with version: " + metaData.GetCreatedVersionMajor());
+                    throw new InvalidOperationException("parent field is not set but the index has document blocks and was created with version: " + metaData.CreatedVersionMajor());
                 }
 
                 DocIdSetIterator iter;
@@ -2684,17 +2684,17 @@ public sealed class CheckIndex : IDisposable
 
     private static void CheckFloatVectorValues(FloatVectorValues values, FieldInfo fieldInfo, CheckIndex.Status.VectorValuesStatus status, CodecReader codecReader)
     {
-        int docCount = 0;
+        int count = 0;
         int everyNdoc = Math.Max(values.Count() / 64, 1);
-        while (values.NextDoc() != NO_MORE_DOCS)
+        while (count < values.Count())
         {
             // search the first maxNumSearches vectors to exercise the graph
-            if (values.DocID() % everyNdoc == 0)
+            if (values.OrdToDoc(count) % everyNdoc == 0)
             {
                 KnnCollector collector = new TopKnnCollector(10, int.MaxValue);
                 if (VectorsReaderSupportsSearch(codecReader, fieldInfo.name))
                 {
-                    codecReader.GetVectorReader().Search(fieldInfo.name, values.VectorValue(), collector, null);
+                    codecReader.GetVectorReader().Search(fieldInfo.name, values.VectorValue(count), collector, null);
                     TopDocs docs = collector.TopDocs();
                     if (docs.scoreDocs.Length == 0)
                     {
@@ -2703,35 +2703,35 @@ public sealed class CheckIndex : IDisposable
                 }
             }
 
-            int valueLength = values.VectorValue().Length;
+            int valueLength = values.VectorValue(count).Length;
             if (valueLength != fieldInfo.GetVectorDimension())
             {
                 throw new CheckIndexException("Field \"" + fieldInfo.name + "\" has a value whose dimension=" + valueLength + " not matching the field's dimension=" + fieldInfo.GetVectorDimension());
             }
 
-            ++docCount;
+            ++count;
         }
 
-        if (docCount != values.Count())
+        if (count != values.Count())
         {
-            throw new CheckIndexException("Field \"" + fieldInfo.name + "\" has size=" + values.Count() + " but when iterated, returns " + docCount + " docs with values");
+            throw new CheckIndexException("Field \"" + fieldInfo.name + "\" has size=" + values.Count() + " but when iterated, returns " + count + " docs with values");
         }
 
-        status.totalVectorValues += docCount;
+        status.totalVectorValues += count;
     }
 
     private static void CheckByteVectorValues(ByteVectorValues values, FieldInfo fieldInfo, CheckIndex.Status.VectorValuesStatus status, CodecReader codecReader)
     {
-        int docCount = 0;
+        int count = 0;
         int everyNdoc = Math.Max(values.Count() / 64, 1);
         bool supportsSearch = VectorsReaderSupportsSearch(codecReader, fieldInfo.name);
-        while (values.NextDoc() != NO_MORE_DOCS)
+        while (count < values.Count())
         {
             // search the first maxNumSearches vectors to exercise the graph
-            if (supportsSearch && values.DocID() % everyNdoc == 0)
+            if (supportsSearch && values.OrdToDoc(count) % everyNdoc == 0)
             {
                 KnnCollector collector = new TopKnnCollector(10, int.MaxValue);
-                codecReader.GetVectorReader().Search(fieldInfo.name, values.VectorValue(), collector, null);
+                codecReader.GetVectorReader().Search(fieldInfo.name, values.VectorValue(count), collector, null);
                 TopDocs docs = collector.TopDocs();
                 if (docs.scoreDocs.Length == 0)
                 {
@@ -2739,21 +2739,21 @@ public sealed class CheckIndex : IDisposable
                 }
             }
 
-            int valueLength = values.VectorValue().Length;
+            int valueLength = values.VectorValue(count).Length;
             if (valueLength != fieldInfo.GetVectorDimension())
             {
                 throw new CheckIndexException("Field \"" + fieldInfo.name + "\" has a value whose dimension=" + valueLength + " not matching the field's dimension=" + fieldInfo.GetVectorDimension());
             }
 
-            ++docCount;
+            ++count;
         }
 
-        if (docCount != values.Count())
+        if (count != values.Count())
         {
-            throw new CheckIndexException("Field \"" + fieldInfo.name + "\" has size=" + values.Count() + " but when iterated, returns " + docCount + " docs with values");
+            throw new CheckIndexException("Field \"" + fieldInfo.name + "\" has size=" + values.Count() + " but when iterated, returns " + count + " docs with values");
         }
 
-        status.totalVectorValues += docCount;
+        status.totalVectorValues += count;
     }
 
     /// <summary>
@@ -2864,13 +2864,13 @@ public sealed class CheckIndex : IDisposable
                 if (comparator.Compare(packedValue, offset, lastMinPackedValue, offset) < 0)
                 {
                     // checked:
-                    throw new CheckIndexException("packed points value " + Arrays.ToString(packedValue) + " for field=\"" + fieldName + "\", docID=" + docID + " is out-of-bounds of the last cell min=" + Arrays.ToString(lastMinPackedValue) + " max=" + Arrays.ToString(lastMaxPackedValue) + " dim=" + dim);
+                    throw new CheckIndexException("packed points value " + DummyArrays.ToString(packedValue) + " for field=\"" + fieldName + "\", docID=" + docID + " is out-of-bounds of the last cell min=" + DummyArrays.ToString(lastMinPackedValue) + " max=" + DummyArrays.ToString(lastMaxPackedValue) + " dim=" + dim);
                 }
 
                 if (comparator.Compare(packedValue, offset, lastMaxPackedValue, offset) > 0)
                 {
                     // checked:
-                    throw new CheckIndexException("packed points value " + Arrays.ToString(packedValue) + " for field=\"" + fieldName + "\", docID=" + docID + " is out-of-bounds of the last cell min=" + Arrays.ToString(lastMinPackedValue) + " max=" + Arrays.ToString(lastMaxPackedValue) + " dim=" + dim);
+                    throw new CheckIndexException("packed points value " + DummyArrays.ToString(packedValue) + " for field=\"" + fieldName + "\", docID=" + docID + " is out-of-bounds of the last cell min=" + DummyArrays.ToString(lastMinPackedValue) + " max=" + DummyArrays.ToString(lastMaxPackedValue) + " dim=" + dim);
                 }
             }
 
@@ -2880,7 +2880,7 @@ public sealed class CheckIndex : IDisposable
                 int cmp = comparator.Compare(lastPackedValue, 0, packedValue, 0);
                 if (cmp > 0)
                 {
-                    throw new CheckIndexException("packed points value " + Arrays.ToString(packedValue) + " for field=\"" + fieldName + "\", for docID=" + docID + " is out-of-order vs the previous document's value " + Arrays.ToString(lastPackedValue));
+                    throw new CheckIndexException("packed points value " + DummyArrays.ToString(packedValue) + " for field=\"" + fieldName + "\", for docID=" + docID + " is out-of-order vs the previous document's value " + DummyArrays.ToString(lastPackedValue));
                 }
                 else if (cmp == 0)
                 {
@@ -2906,28 +2906,28 @@ public sealed class CheckIndex : IDisposable
                 int offset = bytesPerDim * dim;
                 if (comparator.Compare(minPackedValue, offset, maxPackedValue, offset) > 0)
                 {
-                    throw new CheckIndexException("packed points cell minPackedValue " + Arrays.ToString(minPackedValue) + " is out-of-bounds of the cell's maxPackedValue " + Arrays.ToString(maxPackedValue) + " dim=" + dim + " field=\"" + fieldName + "\"");
+                    throw new CheckIndexException("packed points cell minPackedValue " + DummyArrays.ToString(minPackedValue) + " is out-of-bounds of the cell's maxPackedValue " + DummyArrays.ToString(maxPackedValue) + " dim=" + dim + " field=\"" + fieldName + "\"");
                 }
 
                 // Make sure this cell is not outside the global min/max:
                 if (comparator.Compare(minPackedValue, offset, globalMinPackedValue, offset) < 0)
                 {
-                    throw new CheckIndexException("packed points cell minPackedValue " + Arrays.ToString(minPackedValue) + " is out-of-bounds of the global minimum " + Arrays.ToString(globalMinPackedValue) + " dim=" + dim + " field=\"" + fieldName + "\"");
+                    throw new CheckIndexException("packed points cell minPackedValue " + DummyArrays.ToString(minPackedValue) + " is out-of-bounds of the global minimum " + DummyArrays.ToString(globalMinPackedValue) + " dim=" + dim + " field=\"" + fieldName + "\"");
                 }
 
                 if (comparator.Compare(maxPackedValue, offset, globalMinPackedValue, offset) < 0)
                 {
-                    throw new CheckIndexException("packed points cell maxPackedValue " + Arrays.ToString(maxPackedValue) + " is out-of-bounds of the global minimum " + Arrays.ToString(globalMinPackedValue) + " dim=" + dim + " field=\"" + fieldName + "\"");
+                    throw new CheckIndexException("packed points cell maxPackedValue " + DummyArrays.ToString(maxPackedValue) + " is out-of-bounds of the global minimum " + DummyArrays.ToString(globalMinPackedValue) + " dim=" + dim + " field=\"" + fieldName + "\"");
                 }
 
                 if (comparator.Compare(minPackedValue, offset, globalMaxPackedValue, offset) > 0)
                 {
-                    throw new CheckIndexException("packed points cell minPackedValue " + Arrays.ToString(minPackedValue) + " is out-of-bounds of the global maximum " + Arrays.ToString(globalMaxPackedValue) + " dim=" + dim + " field=\"" + fieldName + "\"");
+                    throw new CheckIndexException("packed points cell minPackedValue " + DummyArrays.ToString(minPackedValue) + " is out-of-bounds of the global maximum " + DummyArrays.ToString(globalMaxPackedValue) + " dim=" + dim + " field=\"" + fieldName + "\"");
                 }
 
                 if (comparator.Compare(maxPackedValue, offset, globalMaxPackedValue, offset) > 0)
                 {
-                    throw new CheckIndexException("packed points cell maxPackedValue " + Arrays.ToString(maxPackedValue) + " is out-of-bounds of the global maximum " + Arrays.ToString(globalMaxPackedValue) + " dim=" + dim + " field=\"" + fieldName + "\"");
+                    throw new CheckIndexException("packed points cell maxPackedValue " + DummyArrays.ToString(maxPackedValue) + " is out-of-bounds of the global maximum " + DummyArrays.ToString(globalMaxPackedValue) + " dim=" + dim + " field=\"" + fieldName + "\"");
                 }
             }
 
@@ -2949,14 +2949,8 @@ public sealed class CheckIndex : IDisposable
         }
     }
 
-    private class ConstantRelationIntersectVisitor : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    private record ConstantRelationIntersectVisitor(Org.Apache.Lucene.Index.PointValues.Relation relation) : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
     {
-        private readonly Org.Apache.Lucene.Index.PointValues.Relation relation;
-        internal ConstantRelationIntersectVisitor(Org.Apache.Lucene.Index.PointValues.Relation relation)
-        {
-            this.relation = relation;
-        }
-
         public virtual void Visit(int docID)
         {
             throw new NotSupportedException();
@@ -3119,14 +3113,14 @@ public sealed class CheckIndex : IDisposable
                 break;
             }
 
+            if (skipper.MinDocID(0) < doc)
+            {
+                throw new CheckIndexException("skipper dv iterator for field: " + fieldName + " reports wrong minDocID, got " + skipper.MinDocID(0) + " < " + doc);
+            }
+
             int levels = skipper.NumLevels();
             for (int level = 0; level < levels; level++)
             {
-                if (skipper.MinDocID(level) < doc)
-                {
-                    throw new CheckIndexException("skipper dv iterator for field: " + fieldName + " reports wrong minDocID, got " + skipper.MinDocID(level) + " < " + doc);
-                }
-
                 if (skipper.MinDocID(level) > skipper.MaxDocID(level))
                 {
                     throw new CheckIndexException("skipper dv iterator for field: " + fieldName + " reports wrong doc range, got " + skipper.MinDocID(level) + " > " + skipper.MaxDocID(level));
@@ -3496,7 +3490,7 @@ public sealed class CheckIndex : IDisposable
 
     private static void CheckDocValues(FieldInfo fi, DocValuesProducer dvReader, Org.Apache.Lucene.Index.CheckIndex.Status.DocValuesStatus status)
     {
-        if (fi.HasDocValuesSkipIndex())
+        if (fi.DocValuesSkipIndexType() != DocValuesSkipIndexType.NONE)
         {
             status.totalSkippingIndex++;
             CheckDocValueSkipper(fi, dvReader.GetSkipper(fi));
@@ -3584,6 +3578,11 @@ public sealed class CheckIndex : IDisposable
                 vectorsReader = vectorsReader.GetMergeInstance();
                 for (int j = 0; j < reader.MaxDoc(); ++j)
                 {
+                    if ((j & 0x03) == 0)
+                    {
+                        vectorsReader.Prefetch(j);
+                    }
+
                     // are not corrupt:
                     Fields tfv = vectorsReader[j];
                     if (tfv != null)
@@ -3606,7 +3605,7 @@ public sealed class CheckIndex : IDisposable
 
                             // Make sure FieldInfo thinks this field is vector'd:
                             FieldInfo fieldInfo = fieldInfos.FieldInfo(field);
-                            if (fieldInfo.HasVectors() == false)
+                            if (fieldInfo.HasTermVectors() == false)
                             {
                                 throw new CheckIndexException("docID=" + j + " has term vectors for field=" + field + " but FieldInfo has storeTermVector=false");
                             }
@@ -3896,16 +3895,16 @@ public sealed class CheckIndex : IDisposable
         }
         catch (ArgumentException e)
         {
-            Console.WriteLine(e.GetMessage());
+            System.@out.Println(e.GetMessage());
             return 1;
         }
 
         if (AssertsOn() == false)
         {
-            Console.WriteLine("\nNOTE: testing will be more thorough if you run java with '-ea:org.apache.lucene...', so assertions are enabled");
+            System.@out.Println("\nNOTE: testing will be more thorough if you run java with '-ea:org.apache.lucene...', so assertions are enabled");
         }
 
-        Console.WriteLine("\nOpening index @ " + opts.indexPath + "\n");
+        System.@out.Println("\nOpening index @ " + opts.indexPath + "\n");
         Org.Apache.Lucene.Store.Directory directory;
         System.IO.DirectoryInfo path = Paths[opts.indexPath];
         try
@@ -3921,7 +3920,7 @@ public sealed class CheckIndex : IDisposable
         }
         catch (Exception t)
         {
-            Console.WriteLine("ERROR: could not open directory \"" + opts.indexPath + "\"; exiting");
+            System.@out.Println("ERROR: could not open directory \"" + opts.indexPath + "\"; exiting");
             t.PrintStackTrace(System.@out);
             return 1;
         }

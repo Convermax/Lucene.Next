@@ -61,7 +61,6 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
                     bool storePayloads = (bits & STORE_PAYLOADS) != 0;
                     bool isSoftDeletesField = (bits & SOFT_DELETES_FIELD) != 0;
                     bool isParentField = format >= FORMAT_PARENT_FIELD ? (bits & PARENT_FIELD_FIELD) != 0 : false;
-                    bool hasDocValuesSkipIndex = format >= FORMAT_DOCVALUE_SKIPPER ? (bits & DOCVALUES_SKIPPER) != 0 : false;
                     if ((bits & 0xC0) != 0)
                     {
                         throw new Org.Apache.Lucene.Index.CorruptIndexException("unused bits are set \"" + Integer.ToBinaryString(bits) + "\"", input);
@@ -80,6 +79,16 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
                     IndexOptions indexOptions = GetIndexOptions(input, input.ReadByte());
                     // DV Types are packed in one byte
                     DocValuesType docValuesType = GetDocValuesType(input, input.ReadByte());
+                    DocValuesSkipIndexType docValuesSkipIndex;
+                    if (format >= FORMAT_DOCVALUE_SKIPPER)
+                    {
+                        docValuesSkipIndex = GetDocValuesSkipIndexType(input, input.ReadByte());
+                    }
+                    else
+                    {
+                        docValuesSkipIndex = DocValuesSkipIndexType.NONE;
+                    }
+
                     long dvGen = input.ReadLong();
                     Dictionary<string, string> attributes = input.ReadMapOfStrings();
                     // just use the last field's map if its the same
@@ -107,7 +116,7 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
                     VectorSimilarityFunction vectorDistFunc = GetDistFunc(input, input.ReadByte());
                     try
                     {
-                        infos[i] = new FieldInfo(name, fieldNumber, storeTermVector, omitNorms, storePayloads, indexOptions, docValuesType, hasDocValuesSkipIndex, dvGen, attributes, pointDataDimensionCount, pointIndexDimensionCount, pointNumBytes, vectorDimension, vectorEncoding, vectorDistFunc, isSoftDeletesField, isParentField);
+                        infos[i] = new FieldInfo(name, fieldNumber, storeTermVector, omitNorms, storePayloads, indexOptions, docValuesType, docValuesSkipIndex, dvGen, attributes, pointDataDimensionCount, pointIndexDimensionCount, pointNumBytes, vectorDimension, vectorEncoding, vectorDistFunc, isSoftDeletesField, isParentField);
                         infos[i].CheckConsistency();
                     }
                     catch (InvalidOperationException e)
@@ -156,6 +165,21 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
         }
     }
 
+    private static byte DocValuesSkipIndexByte(DocValuesSkipIndexType type)
+    {
+        switch (type)
+        {
+            case NONE:
+                return 0;
+            case RANGE:
+                return 1;
+            default:
+                // BUG
+                throw new InvalidOperationException("unhandled DocValuesSkipIndexType: " + type);
+                break;
+        }
+    }
+
     private static DocValuesType GetDocValuesType(IndexInput input, byte b)
     {
         switch (b)
@@ -174,6 +198,20 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
                 return DocValuesType.SORTED_NUMERIC;
             default:
                 throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid docvalues byte: " + b, input);
+                break;
+        }
+    }
+
+    private static DocValuesSkipIndexType GetDocValuesSkipIndexType(IndexInput input, byte b)
+    {
+        switch (b)
+        {
+            case 0:
+                return DocValuesSkipIndexType.NONE;
+            case 1:
+                return DocValuesSkipIndexType.RANGE;
+            default:
+                throw new Org.Apache.Lucene.Index.CorruptIndexException("invalid docvaluesskipindex byte: " + b, input);
                 break;
         }
     }
@@ -284,7 +322,7 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
                 output.WriteString(fi.name);
                 output.WriteVInt(fi.number);
                 byte bits = 0x0;
-                if (fi.HasVectors())
+                if (fi.HasTermVectors())
                     bits |= STORE_TERMVECTOR;
                 if (fi.OmitsNorms())
                     bits |= OMIT_NORMS;
@@ -294,12 +332,11 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
                     bits |= SOFT_DELETES_FIELD;
                 if (fi.IsParentField())
                     bits |= PARENT_FIELD_FIELD;
-                if (fi.HasDocValuesSkipIndex())
-                    bits |= DOCVALUES_SKIPPER;
                 output.WriteByte(bits);
                 output.WriteByte(IndexOptionsByte(fi.GetIndexOptions()));
                 // pack the DV type and hasNorms in one byte
                 output.WriteByte(DocValuesByte(fi.GetDocValuesType()));
+                output.WriteByte(DocValuesSkipIndexByte(fi.DocValuesSkipIndexType()));
                 output.WriteLong(fi.GetDocValuesGen());
                 output.WriteMapOfStrings(fi.Attributes());
                 output.WriteVInt(fi.GetPointDimensionCount());

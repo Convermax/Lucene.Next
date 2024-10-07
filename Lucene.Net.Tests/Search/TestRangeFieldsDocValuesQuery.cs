@@ -413,7 +413,7 @@ public class TestRangeFieldsDocValuesQuery : LuceneTestCase
         // test on field that doesn't exist
         Query q1 = LongRangeDocValuesField.NewSlowIntersectsQuery("bar", new long[] { 20 }, new long[] { 27 });
         TopDocs r = searcher.Search(q1, 10);
-        AssertEquals(0, r.totalHits.value);
+        AssertEquals(0, r.totalHits.Value());
         // test on field of wrong type
         Query q2 = LongRangeDocValuesField.NewSlowIntersectsQuery("foo", new long[] { 20 }, new long[] { 27 });
         ExpectThrows(typeof(InvalidOperationException), (() => searcher.Search(q2, 10)));

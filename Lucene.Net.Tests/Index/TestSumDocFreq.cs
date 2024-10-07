@@ -78,7 +78,7 @@ public class TestSumDocFreq : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    Console.WriteLine("skipping field: " + f + ", codec does not support sumDocFreq");
+                    System.@out.Println("skipping field: " + f + ", codec does not support sumDocFreq");
                 }
 
                 continue;

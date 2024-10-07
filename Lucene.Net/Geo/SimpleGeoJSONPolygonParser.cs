@@ -152,12 +152,12 @@ internal class SimpleGeoJSONPolygonParser
             else if (ch == 't')
             {
                 Scan("true");
-                o = Boolean.TRUE;
+                o = true;
             }
             else if (ch == 'f')
             {
                 Scan("false");
-                o = Boolean.FALSE;
+                o = false;
             }
             else if (ch == 'n')
             {

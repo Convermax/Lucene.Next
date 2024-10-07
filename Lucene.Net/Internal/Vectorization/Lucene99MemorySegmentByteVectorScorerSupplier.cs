@@ -28,13 +28,13 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : RandomVect
     internal readonly int maxOrd;
     internal readonly MemorySegmentAccessInput input;
     // to support ordToDoc/getAcceptOrds
-    internal readonly RandomAccessVectorValues values;
+    internal readonly KnnVectorValues values;
     internal byte[] scratch1, scratch2;
     /// <summary>
     /// Return an optional whose value, if present, is the scorer supplier. Otherwise, an empty
     /// optional is returned.
     /// </summary>
-    internal static Optional<RandomVectorScorerSupplier> Create(VectorSimilarityFunction type, IndexInput input, RandomAccessVectorValues values)
+    internal static Optional<RandomVectorScorerSupplier> Create(VectorSimilarityFunction type, IndexInput input, KnnVectorValues values)
     {
         input = FilterIndexInput.UnwrapOnlyTest(input);
         if (!(input is MemorySegmentAccessInput msInput))
@@ -51,7 +51,7 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : RandomVect
             MAXIMUM_INNER_PRODUCT => Optional.Of(new MaxInnerProductSupplier(msInput, values))};
     }
 
-    internal Lucene99MemorySegmentByteVectorScorerSupplier(MemorySegmentAccessInput input, RandomAccessVectorValues values)
+    internal Lucene99MemorySegmentByteVectorScorerSupplier(MemorySegmentAccessInput input, KnnVectorValues values)
     {
         this.input = input;
         this.values = values;
@@ -113,7 +113,7 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : RandomVect
 
     internal sealed class CosineSupplier : Lucene99MemorySegmentByteVectorScorerSupplier
     {
-        internal CosineSupplier(MemorySegmentAccessInput input, RandomAccessVectorValues values) : base(input, values)
+        internal CosineSupplier(MemorySegmentAccessInput input, KnnVectorValues values) : base(input, values)
         {
         }
 
@@ -132,10 +132,10 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : RandomVect
                 return (1 + raw) / 2;
             }
 
-            private readonly Org.Apache.Lucene.Util.Hnsw.RandomAccessVectorValues values;
+            private readonly Org.Apache.Lucene.Index.KnnVectorValues values;
             private readonly CosineSupplier pclass;
             private readonly int ord;
-            public AnonymousAbstractRandomVectorScorer(Org.Apache.Lucene.Util.Hnsw.RandomAccessVectorValues values, CosineSupplier pclass, int ord) : base(values)
+            public AnonymousAbstractRandomVectorScorer(Org.Apache.Lucene.Index.KnnVectorValues values, CosineSupplier pclass, int ord) : base(values)
             {
                 this.values = values;
                 this.pclass = pclass;
@@ -151,7 +151,7 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : RandomVect
 
     internal sealed class DotProductSupplier : Lucene99MemorySegmentByteVectorScorerSupplier
     {
-        internal DotProductSupplier(MemorySegmentAccessInput input, RandomAccessVectorValues values) : base(input, values)
+        internal DotProductSupplier(MemorySegmentAccessInput input, KnnVectorValues values) : base(input, values)
         {
         }
 
@@ -171,10 +171,10 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : RandomVect
                 return 0.5F + raw / (float)((this.pclass.pclass.values.Dimension() * (1 << 15)));
             }
 
-            private readonly Org.Apache.Lucene.Util.Hnsw.RandomAccessVectorValues values;
+            private readonly Org.Apache.Lucene.Index.KnnVectorValues values;
             private readonly DotProductSupplier pclass;
             private readonly int ord;
-            public AnonymousAbstractRandomVectorScorer1(Org.Apache.Lucene.Util.Hnsw.RandomAccessVectorValues values, DotProductSupplier pclass, int ord) : base(values)
+            public AnonymousAbstractRandomVectorScorer1(Org.Apache.Lucene.Index.KnnVectorValues values, DotProductSupplier pclass, int ord) : base(values)
             {
                 this.values = values;
                 this.pclass = pclass;
@@ -190,7 +190,7 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : RandomVect
 
     internal sealed class EuclideanSupplier : Lucene99MemorySegmentByteVectorScorerSupplier
     {
-        internal EuclideanSupplier(MemorySegmentAccessInput input, RandomAccessVectorValues values) : base(input, values)
+        internal EuclideanSupplier(MemorySegmentAccessInput input, KnnVectorValues values) : base(input, values)
         {
         }
 
@@ -209,10 +209,10 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : RandomVect
                 return 1 / (1F + raw);
             }
 
-            private readonly Org.Apache.Lucene.Util.Hnsw.RandomAccessVectorValues values;
+            private readonly Org.Apache.Lucene.Index.KnnVectorValues values;
             private readonly EuclideanSupplier pclass;
             private readonly int ord;
-            public AnonymousAbstractRandomVectorScorer2(Org.Apache.Lucene.Util.Hnsw.RandomAccessVectorValues values, EuclideanSupplier pclass, int ord) : base(values)
+            public AnonymousAbstractRandomVectorScorer2(Org.Apache.Lucene.Index.KnnVectorValues values, EuclideanSupplier pclass, int ord) : base(values)
             {
                 this.values = values;
                 this.pclass = pclass;
@@ -228,7 +228,7 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : RandomVect
 
     internal sealed class MaxInnerProductSupplier : Lucene99MemorySegmentByteVectorScorerSupplier
     {
-        internal MaxInnerProductSupplier(MemorySegmentAccessInput input, RandomAccessVectorValues values) : base(input, values)
+        internal MaxInnerProductSupplier(MemorySegmentAccessInput input, KnnVectorValues values) : base(input, values)
         {
         }
 
@@ -252,10 +252,10 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : RandomVect
                 return raw + 1;
             }
 
-            private readonly Org.Apache.Lucene.Util.Hnsw.RandomAccessVectorValues values;
+            private readonly Org.Apache.Lucene.Index.KnnVectorValues values;
             private readonly MaxInnerProductSupplier pclass;
             private readonly int ord;
-            public AnonymousAbstractRandomVectorScorer3(Org.Apache.Lucene.Util.Hnsw.RandomAccessVectorValues values, MaxInnerProductSupplier pclass, int ord) : base(values)
+            public AnonymousAbstractRandomVectorScorer3(Org.Apache.Lucene.Index.KnnVectorValues values, MaxInnerProductSupplier pclass, int ord) : base(values)
             {
                 this.values = values;
                 this.pclass = pclass;

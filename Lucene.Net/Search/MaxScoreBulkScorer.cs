@@ -22,7 +22,7 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Search;
 internal sealed class MaxScoreBulkScorer : BulkScorer
 {
-    internal static readonly int INNER_WINDOW_SIZE = 1 << 11;
+    internal static readonly int INNER_WINDOW_SIZE = 1 << 12;
     private readonly int maxDoc;
     // All scorers, sorted by increasing max score.
     internal readonly DisiWrapper[] allScorers;
@@ -272,8 +272,6 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
             windowMax = (int)(Math.Min(windowMax, upTo + 1));
         }
 
-        // Score at least an entire inner window of docs
-        windowMax = Math.Max(windowMax, (int)(Math.Min(int.MaxValue, (long)(windowMin) + INNER_WINDOW_SIZE)));
         return windowMax;
     }
 
@@ -332,7 +330,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
         // scoring based on wacky weights.
         Array.Copy(allScorers, 0, scratch, 0, allScorers.Length);
         // Do not use Comparator#comparingDouble below, it might cause unnecessary allocations
-        Arrays.Sort(scratch, ((scorer1, scorer2) =>
+        DummyArrays.Sort(scratch, ((scorer1, scorer2) =>
         {
             return Double.Compare((double)(scorer1.maxWindowScore) / Math.Max(1, scorer1.cost), (double)(scorer2.maxWindowScore) / Math.Max(1, scorer2.cost));
         }));

@@ -104,14 +104,14 @@ public sealed class Lucene99SkipWriter : MultiLevelSkipListWriter
         if (!initialized)
         {
             base.ResetSkip();
-            Arrays.Fill(lastSkipDoc, 0);
-            Arrays.Fill(lastSkipDocPointer, lastDocFP);
+            DummyArrays.Fill(lastSkipDoc, 0);
+            DummyArrays.Fill(lastSkipDocPointer, lastDocFP);
             if (fieldHasPositions)
             {
-                Arrays.Fill(lastSkipPosPointer, lastPosFP);
+                DummyArrays.Fill(lastSkipPosPointer, lastPosFP);
                 if (fieldHasOffsets || fieldHasPayloads)
                 {
-                    Arrays.Fill(lastSkipPayPointer, lastPayFP);
+                    DummyArrays.Fill(lastSkipPayPointer, lastPayFP);
                 }
             }
 

@@ -433,18 +433,18 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
     private void AssertSubsetOfSameScores(Query q, TopDocs top1, TopDocs top2)
     {
         // should be a subset to the unconstrained query.
-        if (top2.totalHits.value > top1.totalHits.value)
+        if (top2.totalHits.Value() > top1.totalHits.Value())
         {
             Fail("Constrained results not a subset:\n" + CheckHits.TopdocsString(top1, 0, 0) + CheckHits.TopdocsString(top2, 0, 0) + "for query:" + q.ToString());
         }
 
-        for (int hit = 0; hit < top2.totalHits.value; hit++)
+        for (int hit = 0; hit < top2.totalHits.Value(); hit++)
         {
             int id = top2.scoreDocs[hit].doc;
             float score = top2.scoreDocs[hit].score;
             bool found = false;
             // find this doc in other hits
-            for (int other = 0; other < top1.totalHits.value; other++)
+            for (int other = 0; other < top1.totalHits.Value(); other++)
             {
                 if (top1.scoreDocs[other].doc == id)
                 {

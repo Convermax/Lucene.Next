@@ -75,7 +75,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         AssertEquals(1, isearcher.Count(new TermQuery(new Term("fieldname", longTerm))));
         Query query = new TermQuery(new Term("fieldname", "text"));
         TopDocs hits = isearcher.Search(query, 1);
-        AssertEquals(1, hits.totalHits.value);
+        AssertEquals(1, hits.totalHits.Value());
         // Iterate through the results:
         for (int i = 0; i < hits.scoreDocs.Length; i++)
         {
@@ -109,7 +109,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         AssertEquals(1, isearcher.Count(new TermQuery(new Term("fieldname", longTerm))));
         Query query = new TermQuery(new Term("fieldname", "text"));
         TopDocs hits = isearcher.Search(query, 1);
-        AssertEquals(1, hits.totalHits.value);
+        AssertEquals(1, hits.totalHits.Value());
         // Iterate through the results:
         for (int i = 0; i < hits.scoreDocs.Length; i++)
         {
@@ -144,7 +144,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         AssertEquals(1, isearcher.Count(new TermQuery(new Term("fieldname", longTerm))));
         Query query = new TermQuery(new Term("fieldname", "text"));
         TopDocs hits = isearcher.Search(query, 1);
-        AssertEquals(1, hits.totalHits.value);
+        AssertEquals(1, hits.totalHits.Value());
         // Iterate through the results:
         for (int i = 0; i < hits.scoreDocs.Length; i++)
         {
@@ -182,7 +182,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         AssertEquals(1, isearcher.Count(new TermQuery(new Term("fieldname", longTerm))));
         Query query = new TermQuery(new Term("fieldname", "text"));
         TopDocs hits = isearcher.Search(query, 1);
-        AssertEquals(1, hits.totalHits.value);
+        AssertEquals(1, hits.totalHits.Value());
         // Iterate through the results:
         for (int i = 0; i < hits.scoreDocs.Length; i++)
         {
@@ -239,7 +239,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             string id = Convert.ToString(i);
             Query query = new TermQuery(new Term("id", id));
             TopDocs hits = isearcher.Search(query, 1);
-            AssertEquals(1, hits.totalHits.value);
+            AssertEquals(1, hits.totalHits.Value());
             // Iterate through the results:
             int hitDocID = hits.scoreDocs[0].doc;
             Org.Apache.Lucene.Document.Document hitDoc = storedFields.Document(hitDocID);
@@ -273,7 +273,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         AssertEquals(1, isearcher.Count(new TermQuery(new Term("fieldname", longTerm))));
         Query query = new TermQuery(new Term("fieldname", "text"));
         TopDocs hits = isearcher.Search(query, 1);
-        AssertEquals(1, hits.totalHits.value);
+        AssertEquals(1, hits.totalHits.Value());
         // Iterate through the results:
         for (int i = 0; i < hits.scoreDocs.Length; i++)
         {
@@ -312,7 +312,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         Query query = new TermQuery(new Term("fieldname", "text"));
         TopDocs hits = isearcher.Search(query, 1);
         StoredFields storedFields = isearcher.StoredFields();
-        AssertEquals(1, hits.totalHits.value);
+        AssertEquals(1, hits.totalHits.Value());
         // Iterate through the results:
         for (int i = 0; i < hits.scoreDocs.Length; i++)
         {
@@ -356,7 +356,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         AssertEquals(1, isearcher.Count(new TermQuery(new Term("fieldname", longTerm))));
         Query query = new TermQuery(new Term("fieldname", "text"));
         TopDocs hits = isearcher.Search(query, 1);
-        AssertEquals(1, hits.totalHits.value);
+        AssertEquals(1, hits.totalHits.Value());
         BytesRef scratch;
         // Iterate through the results:
         for (int i = 0; i < hits.scoreDocs.Length; i++)
@@ -522,7 +522,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         AssertEquals(1, isearcher.Count(new TermQuery(new Term("fieldname", longTerm))));
         Query query = new TermQuery(new Term("fieldname", "text"));
         TopDocs hits = isearcher.Search(query, 1);
-        AssertEquals(1, hits.totalHits.value);
+        AssertEquals(1, hits.totalHits.Value());
         // Iterate through the results:
         for (int i = 0; i < hits.scoreDocs.Length; i++)
         {
@@ -625,7 +625,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         AssertEquals(1, isearcher.Count(new TermQuery(new Term("fieldname", longTerm))));
         Query query = new TermQuery(new Term("fieldname", "text"));
         TopDocs hits = isearcher.Search(query, 1);
-        AssertEquals(1, hits.totalHits.value);
+        AssertEquals(1, hits.totalHits.Value());
         BytesRef scratch;
         // Iterate through the results:
         StoredFields storedFields = isearcher.StoredFields();
@@ -1086,7 +1086,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         query.Add(new TermQuery(new Term("docId", "3")), BooleanClause.Occur.SHOULD);
         query.Add(new TermQuery(new Term("docId", "4")), BooleanClause.Occur.SHOULD);
         TopDocs search = searcher.Search(query.Build(), 10);
-        AssertEquals(5, search.totalHits.value);
+        AssertEquals(5, search.totalHits.Value());
         ScoreDoc[] scoreDocs = search.scoreDocs;
         NumericDocValues docValues = GetOnlyLeafReader(reader).GetNumericDocValues("docId");
         for (int i = 0; i < scoreDocs.Length; i++)
@@ -1425,7 +1425,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
                 doc.Add(new SortedNumericDocValuesField("dv", value));
             }
 
-            Arrays.Sort(valueArray);
+            DummyArrays.Sort(valueArray);
             for (int j = 0; j < valueCount; j++)
             {
                 doc.Add(new StoredField("stored", Convert.ToString(valueArray[j])));
@@ -2375,7 +2375,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         // index some docs
         if (VERBOSE)
         {
-            Console.WriteLine("\nTEST: now add numDocs=" + numDocs);
+            System.@out.Println("\nTEST: now add numDocs=" + numDocs);
         }
 
         for (int i = 0; i < numDocs; i++)

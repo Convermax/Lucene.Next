@@ -27,6 +27,14 @@ public class IndriDirichletSimilarity : LMSimilarity
     /// </summary>
     private readonly float mu;
     /// <summary>
+    /// Instantiates the similarity with the provided parameters.
+    /// </summary>
+    public IndriDirichletSimilarity(CollectionModel collectionModel, bool discountOverlaps, float mu) : base(collectionModel, discountOverlaps)
+    {
+        this.mu = mu;
+    }
+
+    /// <summary>
     /// Instantiates the similarity with the provided &mu; parameter.
     /// </summary>
     public IndriDirichletSimilarity(CollectionModel collectionModel, float mu) : base(collectionModel)

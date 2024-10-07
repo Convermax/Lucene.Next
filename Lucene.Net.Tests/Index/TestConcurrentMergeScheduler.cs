@@ -84,7 +84,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    Console.WriteLine("TEST: iter=" + i);
+                    System.@out.Println("TEST: iter=" + i);
                 }
 
                 for (int j = 0; j < 20; j++)
@@ -161,7 +161,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         {
             if (VERBOSE)
             {
-                Console.WriteLine("\nTEST: cycle");
+                System.@out.Println("\nTEST: cycle");
             }
 
             for (int j = 0; j < 100; j++)
@@ -175,7 +175,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    Console.WriteLine("TEST: del " + delID);
+                    System.@out.Println("TEST: del " + delID);
                 }
 
                 writer.DeleteDocuments(new Term("id", "" + delID));
@@ -201,7 +201,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         {
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: iter=" + iter);
+                System.@out.Println("TEST: iter=" + iter);
             }
 
             for (int j = 0; j < 21; j++)
@@ -297,7 +297,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         AtomicBoolean failed = new AtomicBoolean();
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: maxMergeCount=" + maxMergeCount + " maxMergeThreads=" + maxMergeThreads);
+            System.@out.Println("TEST: maxMergeCount=" + maxMergeCount + " maxMergeThreads=" + maxMergeThreads);
         }
 
         ConcurrentMergeScheduler cms = new AnonymousConcurrentMergeScheduler1(runningMergeCount, enoughMergesWaiting, failed);
@@ -780,6 +780,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         iwc.SetMaxBufferedDocs(2);
         LogMergePolicy lmp = NewLogMergePolicy();
         lmp.SetMergeFactor(2);
+        lmp.SetTargetSearchConcurrency(1);
         iwc.SetMergePolicy(lmp);
         Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
@@ -830,7 +831,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
 
     private sealed class AnonymousInfoStream : InfoStream
     {
-        public void Dispose()
+        public override void Dispose()
         {
         }
 
@@ -1061,7 +1062,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
             return "TP".Equals(component);
         }
 
-        public void Dispose()
+        public override void Dispose()
         {
         }
 

@@ -156,7 +156,7 @@ public abstract class CompressionMode
             LZ4.Compress(bytes, 0, len, @out, ht);
         }
 
-        public void Dispose()
+        public override void Dispose()
         {
         }
     }
@@ -177,7 +177,7 @@ public abstract class CompressionMode
             LZ4.Compress(bytes, 0, len, @out, ht);
         }
 
-        public void Dispose()
+        public override void Dispose()
         {
         }
     }
@@ -290,7 +290,7 @@ public abstract class CompressionMode
             @out.WriteBytes(compressed, totalCount);
         }
 
-        public virtual void Dispose()
+        public override void Dispose()
         {
             if (closed == false)
             {

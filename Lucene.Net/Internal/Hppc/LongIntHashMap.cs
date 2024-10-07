@@ -411,7 +411,7 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, Account
     {
         assigned = 0;
         hasEmptyKey = false;
-        Arrays.Fill(keys, 0);
+        DummyArrays.Fill(keys, 0);
     }
 
     public virtual void Release()
@@ -433,7 +433,7 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, Account
         return Size() == 0;
     }
 
-    public virtual int GetHashCode()
+    public override int GetHashCode()
     {
         int h = hasEmptyKey ? 0xDEADBEEF : 0;
         foreach (LongIntCursor c in this)
@@ -444,7 +444,7 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, Account
         return h;
     }
 
-    public virtual bool Equals(object obj)
+    public override bool Equals(object obj)
     {
         return (this == obj) || (obj != null && GetType() == obj.GetType() && EqualElements(GetType().Cast(obj)));
     }
@@ -549,6 +549,21 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, Account
 
             return Done();
         }
+
+        public override void Dispose()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override bool MoveNext()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void Reset()
+        {
+            throw new NotImplementedException();
+        }
     }
 
     public virtual IEnumerator<LongIntCursor> GetEnumerator()
@@ -639,6 +654,21 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, Account
 
             return Done();
         }
+
+        public override void Dispose()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override bool MoveNext()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void Reset()
+        {
+            throw new NotImplementedException();
+        }
     }
 
     /// <summary>
@@ -723,6 +753,21 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, Account
 
             return Done();
         }
+
+        public override void Dispose()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override bool MoveNext()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void Reset()
+        {
+            throw new NotImplementedException();
+        }
     }
 
     public virtual LongIntHashMap Clone()
@@ -746,7 +791,7 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, Account
     /// <summary>
     /// Convert the contents of this map to a human-friendly string.
     /// </summary>
-    public virtual string ToString()
+    public override string ToString()
     {
         StringBuilder buffer = new StringBuilder();
         buffer.Append("[");

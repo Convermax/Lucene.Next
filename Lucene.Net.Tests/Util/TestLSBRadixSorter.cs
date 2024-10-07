@@ -43,7 +43,7 @@ public class TestLSBRadixSorter : LuceneTestCase
     public virtual void Test(LSBRadixSorter sorter, int[] arr, int len)
     {
         int[] expected = ArrayUtil.CopyOfSubArray(arr, 0, len);
-        Arrays.Sort(expected);
+        DummyArrays.Sort(expected);
         int numBits = 0;
         for (int i = 0; i < len; ++i)
         {

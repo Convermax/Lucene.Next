@@ -38,9 +38,9 @@ public sealed class OfflinePointReader : PointReader
     public OfflinePointReader(BKDConfig config, Org.Apache.Lucene.Store.Directory tempDir, string tempFileName, long start, long length, byte[] reusableBuffer)
     {
         this.config = config;
-        if ((start + length) * config.bytesPerDoc + CodecUtil.FooterLength() > tempDir.FileLength(tempFileName))
+        if ((start + length) * config.BytesPerDoc() + CodecUtil.FooterLength() > tempDir.FileLength(tempFileName))
         {
-            throw new ArgumentException("requested slice is beyond the length of this file: start=" + start + " length=" + length + " bytesPerDoc=" + config.bytesPerDoc + " fileLength=" + tempDir.FileLength(tempFileName) + " tempFileName=" + tempFileName);
+            throw new ArgumentException("requested slice is beyond the length of this file: start=" + start + " length=" + length + " bytesPerDoc=" + config.BytesPerDoc() + " fileLength=" + tempDir.FileLength(tempFileName) + " tempFileName=" + tempFileName);
         }
 
         if (reusableBuffer == null)
@@ -48,14 +48,14 @@ public sealed class OfflinePointReader : PointReader
             throw new ArgumentException("[reusableBuffer] cannot be null");
         }
 
-        if (reusableBuffer.Length < config.bytesPerDoc)
+        if (reusableBuffer.Length < config.BytesPerDoc())
         {
-            throw new ArgumentException("Length of [reusableBuffer] must be bigger than " + config.bytesPerDoc);
+            throw new ArgumentException("Length of [reusableBuffer] must be bigger than " + config.BytesPerDoc());
         }
 
-        this.maxPointOnHeap = reusableBuffer.Length / config.bytesPerDoc;
+        this.maxPointOnHeap = reusableBuffer.Length / config.BytesPerDoc();
         // Best-effort checksumming:
-        if (start == 0 && length * config.bytesPerDoc == tempDir.FileLength(tempFileName) - CodecUtil.FooterLength())
+        if (start == 0 && length * config.BytesPerDoc() == tempDir.FileLength(tempFileName) - CodecUtil.FooterLength())
         {
             // partitioning it, we open with checksums:
             @in = tempDir.OpenChecksumInput(tempFileName);
@@ -67,7 +67,7 @@ public sealed class OfflinePointReader : PointReader
         }
 
         name = tempFileName;
-        long seekFP = start * config.bytesPerDoc;
+        long seekFP = start * config.BytesPerDoc();
         @in.Seek(seekFP);
         countLeft = length;
         this.onHeapBuffer = reusableBuffer;
@@ -90,13 +90,13 @@ public sealed class OfflinePointReader : PointReader
             {
                 if (countLeft > maxPointOnHeap)
                 {
-                    @in.ReadBytes(onHeapBuffer, 0, maxPointOnHeap * config.bytesPerDoc);
+                    @in.ReadBytes(onHeapBuffer, 0, maxPointOnHeap * config.BytesPerDoc());
                     pointsInBuffer = maxPointOnHeap - 1;
                     countLeft -= maxPointOnHeap;
                 }
                 else
                 {
-                    @in.ReadBytes(onHeapBuffer, 0, (int)(countLeft) * config.bytesPerDoc);
+                    @in.ReadBytes(onHeapBuffer, 0, (int)(countLeft) * config.BytesPerDoc());
                     pointsInBuffer = Math.ToIntExact(countLeft - 1);
                     countLeft = 0;
                 }
@@ -111,7 +111,7 @@ public sealed class OfflinePointReader : PointReader
         else
         {
             this.pointsInBuffer--;
-            this.offset += config.bytesPerDoc;
+            this.offset += config.BytesPerDoc();
         }
 
         return true;
@@ -150,9 +150,9 @@ public sealed class OfflinePointReader : PointReader
         internal readonly int packedValueLength;
         internal OfflinePointValue(BKDConfig config, byte[] value)
         {
-            this.packedValueLength = config.packedBytesLength;
+            this.packedValueLength = config.PackedBytesLength();
             this.packedValue = new BytesRef(value, 0, packedValueLength);
-            this.packedValueDocID = new BytesRef(value, 0, config.bytesPerDoc);
+            this.packedValueDocID = new BytesRef(value, 0, config.BytesPerDoc());
         }
 
         /// <summary>

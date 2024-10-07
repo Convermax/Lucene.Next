@@ -65,7 +65,7 @@ public sealed class AssertingPointsFormat : PointsFormat
             this.creationThread = Thread.CurrentThread();
         }
 
-        public virtual void Dispose()
+        public override void Dispose()
         {
             @in.Dispose();
             // close again
@@ -133,7 +133,7 @@ public sealed class AssertingPointsFormat : PointsFormat
             @in.Finish();
         }
 
-        public virtual void Dispose()
+        public override void Dispose()
         {
             @in.Dispose();
             // close again

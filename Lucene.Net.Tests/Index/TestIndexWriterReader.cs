@@ -127,7 +127,7 @@ public class TestIndexWriterReader : LuceneTestCase
         iwc.SetMergePolicy(NoMergePolicy.INSTANCE);
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: make index");
+            System.@out.Println("TEST: make index");
         }
 
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir1, iwc);
@@ -142,13 +142,13 @@ public class TestIndexWriterReader : LuceneTestCase
         newDoc.Add(new Org.Apache.Lucene.Document.Field("id", Convert.ToString(8000), DocHelper.STRING_TYPE_STORED_WITH_TVS));
         writer.UpdateDocument(new Term("id", id10), newDoc);
         AssertFalse(r1.IsCurrent());
-        Console.WriteLine("TEST: now get reader");
+        System.@out.Println("TEST: now get reader");
         Org.Apache.Lucene.Index.DirectoryReader r2 = DirectoryReader.Open(writer);
         AssertTrue(r2.IsCurrent());
         AssertEquals(0, Count(new Term("id", id10), r2));
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: verify id");
+            System.@out.Println("TEST: verify id");
         }
 
         AssertEquals(1, Count(new Term("id", Convert.ToString(8000)), r2));
@@ -959,13 +959,15 @@ public class TestIndexWriterReader : LuceneTestCase
     {
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         AtomicBoolean didWarm = new AtomicBoolean();
+        LogMergePolicy mp = NewLogMergePolicy(10);
+        mp.SetTargetSearchConcurrency(1);
         Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetReaderPooling(true).SetMergedSegmentWarmer(((r) =>
         {
             IndexSearcher s = NewSearcher(r);
             int count = s.Count(new TermQuery(new Term("foo", "bar")));
             AssertEquals(20, count);
             didWarm.Set(true);
-        })).SetMergePolicy(NewLogMergePolicy(10)));
+        })).SetMergePolicy(mp));
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
         doc.Add(NewStringField("foo", "bar", Field.Store.NO));
         for (int i = 0; i < 20; i++)
@@ -984,7 +986,9 @@ public class TestIndexWriterReader : LuceneTestCase
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         AtomicBoolean didWarm = new AtomicBoolean();
         InfoStream infoStream = new AnonymousInfoStream(didWarm);
-        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetReaderPooling(true).SetInfoStream(infoStream).SetMergedSegmentWarmer(new SimpleMergedSegmentWarmer(infoStream)).SetMergePolicy(NewLogMergePolicy(10)));
+        LogMergePolicy mp = NewLogMergePolicy(10);
+        mp.SetTargetSearchConcurrency(1);
+        Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetReaderPooling(true).SetInfoStream(infoStream).SetMergedSegmentWarmer(new SimpleMergedSegmentWarmer(infoStream)).SetMergePolicy(mp));
         Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
         doc.Add(NewStringField("foo", "bar", Field.Store.NO));
         for (int i = 0; i < 20; i++)
@@ -1000,7 +1004,7 @@ public class TestIndexWriterReader : LuceneTestCase
 
     private sealed class AnonymousInfoStream : InfoStream
     {
-        public void Dispose()
+        public override void Dispose()
         {
         }
 
@@ -1088,7 +1092,7 @@ public class TestIndexWriterReader : LuceneTestCase
                 {
                     if (VERBOSE)
                     {
-                        Console.WriteLine("TEST: now fail; exc:");
+                        System.@out.Println("TEST: now fail; exc:");
                         new Exception().PrintStackTrace(System.@out);
                     }
 

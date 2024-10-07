@@ -127,7 +127,7 @@ public sealed class TermStates
     {
         docFreq = 0;
         totalTermFreq = 0;
-        Arrays.Fill(states, null);
+        DummyArrays.Fill(states, null);
     }
 
     /// <summary>

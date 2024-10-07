@@ -34,8 +34,8 @@ public class TestCharsRef : LuceneTestCase
             utf16[i] = new CharsRef(s);
         }
 
-        Arrays.Sort(utf8);
-        Arrays.Sort(utf16, CharsRef.GetUTF16SortedAsUTF8Comparator());
+        DummyArrays.Sort(utf8);
+        DummyArrays.Sort(utf16, CharsRef.GetUTF16SortedAsUTF8Comparator());
         for (int i = 0; i < numStrings; i++)
         {
             AssertEquals(utf8[i].Utf8ToString(), utf16[i].ToString());

@@ -24,19 +24,13 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
 {
     // preferred vector sizes, which can be altered for testing
     private static readonly VectorSpecies<float> FLOAT_SPECIES;
-    private static readonly VectorSpecies<int> INT_SPECIES;
+    private static readonly VectorSpecies<int> INT_SPECIES = PanamaVectorConstants.PRERERRED_INT_SPECIES;
     private static readonly VectorSpecies<byte> BYTE_SPECIES;
     private static readonly VectorSpecies<short> SHORT_SPECIES;
     internal static readonly int VECTOR_BITSIZE;
-    internal static readonly bool HAS_FAST_INTEGER_VECTORS;
     static PanamaVectorUtilSupport()
     {
-        // default to platform supported bitsize
-        int vectorBitSize = VectorShape.PreferredShape().VectorBitSize();
-        // but allow easy overriding for testing
-        vectorBitSize = VectorizationProvider.TESTS_VECTOR_SIZE.OrElse(vectorBitSize);
-        INT_SPECIES = VectorSpecies.Of(typeof(int), VectorShape.ForBitSize(vectorBitSize));
-        VECTOR_BITSIZE = INT_SPECIES.VectorBitSize();
+        VECTOR_BITSIZE = PanamaVectorConstants.PREFERRED_VECTOR_BITSIZE;
         FLOAT_SPECIES = INT_SPECIES.WithLanes(typeof(float));
         // compute BYTE/SHORT sizes relative to preferred integer vector size
         if (VECTOR_BITSIZE >= 256)
@@ -49,10 +43,6 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
             BYTE_SPECIES = null;
             SHORT_SPECIES = null;
         }
-
-        // to be fair, they do document this thing only works well with AVX2/AVX3 and Neon
-        bool isAMD64withoutAVX2 = Constants.OS_ARCH.Equals("amd64") && VECTOR_BITSIZE < 256;
-        HAS_FAST_INTEGER_VECTORS = VectorizationProvider.TESTS_FORCE_INTEGER_VECTORS || (isAMD64withoutAVX2 == false);
     }
 
     // the way FMA should work! if available use it, otherwise fall back to mul/add
@@ -303,7 +293,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
         int i = 0;
         int res = 0;
         // vectors (256-bit on intel to dodge performance landmines)
-        if (a.ByteSize() >= 16 && HAS_FAST_INTEGER_VECTORS)
+        if (a.ByteSize() >= 16 && PanamaVectorConstants.HAS_FAST_INTEGER_VECTORS)
         {
             // compute vectorized dot product consistent with VPDPBUSD instruction
             if (VECTOR_BITSIZE >= 512)
@@ -420,7 +410,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
                     i += ByteVector.SPECIES_128.LoopBound(packed.Length);
                     res += DotProductBody256Int4Packed(unpacked, packed, i);
                 }
-                else if (HAS_FAST_INTEGER_VECTORS)
+                else if (PanamaVectorConstants.HAS_FAST_INTEGER_VECTORS)
                 {
                     i += ByteVector.SPECIES_64.LoopBound(packed.Length);
                     res += DotProductBody128Int4Packed(unpacked, packed, i);
@@ -443,7 +433,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
             {
                 return DotProduct(a, b);
             }
-            else if (a.Length >= 32 && HAS_FAST_INTEGER_VECTORS)
+            else if (a.Length >= 32 && PanamaVectorConstants.HAS_FAST_INTEGER_VECTORS)
             {
                 i += ByteVector.SPECIES_128.LoopBound(a.Length);
                 res += Int4DotProductBody128(a, b, i);
@@ -615,7 +605,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
         int norm1 = 0;
         int norm2 = 0;
         // vectors (256-bit on intel to dodge performance landmines)
-        if (a.ByteSize() >= 16 && HAS_FAST_INTEGER_VECTORS)
+        if (a.ByteSize() >= 16 && PanamaVectorConstants.HAS_FAST_INTEGER_VECTORS)
         {
             float[] ret;
             if (VECTOR_BITSIZE >= 512)
@@ -764,7 +754,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
         int i = 0;
         int res = 0;
         // vectors (256-bit on intel to dodge performance landmines)
-        if (a.ByteSize() >= 16 && HAS_FAST_INTEGER_VECTORS)
+        if (a.ByteSize() >= 16 && PanamaVectorConstants.HAS_FAST_INTEGER_VECTORS)
         {
             if (VECTOR_BITSIZE >= 256)
             {

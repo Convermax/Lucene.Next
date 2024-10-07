@@ -268,10 +268,11 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
     private static DocsWithFieldSet WriteByteVectorData(Org.Apache.Lucene.Store.IndexOutput output, ByteVectorValues byteVectorValues)
     {
         DocsWithFieldSet docsWithField = new DocsWithFieldSet();
-        for (int docV = byteVectorValues.NextDoc(); docV != NO_MORE_DOCS; docV = byteVectorValues.NextDoc())
+        KnnVectorValues.DocIndexIterator iter = byteVectorValues.GetEnumerator();
+        for (int docV = iter.NextDoc(); docV != NO_MORE_DOCS; docV = iter.NextDoc())
         {
             // write vector
-            byte[] binaryValue = byteVectorValues.VectorValue();
+            byte[] binaryValue = byteVectorValues.VectorValue(iter.Index());
             output.WriteBytes(binaryValue, binaryValue.Length);
             docsWithField.Add(docV);
         }
@@ -286,10 +287,11 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
     {
         DocsWithFieldSet docsWithField = new DocsWithFieldSet();
         ByteBuffer buffer = ByteBuffer.Allocate(floatVectorValues.Dimension() * VectorEncoding.FLOAT32.byteSize).Order(ByteOrder.LITTLE_ENDIAN);
-        for (int docV = floatVectorValues.NextDoc(); docV != NO_MORE_DOCS; docV = floatVectorValues.NextDoc())
+        KnnVectorValues.DocIndexIterator iter = floatVectorValues.GetEnumerator();
+        for (int docV = iter.NextDoc(); docV != NO_MORE_DOCS; docV = iter.NextDoc())
         {
             // write vector
-            float[] value = floatVectorValues.VectorValue();
+            float[] value = floatVectorValues.VectorValue(iter.Index());
             buffer.AsFloatBuffer().Put(value);
             output.WriteBytes(buffer.Array(), buffer.Limit());
             docsWithField.Add(docV);
@@ -298,7 +300,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
         return docsWithField;
     }
 
-    public void Dispose()
+    public override void Dispose()
     {
         IOUtils.Dispose(meta, vectorData);
     }

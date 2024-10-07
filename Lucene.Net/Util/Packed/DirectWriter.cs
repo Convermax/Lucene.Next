@@ -74,7 +74,7 @@ public sealed class DirectWriter
         }
 
         // Avoid writing bits from values that are outside of the range we need to encode
-        Arrays.Fill(nextValues, off, nextValues.Length, 0);
+        DummyArrays.Fill(nextValues, off, nextValues.Length, 0);
         Encode(nextValues, off, nextBlocks, bitsPerValue);
         int blockCount = (int)(PackedInts.Format.PACKED.ByteCount(PackedInts.VERSION_CURRENT, off, bitsPerValue));
         output.WriteBytes(nextBlocks, blockCount);
@@ -205,7 +205,7 @@ public sealed class DirectWriter
     ///     writer</returns>
     private static int RoundBits(int bitsRequired)
     {
-        int index = Arrays.BinarySearch(SUPPORTED_BITS_PER_VALUE, bitsRequired);
+        int index = DummyArrays.BinarySearch(SUPPORTED_BITS_PER_VALUE, bitsRequired);
         if (index < 0)
         {
             return SUPPORTED_BITS_PER_VALUE[-index - 1];

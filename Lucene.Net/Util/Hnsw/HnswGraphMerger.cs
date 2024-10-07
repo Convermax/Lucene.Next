@@ -1,6 +1,5 @@
 using Org.Apache.Lucene.Codecs;
 using Org.Apache.Lucene.Index;
-using Org.Apache.Lucene.Search;
 using Org.Apache.Lucene.Util;
 using J2N;
 using J2N.IO;
@@ -37,10 +36,10 @@ public interface HnswGraphMerger
     /// <summary>
     /// Merge and produce the on heap graph
     /// </summary>
-    /// <param name = "mergedVectorIterator">iterator over the vectors in the merged segment</param>
+    /// <param name = "mergedVectorValues">view of the vectors in the merged segment</param>
     /// <param name = "infoStream">optional info stream to set to builder</param>
     /// <param name = "maxOrd">max number of vectors that will be added to the graph</param>
     /// <returns>merged graph</returns>
     /// <exception cref = "IOException">during merge</exception>
-    OnHeapHnswGraph Merge(DocIdSetIterator mergedVectorIterator, InfoStream infoStream, int maxOrd);
+    OnHeapHnswGraph Merge(KnnVectorValues mergedVectorValues, InfoStream infoStream, int maxOrd);
 }

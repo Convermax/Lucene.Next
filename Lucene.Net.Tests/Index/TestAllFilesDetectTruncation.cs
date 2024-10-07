@@ -78,7 +78,7 @@ public class TestAllFilesDetectTruncation : LuceneTestCase
             long number = Random().NextInt(10);
             pointNumber.SetLongValue(number);
             dvNumber.SetLongValue(number);
-            Arrays.Fill(vector.VectorValue(), i % 4);
+            DummyArrays.Fill(vector.VectorValue(), i % 4);
             riw.AddDocument(doc);
         }
 
@@ -113,7 +113,7 @@ public class TestAllFilesDetectTruncation : LuceneTestCase
             int lostBytes = TestUtil.NextInt(Random(), 1, (int)(Math.Min(100, victimLength)));
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: now truncate file " + victim + " by removing " + lostBytes + " of " + victimLength + " bytes");
+                System.@out.Println("TEST: now truncate file " + victim + " by removing " + lostBytes + " of " + victimLength + " bytes");
             }
 
             foreach (string name in dir.ListAll())
@@ -138,7 +138,7 @@ public class TestAllFilesDetectTruncation : LuceneTestCase
                     }
 
                     using (Org.Apache.Lucene.Store.IndexOutput @out = dirCopy.CreateOutput(name, IOContext.DEFAULT))
-                    using (IndexInput @in = dir.OpenInput(name, IOContext.DEFAULT))
+                    using (IndexInput @in = dir.OpenInput(name, IOContext.READONCE))
                     {
                         @out.CopyBytes(@in, victimLength - lostBytes);
                     }

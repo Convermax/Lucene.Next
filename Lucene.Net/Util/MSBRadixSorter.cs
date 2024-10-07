@@ -169,7 +169,7 @@ public abstract class MSBRadixSorter : Org.Apache.Lucene.Index.Sorter
         }
         else
         {
-            Arrays.Fill(histogram, 0);
+            DummyArrays.Fill(histogram, 0);
         }
 
         int commonPrefixLength = ComputeCommonPrefixLengthAndBuildHistogram(from, to, k, histogram);

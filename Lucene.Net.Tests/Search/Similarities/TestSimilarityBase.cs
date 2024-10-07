@@ -534,7 +534,7 @@ public class TestSimilarityBase : LuceneTestCase
         {
             searcher.SetSimilarity(sim);
             TopDocs topDocs = searcher.Search(q, 1000);
-            AssertEquals("Failed: " + sim.ToString(), 3, topDocs.totalHits.value);
+            AssertEquals("Failed: " + sim.ToString(), 3, topDocs.totalHits.Value());
         }
     }
 
@@ -562,15 +562,14 @@ public class TestSimilarityBase : LuceneTestCase
     // LUCENE-5221
     public virtual void TestDiscountOverlapsBoost()
     {
-        BM25Similarity expected = new BM25Similarity(false);
-        SimilarityBase actual = new DFRSimilarity(new BasicModelIne(), new AfterEffectB(), new NormalizationH2());
-        actual.SetDiscountOverlaps(false);
+        BM25Similarity expected0 = new BM25Similarity(false);
+        SimilarityBase actual0 = new DFRSimilarity(new BasicModelIne(), new AfterEffectB(), new NormalizationH2(), false);
         FieldInvertState state = new FieldInvertState(Version.LATEST.major, "foo", IndexOptions.DOCS_AND_FREQS);
         state.SetLength(5);
         state.SetNumOverlap(2);
-        AssertEquals(expected.ComputeNorm(state), actual.ComputeNorm(state));
-        expected = new BM25Similarity();
-        actual.SetDiscountOverlaps(true);
-        AssertEquals(expected.ComputeNorm(state), actual.ComputeNorm(state));
+        AssertEquals(expected0.ComputeNorm(state), actual0.ComputeNorm(state));
+        BM25Similarity expected1 = new BM25Similarity(true);
+        SimilarityBase actual1 = new DFRSimilarity(new BasicModelIne(), new AfterEffectB(), new NormalizationH2(), true);
+        AssertEquals(expected1.ComputeNorm(state), actual1.ComputeNorm(state));
     }
 }

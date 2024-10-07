@@ -94,7 +94,7 @@ public class ParallelLeafReader : LeafReader
         foreach (LeafReader reader in this.parallelReaders)
         {
             LeafMetaData leafMetaData = reader.GetMetaData();
-            Sort leafIndexSort = leafMetaData.GetSort();
+            Sort leafIndexSort = leafMetaData.Sort();
             if (indexSort == null)
             {
                 indexSort = leafIndexSort;
@@ -106,11 +106,11 @@ public class ParallelLeafReader : LeafReader
 
             if (createdVersionMajor == -1)
             {
-                createdVersionMajor = leafMetaData.GetCreatedVersionMajor();
+                createdVersionMajor = leafMetaData.CreatedVersionMajor();
             }
-            else if (createdVersionMajor != leafMetaData.GetCreatedVersionMajor())
+            else if (createdVersionMajor != leafMetaData.CreatedVersionMajor())
             {
-                throw new ArgumentException("cannot combine LeafReaders that have different creation versions: saw both version=" + createdVersionMajor + " and " + leafMetaData.GetCreatedVersionMajor());
+                throw new ArgumentException("cannot combine LeafReaders that have different creation versions: saw both version=" + createdVersionMajor + " and " + leafMetaData.CreatedVersionMajor());
             }
 
             FieldInfos readerFieldInfos = reader.GetFieldInfos();
@@ -122,7 +122,7 @@ public class ParallelLeafReader : LeafReader
                     builder.Add(fieldInfo, fieldInfo.GetDocValuesGen());
                     fieldToReader.Put(fieldInfo.name, reader);
                     // a previous leaf
-                    if (fieldInfo.HasVectors())
+                    if (fieldInfo.HasTermVectors())
                     {
                         tvFieldToReader.Put(fieldInfo.name, reader);
                     }
@@ -146,7 +146,7 @@ public class ParallelLeafReader : LeafReader
         bool hasBlocks = false;
         foreach (LeafReader reader in this.parallelReaders)
         {
-            Org.Apache.Lucene.Util.Version leafVersion = reader.GetMetaData().GetMinVersion();
+            Org.Apache.Lucene.Util.Version leafVersion = reader.GetMetaData().MinVersion();
             hasBlocks |= reader.GetMetaData().HasBlocks();
             if (leafVersion == null)
             {
@@ -314,19 +314,38 @@ public class ParallelLeafReader : LeafReader
     public override TermVectors TermVectors()
     {
         EnsureOpen();
-        // TODO: optimize
-        return new AnonymousTermVectors(this);
+        Dictionary<LeafReader, TermVectors> readerToTermVectors = new IdentityHashMap();
+        foreach (LeafReader reader in parallelReaders)
+        {
+            if (reader.GetFieldInfos().HasTermVectors())
+            {
+                TermVectors termVectors = reader.TermVectors();
+                readerToTermVectors.Put(reader, termVectors);
+            }
+        }
+
+        return new AnonymousTermVectors(this, readerToTermVectors);
     }
 
     private sealed class AnonymousTermVectors : TermVectors
     {
+        public override void Prefetch(int docID)
+        {
+            // all the fields but we have no way to know what fields the consumer needs.
+            foreach (TermVectors termVectors in readerToTermVectors.Values())
+            {
+                termVectors.Prefetch(docID);
+            }
+        }
+
         public override Fields Get(int docID)
         {
             ParallelFields fields = null;
             foreach (KeyValuePair<string, LeafReader> ent in this.pclass.tvFieldToReader.EntrySet())
             {
                 string fieldName = ent.GetKey();
-                Terms vector = ent.GetValue().TermVectors().Get(docID, fieldName);
+                TermVectors termVectors = readerToTermVectors[ent.GetValue()];
+                Terms vector = termVectors.Get(docID, fieldName);
                 if (vector != null)
                 {
                     if (fields == null)
@@ -342,9 +361,11 @@ public class ParallelLeafReader : LeafReader
         }
 
         private readonly ParallelLeafReader pclass;
-        public AnonymousTermVectors(ParallelLeafReader pclass)
+        private readonly Dictionary<LeafReader, TermVectors> readerToTermVectors;
+        public AnonymousTermVectors(ParallelLeafReader pclass, Dictionary<LeafReader, TermVectors> readerToTermVectors)
         {
             this.pclass = pclass;
+            this.readerToTermVectors = readerToTermVectors;
         }
     }
 

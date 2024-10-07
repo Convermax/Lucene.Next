@@ -223,7 +223,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
             reader1 = DirectoryReader.Open(dir);
         }
 
-        Console.WriteLine("TEST: isNRT=" + isNRT + " reader1=" + reader1);
+        System.@out.Println("TEST: isNRT=" + isNRT + " reader1=" + reader1);
         // update doc
         writer.UpdateBinaryDocValue(new Term("id", "doc-0"), "val", ToBytes(10));
         if (!isNRT)
@@ -231,7 +231,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
             writer.Commit();
         }
 
-        Console.WriteLine("TEST: now reopen");
+        System.@out.Println("TEST: now reopen");
         // reopen reader and assert only it sees the update
         Org.Apache.Lucene.Index.DirectoryReader reader2 = DirectoryReader.OpenIfChanged(reader1);
         AssertNotNull(reader2);
@@ -746,7 +746,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
                 doc.Add(new NumericDocValuesField("sort", sortValue));
                 if (VERBOSE)
                 {
-                    Console.WriteLine("TEST: iter=" + iter + " add doc id=" + id + " sortValue=" + sortValue + " value=" + value);
+                    System.@out.Println("TEST: iter=" + iter + " add doc id=" + id + " sortValue=" + sortValue + " value=" + value);
                 }
 
                 w.AddDocument(doc);
@@ -758,7 +758,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
                 int idToUpdate = Random().NextInt(docs.Count);
                 if (VERBOSE)
                 {
-                    Console.WriteLine("TEST: iter=" + iter + " update doc id=" + idToUpdate + " new value=" + value);
+                    System.@out.Println("TEST: iter=" + iter + " update doc id=" + idToUpdate + " new value=" + value);
                 }
 
                 w.UpdateBinaryDocValue(new Term("id", Convert.ToString(idToUpdate)), "number", value);
@@ -770,7 +770,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
                 int idToDelete = Random().NextInt(docs.Count);
                 if (VERBOSE)
                 {
-                    Console.WriteLine("TEST: delete doc id=" + idToDelete);
+                    System.@out.Println("TEST: delete doc id=" + idToDelete);
                 }
 
                 w.DeleteDocuments(new Term("id", Convert.ToString(idToDelete)));
@@ -785,7 +785,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    Console.WriteLine("TEST: now get reader; old reader=" + r);
+                    System.@out.Println("TEST: now get reader; old reader=" + r);
                 }
 
                 Org.Apache.Lucene.Index.DirectoryReader r2 = w.GetReader();
@@ -793,7 +793,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
                 r = r2;
                 if (VERBOSE)
                 {
-                    Console.WriteLine("TEST: got reader=" + r);
+                    System.@out.Println("TEST: got reader=" + r);
                 }
 
                 int liveCount = 0;

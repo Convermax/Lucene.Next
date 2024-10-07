@@ -70,7 +70,7 @@ public class TestPrefixQuery : LuceneTestCase
         IndexReader reader = writer.GetReader();
         PrefixQuery query = new PrefixQuery(new Term("field", ""));
         IndexSearcher searcher = NewSearcher(reader);
-        AssertEquals(1, searcher.Search(query, 1000).totalHits.value);
+        AssertEquals(1, searcher.Search(query, 1000).totalHits.Value());
         writer.Dispose();
         reader.Dispose();
         directory.Dispose();

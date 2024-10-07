@@ -1577,4 +1577,35 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase
             TestUtil.CheckIndex(dir);
         }
     }
+
+    public virtual void TestMismatchedFields()
+    {
+        Org.Apache.Lucene.Store.Directory dir1 = NewDirectory();
+        Org.Apache.Lucene.Index.IndexWriter w1 = new Org.Apache.Lucene.Index.IndexWriter(dir1, NewIndexWriterConfig());
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        doc.Add(new StringField("f", "a", Store.NO));
+        doc.Add(new StringField("g", "b", Store.NO));
+        w1.AddDocument(doc);
+        Org.Apache.Lucene.Store.Directory dir2 = NewDirectory();
+        Org.Apache.Lucene.Index.IndexWriter w2 = new Org.Apache.Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig().SetMergeScheduler(new SerialMergeScheduler()));
+        w2.AddDocument(doc);
+        w2.Commit();
+        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w1);
+        w1.Dispose();
+        w2.AddIndexes(new MismatchedCodecReader((CodecReader)(GetOnlyLeafReader(reader)), Random()));
+        reader.Dispose();
+        w2.ForceMerge(1);
+        reader = DirectoryReader.Open(w2);
+        w2.Dispose();
+        LeafReader leafReader = GetOnlyLeafReader(reader);
+        Org.Apache.Lucene.Index.TermsEnum te = leafReader.Terms("f").GetEnumerator();
+        AssertEquals("a", te.Next().Utf8ToString());
+        AssertEquals(2, te.DocFreq());
+        AssertNull(te.Next());
+        te = leafReader.Terms("g").GetEnumerator();
+        AssertEquals("b", te.Next().Utf8ToString());
+        AssertEquals(2, te.DocFreq());
+        AssertNull(te.Next());
+        IOUtils.Dispose(reader, w2, dir1, dir2);
+    }
 }

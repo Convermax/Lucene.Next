@@ -82,7 +82,7 @@ internal sealed class SegmentCoreReaders
             }
 
             fieldsReaderOrig = si.info.GetCodec().StoredFieldsFormat().FieldsReader(cfsDir, si.info, coreFieldInfos, context);
-            if (coreFieldInfos.HasVectors())
+            if (coreFieldInfos.HasTermVectors())
             {
                 // open term vector files only as needed
                 termVectorsReaderOrig = si.info.GetCodec().TermVectorsFormat().VectorsReader(cfsDir, si.info, coreFieldInfos, context);

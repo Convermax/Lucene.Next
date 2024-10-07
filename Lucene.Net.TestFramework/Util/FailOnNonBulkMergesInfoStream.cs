@@ -22,7 +22,7 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Tests.Util;
 public class FailOnNonBulkMergesInfoStream : InfoStream
 {
-    public virtual void Dispose()
+    public override void Dispose()
     {
     }
 

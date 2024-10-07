@@ -88,27 +88,27 @@ public class TestLevenshteinAutomata : LuceneTestCase
             // check that the dfa for n-1 accepts a subset of the dfa for n
             if (n > 0)
             {
-                AssertTrue(Operations.SubsetOf(Operations.RemoveDeadStates(automata[n - 1]), Operations.RemoveDeadStates(automata[n])));
-                AssertTrue(Operations.SubsetOf(Operations.RemoveDeadStates(automata[n - 1]), Operations.RemoveDeadStates(tautomata[n])));
-                AssertTrue(Operations.SubsetOf(Operations.RemoveDeadStates(tautomata[n - 1]), Operations.RemoveDeadStates(automata[n])));
-                AssertTrue(Operations.SubsetOf(Operations.RemoveDeadStates(tautomata[n - 1]), Operations.RemoveDeadStates(tautomata[n])));
+                AssertTrue(AutomatonTestUtil.SubsetOf(Operations.RemoveDeadStates(automata[n - 1]), Operations.RemoveDeadStates(automata[n])));
+                AssertTrue(AutomatonTestUtil.SubsetOf(Operations.RemoveDeadStates(automata[n - 1]), Operations.RemoveDeadStates(tautomata[n])));
+                AssertTrue(AutomatonTestUtil.SubsetOf(Operations.RemoveDeadStates(tautomata[n - 1]), Operations.RemoveDeadStates(automata[n])));
+                AssertTrue(AutomatonTestUtil.SubsetOf(Operations.RemoveDeadStates(tautomata[n - 1]), Operations.RemoveDeadStates(tautomata[n])));
                 AssertNotSame(automata[n - 1], automata[n]);
             }
 
             // check that Lev(N) is a subset of LevT(N)
-            AssertTrue(Operations.SubsetOf(Operations.RemoveDeadStates(automata[n]), Operations.RemoveDeadStates(tautomata[n])));
+            AssertTrue(AutomatonTestUtil.SubsetOf(Operations.RemoveDeadStates(automata[n]), Operations.RemoveDeadStates(tautomata[n])));
             // special checks for specific n
             switch (n)
             {
                 case 0:
                     // easy, matches the string itself
-                    AssertTrue(Operations.SameLanguage(Automata.MakeString(s), Operations.RemoveDeadStates(automata[0])));
-                    AssertTrue(Operations.SameLanguage(Automata.MakeString(s), Operations.RemoveDeadStates(tautomata[0])));
+                    AssertTrue(AutomatonTestUtil.SameLanguage(Automata.MakeString(s), Operations.RemoveDeadStates(automata[0])));
+                    AssertTrue(AutomatonTestUtil.SameLanguage(Automata.MakeString(s), Operations.RemoveDeadStates(tautomata[0])));
                     break;
                 case 1:
                     // generate a lev1 naively, and check the accepted lang is the same.
-                    AssertTrue(Operations.SameLanguage(NaiveLev1(s), Operations.RemoveDeadStates(automata[1])));
-                    AssertTrue(Operations.SameLanguage(NaiveLev1T(s), Operations.RemoveDeadStates(tautomata[1])));
+                    AssertTrue(AutomatonTestUtil.SameLanguage(NaiveLev1(s), Operations.RemoveDeadStates(automata[1])));
+                    AssertTrue(AutomatonTestUtil.SameLanguage(NaiveLev1T(s), Operations.RemoveDeadStates(tautomata[1])));
                     break;
                 default:
                     AssertBruteForce(s, automata[n], n);

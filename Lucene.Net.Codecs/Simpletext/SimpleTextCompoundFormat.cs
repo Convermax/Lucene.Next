@@ -80,10 +80,10 @@ public class SimpleTextCompoundFormat : CompoundFormat
     {
         private int GetIndex(string name)
         {
-            int index = Arrays.BinarySearch(fileNames, name);
+            int index = DummyArrays.BinarySearch(fileNames, name);
             if (index < 0)
             {
-                throw new FileNotFoundException("No sub-file found (fileName=" + name + " files: " + Arrays.ToString(fileNames) + ")");
+                throw new FileNotFoundException("No sub-file found (fileName=" + name + " files: " + DummyArrays.ToString(fileNames) + ")");
             }
 
             return index;
@@ -141,7 +141,7 @@ public class SimpleTextCompoundFormat : CompoundFormat
         string dataFile = IndexFileNames.SegmentFileName(si.name, "", DATA_EXTENSION);
         int numFiles = si.Files().Count;
         string[] names = si.Files().ToArray(new string[numFiles]);
-        Arrays.Sort(names);
+        DummyArrays.Sort(names);
         long[] startOffsets = new long[numFiles];
         long[] endOffsets = new long[numFiles];
         BytesRefBuilder scratch = new BytesRefBuilder();
@@ -209,7 +209,7 @@ public class SimpleTextCompoundFormat : CompoundFormat
     {
         int numDigits = Convert.ToString(long.MaxValue).Length();
         char[] pattern = new char[numDigits];
-        Arrays.Fill(pattern, '0');
+        DummyArrays.Fill(pattern, '0');
         OFFSETPATTERN = new string (pattern);
     }
 }

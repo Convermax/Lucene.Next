@@ -199,9 +199,9 @@ public sealed class XYPolygon : XYGeometry
     {
         int prime = 31;
         int result = 1;
-        result = prime * result + Arrays.GetHashCode(holes);
-        result = prime * result + Arrays.GetHashCode(x);
-        result = prime * result + Arrays.GetHashCode(y);
+        result = prime * result + DummyArrays.GetHashCode(holes);
+        result = prime * result + DummyArrays.GetHashCode(x);
+        result = prime * result + DummyArrays.GetHashCode(y);
         return result;
     }
 

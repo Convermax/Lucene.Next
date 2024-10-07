@@ -30,7 +30,7 @@ public sealed class FieldInfo
     /// </summary>
     public readonly int number;
     private DocValuesType docValuesType = DocValuesType.NONE;
-    private readonly bool docValuesSkipIndex;
+    private readonly DocValuesSkipIndexType docValuesSkipIndex;
     // True if any document indexed term vectors
     private bool storeTermVector;
     // omit norms associated with indexed fields
@@ -58,12 +58,12 @@ public sealed class FieldInfo
     /// Sole constructor.
     /// </summary>
     /// <remarks>@lucene.experimental</remarks>
-    public FieldInfo(string name, int number, bool storeTermVector, bool omitNorms, bool storePayloads, IndexOptions indexOptions, DocValuesType docValues, bool hasDocValuesSkipIndex, long dvGen, Dictionary<string, string> attributes, int pointDimensionCount, int pointIndexDimensionCount, int pointNumBytes, int vectorDimension, VectorEncoding vectorEncoding, VectorSimilarityFunction vectorSimilarityFunction, bool softDeletesField, bool isParentField)
+    public FieldInfo(string name, int number, bool storeTermVector, bool omitNorms, bool storePayloads, IndexOptions indexOptions, DocValuesType docValues, DocValuesSkipIndexType docValuesSkipIndex, long dvGen, Dictionary<string, string> attributes, int pointDimensionCount, int pointIndexDimensionCount, int pointNumBytes, int vectorDimension, VectorEncoding vectorEncoding, VectorSimilarityFunction vectorSimilarityFunction, bool softDeletesField, bool isParentField)
     {
         this.name = Objects.RequireNonNull(name);
         this.number = number;
         this.docValuesType = Objects.RequireNonNull(docValues, "DocValuesType must not be null (field: \"" + name + "\")");
-        this.docValuesSkipIndex = hasDocValuesSkipIndex;
+        this.docValuesSkipIndex = docValuesSkipIndex;
         this.indexOptions = Objects.RequireNonNull(indexOptions, "IndexOptions must not be null (field: \"" + name + "\")");
         if (indexOptions != IndexOptions.NONE)
         {
@@ -134,9 +134,9 @@ public sealed class FieldInfo
             throw new ArgumentException("DocValuesType must not be null (field: '" + name + "')");
         }
 
-        if (docValuesType.supportsSkipIndex == false && docValuesSkipIndex)
+        if (docValuesSkipIndex.IsCompatibleWith(docValuesType) == false)
         {
-            throw new ArgumentException("field '" + name + "' cannot have docValuesSkipIndex set to true with doc values type " + docValuesType);
+            throw new ArgumentException("field '" + name + "' cannot have docValuesSkipIndexType=" + docValuesSkipIndex + " with doc values type " + docValuesType);
         }
 
         if (dvGen != -1 && docValuesType == DocValuesType.NONE)
@@ -239,11 +239,11 @@ public sealed class FieldInfo
     /// Verify that the provided docValues type are the same
     /// </summary>
     /// <exception cref = "IllegalArgumentException">if they are not the same</exception>
-    internal static void VerifySameDocValuesSkipIndex(string fieldName, bool hasDocValuesSkipIndex1, bool hasDocValuesSkipIndex2)
+    internal static void VerifySameDocValuesSkipIndex(string fieldName, DocValuesSkipIndexType hasDocValuesSkipIndex1, DocValuesSkipIndexType hasDocValuesSkipIndex2)
     {
         if (hasDocValuesSkipIndex1 != hasDocValuesSkipIndex2)
         {
-            throw new ArgumentException("cannot change field \"" + fieldName + "\" from docValuesSkipIndex=" + hasDocValuesSkipIndex1 + " to inconsistent docValuesSkipIndex=" + hasDocValuesSkipIndex2);
+            throw new ArgumentException("cannot change field \"" + fieldName + "\" from docValuesSkipIndexType=" + hasDocValuesSkipIndex1 + " to inconsistent docValuesSkipIndexType=" + hasDocValuesSkipIndex2);
         }
     }
 
@@ -452,7 +452,7 @@ public sealed class FieldInfo
     /// <summary>
     /// Returns true if, and only if, this field has a skip index.
     /// </summary>
-    public bool HasDocValuesSkipIndex()
+    public DocValuesSkipIndexType DocValuesSkipIndexType()
     {
         return docValuesSkipIndex;
     }
@@ -531,7 +531,7 @@ public sealed class FieldInfo
     /// <summary>
     /// Returns true if any term vectors exist for this field.
     /// </summary>
-    public bool HasVectors()
+    public bool HasTermVectors()
     {
         return storeTermVector;
     }

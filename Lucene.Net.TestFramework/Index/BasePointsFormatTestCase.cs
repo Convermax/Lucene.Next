@@ -441,7 +441,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                 BigInteger[] values = new BigInteger[numDims];
                 if (VERBOSE)
                 {
-                    Console.WriteLine("  docID=" + docID);
+                    System.@out.Println("  docID=" + docID);
                 }
 
                 byte[][] bytes = new byte[numDims][];
@@ -452,7 +452,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                     NumericUtils.BigIntToSortableBytes(values[dim], numBytesPerDim, bytes[dim], 0);
                     if (VERBOSE)
                     {
-                        Console.WriteLine("    " + dim + " -> " + values[dim]);
+                        System.@out.Println("    " + dim + " -> " + values[dim]);
                     }
                 }
 
@@ -469,7 +469,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             {
                 if (VERBOSE)
                 {
-                    Console.WriteLine("\nTEST: iter=" + iter);
+                    System.@out.Println("\nTEST: iter=" + iter);
                 }
 
                 // Random N dims rect query:
@@ -488,7 +488,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
                     if (VERBOSE)
                     {
-                        Console.WriteLine("  " + dim + "\n    min=" + queryMin[dim] + "\n    max=" + queryMax[dim]);
+                        System.@out.Println("  " + dim + "\n    min=" + queryMin[dim] + "\n    max=" + queryMax[dim]);
                     }
                 }
 
@@ -668,7 +668,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         int numValues = docValues.Length;
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: numValues=" + numValues + " numDims=" + numDims + " numIndexDims=" + numIndexDims + " numBytesPerDim=" + numBytesPerDim);
+            System.@out.Println("TEST: numValues=" + numValues + " numDims=" + numDims + " numIndexDims=" + numIndexDims + " numBytesPerDim=" + numBytesPerDim);
         }
 
         // RandomIndexWriter is too slow:
@@ -816,7 +816,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
                     if (VERBOSE)
                     {
-                        Console.WriteLine("add empty doc");
+                        System.@out.Println("add empty doc");
                     }
                 }
 
@@ -838,7 +838,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
                     if (VERBOSE)
                     {
-                        Console.WriteLine("add doc doc-to-delete");
+                        System.@out.Println("add doc doc-to-delete");
                     }
 
                     if (Random().NextInt(5) == 1)
@@ -856,10 +856,10 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
                 if (VERBOSE)
                 {
-                    Console.WriteLine("  ord=" + ord + " id=" + id);
+                    System.@out.Println("  ord=" + ord + " id=" + id);
                     for (int dim = 0; dim < numDims; dim++)
                     {
-                        Console.WriteLine("    dim=" + dim + " value=" + new BytesRef(docValues[ord][dim]));
+                        System.@out.Println("    dim=" + dim + " value=" + new BytesRef(docValues[ord][dim]));
                     }
                 }
 
@@ -879,7 +879,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             {
                 if (VERBOSE)
                 {
-                    Console.WriteLine("\nTEST: now force merge");
+                    System.@out.Println("\nTEST: now force merge");
                 }
 
                 w.ForceMerge(1);
@@ -889,7 +889,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             w.Dispose();
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: reader=" + r);
+                System.@out.Println("TEST: reader=" + r);
             }
 
             NumericDocValues idValues = MultiDocValues.GetNumericValues(r, "id");
@@ -905,7 +905,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             Bits liveDocs = MultiBits.GetLiveDocs(r);
             // Verify min/max values are correct:
             byte[] minValues = new byte[numIndexDims * numBytesPerDim];
-            Arrays.Fill(minValues, (byte)(0xff));
+            DummyArrays.Fill(minValues, (byte)(0xff));
             byte[] maxValues = new byte[numIndexDims * numBytesPerDim];
             foreach (LeafReaderContext ctx in r.Leaves())
             {
@@ -948,7 +948,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             {
                 if (VERBOSE)
                 {
-                    Console.WriteLine("\nTEST: iter=" + iter);
+                    System.@out.Println("\nTEST: iter=" + iter);
                 }
 
                 // Random N dims rect query:
@@ -972,7 +972,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                 {
                     for (int dim = 0; dim < numIndexDims; dim++)
                     {
-                        Console.WriteLine("  dim=" + dim + "\n    queryMin=" + new BytesRef(queryMin[dim]) + "\n    queryMax=" + new BytesRef(queryMax[dim]));
+                        System.@out.Println("  dim=" + dim + "\n    queryMin=" + new BytesRef(queryMin[dim]) + "\n    queryMax=" + new BytesRef(queryMax[dim]));
                     }
                 }
 
@@ -996,7 +996,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                     for (int dim = 0; dim < numIndexDims; dim++)
                     {
                         byte[] x = docValues[ord][dim];
-                        if (Arrays.CompareUnsigned(x, 0, numBytesPerDim, queryMin[dim], 0, numBytesPerDim) < 0 || Arrays.CompareUnsigned(x, 0, numBytesPerDim, queryMax[dim], 0, numBytesPerDim) > 0)
+                        if (Arrays.CompareUnsigned(x, 0, numBytesPerDim, queryMin[dim], 0, numBytesPerDim) < 0 || DummyArrays.CompareUnsigned(x, 0, numBytesPerDim, queryMax[dim], 0, numBytesPerDim) > 0)
                         {
                             matches = false;
                             break;
@@ -1026,7 +1026,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                 {
                     if (expected[id] != hits[id])
                     {
-                        Console.WriteLine("FAIL: id=" + id);
+                        System.@out.Println("FAIL: id=" + id);
                         failCount++;
                     }
                     else
@@ -1039,7 +1039,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                 {
                     for (int docID = 0; docID < r.MaxDoc(); docID++)
                     {
-                        Console.WriteLine("  docID=" + docID + " id=" + docIDToID[docID]);
+                        System.@out.Println("  docID=" + docID + " id=" + docIDToID[docID]);
                     }
 
                     Fail(failCount + " docs failed; " + successCount + " docs succeeded");
@@ -1072,7 +1072,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             for (int dim = 0; dim < numIndexDims; dim++)
             {
                 // dim*numBytesPerDim, numBytesPerDim));
-                if (Arrays.CompareUnsigned(packedValue, dim * numBytesPerDim, dim * numBytesPerDim + numBytesPerDim, queryMin[dim], 0, numBytesPerDim) < 0 || Arrays.CompareUnsigned(packedValue, dim * numBytesPerDim, dim * numBytesPerDim + numBytesPerDim, queryMax[dim], 0, numBytesPerDim) > 0)
+                if (Arrays.CompareUnsigned(packedValue, dim * numBytesPerDim, dim * numBytesPerDim + numBytesPerDim, queryMin[dim], 0, numBytesPerDim) < 0 || DummyArrays.CompareUnsigned(packedValue, dim * numBytesPerDim, dim * numBytesPerDim + numBytesPerDim, queryMax[dim], 0, numBytesPerDim) > 0)
                 {
                     // System.out.println("  no");
                     return;
@@ -1089,12 +1089,12 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             // System.out.println("compare");
             for (int dim = 0; dim < numIndexDims; dim++)
             {
-                if (Arrays.CompareUnsigned(maxPacked, dim * numBytesPerDim, dim * numBytesPerDim + numBytesPerDim, queryMin[dim], 0, numBytesPerDim) < 0 || Arrays.CompareUnsigned(minPacked, dim * numBytesPerDim, dim * numBytesPerDim + numBytesPerDim, queryMax[dim], 0, numBytesPerDim) > 0)
+                if (Arrays.CompareUnsigned(maxPacked, dim * numBytesPerDim, dim * numBytesPerDim + numBytesPerDim, queryMin[dim], 0, numBytesPerDim) < 0 || DummyArrays.CompareUnsigned(minPacked, dim * numBytesPerDim, dim * numBytesPerDim + numBytesPerDim, queryMax[dim], 0, numBytesPerDim) > 0)
                 {
                     // System.out.println("  query_outside_cell");
                     return Relation.CELL_OUTSIDE_QUERY;
                 }
-                else if (Arrays.CompareUnsigned(minPacked, dim * numBytesPerDim, dim * numBytesPerDim + numBytesPerDim, queryMin[dim], 0, numBytesPerDim) < 0 || Arrays.CompareUnsigned(maxPacked, dim * numBytesPerDim, dim * numBytesPerDim + numBytesPerDim, queryMax[dim], 0, numBytesPerDim) > 0)
+                else if (Arrays.CompareUnsigned(minPacked, dim * numBytesPerDim, dim * numBytesPerDim + numBytesPerDim, queryMin[dim], 0, numBytesPerDim) < 0 || DummyArrays.CompareUnsigned(maxPacked, dim * numBytesPerDim, dim * numBytesPerDim + numBytesPerDim, queryMax[dim], 0, numBytesPerDim) > 0)
                 {
                     crosses = true;
                 }
@@ -1255,7 +1255,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
                     if (VERBOSE)
                     {
-                        Console.WriteLine("TEST: now use addIndexes(CodecReader[]) to switch writers");
+                        System.@out.Println("TEST: now use addIndexes(CodecReader[]) to switch writers");
                     }
 
                     saveW.AddIndexes(subs.ToArray(new CodecReader[subs.Count]));
@@ -1264,7 +1264,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                 {
                     if (VERBOSE)
                     {
-                        Console.WriteLine("TEST: now use TestUtil.addIndexesSlowly(DirectoryReader[]) to switch writers");
+                        System.@out.Println("TEST: now use TestUtil.addIndexesSlowly(DirectoryReader[]) to switch writers");
                     }
 
                     TestUtil.AddIndexesSlowly(saveW.w, r);
@@ -1276,7 +1276,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             // Add via directory:
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: now use addIndexes(Directory[]) to switch writers");
+                System.@out.Println("TEST: now use addIndexes(Directory[]) to switch writers");
             }
 
             w.Dispose();
@@ -1516,6 +1516,76 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         {
             this.size = size;
             this.docCount = docCount;
+        }
+    }
+
+    public virtual void TestMismatchedFields()
+    {
+        Org.Apache.Lucene.Store.Directory dir1 = NewDirectory();
+        Org.Apache.Lucene.Index.IndexWriter w1 = new Org.Apache.Lucene.Index.IndexWriter(dir1, NewIndexWriterConfig());
+        Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
+        doc.Add(new LongPoint("f", 1));
+        doc.Add(new LongPoint("g", 42, 43));
+        w1.AddDocument(doc);
+        Org.Apache.Lucene.Store.Directory dir2 = NewDirectory();
+        Org.Apache.Lucene.Index.IndexWriter w2 = new Org.Apache.Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig().SetMergeScheduler(new SerialMergeScheduler()));
+        w2.AddDocument(doc);
+        w2.Commit();
+        Org.Apache.Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w1);
+        w1.Dispose();
+        w2.AddIndexes(new MismatchedCodecReader((CodecReader)(GetOnlyLeafReader(reader)), Random()));
+        reader.Dispose();
+        w2.ForceMerge(1);
+        reader = DirectoryReader.Open(w2);
+        w2.Dispose();
+        LeafReader leafReader = GetOnlyLeafReader(reader);
+        AssertEquals(2, leafReader.MaxDoc());
+        PointValues fPoints = leafReader.GetPointValues("f");
+        AssertEquals(2, fPoints.Count);
+        fPoints.Intersect(new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor8());
+        PointValues gPoints = leafReader.GetPointValues("g");
+        AssertEquals(2, fPoints.Count);
+        gPoints.Intersect(new AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor9());
+        IOUtils.Dispose(reader, w2, dir1, dir2);
+    }
+
+    private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor8 : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    {
+        internal int expectedDoc = 0;
+        public void Visit(int docID, byte[] packedValue)
+        {
+            AssertEquals(LongPoint.Pack(1), new BytesRef(packedValue));
+            AssertEquals(expectedDoc++, docID);
+        }
+
+        public void Visit(int docID)
+        {
+            throw new NotSupportedException();
+        }
+
+        public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        {
+            return Relation.CELL_CROSSES_QUERY;
+        }
+    }
+
+    private sealed class AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor9 : Org.Apache.Lucene.Index.PointValues.IntersectVisitor
+    {
+        internal int expectedDoc = 0;
+        public void Visit(int docID, byte[] packedValue)
+        {
+            AssertEquals(LongPoint.Pack(42, 43), new BytesRef(packedValue));
+            AssertEquals(expectedDoc++, docID);
+        }
+
+        public void Visit(int docID)
+        {
+            throw new NotSupportedException();
+        }
+
+        public Org.Apache.Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        {
+            return Relation.CELL_CROSSES_QUERY;
         }
     }
 }

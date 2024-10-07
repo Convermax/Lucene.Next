@@ -191,7 +191,7 @@ public sealed class LZ4WithPresetDictCompressionMode : CompressionMode
             compressed.CopyTo(@out);
         }
 
-        public virtual void Dispose()
+        public override void Dispose()
         {
         }
     }

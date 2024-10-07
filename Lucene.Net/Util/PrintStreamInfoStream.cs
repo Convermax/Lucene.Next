@@ -45,7 +45,7 @@ public class PrintStreamInfoStream : InfoStream
         return true;
     }
 
-    public virtual void Dispose()
+    public override void Dispose()
     {
         if (!IsSystemStream())
         {

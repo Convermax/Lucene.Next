@@ -230,7 +230,7 @@ public class TestConsistentFieldNumbers : LuceneTestCase
             {
                 Org.Apache.Lucene.Document.Field expected = GetField(int.Parse(fi.name));
                 AssertEquals(expected.FieldType().IndexOptions(), fi.GetIndexOptions());
-                AssertEquals(expected.FieldType().StoreTermVectors(), fi.HasVectors());
+                AssertEquals(expected.FieldType().StoreTermVectors(), fi.HasTermVectors());
             }
         }
 

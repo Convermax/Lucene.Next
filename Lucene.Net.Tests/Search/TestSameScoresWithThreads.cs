@@ -110,7 +110,7 @@ public class TestSameScoresWithThreads : LuceneTestCase
                     {
                         TopDocs actual = s.Search(new TermQuery(new Term("body", ent.GetKey())), 100);
                         TopDocs expected = ent.GetValue();
-                        AssertEquals(expected.totalHits.value, actual.totalHits.value);
+                        AssertEquals(expected.totalHits.Value(), actual.totalHits.Value());
                         AssertEquals("query=" + ent.GetKey().Utf8ToString(), expected.scoreDocs.Length, actual.scoreDocs.Length);
                         for (int hit = 0; hit < expected.scoreDocs.Length; hit++)
                         {

@@ -1,6 +1,6 @@
 using Org.Apache.Lucene.Index;
 using static Org.Apache.Lucene.Index.PrefixCodedTerms;
-using Org.Apache.Lucene.Util;
+using Org.Apache.Lucene;
 using Org.Apache.Lucene.Util.Automaton;
 using J2N;
 using J2N.IO;
@@ -84,7 +84,7 @@ public class TermInSetQuery : MultiTermQuery, Accountable
 
     private sealed class AnonymousStringSorter : StringSorter
     {
-        protected override void Get(BytesRefBuilder builder, BytesRef result, int i)
+        protected void Get(BytesRefBuilder builder, BytesRef result, int i)
         {
             BytesRef term = sortedTerms[i];
             result.length = term.length;
@@ -99,9 +99,9 @@ public class TermInSetQuery : MultiTermQuery, Accountable
             sortedTerms[j] = b;
         }
 
-        private readonly System.Collections.Generic.IComparer<Org.Apache.Lucene.Util.BytesRef> cmp;
+        private readonly object arg1;
         private readonly BytesRef[] sortedTerms;
-        public AnonymousStringSorter(System.Collections.Generic.IComparer<Org.Apache.Lucene.Util.BytesRef> cmp, BytesRef[] sortedTerms) : base(cmp)
+        public AnonymousStringSorter(object arg1, BytesRef[] sortedTerms) : base(arg1)
         {
             this.sortedTerms = sortedTerms;
         }
@@ -110,6 +110,16 @@ public class TermInSetQuery : MultiTermQuery, Accountable
     public override long GetTermsCount()
     {
         return termData.Count();
+    }
+
+    /// <summary>
+    /// Get an iterator over the encoded terms for query inspection.
+    /// </summary>
+    /// <remarks>@lucene.experimental</remarks>
+    public virtual BytesRefIterator GetBytesRefIterator()
+    {
+        Org.Apache.Lucene.Index.PrefixCodedTerms.TermIterator iterator = this.termData.GetEnumerator();
+        return (() => iterator.Next());
     }
 
     public override void Visit(QueryVisitor visitor)
@@ -251,6 +261,16 @@ public class TermInSetQuery : MultiTermQuery, Accountable
             return seekTerm;
         }
 
+        public override Org.Apache.Lucene.Index.FilteredTermsEnum.AcceptStatus Accept(Org.Apache.Lucene.Util.BytesRef term)
+        {
+            throw new NotImplementedException();
+        }
+
         private readonly TermInSetQuery pclass;
+    }
+
+    public override Org.Apache.Lucene.Index.TermsEnum GetTermsEnum(Org.Apache.Lucene.Index.Terms terms, Org.Apache.Lucene.Util.AttributeSource atts)
+    {
+        throw new NotImplementedException();
     }
 }

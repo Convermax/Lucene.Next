@@ -59,7 +59,7 @@ internal sealed class PackedReaderIterator : PackedInts.ReaderIteratorImpl
             @in.ReadBytes(nextBlocks, 0, blocksToRead);
             if (blocksToRead < nextBlocks.Length)
             {
-                Arrays.Fill(nextBlocks, blocksToRead, nextBlocks.Length, (byte)(0));
+                DummyArrays.Fill(nextBlocks, blocksToRead, nextBlocks.Length, (byte)(0));
             }
 
             bulkOperation.Decode(nextBlocks, 0, nextValues.longs, 0, iterations);

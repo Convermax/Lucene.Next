@@ -180,7 +180,7 @@ public class TestCustomSearcherSort : LuceneTestCase
     private void Log(string message)
     {
         if (VERBOSE)
-            Console.WriteLine(message);
+            System.@out.Println(message);
     }
 
     public class CustomSearcher : IndexSearcher

@@ -52,7 +52,7 @@ public class TestExternalCodecs : LuceneTestCase
         int NUM_DOCS = AtLeast(173);
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: NUM_DOCS=" + NUM_DOCS);
+            System.@out.Println("TEST: NUM_DOCS=" + NUM_DOCS);
         }
 
         BaseDirectoryWrapper dir = NewDirectory();
@@ -79,7 +79,7 @@ public class TestExternalCodecs : LuceneTestCase
 
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: now delete id=77");
+            System.@out.Println("TEST: now delete id=77");
         }
 
         w.DeleteDocuments(new Term("id", "77"));
@@ -91,19 +91,19 @@ public class TestExternalCodecs : LuceneTestCase
         r.Dispose();
         if (VERBOSE)
         {
-            Console.WriteLine("\nTEST: now delete 2nd doc");
+            System.@out.Println("\nTEST: now delete 2nd doc");
         }
 
         w.DeleteDocuments(new Term("id", "44"));
         if (VERBOSE)
         {
-            Console.WriteLine("\nTEST: now force merge");
+            System.@out.Println("\nTEST: now force merge");
         }
 
         w.ForceMerge(1);
         if (VERBOSE)
         {
-            Console.WriteLine("\nTEST: now open reader");
+            System.@out.Println("\nTEST: now open reader");
         }
 
         r = DirectoryReader.Open(w);
@@ -117,7 +117,7 @@ public class TestExternalCodecs : LuceneTestCase
         AssertEquals(0, s.Count(new TermQuery(new Term("id", "44"))));
         if (VERBOSE)
         {
-            Console.WriteLine("\nTEST: now close NRT reader");
+            System.@out.Println("\nTEST: now close NRT reader");
         }
 
         r.Dispose();

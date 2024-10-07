@@ -25,7 +25,7 @@ public class TestStableMSBRadixSorter : LuceneTestCase
     private void Test(BytesRef[] refs, int len)
     {
         BytesRef[] expected = ArrayUtil.CopyOfSubArray(refs, 0, len);
-        Arrays.Sort(expected);
+        DummyArrays.Sort(expected);
         int maxLength = 0;
         for (int i = 0; i < len; ++i)
         {

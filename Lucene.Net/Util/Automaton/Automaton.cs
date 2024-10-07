@@ -716,7 +716,7 @@ public class Automaton : Accountable, TransitionAccessor
         }
 
         int[] points = pointset.ToArray();
-        Arrays.Sort(points);
+        DummyArrays.Sort(points);
         return points;
     }
 

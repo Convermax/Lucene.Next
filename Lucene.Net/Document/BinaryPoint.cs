@@ -240,17 +240,9 @@ public sealed class BinaryPoint : Org.Apache.Lucene.Document.Field
 
         // Don't unexpectedly change the user's incoming values array:
         byte[][] sortedValues = values.Clone();
-        Arrays.Sort(sortedValues, new AnonymousIComparer());
+        DummyArrays.Sort(sortedValues, ((a, b) => DummyArrays.CompareUnsigned(a, 0, a.length, b, 0, b.length)));
         BytesRef encoded = new BytesRef(new byte[bytesPerDim]);
         return new AnonymousPointInSetQuery(field, 1, bytesPerDim, new AnonymousStream());
-    }
-
-    private sealed class AnonymousIComparer : IComparer<byte[]>
-    {
-        public int Compare(byte[] a, byte[] b)
-        {
-            return Arrays.CompareUnsigned(a, 0, a.Length, b, 0, b.Length);
-        }
     }
 
     private sealed class AnonymousPointInSetQuery : PointInSetQuery

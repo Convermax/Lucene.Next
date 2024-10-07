@@ -58,13 +58,13 @@ public class SorterBenchmark
     {
         Random random = new Random(System.NanoTime());
         long seed = random.NextLong();
-        Console.WriteLine("SEED: " + seed);
-        Console.WriteLine("WARMUP");
+        System.@out.Println("SEED: " + seed);
+        System.@out.Println("WARMUP");
         BenchmarkSorters(Strategy.RANDOM, random, seed);
-        Console.WriteLine();
+        System.@out.Println();
         foreach (Org.Apache.Lucene.Util.BaseSortTestCase.Strategy strategy in Strategy.Values())
         {
-            Console.WriteLine(strategy);
+            System.@out.Println(strategy);
             BenchmarkSorters(strategy, random, seed);
         }
     }
@@ -76,7 +76,7 @@ public class SorterBenchmark
             System.@out.Printf(Locale.ROOT, "  %-12s...", sorterFactory.name);
             random.SetSeed(seed);
             BenchmarkSorter(strategy, sorterFactory, random);
-            Console.WriteLine();
+            System.@out.Println();
         }
     }
 

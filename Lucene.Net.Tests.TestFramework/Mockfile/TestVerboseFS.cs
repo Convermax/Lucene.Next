@@ -51,7 +51,7 @@ public class TestVerboseFS : MockFileSystemTestCase
             this.messageStartsWith = messageStartsWith;
         }
 
-        public virtual void Dispose()
+        public override void Dispose()
         {
         }
 

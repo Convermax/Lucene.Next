@@ -36,7 +36,7 @@ public abstract class TopFieldCollector : TopDocsCollector<Org.Apache.Lucene.Uti
             // indexSort
             if (this.pclass.searchSortPartOfIndexSort == null)
             {
-                Sort indexSort = context.Reader().GetMetaData().GetSort();
+                Sort indexSort = context.Reader().GetMetaData().Sort();
                 this.pclass.searchSortPartOfIndexSort = CanEarlyTerminate(sort, indexSort);
                 if (this.pclass.searchSortPartOfIndexSort)
                 {
@@ -173,7 +173,7 @@ public abstract class TopFieldCollector : TopDocsCollector<Org.Apache.Lucene.Uti
                 return false;
             }
 
-            return Arrays.AsList(fields1).Equals(Arrays.AsList(fields2).SubList(0, fields1.Length));
+            return DummyArrays.AsList(fields1).Equals(Arrays.AsList(fields2).SubList(0, fields1.Length));
         }
         else
         {
@@ -396,10 +396,10 @@ public abstract class TopFieldCollector : TopDocsCollector<Org.Apache.Lucene.Uti
         {
             // is reached.
             DocAndScore maxMinScore = minScoreAcc.Get();
-            if (maxMinScore != null && maxMinScore.score > minCompetitiveScore)
+            if (maxMinScore != null && maxMinScore.Score() > minCompetitiveScore)
             {
-                scorer.SetMinCompetitiveScore(maxMinScore.score);
-                minCompetitiveScore = maxMinScore.score;
+                scorer.SetMinCompetitiveScore(maxMinScore.Score());
+                minCompetitiveScore = maxMinScore.Score();
                 totalHitsRelation = TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO;
             }
         }
@@ -424,71 +424,6 @@ public abstract class TopFieldCollector : TopDocsCollector<Org.Apache.Lucene.Uti
     }
 
     /// <summary>
-    /// Creates a new {@link TopFieldCollector} from the given arguments.
-    /// 
-    /// <p><b>NOTE</b>: The instances returned by this method pre-allocate a full array of length
-    /// <code>numHits</code>.
-    /// </summary>
-    /// <param name = "sort">the sort criteria (SortFields).</param>
-    /// <param name = "numHits">the number of results to collect.</param>
-    /// <param name = "totalHitsThreshold">the number of docs to count accurately. If the query matches more
-    ///     than {@code totalHitsThreshold} hits then its hit count will be a lower bound. On the other
-    ///     hand if the query matches less than or exactly {@code totalHitsThreshold} hits then the hit
-    ///     count of the result will be accurate. {@link Integer#MAX_VALUE} may be used to make the hit
-    ///     count accurate, but this will also make query processing slower.</param>
-    /// <returns>a {@link TopFieldCollector} instance which will sort the results by the sort criteria.</returns>
-    /// <remarks>
-    /// @deprecatedThis method is deprecated in favor of the constructor of {@link
-    ///     TopFieldCollectorManager} due to its support for concurrency in IndexSearcher
-    /// </remarks>
-    public static TopFieldCollector Create(Sort sort, int numHits, int totalHitsThreshold)
-    {
-        return new TopFieldCollectorManager(sort, numHits, null, totalHitsThreshold, false).NewCollector();
-    }
-
-    /// <summary>
-    /// Creates a new {@link TopFieldCollector} from the given arguments.
-    /// 
-    /// <p><b>NOTE</b>: The instances returned by this method pre-allocate a full array of length
-    /// <code>numHits</code>.
-    /// </summary>
-    /// <param name = "sort">the sort criteria (SortFields).</param>
-    /// <param name = "numHits">the number of results to collect.</param>
-    /// <param name = "after">only hits after this FieldDoc will be collected</param>
-    /// <param name = "totalHitsThreshold">the number of docs to count accurately. If the query matches more
-    ///     than {@code totalHitsThreshold} hits then its hit count will be a lower bound. On the other
-    ///     hand if the query matches less than or exactly {@code totalHitsThreshold} hits then the hit
-    ///     count of the result will be accurate. {@link Integer#MAX_VALUE} may be used to make the hit
-    ///     count accurate, but this will also make query processing slower. Setting totalHitsThreshold
-    ///     less than {@link Integer#MAX_VALUE} instructs Lucene to skip non-competitive documents
-    ///     whenever possible. For numeric sort fields the skipping functionality works when the same
-    ///     field is indexed both with doc values and points. In this case, there is an assumption that
-    ///     the same data is stored in these points and doc values.</param>
-    /// <returns>a {@link TopFieldCollector} instance which will sort the results by the sort criteria.</returns>
-    /// <remarks>
-    /// @deprecatedThis method is deprecated in favor of the constructor of {@link
-    ///     TopFieldCollectorManager} due to its support for concurrency in IndexSearcher
-    /// </remarks>
-    public static TopFieldCollector Create(Sort sort, int numHits, FieldDoc after, int totalHitsThreshold)
-    {
-        return new TopFieldCollectorManager(sort, numHits, after, totalHitsThreshold, false).NewCollector();
-    }
-
-    /// <summary>
-    /// Create a CollectorManager which uses a shared hit counter to maintain number of hits and a
-    /// shared {@link MaxScoreAccumulator} to propagate the minimum score accross segments if the
-    /// primary sort is by relevancy.
-    /// </summary>
-    /// <remarks>
-    /// @deprecatedThis method is deprecated in favor of the constructor of {@link
-    ///     TopFieldCollectorManager} due to its support for concurrency in IndexSearcher
-    /// </remarks>
-    public static CollectorManager<TopFieldCollector, TopFieldDocs> CreateSharedManager(Sort sort, int numHits, FieldDoc after, int totalHitsThreshold)
-    {
-        return new TopFieldCollectorManager(sort, numHits, after, totalHitsThreshold, true);
-    }
-
-    /// <summary>
     /// Populate {@link ScoreDoc#score scores} of the given {@code topDocs}.
     /// </summary>
     /// <param name = "topDocs">the top docs to populate</param>
@@ -501,7 +436,7 @@ public abstract class TopFieldCollector : TopDocsCollector<Org.Apache.Lucene.Uti
     {
         // Get the score docs sorted in doc id order
         topDocs = topDocs.Clone();
-        Arrays.Sort(topDocs, Comparator.ComparingInt(((scoreDoc) => scoreDoc.doc)));
+        DummyArrays.Sort(topDocs, Comparator.ComparingInt(((scoreDoc) => scoreDoc.doc)));
         Weight weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.COMPLETE, 1);
         IList<LeafReaderContext> contexts = searcher.GetIndexReader().Leaves();
         LeafReaderContext currentContext = null;

@@ -62,7 +62,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         }
     }
 
-    public void Dispose()
+    public override void Dispose()
     {
         bool success = false;
         try
@@ -103,7 +103,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         meta.WriteInt(field.number);
         meta.WriteByte(Lucene90DocValuesFormat.NUMERIC);
         DocValuesProducer producer = new AnonymousEmptyDocValuesProducer(valuesProducer);
-        if (field.HasDocValuesSkipIndex())
+        if (field.DocValuesSkipIndexType() != DocValuesSkipIndexType.NONE)
         {
             WriteSkipIndex(field, producer);
         }
@@ -197,10 +197,29 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
             docCount = 0;
         }
 
+        internal virtual bool IsDone(int skipIndexIntervalSize, int valueCount, long nextValue, int nextDoc)
+        {
+            if (docCount < skipIndexIntervalSize)
+            {
+                return false;
+            }
+
+            // - the accumulator is dense and the next doc keeps the density (no gaps)
+            return valueCount > 1 || minValue != maxValue || minValue != nextValue || docCount != nextDoc - minDocID;
+        }
+
         internal virtual void Accumulate(long value)
         {
             minValue = Math.Min(minValue, value);
             maxValue = Math.Max(maxValue, value);
+        }
+
+        internal virtual void Accumulate(SkipAccumulator other)
+        {
+            maxDocID = other.maxDocID;
+            minValue = Math.Min(minValue, other.minValue);
+            maxValue = Math.Max(maxValue, other.maxValue);
+            docCount += other.docCount;
         }
 
         internal virtual void NextDoc(int docID)
@@ -209,58 +228,67 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
             ++docCount;
         }
 
-        internal virtual void WriteTo(Org.Apache.Lucene.Store.DataOutput output)
+        public static SkipAccumulator Merge(IList<SkipAccumulator> list, int index, int length)
         {
-            output.WriteInt(maxDocID);
-            output.WriteInt(minDocID);
-            output.WriteLong(maxValue);
-            output.WriteLong(minValue);
-            output.WriteInt(docCount);
+            SkipAccumulator acc = new SkipAccumulator(list[index].minDocID);
+            for (int i = 0; i < length; i++)
+            {
+                acc.Accumulate(list[index + i]);
+            }
+
+            return acc;
         }
     }
 
     private void WriteSkipIndex(FieldInfo field, DocValuesProducer valuesProducer)
     {
-        // TODO: This disk compression once we introduce levels
         long start = data.GetFilePointer();
         SortedNumericDocValues values = valuesProducer.GetSortedNumeric(field);
         long globalMaxValue = long.MinValue;
         long globalMinValue = long.MaxValue;
         int globalDocCount = 0;
         int maxDocId = -1;
+        IList<SkipAccumulator> accumulators = new List();
         SkipAccumulator accumulator = null;
-        int counter = 0;
+        int maxAccumulators = 1 << (SKIP_INDEX_LEVEL_SHIFT * (SKIP_INDEX_MAX_LEVEL - 1));
         for (int doc = values.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = values.NextDoc())
         {
-            if (counter == 0)
-            {
-                accumulator = new SkipAccumulator(doc);
-            }
-
-            accumulator.NextDoc(doc);
-            for (int i = 0, end = values.DocValueCount(); i < end; ++i)
-            {
-                accumulator.Accumulate(values.NextValue());
-            }
-
-            if (++counter == skipIndexIntervalSize)
+            long firstValue = values.NextValue();
+            if (accumulator != null && accumulator.IsDone(skipIndexIntervalSize, values.DocValueCount(), firstValue, doc))
             {
                 globalMaxValue = Math.Max(globalMaxValue, accumulator.maxValue);
                 globalMinValue = Math.Min(globalMinValue, accumulator.minValue);
                 globalDocCount += accumulator.docCount;
                 maxDocId = accumulator.maxDocID;
-                accumulator.WriteTo(data);
-                counter = 0;
+                accumulator = null;
+                if (accumulators.Count == maxAccumulators)
+                {
+                    WriteLevels(accumulators);
+                    accumulators.Clear();
+                }
+            }
+
+            if (accumulator == null)
+            {
+                accumulator = new SkipAccumulator(doc);
+                accumulators.Add(accumulator);
+            }
+
+            accumulator.NextDoc(doc);
+            accumulator.Accumulate(firstValue);
+            for (int i = 1, end = values.DocValueCount(); i < end; ++i)
+            {
+                accumulator.Accumulate(values.NextValue());
             }
         }
 
-        if (counter > 0)
+        if (accumulators.IsEmpty() == false)
         {
             globalMaxValue = Math.Max(globalMaxValue, accumulator.maxValue);
             globalMinValue = Math.Min(globalMinValue, accumulator.minValue);
             globalDocCount += accumulator.docCount;
             maxDocId = accumulator.maxDocID;
-            accumulator.WriteTo(data);
+            WriteLevels(accumulators);
         }
 
         // record the start in meta
@@ -271,6 +299,66 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         meta.WriteLong(globalMinValue);
         meta.WriteInt(globalDocCount);
         meta.WriteInt(maxDocId);
+    }
+
+    private void WriteLevels(IList<SkipAccumulator> accumulators)
+    {
+        IList<IList<SkipAccumulator>> accumulatorsLevels = new List(SKIP_INDEX_MAX_LEVEL);
+        accumulatorsLevels.Add(accumulators);
+        for (int i = 0; i < SKIP_INDEX_MAX_LEVEL - 1; i++)
+        {
+            accumulatorsLevels.Add(BuildLevel(accumulatorsLevels[i]));
+        }
+
+        int totalAccumulators = accumulators.Count;
+        for (int index = 0; index < totalAccumulators; index++)
+        {
+            // compute how many levels we need to write for the current accumulator
+            int levels = GetLevels(index, totalAccumulators);
+            // write the number of levels
+            data.WriteByte((byte)(levels));
+            // need to read all of them in case of slipping
+            for (int level = levels - 1; level >= 0; level--)
+            {
+                SkipAccumulator accumulator = accumulatorsLevels[level][index >> (SKIP_INDEX_LEVEL_SHIFT * level)];
+                data.WriteInt(accumulator.maxDocID);
+                data.WriteInt(accumulator.minDocID);
+                data.WriteLong(accumulator.maxValue);
+                data.WriteLong(accumulator.minValue);
+                data.WriteInt(accumulator.docCount);
+            }
+        }
+    }
+
+    private static IList<SkipAccumulator> BuildLevel(IList<SkipAccumulator> accumulators)
+    {
+        int levelSize = 1 << SKIP_INDEX_LEVEL_SHIFT;
+        IList<SkipAccumulator> collector = new List();
+        for (int i = 0; i < accumulators.Count - levelSize + 1; i += levelSize)
+        {
+            collector.Add(SkipAccumulator.Merge(accumulators, i, levelSize));
+        }
+
+        return collector;
+    }
+
+    private static int GetLevels(int index, int size)
+    {
+        if (Integer.NumberOfTrailingZeros(index) >= SKIP_INDEX_LEVEL_SHIFT)
+        {
+            // TODO: can we do it in constant time rather than linearly with SKIP_INDEX_MAX_LEVEL?
+            int left = size - index;
+            for (int level = SKIP_INDEX_MAX_LEVEL - 1; level > 0; level--)
+            {
+                int numberIntervals = 1 << (SKIP_INDEX_LEVEL_SHIFT * level);
+                if (left >= numberIntervals && index % numberIntervals == 0)
+                {
+                    return level + 1;
+                }
+            }
+        }
+
+        return 1;
     }
 
     private long[] WriteValues(FieldInfo field, DocValuesProducer valuesProducer, bool ords)
@@ -398,7 +486,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
             {
                 numBitsPerValue = DirectWriter.UnsignedBitsRequired(uniqueValues.Count() - 1);
                 long[] sortedUniqueValues = uniqueValues.ToArray();
-                Arrays.Sort(sortedUniqueValues);
+                DummyArrays.Sort(sortedUniqueValues);
                 // tablesize
                 meta.WriteInt(sortedUniqueValues.Length);
                 foreach (long v in sortedUniqueValues)
@@ -655,7 +743,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
     private void DoAddSortedField(FieldInfo field, DocValuesProducer valuesProducer, bool addTypeByte)
     {
         DocValuesProducer producer = new AnonymousEmptyDocValuesProducer1(valuesProducer);
-        if (field.HasDocValuesSkipIndex())
+        if (field.DocValuesSkipIndexType() != DocValuesSkipIndexType.NONE)
         {
             WriteSkipIndex(field, producer);
         }
@@ -892,7 +980,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
 
     private void DoAddSortedNumericField(FieldInfo field, DocValuesProducer valuesProducer, bool ords)
     {
-        if (field.HasDocValuesSkipIndex())
+        if (field.DocValuesSkipIndexType() != DocValuesSkipIndexType.NONE)
         {
             WriteSkipIndex(field, valuesProducer);
         }

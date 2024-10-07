@@ -57,14 +57,14 @@ public class TestSegmentInfos : LuceneTestCase
         byte[] id = StringHelper.RandomId();
         Codec codec = Codec.GetDefault();
         SegmentInfos sis = new SegmentInfos(Version.LATEST.major);
-        Org.Apache.Lucene.Index.SegmentInfo info = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LUCENE_10_0_0, Version.LUCENE_10_0_0, "_0", 1, false, false, Codec.GetDefault(), Collections.EmptyMap(), id, Collections.EmptyMap(), null);
+        Org.Apache.Lucene.Index.SegmentInfo info = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LUCENE_11_0_0, Version.LUCENE_11_0_0, "_0", 1, false, false, Codec.GetDefault(), Collections.EmptyMap(), id, Collections.EmptyMap(), null);
         info.SetFiles(Collections.EmptySet());
         codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
         SegmentCommitInfo commitInfo = new SegmentCommitInfo(info, 0, 0, -1, -1, -1, StringHelper.RandomId());
         sis.Add(commitInfo);
         sis.Commit(dir);
         sis = SegmentInfos.ReadLatestCommit(dir);
-        AssertEquals(Version.LUCENE_10_0_0, sis.GetMinSegmentLuceneVersion());
+        AssertEquals(Version.LUCENE_11_0_0, sis.GetMinSegmentLuceneVersion());
         AssertEquals(Version.LATEST, sis.GetCommitLuceneVersion());
         dir.Dispose();
     }
@@ -77,12 +77,12 @@ public class TestSegmentInfos : LuceneTestCase
         byte[] id = StringHelper.RandomId();
         Codec codec = Codec.GetDefault();
         SegmentInfos sis = new SegmentInfos(Version.LATEST.major);
-        Org.Apache.Lucene.Index.SegmentInfo info = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LUCENE_10_0_0, Version.LUCENE_10_0_0, "_0", 1, false, false, Codec.GetDefault(), Collections.EmptyMap(), id, Collections.EmptyMap(), null);
+        Org.Apache.Lucene.Index.SegmentInfo info = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LUCENE_11_0_0, Version.LUCENE_11_0_0, "_0", 1, false, false, Codec.GetDefault(), Collections.EmptyMap(), id, Collections.EmptyMap(), null);
         info.SetFiles(Collections.EmptySet());
         codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
         SegmentCommitInfo commitInfo = new SegmentCommitInfo(info, 0, 0, -1, -1, -1, StringHelper.RandomId());
         sis.Add(commitInfo);
-        info = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LUCENE_10_0_0, Version.LUCENE_10_0_0, "_1", 1, false, false, Codec.GetDefault(), Collections.EmptyMap(), id, Collections.EmptyMap(), null);
+        info = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LUCENE_11_0_0, Version.LUCENE_11_0_0, "_1", 1, false, false, Codec.GetDefault(), Collections.EmptyMap(), id, Collections.EmptyMap(), null);
         info.SetFiles(Collections.EmptySet());
         codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
         commitInfo = new SegmentCommitInfo(info, 0, 0, -1, -1, -1, StringHelper.RandomId());
@@ -91,7 +91,7 @@ public class TestSegmentInfos : LuceneTestCase
         byte[] commitInfoId0 = sis.Info(0).GetId();
         byte[] commitInfoId1 = sis.Info(1).GetId();
         sis = SegmentInfos.ReadLatestCommit(dir);
-        AssertEquals(Version.LUCENE_10_0_0, sis.GetMinSegmentLuceneVersion());
+        AssertEquals(Version.LUCENE_11_0_0, sis.GetMinSegmentLuceneVersion());
         AssertEquals(Version.LATEST, sis.GetCommitLuceneVersion());
         AssertEquals(StringHelper.IdToString(commitInfoId0), StringHelper.IdToString(sis.Info(0).GetId()));
         AssertEquals(StringHelper.IdToString(commitInfoId1), StringHelper.IdToString(sis.Info(1).GetId()));
@@ -131,7 +131,7 @@ public class TestSegmentInfos : LuceneTestCase
         {
             dir.SetCheckIndexOnClose(false);
             byte[] id = StringHelper.RandomId();
-            Org.Apache.Lucene.Index.SegmentInfo info = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LUCENE_9_0_0, Version.LUCENE_9_0_0, "_0", 1, false, false, Codec.GetDefault(), Collections.EmptyMap(), StringHelper.RandomId(), Collections.EmptyMap(), null);
+            Org.Apache.Lucene.Index.SegmentInfo info = new Org.Apache.Lucene.Index.SegmentInfo(dir, Version.LUCENE_10_0_0, Version.LUCENE_10_0_0, "_0", 1, false, false, Codec.GetDefault(), Collections.EmptyMap(), StringHelper.RandomId(), Collections.EmptyMap(), null);
             SegmentCommitInfo commitInfo = new SegmentCommitInfo(info, 0, 0, -1, -1, -1, id);
             AssertEquals(StringHelper.IdToString(id), StringHelper.IdToString(commitInfo.GetId()));
             commitInfo.AdvanceDelGen();
@@ -177,24 +177,24 @@ public class TestSegmentInfos : LuceneTestCase
         {
             if (file.StartsWith(IndexFileNames.SEGMENTS))
             {
-                using (IndexInput @in = dir.OpenInput(file, IOContext.DEFAULT))
+                using (IndexInput @in = dir.OpenInput(file, IOContext.READONCE))
                 using (Org.Apache.Lucene.Store.IndexOutput @out = corruptDir.CreateOutput(file, IOContext.DEFAULT))
                 {
                     long corruptIndex = TestUtil.NextLong(Random(), 0, @in.Length() - 1);
                     @out.CopyBytes(@in, corruptIndex);
-                    int b = Byte.ToUnsignedInt(@in.ReadByte()) + TestUtil.NextInt(Random(), 0x01, 0xff);
+                    int b = (uint)(@in.ReadByte()) + TestUtil.NextInt(Random(), 0x01, 0xff);
                     @out.WriteByte((byte)(b));
                     @out.CopyBytes(@in, @in.Length() - @in.GetFilePointer());
                 }
 
                 try
                 {
-                    using (IndexInput @in = corruptDir.OpenInput(file, IOContext.DEFAULT))
+                    using (IndexInput @in = corruptDir.OpenInput(file, IOContext.READONCE))
                     {
                         CodecUtil.ChecksumEntireFile(@in);
                         if (VERBOSE)
                         {
-                            Console.WriteLine("TEST: Altering the file did not update the checksum, aborting...");
+                            System.@out.Println("TEST: Altering the file did not update the checksum, aborting...");
                         }
 
                         return;

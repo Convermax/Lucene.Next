@@ -40,7 +40,7 @@ public class TestForceMergeForever : LuceneTestCase
                 first = false;
                 if (VERBOSE)
                 {
-                    Console.WriteLine("TEST: maxNumSegments merge");
+                    System.@out.Println("TEST: maxNumSegments merge");
                 }
 
                 mergeCount.IncrementAndGet();

@@ -374,6 +374,37 @@ public abstract class PriorityQueue<T> : IEnumerable<T>
             return this.pclass.heap[i++];
         }
 
+        T System.Collections.Generic.IEnumerator<T>.Current
+        {
+            get
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public bool MoveNext()
+        {
+            throw new NotImplementedException();
+        }
+
+        public void Reset()
+        {
+            throw new NotImplementedException();
+        }
+
+        object System.Collections.IEnumerator.Current
+        {
+            get
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public void Dispose()
+        {
+            throw new NotImplementedException();
+        }
+
         private readonly PriorityQueue pclass;
         public AnonymousIEnumerator(PriorityQueue pclass)
         {

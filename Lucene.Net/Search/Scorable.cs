@@ -64,27 +64,14 @@ public abstract class Scorable
     /// <summary>
     /// A child Scorer and its relationship to its parent. The meaning of the relationship depends upon
     /// the parent query.
+    /// 
+    /// <p>The relationship can be any string that makes sense to the parent Scorer.
     /// </summary>
+    /// <param name = "child">Child Scorer. (note this is typically a direct child, and may itself also have
+    ///     children).</param>
+    /// <param name = "relationship">An arbitrary string relating this scorer to the parent.</param>
     /// <remarks>@lucene.experimental</remarks>
-    public class ChildScorable
+    public record ChildScorable(Scorable child, string relationship)
     {
-        /// <summary>
-        /// Child Scorer. (note this is typically a direct child, and may itself also have children).
-        /// </summary>
-        public readonly Scorable child;
-        /// <summary>
-        /// An arbitrary string relating this scorer to the parent.
-        /// </summary>
-        public readonly string relationship;
-        /// <summary>
-        /// Creates a new ChildScorer node with the specified relationship.
-        /// 
-        /// <p>The relationship can be any string that makes sense to the parent Scorer.
-        /// </summary>
-        public ChildScorable(Scorable child, string relationship)
-        {
-            this.child = child;
-            this.relationship = relationship;
-        }
     }
 }

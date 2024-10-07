@@ -250,7 +250,7 @@ public class MergeState
 
         foreach (CodecReader leaf in readers)
         {
-            Sort segmentSort = leaf.GetMetaData().GetSort();
+            Sort segmentSort = leaf.GetMetaData().Sort();
             if (segmentSort == null || IsCongruentSort(indexSort, segmentSort) == false)
             {
                 throw new ArgumentException("index sort mismatch: merged segment has sort=" + indexSort + " but to-be-merged segment has sort=" + (segmentSort == null ? "null" : segmentSort));

@@ -44,7 +44,7 @@ public abstract class HnswGraph
     /// </summary>
     public abstract int Size();
     /// <summary>
-    /// Returns max node id, inclusive, normally this value will be size - 1
+    /// Returns max node id, inclusive. Normally this value will be size - 1.
     /// </summary>
     public virtual int MaxNodeId()
     {
@@ -109,7 +109,7 @@ public abstract class HnswGraph
     }
 
     /// <summary>
-    /// Iterator over the graph nodes on a certain level, Iterator also provides the size – the total
+    /// Iterator over the graph nodes on a certain level. Iterator also provides the size – the total
     /// number of nodes to be iterated over. The nodes are NOT guaranteed to be presented in any
     /// particular order.
     /// </summary>
@@ -146,7 +146,7 @@ public abstract class HnswGraph
                 sortedNodes[n] = nodesOnLevel.NextInt();
             }
 
-            Arrays.Sort(sortedNodes);
+            DummyArrays.Sort(sortedNodes);
             return sortedNodes;
         }
     }

@@ -41,7 +41,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
         {
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: pass=" + pass);
+                System.@out.Println("TEST: pass=" + pass);
             }
 
             bool doAbort = pass == 1;
@@ -51,7 +51,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    Console.WriteLine("TEST: cycle: diskFree=" + diskFree);
+                    System.@out.Println("TEST: cycle: diskFree=" + diskFree);
                 }
 
                 MockDirectoryWrapper dir = new MockDirectoryWrapper(Random(), new ByteBuffersDirectory());
@@ -74,7 +74,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
 
                     if (VERBOSE)
                     {
-                        Console.WriteLine("TEST: done adding docs; now commit");
+                        System.@out.Println("TEST: done adding docs; now commit");
                     }
 
                     try
@@ -87,7 +87,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                     {
                         if (VERBOSE)
                         {
-                            Console.WriteLine("TEST: exception on commit");
+                            System.@out.Println("TEST: exception on commit");
                             e.PrintStackTrace(System.@out);
                         }
 
@@ -97,7 +97,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                     {
                         if (VERBOSE)
                         {
-                            Console.WriteLine("TEST: exception on commit");
+                            System.@out.Println("TEST: exception on commit");
                             e.PrintStackTrace(System.@out);
                         }
 
@@ -108,7 +108,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                 {
                     if (VERBOSE)
                     {
-                        Console.WriteLine("TEST: exception on addDoc");
+                        System.@out.Println("TEST: exception on addDoc");
                         e.PrintStackTrace(System.@out);
                     }
 
@@ -121,7 +121,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                     {
                         if (VERBOSE)
                         {
-                            Console.WriteLine("TEST: now rollback");
+                            System.@out.Println("TEST: now rollback");
                         }
 
                         writer.Rollback();
@@ -132,7 +132,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                         {
                             if (VERBOSE)
                             {
-                                Console.WriteLine("TEST: now close");
+                                System.@out.Println("TEST: now close");
                             }
 
                             writer.Dispose();
@@ -141,7 +141,24 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                         {
                             if (VERBOSE)
                             {
-                                Console.WriteLine("TEST: exception on close; retry w/ no disk space limit");
+                                System.@out.Println("TEST: exception on close; retry w/ no disk space limit");
+                                e.PrintStackTrace(System.@out);
+                            }
+
+                            dir.SetMaxSizeInBytes(0);
+                            try
+                            {
+                                writer.Dispose();
+                            }
+                            catch (ObjectDisposedException ace)
+                            {
+                            }
+                        }
+                        catch (InvalidOperationException e)
+                        {
+                            if (VERBOSE)
+                            {
+                                System.@out.Println("TEST: exception on close; retry w/ no disk space limit");
                                 e.PrintStackTrace(System.@out);
                             }
 
@@ -240,7 +257,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
         {
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: iter=" + iter);
+                System.@out.Println("TEST: iter=" + iter);
             }
 
             // Start with 100 bytes more than we are currently using:
@@ -266,7 +283,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    Console.WriteLine("TEST: cycle...");
+                    System.@out.Println("TEST: cycle...");
                 }
 
                 // Make a new dir that will enforce disk usage:
@@ -331,7 +348,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
 
                     if (VERBOSE)
                     {
-                        Console.WriteLine("\ncycle: " + testName);
+                        System.@out.Println("\ncycle: " + testName);
                     }
 
                     dir.SetTrackDiskUsage(true);
@@ -343,13 +360,13 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                         {
                             if (VERBOSE)
                             {
-                                Console.WriteLine("TEST: now addIndexes count=" + dirs.Length);
+                                System.@out.Println("TEST: now addIndexes count=" + dirs.Length);
                             }
 
                             writer.AddIndexes(dirs);
                             if (VERBOSE)
                             {
-                                Console.WriteLine("TEST: now forceMerge");
+                                System.@out.Println("TEST: now forceMerge");
                             }
 
                             writer.ForceMerge(1);
@@ -382,7 +399,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                         success = true;
                         if (VERBOSE)
                         {
-                            Console.WriteLine("  success!");
+                            System.@out.Println("  success!");
                         }
 
                         if (0 == x)
@@ -396,7 +413,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                         err = e;
                         if (VERBOSE)
                         {
-                            Console.WriteLine("  hit Exception: " + e);
+                            System.@out.Println("  hit Exception: " + e);
                             e.PrintStackTrace(System.@out);
                         }
 
@@ -412,7 +429,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                         err = e;
                         if (VERBOSE)
                         {
-                            Console.WriteLine("  hit Exception: " + e);
+                            System.@out.Println("  hit Exception: " + e);
                             e.PrintStackTrace(System.@out);
                         }
 
@@ -428,7 +445,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                         err = e;
                         if (VERBOSE)
                         {
-                            Console.WriteLine("  hit Exception: " + e);
+                            System.@out.Println("  hit Exception: " + e);
                             e.PrintStackTrace(System.@out);
                         }
 
@@ -453,7 +470,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
 
                     if (VERBOSE)
                     {
-                        Console.WriteLine("  now test readers");
+                        System.@out.Println("  now test readers");
                     }
 
                     // (transactional semantics):
@@ -518,7 +535,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                     reader.Dispose();
                     if (VERBOSE)
                     {
-                        Console.WriteLine("  count is " + result);
+                        System.@out.Println("  count is " + result);
                     }
 
                     if (done || result == END_COUNT)
@@ -529,7 +546,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
 
                 if (VERBOSE)
                 {
-                    Console.WriteLine("  start disk = " + startDiskUsage + "; input disk = " + inputDiskUsage + "; max used = " + dir.GetMaxUsedSizeInBytes());
+                    System.@out.Println("  start disk = " + startDiskUsage + "; input disk = " + inputDiskUsage + "; max used = " + dir.GetMaxUsedSizeInBytes());
                 }
 
                 if (done)

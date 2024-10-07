@@ -27,9 +27,9 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Codecs.Lucene90;
 public class Lucene90PointsReader : PointsReader
 {
-    internal readonly IndexInput indexIn, dataIn;
-    internal readonly SegmentReadState readState;
-    internal readonly IntObjectHashMap<PointValues> readers = new IntObjectHashMap();
+    private readonly IndexInput indexIn, dataIn;
+    private readonly SegmentReadState readState;
+    private readonly IntObjectHashMap<PointValues> readers = new IntObjectHashMap();
     /// <summary>
     /// Sole constructor
     /// </summary>
@@ -125,7 +125,7 @@ public class Lucene90PointsReader : PointsReader
         CodecUtil.ChecksumEntireFile(dataIn);
     }
 
-    public virtual void Dispose()
+    public override void Dispose()
     {
         IOUtils.Dispose(indexIn, dataIn);
         // Free up heap:

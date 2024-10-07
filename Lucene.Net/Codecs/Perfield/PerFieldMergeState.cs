@@ -78,7 +78,7 @@ internal sealed class PerFieldMergeState
                 if (this.filteredNames.Contains(fi.name))
                 {
                     this.filtered.Add(fi);
-                    hasVectors |= fi.HasVectors();
+                    hasVectors |= fi.HasTermVectors();
                     hasPostings |= fi.GetIndexOptions() != IndexOptions.NONE;
                     hasProx |= fi.GetIndexOptions().CompareTo(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) >= 0;
                     hasFreq |= fi.GetIndexOptions() != IndexOptions.DOCS;
@@ -143,7 +143,7 @@ internal sealed class PerFieldMergeState
             return filteredHasOffsets;
         }
 
-        public override bool HasVectors()
+        public override bool HasTermVectors()
         {
             return filteredHasVectors;
         }

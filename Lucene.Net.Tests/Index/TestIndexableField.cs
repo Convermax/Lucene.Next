@@ -79,9 +79,9 @@ public class TestIndexableField : LuceneTestCase
                 return DocValuesType.NONE;
             }
 
-            public bool HasDocValuesSkipIndex()
+            public DocValuesSkipIndexType DocValuesSkipIndexType()
             {
-                return false;
+                return DocValuesSkipIndexType.NONE;
             }
 
             public int PointDimensionCount()
@@ -224,7 +224,7 @@ public class TestIndexableField : LuceneTestCase
         int NUM_DOCS = AtLeast(27);
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: " + NUM_DOCS + " docs");
+            System.@out.Println("TEST: " + NUM_DOCS + " docs");
         }
 
         int[] fieldsPerDoc = new int[NUM_DOCS];
@@ -236,7 +236,7 @@ public class TestIndexableField : LuceneTestCase
             int finalDocCount = docCount;
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: " + fieldCount + " fields in doc " + docCount);
+                System.@out.Println("TEST: " + fieldCount + " fields in doc " + docCount);
             }
 
             int finalBaseCount = baseCount;
@@ -255,11 +255,11 @@ public class TestIndexableField : LuceneTestCase
         {
             if (VERBOSE)
             {
-                Console.WriteLine("TEST: verify doc id=" + id + " (" + fieldsPerDoc[id] + " fields) counter=" + counter);
+                System.@out.Println("TEST: verify doc id=" + id + " (" + fieldsPerDoc[id] + " fields) counter=" + counter);
             }
 
             TopDocs hits = s.Search(new TermQuery(new Term("id", "" + id)), 1);
-            AssertEquals(1, hits.totalHits.value);
+            AssertEquals(1, hits.totalHits.Value());
             int docID = hits.scoreDocs[0].doc;
             Org.Apache.Lucene.Document.Document doc = storedFields.Document(docID);
             int endCounter = counter + fieldsPerDoc[id];
@@ -334,13 +334,13 @@ public class TestIndexableField : LuceneTestCase
                     bq.Add(new TermQuery(new Term("id", "" + id)), BooleanClause.Occur.MUST);
                     bq.Add(new TermQuery(new Term(name, "text")), BooleanClause.Occur.MUST);
                     TopDocs hits2 = s.Search(bq.Build(), 1);
-                    AssertEquals(1, hits2.totalHits.value);
+                    AssertEquals(1, hits2.totalHits.Value());
                     AssertEquals(docID, hits2.scoreDocs[0].doc);
                     bq = new BooleanQuery.Builder();
                     bq.Add(new TermQuery(new Term("id", "" + id)), BooleanClause.Occur.MUST);
                     bq.Add(new TermQuery(new Term(name, "" + counter)), BooleanClause.Occur.MUST);
                     TopDocs hits3 = s.Search(bq.Build(), 1);
-                    AssertEquals(1, hits3.totalHits.value);
+                    AssertEquals(1, hits3.totalHits.Value());
                     AssertEquals(docID, hits3.scoreDocs[0].doc);
                 }
 
@@ -376,6 +376,37 @@ public class TestIndexableField : LuceneTestCase
         public void Remove()
         {
             throw new NotSupportedException();
+        }
+
+        Org.Apache.Lucene.Index.IndexableField System.Collections.Generic.IEnumerator<Org.Apache.Lucene.Index.IndexableField>.Current
+        {
+            get
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public bool MoveNext()
+        {
+            throw new NotImplementedException();
+        }
+
+        public void Reset()
+        {
+            throw new NotImplementedException();
+        }
+
+        object System.Collections.IEnumerator.Current
+        {
+            get
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public void Dispose()
+        {
+            throw new NotImplementedException();
         }
     }
 

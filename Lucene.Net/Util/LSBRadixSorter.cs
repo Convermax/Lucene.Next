@@ -57,7 +57,7 @@ public sealed class LSBRadixSorter
 
     private static bool Sort(int[] array, int len, int[] histogram, int shift, int[] dest)
     {
-        Arrays.Fill(histogram, 0);
+        DummyArrays.Fill(histogram, 0);
         BuildHistogram(array, len, histogram, shift);
         if (histogram[0] == len)
         {

@@ -103,7 +103,7 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: make new index");
+            System.@out.Println("TEST: make new index");
         }
 
         Org.Apache.Lucene.Index.IndexWriterConfig iwconf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetCodec(new MockCodec());
@@ -115,7 +115,7 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
         AssertQuery(new Term("content", "aaa"), dir, 10);
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: addDocs3");
+            System.@out.Println("TEST: addDocs3");
         }
 
         AddDocs3(writer, 10);
@@ -133,7 +133,7 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
         // swap in new codec for currently written segments
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: add docs w/ Standard codec for content field");
+            System.@out.Println("TEST: add docs w/ Standard codec for content field");
         }
 
         AddDocs2(writer, 10);
@@ -146,7 +146,7 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
         AssertQuery(new Term("content", "aaa"), dir, 10);
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: add more docs w/ new codec");
+            System.@out.Println("TEST: add more docs w/ new codec");
         }
 
         AddDocs2(writer, 10);
@@ -157,7 +157,7 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
         AssertEquals(40, writer.GetDocStats().maxDoc);
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: now optimize");
+            System.@out.Println("TEST: now optimize");
         }
 
         writer.ForceMerge(1);
@@ -173,13 +173,13 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
     {
         if (VERBOSE)
         {
-            Console.WriteLine("\nTEST: assertQuery " + t);
+            System.@out.Println("\nTEST: assertQuery " + t);
         }
 
         IndexReader reader = DirectoryReader.Open(dir);
         IndexSearcher searcher = NewSearcher(reader);
         TopDocs search = searcher.Search(new TermQuery(t), num + 10);
-        AssertEquals(num, search.totalHits.value);
+        AssertEquals(num, search.totalHits.Value());
         reader.Dispose();
     }
 

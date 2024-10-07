@@ -111,7 +111,7 @@ public class TestTimeLimitingBulkScorer : LuceneTestCase
 
     private sealed class AnonymousQueryTimeout : QueryTimeout
     {
-        internal static int counter = 0;
+        internal int counter = 0;
         public bool ShouldExit()
         {
             counter++;

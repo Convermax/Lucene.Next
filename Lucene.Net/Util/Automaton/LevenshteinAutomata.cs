@@ -69,7 +69,7 @@ public class LevenshteinAutomata
         }
 
         alphabet = set.ToArray();
-        Arrays.Sort(alphabet);
+        DummyArrays.Sort(alphabet);
         rangeLower = new int[alphabet.Length + 2];
         rangeUpper = new int[alphabet.Length + 2];
         // these are the ranges for all unicode characters not in the alphabet

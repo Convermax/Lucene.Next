@@ -99,7 +99,7 @@ internal class SimpleTextPointsWriter : PointsWriter
         SimpleTextUtil.WriteChecksum(dataOut, scratch);
     }
 
-    public virtual void Dispose()
+    public override void Dispose()
     {
         if (dataOut != null)
         {

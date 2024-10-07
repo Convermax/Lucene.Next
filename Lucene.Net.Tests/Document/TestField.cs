@@ -88,7 +88,7 @@ public class TestField : LuceneTestCase
         TrySetShortValue(field);
         TrySetStringValue(field);
         TrySetTokenStreamValue(field);
-        AssertEquals(6, Double.LongBitsToDouble(field.NumericValue().LongValue()), 0);
+        AssertEquals(6, BitConverter.Int64BitsToDouble(field.NumericValue().LongValue()), 0);
     }
 
     public virtual void TestFloatDocValuesField()
@@ -671,7 +671,7 @@ public class TestField : LuceneTestCase
         IndexReader r = w.GetReader();
         IndexSearcher s = NewSearcher(r);
         TopDocs hits = s.Search(new TermQuery(new Term("binary", br)), 1);
-        AssertEquals(1, hits.totalHits.value);
+        AssertEquals(1, hits.totalHits.Value());
         Org.Apache.Lucene.Document.Document storedDoc = s.StoredFields().Document(hits.scoreDocs[0].doc);
         AssertEquals(br, storedDoc.GetField("binary").BinaryValue());
         r.Dispose();
@@ -709,16 +709,20 @@ public class TestField : LuceneTestCase
             {
                 ByteVectorValues binary = r.Leaves()[0].Reader().GetByteVectorValues("binary");
                 AssertEquals(1, binary.Count);
-                AssertNotEquals(NO_MORE_DOCS, binary.NextDoc());
-                AssertNotNull(binary.VectorValue());
-                AssertArrayEquals(b, binary.VectorValue());
-                AssertEquals(NO_MORE_DOCS, binary.NextDoc());
+                KnnVectorValues.DocIndexIterator iterator = binary.GetEnumerator();
+                AssertNotEquals(NO_MORE_DOCS, iterator.NextDoc());
+                AssertNotNull(binary.VectorValue(0));
+                AssertArrayEquals(b, binary.VectorValue(0));
+                AssertEquals(NO_MORE_DOCS, iterator.NextDoc());
+                ExpectThrows(typeof(System.IO.IOException), (() => binary.VectorValue(1)));
                 FloatVectorValues floatValues = r.Leaves()[0].Reader().GetFloatVectorValues("float");
                 AssertEquals(1, floatValues.Count);
-                AssertNotEquals(NO_MORE_DOCS, floatValues.NextDoc());
-                AssertEquals(vector.Length, floatValues.VectorValue().Length);
-                AssertEquals(vector[0], floatValues.VectorValue()[0], 0);
-                AssertEquals(NO_MORE_DOCS, floatValues.NextDoc());
+                KnnVectorValues.DocIndexIterator iterator1 = floatValues.GetEnumerator();
+                AssertNotEquals(NO_MORE_DOCS, iterator1.NextDoc());
+                AssertEquals(vector.Length, floatValues.VectorValue(0).Length);
+                AssertEquals(vector[0], floatValues.VectorValue(0)[0], 0);
+                AssertEquals(NO_MORE_DOCS, iterator1.NextDoc());
+                ExpectThrows(typeof(System.IO.IOException), (() => floatValues.VectorValue(1)));
             }
         }
     }
@@ -751,7 +755,7 @@ public class TestField : LuceneTestCase
     {
         ExpectThrows(typeof(ArgumentException), (() =>
         {
-            f.SetDoubleValue(Double.MAX_VALUE);
+            f.SetDoubleValue(Double.MaxValue);
         }));
     }
 

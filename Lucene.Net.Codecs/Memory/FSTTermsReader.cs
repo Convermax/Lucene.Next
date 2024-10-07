@@ -840,7 +840,7 @@ public class FSTTermsReader : FieldsProducer
         }
     }
 
-    public virtual string ToString()
+    public override string ToString()
     {
         return GetType().GetSimpleName() + "(fields=" + fields.Count + ",delegate=" + postingsReader + ")";
     }

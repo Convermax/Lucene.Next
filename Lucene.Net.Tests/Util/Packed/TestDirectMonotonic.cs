@@ -61,7 +61,7 @@ public class TestDirectMonotonic : LuceneTestCase
     {
         Org.Apache.Lucene.Store.Directory dir = NewDirectory();
         int blockShift = 2;
-        IList<long> actualValues = Arrays.AsList(1, 2, 5, 7, 8, 100);
+        IList<long> actualValues = DummyArrays.AsList(1, 2, 5, 7, 8, 100);
         int numValues = actualValues.Count;
         long dataLength;
         using (Org.Apache.Lucene.Store.IndexOutput metaOut = dir.CreateOutput("meta", IOContext.DEFAULT))
@@ -273,7 +273,7 @@ public class TestDirectMonotonic : LuceneTestCase
                     array[i] = @base + TestUtil.NextLong(Random(), 0, (1 << bpv) - 1);
                 }
 
-                Arrays.Sort(array);
+                DummyArrays.Sort(array);
                 DoTestMonotonicBinarySearchAgainstLongArray(dir, array, TestUtil.NextInt(Random(), 2, 10));
             }
         }

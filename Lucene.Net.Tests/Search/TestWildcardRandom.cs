@@ -50,7 +50,7 @@ public class TestWildcardRandom : LuceneTestCase
         writer.Dispose();
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: setUp searcher=" + searcher);
+            System.@out.Println("TEST: setUp searcher=" + searcher);
         }
     }
 
@@ -84,12 +84,12 @@ public class TestWildcardRandom : LuceneTestCase
         string filledPattern = FillPattern(pattern);
         if (VERBOSE)
         {
-            Console.WriteLine("TEST: run wildcard pattern=" + pattern + " filled=" + filledPattern);
+            System.@out.Println("TEST: run wildcard pattern=" + pattern + " filled=" + filledPattern);
         }
 
         Query wq = new WildcardQuery(new Term("field", filledPattern));
         TopDocs docs = searcher.Search(wq, 25);
-        AssertEquals("Incorrect hits for pattern: " + pattern, numHits, docs.totalHits.value);
+        AssertEquals("Incorrect hits for pattern: " + pattern, numHits, docs.totalHits.Value());
     }
 
     public override void TearDown()

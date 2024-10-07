@@ -74,7 +74,7 @@ public class TestPerFieldDocValuesFormat : BaseDocValuesFormatTestCase
         AssertEquals(1, isearcher.Count(new TermQuery(new Term("fieldname", longTerm))));
         Query query = new TermQuery(new Term("fieldname", "text"));
         TopDocs hits = isearcher.Search(query, 1);
-        AssertEquals(1, hits.totalHits.value);
+        AssertEquals(1, hits.totalHits.Value());
         StoredFields storedFields = isearcher.StoredFields();
         // Iterate through the results:
         for (int i = 0; i < hits.scoreDocs.Length; i++)
@@ -244,7 +244,7 @@ public class TestPerFieldDocValuesFormat : BaseDocValuesFormatTestCase
                 consumer.Merge(mergeState);
             }
 
-            public void Dispose()
+            public override void Dispose()
             {
                 consumer.Dispose();
             }

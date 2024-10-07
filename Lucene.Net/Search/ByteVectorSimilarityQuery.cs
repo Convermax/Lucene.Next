@@ -1,5 +1,6 @@
 using Org.Apache.Lucene.Document;
 using Org.Apache.Lucene.Index;
+using Org.Apache.Lucene.Search.Knn;
 using Org.Apache.Lucene.Util;
 using J2N;
 using J2N.IO;
@@ -87,9 +88,9 @@ public class ByteVectorSimilarityQuery : AbstractVectorSimilarityQuery
         return vectorValues.Scorer(target);
     }
 
-    protected override TopDocs ApproximateSearch(LeafReaderContext context, Bits acceptDocs, int visitLimit)
+    protected override TopDocs ApproximateSearch(LeafReaderContext context, Bits acceptDocs, int visitLimit, KnnCollectorManager knnCollectorManager)
     {
-        KnnCollector collector = new VectorSimilarityCollector(traversalSimilarity, resultSimilarity, visitLimit);
+        KnnCollector collector = knnCollectorManager.NewCollector(visitLimit, context);
         context.Reader().SearchNearestVectors(field, target, collector, acceptDocs);
         return collector.TopDocs();
     }
@@ -101,13 +102,13 @@ public class ByteVectorSimilarityQuery : AbstractVectorSimilarityQuery
 
     public override bool Equals(object o)
     {
-        return SameClassAs(o) && base.Equals(o) && Arrays.Equals(target, ((ByteVectorSimilarityQuery)(o)).target);
+        return SameClassAs(o) && base.Equals(o) && DummyArrays.Equals(target, ((ByteVectorSimilarityQuery)(o)).target);
     }
 
     public override int GetHashCode()
     {
         int result = base.GetHashCode();
-        result = 31 * result + Arrays.GetHashCode(target);
+        result = 31 * result + DummyArrays.GetHashCode(target);
         return result;
     }
 }

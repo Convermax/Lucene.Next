@@ -141,12 +141,12 @@ public class TestSTBlockReader : LuceneTestCase
 
     private static FieldInfo MockFieldInfo(string fieldName, int number)
     {
-        return new FieldInfo(fieldName, number, false, false, true, IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS, DocValuesType.NONE, false, -1, Collections.EmptyMap(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, false, false);
+        return new FieldInfo(fieldName, number, false, false, true, IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS, DocValuesType.NONE, DocValuesSkipIndexType.NONE, -1, Collections.EmptyMap(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, false, false);
     }
 
     private BlockLineDefinition BlockLineDef(int mdpLength, string term, params string[] fields)
     {
-        return new BlockLineDefinition(new TermBytes(mdpLength, new BytesRef(term)), Arrays.AsList(fields));
+        return new BlockLineDefinition(new TermBytes(mdpLength, new BytesRef(term)), DummyArrays.AsList(fields));
     }
 
     private static IList<MockSTBlockLine> GenerateBlockLines(IEnumerable<BlockLineDefinition> blockLineDefinitions)
@@ -160,15 +160,8 @@ public class TestSTBlockReader : LuceneTestCase
         return lines;
     }
 
-    private class BlockLineDefinition
+    private record BlockLineDefinition(TermBytes termBytes, IList<string> fields)
     {
-        internal readonly TermBytes termBytes;
-        internal readonly IList<string> fields;
-        internal BlockLineDefinition(TermBytes termBytes, IList<string> fields)
-        {
-            this.termBytes = termBytes;
-            this.fields = fields;
-        }
     }
 
     private class MockSTBlockLine : STBlockLine

@@ -38,8 +38,8 @@ internal sealed class BlockMaxConjunctionBulkScorer : BulkScorer
         }
 
         this.scorers = scorers.ToArray<Scorer[]>();
-        Arrays.Sort(this.scorers, Comparator.ComparingLong(((scorer) => scorer.GetEnumerator().Cost())));
-        this.iterators = Arrays.Stream(this.scorers).Map(Scorer.GetEnumerator()).ToArray<DocIdSetIterator[]>();
+        DummyArrays.Sort(this.scorers, Comparator.ComparingLong(((scorer) => scorer.GetEnumerator().Cost())));
+        this.iterators = DummyArrays.Stream(this.scorers).Map(Scorer.GetEnumerator()).ToArray<DocIdSetIterator[]>();
         lead1 = iterators[0];
         lead2 = iterators[1];
         scorer1 = this.scorers[0];

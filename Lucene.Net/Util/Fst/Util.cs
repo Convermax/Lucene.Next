@@ -132,14 +132,8 @@ public sealed class Util
     /// <summary>
     /// Compares first by the provided comparator, and then tie breaks by path.input.
     /// </summary>
-    private class TieBreakByInputComparator<T> : IComparer<FSTPath<T>>
+    private record TieBreakByInputComparator<T>(IComparer<T> comparator) : IComparer<FSTPath<T>>
     {
-        private readonly IComparer<T> comparator;
-        internal TieBreakByInputComparator(IComparer<T> comparator)
-        {
-            this.comparator = comparator;
-        }
-
         public virtual int Compare(FSTPath<T> a, FSTPath<T> b)
         {
             int cmp = comparator.Compare(a.output, b.output);
@@ -414,15 +408,8 @@ public sealed class Util
     /// <summary>
     /// Holds a single input (IntsRef) + output, returned by {@link #shortestPaths shortestPaths()}.
     /// </summary>
-    public sealed class Result<T>
+    public record Result<T>(IntsRef input, T output)
     {
-        public readonly IntsRef input;
-        public readonly T output;
-        public Result(IntsRef input, T output)
-        {
-            this.input = input;
-            this.output = output;
-        }
     }
 
     /// <summary>

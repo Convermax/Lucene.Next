@@ -31,7 +31,7 @@ internal sealed class DisjunctionScoreBlockBoundaryPropagator
         {
             throw new Exception(e);
         }
-    })).ThenComparing(Comparator.Comparing(((s) => s.GetEnumerator().Cost())));
+    })).ThenComparing(((s) => s.GetEnumerator().Cost()));
     private readonly Scorer[] scorers;
     private readonly float[] maxScores;
     private int leadIndex = 0;
@@ -43,7 +43,7 @@ internal sealed class DisjunctionScoreBlockBoundaryPropagator
             scorer.AdvanceShallow(0);
         }
 
-        Arrays.Sort(this.scorers, MAX_SCORE_COMPARATOR);
+        DummyArrays.Sort(this.scorers, MAX_SCORE_COMPARATOR);
         maxScores = new float[this.scorers.Length];
         for (int i = 0; i < this.scorers.Length; ++i)
         {

@@ -77,7 +77,7 @@ public class SegmentCommitInfo
         this.id = id;
         if (id != null && id.Length != StringHelper.ID_LENGTH)
         {
-            throw new ArgumentException("invalid id: " + Arrays.ToString(id));
+            throw new ArgumentException("invalid id: " + DummyArrays.ToString(id));
         }
     }
 

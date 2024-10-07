@@ -243,7 +243,7 @@ internal class PointValuesWriter
             throw new NotSupportedException();
         }
 
-        public void Dispose()
+        public override void Dispose()
         {
         }
 

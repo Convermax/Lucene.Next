@@ -37,7 +37,7 @@ public class SortRescorer : Rescorer
         // Copy ScoreDoc[] and sort by ascending docID:
         ScoreDoc[] hits = firstPassTopDocs.scoreDocs.Clone();
         IComparer<ScoreDoc> docIdComparator = Comparator.ComparingInt(((sd) => sd.doc));
-        Arrays.Sort(hits, docIdComparator);
+        DummyArrays.Sort(hits, docIdComparator);
         IList<LeafReaderContext> leaves = searcher.GetIndexReader().Leaves();
         TopFieldCollector collector = new TopFieldCollectorManager(sort, topN, null, int.MaxValue, searcher.GetSlices().Length > 1).NewCollector();
         // Now merge sort docIDs from hits, with reader's leaves:
@@ -74,7 +74,7 @@ public class SortRescorer : Rescorer
 
         TopDocs rescoredDocs = collector.TopDocs();
         ScoreDoc[] rescoredDocsClone = rescoredDocs.scoreDocs.Clone();
-        Arrays.Sort(rescoredDocsClone, docIdComparator);
+        DummyArrays.Sort(rescoredDocsClone, docIdComparator);
         for (int i = 0; i < rescoredDocsClone.Length; ++i)
         {
             rescoredDocsClone[i].score = hits[i].score;

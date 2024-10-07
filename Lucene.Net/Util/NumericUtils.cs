@@ -37,7 +37,7 @@ public sealed class NumericUtils
     /// <remarks>@see#sortableLongToDouble</remarks>
     public static long DoubleToSortableLong(double value)
     {
-        return SortableDoubleBits(Double.DoubleToLongBits(value));
+        return SortableDoubleBits(BitConverter.DoubleToInt64Bits(value));
     }
 
     /// <summary>
@@ -46,7 +46,7 @@ public sealed class NumericUtils
     /// <remarks>@see#doubleToSortableLong</remarks>
     public static double SortableLongToDouble(long encoded)
     {
-        return Double.LongBitsToDouble(SortableDoubleBits(encoded));
+        return BitConverter.Int64BitsToDouble(SortableDoubleBits(encoded));
     }
 
     /// <summary>
@@ -212,7 +212,7 @@ public sealed class NumericUtils
             if ((bigIntBytes[0] & 0x80) != 0)
             {
                 // sign extend
-                Arrays.Fill(fullBigIntBytes, 0, bigIntSize - bigIntBytes.Length, (byte)(0xff));
+                DummyArrays.Fill(fullBigIntBytes, 0, bigIntSize - bigIntBytes.Length, (byte)(0xff));
             }
         }
         else if (bigIntBytes.Length == bigIntSize)

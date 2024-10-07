@@ -41,8 +41,9 @@ public class TestTotalHitCountCollector : LuceneTestCase
 
         IndexReader reader = writer.GetReader();
         writer.Dispose();
-        IndexSearcher searcher = NewSearcher(reader, true, true, Random().NextBoolean());
-        TotalHitCountCollectorManager collectorManager = new TotalHitCountCollectorManager();
+        Concurrency concurrency = RandomizedTest.RandomFrom(Concurrency.Values());
+        IndexSearcher searcher = NewSearcher(reader, true, true, concurrency);
+        TotalHitCountCollectorManager collectorManager = new TotalHitCountCollectorManager(searcher.GetSlices());
         int totalHits = searcher.Search(new MatchAllDocsQuery(), collectorManager);
         AssertEquals(5, totalHits);
         Query query = new BooleanQuery.Builder().Add(new TermQuery(new Term("string", "a1")), Occur.SHOULD).Add(new TermQuery(new Term("string", "b3")), Occur.SHOULD).Build();

@@ -59,21 +59,22 @@ public class SimpleTextKnnVectorsWriter : BufferingKnnVectorsWriter
     {
         long vectorDataOffset = vectorData.GetFilePointer();
         IList<int> docIds = new List();
-        for (int docV = floatVectorValues.NextDoc(); docV != NO_MORE_DOCS; docV = floatVectorValues.NextDoc())
+        KnnVectorValues.DocIndexIterator iter = floatVectorValues.GetEnumerator();
+        for (int docId = iter.NextDoc(); docId != NO_MORE_DOCS; docId = iter.NextDoc())
         {
-            WriteFloatVectorValue(floatVectorValues);
-            docIds.Add(docV);
+            WriteFloatVectorValue(floatVectorValues, iter.Index());
+            docIds.Add(docId);
         }
 
         long vectorDataLength = vectorData.GetFilePointer() - vectorDataOffset;
         WriteMeta(fieldInfo, vectorDataOffset, vectorDataLength, docIds);
     }
 
-    private void WriteFloatVectorValue(FloatVectorValues vectors)
+    private void WriteFloatVectorValue(FloatVectorValues vectors, int ord)
     {
         // write vector value
-        float[] value = vectors.VectorValue();
-        Write(vectorData, Arrays.ToString(value));
+        float[] value = vectors.VectorValue(ord);
+        Write(vectorData, DummyArrays.ToString(value));
         Newline(vectorData);
     }
 
@@ -81,9 +82,10 @@ public class SimpleTextKnnVectorsWriter : BufferingKnnVectorsWriter
     {
         long vectorDataOffset = vectorData.GetFilePointer();
         IList<int> docIds = new List();
-        for (int docV = byteVectorValues.NextDoc(); docV != NO_MORE_DOCS; docV = byteVectorValues.NextDoc())
+        KnnVectorValues.DocIndexIterator it = byteVectorValues.GetEnumerator();
+        for (int docV = it.NextDoc(); docV != NO_MORE_DOCS; docV = it.NextDoc())
         {
-            WriteByteVectorValue(byteVectorValues);
+            WriteByteVectorValue(byteVectorValues, it.Index());
             docIds.Add(docV);
         }
 
@@ -91,11 +93,11 @@ public class SimpleTextKnnVectorsWriter : BufferingKnnVectorsWriter
         WriteMeta(fieldInfo, vectorDataOffset, vectorDataLength, docIds);
     }
 
-    private void WriteByteVectorValue(ByteVectorValues vectors)
+    private void WriteByteVectorValue(ByteVectorValues vectors, int ord)
     {
         // write vector value
-        byte[] value = vectors.VectorValue();
-        Write(vectorData, Arrays.ToString(value));
+        byte[] value = vectors.VectorValue(ord);
+        Write(vectorData, DummyArrays.ToString(value));
         Newline(vectorData);
     }
 
@@ -121,7 +123,7 @@ public class SimpleTextKnnVectorsWriter : BufferingKnnVectorsWriter
         SimpleTextUtil.WriteChecksum(vectorData, scratch);
     }
 
-    public virtual void Dispose()
+    public override void Dispose()
     {
         IOUtils.Dispose(vectorData, meta);
     }

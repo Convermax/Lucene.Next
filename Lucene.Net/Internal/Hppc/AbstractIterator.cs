@@ -77,4 +77,12 @@ public abstract class AbstractIterator<E> : IEnumerator<E>
         state = AT_END;
         return null;
     }
+
+    public abstract E System.Collections.Generic.IEnumerator<E>.Current { get; }
+
+    public abstract bool MoveNext();
+    public abstract void Reset();
+    public abstract object System.Collections.IEnumerator.Current { get; }
+
+    public abstract void Dispose();
 }

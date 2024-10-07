@@ -44,7 +44,7 @@ public class TestIntroSelector : LuceneTestCase
 
         int k = TestUtil.NextInt(random, from, to - 1);
         int[] expected = arr.Clone();
-        Arrays.Sort(expected, from, to);
+        DummyArrays.Sort(expected, from, to);
         int[] actual = arr.Clone();
         IntroSelector selector = new AnonymousIntroSelector(actual);
         if (random.NextBoolean())
