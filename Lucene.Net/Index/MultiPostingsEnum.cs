@@ -138,7 +138,7 @@ public sealed class MultiPostingsEnum : PostingsEnum
             {
                 upto++;
                 current = subs[upto].postingsEnum;
-                currentBase = subs[upto].slice.Start();
+                currentBase = subs[upto].slice.start;
             }
         }
     }
@@ -157,7 +157,7 @@ public sealed class MultiPostingsEnum : PostingsEnum
                 {
                     upto++;
                     current = subs[upto].postingsEnum;
-                    currentBase = subs[upto].slice.Start();
+                    currentBase = subs[upto].slice.start;
                 }
             }
 

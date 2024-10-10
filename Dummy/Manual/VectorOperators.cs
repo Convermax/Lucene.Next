@@ -13,5 +13,6 @@ public enum VectorOperators
     S2I,
     ADD,
     ZERO_EXTEND_B2S,
-    LSHR
+    LSHR,
+    AND
 }

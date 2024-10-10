@@ -38,7 +38,7 @@ public sealed class HeapPointWriter : PointWriter
         this.config = config;
         this.block = new byte[config.BytesPerDoc() * size];
         this.size = size;
-        this.dimComparator = ArrayUtil.GetUnsignedComparator(config.BytesPerDim());
+        this.dimComparator = ArrayUtil.GetUnsignedComparator(config.bytesPerDim);
         this.dataDimsAndDocLength = config.BytesPerDoc() - config.PackedIndexBytesLength();
         this.scratch = new byte[config.BytesPerDoc()];
         if (size > 0)
@@ -120,7 +120,7 @@ public sealed class HeapPointWriter : PointWriter
     /// </summary>
     internal void CopyDim(int i, int dim, byte[] bytes, int offset)
     {
-        Array.Copy(block, i * config.BytesPerDoc() + dim, bytes, offset, config.BytesPerDim());
+        Array.Copy(block, i * config.BytesPerDoc() + dim, bytes, offset, config.bytesPerDim);
     }
 
     /// <summary>
@@ -194,11 +194,11 @@ public sealed class HeapPointWriter : PointWriter
         {
             int pointOffset = (i - 1) * config.BytesPerDoc();
             int nextPointOffset = pointOffset + config.BytesPerDoc();
-            for (int dim = 0; dim < config.NumDims(); dim++)
+            for (int dim = 0; dim < config.numDims; dim++)
             {
-                int start = dim * config.BytesPerDim() + commonPrefixLengths[dim];
-                int end = dim * config.BytesPerDim() + config.BytesPerDim();
-                if (Arrays.Mismatch(block, nextPointOffset + start, nextPointOffset + end, block, pointOffset + start, pointOffset + end) != -1)
+                int start = dim * config.bytesPerDim + commonPrefixLengths[dim];
+                int end = dim * config.bytesPerDim + config.bytesPerDim;
+                if (DummyArrays.Mismatch(block, nextPointOffset + start, nextPointOffset + end, block, pointOffset + start, pointOffset + end) != -1)
                 {
                     leafCardinality++;
                     break;

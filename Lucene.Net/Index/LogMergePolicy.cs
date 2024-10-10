@@ -517,7 +517,7 @@ public abstract class LogMergePolicy : MergePolicy
         for (int i = 0; i < numSegments; i++)
         {
             SegmentCommitInfo info = infos.Info(i);
-            totalDocCount += SizeDocs(info, mergeContext);
+            totalDocCount += (int)SizeDocs(info, mergeContext);
             long size = Size(info, mergeContext);
             // Floor tiny segments
             if (size < 1)
@@ -598,7 +598,7 @@ public abstract class LogMergePolicy : MergePolicy
                 Message("  level " + levelBottom + " to " + maxLevel + ": " + (1 + upto - start) + " segments", mergeContext);
             }
 
-            int maxMergeDocs = Math.Min(this.maxMergeDocs, Math.CeilDiv(totalDocCount, targetSearchConcurrency));
+            int maxMergeDocs = Math.Min(this.maxMergeDocs, MathUtils.CeilDiv(totalDocCount, targetSearchConcurrency));
             // Finally, record all merges that are viable at this level:
             int end = start + mergeFactor;
             while (end <= 1 + upto)

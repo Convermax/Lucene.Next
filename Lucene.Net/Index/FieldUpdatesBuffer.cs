@@ -72,7 +72,7 @@ internal sealed class FieldUpdatesBuffer
 
     private static long SizeOfString(string @string)
     {
-        return STRING_SHALLOW_SIZE + (@string.Length() * (long)(sizeof(char)));
+        return STRING_SHALLOW_SIZE + (@string.Length * (long)(sizeof(char)));
     }
 
     internal FieldUpdatesBuffer(Counter bytesUsed, DocValuesUpdate.NumericDocValuesUpdate initialValue, int docUpTo) : this(bytesUsed, initialValue, docUpTo, true)

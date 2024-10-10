@@ -20,7 +20,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Search;
-public record TotalHits(long value, Lucene.Index.PointValues.Relation relation)
+public record TotalHits(long value, TotalHits.Relation relation):ValidatedRecord
 {
     /// <summary>
     /// How the {@link TotalHits#value} should be interpreted.
@@ -40,7 +40,7 @@ public record TotalHits(long value, Lucene.Index.PointValues.Relation relation)
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    public TotalHits()
+    protected override void Validate()
     {
         if (value < 0)
         {

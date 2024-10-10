@@ -42,7 +42,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
     /// <summary>
     /// Mask for slot scans in {@link #keys}.
     /// </summary>
-    protected int mask;
+    internal int mask;
     /// <summary>
     /// Expand (rehash) {@link #keys} when {@link #assigned} hits this value.
     /// </summary>
@@ -50,7 +50,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
     /// <summary>
     /// Special treatment for the "empty slot" key marker.
     /// </summary>
-    protected bool hasEmptyKey;
+    internal bool hasEmptyKey;
     /// <summary>
     /// The load factor for {@link #keys}.
     /// </summary>
@@ -92,7 +92,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
     /// <summary>
     /// Create a hash map from all key-value pairs of another container.
     /// </summary>
-    public IntLongHashMap(IntLongHashMap container) : this(container.Count)
+    public IntLongHashMap(IntLongHashMap container) : this(container.Size())
     {
         PutAll(container);
     }
@@ -464,7 +464,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
 
     public override int GetHashCode()
     {
-        int h = hasEmptyKey ? 0xDEADBEEF : 0;
+        int h = hasEmptyKey ? unchecked((int)0xDEADBEEF) : 0;
         foreach (IntLongCursor c in this)
         {
             h += BitMixer.Mix(c.key) + BitMixer.Mix(c.value);
@@ -475,7 +475,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
 
     public override bool Equals(object obj)
     {
-        return (this == obj) || (obj != null && GetType() == obj.GetType() && EqualElements(GetType().Cast(obj)));
+        return (this == obj) || (obj != null && GetType() == obj.GetType() && EqualElements(GetType().Cast<IntLongHashMap>(obj)));
     }
 
     /// <summary>
@@ -529,7 +529,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
     /// increment. This method does not need to be synchronized, what matters is that each thread gets
     /// a sequence of varying seeds.
     /// </summary>
-    protected virtual int NextIterationSeed()
+    internal virtual int NextIterationSeed()
     {
         return iterationSeed = BitMixer.MixPhi(iterationSeed);
     }
@@ -541,6 +541,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
     {
         private readonly IntLongCursor cursor;
         private readonly int increment;
+        private readonly IntLongHashMap pclass;
         private int index;
         private int slot;
         public EntryIterator()
@@ -553,7 +554,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
 
         protected override IntLongCursor Fetch()
         {
-            int mask = this.mask;
+            int mask = this.pclass.mask;
             while (index <= mask)
             {
                 int existing;
@@ -579,20 +580,6 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
             return Done();
         }
 
-        public override void Reset()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool MoveNext()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override void Dispose()
-        {
-            throw new NotImplementedException();
-        }
     }
 
     public virtual IEnumerator<IntLongCursor> GetEnumerator()
@@ -648,6 +635,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
     {
         private readonly IntCursor cursor;
         private readonly int increment;
+        private readonly IntLongHashMap pclass;
         private int index;
         private int slot;
         public KeysIterator()
@@ -660,7 +648,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
 
         protected override IntCursor Fetch()
         {
-            int mask = this.mask;
+            int mask = this.pclass.mask;
             while (index <= mask)
             {
                 int existing;
@@ -682,21 +670,6 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
             }
 
             return Done();
-        }
-
-        public override void Reset()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool MoveNext()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override void Dispose()
-        {
-            throw new NotImplementedException();
         }
     }
 
@@ -745,6 +718,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
     {
         private readonly LongCursor cursor;
         private readonly int increment;
+        private readonly IntLongHashMap pclass;
         private int index;
         private int slot;
         public ValuesIterator()
@@ -757,7 +731,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
 
         protected override LongCursor Fetch()
         {
-            int mask = this.mask;
+            int mask = this.pclass.mask;
             while (index <= mask)
             {
                 index++;
@@ -779,37 +753,22 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
 
             return Done();
         }
-
-        public override void Reset()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool MoveNext()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override void Dispose()
-        {
-            throw new NotImplementedException();
-        }
     }
 
     public virtual IntLongHashMap Clone()
     {
         try
         {
-            IntLongHashMap cloned = (IntLongHashMap)(base.Clone());
-            cloned.keys = keys.Clone();
-            cloned.values = values.Clone();
+            IntLongHashMap cloned = (IntLongHashMap)(base.MemberwiseClone());
+            cloned.keys = (int[])keys.Clone();
+            cloned.values = (long[])values.Clone();
             cloned.hasEmptyKey = hasEmptyKey;
             cloned.iterationSeed = ITERATION_SEED.IncrementAndGet();
             return cloned;
         }
         catch (CloneNotSupportedException e)
         {
-            throw new Exception(e);
+            throw new Exception(nameof(CloneNotSupportedException), e);
         }
     }
 

@@ -91,7 +91,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
         {
             if (VERBOSE)
             {
-                System.@out.Println("nrtdir.deleteFile name=" + name);
+                DummySystem.@out.Println("nrtdir.deleteFile name=" + name);
             }
 
             if (cacheDirectory.FileExists(name))
@@ -140,14 +140,14 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
     {
         if (VERBOSE)
         {
-            System.@out.Println("nrtdir.createOutput name=" + name);
+            DummySystem.@out.Println("nrtdir.createOutput name=" + name);
         }
 
         if (DoCacheWrite(name, context))
         {
             if (VERBOSE)
             {
-                System.@out.Println("  to cache");
+                DummySystem.@out.Println("  to cache");
             }
 
             return cacheDirectory.CreateOutput(name, context);
@@ -162,7 +162,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
     {
         if (VERBOSE)
         {
-            System.@out.Println("nrtdir.sync files=" + fileNames);
+            DummySystem.@out.Println("nrtdir.sync files=" + fileNames);
         }
 
         foreach (string fileName in fileNames)
@@ -190,14 +190,14 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
         {
             if (VERBOSE)
             {
-                System.@out.Println("nrtdir.openInput name=" + name);
+                DummySystem.@out.Println("nrtdir.openInput name=" + name);
             }
 
             if (cacheDirectory.FileExists(name))
             {
                 if (VERBOSE)
                 {
-                    System.@out.Println("  from cache");
+                    DummySystem.@out.Println("  from cache");
                 }
 
                 return cacheDirectory.OpenInput(name, context);
@@ -259,7 +259,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
     {
         if (VERBOSE)
         {
-            System.@out.Println("nrtdir.createTempOutput prefix=" + prefix + " suffix=" + suffix);
+            DummySystem.@out.Println("nrtdir.createTempOutput prefix=" + prefix + " suffix=" + suffix);
         }
 
         // This is very ugly/messy/dangerous (can in some disastrous case maybe create too many temp
@@ -342,7 +342,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
         {
             if (VERBOSE)
             {
-                System.@out.Println("nrtdir.unCache name=" + fileName);
+                DummySystem.@out.Println("nrtdir.unCache name=" + fileName);
             }
 
             if (!cacheDirectory.FileExists(fileName))

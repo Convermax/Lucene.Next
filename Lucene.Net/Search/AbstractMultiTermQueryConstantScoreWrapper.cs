@@ -144,7 +144,7 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
             {
                 TermStates termStates = new TermStates(searcher.GetTopReaderContext());
                 termStates.Register(t.state, context.ord, t.docFreq, t.totalTermFreq);
-                bq.Add(new TermQuery(new Term(q.field, t.term), termStates), BooleanClause.Occur.SHOULD);
+                bq.Add(new TermQuery(new Term(this.q.field, t.term), termStates), BooleanClause.Occur.SHOULD);
             }
 
             Query q = new ConstantScoreQuery(bq.Build());

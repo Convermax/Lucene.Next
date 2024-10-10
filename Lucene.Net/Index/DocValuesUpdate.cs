@@ -62,9 +62,9 @@ internal abstract class DocValuesUpdate
     internal long SizeInBytes()
     {
         long sizeInBytes = RAW_SIZE_IN_BYTES;
-        sizeInBytes += term.field.Length() * (long)(sizeof(char));
+        sizeInBytes += term.field.Length * (long)(sizeof(char));
         sizeInBytes += term.bytes.bytes.Length;
-        sizeInBytes += field.Length() * (long)(sizeof(char));
+        sizeInBytes += field.Length * (long)(sizeof(char));
         sizeInBytes += ValueSizeInBytes();
         // hasValue
         sizeInBytes += 1;

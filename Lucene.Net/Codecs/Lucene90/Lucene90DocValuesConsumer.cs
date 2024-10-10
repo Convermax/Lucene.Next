@@ -260,7 +260,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         int globalDocCount = 0;
         int globalMaxValueCount = 0;
         int maxDocId = -1;
-        IList<SkipAccumulator> accumulators = new List();
+        IList<SkipAccumulator> accumulators = new List<SkipAccumulator>();
         SkipAccumulator accumulator = null;
         int maxAccumulators = 1 << (SKIP_INDEX_LEVEL_SHIFT * (SKIP_INDEX_MAX_LEVEL - 1));
         for (int doc = values.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = values.NextDoc())
@@ -322,7 +322,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
 
     private void WriteLevels(IList<SkipAccumulator> accumulators)
     {
-        IList<IList<SkipAccumulator>> accumulatorsLevels = new List(SKIP_INDEX_MAX_LEVEL);
+        IList<IList<SkipAccumulator>> accumulatorsLevels = new List<IList<SkipAccumulator>>(SKIP_INDEX_MAX_LEVEL);
         accumulatorsLevels.Add(accumulators);
         for (int i = 0; i < SKIP_INDEX_MAX_LEVEL - 1; i++)
         {
@@ -353,7 +353,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
     private static IList<SkipAccumulator> BuildLevel(IList<SkipAccumulator> accumulators)
     {
         int levelSize = 1 << SKIP_INDEX_LEVEL_SHIFT;
-        IList<SkipAccumulator> collector = new List();
+        IList<SkipAccumulator> collector = new List<SkipAccumulator>();
         for (int i = 0; i < accumulators.Count - levelSize + 1; i += levelSize)
         {
             collector.Add(SkipAccumulator.Merge(accumulators, i, levelSize));

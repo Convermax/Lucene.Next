@@ -7,6 +7,11 @@ public class MethodHandle
         throw new NotImplementedException();
     }
 
+    public object Invoke(int maxPermits)
+    {
+        throw new NotImplementedException();
+    }
+
     public object InvokeExact()
     {
         throw new NotImplementedException();

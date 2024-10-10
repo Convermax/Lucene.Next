@@ -31,7 +31,7 @@ public sealed class TaskExecutor
     public TaskExecutor(Executor executor)
     {
         Objects.RequireNonNull(executor, "Executor is null");
-        this.executor = ((r) =>
+        this.executor = WrapperUtils.Create((r) =>
         {
             try
             {
@@ -42,7 +42,7 @@ public sealed class TaskExecutor
                 // execute directly on the current thread in case of rejection to ensure a rejecting
                 // executor only reduces parallelism and does not
                 // result in failure
-                r.Run();
+                r();
             }
         });
     }

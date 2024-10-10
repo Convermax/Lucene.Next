@@ -36,7 +36,7 @@ public sealed class CompetitiveImpactAccumulator
     public CompetitiveImpactAccumulator()
     {
         maxFreqs = new int[256];
-        otherFreqNormPairs = new TreeSet(((o1, o2) =>
+        otherFreqNormPairs = new TreeSet<Impact>(WrapperUtils.Create<Impact>((o1, o2) =>
         {
             // greater freqs compare greater
             int cmp = o1.freq.CompareTo(o2.freq);
@@ -119,9 +119,9 @@ public sealed class CompetitiveImpactAccumulator
     /// <summary>
     /// Get the set of competitive freq and norm pairs, ordered by increasing freq and norm.
     /// </summary>
-    public IList<Lucene.Index.Impact> GetCompetitiveFreqNormPairs()
+    public IReadOnlyList<Lucene.Index.Impact> GetCompetitiveFreqNormPairs()
     {
-        IList<Lucene.Index.Impact> impacts = new List<Lucene.Index.Impact>();
+        List<Lucene.Index.Impact> impacts = new List<Lucene.Index.Impact>();
         int maxFreqForLowerNorms = 0;
         for (int i = 0; i < maxFreqs.Length; ++i)
         {
@@ -145,7 +145,7 @@ public sealed class CompetitiveImpactAccumulator
             Add(impact, freqNormPairs);
         }
 
-        return List.CopyOf(freqNormPairs);
+        return ListUtils.CopyOf(freqNormPairs);
     }
 
     private void Add(Lucene.Index.Impact newEntry, TreeSet<Lucene.Index.Impact> freqNormPairs)

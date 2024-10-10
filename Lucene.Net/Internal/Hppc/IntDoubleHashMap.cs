@@ -579,21 +579,7 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
             return Done();
         }
 
-        public override void Reset()
-        {
-            throw new NotImplementedException();
-        }
         private readonly IntDoubleHashMap pclass;
-
-        public override bool MoveNext()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override void Dispose()
-        {
-            throw new NotImplementedException();
-        }
     }
 
     public virtual IEnumerator<IntDoubleCursor> GetEnumerator()
@@ -692,21 +678,7 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
             return Done();
         }
 
-        public override void Reset()
-        {
-            throw new NotImplementedException();
-        }
         private readonly IntDoubleHashMap pclass;
-
-        public override bool MoveNext()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override void Dispose()
-        {
-            throw new NotImplementedException();
-        }
     }
 
     /// <summary>
@@ -799,21 +771,7 @@ public class IntDoubleHashMap : IEnumerable<IntDoubleHashMap.IntDoubleCursor>, A
             return Done();
         }
 
-        public override void Reset()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool MoveNext()
-        {
-            throw new NotImplementedException();
-        }
         private readonly IntDoubleHashMap pclass;
-
-        public override void Dispose()
-        {
-            throw new NotImplementedException();
-        }
     }
 
     public virtual IntDoubleHashMap Clone()

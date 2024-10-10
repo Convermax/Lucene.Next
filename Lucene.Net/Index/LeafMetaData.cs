@@ -23,14 +23,14 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Index;
-public record LeafMetaData(int createdVersionMajor, Lucene.Util.Version minVersion, Sort sort, bool hasBlocks)
+public record LeafMetaData(int createdVersionMajor, Lucene.Util.Version minVersion, Sort sort, bool hasBlocks):ValidatedRecord
 {
     /// <summary>
     /// Expert: Sole constructor. Public for use by custom {@link LeafReader} impls.
     /// </summary>
-    public LeafMetaData()
+    protected override void Validate()
     {
-        if (createdVersionMajor > Version.LATEST.major)
+        if (createdVersionMajor > Util.Version.LATEST.major)
         {
             throw new ArgumentException("createdVersionMajor is in the future: " + createdVersionMajor);
         }

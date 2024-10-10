@@ -18,4 +18,10 @@ public static class EnumUtils
     {
         throw new NotImplementedException();
     }
+    public static bool IsCompatibleWith<T, TOther>(this T eval, TOther compatCheck)
+        where T : struct, Enum
+        where TOther: struct, Enum
+    {
+        throw new NotImplementedException();
+    }
 }

@@ -250,7 +250,7 @@ internal sealed class SortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
             return null;
         }
 
-        Sort indexSort = reader.GetMetaData().Sort();
+        Sort indexSort = reader.GetMetaData().sort;
         if (indexSort == null || indexSort.GetSort().Length == 0 || indexSort.GetSort()[0].GetField().Equals(field) == false)
         {
             return null;

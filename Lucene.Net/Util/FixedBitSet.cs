@@ -478,7 +478,7 @@ public sealed class FixedBitSet : Lucene.Util.BitSet
         long word = bits[i] >> start;
         if (word != 0)
         {
-            return start + Long.NumberOfTrailingZeros(word);
+            return start + LongUtils.NumberOfTrailingZeros(word);
         }
 
         int limit = upperBound == numBits ? numWords : Bits2words(upperBound);

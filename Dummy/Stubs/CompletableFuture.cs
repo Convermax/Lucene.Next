@@ -1,5 +1,5 @@
 namespace System;
-public class CompletableFuture<T1>
+public class CompletableFuture<T1>:Future<T1>
 {
     public static CompletableFuture<DummyVoid> AllOf<T>(params CompletableFuture<T>[][] completableFutures)
     {

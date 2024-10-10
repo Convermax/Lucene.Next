@@ -50,7 +50,7 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
         return new FieldsWriter(this, state);
     }
 
-    record ConsumerAndSuffix(DocValuesConsumer consumer, int suffix) : IDisposable
+    record ConsumerAndSuffix(DocValuesConsumer consumer, int? suffix) : IDisposable
     {
         public virtual void Dispose()
         {

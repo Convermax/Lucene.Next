@@ -147,7 +147,6 @@ public class PackedLongValues : Lucene.Util.LongValues, Accountable
     public sealed class Iterator
     {
         internal readonly long[] currentValues;
-        private readonly PackedLongValues pclass;
         internal int vOff, pOff;
         // number of entries of the current page
         internal int currentCount;

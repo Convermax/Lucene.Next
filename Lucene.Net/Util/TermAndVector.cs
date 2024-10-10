@@ -32,7 +32,7 @@ public record TermAndVector(BytesRef term, float[] vector)
     /// </summary>
     public virtual TermAndVector NormalizeVector()
     {
-        float[] vector = this.vector.Clone();
+        float[] vector = (float[])this.vector.Clone();
         VectorUtil.L2normalize(vector);
         return new TermAndVector(term, vector);
     }

@@ -75,14 +75,14 @@ public class HnswUtil
     /// </summary>
     internal static IList<int> ComponentSizes(HnswGraph hnsw, int level)
     {
-        return Components(hnsw, level, null, 0).Stream().Map(Component.Size()).ToList();
+        return Components(hnsw, level, null, 0).Stream().Map(v=>v.size).ToList();
     }
 
     // Finds orphaned components on the graph level.
     internal static IList<Component> Components(HnswGraph hnsw, int level, FixedBitSet notFullyConnected, int maxConn)
     {
-        IList<Component> components = new List();
-        FixedBitSet connectedNodes = new FixedBitSet(hnsw.Count);
+        IList<Component> components = new List<Component>();
+        FixedBitSet connectedNodes = new FixedBitSet(hnsw.Size());
         if (!(hnsw.Count() == hnsw.GetNodesOnLevel(0).Count()))
             Debug.Fail("hnsw.Count==hnsw.GetNodesOnLevel(0).Count");
         int total = 0;
@@ -104,9 +104,9 @@ public class HnswUtil
 
         while (entryPoints.HasNext())
         {
-            int entryPoint = entryPoints.NextInt();
-            Component component = MarkRooted(hnsw, level, connectedNodes, notFullyConnected, maxConn, entryPoint);
-            total += component.Count();
+            int entryPointinner = entryPoints.NextInt();
+            Component component = MarkRooted(hnsw, level, connectedNodes, notFullyConnected, maxConn, entryPointinner);
+            total += component.size;
         }
 
         int entryPoint;
@@ -154,7 +154,7 @@ public class HnswUtil
                 if (!(component.Count() > 0))
                     Debug.Fail("component.Count>0");
                 components.Add(component);
-                total += component.Count();
+                total += component.size;
             }
         }
 
@@ -258,7 +258,7 @@ public class HnswUtil
     /// </summary>
     /// <param name = "start">the lowest-numbered node in the component</param>
     /// <param name = "size">the number of nodes in the component</param>
-    record Component(int start, int size)
+    internal record Component(int start, int size)
     {
     }
 }

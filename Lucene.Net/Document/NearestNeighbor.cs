@@ -33,12 +33,20 @@ internal class NearestNeighbor
     ///     computed as a sort key through {@link SloppyMath#haversinSortKey}. Note that this is an
     ///     approximation to the closest distance, and there could be a point in the cell that is
     ///     closer.</param>
-    record Cell(Lucene.Index.PointValues.PointTree index, int readerIndex, byte[] minPacked, byte[] maxPacked, double distanceSortKey) : IComparable<Cell>
+    record Cell :  IComparable<Cell>
     {
-        Cell()
+        public Org.Apache.Lucene.Index.PointValues.PointTree index;
+        public int readerIndex;
+        public byte[] minPacked;
+        public byte[] maxPacked;
+        public double distanceSortKey;
+        public Cell(Org.Apache.Lucene.Index.PointValues.PointTree index, int readerIndex, byte[] minPacked, byte[] maxPacked, double distanceSortKey)
         {
-            minPacked = minPacked.Clone();
-            maxPacked = maxPacked.Clone();
+            this.index = index;
+            this.readerIndex = readerIndex;
+            this.distanceSortKey = distanceSortKey;
+            this.minPacked = (byte[])minPacked.Clone();
+            this.maxPacked = (byte[])maxPacked.Clone();
         }
 
         public virtual int CompareTo(Cell other)

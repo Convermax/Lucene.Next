@@ -30,8 +30,8 @@ internal sealed class BitsSlice : Bits
     public BitsSlice(Bits parent, ReaderSlice slice)
     {
         this.parent = parent;
-        this.start = slice.Start();
-        this.length = slice.length();
+        this.start = slice.start;
+        this.length = slice.length;
         if (!(length >= 0))
             Debug.Fail("length=" + length);
     }

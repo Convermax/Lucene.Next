@@ -208,3 +208,17 @@ public class Lucene104Codec : Codec
         return normsFormat;
     }
 }
+
+public static class Lucene100CodecModeUtils
+{
+    static Dictionary<Lucene100Codec.Mode, Lucene90StoredFieldsFormat.Mode> IndexMap = new Dictionary<Lucene100Codec.Mode, Lucene90StoredFieldsFormat.Mode>
+    {
+        { Lucene100Codec.Mode.BEST_SPEED, Lucene90StoredFieldsFormat.Mode.BEST_SPEED },
+        { Lucene100Codec.Mode.BEST_COMPRESSION, Lucene90StoredFieldsFormat.Mode.BEST_COMPRESSION }
+    };
+
+    public static Lucene90StoredFieldsFormat.Mode StoredMode(this Lucene100Codec.Mode val)
+    {
+        return IndexMap[val];
+    }
+}

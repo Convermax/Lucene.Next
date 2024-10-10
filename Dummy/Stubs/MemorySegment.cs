@@ -59,12 +59,17 @@ public class MemorySegment
         throw new NotImplementedException();
     }
 
-    public SegmentScope Scope()
+    public SegmentScope GetScope()
     {
         throw new NotImplementedException();
     }
 
-    public class SegmentScope
+    public class Scope
+    {
+
+    }
+
+    public class SegmentScope: Scope
     {
         public bool IsAlive()
         {

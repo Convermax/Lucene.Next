@@ -102,7 +102,7 @@ public sealed class OfflinePointReader : PointReader
                 else
                 {
                     @in.ReadBytes(onHeapBuffer, 0, (int)(countLeft) * config.BytesPerDoc());
-                    pointsInBuffer = Math.ToIntExact(countLeft - 1);
+                    pointsInBuffer = checked((int)(countLeft - 1));
                     countLeft = 0;
                 }
 

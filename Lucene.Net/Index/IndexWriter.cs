@@ -3291,17 +3291,17 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     private void ValidateMergeReader(CodecReader leaf)
     {
         LeafMetaData segmentMeta = leaf.GetMetaData();
-        if (segmentInfos.GetIndexCreatedVersionMajor() != segmentMeta.CreatedVersionMajor())
+        if (segmentInfos.GetIndexCreatedVersionMajor() != segmentMeta.createdVersionMajor)
         {
-            throw new ArgumentException("Cannot merge a segment that has been created with major version " + segmentMeta.CreatedVersionMajor() + " into this index which has been created by major version " + segmentInfos.GetIndexCreatedVersionMajor());
+            throw new ArgumentException("Cannot merge a segment that has been created with major version " + segmentMeta.createdVersionMajor + " into this index which has been created by major version " + segmentInfos.GetIndexCreatedVersionMajor());
         }
 
-        if (segmentInfos.GetIndexCreatedVersionMajor() >= 7 && segmentMeta.MinVersion() == null)
+        if (segmentInfos.GetIndexCreatedVersionMajor() >= 7 && segmentMeta.minVersion == null)
         {
             throw new InvalidOperationException("Indexes created on or after Lucene 7 must record the created version major, but " + leaf + " hides it");
         }
 
-        Sort leafIndexSort = segmentMeta.Sort();
+        Sort leafIndexSort = segmentMeta.sort;
         if (config.GetIndexSort() != null && (leafIndexSort == null || IsCongruentSort(config.GetIndexSort(), leafIndexSort) == false))
         {
             throw new ArgumentException("cannot change index sort from " + leafIndexSort + " to " + config.GetIndexSort());
@@ -3623,7 +3623,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             numDocs += leaf.NumDocs();
             foreach (LeafReaderContext lcontext in reader.codecReader.Leaves())
             {
-                hasBlocks |= lcontext.Reader().GetMetaData().HasBlocks();
+                hasBlocks |= lcontext.Reader().GetMetaData().hasBlocks;
             }
 
             if (softDeletesEnabled)
@@ -3650,7 +3650,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         // Don't reorder if an explicit sort is configured.
         bool hasIndexSort = config.GetIndexSort() != null;
         // Don't reorder if blocks can't be identified using the parent field.
-        bool hasBlocksButNoParentField = readers.Stream().Map(LeafReader.GetMetaData()).AnyMatch(LeafMetaData.HasBlocks()) && readers.Stream().Map(CodecReader.GetFieldInfos()).Map(FieldInfos.GetParentField()).AnyMatch(Objects.IsNull());
+        bool hasBlocksButNoParentField = readers.Stream().Map(v=>v.GetMetaData()).AnyMatch(v=>v.hasBlocks) && readers.Stream().Map(v=>v.GetFieldInfos()).Map(v=>v.GetParentField()).AnyMatch(Objects.IsNull());
         Executor intraMergeExecutor = mergeScheduler.GetIntraMergeExecutor(merge);
         if (hasIndexSort == false && hasBlocksButNoParentField == false && readers.IsEmpty() == false)
         {
@@ -5610,7 +5610,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             // Don't reorder if an explicit sort is configured.
             bool hasIndexSort = config.GetIndexSort() != null;
             // Don't reorder if blocks can't be identified using the parent field.
-            bool hasBlocksButNoParentField = mergeReaders.Stream().Map(v=>v.GetMetaData()).AnyMatch(v=>v.HasBlocks()) && mergeReaders.Stream().Map(v=>v.GetFieldInfos()).Map(v=>v.GetParentField()).AnyMatch(Objects.IsNull());
+            bool hasBlocksButNoParentField = mergeReaders.Stream().Map(v=>v.GetMetaData()).AnyMatch(v=>v.hasBlocks) && mergeReaders.Stream().Map(v=>v.GetFieldInfos()).Map(v=>v.GetParentField()).AnyMatch(Objects.IsNull());
             if (hasIndexSort == false && hasBlocksButNoParentField == false)
             {
                 // Create a merged view of the input segments. This effectively does the merge.
@@ -6924,20 +6924,20 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 deleter.DecRef(delFiles);
             }
 
-            if (result.AnyDeletes())
+            if (result.anyDeletes)
             {
                 maybeMerge.Set(true);
                 Checkpoint();
             }
 
-            if (result.AllDeleted() != null)
+            if (result.allDeleted != null)
             {
                 if (infoStream.IsEnabled("IW"))
                 {
-                    infoStream.Message("IW", "drop 100% deleted segments: " + SegString(result.AllDeleted()));
+                    infoStream.Message("IW", "drop 100% deleted segments: " + SegString(result.allDeleted));
                 }
 
-                foreach (SegmentCommitInfo info in result.AllDeleted())
+                foreach (SegmentCommitInfo info in result.allDeleted)
                 {
                     DropDeletedSegment(info);
                 }

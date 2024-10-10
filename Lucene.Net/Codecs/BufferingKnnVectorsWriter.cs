@@ -85,12 +85,12 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
         {
             switch (fieldData.fieldInfo.GetVectorEncoding())
             {
-                case FLOAT32:
+                case VectorEncoding.FLOAT32:
                     BufferedFloatVectorValues bufferedFloatVectorValues = new BufferedFloatVectorValues((IList<float[]>)(fieldData.vectors), fieldData.fieldInfo.GetVectorDimension(), fieldData.docsWithField);
                     FloatVectorValues floatVectorValues = sortMap != null ? new SortingFloatVectorValues(bufferedFloatVectorValues, fieldData.docsWithField, sortMap) : bufferedFloatVectorValues;
                     WriteField(fieldData.fieldInfo, floatVectorValues, maxDoc);
                     break;
-                case BYTE:
+                case VectorEncoding.BYTE:
                     BufferedByteVectorValues bufferedByteVectorValues = new BufferedByteVectorValues((IList<byte[]>)(fieldData.vectors), fieldData.fieldInfo.GetVectorDimension(), fieldData.docsWithField);
                     ByteVectorValues byteVectorValues = sortMap != null ? new SortingByteVectorValues(bufferedByteVectorValues, fieldData.docsWithField, sortMap) : bufferedByteVectorValues;
                     WriteField(fieldData.fieldInfo, byteVectorValues, maxDoc);
@@ -109,7 +109,7 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
         internal SortingFloatVectorValues(BufferedFloatVectorValues @delegate, DocsWithFieldSet docsWithField, Lucene.Index.Sorter.DocMap sortMap)
         {
             this.@delegate = @delegate.Copy();
-            iteratorSupplier = SortingCodecReader.IteratorSupplier(@delegate, sortMap);
+            iteratorSupplier = SortingCodecReader.IteratorSupplier(@delegate, sortMap).Get;
         }
 
         public override float[] VectorValue(int ord)
@@ -124,7 +124,7 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
 
         public override int Size()
         {
-            return @delegate.Count();
+            return @delegate.Size();
         }
 
         public override SortingFloatVectorValues Copy()
@@ -148,7 +148,7 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
         internal SortingByteVectorValues(BufferedByteVectorValues @delegate, DocsWithFieldSet docsWithField, Lucene.Index.Sorter.DocMap sortMap)
         {
             this.@delegate = @delegate;
-            iteratorSupplier = SortingCodecReader.IteratorSupplier(@delegate, sortMap);
+            iteratorSupplier = SortingCodecReader.IteratorSupplier(@delegate, sortMap).Get;
         }
 
         public override byte[] VectorValue(int ord)
@@ -163,7 +163,7 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
 
         public override int Size()
         {
-            return @delegate.Count();
+            return @delegate.Size();
         }
 
         public override SortingByteVectorValues Copy()

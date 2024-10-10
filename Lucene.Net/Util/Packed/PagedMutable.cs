@@ -37,7 +37,7 @@ public sealed class PagedMutable : AbstractPagedMutable<PagedMutable>
         FillPages();
     }
 
-    internal PagedMutable(long size, int pageSize, PackedInts.FormatAndBits formatAndBits) : this(size, pageSize, formatAndBits.BitsPerValue(), formatAndBits.Format())
+    internal PagedMutable(long size, int pageSize, PackedInts.FormatAndBits formatAndBits) : this(size, pageSize, formatAndBits.bitsPerValue, formatAndBits.format)
     {
     }
 

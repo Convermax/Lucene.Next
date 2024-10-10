@@ -29,12 +29,12 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
     {
         switch (vectorValues.GetEncoding())
         {
-            case FLOAT32:
+            case VectorEncoding.FLOAT32:
             {
                 return new FloatScoringSupplier((FloatVectorValues)(vectorValues), similarityFunction);
             }
 
-            case BYTE:
+            case VectorEncoding.BYTE:
             {
                 return new ByteScoringSupplier((ByteVectorValues)(vectorValues), similarityFunction);
             }
@@ -80,7 +80,7 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
         private readonly ByteVectorValues vectors;
         private readonly ByteVectorValues targetVectors;
         private readonly VectorSimilarityFunction similarityFunction;
-        private ByteScoringSupplier(ByteVectorValues vectors, VectorSimilarityFunction similarityFunction)
+        internal ByteScoringSupplier(ByteVectorValues vectors, VectorSimilarityFunction similarityFunction)
         {
             this.vectors = vectors;
             targetVectors = vectors.Copy();
@@ -135,7 +135,7 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
         private readonly FloatVectorValues vectors;
         private readonly FloatVectorValues targetVectors;
         private readonly VectorSimilarityFunction similarityFunction;
-        private FloatScoringSupplier(FloatVectorValues vectors, VectorSimilarityFunction similarityFunction)
+        internal FloatScoringSupplier(FloatVectorValues vectors, VectorSimilarityFunction similarityFunction)
         {
             this.vectors = vectors;
             targetVectors = vectors.Copy();

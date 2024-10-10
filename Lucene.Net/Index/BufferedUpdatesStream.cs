@@ -106,7 +106,7 @@ internal sealed class BufferedUpdatesStream : Accountable
     /// </summary>
     /// <param name = "anyDeletes">True if any actual deletes took place:</param>
     /// <param name = "allDeleted">If non-null, contains segments that are 100% deleted</param>
-    record ApplyDeletesResult(bool anyDeletes, IList<SegmentCommitInfo> allDeleted)
+    internal record ApplyDeletesResult(bool anyDeletes, IList<SegmentCommitInfo> allDeleted)
     {
     }
 

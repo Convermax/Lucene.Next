@@ -175,9 +175,9 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
     {
         switch (type)
         {
-            case NONE:
+            case DocValuesSkipIndexType.NONE:
                 return 0;
-            case RANGE:
+            case DocValuesSkipIndexType.RANGE:
                 return 1;
             default:
                 // BUG

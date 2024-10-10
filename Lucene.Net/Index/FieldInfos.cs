@@ -572,7 +572,7 @@ public class FieldInfos : IEnumerable<FieldInfo>
                     else
                     {
                         // create dv only field
-                        FieldInfo fi = new FieldInfo(fieldName, -1, false, false, false, IndexOptions.NONE, dvType, DocValuesSkipIndexType.NONE, -1, new Dictionary(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, (softDeletesFieldName != null && softDeletesFieldName.Equals(fieldName)), (parentFieldName != null && parentFieldName.Equals(fieldName)));
+                        FieldInfo fi = new FieldInfo(fieldName, -1, false, false, false, IndexOptions.NONE, dvType, DocValuesSkipIndexType.NONE, -1, new Dictionary<string, string>(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, (softDeletesFieldName != null && softDeletesFieldName.Equals(fieldName)), (parentFieldName != null && parentFieldName.Equals(fieldName)));
                         AddOrGet(fi);
                     }
                 }
@@ -637,7 +637,7 @@ public class FieldInfos : IEnumerable<FieldInfo>
                 return null;
             bool isSoftDeletesField = fieldName.Equals(softDeletesFieldName);
             bool isParentField = fieldName.Equals(parentFieldName);
-            return new FieldInfo(fieldName, newFieldNumber, false, false, false, IndexOptions.NONE, dvType, DocValuesSkipIndexType.NONE, -1, new Dictionary(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, isSoftDeletesField, isParentField);
+            return new FieldInfo(fieldName, newFieldNumber, false, false, false, IndexOptions.NONE, dvType, DocValuesSkipIndexType.NONE, -1, new Dictionary<string, string>(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, isSoftDeletesField, isParentField);
         }
 
         internal HashSet<string> GetFieldNames()
@@ -760,7 +760,7 @@ public class FieldInfos : IEnumerable<FieldInfo>
             if (!(AssertNotFinished()))
                 Debug.Fail("AssertNotFinished()");
             int fieldNumber = globalFieldNumbers.AddOrGet(fi);
-            FieldInfo fiNew = new FieldInfo(fi.GetName(), fieldNumber, fi.HasTermVectors(), fi.OmitsNorms(), fi.HasPayloads(), fi.GetIndexOptions(), fi.GetDocValuesType(), fi.DocValuesSkipIndexType(), dvGen, new Dictionary(fi.Attributes()), fi.GetPointDimensionCount(), fi.GetPointIndexDimensionCount(), fi.GetPointNumBytes(), fi.GetVectorDimension(), fi.GetVectorEncoding(), fi.GetVectorSimilarityFunction(), fi.IsSoftDeletesField(), fi.IsParentField());
+            FieldInfo fiNew = new FieldInfo(fi.GetName(), fieldNumber, fi.HasTermVectors(), fi.OmitsNorms(), fi.HasPayloads(), fi.GetIndexOptions(), fi.GetDocValuesType(), fi.DocValuesSkipIndexType(), dvGen, new Dictionary<string, string>(fi.Attributes()), fi.GetPointDimensionCount(), fi.GetPointIndexDimensionCount(), fi.GetPointNumBytes(), fi.GetVectorDimension(), fi.GetVectorEncoding(), fi.GetVectorSimilarityFunction(), fi.IsSoftDeletesField(), fi.IsParentField());
             byName.Put(fiNew.GetName(), fiNew);
             return fiNew;
         }

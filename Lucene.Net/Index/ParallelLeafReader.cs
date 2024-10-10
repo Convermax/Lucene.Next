@@ -95,7 +95,7 @@ public class ParallelLeafReader : LeafReader
         foreach (LeafReader reader in this.parallelReaders)
         {
             LeafMetaData leafMetaData = reader.GetMetaData();
-            Sort leafIndexSort = leafMetaData.Sort();
+            Sort leafIndexSort = leafMetaData.sort;
             if (indexSort == null)
             {
                 indexSort = leafIndexSort;
@@ -107,11 +107,11 @@ public class ParallelLeafReader : LeafReader
 
             if (createdVersionMajor == -1)
             {
-                createdVersionMajor = leafMetaData.CreatedVersionMajor();
+                createdVersionMajor = leafMetaData.createdVersionMajor;
             }
-            else if (createdVersionMajor != leafMetaData.CreatedVersionMajor())
+            else if (createdVersionMajor != leafMetaData.createdVersionMajor)
             {
-                throw new ArgumentException("cannot combine LeafReaders that have different creation versions: saw both version=" + createdVersionMajor + " and " + leafMetaData.CreatedVersionMajor());
+                throw new ArgumentException("cannot combine LeafReaders that have different creation versions: saw both version=" + createdVersionMajor + " and " + leafMetaData.createdVersionMajor);
             }
 
             FieldInfos readerFieldInfos = reader.GetFieldInfos();
@@ -150,8 +150,8 @@ public class ParallelLeafReader : LeafReader
         bool hasBlocks = false;
         foreach (LeafReader reader in this.parallelReaders)
         {
-            Lucene.Util.Version leafVersion = reader.GetMetaData().MinVersion();
-            hasBlocks |= reader.GetMetaData().HasBlocks();
+            Lucene.Util.Version leafVersion = reader.GetMetaData().minVersion;
+            hasBlocks |= reader.GetMetaData().hasBlocks;
             if (leafVersion == null)
             {
                 minVersion = null;
@@ -320,7 +320,7 @@ public class ParallelLeafReader : LeafReader
     public override TermVectors TermVectors()
     {
         EnsureOpen();
-        Dictionary<LeafReader, TermVectors> readerToTermVectors = new IdentityHashMap();
+        Dictionary<LeafReader, TermVectors> readerToTermVectors = new IdentityHashMap<LeafReader, TermVectors>();
         foreach (LeafReader reader in parallelReaders)
         {
             if (reader.GetFieldInfos().HasTermVectors())

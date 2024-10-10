@@ -548,7 +548,7 @@ public class HnswGraphBuilder : HnswBuilder
 
     private bool ConnectComponents(int level)
     {
-        FixedBitSet notFullyConnected = new FixedBitSet(hnsw.Count);
+        FixedBitSet notFullyConnected = new FixedBitSet(hnsw.Size());
         int maxConn = M;
         if (level == 0)
         {
@@ -566,8 +566,8 @@ public class HnswGraphBuilder : HnswBuilder
         if (components.Count > 1)
         {
             // connect other components to the largest one
-            Component c0 = components.Stream().Max(Comparator.ComparingInt(Component.Size())).Get();
-            if (c0.Start() == NO_MORE_DOCS)
+            Component c0 = components.Stream().Max(Comparator.ComparingInt((Component v) => v.size)).Get();
+            if (c0.start == NO_MORE_DOCS)
             {
                 // the component is already fully connected - no room for new connections
                 return false;
@@ -581,7 +581,7 @@ public class HnswGraphBuilder : HnswBuilder
             {
                 if (c != c0)
                 {
-                    if (c.Start() == NO_MORE_DOCS)
+                    if (c.start == NO_MORE_DOCS)
                     {
                         continue;
                     }
@@ -598,10 +598,10 @@ public class HnswGraphBuilder : HnswBuilder
                     // component that has room to make a connection
                     graphSearcher.SearchLevel(beam, scorer, level, eps, hnsw, notFullyConnected);
                     bool linked = false;
-                    while (beam.Count() > 0)
+                    while (beam.Size() > 0)
                     {
                         int c0node = beam.PopNode();
-                        if (c0node == c.Start() || notFullyConnected[c0node] == false)
+                        if (c0node == c.start || notFullyConnected[c0node] == false)
                         {
                             continue;
                         }
@@ -611,11 +611,11 @@ public class HnswGraphBuilder : HnswBuilder
                             Debug.Fail("notFullyConnected[c0node]");
                         // link the nodes
                         // System.out.println("link " + c0 + "." + c0node + " to " + c + "." + c.start());
-                        Link(level, c0node, c.Start(), score, notFullyConnected);
+                        Link(level, c0node, c.start, score, notFullyConnected);
                         linked = true;
                         if (infoStream.IsEnabled(HNSW_COMPONENT))
                         {
-                            infoStream.Message(HNSW_COMPONENT, "connected ok " + c0node + " -> " + c.Start());
+                            infoStream.Message(HNSW_COMPONENT, "connected ok " + c0node + " -> " + c.start);
                         }
                     }
 
@@ -650,15 +650,15 @@ public class HnswGraphBuilder : HnswBuilder
         if (!(nbr0.Count() < maxConn))
             Debug.Fail("node " + n0 + " is full, has " + nbr0.Count() + " friends");
         nbr0.AddOutOfOrder(n1, score);
-        if (nbr0.Count() == maxConn)
+        if (nbr0.Size() == maxConn)
         {
             notFullyConnected.Clear(n0);
         }
 
-        if (nbr1.Count() < maxConn)
+        if (nbr1.Size() < maxConn)
         {
             nbr1.AddOutOfOrder(n0, score);
-            if (nbr1.Count() == maxConn)
+            if (nbr1.Size() == maxConn)
             {
                 notFullyConnected.Clear(n1);
             }

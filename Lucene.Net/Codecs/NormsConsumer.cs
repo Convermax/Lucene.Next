@@ -198,6 +198,4 @@ public abstract class NormsConsumer : IDisposable
         {
         }
     }
-
-    public abstract void Dispose();
 }

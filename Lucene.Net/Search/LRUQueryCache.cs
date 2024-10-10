@@ -557,7 +557,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     {
         FixedBitSet bitSet = new FixedBitSet(maxDoc);
         int[] count = new int[1];
-        scorer.Score(new AnonymousLeafCollector(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
+        scorer.Score(new AnonymousLeafCollector(count, bitSet), null, 0, DocIdSetIterator.NO_MORE_DOCS);
         return new CacheAndCount(new BitDocIdSet(bitSet, count[0]), count[0]);
     }
 
@@ -602,7 +602,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     private static CacheAndCount CacheIntoRoaringDocIdSet(BulkScorer scorer, int maxDoc)
     {
         RoaringDocIdSet.Builder builder = new RoaringDocIdSet.Builder(maxDoc);
-        scorer.Score(new AnonymousLeafCollector1(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
+        scorer.Score(new AnonymousLeafCollector1(builder), null, 0, DocIdSetIterator.NO_MORE_DOCS);
         RoaringDocIdSet cache = builder.Build();
         return new CacheAndCount(cache, cache.Cardinality());
     }

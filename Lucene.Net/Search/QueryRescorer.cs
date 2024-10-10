@@ -42,8 +42,8 @@ public abstract class QueryRescorer : Rescorer
     protected abstract float Combine(float firstPassScore, bool secondPassMatches, float secondPassScore);
     public override TopDocs Rescore(IndexSearcher searcher, TopDocs firstPassTopDocs, int topN)
     {
-        ScoreDoc[] hits = firstPassTopDocs.scoreDocs.Clone();
-        DummyArrays.Sort(hits, ((a, b) => a.doc - b.doc));
+        ScoreDoc[] hits = (ScoreDoc[])firstPassTopDocs.scoreDocs.Clone();
+        DummyArrays.Sort(hits, WrapperUtils.Create<ScoreDoc>((a, b) => a.doc - b.doc));
         IList<LeafReaderContext> leaves = searcher.GetIndexReader().Leaves();
         Query rewritten = searcher.Rewrite(query);
         Weight weight = searcher.CreateWeight(rewritten, ScoreMode.COMPLETE, 1);
@@ -103,7 +103,7 @@ public abstract class QueryRescorer : Rescorer
             hitUpto++;
         }
 
-        IComparer<ScoreDoc> sortDocComparator = ((a, b) =>
+        IComparer<ScoreDoc> sortDocComparator = WrapperUtils.Create<ScoreDoc>((a, b) =>
         {
             // Sort by score descending, then docID ascending:
             if (a.score > b.score)

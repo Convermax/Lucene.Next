@@ -162,15 +162,15 @@ public sealed class Operations
         {
             // If the automaton has no transition to the initial state, we can simply mark the initial
             // state as accepted.
-            Lucene.Util.Automaton.Automaton result = new Lucene.Util.Automaton.Automaton();
-            result.Copy(a);
-            if (result.GetNumStates() == 0)
+            Lucene.Util.Automaton.Automaton trresult = new Lucene.Util.Automaton.Automaton();
+            trresult.Copy(a);
+            if (trresult.GetNumStates() == 0)
             {
-                result.CreateState();
+                trresult.CreateState();
             }
 
-            result.SetAccept(0, true);
-            return result;
+            trresult.SetAccept(0, true);
+            return trresult;
         }
 
         Lucene.Util.Automaton.Automaton result = new Lucene.Util.Automaton.Automaton();
@@ -235,8 +235,8 @@ public sealed class Operations
         for (int state = 0; state < a.GetNumStates(); ++state)
         {
             int src = stateMap[state];
-            int count = a.InitTransition(state, t);
-            for (int i = 0; i < count; i++)
+            int trcount = a.InitTransition(state, t);
+            for (int i = 0; i < trcount; i++)
             {
                 a.GetNextTransition(t);
                 int dest = stateMap[t.dest];
@@ -943,7 +943,7 @@ public sealed class Operations
     /// </summary>
     public static bool IsTotal(Lucene.Util.Automaton.Automaton a, int minAlphabet, int maxAlphabet)
     {
-        Lucene.Util.BitSet states = GetLiveStates(a);
+        System.BitSet states = GetLiveStates(a);
         Transition spare = new Transition();
         int seenStates = 0;
         for (int state = states.NextSetBit(0); state >= 0; state = states.NextSetBit(state + 1))
@@ -1136,7 +1136,7 @@ public sealed class Operations
     public static Lucene.Util.Automaton.Automaton RemoveDeadStates(Lucene.Util.Automaton.Automaton a)
     {
         int numStates = a.GetNumStates();
-        Lucene.Util.BitSet liveSet = GetLiveStates(a);
+        System.BitSet liveSet = GetLiveStates(a);
         if (liveSet.Cardinality() == numStates)
         {
             return a;

@@ -625,16 +625,16 @@ public class SparseFixedBitSet : Lucene.Util.BitSet
         long[] bitArray = this.bits[i4096];
         int i64 = start >>> 6;
         long i64bit = 1L << i64;
-        int o = Long.BitCount(index & (i64bit - 1));
+        int o = LongUtils.BitCount(index & (i64bit - 1));
         if ((index & i64bit) != 0)
         {
             // There is at least one bit that is set in the current long, check if
             // one of them is after i
             // shifts are mod 64
-            long bits = bitArray[o] >>> start;
-            if (bits != 0)
+            long sbits = bitArray[o] >>> start;
+            if (sbits != 0)
             {
-                return start + Long.NumberOfTrailingZeros(bits);
+                return start + LongUtils.NumberOfTrailingZeros(sbits);
             }
 
             o += 1;

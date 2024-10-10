@@ -350,6 +350,7 @@ public class TieredMergePolicy : MergePolicy
         // segments on the highest tier without over-merging on the lower tiers.
         int concurrencyCount = 0;
         iter = sortedInfos.GetEnumerator();
+        toRemove = new List<SegmentSizeAndDocs>();
         double allowedSegCount = 0;
         // remove large segments from consideration under two conditions.
         // 1> Overall percent deleted docs relatively small and this segment is larger than 50%
@@ -361,7 +362,8 @@ public class TieredMergePolicy : MergePolicy
             double segDelPct = 100 * (double)(segSizeDocs.delCount) / (double)(segSizeDocs.maxDoc);
             if (segSizeDocs.sizeInBytes > maxMergedSegmentBytes / 2 && (totalDelPct <= deletesPctAllowed || segDelPct <= deletesPctAllowed))
             {
-                iter.Remove();
+                //iter.Remove();
+                toRemove.Add(segSizeDocs);
                 tooBigCount++;
                 totIndexBytes -= segSizeDocs.sizeInBytes;
                 allowedDelCount -= segSizeDocs.delCount;
@@ -374,6 +376,10 @@ public class TieredMergePolicy : MergePolicy
                 allowedSegCount++;
                 totIndexBytes -= segSizeDocs.sizeInBytes;
             }
+        }
+        foreach (var item in toRemove)
+        {
+            sortedInfos.Remove(item);
         }
 
         allowedDelCount = Math.Max(0, allowedDelCount);
@@ -952,7 +958,7 @@ public class TieredMergePolicy : MergePolicy
 
     internal virtual int GetMaxAllowedDocs(int totalMaxDoc, int totalDelDocs)
     {
-        return Math.CeilDiv(totalMaxDoc - totalDelDocs, targetSearchConcurrency);
+        return MathUtils.CeilDiv(totalMaxDoc - totalDelDocs, targetSearchConcurrency);
     }
 
     private long FloorSize(long bytes)

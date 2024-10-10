@@ -13,9 +13,18 @@ public class MethodHandles
     {
         throw new NotImplementedException();
     }
+    public static Lookup GetLookup()
+    {
+        throw new NotImplementedException();
+    }
 
     public class Lookup
     {
+        public Type FindClass(string v)
+        {
+            throw new NotImplementedException();
+        }
+
         public MethodHandle FindConstructor(Type clazz, MethodType nO_ARG_CTOR)
         {
             throw new NotImplementedException();

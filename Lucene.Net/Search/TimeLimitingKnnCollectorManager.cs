@@ -22,7 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Search;
-public class TimeLimitingKnnCollectorManager : KnnCollectorManager
+public class TimeLimitingKnnCollectorManager /*: KnnCollectorManager*/
 {
     private readonly KnnCollectorManager @delegate;
     private readonly QueryTimeout queryTimeout;
@@ -66,8 +66,8 @@ public class TimeLimitingKnnCollectorManager : KnnCollectorManager
         {
             TopDocs docs = base.TopDocs();
             // Mark results as partial if timeout is met
-            TotalHits.Relation relation = this.pclass.queryTimeout.ShouldExit() ? TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO : docs.totalHits.Relation();
-            return new TopDocs(new TotalHits(docs.totalHits.Value(), relation), docs.scoreDocs);
+            TotalHits.Relation relation = this.pclass.queryTimeout.ShouldExit() ? TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO : docs.totalHits.relation;
+            return new TopDocs(new TotalHits(docs.totalHits.value, relation), docs.scoreDocs);
         }
 
         private readonly TimeLimitingKnnCollectorManager pclass;

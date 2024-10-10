@@ -74,8 +74,8 @@ public sealed class IndexUpgrader
             {
                 if (i == args.Length - 1)
                 {
-                    System.@out.Println("ERROR: missing value for -dir-impl option");
-                    System.Exit(1);
+                    DummySystem.@out.Println("ERROR: missing value for -dir-impl option");
+                    DummySystem.Exit(1);
                 }
 
                 i++;

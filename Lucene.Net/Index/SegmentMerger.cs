@@ -40,7 +40,7 @@ internal sealed class SegmentMerger
         }
 
         mergeState = new MergeState(readers, segmentInfo, infoStream, intraMergeTaskExecutor);
-        mergeStateCreationThread = Thread.CurrentThread();
+        mergeStateCreationThread = new ThreadWrapper(Thread.CurrentThread);
         directory = dir;
         this.codec = segmentInfo.GetCodec();
         this.context = context;
@@ -48,7 +48,7 @@ internal sealed class SegmentMerger
         Lucene.Util.Version minVersion = Util.Version.LATEST;
         foreach (CodecReader reader in readers)
         {
-            Lucene.Util.Version leafMinVersion = reader.GetMetaData().MinVersion();
+            Lucene.Util.Version leafMinVersion = reader.GetMetaData().minVersion;
             if (leafMinVersion == null)
             {
                 minVersion = null;
@@ -109,18 +109,18 @@ internal sealed class SegmentMerger
         SegmentReadState segmentReadState = new SegmentReadState(directory, mergeState.segmentInfo, mergeState.mergeFieldInfos, IOContext.DEFAULT, segmentWriteState.segmentSuffix);
         if (mergeState.mergeFieldInfos.HasNorms())
         {
-            MergeWithLogging(this.MergeNorms(), segmentWriteState, segmentReadState, "norms", numMerged);
+            MergeWithLogging(this.MergeNorms, segmentWriteState, segmentReadState, "norms", numMerged);
         }
 
-        MergeWithLogging(this.MergeTerms(), segmentWriteState, segmentReadState, "postings", numMerged);
+        MergeWithLogging(this.MergeTerms, segmentWriteState, segmentReadState, "postings", numMerged);
         if (mergeState.mergeFieldInfos.HasDocValues())
         {
-            MergeWithLogging(this.MergeDocValues(), segmentWriteState, segmentReadState, "doc values", numMerged);
+            MergeWithLogging(this.MergeDocValues, segmentWriteState, segmentReadState, "doc values", numMerged);
         }
 
         if (mergeState.mergeFieldInfos.HasPointValues())
         {
-            MergeWithLogging(this.MergePoints(), segmentWriteState, segmentReadState, "points", numMerged);
+            MergeWithLogging(this.MergePoints, segmentWriteState, segmentReadState, "points", numMerged);
         }
 
         if (mergeState.mergeFieldInfos.HasVectorValues())
@@ -130,7 +130,7 @@ internal sealed class SegmentMerger
 
         if (mergeState.mergeFieldInfos.HasTermVectors())
         {
-            MergeWithLogging(this.MergeTermVectors(), "term vectors");
+            MergeWithLogging(this.MergeTermVectors, "term vectors");
         }
 
         // write the merged infos

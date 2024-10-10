@@ -38,14 +38,17 @@ public class QueryBuilder
     /// </summary>
     /// <param name = "term">the term</param>
     /// <param name = "boost">the boost</param>
-    public record TermAndBoost(BytesRef term, float boost)
+    public record TermAndBoost
     {
         /// <summary>
         /// Creates a new TermAndBoost
         /// </summary>
-        public TermAndBoost()
+        public BytesRef term;
+        public float boost;
+        public TermAndBoost(BytesRef term, float boost)
         {
-            term = BytesRef.DeepCopyOf(term);
+            this.boost = boost;
+            this.term = BytesRef.DeepCopyOf(term);
         }
     }
 

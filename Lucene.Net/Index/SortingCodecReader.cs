@@ -190,7 +190,7 @@ public sealed class SortingCodecReader : FilterCodecReader
     /// Factory for SortingValuesIterator. This enables us to create new iterators as needed without
     /// recomputing the sorting mappings.
     /// </summary>
-    internal class SortingIteratorSupplier : Func<SortingValuesIterator>
+    public class SortingIteratorSupplier/* : Func<SortingValuesIterator>*/
     {
         private readonly FixedBitSet docBits;
         private readonly int[] docToOrd;
@@ -221,8 +221,8 @@ public sealed class SortingCodecReader : FilterCodecReader
     /// <param name = "docMap">the mapping from "old" docIds to "new" (sorted) docIds.</param>
     public static SortingIteratorSupplier IteratorSupplier(KnnVectorValues values, Lucene.Index.Sorter.DocMap docMap)
     {
-        int[] docToOrd = new int[docMap.Count()];
-        FixedBitSet docBits = new FixedBitSet(docMap.Count);
+        int[] docToOrd = new int[docMap.Size()];
+        FixedBitSet docBits = new FixedBitSet(docMap.Size());
         int count = 0;
         // Note: docToOrd will contain zero for docids that have no vector. This is OK though
         // because the iterator cannot be positioned on such docs
@@ -320,7 +320,7 @@ public sealed class SortingCodecReader : FilterCodecReader
 
         public override int Size()
         {
-            return iteratorSupplier.Count();
+            return iteratorSupplier.Size();
         }
 
         public override FloatVectorValues Copy()
@@ -362,7 +362,7 @@ public sealed class SortingCodecReader : FilterCodecReader
 
         public override int Size()
         {
-            return iteratorSupplier.Count();
+            return iteratorSupplier.Size();
         }
 
         public override ByteVectorValues Copy()
@@ -387,7 +387,7 @@ public sealed class SortingCodecReader : FilterCodecReader
     public static CodecReader Wrap(CodecReader reader, Lucene.Index.Sorter.DocMap docMap, Sort sort)
     {
         LeafMetaData metaData = reader.GetMetaData();
-        LeafMetaData newMetaData = new LeafMetaData(metaData.CreatedVersionMajor(), metaData.MinVersion(), sort, metaData.HasBlocks());
+        LeafMetaData newMetaData = new LeafMetaData(metaData.createdVersionMajor, metaData.minVersion, sort, metaData.hasBlocks);
         if (docMap == null)
         {
             // the reader is already sorted
@@ -902,9 +902,9 @@ public sealed class SortingCodecReader : FilterCodecReader
             bool isSortField = false;
             // For things that aren't sort fields, it's possible for sort to be null here
             // In the event that we accidentally cache twice, its better not to throw an NPE
-            if (metaData.Sort() != null)
+            if (metaData.sort != null)
             {
-                foreach (SortField sf in metaData.Sort().GetSort())
+                foreach (SortField sf in metaData.sort.GetSort())
                 {
                     if (field.Equals(sf.GetField()))
                     {

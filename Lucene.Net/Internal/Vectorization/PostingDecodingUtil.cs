@@ -30,7 +30,7 @@ public class PostingDecodingUtil
     /// <summary>
     /// Sole constructor, called by sub-classes.
     /// </summary>
-    protected PostingDecodingUtil(IndexInput @in)
+    internal PostingDecodingUtil(IndexInput @in)
     {
         this.@in = @in;
     }

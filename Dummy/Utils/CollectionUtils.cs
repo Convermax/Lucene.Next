@@ -197,6 +197,10 @@ public static class CollectionUtils
     {
         throw new NotImplementedException();
     }
+    public static IComparer<TK> ThenComparing<TK>(this IComparer<TK> first, IComparable<TK> second)
+    {
+        throw new NotImplementedException();
+    }
     public static IComparer<TK> ThenComparingInt<TK>(this IComparer<TK> first, Func<TK, int> second)
     {
         throw new NotImplementedException();

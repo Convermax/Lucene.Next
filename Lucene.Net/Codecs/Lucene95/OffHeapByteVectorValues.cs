@@ -329,10 +329,4 @@ public abstract class OffHeapByteVectorValues : ByteVectorValues, HasIndexSlice
             return null;
         }
     }
-
-    public abstract Org.Apache.Lucene.Util.Hnsw.RandomAccessVectorValues.Bytes Copy();
-    Org.Apache.Lucene.Util.Hnsw.RandomAccessVectorValues RandomAccessVectorValues.Copy()
-    {
-        return Copy();
-    }
 }

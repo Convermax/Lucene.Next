@@ -23,36 +23,36 @@ namespace Lucene.Util;
 public sealed class SameThreadExecutorService : AbstractExecutorService
 {
     private volatile bool shutdown;
-    public void Execute(Runnable command)
+    public override void Execute(Runnable command)
     {
         CheckShutdown();
         command();
     }
 
-    public IList<Runnable> ShutdownNow()
+    public override IList<Runnable> ShutdownNow()
     {
         Shutdown();
         return Collections.EmptyList<Runnable>();
     }
 
-    public void Shutdown()
+    public override void Shutdown()
     {
         this.shutdown = true;
     }
 
-    public bool IsTerminated()
+    public override bool IsTerminated()
     {
         // Simplified: we don't check for any threads hanging in execute (we could
         // introduce an atomic counter, but there seems to be no point).
         return shutdown == true;
     }
 
-    public bool IsShutdown()
+    public override bool IsShutdown()
     {
         return shutdown == true;
     }
 
-    public bool AwaitTermination(long timeout, TimeUnit unit)
+    public override bool AwaitTermination(long timeout, TimeUnit unit)
     {
         // See comment in isTerminated();
         return true;

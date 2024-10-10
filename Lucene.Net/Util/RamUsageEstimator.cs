@@ -545,7 +545,7 @@ public sealed class RamUsageEstimator
 
         // may not be true in Java 9+ and CompactStrings - but we have no way to determine this
         // char[] + hashCode
-        long size = STRING_SIZE + (long)(NUM_BYTES_ARRAY_HEADER) + (long)(sizeof(char)) * s.Length();
+        long size = STRING_SIZE + (long)(NUM_BYTES_ARRAY_HEADER) + (long)(sizeof(char)) * s.Length;
         return AlignObjectSize(size);
     }
 

@@ -558,20 +558,6 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
             return Done();
         }
 
-        public override void Reset()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool MoveNext()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override void Dispose()
-        {
-            throw new NotImplementedException();
-        }
         private readonly IntObjectHashMap<VType> pclass;
     }
 
@@ -628,6 +614,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
     /// </summary>
     private sealed class KeysIterator : AbstractIterator<IntCursor>
     {
+        private readonly IntObjectHashMap<VType> pclass;
         private readonly IntCursor cursor;
         private readonly int increment;
         private int index;
@@ -665,22 +652,6 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
             }
 
             return Done();
-        }
-
-        public override void Reset()
-        {
-            throw new NotImplementedException();
-        }
-        private readonly IntObjectHashMap<VType> pclass;
-
-        public override bool MoveNext()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override void Dispose()
-        {
-            throw new NotImplementedException();
         }
     }
 
@@ -763,21 +734,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
             return Done();
         }
 
-        public override void Reset()
-        {
-            throw new NotImplementedException();
-        }
         private readonly IntObjectHashMap<VType> pclass;
-
-        public override bool MoveNext()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override void Dispose()
-        {
-            throw new NotImplementedException();
-        }
     }
 
     public virtual IntObjectHashMap<VType> Clone()

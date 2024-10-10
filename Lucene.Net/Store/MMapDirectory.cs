@@ -60,7 +60,7 @@ public class MMapDirectory : FSDirectory
     {
         if (!CODEC_FILE_PATTERN.Matcher(filename).Matches())
         {
-            return Optional.Empty();
+            return Optional<string>.Empty();
         }
 
         string groupKey = IndexFileNames.ParseSegmentName(filename).Substring(1);
@@ -76,7 +76,7 @@ public class MMapDirectory : FSDirectory
         {
         }
 
-        return Optional.Of(groupKey);
+        return Optional<string>.Of(groupKey);
     });
     /// <summary>
     /// Argument for {@link #setReadAdvice(BiFunction)} that configures the read advice based on the
@@ -411,7 +411,7 @@ public class MMapDirectory : FSDirectory
         int ret = RefCountedSharedArena.DEFAULT_MAX_PERMITS;
         try
         {
-            string str = System.GetProperty(SHARED_ARENA_MAX_PERMITS_SYSPROP);
+            string str = DummySystem.GetProperty(SHARED_ARENA_MAX_PERMITS_SYSPROP);
             if (str != null)
             {
                 ret = int.Parse(str);

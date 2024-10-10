@@ -666,21 +666,6 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap<VType>.Lon
             return Done();
         }
 
-        public override void Reset()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool MoveNext()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override void Dispose()
-        {
-            throw new NotImplementedException();
-        }
-
         private readonly LongObjectHashMap<VType> pclass;
     }
 
@@ -727,6 +712,7 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap<VType>.Lon
     {
         private readonly ObjectCursor<VType> cursor;
         private readonly int increment;
+        private readonly LongObjectHashMap<VType> pclass;
         private int index;
         private int slot;
         public ValuesIterator(LongObjectHashMap<VType> pclass)
@@ -762,23 +748,6 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap<VType>.Lon
 
             return Done();
         }
-
-        public override void Reset()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool MoveNext()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override void Dispose()
-        {
-            throw new NotImplementedException();
-        }
-
-        private readonly LongObjectHashMap<VType> pclass;
     }
 
     public virtual LongObjectHashMap<VType> Clone()

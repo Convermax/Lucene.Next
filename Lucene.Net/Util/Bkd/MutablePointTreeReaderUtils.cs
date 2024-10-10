@@ -109,8 +109,8 @@ public sealed class MutablePointTreeReaderUtils
     /// </summary>
     public static void SortByDim(BKDConfig config, int sortedDim, int[] commonPrefixLengths, MutablePointTree reader, int from, int to, BytesRef scratch1, BytesRef scratch2)
     {
-        Lucene.Util.ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(config.BytesPerDim());
-        int start = sortedDim * config.BytesPerDim();
+        Lucene.Util.ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(config.bytesPerDim);
+        int start = sortedDim * config.bytesPerDim;
         // No need for a fancy radix sort here, this is called on the leaves only so
         // there are not many values to sort
         new AnonymousIntroSorter(scratch1, reader, scratch2, comparator, start, config).Sort(from, to);
@@ -171,9 +171,9 @@ public sealed class MutablePointTreeReaderUtils
     /// </summary>
     public static void Partition(BKDConfig config, int maxDoc, int splitDim, int commonPrefixLen, MutablePointTree reader, int from, int to, int mid, BytesRef scratch1, BytesRef scratch2)
     {
-        int dimOffset = splitDim * config.BytesPerDim() + commonPrefixLen;
-        int dimCmpBytes = config.BytesPerDim() - commonPrefixLen;
-        int dataCmpBytes = (config.NumDims() - config.NumIndexDims()) * config.BytesPerDim() + dimCmpBytes;
+        int dimOffset = splitDim * config.bytesPerDim + commonPrefixLen;
+        int dimCmpBytes = config.bytesPerDim - commonPrefixLen;
+        int dataCmpBytes = (config.numDims - config.numIndexDims) * config.bytesPerDim + dimCmpBytes;
         int bitsPerDocId = PackedInts.BitsRequired(maxDoc - 1);
         new AnonymousRadixSelector(dataCmpBytes + (bitsPerDocId + 7) / 8, splitDim, config, dimCmpBytes, reader, dimOffset, dataCmpBytes, bitsPerDocId, scratch2, scratch1).Select(from, to, mid);
     }
@@ -249,11 +249,11 @@ public sealed class MutablePointTreeReaderUtils
     {
         protected override Selector GetFallbackSelector(int k)
         {
-            int dimStart = splitDim * config.BytesPerDim();
+            int dimStart = splitDim * config.bytesPerDim;
             int dataStart = (k < dimCmpBytes) ? config.PackedIndexBytesLength() : config.PackedIndexBytesLength() + k - dimCmpBytes;
-            int dataEnd = config.NumDims() * config.BytesPerDim();
-            Lucene.Util.ArrayUtil.ByteArrayComparator dimComparator = ArrayUtil.GetUnsignedComparator(config.BytesPerDim());
-            return new AnonymousIntroSelector(k, dimComparator, dimStart, dataStart, dataEnd);
+            int dataEnd = config.numDims * config.bytesPerDim;
+            Lucene.Util.ArrayUtil.ByteArrayComparator dimComparator = ArrayUtil.GetUnsignedComparator(config.bytesPerDim);
+            return new AnonymousIntroSelector(k, dimComparator, dimStart, dataStart, dataEnd, reader,scratch2, scratch1, dimCmpBytes, dataCmpBytes);
         }
 
         protected override void Swap(int i, int j)
@@ -269,7 +269,7 @@ public sealed class MutablePointTreeReaderUtils
             }
             else if (k < dataCmpBytes)
             {
-                return (uint)(reader.GetByteAt(i, config.PackedIndexBytesLength() + k - dimCmpBytes));
+                return (int)(uint)(reader.GetByteAt(i, config.PackedIndexBytesLength() + k - dimCmpBytes));
             }
             else
             {

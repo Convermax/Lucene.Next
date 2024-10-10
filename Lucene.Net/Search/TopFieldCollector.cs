@@ -37,7 +37,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
             // indexSort
             if (this.pclass.searchSortPartOfIndexSort == null)
             {
-                Sort indexSort = context.Reader().GetMetaData().Sort();
+                Sort indexSort = context.Reader().GetMetaData().sort;
                 this.pclass.searchSortPartOfIndexSort = CanEarlyTerminate(sort, indexSort);
                 if (this.pclass.searchSortPartOfIndexSort.Value)
                 {

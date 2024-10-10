@@ -108,22 +108,22 @@ public class BKDWriter : IDisposable
         this.totalPointCount = totalPointCount;
         this.maxDoc = maxDoc;
         this.config = config;
-        this.comparator = ArrayUtil.GetUnsignedComparator(config.BytesPerDim());
-        this.equalsPredicate = BKDUtil.GetEqualsPredicate(config.BytesPerDim());
-        this.commonPrefixComparator = BKDUtil.GetPrefixLengthComparator(config.BytesPerDim());
+        this.comparator = ArrayUtil.GetUnsignedComparator(config.bytesPerDim);
+        this.equalsPredicate = BKDUtil.GetEqualsPredicate(config.bytesPerDim);
+        this.commonPrefixComparator = BKDUtil.GetPrefixLengthComparator(config.bytesPerDim);
         docsSeen = new FixedBitSet(maxDoc);
-        scratchDiff = new byte[config.BytesPerDim()];
+        scratchDiff = new byte[config.bytesPerDim];
         scratch = new byte[config.PackedBytesLength()];
-        commonPrefixLengths = new int[config.NumDims()];
+        commonPrefixLengths = new int[config.numDims];
         minPackedValue = new byte[config.PackedIndexBytesLength()];
         maxPackedValue = new byte[config.PackedIndexBytesLength()];
         // Maximum number of points we hold in memory at any time
         maxPointsSortInHeap = (int)(((maxMBSortInHeap * 1024 * 1024) / (config.BytesPerDoc())));
         docIdsWriter = new DocIdsWriter(config.MaxPointsInLeafNode(), version);
         // Finally, we must be able to hold at least the leaf node in heap during build:
-        if (maxPointsSortInHeap < config.MaxPointsInLeafNode())
+        if (maxPointsSortInHeap < config.maxPointsInLeafNode)
         {
-            throw new ArgumentException("maxMBSortInHeap=" + maxMBSortInHeap + " only allows for maxPointsSortInHeap=" + maxPointsSortInHeap + ", but this is less than maxPointsInLeafNode=" + config.MaxPointsInLeafNode() + "; " + "either increase maxMBSortInHeap or decrease maxPointsInLeafNode");
+            throw new ArgumentException("maxMBSortInHeap=" + maxMBSortInHeap + " only allows for maxPointsSortInHeap=" + maxPointsSortInHeap + ", but this is less than maxPointsInLeafNode=" + config.maxPointsInLeafNode + "; " + "either increase maxMBSortInHeap or decrease maxPointsInLeafNode");
         }
     }
 
@@ -177,16 +177,16 @@ public class BKDWriter : IDisposable
         }
         else
         {
-            for (int dim = 0; dim < config.NumIndexDims(); dim++)
+            for (int dim = 0; dim < config.numIndexDims; dim++)
             {
-                int offset = dim * config.BytesPerDim();
-                if (comparator.Compare(packedValue, offset, minPackedValue, offset) < 0)
+                int offset = dim * config.bytesPerDim;
+                if (comparator(packedValue, offset, minPackedValue, offset) < 0)
                 {
-                    Array.Copy(packedValue, offset, minPackedValue, offset, config.BytesPerDim());
+                    Array.Copy(packedValue, offset, minPackedValue, offset, config.bytesPerDim);
                 }
                 else if (comparator(packedValue, offset, maxPackedValue, offset) > 0)
                 {
-                    Array.Copy(packedValue, offset, maxPackedValue, offset, config.BytesPerDim());
+                    Array.Copy(packedValue, offset, maxPackedValue, offset, config.bytesPerDim);
                 }
             }
         }
@@ -391,7 +391,7 @@ public class BKDWriter : IDisposable
     /// </summary>
     public virtual IORunnable WriteField(Lucene.Store.IndexOutput metaOut, Lucene.Store.IndexOutput indexOut, Lucene.Store.IndexOutput dataOut, string fieldName, MutablePointTree reader)
     {
-        if (config.NumDims() == 1)
+        if (config.numDims == 1)
         {
             return WriteField1Dim(metaOut, indexOut, dataOut, fieldName, reader);
         }
@@ -414,17 +414,17 @@ public class BKDWriter : IDisposable
         for (int i = from + 1; i < to; ++i)
         {
             values.GetValue(i, scratch);
-            for (int dim = 0; dim < config.NumIndexDims(); dim++)
+            for (int dim = 0; dim < config.numIndexDims; dim++)
             {
-                int startOffset = dim * config.BytesPerDim();
-                int endOffset = startOffset + config.BytesPerDim();
+                int startOffset = dim * config.bytesPerDim;
+                int endOffset = startOffset + config.bytesPerDim;
                 if (DummyArrays.CompareUnsigned(scratch.bytes, scratch.offset + startOffset, scratch.offset + endOffset, minPackedValue, startOffset, endOffset) < 0)
                 {
-                    Array.Copy(scratch.bytes, scratch.offset + startOffset, minPackedValue, startOffset, config.BytesPerDim());
+                    Array.Copy(scratch.bytes, scratch.offset + startOffset, minPackedValue, startOffset, config.bytesPerDim);
                 }
                 else if (DummyArrays.CompareUnsigned(scratch.bytes, scratch.offset + startOffset, scratch.offset + endOffset, maxPackedValue, startOffset, endOffset) > 0)
                 {
-                    Array.Copy(scratch.bytes, scratch.offset + startOffset, maxPackedValue, startOffset, config.BytesPerDim());
+                    Array.Copy(scratch.bytes, scratch.offset + startOffset, maxPackedValue, startOffset, config.bytesPerDim);
                 }
             }
         }
@@ -453,10 +453,10 @@ public class BKDWriter : IDisposable
             return null;
         }
 
-        int numLeaves = Math.ToIntExact((pointCount + config.MaxPointsInLeafNode() - 1) / config.MaxPointsInLeafNode());
+        int numLeaves = checked((int)((pointCount + config.maxPointsInLeafNode - 1) / config.maxPointsInLeafNode));
         int numSplits = numLeaves - 1;
         CheckMaxLeafNodeCount(numLeaves);
-        byte[] splitPackedValues = new byte[Math.MultiplyExact(numSplits, config.BytesPerDim())];
+        byte[] splitPackedValues = new byte[checked(numSplits * config.bytesPerDim)];
         byte[] splitDimensionValues = new byte[numSplits];
         long[] leafBlockFPs = new long[numLeaves];
         // compute the min/max for this slice
@@ -590,9 +590,9 @@ public class BKDWriter : IDisposable
         private int leafCardinality;
         internal OneDimensionBKDWriter(Lucene.Store.IndexOutput metaOut, Lucene.Store.IndexOutput indexOut, Lucene.Store.IndexOutput dataOut)
         {
-            if (this.pclass.config.NumIndexDims() != 1)
+            if (this.pclass.config.numIndexDims != 1)
             {
-                throw new NotSupportedException("config.numIndexDims() must be 1 but got " + this.pclass.config.NumIndexDims());
+                throw new NotSupportedException("config.numIndexDims must be 1 but got " + this.pclass.config.numIndexDims);
             }
 
             if (this.pclass.pointCount != 0)
@@ -612,8 +612,8 @@ public class BKDWriter : IDisposable
             this.indexOut = indexOut;
             this.dataOut = dataOut;
             this.dataStartFP = dataOut.GetFilePointer();
-            lastPackedValue = new byte[this.pclass.config.packedBytesLength];
-            leafValues = new byte[this.pclass.config.maxPointsInLeafNode * this.pclass.config.packedBytesLength];
+            lastPackedValue = new byte[this.pclass.config.PackedBytesLength()];
+            leafValues = new byte[this.pclass.config.maxPointsInLeafNode * this.pclass.config.PackedBytesLength()];
             leafDocs = new int[this.pclass.config.maxPointsInLeafNode];
         }
 
@@ -624,7 +624,7 @@ public class BKDWriter : IDisposable
         {
             if (!(ValueInOrder(this.pclass.config, valueCount + leafCount, 0, lastPackedValue, packedValue, 0, docID, lastDocID)))
                 Debug.Fail("ValueInOrder(config,valueCount+leafCount,0,lastPackedValue,packedValue,0,docID,lastDocID)");
-            if (leafCount == 0 || this.pclass.equalsPredicate.Test(leafValues, (leafCount - 1) * this.pclass.config.BytesPerDim(), packedValue, 0) == false)
+            if (leafCount == 0 || this.pclass.equalsPredicate(leafValues, (leafCount - 1) * this.pclass.config.bytesPerDim, packedValue, 0) == false)
             {
                 leafCardinality++;
             }
@@ -638,7 +638,7 @@ public class BKDWriter : IDisposable
                 throw new InvalidOperationException("totalPointCount=" + this.pclass.totalPointCount + " was passed when we were created, but we just hit " + (valueCount + leafCount) + " values");
             }
 
-            if (leafCount == this.pclass.config.MaxPointsInLeafNode())
+            if (leafCount == this.pclass.config.maxPointsInLeafNode)
             {
                 // We write a block once we hit exactly the max count ... this is different from
                 // when we write N > 1 dimensional points where we write between max/2 and max per leaf
@@ -676,7 +676,7 @@ public class BKDWriter : IDisposable
             BKDTreeLeafNodes leafNodes = new AnonymousBKDTreeLeafNodes(this, leafFPLongValues);
             return (() =>
             {
-                WriteIndex(metaOut, indexOut, config.MaxPointsInLeafNode(), leafNodes, dataStartFP);
+                this.pclass.WriteIndex(metaOut, indexOut, this.pclass.config.maxPointsInLeafNode, leafNodes, dataStartFP);
             });
         }
 
@@ -735,15 +735,15 @@ public class BKDWriter : IDisposable
             leafBlockFPs.Add(dataOut.GetFilePointer());
             CheckMaxLeafNodeCount(Math.ToIntExact(leafBlockFPs.Count));
             this.pclass.// Find per-dim common prefix:
-            commonPrefixLengths[0] = this.pclass.commonPrefixComparator.Compare(leafValues, 0, leafValues, (leafCount - 1) * this.pclass.config.PackedBytesLength());
+            commonPrefixLengths[0] = this.pclass.commonPrefixComparator(leafValues, 0, leafValues, (leafCount - 1) * this.pclass.config.PackedBytesLength());
             this.pclass.WriteLeafBlockDocs(dataOut, leafDocs, 0, leafCount);
             this.pclass.WriteCommonPrefixes(dataOut, this.pclass.commonPrefixLengths, leafValues);
             this.pclass.scratchBytesRef1.length = this.pclass.config.PackedBytesLength();
             this.pclass.scratchBytesRef1.bytes = leafValues;
             IntFunction<BytesRef> packedValues = ((i) =>
             {
-                scratchBytesRef1.offset = config.PackedBytesLength() * i;
-                return scratchBytesRef1;
+                this.pclass.scratchBytesRef1.offset = this.pclass.config.PackedBytesLength() * i;
+                return this.pclass.scratchBytesRef1;
             });
             if (!(ValuesInOrderAndBounds(this.pclass.config, leafCount, 0, ArrayUtil.CopyOfSubArray(leafValues, 0, this.pclass.config.PackedBytesLength()), ArrayUtil.CopyOfSubArray(leafValues, (leafCount - 1) * this.pclass.config.PackedBytesLength(), leafCount * this.pclass.config.PackedBytesLength()), packedValues, leafDocs, 0)))
                 Debug.Fail("ValuesInOrderAndBounds(config,leafCount,0,ArrayUtil.CopyOfSubArray(leafValues,0,config.PackedBytesLength()),ArrayUtil.CopyOfSubArray(leafValues,(leafCount-1)*config.PackedBytesLength(),leafCount*config.PackedBytesLength()),packedValues,leafDocs,0)");
@@ -775,9 +775,9 @@ public class BKDWriter : IDisposable
 
     private void CheckMaxLeafNodeCount(int numLeaves)
     {
-        if (config.BytesPerDim() * (long)(numLeaves) > ArrayUtil.MAX_ARRAY_LENGTH)
+        if (config.bytesPerDim * (long)(numLeaves) > ArrayUtil.MAX_ARRAY_LENGTH)
         {
-            throw new InvalidOperationException("too many nodes; increase config.maxPointsInLeafNode() (currently " + config.MaxPointsInLeafNode() + ") and reindex");
+            throw new InvalidOperationException("too many nodes; increase config.maxPointsInLeafNode() (currently " + config.maxPointsInLeafNode + ") and reindex");
         }
     }
 
@@ -809,7 +809,7 @@ public class BKDWriter : IDisposable
         // clean up pointers
         tempInput = null;
         pointWriter = null;
-        int numLeaves = Math.ToIntExact((pointCount + config.MaxPointsInLeafNode() - 1) / config.MaxPointsInLeafNode());
+        int numLeaves = checked((int)((pointCount + config.maxPointsInLeafNode - 1) / config.maxPointsInLeafNode));
         int numSplits = numLeaves - 1;
         CheckMaxLeafNodeCount(numLeaves);
         // NOTE: we could save the 1+ here, to use a bit less heap at search time, but then we'd need a
@@ -817,7 +817,7 @@ public class BKDWriter : IDisposable
         // step of the recursion to recompute the split dim:
         // Indexed by nodeID, but first (root) nodeID is 1.  We do 1+ because the lead byte at each
         // recursion says which dim we split on.
-        byte[] splitPackedValues = new byte[Math.MultiplyExact(numSplits, config.BytesPerDim())];
+        byte[] splitPackedValues = new byte[checked(numSplits * config.bytesPerDim)];
         byte[] splitDimensionValues = new byte[numSplits];
         // +1 because leaf count is power of 2 (e.g. 8), and innerNodeCount is power of 2 minus 1 (e.g.
         // 7)
@@ -859,7 +859,7 @@ public class BKDWriter : IDisposable
         return (() =>
         {
             // Write index:
-            WriteIndex(metaOut, indexOut, config.MaxPointsInLeafNode(), leafNodes, dataStartFP);
+            WriteIndex(metaOut, indexOut, config.maxPointsInLeafNode, leafNodes, dataStartFP);
         });
     }
 
@@ -872,7 +872,7 @@ public class BKDWriter : IDisposable
 
         public BytesRef GetSplitValue(int index)
         {
-            this.pclass.scratchBytesRef1.offset = index * this.pclass.config.BytesPerDim();
+            this.pclass.scratchBytesRef1.offset = index * this.pclass.config.bytesPerDim;
             return this.pclass.scratchBytesRef1;
         }
 
@@ -908,10 +908,10 @@ public class BKDWriter : IDisposable
         /* Reused while packing the index */
         ByteBuffersDataOutput writeBuffer = ByteBuffersDataOutput.NewResettableInstance();
         // This is the "file" we append the byte[] to:
-        IList<byte[]> blocks = new List();
-        byte[] lastSplitValues = new byte[config.BytesPerDim() * config.NumIndexDims()];
+        IList<byte[]> blocks = new List<byte[]>();
+        byte[] lastSplitValues = new byte[config.bytesPerDim * config.numIndexDims];
         // System.out.println("\npack index");
-        int totalSize = RecursePackIndex(writeBuffer, leafNodes, 0L, blocks, lastSplitValues, new bool[config.NumIndexDims()], false, 0, leafNodes.NumLeaves());
+        int totalSize = RecursePackIndex(writeBuffer, leafNodes, 0L, blocks, lastSplitValues, new bool[config.numIndexDims], false, 0, leafNodes.NumLeaves());
         // Compact the byte[] blocks into single byte index:
         byte[] index = new byte[totalSize];
         int upto = 0;
@@ -988,15 +988,15 @@ public class BKDWriter : IDisposable
             // System.out.println("recursePack inner nodeID=" + nodeID + " splitDim=" + splitDim + "
             // splitValue=" + new BytesRef(splitPackedValues, address, config.bytesPerDim()));
             // find common prefix with last split value in this dim:
-            int prefix = commonPrefixComparator.Compare(splitValue.bytes, address, lastSplitValues, splitDim * config.BytesPerDim());
+            int prefix = commonPrefixComparator(splitValue.bytes, address, lastSplitValues, splitDim * config.bytesPerDim);
             int firstDiffByteDelta;
-            if (prefix < config.BytesPerDim())
+            if (prefix < config.bytesPerDim)
             {
                 // System.out.println("  delta byte cur=" +
                 // Integer.toHexString(splitPackedValues[address+prefix]&0xFF) + " prev=" +
                 // Integer.toHexString(lastSplitValues[splitDim * config.bytesPerDim() + prefix]&0xFF) + "
                 // negated?=" + negativeDeltas[splitDim]);
-                firstDiffByteDelta = (splitValue.bytes[address + prefix] & 0xFF) - (lastSplitValues[splitDim * config.BytesPerDim() + prefix] & 0xFF);
+                firstDiffByteDelta = (splitValue.bytes[address + prefix] & 0xFF) - (lastSplitValues[splitDim * config.bytesPerDim + prefix] & 0xFF);
                 if (negativeDeltas[splitDim])
                 {
                     firstDiffByteDelta = -firstDiffByteDelta;
@@ -1012,20 +1012,20 @@ public class BKDWriter : IDisposable
             }
 
             // pack the prefix, splitDim and delta first diff byte into a single vInt:
-            int code = (firstDiffByteDelta * (1 + config.BytesPerDim()) + prefix) * config.NumIndexDims() + splitDim;
+            int code = (firstDiffByteDelta * (1 + config.bytesPerDim) + prefix) * config.numIndexDims + splitDim;
             writeBuffer.WriteVInt(code);
             // write the split value, prefix coded vs. our parent's split value:
-            int suffix = config.BytesPerDim() - prefix;
+            int suffix = config.bytesPerDim - prefix;
             byte[] savSplitValue = new byte[suffix];
             if (suffix > 1)
             {
                 writeBuffer.WriteBytes(splitValue.bytes, address + prefix + 1, suffix - 1);
             }
 
-            byte[] cmp = lastSplitValues.Clone();
-            Array.Copy(lastSplitValues, splitDim * config.BytesPerDim() + prefix, savSplitValue, 0, suffix);
+            byte[] cmp = (byte[])lastSplitValues.Clone();
+            Array.Copy(lastSplitValues, splitDim * config.bytesPerDim + prefix, savSplitValue, 0, suffix);
             // copy our split value into lastSplitValues for our children to prefix-code against
-            Array.Copy(splitValue.bytes, address + prefix, lastSplitValues, splitDim * config.BytesPerDim() + prefix, suffix);
+            Array.Copy(splitValue.bytes, address + prefix, lastSplitValues, splitDim * config.bytesPerDim + prefix, suffix);
             int numBytes = AppendBlock(writeBuffer, blocks);
             // placeholder for left-tree numBytes; we need this so that at search time if we only need to
             // recurse into the right sub-tree we can
@@ -1072,7 +1072,7 @@ public class BKDWriter : IDisposable
         metaOut.WriteVInt(config.NumDims());
         metaOut.WriteVInt(config.NumIndexDims());
         metaOut.WriteVInt(countPerLeaf);
-        metaOut.WriteVInt(config.BytesPerDim());
+        metaOut.WriteVInt(config.bytesPerDim);
         if (!(numLeaves > 0))
             Debug.Fail("numLeaves>0");
         metaOut.WriteVInt(numLeaves);
@@ -1099,7 +1099,7 @@ public class BKDWriter : IDisposable
     private void WriteLeafBlockPackedValues(Lucene.Store.DataOutput @out, int[] commonPrefixLengths, int count, int sortedDim, IntFunction<BytesRef> packedValues, int leafCardinality)
     {
         int prefixLenSum = DummyArrays.Stream(commonPrefixLengths).Sum();
-        if (prefixLenSum == config.packedBytesLength)
+        if (prefixLenSum == config.PackedBytesLength())
         {
             // all values in this block are equal
             @out.WriteByte(unchecked((byte)(-1)));
@@ -1109,7 +1109,7 @@ public class BKDWriter : IDisposable
             if (!(commonPrefixLengths[sortedDim] < config.BytesPerDim()))
                 Debug.Fail("commonPrefixLengths[sortedDim]<config.BytesPerDim()");
             // estimate if storing the values with cardinality is cheaper than storing all values.
-            int compressedByteOffset = sortedDim * config.BytesPerDim() + commonPrefixLengths[sortedDim];
+            int compressedByteOffset = sortedDim * config.bytesPerDim + commonPrefixLengths[sortedDim];
             int highCardinalityCost;
             int lowCardinalityCost;
             if (count == leafCardinality)
@@ -1153,33 +1153,33 @@ public class BKDWriter : IDisposable
 
     private void WriteLowCardinalityLeafBlockPackedValues(Lucene.Store.DataOutput @out, int[] commonPrefixLengths, int count, IntFunction<BytesRef> packedValues)
     {
-        if (config.NumIndexDims() != 1)
+        if (config.numIndexDims != 1)
         {
             WriteActualBounds(@out, commonPrefixLengths, count, packedValues);
         }
 
-        BytesRef value = packedValues.Apply(0);
+        BytesRef value = packedValues(0);
         Array.Copy(value.bytes, value.offset, scratch, 0, config.PackedBytesLength());
         int cardinality = 1;
         for (int i = 1; i < count; i++)
         {
-            value = packedValues.Apply(i);
-            for (int dim = 0; dim < config.NumDims(); dim++)
+            value = packedValues(i);
+            for (int dim = 0; dim < config.numDims; dim++)
             {
-                int start = dim * config.BytesPerDim();
-                if (equalsPredicate.Test(value.bytes, value.offset + start, scratch, start) == false)
+                int start = dim * config.bytesPerDim;
+                if (equalsPredicate(value.bytes, value.offset + start, scratch, start) == false)
                 {
                     @out.WriteVInt(cardinality);
-                    for (int j = 0; j < config.NumDims(); j++)
+                    for (int j = 0; j < config.numDims; j++)
                     {
-                        @out.WriteBytes(scratch, j * config.BytesPerDim() + commonPrefixLengths[j], config.BytesPerDim() - commonPrefixLengths[j]);
+                        @out.WriteBytes(scratch, j * config.bytesPerDim + commonPrefixLengths[j], config.bytesPerDim - commonPrefixLengths[j]);
                     }
 
                     Array.Copy(value.bytes, value.offset, scratch, 0, config.PackedBytesLength());
                     cardinality = 1;
                     break;
                 }
-                else if (dim == config.NumDims() - 1)
+                else if (dim == config.numDims - 1)
                 {
                     cardinality++;
                 }
@@ -1187,15 +1187,15 @@ public class BKDWriter : IDisposable
         }
 
         @out.WriteVInt(cardinality);
-        for (int i = 0; i < config.NumDims(); i++)
+        for (int i = 0; i < config.numDims; i++)
         {
-            @out.WriteBytes(scratch, i * config.BytesPerDim() + commonPrefixLengths[i], config.BytesPerDim() - commonPrefixLengths[i]);
+            @out.WriteBytes(scratch, i * config.bytesPerDim + commonPrefixLengths[i], config.bytesPerDim - commonPrefixLengths[i]);
         }
     }
 
     private void WriteHighCardinalityLeafBlockPackedValues(Lucene.Store.DataOutput @out, int[] commonPrefixLengths, int count, int sortedDim, IntFunction<BytesRef> packedValues, int compressedByteOffset)
     {
-        if (config.NumIndexDims() != 1)
+        if (config.numIndexDims != 1)
         {
             WriteActualBounds(@out, commonPrefixLengths, count, packedValues);
         }
@@ -1220,13 +1220,13 @@ public class BKDWriter : IDisposable
 
     private void WriteActualBounds(Lucene.Store.DataOutput @out, int[] commonPrefixLengths, int count, IntFunction<BytesRef> packedValues)
     {
-        for (int dim = 0; dim < config.NumIndexDims(); ++dim)
+        for (int dim = 0; dim < config.numIndexDims; ++dim)
         {
             int commonPrefixLength = commonPrefixLengths[dim];
-            int suffixLength = config.BytesPerDim() - commonPrefixLength;
+            int suffixLength = config.bytesPerDim - commonPrefixLength;
             if (suffixLength > 0)
             {
-                BytesRef[] minMax = ComputeMinMax(count, packedValues, dim * config.BytesPerDim() + commonPrefixLength, suffixLength);
+                BytesRef[] minMax = ComputeMinMax(count, packedValues, dim * config.bytesPerDim + commonPrefixLength, suffixLength);
                 BytesRef min = minMax[0];
                 BytesRef max = minMax[1];
                 @out.WriteBytes(min.bytes, min.offset, min.length);
@@ -1272,13 +1272,13 @@ public class BKDWriter : IDisposable
     {
         for (int i = start; i < end; ++i)
         {
-            BytesRef @ref = packedValues.Apply(i);
+            BytesRef @ref = packedValues(i);
             if (!(@ref.length == config.PackedBytesLength()))
                 Debug.Fail("@ref.length==config.PackedBytesLength()");
-            for (int dim = 0; dim < config.NumDims(); dim++)
+            for (int dim = 0; dim < config.numDims; dim++)
             {
                 int prefix = commonPrefixLengths[dim];
-                @out.WriteBytes(@ref.bytes, @ref.offset + dim * config.BytesPerDim() + prefix, config.BytesPerDim() - prefix);
+                @out.WriteBytes(@ref.bytes, @ref.offset + dim * config.bytesPerDim + prefix, config.bytesPerDim - prefix);
             }
         }
     }
@@ -1304,11 +1304,11 @@ public class BKDWriter : IDisposable
 
     private void WriteCommonPrefixes(Lucene.Store.DataOutput @out, int[] commonPrefixes, byte[] packedValue)
     {
-        for (int dim = 0; dim < config.NumDims(); dim++)
+        for (int dim = 0; dim < config.numDims; dim++)
         {
             @out.WriteVInt(commonPrefixes[dim]);
-            // System.out.println(commonPrefixes[dim] + " of " + config.bytesPerDim());
-            @out.WriteBytes(packedValue, dim * config.BytesPerDim(), commonPrefixes[dim]);
+            // System.out.println(commonPrefixes[dim] + " of " + config.bytesPerDim);
+            @out.WriteBytes(packedValue, dim * config.bytesPerDim, commonPrefixes[dim]);
         }
     }
 
@@ -1377,10 +1377,10 @@ public class BKDWriter : IDisposable
             maxNumSplits = Math.Max(maxNumSplits, numSplits);
         }
 
-        for (int dim = 0; dim < config.NumIndexDims(); ++dim)
+        for (int dim = 0; dim < config.numIndexDims; ++dim)
         {
-            int offset = dim * config.BytesPerDim();
-            if (parentSplits[dim] < maxNumSplits / 2 && comparator.Compare(minPackedValue, offset, maxPackedValue, offset) != 0)
+            int offset = dim * config.bytesPerDim;
+            if (parentSplits[dim] < maxNumSplits / 2 && comparator(minPackedValue, offset, maxPackedValue, offset) != 0)
             {
                 return dim;
             }
@@ -1388,12 +1388,12 @@ public class BKDWriter : IDisposable
 
         // Find which dim has the largest span so we can split on it:
         int splitDim = -1;
-        for (int dim = 0; dim < config.NumIndexDims(); dim++)
+        for (int dim = 0; dim < config.numIndexDims; dim++)
         {
-            NumericUtils.Subtract(config.BytesPerDim(), dim, maxPackedValue, minPackedValue, scratchDiff);
-            if (splitDim == -1 || comparator.Compare(scratchDiff, 0, scratch, 0) > 0)
+            NumericUtils.Subtract(config.bytesPerDim, dim, maxPackedValue, minPackedValue, scratchDiff);
+            if (splitDim == -1 || comparator(scratchDiff, 0, scratch, 0) > 0)
             {
-                Array.Copy(scratchDiff, 0, scratch, 0, config.BytesPerDim());
+                Array.Copy(scratchDiff, 0, scratch, 0, config.bytesPerDim);
                 splitDim = dim;
             }
         }
@@ -1447,19 +1447,19 @@ public class BKDWriter : IDisposable
             for (int i = from + 1; i < to; ++i)
             {
                 reader.GetValue(i, scratchBytesRef2);
-                for (int dim = 0; dim < config.NumDims(); dim++)
+                for (int dim = 0; dim < config.numDims; dim++)
                 {
-                    int offset = dim * config.BytesPerDim();
+                    int offset = dim * config.bytesPerDim;
                     int dimensionPrefixLength = commonPrefixLengths[dim];
                     commonPrefixLengths[dim] = Math.Min(dimensionPrefixLength, commonPrefixComparator(scratchBytesRef1.bytes, scratchBytesRef1.offset + offset, scratchBytesRef2.bytes, scratchBytesRef2.offset + offset));
                 }
             }
 
             // Find the dimension that has the least number of unique bytes at commonPrefixLengths[dim]
-            FixedBitSet[] usedBytes = new FixedBitSet[config.NumDims()];
-            for (int dim = 0; dim < config.NumDims(); ++dim)
+            FixedBitSet[] usedBytes = new FixedBitSet[config.numDims];
+            for (int dim = 0; dim < config.numDims; ++dim)
             {
-                if (commonPrefixLengths[dim] < config.BytesPerDim())
+                if (commonPrefixLengths[dim] < config.bytesPerDim)
                 {
                     usedBytes[dim] = new FixedBitSet(256);
                 }
@@ -1467,7 +1467,7 @@ public class BKDWriter : IDisposable
 
             for (int i = from + 1; i < to; ++i)
             {
-                for (int dim = 0; dim < config.NumDims(); dim++)
+                for (int dim = 0; dim < config.numDims; dim++)
                 {
                     if (usedBytes[dim] != null)
                     {
@@ -1479,7 +1479,7 @@ public class BKDWriter : IDisposable
 
             int sortedDim = 0;
             int sortedDimCardinality = int.MaxValue;
-            for (int dim = 0; dim < config.NumDims(); ++dim)
+            for (int dim = 0; dim < config.numDims; ++dim)
             {
                 if (usedBytes[dim] != null)
                 {
@@ -1501,10 +1501,10 @@ public class BKDWriter : IDisposable
             for (int i = from + 1; i < to; ++i)
             {
                 reader.GetValue(i, collector);
-                for (int dim = 0; dim < config.NumDims(); dim++)
+                for (int dim = 0; dim < config.numDims; dim++)
                 {
-                    int start = dim * config.BytesPerDim();
-                    if (equalsPredicate.Test(collector.bytes, collector.offset + start, comparator.bytes, comparator.offset + start) == false)
+                    int start = dim * config.bytesPerDim;
+                    if (equalsPredicate(collector.bytes, collector.offset + start, comparator.bytes, comparator.offset + start) == false)
                     {
                         leafCardinality++;
                         BytesRef scratch = collector;
@@ -1544,7 +1544,7 @@ public class BKDWriter : IDisposable
         {
             int splitDim;
             // compute the split dimension and partition around it
-            if (config.NumIndexDims() == 1)
+            if (config.numIndexDims == 1)
             {
                 splitDim = 0;
             }
@@ -1555,7 +1555,7 @@ public class BKDWriter : IDisposable
                 // split dimensions. Because it is an expensive operation, the frequency we recompute the
                 // bounds is given
                 // by SPLITS_BEFORE_EXACT_BOUNDS.
-                if (numLeaves != leafBlockFPs.Length && config.NumIndexDims() > 2 && DummyArrays.Stream(parentSplits).Sum() % SPLITS_BEFORE_EXACT_BOUNDS == 0)
+                if (numLeaves != leafBlockFPs.Length && config.numIndexDims > 2 && DummyArrays.Stream(parentSplits).Sum() % SPLITS_BEFORE_EXACT_BOUNDS == 0)
                 {
                     ComputePackedValueBounds(reader, from, to, minPackedValue, maxPackedValue, scratchBytesRef1);
                 }
@@ -1566,20 +1566,20 @@ public class BKDWriter : IDisposable
             // How many leaves will be in the left tree:
             int numLeftLeafNodes = GetNumLeftLeafNodes(numLeaves);
             // How many points will be in the left tree:
-            int mid = from + numLeftLeafNodes * config.MaxPointsInLeafNode();
-            int commonPrefixLen = commonPrefixComparator.Compare(minPackedValue, splitDim * config.BytesPerDim(), maxPackedValue, splitDim * config.BytesPerDim());
+            int mid = from + numLeftLeafNodes * config.maxPointsInLeafNode;
+            int commonPrefixLen = commonPrefixComparator(minPackedValue, splitDim * config.bytesPerDim, maxPackedValue, splitDim * config.bytesPerDim);
             MutablePointTreeReaderUtils.Partition(config, maxDoc, splitDim, commonPrefixLen, reader, from, to, mid, scratchBytesRef1, scratchBytesRef2);
             int rightOffset = leavesOffset + numLeftLeafNodes;
             int splitOffset = rightOffset - 1;
             // set the split value
-            int address = splitOffset * config.BytesPerDim();
+            int address = splitOffset * config.bytesPerDim;
             splitDimensionValues[splitOffset] = (byte)(splitDim);
             reader.GetValue(mid, scratchBytesRef1);
-            Array.Copy(scratchBytesRef1.bytes, scratchBytesRef1.offset + splitDim * config.BytesPerDim(), splitPackedValues, address, config.BytesPerDim());
+            Array.Copy(scratchBytesRef1.bytes, scratchBytesRef1.offset + splitDim * config.bytesPerDim, splitPackedValues, address, config.bytesPerDim);
             byte[] minSplitPackedValue = ArrayUtil.CopyOfSubArray(minPackedValue, 0, config.PackedIndexBytesLength());
             byte[] maxSplitPackedValue = ArrayUtil.CopyOfSubArray(maxPackedValue, 0, config.PackedIndexBytesLength());
-            Array.Copy(scratchBytesRef1.bytes, scratchBytesRef1.offset + splitDim * config.BytesPerDim(), minSplitPackedValue, splitDim * config.BytesPerDim(), config.BytesPerDim());
-            Array.Copy(scratchBytesRef1.bytes, scratchBytesRef1.offset + splitDim * config.BytesPerDim(), maxSplitPackedValue, splitDim * config.BytesPerDim(), config.BytesPerDim());
+            Array.Copy(scratchBytesRef1.bytes, scratchBytesRef1.offset + splitDim * config.bytesPerDim, minSplitPackedValue, splitDim * config.bytesPerDim, config.bytesPerDim);
+            Array.Copy(scratchBytesRef1.bytes, scratchBytesRef1.offset + splitDim * config.bytesPerDim, maxSplitPackedValue, splitDim * config.bytesPerDim, config.bytesPerDim);
             // recurse
             parentSplits[splitDim]++;
             Build(leavesOffset, numLeftLeafNodes, reader, from, mid, @out, minPackedValue, maxSplitPackedValue, parentSplits, splitPackedValues, splitDimensionValues, leafBlockFPs, spareDocIds);
@@ -1590,7 +1590,7 @@ public class BKDWriter : IDisposable
 
     private void ComputePackedValueBounds(BKDRadixSelector.PathSlice slice, byte[] minPackedValue, byte[] maxPackedValue)
     {
-        using (PointReader reader = slice.Writer().GetReader(slice.Start(), slice.Count()))
+        using (PointReader reader = slice.writer.GetReader(slice.start, slice.count))
         {
             if (reader.Next() == false)
             {
@@ -1603,16 +1603,16 @@ public class BKDWriter : IDisposable
             while (reader.Next())
             {
                 value = reader.PointValue().PackedValue();
-                for (int dim = 0; dim < config.NumIndexDims(); dim++)
+                for (int dim = 0; dim < config.numIndexDims; dim++)
                 {
-                    int startOffset = dim * config.BytesPerDim();
-                    if (comparator.Compare(value.bytes, value.offset + startOffset, minPackedValue, startOffset) < 0)
+                    int startOffset = dim * config.bytesPerDim;
+                    if (comparator(value.bytes, value.offset + startOffset, minPackedValue, startOffset) < 0)
                     {
-                        Array.Copy(value.bytes, value.offset + startOffset, minPackedValue, startOffset, config.BytesPerDim());
+                        Array.Copy(value.bytes, value.offset + startOffset, minPackedValue, startOffset, config.bytesPerDim);
                     }
                     else if (comparator(value.bytes, value.offset + startOffset, maxPackedValue, startOffset) > 0)
                     {
-                        Array.Copy(value.bytes, value.offset + startOffset, maxPackedValue, startOffset, config.BytesPerDim());
+                        Array.Copy(value.bytes, value.offset + startOffset, maxPackedValue, startOffset, config.bytesPerDim);
                     }
                 }
             }
@@ -1633,39 +1633,39 @@ public class BKDWriter : IDisposable
             // least number of unique bytes at commonPrefixLengths[dim], which makes compression more
             // efficient
             HeapPointWriter heapSource;
-            if (points.Writer() is HeapPointWriter == false)
+            if (points.writer is HeapPointWriter == false)
             {
                 // Adversarial cases can cause this, e.g. merging big segments with most of the points
                 // deleted
-                heapSource = SwitchToHeap(points.Writer());
+                heapSource = SwitchToHeap(points.writer);
             }
             else
             {
-                heapSource = (HeapPointWriter)(points.Writer());
+                heapSource = (HeapPointWriter)(points.writer);
             }
 
-            int from = Math.ToIntExact(points.Start());
-            int to = Math.ToIntExact(points.Start() + points.Count());
+            int from = checked((int)(points.start));
+            int to = checked((int)(points.start + points.count));
             // we store common prefix on scratch
             ComputeCommonPrefixLength(heapSource, scratch, from, to);
             int sortedDim = 0;
             int sortedDimCardinality = int.MaxValue;
-            FixedBitSet[] usedBytes = new FixedBitSet[config.NumDims()];
-            for (int dim = 0; dim < config.NumDims(); ++dim)
+            FixedBitSet[] usedBytes = new FixedBitSet[config.numDims];
+            for (int dim = 0; dim < config.numDims; ++dim)
             {
-                if (commonPrefixLengths[dim] < config.BytesPerDim())
+                if (commonPrefixLengths[dim] < config.bytesPerDim)
                 {
                     usedBytes[dim] = new FixedBitSet(256);
                 }
             }
 
             // Find the dimension to compress
-            for (int dim = 0; dim < config.NumDims(); dim++)
+            for (int dim = 0; dim < config.numDims; dim++)
             {
                 int prefix = commonPrefixLengths[dim];
-                if (prefix < config.BytesPerDim())
+                if (prefix < config.bytesPerDim)
                 {
-                    int offset = dim * config.BytesPerDim();
+                    int offset = dim * config.bytesPerDim;
                     for (int i = from; i < to; ++i)
                     {
                         PointValue value = heapSource.GetPackedValueSlice(i);
@@ -1719,7 +1719,7 @@ public class BKDWriter : IDisposable
         else
         {
             int splitDim;
-            if (config.NumIndexDims() == 1)
+            if (config.numIndexDims == 1)
             {
                 splitDim = 0;
             }
@@ -1743,21 +1743,21 @@ public class BKDWriter : IDisposable
             // How many leaves will be in the left tree:
             int numLeftLeafNodes = GetNumLeftLeafNodes(numLeaves);
             // How many points will be in the left tree:
-            long leftCount = numLeftLeafNodes * (long)(config.MaxPointsInLeafNode());
+            long leftCount = numLeftLeafNodes * (long)(config.maxPointsInLeafNode);
             BKDRadixSelector.PathSlice[] slices = new BKDRadixSelector.PathSlice[2];
-            int commonPrefixLen = commonPrefixComparator.Compare(minPackedValue, splitDim * config.BytesPerDim(), maxPackedValue, splitDim * config.BytesPerDim());
-            byte[] splitValue = radixSelector.Select(points, slices, points.Start(), points.Start() + points.Count(), points.Start() + leftCount, splitDim, commonPrefixLen);
+            int commonPrefixLen = commonPrefixComparator(minPackedValue, splitDim * config.bytesPerDim, maxPackedValue, splitDim * config.bytesPerDim);
+            byte[] splitValue = radixSelector.Select(points, slices, points.start, points.start + points.count, points.start + leftCount, splitDim, commonPrefixLen);
             int rightOffset = leavesOffset + numLeftLeafNodes;
             int splitValueOffset = rightOffset - 1;
             splitDimensionValues[splitValueOffset] = (byte)(splitDim);
-            int address = splitValueOffset * config.BytesPerDim();
-            Array.Copy(splitValue, 0, splitPackedValues, address, config.BytesPerDim());
+            int address = splitValueOffset * config.bytesPerDim;
+            Array.Copy(splitValue, 0, splitPackedValues, address, config.bytesPerDim);
             byte[] minSplitPackedValue = new byte[config.PackedIndexBytesLength()];
             Array.Copy(minPackedValue, 0, minSplitPackedValue, 0, config.PackedIndexBytesLength());
             byte[] maxSplitPackedValue = new byte[config.PackedIndexBytesLength()];
             Array.Copy(maxPackedValue, 0, maxSplitPackedValue, 0, config.PackedIndexBytesLength());
-            Array.Copy(splitValue, 0, minSplitPackedValue, splitDim * config.BytesPerDim(), config.BytesPerDim());
-            Array.Copy(splitValue, 0, maxSplitPackedValue, splitDim * config.BytesPerDim(), config.BytesPerDim());
+            Array.Copy(splitValue, 0, minSplitPackedValue, splitDim * config.bytesPerDim, config.bytesPerDim);
+            Array.Copy(splitValue, 0, maxSplitPackedValue, splitDim * config.bytesPerDim, config.bytesPerDim);
             parentSplits[splitDim]++;
             // Recurse on left tree:
             Build(leavesOffset, numLeftLeafNodes, slices[0], @out, radixSelector, minPackedValue, maxSplitPackedValue, parentSplits, splitPackedValues, splitDimensionValues, leafBlockFPs, totalNumLeaves, spareDocIds);
@@ -1769,23 +1769,23 @@ public class BKDWriter : IDisposable
 
     private void ComputeCommonPrefixLength(HeapPointWriter heapPointWriter, byte[] commonPrefix, int from, int to)
     {
-        DummyArrays.Fill(commonPrefixLengths, config.BytesPerDim());
+        DummyArrays.Fill(commonPrefixLengths, config.bytesPerDim);
         PointValue value = heapPointWriter.GetPackedValueSlice(from);
         BytesRef packedValue = value.PackedValue();
-        for (int dim = 0; dim < config.NumDims(); dim++)
+        for (int dim = 0; dim < config.numDims; dim++)
         {
-            Array.Copy(packedValue.bytes, packedValue.offset + dim * config.BytesPerDim(), commonPrefix, dim * config.BytesPerDim(), config.BytesPerDim());
+            Array.Copy(packedValue.bytes, packedValue.offset + dim * config.bytesPerDim, commonPrefix, dim * config.bytesPerDim, config.bytesPerDim);
         }
 
         for (int i = from + 1; i < to; i++)
         {
             value = heapPointWriter.GetPackedValueSlice(i);
             packedValue = value.PackedValue();
-            for (int dim = 0; dim < config.NumDims(); dim++)
+            for (int dim = 0; dim < config.numDims; dim++)
             {
                 if (commonPrefixLengths[dim] != 0)
                 {
-                    commonPrefixLengths[dim] = Math.Min(commonPrefixLengths[dim], commonPrefixComparator.Compare(commonPrefix, dim * config.BytesPerDim(), packedValue.bytes, packedValue.offset + dim * config.BytesPerDim()));
+                    commonPrefixLengths[dim] = Math.Min(commonPrefixLengths[dim], commonPrefixComparator(commonPrefix, dim * config.bytesPerDim, packedValue.bytes, packedValue.offset + dim * config.bytesPerDim));
                 }
             }
         }
@@ -1815,16 +1815,16 @@ public class BKDWriter : IDisposable
     // only called from assert
     private static bool ValueInOrder(BKDConfig config, long ord, int sortedDim, byte[] lastPackedValue, byte[] packedValue, int packedValueOffset, int doc, int lastDoc)
     {
-        int dimOffset = sortedDim * config.BytesPerDim();
+        int dimOffset = sortedDim * config.bytesPerDim;
         if (ord > 0)
         {
-            int cmp = DummyArrays.CompareUnsigned(lastPackedValue, dimOffset, dimOffset + config.BytesPerDim(), packedValue, packedValueOffset + dimOffset, packedValueOffset + dimOffset + config.BytesPerDim());
+            int cmp = DummyArrays.CompareUnsigned(lastPackedValue, dimOffset, dimOffset + config.bytesPerDim, packedValue, packedValueOffset + dimOffset, packedValueOffset + dimOffset + config.bytesPerDim);
             if (cmp > 0)
             {
                 throw new InvalidOperationException("values out of order: last value=" + new BytesRef(lastPackedValue) + " current value=" + new BytesRef(packedValue, packedValueOffset, config.PackedBytesLength()) + " ord=" + ord);
             }
 
-            if (cmp == 0 && config.NumDims() > config.NumIndexDims())
+            if (cmp == 0 && config.numDims > config.numIndexDims)
             {
                 cmp = DummyArrays.CompareUnsigned(lastPackedValue, config.PackedIndexBytesLength(), config.PackedBytesLength(), packedValue, packedValueOffset + config.PackedIndexBytesLength(), packedValueOffset + config.PackedBytesLength());
                 if (cmp > 0)
@@ -1846,7 +1846,7 @@ public class BKDWriter : IDisposable
     // only called from assert
     private static bool ValueInBounds(BKDConfig config, BytesRef packedValue, byte[] minPackedValue, byte[] maxPackedValue)
     {
-        for (int dim = 0; dim < config.NumIndexDims(); dim++)
+        for (int dim = 0; dim < config.numIndexDims; dim++)
         {
             int offset = config.BytesPerDim() * dim;
             if (DummyArrays.CompareUnsigned(packedValue.bytes, packedValue.offset + offset, packedValue.offset + offset + config.BytesPerDim(), minPackedValue, offset, offset + config.BytesPerDim()) < 0)

@@ -33,7 +33,7 @@ public sealed class Multiset<T> : AbstractCollection<T>
     {
     }
 
-    public IEnumerator<T> GetEnumerator()
+    public override IEnumerator<T> GetEnumerator()
     {
         IEnumerator<KeyValuePair<T, int?>> mapIterator = map.EntrySet().GetEnumerator();
         return new AnonymousIEnumerator(mapIterator);
@@ -70,25 +70,25 @@ public sealed class Multiset<T> : AbstractCollection<T>
         }
     }
 
-    public int Size()
+    public override int Size()
     {
         return size;
     }
 
-    public void Clear()
+    public override void Clear()
     {
         map.Clear();
         size = 0;
     }
 
-    public bool Add(T e)
+    public override bool Add(T e)
     {
         map.Put(e, map.GetOrDefault(e, 0) + 1);
         size += 1;
         return true;
     }
 
-    public bool Remove(object o)
+    public override bool Remove(object o)
     {
         int? count = map[(T)o];
         if (count == null)
@@ -108,7 +108,7 @@ public sealed class Multiset<T> : AbstractCollection<T>
         return true;
     }
 
-    public bool Contains(object o)
+    public override bool Contains(object o)
     {
         return map.ContainsKey((T)o);
     }

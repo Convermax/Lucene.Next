@@ -70,10 +70,10 @@ public class BKDReader : PointValues
         byte[] maxPackedValue = new byte[config.PackedIndexBytesLength()];
         metaIn.ReadBytes(minPackedValue, 0, config.PackedIndexBytesLength());
         metaIn.ReadBytes(maxPackedValue, 0, config.PackedIndexBytesLength());
-        ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(config.BytesPerDim());
-        for (int dim = 0; dim < config.NumIndexDims(); dim++)
+        ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(config.bytesPerDim);
+        for (int dim = 0; dim < config.numIndexDims; dim++)
         {
-            if (comparator.Compare(minPackedValue, dim * config.BytesPerDim(), maxPackedValue, dim * config.BytesPerDim()) > 0)
+            if (comparator(minPackedValue, dim * config.bytesPerDim, maxPackedValue, dim * config.bytesPerDim) > 0)
             {
                 throw new Lucene.Index.CorruptIndexException("minPackedValue " + new BytesRef(minPackedValue) + " is > maxPackedValue " + new BytesRef(maxPackedValue) + " for dim=" + dim, metaIn);
             }
@@ -120,7 +120,7 @@ public class BKDReader : PointValues
             return false;
         }
 
-        if (config.NumDims() > 1)
+        if (config.numDims > 1)
         {
             // high dimensional tree in pre-8.6 indices are balanced.
             if (!(1 << MathUtil.Log(numLeaves, 2) == numLeaves))
@@ -135,7 +135,7 @@ public class BKDReader : PointValues
         }
 
         // count of the last node for unbalanced trees
-        int lastLeafNodePointCount = Math.ToIntExact(pointCount % config.MaxPointsInLeafNode());
+        int lastLeafNodePointCount = checked((int)(pointCount % config.maxPointsInLeafNode));
         // navigate to last node
         Lucene.Index.PointValues.PointTree pointTree = GetPointTree();
         do
@@ -283,12 +283,12 @@ public class BKDReader : PointValues
             readNodeDataPositions = new int[treeDepth + 1];
             rightNodePositions = new int[treeDepth];
             splitDimsPos = new int[treeDepth];
-            negativeDeltas = new bool[config.NumIndexDims() * treeDepth];
+            negativeDeltas = new bool[config.numIndexDims * treeDepth];
             // information about the unbalance of the tree so we can report the exact size below a node
             this.pointCount = pointCount;
             rightMostLeafNode = (1 << treeDepth - 1) - 1;
-            int lastLeafNodePointCount = Math.ToIntExact(pointCount % config.MaxPointsInLeafNode());
-            this.lastLeafNodePointCount = lastLeafNodePointCount == 0 ? config.MaxPointsInLeafNode() : lastLeafNodePointCount;
+            int lastLeafNodePointCount = checked((int)(pointCount % config.maxPointsInLeafNode));
+            this.lastLeafNodePointCount = lastLeafNodePointCount == 0 ? config.maxPointsInLeafNode : lastLeafNodePointCount;
             // scratch objects, reused between clones so NN search are not creating those objects
             // in every clone.
             this.scratchIterator = scratchIterator;
@@ -308,8 +308,8 @@ public class BKDReader : PointValues
                 // copy node data
                 index.rightNodePositions[index.level] = rightNodePositions[level];
                 index.readNodeDataPositions[index.level] = readNodeDataPositions[level];
-                index.splitValuesStack[index.level] = splitValuesStack[level].Clone();
-                Array.Copy(negativeDeltas, level * config.NumIndexDims(), index.negativeDeltas, level * config.NumIndexDims(), config.NumIndexDims());
+                index.splitValuesStack[index.level] = (byte[])splitValuesStack[level].Clone();
+                Array.Copy(negativeDeltas, level * config.numIndexDims, index.negativeDeltas, level * config.numIndexDims, config.numIndexDims);
                 index.splitDimsPos[level] = splitDimsPos[level];
             }
 
@@ -352,15 +352,15 @@ public class BKDReader : PointValues
             int splitDimPos = splitDimsPos[level];
             if (splitDimValueStack[level] == null)
             {
-                splitDimValueStack[level] = new byte[config.BytesPerDim()];
+                splitDimValueStack[level] = new byte[config.bytesPerDim];
             }
 
             // save the dimension we are going to change
-            Array.Copy(maxPackedValue, splitDimPos, splitDimValueStack[level], 0, config.BytesPerDim());
+            Array.Copy(maxPackedValue, splitDimPos, splitDimValueStack[level], 0, config.bytesPerDim);
             if (!(ArrayUtil.GetUnsignedComparator(config.BytesPerDim()).Compare(maxPackedValue, splitDimPos, splitValuesStack[level], splitDimPos) >= 0))
                 Debug.Fail("config.bytesPerDim()=" + config.BytesPerDim() + " splitDimPos=" + splitDimsPos[level] + " config.numIndexDims()=" + config.NumIndexDims() + " config.numDims()=" + config.NumDims());
             // add the split dim value:
-            Array.Copy(splitValuesStack[level], splitDimPos, maxPackedValue, splitDimPos, config.BytesPerDim());
+            Array.Copy(splitValuesStack[level], splitDimPos, maxPackedValue, splitDimPos, config.bytesPerDim);
         }
 
         private void PushLeft()
@@ -377,11 +377,11 @@ public class BKDReader : PointValues
             if (!(splitDimValueStack[level] != null))
                 Debug.Fail("splitDimValueStack[level]!=null");
             // save the dimension we are going to change
-            Array.Copy(minPackedValue, splitDimPos, splitDimValueStack[level], 0, config.BytesPerDim());
+            Array.Copy(minPackedValue, splitDimPos, splitDimValueStack[level], 0, config.bytesPerDim);
             if (!(ArrayUtil.GetUnsignedComparator(config.BytesPerDim()).Compare(minPackedValue, splitDimPos, splitValuesStack[level], splitDimPos) <= 0))
                 Debug.Fail("config.bytesPerDim()=" + config.BytesPerDim() + " splitDimPos=" + splitDimsPos[level] + " config.numIndexDims()=" + config.NumIndexDims() + " config.numDims()=" + config.NumDims());
             // add the split dim value:
-            Array.Copy(splitValuesStack[level], splitDimPos, minPackedValue, splitDimPos, config.BytesPerDim());
+            Array.Copy(splitValuesStack[level], splitDimPos, minPackedValue, splitDimPos, config.bytesPerDim);
         }
 
         private void PushRight()
@@ -420,7 +420,7 @@ public class BKDReader : PointValues
         private void PopBounds(byte[] packedValue)
         {
             // restore the split dimension
-            Array.Copy(splitDimValueStack[level], 0, packedValue, splitDimsPos[level], config.BytesPerDim());
+            Array.Copy(splitDimValueStack[level], 0, packedValue, splitDimsPos[level], config.bytesPerDim);
         }
 
         public virtual bool MoveToParent()
@@ -501,13 +501,13 @@ public class BKDReader : PointValues
             }
 
             // size for an unbalanced tree.
-            return rightMostLeafNode == this.rightMostLeafNode ? (long)((numLeaves - 1)) * config.MaxPointsInLeafNode() + lastLeafNodePointCount : (long)(numLeaves) * config.MaxPointsInLeafNode();
+            return rightMostLeafNode == this.rightMostLeafNode ? (long)((numLeaves - 1)) * config.maxPointsInLeafNode + lastLeafNodePointCount : (long)(numLeaves) * config.maxPointsInLeafNode;
         }
 
         private long SizeFromBalancedTree(int leftMostLeafNode, int rightMostLeafNode)
         {
             // number of points that need to be distributed between leaves, one per leaf
-            int extraPoints = Math.ToIntExact(((long)(config.MaxPointsInLeafNode()) * this.leafNodeOffset) - pointCount);
+            int extraPoints = checked((int)(((long)(config.maxPointsInLeafNode) * this.leafNodeOffset) - pointCount));
             if (!(extraPoints < leafNodeOffset))
                 Debug.Fail("point excess should be lower than leafNodeOffset");
             // offset where we stop adding one point to the leaves
@@ -518,11 +518,11 @@ public class BKDReader : PointValues
                 // offsetPosition provides which extra point will be added to this node
                 if (BalanceTreeNodePosition(0, leafNodeOffset, node - leafNodeOffset, 0, 0) < nodeOffset)
                 {
-                    count += config.MaxPointsInLeafNode();
+                    count += config.maxPointsInLeafNode;
                 }
                 else
                 {
-                    count += config.MaxPointsInLeafNode() - 1;
+                    count += config.maxPointsInLeafNode - 1;
                 }
             }
 
@@ -663,8 +663,8 @@ public class BKDReader : PointValues
 
             if (IsLeafNode() == false)
             {
-                Array.Copy(negativeDeltas, (level - 1) * config.NumIndexDims(), negativeDeltas, level * config.NumIndexDims(), config.NumIndexDims());
-                negativeDeltas[level * config.NumIndexDims() + (splitDimsPos[level - 1] / config.BytesPerDim())] = isLeft;
+                Array.Copy(negativeDeltas, (level - 1) * config.numIndexDims, negativeDeltas, level * config.numIndexDims, config.numIndexDims);
+                negativeDeltas[level * config.numIndexDims + (splitDimsPos[level - 1] / config.bytesPerDim)] = isLeft;
                 if (splitValuesStack[level] == null)
                 {
                     splitValuesStack[level] = (byte[])splitValuesStack[level - 1].Clone();
@@ -676,15 +676,15 @@ public class BKDReader : PointValues
 
                 // read split dim, prefix, firstDiffByteDelta encoded as int:
                 int code = innerNodes.ReadVInt();
-                int splitDim = code % config.NumIndexDims();
-                splitDimsPos[level] = splitDim * config.BytesPerDim();
-                code /= config.NumIndexDims();
-                int prefix = code % (1 + config.BytesPerDim());
-                int suffix = config.BytesPerDim() - prefix;
+                int splitDim = code % config.numIndexDims;
+                splitDimsPos[level] = splitDim * config.bytesPerDim;
+                code /= config.numIndexDims;
+                int prefix = code % (1 + config.bytesPerDim);
+                int suffix = config.bytesPerDim - prefix;
                 if (suffix > 0)
                 {
-                    int firstDiffByteDelta = code / (1 + config.BytesPerDim());
-                    if (negativeDeltas[level * config.NumIndexDims() + splitDim])
+                    int firstDiffByteDelta = code / (1 + config.bytesPerDim);
+                    if (negativeDeltas[level * config.numIndexDims + splitDim])
                     {
                         firstDiffByteDelta = -firstDiffByteDelta;
                     }
@@ -726,7 +726,7 @@ public class BKDReader : PointValues
         private void VisitDocValuesNoCardinality(int[] commonPrefixLengths, byte[] scratchDataPackedValue, byte[] scratchMinIndexPackedValue, byte[] scratchMaxIndexPackedValue, IndexInput @in, BKDReaderDocIDSetIterator scratchIterator, int count, PointValues.IntersectVisitor visitor)
         {
             ReadCommonPrefixes(commonPrefixLengths, scratchDataPackedValue, @in);
-            if (config.NumIndexDims() != 1 && version >= BKDWriter.VERSION_LEAF_STORES_BOUNDS)
+            if (config.numIndexDims != 1 && version >= BKDWriter.VERSION_LEAF_STORES_BOUNDS)
             {
                 byte[] minPackedValue = scratchMinIndexPackedValue;
                 Array.Copy(scratchDataPackedValue, 0, minPackedValue, 0, config.PackedIndexBytesLength());
@@ -783,7 +783,7 @@ public class BKDReader : PointValues
             }
             else
             {
-                if (config.NumIndexDims() != 1)
+                if (config.numIndexDims != 1)
                 {
                     byte[] minPackedValue = scratchMinIndexPackedValue;
                     Array.Copy(scratchDataPackedValue, 0, minPackedValue, 0, config.PackedIndexBytesLength());
@@ -832,11 +832,11 @@ public class BKDReader : PointValues
 
         private void ReadMinMax(int[] commonPrefixLengths, byte[] minPackedValue, byte[] maxPackedValue, IndexInput @in)
         {
-            for (int dim = 0; dim < config.NumIndexDims(); dim++)
+            for (int dim = 0; dim < config.numIndexDims; dim++)
             {
                 int prefix = commonPrefixLengths[dim];
-                @in.ReadBytes(minPackedValue, dim * config.BytesPerDim() + prefix, config.BytesPerDim() - prefix);
-                @in.ReadBytes(maxPackedValue, dim * config.BytesPerDim() + prefix, config.BytesPerDim() - prefix);
+                @in.ReadBytes(minPackedValue, dim * config.bytesPerDim + prefix, config.bytesPerDim - prefix);
+                @in.ReadBytes(maxPackedValue, dim * config.bytesPerDim + prefix, config.bytesPerDim - prefix);
             }
         }
 
@@ -847,10 +847,10 @@ public class BKDReader : PointValues
             for (i = 0; i < count;)
             {
                 int length = @in.ReadVInt();
-                for (int dim = 0; dim < config.NumDims(); dim++)
+                for (int dim = 0; dim < config.numDims; dim++)
                 {
                     int prefix = commonPrefixLengths[dim];
-                    @in.ReadBytes(scratchPackedValue, dim * config.BytesPerDim() + prefix, config.BytesPerDim() - prefix);
+                    @in.ReadBytes(scratchPackedValue, dim * config.bytesPerDim + prefix, config.bytesPerDim - prefix);
                 }
 
                 scratchIterator.Reset(i, length);
@@ -875,7 +875,7 @@ public class BKDReader : PointValues
         {
             // the byte at `compressedByteOffset` is compressed using run-length compression,
             // other suffix bytes are stored verbatim
-            int compressedByteOffset = compressedDim * config.BytesPerDim() + commonPrefixLengths[compressedDim];
+            int compressedByteOffset = compressedDim * config.bytesPerDim + commonPrefixLengths[compressedDim];
             commonPrefixLengths[compressedDim]++;
             int i;
             for (i = 0; i < count;)
@@ -884,10 +884,10 @@ public class BKDReader : PointValues
                 int runLen = (int)(uint)(@in.ReadByte());
                 for (int j = 0; j < runLen; ++j)
                 {
-                    for (int dim = 0; dim < config.NumDims(); dim++)
+                    for (int dim = 0; dim < config.numDims; dim++)
                     {
                         int prefix = commonPrefixLengths[dim];
-                        @in.ReadBytes(scratchPackedValue, dim * config.BytesPerDim() + prefix, config.BytesPerDim() - prefix);
+                        @in.ReadBytes(scratchPackedValue, dim * config.bytesPerDim + prefix, config.bytesPerDim - prefix);
                     }
 
                     visitor.Visit(scratchIterator.docIDs[i + j], scratchPackedValue);
@@ -905,7 +905,7 @@ public class BKDReader : PointValues
         private int ReadCompressedDim(IndexInput @in)
         {
             int compressedDim = @in.ReadByte();
-            if (compressedDim < -2 || compressedDim >= config.NumDims() || (version < BKDWriter.VERSION_LOW_CARDINALITY_LEAVES && compressedDim == -2))
+            if (compressedDim < -2 || compressedDim >= config.numDims || (version < BKDWriter.VERSION_LOW_CARDINALITY_LEAVES && compressedDim == -2))
             {
                 throw new Lucene.Index.CorruptIndexException("Got compressedDim=" + compressedDim, @in);
             }
@@ -915,13 +915,13 @@ public class BKDReader : PointValues
 
         private void ReadCommonPrefixes(int[] commonPrefixLengths, byte[] scratchPackedValue, IndexInput @in)
         {
-            for (int dim = 0; dim < config.NumDims(); dim++)
+            for (int dim = 0; dim < config.numDims; dim++)
             {
                 int prefix = @in.ReadVInt();
                 commonPrefixLengths[dim] = prefix;
                 if (prefix > 0)
                 {
-                    @in.ReadBytes(scratchPackedValue, dim * config.BytesPerDim(), prefix);
+                    @in.ReadBytes(scratchPackedValue, dim * config.bytesPerDim, prefix);
                 } // System.out.println("R: " + dim + " of " + numDims + " prefix=" + prefix);
             }
         }
@@ -949,17 +949,17 @@ public class BKDReader : PointValues
 
     public override int GetNumDimensions()
     {
-        return config.NumDims();
+        return config.numDims;
     }
 
     public override int GetNumIndexDimensions()
     {
-        return config.NumIndexDims();
+        return config.numIndexDims;
     }
 
     public override int GetBytesPerDimension()
     {
-        return config.BytesPerDim();
+        return config.bytesPerDim;
     }
 
     public override long Size()

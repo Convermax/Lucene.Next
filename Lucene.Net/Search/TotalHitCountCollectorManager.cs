@@ -63,7 +63,7 @@ public class TotalHitCountCollectorManager : CollectorManager<TotalHitCountColle
     /// being retrieved from {@link LRUQueryCache} (which returns counts for the entire segment while
     /// we'd need only that of the current leaf partition).
     /// </summary>
-    private readonly Dictionary<object, Future<bool>> earlyTerminatedMap = new ConcurrentDictionary();
+    private readonly IDictionary<object, Future<bool>> earlyTerminatedMap = new ConcurrentDictionary<object, Future<bool>>();
     public virtual TotalHitCountCollector NewCollector()
     {
         if (hasSegmentPartitions)
@@ -97,8 +97,8 @@ public class TotalHitCountCollectorManager : CollectorManager<TotalHitCountColle
 
     private class LeafPartitionAwareTotalHitCountCollector : TotalHitCountCollector
     {
-        private readonly Dictionary<object, Future<bool>> earlyTerminatedMap;
-        internal LeafPartitionAwareTotalHitCountCollector(Dictionary<object, Future<bool>> earlyTerminatedMap)
+        private readonly IDictionary<object, Future<bool>> earlyTerminatedMap;
+        internal LeafPartitionAwareTotalHitCountCollector(IDictionary<object, Future<bool>> earlyTerminatedMap)
         {
             this.earlyTerminatedMap = earlyTerminatedMap;
         }
@@ -108,7 +108,7 @@ public class TotalHitCountCollectorManager : CollectorManager<TotalHitCountColle
             Future<bool> earlyTerminated = earlyTerminatedMap[context.Id()];
             if (earlyTerminated == null)
             {
-                CompletableFuture<bool> firstEarlyTerminated = new CompletableFuture();
+                CompletableFuture<bool> firstEarlyTerminated = new CompletableFuture<bool>();
                 Future<bool> previousEarlyTerminated = earlyTerminatedMap.PutIfAbsent(context.Id(), firstEarlyTerminated);
                 if (previousEarlyTerminated == null)
                 {
@@ -140,12 +140,12 @@ public class TotalHitCountCollectorManager : CollectorManager<TotalHitCountColle
             }
             catch (InterruptedException e)
             {
-                Thread.CurrentThread().Interrupt();
-                throw new ThreadInterruptedException(e);
+                Thread.CurrentThread.Interrupt();
+                throw new Util.ThreadInterruptedException(e);
             }
             catch (ExecutionException e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(ExecutionException), e);
             }
 
             // first partition of the same leaf computed hit counts, do the same for subsequent ones

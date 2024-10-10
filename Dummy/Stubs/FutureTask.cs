@@ -8,4 +8,19 @@ public class FutureTask<T>: RunnableFuture<T>
     {
         this.arg1 = arg1;
     }
+    public FutureTask(Callable<T> arg1)
+    {
+        //TODO: replace callable with Func<T>
+        this.arg1 = ()=>arg1();
+    }
+
+    public void Set(T value)
+    {
+        throw new NotImplementedException();
+    }
+
+    public void SetException(Exception t)
+    {
+        throw new NotImplementedException();
+    }
 }

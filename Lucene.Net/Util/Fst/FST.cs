@@ -486,7 +486,7 @@ public sealed class FST<T> : Accountable
             0 => INPUT_TYPE.BYTE1,
             1 => INPUT_TYPE.BYTE2,
             2 => INPUT_TYPE.BYTE4,
-            _ => new Lucene.Index.CorruptIndexException("invalid input type " + t, metaIn)};
+            _ => throw new Lucene.Index.CorruptIndexException("invalid input type " + t, metaIn)};
         long startNode = metaIn.ReadVLong();
         long numBytes = metaIn.ReadVLong();
         return new FSTMetadata<T>(inputType, outputs, emptyOutput, startNode, version, numBytes);

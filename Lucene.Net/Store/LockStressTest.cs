@@ -50,7 +50,7 @@ public class LockStressTest
     {
         if (myID < 0 || myID > 255)
         {
-            System.@out.Println("myID must be a unique int 0..255");
+            DummySystem.@out.Println("myID must be a unique int 0..255");
             return 1;
         }
 
@@ -59,7 +59,7 @@ public class LockStressTest
         // is just for testing)
         FSDirectory lockDir = new NIOFSDirectory(lockDirPath, NoLockFactory.INSTANCE);
         InetSocketAddress addr = new InetSocketAddress(verifierHost, verifierPort);
-        System.@out.Println("Connecting to server " + addr + " and registering as client " + myID + "...");
+        DummySystem.@out.Println("Connecting to server " + addr + " and registering as client " + myID + "...");
         using (Socket socket = new Socket())
         {
             // wait at most 3 seconds to successfully connect, else fail
@@ -110,14 +110,14 @@ public class LockStressTest
 
                 if (i % 500 == 0)
                 {
-                    System.@out.Println((i * 100. / count) + "% done.");
+                    DummySystem.@out.Println((i * 100. / count) + "% done.");
                 }
 
                 Thread.Sleep(sleepTimeMS);
             }
         }
 
-        System.@out.Println("Finished " + count + " tries.");
+        DummySystem.@out.Println("Finished " + count + " tries.");
         return 0;
     }
 

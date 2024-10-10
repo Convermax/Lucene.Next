@@ -21,7 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Util.Bkd;
-public record BKDConfig(int numDims, int numIndexDims, int bytesPerDim, int maxPointsInLeafNode)
+public record BKDConfig(int numDims, int numIndexDims, int bytesPerDim, int maxPointsInLeafNode):ValidatedRecord
 {
     /// <summary>
     /// Default maximum number of point in each leaf block

@@ -22,7 +22,16 @@ public class ReentrantReadWriteLock:ReadWriteLock
         throw new NotImplementedException();
     }
 
-    public class ReadLock
+    public class Lock
+    {
+
+        public void Unlock()
+        {
+            throw new NotImplementedException();
+        }
+    }
+    
+    public class ReadLock: Lock
     {
         public void Lock()
         {
@@ -32,19 +41,11 @@ public class ReentrantReadWriteLock:ReadWriteLock
         {
             throw new NotImplementedException();
         }
-        public void Unlock()
-        {
-            throw new NotImplementedException();
-        }
     }
 
-    public class WriteLock
+    public class WriteLock: Lock
     {
         public void Lock()
-        {
-            throw new NotImplementedException();
-        }
-        public void Unlock()
         {
             throw new NotImplementedException();
         }

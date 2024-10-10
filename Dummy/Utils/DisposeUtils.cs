@@ -25,6 +25,10 @@ public class WrapperUtils
     {
         return new CompClass<T>(func);
     }
+    public static IComparable<T> Create<T>(Func<T, long> func)
+    {
+        throw new NotImplementedException();
+    }
 
     private class DispClass : IDisposable
     {

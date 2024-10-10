@@ -197,8 +197,8 @@ public class ScalarQuantizer
         KnnVectorValues.DocIndexIterator iterator = floatVectorValues.GetEnumerator();
         if (confidenceInterval == 1F)
         {
-            float min = Float.POSITIVE_INFINITY;
-            float max = Float.NEGATIVE_INFINITY;
+            float min = float.PositiveInfinity;
+            float max = float.NegativeInfinity;
             while (iterator.NextDoc() != NO_MORE_DOCS)
             {
                 foreach (float v in floatVectorValues.VectorValue(iterator.Index()))
@@ -325,9 +325,9 @@ public class ScalarQuantizer
 
                 if (!(iterator.DocID() != NO_MORE_DOCS))
                     Debug.Fail("iterator.DocID()!=NO_MORE_DOCS");
-                GatherSample(floatVectorValues.VectorValue(iterator.Index()), quantileGatheringScratch, sampledDocs, idx);
-                idx++;
-                if (idx == SCRATCH_SIZE)
+                GatherSample(floatVectorValues.VectorValue(iterator.Index()), quantileGatheringScratch, sampledDocs, docidx);
+                docidx++;
+                if (docidx == SCRATCH_SIZE)
                 {
                     ExtractQuantiles(confidenceIntervals, quantileGatheringScratch, upperSum, lowerSum);
                     count++;
@@ -652,7 +652,7 @@ public class ScalarQuantizer
             {
                 float queryCorrection = quantizer.Quantize(vectors[i], query, function);
                 ScoreDocsAndScoreVariance scoreDocsAndScoreVariance = nearestNeighbors[i];
-                ScoreDoc[] scoreDocs = scoreDocsAndScoreVariance.ScoreDocs();
+                ScoreDoc[] scoreDocs = scoreDocsAndScoreVariance.scoreDocs;
                 float scoreVariance = scoreDocsAndScoreVariance.scoreVariance;
                 // calculate the score for the vector against its nearest neighbors but with quantized
                 // scores now

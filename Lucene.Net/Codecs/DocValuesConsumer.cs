@@ -1253,7 +1253,9 @@ public abstract class DocValuesConsumer : IDisposable
 
         private readonly IEnumerator<Number> countIterator;
         private readonly IEnumerator<Number> valuesIterator;
-        public AnonymousIEnumerator(IEnumerator<Number> countIterator, IEnumerator<Number> valuesIterator)
+        private readonly Number missingValue;
+
+        public AnonymousIEnumerator(IEnumerator<Number> countIterator, IEnumerator<Number> valuesIterator, Number missingValue)
         {
             this.countIterator = countIterator;
             this.valuesIterator = valuesIterator;
@@ -1282,5 +1284,4 @@ public abstract class DocValuesConsumer : IDisposable
         }
     }
 
-    public abstract void Dispose();
 }

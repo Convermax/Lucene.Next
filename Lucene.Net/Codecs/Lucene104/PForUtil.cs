@@ -153,7 +153,7 @@ internal sealed class PForUtil
     /// </summary>
     internal static void Skip(Lucene.Store.DataInput @in)
     {
-        int token = (uint)(@in.ReadByte());
+        int token = (int)(uint)(@in.ReadByte());
         int bitsPerValue = token & 0x1f;
         int numExceptions = token >>> 5;
         if (bitsPerValue == 0)

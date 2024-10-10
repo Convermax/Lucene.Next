@@ -239,7 +239,9 @@ public sealed class WeakIdentityMap<K, V>
         }
 
         private readonly IEnumerator<IdentityWeakReference> iterator;
-        public AnonymousIEnumerator(IEnumerator<IdentityWeakReference> iterator)
+        private readonly IDictionary<IdentityWeakReference, V> backingStore;
+
+        public AnonymousIEnumerator(IEnumerator<IdentityWeakReference> iterator, IDictionary<IdentityWeakReference, V> backingStore)
         {
             this.iterator = iterator;
             this.backingStore = backingStore;

@@ -232,11 +232,11 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
 
             int byteSize = info.GetVectorEncoding() switch
             {
-                BYTE => sizeof(byte),
-                FLOAT32 => sizeof(float)
+                VectorEncoding.BYTE => sizeof(byte),
+                VectorEncoding.FLOAT32 => sizeof(float)
             };
-            long vectorBytes = Math.MultiplyExact((long)(infoVectorDimension), byteSize);
-            long numBytes = Math.MultiplyExact(vectorBytes, size);
+            long vectorBytes = checked((long)(infoVectorDimension) * byteSize);
+            long numBytes = checked(vectorBytes * size);
             if (numBytes != vectorDataLength)
             {
                 throw new InvalidOperationException("Vector data length " + vectorDataLength + " not matching size=" + size + " * dim=" + dimension + " * byteSize=" + byteSize + " = " + numBytes);

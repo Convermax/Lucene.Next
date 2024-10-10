@@ -387,7 +387,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
         {
             if (writeFreqs)
             {
-                IList<Lucene.Index.Impact> impacts = level0FreqNormAccumulator.GetCompetitiveFreqNormPairs();
+                IReadOnlyList<Lucene.Index.Impact> impacts = level0FreqNormAccumulator.GetCompetitiveFreqNormPairs();
                 if (impacts.Count > maxNumImpactsAtLevel0)
                 {
                     maxNumImpactsAtLevel0 = impacts.Count;
@@ -396,12 +396,12 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
                 WriteImpacts(impacts, scratchOutput);
                 if (!(level0Output.Count() == 0))
                     Debug.Fail("level0Output.Count==0");
-                if (scratchOutput.Count() > maxImpactNumBytesAtLevel0)
+                if (scratchOutput.Size() > maxImpactNumBytesAtLevel0)
                 {
-                    maxImpactNumBytesAtLevel0 = Math.ToIntExact(scratchOutput.Count);
+                    maxImpactNumBytesAtLevel0 =checked((int)scratchOutput.Size());
                 }
 
-                level0Output.WriteVLong(scratchOutput.Count);
+                level0Output.WriteVLong(scratchOutput.Size());
                 scratchOutput.CopyTo(level0Output);
                 scratchOutput.Reset();
                 if (writePositions)
@@ -481,8 +481,8 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
             // Even if we subtracted 256, only extremely dense blocks would be eligible to a single byte
             // so let's go with 2 bytes right away
             WriteVInt15(scratchOutput, docID - level0LastDocID);
-            WriteVLong15(scratchOutput, level0Output.Count);
-            numSkipBytes += scratchOutput.Count();
+            WriteVLong15(scratchOutput, level0Output.Size());
+            numSkipBytes += scratchOutput.Size();
             level1Output.WriteVLong(numSkipBytes);
             scratchOutput.CopyTo(level1Output);
             scratchOutput.Reset();
@@ -518,7 +518,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
         long level1End;
         if (writeFreqs)
         {
-            IList<Lucene.Index.Impact> impacts = level1CompetitiveFreqNormAccumulator.GetCompetitiveFreqNormPairs();
+            IReadOnlyList<Lucene.Index.Impact> impacts = level1CompetitiveFreqNormAccumulator.GetCompetitiveFreqNormPairs();
             if (impacts.Count > maxNumImpactsAtLevel1)
             {
                 maxNumImpactsAtLevel1 = impacts.Count;
@@ -528,7 +528,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
             long numImpactBytes = scratchOutput.Count();
             if (numImpactBytes > maxImpactNumBytesAtLevel1)
             {
-                maxImpactNumBytesAtLevel1 = Math.ToIntExact(numImpactBytes);
+                maxImpactNumBytesAtLevel1 = checked((int)numImpactBytes);
             }
 
             if (writePositions)
@@ -544,7 +544,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
                 }
             }
 
-            long level1Len = 2 * sizeof(short) + scratchOutput.Count() + level1Output.Count();
+            long level1Len = 2 * sizeof(short) + scratchOutput.Size() + level1Output.Size();
             docOut.WriteVLong(level1Len);
             level1End = docOut.GetFilePointer() + level1Len;
             // There are at most 256 impacts, that require at most 2 bytes each
@@ -553,15 +553,15 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
             // Like impacts plus a few vlongs, still way under the max short value
             if (!(scratchOutput.Count() + sizeof(short) <= short.MaxValue))
                 Debug.Fail("scratchOutput.Count+sizeof(short)<=short.MaxValue");
-            docOut.WriteShort((short)((scratchOutput.Count() + sizeof(short))));
+            docOut.WriteShort((short)((scratchOutput.Size() + sizeof(short))));
             docOut.WriteShort((short)(numImpactBytes));
             scratchOutput.CopyTo(docOut);
             scratchOutput.Reset();
         }
         else
         {
-            docOut.WriteVLong(level1Output.Count);
-            level1End = docOut.GetFilePointer() + level1Output.Count();
+            docOut.WriteVLong(level1Output.Size());
+            level1End = docOut.GetFilePointer() + level1Output.Size();
         }
 
         level1Output.CopyTo(docOut);
@@ -570,7 +570,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
             Debug.Fail(docOut.GetFilePointer() + " " + level1End);
     }
 
-    internal static void WriteImpacts(Collection<Lucene.Index.Impact> impacts, Lucene.Store.DataOutput @out)
+    internal static void WriteImpacts(IReadOnlyList<Lucene.Index.Impact> impacts, Lucene.Store.DataOutput @out)
     {
         Lucene.Index.Impact previous = new Lucene.Index.Impact(0, 0);
         foreach (Lucene.Index.Impact impact in impacts)

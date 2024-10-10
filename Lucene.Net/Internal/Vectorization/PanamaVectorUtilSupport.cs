@@ -40,7 +40,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
     static PanamaVectorUtilSupport()
     {
         VECTOR_BITSIZE = PanamaVectorConstants.PREFERRED_VECTOR_BITSIZE;
-        FLOAT_SPECIES = INT_SPECIES.WithLanes(typeof(float));
+        FLOAT_SPECIES = INT_SPECIES.WithLanes<float>(typeof(float));
         // compute BYTE/SHORT sizes relative to preferred integer vector size
         if (VECTOR_BITSIZE >= 256)
         {

@@ -102,7 +102,7 @@ internal sealed class RefCountedSharedArena : Arena
             {
                 if (newValue == CLOSED)
                 {
-                    onClose.Run();
+                    onClose();
                     arena.Dispose();
                 }
 

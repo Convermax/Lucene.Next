@@ -120,9 +120,9 @@ public abstract class AbstractVectorSimilarityQuery : Query
 
     private sealed class AnonymousWeight : Weight
     {
-        internal readonly Weight filterWeight = this.pclass.filter == null ? null : searcher.CreateWeight(searcher.Rewrite(this.pclass.filter), ScoreMode.COMPLETE_NO_SCORES, 1);
-        internal readonly QueryTimeout queryTimeout = searcher.GetTimeout();
-        internal readonly TimeLimitingKnnCollectorManager timeLimitingKnnCollectorManager = new TimeLimitingKnnCollectorManager(GetKnnCollectorManager(), queryTimeout);
+        internal readonly Weight filterWeight;
+        internal readonly QueryTimeout queryTimeout;
+        internal readonly TimeLimitingKnnCollectorManager timeLimitingKnnCollectorManager;
         public override Explanation Explain(LeafReaderContext context, int doc)
         {
             if (filterWeight != null)
@@ -209,8 +209,8 @@ public abstract class AbstractVectorSimilarityQuery : Query
                 }
 
                 // Perform an approximate search
-                TopDocs results = this.pclass.ApproximateSearch(context, acceptDocs, cardinality, timeLimitingKnnCollectorManager);
-                if (results.totalHits.Relation() == TotalHits.Relation.EQUAL_TO || (queryTimeout != null && queryTimeout.ShouldExit()))
+                TopDocs results = this.pclass.ApproximateSearch(context, acceptDocs, cardinality, timeLimitingKnnCollectorManager.NewCollector);
+                if (results.totalHits.relation == TotalHits.Relation.EQUAL_TO || (queryTimeout != null && queryTimeout.ShouldExit()))
                 {
                     // Return an iterator over the collected results
                     return VectorSimilarityScorerSupplier.FromScoreDocs(boost, results.scoreDocs);
@@ -238,6 +238,9 @@ public abstract class AbstractVectorSimilarityQuery : Query
             this.searcher = searcher;
             this.boost = boost;
             filterWeight = this.pclass.filter == null ? null : searcher.CreateWeight(searcher.Rewrite(this.pclass.filter), ScoreMode.COMPLETE_NO_SCORES, 1);
+            this.queryTimeout = searcher.GetTimeout();
+            timeLimitingKnnCollectorManager = new TimeLimitingKnnCollectorManager(this.pclass.GetKnnCollectorManager(), this.queryTimeout);
+
         }
     }
 
@@ -279,7 +282,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
             // Sort in ascending order of docid
             DummyArrays.Sort(scoreDocs, Comparator.ComparingInt<ScoreDoc>(((scoreDoc) => scoreDoc.doc)));
             float[] cachedScore = new float[1];
-            DocIdSetIterator iterator = new AnonymousDocIdSetIterator(this, scoreDocs, boost);
+            DocIdSetIterator iterator = new AnonymousDocIdSetIterator(scoreDocs, boost, cachedScore);
             return new VectorSimilarityScorerSupplier(iterator, cachedScore);
         }
 
@@ -325,10 +328,10 @@ public abstract class AbstractVectorSimilarityQuery : Query
                 return scoreDocs.Length;
             }
 
-            private readonly VectorSimilarityScorerSupplier pclass;
+            private readonly float[] cachedScore;
             private readonly ScoreDoc[] scoreDocs;
             private readonly float boost;
-            public AnonymousDocIdSetIterator(VectorSimilarityScorerSupplier pclass, ScoreDoc[] scoreDocs, float boost)
+            public AnonymousDocIdSetIterator(ScoreDoc[] scoreDocs, float boost, float[] cachedScore)
             {
                 this.cachedScore = cachedScore;
                 this.scoreDocs = scoreDocs;
@@ -364,6 +367,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
             }
 
             private readonly Lucene.Search.DocIdSetIterator conjunction;
+            private readonly float[] cachedScore;
             private readonly VectorSimilarityScorerSupplier pclass;
             private readonly DocIdSetIterator vectorIterator;
             private readonly VectorScorer scorer;
@@ -400,7 +404,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
 
             public override float GetMaxScore(int upTo)
             {
-                return Float.POSITIVE_INFINITY;
+                return float.PositiveInfinity;
             }
 
             public override float Score()

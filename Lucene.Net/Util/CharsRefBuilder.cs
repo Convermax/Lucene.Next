@@ -201,4 +201,39 @@ public class CharsRefBuilder : IAppendable
     {
         throw new NotSupportedException();
     }
+
+    public J2N.Text.IAppendable Append(string? value)
+    {
+        throw new NotImplementedException();
+    }
+
+    public J2N.Text.IAppendable Append(string? value, int startIndex, int count)
+    {
+        throw new NotImplementedException();
+    }
+
+    public J2N.Text.IAppendable Append(System.Text.StringBuilder? value)
+    {
+        throw new NotImplementedException();
+    }
+
+    public J2N.Text.IAppendable Append(System.Text.StringBuilder? value, int startIndex, int count)
+    {
+        throw new NotImplementedException();
+    }
+
+    public J2N.Text.IAppendable Append(char[]? value)
+    {
+        throw new NotImplementedException();
+    }
+    
+    J2N.Text.IAppendable J2N.Text.IAppendable.Append(char value)
+    {
+        return Append(value);
+    }
+
+    J2N.Text.IAppendable J2N.Text.IAppendable.Append(char[]? value, int startIndex, int count)
+    {
+        return Append(value, startIndex, count);
+    }
 }

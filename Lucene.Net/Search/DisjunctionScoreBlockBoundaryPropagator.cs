@@ -32,7 +32,7 @@ internal sealed class DisjunctionScoreBlockBoundaryPropagator
         {
             throw new Exception(nameof(IOException), e);
         }
-    })).ThenComparing(((s) => s.GetEnumerator().Cost()));
+    })).ThenComparing(WrapperUtils.Create<Scorer>((Scorer s) => s.GetEnumerator().Cost()));
     private readonly Scorer[] scorers;
     private readonly float[] maxScores;
     private int leadIndex = 0;

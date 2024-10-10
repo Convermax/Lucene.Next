@@ -687,7 +687,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
 
     private static KnnVectorValues.DocIndexIterator CreateExitableIterator(KnnVectorValues.DocIndexIterator @delegate, QueryTimeout queryTimeout)
     {
-        return new AnonymousDocIndexIterator(this, @delegate);
+        return new AnonymousDocIndexIterator(queryTimeout, @delegate);
     }
 
     private sealed class AnonymousDocIndexIterator : KnnVectorValues.DocIndexIterator
@@ -734,21 +734,21 @@ public class ExitableDirectoryReader : FilterDirectoryReader
 
         private void CheckAndThrow()
         {
-            if (this.pclass.queryTimeout.ShouldExit())
+            if (queryTimeout.ShouldExit())
             {
-                throw new ExitingReaderException("The request took too long to iterate over knn vector values. Timeout: " + this.pclass.queryTimeout.ToString() + ", KnnVectorValues=" + @delegate);
+                throw new ExitingReaderException("The request took too long to iterate over knn vector values. Timeout: " + queryTimeout.ToString() + ", KnnVectorValues=" + @delegate);
             }
-            else if (Thread.Interrupted())
+            else if (ThreadingUtils.Interrupted())
             {
                 throw new ExitingReaderException("Interrupted while iterating over knn vector values. KnnVectorValues=" + @delegate);
             }
         }
 
-        private readonly ExitableDirectoryReader pclass;
+        private readonly QueryTimeout queryTimeout;
         private readonly KnnVectorValues.DocIndexIterator @delegate;
-        public AnonymousDocIndexIterator(ExitableDirectoryReader pclass, KnnVectorValues.DocIndexIterator @delegate)
+        public AnonymousDocIndexIterator(QueryTimeout queryTimeout, KnnVectorValues.DocIndexIterator @delegate)
         {
-            this.pclass = pclass;
+            this.queryTimeout = queryTimeout;
             this.@delegate = @delegate;
         }
     }

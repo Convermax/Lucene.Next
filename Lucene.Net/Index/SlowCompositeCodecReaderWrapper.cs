@@ -67,23 +67,23 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
             LeafMetaData readerMeta = reader.GetMetaData();
             if (majorVersion == -1)
             {
-                majorVersion = readerMeta.CreatedVersionMajor();
+                majorVersion = readerMeta.createdVersionMajor;
             }
-            else if (majorVersion != readerMeta.CreatedVersionMajor())
+            else if (majorVersion != readerMeta.createdVersionMajor)
             {
                 throw new ArgumentException("Cannot combine leaf readers created with different major versions");
             }
 
             if (minVersion == null)
             {
-                minVersion = readerMeta.MinVersion();
+                minVersion = readerMeta.minVersion;
             }
-            else if (minVersion.OnOrAfter(readerMeta.MinVersion()))
+            else if (minVersion.OnOrAfter(readerMeta.minVersion))
             {
-                minVersion = readerMeta.MinVersion();
+                minVersion = readerMeta.minVersion;
             }
 
-            hasBlocks |= readerMeta.HasBlocks();
+            hasBlocks |= readerMeta.hasBlocks;
         }
 
         meta = new LeafMetaData(majorVersion, minVersion, null, hasBlocks);
@@ -312,6 +312,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
     }
 
     private record DocValuesSub<T>(T sub, int docStart, int ordStart)
+        where T: KnnVectorValues
     {
         internal virtual DocValuesSub<T> Copy()
         {
@@ -320,6 +321,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
     }
 
     private class MergedDocIterator<T> : KnnVectorValues.DocIndexIterator
+        where T : KnnVectorValues
     {
         internal readonly IEnumerator<DocValuesSub<T>> it;
         internal DocValuesSub<T> current;
@@ -596,12 +598,11 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
         return new SlowCompositePointsReaderWrapper(codecReaders, docStarts);
     }
 
-    private record PointValuesSub(PointValues sub, int docBase)
+    private record PointValuesSub(PointValues sub, int docBase):ValidatedRecord
     {
-        private PointValuesSub(PointValues sub, int docBase)
+        protected override void Validate()
         {
-            this.sub = Objects.RequireNonNull(sub);
-            this.docBase = docBase;
+            Objects.RequireNonNull(sub);
         }
     }
 
@@ -725,7 +726,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
                 long size = 0;
                 foreach (PointValuesSub sub in values)
                 {
-                    size += sub.sub.Count();
+                    size += sub.sub.Size();
                 }
 
                 return size;
@@ -929,7 +930,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
             foreach (CodecReader reader in codecReaders)
             {
                 FloatVectorValues values = reader.GetFloatVectorValues(field);
-                subs.Add(new DocValuesSub(values, docStarts[i], size));
+                subs.Add(new DocValuesSub<FloatVectorValues>(values, docStarts[i], size));
                 if (values != null)
                 {
                     if (dimension == -1)
@@ -1031,7 +1032,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
             foreach (CodecReader reader in codecReaders)
             {
                 ByteVectorValues values = reader.GetByteVectorValues(field);
-                subs.Add(new DocValuesSub(values, docStarts[i], size));
+                subs.Add(new DocValuesSub<ByteVectorValues>(values, docStarts[i], size));
                 if (values != null)
                 {
                     if (dimension == -1)

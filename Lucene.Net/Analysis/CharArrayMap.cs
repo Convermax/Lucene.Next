@@ -555,7 +555,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
             throw new NotSupportedException();
         }
 
-        System.Collections.Generic.KeyValuePair<object, V> System.Collections.Generic.IEnumerator<System.Collections.Generic.KeyValuePair<object, V>>.Current
+        public MapEntry Current
         {
             get
             {
@@ -631,7 +631,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     /// <summary>
     /// public EntrySet class so efficient methods are exposed to users
     /// </summary>
-    public sealed class EntrySetClass : AbstractSet<KeyValuePair<object, V>>
+    public sealed class EntrySetClass : AbstractSet<MapEntry>
     {
         private readonly bool allowModify;
         internal EntrySetClass(bool allowModify)

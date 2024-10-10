@@ -33,8 +33,8 @@ public class FieldType : IndexableFieldType
     private bool omitNorms;
     private IndexOptions indexOptions = Index.IndexOptions.NONE;
     private bool frozen;
-    private DocValuesType docValuesType = DocValuesType.NONE;
-    private DocValuesSkipIndexType docValuesSkipIndex = DocValuesSkipIndexType.NONE;
+    private DocValuesType docValuesType = Index.DocValuesType.NONE;
+    private DocValuesSkipIndexType docValuesSkipIndex = Index.DocValuesSkipIndexType.NONE;
     private int dimensionCount;
     private int indexDimensionCount;
     private int dimensionNumBytes;

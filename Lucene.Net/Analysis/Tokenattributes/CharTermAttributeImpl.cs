@@ -343,26 +343,6 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
         throw new NotImplementedException();
     }
 
-    public IAppendable Append(string? value, int startIndex, int count)
-    {
-        throw new NotImplementedException();
-    }
-
-    public IAppendable Append(StringBuilder? value, int startIndex, int count)
-    {
-        throw new NotImplementedException();
-    }
-
-    public IAppendable Append(char[]? value)
-    {
-        throw new NotImplementedException();
-    }
-
-    public IAppendable Append(char[]? value, int startIndex, int count)
-    {
-        throw new NotImplementedException();
-    }
-
     IAppendable IAppendable.Append(ICharSequence? value)
     {
         throw new NotImplementedException();

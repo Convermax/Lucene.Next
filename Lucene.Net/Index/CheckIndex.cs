@@ -1300,13 +1300,13 @@ public sealed class CheckIndex : IDisposable
             {
                 LeafMetaData metaData = reader.GetMetaData();
                 FieldInfos fieldInfos = reader.GetFieldInfos();
-                if (metaData.HasBlocks() && fieldInfos.GetParentField() == null && metaData.CreatedVersionMajor() >= Version.LUCENE_10_0_0.major)
+                if (metaData.hasBlocks && fieldInfos.GetParentField() == null && metaData.createdVersionMajor >= Util.Version.LUCENE_10_0_0.major)
                 {
-                    throw new InvalidOperationException("parent field is not set but the index has document blocks and was created with version: " + metaData.CreatedVersionMajor());
+                    throw new InvalidOperationException("parent field is not set but the index has document blocks and was created with version: " + metaData.createdVersionMajor);
                 }
 
                 DocIdSetIterator iter;
-                if (metaData.HasBlocks() && fieldInfos.GetParentField() != null)
+                if (metaData.hasBlocks && fieldInfos.GetParentField() != null)
                 {
                     iter = reader.GetNumericDocValues(fieldInfos.GetParentField());
                 }
@@ -3043,8 +3043,8 @@ public sealed class CheckIndex : IDisposable
     private static void CheckFloatVectorValues(FloatVectorValues values, FieldInfo fieldInfo, CheckIndex.Status.VectorValuesStatus status, CodecReader codecReader)
     {
         int count = 0;
-        int everyNdoc = Math.Max(values.Count() / 64, 1);
-        while (count < values.Count())
+        int everyNdoc = Math.Max(values.Size() / 64, 1);
+        while (count < values.Size())
         {
             // search the first maxNumSearches vectors to exercise the graph
             if (values.OrdToDoc(count) % everyNdoc == 0)
@@ -3070,9 +3070,9 @@ public sealed class CheckIndex : IDisposable
             ++count;
         }
 
-        if (count != values.Count())
+        if (count != values.Size())
         {
-            throw new CheckIndexException("Field \"" + fieldInfo.name + "\" has size=" + values.Count() + " but when iterated, returns " + count + " docs with values");
+            throw new CheckIndexException("Field \"" + fieldInfo.name + "\" has size=" + values.Size() + " but when iterated, returns " + count + " docs with values");
         }
 
         status.totalVectorValues += count;
@@ -3081,9 +3081,9 @@ public sealed class CheckIndex : IDisposable
     private static void CheckByteVectorValues(ByteVectorValues values, FieldInfo fieldInfo, CheckIndex.Status.VectorValuesStatus status, CodecReader codecReader)
     {
         int count = 0;
-        int everyNdoc = Math.Max(values.Count() / 64, 1);
+        int everyNdoc = Math.Max(values.Size() / 64, 1);
         bool supportsSearch = VectorsReaderSupportsSearch(codecReader, fieldInfo.name);
-        while (count < values.Count())
+        while (count < values.Size())
         {
             // search the first maxNumSearches vectors to exercise the graph
             if (supportsSearch && values.OrdToDoc(count) % everyNdoc == 0)
@@ -3106,9 +3106,9 @@ public sealed class CheckIndex : IDisposable
             ++count;
         }
 
-        if (count != values.Count())
+        if (count != values.Size())
         {
-            throw new CheckIndexException("Field \"" + fieldInfo.name + "\" has size=" + values.Count() + " but when iterated, returns " + count + " docs with values");
+            throw new CheckIndexException("Field \"" + fieldInfo.name + "\" has size=" + values.Size() + " but when iterated, returns " + count + " docs with values");
         }
 
         status.totalVectorValues += count;
@@ -4316,16 +4316,16 @@ public sealed class CheckIndex : IDisposable
         }
         catch (ArgumentException e)
         {
-            System.@out.Println(e.GetMessage());
+            DummySystem.@out.Println(e.GetMessage());
             return 1;
         }
 
         if (AssertsOn() == false)
         {
-            System.@out.Println("\nNOTE: testing will be more thorough if you run java with '-ea:org.apache.lucene...', so assertions are enabled");
+            DummySystem.@out.Println("\nNOTE: testing will be more thorough if you run java with '-ea:org.apache.lucene...', so assertions are enabled");
         }
 
-        System.@out.Println("\nOpening index @ " + opts.indexPath + "\n");
+        DummySystem.@out.Println("\nOpening index @ " + opts.indexPath + "\n");
         Lucene.Store.Directory directory;
         System.IO.DirectoryInfo path = new DirectoryInfo(opts.indexPath);
         try
@@ -4341,8 +4341,8 @@ public sealed class CheckIndex : IDisposable
         }
         catch (Exception t)
         {
-            System.@out.Println("ERROR: could not open directory \"" + opts.indexPath + "\"; exiting");
-            t.PrintStackTrace(System.@out);
+            DummySystem.@out.Println("ERROR: could not open directory \"" + opts.indexPath + "\"; exiting");
+            t.PrintStackTrace(DummySystem.@out);
             return 1;
         }
 

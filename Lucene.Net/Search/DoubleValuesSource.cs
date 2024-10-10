@@ -107,7 +107,7 @@ public abstract class DoubleValuesSource : SegmentCacheable
     private class SortableLongDoubleValuesSource : LongValuesSource
     {
         private readonly DoubleValuesSource inner;
-        private SortableLongDoubleValuesSource(DoubleValuesSource inner)
+        internal SortableLongDoubleValuesSource(DoubleValuesSource inner)
         {
             this.inner = Objects.RequireNonNull(inner);
         }

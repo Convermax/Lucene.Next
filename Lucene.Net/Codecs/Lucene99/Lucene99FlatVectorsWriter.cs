@@ -283,7 +283,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
     private static DocsWithFieldSet WriteVectorData(Lucene.Store.IndexOutput output, FloatVectorValues floatVectorValues)
     {
         DocsWithFieldSet docsWithField = new DocsWithFieldSet();
-        ByteBuffer buffer = ByteBuffer.Allocate(floatVectorValues.Dimension() * VectorEncoding.FLOAT32.byteSize).Order(ByteOrder.LittleEndian);
+        ByteBuffer buffer = ByteBuffer.Allocate(floatVectorValues.Dimension() * (int)VectorEncoding.FLOAT32).Order(ByteOrder.LittleEndian);
         KnnVectorValues.DocIndexIterator iter = floatVectorValues.GetEnumerator();
         for (int docV = iter.NextDoc(); docV != NO_MORE_DOCS; docV = iter.NextDoc())
         {

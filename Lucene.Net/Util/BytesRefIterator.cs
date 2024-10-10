@@ -51,5 +51,6 @@ public interface BytesRefIterator
             return value();
         }
     }
+    static BytesRefIterator Create(Func<BytesRef> callback) => new AnonymousBytesRefIterator(callback);
 }
 

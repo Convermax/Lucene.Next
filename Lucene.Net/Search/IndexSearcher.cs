@@ -293,7 +293,7 @@ public class IndexSearcher
         // Make a copy so we can sort:
         IList<LeafReaderContext> sortedLeaves = new List<LeafReaderContext>(leaves);
         // Sort by maxDoc, descending:
-        sortedLeaves.Sort(Collections.ReverseOrder(Comparator.ComparingInt(((l) => l.Reader().MaxDoc()))));
+        sortedLeaves.Sort(Collections.ReverseOrder(Comparator.ComparingInt(((LeafReaderContext l) => l.Reader().MaxDoc()))));
         if (allowSegmentPartitions)
         {
             return SlicesWithSegmentPartitions(maxDocsPerSlice, maxSegmentsPerSlice, sortedLeaves);
@@ -1084,7 +1084,7 @@ public class IndexSearcher
         public readonly LeafReaderContext ctx;
         // we keep track of maxDocs separately because we use NO_MORE_DOCS as upper bound when targeting
         // the entire segment. We use this only in tests.
-        private readonly int maxDocs;
+        internal readonly int maxDocs;
         private LeafReaderContextPartition(LeafReaderContext leafReaderContext, int minDocId, int maxDocId, int maxDocs)
         {
             if (minDocId >= maxDocId)

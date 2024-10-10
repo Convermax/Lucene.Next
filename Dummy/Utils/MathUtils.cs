@@ -8,6 +8,11 @@ namespace System;
 
 public class MathUtils
 {
+    public static byte CeilDiv(int v, int maxDocsPerSlice)
+    {
+        throw new NotImplementedException();
+    }
+
     public static double Hypot(double v1, double v2)
     {
         throw new NotImplementedException();

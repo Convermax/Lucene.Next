@@ -20,7 +20,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Util.Hnsw;
-internal sealed class HnswLock
+public sealed class HnswLock
 {
     private static readonly int NUM_LOCKS = 512;
     private readonly ReentrantReadWriteLock[] locks;
@@ -36,7 +36,7 @@ internal sealed class HnswLock
     internal Lucene.Store.Lock Read(int level, int node)
     {
         int lockid = Hash(level, node) % NUM_LOCKS;
-        Lucene.Store.Lock @lock = locks[lockid].ReadLock();
+        ReentrantReadWriteLock.ReadLock @lock = locks[lockid].GetReadLock();
         @lock.Lock();
         return @lock;
     }
@@ -44,7 +44,7 @@ internal sealed class HnswLock
     internal Lucene.Store.Lock Write(int level, int node)
     {
         int lockid = Hash(level, node) % NUM_LOCKS;
-        Lucene.Store.Lock @lock = locks[lockid].WriteLock();
+        ReentrantReadWriteLock.WriteLock @lock = locks[lockid].GetWriteLock();
         @lock.Lock();
         return @lock;
     }

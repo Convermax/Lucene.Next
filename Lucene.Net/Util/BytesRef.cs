@@ -83,7 +83,7 @@ public sealed class BytesRef : IComparable<BytesRef>, ICloneable
     /// Initialize the byte[] from the UTF8 bytes for the provided String.
     /// </summary>
     /// <param name = "text">This must be well-formed unicode text, with no unpaired surrogates.</param>
-    public BytesRef(ICharSequence text) : this(UnicodeUtil.MaxUTF8Length(text.length()))
+    public BytesRef(ICharSequence text) : this(UnicodeUtil.MaxUTF8Length(text.Length))
     {
         length = UnicodeUtil.UTF16toUTF8(text, 0, text.Length, bytes);
     }

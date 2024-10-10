@@ -27,7 +27,7 @@ public class VectorSpecies<T1>: VectorSpecies
 
 public class VectorSpecies
 {
-    public static VectorSpecies<int>? Of(Type type, VectorShape value)
+    public static VectorSpecies<T>? Of<T>(Type type, VectorShape value)
     {
         throw new NotImplementedException();
     }

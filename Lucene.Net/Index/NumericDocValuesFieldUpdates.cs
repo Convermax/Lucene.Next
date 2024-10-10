@@ -243,9 +243,4 @@ internal sealed class NumericDocValuesFieldUpdates : DocValuesFieldUpdates
 
         private readonly NumericDocValuesFieldUpdates pclass;
     }
-
-    public override void Add(int docId, System.Collections.Generic.IEnumerator iterator)
-    {
-        throw new NotImplementedException();
-    }
 }

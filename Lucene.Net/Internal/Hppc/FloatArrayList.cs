@@ -500,21 +500,6 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, Accountable
             cursor.value = buffer[++cursor.index];
             return cursor;
         }
-
-        public override void Reset()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool MoveNext()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override void Dispose()
-        {
-            throw new NotImplementedException();
-        }
     }
 
     public virtual IEnumerator<FloatCursor> GetEnumerator()

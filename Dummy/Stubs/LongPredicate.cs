@@ -1,4 +1,2 @@
 namespace System;
-public class LongPredicate
-{
-}
+public delegate bool LongPredicate(long val);

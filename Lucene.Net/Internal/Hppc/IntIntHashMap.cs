@@ -580,20 +580,6 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
             return Done();
         }
 
-        public override void Reset()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool MoveNext()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override void Dispose()
-        {
-            throw new NotImplementedException();
-        }
         private readonly IntIntHashMap pclass;
     }
 
@@ -665,21 +651,7 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
             return Done();
         }
 
-        public override void Reset()
-        {
-            throw new NotImplementedException();
-        }
         private readonly IntIntHashMap pclass;
-
-        public override bool MoveNext()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override void Dispose()
-        {
-            throw new NotImplementedException();
-        }
     }
 
     /// <summary>
@@ -737,6 +709,7 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
     private sealed class ValuesIterator : AbstractIterator<IntCursor>
     {
         private readonly IntCursor cursor;
+        private readonly IntIntHashMap pclass;
         private readonly int increment;
         private int index;
         private int slot;
@@ -759,7 +732,7 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
                 if (!((this.pclass.keys[slot]) == 0))
                 {
                     cursor.index = slot;
-                    cursor.value = this.pclass.values[slot];
+                    cursor.value = (int)this.pclass.values[slot];
                     return cursor;
                 }
             }
@@ -767,27 +740,11 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, Accountabl
             if (index == mask + 1 && this.pclass.hasEmptyKey)
             {
                 cursor.index = index;
-                cursor.value = this.pclass.values[index++];
+                cursor.value = (int)this.pclass.values[index++];
                 return cursor;
             }
 
             return Done();
-        }
-
-        public override void Reset()
-        {
-            throw new NotImplementedException();
-        }
-        private readonly IntIntHashMap pclass;
-
-        public override bool MoveNext()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override void Dispose()
-        {
-            throw new NotImplementedException();
         }
     }
 

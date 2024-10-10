@@ -106,4 +106,14 @@ public class Stream<T>
     {
         throw new NotImplementedException();
     }
+
+    public Optional<TRes> Reduce<TRes>(Func<T, TRes, TRes> sum)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Optional<T> Max(IComparer<T> comparer)
+    {
+        throw new NotImplementedException();
+    }
 }

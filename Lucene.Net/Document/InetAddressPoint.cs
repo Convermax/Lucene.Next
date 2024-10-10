@@ -312,7 +312,7 @@ public class InetAddressPoint : Lucene.Document.Field
             sortedValues[i] = Encode(values[i]);
         }
 
-        DummyArrays.Sort(sortedValues, ((a, b) => DummyArrays.CompareUnsigned(a, 0, BYTES, b, 0, BYTES)));
+        DummyArrays.Sort(sortedValues, WrapperUtils.Create<byte[]>((a, b) => DummyArrays.CompareUnsigned(a, 0, BYTES, b, 0, BYTES)));
         BytesRef encoded = new BytesRef(new byte[BYTES]);
         return new AnonymousPointInSetQuery(field, 1, BYTES, new AnonymousStream(sortedValues, encoded));
     }

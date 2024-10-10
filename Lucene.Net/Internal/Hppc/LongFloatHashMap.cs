@@ -579,20 +579,6 @@ public class LongFloatHashMap : IEnumerable<LongFloatHashMap.LongFloatCursor>, A
             return Done();
         }
 
-        public override void Reset()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool MoveNext()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override void Dispose()
-        {
-            throw new NotImplementedException();
-        }
         private readonly LongFloatHashMap pclass;
     }
 
@@ -693,21 +679,7 @@ public class LongFloatHashMap : IEnumerable<LongFloatHashMap.LongFloatCursor>, A
             return Done();
         }
 
-        public override void Reset()
-        {
-            throw new NotImplementedException();
-        }
         private readonly LongFloatHashMap pclass;
-
-        public override bool MoveNext()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override void Dispose()
-        {
-            throw new NotImplementedException();
-        }
     }
 
     /// <summary>
@@ -801,21 +773,7 @@ public class LongFloatHashMap : IEnumerable<LongFloatHashMap.LongFloatCursor>, A
             return Done();
         }
 
-        public override void Reset()
-        {
-            throw new NotImplementedException();
-        }
         private readonly LongFloatHashMap pclass;
-
-        public override bool MoveNext()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override void Dispose()
-        {
-            throw new NotImplementedException();
-        }
     }
 
     public virtual LongFloatHashMap Clone()

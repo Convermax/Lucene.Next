@@ -22,6 +22,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Org.Apache.Lucene.Util;
 
 namespace Lucene.Search;
 public class TermInSetQuery : MultiTermQuery, Accountable
@@ -141,7 +142,7 @@ public class TermInSetQuery : MultiTermQuery, Accountable
     public virtual BytesRefIterator GetBytesRefIterator()
     {
         Lucene.Index.PrefixCodedTerms.TermIterator iterator = this.termData.GetEnumerator();
-        return (() => iterator.Next());
+        return BytesRefIterator.Create(() => iterator.Next());
     }
 
     public override void Visit(QueryVisitor visitor)
@@ -289,4 +290,5 @@ public class TermInSetQuery : MultiTermQuery, Accountable
 
         private readonly TermInSetQuery pclass;
     }
+
 }
