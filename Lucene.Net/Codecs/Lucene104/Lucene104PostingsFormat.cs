@@ -187,9 +187,9 @@ public sealed class Lucene104PostingsFormat : PostingsFormat
             singletonDocID = -1;
         }
 
-        public override Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState Clone()
+        public override IntBlockTermState Clone()
         {
-            Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState other = new Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState();
+            IntBlockTermState other = new IntBlockTermState();
             other.CopyFrom(this);
             return other;
         }
@@ -197,7 +197,7 @@ public sealed class Lucene104PostingsFormat : PostingsFormat
         public override void CopyFrom(TermState _other)
         {
             base.CopyFrom(_other);
-            Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState other = (Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState)(_other);
+            IntBlockTermState other = (IntBlockTermState)(_other);
             docStartFP = other.docStartFP;
             posStartFP = other.posStartFP;
             payStartFP = other.payStartFP;

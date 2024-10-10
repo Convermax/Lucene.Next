@@ -29,7 +29,6 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 using System.IO;
-using static Org.Apache.Lucene.Util.Hnsw.RandomAccessVectorValues;
 
 namespace Lucene.Codecs.Lucene90;
 internal sealed class Lucene90DocValuesProducer : DocValuesProducer

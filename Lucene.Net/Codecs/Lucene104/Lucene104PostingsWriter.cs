@@ -34,7 +34,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
     internal Lucene.Store.IndexOutput docOut;
     internal Lucene.Store.IndexOutput posOut;
     internal Lucene.Store.IndexOutput payOut;
-    internal Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState lastState;
+    internal IntBlockTermState lastState;
     // Holds starting file pointers for current term:
     private long docStartFP;
     private long posStartFP;
@@ -175,9 +175,9 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
         freqBuffer = new int[BLOCK_SIZE];
     }
 
-    public override Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState NewTermState()
+    public override IntBlockTermState NewTermState()
     {
-        return new Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState();
+        return new IntBlockTermState();
     }
 
     public override void Init(Lucene.Store.IndexOutput termsOut, SegmentWriteState state)
@@ -601,7 +601,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
     /// </summary>
     public override void FinishTerm(BlockTermState _state)
     {
-        Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState state = (Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState)(_state);
+        IntBlockTermState state = (IntBlockTermState)(_state);
         if (!(state.docFreq > 0))
             Debug.Fail("state.docFreq>0");
         // TODO: wasteful we are counting this (counting # docs
@@ -724,7 +724,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
 
     public override void EncodeTerm(Lucene.Store.DataOutput @out, FieldInfo fieldInfo, BlockTermState _state, bool absolute)
     {
-        Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState state = (Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState)(_state);
+        IntBlockTermState state = (IntBlockTermState)(_state);
         if (absolute)
         {
             lastState = EMPTY_STATE;
