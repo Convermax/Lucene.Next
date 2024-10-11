@@ -29,8 +29,8 @@ public class LineFileDocs : IDisposable
     /// Converts date formats for europarl ("2023-02-23") and enwiki ("12-JAN-2010 12:32:45.000") into
     /// {@link LocalDateTime}.
     /// </summary>
-    public static readonly Func<string, LocalDateTime> DATE_FIELD_VALUE_TO_LOCALDATETIME = new AnonymousFunc();
-    private sealed class AnonymousFunc : Func
+    public static readonly Func<string, LocalDateTime> DATE_FIELD_VALUE_TO_LOCALDATETIME = new AnonymousFunc().Apply;
+    private sealed class AnonymousFunc/* : Func*/
     {
         internal readonly DateTimeFormatter euroParl = new DateTimeFormatterBuilder().ParseStrict().ParseCaseInsensitive().AppendPattern("uuuu-MM-dd").ToFormatter(Locale.ROOT);
         internal readonly DateTimeFormatter enwiki = new DateTimeFormatterBuilder().ParseStrict().ParseCaseInsensitive().AppendPattern("dd-MMM-uuuu HH:mm:ss['.'SSS]").ToFormatter(Locale.ROOT);

@@ -22,16 +22,17 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Tests.Analysis;
-public sealed class MockRandomLookaheadTokenFilter : LookaheadTokenFilter<LookaheadTokenFilter.Position>
+public sealed class MockRandomLookaheadTokenFilter : LookaheadTokenFilter<LookaheadTokenFilter<MockRandomLookaheadTokenFilter>.Position>
 {
     private static readonly bool DEBUG = false;
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
+    private readonly CharTermAttribute termAtt;
     private readonly Random random;
     private readonly long seed;
     public MockRandomLookaheadTokenFilter(Random random, TokenStream @in) : base(@in)
     {
         this.seed = random.NextLong();
         this.random = new Random(seed);
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
     }
 
     public override Position NewPosition()

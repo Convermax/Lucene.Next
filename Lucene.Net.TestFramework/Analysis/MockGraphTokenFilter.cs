@@ -23,7 +23,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Tests.Analysis;
-public sealed class MockGraphTokenFilter : LookaheadTokenFilter<LookaheadTokenFilter.Position>
+public sealed class MockGraphTokenFilter : LookaheadTokenFilter<LookaheadTokenFilter<MockGraphTokenFilter>.Position>
 {
     private static readonly bool DEBUG = false;
     private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));

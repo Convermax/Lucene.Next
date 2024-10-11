@@ -56,7 +56,7 @@ public class FixedBitSetCollector : SimpleCollector
         return new AnonymousCollectorManager(maxDoc);
     }
 
-    private sealed class AnonymousCollectorManager : CollectorManager
+    private sealed class AnonymousCollectorManager : CollectorManager<FixedBitSetCollector, FixedBitSet>
     {
         public FixedBitSetCollector NewCollector()
         {

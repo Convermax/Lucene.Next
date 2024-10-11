@@ -24,6 +24,7 @@ using Xunit.Abstractions;
 
 namespace Lucene.Tests.Analysis;
 public abstract class LookaheadTokenFilter<T> : TokenFilter
+    where T: RollingBuffer<T>.Resettable
 {
     private static readonly bool DEBUG = false;
     protected readonly PositionIncrementAttribute posIncAtt = AddAttribute(typeof(PositionIncrementAttribute));
@@ -40,10 +41,10 @@ public abstract class LookaheadTokenFilter<T> : TokenFilter
     /// <summary>
     /// Holds all state for a single position; subclass this to record other state at each position.
     /// </summary>
-    protected class Position : RollingBuffer.Resettable
+    internal class Position : RollingBuffer<T>.Resettable
     {
         // Buffered input tokens at this position:
-        public readonly IList<AttributeSource.State> inputTokens = new List();
+        public readonly IList<AttributeSource.State> inputTokens = new List<AttributeSource.State>();
         // Next buffered token to be returned to consumer:
         public int nextRead;
         // Any token leaving from this position should have this startOffset:
@@ -110,8 +111,8 @@ public abstract class LookaheadTokenFilter<T> : TokenFilter
             return this.pclass.NewPosition();
         }
 
-        private readonly LookaheadTokenFilter pclass;
-        public AnonymousRollingBuffer(LookaheadTokenFilter pclass)
+        private readonly LookaheadTokenFilter<T> pclass;
+        public AnonymousRollingBuffer(LookaheadTokenFilter<T> pclass)
         {
             this.pclass = pclass;
         }

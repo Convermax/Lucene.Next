@@ -220,14 +220,14 @@ public sealed class RamUsageTester
         return accumulator.AccumulateArray(ob, shallowSize, values, stack);
     }
 
-    private sealed class AnonymousAbstractList : AbstractList
+    private sealed class AnonymousAbstractList : AbstractList<object>
     {
-        public object Get(int index)
+        public override object Get(int index)
         {
             return Array.Get(ob, index);
         }
 
-        public int Size()
+        public override int Size()
         {
             return len;
         }
@@ -247,9 +247,9 @@ public sealed class RamUsageTester
     /// class fields.
     /// </summary>
     private static readonly Dictionary<Type, ToLongFunction<object>> SIMPLE_TYPES = Collections.UnmodifiableMap(new AnonymousIdentityHashMap());
-    private sealed class AnonymousIdentityHashMap : IdentityHashMap
+    private sealed class AnonymousIdentityHashMap : IdentityHashMap<Type, ToLongFunction<object>>
     {
-        AnonymousIdentityHashMap()
+        internal AnonymousIdentityHashMap()
         {
             Init();
         }
