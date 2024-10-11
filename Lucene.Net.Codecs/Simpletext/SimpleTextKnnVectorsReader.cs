@@ -150,7 +150,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
 
         FieldInfo info = readState.fieldInfos.FieldInfo(field);
         VectorSimilarityFunction vectorSimilarity = info.GetVectorSimilarityFunction();
-        for (int ord = 0; ord < values.Count(); ord++)
+        for (int ord = 0; ord < values.Size(); ord++)
         {
             int doc = values.OrdToDoc(ord);
             if (acceptDocs.Bits() != null && acceptDocs.Bits()[doc] == false)
@@ -180,7 +180,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
 
         FieldInfo info = readState.fieldInfos.FieldInfo(field);
         VectorSimilarityFunction vectorSimilarity = info.GetVectorSimilarityFunction();
-        for (int ord = 0; ord < values.Count(); ord++)
+        for (int ord = 0; ord < values.Size(); ord++)
         {
             int doc = values.OrdToDoc(ord);
             if (acceptDocs.Bits() != null && acceptDocs.Bits()[doc] == false)
@@ -271,7 +271,11 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
         {
             this.entry = entry;
             this.@in = @in;
-            values = new float[entry.Count()][entry.dimension];
+            values = new float[entry.Size()][];
+            for(var i = 0; i < values.Length; i++)
+            {
+                values[i] = new float[entry.dimension];
+            }
             curOrd = -1;
             ReadAllVectors();
         }
@@ -291,7 +295,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
 
         public override int Size()
         {
-            return entry.Count();
+            return entry.Size();
         }
 
         public override float[] VectorValue(int ord)
@@ -326,7 +330,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
             public float Score()
             {
                 int ord = iterator.Index();
-                return this.pclass.entry.SimilarityFunction().Compare(simpleTextFloatVectorValues.VectorValue(ord), target);
+                return this.pclass.entry.similarityFunction.Compare(simpleTextFloatVectorValues.VectorValue(ord), target);
             }
 
             public DocIdSetIterator GetEnumerator()
@@ -365,7 +369,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
                 Debug.Fail(" read " + s + " when expecting " + value.Length + " floats");
             for (int i = 0; i < floatStrings.Length; i++)
             {
-                value[i] = Float.ParseFloat(floatStrings[i]);
+                value[i] = float.Parse(floatStrings[i]);
             }
         }
 
@@ -387,7 +391,11 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
         {
             this.entry = entry;
             this.@in = @in;
-            values = new byte[entry.Count()][entry.dimension];
+            values = new byte[entry.Size()][];
+            for (var i = 0; i < values.Length; i++)
+            {
+                values[i] = new byte[entry.dimension];
+            }
             binaryValue = new BytesRef(entry.dimension);
             binaryValue.length = binaryValue.bytes.Length;
             curOrd = -1;
@@ -411,7 +419,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
 
         public override int Size()
         {
-            return entry.Count();
+            return entry.Size();
         }
 
         public override byte[] VectorValue(int ord)
@@ -443,11 +451,11 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
 
         private sealed class AnonymousVectorScorer1 : VectorScorer
         {
-            internal DocIndexIterator it = simpleTextByteVectorValues.GetEnumerator();
+            internal DocIndexIterator it;
             public float Score()
             {
                 int ord = it.Index();
-                return this.pclass.entry.SimilarityFunction().Compare(simpleTextByteVectorValues.VectorValue(ord), target);
+                return this.pclass.entry.similarityFunction.Compare(simpleTextByteVectorValues.VectorValue(ord), target);
             }
 
             public DocIdSetIterator GetEnumerator()
@@ -463,6 +471,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
                 this.pclass = pclass;
                 this.simpleTextByteVectorValues = simpleTextByteVectorValues;
                 this.target = target;
+                it = simpleTextByteVectorValues.GetEnumerator();
             }
         }
 
@@ -484,7 +493,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
                 Debug.Fail(" read " + s + " when expecting " + value.Length + " floats");
             for (int i = 0; i < floatStrings.Length; i++)
             {
-                value[i] = (byte)(Float.ParseFloat(floatStrings[i]));
+                value[i] = (byte)(float.Parse(floatStrings[i]));
             }
         }
 
@@ -534,6 +543,6 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
     private string StripPrefix(BytesRef prefix)
     {
         int prefixLen = prefix.length;
-        return new string (scratch.Bytes(), prefixLen, scratch.Length() - prefixLen, StandardCharsets.UTF_8);
+        return Encoding.UTF8.GetString(scratch.Bytes(), prefixLen, scratch.Length() - prefixLen);
     }
 }

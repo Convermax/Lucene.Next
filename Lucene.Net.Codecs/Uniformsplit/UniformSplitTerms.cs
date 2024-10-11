@@ -36,7 +36,7 @@ public class UniformSplitTerms : Terms
     /// </summary>
     /// <param name = "blockDecoder">Optional block decoder, may be null if none. It can be used for
     ///     decompression or decryption.</param>
-    protected UniformSplitTerms(IndexInput blockInput, FieldMetadata fieldMetadata, PostingsReaderBase postingsReader, BlockDecoder blockDecoder, IndexDictionary.BrowserSupplier dictionaryBrowserSupplier)
+    public UniformSplitTerms(IndexInput blockInput, FieldMetadata fieldMetadata, PostingsReaderBase postingsReader, BlockDecoder blockDecoder, IndexDictionary.BrowserSupplier dictionaryBrowserSupplier)
     {
         if (!(fieldMetadata != null))
             Debug.Fail("fieldMetadata!=null");

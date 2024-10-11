@@ -52,11 +52,11 @@ public class BlockHeader : Accountable
     /// <summary>
     /// Empty constructor. {@link #reset} must be called before writing.
     /// </summary>
-    protected BlockHeader()
+    public BlockHeader()
     {
     }
 
-    protected virtual BlockHeader Reset(int linesCount, long baseDocsFP, long basePositionsFP, long basePayloadsFP, int termStatesBaseOffset, int middleTermOffset)
+    internal virtual BlockHeader Reset(int linesCount, long baseDocsFP, long basePositionsFP, long basePayloadsFP, int termStatesBaseOffset, int middleTermOffset)
     {
         this.baseDocsFP = baseDocsFP;
         this.basePositionsFP = basePositionsFP;

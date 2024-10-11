@@ -79,7 +79,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
 
     private sealed class DirectFields : FieldsProducer
     {
-        private readonly Dictionary<string, DirectField> fields = new TreeMap();
+        private readonly IDictionary<string, DirectField> fields = new TreeMap<string, DirectField>();
         public DirectFields(SegmentReadState state, Fields fields, int minSkipCount, int lowFreqCutoff)
         {
             foreach (string field in fields)
@@ -245,7 +245,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
             sumTotalTermFreq = termsIn.GetSumTotalTermFreq();
             sumDocFreq = termsIn.GetSumDocFreq();
             docCount = termsIn.GetDocCount();
-            int numTerms = (int)(termsIn.Count);
+            int numTerms = (int)(termsIn.Size());
             if (numTerms == -1)
             {
                 throw new ArgumentException("codec does not provide Terms.size()");
@@ -693,7 +693,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
         {
             private readonly BytesRef scratch = new BytesRef();
             private int termOrd;
-            private DirectTermsEnum()
+            internal DirectTermsEnum()
             {
                 termOrd = -1;
             }
@@ -709,7 +709,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
             public override BytesRef Next()
             {
                 termOrd++;
-                if (termOrd < this.pclass.terms.length)
+                if (termOrd < this.pclass.terms.Length)
                 {
                     return SetTerm();
                 }
@@ -733,7 +733,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                 // Just do binary search: should be (constant factor)
                 // faster than using the skip list:
                 int low = 0;
-                int high = this.pclass.terms.length - 1;
+                int high = this.pclass.terms.Length - 1;
                 while (low <= high)
                 {
                     int mid = (low + high) >>> 1;
@@ -773,7 +773,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                     SetTerm();
                     return SeekStatus.FOUND;
                 }
-                else if (ord == -this.pclass.terms.length - 1)
+                else if (ord == -this.pclass.terms.Length - 1)
                 {
                     return SeekStatus.END;
                 }
@@ -836,7 +836,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                 }
                 else
                 {
-                    return ((HighFreqTerm)(this.pclass.terms[termOrd])).docIDs.length;
+                    return ((HighFreqTerm)(this.pclass.terms[termOrd])).docIDs.Length;
                 }
             }
 
@@ -1031,7 +1031,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                 termOrd = -1;
                 states = new State[1];
                 states[0] = new State();
-                states[0].changeOrd = this.pclass.terms.length;
+                states[0].changeOrd = this.pclass.terms.Length;
                 states[0].state = 0;
                 states[0].transitionCount = transitionAccessor.GetNumTransitions(states[0].state);
                 transitionAccessor.InitTransition(states[0].state, states[0].transition);
@@ -1042,7 +1042,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                     int skipUpto = 0;
                     if (startTerm.length == 0)
                     {
-                        if (this.pclass.terms.length > 0 && this.pclass.termOffsets[1] == 0)
+                        if (this.pclass.terms.Length > 0 && this.pclass.termOffsets[1] == 0)
                         {
                             termOrd = 0;
                         }
@@ -1078,7 +1078,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
 
                                 // Skip forwards until we find a term matching
                                 // the label at this position:
-                                while (termOrd < this.pclass.terms.length)
+                                while (termOrd < this.pclass.terms.Length)
                                 {
                                     int skipOffset = this.pclass.skipOffsets[termOrd];
                                     int numSkips = this.pclass.skipOffsets[termOrd + 1] - skipOffset;
@@ -1149,7 +1149,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                                             // number of scans required will be less
                                             // than the minSkipCount):
                                             int startTermOrd = termOrd;
-                                            while (termOrd < this.pclass.terms.length && this.pclass.Compare(termOrd, startTerm) <= 0)
+                                            while (termOrd < this.pclass.terms.Length && this.pclass.Compare(termOrd, startTerm) <= 0)
                                             {
                                                 if (!(termOrd == startTermOrd || this.pclass.skipOffsets[termOrd] == this.pclass.skipOffsets[termOrd + 1]))
                                                     Debug.Fail("termOrd==startTermOrd||skipOffsets[termOrd]==skipOffsets[termOrd+1]");
@@ -1253,7 +1253,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                         //   System.out.println("  cycle termOrd=" + termOrd + " stateUpto=" + stateUpto + "
                         // skipUpto=" + skipUpto);
                         // }
-                        if (termOrd == this.pclass.terms.length)
+                        if (termOrd == this.pclass.terms.Length)
                         {
                             // if (DEBUG) {
                             //   System.out.println("  return END");
@@ -1293,7 +1293,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                                 // System.out.println("forcepop: stateUpto=" + stateUpto);
                                 if (stateUpto == 0)
                                 {
-                                    termOrd = this.pclass.terms.length;
+                                    termOrd = this.pclass.terms.Length;
                                     return null;
                                 }
                                 else
@@ -1534,7 +1534,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                 }
                 else
                 {
-                    return ((HighFreqTerm)(this.pclass.terms[termOrd])).docIDs.length;
+                    return ((HighFreqTerm)(this.pclass.terms[termOrd])).docIDs.Length;
                 }
             }
 

@@ -31,7 +31,7 @@ public class BlockTermsReader : FieldsProducer
     // Reads the terms dict entries, to gather state to
     // produce DocsEnum on demand
     private readonly PostingsReaderBase postingsReader;
-    private readonly TreeMap<string, FieldReader> fields = new TreeMap();
+    private readonly TreeMap<string, FieldReader> fields = new TreeMap<string, FieldReader>();
     // Reads the terms index
     private TermsIndexReaderBase indexReader;
     // Used as key for the terms cache

@@ -1,4 +1,3 @@
-using Lucene.Util.Fst.FST;
 using static Lucene.Codecs.Blocktreeords.FSTOrdsOutputs;
 using Lucene.Index;
 using Lucene.Store;
@@ -56,21 +55,13 @@ internal sealed class OrdsFieldReader : Terms
         this.rootCode = rootCode;
         this.minTerm = minTerm;
         this.maxTerm = maxTerm;
-        rootBlockFP = (new ByteArrayDataInput(rootCode.Bytes().bytes, rootCode.Bytes().offset, rootCode.Bytes().length)).ReadVLong() >>> OrdsBlockTreeTermsWriter.OUTPUT_FLAGS_NUM_BITS;
+        rootBlockFP = (new ByteArrayDataInput(rootCode.bytes.bytes, rootCode.bytes.offset, rootCode.bytes.length)).ReadVLong() >>> OrdsBlockTreeTermsWriter.OUTPUT_FLAGS_NUM_BITS;
         if (indexIn != null)
         {
             IndexInput clone = indexIn.Clone();
             // System.out.println("start=" + indexStartFP + " field=" + fieldInfo.name);
             clone.Seek(indexStartFP);
-            index = new FST(ReadMetadata(clone, OrdsBlockTreeTermsWriter.FST_OUTPUTS), clone); /*
-      if (true) {
-        final String dotFileName = "/tmp/" + parent.segment + "_" + fieldInfo.name + ".dot";
-        Writer w = new OutputStreamWriter(new FileOutputStream(dotFileName));
-        Util.toDot(index, w, false, false);
-        System.out.println("FST INDEX: SAVED to " + dotFileName);
-        w.close();
-      }
-      */
+            index = new FST<Output>(FST<Output>.ReadMetadata(clone, OrdsBlockTreeTermsWriter.FST_OUTPUTS), clone);
         }
         else
         {

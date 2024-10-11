@@ -38,7 +38,7 @@ public class FixedGapTermsIndexWriter : TermsIndexWriterBase
     internal static readonly int BLOCKSIZE = 4096;
     private readonly int termIndexInterval;
     public static readonly int DEFAULT_TERM_INDEX_INTERVAL = 32;
-    private readonly IList<SimpleFieldWriter> fields = new List();
+    private readonly IList<SimpleFieldWriter> fields = new List<SimpleFieldWriter>();
     public FixedGapTermsIndexWriter(SegmentWriteState state) : this(state, DEFAULT_TERM_INDEX_INTERVAL)
     {
     }
@@ -97,13 +97,15 @@ public class FixedGapTermsIndexWriter : TermsIndexWriterBase
         internal long packedOffsetsStart;
         private long numTerms;
         private ByteBuffersDataOutput offsetsBuffer = ByteBuffersDataOutput.NewResettableInstance();
-        private MonotonicBlockPackedWriter termOffsets = new MonotonicBlockPackedWriter(offsetsBuffer, BLOCKSIZE);
+        private MonotonicBlockPackedWriter termOffsets;
         private long currentOffset;
         private ByteBuffersDataOutput addressBuffer = ByteBuffersDataOutput.NewResettableInstance();
-        private MonotonicBlockPackedWriter termAddresses = new MonotonicBlockPackedWriter(addressBuffer, BLOCKSIZE);
+        private MonotonicBlockPackedWriter termAddresses;
         private readonly BytesRefBuilder lastTerm = new BytesRefBuilder();
         internal SimpleFieldWriter(FieldInfo fieldInfo, long termsFilePointer)
         {
+            termOffsets = new MonotonicBlockPackedWriter(offsetsBuffer, BLOCKSIZE);
+            termAddresses = new MonotonicBlockPackedWriter(addressBuffer, BLOCKSIZE);
             this.fieldInfo = fieldInfo;
             indexStart = this.pclass.@out.GetFilePointer();
             termsStart = termsFilePointer;
@@ -114,7 +116,7 @@ public class FixedGapTermsIndexWriter : TermsIndexWriterBase
             }
             catch (System.IO.IOException bogus)
             {
-                throw new Exception(bogus);
+                throw new Exception(nameof(IOException), bogus);
             }
         }
 

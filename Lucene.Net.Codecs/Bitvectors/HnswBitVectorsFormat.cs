@@ -143,7 +143,7 @@ public sealed class HnswBitVectorsFormat : KnnVectorsFormat
             @delegate.Finish();
         }
 
-        public override KnnFieldVectorsWriter<object> AddField(FieldInfo fieldInfo)
+        public override KnnFieldVectorsWriter AddField(FieldInfo fieldInfo)
         {
             if (fieldInfo.GetVectorEncoding() != VectorEncoding.BYTE)
             {

@@ -34,18 +34,18 @@ public class STBlockLine : BlockLine
     {
         if (!(!termStates.IsEmpty()))
             Debug.Fail("!termStates.IsEmpty()");
-        this.termStates = new List(termStates);
+        this.termStates = new List<FieldMetadataTermState>(termStates);
     }
 
     /// <summary>
     /// Collects the {@link FieldMetadata} of all fields listed in this line.
     /// </summary>
     /// <param name = "collector">Receives the collected {@link FieldMetadata}.</param>
-    public virtual void CollectFields(Collection<FieldMetadata> collector)
+    public virtual void CollectFields(ICollection<FieldMetadata> collector)
     {
         foreach (FieldMetadataTermState fieldTermState in termStates)
         {
-            collector.Add(fieldTermState.FieldMetadata());
+            collector.Add(fieldTermState.fieldMetadata);
         }
     }
 
@@ -70,10 +70,10 @@ public class STBlockLine : BlockLine
             if (size == 1)
             {
                 // When there is only 1 field, write its id as negative, followed by the field TermState.
-                int fieldID = line.termStates[0].FieldMetadata().GetFieldInfo().number;
+                int fieldID = line.termStates[0].fieldMetadata.GetFieldInfo().number;
                 termStatesOutput.WriteZInt(-fieldID);
                 fieldMetadataTermState = line.termStates[0];
-                encoder.WriteTermState(termStatesOutput, fieldMetadataTermState.FieldMetadata().GetFieldInfo(), fieldMetadataTermState.State());
+                encoder.WriteTermState(termStatesOutput, fieldMetadataTermState.fieldMetadata.GetFieldInfo(), fieldMetadataTermState.state);
                 return;
             }
 
@@ -82,14 +82,14 @@ public class STBlockLine : BlockLine
             for (int i = 0; i < size; i++)
             {
                 fieldMetadataTermState = line.termStates[i];
-                termStatesOutput.WriteVInt(fieldMetadataTermState.FieldMetadata().GetFieldInfo().number);
+                termStatesOutput.WriteVInt(fieldMetadataTermState.fieldMetadata.GetFieldInfo().number);
             }
 
             // Second iteration writes the corresponding field TermStates.
             for (int i = 0; i < size; i++)
             {
                 fieldMetadataTermState = line.termStates[i];
-                encoder.WriteTermState(termStatesOutput, fieldMetadataTermState.FieldMetadata().GetFieldInfo(), fieldMetadataTermState.State());
+                encoder.WriteTermState(termStatesOutput, fieldMetadataTermState.fieldMetadata.GetFieldInfo(), fieldMetadataTermState.state);
             }
         }
 

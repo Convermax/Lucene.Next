@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using System.Text;
 using System.Threading.Tasks;
 using static System.Runtime.InteropServices.JavaScript.JSType;
@@ -34,5 +35,6 @@ public class DummyNumber
     }
     public static implicit operator DummyNumber(float f) => new DummyNumber(f);
     public static implicit operator DummyNumber(double f) => new DummyNumber(f);
+    public static implicit operator DummyNumber(BigInteger b) => throw new NotImplementedException();
 
 }

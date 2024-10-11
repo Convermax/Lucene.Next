@@ -81,7 +81,7 @@ public class FuzzySet : Accountable
 
     public static FuzzySet CreateOptimalSet(int maxNumUniqueValues, float targetMaxFpp)
     {
-        int setSize = (int)(Math.Ceil((maxNumUniqueValues * Math.Log(targetMaxFpp)) / Math.Log(1 / Math.Pow(2, Math.Log(2)))));
+        int setSize = (int)(Math.Ceiling((maxNumUniqueValues * Math.Log(targetMaxFpp)) / Math.Log(1 / Math.Pow(2, Math.Log(2)))));
         setSize = GetNearestSetSize(2 * setSize);
         int optimalK = (int)(Math.Round(((double)(setSize) / maxNumUniqueValues) * Math.Log(2)));
         return new FuzzySet(new FixedBitSet(setSize + 1), setSize, optimalK);

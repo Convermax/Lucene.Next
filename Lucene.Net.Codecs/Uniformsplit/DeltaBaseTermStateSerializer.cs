@@ -29,7 +29,7 @@ namespace Lucene.Codecs.Uniformsplit;
 public class DeltaBaseTermStateSerializer : Accountable
 {
     private static readonly long RAM_USAGE = RamUsageEstimator.ShallowSizeOfInstance(typeof(DeltaBaseTermStateSerializer));
-    private static readonly long INT_BLOCK_TERM_STATE_RAM_USAGE = RamUsageEstimator.ShallowSizeOfInstance(typeof(Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState));
+    private static readonly long INT_BLOCK_TERM_STATE_RAM_USAGE = RamUsageEstimator.ShallowSizeOfInstance(typeof(IntBlockTermState));
     protected long baseDocStartFP;
     protected long basePosStartFP;
     protected long basePayStartFP;
@@ -89,7 +89,7 @@ public class DeltaBaseTermStateSerializer : Accountable
         bool hasPositions = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
         bool hasOffsets = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
         bool hasPayloads = fieldInfo.HasPayloads();
-        Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState intTermState = (Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState)(termState);
+        IntBlockTermState intTermState = (IntBlockTermState)(termState);
         termStatesOutput.WriteVInt(intTermState.docFreq);
         if (hasFreqs)
         {
@@ -181,7 +181,7 @@ public class DeltaBaseTermStateSerializer : Accountable
         return intTermState;
     }
 
-    protected virtual Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState Reset(Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState termState)
+    protected virtual IntBlockTermState Reset(IntBlockTermState termState)
     {
         // OrdTermState.
         termState.ord = 0;
@@ -209,6 +209,6 @@ public class DeltaBaseTermStateSerializer : Accountable
     /// <returns>The estimated RAM usage of the given {@link TermState}.</returns>
     public static long RamBytesUsed(TermState termState)
     {
-        return termState is Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState ? INT_BLOCK_TERM_STATE_RAM_USAGE : RamUsageEstimator.ShallowSizeOf(termState);
+        return termState is IntBlockTermState ? INT_BLOCK_TERM_STATE_RAM_USAGE : RamUsageEstimator.ShallowSizeOf(termState);
     }
 }

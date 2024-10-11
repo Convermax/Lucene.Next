@@ -1,4 +1,3 @@
-using Lucene.Util.Fst.FST;
 using Lucene.Codecs;
 using Lucene.Index;
 using Lucene.Store;
@@ -29,7 +28,7 @@ namespace Lucene.Codecs.Blockterms;
 public class VariableGapTermsIndexReader : TermsIndexReaderBase
 {
     private readonly PositiveIntOutputs fstOutputs = PositiveIntOutputs.GetSingleton();
-    internal readonly Dictionary<string, FST<long>> fields = new Dictionary();
+    internal readonly Dictionary<string, FST<long>> fields = new Dictionary<string, FST<long>>();
     public VariableGapTermsIndexReader(SegmentReadState state)
     {
         string metaFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, VariableGapTermsIndexWriter.TERMS_META_EXTENSION);
@@ -52,7 +51,7 @@ public class VariableGapTermsIndexReader : TermsIndexReaderBase
                         throw new Lucene.Index.CorruptIndexException("Gap in FST, expected position " + indexIn.GetFilePointer() + ", got " + indexStart, metaIn);
                     }
 
-                    FST<long> fst = new FST(ReadMetadata(metaIn, fstOutputs), indexIn);
+                    FST<long> fst = new FST<long>(FST<long>.ReadMetadata(metaIn, fstOutputs), indexIn);
                     FST<long> previous = fields.Put(fieldInfo.name, fst);
                     if (previous != null)
                     {
@@ -75,10 +74,10 @@ public class VariableGapTermsIndexReader : TermsIndexReaderBase
     private class IndexEnum : FieldIndexEnum
     {
         private readonly BytesRefFSTEnum<long> fstEnum;
-        private BytesRefFSTEnum.InputOutput<long> current;
+        private BytesRefFSTEnum<long>.InputOutput<long> current;
         public IndexEnum(FST<long> fst)
         {
-            fstEnum = new BytesRefFSTEnum(fst);
+            fstEnum = new BytesRefFSTEnum<long>(fst);
         }
 
         public override BytesRef Term()

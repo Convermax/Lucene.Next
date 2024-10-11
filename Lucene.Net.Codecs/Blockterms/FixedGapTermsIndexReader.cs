@@ -38,7 +38,7 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
     private static readonly int PAGED_BYTES_BITS = 15;
     // all fields share this single logical byte[]
     private readonly PagedBytes.Reader termBytesReader;
-    internal readonly Dictionary<string, FieldIndexData> fields = new Dictionary();
+    internal readonly Dictionary<string, FieldIndexData> fields = new Dictionary<string, FieldIndexData>();
     public FixedGapTermsIndexReader(SegmentReadState state)
     {
         PagedBytes termBytes = new PagedBytes(PAGED_BYTES_BITS);
@@ -151,12 +151,13 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
                     Debug.Fail("hi==-1");
                 hi = 0;
             }
-
-            long offset = fieldIndex.termOffsets[hi];
-            int length = (int)((fieldIndex.termOffsets[1 + hi] - offset));
-            this.pclass.termBytesReader.FillSlice(term, fieldIndex.termBytesStart + offset, length);
-            ord = hi * this.pclass.indexInterval;
-            return fieldIndex.termsStart + fieldIndex.termsDictOffsets[hi];
+            {
+                long offset = fieldIndex.termOffsets[hi];
+                int length = (int)((fieldIndex.termOffsets[1 + hi] - offset));
+                this.pclass.termBytesReader.FillSlice(term, fieldIndex.termBytesStart + offset, length);
+                ord = hi * this.pclass.indexInterval;
+                return fieldIndex.termsStart + fieldIndex.termsDictOffsets[hi];
+            }
         }
 
         public override long Next()
@@ -200,7 +201,7 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
         return true;
     }
 
-    private sealed class FieldIndexData : Accountable
+    internal sealed class FieldIndexData : Accountable
     {
         // where this field's terms begin in the packed byte[]
         // data
@@ -236,9 +237,9 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
             return ((termOffsets != null) ? termOffsets.RamBytesUsed() : 0) + ((termsDictOffsets != null) ? termsDictOffsets.RamBytesUsed() : 0);
         }
 
-        public Collection<Accountable> GetChildResources()
+        public ICollection<Accountable> GetChildResources()
         {
-            IList<Accountable> resources = new List();
+            IList<Accountable> resources = new List<Accountable>();
             if (termOffsets != null)
             {
                 resources.Add(Accountables.NamedAccountable("term lengths", termOffsets));
@@ -249,7 +250,7 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
                 resources.Add(Accountables.NamedAccountable("offsets", termsDictOffsets));
             }
 
-            return Collections.UnmodifiableList(resources);
+            return Collections.UnmodifiableList<Accountable>(resources);
         }
 
         public override string ToString()

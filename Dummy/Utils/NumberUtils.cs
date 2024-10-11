@@ -14,6 +14,14 @@ public static class NumberUtils
     {
         throw new NotImplementedException();
     }
+    public static long LongValue(this BigInteger num)
+    {
+        throw new NotImplementedException();
+    }
+    public static int IntValue(this long num)
+    {
+        throw new NotImplementedException();
+    }
     public static BigInteger CreateBigInteger(int sign, byte[] val)
     {
         throw new NotImplementedException();

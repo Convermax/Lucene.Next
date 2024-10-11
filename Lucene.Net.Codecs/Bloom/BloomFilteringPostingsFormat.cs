@@ -90,7 +90,7 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
     internal class BloomFilteredFieldsProducer : FieldsProducer
     {
         private FieldsProducer delegateFieldsProducer;
-        internal Dictionary<string, FuzzySet> bloomsByFieldName = new Dictionary();
+        internal Dictionary<string, FuzzySet> bloomsByFieldName = new Dictionary<string, FuzzySet>();
         public BloomFilteredFieldsProducer(SegmentReadState state)
         {
             string bloomFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, BLOOM_EXTENSION);
@@ -179,7 +179,7 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
 
             public override long Size()
             {
-                return delegateTerms.Count();
+                return delegateTerms.Size();
             }
 
             public override long GetSumTotalTermFreq()
@@ -357,7 +357,7 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
     internal class BloomFilteredFieldsConsumer : FieldsConsumer
     {
         private FieldsConsumer delegateFieldsConsumer;
-        private Dictionary<FieldInfo, FuzzySet> bloomFilters = new Dictionary();
+        private Dictionary<FieldInfo, FuzzySet> bloomFilters = new Dictionary<FieldInfo, FuzzySet>();
         private SegmentWriteState state;
         public BloomFilteredFieldsConsumer(FieldsConsumer fieldsConsumer, SegmentWriteState state)
         {
@@ -429,8 +429,8 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
             closed = true;
             delegateFieldsConsumer.Dispose();
             // Now we are done accumulating values for these fields
-            IList<Entry<FieldInfo, FuzzySet>> nonSaturatedBlooms = new List();
-            foreach (Entry<FieldInfo, FuzzySet> entry in bloomFilters.EntrySet())
+            IList<KeyValuePair<FieldInfo, FuzzySet>> nonSaturatedBlooms = new List<KeyValuePair<FieldInfo, FuzzySet>>();
+            foreach (KeyValuePair<FieldInfo, FuzzySet> entry in bloomFilters.EntrySet())
             {
                 FuzzySet bloomFilter = entry.GetValue();
                 if (!this.pclass.bloomFilterFactory.IsSaturated(bloomFilter, entry.GetKey()))
@@ -447,7 +447,7 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
                 bloomOutput.WriteString(this.pclass.delegatePostingsFormat.GetName());
                 // First field in the output file is the number of fields+blooms saved
                 bloomOutput.WriteInt(nonSaturatedBlooms.Count);
-                foreach (Entry<FieldInfo, FuzzySet> entry in nonSaturatedBlooms)
+                foreach (KeyValuePair<FieldInfo, FuzzySet> entry in nonSaturatedBlooms)
                 {
                     FieldInfo fieldInfo = entry.GetKey();
                     FuzzySet bloomFilter = entry.GetValue();

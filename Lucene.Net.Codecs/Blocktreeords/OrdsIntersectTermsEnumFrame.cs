@@ -64,7 +64,7 @@ internal sealed class OrdsIntersectTermsEnumFrame
     internal int curTransitionMax;
     internal int transitionIndex;
     internal int transitionCount;
-    internal FST.Arc<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> arc;
+    internal FST<Output>.Arc<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> arc;
     internal readonly BlockTermState termState;
     // metadata
     public byte[] bytes;
@@ -126,9 +126,9 @@ internal sealed class OrdsIntersectTermsEnumFrame
 
     internal void Load(Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output output)
     {
-        if (output != null && output.Bytes() != null && transitionCount != 0)
+        if (output != null && output.bytes != null && transitionCount != 0)
         {
-            BytesRef frameIndexData = output.Bytes();
+            BytesRef frameIndexData = output.bytes;
             // Floor frame
             if (floorData.Length < frameIndexData.length)
             {
@@ -137,8 +137,8 @@ internal sealed class OrdsIntersectTermsEnumFrame
 
             Array.Copy(frameIndexData.bytes, frameIndexData.offset, floorData, 0, frameIndexData.length);
             floorDataReader.Reset(floorData, 0, frameIndexData.length);
-            long code = floorDataReader.ReadVLong();
-            if ((code & OrdsBlockTreeTermsWriter.OUTPUT_FLAG_IS_FLOOR) != 0)
+            long vcode = floorDataReader.ReadVLong();
+            if ((vcode & OrdsBlockTreeTermsWriter.OUTPUT_FLAG_IS_FLOOR) != 0)
             {
                 numFollowFloorBlocks = floorDataReader.ReadVInt();
                 nextFloorLabel = floorDataReader.ReadByte() & 0xff;

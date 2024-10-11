@@ -43,7 +43,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
     private bool eof;
     internal readonly BytesRefBuilder term = new BytesRefBuilder();
     private readonly FST.BytesReader fstReader;
-    private FST.Arc<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output>[] arcs = new FST.Arc[1];
+    private FST<Output>.Arc<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output>[] arcs = new FST<Output>.Arc<Output>[1];
     internal bool positioned;
     internal OrdsSegmentTermsEnum(OrdsFieldReader fr)
     {
@@ -65,11 +65,11 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
         // not (and need not) have been loaded
         for (int arcIdx = 0; arcIdx < arcs.Length; arcIdx++)
         {
-            arcs[arcIdx] = new FST.Arc();
+            arcs[arcIdx] = new FST<Output>.Arc<Output>();
         }
 
         currentFrame = staticFrame;
-        FST.Arc<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> arc;
+        FST<Output>.Arc<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> arc;
         if (fr.index != null)
         {
             arc = fr.index.GetFirstArc(arcs[0]);
@@ -120,15 +120,15 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
         return stack[ord];
     }
 
-    private FST.Arc<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> GetArc(int ord)
+    private FST<Output>.Arc<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> GetArc(int ord)
     {
         if (ord >= arcs.Length)
         {
-            FST.Arc<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output>[] next = new FST.Arc[ArrayUtil.Oversize(1 + ord, RamUsageEstimator.NUM_BYTES_OBJECT_REF)];
+            FST<Output>.Arc<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output>[] next = new FST<Output>.Arc<Output>[ArrayUtil.Oversize(1 + ord, RamUsageEstimator.NUM_BYTES_OBJECT_REF)];
             Array.Copy(arcs, 0, next, 0, arcs.Length);
             for (int arcOrd = arcs.Length; arcOrd < next.Length; arcOrd++)
             {
-                next[arcOrd] = new FST.Arc();
+                next[arcOrd] = new FST<Output>.Arc<Output>();
             }
 
             arcs = next;
@@ -138,9 +138,9 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
     }
 
     // Pushes a frame we seek'd to
-    internal OrdsSegmentTermsEnumFrame PushFrame(FST.Arc<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> arc, Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output frameData, int length)
+    internal OrdsSegmentTermsEnumFrame PushFrame(FST<Output>.Arc<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> arc, Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output frameData, int length)
     {
-        scratchReader.Reset(frameData.Bytes().bytes, frameData.Bytes().offset, frameData.Bytes().length);
+        scratchReader.Reset(frameData.bytes.bytes, frameData.bytes.offset, frameData.bytes.length);
         long code = scratchReader.ReadVLong();
         long fpSeek = code >>> OrdsBlockTreeTermsWriter.OUTPUT_FLAGS_NUM_BITS;
         // System.out.println("    fpSeek=" + fpSeek);
@@ -151,17 +151,17 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
         // Must setFloorData before pushFrame in case pushFrame tries to rewind:
         if (f.isFloor)
         {
-            f.termOrdOrig = frameData.StartOrd();
-            f.SetFloorData(scratchReader, frameData.Bytes());
+            f.termOrdOrig = frameData.startOrd;
+            f.SetFloorData(scratchReader, frameData.bytes);
         }
 
-        PushFrame(arc, fpSeek, length, frameData.StartOrd());
+        PushFrame(arc, fpSeek, length, frameData.startOrd);
         return f;
     }
 
     // Pushes next'd frame or seek'd frame; we later
     // lazy-load the frame only when needed
-    internal OrdsSegmentTermsEnumFrame PushFrame(FST.Arc<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> arc, long fp, int length, long termOrd)
+    internal OrdsSegmentTermsEnumFrame PushFrame(FST<Output>.Arc<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> arc, long fp, int length, long termOrd)
     {
         OrdsSegmentTermsEnumFrame f = GetFrame(1 + currentFrame.ord);
         f.arc = arc;
@@ -232,7 +232,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
         term.Grow(1 + target.length);
         if (!(ClearEOF()))
             Debug.Fail("ClearEOF()");
-        FST.Arc<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> arc;
+        FST<Output>.Arc<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> arc;
         int targetUpto;
         Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output output;
         targetBeforeCurrentLength = currentFrame.ord;
@@ -361,7 +361,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
         while (targetUpto < target.length)
         {
             int targetLabel = target.bytes[target.offset + targetUpto] & 0xFF;
-            FST.Arc<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> nextArc = fr.index.FindTargetArc(targetLabel, arc, GetArc(1 + targetUpto), fstReader);
+            FST<Output>.Arc<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> nextArc = fr.index.FindTargetArc(targetLabel, arc, GetArc(1 + targetUpto), fstReader);
             if (nextArc == null)
             {
                 validIndexPrefix = currentFrame.prefixLength;
@@ -378,8 +378,8 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                 }
 
                 currentFrame.LoadBlock();
-                Lucene.Index.TermsEnum.SeekStatus result = currentFrame.ScanToTerm(target, true);
-                if (result == SeekStatus.FOUND)
+                Lucene.Index.TermsEnum.SeekStatus sresult = currentFrame.ScanToTerm(target, true);
+                if (sresult == SeekStatus.FOUND)
                 {
                     // if (DEBUG) {
                     //   System.out.println("  return FOUND term=" + term.utf8ToString() + " " + term);
@@ -461,7 +461,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
         term.Grow(1 + target.length);
         if (!(ClearEOF()))
             Debug.Fail("ClearEOF()");
-        FST.Arc<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> arc;
+        FST<Output>.Arc<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> arc;
         int targetUpto;
         Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output output;
         targetBeforeCurrentLength = currentFrame.ord;
@@ -591,14 +591,14 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
         while (targetUpto < target.length)
         {
             int targetLabel = target.bytes[target.offset + targetUpto] & 0xFF;
-            FST.Arc<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> nextArc = fr.index.FindTargetArc(targetLabel, arc, GetArc(1 + targetUpto), fstReader);
+            FST<Output>.Arc<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> nextArc = fr.index.FindTargetArc(targetLabel, arc, GetArc(1 + targetUpto), fstReader);
             if (nextArc == null)
             {
                 validIndexPrefix = currentFrame.prefixLength;
                 currentFrame.ScanToFloorFrame(target);
                 currentFrame.LoadBlock();
-                Lucene.Index.TermsEnum.SeekStatus result = currentFrame.ScanToTerm(target, false);
-                if (result == SeekStatus.END)
+                Lucene.Index.TermsEnum.SeekStatus sresult = currentFrame.ScanToTerm(target, false);
+                if (sresult == SeekStatus.END)
                 {
                     term.CopyBytes(target);
                     termExists = false;
@@ -624,7 +624,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                     // System.out.println("  return " + result + " term=" +
                     // ToStringUtils.bytesRefToString(term));
                     // }
-                    return result;
+                    return sresult;
                 }
             }
             else
@@ -720,7 +720,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                         throw new Exception("seek state is broken");
                     }
 
-                    Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output output = Util.Get(fr.index, prefix);
+                    Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output output = Util.Fst.Util.Get(fr.index, prefix);
                     if (output == null)
                     {
                         @out.Println("      broken seek state: prefix is not final in index");
@@ -728,7 +728,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                     }
                     else if (isSeekFrame && !f.isFloor)
                     {
-                        ByteArrayDataInput reader = new ByteArrayDataInput(output.Bytes().bytes, output.Bytes().offset, output.Bytes().length);
+                        ByteArrayDataInput reader = new ByteArrayDataInput(output.bytes.bytes, output.bytes.offset, output.bytes.length);
                         long codeOrig = reader.ReadVLong();
                         long code = (f.fp << OrdsBlockTreeTermsWriter.OUTPUT_FLAGS_NUM_BITS) | (f.hasTerms ? OrdsBlockTreeTermsWriter.OUTPUT_FLAG_HAS_TERMS : 0) | (f.isFloor ? OrdsBlockTreeTermsWriter.OUTPUT_FLAG_IS_FLOOR : 0);
                         if (codeOrig != code)
@@ -762,7 +762,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
         if (@in == null)
         {
             // Fresh TermsEnum; seek to first term:
-            FST.Arc<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> arc;
+            FST<Output>.Arc<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> arc;
             if (fr.index != null)
             {
                 arc = fr.index.GetFirstArc(arcs[0]);
@@ -982,7 +982,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
         // First do reverse lookup in the index to find the block that holds this term:
         InputOutput io = GetByOutput(targetOrd);
         term.Grow(io.input.length);
-        Util.ToBytesRef(io.input, term);
+        Util.Fst.Util.ToBytesRef(io.input, term);
         if (io.input.length == 0)
         {
             currentFrame = staticFrame;
@@ -992,7 +992,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
             currentFrame = GetFrame(io.input.length - 1);
         }
 
-        FST.Arc<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> arc = GetArc(io.input.length);
+        FST<Output>.Arc<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> arc = GetArc(io.input.length);
         // Don't force rewind based on term length; we rewind below based on ord:
         targetBeforeCurrentLength = int.MaxValue;
         currentFrame = PushFrame(arc, io.output, io.input.length);
@@ -1037,7 +1037,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
         }
     }
 
-    private readonly FST.Arc<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> arc = new FST.Arc();
+    private readonly FST<Output>.Arc<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> arc = new FST<Output>.Arc<Output>();
     // TODO: this is similar to Util.getByOutput ... can we refactor/share?
     /// <summary>
     /// Specialized getByOutput that can understand the ranges (startOrd to endOrd) we use here, not
@@ -1061,7 +1061,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                 Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output finalOutput = OrdsBlockTreeTermsWriter.FST_OUTPUTS.Add(output, arc.NextFinalOutput());
                 // System.out.println("  isFinal: " + finalOutput.startOrd + "-" +
                 // (long.MaxValue-finalOutput.endOrd));
-                if (targetOrd >= finalOutput.StartOrd() && targetOrd <= long.MaxValue - finalOutput.EndOrd())
+                if (targetOrd >= finalOutput.startOrd && targetOrd <= long.MaxValue - finalOutput.endOrd)
                 {
                     // Only one range should match across all arc leaving this node
                     // assert bestOutput == null;
@@ -1070,12 +1070,12 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                 }
             }
 
-            if (FST.TargetHasArcs(arc))
+            if (FST<Output>.TargetHasArcs(arc))
             {
                 // System.out.println("  targetHasArcs");
                 result.Grow(1 + upto);
                 fr.index.ReadFirstRealTargetArc(arc.Target(), arc, fstReader);
-                if (arc.BytesPerArc() != 0 && arc.NodeFlags() == FST.ARCS_FOR_BINARY_SEARCH)
+                if (arc.BytesPerArc() != 0 && arc.NodeFlags() == FST<Output>.ARCS_FOR_BINARY_SEARCH)
                 {
                     // System.out.println("  array arcs");
                     int low = 0;
@@ -1092,7 +1092,7 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                         byte flags = fstReader.ReadByte();
                         fr.index.ReadLabel(fstReader);
                         Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output minArcOutput;
-                        if ((flags & FST.BIT_ARC_HAS_OUTPUT) != 0)
+                        if ((flags & FST<Output>.BIT_ARC_HAS_OUTPUT) != 0)
                         {
                             minArcOutput = OrdsBlockTreeTermsWriter.FST_OUTPUTS.Add(output, OrdsBlockTreeTermsWriter.FST_OUTPUTS.Read(fstReader));
                         }
@@ -1103,11 +1103,11 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
 
                         // System.out.println("  cycle mid=" + mid + " targetOrd=" + targetOrd + " output=" +
                         // minArcOutput.startOrd + "-" + (long.MaxValue-minArcOutput.endOrd));
-                        if (targetOrd > long.MaxValue - minArcOutput.EndOrd())
+                        if (targetOrd > long.MaxValue - minArcOutput.endOrd)
                         {
                             low = mid + 1;
                         }
-                        else if (targetOrd < minArcOutput.StartOrd())
+                        else if (targetOrd < minArcOutput.startOrd)
                         {
                             high = mid - 1;
                         }
@@ -1142,8 +1142,8 @@ public sealed class OrdsSegmentTermsEnum : BaseTermsEnum
                         // This is the min output we'd hit if we follow
                         // this arc:
                         Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output minArcOutput = OrdsBlockTreeTermsWriter.FST_OUTPUTS.Add(output, arc.Output());
-                        long endOrd = long.MaxValue - minArcOutput.EndOrd();
-                        if (targetOrd >= minArcOutput.StartOrd() && targetOrd <= endOrd)
+                        long endOrd = long.MaxValue - minArcOutput.endOrd;
+                        if (targetOrd >= minArcOutput.startOrd && targetOrd <= endOrd)
                         {
                             // Recurse on this arc:
                             output = minArcOutput;

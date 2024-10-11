@@ -22,7 +22,7 @@ public class DummyArrays
     {
         throw new NotImplementedException();
     }
-    public static T BinarySearch<T>(T[] docs, T v)
+    public static int BinarySearch<T>(T[] docs, T v)
     {
         throw new NotImplementedException();
     }

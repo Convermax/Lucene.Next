@@ -45,7 +45,7 @@ public abstract class BaseDirectory : Lucene.Store.Directory
         return lockFactory.ObtainLock(this, name);
     }
 
-    internal override void EnsureOpen()
+    public override void EnsureOpen()
     {
         if (!isOpen)
         {

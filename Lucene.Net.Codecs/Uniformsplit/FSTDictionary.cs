@@ -41,8 +41,8 @@ public class FSTDictionary : IndexDictionary
         {
             ByteBuffersDataOutput bytesDataOutput = ByteBuffersDataOutput.NewResettableInstance();
             fst.Save(bytesDataOutput, bytesDataOutput);
-            BlockEncoder.WritableBytes encodedBytes = blockEncoder.Encode(bytesDataOutput.ToDataInput(), bytesDataOutput.Count);
-            output.WriteVLong(encodedBytes.Count);
+            BlockEncoder.WritableBytes encodedBytes = blockEncoder.Encode(bytesDataOutput.ToDataInput(), bytesDataOutput.Size());
+            output.WriteVLong(encodedBytes.Size());
             encodedBytes.WriteTo(output);
         }
     }
@@ -69,47 +69,52 @@ public class FSTDictionary : IndexDictionary
         }
 
         PositiveIntOutputs fstOutputs = PositiveIntOutputs.GetSingleton();
-        FST.FSTMetadata<long> metadata = FST.ReadMetadata(fstDataInput, fstOutputs);
+        FST<long>.FSTMetadata<long> metadata = FST<long>.ReadMetadata(fstDataInput, fstOutputs);
         FST<long> fst;
         if (isFSTOnHeap)
         {
-            fst = new FST(metadata, fstDataInput);
+            fst = new FST<long>(metadata, fstDataInput);
         }
         else
         {
             IndexInput indexInput = (IndexInput)(fstDataInput);
-            fst = FST.FromFSTReader(metadata, new OffHeapFSTStore(indexInput, indexInput.GetFilePointer(), metadata));
+            fst = FST<long>.FromFSTReader(metadata, new OffHeapFSTStore<long>(indexInput, indexInput.GetFilePointer(), metadata));
         }
 
         return new FSTDictionary(fst);
     }
 
-    public virtual Browser Browser()
+    public virtual BrowserClass Browser()
     {
-        return new Browser();
+        return new BrowserClass(this);
     }
 
     /// <summary>
     /// Stateful {@link Browser} to seek a term in this {@link FSTDictionary} and get its corresponding
     /// block file pointer in the block file.
     /// </summary>
-    protected class Browser : IndexDictionary.Browser
+    public class BrowserClass : IndexDictionary.BrowserInterface
     {
-        protected readonly BytesRefFSTEnum<long> fstEnum = new BytesRefFSTEnum(this.pclass.fst);
+        protected readonly BytesRefFSTEnum<long> fstEnum;
         public virtual long SeekBlock(BytesRef term)
         {
-            BytesRefFSTEnum.InputOutput<long> seekFloor = fstEnum.SeekFloor(term);
+            BytesRefFSTEnum<long>.InputOutput<long> seekFloor = fstEnum.SeekFloor(term);
             return seekFloor == null ? -1 : seekFloor.output;
         }
 
         private readonly FSTDictionary pclass;
+        public BrowserClass(FSTDictionary pclass)
+        {
+            this.pclass = pclass;
+            fstEnum = new BytesRefFSTEnum<long>(this.pclass.fst);
+        }
     }
 
     /// <summary>
     /// Provides stateful {@link Browser} to seek in the {@link FSTDictionary}.
     /// </summary>
     /// <remarks>@lucene.experimental</remarks>
-    public class BrowserSupplier : IndexDictionary.BrowserSupplier
+    public class BrowserSupplier/* : IndexDictionary.BrowserSupplier*/
     {
         protected readonly IndexInput dictionaryInput;
         protected readonly BlockDecoder blockDecoder;
@@ -127,7 +132,7 @@ public class FSTDictionary : IndexDictionary
             this.isFSTOnHeap = isFSTOnHeap;
         }
 
-        public virtual IndexDictionary.Browser Get()
+        public virtual IndexDictionary.BrowserInterface Get()
         {
             // This double-check idiom does not require the dictionary to be volatile
             // because it is immutable. See section "Double-Checked Locking Immutable Objects"
@@ -158,18 +163,18 @@ public class FSTDictionary : IndexDictionary
         public Builder()
         {
             PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
-            fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, outputs).Build();
+            fstCompiler = new FSTCompiler<long>.Builder<long>(FST<long>.INPUT_TYPE.BYTE1, outputs).Build();
             scratchInts = new IntsRefBuilder();
         }
 
         public virtual void Add(BytesRef blockKey, long blockFilePointer)
         {
-            fstCompiler.Add(Util.ToIntsRef(blockKey, scratchInts), blockFilePointer);
+            fstCompiler.Add(Util.Fst.Util.ToIntsRef(blockKey, scratchInts), blockFilePointer);
         }
 
         public virtual FSTDictionary Build()
         {
-            return new FSTDictionary(FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader()));
+            return new FSTDictionary(FST<long>.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader()));
         }
 
         Lucene.Codecs.Uniformsplit.IndexDictionary Lucene.Codecs.Uniformsplit.IndexDictionary.Builder.Build()
@@ -178,7 +183,7 @@ public class FSTDictionary : IndexDictionary
         }
     }
 
-    Lucene.Codecs.Uniformsplit.IndexDictionary.Browser Lucene.Codecs.Uniformsplit.IndexDictionary.Browser()
+    Lucene.Codecs.Uniformsplit.IndexDictionary.BrowserInterface Lucene.Codecs.Uniformsplit.IndexDictionary.Browser()
     {
         return Browser();
     }

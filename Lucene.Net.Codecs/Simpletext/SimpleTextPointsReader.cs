@@ -29,13 +29,13 @@ internal class SimpleTextPointsReader : PointsReader
 {
     private readonly IndexInput dataIn;
     internal readonly SegmentReadState readState;
-    internal readonly Dictionary<string, SimpleTextBKDReader> readers = new Dictionary();
+    internal readonly Dictionary<string, SimpleTextBKDReader> readers = new Dictionary<string, SimpleTextBKDReader>();
     internal readonly BytesRefBuilder scratch = new BytesRefBuilder();
     public SimpleTextPointsReader(SegmentReadState readState)
     {
         // Initialize readers now:
         // Read index:
-        Dictionary<string, long> fieldToFileOffset = new Dictionary();
+        Dictionary<string, long> fieldToFileOffset = new Dictionary<string, long>();
         string indexFileName = IndexFileNames.SegmentFileName(readState.segmentInfo.name, readState.segmentSuffix, SimpleTextPointsFormat.POINT_INDEX_EXTENSION);
         using (Lucene.Store.ChecksumIndexInput @in = readState.directory.OpenChecksumInput(indexFileName))
         {
@@ -174,7 +174,7 @@ internal class SimpleTextPointsReader : PointsReader
 
     private string StripPrefix(BytesRef prefix)
     {
-        return new string (scratch.Bytes(), prefix.length, scratch.Length() - prefix.length, StandardCharsets.UTF_8);
+        return Encoding.UTF8.GetString(scratch.Bytes(), prefix.length, scratch.Length() - prefix.length);
     }
 
     public override PointValues GetValues(string fieldName)

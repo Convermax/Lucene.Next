@@ -36,14 +36,14 @@ public class BlockLine : Accountable
     /// <summary>
     /// Constructor used for writing a {@link BlockLine}.
     /// </summary>
-    protected BlockLine(TermBytes termBytes, BlockTermState termState) : this(termBytes, -1, termState)
+    public BlockLine(TermBytes termBytes, BlockTermState termState) : this(termBytes, -1, termState)
     {
     }
 
     /// <summary>
     /// Constructor used for reading a {@link BlockLine}.
     /// </summary>
-    protected BlockLine(TermBytes termBytes, int termStateRelativeOffset) : this(termBytes, termStateRelativeOffset, null)
+    public BlockLine(TermBytes termBytes, int termStateRelativeOffset) : this(termBytes, termStateRelativeOffset, null)
     {
     }
 
@@ -132,7 +132,7 @@ public class BlockLine : Accountable
         /// Writes the term state details of a line in the details region.
         /// </summary>
         /// <param name = "termStatesOutput">The output pointing to the details region.</param>
-        protected virtual void WriteLineTermState(Lucene.Store.DataOutput termStatesOutput, BlockLine line, FieldInfo fieldInfo, DeltaBaseTermStateSerializer encoder)
+        public virtual void WriteLineTermState(Lucene.Store.DataOutput termStatesOutput, BlockLine line, FieldInfo fieldInfo, DeltaBaseTermStateSerializer encoder)
         {
             if (!(line.termState != null))
                 Debug.Fail("line.termState!=null");

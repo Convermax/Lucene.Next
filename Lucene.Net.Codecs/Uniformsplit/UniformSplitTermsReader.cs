@@ -34,7 +34,7 @@ public class UniformSplitTermsReader : FieldsProducer
     protected readonly Dictionary<string, UniformSplitTerms> fieldToTermsMap;
     // Keeps the order of the field names; much more efficient than having a TreeMap for the
     // fieldToTermsMap.
-    protected readonly Collection<string> sortedFieldNames;
+    protected readonly ICollection<string> sortedFieldNames;
     /// <summary>
     /// </summary>
     /// <param name = "blockDecoder">Optional block decoder, may be null if none. It can be used for
@@ -67,12 +67,12 @@ public class UniformSplitTermsReader : FieldsProducer
             postingsReader.Init(blockInput, state);
             CodecUtil.RetrieveChecksum(blockInput);
             SeekFieldsMetadata(blockInput);
-            Collection<FieldMetadata> fieldMetadataCollection = ReadFieldsMetadata(blockInput, blockDecoder, state.fieldInfos, fieldMetadataReader, state.segmentInfo.MaxDoc());
-            fieldToTermsMap = new Dictionary();
+            ICollection<FieldMetadata> fieldMetadataCollection = ReadFieldsMetadata(blockInput, blockDecoder, state.fieldInfos, fieldMetadataReader, state.segmentInfo.MaxDoc());
+            fieldToTermsMap = new Dictionary<string, UniformSplitTerms>();
             this.blockInput = blockInput;
             this.dictionaryInput = dictionaryInput;
             FillFieldMap(postingsReader, state, blockDecoder, dictionaryOnHeap, dictionaryInput, blockInput, fieldMetadataCollection, state.fieldInfos);
-            IList<string> fieldNames = new List(fieldToTermsMap.KeySet());
+            IList<string> fieldNames = new List<string>(fieldToTermsMap.KeySet());
             Collections.Sort(fieldNames);
             sortedFieldNames = Collections.UnmodifiableList(fieldNames);
         }
@@ -83,7 +83,7 @@ public class UniformSplitTermsReader : FieldsProducer
         }
     }
 
-    protected virtual void FillFieldMap(PostingsReaderBase postingsReader, SegmentReadState state, BlockDecoder blockDecoder, bool dictionaryOnHeap, IndexInput dictionaryInput, IndexInput blockInput, Collection<FieldMetadata> fieldMetadataCollection, FieldInfos fieldInfos)
+    protected virtual void FillFieldMap(PostingsReaderBase postingsReader, SegmentReadState state, BlockDecoder blockDecoder, bool dictionaryOnHeap, IndexInput dictionaryInput, IndexInput blockInput, ICollection<FieldMetadata> fieldMetadataCollection, FieldInfos fieldInfos)
     {
         foreach (FieldMetadata fieldMetadata in fieldMetadataCollection)
         {
@@ -94,7 +94,7 @@ public class UniformSplitTermsReader : FieldsProducer
 
     protected virtual IndexDictionary.BrowserSupplier CreateDictionaryBrowserSupplier(SegmentReadState state, IndexInput dictionaryInput, FieldMetadata fieldMetadata, BlockDecoder blockDecoder, bool dictionaryOnHeap)
     {
-        return new FSTDictionary.BrowserSupplier(dictionaryInput, fieldMetadata.GetDictionaryStartFP(), blockDecoder, dictionaryOnHeap);
+        return new FSTDictionary.BrowserSupplier(dictionaryInput, fieldMetadata.GetDictionaryStartFP(), blockDecoder, dictionaryOnHeap).Get;
     }
 
     /// <summary>
@@ -102,7 +102,7 @@ public class UniformSplitTermsReader : FieldsProducer
     /// <param name = "indexInput">{@link IndexInput} must be positioned to the fields metadata details by
     ///     calling {@link #seekFieldsMetadata(IndexInput)} before this call.</param>
     /// <param name = "blockDecoder">Optional block decoder, may be null if none.</param>
-    protected virtual Collection<FieldMetadata> ReadFieldsMetadata(IndexInput indexInput, BlockDecoder blockDecoder, FieldInfos fieldInfos, FieldMetadata.Serializer fieldMetadataReader, int maxNumDocs)
+    protected virtual ICollection<FieldMetadata> ReadFieldsMetadata(IndexInput indexInput, BlockDecoder blockDecoder, FieldInfos fieldInfos, FieldMetadata.Serializer fieldMetadataReader, int maxNumDocs)
     {
         int numFields = indexInput.ReadVInt();
         if (numFields < 0)
@@ -113,7 +113,7 @@ public class UniformSplitTermsReader : FieldsProducer
         return (blockDecoder != null && version >= VERSION_ENCODABLE_FIELDS_METADATA) ? ReadEncodedFieldsMetadata(numFields, indexInput, blockDecoder, fieldInfos, fieldMetadataReader, maxNumDocs) : ReadUnencodedFieldsMetadata(numFields, indexInput, fieldInfos, fieldMetadataReader, maxNumDocs);
     }
 
-    protected virtual Collection<FieldMetadata> ReadEncodedFieldsMetadata(int numFields, Lucene.Store.DataInput metadataInput, BlockDecoder blockDecoder, FieldInfos fieldInfos, FieldMetadata.Serializer fieldMetadataReader, int maxNumDocs)
+    protected virtual ICollection<FieldMetadata> ReadEncodedFieldsMetadata(int numFields, Lucene.Store.DataInput metadataInput, BlockDecoder blockDecoder, FieldInfos fieldInfos, FieldMetadata.Serializer fieldMetadataReader, int maxNumDocs)
     {
         long encodedLength = metadataInput.ReadVLong();
         if (encodedLength < 0)
@@ -126,9 +126,9 @@ public class UniformSplitTermsReader : FieldsProducer
         return ReadUnencodedFieldsMetadata(numFields, decodedMetadataInput, fieldInfos, fieldMetadataReader, maxNumDocs);
     }
 
-    protected virtual Collection<FieldMetadata> ReadUnencodedFieldsMetadata(int numFields, Lucene.Store.DataInput metadataInput, FieldInfos fieldInfos, FieldMetadata.Serializer fieldMetadataReader, int maxNumDocs)
+    protected virtual ICollection<FieldMetadata> ReadUnencodedFieldsMetadata(int numFields, Lucene.Store.DataInput metadataInput, FieldInfos fieldInfos, FieldMetadata.Serializer fieldMetadataReader, int maxNumDocs)
     {
-        Collection<FieldMetadata> fieldMetadataCollection = new List(numFields);
+        ICollection<FieldMetadata> fieldMetadataCollection = new List<FieldMetadata>(numFields);
         for (int i = 0; i < numFields; i++)
         {
             fieldMetadataCollection.Add(fieldMetadataReader.Read(metadataInput, fieldInfos, maxNumDocs));

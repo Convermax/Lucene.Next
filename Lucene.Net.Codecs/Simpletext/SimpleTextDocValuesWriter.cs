@@ -23,6 +23,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Number = System.DummyNumber;
 
 namespace Lucene.Codecs.Simpletext;
 internal class SimpleTextDocValuesWriter : DocValuesConsumer
@@ -58,7 +59,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
     internal readonly BytesRefBuilder scratch = new BytesRefBuilder();
     internal readonly int numDocs;
     // for asserting
-    private readonly HashSet<string> fieldsSeen = new HashSet();
+    private readonly HashSet<string> fieldsSeen = new HashSet<string>();
     public SimpleTextDocValuesWriter(SegmentWriteState state, string ext)
     {
         // System.out.println("WRITE: " + IndexFileNames.segmentFileName(state.segmentInfo.name,
@@ -148,10 +149,10 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
         SimpleTextUtil.WriteNewline(data);
         // build up our fixed-width "simple text packed ints"
         // format
-        BigInteger maxBig = BigInteger.ValueOf(maxValue);
-        BigInteger minBig = BigInteger.ValueOf(minValue);
-        BigInteger diffBig = maxBig.Subtract(minBig);
-        int maxBytesPerValue = diffBig.ToString().Length();
+        BigInteger maxBig = new BigInteger(maxValue);
+        BigInteger minBig = new BigInteger(minValue);
+        BigInteger diffBig = maxBig- minBig;
+        int maxBytesPerValue = diffBig.ToString().Length;
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < maxBytesPerValue; i++)
         {
@@ -179,7 +180,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
             long value = values.DocID() != i ? 0 : values.LongValue();
             if (!(value >= minValue))
                 Debug.Fail("value>=minValue");
-            Number delta = BigInteger.ValueOf(value).Subtract(BigInteger.ValueOf(minValue));
+            Number delta = new BigInteger(value) - new BigInteger(minValue);
             string s = encoder.Format(delta);
             if (!(s.Length() == patternString.Length()))
                 Debug.Fail("s.Length()==patternString.Length()");
@@ -228,7 +229,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
         for (int doc = values.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = values.NextDoc())
         {
             ++docCount;
-            maxLength = Math.Max(maxLength, values.BinaryValue().ToString().Length());
+            maxLength = Math.Max(maxLength, values.BinaryValue().ToString().Length);
         }
 
         SimpleTextUtil.Write(data, DOCCOUNT);
@@ -241,7 +242,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
         SimpleTextUtil.Write(data, MAXLENGTH);
         SimpleTextUtil.Write(data, Convert.ToString(maxLength), scratch);
         SimpleTextUtil.WriteNewline(data);
-        int maxBytesLength = Convert.ToString(maxLength).Length();
+        int maxBytesLength = Convert.ToString(maxLength).Length;
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < maxBytesLength; i++)
         {
@@ -266,7 +267,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
 
             string stringVal = values.DocID() == i ? values.BinaryValue().ToString() : null;
             // write length
-            int length = stringVal == null ? 0 : stringVal.Length();
+            int length = stringVal == null ? 0 : stringVal.Length;
             SimpleTextUtil.Write(data, LENGTH);
             SimpleTextUtil.Write(data, encoder.Format(length), scratch);
             SimpleTextUtil.WriteNewline(data);
@@ -365,7 +366,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
         SimpleTextUtil.Write(data, MAXLENGTH);
         SimpleTextUtil.Write(data, Convert.ToString(maxLength), scratch);
         SimpleTextUtil.WriteNewline(data);
-        int maxBytesLength = Convert.ToString(maxLength).Length();
+        int maxBytesLength = Convert.ToString(maxLength).Length;
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < maxBytesLength; i++)
         {
@@ -377,7 +378,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
         SimpleTextUtil.Write(data, sb.ToString(), scratch);
         SimpleTextUtil.WriteNewline(data);
         DecimalFormat encoder = new DecimalFormat(sb.ToString(), new DecimalFormatSymbols(Locale.ROOT));
-        int maxOrdBytes = Convert.ToString(valueCount + 1L).Length();
+        int maxOrdBytes = Convert.ToString(valueCount + 1L).Length;
         sb.SetLength(0);
         for (int i = 0; i < maxOrdBytes; i++)
         {
@@ -574,6 +575,13 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
 
     private sealed class AnonymousEmptyDocValuesProducer : EmptyDocValuesProducer
     {
+        private DocValuesProducer valuesProducer;
+
+        public AnonymousEmptyDocValuesProducer(DocValuesProducer valuesProducer)
+        {
+            this.valuesProducer = valuesProducer;
+        }
+
         public override BinaryDocValues GetBinary(FieldInfo field)
         {
             SortedNumericDocValues values = valuesProducer.GetSortedNumeric(field);
@@ -653,7 +661,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
         SimpleTextUtil.Write(data, MAXLENGTH);
         SimpleTextUtil.Write(data, Convert.ToString(maxLength), scratch);
         SimpleTextUtil.WriteNewline(data);
-        int maxBytesLength = Convert.ToString(maxLength).Length();
+        int maxBytesLength = Convert.ToString(maxLength).Length;
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < maxBytesLength; i++)
         {
@@ -675,7 +683,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
             sb2.SetLength(0);
             for (int i = 0; i < values.DocValueCount(); i++)
             {
-                if (sb2.Length() > 0)
+                if (sb2.Length > 0)
                 {
                     sb2.Append(",");
                 }
@@ -683,7 +691,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
                 sb2.Append(values.NextOrd());
             }
 
-            maxOrdListLength = Math.Max(maxOrdListLength, sb2.Length());
+            maxOrdListLength = Math.Max(maxOrdListLength, sb2.Length);
         }
 
         sb2.SetLength(0);
@@ -738,7 +746,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
             {
                 for (int j = 0; j < values.DocValueCount(); j++)
                 {
-                    if (sb2.Length() > 0)
+                    if (sb2.Length > 0)
                     {
                         sb2.Append(",");
                     }
@@ -748,7 +756,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
             }
 
             // now pad to fit: these are numbers so spaces work well. reader calls trim()
-            int numPadding = maxOrdListLength - sb2.Length();
+            int numPadding = maxOrdListLength - sb2.Length;
             for (int j = 0; j < numPadding; j++)
             {
                 sb2.Append(' ');

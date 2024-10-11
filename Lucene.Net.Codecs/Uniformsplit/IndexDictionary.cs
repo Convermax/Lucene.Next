@@ -33,7 +33,7 @@ public interface IndexDictionary
     /// <summary>
     /// Creates a new {@link IndexDictionary.Browser}.
     /// </summary>
-    Browser Browser();
+    BrowserInterface Browser();
     /// <summary>
     /// Builds an immutable {@link IndexDictionary}.
     /// </summary>
@@ -64,7 +64,7 @@ public interface IndexDictionary
     /// Stateful {@link IndexDictionary.Browser} to seek a term in this {@link IndexDictionary} and get
     /// its corresponding block file pointer in the block file.
     /// </summary>
-    public interface Browser
+    public interface BrowserInterface
     {
         /// <summary>
         /// Seeks the given term in the {@link IndexDictionary} and returns its corresponding block file
@@ -86,7 +86,8 @@ public interface IndexDictionary
     /// org.apache.lucene.index.TermsEnum#seekExact} are called (it is not loaded for a direct
     /// all-terms enumeration).
     /// </summary>
-    public interface BrowserSupplier : IOSupplier<Browser>
-    {
-    }
+    public delegate BrowserInterface BrowserSupplier();
+    //public interface BrowserSupplier : IOSupplier<BrowserInterface>
+    //{
+    //}
 }

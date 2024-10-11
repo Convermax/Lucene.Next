@@ -49,7 +49,7 @@ public class BlockTermsWriter : FieldsConsumer
         }
     }
 
-    private readonly IList<FieldMetaData> fields = new List();
+    private readonly IList<FieldMetaData> fields = new List<FieldMetaData>();
     public BlockTermsWriter(TermsIndexWriterBase termsIndexWriter, SegmentWriteState state, PostingsWriterBase postingsWriter)
     {
         string termsFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, TERMS_EXTENSION);
@@ -292,7 +292,7 @@ public class BlockTermsWriter : FieldsConsumer
                 bytesWriter.WriteBytes(pendingTerms[termCount].term.Bytes(), commonPrefix, suffix);
             }
 
-            this.pclass.@out.WriteVInt(Math.ToIntExact(bytesWriter.Count));
+            this.pclass.@out.WriteVInt(checked((int)bytesWriter.Size()));
             bytesWriter.CopyTo(this.pclass.@out);
             bytesWriter.Reset();
             // 3rd pass: write the freqs as byte[] blob
@@ -310,7 +310,7 @@ public class BlockTermsWriter : FieldsConsumer
                 }
             }
 
-            this.pclass.@out.WriteVInt(Math.ToIntExact(bytesWriter.Count));
+            this.pclass.@out.WriteVInt(checked((int)bytesWriter.Size()));
             bytesWriter.CopyTo(this.pclass.@out);
             bytesWriter.Reset();
             // 4th pass: write the metadata
@@ -322,7 +322,7 @@ public class BlockTermsWriter : FieldsConsumer
                 absolute = false;
             }
 
-            this.pclass.@out.WriteVInt(Math.ToIntExact(bytesWriter.Count));
+            this.pclass.@out.WriteVInt(checked((int)bytesWriter.Size()));
             bytesWriter.CopyTo(this.pclass.@out);
             bytesWriter.Reset();
             lastPrevTerm.CopyBytes(pendingTerms[pendingCount - 1].term);

@@ -33,7 +33,7 @@ public sealed class OrdsBlockTreeTermsReader : FieldsProducer
     // Reads the terms dict entries, to gather state to
     // produce DocsEnum on demand
     internal readonly PostingsReaderBase postingsReader;
-    private readonly TreeMap<string, OrdsFieldReader> fields = new TreeMap();
+    private readonly TreeMap<string, OrdsFieldReader> fields = new TreeMap<string, OrdsFieldReader>();
     /// <summary>
     /// Sole constructor.
     /// </summary>

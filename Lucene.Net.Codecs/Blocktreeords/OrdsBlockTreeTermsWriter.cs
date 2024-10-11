@@ -82,7 +82,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
         }
     }
 
-    private readonly IList<FieldMetaData> fields = new List();
+    private readonly IList<FieldMetaData> fields = new List<FieldMetaData>();
     // private final String segment;
     /// <summary>
     /// Create a new writer. The number of items (terms or sub-blocks) per block will aim to be between
@@ -255,7 +255,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                 }
             }
 
-            FSTCompiler<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, FST_OUTPUTS).Build();
+            FSTCompiler<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> fstCompiler = new FSTCompiler<Output>.Builder<Output>(FST<Output>.INPUT_TYPE.BYTE1, FST_OUTPUTS).Build();
             // if (DEBUG) {
             //  System.out.println("  compile index for prefix=" + prefix);
             // }
@@ -263,7 +263,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
             byte[] bytes = scratchBytes.ToArrayCopy();
             if (!(bytes.Length > 0))
                 Debug.Fail("bytes.length>0");
-            fstCompiler.Add(Util.ToIntsRef(prefix, scratchIntsRef), FST_OUTPUTS.NewOutput(new BytesRef(bytes, 0, bytes.Length), 0, long.MaxValue - (sumTotalTermCount - 1)));
+            fstCompiler.Add(Util.Fst.Util.ToIntsRef(prefix, scratchIntsRef), FST_OUTPUTS.NewOutput(new BytesRef(bytes, 0, bytes.Length), 0, long.MaxValue - (sumTotalTermCount - 1)));
             scratchBytes.Reset();
             long termOrdOffset = 0;
             foreach (PendingBlock block in blocks)
@@ -284,7 +284,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
             totFloorTermCount = termOrdOffset;
             if (!(sumTotalTermCount == totFloorTermCount))
                 Debug.Fail("sumTotalTermCount==totFloorTermCount");
-            index = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+            index = FST<Output>.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
             if (!(subIndices == null))
                 Debug.Fail("subIndices==null"); /*
       Writer w = new OutputStreamWriter(new FileOutputStream("out.dot"));
@@ -299,8 +299,8 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
         // FST.
         private void Append(FSTCompiler<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> fstCompiler, FST<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> subIndex, long termOrdOffset, IntsRefBuilder scratchIntsRef)
         {
-            BytesRefFSTEnum<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> subIndexEnum = new BytesRefFSTEnum(subIndex);
-            BytesRefFSTEnum.InputOutput<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> indexEnt;
+            BytesRefFSTEnum<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> subIndexEnum = new BytesRefFSTEnum<Output>(subIndex);
+            BytesRefFSTEnum<Output>.InputOutput<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> indexEnt;
             while ((indexEnt = subIndexEnum.Next()) != null)
             {
                 // if (DEBUG) {
@@ -309,11 +309,11 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                 // }
                 Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output output = indexEnt.output;
                 // long blockTermCount = output.endOrd - output.startOrd + 1;
-                Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output newOutput = FST_OUTPUTS.NewOutput(output.Bytes(), termOrdOffset + output.StartOrd(), output.EndOrd() - termOrdOffset);
+                Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output newOutput = FST_OUTPUTS.NewOutput(output.bytes, termOrdOffset + output.startOrd, output.endOrd - termOrdOffset);
                 // System.out.println("  append sub=" + indexEnt.input + " output=" + indexEnt.output +
                 // " termOrdOffset=" + termOrdOffset + " blockTermCount=" + blockTermCount  + " newOutput="
                 // + newOutput  + " endOrd=" + (termOrdOffset+long.MaxValue-output.endOrd));
-                fstCompiler.Add(Util.ToIntsRef(indexEnt.input, scratchIntsRef), newOutput);
+                fstCompiler.Add(Util.Fst.Util.ToIntsRef(indexEnt.input, scratchIntsRef), newOutput);
             }
         }
     }
@@ -339,9 +339,9 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
         // we append to this stack, and once the top of the stack has enough
         // terms starting with a common prefix, we write a new block with
         // those terms and replace those terms in the stack with a new block:
-        private readonly IList<PendingEntry> pending = new List();
+        private readonly IList<PendingEntry> pending = new List<PendingEntry>();
         // Reused in writeBlocks:
-        private readonly IList<PendingBlock> newBlocks = new List();
+        private readonly IList<PendingBlock> newBlocks = new List<PendingBlock>();
         private PendingTerm firstPendingTerm;
         private PendingTerm lastPendingTerm;
         /// <summary>
@@ -535,7 +535,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
             else
             {
                 // Mixed terms and sub-blocks:
-                subIndices = new List();
+                subIndices = new List<SubIndex>();
                 totalTermCount = 0;
                 for (int i = start; i < end; i++)
                 {
@@ -613,15 +613,15 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
             // this would take more space but would enable binary
             // search on lookup
             // Write suffixes byte[] blob to terms dict output:
-            @out.WriteVInt((int)((suffixWriter.Count() << 1)) | (isLeafBlock ? 1 : 0));
+            @out.WriteVInt((int)((suffixWriter.Size() << 1)) | (isLeafBlock ? 1 : 0));
             suffixWriter.CopyTo(this.pclass.@out);
             suffixWriter.Reset();
             this.pclass.// Write term stats byte[] blob
-            @out.WriteVInt((int)(statsWriter.Count));
+            @out.WriteVInt((int)(statsWriter.Size()));
             statsWriter.CopyTo(this.pclass.@out);
             statsWriter.Reset();
             this.pclass.// Write term meta data byte[] blob
-            @out.WriteVInt((int)(metaWriter.Count));
+            @out.WriteVInt((int)(metaWriter.Size()));
             metaWriter.CopyTo(this.pclass.@out);
             metaWriter.Reset();
             if (hasFloorLeadLabel)
@@ -775,8 +775,8 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                 if (!(field.numTerms > 0))
                     Debug.Fail("field.numTerms>0");
                 @out.WriteVLong(field.numTerms);
-                @out.WriteVInt(field.rootCode.Bytes().length);
-                @out.WriteBytes(field.rootCode.Bytes().bytes, field.rootCode.Bytes().offset, field.rootCode.Bytes().length);
+                @out.WriteVInt(field.rootCode.bytes.length);
+                @out.WriteBytes(field.rootCode.bytes.bytes, field.rootCode.bytes.offset, field.rootCode.bytes.length);
                 if (field.fieldInfo.GetIndexOptions() != IndexOptions.DOCS)
                 {
                     @out.WriteVLong(field.sumTotalTermFreq);

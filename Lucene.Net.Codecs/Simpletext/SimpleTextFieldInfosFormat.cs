@@ -78,7 +78,7 @@ public class SimpleTextFieldInfosFormat : FieldInfosFormat
                 if (!(StringHelper.StartsWith(scratch.Get(), INDEXOPTIONS)))
                     Debug.Fail("StringHelper.StartsWith(scratch.Get(),INDEXOPTIONS)");
                 string s = ReadString(INDEXOPTIONS.length, scratch);
-                IndexOptions indexOptions = IndexOptions.ValueOf(s);
+                IndexOptions indexOptions = Enum.Parse<IndexOptions>(s);
                 SimpleTextUtil.ReadLine(input, scratch);
                 if (!(StringHelper.StartsWith(scratch.Get(), STORETV)))
                     Debug.Fail("StringHelper.StartsWith(scratch.Get(),STORETV)");
@@ -108,7 +108,7 @@ public class SimpleTextFieldInfosFormat : FieldInfosFormat
                 if (!(StringHelper.StartsWith(scratch.Get(), NUM_ATTS)))
                     Debug.Fail("StringHelper.StartsWith(scratch.Get(),NUM_ATTS)");
                 int numAtts = int.Parse(ReadString(NUM_ATTS.length, scratch));
-                Dictionary<string, string> atts = new Dictionary();
+                Dictionary<string, string> atts = new Dictionary<string, string>();
                 for (int j = 0; j < numAtts; j++)
                 {
                     SimpleTextUtil.ReadLine(input, scratch);
@@ -166,27 +166,27 @@ public class SimpleTextFieldInfosFormat : FieldInfosFormat
 
     public virtual DocValuesType DocValuesType(string dvType)
     {
-        return DocValuesType.ValueOf(dvType);
+        return Enum.Parse<DocValuesType>(dvType);
     }
 
     public virtual DocValuesSkipIndexType DocValuesSkipIndexType(string dvSkipIndexType)
     {
-        return DocValuesSkipIndexType.ValueOf(dvSkipIndexType);
+        return Enum.Parse<DocValuesSkipIndexType>(dvSkipIndexType);
     }
 
     public virtual VectorEncoding VectorEncoding(string vectorEncoding)
     {
-        return VectorEncoding.ValueOf(vectorEncoding);
+        return Enum.Parse<VectorEncoding>(vectorEncoding);
     }
 
     public virtual VectorSimilarityFunction DistanceFunction(string scoreFunction)
     {
-        return VectorSimilarityFunction.ValueOf(scoreFunction);
+        return Enum.Parse<VectorSimilarityFunction>(scoreFunction);
     }
 
     private string ReadString(int offset, BytesRefBuilder scratch)
     {
-        return new string (scratch.Bytes(), offset, scratch.Length() - offset, StandardCharsets.UTF_8);
+        return Encoding.UTF8.GetString (scratch.Bytes(), offset, scratch.Length() - offset);
     }
 
     public override void Write(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo segmentInfo, string segmentSuffix, FieldInfos infos, Lucene.Store.IOContext context)
@@ -196,7 +196,7 @@ public class SimpleTextFieldInfosFormat : FieldInfosFormat
         using (Lucene.Store.IndexOutput @out = directory.CreateOutput(fileName, context))
         {
             SimpleTextUtil.Write(@out, NUMFIELDS);
-            SimpleTextUtil.Write(@out, Convert.ToString(infos.Count), scratch);
+            SimpleTextUtil.Write(@out, Convert.ToString(infos.Size()), scratch);
             SimpleTextUtil.WriteNewline(@out);
             foreach (FieldInfo fi in infos)
             {

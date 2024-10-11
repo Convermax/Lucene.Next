@@ -30,7 +30,7 @@ internal class STMergingTermsEnum : BaseTermsEnum
     /// <summary>
     /// Constructs a {@link STMergingTermsEnum} for a given field.
     /// </summary>
-    protected STMergingTermsEnum(string fieldName, int numSegments)
+    internal STMergingTermsEnum(string fieldName, int numSegments)
     {
         this.fieldName = fieldName;
         multiPostingsEnum = new MultiSegmentsPostingsEnum(numSegments);
@@ -41,7 +41,7 @@ internal class STMergingTermsEnum : BaseTermsEnum
     /// STUniformSplitTermsWriter.SegmentPostings} to combine.
     /// </summary>
     /// <param name = "segmentPostings">List sorted by segment index.</param>
-    protected virtual void Reset(BytesRef term, IList<STUniformSplitTermsWriter.SegmentPostings> segmentPostings)
+    internal virtual void Reset(BytesRef term, IList<STUniformSplitTermsWriter.SegmentPostings> segmentPostings)
     {
         this.term = term;
         multiPostingsEnum.Reset(segmentPostings);
@@ -126,7 +126,7 @@ internal class STMergingTermsEnum : BaseTermsEnum
         protected MergeState.DocMap docMap;
         protected int docId;
         protected int postingsFlags;
-        protected MultiSegmentsPostingsEnum(int numSegments)
+        internal MultiSegmentsPostingsEnum(int numSegments)
         {
             reusablePostingsEnums = new PostingsEnum[numSegments];
         }
@@ -135,7 +135,7 @@ internal class STMergingTermsEnum : BaseTermsEnum
         /// Resets/reuse this {@link PostingsEnum}.
         /// </summary>
         /// <param name = "segmentPostingsList">List of segment postings ordered by segment index.</param>
-        protected virtual void Reset(IList<STUniformSplitTermsWriter.SegmentPostings> segmentPostingsList)
+        internal virtual void Reset(IList<STUniformSplitTermsWriter.SegmentPostings> segmentPostingsList)
         {
             if (!(segmentPostingsList is RandomAccess))
                 Debug.Fail("We optimize by accessing the list elements instead of creating an Iterator");
@@ -145,7 +145,7 @@ internal class STMergingTermsEnum : BaseTermsEnum
             docId = -1;
         }
 
-        protected virtual void SetPostingFlags(int flags)
+        internal virtual void SetPostingFlags(int flags)
         {
             this.postingsFlags = flags;
         }
@@ -190,7 +190,7 @@ internal class STMergingTermsEnum : BaseTermsEnum
                 {
                     if (segmentIndex == segmentPostingsList.Count - 1)
                     {
-                        return docId = NO_MORE_DOCS;
+                        return this.docId = NO_MORE_DOCS;
                     }
                     else
                     {
@@ -209,7 +209,7 @@ internal class STMergingTermsEnum : BaseTermsEnum
                 }
                 else
                 {
-                    docId = docMap[docId];
+                    docId = docMap(docId);
                     if (docId != -1)
                     {
                         if (!(docId > this.docId))

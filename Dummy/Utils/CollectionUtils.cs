@@ -131,6 +131,10 @@ public static class CollectionUtils
     {
         throw new NotImplementedException();
     }
+    public static void Add<TK>(this IList<TK> list, int index, TK val)
+    {
+        throw new NotImplementedException();
+    }
     public static bool Add<TK>(this ConcurrentQueue<TK> list, TK val)
     {
         throw new NotImplementedException();
@@ -180,6 +184,10 @@ public static class CollectionUtils
     public static TV GetValue<TK, TV>(this KeyValuePair<TK, TV> kv)
     {
         return kv.Value;
+    }
+    public static SortedDictionary<TK, TV> TailMap<TK, TV>(this SortedDictionary<TK, TV> kv, TK key)
+    {
+        throw new NotImplementedException();
     }
     public static TK RemoveFirstAt<TK>(this LinkedList<TK> list)
     {

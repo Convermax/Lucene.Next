@@ -28,7 +28,7 @@ public class STBlockWriter : BlockWriter
     protected readonly HashSet<FieldMetadata> fieldsInBlock;
     public STBlockWriter(Lucene.Store.IndexOutput blockOutput, int targetNumBlockLines, int deltaNumLines, BlockEncoder blockEncoder) : base(blockOutput, targetNumBlockLines, deltaNumLines, blockEncoder)
     {
-        fieldsInBlock = new HashSet();
+        fieldsInBlock = new HashSet<FieldMetadata>();
     }
 
     /// <summary>
@@ -61,7 +61,7 @@ public class STBlockWriter : BlockWriter
         }
     }
 
-    protected override void FinishLastBlock(IndexDictionary.Builder dictionaryBuilder)
+    internal override void FinishLastBlock(IndexDictionary.Builder dictionaryBuilder)
     {
         // Make this method accessible to package.
         base.FinishLastBlock(dictionaryBuilder);
@@ -74,7 +74,7 @@ public class STBlockWriter : BlockWriter
 
     protected override void WriteBlockLine(bool isIncrementalEncodingSeed, BlockLine line, BlockLine previousLine)
     {
-        blockLineWriter.WriteLine(blockLinesWriteBuffer, line, previousLine, Math.ToIntExact(termStatesWriteBuffer.Count), isIncrementalEncodingSeed);
+        blockLineWriter.WriteLine(blockLinesWriteBuffer, line, previousLine, checked((int)termStatesWriteBuffer.Size()), isIncrementalEncodingSeed);
         ((STBlockLine.Serializer)(blockLineWriter)).WriteLineTermStates(termStatesWriteBuffer, (STBlockLine)(line), termStateSerializer);
         ((STBlockLine)(line)).CollectFields(fieldsInBlock);
     }

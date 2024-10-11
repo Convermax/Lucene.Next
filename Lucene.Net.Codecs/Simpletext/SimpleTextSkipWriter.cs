@@ -29,7 +29,7 @@ internal class SimpleTextSkipWriter : MultiLevelSkipListWriter
     internal static readonly int skipMultiplier = 3;
     internal static readonly int maxSkipLevels = 4;
     internal static readonly int BLOCK_SIZE = 8;
-    private Dictionary<int, bool> wroteHeaderPerLevelMap = new Dictionary();
+    private Dictionary<int, bool> wroteHeaderPerLevelMap = new Dictionary<int, bool>();
     private int curDoc;
     private long curDocFilePointer;
     private CompetitiveImpactAccumulator[] curCompetitiveFreqNorms;
@@ -74,7 +74,7 @@ internal class SimpleTextSkipWriter : MultiLevelSkipListWriter
         SimpleTextUtil.Write(skipBuffer, curDocFilePointer + "", scratch);
         SimpleTextUtil.WriteNewline(skipBuffer);
         CompetitiveImpactAccumulator competitiveFreqNorms = curCompetitiveFreqNorms[level];
-        Collection<Lucene.Index.Impact> impacts = competitiveFreqNorms.GetCompetitiveFreqNormPairs();
+        IReadOnlyList<Lucene.Index.Impact> impacts = competitiveFreqNorms.GetCompetitiveFreqNormPairs();
         if (!(impacts.Count > 0))
             Debug.Fail("impacts.Count>0");
         if (level + 1 < numberOfSkipLevels)
@@ -101,7 +101,7 @@ internal class SimpleTextSkipWriter : MultiLevelSkipListWriter
         competitiveFreqNorms.Clear();
     }
 
-    protected override void ResetSkip()
+    public override void ResetSkip()
     {
         base.ResetSkip();
         wroteHeaderPerLevelMap.Clear();

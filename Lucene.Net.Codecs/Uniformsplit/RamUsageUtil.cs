@@ -27,15 +27,15 @@ public class RamUsageUtil
 {
     private static readonly long BYTES_REF_BASE_RAM_USAGE = ShallowSizeOfInstance(typeof(BytesRef));
     private static readonly long BYTES_REF_BUILDER_BASE_RAM_USAGE = ShallowSizeOfInstance(typeof(BytesRefBuilder));
-    private static readonly long HASH_MAP_BASE_RAM_USAGE = RamUsageEstimator.ShallowSizeOfInstance(typeof(Dictionary));
+    private static readonly long HASH_MAP_BASE_RAM_USAGE = RamUsageEstimator.ShallowSizeOfInstance(typeof(Dictionary<object, object>));
     private static readonly long HASH_MAP_ENTRY_BASE_RAM_USAGE;
     private static readonly long UNMODIFIABLE_ARRAY_LIST_BASE_RAM_USAGE;
     static RamUsageUtil()
     {
-        Dictionary<object, object> map = new Dictionary();
+        Dictionary<object, object> map = new Dictionary<object, object>();
         map.Put(map, map);
         HASH_MAP_ENTRY_BASE_RAM_USAGE = RamUsageEstimator.ShallowSizeOf(map.EntrySet().GetEnumerator().Next());
-        UNMODIFIABLE_ARRAY_LIST_BASE_RAM_USAGE = RamUsageEstimator.ShallowSizeOf(Collections.UnmodifiableList(new List())) + RamUsageEstimator.ShallowSizeOfInstance(typeof(List));
+        UNMODIFIABLE_ARRAY_LIST_BASE_RAM_USAGE = RamUsageEstimator.ShallowSizeOf(Collections.UnmodifiableList(new List<object>())) + RamUsageEstimator.ShallowSizeOfInstance(typeof(List<object>));
     }
 
     public static long RamBytesUsed(BytesRef bytesRef)

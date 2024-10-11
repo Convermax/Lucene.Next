@@ -52,10 +52,10 @@ public class SimpleTextKnnVectorsWriter : BufferingKnnVectorsWriter
         }
     }
 
-    public override void WriteField(FieldInfo fieldInfo, FloatVectorValues floatVectorValues, int maxDoc)
+    protected override void WriteField(FieldInfo fieldInfo, FloatVectorValues floatVectorValues, int maxDoc)
     {
         long vectorDataOffset = vectorData.GetFilePointer();
-        IList<int> docIds = new List();
+        IList<int> docIds = new List<int>();
         KnnVectorValues.DocIndexIterator iter = floatVectorValues.GetEnumerator();
         for (int docId = iter.NextDoc(); docId != NO_MORE_DOCS; docId = iter.NextDoc())
         {
@@ -77,10 +77,10 @@ public class SimpleTextKnnVectorsWriter : BufferingKnnVectorsWriter
         Newline(vectorData);
     }
 
-    public override void WriteField(FieldInfo fieldInfo, ByteVectorValues byteVectorValues, int maxDoc)
+    protected override void WriteField(FieldInfo fieldInfo, ByteVectorValues byteVectorValues, int maxDoc)
     {
         long vectorDataOffset = vectorData.GetFilePointer();
-        IList<int> docIds = new List();
+        IList<int> docIds = new List<int>();
         KnnVectorValues.DocIndexIterator it = byteVectorValues.GetEnumerator();
         for (int docV = it.NextDoc(); docV != NO_MORE_DOCS; docV = it.NextDoc())
         {

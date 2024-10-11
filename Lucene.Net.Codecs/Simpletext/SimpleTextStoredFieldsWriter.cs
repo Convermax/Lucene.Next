@@ -92,7 +92,7 @@ public class SimpleTextStoredFieldsWriter : StoredFieldsWriter
         Write(TYPE_FLOAT);
         NewLine();
         Write(VALUE);
-        Write(Float.ToString(value));
+        Write(Convert.ToString(value));
         NewLine();
     }
 

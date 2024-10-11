@@ -81,7 +81,7 @@ public class IntersectBlockReader : BlockReader
     /// #NUM_CONSECUTIVELY_REJECTED_TERMS_THRESHOLD}, this may trigger a jump to a block away.
     /// </summary>
     protected int numConsecutivelyRejectedTerms;
-    protected IntersectBlockReader(CompiledAutomaton compiled, BytesRef startTerm, IndexDictionary.BrowserSupplier dictionaryBrowserSupplier, IndexInput blockInput, PostingsReaderBase postingsReader, FieldMetadata fieldMetadata, BlockDecoder blockDecoder) : base(dictionaryBrowserSupplier, blockInput, postingsReader, fieldMetadata, blockDecoder)
+    public IntersectBlockReader(CompiledAutomaton compiled, BytesRef startTerm, IndexDictionary.BrowserSupplier dictionaryBrowserSupplier, IndexInput blockInput, PostingsReaderBase postingsReader, FieldMetadata fieldMetadata, BlockDecoder blockDecoder) : base(dictionaryBrowserSupplier, blockInput, postingsReader, fieldMetadata, blockDecoder)
     {
         this.byteRunnable = compiled.GetByteRunnable();
         this.transitionAccessor = compiled.GetTransitionAccessor();
@@ -357,12 +357,12 @@ public class IntersectBlockReader : BlockReader
         long blockStartFP;
         switch (blockIteration)
         {
-            case NEXT:
+            case BlockIteration.NEXT:
                 if (!(seekTerm == null))
                     Debug.Fail("seekTerm==null");
                 blockStartFP = blockInput.GetFilePointer();
                 break;
-            case SEEK:
+            case BlockIteration.SEEK:
                 if (!(seekTerm != null))
                     Debug.Fail("seekTerm!=null");
                 blockStartFP = GetOrCreateDictionaryBrowser().SeekBlock(seekTerm);
@@ -373,7 +373,7 @@ public class IntersectBlockReader : BlockReader
 
                 blockIteration = BlockIteration.NEXT;
                 break;
-            case END:
+            case BlockIteration.END:
                 return false;
             default:
                 throw new NotSupportedException("Unsupported " + typeof(BlockIteration).GetSimpleName());
@@ -426,7 +426,7 @@ public class IntersectBlockReader : BlockReader
         protected readonly BytesRef linearUpperBound = new BytesRef();
         protected readonly Transition transition = new Transition();
         protected readonly IntsRefBuilder savedStates = new IntsRefBuilder();
-        protected AutomatonNextTermCalculator(CompiledAutomaton compiled)
+        internal AutomatonNextTermCalculator(CompiledAutomaton compiled)
         {
             visited = compiled.finite ? null : new short[this.pclass.byteRunnable.GetSize()];
         }
@@ -458,7 +458,7 @@ public class IntersectBlockReader : BlockReader
         /// <summary>
         /// True if the current state of the automata is best iterated linearly (without seeking).
         /// </summary>
-        protected virtual bool IsLinearState(BytesRef term)
+        internal virtual bool IsLinearState(BytesRef term)
         {
             return linear && term.CompareTo(linearUpperBound) < 0;
         }
@@ -466,7 +466,7 @@ public class IntersectBlockReader : BlockReader
         /// <summary>
         /// </summary>
         /// <remarks>@seeorg.apache.lucene.index.FilteredTermsEnum#nextSeekTerm(BytesRef)</remarks>
-        protected virtual BytesRef NextSeekTerm(BytesRef term)
+        internal virtual BytesRef NextSeekTerm(BytesRef term)
         {
             // System.out.println("ATE.nextSeekTerm term=" + term);
             if (term == null)

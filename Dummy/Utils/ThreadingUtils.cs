@@ -74,4 +74,8 @@ public static class ThreadingUtils
     {
         throw new NotImplementedException();
     }
+    public static void SetLength(this StringBuilder writer, int length)
+    {
+        throw new NotImplementedException();
+    }
 }

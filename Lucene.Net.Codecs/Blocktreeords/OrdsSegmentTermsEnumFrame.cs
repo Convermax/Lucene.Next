@@ -34,7 +34,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
     internal bool hasTerms;
     internal bool hasTermsOrig;
     internal bool isFloor;
-    internal FST.Arc<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> arc;
+    internal FST<Output>.Arc<Lucene.Codecs.Blocktreeords.FSTOrdsOutputs.Output> arc;
     // File pointer where this block was loaded from
     internal long fp;
     internal long fpOrig;

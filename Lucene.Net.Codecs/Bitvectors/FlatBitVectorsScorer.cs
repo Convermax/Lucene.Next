@@ -70,7 +70,7 @@ public class FlatBitVectorsScorer : FlatVectorsScorer
 
         public virtual int MaxOrd()
         {
-            return vectorValues.Count();
+            return vectorValues.Size();
         }
 
         public virtual void SetScoringOrdinal(int node)

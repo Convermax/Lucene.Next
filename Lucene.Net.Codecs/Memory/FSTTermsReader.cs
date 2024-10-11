@@ -4,7 +4,6 @@ using Lucene.Store;
 using Lucene.Util;
 using Lucene.Util.Automaton;
 using Lucene.Util.Fst;
-using Lucene.Util.Fst.BytesRefFSTEnum;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -29,7 +28,7 @@ using Xunit.Abstractions;
 namespace Lucene.Codecs.Memory;
 public class FSTTermsReader : FieldsProducer
 {
-    private readonly TreeMap<string, TermsReader> fields = new TreeMap();
+    private readonly TreeMap<string, TermsReader> fields = new TreeMap<string, TermsReader>();
     private readonly PostingsReaderBase postingsReader;
     private readonly IndexInput fstTermsInput;
     public FSTTermsReader(SegmentReadState state, PostingsReaderBase postingsReader)
@@ -144,10 +143,10 @@ public class FSTTermsReader : FieldsProducer
             this.sumDocFreq = sumDocFreq;
             this.docCount = docCount;
             FSTTermOutputs outputs = new FSTTermOutputs(fieldInfo);
-            var fstMetadata = FST.ReadMetadata(@in, outputs);
-            OffHeapFSTStore offHeapFSTStore = new OffHeapFSTStore(@in, @in.GetFilePointer(), fstMetadata);
-            this.dict = FST.FromFSTReader(fstMetadata, offHeapFSTStore);
-            @in.SkipBytes(offHeapFSTStore.Count);
+            var fstMetadata = FST<FSTTermOutputs.TermData>.ReadMetadata(@in, outputs);
+            OffHeapFSTStore<FSTTermOutputs.TermData> offHeapFSTStore = new OffHeapFSTStore<FSTTermOutputs.TermData>(@in, @in.GetFilePointer(), fstMetadata);
+            this.dict = FST<FSTTermOutputs.TermData>.FromFSTReader(fstMetadata, offHeapFSTStore);
+            @in.SkipBytes(offHeapFSTStore.Size());
         }
 
         public override string ToString()
@@ -211,7 +210,7 @@ public class FSTTermsReader : FieldsProducer
         }
 
         // Only wraps common operations for PBF interact
-        internal abstract class BaseTermsEnum : org.apache.lucene.index.BaseTermsEnum
+        internal abstract class BaseTermsEnum : Index.BaseTermsEnum
         {
             /* Current term stats + decoded metadata (customized by PBF) */
             internal readonly BlockTermState state;
@@ -281,13 +280,13 @@ public class FSTTermsReader : FieldsProducer
             internal bool seekPending;
             internal SegmentTermsEnum() : base()
             {
-                this.fstEnum = new BytesRefFSTEnum(this.pclass.dict);
+                this.fstEnum = new BytesRefFSTEnum<FSTTermOutputs.TermData>(this.pclass.dict);
                 this.decoded = false;
                 this.seekPending = false;
                 this.meta = null;
             }
 
-            public BytesRef Term()
+            public override BytesRef Term()
             {
                 return term;
             }
@@ -308,7 +307,7 @@ public class FSTTermsReader : FieldsProducer
             }
 
             // Update current enum according to FSTEnum
-            internal void UpdateEnum(InputOutput<FSTTermOutputs.TermData> pair)
+            internal void UpdateEnum(Util.Fst.BytesRefFSTEnum<FSTTermOutputs.TermData>.InputOutput<FSTTermOutputs.TermData> pair)
             {
                 if (pair == null)
                 {
@@ -326,7 +325,7 @@ public class FSTTermsReader : FieldsProducer
                 seekPending = false;
             }
 
-            public BytesRef Next()
+            public override BytesRef Next()
             {
                 if (seekPending)
                 {
@@ -342,13 +341,13 @@ public class FSTTermsReader : FieldsProducer
                 return term;
             }
 
-            public bool SeekExact(BytesRef target)
+            public override bool SeekExact(BytesRef target)
             {
                 UpdateEnum(fstEnum.SeekExact(target));
                 return term != null;
             }
 
-            public Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef target)
+            public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef target)
             {
                 UpdateEnum(fstEnum.SeekCeil(target));
                 if (term == null)
@@ -361,7 +360,7 @@ public class FSTTermsReader : FieldsProducer
                 }
             }
 
-            public void SeekExact(BytesRef target, TermState otherState)
+            public override void SeekExact(BytesRef target, TermState otherState)
             {
                 if (!target.Equals(term))
                 {
@@ -370,6 +369,7 @@ public class FSTTermsReader : FieldsProducer
                     seekPending = true;
                 }
             }
+            private readonly TermsReader pclass;
         }
 
         // Iterates intersect result with automaton (cannot seek!)
@@ -396,16 +396,16 @@ public class FSTTermsReader : FieldsProducer
             internal readonly Outputs<FSTTermOutputs.TermData> fstOutputs;
             /* query automaton to intersect with */
             internal readonly ByteRunnable fsa;
-            private sealed class Frame
+            internal sealed class Frame
             {
                 /* fst stats */
-                internal FST.Arc<FSTTermOutputs.TermData> fstArc;
+                internal FST<FSTTermOutputs.TermData>.Arc<FSTTermOutputs.TermData> fstArc;
                 internal FSTTermOutputs.TermData output;
                 /* automaton stats */
                 internal int fsaState;
                 internal Frame()
                 {
-                    this.fstArc = new FST.Arc();
+                    this.fstArc = new FST<FSTTermOutputs.TermData>.Arc<FSTTermOutputs.TermData>();
                     this.fsaState = -1;
                 }
 
@@ -447,7 +447,7 @@ public class FSTTermsReader : FieldsProducer
                 }
             }
 
-            public BytesRef Term()
+            public override BytesRef Term()
             {
                 return term == null ? null : term.Get();
             }
@@ -496,7 +496,7 @@ public class FSTTermsReader : FieldsProducer
                 state.totalTermFreq = meta.totalTermFreq;
             }
 
-            public Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef target)
+            public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef target)
             {
                 decoded = false;
                 DoSeekCeil(target);
@@ -511,7 +511,7 @@ public class FSTTermsReader : FieldsProducer
                 }
             }
 
-            public BytesRef Next()
+            public override BytesRef Next()
             {
                 // if (TEST) System.out.println("Enum next()");
                 if (pending)
@@ -701,8 +701,8 @@ public class FSTTermsReader : FieldsProducer
             /// </summary>
             internal Frame LoadCeilFrame(int label, Frame top, Frame frame)
             {
-                FST.Arc<FSTTermOutputs.TermData> arc = frame.fstArc;
-                arc = Util.ReadCeilArc(label, fst, top.fstArc, arc, fstReader);
+                FST<FSTTermOutputs.TermData>.Arc<FSTTermOutputs.TermData> arc = frame.fstArc;
+                arc = Util.Fst.Util.ReadCeilArc(label, fst, top.fstArc, arc, fstReader);
                 if (arc == null)
                 {
                     return null;
@@ -734,7 +734,7 @@ public class FSTTermsReader : FieldsProducer
             internal bool CanGrow(Frame frame)
             {
                 // can walk forward on both fst&fsa
-                return frame.fsaState != -1 && FST.TargetHasArcs(frame.fstArc);
+                return frame.fsaState != -1 && FST<FSTTermOutputs.TermData>.TargetHasArcs(frame.fstArc);
             }
 
             internal bool CanRewind(Frame frame)
@@ -816,23 +816,23 @@ public class FSTTermsReader : FieldsProducer
 
     internal static void Walk<T>(FST<T> fst)
     {
-        List<FST.Arc<T>> queue = new List();
-        Lucene.Util.BitSet seen = new Lucene.Util.BitSet();
+        List<FST<T>.Arc<T>> queue = new List<FST<T>.Arc<T>>();
+        System.BitSet seen = new System.BitSet();
         FST.BytesReader reader = fst.GetBytesReader();
         FST.Arc<T> startArc = fst.GetFirstArc(new FST.Arc());
         queue.Add(startArc);
         while (!queue.IsEmpty())
         {
-            FST.Arc<T> arc = queue.Remove(0);
+            FST<T>.Arc<T> arc = queue.Remove(0);
             long node = arc.Target();
             // System.out.println(arc);
-            if (FST.TargetHasArcs(arc) && !seen[(int)(node)])
+            if (FST<T>.TargetHasArcs(arc) && !seen[(int)(node)])
             {
                 seen.Set((int)(node));
                 fst.ReadFirstRealTargetArc(node, arc, reader);
                 while (true)
                 {
-                    queue.Add(new FST.Arc<T>().CopyFrom(arc));
+                    queue.Add(new FST<T>.Arc<T>().CopyFrom(arc));
                     if (arc.IsLast())
                     {
                         break;

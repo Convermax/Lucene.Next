@@ -40,7 +40,7 @@ public class SimpleTextCompoundFormat : CompoundFormat
         BytesRefBuilder scratch = new BytesRefBuilder();
         // first get to TOC:
         DecimalFormat df = new DecimalFormat(OFFSETPATTERN, DecimalFormatSymbols.GetInstance(Locale.ROOT));
-        long pos = @in.Length() - TABLEPOS.length - OFFSETPATTERN.Length() - 1;
+        long pos = @in.Length() - TABLEPOS.length - OFFSETPATTERN.Length - 1;
         @in.Seek(pos);
         SimpleTextUtil.ReadLine(@in, scratch);
         if (!(StringHelper.StartsWith(scratch.Get(), TABLEPOS)))
@@ -106,7 +106,7 @@ public class SimpleTextCompoundFormat : CompoundFormat
         public override string[] ListAll()
         {
             EnsureOpen();
-            return fileNames.Clone();
+            return (string[])fileNames.Clone();
         }
 
         public override long FileLength(string name)
@@ -130,7 +130,7 @@ public class SimpleTextCompoundFormat : CompoundFormat
 
         public override HashSet<string> GetPendingDeletions()
         {
-            return Collections.EmptySet();
+            return Collections.EmptySet<string>();
         }
 
         public override void CheckIntegrity()
@@ -205,7 +205,7 @@ public class SimpleTextCompoundFormat : CompoundFormat
     // helper method to strip strip away 'prefix' from 'scratch' and return as String
     private string StripPrefix(BytesRefBuilder scratch, BytesRef prefix)
     {
-        return new string (scratch.Bytes(), prefix.length, scratch.Length() - prefix.length, StandardCharsets.UTF_8);
+        return Encoding.UTF8.GetString(scratch.Bytes(), prefix.length, scratch.Length() - prefix.length);
     }
 
     /// <summary>
@@ -221,7 +221,7 @@ public class SimpleTextCompoundFormat : CompoundFormat
     internal static readonly string OFFSETPATTERN;
     static SimpleTextCompoundFormat()
     {
-        int numDigits = Convert.ToString(long.MaxValue).Length();
+        int numDigits = Convert.ToString(long.MaxValue).Length;
         char[] pattern = new char[numDigits];
         DummyArrays.Fill(pattern, '0');
         OFFSETPATTERN = new string (pattern);

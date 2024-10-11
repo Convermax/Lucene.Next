@@ -156,7 +156,7 @@ public abstract class Directory : IDisposable
     /// Ensures this directory is still open.
     /// </summary>
     /// <exception cref = "AlreadyClosedException">if this directory is closed.</exception>
-    internal virtual void EnsureOpen()
+    public virtual void EnsureOpen()
     {
     }
 

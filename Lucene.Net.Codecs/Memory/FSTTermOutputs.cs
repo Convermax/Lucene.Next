@@ -79,7 +79,7 @@ internal class FSTTermOutputs : Outputs<FSTTermOutputs.TermData>
                 }
             }
 
-            hash += docFreq + totalTermFreq;
+            hash += (int)( docFreq + totalTermFreq);
             return hash;
         }
 
@@ -104,7 +104,7 @@ internal class FSTTermOutputs : Outputs<FSTTermOutputs.TermData>
         }
     }
 
-    protected FSTTermOutputs(FieldInfo fieldInfo)
+    internal FSTTermOutputs(FieldInfo fieldInfo)
     {
         this.hasPos = fieldInfo.GetIndexOptions() != IndexOptions.DOCS;
     }

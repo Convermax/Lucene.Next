@@ -10,4 +10,19 @@ public class DecimalFormat
     {
         throw new NotImplementedException();
     }
+
+    public string Format(DummyNumber delta)
+    {
+        throw new NotImplementedException();
+    }
+
+    public DummyNumber Parse(string v)
+    {
+        throw new NotImplementedException();
+    }
+
+    public void SetParseBigDecimal(bool v)
+    {
+        throw new NotImplementedException();
+    }
 }

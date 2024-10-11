@@ -47,7 +47,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
     internal readonly int maxDoc;
     internal readonly IndexInput data;
     internal readonly BytesRefBuilder scratch = new BytesRefBuilder();
-    internal readonly Dictionary<string, OneField> fields = new Dictionary();
+    internal readonly Dictionary<string, OneField> fields = new Dictionary<string, OneField>();
     public SimpleTextDocValuesReader(SegmentReadState state, string ext)
     {
         // System.out.println("dir=" + state.directory + " seg=" + state.segmentInfo.name + " file=" +
@@ -71,7 +71,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
             ReadLine();
             if (!(StartsWith(TYPE)))
                 Debug.Fail(scratch.Get().Utf8ToString());
-            DocValuesType dvType = DocValuesType.ValueOf(StripPrefix(TYPE));
+            DocValuesType dvType = Enum.Parse<DocValuesType>(StripPrefix(TYPE));
             if (!(dvType != DocValuesType.NONE))
                 Debug.Fail("dvType!=DocValuesType.NONE");
             if (dvType == DocValuesType.NUMERIC || dvType == DocValuesType.SORTED_NUMERIC)
@@ -256,7 +256,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
 
         public override long LongValue()
         {
-            return values.Apply(docsWithField.DocID());
+            return values(docsWithField.DocID());
         }
 
         private readonly DocValuesIterator docsWithField;
@@ -281,10 +281,10 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
         BytesRefBuilder scratch = new BytesRefBuilder();
         DecimalFormat decoder = new DecimalFormat(field.pattern, new DecimalFormatSymbols(Locale.ROOT));
         decoder.SetParseBigDecimal(true);
-        return new AnonymousIntFunction(this, @in, field, decoder);
+        return new AnonymousIntFunction(this, @in, field, decoder).Apply;
     }
 
-    private sealed class AnonymousIntFunction : IntFunction
+    private sealed class AnonymousIntFunction/* : IntFunction<long>*/
     {
         public long Apply(int docID)
         {
@@ -297,7 +297,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
                     throw new IndexOutOfBoundsException("docID must be 0 .. " + (this.pclass.maxDoc - 1) + "; got " + docID);
                 }
 
-                @in.Seek(field.dataStartFilePointer + (1 + field.pattern.Length() + 2) * (long)(docID));
+                @in.Seek(field.dataStartFilePointer + (1 + field.pattern.Length + 2) * (long)(docID));
                 SimpleTextUtil.ReadLine(@in, this.pclass.scratch);
                 // System.out.println("parsing delta: " + scratch.utf8ToString());
                 BigDecimal bd;
@@ -312,11 +312,11 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
 
                 // read the line telling us if it's real or not
                 SimpleTextUtil.ReadLine(@in, this.pclass.scratch);
-                return BigInteger.ValueOf(field.origin).Add(bd.ToBigIntegerExact()).LongValue();
+                return (new BigInteger(field.origin) + bd.ToBigIntegerExact()).LongValue();
             }
             catch (System.IO.IOException ioe)
             {
-                throw new Exception(ioe);
+                throw new Exception(nameof(IOException), ioe);
             }
         }
 
@@ -368,7 +368,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
         {
             for (int i = target; i < this.pclass.maxDoc; ++i)
             {
-                @in.Seek(field.dataStartFilePointer + (1 + field.pattern.Length() + 2) * (long)(i));
+                @in.Seek(field.dataStartFilePointer + (1 + field.pattern.Length + 2) * (long)(i));
                 // data
                 SimpleTextUtil.ReadLine(@in, this.pclass.scratch);
                 // 'T' or 'F'
@@ -385,7 +385,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
         internal override bool AdvanceExact(int target)
         {
             this.doc = target;
-            @in.Seek(field.dataStartFilePointer + (1 + field.pattern.Length() + 2) * (long)(target));
+            @in.Seek(field.dataStartFilePointer + (1 + field.pattern.Length + 2) * (long)(target));
             // data
             SimpleTextUtil.ReadLine(@in, this.pclass.scratch);
             // 'T' or 'F'
@@ -417,12 +417,12 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
             BytesRefBuilder scratch = new BytesRefBuilder();
             DecimalFormat decoder = new DecimalFormat(field.pattern, new DecimalFormatSymbols(Locale.ROOT));
             DocValuesIterator docsWithField = GetBinaryDocsWithField(fieldInfo);
-            IntFunction<BytesRef> values = new AnonymousIntFunction1(this, @in, field, decoder);
+            IntFunction<BytesRef> values = new AnonymousIntFunction1(this, @in, field, decoder).Apply;
             return new AnonymousBinaryDocValues(docsWithField, values);
         }
     }
 
-    private sealed class AnonymousIntFunction1 : IntFunction
+    private sealed class AnonymousIntFunction1/* : IntFunction<BytesRef>*/
     {
         internal readonly BytesRefBuilder term = new BytesRefBuilder();
         internal readonly BytesRefBuilder termByteArray = new BytesRefBuilder();
@@ -435,14 +435,14 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
                     throw new IndexOutOfBoundsException("docID must be 0 .. " + (this.pclass.maxDoc - 1) + "; got " + docID);
                 }
 
-                @in.Seek(field.dataStartFilePointer + (9 + field.pattern.Length() + field.maxLength + 2) * (long)(docID));
+                @in.Seek(field.dataStartFilePointer + (9 + field.pattern.Length + field.maxLength + 2) * (long)(docID));
                 SimpleTextUtil.ReadLine(@in, this.pclass.scratch);
                 if (!(StringHelper.StartsWith(this.pclass.scratch.Get(), LENGTH)))
                     Debug.Fail("StringHelper.StartsWith(scratch.Get(),LENGTH)");
                 int len;
                 try
                 {
-                    len = decoder.Parse(new string (this.pclass.scratch.Bytes(), LENGTH.length, this.pclass.scratch.Length() - LENGTH.length, StandardCharsets.UTF_8)).IntValue();
+                    len = decoder.Parse(Encoding.UTF8.GetString(this.pclass.scratch.Bytes(), LENGTH.length, this.pclass.scratch.Length() - LENGTH.length)).IntValue();
                 }
                 catch (ParseException pe)
                 {
@@ -457,7 +457,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
             }
             catch (System.IO.IOException ioe)
             {
-                throw new Exception(ioe);
+                throw new Exception(nameof(IOException), ioe);
             }
         }
 
@@ -503,7 +503,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
 
         public override BytesRef BinaryValue()
         {
-            return values.Apply(docsWithField.DocID());
+            return values(docsWithField.DocID());
         }
 
         private readonly DocValuesIterator docsWithField;
@@ -546,14 +546,14 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
         {
             for (int i = target; i < this.pclass.maxDoc; ++i)
             {
-                @in.Seek(field.dataStartFilePointer + (9 + field.pattern.Length() + field.maxLength + 2) * (long)(i));
+                @in.Seek(field.dataStartFilePointer + (9 + field.pattern.Length + field.maxLength + 2) * (long)(i));
                 SimpleTextUtil.ReadLine(@in, this.pclass.scratch);
                 if (!(StringHelper.StartsWith(this.pclass.scratch.Get(), LENGTH)))
                     Debug.Fail("StringHelper.StartsWith(scratch.Get(),LENGTH)");
                 int len;
                 try
                 {
-                    len = decoder.Parse(new string (this.pclass.scratch.Bytes(), LENGTH.length, this.pclass.scratch.Length() - LENGTH.length, StandardCharsets.UTF_8)).IntValue();
+                    len = decoder.Parse(Encoding.UTF8.GetString(this.pclass.scratch.Bytes(), LENGTH.length, this.pclass.scratch.Length() - LENGTH.length)).IntValue();
                 }
                 catch (ParseException pe)
                 {
@@ -579,14 +579,14 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
         internal override bool AdvanceExact(int target)
         {
             this.doc = target;
-            @in.Seek(field.dataStartFilePointer + (9 + field.pattern.Length() + field.maxLength + 2) * (long)(target));
+            @in.Seek(field.dataStartFilePointer + (9 + field.pattern.Length + field.maxLength + 2) * (long)(target));
             SimpleTextUtil.ReadLine(@in, this.pclass.scratch);
             if (!(StringHelper.StartsWith(this.pclass.scratch.Get(), LENGTH)))
                 Debug.Fail("StringHelper.StartsWith(scratch.Get(),LENGTH)");
             int len;
             try
             {
-                len = decoder.Parse(new string (this.pclass.scratch.Bytes(), LENGTH.length, this.pclass.scratch.Length() - LENGTH.length, StandardCharsets.UTF_8)).IntValue();
+                len = decoder.Parse(Encoding.UTF8.GetString(this.pclass.scratch.Bytes(), LENGTH.length, this.pclass.scratch.Length() - LENGTH.length)).IntValue();
             }
             catch (ParseException pe)
             {
@@ -653,7 +653,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
         {
             for (int i = target; i < this.pclass.maxDoc; ++i)
             {
-                @in.Seek(field.dataStartFilePointer + field.numValues * (9 + field.pattern.Length() + field.maxLength) + i * (long)((1 + field.ordPattern.Length())));
+                @in.Seek(field.dataStartFilePointer + field.numValues * (9 + field.pattern.Length + field.maxLength) + i * (long)((1 + field.ordPattern.Length)));
                 SimpleTextUtil.ReadLine(@in, this.pclass.scratch);
                 try
                 {
@@ -676,7 +676,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
         public override bool AdvanceExact(int target)
         {
             this.doc = target;
-            @in.Seek(field.dataStartFilePointer + field.numValues * (9 + field.pattern.Length() + field.maxLength) + target * (long)((1 + field.ordPattern.Length())));
+            @in.Seek(field.dataStartFilePointer + field.numValues * (9 + field.pattern.Length + field.maxLength) + target * (long)((1 + field.ordPattern.Length)));
             SimpleTextUtil.ReadLine(@in, this.pclass.scratch);
             try
             {
@@ -703,14 +703,14 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
                 throw new IndexOutOfBoundsException("ord must be 0 .. " + (field.numValues - 1) + "; got " + ord);
             }
 
-            @in.Seek(field.dataStartFilePointer + ord * (long)((9 + field.pattern.Length() + field.maxLength)));
+            @in.Seek(field.dataStartFilePointer + ord * (long)((9 + field.pattern.Length + field.maxLength)));
             SimpleTextUtil.ReadLine(@in, this.pclass.scratch);
             if (!(StringHelper.StartsWith(this.pclass.scratch.Get(), LENGTH)))
                 Debug.Fail("got " + this.pclass.scratch.Get().Utf8ToString() + " in=" + @in);
             int len;
             try
             {
-                len = decoder.Parse(new string (this.pclass.scratch.Bytes(), LENGTH.length, this.pclass.scratch.Length() - LENGTH.length, StandardCharsets.UTF_8)).IntValue();
+                len = decoder.Parse(Encoding.UTF8.GetString(this.pclass.scratch.Bytes(), LENGTH.length, this.pclass.scratch.Length() - LENGTH.length)).IntValue();
             }
             catch (ParseException pe)
             {
@@ -796,7 +796,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
             }
 
             string csv = binary.BinaryValue().Utf8ToString();
-            if (csv.Length() == 0)
+            if (csv.Length == 0)
             {
                 values = new long[0];
             }
@@ -868,7 +868,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
         {
             for (int i = target; i < this.pclass.maxDoc; ++i)
             {
-                @in.Seek(field.dataStartFilePointer + field.numValues * (long)((9 + field.pattern.Length() + field.maxLength)) + i * (long)((1 + field.ordPattern.Length())));
+                @in.Seek(field.dataStartFilePointer + field.numValues * (long)((9 + field.pattern.Length + field.maxLength)) + i * (long)((1 + field.ordPattern.Length)));
                 SimpleTextUtil.ReadLine(@in, this.pclass.scratch);
                 string ordList = this.pclass.scratch.Get().Utf8ToString().Trim();
                 if (ordList.IsEmpty() == false)
@@ -884,7 +884,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
 
         public override bool AdvanceExact(int target)
         {
-            @in.Seek(field.dataStartFilePointer + field.numValues * (long)((9 + field.pattern.Length() + field.maxLength)) + target * (long)((1 + field.ordPattern.Length())));
+            @in.Seek(field.dataStartFilePointer + field.numValues * (long)((9 + field.pattern.Length + field.maxLength)) + target * (long)((1 + field.ordPattern.Length)));
             SimpleTextUtil.ReadLine(@in, this.pclass.scratch);
             string ordList = this.pclass.scratch.Get().Utf8ToString().Trim();
             doc = target;
@@ -915,14 +915,14 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
                 throw new IndexOutOfBoundsException("ord must be 0 .. " + (field.numValues - 1) + "; got " + ord);
             }
 
-            @in.Seek(field.dataStartFilePointer + ord * (9 + field.pattern.Length() + field.maxLength));
+            @in.Seek(field.dataStartFilePointer + ord * (9 + field.pattern.Length + field.maxLength));
             SimpleTextUtil.ReadLine(@in, this.pclass.scratch);
             if (!(StringHelper.StartsWith(this.pclass.scratch.Get(), LENGTH)))
                 Debug.Fail("got " + this.pclass.scratch.Get().Utf8ToString() + " in=" + @in);
             int len;
             try
             {
-                len = decoder.Parse(new string (this.pclass.scratch.Bytes(), LENGTH.length, this.pclass.scratch.Length() - LENGTH.length, StandardCharsets.UTF_8)).IntValue();
+                len = decoder.Parse(Encoding.UTF8.GetString(this.pclass.scratch.Bytes(), LENGTH.length, this.pclass.scratch.Length() - LENGTH.length)).IntValue();
             }
             catch (ParseException pe)
             {
@@ -979,7 +979,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
     /// </summary>
     private string StripPrefix(BytesRef prefix)
     {
-        return new string (scratch.Bytes(), prefix.length, scratch.Length() - prefix.length, StandardCharsets.UTF_8);
+        return Encoding.UTF8.GetString(scratch.Bytes(), prefix.length, scratch.Length() - prefix.length);
     }
 
     public override string ToString()

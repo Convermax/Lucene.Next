@@ -35,7 +35,7 @@ public class FSTTermsWriter : FieldsConsumer
     internal readonly FieldInfos fieldInfos;
     internal Lucene.Store.IndexOutput @out;
     internal readonly int maxDoc;
-    internal readonly IList<FieldMetaData> fields = new List();
+    internal readonly IList<FieldMetaData> fields = new List<FieldMetaData>();
     public FSTTermsWriter(SegmentWriteState state, PostingsWriterBase postingsWriter)
     {
         string termsFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, TERMS_EXTENSION);
@@ -135,7 +135,7 @@ public class FSTTermsWriter : FieldsConsumer
         }
     }
 
-    private class FieldMetaData
+    internal class FieldMetaData
     {
         public readonly FieldInfo fieldInfo;
         public readonly long numTerms;
@@ -168,7 +168,7 @@ public class FSTTermsWriter : FieldsConsumer
             this.fieldInfo = fieldInfo;
             this.pclass.postingsWriter.SetField(fieldInfo);
             this.outputs = new FSTTermOutputs(fieldInfo);
-            this.fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, outputs).Build();
+            this.fstCompiler = new FSTCompiler<FSTTermOutputs.TermData>.Builder<FSTTermOutputs.TermData>(FST<FSTTermOutputs.TermData>.INPUT_TYPE.BYTE1, outputs).Build();
         }
 
         public void FinishTerm(BytesRef text, BlockTermState state)
@@ -179,13 +179,13 @@ public class FSTTermsWriter : FieldsConsumer
             meta.docFreq = state.docFreq;
             meta.totalTermFreq = state.totalTermFreq;
             this.pclass.postingsWriter.EncodeTerm(metaWriter, fieldInfo, state, true);
-            if (metaWriter.Count() > 0)
+            if (metaWriter.Size() > 0)
             {
                 meta.bytes = metaWriter.ToArrayCopy();
                 metaWriter.Reset();
             }
 
-            fstCompiler.Add(Util.ToIntsRef(text, scratchTerm), meta);
+            fstCompiler.Add(Util.Fst.Util.ToIntsRef(text, scratchTerm), meta);
             numTerms++;
         }
 
@@ -194,9 +194,10 @@ public class FSTTermsWriter : FieldsConsumer
             // save FST dict
             if (numTerms > 0)
             {
-                FST<FSTTermOutputs.TermData> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+                FST<FSTTermOutputs.TermData> fst = FST<FSTTermOutputs.TermData>.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
                 this.pclass.fields.Add(new FieldMetaData(fieldInfo, numTerms, sumTotalTermFreq, sumDocFreq, docCount, fst));
             }
         }
+        private readonly FSTTermsWriter pclass;
     }
 }

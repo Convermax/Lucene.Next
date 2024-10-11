@@ -40,7 +40,7 @@ public class BlockWriter
     protected BytesRef lastTerm;
     protected readonly BlockHeader reusableBlockHeader;
     protected BytesRef scratchBytesRef;
-    protected BlockWriter(Lucene.Store.IndexOutput blockOutput, int targetNumBlockLines, int deltaNumLines, BlockEncoder blockEncoder)
+    public BlockWriter(Lucene.Store.IndexOutput blockOutput, int targetNumBlockLines, int deltaNumLines, BlockEncoder blockEncoder)
     {
         if (!(blockOutput != null))
             Debug.Fail("blockOutput!=null");
@@ -54,7 +54,7 @@ public class BlockWriter
         this.targetNumBlockLines = targetNumBlockLines;
         this.deltaNumLines = deltaNumLines;
         this.blockEncoder = blockEncoder;
-        this.blockLines = new List(targetNumBlockLines);
+        this.blockLines = new List<BlockLine>(targetNumBlockLines);
         this.blockHeaderWriter = CreateBlockHeaderSerializer();
         this.blockLineWriter = CreateBlockLineSerializer();
         this.termStateSerializer = CreateDeltaBaseTermStateSerializer();
@@ -94,7 +94,7 @@ public class BlockWriter
     ///     instance.</param>
     /// <param name = "blockTermState">Block line details.</param>
     /// <param name = "dictionaryBuilder">to which the block keys are added.</param>
-    protected virtual void AddLine(BytesRef term, BlockTermState blockTermState, IndexDictionary.Builder dictionaryBuilder)
+    internal virtual void AddLine(BytesRef term, BlockTermState blockTermState, IndexDictionary.Builder dictionaryBuilder)
     {
         if (!(term != null))
             Debug.Fail("term!=null");
@@ -114,7 +114,7 @@ public class BlockWriter
     /// added with {@link #addLine} as the last block of the field and resets this {@link BlockWriter}
     /// state. Then this {@link BlockWriter} can be used for another field.
     /// </summary>
-    protected virtual void FinishLastBlock(IndexDictionary.Builder dictionaryBuilder)
+    internal virtual void FinishLastBlock(IndexDictionary.Builder dictionaryBuilder)
     {
         while (!blockLines.IsEmpty())
         {
@@ -183,7 +183,7 @@ public class BlockWriter
             bool isIncrementalEncodingSeed = i == 0;
             if (i == middle)
             {
-                middleOffset = Math.ToIntExact(blockLinesWriteBuffer.Count);
+                middleOffset = checked((int)blockLinesWriteBuffer.Size());
                 isIncrementalEncodingSeed = true;
             }
 
@@ -192,19 +192,19 @@ public class BlockWriter
             previousLine = line;
         }
 
-        reusableBlockHeader.Reset(blockLines.Count, termStateSerializer.GetBaseDocStartFP(), termStateSerializer.GetBasePosStartFP(), termStateSerializer.GetBasePayStartFP(), Math.ToIntExact(blockLinesWriteBuffer.Count), middleOffset);
+        reusableBlockHeader.Reset(blockLines.Count, termStateSerializer.GetBaseDocStartFP(), termStateSerializer.GetBasePosStartFP(), termStateSerializer.GetBasePayStartFP(), checked((int)blockLinesWriteBuffer.Size()), middleOffset);
         blockHeaderWriter.Write(blockWriteBuffer, reusableBlockHeader);
         blockLinesWriteBuffer.CopyTo(blockWriteBuffer);
         termStatesWriteBuffer.CopyTo(blockWriteBuffer);
         if (blockEncoder == null)
         {
-            blockOutput.WriteVInt(Math.ToIntExact(blockWriteBuffer.Count));
+            blockOutput.WriteVInt(checked((int)blockWriteBuffer.Size()));
             blockWriteBuffer.CopyTo(blockOutput);
         }
         else
         {
-            BlockEncoder.WritableBytes encodedBytes = blockEncoder.Encode(blockWriteBuffer.ToDataInput(), blockWriteBuffer.Count);
-            blockOutput.WriteVInt(Math.ToIntExact(encodedBytes.Count));
+            BlockEncoder.WritableBytes encodedBytes = blockEncoder.Encode(blockWriteBuffer.ToDataInput(), checked((int)blockWriteBuffer.Size()));
+            blockOutput.WriteVInt(checked((int)encodedBytes.Size()));
             encodedBytes.WriteTo(blockOutput);
         }
 
@@ -239,7 +239,7 @@ public class BlockWriter
     {
         if (!(fieldMetadata != null))
             Debug.Fail("fieldMetadata!=null");
-        blockLineWriter.WriteLine(blockLinesWriteBuffer, line, previousLine, Math.ToIntExact(termStatesWriteBuffer.Count), isIncrementalEncodingSeed);
+        blockLineWriter.WriteLine(blockLinesWriteBuffer, line, previousLine, checked((int)termStatesWriteBuffer.Size()), isIncrementalEncodingSeed);
         blockLineWriter.WriteLineTermState(termStatesWriteBuffer, line, fieldMetadata.GetFieldInfo(), termStateSerializer);
     }
 

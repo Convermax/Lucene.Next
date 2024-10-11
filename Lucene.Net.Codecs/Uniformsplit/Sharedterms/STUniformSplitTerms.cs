@@ -30,7 +30,7 @@ public class STUniformSplitTerms : UniformSplitTerms
 {
     protected readonly FieldMetadata unionFieldMetadata;
     protected readonly FieldInfos fieldInfos;
-    protected STUniformSplitTerms(IndexInput blockInput, FieldMetadata fieldMetadata, FieldMetadata unionFieldMetadata, PostingsReaderBase postingsReader, BlockDecoder blockDecoder, FieldInfos fieldInfos, IndexDictionary.BrowserSupplier dictionaryBrowserSupplier) : base(blockInput, fieldMetadata, postingsReader, blockDecoder, dictionaryBrowserSupplier)
+    internal STUniformSplitTerms(IndexInput blockInput, FieldMetadata fieldMetadata, FieldMetadata unionFieldMetadata, PostingsReaderBase postingsReader, BlockDecoder blockDecoder, FieldInfos fieldInfos, IndexDictionary.BrowserSupplier dictionaryBrowserSupplier) : base(blockInput, fieldMetadata, postingsReader, blockDecoder, dictionaryBrowserSupplier)
     {
         this.unionFieldMetadata = unionFieldMetadata;
         this.fieldInfos = fieldInfos;

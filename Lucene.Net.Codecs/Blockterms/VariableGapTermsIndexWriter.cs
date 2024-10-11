@@ -116,7 +116,7 @@ public class VariableGapTermsIndexWriter : TermsIndexWriterBase
 
         public override bool IsIndexTerm(BytesRef term, TermStats stats)
         {
-            if (stats.DocFreq() >= docFreqThresh || count >= interval)
+            if (stats.docFreq >= docFreqThresh || count >= interval)
             {
                 count = 1;
                 return true;
@@ -241,7 +241,7 @@ public class VariableGapTermsIndexWriter : TermsIndexWriterBase
             text.length = this.pclass.IndexedTermPrefixLength(lastTerm.Get(), text);
             try
             {
-                fstCompiler.Add(Util.ToIntsRef(text, scratchIntsRef), termsFilePointer);
+                fstCompiler.Add(Util.Fst.Util.ToIntsRef(text, scratchIntsRef), termsFilePointer);
             }
             finally
             {
@@ -253,7 +253,7 @@ public class VariableGapTermsIndexWriter : TermsIndexWriterBase
 
         public override void Finish(long termsFilePointer)
         {
-            fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+            fst = FST<long>.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
             if (fst != null)
             {
                 this.pclass.metaOut.WriteInt(fieldInfo.number);

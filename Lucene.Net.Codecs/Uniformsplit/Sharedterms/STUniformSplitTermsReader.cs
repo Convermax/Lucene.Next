@@ -1,4 +1,3 @@
-using static Lucene.Codecs.Uniformsplit.UniformSplitPostingsFormat;
 using static Lucene.Codecs.Uniformsplit.Sharedterms.STUniformSplitPostingsFormat;
 using Lucene.Codecs;
 using Lucene.Codecs.Uniformsplit;
@@ -34,7 +33,7 @@ public class STUniformSplitTermsReader : UniformSplitTermsReader
     /// @seeUniformSplitTermsReader#UniformSplitTermsReader(PostingsReaderBase, SegmentReadState,
     ///     BlockDecoder, boolean)
     /// </remarks>
-    public STUniformSplitTermsReader(PostingsReaderBase postingsReader, SegmentReadState state, BlockDecoder blockDecoder, bool dictionaryOnHeap) : this(postingsReader, state, blockDecoder, dictionaryOnHeap, FieldMetadata.Serializer.INSTANCE, NAME, VERSION_START, VERSION_CURRENT, TERMS_BLOCKS_EXTENSION, TERMS_DICTIONARY_EXTENSION)
+    public STUniformSplitTermsReader(PostingsReaderBase postingsReader, SegmentReadState state, BlockDecoder blockDecoder, bool dictionaryOnHeap) : this(postingsReader, state, blockDecoder, dictionaryOnHeap, FieldMetadata.Serializer.INSTANCE, NAME, UniformSplitPostingsFormat.VERSION_START, VERSION_CURRENT, TERMS_BLOCKS_EXTENSION, TERMS_DICTIONARY_EXTENSION)
     {
     }
 
@@ -48,7 +47,7 @@ public class STUniformSplitTermsReader : UniformSplitTermsReader
     {
     }
 
-    protected override void FillFieldMap(PostingsReaderBase postingsReader, SegmentReadState state, BlockDecoder blockDecoder, bool dictionaryOnHeap, IndexInput dictionaryInput, IndexInput blockInput, Collection<FieldMetadata> fieldMetadataCollection, FieldInfos fieldInfos)
+    protected override void FillFieldMap(PostingsReaderBase postingsReader, SegmentReadState state, BlockDecoder blockDecoder, bool dictionaryOnHeap, IndexInput dictionaryInput, IndexInput blockInput, ICollection<FieldMetadata> fieldMetadataCollection, FieldInfos fieldInfos)
     {
         if (!fieldMetadataCollection.IsEmpty())
         {

@@ -51,7 +51,7 @@ internal class SimpleTextPointsWriter : PointsWriter
     private Lucene.Store.IndexOutput dataOut;
     internal readonly BytesRefBuilder scratch = new BytesRefBuilder();
     internal readonly SegmentWriteState writeState;
-    internal readonly Dictionary<string, long> indexFPs = new Dictionary();
+    internal readonly Dictionary<string, long> indexFPs = new Dictionary<string, long>();
     public SimpleTextPointsWriter(SegmentWriteState writeState)
     {
         string fileName = IndexFileNames.SegmentFileName(writeState.segmentInfo.name, writeState.segmentSuffix, SimpleTextPointsFormat.POINT_EXTENSION);
@@ -64,9 +64,9 @@ internal class SimpleTextPointsWriter : PointsWriter
         PointValues.PointTree values = reader.GetValues(fieldInfo.name).GetPointTree();
         BKDConfig config = new BKDConfig(fieldInfo.GetPointDimensionCount(), fieldInfo.GetPointIndexDimensionCount(), fieldInfo.GetPointNumBytes(), BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE);
         // We use our own fork of the BKDWriter to customize how it writes the index and blocks to disk:
-        using (SimpleTextBKDWriter writer = new SimpleTextBKDWriter(writeState.segmentInfo.MaxDoc(), writeState.directory, writeState.segmentInfo.name, config, SimpleTextBKDWriter.DEFAULT_MAX_MB_SORT_IN_HEAP, values.Count))
+        using (SimpleTextBKDWriter writer = new SimpleTextBKDWriter(writeState.segmentInfo.MaxDoc(), writeState.directory, writeState.segmentInfo.name, config, SimpleTextBKDWriter.DEFAULT_MAX_MB_SORT_IN_HEAP, values.Size()))
         {
-            values.VisitDocValues(new AnonymousLuceneIndexPointValuesIntersectVisitor());
+            values.VisitDocValues(new AnonymousLuceneIndexPointValuesIntersectVisitor(writer));
             // We could have 0 points on merge since all docs with points may be deleted:
             if (writer.GetPointCount() > 0)
             {
@@ -77,6 +77,13 @@ internal class SimpleTextPointsWriter : PointsWriter
 
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
     {
+        private SimpleTextBKDWriter writer;
+
+        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor(SimpleTextBKDWriter writer)
+        {
+            this.writer = writer;
+        }
+
         public void Visit(int docID)
         {
             throw new InvalidOperationException();

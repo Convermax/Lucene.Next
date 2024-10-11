@@ -58,7 +58,7 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
             Lucene.Util.Version version;
             try
             {
-                version = Version.Parse(ReadString(SI_VERSION.length, scratch));
+                version = Util.Version.Parse(ReadString(SI_VERSION.length, scratch));
             }
             catch (ParseException pe)
             {
@@ -78,7 +78,7 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
                 }
                 else
                 {
-                    minVersion = Version.Parse(versionString);
+                    minVersion = Util.Version.Parse(versionString);
                 }
             }
             catch (ParseException pe)
@@ -200,7 +200,7 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
 
     private string ReadString(int offset, BytesRefBuilder scratch)
     {
-        return new string (scratch.Bytes(), offset, scratch.Length() - offset, StandardCharsets.UTF_8);
+        return Encoding.UTF8.GetString (scratch.Bytes(), offset, scratch.Length() - offset);
     }
 
     public override void Write(Lucene.Store.Directory dir, Lucene.Index.SegmentInfo si, Lucene.Store.IOContext ioContext)

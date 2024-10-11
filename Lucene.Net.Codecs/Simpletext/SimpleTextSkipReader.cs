@@ -173,7 +173,7 @@ internal class SimpleTextSkipReader : MultiLevelSkipListReader
     {
         nextSkipDocFP = -1;
         numLevels = 1;
-        perLevelImpacts = new List(maxNumberOfSkipLevels);
+        perLevelImpacts = new List<List<Org.Apache.Lucene.Index.Impact>>(maxNumberOfSkipLevels);
         for (int level = 0; level < maxNumberOfSkipLevels; level++)
         {
             FreqAndNormBuffer impacts = new FreqAndNormBuffer();

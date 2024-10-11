@@ -53,7 +53,7 @@ public class BlockReader : BaseTermsEnum, Accountable
     /// <summary>
     /// Holds the {@link IndexDictionary.Browser} once loaded.
     /// </summary>
-    protected IndexDictionary.Browser dictionaryBrowser;
+    protected IndexDictionary.BrowserInterface dictionaryBrowser;
     /// <summary>
     /// Current block start file pointer, absolute in the {@link
     /// UniformSplitPostingsFormat#TERMS_BLOCKS_EXTENSION block file}.
@@ -105,7 +105,7 @@ public class BlockReader : BaseTermsEnum, Accountable
     ///     #seekCeil(BytesRef)}.</param>
     /// <param name = "blockDecoder">Optional block decoder, may be null if none. It can be used for
     ///     decompression or decryption.</param>
-    protected BlockReader(IndexDictionary.BrowserSupplier dictionaryBrowserSupplier, IndexInput blockInput, PostingsReaderBase postingsReader, FieldMetadata fieldMetadata, BlockDecoder blockDecoder)
+    public BlockReader(IndexDictionary.BrowserSupplier dictionaryBrowserSupplier, IndexInput blockInput, PostingsReaderBase postingsReader, FieldMetadata fieldMetadata, BlockDecoder blockDecoder)
     {
         this.dictionaryBrowserSupplier = dictionaryBrowserSupplier;
         this.blockInput = blockInput;
@@ -567,11 +567,11 @@ public class BlockReader : BaseTermsEnum, Accountable
         return BASE_RAM_USAGE + (blockLineReader == null ? 0 : blockLineReader.RamBytesUsed()) + (blockReadBuffer == null ? 0 : RamUsageUtil.RamBytesUsedByByteArrayOfLength(blockReadBuffer.Length())) + (termStateSerializer == null ? 0 : termStateSerializer.RamBytesUsed()) + (forcedTerm == null ? 0 : RamUsageUtil.RamBytesUsed(forcedTerm)) + (blockHeader == null ? 0 : blockHeader.RamBytesUsed()) + (blockLine == null ? 0 : blockLine.RamBytesUsed()) + (termState == null ? 0 : RamUsageUtil.RamBytesUsed(termState));
     }
 
-    protected virtual IndexDictionary.Browser GetOrCreateDictionaryBrowser()
+    protected virtual IndexDictionary.BrowserInterface GetOrCreateDictionaryBrowser()
     {
         if (dictionaryBrowser == null)
         {
-            dictionaryBrowser = dictionaryBrowserSupplier.Get();
+            dictionaryBrowser = dictionaryBrowserSupplier();
         }
 
         return dictionaryBrowser;
@@ -586,7 +586,7 @@ public class BlockReader : BaseTermsEnum, Accountable
         termStateForced = false;
     }
 
-    protected virtual Lucene.Index.CorruptIndexException NewCorruptIndexException(string msg, long fp)
+    protected virtual Lucene.Index.CorruptIndexException NewCorruptIndexException(string msg, long? fp)
     {
         return new Lucene.Index.CorruptIndexException(msg + (fp == null ? "" : " at FP " + fp) + " for field \"" + fieldMetadata.GetFieldInfo().name + "\"", blockInput);
     }

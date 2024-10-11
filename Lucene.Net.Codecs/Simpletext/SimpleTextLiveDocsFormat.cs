@@ -43,7 +43,7 @@ public class SimpleTextLiveDocsFormat : LiveDocsFormat
             if (!(StringHelper.StartsWith(scratch.Get(), SIZE)))
                 Debug.Fail("StringHelper.StartsWith(scratch.Get(),SIZE)");
             int size = ParseIntAt(scratch.Get(), SIZE.length, scratchUTF16);
-            Lucene.Util.BitSet bits = new Lucene.Util.BitSet(size);
+            System.BitSet bits = new System.BitSet(size);
             SimpleTextUtil.ReadLine(@in, scratch);
             while (!scratch.Get().Equals(END))
             {
@@ -91,7 +91,7 @@ public class SimpleTextLiveDocsFormat : LiveDocsFormat
         }
     }
 
-    public override void Files(SegmentCommitInfo info, Collection<string> files)
+    public override void Files(SegmentCommitInfo info, ICollection<string> files)
     {
         if (info.HasDeletions())
         {
@@ -100,7 +100,7 @@ public class SimpleTextLiveDocsFormat : LiveDocsFormat
     }
 
     // read-only
-    record SimpleTextBits(Lucene.Util.BitSet bits, int size) : Bits
+    record SimpleTextBits(System.BitSet bits, int size) : Bits
     {
         public virtual bool Get(int index)
         {

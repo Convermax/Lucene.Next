@@ -79,7 +79,7 @@ public class SimpleTextTermVectorsReader : TermVectorsReader
 
     public override Fields Get(int doc)
     {
-        SortedDictionary<string, SimpleTVTerms> fields = new TreeMap();
+        SortedDictionary<string, SimpleTVTerms> fields = new TreeMap<string, SimpleTVTerms>();
         @in.Seek(offsets[doc]);
         ReadLine();
         if (!(StringHelper.StartsWith(scratch.Get(), NUMFIELDS)))
@@ -273,7 +273,7 @@ public class SimpleTextTermVectorsReader : TermVectorsReader
             this.hasOffsets = hasOffsets;
             this.hasPositions = hasPositions;
             this.hasPayloads = hasPayloads;
-            terms = new TreeMap();
+            terms = new TreeMap<BytesRef, SimpleTVPostings>();
         }
 
         public override Lucene.Index.TermsEnum GetEnumerator()
@@ -333,11 +333,11 @@ public class SimpleTextTermVectorsReader : TermVectorsReader
 
     private class SimpleTVPostings
     {
-        private int freq;
-        private int[] positions;
-        private int[] startOffsets;
-        private int[] endOffsets;
-        private BytesRef[] payloads;
+        internal int freq;
+        internal int[] positions;
+        internal int[] startOffsets;
+        internal int[] endOffsets;
+        internal BytesRef[] payloads;
     }
 
     private class SimpleTVTermsEnum : BaseTermsEnum
@@ -410,9 +410,9 @@ public class SimpleTextTermVectorsReader : TermVectorsReader
                 if (postings.positions != null || postings.startOffsets != null)
                 {
                     // TODO: reuse
-                    SimpleTVPostingsEnum e = new SimpleTVPostingsEnum();
-                    e.Reset(postings.positions, postings.startOffsets, postings.endOffsets, postings.payloads);
-                    return e;
+                    SimpleTVPostingsEnum en = new SimpleTVPostingsEnum();
+                    en.Reset(postings.positions, postings.startOffsets, postings.endOffsets, postings.payloads);
+                    return en;
                 }
             }
 

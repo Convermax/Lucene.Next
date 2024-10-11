@@ -30,7 +30,7 @@ internal class SimpleTextUtil
     internal static readonly BytesRef CHECKSUM = new BytesRef("checksum ");
     public static void Write(Lucene.Store.DataOutput @out, string s, BytesRefBuilder scratch)
     {
-        scratch.CopyChars(s, 0, s.Length());
+        scratch.CopyChars(CharBuffer.Wrap(s), 0, s.Length);
         Write(@out, scratch.Get());
     }
 
@@ -118,26 +118,26 @@ internal class SimpleTextUtil
     /// </summary>
     public static BytesRef FromBytesRefString(string s)
     {
-        if (s.Length() < 2)
+        if (s.Length < 2)
         {
             throw new ArgumentException("string " + s + " was not created from BytesRef.toString?");
         }
 
-        if (s.CharAt(0) != '[' || s.CharAt(s.Length() - 1) != ']')
+        if (s.CharAt(0) != '[' || s.CharAt(s.Length - 1) != ']')
         {
             throw new ArgumentException("string " + s + " was not created from BytesRef.toString?");
         }
 
-        if (s.Length() == 2)
+        if (s.Length == 2)
         {
             return new BytesRef(BytesRef.EMPTY_BYTES);
         }
 
-        string[] parts = s.Substring(1, s.Length() - 1).Split(" ");
+        string[] parts = s.Substring(1, s.Length - 1).Split(" ");
         byte[] bytes = new byte[parts.Length];
         for (int i = 0; i < parts.Length; i++)
         {
-            bytes[i] = (byte)(int.Parse(parts[i], 16));
+            bytes[i] = (byte)(Convert.ToInt32(parts[i], 16));
         }
 
         return new BytesRef(bytes);

@@ -39,7 +39,7 @@ public class UniformSplitTermsWriter : FieldsConsumer
     /// <summary>
     /// Upper limit of the block size (maximum number of terms per block).
     /// </summary>
-    protected static readonly int MAX_NUM_BLOCK_LINES = 1000;
+    internal static readonly int MAX_NUM_BLOCK_LINES = 1000;
     protected readonly FieldInfos fieldInfos;
     protected readonly PostingsWriterBase postingsWriter;
     protected readonly int maxDoc;
@@ -117,7 +117,7 @@ public class UniformSplitTermsWriter : FieldsConsumer
     ///     greater than or equal to 0 and strictly less than {@code targetNumBlockLines}.
     ///     Additionally, {@code targetNumBlockLines} + {@code deltaNumLines} must be less than or
     ///     equal to {@link #MAX_NUM_BLOCK_LINES}.</param>
-    protected static void ValidateSettings(int targetNumBlockLines, int deltaNumLines)
+    internal static void ValidateSettings(int targetNumBlockLines, int deltaNumLines)
     {
         if (targetNumBlockLines <= 0)
         {
@@ -185,8 +185,8 @@ public class UniformSplitTermsWriter : FieldsConsumer
 
     protected virtual void WriteEncodedFieldsMetadata(ByteBuffersDataOutput fieldsOutput)
     {
-        BlockEncoder.WritableBytes encodedBytes = blockEncoder.Encode(fieldsOutput.ToDataInput(), fieldsOutput.Count);
-        blockOutput.WriteVLong(encodedBytes.Count);
+        BlockEncoder.WritableBytes encodedBytes = blockEncoder.Encode(fieldsOutput.ToDataInput(), fieldsOutput.Size());
+        blockOutput.WriteVLong(encodedBytes.Size());
         encodedBytes.WriteTo(blockOutput);
     }
 

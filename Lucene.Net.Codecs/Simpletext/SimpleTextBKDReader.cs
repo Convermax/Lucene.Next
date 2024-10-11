@@ -78,16 +78,16 @@ internal sealed class SimpleTextBKDReader : PointValues
         // holds the splitDim for each level:
         private readonly int[] splitDims;
         private readonly IndexInput @in;
-        private SimpleTextPointTree(IndexInput @in, int nodeID, int level, byte[] minPackedValue, byte[] maxPackedValue)
+        internal SimpleTextPointTree(IndexInput @in, int nodeID, int level, byte[] minPackedValue, byte[] maxPackedValue)
         {
             this.@in = @in;
-            this.scratchDocIDs = new int[this.pclass.config.MaxPointsInLeafNode()];
+            this.scratchDocIDs = new int[this.pclass.config.maxPointsInLeafNode];
             this.scratchPackedValue = new byte[this.pclass.config.PackedBytesLength()];
             this.nodeID = nodeID;
             this.rootNode = nodeID;
             this.level = level;
-            this.maxPackedValue = maxPackedValue.Clone();
-            this.minPackedValue = minPackedValue.Clone();
+            this.maxPackedValue = (byte[])maxPackedValue.Clone();
+            this.minPackedValue = (byte[])minPackedValue.Clone();
             int treeDepth = GetTreeDepth(this.pclass.leafNodeOffset);
             splitDimValueStack = new byte[treeDepth + 1][];
             splitDims = new int[treeDepth + 1];
@@ -131,7 +131,7 @@ internal sealed class SimpleTextBKDReader : PointValues
         {
             int address = nodeID * this.pclass.bytesPerIndexEntry;
             // final int splitDimPos;
-            if (this.pclass.config.NumIndexDims() == 1)
+            if (this.pclass.config.numIndexDims == 1)
             {
                 splitDims[level] = 0;
             }
@@ -140,10 +140,10 @@ internal sealed class SimpleTextBKDReader : PointValues
                 splitDims[level] = (this.pclass.splitPackedValues[address++] & 0xff);
             }
 
-            int splitDimPos = splitDims[level] * this.pclass.config.BytesPerDim();
+            int splitDimPos = splitDims[level] * this.pclass.config.bytesPerDim;
             if (splitDimValueStack[level] == null)
             {
-                splitDimValueStack[level] = new byte[this.pclass.config.BytesPerDim()];
+                splitDimValueStack[level] = new byte[this.pclass.config.bytesPerDim];
             }
 
             // save the dimension we are going to change
@@ -153,7 +153,7 @@ internal sealed class SimpleTextBKDReader : PointValues
             nodeID *= 2;
             level++;
             // add the split dim value:
-            Array.Copy(this.pclass.splitPackedValues, address, maxPackedValue, splitDimPos, this.pclass.config.BytesPerDim());
+            Array.Copy(this.pclass.splitPackedValues, address, maxPackedValue, splitDimPos, this.pclass.config.bytesPerDim);
         }
 
         public virtual bool MoveToSibling()
@@ -171,7 +171,7 @@ internal sealed class SimpleTextBKDReader : PointValues
         private void PushRight()
         {
             int address = nodeID * this.pclass.bytesPerIndexEntry;
-            if (this.pclass.config.NumIndexDims() == 1)
+            if (this.pclass.config.numIndexDims == 1)
             {
                 splitDims[level] = 0;
             }
@@ -180,7 +180,7 @@ internal sealed class SimpleTextBKDReader : PointValues
                 splitDims[level] = (this.pclass.splitPackedValues[address++] & 0xff);
             }
 
-            int splitDimPos = splitDims[level] * this.pclass.config.BytesPerDim();
+            int splitDimPos = splitDims[level] * this.pclass.config.bytesPerDim;
             // we should have already visit the left node
             if (!(splitDimValueStack[level] != null))
                 Debug.Fail("splitDimValueStack[level]!=null");
@@ -191,7 +191,7 @@ internal sealed class SimpleTextBKDReader : PointValues
             nodeID = 2 * nodeID + 1;
             level++;
             // add the split dim value:
-            Array.Copy(this.pclass.splitPackedValues, address, minPackedValue, splitDimPos, this.pclass.config.BytesPerDim());
+            Array.Copy(this.pclass.splitPackedValues, address, minPackedValue, splitDimPos, this.pclass.config.bytesPerDim);
         }
 
         public virtual bool MoveToParent()
@@ -212,22 +212,22 @@ internal sealed class SimpleTextBKDReader : PointValues
             // restore the split dimension
             if (isLeft)
             {
-                Array.Copy(splitDimValueStack[level], 0, maxPackedValue, splitDims[level] * this.pclass.config.BytesPerDim(), this.pclass.config.BytesPerDim());
+                Array.Copy(splitDimValueStack[level], 0, maxPackedValue, splitDims[level] * this.pclass.config.bytesPerDim, this.pclass.config.bytesPerDim);
             }
             else
             {
-                Array.Copy(splitDimValueStack[level], 0, minPackedValue, splitDims[level] * this.pclass.config.BytesPerDim(), this.pclass.config.BytesPerDim());
+                Array.Copy(splitDimValueStack[level], 0, minPackedValue, splitDims[level] * this.pclass.config.bytesPerDim, this.pclass.config.bytesPerDim);
             }
         }
 
         public virtual byte[] GetMinPackedValue()
         {
-            return minPackedValue.Clone();
+            return (byte[])minPackedValue.Clone();
         }
 
         public virtual byte[] GetMaxPackedValue()
         {
-            return maxPackedValue.Clone();
+            return (byte[])maxPackedValue.Clone();
         }
 
         public virtual long Size()
@@ -264,7 +264,7 @@ internal sealed class SimpleTextBKDReader : PointValues
         private long SizeFromBalancedTree(int leftMostLeafNode, int rightMostLeafNode)
         {
             // number of points that need to be distributed between leaves, one per leaf
-            int extraPoints = Math.ToIntExact(((long)(this.pclass.config.MaxPointsInLeafNode()) * this.pclass.leafNodeOffset) - this.pclass.pointCount);
+            int extraPoints = checked((int)(((long)(this.pclass.config.maxPointsInLeafNode) * this.pclass.leafNodeOffset) - this.pclass.pointCount));
             if (!(extraPoints < this.pclass.leafNodeOffset))
                 Debug.Fail("point excess should be lower than leafNodeOffset");
             // offset where we stop adding one point to the leaves
@@ -275,11 +275,11 @@ internal sealed class SimpleTextBKDReader : PointValues
                 // offsetPosition provides which extra point will be added to this node
                 if (BalanceTreeNodePosition(0, this.pclass.leafNodeOffset, node - this.pclass.leafNodeOffset, 0, 0) < nodeOffset)
                 {
-                    count += this.pclass.config.MaxPointsInLeafNode();
+                    count += this.pclass.config.maxPointsInLeafNode;
                 }
                 else
                 {
-                    count += this.pclass.config.MaxPointsInLeafNode() - 1;
+                    count += this.pclass.config.maxPointsInLeafNode - 1;
                 }
             }
 
@@ -429,7 +429,7 @@ internal sealed class SimpleTextBKDReader : PointValues
 
         private string StripPrefix(BytesRefBuilder scratch, BytesRef prefix)
         {
-            return new string (scratch.Bytes(), prefix.length, scratch.Length() - prefix.length, StandardCharsets.UTF_8);
+            return Encoding.UTF8.GetString(scratch.Bytes(), prefix.length, scratch.Length() - prefix.length);
         }
 
         private bool StartsWith(BytesRefBuilder scratch, BytesRef prefix)
@@ -452,27 +452,27 @@ internal sealed class SimpleTextBKDReader : PointValues
 
     public override byte[] GetMinPackedValue()
     {
-        return minPackedValue.Clone();
+        return (byte[])minPackedValue.Clone();
     }
 
     public override byte[] GetMaxPackedValue()
     {
-        return maxPackedValue.Clone();
+        return (byte[])maxPackedValue.Clone();
     }
 
     public override int GetNumDimensions()
     {
-        return config.NumDims();
+        return config.numDims;
     }
 
     public override int GetNumIndexDimensions()
     {
-        return config.NumIndexDims();
+        return config.numIndexDims;
     }
 
     public override int GetBytesPerDimension()
     {
-        return config.BytesPerDim();
+        return config.bytesPerDim;
     }
 
     public override long Size()

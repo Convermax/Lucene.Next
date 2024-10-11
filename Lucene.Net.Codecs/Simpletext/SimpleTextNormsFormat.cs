@@ -90,11 +90,18 @@ public class SimpleTextNormsFormat : NormsFormat
 
         public override void AddNormsField(FieldInfo field, NormsProducer normsProducer)
         {
-            impl.AddNumericField(field, new AnonymousEmptyDocValuesProducer());
+            impl.AddNumericField(field, new AnonymousEmptyDocValuesProducer(normsProducer));
         }
 
         private sealed class AnonymousEmptyDocValuesProducer : EmptyDocValuesProducer
         {
+            private NormsProducer normsProducer;
+
+            public AnonymousEmptyDocValuesProducer(NormsProducer normsProducer)
+            {
+                this.normsProducer = normsProducer;
+            }
+
             public override NumericDocValues GetNumeric(FieldInfo field)
             {
                 return normsProducer.GetNorms(field);

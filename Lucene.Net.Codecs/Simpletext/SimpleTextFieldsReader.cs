@@ -1,5 +1,4 @@
 using static Lucene.Codecs.Simpletext.SimpleTextFieldsWriter;
-using static Lucene.Codecs.Simpletext.SimpleTextSkipWriter;
 using Lucene.Codecs;
 using Lucene.Index;
 using Lucene.Search;
@@ -26,7 +25,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-
+using LongPair = Lucene.Util.Fst.PairOutputs<long, long>.Pair<long, long>;
 namespace Lucene.Codecs.Simpletext;
 internal class SimpleTextFieldsReader : FieldsProducer
 {
@@ -54,7 +53,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
     {
         Lucene.Store.ChecksumIndexInput input = new BufferedChecksumIndexInput(@in);
         BytesRefBuilder scratch = new BytesRefBuilder();
-        TreeMap<string, long> fields = new TreeMap();
+        TreeMap<string, long> fields = new TreeMap<string, long>();
         while (true)
         {
             SimpleTextUtil.ReadLine(input, scratch);
@@ -65,7 +64,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
             }
             else if (StringHelper.StartsWith(scratch.Get(), FIELD))
             {
-                string fieldName = new string (scratch.Bytes(), FIELD.length, scratch.Length() - FIELD.length, StandardCharsets.UTF_8);
+                string fieldName = Encoding.UTF8.GetString(scratch.Bytes(), FIELD.length, scratch.Length() - FIELD.length);
                 fields.Put(fieldName, input.GetFilePointer());
             }
         }
@@ -79,21 +78,21 @@ internal class SimpleTextFieldsReader : FieldsProducer
         private long docsStart;
         private long skipPointer;
         private bool ended;
-        private readonly BytesRefFSTEnum<PairOutputs.Pair<PairOutputs.Pair<long, long>, PairOutputs.Pair<long, long>>> fstEnum;
-        public SimpleTextTermsEnum(FST<PairOutputs.Pair<PairOutputs.Pair<long, long>, PairOutputs.Pair<long, long>>> fst, IndexOptions indexOptions)
+        private readonly BytesRefFSTEnum<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>> fstEnum;
+        public SimpleTextTermsEnum(FST<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>> fst, IndexOptions indexOptions)
         {
             this.indexOptions = indexOptions;
-            fstEnum = new BytesRefFSTEnum(fst);
+            fstEnum = new BytesRefFSTEnum<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>>(fst);
         }
 
         public override bool SeekExact(BytesRef text)
         {
-            BytesRefFSTEnum.InputOutput<PairOutputs.Pair<PairOutputs.Pair<long, long>, PairOutputs.Pair<long, long>>> result = fstEnum.SeekExact(text);
+            BytesRefFSTEnum<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>>.InputOutput<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>> result = fstEnum.SeekExact(text);
             if (result != null)
             {
-                PairOutputs.Pair<PairOutputs.Pair<long, long>, PairOutputs.Pair<long, long>> pair = result.output;
-                PairOutputs.Pair<long, long> pair1 = pair.output1;
-                PairOutputs.Pair<long, long> pair2 = pair.output2;
+                PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair> pair = result.output;
+                LongPair pair1 = pair.output1;
+                LongPair pair2 = pair.output2;
                 docsStart = pair1.output1;
                 skipPointer = pair1.output2;
                 docFreq = pair2.output1.IntValue();
@@ -109,7 +108,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
         public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
         {
             // System.out.println("seek to text=" + text.utf8ToString());
-            BytesRefFSTEnum.InputOutput<PairOutputs.Pair<PairOutputs.Pair<long, long>, PairOutputs.Pair<long, long>>> result = fstEnum.SeekCeil(text);
+            BytesRefFSTEnum<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>>.InputOutput<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>> result = fstEnum.SeekCeil(text);
             if (result == null)
             {
                 // System.out.println("  end");
@@ -118,9 +117,9 @@ internal class SimpleTextFieldsReader : FieldsProducer
             else
             {
                 // System.out.println("  got text=" + term.utf8ToString());
-                PairOutputs.Pair<PairOutputs.Pair<long, long>, PairOutputs.Pair<long, long>> pair = result.output;
-                PairOutputs.Pair<long, long> pair1 = pair.output1;
-                PairOutputs.Pair<long, long> pair2 = pair.output2;
+                PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair> pair = result.output;
+                LongPair pair1 = pair.output1;
+                LongPair pair2 = pair.output2;
                 docsStart = pair1.output1;
                 skipPointer = pair1.output2;
                 docFreq = pair2.output1.IntValue();
@@ -142,12 +141,12 @@ internal class SimpleTextFieldsReader : FieldsProducer
         {
             if (!(!ended))
                 Debug.Fail("!ended");
-            BytesRefFSTEnum.InputOutput<PairOutputs.Pair<PairOutputs.Pair<long, long>, PairOutputs.Pair<long, long>>> result = fstEnum.Next();
+            BytesRefFSTEnum<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>>.InputOutput<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>> result = fstEnum.Next();
             if (result != null)
             {
-                PairOutputs.Pair<PairOutputs.Pair<long, long>, PairOutputs.Pair<long, long>> pair = result.output;
-                PairOutputs.Pair<long, long> pair1 = pair.output1;
-                PairOutputs.Pair<long, long> pair2 = pair.output2;
+                PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair> pair = result.output;
+                LongPair pair1 = pair.output1;
+                LongPair pair2 = pair.output2;
                 docsStart = pair1.output1;
                 skipPointer = pair1.output2;
                 docFreq = pair2.output1.IntValue();
@@ -226,6 +225,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
 
             return (ImpactsEnum)(Postings(null, flags));
         }
+        private readonly SimpleTextFieldsReader pclass;
     }
 
     private class SimpleTextDocsEnum : ImpactsEnum
@@ -675,7 +675,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
         private long sumTotalTermFreq;
         private long sumDocFreq;
         private int docCount;
-        private FST<PairOutputs.Pair<PairOutputs.Pair<long, long>, PairOutputs.Pair<long, long>>> fst;
+        private FST<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>> fst;
         private int termCount;
         private readonly BytesRefBuilder scratch = new BytesRefBuilder();
         private readonly CharsRefBuilder scratchUTF16 = new CharsRefBuilder();
@@ -690,12 +690,12 @@ internal class SimpleTextFieldsReader : FieldsProducer
         private void LoadTerms()
         {
             PositiveIntOutputs posIntOutputs = PositiveIntOutputs.GetSingleton();
-            FSTCompiler<PairOutputs.Pair<PairOutputs.Pair<long, long>, PairOutputs.Pair<long, long>>> fstCompiler;
-            PairOutputs<long, long> outputsOuter = new PairOutputs(posIntOutputs, posIntOutputs);
-            PairOutputs<long, long> outputsInner = new PairOutputs(posIntOutputs, posIntOutputs);
-            PairOutputs<PairOutputs.Pair<long, long>, PairOutputs.Pair<long, long>> outputs = new PairOutputs(outputsOuter, outputsInner);
-            fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, outputs).Build();
-            IndexInput @in = this.@in.Clone();
+            FSTCompiler<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>> fstCompiler;
+            PairOutputs<long, long> outputsOuter = new PairOutputs<long, long>(posIntOutputs, posIntOutputs);
+            PairOutputs<long, long> outputsInner = new PairOutputs<long, long>(posIntOutputs, posIntOutputs);
+            PairOutputs<LongPair, LongPair> outputs = new PairOutputs<LongPair, LongPair>(outputsOuter, outputsInner); 
+            fstCompiler = new FSTCompiler<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>>.Builder<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>>(FST<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>>.INPUT_TYPE.BYTE1, outputs).Build();
+            IndexInput @in = this.pclass.@in.Clone();
             @in.Seek(termsStart);
             BytesRefBuilder lastTerm = new BytesRefBuilder();
             long lastDocsStart = -1;
@@ -711,7 +711,10 @@ internal class SimpleTextFieldsReader : FieldsProducer
                 {
                     if (lastDocsStart != -1)
                     {
-                        fstCompiler.Add(Util.ToIntsRef(lastTerm.Get(), scratchIntsRef), outputs.NewPair(outputsOuter.NewPair(lastDocsStart, skipPointer), outputsInner.NewPair((long)(docFreq), totalTermFreq)));
+                        LongPair pair1 = outputsOuter.NewPair(lastDocsStart, skipPointer);
+                        LongPair pair2 = outputsInner.NewPair((long)(docFreq), totalTermFreq);
+                        var val = outputs.NewPair(pair1, pair2);
+                        fstCompiler.Add(Util.Fst.Util.ToIntsRef(lastTerm.Get(), scratchIntsRef), val);
                         sumTotalTermFreq += totalTermFreq;
                     }
 
@@ -731,7 +734,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
                     scratchUTF16.CopyUTF8Bytes(scratch.Bytes(), FREQ.length, scratch.Length() - FREQ.length);
                     totalTermFreq += ArrayUtil.ParseInt(scratchUTF16.Chars(), 0, scratchUTF16.Length()) - 1;
                 }
-                else if (StringHelper.StartsWith(scratch.Get(), SKIP_LIST))
+                else if (StringHelper.StartsWith(scratch.Get(), SimpleTextSkipWriter.SKIP_LIST))
                 {
                     skipPointer = @in.GetFilePointer();
                 }
@@ -739,7 +742,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
                 {
                     if (lastDocsStart != -1)
                     {
-                        fstCompiler.Add(Util.ToIntsRef(lastTerm.Get(), scratchIntsRef), outputs.NewPair(outputsOuter.NewPair(lastDocsStart, skipPointer), outputsInner.NewPair((long)(docFreq), totalTermFreq)));
+                        fstCompiler.Add(Util.Fst.Util.ToIntsRef(lastTerm.Get(), scratchIntsRef), outputs.NewPair(outputsOuter.NewPair(lastDocsStart, skipPointer), outputsInner.NewPair((long)(docFreq), totalTermFreq)));
                     }
 
                     lastDocsStart = @in.GetFilePointer();
@@ -756,7 +759,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
             }
 
             docCount = visitedDocs.Cardinality();
-            fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader()); /*
+            fst = FST<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>>.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
       PrintStream ps = new PrintStream("out.dot");
       fst.toDot(ps);
       ps.close();
@@ -829,7 +832,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
         return Collections.UnmodifiableSet(fields.KeySet()).GetEnumerator();
     }
 
-    private readonly Dictionary<string, SimpleTextTerms> termsCache = new Dictionary();
+    private readonly Dictionary<string, SimpleTextTerms> termsCache = new Dictionary<string, SimpleTextTerms>();
     public override Terms Terms(string field)
     {
         lock (this)

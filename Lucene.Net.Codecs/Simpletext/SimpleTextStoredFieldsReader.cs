@@ -131,15 +131,15 @@ public class SimpleTextStoredFieldsReader : StoredFieldsReader
 
             switch (visitor.NeedsField(fieldInfo))
             {
-                case YES:
+                case StoredFieldVisitor.Status.YES:
                     ReadField(type, fieldInfo, visitor);
                     break;
-                case NO:
+                case StoredFieldVisitor.Status.NO:
                     ReadLine();
                     if (!(StringHelper.StartsWith(scratch.Get(), VALUE)))
                         Debug.Fail("StringHelper.StartsWith(scratch.Get(),VALUE)");
                     break;
-                case STOP:
+                case StoredFieldVisitor.Status.STOP:
                     return;
             }
         }
@@ -154,7 +154,7 @@ public class SimpleTextStoredFieldsReader : StoredFieldsReader
         {
             byte[] bytes = new byte[scratch.Length() - VALUE.length];
             Array.Copy(scratch.Bytes(), VALUE.length, bytes, 0, bytes.Length);
-            visitor.StringField(fieldInfo, new string (bytes, StandardCharsets.UTF_8));
+            visitor.StringField(fieldInfo, Encoding.UTF8.GetString (bytes));
         }
         else if (type == TYPE_BINARY)
         {
@@ -175,12 +175,12 @@ public class SimpleTextStoredFieldsReader : StoredFieldsReader
         else if (type == TYPE_FLOAT)
         {
             scratchUTF16.CopyUTF8Bytes(scratch.Bytes(), VALUE.length, scratch.Length() - VALUE.length);
-            visitor.FloatField(fieldInfo, Float.ParseFloat(scratchUTF16.ToString()));
+            visitor.FloatField(fieldInfo, float.Parse(scratchUTF16.ToString()));
         }
         else if (type == TYPE_DOUBLE)
         {
             scratchUTF16.CopyUTF8Bytes(scratch.Bytes(), VALUE.length, scratch.Length() - VALUE.length);
-            visitor.DoubleField(fieldInfo, Double.ParseDouble(scratchUTF16.ToString()));
+            visitor.DoubleField(fieldInfo, double.Parse(scratchUTF16.ToString()));
         }
     }
 
