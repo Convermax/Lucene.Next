@@ -50,12 +50,12 @@ public class BaseTestCheckIndex : LuceneTestCase
         checker.SetInfoStream(new System.IO.Stream(bos, false, UTF_8));
         checker.SetLevel(CheckIndex.Level.MIN_LEVEL_FOR_INTEGRITY_CHECKS);
         if (VERBOSE)
-            checker.SetInfoStream(System.@out);
+            checker.SetInfoStream(DummySystem.@out);
         CheckIndex.Status indexStatus = checker.CheckIndexMethod();
         if (indexStatus.clean == false)
         {
-            System.@out.Println("CheckIndex failed");
-            System.@out.Println(bos.ToString(UTF_8));
+            DummySystem.@out.Println("CheckIndex failed");
+            DummySystem.@out.Println(bos.ToString(UTF_8));
             Fail();
         }
 
@@ -105,7 +105,7 @@ public class BaseTestCheckIndex : LuceneTestCase
         CheckIndex checker = new CheckIndex(dir);
         checker.SetInfoStream(new System.IO.Stream(bos, false, UTF_8));
         if (VERBOSE)
-            checker.SetInfoStream(System.@out);
+            checker.SetInfoStream(DummySystem.@out);
         CheckIndex.Status indexStatus = checker.CheckIndexMethod();
         AssertTrue(indexStatus.clean);
         checker.Dispose();
@@ -131,7 +131,7 @@ public class BaseTestCheckIndex : LuceneTestCase
         CheckIndex checker = new CheckIndex(dir);
         checker.SetInfoStream(new System.IO.Stream(bos, true, UTF_8));
         if (VERBOSE)
-            checker.SetInfoStream(System.@out);
+            checker.SetInfoStream(DummySystem.@out);
         CheckIndex.Status indexStatus = checker.CheckIndexMethod();
         AssertTrue(indexStatus.clean);
         checker.Dispose();

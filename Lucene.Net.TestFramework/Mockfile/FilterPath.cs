@@ -21,7 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Tests.Mockfile;
-public class FilterPath : System.IO.DirectoryInfo, Unwrappable<System.IO.DirectoryInfo>
+public class FilterPath : /*System.IO.DirectoryInfo,*/ Unwrappable<System.IO.DirectoryInfo>
 {
     /// <summary>
     /// The underlying {@code Path} instance.
@@ -184,9 +184,8 @@ public class FilterPath : System.IO.DirectoryInfo, Unwrappable<System.IO.Directo
     {
         return Wrap(@delegate.ToRealPath(options));
     }
-
     [SuppressForbidden(reason: "Abstract API requires to use java.io.File")]
-    public virtual File ToFile()
+    public virtual FileInfo ToFile()
     {
         // TODO: should we throw exception here?
         return @delegate.ToFile();

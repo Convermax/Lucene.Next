@@ -1,4 +1,6 @@
 
+using System.Numerics;
+
 namespace System;
 public class ThreadWrapper:IComparable<Thread>
 {
@@ -61,4 +63,5 @@ public class ThreadWrapper:IComparable<Thread>
     {
         throw new NotImplementedException();
     }
+    public static implicit operator ThreadWrapper(Thread b) => throw new NotImplementedException();
 }

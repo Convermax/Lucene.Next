@@ -65,7 +65,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         LeafReader sub = GetOnlyLeafReader(r);
         PointValues values = sub.GetPointValues("dim");
         // Simple test: make sure intersect can visit every doc:
-        Lucene.Util.BitSet seen = new Lucene.Util.BitSet();
+        System.BitSet seen = new System.BitSet();
         values.Intersect(new AnonymousLuceneIndexPointValuesIntersectVisitor());
         AssertEquals(20, seen.Cardinality());
         IOUtils.Dispose(r, dir);
@@ -115,7 +115,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         LeafReader sub = GetOnlyLeafReader(r);
         PointValues values = sub.GetPointValues("dim");
         // Simple test: make sure intersect can visit every doc:
-        Lucene.Util.BitSet seen = new Lucene.Util.BitSet();
+        System.BitSet seen = new System.BitSet();
         values.Intersect(new AnonymousLuceneIndexPointValuesIntersectVisitor1());
         AssertEquals(20, seen.Cardinality());
         IOUtils.Dispose(r, dir);
@@ -189,7 +189,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
             if (values != null)
             {
-                Lucene.Util.BitSet seen = new Lucene.Util.BitSet();
+                System.BitSet seen = new System.BitSet();
                 values.Intersect(new AnonymousLuceneIndexPointValuesIntersectVisitor2());
                 AssertEquals(0, seen.Cardinality());
             }
@@ -446,7 +446,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                 BigInteger[] values = new BigInteger[numDims];
                 if (VERBOSE)
                 {
-                    System.@out.Println("  docID=" + docID);
+                    DummySystem.@out.Println("  docID=" + docID);
                 }
 
                 byte[][] bytes = new byte[numDims][];
@@ -457,7 +457,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                     NumericUtils.BigIntToSortableBytes(values[dim], numBytesPerDim, bytes[dim], 0);
                     if (VERBOSE)
                     {
-                        System.@out.Println("    " + dim + " -> " + values[dim]);
+                        DummySystem.@out.Println("    " + dim + " -> " + values[dim]);
                     }
                 }
 
@@ -474,7 +474,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             {
                 if (VERBOSE)
                 {
-                    System.@out.Println("\nTEST: iter=" + iter);
+                    DummySystem.@out.Println("\nTEST: iter=" + iter);
                 }
 
                 // Random N dims rect query:
@@ -493,11 +493,11 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
                     if (VERBOSE)
                     {
-                        System.@out.Println("  " + dim + "\n    min=" + queryMin[dim] + "\n    max=" + queryMax[dim]);
+                        DummySystem.@out.Println("  " + dim + "\n    min=" + queryMin[dim] + "\n    max=" + queryMax[dim]);
                     }
                 }
 
-                Lucene.Util.BitSet hits = new Lucene.Util.BitSet();
+                System.BitSet hits = new System.BitSet();
                 foreach (LeafReaderContext ctx in r.Leaves())
                 {
                     PointValues dimValues = ctx.Reader().GetPointValues("field");
@@ -507,7 +507,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                     }
 
                     int docBase = ctx.docBase;
-                    dimValues.Intersect(new AnonymousLuceneIndexPointValuesIntersectVisitor3());
+                    dimValues.Intersect(new AnonymousLuceneIndexPointValuesIntersectVisitor3(queryMin, queryMax, docBase, hits, numBytesPerDim));
                 }
 
                 for (int docID = 0; docID < numDocs; docID++)
@@ -535,6 +535,21 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor3 : Lucene.Index.PointValues.IntersectVisitor
     {
+        private BigInteger[] queryMin;
+        private BigInteger[] queryMax;
+        private int docBase;
+        private System.BitSet hits;
+        private int numBytesPerDim;
+
+        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor3(BigInteger[] queryMin, BigInteger[] queryMax, int docBase, System.BitSet hits, int numBytesPerDim)
+        {
+            this.queryMin = queryMin;
+            this.queryMax = queryMax;
+            this.docBase = docBase;
+            this.hits = hits;
+            this.numBytesPerDim = numBytesPerDim;
+        }
+
         public void Visit(int docID)
         {
             hits.Set(docBase + docID); // System.out.println("visit docID=" + docID);
@@ -677,7 +692,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         int numValues = docValues.Length;
         if (VERBOSE)
         {
-            System.@out.Println("TEST: numValues=" + numValues + " numDims=" + numDims + " numIndexDims=" + numIndexDims + " numBytesPerDim=" + numBytesPerDim);
+            DummySystem.@out.Println("TEST: numValues=" + numValues + " numDims=" + numDims + " numIndexDims=" + numIndexDims + " numBytesPerDim=" + numBytesPerDim);
         }
 
         // RandomIndexWriter is too slow:
@@ -826,7 +841,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
                     if (VERBOSE)
                     {
-                        System.@out.Println("add empty doc");
+                        DummySystem.@out.Println("add empty doc");
                     }
                 }
 
@@ -848,7 +863,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
                     if (VERBOSE)
                     {
-                        System.@out.Println("add doc doc-to-delete");
+                        DummySystem.@out.Println("add doc doc-to-delete");
                     }
 
                     if (Random().NextInt(5) == 1)
@@ -866,10 +881,10 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
                 if (VERBOSE)
                 {
-                    System.@out.Println("  ord=" + ord + " id=" + id);
+                    DummySystem.@out.Println("  ord=" + ord + " id=" + id);
                     for (int dim = 0; dim < numDims; dim++)
                     {
-                        System.@out.Println("    dim=" + dim + " value=" + new BytesRef(docValues[ord][dim]));
+                        DummySystem.@out.Println("    dim=" + dim + " value=" + new BytesRef(docValues[ord][dim]));
                     }
                 }
 
@@ -889,7 +904,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             {
                 if (VERBOSE)
                 {
-                    System.@out.Println("\nTEST: now force merge");
+                    DummySystem.@out.Println("\nTEST: now force merge");
                 }
 
                 w.ForceMerge(1);
@@ -899,7 +914,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             w.Dispose();
             if (VERBOSE)
             {
-                System.@out.Println("TEST: reader=" + r);
+                DummySystem.@out.Println("TEST: reader=" + r);
             }
 
             NumericDocValues idValues = MultiDocValues.GetNumericValues(r, "id");
@@ -960,7 +975,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             {
                 if (VERBOSE)
                 {
-                    System.@out.Println("\nTEST: iter=" + iter);
+                    DummySystem.@out.Println("\nTEST: iter=" + iter);
                 }
 
                 // Random N dims rect query:
@@ -984,11 +999,11 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                 {
                     for (int dim = 0; dim < numIndexDims; dim++)
                     {
-                        System.@out.Println("  dim=" + dim + "\n    queryMin=" + new BytesRef(queryMin[dim]) + "\n    queryMax=" + new BytesRef(queryMax[dim]));
+                        DummySystem.@out.Println("  dim=" + dim + "\n    queryMin=" + new BytesRef(queryMin[dim]) + "\n    queryMax=" + new BytesRef(queryMax[dim]));
                     }
                 }
 
-                Lucene.Util.BitSet hits = new Lucene.Util.BitSet();
+                System.BitSet hits = new System.BitSet();
                 foreach (LeafReaderContext ctx in r.Leaves())
                 {
                     PointValues dimValues = ctx.Reader().GetPointValues("field");
@@ -998,10 +1013,10 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                     }
 
                     int docBase = ctx.docBase;
-                    dimValues.Intersect(new AnonymousLuceneIndexPointValuesIntersectVisitor4());
+                    dimValues.Intersect(new AnonymousLuceneIndexPointValuesIntersectVisitor4(numBytesPerDim, queryMin, liveDocs, docBase, hits, docIDToID, queryMax));
                 }
 
-                Lucene.Util.BitSet expected = new Lucene.Util.BitSet();
+                System.BitSet expected = new System.BitSet();
                 for (int ord = 0; ord < numValues; ord++)
                 {
                     bool matches = true;
@@ -1038,7 +1053,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                 {
                     if (expected[id] != hits[id])
                     {
-                        System.@out.Println("FAIL: id=" + id);
+                        DummySystem.@out.Println("FAIL: id=" + id);
                         failCount++;
                     }
                     else
@@ -1051,7 +1066,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                 {
                     for (int docID = 0; docID < r.MaxDoc(); docID++)
                     {
-                        System.@out.Println("  docID=" + docID + " id=" + docIDToID[docID]);
+                        DummySystem.@out.Println("  docID=" + docID + " id=" + docIDToID[docID]);
                     }
 
                     Fail(failCount + " docs failed; " + successCount + " docs succeeded");
@@ -1066,6 +1081,25 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor4 : PointValues.IntersectVisitor
     {
+        private int numBytesPerDim;
+        private byte[][] queryMin;
+        private readonly Bits liveDocs;
+        private readonly int docBase;
+        private readonly System.BitSet hits;
+        private readonly int[] docIDToID;
+        private readonly byte[][] queryMax;
+
+        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor4(int numBytesPerDim, byte[][] queryMin, Bits liveDocs, int docBase, System.BitSet hits, int[] docIDToID, byte[][] queryMax)
+        {
+            this.numBytesPerDim = numBytesPerDim;
+            this.queryMin = queryMin;
+            this.liveDocs = liveDocs;
+            this.docBase = docBase;
+            this.hits = hits;
+            this.docIDToID = docIDToID;
+            this.queryMax = queryMax;
+        }
+
         public void Visit(int docID)
         {
             if (liveDocs == null || liveDocs[docBase + docID])
@@ -1268,7 +1302,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
                     if (VERBOSE)
                     {
-                        System.@out.Println("TEST: now use addIndexes(CodecReader[]) to switch writers");
+                        DummySystem.@out.Println("TEST: now use addIndexes(CodecReader[]) to switch writers");
                     }
 
                     saveW.AddIndexes(subs.ToArray<CodecReader[]>());
@@ -1277,7 +1311,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                 {
                     if (VERBOSE)
                     {
-                        System.@out.Println("TEST: now use TestUtil.addIndexesSlowly(DirectoryReader[]) to switch writers");
+                        DummySystem.@out.Println("TEST: now use TestUtil.addIndexesSlowly(DirectoryReader[]) to switch writers");
                     }
 
                     TestUtil.AddIndexesSlowly(saveW.w, r);
@@ -1289,7 +1323,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             // Add via directory:
             if (VERBOSE)
             {
-                System.@out.Println("TEST: now use addIndexes(Directory[]) to switch writers");
+                DummySystem.@out.Println("TEST: now use addIndexes(Directory[]) to switch writers");
             }
 
             w.Dispose();

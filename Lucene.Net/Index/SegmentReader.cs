@@ -216,7 +216,7 @@ public sealed class SegmentReader : CodecReader
         return liveDocs;
     }
 
-    internal override void DoClose()
+    public override void DoClose()
     {
         // System.out.println("SR.close seg=" + si);
         try

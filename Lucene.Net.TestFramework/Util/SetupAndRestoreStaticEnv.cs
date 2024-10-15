@@ -105,8 +105,8 @@ internal sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
         // if verbose: print some debugging stuff about which codecs are loaded.
         if (VERBOSE)
         {
-            System.@out.Println("Loaded codecs: " + Codec.AvailableCodecs());
-            System.@out.Println("Loaded postingsFormats: " + PostingsFormat.AvailablePostingsFormats());
+            DummySystem.@out.Println("Loaded codecs: " + Codec.AvailableCodecs());
+            DummySystem.@out.Println("Loaded postingsFormats: " + PostingsFormat.AvailablePostingsFormats());
         }
 
         savedInfoStream = InfoStream.GetDefault();
@@ -114,7 +114,7 @@ internal sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
         bool v = random.NextBoolean();
         if (INFOSTREAM)
         {
-            InfoStream.SetDefault(new ThreadNameFixingPrintStreamInfoStream(System.@out));
+            InfoStream.SetDefault(new ThreadNameFixingPrintStreamInfoStream(DummySystem.@out));
         }
         else if (v)
         {
@@ -220,7 +220,7 @@ internal sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
         }
         catch (AssumptionViolatedException e)
         {
-            System.err.Println("NOTE: " + e.GetMessage() + " Suppressed codecs: " + DummyArrays.ToString(avoidCodecs.ToArray()));
+            DummySystem.err.Println("NOTE: " + e.GetMessage() + " Suppressed codecs: " + DummyArrays.ToString(avoidCodecs.ToArray()));
             throw e;
         }
 

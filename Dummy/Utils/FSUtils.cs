@@ -24,4 +24,8 @@ public static class FSUtils
     {
         throw new NotImplementedException();
     }
+    public static FileSystem GetFileSystem(this DirectoryInfo di)
+    {
+        throw new NotImplementedException();
+    }
 }

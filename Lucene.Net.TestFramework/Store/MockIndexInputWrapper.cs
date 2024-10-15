@@ -105,7 +105,7 @@ public class MockIndexInputWrapper : FilterIndexInput
         EnsureOpen();
         if (dir.verboseClone)
         {
-            new Exception("clone: " + this).PrintStackTrace(System.@out);
+            new Exception("clone: " + this).PrintStackTrace(DummySystem.@out);
         }
 
         dir.inputCloneCount.IncrementAndGet();
@@ -133,7 +133,7 @@ public class MockIndexInputWrapper : FilterIndexInput
         EnsureOpen();
         if (dir.verboseClone)
         {
-            new Exception("slice: " + this).PrintStackTrace(System.@out);
+            new Exception("slice: " + this).PrintStackTrace(DummySystem.@out);
         }
 
         dir.inputCloneCount.IncrementAndGet();

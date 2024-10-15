@@ -120,13 +120,13 @@ public abstract class CollationTestBase : LuceneTestCase
     {
         int numTestPoints = 100;
         int numThreads = TestUtil.NextInt(Random(), 3, 5);
-        Dictionary<string, BytesRef> map = new Dictionary();
+        Dictionary<string, BytesRef> map = new Dictionary<string, BytesRef>();
         for (int i = 0; i < numTestPoints; i++)
         {
             string term = TestUtil.RandomSimpleString(Random());
             using (TokenStream ts = analyzer.TokenStream("fake", term))
             {
-                TermToBytesRefAttribute termAtt = ts.AddAttribute(typeof(TermToBytesRefAttribute));
+                TermToBytesRefAttribute termAtt = ts.AddAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute));
                 ts.Reset();
                 AssertTrue(ts.IncrementToken());
                 // ensure we make a copy of the actual bytes too
@@ -165,7 +165,7 @@ public abstract class CollationTestBase : LuceneTestCase
                     BytesRef expected = mapping.GetValue();
                     using (TokenStream ts = analyzer.TokenStream("fake", term))
                     {
-                        TermToBytesRefAttribute termAtt = ts.AddAttribute(typeof(TermToBytesRefAttribute));
+                        TermToBytesRefAttribute termAtt = ts.AddAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute));
                         ts.Reset();
                         AssertTrue(ts.IncrementToken());
                         AssertEquals(expected, termAtt.GetBytesRef());
@@ -176,7 +176,7 @@ public abstract class CollationTestBase : LuceneTestCase
             }
             catch (System.IO.IOException e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(IOException), e);
             }
         }
 

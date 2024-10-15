@@ -66,7 +66,7 @@ public class AssertingLiveDocsFormat : LiveDocsFormat
             Debug.Fail("deleted: " + deletedCount + " != expected: " + expectedDeleteCount);
     }
 
-    public override void Files(SegmentCommitInfo info, Collection<string> files)
+    public override void Files(SegmentCommitInfo info, ICollection<string> files)
     {
         @in.Files(info, files);
     }

@@ -403,7 +403,7 @@ public abstract class FilterLeafReader : LeafReader
         return @in.StoredFields();
     }
 
-    internal override void DoClose()
+    public override void DoClose()
     {
         @in.Dispose();
     }

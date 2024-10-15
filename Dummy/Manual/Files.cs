@@ -48,6 +48,11 @@ public static class Files
         throw new NotImplementedException();
     }
 
+    public static Writer NewBufferedWriter(DirectoryInfo directoryInfo, Charset uTF_8)
+    {
+        throw new NotImplementedException();
+    }
+
     public static DirectoryStream<DirectoryInfo> NewDirectoryStream(DirectoryInfo dir)
     {
         throw new NotImplementedException();

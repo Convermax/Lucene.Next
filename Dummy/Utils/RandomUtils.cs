@@ -1,0 +1,39 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace System;
+
+public static class RandomUtils
+{
+    public static bool NextBoolean(this Random random)
+    {
+        throw new NotImplementedException();
+    }
+    public static int NextInt(this Random random, int num)
+    {
+        throw new NotImplementedException();
+    }
+    public static int NextInt(this Random random)
+    {
+        throw new NotImplementedException();
+    }
+    public static int NextInt(this Random random, int min, int max)
+    {
+        throw new NotImplementedException();
+    }
+    public static long NextLong(this Random random, long num)
+    {
+        throw new NotImplementedException();
+    }
+    public static long NextLong(this Random random)
+    {
+        throw new NotImplementedException();
+    }
+    public static float NextFloat(this Random random)
+    {
+        throw new NotImplementedException();
+    }
+}

@@ -232,7 +232,6 @@ public sealed class FieldFilterLeafReader : FilterLeafReader
         }
 
         private readonly FieldFilterLeafReader pclass;
-        private readonly FieldFilterLeafReader pclass;
     }
 
     public override CacheHelper GetCoreCacheHelper()

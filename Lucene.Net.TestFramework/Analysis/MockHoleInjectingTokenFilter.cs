@@ -27,19 +27,21 @@ public sealed class MockHoleInjectingTokenFilter : TokenFilter
 {
     private readonly long randomSeed;
     private Random random;
-    private readonly PositionIncrementAttribute posIncAtt = AddAttribute(typeof(PositionIncrementAttribute));
-    private readonly PositionLengthAttribute posLenAtt = AddAttribute(typeof(PositionLengthAttribute));
+    private readonly PositionIncrementAttribute posIncAtt;
+    private readonly PositionLengthAttribute posLenAtt;
     private int maxPos;
     private int pos;
     public MockHoleInjectingTokenFilter(Random random, TokenStream @in) : base(@in)
     {
         randomSeed = random.NextLong();
+        posLenAtt = AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
+        posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
     }
 
     public override void Reset()
     {
         base.Reset();
-        random = new Random(randomSeed);
+        random = new Random((int)randomSeed);
         maxPos = -1;
         pos = -1;
     }

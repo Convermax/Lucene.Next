@@ -20,8 +20,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Util;
-public abstract class RollingBuffer<T>
-    where T: RollingBuffer<T>.Resettable
+public abstract class RollingBuffer
 {
     /// <summary>
     /// Implement to reset an instance
@@ -30,7 +29,10 @@ public abstract class RollingBuffer<T>
     {
         void Reset();
     }
-
+}
+public abstract class RollingBuffer<T>
+    where T: RollingBuffer.Resettable
+{
     private T[] buffer = (T[])(new T[8]);
     // Next array index to write to:
     private int nextWrite;

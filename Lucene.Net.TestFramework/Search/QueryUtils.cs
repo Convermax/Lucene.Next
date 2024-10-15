@@ -24,7 +24,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Tests.Search;
-public class QueryUtils
+public class QueryUtils: DummyAssert
 {
     /// <summary>
     /// Check the types of things query objects should be able to do.
@@ -275,7 +275,7 @@ public class QueryUtils
             return new AnonymousStoredFields();
         }
 
-        protected override void DoClose()
+        public override void DoClose()
         {
         }
 
@@ -373,7 +373,7 @@ public class QueryUtils
             {
                 null
             };
-            s.Search(q, new AnonymousSimpleCollector());
+            s.Search(q, new AnonymousSimpleCollector(readerContextArray, order, q, maxDiff, lastReader, lastDoc));
             if (lastReader[0] != null)
             {
                 AssertNoPastSegmentEnd(q, s, lastReader[0], lastDoc[0], lastReader[0].GetLiveDocs());
@@ -387,6 +387,23 @@ public class QueryUtils
         private Scorer scorer;
         private DocIdSetIterator iterator;
         private int leafPtr;
+        private IList<LeafReaderContext> readerContextArray;
+        private int[] order;
+        private Query q;
+        private float maxDiff;
+        private LeafReader[] lastReader;
+        private int[] lastDoc;
+
+        public AnonymousSimpleCollector(IList<LeafReaderContext> readerContextArray, int[] order, Query q, float maxDiff, LeafReader[] lastReader, int[] lastDoc)
+        {
+            this.readerContextArray = readerContextArray;
+            this.order = order;
+            this.q = q;
+            this.maxDiff = maxDiff;
+            this.lastReader = lastReader;
+            this.lastDoc = lastDoc;
+        }
+
         public override void SetScorer(Scorable scorer)
         {
             this.sc = scorer;
@@ -437,7 +454,7 @@ public class QueryUtils
                                 sbord.Append(order[i] == skip_op ? " skip()" : " next()");
                             }
 
-                            System.@out.Println("ERROR matching docs:" + "\n\t" + (doc != scorerDoc ? "--> " : "") + "doc=" + doc + ", scorerDoc=" + scorerDoc + "\n\t" + (!more ? "--> " : "") + "tscorer.more=" + more + "\n\t" + (scoreDiff > maxDiff ? "--> " : "") + "scorerScore=" + scorerScore + " scoreDiff=" + scoreDiff + " maxDiff=" + maxDiff + "\n\t" + (scorerDiff > maxDiff ? "--> " : "") + "scorerScore2=" + scorerScore2 + " scorerDiff=" + scorerDiff + "\n\thitCollector.doc=" + doc + " score=" + score + "\n\t Scorer=" + scorer + "\n\t Query=" + q + "  " + q.GetType().GetName() + "\n\t Searcher=" + s + "\n\t Order=" + sbord + "\n\t Op=" + (op == skip_op ? " skip()" : " next()"));
+                            DummySystem.@out.Println("ERROR matching docs:" + "\n\t" + (doc != scorerDoc ? "--> " : "") + "doc=" + doc + ", scorerDoc=" + scorerDoc + "\n\t" + (!more ? "--> " : "") + "tscorer.more=" + more + "\n\t" + (scoreDiff > maxDiff ? "--> " : "") + "scorerScore=" + scorerScore + " scoreDiff=" + scoreDiff + " maxDiff=" + maxDiff + "\n\t" + (scorerDiff > maxDiff ? "--> " : "") + "scorerScore2=" + scorerScore2 + " scorerDiff=" + scorerDiff + "\n\thitCollector.doc=" + doc + " score=" + score + "\n\t Scorer=" + scorer + "\n\t Query=" + q + "  " + q.GetType().GetName() + "\n\t Searcher=" + s + "\n\t Order=" + sbord + "\n\t Op=" + (op == skip_op ? " skip()" : " next()"));
                         }
                     }
                 }

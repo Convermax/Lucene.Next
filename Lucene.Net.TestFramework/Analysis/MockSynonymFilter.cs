@@ -25,15 +25,20 @@ using Xunit.Abstractions;
 namespace Lucene.Tests.Analysis;
 public class MockSynonymFilter : TokenFilter
 {
-    internal CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-    internal PositionIncrementAttribute posIncAtt = AddAttribute(typeof(PositionIncrementAttribute));
-    internal OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
-    internal PositionLengthAttribute posLenAtt = AddAttribute(typeof(PositionLengthAttribute));
-    internal TypeAttribute typeAtt = AddAttribute(typeof(TypeAttribute));
-    internal IList<AttributeSource> tokenQueue = new List();
+    internal CharTermAttribute termAtt;
+    internal PositionIncrementAttribute posIncAtt;
+    internal OffsetAttribute offsetAtt;
+    internal PositionLengthAttribute posLenAtt;
+    internal TypeAttribute typeAtt;
+    internal IList<AttributeSource> tokenQueue = new List<AttributeSource>();
     internal bool endOfInput = false;
     public MockSynonymFilter(TokenStream input) : base(input)
     {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        posLenAtt = AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
+        typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
     }
 
     public override void Reset()

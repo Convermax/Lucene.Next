@@ -174,8 +174,8 @@ public class Token : PackedTokenAttributeImpl, Lucene.Analysis.Tokenattributes.F
     public override void ReflectWith(AttributeReflector reflector)
     {
         base.ReflectWith(reflector);
-        reflector.Reflect(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute), "flags", flags);
-        reflector.Reflect(typeof(PayloadAttribute), "payload", payload);
+        reflector(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute), "flags", flags);
+        reflector(typeof(PayloadAttribute), "payload", payload);
     }
 
     /// <summary>
@@ -183,5 +183,5 @@ public class Token : PackedTokenAttributeImpl, Lucene.Analysis.Tokenattributes.F
     /// and return the default impl (with &quot;Impl&quot; appended) for all other attributes.
     /// </summary>
     /// <remarks>@since3.0</remarks>
-    public static readonly AttributeFactory TOKEN_ATTRIBUTE_FACTORY = AttributeFactory.GetStaticImplementation(AttributeFactory.DEFAULT_ATTRIBUTE_FACTORY, typeof(Token));
+    public static readonly AttributeFactory TOKEN_ATTRIBUTE_FACTORY = AttributeFactory.GetStaticImplementation<Token>(AttributeFactory.DEFAULT_ATTRIBUTE_FACTORY, typeof(Token));
 }

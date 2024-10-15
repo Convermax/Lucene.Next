@@ -473,8 +473,8 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
 
             if (prevScore > score)
             {
-                System.@out.Println(prevExplanation);
-                System.@out.Println(explanation);
+                DummySystem.@out.Println(prevExplanation);
+                DummySystem.@out.Println(explanation);
                 Fail("score(" + prevFreq + ")=" + prevScore + " > score(" + freq + ")=" + score);
             }
 
@@ -504,8 +504,8 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
 
                 if (prevNormScore < score)
                 {
-                    System.@out.Println(prevNormExplanation);
-                    System.@out.Println(explanation);
+                    DummySystem.@out.Println(prevNormExplanation);
+                    DummySystem.@out.Println(explanation);
                     Fail("score(" + freq + "," + (norm - 1) + ")=" + prevNormScore + " < score(" + freq + "," + norm + ")=" + score);
                 }
             }
@@ -538,8 +538,8 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
 
                 if (prevTermScore < score)
                 {
-                    System.@out.Println(prevTermExplanation);
-                    System.@out.Println(explanation);
+                    DummySystem.@out.Println(prevTermExplanation);
+                    DummySystem.@out.Println(explanation);
                     Fail("score(" + freq + "," + (prevTerm) + ")=" + prevTermScore + " < score(" + freq + "," + term + ")=" + score);
                 }
             }
@@ -550,19 +550,19 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
         {
             if (!success)
             {
-                System.@out.Println(similarity);
-                System.@out.Println(corpus);
-                System.@out.Println(term);
+                DummySystem.@out.Println(similarity);
+                DummySystem.@out.Println(corpus);
+                DummySystem.@out.Println(term);
                 if (norm == 0)
                 {
-                    System.@out.Println("norms=omitted");
+                    DummySystem.@out.Println("norms=omitted");
                 }
                 else
                 {
-                    System.@out.Println("norm=" + norm + " (doc length ~ " + SmallFloat.Byte4ToInt((byte)(norm)) + ")");
+                    DummySystem.@out.Println("norm=" + norm + " (doc length ~ " + SmallFloat.Byte4ToInt((byte)(norm)) + ")");
                 }
 
-                System.@out.Println("freq=" + freq);
+                DummySystem.@out.Println("freq=" + freq);
             }
         }
     }

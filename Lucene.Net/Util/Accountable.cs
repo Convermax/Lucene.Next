@@ -34,7 +34,7 @@ public interface Accountable
     /// race conditions).
     /// </summary>
     /// <remarks>@seeAccountables</remarks>
-    Collection<Accountable> GetChildResources()
+    ICollection<Accountable> GetChildResources()
     {
         return Collections.EmptyList<Accountable>();
     }

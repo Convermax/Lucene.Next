@@ -347,22 +347,22 @@ public class FSTTester<T>
 
         if (LuceneTestCase.VERBOSE && pairs.Count <= 20 && fst != null)
         {
-            System.@out.Println("Printing FST as dot file to stdout:");
-            Writer w = new System.IO.StreamWriter(System.@out, Charset.DefaultCharset());
+            DummySystem.@out.Println("Printing FST as dot file to stdout:");
+            Writer w = new System.IO.StreamWriter(DummySystem.@out, Charset.DefaultCharset());
             Util.ToDot(fst, w, false, false);
             w.Flush();
-            System.@out.Println("END dot file");
+            DummySystem.@out.Println("END dot file");
         }
 
         if (LuceneTestCase.VERBOSE)
         {
             if (fst == null)
             {
-                System.@out.Println("  fst has 0 nodes (fully pruned)");
+                DummySystem.@out.Println("  fst has 0 nodes (fully pruned)");
             }
             else
             {
-                System.@out.Println("  fst has " + fstCompiler.GetNodeCount() + " nodes and " + fstCompiler.GetArcCount() + " arcs");
+                DummySystem.@out.Println("  fst has " + fstCompiler.GetNodeCount() + " nodes and " + fstCompiler.GetArcCount() + " arcs");
             }
         }
 
@@ -388,13 +388,13 @@ public class FSTTester<T>
 
         if (LuceneTestCase.VERBOSE)
         {
-            System.@out.Println("TEST: now verify " + pairs.Count + " terms");
+            DummySystem.@out.Println("TEST: now verify " + pairs.Count + " terms");
             foreach (InputOutput<T> pair in pairs)
             {
                 AssertNotNull(pair);
                 AssertNotNull(pair.input);
                 AssertNotNull(pair.output);
-                System.@out.Println("  " + InputToString(inputMode, pair.input) + ": " + outputs.OutputToString(pair.output));
+                DummySystem.@out.Println("  " + InputToString(inputMode, pair.input) + ": " + outputs.OutputToString(pair.output));
             }
         }
 
@@ -404,7 +404,7 @@ public class FSTTester<T>
         // them correctly
         if (LuceneTestCase.VERBOSE)
         {
-            System.@out.Println("TEST: check valid terms/next()");
+            DummySystem.@out.Println("TEST: check valid terms/next()");
         }
 
         {
@@ -414,7 +414,7 @@ public class FSTTester<T>
                 IntsRef term = pair.input;
                 if (LuceneTestCase.VERBOSE)
                 {
-                    System.@out.Println("TEST: check term=" + InputToString(inputMode, term) + " output=" + fst.outputs.OutputToString(pair.output));
+                    DummySystem.@out.Println("TEST: check term=" + InputToString(inputMode, term) + " output=" + fst.outputs.OutputToString(pair.output));
                 }
 
                 T output = Run(fst, term, null);
@@ -439,7 +439,7 @@ public class FSTTester<T>
         // find random matching word and make sure it's valid
         if (LuceneTestCase.VERBOSE)
         {
-            System.@out.Println("TEST: verify random accepted terms");
+            DummySystem.@out.Println("TEST: verify random accepted terms");
         }
 
         IntsRefBuilder scratch = new IntsRefBuilder();
@@ -454,7 +454,7 @@ public class FSTTester<T>
         // test IntsRefFSTEnum.seek:
         if (LuceneTestCase.VERBOSE)
         {
-            System.@out.Println("TEST: verify seek");
+            DummySystem.@out.Println("TEST: verify seek");
         }
 
         IntsRefFSTEnum<T> fstEnum = new IntsRefFSTEnum(fst);
@@ -463,7 +463,7 @@ public class FSTTester<T>
         {
             if (LuceneTestCase.VERBOSE)
             {
-                System.@out.Println("  iter=" + iter);
+                DummySystem.@out.Println("  iter=" + iter);
             }
 
             if (random.NextBoolean())
@@ -483,7 +483,7 @@ public class FSTTester<T>
                         {
                             if (LuceneTestCase.VERBOSE)
                             {
-                                System.@out.Println("  do non-exist seekExact term=" + InputToString(inputMode, term));
+                                DummySystem.@out.Println("  do non-exist seekExact term=" + InputToString(inputMode, term));
                             }
 
                             seekResult = fstEnum.SeekExact(term);
@@ -493,7 +493,7 @@ public class FSTTester<T>
                         {
                             if (LuceneTestCase.VERBOSE)
                             {
-                                System.@out.Println("  do non-exist seekFloor term=" + InputToString(inputMode, term));
+                                DummySystem.@out.Println("  do non-exist seekFloor term=" + InputToString(inputMode, term));
                             }
 
                             seekResult = fstEnum.SeekFloor(term);
@@ -503,7 +503,7 @@ public class FSTTester<T>
                         {
                             if (LuceneTestCase.VERBOSE)
                             {
-                                System.@out.Println("  do non-exist seekCeil term=" + InputToString(inputMode, term));
+                                DummySystem.@out.Println("  do non-exist seekCeil term=" + InputToString(inputMode, term));
                             }
 
                             seekResult = fstEnum.SeekCeil(term);
@@ -516,7 +516,7 @@ public class FSTTester<T>
                             AssertNotNull("got null but expected term=" + InputToString(inputMode, pairs[pos].input), seekResult);
                             if (LuceneTestCase.VERBOSE)
                             {
-                                System.@out.Println("    got " + InputToString(inputMode, seekResult.input));
+                                DummySystem.@out.Println("    got " + InputToString(inputMode, seekResult.input));
                             }
 
                             AssertEquals("expected " + InputToString(inputMode, pairs[pos].input) + " but got " + InputToString(inputMode, seekResult.input), pairs[pos].input, seekResult.input);
@@ -529,7 +529,7 @@ public class FSTTester<T>
                             AssertNull("expected null but got " + (seekResult == null ? "null" : InputToString(inputMode, seekResult.input)), seekResult);
                             if (LuceneTestCase.VERBOSE)
                             {
-                                System.@out.Println("    got null");
+                                DummySystem.@out.Println("    got null");
                             }
                         }
 
@@ -546,7 +546,7 @@ public class FSTTester<T>
                 {
                     if (LuceneTestCase.VERBOSE)
                     {
-                        System.@out.Println("  do exists seekExact term=" + InputToString(inputMode, pair.input));
+                        DummySystem.@out.Println("  do exists seekExact term=" + InputToString(inputMode, pair.input));
                     }
 
                     seekResult = fstEnum.SeekExact(pair.input);
@@ -555,7 +555,7 @@ public class FSTTester<T>
                 {
                     if (LuceneTestCase.VERBOSE)
                     {
-                        System.@out.Println("  do exists seekFloor " + InputToString(inputMode, pair.input));
+                        DummySystem.@out.Println("  do exists seekFloor " + InputToString(inputMode, pair.input));
                     }
 
                     seekResult = fstEnum.SeekFloor(pair.input);
@@ -564,7 +564,7 @@ public class FSTTester<T>
                 {
                     if (LuceneTestCase.VERBOSE)
                     {
-                        System.@out.Println("  do exists seekCeil " + InputToString(inputMode, pair.input));
+                        DummySystem.@out.Println("  do exists seekCeil " + InputToString(inputMode, pair.input));
                     }
 
                     seekResult = fstEnum.SeekCeil(pair.input);
@@ -578,7 +578,7 @@ public class FSTTester<T>
 
         if (LuceneTestCase.VERBOSE)
         {
-            System.@out.Println("TEST: mixed next/seek");
+            DummySystem.@out.Println("TEST: mixed next/seek");
         }
 
         // test mixed next/seek
@@ -587,7 +587,7 @@ public class FSTTester<T>
         {
             if (LuceneTestCase.VERBOSE)
             {
-                System.@out.Println("TEST: iter " + iter);
+                DummySystem.@out.Println("TEST: iter " + iter);
             }
 
             // reset:
@@ -602,7 +602,7 @@ public class FSTTester<T>
                     upto++;
                     if (LuceneTestCase.VERBOSE)
                     {
-                        System.@out.Println("  do next");
+                        DummySystem.@out.Println("  do next");
                     }
 
                     isDone = fstEnum.Next() == null;
@@ -625,7 +625,7 @@ public class FSTTester<T>
                                 AssertTrue(upto != -1);
                                 if (LuceneTestCase.VERBOSE)
                                 {
-                                    System.@out.Println("  do non-exist seekFloor(" + InputToString(inputMode, term) + ")");
+                                    DummySystem.@out.Println("  do non-exist seekFloor(" + InputToString(inputMode, term) + ")");
                                 }
 
                                 isDone = fstEnum.SeekFloor(term) == null;
@@ -634,7 +634,7 @@ public class FSTTester<T>
                             {
                                 if (LuceneTestCase.VERBOSE)
                                 {
-                                    System.@out.Println("  do non-exist seekCeil(" + InputToString(inputMode, term) + ")");
+                                    DummySystem.@out.Println("  do non-exist seekCeil(" + InputToString(inputMode, term) + ")");
                                 }
 
                                 isDone = fstEnum.SeekCeil(term) == null;
@@ -662,7 +662,7 @@ public class FSTTester<T>
                     {
                         if (LuceneTestCase.VERBOSE)
                         {
-                            System.@out.Println("  do seekCeil(" + InputToString(inputMode, pairs[upto].input) + ")");
+                            DummySystem.@out.Println("  do seekCeil(" + InputToString(inputMode, pairs[upto].input) + ")");
                         }
 
                         isDone = fstEnum.SeekCeil(pairs[upto].input) == null;
@@ -671,7 +671,7 @@ public class FSTTester<T>
                     {
                         if (LuceneTestCase.VERBOSE)
                         {
-                            System.@out.Println("  do seekFloor(" + InputToString(inputMode, pairs[upto].input) + ")");
+                            DummySystem.@out.Println("  do seekFloor(" + InputToString(inputMode, pairs[upto].input) + ")");
                         }
 
                         isDone = fstEnum.SeekFloor(pairs[upto].input) == null;
@@ -682,11 +682,11 @@ public class FSTTester<T>
                 {
                     if (!isDone)
                     {
-                        System.@out.Println("    got " + InputToString(inputMode, fstEnum.Current().input));
+                        DummySystem.@out.Println("    got " + InputToString(inputMode, fstEnum.Current().input));
                     }
                     else
                     {
-                        System.@out.Println("    got null");
+                        DummySystem.@out.Println("    got null");
                     }
                 }
 

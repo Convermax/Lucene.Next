@@ -39,6 +39,84 @@ public class DocHelper
     {
         customType = new FieldType(TextField.TYPE_STORED);
         textField1 = new Lucene.Document.Field(TEXT_FIELD_1_KEY, FIELD_1_TEXT, customType);
+        TEXT_TYPE_STORED_WITH_TVS = new FieldType(TextField.TYPE_STORED);
+        TEXT_TYPE_STORED_WITH_TVS.SetStoreTermVectors(true);
+        TEXT_TYPE_STORED_WITH_TVS.SetStoreTermVectorPositions(true);
+        TEXT_TYPE_STORED_WITH_TVS.SetStoreTermVectorOffsets(true);
+        TEXT_TYPE_STORED_WITH_TVS.Freeze();
+        textField2 = new Lucene.Document.Field(TEXT_FIELD_2_KEY, FIELD_2_TEXT, TEXT_TYPE_STORED_WITH_TVS); 
+        customType3.SetOmitNorms(true);
+        textField3 = new Lucene.Document.Field(TEXT_FIELD_3_KEY, FIELD_3_TEXT, customType3); 
+        keyField = new StringField(KEYWORD_FIELD_KEY, KEYWORD_TEXT, Field.Store.YES);
+        customType5 = new FieldType(TextField.TYPE_STORED);
+        customType5.SetOmitNorms(true);
+        customType5.SetTokenized(false);
+        noNormsField = new Lucene.Document.Field(NO_NORMS_KEY, NO_NORMS_TEXT, customType5); 
+        customType6 = new FieldType(TextField.TYPE_STORED);
+        customType6.SetIndexOptions(IndexOptions.DOCS);
+        noTFField = new Lucene.Document.Field(NO_TF_KEY, NO_TF_TEXT, customType6); customType7 = new FieldType();
+        customType7.SetStored(true);
+        unIndField = new Lucene.Document.Field(UNINDEXED_FIELD_KEY, UNINDEXED_FIELD_TEXT, customType7);
+        STRING_TYPE_STORED_WITH_TVS = new FieldType(StringField.TYPE_STORED);
+        STRING_TYPE_STORED_WITH_TVS.SetStoreTermVectors(true);
+        STRING_TYPE_STORED_WITH_TVS.SetStoreTermVectorPositions(true);
+        STRING_TYPE_STORED_WITH_TVS.SetStoreTermVectorOffsets(true);
+        STRING_TYPE_STORED_WITH_TVS.Freeze();
+        customType8 = new FieldType(TextField.TYPE_NOT_STORED);
+        customType8.SetStoreTermVectors(true);
+        unStoredField2 = new Lucene.Document.Field(UNSTORED_FIELD_2_KEY, UNSTORED_2_FIELD_TEXT, customType8);
+
+        // Initialize the large Lazy Field
+        StringBuilder buffer = new StringBuilder();
+        for (int i = 0; i < 10000; i++)
+        {
+            buffer.Append("Lazily loading lengths of language in lieu of laughing ");
+        }
+
+        LAZY_FIELD_BINARY_BYTES = "These are some binary field bytes".GetBytes(StandardCharsets.UTF_8);
+        lazyFieldBinary = new StoredField(LAZY_FIELD_BINARY_KEY, LAZY_FIELD_BINARY_BYTES);
+        fields[fields.Length - 2] = lazyFieldBinary;
+        LARGE_LAZY_FIELD_TEXT = buffer.ToString();
+        largeLazyField = new Lucene.Document.Field(LARGE_LAZY_FIELD_KEY, LARGE_LAZY_FIELD_TEXT, customType);
+        fields[fields.Length - 1] = largeLazyField;
+        for (int i = 0; i < fields.Length; i++)
+        {
+            IndexableField f = fields[i];
+            Add(all, f);
+            if (f.FieldType().IndexOptions() != IndexOptions.NONE)
+                Add(indexed, f);
+            else
+                Add(unindexed, f);
+            if (f.FieldType().StoreTermVectors())
+                Add(termvector, f);
+            if (f.FieldType().IndexOptions() != IndexOptions.NONE && !f.FieldType().StoreTermVectors())
+                Add(notermvector, f);
+            if (f.FieldType().Stored())
+                Add(stored, f);
+            else
+                Add(unstored, f);
+            if (f.FieldType().IndexOptions() == IndexOptions.DOCS)
+                Add(noTf, f);
+            if (f.FieldType().OmitNorms())
+                Add(noNorms, f);
+            if (f.FieldType().IndexOptions() == IndexOptions.DOCS)
+                Add(noTf, f);
+        }
+        nameValues = new Dictionary();
+        nameValues.Put(TEXT_FIELD_1_KEY, FIELD_1_TEXT);
+        nameValues.Put(TEXT_FIELD_2_KEY, FIELD_2_TEXT);
+        nameValues.Put(TEXT_FIELD_3_KEY, FIELD_3_TEXT);
+        nameValues.Put(KEYWORD_FIELD_KEY, KEYWORD_TEXT);
+        nameValues.Put(NO_NORMS_KEY, NO_NORMS_TEXT);
+        nameValues.Put(NO_TF_KEY, NO_TF_TEXT);
+        nameValues.Put(UNINDEXED_FIELD_KEY, UNINDEXED_FIELD_TEXT);
+        nameValues.Put(UNSTORED_FIELD_1_KEY, UNSTORED_1_FIELD_TEXT);
+        nameValues.Put(UNSTORED_FIELD_2_KEY, UNSTORED_2_FIELD_TEXT);
+        nameValues.Put(LAZY_FIELD_KEY, LAZY_FIELD_TEXT);
+        nameValues.Put(LAZY_FIELD_BINARY_KEY, LAZY_FIELD_BINARY_BYTES);
+        nameValues.Put(LARGE_LAZY_FIELD_KEY, LARGE_LAZY_FIELD_TEXT);
+        nameValues.Put(TEXT_FIELD_UTF1_KEY, FIELD_UTF1_TEXT);
+        nameValues.Put(TEXT_FIELD_UTF2_KEY, FIELD_UTF2_TEXT);
     }
 
     public static readonly FieldType TEXT_TYPE_STORED_WITH_TVS;
@@ -116,14 +194,6 @@ public class DocHelper
     }
 
     public static readonly FieldType STRING_TYPE_STORED_WITH_TVS;
-    static DocHelper()
-    {
-        STRING_TYPE_STORED_WITH_TVS = new FieldType(StringField.TYPE_STORED);
-        STRING_TYPE_STORED_WITH_TVS.SetStoreTermVectors(true);
-        STRING_TYPE_STORED_WITH_TVS.SetStoreTermVectorPositions(true);
-        STRING_TYPE_STORED_WITH_TVS.SetStoreTermVectorOffsets(true);
-        STRING_TYPE_STORED_WITH_TVS.Freeze();
-    }
 
     public static readonly string UNSTORED_1_FIELD_TEXT = "unstored field text";
     public static readonly string UNSTORED_FIELD_1_KEY = "unStoredField1";
@@ -229,25 +299,6 @@ public class DocHelper
     private static void Add(Dictionary<string, IndexableField> map, IndexableField field)
     {
         map.Put(field.Name(), field);
-    }
-
-    static DocHelper()
-    {
-        nameValues = new Dictionary();
-        nameValues.Put(TEXT_FIELD_1_KEY, FIELD_1_TEXT);
-        nameValues.Put(TEXT_FIELD_2_KEY, FIELD_2_TEXT);
-        nameValues.Put(TEXT_FIELD_3_KEY, FIELD_3_TEXT);
-        nameValues.Put(KEYWORD_FIELD_KEY, KEYWORD_TEXT);
-        nameValues.Put(NO_NORMS_KEY, NO_NORMS_TEXT);
-        nameValues.Put(NO_TF_KEY, NO_TF_TEXT);
-        nameValues.Put(UNINDEXED_FIELD_KEY, UNINDEXED_FIELD_TEXT);
-        nameValues.Put(UNSTORED_FIELD_1_KEY, UNSTORED_1_FIELD_TEXT);
-        nameValues.Put(UNSTORED_FIELD_2_KEY, UNSTORED_2_FIELD_TEXT);
-        nameValues.Put(LAZY_FIELD_KEY, LAZY_FIELD_TEXT);
-        nameValues.Put(LAZY_FIELD_BINARY_KEY, LAZY_FIELD_BINARY_BYTES);
-        nameValues.Put(LARGE_LAZY_FIELD_KEY, LARGE_LAZY_FIELD_TEXT);
-        nameValues.Put(TEXT_FIELD_UTF1_KEY, FIELD_UTF1_TEXT);
-        nameValues.Put(TEXT_FIELD_UTF2_KEY, FIELD_UTF2_TEXT);
     }
 
     /// <summary>

@@ -26,12 +26,14 @@ public sealed class CannedTokenStream : TokenStream
 {
     private readonly Token[] tokens;
     private int upto = 0;
-    private readonly OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
-    private readonly PositionIncrementAttribute posIncrAtt = AddAttribute(typeof(PositionIncrementAttribute));
+    private readonly OffsetAttribute offsetAtt;
+    private readonly PositionIncrementAttribute posIncrAtt;
     private readonly int finalOffset;
     private readonly int finalPosInc;
     public CannedTokenStream(params Token[] tokens) : this(0, 0, tokens)
     {
+        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
     }
 
     /// <summary>

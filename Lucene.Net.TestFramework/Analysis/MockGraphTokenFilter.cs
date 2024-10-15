@@ -21,9 +21,10 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static Org.Apache.Lucene.Tests.Analysis.LookaheadTokenFilter;
 
 namespace Lucene.Tests.Analysis;
-public sealed class MockGraphTokenFilter : LookaheadTokenFilter<LookaheadTokenFilter<MockGraphTokenFilter>.Position>
+public sealed class MockGraphTokenFilter : LookaheadTokenFilter<LookaheadTokenFilter.Position>
 {
     private static readonly bool DEBUG = false;
     private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
@@ -32,6 +33,7 @@ public sealed class MockGraphTokenFilter : LookaheadTokenFilter<LookaheadTokenFi
     public MockGraphTokenFilter(Random random, TokenStream input) : base(input)
     {
         seed = random.NextLong();
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
     }
 
     protected override Position NewPosition()
@@ -43,7 +45,7 @@ public sealed class MockGraphTokenFilter : LookaheadTokenFilter<LookaheadTokenFi
     {
         if (DEBUG)
         {
-            System.@out.Println("MockGraphTF.afterPos");
+            DummySystem.@out.Println("MockGraphTF.afterPos");
         }
 
         if (random.NextInt(7) == 5)
@@ -51,7 +53,7 @@ public sealed class MockGraphTokenFilter : LookaheadTokenFilter<LookaheadTokenFi
             int posLength = TestUtil.NextInt(random, 1, 5);
             if (DEBUG)
             {
-                System.@out.Println("  do insert! posLen=" + posLength);
+                DummySystem.@out.Println("  do insert! posLen=" + posLength);
             }
 
             Position posEndData = positions[outputPos + posLength];
@@ -76,7 +78,7 @@ public sealed class MockGraphTokenFilter : LookaheadTokenFilter<LookaheadTokenFi
                 offsetAtt.SetOffset(positions[outputPos].startOffset, posEndData.endOffset);
                 if (DEBUG)
                 {
-                    System.@out.Println("  inject: outputPos=" + outputPos + " startOffset=" + offsetAtt.StartOffset() + " endOffset=" + offsetAtt.EndOffset() + " posLength=" + posLenAtt.GetPositionLength());
+                    DummySystem.@out.Println("  inject: outputPos=" + outputPos + " startOffset=" + offsetAtt.StartOffset() + " endOffset=" + offsetAtt.EndOffset() + " posLength=" + posLenAtt.GetPositionLength());
                 } // TODO: set TypeAtt too?
             }
             else
@@ -91,7 +93,7 @@ public sealed class MockGraphTokenFilter : LookaheadTokenFilter<LookaheadTokenFi
         // NOTE: must be "deterministically random" because
         // BaseTokenStreamTestCase pulls tokens twice on the
         // same input and asserts they are the same:
-        this.random = new Random(seed);
+        this.random = new Random((int)seed);
     }
 
     public override void Dispose()
@@ -104,7 +106,7 @@ public sealed class MockGraphTokenFilter : LookaheadTokenFilter<LookaheadTokenFi
     {
         if (DEBUG)
         {
-            System.@out.Println("MockGraphTF.incr inputPos=" + inputPos + " outputPos=" + outputPos);
+            DummySystem.@out.Println("MockGraphTF.incr inputPos=" + inputPos + " outputPos=" + outputPos);
         }
 
         if (random == null)

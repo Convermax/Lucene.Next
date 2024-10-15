@@ -249,7 +249,7 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    System.@out.Println("TEST: WriterThread iter=" + i);
+                    DummySystem.@out.Println("TEST: WriterThread iter=" + i);
                 }
 
                 Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
@@ -287,9 +287,9 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
                     else
                     {
                         hitException = true;
-                        System.@out.Println("Stress Test Index Writer: creation hit unexpected exception: " + t.ToString());
-                        t.PrintStackTrace(System.@out);
-                        System.@out.Println(ToString(baos));
+                        DummySystem.@out.Println("Stress Test Index Writer: creation hit unexpected exception: " + t.ToString());
+                        t.PrintStackTrace(DummySystem.@out);
+                        DummySystem.@out.Println(ToString(baos));
                     }
 
                     break;
@@ -302,9 +302,9 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
                 catch (Exception t)
                 {
                     hitException = true;
-                    System.@out.Println("Stress Test Index Writer: addDoc hit unexpected exception: " + t.ToString());
-                    t.PrintStackTrace(System.@out);
-                    System.@out.Println(ToString(baos));
+                    DummySystem.@out.Println("Stress Test Index Writer: addDoc hit unexpected exception: " + t.ToString());
+                    t.PrintStackTrace(DummySystem.@out);
+                    DummySystem.@out.Println(ToString(baos));
                     break;
                 }
 
@@ -315,9 +315,9 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
                 catch (Exception t)
                 {
                     hitException = true;
-                    System.@out.Println("Stress Test Index Writer: close hit unexpected exception: " + t.ToString());
-                    t.PrintStackTrace(System.@out);
-                    System.@out.Println(ToString(baos));
+                    DummySystem.@out.Println("Stress Test Index Writer: close hit unexpected exception: " + t.ToString());
+                    t.PrintStackTrace(DummySystem.@out);
+                    DummySystem.@out.Println(ToString(baos));
                     break;
                 }
             }
@@ -352,8 +352,8 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
                 catch (Exception e)
                 {
                     hitException = true;
-                    System.@out.Println("Stress Test Index Searcher: create hit unexpected exception: " + e.ToString());
-                    e.PrintStackTrace(System.@out);
+                    DummySystem.@out.Println("Stress Test Index Searcher: create hit unexpected exception: " + e.ToString());
+                    e.PrintStackTrace(DummySystem.@out);
                     break;
                 }
 
@@ -364,8 +364,8 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
                 catch (System.IO.IOException e)
                 {
                     hitException = true;
-                    System.@out.Println("Stress Test Index Searcher: search hit unexpected exception: " + e.ToString());
-                    e.PrintStackTrace(System.@out);
+                    DummySystem.@out.Println("Stress Test Index Searcher: search hit unexpected exception: " + e.ToString());
+                    e.PrintStackTrace(DummySystem.@out);
                     break;
                 }
 
@@ -377,8 +377,8 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
                 catch (System.IO.IOException e)
                 {
                     hitException = true;
-                    System.@out.Println("Stress Test Index Searcher: close hit unexpected exception: " + e.ToString());
-                    e.PrintStackTrace(System.@out);
+                    DummySystem.@out.Println("Stress Test Index Searcher: close hit unexpected exception: " + e.ToString());
+                    e.PrintStackTrace(DummySystem.@out);
                     break;
                 }
             }

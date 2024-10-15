@@ -35,7 +35,7 @@ public class SerialIOCountingDirectory : FilterDirectory
     {
         protected bool InitialValue()
         {
-            return false;
+            return new Lazy<bool>(false);
         }
     }
 

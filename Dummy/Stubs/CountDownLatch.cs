@@ -9,6 +9,11 @@ public class CountDownLatch
         this.v = v;
     }
 
+    public void Await()
+    {
+        throw new NotImplementedException();
+    }
+
     public void CountDown()
     {
         throw new NotImplementedException();

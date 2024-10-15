@@ -29,9 +29,9 @@ public sealed class Rethrow
     /// <summary>
     /// Rethrows <code>t</code> (identical object).
     /// </summary>
-    public static void Rethrow(Exception t)
+    public static void DoRethrow(Exception t)
     {
-        Rethrow.Rethrow0(t);
+        Util.Rethrow.Rethrow0(t);
     }
 
     private static void Rethrow0<T>(Exception t)

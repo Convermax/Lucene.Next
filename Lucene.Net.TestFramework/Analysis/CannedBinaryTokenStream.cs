@@ -52,15 +52,19 @@ public sealed class CannedBinaryTokenStream : TokenStream
 
     private readonly BinaryToken[] tokens;
     private int upto = 0;
-    private readonly BytesTermAttribute termAtt = AddAttribute(typeof(BytesTermAttribute));
-    private readonly PositionIncrementAttribute posIncrAtt = AddAttribute(typeof(PositionIncrementAttribute));
-    private readonly PositionLengthAttribute posLengthAtt = AddAttribute(typeof(PositionLengthAttribute));
-    private readonly OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
+    private readonly BytesTermAttribute termAtt;
+    private readonly PositionIncrementAttribute posIncrAtt;
+    private readonly PositionLengthAttribute posLengthAtt;
+    private readonly OffsetAttribute offsetAtt;
     public CannedBinaryTokenStream(params BinaryToken[] tokens) : base(Token.TOKEN_ATTRIBUTE_FACTORY)
     {
         this.tokens = tokens;
         if (!(termAtt == GetAttribute(typeof(TermToBytesRefAttribute))))
             Debug.Fail("termAtt==GetAttribute(typeof(TermToBytesRefAttribute))");
+        termAtt = AddAttribute<BytesTermAttribute>(typeof(BytesTermAttribute));
+        posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        posLengthAtt = AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
+        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
     }
 
     public override bool IncrementToken()

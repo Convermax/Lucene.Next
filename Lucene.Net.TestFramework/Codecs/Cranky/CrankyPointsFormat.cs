@@ -132,7 +132,7 @@ internal class CrankyPointsFormat : PointsFormat
                 return null;
             }
 
-            return new AnonymousPointValues(this);
+            return new AnonymousPointValues(this, @delegate);
         }
 
         private sealed class AnonymousLuceneIndexPointValuesPointTree : Lucene.Index.PointValues.PointTree
@@ -169,7 +169,7 @@ internal class CrankyPointsFormat : PointsFormat
 
             public long Size()
             {
-                return pointTree.Count();
+                return pointTree.Size();
             }
 
             public void VisitDocIDs(Lucene.Index.PointValues.IntersectVisitor visitor)
@@ -205,9 +205,9 @@ internal class CrankyPointsFormat : PointsFormat
                 return Clone();
             }
 
-            private readonly AnonymousPointValues pclass;
+            private readonly CrankyPointsFormat pclass;
             private readonly Lucene.Index.PointValues.PointTree pointTree;
-            public AnonymousLuceneIndexPointValuesPointTree(AnonymousPointValues pclass, Lucene.Index.PointValues.PointTree pointTree)
+            public AnonymousLuceneIndexPointValuesPointTree(CrankyPointsFormat pclass, Lucene.Index.PointValues.PointTree pointTree)
             {
                 this.pclass = pclass;
                 this.pointTree = pointTree;
@@ -218,8 +218,8 @@ internal class CrankyPointsFormat : PointsFormat
         {
             public override Lucene.Index.PointValues.PointTree GetPointTree()
             {
-                Lucene.Index.PointValues.PointTree pointTree = this.pclass.@delegate.GetPointTree();
-                return new AnonymousLuceneIndexPointValuesPointTree(this, pointTree);
+                Lucene.Index.PointValues.PointTree pointTree = @delegate.GetPointTree();
+                return new AnonymousLuceneIndexPointValuesPointTree(this.pclass.pclass, pointTree);
             }
 
             public override byte[] GetMinPackedValue()
@@ -229,7 +229,7 @@ internal class CrankyPointsFormat : PointsFormat
                     throw new System.IO.IOException("Fake IOException");
                 }
 
-                return this.pclass.@delegate.GetMinPackedValue();
+                return @delegate.GetMinPackedValue();
             }
 
             public override byte[] GetMaxPackedValue()
@@ -239,7 +239,7 @@ internal class CrankyPointsFormat : PointsFormat
                     throw new System.IO.IOException("Fake IOException");
                 }
 
-                return this.pclass.@delegate.GetMaxPackedValue();
+                return @delegate.GetMaxPackedValue();
             }
 
             public override int GetNumDimensions()
@@ -249,7 +249,7 @@ internal class CrankyPointsFormat : PointsFormat
                     throw new System.IO.IOException("Fake IOException");
                 }
 
-                return this.pclass.@delegate.GetNumDimensions();
+                return @delegate.GetNumDimensions();
             }
 
             public override int GetNumIndexDimensions()
@@ -259,7 +259,7 @@ internal class CrankyPointsFormat : PointsFormat
                     throw new System.IO.IOException("Fake IOException");
                 }
 
-                return this.pclass.@delegate.GetNumIndexDimensions();
+                return @delegate.GetNumIndexDimensions();
             }
 
             public override int GetBytesPerDimension()
@@ -269,23 +269,26 @@ internal class CrankyPointsFormat : PointsFormat
                     throw new System.IO.IOException("Fake IOException");
                 }
 
-                return this.pclass.@delegate.GetBytesPerDimension();
+                return @delegate.GetBytesPerDimension();
             }
 
             public override long Size()
             {
-                return this.pclass.@delegate.Count();
+                return @delegate.Size();
             }
 
             public override int GetDocCount()
             {
-                return this.pclass.@delegate.GetDocCount();
+                return @delegate.GetDocCount();
             }
 
             private readonly CrankyPointsReader pclass;
-            public AnonymousPointValues(CrankyPointsReader pclass)
+            private readonly PointValues @delegate;
+
+            public AnonymousPointValues(CrankyPointsReader pclass, PointValues @delegate)
             {
                 this.pclass = pclass;
+                this.@delegate = @delegate;
             }
         }
 
@@ -297,5 +300,6 @@ internal class CrankyPointsFormat : PointsFormat
                 throw new System.IO.IOException("Fake IOException");
             }
         }
+        private readonly CrankyPointsFormat pclass;
     }
 }

@@ -20,22 +20,23 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static Org.Apache.Lucene.Tests.Analysis.LookaheadTokenFilter;
 
 namespace Lucene.Tests.Analysis;
-public sealed class MockRandomLookaheadTokenFilter : LookaheadTokenFilter<LookaheadTokenFilter<MockRandomLookaheadTokenFilter>.Position>
+public sealed class MockRandomLookaheadTokenFilter : LookaheadTokenFilter<LookaheadTokenFilter.Position>
 {
     private static readonly bool DEBUG = false;
     private readonly CharTermAttribute termAtt;
-    private readonly Random random;
+    private Random random;
     private readonly long seed;
     public MockRandomLookaheadTokenFilter(Random random, TokenStream @in) : base(@in)
     {
         this.seed = random.NextLong();
-        this.random = new Random(seed);
+        this.random = new Random((int)seed);
         termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
     }
 
-    public override Position NewPosition()
+    protected override Position NewPosition()
     {
         return new Position();
     }
@@ -52,7 +53,7 @@ public sealed class MockRandomLookaheadTokenFilter : LookaheadTokenFilter<Lookah
     {
         if (DEBUG)
         {
-            System.@out.Println("\n" + Thread.CurrentThread().GetName() + ": MRLTF.incrToken");
+            DummySystem.@out.Println("\n" + Thread.CurrentThread.GetName() + ": MRLTF.incrToken");
         }
 
         if (!end)
@@ -65,7 +66,7 @@ public sealed class MockRandomLookaheadTokenFilter : LookaheadTokenFilter<Lookah
                     {
                         if (DEBUG)
                         {
-                            System.@out.Println("  peek; inputPos=" + inputPos + " END");
+                            DummySystem.@out.Println("  peek; inputPos=" + inputPos + " END");
                         }
 
                         break;
@@ -73,14 +74,14 @@ public sealed class MockRandomLookaheadTokenFilter : LookaheadTokenFilter<Lookah
 
                     if (DEBUG)
                     {
-                        System.@out.Println("  peek; inputPos=" + inputPos + " token=" + termAtt);
+                        DummySystem.@out.Println("  peek; inputPos=" + inputPos + " token=" + termAtt);
                     }
                 }
                 else
                 {
                     if (DEBUG)
                     {
-                        System.@out.Println("  done peek");
+                        DummySystem.@out.Println("  done peek");
                     }
 
                     break;
@@ -93,14 +94,14 @@ public sealed class MockRandomLookaheadTokenFilter : LookaheadTokenFilter<Lookah
         {
             if (DEBUG)
             {
-                System.@out.Println("  return nextToken token=" + termAtt);
+                DummySystem.@out.Println("  return nextToken token=" + termAtt);
             }
         }
         else
         {
             if (DEBUG)
             {
-                System.@out.Println("  return nextToken END");
+                DummySystem.@out.Println("  return nextToken END");
             }
         }
 
@@ -110,6 +111,6 @@ public sealed class MockRandomLookaheadTokenFilter : LookaheadTokenFilter<Lookah
     public override void Reset()
     {
         base.Reset();
-        random.SetSeed(seed);
+        random = new Random((int)seed);
     }
 }

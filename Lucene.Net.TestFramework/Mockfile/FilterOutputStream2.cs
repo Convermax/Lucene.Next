@@ -20,7 +20,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Tests.Mockfile;
-public abstract class FilterOutputStream2 : System.IO.Stream
+public abstract class FilterOutputStream2 : System.IO.Stream, IDisposable
 {
     /// <summary>
     /// The underlying {@code OutputStream} instance.
@@ -52,7 +52,7 @@ public abstract class FilterOutputStream2 : System.IO.Stream
         @delegate.Flush();
     }
 
-    public override void Dispose()
+    public virtual void Dispose()
     {
         @delegate.Dispose();
     }

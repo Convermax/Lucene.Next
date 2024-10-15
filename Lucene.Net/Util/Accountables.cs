@@ -111,7 +111,7 @@ public class Accountables
     /// resources in any way, provided that the passed in children Accountables (and all their
     /// descendants) were created with one of the namedAccountable functions.
     /// </summary>
-    public static Accountable NamedAccountable(string description, Collection<Accountable> children, long bytes)
+    public static Accountable NamedAccountable(string description, ICollection<Accountable> children, long bytes)
     {
         return new AnonymousAccountable(bytes, children, description);
     }
@@ -123,7 +123,7 @@ public class Accountables
             return bytes;
         }
 
-        public Collection<Accountable> GetChildResources()
+        public ICollection<Accountable> GetChildResources()
         {
             return children;
         }
@@ -134,9 +134,9 @@ public class Accountables
         }
 
         private readonly long bytes;
-        private readonly Collection<Accountable> children;
+        private readonly ICollection<Accountable> children;
         private readonly string description;
-        public AnonymousAccountable(long bytes, Collection<Accountable> children, string description)
+        public AnonymousAccountable(long bytes, ICollection<Accountable> children, string description)
         {
             this.bytes = bytes;
             this.children = children;

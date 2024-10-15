@@ -224,7 +224,7 @@ public class TermInSetQuery : MultiTermQuery, Accountable
         return BASE_RAM_BYTES_USED + termData.RamBytesUsed();
     }
 
-    public virtual Collection<Accountable> GetChildResources()
+    public virtual ICollection<Accountable> GetChildResources()
     {
         return Collections.EmptyList<Accountable>();
     }

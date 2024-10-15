@@ -65,7 +65,7 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
             this.@delegate = @delegate;
         }
 
-        public override KnnFieldVectorsWriter<object> AddField(FieldInfo fieldInfo)
+        public override KnnFieldVectorsWriter AddField(FieldInfo fieldInfo)
         {
             return @delegate.AddField(fieldInfo);
         }

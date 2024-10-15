@@ -40,12 +40,12 @@ public class TokenStreamToDot
         this.@in = @in;
         this.@out = @out;
         this.inputText = inputText;
-        termAtt = @in.AddAttribute(typeof(CharTermAttribute));
-        posIncAtt = @in.AddAttribute(typeof(PositionIncrementAttribute));
-        posLengthAtt = @in.AddAttribute(typeof(PositionLengthAttribute));
+        termAtt = @in.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        posIncAtt = @in.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        posLengthAtt = @in.AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
         if (@in.HasAttribute(typeof(OffsetAttribute)))
         {
-            offsetAtt = @in.AddAttribute(typeof(OffsetAttribute));
+            offsetAtt = @in.AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
         }
         else
         {
@@ -66,7 +66,7 @@ public class TokenStreamToDot
             if (isFirst && posInc == 0)
             {
                 // TODO: hmm are TS's still allowed to do this...?
-                System.err.Println("WARNING: first posInc was 0; correcting to 1");
+                DummySystem.err.Println("WARNING: first posInc was 0; correcting to 1");
                 posInc = 1;
             }
 

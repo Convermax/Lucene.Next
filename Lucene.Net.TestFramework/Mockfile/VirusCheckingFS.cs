@@ -57,7 +57,7 @@ public class VirusCheckingFS : FilterFileSystemProvider
         {
             if (LuceneTestCase.VERBOSE)
             {
-                System.@out.Println("NOTE: VirusCheckingFS now refusing to delete " + path);
+                DummySystem.@out.Println("NOTE: VirusCheckingFS now refusing to delete " + path);
             }
 
             throw new UnauthorizedAccessException("VirusCheckingFS is randomly refusing to delete file \"" + path + "\"");

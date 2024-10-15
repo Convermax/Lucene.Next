@@ -198,9 +198,9 @@ public class AssertingStoredFieldsFormat : StoredFieldsFormat
             return @in.RamBytesUsed();
         }
 
-        public virtual Collection<Accountable> GetChildResources()
+        public virtual ICollection<Accountable> GetChildResources()
         {
-            return @in.GetChildResources();
+            return ((Accountable)@in).GetChildResources();
         }
     }
 }

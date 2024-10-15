@@ -152,7 +152,7 @@ public abstract class FilterDirectoryReader : Lucene.Index.DirectoryReader
         return @in.GetIndexCommit();
     }
 
-    internal override void DoClose()
+    public override void DoClose()
     {
         @in.Dispose();
     }

@@ -31,15 +31,15 @@ public sealed class SimplePayloadFilter : TokenFilter
     public SimplePayloadFilter(TokenStream input) : base(input)
     {
         pos = 0;
-        payloadAttr = input.AddAttribute(typeof(PayloadAttribute));
-        termAttr = input.AddAttribute(typeof(CharTermAttribute));
+        payloadAttr = input.AddAttribute<PayloadAttribute>(typeof(PayloadAttribute));
+        termAttr = input.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
     }
 
     public override bool IncrementToken()
     {
         if (input.IncrementToken())
         {
-            payloadAttr.SetPayload(new BytesRef(("pos: " + pos).GetBytes(StandardCharsets.UTF_8)));
+            payloadAttr.SetPayload(new BytesRef(("pos: " + pos).GetBytes(Encoding.UTF8)));
             pos++;
             return true;
         }

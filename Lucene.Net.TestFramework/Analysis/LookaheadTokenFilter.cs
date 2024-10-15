@@ -21,15 +21,16 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static Org.Apache.Lucene.Tests.Analysis.LookaheadTokenFilter;
 
 namespace Lucene.Tests.Analysis;
-public abstract class LookaheadTokenFilter<T> : TokenFilter
-    where T: RollingBuffer<T>.Resettable
+public abstract partial class LookaheadTokenFilter<T> : TokenFilter
+    where T : LookaheadTokenFilter.Position
 {
     private static readonly bool DEBUG = false;
-    protected readonly PositionIncrementAttribute posIncAtt = AddAttribute(typeof(PositionIncrementAttribute));
-    protected readonly PositionLengthAttribute posLenAtt = AddAttribute(typeof(PositionLengthAttribute));
-    protected readonly OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
+    protected readonly PositionIncrementAttribute posIncAtt;
+    protected readonly PositionLengthAttribute posLenAtt;
+    protected readonly OffsetAttribute offsetAtt;
     // Position of last read input token:
     protected int inputPos;
     // Position of next possible output token to return:
@@ -38,10 +39,13 @@ public abstract class LookaheadTokenFilter<T> : TokenFilter
     protected bool end;
     private bool tokenPending;
     private bool insertPending;
+}
+public abstract partial class LookaheadTokenFilter
+{
     /// <summary>
     /// Holds all state for a single position; subclass this to record other state at each position.
     /// </summary>
-    internal class Position : RollingBuffer<T>.Resettable
+    public class Position : RollingBuffer.Resettable
     {
         // Buffered input tokens at this position:
         public readonly IList<AttributeSource.State> inputTokens = new List<AttributeSource.State>();
@@ -71,9 +75,16 @@ public abstract class LookaheadTokenFilter<T> : TokenFilter
             return inputTokens[nextRead++];
         }
     }
-
+}
+public abstract partial class LookaheadTokenFilter<T> : TokenFilter
+    where T : LookaheadTokenFilter.Position
+{
     protected LookaheadTokenFilter(TokenStream input) : base(input)
     {
+        posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        posLenAtt = AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
+        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        positions = new AnonymousRollingBuffer(this);
     }
 
     /// <summary>
@@ -125,7 +136,7 @@ public abstract class LookaheadTokenFilter<T> : TokenFilter
     {
         if (DEBUG)
         {
-            System.@out.Println("LTF.peekToken inputPos=" + inputPos + " outputPos=" + outputPos + " tokenPending=" + tokenPending);
+            DummySystem.@out.Println("LTF.peekToken inputPos=" + inputPos + " outputPos=" + outputPos + " tokenPending=" + tokenPending);
         }
 
         if (!(!end))
@@ -141,7 +152,7 @@ public abstract class LookaheadTokenFilter<T> : TokenFilter
         bool gotToken = input.IncrementToken();
         if (DEBUG)
         {
-            System.@out.Println("  input.incrToken() returned " + gotToken);
+            DummySystem.@out.Println("  input.incrToken() returned " + gotToken);
         }
 
         if (gotToken)
@@ -151,7 +162,7 @@ public abstract class LookaheadTokenFilter<T> : TokenFilter
                 Debug.Fail("inputPos>=0");
             if (DEBUG)
             {
-                System.@out.Println("  now inputPos=" + inputPos);
+                DummySystem.@out.Println("  now inputPos=" + inputPos);
             }
 
             Position startPosData = positions[inputPos];
@@ -199,7 +210,7 @@ public abstract class LookaheadTokenFilter<T> : TokenFilter
         // System.out.println("  nextToken: tokenPending=" + tokenPending);
         if (DEBUG)
         {
-            System.@out.Println("LTF.nextToken inputPos=" + inputPos + " outputPos=" + outputPos + " tokenPending=" + tokenPending);
+            DummySystem.@out.Println("LTF.nextToken inputPos=" + inputPos + " outputPos=" + outputPos + " tokenPending=" + tokenPending);
         }
 
         Position posData = positions[outputPos];
@@ -217,7 +228,7 @@ public abstract class LookaheadTokenFilter<T> : TokenFilter
             {
                 if (DEBUG)
                 {
-                    System.@out.Println("  return previously buffered token");
+                    DummySystem.@out.Println("  return previously buffered token");
                 }
 
                 // This position has buffered tokens to serve up:
@@ -243,7 +254,7 @@ public abstract class LookaheadTokenFilter<T> : TokenFilter
                     // without having captured/restored its state:
                     if (DEBUG)
                     {
-                        System.@out.Println("  pass-through: return pending token");
+                        DummySystem.@out.Println("  pass-through: return pending token");
                     }
 
                     tokenPending = false;
@@ -253,7 +264,7 @@ public abstract class LookaheadTokenFilter<T> : TokenFilter
                 {
                     if (DEBUG)
                     {
-                        System.@out.Println("  END");
+                        DummySystem.@out.Println("  END");
                     }
 
                     AfterPosition();
@@ -263,7 +274,7 @@ public abstract class LookaheadTokenFilter<T> : TokenFilter
                         // position:
                         if (DEBUG)
                         {
-                            System.@out.Println("  return inserted token");
+                            DummySystem.@out.Println("  return inserted token");
                         }
 
                         if (!(InsertedTokenConsistent()))
@@ -282,7 +293,7 @@ public abstract class LookaheadTokenFilter<T> : TokenFilter
                     // This position had at least one token leaving
                     if (DEBUG)
                     {
-                        System.@out.Println("  call afterPosition");
+                        DummySystem.@out.Println("  call afterPosition");
                     }
 
                     AfterPosition();
@@ -292,7 +303,7 @@ public abstract class LookaheadTokenFilter<T> : TokenFilter
                         // position:
                         if (DEBUG)
                         {
-                            System.@out.Println("  return inserted token");
+                            DummySystem.@out.Println("  return inserted token");
                         }
 
                         if (!(InsertedTokenConsistent()))
@@ -306,7 +317,7 @@ public abstract class LookaheadTokenFilter<T> : TokenFilter
                 outputPos++;
                 if (DEBUG)
                 {
-                    System.@out.Println("  next position: outputPos=" + outputPos);
+                    DummySystem.@out.Println("  next position: outputPos=" + outputPos);
                 }
 
                 positions.FreeBefore(outputPos);

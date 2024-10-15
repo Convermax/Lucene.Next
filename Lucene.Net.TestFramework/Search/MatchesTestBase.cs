@@ -45,16 +45,18 @@ public abstract class MatchesTestBase : LuceneTestCase
     static MatchesTestBase()
     {
         OFFSETS.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
+        MatchesTestBase2();
     }
 
     private static readonly FieldType DOCS = new FieldType(TextField.TYPE_STORED);
-    static MatchesTestBase()
+    static void MatchesTestBase2()
     {
         DOCS.SetIndexOptions(IndexOptions.DOCS);
+        MatchesTestBase3();
     }
 
     private static readonly FieldType DOCS_AND_FREQS = new FieldType(TextField.TYPE_STORED);
-    static MatchesTestBase()
+    static void MatchesTestBase3()
     {
         DOCS_AND_FREQS.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);
     }

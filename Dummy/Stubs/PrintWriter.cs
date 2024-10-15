@@ -1,4 +1,11 @@
 namespace System;
-public class PrintWriter
+public class PrintWriter:StreamWriter
 {
+    public PrintWriter(Writer w):base((Stream)null)
+    {
+    }
+    public PrintWriter(StringWriter w) : base((Stream)null)
+    {
+    }
+
 }

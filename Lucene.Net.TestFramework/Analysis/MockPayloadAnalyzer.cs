@@ -25,7 +25,7 @@ using Xunit.Abstractions;
 namespace Lucene.Tests.Analysis;
 public sealed class MockPayloadAnalyzer : Analyzer
 {
-    public override TokenStreamComponents CreateComponents(string fieldName)
+    protected override TokenStreamComponents CreateComponents(string fieldName)
     {
         Tokenizer result = new MockTokenizer(MockTokenizer.WHITESPACE, true);
         return new TokenStreamComponents(result, new MockPayloadFilter(result, fieldName));
@@ -45,16 +45,16 @@ internal sealed class MockPayloadFilter : TokenFilter
         this.fieldName = fieldName;
         pos = 0;
         i = 0;
-        posIncrAttr = input.AddAttribute(typeof(PositionIncrementAttribute));
-        payloadAttr = input.AddAttribute(typeof(PayloadAttribute));
-        termAttr = input.AddAttribute(typeof(CharTermAttribute));
+        posIncrAttr = input.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        payloadAttr = input.AddAttribute<PayloadAttribute>(typeof(PayloadAttribute));
+        termAttr = input.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
     }
 
     public override bool IncrementToken()
     {
         if (input.IncrementToken())
         {
-            payloadAttr.SetPayload(new BytesRef(("pos: " + pos).GetBytes(StandardCharsets.UTF_8)));
+            payloadAttr.SetPayload(new BytesRef(("pos: " + pos).GetBytes(Encoding.UTF8)));
             int posIncr;
             if (pos == 0 || i % 2 == 1)
             {

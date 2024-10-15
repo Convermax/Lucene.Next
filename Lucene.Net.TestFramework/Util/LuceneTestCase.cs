@@ -218,21 +218,6 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
     /// </summary>
     private static readonly AtomicReference<TestRuleIgnoreAfterMaxFailures> ignoreAfterMaxFailuresDelegate;
     private static readonly TestRule ignoreAfterMaxFailures;
-    static LuceneTestCase()
-    {
-        int maxFailures = SystemPropertyAsInt(SYSPROP_MAXFAILURES, int.MaxValue);
-        bool failFast = SystemPropertyAsBoolean(SYSPROP_FAILFAST, false);
-        if (failFast)
-        {
-            if (maxFailures == int.MaxValue)
-            {
-                maxFailures = 1;
-            }
-            else
-            {
-                System.err.Println("Property '" + SYSPROP_MAXFAILURES + "'=" + maxFailures + ", 'failfast' is" + " ignored.");
-            }
-        }
 
         ignoreAfterMaxFailuresDelegate = new AtomicReference(new TestRuleIgnoreAfterMaxFailures(maxFailures));
         ignoreAfterMaxFailures = TestRuleDelegate.Of(ignoreAfterMaxFailuresDelegate);

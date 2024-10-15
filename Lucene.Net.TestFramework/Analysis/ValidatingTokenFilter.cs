@@ -28,12 +28,12 @@ public sealed class ValidatingTokenFilter : TokenFilter
     private int pos;
     private int lastStartOffset;
     // Maps position to the start/end offset:
-    private readonly Dictionary<int, int> posToStartOffset = new Dictionary();
-    private readonly Dictionary<int, int> posToEndOffset = new Dictionary();
-    private readonly PositionIncrementAttribute posIncAtt = GetAttribute(typeof(PositionIncrementAttribute));
-    private readonly PositionLengthAttribute posLenAtt = GetAttribute(typeof(PositionLengthAttribute));
-    private readonly OffsetAttribute offsetAtt = GetAttribute(typeof(OffsetAttribute));
-    private readonly CharTermAttribute termAtt = GetAttribute(typeof(CharTermAttribute));
+    private readonly Dictionary<int, int> posToStartOffset = new Dictionary<int, int>();
+    private readonly Dictionary<int, int> posToEndOffset = new Dictionary<int, int>();
+    private readonly PositionIncrementAttribute posIncAtt;
+    private readonly PositionLengthAttribute posLenAtt;
+    private readonly OffsetAttribute offsetAtt;
+    private readonly CharTermAttribute termAtt;
     // record the last MAX_DEBUG_TOKENS tokens seen so they can be dumped on failure
     private readonly Queue<Token> tokens = new ArrayDeque();
     private readonly string name;
@@ -44,6 +44,10 @@ public sealed class ValidatingTokenFilter : TokenFilter
     public ValidatingTokenFilter(TokenStream @in, string name) : base(@in)
     {
         this.name = name;
+        posIncAtt = GetAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        posLenAtt = GetAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
+        offsetAtt = GetAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        termAtt = GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
     }
 
     public override bool IncrementToken()
@@ -75,7 +79,7 @@ public sealed class ValidatingTokenFilter : TokenFilter
             pos += posInc;
             if (pos == -1)
             {
-                DumpValidatingTokenFilters(this, System.err);
+                DumpValidatingTokenFilters(this, DummySystem.err);
                 throw new InvalidOperationException(name + ": first posInc must be > 0");
             }
         }
@@ -84,7 +88,7 @@ public sealed class ValidatingTokenFilter : TokenFilter
         {
             if (startOffset < lastStartOffset)
             {
-                DumpValidatingTokenFilters(this, System.err);
+                DumpValidatingTokenFilters(this, DummySystem.err);
                 throw new InvalidOperationException(name + ": offsets must not go backwards startOffset=" + startOffset + " is < lastStartOffset=" + lastStartOffset);
             }
 
@@ -106,7 +110,7 @@ public sealed class ValidatingTokenFilter : TokenFilter
                 int oldStartOffset = posToStartOffset[pos];
                 if (oldStartOffset != startOffset)
                 {
-                    DumpValidatingTokenFilters(this, System.err);
+                    DumpValidatingTokenFilters(this, DummySystem.err);
                     throw new InvalidOperationException(name + ": inconsistent startOffset at pos=" + pos + ": " + oldStartOffset + " vs " + startOffset + "; token=" + termAtt);
                 }
             }
@@ -125,7 +129,7 @@ public sealed class ValidatingTokenFilter : TokenFilter
                 int oldEndOffset = posToEndOffset[endPos];
                 if (oldEndOffset != endOffset)
                 {
-                    DumpValidatingTokenFilters(this, System.err);
+                    DumpValidatingTokenFilters(this, DummySystem.err);
                     throw new InvalidOperationException(name + ": inconsistent endOffset at pos=" + endPos + ": " + oldEndOffset + " vs " + endOffset + "; token=" + termAtt);
                 }
             }
@@ -158,7 +162,7 @@ public sealed class ValidatingTokenFilter : TokenFilter
             tokens.Remove();
         }
 
-        tokens.Add(new Token(termAtt.ToString(), posInc, startOffset, endOffset));
+        tokens.AddLast(new Token(CharBuffer.Wrap( termAtt.ToString()), posInc, startOffset, endOffset));
     }
 
     /// <summary>
@@ -166,7 +170,7 @@ public sealed class ValidatingTokenFilter : TokenFilter
     /// </summary>
     /// <param name = "in">the input token stream</param>
     /// <param name = "out">the output print stream</param>
-    public static void DumpValidatingTokenFilters(TokenStream @in, System.IO.Stream @out)
+    public static void DumpValidatingTokenFilters(TokenStream @in, StreamWriter @out)
     {
         if (@in is TokenFilter)
         {

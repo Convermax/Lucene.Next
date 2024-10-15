@@ -66,7 +66,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
             this.root = root;
         }
 
-        public override long AccumulateObject(object o, long shallowSize, Dictionary<java.lang.reflect.Field, object> fieldValues, Collection<object> queue)
+        public override long AccumulateObject(object o, long shallowSize, Dictionary<System.Reflection.FieldInfo, object> fieldValues, ICollection<object> queue)
         {
             for (Type clazz = o.GetType(); clazz != null; clazz = clazz.GetSuperclass())
             {
@@ -81,13 +81,13 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
             // some memory... So for now the test ignores the overhead of such
             // collections but can we do better?
             long v;
-            if (o is Collection)
+            if (o is ICollection<object>)
             {
-                Collection<object> coll = (Collection<object>)(o);
-                queue.AddAll((Collection<object>)(o));
+                ICollection<object> coll = (ICollection<object>)(o);
+                queue.AddAll((ICollection<object>)(o));
                 v = (long)(coll.Count) * RamUsageEstimator.NUM_BYTES_OBJECT_REF;
             }
-            else if (o is Dictionary)
+            else if (o is Dictionary<object, object>)
             {
                 Dictionary<object, object> map = (Dictionary<object, object>)(o);
                 queue.AddAll(map.KeySet());
@@ -697,17 +697,17 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         }
         catch (Exception t)
         {
-            System.@out.Println("Unexpected exception: dumping fake-exception-log:...");
+            DummySystem.@out.Println("Unexpected exception: dumping fake-exception-log:...");
             exceptionStream.Flush();
-            System.@out.Println(exceptionLog.ToString(UTF_8));
-            System.@out.Flush();
+            DummySystem.@out.Println(exceptionLog.ToString(UTF_8));
+            DummySystem.@out.Flush();
             Rethrow.Rethrow(t);
         }
 
         if (VERBOSE)
         {
-            System.@out.Println("TEST PASSED: dumping fake-exception-log:...");
-            System.@out.Println(exceptionLog.ToString(UTF_8));
+            DummySystem.@out.Println("TEST PASSED: dumping fake-exception-log:...");
+            DummySystem.@out.Println(exceptionLog.ToString(UTF_8));
         }
     }
 
@@ -963,7 +963,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         leafReader.CheckIntegrity();
         Dictionary<string, FixedBitSet> readBytesMap = readBytesWrapperDir.GetReadBytes();
         HashSet<string> unreadFiles = new HashSet(dir.GetFiles());
-        System.@out.Println(Arrays.ToString(dir.ListAll()));
+        DummySystem.@out.Println(Arrays.ToString(dir.ListAll()));
         unreadFiles.RemoveAll(readBytesMap.KeySet());
         unreadFiles.Remove(IndexWriter.WRITE_LOCK_NAME);
         AssertTrue("Some files have not been open: " + unreadFiles, unreadFiles.IsEmpty());

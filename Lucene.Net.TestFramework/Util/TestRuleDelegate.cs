@@ -21,6 +21,7 @@ using Xunit.Abstractions;
 
 namespace Lucene.Tests.Util;
 internal sealed class TestRuleDelegate<T> : TestRule
+    where T: class
 {
     private AtomicReference<T> @delegate;
     private TestRuleDelegate(AtomicReference<T> @delegate)
@@ -36,6 +37,6 @@ internal sealed class TestRuleDelegate<T> : TestRule
     internal static TestRuleDelegate<T> Of<T>(AtomicReference<T> @delegate)
         where T : TestRule
     {
-        return new TestRuleDelegate(@delegate);
+        return new TestRuleDelegate<T>(@delegate);
     }
 }

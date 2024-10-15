@@ -758,7 +758,8 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         {
             LeafReader reader = readerContext.Reader();
             System.IO.MemoryStream bos = new System.IO.MemoryStream(1024);
-            System.IO.Stream infoStream = new System.IO.Stream(bos, false, UTF_8);
+            System.IO.StreamWriter infoStream = new System.IO.StreamWriter(bos, Encoding.UTF8);
+            infoStream.AutoFlush = false;
             Lucene.Index.CheckIndex.Status.DocValuesStatus status = CheckIndex.TestDocValues((CodecReader)(reader), infoStream, true);
             if (status.error != null)
             {

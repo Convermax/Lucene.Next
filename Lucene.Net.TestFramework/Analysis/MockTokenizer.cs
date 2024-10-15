@@ -52,8 +52,8 @@ public class MockTokenizer : Tokenizer
     private readonly bool lowerCase;
     private readonly int maxTokenLength;
     private int state;
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-    private readonly OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
+    private readonly CharTermAttribute termAtt;
+    private readonly OffsetAttribute offsetAtt;
     internal int off = 0;
     // buffered state (previous codepoint and offset). we replay this once we
     // hit a reject state in case it's permissible as the start of a new term.
@@ -178,7 +178,7 @@ public class MockTokenizer : Tokenizer
                     }
 
                     endOffset = off;
-                    if (termAtt.length() >= maxTokenLength)
+                    if (termAtt.Length >= maxTokenLength)
                     {
                         break;
                     }
@@ -186,7 +186,7 @@ public class MockTokenizer : Tokenizer
                     cp = ReadCodePoint();
                 }
                 while (cp >= 0 && IsTokenChar(cp));
-                if (termAtt.length() < maxTokenLength)
+                if (termAtt.Length < maxTokenLength)
                 {
                     // buffer up, in case the "rejected" char can start a new word of its own
                     bufferedCodePoint = cp;
@@ -244,19 +244,19 @@ public class MockTokenizer : Tokenizer
         }
         else
         {
-            if (Character.IsLowSurrogate((char)(ch)))
+            if (Char.IsLowSurrogate((char)(ch)))
             {
                 FailAlways("unpaired low surrogate: " + Integer.ToHexString(ch));
             }
 
             off++;
-            if (Character.IsHighSurrogate((char)(ch)))
+            if (Char.IsHighSurrogate((char)(ch)))
             {
                 int ch2 = ReadChar();
                 if (ch2 >= 0)
                 {
                     off++;
-                    if (!Character.IsLowSurrogate((char)(ch2)))
+                    if (!Char.IsLowSurrogate((char)(ch2)))
                     {
                         FailAlways("unpaired high surrogate: " + Integer.ToHexString(ch) + ", followed by: " + Integer.ToHexString(ch2));
                     }
@@ -298,7 +298,7 @@ public class MockTokenizer : Tokenizer
                 // read(CharBuffer)
                 char[] c = new char[1];
                 CharBuffer cb = CharBuffer.Wrap(c);
-                int ret = input.Read(cb);
+                int ret = input.Read(c);
                 return ret < 0 ? ret : c[0];
             }
 
@@ -329,7 +329,7 @@ public class MockTokenizer : Tokenizer
 
     protected virtual int Normalize(int c)
     {
-        return lowerCase ? Character.ToLowerCase(c) : c;
+        return lowerCase ? Character.ToLower(c) : c;
     }
 
     public override void Reset()

@@ -14,7 +14,7 @@ public class Collections
         throw new NotImplementedException();
     }
 
-    public static Collection<T> EmptyList<T>()
+    public static List<T> EmptyList<T>()
     {
         throw new NotImplementedException();
     }

@@ -50,7 +50,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLongSupplier : LongSupplier
+    private sealed class AnonymousLongSupplier/* : LongSupplier*/
     {
         public long GetAsLong()
         {
@@ -69,7 +69,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLongSupplier1 : LongSupplier
+    private sealed class AnonymousLongSupplier1/* : LongSupplier*/
     {
         public long GetAsLong()
         {
@@ -87,7 +87,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLongSupplier2 : LongSupplier
+    private sealed class AnonymousLongSupplier2/* : LongSupplier*/
     {
         public long GetAsLong()
         {
@@ -106,7 +106,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLongSupplier3 : LongSupplier
+    private sealed class AnonymousLongSupplier3/* : LongSupplier*/
     {
         public long GetAsLong()
         {
@@ -124,7 +124,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLongSupplier4 : LongSupplier
+    private sealed class AnonymousLongSupplier4/* : LongSupplier*/
     {
         public long GetAsLong()
         {
@@ -143,7 +143,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLongSupplier5 : LongSupplier
+    private sealed class AnonymousLongSupplier5/* : LongSupplier*/
     {
         public long GetAsLong()
         {
@@ -161,7 +161,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLongSupplier6 : LongSupplier
+    private sealed class AnonymousLongSupplier6/* : LongSupplier*/
     {
         public long GetAsLong()
         {
@@ -190,7 +190,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLongSupplier7 : LongSupplier
+    private sealed class AnonymousLongSupplier7/* : LongSupplier*/
     {
         public long GetAsLong()
         {
@@ -218,7 +218,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLongSupplier8 : LongSupplier
+    private sealed class AnonymousLongSupplier8/* : LongSupplier*/
     {
         public long GetAsLong()
         {
@@ -237,7 +237,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLongSupplier9 : LongSupplier
+    private sealed class AnonymousLongSupplier9/* : LongSupplier*/
     {
         public long GetAsLong()
         {
@@ -255,7 +255,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLongSupplier10 : LongSupplier
+    private sealed class AnonymousLongSupplier10/* : LongSupplier*/
     {
         public long GetAsLong()
         {
@@ -274,7 +274,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLongSupplier11 : LongSupplier
+    private sealed class AnonymousLongSupplier11/* : LongSupplier*/
     {
         public long GetAsLong()
         {
@@ -291,7 +291,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLongSupplier12 : LongSupplier
+    private sealed class AnonymousLongSupplier12/* : LongSupplier*/
     {
         public long GetAsLong()
         {
@@ -309,7 +309,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLongSupplier13 : LongSupplier
+    private sealed class AnonymousLongSupplier13/* : LongSupplier*/
     {
         public long GetAsLong()
         {
@@ -327,7 +327,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLongSupplier14 : LongSupplier
+    private sealed class AnonymousLongSupplier14/* : LongSupplier*/
     {
         public long GetAsLong()
         {
@@ -346,7 +346,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLongSupplier15 : LongSupplier
+    private sealed class AnonymousLongSupplier15/* : LongSupplier*/
     {
         public long GetAsLong()
         {
@@ -366,7 +366,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLongSupplier16 : LongSupplier
+    private sealed class AnonymousLongSupplier16/* : LongSupplier*/
     {
         public long GetAsLong()
         {
@@ -386,7 +386,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLongSupplier17 : LongSupplier
+    private sealed class AnonymousLongSupplier17/* : LongSupplier*/
     {
         public long GetAsLong()
         {
@@ -407,7 +407,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLongSupplier18 : LongSupplier
+    private sealed class AnonymousLongSupplier18/* : LongSupplier*/
     {
         public long GetAsLong()
         {
@@ -435,7 +435,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         DoTestNormsVersusDocValues(1, new AnonymousLongSupplier19());
     }
 
-    private sealed class AnonymousLongSupplier19 : LongSupplier
+    private sealed class AnonymousLongSupplier19/* : LongSupplier*/
     {
         public long GetAsLong()
         {
@@ -464,7 +464,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         DoTestNormsVersusDocValues(Random().NextDouble(), new AnonymousLongSupplier20());
     }
 
-    private sealed class AnonymousLongSupplier20 : LongSupplier
+    private sealed class AnonymousLongSupplier20/* : LongSupplier*/
     {
         public long GetAsLong()
         {
@@ -504,7 +504,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLongSupplier21 : LongSupplier
+    private sealed class AnonymousLongSupplier21/* : LongSupplier*/
     {
         public long GetAsLong()
         {
@@ -545,7 +545,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLongSupplier22 : LongSupplier
+    private sealed class AnonymousLongSupplier22/* : LongSupplier*/
     {
         public long GetAsLong()
         {
@@ -895,7 +895,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         dir.Dispose();
     }
 
-    private sealed class AnonymousRunnable : Runnable
+    private sealed class AnonymousRunnable/* : Runnable*/
     {
         public void Run()
         {

@@ -107,7 +107,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
         int dimensions = Dimension();
         if (VERBOSE)
         {
-            System.@out.Println("TEST: numDocs=" + numDocs);
+            DummySystem.@out.Println("TEST: numDocs=" + numDocs);
         }
 
         Range[][] ranges = new Range[numDocs][];
@@ -130,7 +130,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
                     ranges[id][0].isMissing = true;
                     if (VERBOSE)
                     {
-                        System.@out.Println("  id=" + id + " is missing");
+                        DummySystem.@out.Println("  id=" + id + " is missing");
                     }
 
                     continue;
@@ -176,7 +176,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
 
                         if (VERBOSE)
                         {
-                            System.@out.Println("  id=" + id + " box=" + DummyArrays.ToString(ranges[id]) + " (same box as doc=" + oldID + ")");
+                            DummySystem.@out.Println("  id=" + id + " box=" + DummyArrays.ToString(ranges[id]) + " (same box as doc=" + oldID + ")");
                         }
                     }
                     else
@@ -193,7 +193,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
                                     ranges[id][0].SetMin(d, ranges[oldID][0].GetMin(d));
                                     if (VERBOSE)
                                     {
-                                        System.@out.Println("  id=" + id + " box=" + DummyArrays.ToString(ranges[id]) + " (same min[" + d + "] as doc=" + oldID + ")");
+                                        DummySystem.@out.Println("  id=" + id + " box=" + DummyArrays.ToString(ranges[id]) + " (same min[" + d + "] as doc=" + oldID + ")");
                                     }
                                 }
                                 else
@@ -202,7 +202,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
                                     ranges[id][0].SetMax(d, ranges[oldID][0].GetMax(d));
                                     if (VERBOSE)
                                     {
-                                        System.@out.Println("  id=" + id + " box=" + DummyArrays.ToString(ranges[id]) + " (same max[" + d + "] as doc=" + oldID + ")");
+                                        DummySystem.@out.Println("  id=" + id + " box=" + DummyArrays.ToString(ranges[id]) + " (same max[" + d + "] as doc=" + oldID + ")");
                                     }
                                 }
                             }
@@ -261,7 +261,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
                 deleted.Add(idToDelete);
                 if (VERBOSE)
                 {
-                    System.@out.Println("  delete id=" + idToDelete);
+                    DummySystem.@out.Println("  delete id=" + idToDelete);
                 }
             }
         }
@@ -282,7 +282,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
         {
             if (VERBOSE)
             {
-                System.@out.Println("\nTEST: iter=" + iter + " s=" + s);
+                DummySystem.@out.Println("\nTEST: iter=" + iter + " s=" + s);
             }
 
             // occasionally test open ended bounding ranges
@@ -313,7 +313,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
 
             if (VERBOSE)
             {
-                System.@out.Println("  query=" + query);
+                DummySystem.@out.Println("  query=" + query);
             }
 
             FixedBitSet hits = s.Search(query, FixedBitSetCollector.CreateManager(maxDoc));
@@ -416,7 +416,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
         /// <summary>
         /// supported query relations
         /// </summary>
-        protected enum QueryType
+        public enum QueryType
         {
             INTERSECTS,
             WITHIN,

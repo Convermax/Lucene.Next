@@ -32,7 +32,7 @@ public sealed class MockAnalyzer : Analyzer
     private int positionIncrementGap;
     private int offsetGap;
     private readonly Random random;
-    private Dictionary<string, int> previousMappings = new Dictionary();
+    private Dictionary<string, int> previousMappings = new Dictionary<string, int>();
     private bool enableChecks = true;
     private int maxTokenLength = MockTokenizer.DEFAULT_MAX_TOKEN_LENGTH;
     /// <summary>
@@ -45,7 +45,7 @@ public sealed class MockAnalyzer : Analyzer
     public MockAnalyzer(Random random, CharacterRunAutomaton runAutomaton, bool lowerCase, CharacterRunAutomaton filter, Func<CharSequence, int> customTermFreq) : base(PER_FIELD_REUSE_STRATEGY)
     {
         // TODO: this should be solved in a different way; Random should not be shared (!).
-        this.random = new Random(random.NextLong());
+        this.random = new Random((int)random.NextLong());
         this.runAutomaton = runAutomaton;
         this.lowerCase = lowerCase;
         this.filter = filter;
@@ -90,7 +90,7 @@ public sealed class MockAnalyzer : Analyzer
     {
     }
 
-    public override TokenStreamComponents CreateComponents(string fieldName)
+    protected override TokenStreamComponents CreateComponents(string fieldName)
     {
         MockTokenizer tokenizer = new MockTokenizer(runAutomaton, lowerCase, maxTokenLength);
         tokenizer.SetEnableChecks(enableChecks);
@@ -142,11 +142,11 @@ public sealed class MockAnalyzer : Analyzer
                 {
                     if (val == int.MaxValue)
                     {
-                        System.@out.Println("MockAnalyzer: field=" + fieldName + " gets variable length payloads");
+                        DummySystem.@out.Println("MockAnalyzer: field=" + fieldName + " gets variable length payloads");
                     }
                     else if (val != -1)
                     {
-                        System.@out.Println("MockAnalyzer: field=" + fieldName + " gets fixed length=" + val + " payloads");
+                        DummySystem.@out.Println("MockAnalyzer: field=" + fieldName + " gets fixed length=" + val + " payloads");
                     }
                 }
 

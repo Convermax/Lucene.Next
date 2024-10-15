@@ -336,9 +336,9 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
     /// </summary>
     protected class RandomDocument
     {
-        private readonly string[] fieldNames;
-        private readonly FieldType[] fieldTypes;
-        private readonly RandomTokenStream[] tokenStreams;
+        internal readonly string[] fieldNames;
+        internal readonly FieldType[] fieldTypes;
+        internal readonly RandomTokenStream[] tokenStreams;
         protected RandomDocument(int fieldCount, int maxTermCount, Options options, string[] fieldNames, string[] sampleTerms, BytesRef[] sampleTermBytes)
         {
             if (fieldCount > fieldNames.Length)

@@ -32,11 +32,11 @@ public abstract class BaseBitSetTestCase<T> : LuceneTestCase
     /// <summary>
     /// Create a random set which has <code>numBitsSet</code> of its <code>numBits</code> bits set.
     /// </summary>
-    internal static java.util.BitSet RandomSet(int numBits, int numBitsSet)
+    internal static System.BitSet RandomSet(int numBits, int numBitsSet)
     {
         if (!(numBitsSet <= numBits))
             Debug.Fail("numBitsSet<=numBits");
-        java.util.BitSet set = new java.util.BitSet(numBits);
+        System.BitSet set = new System.BitSet(numBits);
         if (numBitsSet == numBits)
         {
             set[0] = numBits;
@@ -64,7 +64,7 @@ public abstract class BaseBitSetTestCase<T> : LuceneTestCase
     /// <summary>
     /// Same as {@link #randomSet(int, int)} but given a load factor.
     /// </summary>
-    internal static java.util.BitSet RandomSet(int numBits, float percentSet)
+    internal static System.BitSet RandomSet(int numBits, float percentSet)
     {
         return RandomSet(numBits, (int)((percentSet * numBits)));
     }
@@ -406,9 +406,9 @@ public abstract class BaseBitSetTestCase<T> : LuceneTestCase
 
     private class JavaUtilBitSet : Lucene.Util.BitSet
     {
-        private readonly java.util.BitSet bitSet;
+        private readonly System.BitSet bitSet;
         private readonly int numBits;
-        internal JavaUtilBitSet(java.util.BitSet bitSet, int numBits)
+        internal JavaUtilBitSet(System.BitSet bitSet, int numBits)
         {
             this.bitSet = bitSet;
             this.numBits = numBits;

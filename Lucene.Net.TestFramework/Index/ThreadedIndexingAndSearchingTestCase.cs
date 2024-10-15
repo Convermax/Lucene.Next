@@ -127,7 +127,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                     {
                         if (VERBOSE)
                         {
-                            System.@out.Println(Thread.CurrentThread().GetName() + ": now long sleep");
+                            DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": now long sleep");
                         }
 
                         Thread.Sleep(TestUtil.NextInt(Random(), 50, 500));
@@ -139,7 +139,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                         Thread.Sleep(TestUtil.NextInt(Random(), 1, 10));
                         if (VERBOSE)
                         {
-                            System.@out.Println(Thread.CurrentThread().GetName() + ": done sleep");
+                            DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": done sleep");
                         }
                     }
 
@@ -228,7 +228,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                                 this.pclass.delCount.AddAndGet(delSubDocs.subIDs.Count);
                                 if (VERBOSE)
                                 {
-                                    System.@out.Println(Thread.CurrentThread().GetName() + ": update pack packID=" + delSubDocs.packID + " count=" + docsList.Count + " docs=" + docIDs);
+                                    DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": update pack packID=" + delSubDocs.packID + " count=" + docsList.Count + " docs=" + docIDs);
                                 }
 
                                 UpdateDocuments(packIDTerm, docsList);
@@ -237,7 +237,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                             {
                                 if (VERBOSE)
                                 {
-                                    System.@out.Println(Thread.CurrentThread().GetName() + ": add pack packID=" + packID + " count=" + docsList.Count + " docs=" + docIDs);
+                                    DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": add pack packID=" + packID + " count=" + docsList.Count + " docs=" + docIDs);
                                 }
 
                                 AddDocuments(packIDTerm, docsList);
@@ -248,7 +248,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                             {
                                 if (VERBOSE)
                                 {
-                                    System.@out.Println(Thread.CurrentThread().GetName() + ": buffer del id:" + packID);
+                                    DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": buffer del id:" + packID);
                                 }
 
                                 toDeleteSubDocs.Add(subDocs);
@@ -260,7 +260,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                             string docid = doc["docid"];
                             if (VERBOSE)
                             {
-                                System.@out.Println(Thread.CurrentThread().GetName() + ": add doc docid:" + docid);
+                                DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": add doc docid:" + docid);
                             }
 
                             this.pclass.AddDocument(new Term("docid", docid), doc);
@@ -269,7 +269,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                             {
                                 if (VERBOSE)
                                 {
-                                    System.@out.Println(Thread.CurrentThread().GetName() + ": buffer del id:" + doc["docid"]);
+                                    DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": buffer del id:" + doc["docid"]);
                                 }
 
                                 toDeleteIDs.Add(docid);
@@ -283,7 +283,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                         // actually happen:
                         if (VERBOSE)
                         {
-                            System.@out.Println(Thread.CurrentThread().GetName() + ": update doc id:" + doc["docid"]);
+                            DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": update doc id:" + doc["docid"]);
                         }
 
                         string docid = doc["docid"];
@@ -293,7 +293,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                         {
                             if (VERBOSE)
                             {
-                                System.@out.Println(Thread.CurrentThread().GetName() + ": buffer del id:" + doc["docid"]);
+                                DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": buffer del id:" + doc["docid"]);
                             }
 
                             toDeleteIDs.Add(docid);
@@ -304,14 +304,14 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                     {
                         if (VERBOSE)
                         {
-                            System.@out.Println(Thread.CurrentThread().GetName() + ": apply " + toDeleteIDs.Count + " deletes");
+                            DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": apply " + toDeleteIDs.Count + " deletes");
                         }
 
                         foreach (string id in toDeleteIDs)
                         {
                             if (VERBOSE)
                             {
-                                System.@out.Println(Thread.CurrentThread().GetName() + ": del term=id:" + id);
+                                DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": del term=id:" + id);
                             }
 
                             this.pclass.DeleteDocuments(new Term("docid", id));
@@ -320,7 +320,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                         int count = this.pclass.delCount.AddAndGet(toDeleteIDs.Count);
                         if (VERBOSE)
                         {
-                            System.@out.Println(Thread.CurrentThread().GetName() + ": tot " + count + " deletes");
+                            DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": tot " + count + " deletes");
                         }
 
                         delIDs.AddAll(toDeleteIDs);
@@ -334,7 +334,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                             subDocs.deleted = true;
                             if (VERBOSE)
                             {
-                                System.@out.Println(Thread.CurrentThread().GetName() + ": del subs: " + subDocs.subIDs + " packID=" + subDocs.packID);
+                                DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": del subs: " + subDocs.subIDs + " packID=" + subDocs.packID);
                             }
 
                             delIDs.AddAll(subDocs.subIDs);
@@ -351,7 +351,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                 }
                 catch (Exception t)
                 {
-                    System.@out.Println(Thread.CurrentThread().GetName() + ": hit exc");
+                    DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": hit exc");
                     t.PrintStackTrace();
                     this.pclass.failed.Set(true);
                     throw new Exception(t);
@@ -360,7 +360,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
 
             if (VERBOSE)
             {
-                System.@out.Println(Thread.CurrentThread().GetName() + ": indexing done");
+                DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": indexing done");
             }
 
             this.pclass.DoAfterIndexingThreadDone();
@@ -404,7 +404,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
 
         if (VERBOSE)
         {
-            System.@out.Println("TEST: DONE search: totHits=" + totHits);
+            DummySystem.@out.Println("TEST: DONE search: totHits=" + totHits);
         }
     }
 
@@ -414,7 +414,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
         {
             if (VERBOSE)
             {
-                System.@out.Println(Thread.CurrentThread().GetName() + ": launch search thread");
+                DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": launch search thread");
             }
 
             int iterations = 0;
@@ -497,9 +497,9 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                 }
                 catch (Exception t)
                 {
-                    System.@out.Println(Thread.CurrentThread().GetName() + ": hit exc");
+                    DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": hit exc");
                     this.pclass.failed.Set(true);
-                    t.PrintStackTrace(System.@out);
+                    t.PrintStackTrace(DummySystem.@out);
                     throw new Exception(t);
                 }
             }
@@ -562,7 +562,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
         {
             if (VERBOSE)
             {
-                System.@out.Println("TEST: now warm merged reader=" + reader);
+                DummySystem.@out.Println("TEST: now warm merged reader=" + reader);
             }
 
             var core = SEGMENT_READER_ACCESS.GetCore((SegmentReader)(reader));
@@ -585,12 +585,12 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
             sum += searcher.Search(new TermQuery(new Term("body", "united")), 10).totalHits.Value();
             if (VERBOSE)
             {
-                System.@out.Println("TEST: warm visited " + sum + " fields");
+                DummySystem.@out.Println("TEST: warm visited " + sum + " fields");
             }
         }));
         if (VERBOSE)
         {
-            conf.SetInfoStream(new AnonymousPrintStreamInfoStream(System.@out));
+            conf.SetInfoStream(new AnonymousPrintStreamInfoStream(DummySystem.@out));
         }
 
         writer = new Lucene.Index.IndexWriter(dir, conf);
@@ -630,7 +630,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
         IndexSearcher s = GetFinalSearcher();
         if (VERBOSE)
         {
-            System.@out.Println("TEST: finalSearcher=" + s);
+            DummySystem.@out.Println("TEST: finalSearcher=" + s);
         }
 
         AssertFalse(failed.Get());
@@ -641,7 +641,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
             TopDocs hits = s.Search(new TermQuery(new Term("docid", id)), 1);
             if (hits.totalHits.Value() != 0)
             {
-                System.@out.Println("doc id=" + id + " is supposed to be deleted, but got " + hits.totalHits.Value() + " hits; first docID=" + hits.scoreDocs[0].doc);
+                DummySystem.@out.Println("doc id=" + id + " is supposed to be deleted, but got " + hits.totalHits.Value() + " hits; first docID=" + hits.scoreDocs[0].doc);
                 doFail = true;
             }
         }
@@ -652,7 +652,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
             TopDocs hits = s.Search(new TermQuery(new Term("packID", id)), 1);
             if (hits.totalHits.Value() != 0)
             {
-                System.@out.Println("packID=" + id + " is supposed to be deleted, but got " + hits.totalHits.Value() + " matches");
+                DummySystem.@out.Println("packID=" + id + " is supposed to be deleted, but got " + hits.totalHits.Value() + " matches");
                 doFail = true;
             }
         }
@@ -667,7 +667,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                 // We sort by relevance but the scores should be identical so sort falls back to by docID:
                 if (hits.totalHits.Value() != subDocs.subIDs.Count)
                 {
-                    System.@out.Println("packID=" + subDocs.packID + ": expected " + subDocs.subIDs.Count + " hits but got " + hits.totalHits.Value());
+                    DummySystem.@out.Println("packID=" + subDocs.packID + ": expected " + subDocs.subIDs.Count + " hits but got " + hits.totalHits.Value());
                     doFail = true;
                 }
                 else
@@ -730,7 +730,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                 TopDocs hits = s.Search(new TermQuery(new Term("docid", stringID)), 1);
                 if (hits.totalHits.Value() != 1)
                 {
-                    System.@out.Println("doc id=" + stringID + " is not supposed to be deleted, but got hitCount=" + hits.totalHits.Value() + "; delIDs=" + delIDs);
+                    DummySystem.@out.Println("doc id=" + stringID + " is not supposed to be deleted, but got hitCount=" + hits.totalHits.Value() + "; delIDs=" + delIDs);
                     doFail = true;
                 }
             }

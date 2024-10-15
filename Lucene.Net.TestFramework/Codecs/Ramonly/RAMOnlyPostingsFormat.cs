@@ -33,7 +33,7 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
     // Postings state:
     internal class RAMPostings : FieldsProducer
     {
-        internal readonly Dictionary<string, RAMField> fieldToTerms = new TreeMap();
+        internal readonly SortedDictionary<string, RAMField> fieldToTerms = new TreeMap<string, RAMField>();
         public override Terms Terms(string field)
         {
             return fieldToTerms[field];
@@ -61,7 +61,7 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
     internal class RAMField : Terms
     {
         internal readonly string field;
-        internal readonly SortedDictionary<string, RAMTerm> termToDocs = new TreeMap();
+        internal readonly SortedDictionary<string, RAMTerm> termToDocs = new TreeMap<string, RAMTerm>();
         internal long sumTotalTermFreq;
         internal long sumDocFreq;
         internal int docCount;
@@ -122,7 +122,7 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
     {
         internal readonly string term;
         internal long totalTermFreq;
-        internal readonly IList<RAMDoc> docs = new List();
+        internal readonly IList<RAMDoc> docs = new List<RAMDoc>();
         public RAMTerm(string term)
         {
             this.term = term;
@@ -327,7 +327,7 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
                 Debug.Fail("stats.DocFreq()>0");
             if (!(stats.DocFreq() == current.docs.Count))
                 Debug.Fail("stats.DocFreq()==current.docs.Count");
-            current.totalTermFreq = stats.TotalTermFreq();
+            current.totalTermFreq = stats.totalTermFreq;
             field.termToDocs.Put(current.term, current);
         }
 
@@ -555,7 +555,7 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
     }
 
     // Holds all indexes created, keyed by the ID assigned in fieldsConsumer
-    private readonly Dictionary<int, RAMPostings> state = new Dictionary();
+    private readonly Dictionary<int, RAMPostings> state = new Dictionary<int, RAMPostings>();
     private readonly AtomicInt32 nextID = new AtomicInt32();
     private readonly string RAM_ONLY_NAME = "RAMOnly";
     private static readonly int VERSION_START = 0;

@@ -37,7 +37,7 @@ public class AssertingMatches : Matches
         return new AssertingMatchesIterator(mi);
     }
 
-    public virtual Collection<Matches> GetSubMatches()
+    public virtual ICollection<Matches> GetSubMatches()
     {
         return Collections.Singleton(@in);
     }

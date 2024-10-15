@@ -63,7 +63,7 @@ public class FixedBitSetCollector : SimpleCollector
             return new FixedBitSetCollector(maxDoc);
         }
 
-        public FixedBitSet Reduce(Collection<FixedBitSetCollector> collectors)
+        public FixedBitSet Reduce(ICollection<FixedBitSetCollector> collectors)
         {
             FixedBitSet reduced = new FixedBitSet(maxDoc);
             foreach (FixedBitSetCollector collector in collectors)

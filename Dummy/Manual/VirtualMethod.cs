@@ -4,13 +4,11 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace System
-{
-    internal class System
-    {
-        public static void NanoTime()
-        {
+namespace System;
 
-        }
+public class VirtualMethod<T>
+{
+    public VirtualMethod(Type type1, string v, Type type2)
+    {
     }
 }

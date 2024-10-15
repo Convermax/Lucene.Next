@@ -49,7 +49,7 @@ internal class CrankyLiveDocsFormat : LiveDocsFormat
         @delegate.WriteLiveDocs(bits, dir, info, newDelCount, context);
     }
 
-    public override void Files(SegmentCommitInfo info, Collection<string> files)
+    public override void Files(SegmentCommitInfo info, ICollection<string> files)
     {
         // TODO: is this called only from write? if so we should throw exception!
         @delegate.Files(info, files);

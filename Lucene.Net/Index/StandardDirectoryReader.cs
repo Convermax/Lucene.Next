@@ -548,7 +548,7 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
         }
     }
 
-    internal override void DoClose()
+    public override void DoClose()
     {
         IDisposable decRefDeleter = WrapperUtils.Create(() =>
         {

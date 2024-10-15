@@ -117,7 +117,7 @@ public sealed class RunListenerPrintReproduceInfo : RunListener
         return methodName;
     }
 
-    public void TestRunFinished(Result result)
+    public void TestRunFinished(Special.Result result)
     {
         if (suiteFailed && !suppressReproduceLine)
         {

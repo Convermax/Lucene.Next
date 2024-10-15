@@ -84,12 +84,12 @@ public class CheckHits
     {
         public virtual SetCollector NewCollector()
         {
-            return new SetCollector(new HashSet());
+            return new SetCollector(new HashSet<int>());
         }
 
-        public virtual HashSet<int> Reduce(Collection<SetCollector> collectors)
+        public virtual HashSet<int> Reduce(ICollection<SetCollector> collectors)
         {
-            HashSet<int> ids = new TreeSet();
+            HashSet<int> ids = new TreeSet<int>();
             foreach (SetCollector collector in collectors)
             {
                 ids.AddAll(collector.bag);
@@ -142,7 +142,7 @@ public class CheckHits
     /// <param name = "defaultFieldName">used for displaying the query in assertion messages</param>
     /// <param name = "results">a list of documentIds that must match the query</param>
     /// <remarks>@see#checkHitCollector</remarks>
-    public static void CheckHits(Random random, Query query, string defaultFieldName, IndexSearcher searcher, int[] results)
+    public static void DoCheckHits(Random random, Query query, string defaultFieldName, IndexSearcher searcher, int[] results)
     {
         ScoreDoc[] hits = searcher.Search(query, Math.Max(10, results.Length * 2)).scoreDocs;
         HashSet<int> correct = new TreeSet();
@@ -302,7 +302,7 @@ public class CheckHits
             return new ExplanationAsserter(query, defaultFieldName, searcher, deep);
         }
 
-        public DummyVoid Reduce(Collection<ExplanationAsserter> collectors)
+        public DummyVoid Reduce(ICollection<ExplanationAsserter> collectors)
         {
             return null;
         }
@@ -326,7 +326,7 @@ public class CheckHits
             return new MatchesAsserter(query, searcher);
         }
 
-        public DummyVoid Reduce(Collection<MatchesAsserter> collectors)
+        public DummyVoid Reduce(ICollection<MatchesAsserter> collectors)
         {
             return null;
         }
@@ -504,7 +504,7 @@ public class CheckHits
                 return new ExplanationAsserter(q, null, this);
             }
 
-            public DummyVoid Reduce(Collection<ExplanationAsserter> collectors)
+            public DummyVoid Reduce(ICollection<ExplanationAsserter> collectors)
             {
                 return null;
             }
@@ -523,7 +523,7 @@ public class CheckHits
         }
 
         public override T Search<C, T>(Query query, CollectorManager<C, T> collectorManager)
-            where C : Collector
+            //where C : Collector
         {
             CheckExplanations(query);
             return base.Search(query, collectorManager);

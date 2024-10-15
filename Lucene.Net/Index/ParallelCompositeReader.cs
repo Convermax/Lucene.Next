@@ -129,7 +129,7 @@ public class ParallelCompositeReader : BaseCompositeReader<LeafReader>
         {
         }
 
-        internal override void DoClose()
+        public override void DoClose()
         {
         }
     }
@@ -167,7 +167,7 @@ public class ParallelCompositeReader : BaseCompositeReader<LeafReader>
         return cacheHelper;
     }
 
-    internal override void DoClose()
+    public override void DoClose()
     {
         lock (this)
         {

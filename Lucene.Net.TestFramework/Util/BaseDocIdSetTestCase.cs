@@ -1,4 +1,3 @@
-using Lucene.Tests.Util.BaseBitSetTestCase;
 using Lucene.Search;
 using Lucene.Util;
 using J2N;

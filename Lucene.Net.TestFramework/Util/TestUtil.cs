@@ -48,7 +48,7 @@ public sealed class TestUtil
     /// <p><b>Warning:</b> This comparator is rather inefficient, because it converts the strings to a
     /// {@code int[]} array on each invocation.
     /// </summary>
-    public static readonly IComparer<CharSequence> STRING_CODEPOINT_COMPARATOR = ((a, b) =>
+    public static readonly IComparer<ICharSequence> STRING_CODEPOINT_COMPARATOR = ((a, b) =>
     {
         int[] aCodePoints = a.CodePoints().ToArray();
         int[] bCodePoints = b.CodePoints().ToArray();
@@ -252,7 +252,7 @@ public sealed class TestUtil
     /// </summary>
     public static CheckIndex.Status CheckIndex(Lucene.Store.Directory dir)
     {
-        return CheckIndex(dir, CheckIndex.Level.MIN_LEVEL_FOR_SLOW_CHECKS);
+        return CheckIndex(dir, Lucene.Index.CheckIndex.Level.MIN_LEVEL_FOR_SLOW_CHECKS);
     }
 
     public static CheckIndex.Status CheckIndex(Lucene.Store.Directory dir, int level)
@@ -290,15 +290,15 @@ public sealed class TestUtil
             CheckIndex.Status indexStatus = checker.DoCheckIndex(null);
             if (indexStatus == null || indexStatus.clean == false)
             {
-                System.@out.Println("CheckIndex failed");
-                System.@out.Println(output.ToString(UTF_8));
+                DummySystem.@out.Println("CheckIndex failed");
+                DummySystem.@out.Println(output.ToString(UTF_8));
                 throw new Exception("CheckIndex failed");
             }
             else
             {
                 if (LuceneTestCase.INFOSTREAM)
                 {
-                    System.@out.Println(output.ToString(UTF_8));
+                    DummySystem.@out.Println(output.ToString(UTF_8));
                 }
 
                 return indexStatus;
@@ -314,7 +314,7 @@ public sealed class TestUtil
     {
         foreach (LeafReaderContext context in reader.Leaves())
         {
-            CheckReader(context.Reader(), CheckIndex.Level.MIN_LEVEL_FOR_SLOW_CHECKS);
+            CheckReader(context.Reader(), Lucene.Index.CheckIndex.Level.MIN_LEVEL_FOR_SLOW_CHECKS);
         }
     }
 
@@ -333,19 +333,19 @@ public sealed class TestUtil
             codecReader = SlowCodecReaderWrapper.Wrap(reader);
         }
 
-        CheckIndex.TestLiveDocs(codecReader, infoStream, true);
-        CheckIndex.TestFieldInfos(codecReader, infoStream, true);
-        CheckIndex.TestFieldNorms(codecReader, infoStream, true);
-        CheckIndex.TestPostings(codecReader, infoStream, false, level, true);
-        CheckIndex.TestStoredFields(codecReader, infoStream, true);
-        CheckIndex.TestTermVectors(codecReader, infoStream, false, level, true);
-        CheckIndex.TestDocValues(codecReader, infoStream, true);
-        CheckIndex.TestPoints(codecReader, infoStream, true);
+        Lucene.Index.CheckIndex.TestLiveDocs(codecReader, infoStream, true);
+        Lucene.Index.CheckIndex.TestFieldInfos(codecReader, infoStream, true);
+        Lucene.Index.CheckIndex.TestFieldNorms(codecReader, infoStream, true);
+        Lucene.Index.CheckIndex.TestPostings(codecReader, infoStream, false, level, true);
+        Lucene.Index.CheckIndex.TestStoredFields(codecReader, infoStream, true);
+        Lucene.Index.CheckIndex.TestTermVectors(codecReader, infoStream, false, level, true);
+        Lucene.Index.CheckIndex.TestDocValues(codecReader, infoStream, true);
+        Lucene.Index.CheckIndex.TestPoints(codecReader, infoStream, true);
         // some checks really against the reader API
         CheckReaderSanity(reader);
         if (LuceneTestCase.INFOSTREAM)
         {
-            System.@out.Println(bos.ToString(UTF_8));
+            DummySystem.@out.Println(bos.ToString(UTF_8));
         }
 
         // FieldInfos should be cached at the reader and always return the same instance
@@ -1694,7 +1694,7 @@ public sealed class TestUtil
         // otherwise in a real debugging situation we won't know whats going on!
         if (LuceneTestCase.VERBOSE)
         {
-            System.@out.Println("forcing postings format to:" + format);
+            DummySystem.@out.Println("forcing postings format to:" + format);
         }
 
         return new AnonymousAssertingCodec(format);
@@ -1725,7 +1725,7 @@ public sealed class TestUtil
         // otherwise in a real debugging situation we won't know whats going on!
         if (LuceneTestCase.VERBOSE)
         {
-            System.@out.Println("TestUtil: forcing docvalues format to:" + format);
+            DummySystem.@out.Println("TestUtil: forcing docvalues format to:" + format);
         }
 
         return new AnonymousAssertingCodec1(format);
@@ -1968,7 +1968,7 @@ public sealed class TestUtil
     /// </summary>
     public static void AssertConsistent(TopDocs expected, TopDocs actual)
     {
-        DummyAssert.AssertEquals("wrong total hits", expected.totalHits.Value() == 0, actual.totalHits.Value() == 0);
+        DummyAssert.AssertEquals("wrong total hits", expected.totalHits.value == 0, actual.totalHits.value == 0);
         if (expected.totalHits.Relation() == TotalHits.Relation.EQUAL_TO)
         {
             if (actual.totalHits.Relation() == TotalHits.Relation.EQUAL_TO)
@@ -2119,12 +2119,12 @@ public sealed class TestUtil
         return termsEnum.Postings(reuse, flags);
     }
 
-    public static CharSequence StringToCharSequence(string @string, Random random)
+    public static ICharSequence StringToCharSequence(string @string, Random random)
     {
         return BytesToCharSequence(new BytesRef(@string), random);
     }
 
-    public static CharSequence BytesToCharSequence(BytesRef @ref, Random random)
+    public static ICharSequence BytesToCharSequence(BytesRef @ref, Random random)
     {
         switch (random.NextInt(5))
         {
@@ -2155,8 +2155,8 @@ public sealed class TestUtil
             catch (InterruptedException e)
             {
                 // Just report it on the syserr.
-                System.err.Println("Could not properly close executor service.");
-                e.PrintStackTrace(System.err);
+                DummySystem.err.Println("Could not properly close executor service.");
+                e.PrintStackTrace(DummySystem.err);
             }
         }
     }
@@ -2182,8 +2182,8 @@ public sealed class TestUtil
                 }
                 catch (StringIndexOutOfBoundsException _)
                 {
-                    System.@out.Println("WARNING: your jdk is buggy!");
-                    System.@out.Println("Pattern.compile(\"" + p.Pattern() + "\").matcher(\"AB\\uD840\\uDC00C\").replaceAll(\"_\"); should not throw IndexOutOfBounds!");
+                    DummySystem.@out.Println("WARNING: your jdk is buggy!");
+                    DummySystem.@out.Println("Pattern.compile(\"" + p.Pattern() + "\").matcher(\"AB\\uD840\\uDC00C\").replaceAll(\"_\"); should not throw IndexOutOfBounds!");
                 }
 
                 // Make sure the result of applying the pattern to a string with extended

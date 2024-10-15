@@ -2439,7 +2439,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         // index some docs
         if (VERBOSE)
         {
-            System.@out.Println("\nTEST: now add numDocs=" + numDocs);
+            DummySystem.@out.Println("\nTEST: now add numDocs=" + numDocs);
         }
 
         for (int i = 0; i < numDocs; i++)

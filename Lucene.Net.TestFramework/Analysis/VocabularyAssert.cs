@@ -29,8 +29,8 @@ public class VocabularyAssert
     /// </summary>
     public static void AssertVocabulary(Analyzer a, System.IO.Stream voc, System.IO.Stream @out)
     {
-        System.IO.StreamReader vocReader = new System.IO.StreamReader(new System.IO.StreamReader(voc, StandardCharsets.UTF_8));
-        System.IO.StreamReader outputReader = new System.IO.StreamReader(new System.IO.StreamReader(@out, StandardCharsets.UTF_8));
+        System.IO.StreamReader vocReader = new System.IO.StreamReader(voc, Encoding.UTF8);
+        System.IO.StreamReader outputReader = new System.IO.StreamReader(@out, Encoding.UTF8);
         string inputWord = null;
         while ((inputWord = vocReader.ReadLine()) != null)
         {
@@ -45,11 +45,11 @@ public class VocabularyAssert
     /// </summary>
     public static void AssertVocabulary(Analyzer a, System.IO.Stream vocOut)
     {
-        System.IO.StreamReader vocReader = new System.IO.StreamReader(new System.IO.StreamReader(vocOut, StandardCharsets.UTF_8));
+        System.IO.StreamReader vocReader = new System.IO.StreamReader(vocOut, Encoding.UTF8);
         string inputLine = null;
         while ((inputLine = vocReader.ReadLine()) != null)
         {
-            if (inputLine.StartsWith("#") || inputLine.Trim().Length() == 0)
+            if (inputLine.StartsWith("#") || inputLine.Trim().Length == 0)
                 continue;
             /* comment */
             string[] words = inputLine.Split("\t");

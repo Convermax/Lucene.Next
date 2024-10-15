@@ -20,7 +20,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Tests.Mockfile;
-public class FilterInputStream2 : System.IO.Stream
+public class FilterInputStream2 : System.IO.Stream,IDisposable
 {
     /// <summary>
     /// The underlying {@code InputStream} instance.
@@ -62,7 +62,7 @@ public class FilterInputStream2 : System.IO.Stream
         return @delegate.Available();
     }
 
-    public override void Dispose()
+    public virtual void Dispose()
     {
         @delegate.Dispose();
     }
@@ -117,6 +117,10 @@ public class FilterInputStream2 : System.IO.Stream
     public override bool CanWrite
     {
         get
+        {
+            throw new NotImplementedException();
+        }
+        set
         {
             throw new NotImplementedException();
         }

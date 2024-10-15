@@ -83,7 +83,7 @@ public class DummyTotalHitCountCollector : Collector
             return new DummyTotalHitCountCollector();
         }
 
-        public int Reduce(Collection<DummyTotalHitCountCollector> collectors)
+        public int Reduce(ICollection<DummyTotalHitCountCollector> collectors)
         {
             int sum = 0;
             foreach (DummyTotalHitCountCollector coll in collectors)

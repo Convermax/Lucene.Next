@@ -846,7 +846,7 @@ public abstract class MergePolicy
     /// Return the byte size of the provided {@link SegmentCommitInfo}, prorated by percentage of
     /// non-deleted documents.
     /// </summary>
-    internal virtual long Size(SegmentCommitInfo info, MergeContext mergeContext)
+    public virtual long Size(SegmentCommitInfo info, MergeContext mergeContext)
     {
         long byteSize = info.SizeInBytes();
         int delCount = mergeContext.NumDeletesToMerge(info);

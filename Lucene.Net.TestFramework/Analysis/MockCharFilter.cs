@@ -49,12 +49,12 @@ public class MockCharFilter : CharFilter
         // we have a buffered character, add an offset correction and return it
         if (bufferedCh >= 0)
         {
-            int ch = bufferedCh;
+            int bch = bufferedCh;
             bufferedCh = -1;
             currentOffset++;
             AddOffCorrectMap(currentOffset, delta - 1);
             delta--;
-            return ch;
+            return bch;
         }
 
         // otherwise actually read one
@@ -62,7 +62,7 @@ public class MockCharFilter : CharFilter
         if (ch < 0)
             return ch;
         currentOffset++;
-        if ((ch % 10) != remainder || Character.IsHighSurrogate((char)(ch)) || Character.IsLowSurrogate((char)(ch)))
+        if ((ch % 10) != remainder || Char.IsHighSurrogate((char)(ch)) || Char.IsLowSurrogate((char)(ch)))
         {
             return ch;
         }
@@ -87,10 +87,10 @@ public class MockCharFilter : CharFilter
         return numRead == 0 ? -1 : numRead;
     }
 
-    public override int Correct(int currentOff)
+    protected override int Correct(int currentOff)
     {
-        KeyValuePair<int, int> lastEntry = corrections.LowerEntry(currentOff + 1);
-        int ret = lastEntry == null ? currentOff : currentOff + lastEntry.GetValue();
+        KeyValuePair<int, int>? lastEntry = corrections.LowerEntry(currentOff + 1);
+        int ret = lastEntry == null ? currentOff : currentOff + lastEntry.Value.GetValue();
         if (!(ret >= 0))
             Debug.Fail("currentOff=" + currentOff + ",diff=" + (ret - currentOff));
         return ret;
@@ -101,5 +101,5 @@ public class MockCharFilter : CharFilter
         corrections.Put(off, cumulativeDiff);
     }
 
-    internal TreeMap<int, int> corrections = new TreeMap();
+    internal TreeMap<int, int> corrections = new TreeMap<int, int>();
 }

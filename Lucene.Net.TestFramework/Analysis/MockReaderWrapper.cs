@@ -21,7 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Tests.Analysis;
-public class MockReaderWrapper : System.IO.TextReader
+public class MockReaderWrapper : System.IO.TextReader, IDisposable
 {
     private readonly System.IO.TextReader @in;
     private readonly Random random;
@@ -50,7 +50,7 @@ public class MockReaderWrapper : System.IO.TextReader
         throwExcNext = true;
     }
 
-    public override void Dispose()
+    public virtual void Dispose()
     {
         @in.Dispose();
     }

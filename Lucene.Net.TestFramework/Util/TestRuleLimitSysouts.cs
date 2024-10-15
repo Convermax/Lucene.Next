@@ -68,8 +68,8 @@ public class TestRuleLimitSysouts : TestRuleAdapter
      */
     static TestRuleLimitSysouts()
     {
-        System.IO.Stream sout = System.@out;
-        System.IO.Stream serr = System.err;
+        System.IO.Stream sout = DummySystem.@out;
+        System.IO.Stream serr = DummySystem.err;
         sout.Flush();
         serr.Flush();
         hardLimit = new AtomicInt64(int.MaxValue);
@@ -116,7 +116,7 @@ public class TestRuleLimitSysouts : TestRuleAdapter
     /// Tracks the number of bytes written to an underlying stream by incrementing an {@link
     /// AtomicInteger}.
     /// </summary>
-    internal sealed class DelegateStream : System.IO.Stream
+    internal sealed class DelegateStream : System.IO.Stream, IDisposable
     {
         private readonly System.IO.Stream @delegate;
         private readonly LimitPredicate limitPredicate;
@@ -154,7 +154,7 @@ public class TestRuleLimitSysouts : TestRuleAdapter
             @delegate.Flush();
         }
 
-        public override void Dispose()
+        public void Dispose()
         {
             @delegate.Dispose();
         }
@@ -270,14 +270,14 @@ public class TestRuleLimitSysouts : TestRuleAdapter
     public static void CheckCaptureStreams()
     {
         // Make sure we still hold the right references to wrapper streams.
-        if (System.@out != capturedSystemOut)
+        if (DummySystem.@out != capturedSystemOut)
         {
-            throw new InvalidOperationException("Something has changed System.out to: " + System.@out.GetType().GetName());
+            throw new InvalidOperationException("Something has changed System.out to: " + DummySystem.@out.GetType().GetName());
         }
 
-        if (System.err != capturedSystemErr)
+        if (DummySystem.err != capturedSystemErr)
         {
-            throw new InvalidOperationException("Something has changed System.err to: " + System.err.GetType().GetName());
+            throw new InvalidOperationException("Something has changed DummySystem.err to: " + DummySystem.err.GetType().GetName());
         }
     }
 

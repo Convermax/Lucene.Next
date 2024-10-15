@@ -41,17 +41,6 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
 
     private record FieldAndShardVersion(int nodeID, long version, string field)
     {
-        public override bool Equals(object _other)
-        {
-            if (!(_other is FieldAndShardVersion))
-            {
-                return false;
-            }
-
-            FieldAndShardVersion other = (FieldAndShardVersion)(_other);
-            return field.Equals(other.field) && version == other.version && nodeID == other.nodeID;
-        }
-
         public override string ToString()
         {
             return "FieldAndShardVersion(field=" + field + " nodeID=" + nodeID + " version=" + version + ")";
@@ -60,16 +49,12 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
 
     private record TermAndShardVersion(int nodeID, long version, Term term)
     {
-        public override bool Equals(object _other)
+        public virtual bool Equals(TermAndShardVersion other)
         {
-            if (!(_other is TermAndShardVersion))
-            {
-                return false;
-            }
-
-            TermAndShardVersion other = (TermAndShardVersion)(_other);
             return term.Equals(other.term) && version == other.version && nodeID == other.nodeID;
         }
+
+        public override int GetHashCode() => term.GetHashCode() + version.GetHashCode() + nodeID.GetHashCode(); 
     }
 
     // We share field stats for these fields on each node
@@ -88,7 +73,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
     {
         if (VERBOSE)
         {
-            System.@out.Println("REOPEN: nodeID=" + nodeID + " version=" + version + " maxDoc=" + newSearcher.GetIndexReader().MaxDoc());
+            DummySystem.@out.Println("REOPEN: nodeID=" + nodeID + " version=" + version + " maxDoc=" + newSearcher.GetIndexReader().MaxDoc());
         }
 
         // Broadcast new field stats for this node to all
@@ -493,7 +478,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
             iwc.SetOpenMode(IndexWriterConfig.OpenMode.CREATE);
             if (VERBOSE)
             {
-                iwc.SetInfoStream(new PrintStreamInfoStream(System.@out));
+                iwc.SetInfoStream(new PrintStreamInfoStream(DummySystem.@out));
             }
 
             writer = new Lucene.Index.IndexWriter(dir, iwc);
@@ -595,7 +580,6 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
         }
 
         private readonly ShardSearchingTestBase pclass;
-        private readonly ShardSearchingTestBase pclass;
     }
 
     // TODO: make this more realistic, ie, each node should
@@ -643,8 +627,8 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
             }
             catch (Exception t)
             {
-                System.@out.Println("FAILED:");
-                t.PrintStackTrace(System.@out);
+                DummySystem.@out.Println("FAILED:");
+                t.PrintStackTrace(DummySystem.@out);
                 throw new Exception(t);
             }
         }

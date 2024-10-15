@@ -21,7 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Search;
-public abstract class SimpleCollector : Collector, LeafCollector
+public abstract class SimpleCollector : DummyAssert, Collector, LeafCollector
 {
     public LeafCollector GetLeafCollector(LeafReaderContext context)
     {

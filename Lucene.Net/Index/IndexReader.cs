@@ -211,7 +211,7 @@ public abstract class IndexReader : IDisposable
     /// Throws AlreadyClosedException if this IndexReader or any of its child readers is closed,
     /// otherwise returns.
     /// </summary>
-    internal void EnsureOpen()
+    public void EnsureOpen()
     {
         if (refCount.Get() <= 0)
         {
@@ -336,7 +336,7 @@ public abstract class IndexReader : IDisposable
     /// <summary>
     /// Implements close.
     /// </summary>
-    internal abstract void DoClose();
+    public abstract void DoClose();
     /// <summary>
     /// Expert: Returns the root {@link IndexReaderContext} for this {@link IndexReader}'s sub-reader
     /// tree.

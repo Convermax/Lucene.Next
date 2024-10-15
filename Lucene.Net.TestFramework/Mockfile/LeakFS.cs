@@ -42,7 +42,7 @@ public class LeakFS : HandleTrackingFS
         openHandles.Remove(stream);
     }
 
-    public override void OnClose()
+    protected override void OnClose()
     {
         lock (this)
         {

@@ -84,7 +84,7 @@ internal sealed class TemporaryFilesSupplier : BeforeAfterCallback
             Debug.Fail("f!=null");
         if (LuceneTestCase.LEAVE_TEMPORARY)
         {
-            System.err.Println("INFO: Will leave temporary file: " + f.ToAbsolutePath());
+            DummySystem.err.Println("INFO: Will leave temporary file: " + f.ToAbsolutePath());
             return;
         }
 
@@ -190,7 +190,7 @@ internal sealed class TemporaryFilesSupplier : BeforeAfterCallback
 
         if (LuceneTestCase.VERBOSE)
         {
-            System.@out.Println("filesystem: " + fs.Provider());
+            DummySystem.@out.Println("filesystem: " + fs.Provider());
         }
 
         return fs.Provider().GetFileSystem(URI.Create("file:///"));
@@ -245,7 +245,7 @@ internal sealed class TemporaryFilesSupplier : BeforeAfterCallback
         {
             if (tempDirBasePath != null)
             {
-                System.err.Println("NOTE: leaving temporary files on disk at: " + tempDirBasePath);
+                DummySystem.err.Println("NOTE: leaving temporary files on disk at: " + tempDirBasePath);
             }
         }
 

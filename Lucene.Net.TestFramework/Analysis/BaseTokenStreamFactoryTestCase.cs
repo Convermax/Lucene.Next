@@ -31,7 +31,7 @@ public abstract class BaseTokenStreamFactoryTestCase : BaseTokenStreamTestCase
             throw new ArgumentException("invalid keysAndValues map");
         }
 
-        Dictionary<string, string> args = new Dictionary();
+        Dictionary<string, string> args = new Dictionary<string, string>();
         for (int i = 0; i < keysAndValues.Length; i += 2)
         {
             string previous = args.Put(keysAndValues[i], keysAndValues[i + 1]);
@@ -47,7 +47,7 @@ public abstract class BaseTokenStreamFactoryTestCase : BaseTokenStreamTestCase
         AbstractAnalysisFactory factory = null;
         try
         {
-            factory = clazz.GetConstructor(typeof(Dictionary)).NewInstance(args);
+            factory = (AbstractAnalysisFactory)clazz.GetConstructor(typeof(Dictionary<string, string>)).Invoke(new object[] { args });
         }
         catch (InvocationTargetException e)
         {
@@ -77,7 +77,7 @@ public abstract class BaseTokenStreamFactoryTestCase : BaseTokenStreamTestCase
     /// </summary>
     protected virtual TokenizerFactory TokenizerFactory(string name, params string[] keysAndValues)
     {
-        return TokenizerFactory(name, Version.LATEST, keysAndValues);
+        return TokenizerFactory(name, Lucene.Util.Version.LATEST, keysAndValues);
     }
 
     /// <summary>
@@ -96,7 +96,7 @@ public abstract class BaseTokenStreamFactoryTestCase : BaseTokenStreamTestCase
     /// </summary>
     protected virtual TokenizerFactory TokenizerFactory(string name, Lucene.Util.Version matchVersion, ResourceLoader loader, params string[] keysAndValues)
     {
-        return (TokenizerFactory)(AnalysisFactory(TokenizerFactory.LookupClass(name), matchVersion, loader, keysAndValues));
+        return (TokenizerFactory)(AnalysisFactory(Lucene.Analysis.TokenizerFactory.LookupClass(name), matchVersion, loader, keysAndValues));
     }
 
     /// <summary>
@@ -116,7 +116,7 @@ public abstract class BaseTokenStreamFactoryTestCase : BaseTokenStreamTestCase
     /// </summary>
     protected virtual TokenFilterFactory TokenFilterFactory(string name, params string[] keysAndValues)
     {
-        return TokenFilterFactory(name, Version.LATEST, keysAndValues);
+        return TokenFilterFactory(name, Lucene.Util.Version.LATEST, keysAndValues);
     }
 
     /// <summary>
@@ -125,7 +125,7 @@ public abstract class BaseTokenStreamFactoryTestCase : BaseTokenStreamTestCase
     /// </summary>
     protected virtual TokenFilterFactory TokenFilterFactory(string name, Lucene.Util.Version matchVersion, ResourceLoader loader, params string[] keysAndValues)
     {
-        return (TokenFilterFactory)(AnalysisFactory(TokenFilterFactory.LookupClass(name), matchVersion, loader, keysAndValues));
+        return (TokenFilterFactory)(AnalysisFactory(Lucene.Analysis.TokenFilterFactory.LookupClass(name), matchVersion, loader, keysAndValues));
     }
 
     /// <summary>
@@ -135,7 +135,7 @@ public abstract class BaseTokenStreamFactoryTestCase : BaseTokenStreamTestCase
     /// </summary>
     protected virtual CharFilterFactory CharFilterFactory(string name, params string[] keysAndValues)
     {
-        return CharFilterFactory(name, Version.LATEST, new ClasspathResourceLoader(GetType()), keysAndValues);
+        return CharFilterFactory(name, Lucene.Util.Version.LATEST, new ClasspathResourceLoader(GetType()), keysAndValues);
     }
 
     /// <summary>
@@ -144,6 +144,6 @@ public abstract class BaseTokenStreamFactoryTestCase : BaseTokenStreamTestCase
     /// </summary>
     protected virtual CharFilterFactory CharFilterFactory(string name, Lucene.Util.Version matchVersion, ResourceLoader loader, params string[] keysAndValues)
     {
-        return (CharFilterFactory)(AnalysisFactory(CharFilterFactory.LookupClass(name), matchVersion, loader, keysAndValues));
+        return (CharFilterFactory)(AnalysisFactory(Lucene.Analysis.CharFilterFactory.LookupClass(name), matchVersion, loader, keysAndValues));
     }
 }

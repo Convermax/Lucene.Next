@@ -252,10 +252,10 @@ public class AssertingLeafReader : FilterLeafReader
         }
     }
 
-    internal static readonly VirtualMethod<Lucene.Index.TermsEnum> SEEK_EXACT = new VirtualMethod(typeof(Lucene.Index.TermsEnum), "seekExact", typeof(BytesRef));
+    internal static readonly VirtualMethod<Lucene.Index.TermsEnum> SEEK_EXACT = new VirtualMethod<TermsEnum>(typeof(Lucene.Index.TermsEnum), "seekExact", typeof(BytesRef));
     internal class AssertingTermsEnum : Lucene.Index.FilterLeafReader.FilterTermsEnum
     {
-        private readonly ThreadWrapper creationThread = Thread.CurrentThread;
+        private readonly ThreadWrapper creationThread = new ThreadWrapper(Thread.CurrentThread);
         private enum State
         {
             INITIAL,
@@ -842,7 +842,7 @@ public class AssertingLeafReader : FilterLeafReader
     /// </summary>
     public class AssertingNumericDocValues : NumericDocValues
     {
-        private readonly ThreadWrapper creationThread = Thread.CurrentThread;
+        private readonly ThreadWrapper creationThread = new ThreadWrapper(Thread.CurrentThread);
         private readonly NumericDocValues @in;
         private readonly int maxDoc;
         private int lastDocID = -1;

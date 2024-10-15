@@ -75,7 +75,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
 
         public override int GetHashCode()
         {
-            return 76137213 ^ Boolean.ValueOf(clearCalled).GetHashCode();
+            return 76137213 ^ clearCalled.GetHashCode();
         }
 
         public override void CopyTo(AttributeImpl target)
@@ -85,7 +85,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
 
         public override void ReflectWith(AttributeReflector reflector)
         {
-            reflector.Reflect(typeof(CheckClearAttributesAttribute), "clearCalled", clearCalled);
+            reflector(typeof(CheckClearAttributesAttribute), "clearCalled", clearCalled);
         }
     }
 
@@ -93,23 +93,23 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
     //   - graph offsets are correct (all tokens leaving from
     //     pos X have the same startOffset; all tokens
     //     arriving to pos Y have the same endOffset)
-    public static void AssertTokenStreamContents(TokenStream ts, string[] output, int[] startOffsets, int[] endOffsets, string[] types, int[] posIncrements, int[] posLengths, int finalOffset, int finalPosInc, bool[] keywordAtts, bool graphOffsetsAreCorrect, byte[][] payloads, int[] flags, float[] boost)
+    public static void AssertTokenStreamContents(TokenStream ts, string[] output, int[] startOffsets, int[] endOffsets, string[] types, int[] posIncrements, int[] posLengths, int? finalOffset, int? finalPosInc, bool[] keywordAtts, bool graphOffsetsAreCorrect, byte[][] payloads, int[] flags, float[] boost)
     {
         AssertNotNull(output);
-        CheckClearAttributesAttribute checkClearAtt = ts.AddAttribute(typeof(CheckClearAttributesAttribute));
+        CheckClearAttributesAttribute checkClearAtt = ts.AddAttribute<CheckClearAttributesAttribute>(typeof(CheckClearAttributesAttribute));
         CharTermAttribute termAtt = null;
         if (output.Length > 0)
         {
             AssertTrue("has no CharTermAttribute", ts.HasAttribute(typeof(CharTermAttribute)));
-            termAtt = ts.GetAttribute(typeof(CharTermAttribute));
+            termAtt = ts.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
             // every UTF-16 character-based TokenStream MUST provide a TermToBytesRefAttribute,
             // implemented by same instance like the CharTermAttribute:
             AssertTrue("has no TermToBytesRefAttribute", ts.HasAttribute(typeof(TermToBytesRefAttribute)));
-            TermToBytesRefAttribute bytesAtt = ts.GetAttribute(typeof(TermToBytesRefAttribute));
+            TermToBytesRefAttribute bytesAtt = ts.GetAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute));
             // ConcatenateGraphFilter has some tricky logic violating this. We have an extra assert there:
             if (!Objects.Equals(bytesAtt.GetType().GetSimpleName(), "BytesRefBuilderTermAttributeImpl"))
             {
-                AssertSame("TermToBytesRefAttribute must be implemented by same instance", termAtt, bytesAtt);
+                AssertSame<Lucene.Util.Attribute>("TermToBytesRefAttribute must be implemented by same instance", termAtt, bytesAtt);
             }
         }
 
@@ -117,61 +117,61 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         if (startOffsets != null || endOffsets != null || finalOffset != null)
         {
             AssertTrue("has no OffsetAttribute", ts.HasAttribute(typeof(OffsetAttribute)));
-            offsetAtt = ts.GetAttribute(typeof(OffsetAttribute));
+            offsetAtt = ts.GetAttribute<OffsetAttribute>(typeof(OffsetAttribute));
         }
 
         TypeAttribute typeAtt = null;
         if (types != null)
         {
             AssertTrue("has no TypeAttribute", ts.HasAttribute(typeof(TypeAttribute)));
-            typeAtt = ts.GetAttribute(typeof(TypeAttribute));
+            typeAtt = ts.GetAttribute<TypeAttribute>(typeof(TypeAttribute));
         }
 
         PositionIncrementAttribute posIncrAtt = null;
         if (posIncrements != null || finalPosInc != null)
         {
             AssertTrue("has no PositionIncrementAttribute", ts.HasAttribute(typeof(PositionIncrementAttribute)));
-            posIncrAtt = ts.GetAttribute(typeof(PositionIncrementAttribute));
+            posIncrAtt = ts.GetAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
         }
 
         PositionLengthAttribute posLengthAtt = null;
         if (posLengths != null)
         {
             AssertTrue("has no PositionLengthAttribute", ts.HasAttribute(typeof(PositionLengthAttribute)));
-            posLengthAtt = ts.GetAttribute(typeof(PositionLengthAttribute));
+            posLengthAtt = ts.GetAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
         }
 
         KeywordAttribute keywordAtt = null;
         if (keywordAtts != null)
         {
             AssertTrue("has no KeywordAttribute", ts.HasAttribute(typeof(KeywordAttribute)));
-            keywordAtt = ts.GetAttribute(typeof(KeywordAttribute));
+            keywordAtt = ts.GetAttribute<KeywordAttribute>(typeof(KeywordAttribute));
         }
 
         PayloadAttribute payloadAtt = null;
         if (payloads != null)
         {
             AssertTrue("has no PayloadAttribute", ts.HasAttribute(typeof(PayloadAttribute)));
-            payloadAtt = ts.GetAttribute(typeof(PayloadAttribute));
+            payloadAtt = ts.GetAttribute<PayloadAttribute>(typeof(PayloadAttribute));
         }
 
         Lucene.Analysis.Tokenattributes.FlagsAttribute flagsAtt = null;
         if (flags != null)
         {
             AssertTrue("has no FlagsAttribute", ts.HasAttribute(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute)));
-            flagsAtt = ts.GetAttribute(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute));
+            flagsAtt = ts.GetAttribute<Lucene.Analysis.Tokenattributes.FlagsAttribute>(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute));
         }
 
         BoostAttribute boostAtt = null;
         if (boost != null)
         {
             AssertTrue("has no BoostAttribute", ts.HasAttribute(typeof(BoostAttribute)));
-            boostAtt = ts.GetAttribute(typeof(BoostAttribute));
+            boostAtt = ts.GetAttribute<BoostAttribute>(typeof(BoostAttribute));
         }
 
         // Maps position to the start/end offset:
-        Dictionary<int, int> posToStartOffset = new Dictionary();
-        Dictionary<int, int> posToEndOffset = new Dictionary();
+        Dictionary<int, int> posToStartOffset = new Dictionary<int, int>();
+        Dictionary<int, int> posToEndOffset = new Dictionary<int, int>();
         ts.Reset();
         int pos = -1;
         int lastStartOffset = 0;
@@ -191,7 +191,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
             if (keywordAtt != null)
                 keywordAtt.SetKeyword((i & 1) == 0);
             if (payloadAtt != null)
-                payloadAtt.SetPayload(new BytesRef(new byte[] { 0x00, -0x21, 0x12, -0x43, 0x24 }));
+                payloadAtt.SetPayload(new BytesRef(new byte[] { 0x00,unchecked((byte)-0x21), 0x12, unchecked((byte)-0x43), 0x24 }));
             // all 1's
             if (flagsAtt != null)
                 flagsAtt.SetFlags(~0);
@@ -303,7 +303,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
                         // We've seen a token leaving from this position
                         // before; verify the startOffset is the same:
                         // System.out.println("  + vs " + pos + " -> " + startOffset);
-                        AssertEquals(i + " inconsistent startOffset: pos=" + pos + " posLen=" + posLength + " token=" + termAtt, posToStartOffset[pos].IntValue(), startOffset);
+                        AssertEquals(i + " inconsistent startOffset: pos=" + pos + " posLen=" + posLength + " token=" + termAtt, posToStartOffset[pos], startOffset);
                     }
 
                     int endPos = pos + posLength;
@@ -317,7 +317,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
                         // We've seen a token arriving to this position
                         // before; verify the endOffset is the same:
                         // System.out.println("  + ve " + endPos + " -> " + endOffset);
-                        AssertEquals("inconsistent endOffset " + i + " pos=" + pos + " posLen=" + posLength + " token=" + termAtt, posToEndOffset[endPos].IntValue(), endOffset);
+                        AssertEquals("inconsistent endOffset " + i + " pos=" + pos + " posLen=" + posLength + " token=" + termAtt, posToEndOffset[endPos], endOffset);
                     }
                 }
             }
@@ -325,7 +325,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
 
         if (ts.IncrementToken())
         {
-            Fail("TokenStream has more tokens than expected (expected count=" + output.Length + "); extra token=" + ts.GetAttribute(typeof(CharTermAttribute)));
+            Fail("TokenStream has more tokens than expected (expected count=" + output.Length + "); extra token=" + ts.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute)));
         }
 
         // repeat our extra safety checks for end()
@@ -343,7 +343,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         if (keywordAtt != null)
             keywordAtt.SetKeyword(true);
         if (payloadAtt != null)
-            payloadAtt.SetPayload(new BytesRef(new byte[] { 0x00, -0x21, 0x12, -0x43, 0x24 }));
+            payloadAtt.SetPayload(new BytesRef(new byte[] { 0x00, unchecked((byte)-0x21), 0x12, unchecked((byte)-0x43), 0x24 }));
         // all 1's
         if (flagsAtt != null)
             flagsAtt.SetFlags(~0);
@@ -381,12 +381,12 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         AssertTokenStreamContents(ts, output, startOffsets, endOffsets, types, posIncrements, posLengths, finalOffset, keywordAtts, graphOffsetsAreCorrect, null);
     }
 
-    public static void AssertTokenStreamContents(TokenStream ts, string[] output, int[] startOffsets, int[] endOffsets, string[] types, int[] posIncrements, int[] posLengths, int finalOffset, bool[] keywordAtts, bool graphOffsetsAreCorrect, float[] boost)
+    public static void AssertTokenStreamContents(TokenStream ts, string[] output, int[] startOffsets, int[] endOffsets, string[] types, int[] posIncrements, int[] posLengths, int? finalOffset, bool[] keywordAtts, bool graphOffsetsAreCorrect, float[] boost)
     {
         AssertTokenStreamContents(ts, output, startOffsets, endOffsets, types, posIncrements, posLengths, finalOffset, null, keywordAtts, graphOffsetsAreCorrect, null, null, boost);
     }
 
-    public static void AssertTokenStreamContents(TokenStream ts, string[] output, int[] startOffsets, int[] endOffsets, string[] types, int[] posIncrements, int[] posLengths, int finalOffset, int finalPosInc, bool[] keywordAtts, bool graphOffsetsAreCorrect, byte[][] payloads)
+    public static void AssertTokenStreamContents(TokenStream ts, string[] output, int[] startOffsets, int[] endOffsets, string[] types, int[] posIncrements, int[] posLengths, int finalOffset, int? finalPosInc, bool[] keywordAtts, bool graphOffsetsAreCorrect, byte[][] payloads)
     {
         AssertTokenStreamContents(ts, output, startOffsets, endOffsets, types, posIncrements, posLengths, finalOffset, finalPosInc, keywordAtts, graphOffsetsAreCorrect, payloads, null, null);
     }
@@ -396,12 +396,12 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         AssertTokenStreamContents(ts, output, startOffsets, endOffsets, types, posIncrements, posLengths, finalOffset, null, graphOffsetsAreCorrect, boost);
     }
 
-    public static void AssertTokenStreamContents(TokenStream ts, string[] output, int[] startOffsets, int[] endOffsets, string[] types, int[] posIncrements, int[] posLengths, int finalOffset, bool graphOffsetsAreCorrect)
+    public static void AssertTokenStreamContents(TokenStream ts, string[] output, int[] startOffsets, int[] endOffsets, string[] types, int[] posIncrements, int[] posLengths, int? finalOffset, bool graphOffsetsAreCorrect)
     {
         AssertTokenStreamContents(ts, output, startOffsets, endOffsets, types, posIncrements, posLengths, finalOffset, null, graphOffsetsAreCorrect, null);
     }
 
-    public static void AssertTokenStreamContents(TokenStream ts, string[] output, int[] startOffsets, int[] endOffsets, string[] types, int[] posIncrements, int[] posLengths, int finalOffset)
+    public static void AssertTokenStreamContents(TokenStream ts, string[] output, int[] startOffsets, int[] endOffsets, string[] types, int[] posIncrements, int[] posLengths, int? finalOffset)
     {
         AssertTokenStreamContents(ts, output, startOffsets, endOffsets, types, posIncrements, posLengths, finalOffset, true);
     }
@@ -468,7 +468,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
 
     public static void AssertAnalyzesTo(Analyzer a, string input, string[] output, int[] startOffsets, int[] endOffsets, string[] types, int[] posIncrements)
     {
-        AssertTokenStreamContents(a.TokenStream("dummy", input), output, startOffsets, endOffsets, types, posIncrements, null, input.Length());
+        AssertTokenStreamContents(a.TokenStream("dummy", input), output, startOffsets, endOffsets, types, posIncrements, null, input.Length);
         CheckResetException(a, input);
         CheckAnalysisConsistency(Random(), a, true, input);
     }
@@ -480,21 +480,21 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
 
     public static void AssertAnalyzesTo(Analyzer a, string input, string[] output, int[] startOffsets, int[] endOffsets, string[] types, int[] posIncrements, int[] posLengths, float[] boost)
     {
-        AssertTokenStreamContents(a.TokenStream("dummy", input), output, startOffsets, endOffsets, types, posIncrements, posLengths, input.Length(), boost);
+        AssertTokenStreamContents(a.TokenStream("dummy", input), output, startOffsets, endOffsets, types, posIncrements, posLengths, input.Length, boost);
         CheckResetException(a, input);
         CheckAnalysisConsistency(Random(), a, true, input);
     }
 
     public static void AssertAnalyzesTo(Analyzer a, string input, string[] output, int[] startOffsets, int[] endOffsets, string[] types, int[] posIncrements, int[] posLengths, bool graphOffsetsAreCorrect)
     {
-        AssertTokenStreamContents(a.TokenStream("dummy", input), output, startOffsets, endOffsets, types, posIncrements, posLengths, input.Length(), graphOffsetsAreCorrect);
+        AssertTokenStreamContents(a.TokenStream("dummy", input), output, startOffsets, endOffsets, types, posIncrements, posLengths, input.Length, graphOffsetsAreCorrect);
         CheckResetException(a, input);
         CheckAnalysisConsistency(Random(), a, true, input, graphOffsetsAreCorrect);
     }
 
     public static void AssertAnalyzesTo(Analyzer a, string input, string[] output, int[] startOffsets, int[] endOffsets, string[] types, int[] posIncrements, int[] posLengths, bool graphOffsetsAreCorrect, byte[][] payloads)
     {
-        AssertTokenStreamContents(a.TokenStream("dummy", input), output, startOffsets, endOffsets, types, posIncrements, posLengths, input.Length(), null, null, graphOffsetsAreCorrect, payloads);
+        AssertTokenStreamContents(a.TokenStream("dummy", input), output, startOffsets, endOffsets, types, posIncrements, posLengths, input.Length, null, null, graphOffsetsAreCorrect, payloads);
         CheckResetException(a, input);
         CheckAnalysisConsistency(Random(), a, true, input, graphOffsetsAreCorrect);
     }
@@ -550,7 +550,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         }
         catch (Exception unexpected)
         {
-            unexpected.PrintStackTrace(System.err);
+            unexpected.PrintStackTrace(DummySystem.err);
             Fail("got wrong exception when reset() not called: " + unexpected);
         }
         finally
@@ -669,12 +669,12 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
                 latch.Await();
                 // see the part in checkRandomData where it replays the same text again
                 // to verify reproducability/reuse: hopefully this would catch thread hazards.
-                CheckRandomData(new Random(seed), a, iterations, maxWordLength, useCharFilter, simple, graphOffsetsAreCorrect, iw);
+                CheckRandomData(new Random((int)seed), a, iterations, maxWordLength, useCharFilter, simple, graphOffsetsAreCorrect, iw);
                 success = true;
             }
             catch (Exception e)
             {
-                Rethrow.Rethrow(e);
+                Rethrow.DoRethrow(e);
             }
             finally
             {
@@ -700,13 +700,13 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         if (Rarely(random) && codecOk)
         {
             dir = NewFSDirectory(CreateTempDir("bttc"));
-            iw = new RandomIndexWriter(new Random(seed), dir, a);
+            iw = new RandomIndexWriter(new Random((int)seed), dir, a);
         }
 
         bool success = false;
         try
         {
-            CheckRandomData(new Random(seed), a, iterations, maxWordLength, useCharFilter, simple, graphOffsetsAreCorrect, iw);
+            CheckRandomData(new Random((int)seed), a, iterations, maxWordLength, useCharFilter, simple, graphOffsetsAreCorrect, iw);
             // now test with multiple threads: note we do the EXACT same thing we did before in each
             // thread,
             // so this should only really fail from another thread if it's an actual thread problem
@@ -732,7 +732,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
                 }
                 catch (InterruptedException e)
                 {
-                    throw new Exception(e);
+                    throw new Exception(nameof(InterruptedException), e);
                 }
             }
 
@@ -842,8 +842,8 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
             {
                 // TODO: really we should pass a random seed to
                 // checkAnalysisConsistency then print it here too:
-                System.err.Println("TEST FAIL: useCharFilter=" + useCharFilter + " text='" + Escape(text) + "'");
-                Rethrow.Rethrow(t);
+                DummySystem.err.Println("TEST FAIL: useCharFilter=" + useCharFilter + " text='" + Escape(text) + "'");
+                Rethrow.DoRethrow(t);
             }
         }
     }
@@ -852,7 +852,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
     {
         int charUpto = 0;
         StringBuilder sb = new StringBuilder();
-        while (charUpto < s.Length())
+        while (charUpto < s.Length)
         {
             int c = s.CharAt(charUpto);
             if (c == 0xa)
@@ -906,23 +906,23 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
     {
         if (VERBOSE)
         {
-            System.@out.Println(Thread.CurrentThread().GetName() + ": NOTE: BaseTokenStreamTestCase: get first token stream now text=" + text);
+            DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": NOTE: BaseTokenStreamTestCase: get first token stream now text=" + text);
         }
 
         int remainder = random.NextInt(10);
         System.IO.TextReader reader = new System.IO.StringReader(text);
         TokenStream ts = a.TokenStream("dummy", useCharFilter ? new MockCharFilter(reader, remainder) : reader);
-        CharTermAttribute termAtt = ts.GetAttribute(typeof(CharTermAttribute));
-        OffsetAttribute offsetAtt = ts.GetAttribute(typeof(OffsetAttribute));
-        PositionIncrementAttribute posIncAtt = ts.GetAttribute(typeof(PositionIncrementAttribute));
-        PositionLengthAttribute posLengthAtt = ts.GetAttribute(typeof(PositionLengthAttribute));
-        TypeAttribute typeAtt = ts.GetAttribute(typeof(TypeAttribute));
-        IList<string> tokens = new List();
-        IList<string> types = new List();
-        IList<int> positions = new List();
-        IList<int> positionLengths = new List();
-        IList<int> startOffsets = new List();
-        IList<int> endOffsets = new List();
+        CharTermAttribute termAtt = ts.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        OffsetAttribute offsetAtt = ts.GetAttribute< OffsetAttribute>(typeof(OffsetAttribute));
+        PositionIncrementAttribute posIncAtt = ts.GetAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        PositionLengthAttribute posLengthAtt = ts.GetAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
+        TypeAttribute typeAtt = ts.GetAttribute<TypeAttribute>(typeof(TypeAttribute));
+        IList<string> tokens = new List<string>();
+        IList<string> types = new List<string>();
+        IList<int> positions = new List<int>();
+        IList<int> positionLengths = new List<int>();
+        IList<int> startOffsets = new List<int>();
+        IList<int> endOffsets = new List<int>();
         ts.Reset();
         // First pass: save away "correct" tokens
         while (ts.IncrementToken())
@@ -949,7 +949,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         {
             // KWTokenizer (for example) can produce a token
             // even when input is length 0:
-            if (text.Length() != 0)
+            if (text.Length != 0)
             {
                 // (Optional) second pass: do something evil:
                 int evilness = random.NextInt(50);
@@ -957,11 +957,11 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
                 {
                     if (VERBOSE)
                     {
-                        System.@out.Println(Thread.CurrentThread().GetName() + ": NOTE: BaseTokenStreamTestCase: re-run analysis w/ exception");
+                        DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": NOTE: BaseTokenStreamTestCase: re-run analysis w/ exception");
                     }
 
                     MockReaderWrapper evilReader = new MockReaderWrapper(random, new System.IO.StringReader(text));
-                    evilReader.ThrowExcAfterChar(random.NextInt(text.Length() + 1));
+                    evilReader.ThrowExcAfterChar(random.NextInt(text.Length + 1));
                     reader = evilReader;
                     try
                     {
@@ -1012,7 +1012,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
                     int numTokensToRead = random.NextInt(tokens.Count);
                     if (VERBOSE)
                     {
-                        System.@out.Println(Thread.CurrentThread().GetName() + ": NOTE: BaseTokenStreamTestCase: re-run analysis, only consuming " + numTokensToRead + " of " + tokens.Count + " tokens");
+                        DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": NOTE: BaseTokenStreamTestCase: re-run analysis, only consuming " + numTokensToRead + " of " + tokens.Count + " tokens");
                     }
 
                     reader = new System.IO.StringReader(text);
@@ -1047,17 +1047,17 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
 
         if (VERBOSE)
         {
-            System.@out.Println(Thread.CurrentThread().GetName() + ": NOTE: BaseTokenStreamTestCase: re-run analysis; " + tokens.Count + " tokens");
+            DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": NOTE: BaseTokenStreamTestCase: re-run analysis; " + tokens.Count + " tokens");
         }
 
         reader = new System.IO.StringReader(text);
         long seed = random.NextLong();
-        random = new Random(seed);
+        random = new Random((int)seed);
         if (random.NextInt(30) == 7)
         {
             if (VERBOSE)
             {
-                System.@out.Println(Thread.CurrentThread().GetName() + ": NOTE: BaseTokenStreamTestCase: using spoon-feed reader");
+                DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": NOTE: BaseTokenStreamTestCase: using spoon-feed reader");
             }
 
             reader = new MockReaderWrapper(random, reader);
@@ -1099,12 +1099,12 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         if (field != null)
         {
             reader = new System.IO.StringReader(text);
-            random = new Random(seed);
+            random = new Random((int)seed);
             if (random.NextInt(30) == 7)
             {
                 if (VERBOSE)
                 {
-                    System.@out.Println(Thread.CurrentThread().GetName() + ": NOTE: BaseTokenStreamTestCase: indexing using spoon-feed reader");
+                    DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": NOTE: BaseTokenStreamTestCase: indexing using spoon-feed reader");
                 }
 
                 reader = new MockReaderWrapper(random, reader);
@@ -1125,7 +1125,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
 
     protected virtual void ToDotFile(Analyzer a, string inputText, string localFileName)
     {
-        Writer w = Files.NewBufferedWriter(Paths[localFileName], StandardCharsets.UTF_8);
+        Writer w = Files.NewBufferedWriter(new DirectoryInfo(localFileName), StandardCharsets.UTF_8);
         TokenStream ts = a.TokenStream("field", inputText);
         ts.Reset();
         new TokenStreamToDot(inputText, ts, new PrintWriter(w)).ToDot();
@@ -1134,7 +1134,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
 
     private static int[] ToIntArray(IList<int> list)
     {
-        return list.Stream().MapToInt(@int.IntValue()).ToArray();
+        return list.Stream().MapToInt(v=>v).ToArray();
     }
 
     protected static MockTokenizer WhitespaceMockTokenizer(System.IO.TextReader input)
@@ -1194,7 +1194,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
 
     private static string ToString(HashSet<string> strings)
     {
-        IList<string> stringsList = new List(strings);
+        IList<string> stringsList = new List<string>(strings);
         Collections.Sort(stringsList);
         StringBuilder b = new StringBuilder();
         foreach (string s in stringsList)
@@ -1233,12 +1233,12 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
     {
         Lucene.Util.Automaton.Automaton automaton = new TokenStreamToAutomaton().ToAutomaton(tokenStream);
         HashSet<IntsRef> actualStringPaths = AutomatonTestUtil.GetFiniteStringsRecursive(automaton, -1);
-        HashSet<string> expectedStringsSet = new HashSet(DummyArrays.AsList(expectedStrings));
+        HashSet<string> expectedStringsSet = new HashSet<string>(DummyArrays.AsList(expectedStrings));
         BytesRefBuilder scratchBytesRefBuilder = new BytesRefBuilder();
-        HashSet<string> actualStrings = new HashSet();
+        HashSet<string> actualStrings = new HashSet<string>();
         foreach (IntsRef ir in actualStringPaths)
         {
-            actualStrings.Add(Util.ToBytesRef(ir, scratchBytesRefBuilder).Utf8ToString().Replace((char)(TokenStreamToAutomaton.POS_SEP), ' '));
+            actualStrings.Add(Lucene.Util.Fst.Util.ToBytesRef(ir, scratchBytesRefBuilder).Utf8ToString().Replace((char)(TokenStreamToAutomaton.POS_SEP), ' '));
         }
 
         foreach (string s in actualStrings)
@@ -1274,10 +1274,10 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         Lucene.Util.Automaton.Automaton automaton = new TokenStreamToAutomaton().ToAutomaton(tokenStream);
         HashSet<IntsRef> actualStringPaths = AutomatonTestUtil.GetFiniteStringsRecursive(automaton, -1);
         BytesRefBuilder scratchBytesRefBuilder = new BytesRefBuilder();
-        HashSet<string> paths = new HashSet();
+        HashSet<string> paths = new HashSet<string>();
         foreach (IntsRef ir in actualStringPaths)
         {
-            paths.Add(Util.ToBytesRef(ir, scratchBytesRefBuilder).Utf8ToString().Replace((char)(TokenStreamToAutomaton.POS_SEP), ' '));
+            paths.Add(Lucene.Util.Fst.Util.ToBytesRef(ir, scratchBytesRefBuilder).Utf8ToString().Replace((char)(TokenStreamToAutomaton.POS_SEP), ' '));
         }
 
         return paths;
@@ -1291,10 +1291,10 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         using (TokenStream ts = analyzer.TokenStream("field", text))
         {
             StringBuilder b = new StringBuilder();
-            CharTermAttribute termAtt = ts.GetAttribute(typeof(CharTermAttribute));
-            PositionIncrementAttribute posIncAtt = ts.GetAttribute(typeof(PositionIncrementAttribute));
-            PositionLengthAttribute posLengthAtt = ts.GetAttribute(typeof(PositionLengthAttribute));
-            OffsetAttribute offsetAtt = ts.GetAttribute(typeof(OffsetAttribute));
+            CharTermAttribute termAtt = ts.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            PositionIncrementAttribute posIncAtt = ts.GetAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+            PositionLengthAttribute posLengthAtt = ts.GetAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
+            OffsetAttribute offsetAtt = ts.GetAttribute<OffsetAttribute>(typeof(OffsetAttribute));
             AssertNotNull(offsetAtt);
             ts.Reset();
             int pos = -1;

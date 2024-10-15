@@ -895,7 +895,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                                 ByteVectorValues byteVectorValues = ctx.Reader().GetByteVectorValues(fieldName);
                                 if (byteVectorValues != null)
                                 {
-                                    docCount += byteVectorValues.Count();
+                                    docCount += byteVectorValues.Size();
                                     KnnVectorValues.DocIndexIterator iterator = byteVectorValues.GetEnumerator();
                                     while (true)
                                     {
@@ -914,7 +914,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                                 FloatVectorValues vectorValues = ctx.Reader().GetFloatVectorValues(fieldName);
                                 if (vectorValues != null)
                                 {
-                                    docCount += vectorValues.Count();
+                                    docCount += vectorValues.Size();
                                     KnnVectorValues.DocIndexIterator iterator = vectorValues.GetEnumerator();
                                     while (true)
                                     {
@@ -987,7 +987,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                         continue;
                     }
 
-                    if (vectorValues.Count() == 0)
+                    if (vectorValues.Size() == 0)
                     {
                         AssertNull(vectorValues.Scorer(vectorToScore));
                         continue;
@@ -1070,7 +1070,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                         continue;
                     }
 
-                    if (vectorValues.Count() == 0)
+                    if (vectorValues.Size() == 0)
                     {
                         AssertNull(vectorValues.Scorer(vectorToScore));
                         continue;
@@ -1407,7 +1407,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                         continue;
                     }
 
-                    totalSize += vectorValues.Count();
+                    totalSize += vectorValues.Size();
                     StoredFields storedFields = ctx.Reader().StoredFields();
                     int docId;
                     KnnVectorValues.DocIndexIterator iterator = vectorValues.GetEnumerator();
@@ -1517,7 +1517,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                         continue;
                     }
 
-                    totalSize += vectorValues.Count();
+                    totalSize += vectorValues.Size();
                     StoredFields storedFields = ctx.Reader().StoredFields();
                     int docId;
                     KnnVectorValues.DocIndexIterator iterator = vectorValues.GetEnumerator();
@@ -1608,7 +1608,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                     // reasonable bounds
                     AssertTrue(results.totalHits.Value() == visitedLimit || results.totalHits.Value() <= ((visitedLimit + size - 1) / size) * ((long)(size)));
                     // check the limit is not hit when it clearly exceeds the number of vectors
-                    k = vectorValues.Count();
+                    k = vectorValues.Size();
                     visitedLimit = k + 30;
                     results = ctx.Reader().SearchNearestVectors(fieldName, RandomNormalizedVector(dimension), k, AcceptDocs.FromLiveDocs(liveDocs, ctx.Reader().MaxDoc()), visitedLimit);
                     AssertEquals(TotalHits.Relation.EQUAL_TO, results.totalHits.Relation());
@@ -1701,7 +1701,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
                     // assert that searchNearestVectors returns the expected number of documents,
                     // in descending score order
-                    int size = ctx.Reader().GetFloatVectorValues(fieldName).Count();
+                    int size = ctx.Reader().GetFloatVectorValues(fieldName).Size();
                     int k = Random().NextInt(size / 10 + 1) + 1;
                     if (k > numLiveDocsWithVectors)
                     {
@@ -1883,10 +1883,10 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 {
                     LeafReader r = GetOnlyLeafReader(reader);
                     FloatVectorValues vectorValues = r.GetFloatVectorValues(fieldName);
-                    int[] vectorDocs = new int[vectorValues.Count() + 1];
+                    int[] vectorDocs = new int[vectorValues.Size() + 1];
                     int cur = -1;
                     KnnVectorValues.DocIndexIterator iterator = vectorValues.GetEnumerator();
-                    while (++cur < vectorValues.Count() + 1)
+                    while (++cur < vectorValues.Size() + 1)
                     {
                         vectorDocs[cur] = iterator.NextDoc();
                         if (cur != 0)
@@ -1991,7 +1991,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                             ByteVectorValues byteVectorValues = ctx.Reader().GetByteVectorValues("knn_vector");
                             if (byteVectorValues != null)
                             {
-                                docCount += byteVectorValues.Count();
+                                docCount += byteVectorValues.Size();
                                 StoredFields storedFields = ctx.Reader().StoredFields();
                                 KnnVectorValues.DocIndexIterator iter = byteVectorValues.GetEnumerator();
                                 for (iter.NextDoc(); iter.DocID() != NO_MORE_DOCS; iter.NextDoc())
@@ -2002,7 +2002,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                                     sumDocIds += int.Parse(doc["id"]);
                                 }
 
-                                for (int ord = 0; ord < byteVectorValues.Count(); ord++)
+                                for (int ord = 0; ord < byteVectorValues.Size(); ord++)
                                 {
                                     Lucene.Document.Document doc = storedFields.Document(byteVectorValues.OrdToDoc(ord), Set.Of("id"));
                                     sumOrdToDocIds += int.Parse(doc["id"]);
@@ -2020,7 +2020,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                             FloatVectorValues vectorValues = ctx.Reader().GetFloatVectorValues("knn_vector");
                             if (vectorValues != null)
                             {
-                                docCount += vectorValues.Count();
+                                docCount += vectorValues.Size();
                                 StoredFields storedFields = ctx.Reader().StoredFields();
                                 KnnVectorValues.DocIndexIterator iter = vectorValues.GetEnumerator();
                                 for (iter.NextDoc(); iter.DocID() != NO_MORE_DOCS; iter.NextDoc())
@@ -2031,7 +2031,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                                     sumDocIds += int.Parse(doc["id"]);
                                 }
 
-                                for (int ord = 0; ord < vectorValues.Count(); ord++)
+                                for (int ord = 0; ord < vectorValues.Size(); ord++)
                                 {
                                     Lucene.Document.Document doc = storedFields.Document(vectorValues.OrdToDoc(ord), Set.Of("id"));
                                     sumOrdToDocIds += int.Parse(doc["id"]);
