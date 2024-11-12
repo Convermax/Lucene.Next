@@ -458,17 +458,17 @@ public class TestQueryBuilder : LuceneTestCase
         QueryBuilder qb = new QueryBuilder(null);
         using (TokenStream ts = new CannedBinaryTokenStream(tokens))
         {
-            ExpectThrows(typeof(IndexSearcher.TooManyClauses), (() => qb.AnalyzeGraphBoolean("", ts, BooleanClause.Occur.MUST)));
+            ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), (() => qb.AnalyzeGraphBoolean("", ts, BooleanClause.Occur.MUST)));
         }
 
         using (TokenStream ts = new CannedBinaryTokenStream(tokens))
         {
-            ExpectThrows(typeof(IndexSearcher.TooManyClauses), (() => qb.AnalyzeGraphBoolean("", ts, BooleanClause.Occur.SHOULD)));
+            ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), (() => qb.AnalyzeGraphBoolean("", ts, BooleanClause.Occur.SHOULD)));
         }
 
         using (TokenStream ts = new CannedBinaryTokenStream(tokens))
         {
-            ExpectThrows(typeof(IndexSearcher.TooManyClauses), (() => qb.AnalyzeGraphPhrase(ts, "", 0)));
+            ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), (() => qb.AnalyzeGraphPhrase(ts, "", 0)));
         }
     }
 

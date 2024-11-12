@@ -64,7 +64,7 @@ public class TestTermQuery : LuceneTestCase
         FilterDirectoryReader noSeekReader = new NoSeekDirectoryReader(reader);
         IndexSearcher noSeekSearcher = new IndexSearcher(noSeekReader);
         Query query = new TermQuery(new Term("foo", "bar"));
-        InvalidOperationException e = ExpectThrows(typeof(InvalidOperationException), (() => noSeekSearcher.CreateWeight(noSeekSearcher.Rewrite(query), ScoreMode.COMPLETE, 1)));
+        InvalidOperationException e = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() => noSeekSearcher.CreateWeight(noSeekSearcher.Rewrite(query), ScoreMode.COMPLETE, 1)));
         AssertEquals("no seek", e.GetMessage());
         noSeekSearcher.CreateWeight(noSeekSearcher.Rewrite(query), ScoreMode.COMPLETE_NO_SCORES, 1); // no exception
         IndexSearcher searcher = new IndexSearcher(reader);

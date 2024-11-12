@@ -55,7 +55,7 @@ public class TestOmitNorms : LuceneTestCase
         Lucene.Document.Document d2 = new Lucene.Document.Document();
         d2.Add(new Lucene.Document.Field("f1", "This field has NO norms", fieldType2));
         d2.Add(new Lucene.Document.Field("f2", "This field has norms", fieldType1));
-        ArgumentException exception = ExpectThrows(typeof(ArgumentException), (() => writer.AddDocument(d2)));
+        ArgumentException exception = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.AddDocument(d2)));
         AssertEquals("cannot change field \"f1\" from omitNorms=false to inconsistent omitNorms=true", exception.GetMessage());
         writer.ForceMerge(1);
         writer.Dispose();

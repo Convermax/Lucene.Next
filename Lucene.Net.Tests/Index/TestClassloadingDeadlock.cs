@@ -38,7 +38,7 @@ public class TestClassloadingDeadlock : DummyAssert
         string pfName = new List(avail = PostingsFormat.AvailablePostingsFormats())[rnd.NextInt(avail.Count)];
         string dvfName = new List(avail = DocValuesFormat.AvailableDocValuesFormats())[rnd.NextInt(avail.Count)];
         System.@out.Printf(Locale.ROOT, "codec: %s, pf: %s, dvf: %s%n", codecName, pfName, dvfName);
-        IList<string> args = new List();
+        IList<string> args = new List<string>();
         args.Add(Paths.Get(System.GetProperty("java.home"), "bin", "java").ToString());
         args.AddAll(LuceneTestCase.GetJvmForkArguments());
         args.AddAll(List.Of(GetType().GetName(), codecName, pfName, dvfName));

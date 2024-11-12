@@ -105,7 +105,7 @@ public class TestFSTDictionary : LuceneTestCase
 
     public virtual void TestCommonPrefixes()
     {
-        IList<string> vocab = new List();
+        IList<string> vocab = new List<string>();
         vocab.Add("aswoon");
         vocab.Add("asyl");
         vocab.Add("asyla");

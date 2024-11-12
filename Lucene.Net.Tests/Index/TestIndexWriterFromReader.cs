@@ -84,7 +84,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
         w.Rollback();
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetIndexCommit(r.GetIndexCommit());
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new Lucene.Index.IndexWriter(dir, iwc);
         }));
@@ -106,7 +106,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
         w.Dispose();
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetIndexCommit(r.GetIndexCommit());
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new Lucene.Index.IndexWriter(dir, iwc);
         }));
@@ -130,7 +130,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
         w.Dispose();
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetIndexCommit(r.GetIndexCommit());
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new Lucene.Index.IndexWriter(dir, iwc);
         }));
@@ -151,8 +151,8 @@ public class TestIndexWriterFromReader : LuceneTestCase
         int nrtReaderNumDocs = 0;
         int writerNumDocs = 0;
         bool commitAfterNRT = false;
-        HashSet<int> liveIDs = new HashSet();
-        HashSet<int> nrtLiveIDs = new HashSet();
+        HashSet<int> liveIDs = new HashSet<int>();
+        HashSet<int> nrtLiveIDs = new HashSet<int>();
         for (int op = 0; op < numOps; op++)
         {
             if (VERBOSE)
@@ -340,7 +340,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetOpenMode(IndexWriterConfig.OpenMode.CREATE);
         iwc.SetIndexCommit(r.GetIndexCommit());
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new Lucene.Index.IndexWriter(dir, iwc);
         }));
@@ -361,7 +361,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
         w.Dispose();
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetIndexCommit(commit);
-        ExpectThrows(typeof(ObjectDisposedException), (() =>
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
         {
             new Lucene.Index.IndexWriter(dir, iwc);
         }));

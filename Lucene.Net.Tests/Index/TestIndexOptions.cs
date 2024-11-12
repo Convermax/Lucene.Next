@@ -57,7 +57,7 @@ public class TestIndexOptions : LuceneTestCase
         }
         else
         {
-            ArgumentException e = ExpectThrows(typeof(ArgumentException), (() => w.AddDocument(Collections.Singleton(new Lucene.Document.Field("foo", "bar", ft2)))));
+            ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(Collections.Singleton(new Lucene.Document.Field("foo", "bar", ft2)))));
             AssertEquals("Inconsistency of field data structures across documents for field [foo] of doc [1]." + " index options: expected '" + from + "', but it has '" + to + "'.", e.GetMessage());
         }
 
@@ -103,7 +103,7 @@ public class TestIndexOptions : LuceneTestCase
             }
             else
             {
-                ArgumentException e = ExpectThrows(typeof(ArgumentException), (() => w1.AddIndexes(cr)));
+                ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w1.AddIndexes(cr)));
                 AssertEquals("cannot change field \"foo\" from index options=" + from + " to inconsistent index options=" + to, e.GetMessage());
             }
         }
@@ -148,7 +148,7 @@ public class TestIndexOptions : LuceneTestCase
         }
         else
         {
-            ArgumentException e = ExpectThrows(typeof(ArgumentException), (() => w1.AddIndexes(dir2)));
+            ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w1.AddIndexes(dir2)));
             AssertEquals("cannot change field \"foo\" from index options=" + from + " to inconsistent index options=" + to, e.GetMessage());
         }
 

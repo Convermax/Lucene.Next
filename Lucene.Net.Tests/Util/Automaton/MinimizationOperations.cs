@@ -67,7 +67,7 @@ public sealed class MinimizationOperations
         int[] block = new int[statesLen];
         StateList[][] active = new StateList[statesLen][sigmaLen];
         StateListNode[][] active2 = new StateListNode[statesLen][sigmaLen];
-        LinkedList<IntPair> pending = new LinkedList();
+        LinkedList<IntPair> pending = new LinkedList<IntPair>();
         Lucene.Util.BitSet pending2 = new Lucene.Util.BitSet(sigmaLen * statesLen);
         Lucene.Util.BitSet split = new Lucene.Util.BitSet(statesLen), refine = new Lucene.Util.BitSet(statesLen), refine2 = new Lucene.Util.BitSet(statesLen);
         for (int q = 0; q < statesLen; q++)

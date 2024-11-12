@@ -2,6 +2,7 @@ using static Lucene.Geo.GeoUtils;
 using Lucene.Geo;
 using Lucene.Tests.Util;
 using Lucene.Util;
+using static Lucene.Geo.GeoUtils;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -117,11 +118,11 @@ public class GeoTestUtil
         int adjustMe = Random().NextInt(17);
         if (adjustMe == 0)
         {
-            return Math.NextAfter(adjustMe, high);
+            return MathUtils.NextAfter(adjustMe, high);
         }
         else if (adjustMe == 1)
         {
-            return Math.NextAfter(adjustMe, low);
+            return MathUtils.NextAfter(adjustMe, low);
         }
         else
         {
@@ -264,7 +265,7 @@ public class GeoTestUtil
         {
             double x = NextLongitudeBetween(minX, maxX);
             double y = (y1 - y2) / (x1 - x2) * (x - x1) + y1;
-            if (Double.IsFinite(y) == false)
+            if (double.IsFinite(y) == false)
             {
                 // this can happen due to underflow when delta between x values is wonderfully tiny!
                 y = Math.CopySign(90, x1);
@@ -446,8 +447,8 @@ public class GeoTestUtil
         {
             double angle = 360.0 - i * (360.0 / gons);
             // System.out.println("  angle " + angle);
-            double x = Math.Cos(Math.ToRadians(angle));
-            double y = Math.Sin(Math.ToRadians(angle));
+            double x = Math.Cos(MathUtils.ToRadians(angle));
+            double y = Math.Sin(MathUtils.ToRadians(angle));
             double factor = 2.0;
             double step = 1.0;
             int last = 0;
@@ -658,8 +659,8 @@ public class GeoTestUtil
                 double centerLon = NextLongitude();
                 double radius = 0.1 + 20 * Random().NextDouble();
                 double radiusDelta = Random().NextDouble();
-                List<double> lats = new List();
-                List<double> lons = new List();
+                List<double> lats = new List<double>();
+                List<double> lons = new List<double>();
                 double angle = 0.0;
                 while (true)
                 {
@@ -672,8 +673,8 @@ public class GeoTestUtil
 
                     double len = radius * (1.0 - radiusDelta + radiusDelta * Random().NextDouble());
                     // System.out.println("    len=" + len);
-                    double lat = centerLat + len * Math.Cos(Math.ToRadians(angle));
-                    double lon = centerLon + len * Math.Sin(Math.ToRadians(angle));
+                    double lat = centerLat + len * Math.Cos(MathUtils.ToRadians(angle));
+                    double lon = centerLon + len * Math.Sin(MathUtils.ToRadians(angle));
                     if (lon <= GeoUtils.MIN_LON_INCL || lon >= GeoUtils.MAX_LON_INCL || lat > 90 || lat < -90)
                     {
                         // cannot cross dateline or pole: try again!
@@ -719,7 +720,7 @@ public class GeoTestUtil
     /// </summary>
     public static string ToSVG(params object[] objects)
     {
-        IList<object> flattened = new List();
+        IList<object> flattened = new List<object>();
         foreach (object o in objects)
         {
             if (o is Polygon[])
@@ -750,7 +751,7 @@ public class GeoTestUtil
             }
         }
 
-        if (Double.IsFinite(minLat) == false || Double.IsFinite(maxLat) == false || Double.IsFinite(minLon) == false || Double.IsFinite(maxLon) == false)
+        if (double.IsFinite(minLat) == false || double.IsFinite(maxLat) == false || double.IsFinite(minLon) == false || double.IsFinite(maxLon) == false)
         {
             throw new ArgumentException("you must pass at least one polygon");
         }
@@ -944,7 +945,7 @@ public class GeoTestUtil
                 @is = new GZIPInputStream(@is);
             }
 
-            System.IO.StreamReader reader = new System.IO.StreamReader(new System.IO.StreamReader(@is, StandardCharsets.UTF_8));
+            System.IO.StreamReader reader = new System.IO.StreamReader(@is, Encoding.UTF8);
             StringBuilder builder = new StringBuilder();
             reader.Lines().ForEach(((s) => builder.Append(s)));
             return builder.ToString();

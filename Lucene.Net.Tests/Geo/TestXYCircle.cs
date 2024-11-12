@@ -29,14 +29,14 @@ public class TestXYCircle : LuceneTestCase
     /// </summary>
     public virtual void TestNaN()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            new XYCircle(Float.NaN, 45.23F, 35.5F);
+            new XYCircle(float.NaN, 45.23F, 35.5F);
         }));
         AssertTrue(expected.GetMessage().Contains("invalid value NaN"));
-        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            new XYCircle(43.5F, Float.NaN, 35.5F);
+            new XYCircle(43.5F, float.NaN, 35.5F);
         }));
         AssertTrue(expected.GetMessage(), expected.GetMessage().Contains("invalid value NaN"));
     }
@@ -46,14 +46,14 @@ public class TestXYCircle : LuceneTestCase
     /// </summary>
     public virtual void TestPositiveInf()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            new XYCircle(Float.POSITIVE_INFINITY, 45.23F, 35.5F);
+            new XYCircle(float.PositiveInfinity, 45.23F, 35.5F);
         }));
         AssertTrue(expected.GetMessage().Contains("invalid value Inf"));
-        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            new XYCircle(43.5F, Float.POSITIVE_INFINITY, 35.5F);
+            new XYCircle(43.5F, float.PositiveInfinity, 35.5F);
         }));
         AssertTrue(expected.GetMessage(), expected.GetMessage().Contains("invalid value Inf"));
     }
@@ -63,14 +63,14 @@ public class TestXYCircle : LuceneTestCase
     /// </summary>
     public virtual void TestNegativeInf()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            new XYCircle(Float.NEGATIVE_INFINITY, 45.23F, 35.5F);
+            new XYCircle(float.NegativeInfinity, 45.23F, 35.5F);
         }));
         AssertTrue(expected.GetMessage().Contains("invalid value -Inf"));
-        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            new XYCircle(43.5F, Float.NEGATIVE_INFINITY, 35.5F);
+            new XYCircle(43.5F, float.NegativeInfinity, 35.5F);
         }));
         AssertTrue(expected.GetMessage(), expected.GetMessage().Contains("invalid value -Inf"));
     }
@@ -80,7 +80,7 @@ public class TestXYCircle : LuceneTestCase
     /// </summary>
     public virtual void TestNegativeRadius()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new XYCircle(43.5F, 45.23F, -1000F);
         }));
@@ -92,9 +92,9 @@ public class TestXYCircle : LuceneTestCase
     /// </summary>
     public virtual void TestInfiniteRadius()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            new XYCircle(43.5F, 45.23F, Float.POSITIVE_INFINITY);
+            new XYCircle(43.5F, 45.23F, float.PositiveInfinity);
         }));
         AssertTrue(expected.GetMessage(), expected.GetMessage().Contains("radius must be finite, got Infinity"));
     }

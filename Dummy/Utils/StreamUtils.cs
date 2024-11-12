@@ -66,6 +66,10 @@ public static class StreamUtils
     {
         throw new NotImplementedException();
     }
+    public static List<string> Lines(this TextReader stream)
+    {
+        throw new NotImplementedException();
+    }
     public static int Read(this Stream stream)
     {
         throw new NotImplementedException();

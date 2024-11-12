@@ -45,7 +45,7 @@ public class TestNeverDelete : LuceneTestCase
             indexThreads[x].Start();
         }
 
-        HashSet<string> allFiles = new HashSet();
+        HashSet<string> allFiles = new HashSet<string>();
         Lucene.Index.DirectoryReader r = DirectoryReader.Open(d);
         int iterations = 0;
         while (++iterations < stopIterations)

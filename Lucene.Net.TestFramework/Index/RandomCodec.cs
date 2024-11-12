@@ -42,11 +42,11 @@ public class RandomCodec : AssertingCodec
     /// <summary>
     /// Shuffled list of postings formats to use for new mappings
     /// </summary>
-    private IList<PostingsFormat> formats = new List();
+    private IList<PostingsFormat> formats = new List<PostingsFormat>();
     /// <summary>
     /// Shuffled list of docvalues formats to use for new mappings
     /// </summary>
-    private IList<DocValuesFormat> dvFormats = new List();
+    private IList<DocValuesFormat> dvFormats = new List<DocValuesFormat>();
     /// <summary>
     /// Shuffled list of knn formats to use for new mappings
     /// </summary>
@@ -54,7 +54,7 @@ public class RandomCodec : AssertingCodec
     /// <summary>
     /// unique set of format names this codec knows about
     /// </summary>
-    public HashSet<string> formatNames = new HashSet();
+    public HashSet<string> formatNames = new HashSet<string>();
     /// <summary>
     /// unique set of docvalues format names this codec knows about
     /// </summary>

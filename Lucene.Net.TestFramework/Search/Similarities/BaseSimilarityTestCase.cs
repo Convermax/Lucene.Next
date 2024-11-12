@@ -360,7 +360,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
                                 // computeSlopFactor etc)
                                 if (freqCandidate <= float.MinValue)
                                 {
-                                    freqCandidate = Math.NextUp(float.MinValue);
+                                    freqCandidate = MathUtils.NextUp(float.MinValue);
                                 }
 
                                 freq = freqCandidate;
@@ -415,10 +415,10 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
         try
         {
             float maxScore = scorer.Score(float.MaxValue, 1);
-            AssertFalse("maxScore is NaN", Float.IsNaN(maxScore));
+            AssertFalse("maxScore is NaN", float.IsNaN(maxScore));
             float score = scorer.Score(freq, norm);
             // check that score isn't infinite or negative
-            AssertTrue("infinite/NaN score: " + score, Float.IsFinite(score));
+            AssertTrue("infinite/NaN score: " + score, float.IsFinite(score));
             if (!(similarity is IndriDirichletSimilarity))
             {
                 AssertTrue("negative score: " + score, score >= 0);
@@ -448,12 +448,12 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
             else
             {
                 // previous in float space (e.g. for sloppyPhrase)
-                prevFreq = Math.NextDown(freq);
+                prevFreq = MathUtils.NextDown(freq);
             }
 
             float prevScore = scorer.Score(prevFreq, norm);
             // check that score isn't infinite or negative
-            AssertTrue(Float.IsFinite(prevScore));
+            AssertTrue(float.IsFinite(prevScore));
             if (!(similarity is IndriDirichletSimilarity))
             {
                 AssertTrue(prevScore >= 0);
@@ -484,7 +484,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
             {
                 float prevNormScore = scorer.Score(freq, norm - 1);
                 // check that score isn't infinite or negative
-                AssertTrue(Float.IsFinite(prevNormScore));
+                AssertTrue(float.IsFinite(prevNormScore));
                 if (!(similarity is IndriDirichletSimilarity))
                 {
                     AssertTrue(prevNormScore >= 0);
@@ -518,7 +518,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
                 Lucene.Search.Similarities.Similarity.SimScorer prevTermScorer = similarity.Scorer(boost, corpus, term);
                 float prevTermScore = prevTermScorer.Score(freq, norm);
                 // check that score isn't infinite or negative
-                AssertTrue(Float.IsFinite(prevTermScore));
+                AssertTrue(float.IsFinite(prevTermScore));
                 if (!(similarity is IndriDirichletSimilarity))
                 {
                     AssertTrue(prevTermScore >= 0);

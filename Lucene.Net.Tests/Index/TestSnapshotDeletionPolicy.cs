@@ -58,7 +58,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         }
     }
 
-    protected IList<IndexCommit> snapshots = new List();
+    protected IList<IndexCommit> snapshots = new List<IndexCommit>();
     protected virtual void PrepareIndexAndSnapshots(SnapshotDeletionPolicy sdp, Lucene.Index.IndexWriter writer, int numSnapshots)
     {
         for (int i = 0; i < numSnapshots; i++)
@@ -107,7 +107,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         SnapshotDeletionPolicy dp = GetDeletionPolicy();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(random)).SetIndexDeletionPolicy(dp).SetMaxBufferedDocs(2));
         // Verify we catch misuse:
-        ExpectThrows(typeof(InvalidOperationException), (() =>
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
         {
             dp.Snapshot();
         }));

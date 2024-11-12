@@ -62,7 +62,7 @@ public class TestCharacterUtils : LuceneTestCase
         AssertEquals(0, newCharacterBuffer.GetOffset());
         AssertEquals(0, newCharacterBuffer.GetLength());
         // length must be >= 2
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             CharacterUtils.NewCharacterBuffer(1);
         }));

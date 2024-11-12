@@ -566,7 +566,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
     private HashSet<string> ToPathStrings(Lucene.Util.Automaton.Automaton a)
     {
         BytesRefBuilder scratchBytesRefBuilder = new BytesRefBuilder();
-        HashSet<string> paths = new HashSet();
+        HashSet<string> paths = new HashSet<string>();
         foreach (IntsRef ir in AutomatonTestUtil.GetFiniteStringsRecursive(a, -1))
         {
             paths.Add(Util.ToBytesRef(ir, scratchBytesRefBuilder).Utf8ToString().Replace((char)(TokenStreamToAutomaton.POS_SEP), ' '));

@@ -567,7 +567,7 @@ public class TestTermVectorsWriter : LuceneTestCase
         doc.Add(new Lucene.Document.Field("field", "value1", ft1));
         doc.Add(new Lucene.Document.Field("field", "value2", ft2));
         // ensure broken doc hits exception
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() => iw.AddDocument(doc)));
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => iw.AddDocument(doc)));
         AssertNotNull(expected.GetMessage());
         MatcherAssert.AssertThat(expected.GetMessage(), AnyOf(StartsWith("all instances of a given field name must have the same term vectors settings"), StartsWith("Inconsistency of field data structures across documents for field [field]")));
         // ensure good docs are still ok
@@ -591,7 +591,7 @@ public class TestTermVectorsWriter : LuceneTestCase
         ft.SetStoreTermVectors(true);
         ft.Freeze();
         doc.Add(new Lucene.Document.Field("field", "value", ft));
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             iw.AddDocument(doc);
         }));

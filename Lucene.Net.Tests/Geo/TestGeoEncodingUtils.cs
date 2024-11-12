@@ -56,8 +56,8 @@ public class TestGeoEncodingUtils : LuceneTestCase
                 AssertEquals(encoded + 1, EncodeLatitude(max));
                 AssertEquals(encoded + 1, EncodeLatitudeCeil(max));
                 // first and last doubles in range that will be quantized
-                double minEdge = Math.NextUp(min);
-                double maxEdge = Math.NextDown(max);
+                double minEdge = MathUtils.NextUp(min);
+                double maxEdge = MathUtils.NextDown(max);
                 AssertEquals(encoded, EncodeLatitude(minEdge));
                 AssertEquals(encoded + 1, EncodeLatitudeCeil(minEdge));
                 AssertEquals(encoded, EncodeLatitude(maxEdge));
@@ -107,8 +107,8 @@ public class TestGeoEncodingUtils : LuceneTestCase
                 AssertEquals(encoded + 1, EncodeLongitude(max));
                 AssertEquals(encoded + 1, EncodeLongitudeCeil(max));
                 // first and last doubles in range that will be quantized
-                double minEdge = Math.NextUp(min);
-                double maxEdge = Math.NextDown(max);
+                double minEdge = MathUtils.NextUp(min);
+                double maxEdge = MathUtils.NextDown(max);
                 AssertEquals(encoded, EncodeLongitude(minEdge));
                 AssertEquals(encoded + 1, EncodeLongitudeCeil(minEdge));
                 AssertEquals(encoded, EncodeLongitude(maxEdge));

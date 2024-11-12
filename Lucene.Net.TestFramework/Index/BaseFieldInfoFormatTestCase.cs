@@ -53,7 +53,7 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
         FieldInfos infos = INDEX_PACKAGE_ACCESS.NewFieldInfosBuilder(null, null).Add(fi).Finish();
         codec.FieldInfosFormat().Write(dir, segmentInfo, "", infos, IOContext.DEFAULT);
         FieldInfos infos2 = codec.FieldInfosFormat().Read(dir, segmentInfo, "", IOContext.DEFAULT);
-        AssertEquals(1, infos2.Count);
+        AssertEquals(1, infos2.Size());
         AssertNotNull(infos2.FieldInfo("field"));
         AssertTrue(infos2.FieldInfo("field").GetIndexOptions() != IndexOptions.NONE);
         AssertFalse(infos2.FieldInfo("field").GetDocValuesType() != DocValuesType.NONE);
@@ -81,11 +81,11 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
         FieldInfos infos = INDEX_PACKAGE_ACCESS.NewFieldInfosBuilder(null, null).Add(fi).Finish();
         codec.FieldInfosFormat().Write(dir, segmentInfo, "", infos, IOContext.DEFAULT);
         FieldInfos infos2 = codec.FieldInfosFormat().Read(dir, segmentInfo, "", IOContext.DEFAULT);
-        AssertEquals(1, infos2.Count);
+        AssertEquals(1, infos2.Size());
         AssertNotNull(infos2.FieldInfo("field"));
         Dictionary<string, string> attributes = infos2.FieldInfo("field").Attributes();
         // shouldn't be able to modify attributes
-        ExpectThrows(typeof(NotSupportedException), (() =>
+        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() =>
         {
             attributes.Put("bogus", "bogus");
         }));
@@ -107,7 +107,7 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
         AddAttributes(fi);
         FieldInfos infos = INDEX_PACKAGE_ACCESS.NewFieldInfosBuilder(null, null).Add(fi).Finish();
         fail.SetDoFail();
-        ExpectThrows(typeof(FakeIOException), (() =>
+        ExpectThrows<FakeIOException>(typeof(FakeIOException), (() =>
         {
             codec.FieldInfosFormat().Write(dir, segmentInfo, "", infos, IOContext.DEFAULT);
         }));
@@ -141,7 +141,7 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
         AddAttributes(fi);
         FieldInfos infos = INDEX_PACKAGE_ACCESS.NewFieldInfosBuilder(null, null).Add(fi).Finish();
         fail.SetDoFail();
-        ExpectThrows(typeof(FakeIOException), (() =>
+        ExpectThrows<FakeIOException>(typeof(FakeIOException), (() =>
         {
             codec.FieldInfosFormat().Write(dir, segmentInfo, "", infos, IOContext.DEFAULT);
         }));
@@ -176,7 +176,7 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
         FieldInfos infos = INDEX_PACKAGE_ACCESS.NewFieldInfosBuilder(null, null).Add(fi).Finish();
         codec.FieldInfosFormat().Write(dir, segmentInfo, "", infos, IOContext.DEFAULT);
         fail.SetDoFail();
-        ExpectThrows(typeof(FakeIOException), (() =>
+        ExpectThrows<FakeIOException>(typeof(FakeIOException), (() =>
         {
             codec.FieldInfosFormat().Read(dir, segmentInfo, "", IOContext.DEFAULT);
         }));
@@ -211,7 +211,7 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
         FieldInfos infos = INDEX_PACKAGE_ACCESS.NewFieldInfosBuilder(null, null).Add(fi).Finish();
         codec.FieldInfosFormat().Write(dir, segmentInfo, "", infos, IOContext.DEFAULT);
         fail.SetDoFail();
-        ExpectThrows(typeof(FakeIOException), (() =>
+        ExpectThrows<FakeIOException>(typeof(FakeIOException), (() =>
         {
             codec.FieldInfosFormat().Read(dir, segmentInfo, "", IOContext.DEFAULT);
         }));
@@ -272,12 +272,12 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
             }
 
             DocValuesSkipIndexType docValuesSkipIndexType = DocValuesSkipIndexType.NONE;
-            if (EnumSet.Of(DocValuesType.NUMERIC, DocValuesType.SORTED, DocValuesType.SORTED_NUMERIC, DocValuesType.SORTED_SET).Contains(fieldType.DocValuesType()))
+            if (EnumSet<DocValuesType>.Of(DocValuesType.NUMERIC, DocValuesType.SORTED, DocValuesType.SORTED_NUMERIC, DocValuesType.SORTED_SET).Contains(fieldType.DocValuesType()))
             {
                 docValuesSkipIndexType = fieldType.DocValuesSkipIndexType();
             }
 
-            FieldInfo fi = new FieldInfo(field, -1, storeTermVectors, omitNorms, storePayloads, fieldType.IndexOptions(), fieldType.DocValuesType(), docValuesSkipIndexType, -1, new Dictionary(), fieldType.PointDimensionCount(), fieldType.PointIndexDimensionCount(), fieldType.PointNumBytes(), fieldType.VectorDimension(), fieldType.VectorEncoding(), fieldType.VectorSimilarityFunction(), field.Equals(softDeletesField), field.Equals(parentField));
+            FieldInfo fi = new FieldInfo(field, -1, storeTermVectors, omitNorms, storePayloads, fieldType.IndexOptions(), fieldType.DocValuesType(), docValuesSkipIndexType, -1, new Dictionary<string, string>(), fieldType.PointDimensionCount(), fieldType.PointIndexDimensionCount(), fieldType.PointNumBytes(), fieldType.VectorDimension(), fieldType.VectorEncoding(), fieldType.VectorSimilarityFunction(), field.Equals(softDeletesField), field.Equals(parentField));
             AddAttributes(fi);
             builder.Add(fi);
         }
@@ -299,7 +299,7 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
         FieldType type = new FieldType();
         if (r.NextBoolean())
         {
-            IndexOptions[] values = IndexOptions.Values();
+            IndexOptions[] values = Enum.GetValues<IndexOptions>();
             type.SetIndexOptions(values[r.NextInt(values.Length)]);
             type.SetOmitNorms(r.NextBoolean());
             if (r.NextBoolean())
@@ -319,7 +319,7 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
 
         if (r.NextBoolean())
         {
-            DocValuesType[] values = DocValuesType.Values();
+            DocValuesType[] values = Enum.GetValues<DocValuesType>();
             DocValuesType current = values[r.NextInt(values.Length)];
             type.SetDocValuesType(values[r.NextInt(values.Length)]);
             if (current == DocValuesType.NUMERIC || current == DocValuesType.SORTED_NUMERIC || current == DocValuesType.SORTED || current == DocValuesType.SORTED_SET)
@@ -339,8 +339,8 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
         if (r.NextBoolean() && GetVectorsMaxDimensions(fieldName) > 0)
         {
             int dimension = 1 + r.NextInt(GetVectorsMaxDimensions(fieldName));
-            VectorSimilarityFunction similarityFunction = RandomPicks.RandomFrom(r, VectorSimilarityFunction.Values());
-            VectorEncoding encoding = RandomPicks.RandomFrom(r, VectorEncoding.Values());
+            VectorSimilarityFunction similarityFunction = RandomPicks.RandomFrom(r, Enum.GetValues <VectorSimilarityFunction>());
+            VectorEncoding encoding = RandomPicks.RandomFrom(r, Enum.GetValues<VectorEncoding>());
             type.SetVectorAttributes(dimension, encoding, similarityFunction);
         }
 
@@ -359,7 +359,7 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
     /// </summary>
     protected virtual void AssertEquals(FieldInfos expected, FieldInfos actual)
     {
-        AssertEquals(expected.Count, actual.Count);
+        AssertEquals(expected.Size(), actual.Size());
         foreach (FieldInfo expectedField in expected)
         {
             FieldInfo actualField = actual.FieldInfo(expectedField.number);
@@ -390,8 +390,8 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
     /// </summary>
     protected static Lucene.Index.SegmentInfo NewSegmentInfo(Lucene.Store.Directory dir, string name)
     {
-        Lucene.Util.Version minVersion = Random().NextBoolean() ? null : Version.LATEST;
-        return new Lucene.Index.SegmentInfo(dir, Version.LATEST, minVersion, name, 10000, false, false, Codec.GetDefault(), Collections.EmptyMap(), StringHelper.RandomId(), Collections.EmptyMap(), null);
+        Lucene.Util.Version minVersion = Random().NextBoolean() ? null : Lucene.Util.Version.LATEST;
+        return new Lucene.Index.SegmentInfo(dir, Lucene.Util.Version.LATEST, minVersion, name, 10000, false, false, Codec.GetDefault(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), null);
     }
 
     protected override void AddRandomFields(Lucene.Document.Document doc)
@@ -401,6 +401,6 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
 
     private FieldInfo CreateFieldInfo()
     {
-        return new FieldInfo("field", -1, false, false, false, TextField.TYPE_STORED.IndexOptions(), DocValuesType.NONE, DocValuesSkipIndexType.NONE, -1, new Dictionary(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, false, false);
+        return new FieldInfo("field", -1, false, false, false, TextField.TYPE_STORED.IndexOptions(), DocValuesType.NONE, DocValuesSkipIndexType.NONE, -1, new Dictionary<string, string>(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, false, false);
     }
 }

@@ -46,7 +46,9 @@ public class Token : PackedTokenAttributeImpl, Lucene.Analysis.Tokenattributes.F
         Append(text);
         SetOffset(start, end);
     }
-
+    public Token(string text, int start, int end):this(CharBuffer.Wrap(text), start, end)
+    {
+    }
     /// <summary>
     /// Constructs a Token with the given term text, position increment, start and end offsets
     /// </summary>

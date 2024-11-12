@@ -240,7 +240,7 @@ public abstract class BaseSpatialTestCase : LuceneTestCase
 
     protected virtual void IndexRandomShapes(Lucene.Index.IndexWriter w, params object[] shapes)
     {
-        HashSet<int> deleted = new HashSet();
+        HashSet<int> deleted = new HashSet<int>();
         for (int id = 0; id < shapes.Length; ++id)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();

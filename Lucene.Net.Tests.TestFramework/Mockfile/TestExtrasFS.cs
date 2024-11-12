@@ -40,7 +40,7 @@ public class TestExtrasFS : MockFileSystemTestCase
     {
         System.IO.DirectoryInfo dir = Wrap(CreateTempDir(), true, false);
         Files.CreateDirectory(dir.Resolve("foobar"));
-        IList<string> seen = new List();
+        IList<string> seen = new List<string>();
         using (DirectoryStream<System.IO.DirectoryInfo> stream = Files.NewDirectoryStream(dir.Resolve("foobar")))
         {
             foreach (System.IO.DirectoryInfo path in stream)
@@ -60,7 +60,7 @@ public class TestExtrasFS : MockFileSystemTestCase
     {
         System.IO.DirectoryInfo dir = Wrap(CreateTempDir(), true, true);
         Files.CreateDirectory(dir.Resolve("foobar"));
-        IList<string> seen = new List();
+        IList<string> seen = new List<string>();
         using (DirectoryStream<System.IO.DirectoryInfo> stream = Files.NewDirectoryStream(dir.Resolve("foobar")))
         {
             foreach (System.IO.DirectoryInfo path in stream)

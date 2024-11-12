@@ -29,7 +29,7 @@ public class TestXYLine : LuceneTestCase
     /// </summary>
     public virtual void TestLineNullXs()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new XYLine(null, new float[] { -66, -65, -65, -66, -66 });
         }));
@@ -41,7 +41,7 @@ public class TestXYLine : LuceneTestCase
     /// </summary>
     public virtual void TestPolygonNullYs()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new XYLine(new float[] { 18, 18, 19, 19, 18 }, null);
         }));
@@ -53,7 +53,7 @@ public class TestXYLine : LuceneTestCase
     /// </summary>
     public virtual void TestLineEnoughPoints()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new XYLine(new float[] { 18 }, new float[] { -66 });
         }));
@@ -65,7 +65,7 @@ public class TestXYLine : LuceneTestCase
     /// </summary>
     public virtual void TestLinesBogus()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new XYLine(new float[] { 18, 18, 19, 19 }, new float[] { -66, -65, -65, -66, -66 });
         }));
@@ -77,9 +77,9 @@ public class TestXYLine : LuceneTestCase
     /// </summary>
     public virtual void TestLineNaN()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            new XYLine(new float[] { 18, 18, 19, Float.NaN, 18 }, new float[] { -66, -65, -65, -66, -66 });
+            new XYLine(new float[] { 18, 18, 19, float.NaN, 18 }, new float[] { -66, -65, -65, -66, -66 });
         }));
         AssertTrue(expected.GetMessage(), expected.GetMessage().Contains("invalid value NaN"));
     }
@@ -89,9 +89,9 @@ public class TestXYLine : LuceneTestCase
     /// </summary>
     public virtual void TestLinePositiveInfinite()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            new XYLine(new float[] { 18, 18, 19, 19, 18 }, new float[] { -66, Float.POSITIVE_INFINITY, -65, -66, -66 });
+            new XYLine(new float[] { 18, 18, 19, 19, 18 }, new float[] { -66, float.PositiveInfinity, -65, -66, -66 });
         }));
         AssertTrue(expected.GetMessage(), expected.GetMessage().Contains("invalid value Inf"));
     }
@@ -101,9 +101,9 @@ public class TestXYLine : LuceneTestCase
     /// </summary>
     public virtual void TestLineNegativeInfinite()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            new XYLine(new float[] { 18, 18, 19, 19, 18 }, new float[] { -66, -65, -65, Float.NEGATIVE_INFINITY, -66 });
+            new XYLine(new float[] { 18, 18, 19, 19, 18 }, new float[] { -66, -65, -65, float.NegativeInfinity, -66 });
         }));
         AssertTrue(expected.GetMessage(), expected.GetMessage().Contains("invalid value -Inf"));
     }

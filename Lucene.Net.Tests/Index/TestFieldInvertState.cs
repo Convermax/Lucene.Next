@@ -80,7 +80,7 @@ public class TestFieldInvertState : LuceneTestCase
         Lucene.Document.Document doc = new Lucene.Document.Document();
         int numTokens = AtLeast(10000);
         Token[] tokens = new Token[numTokens];
-        Dictionary<Character, int> counts = new Dictionary();
+        Dictionary<Character, int> counts = new Dictionary<Character, int>();
         int numStacked = 0;
         int maxTermFreq = 0;
         int pos = -1;

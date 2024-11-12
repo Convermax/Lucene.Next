@@ -67,7 +67,7 @@ public class TestBytesRef : LuceneTestCase
         BytesRef from = new BytesRef(new byte[] { 1, 2 });
         // now invalid
         from.offset += 1;
-        ExpectThrows(typeof(IndexOutOfBoundsException), (() =>
+        ExpectThrows<IndexOutOfBoundsException>(typeof(IndexOutOfBoundsException), (() =>
         {
             BytesRef.DeepCopyOf(from);
         }));

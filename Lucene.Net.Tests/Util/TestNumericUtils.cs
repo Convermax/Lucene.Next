@@ -287,7 +287,7 @@ public class TestNumericUtils : LuceneTestCase
         long plusInf = NumericUtils.DoubleToSortableLong(double.PositiveInfinity);
         foreach (double nan in DOUBLE_NANs)
         {
-            AssertTrue(Double.IsNaN(nan));
+            AssertTrue(double.IsNaN(nan));
             long sortable = NumericUtils.DoubleToSortableLong(nan);
             AssertTrue("Double not sorted correctly: " + nan + ", long repr: " + sortable + ", positive inf.: " + plusInf, sortable > plusInf);
         }
@@ -301,7 +301,7 @@ public class TestNumericUtils : LuceneTestCase
     {
         float[] values = new float[]
         {
-            Float.NEGATIVE_INFINITY,
+            float.NegativeInfinity,
             -2.3E25F,
             -1.0E15F,
             -1.0F,
@@ -314,8 +314,8 @@ public class TestNumericUtils : LuceneTestCase
             1.0F,
             1.0E15F,
             2.3E25F,
-            Float.POSITIVE_INFINITY,
-            Float.NaN
+            float.PositiveInfinity,
+            float.NaN
         };
         int[] encoded = new int[values.Length];
         // check forward and back conversion
@@ -334,7 +334,7 @@ public class TestNumericUtils : LuceneTestCase
 
     public static readonly float[] FLOAT_NANs = new[]
     {
-        Float.NaN,
+        float.NaN,
         Float.IntBitsToFloat(0x7f800001),
         Float.IntBitsToFloat(0x7fffffff),
         Float.IntBitsToFloat(0xff800001),
@@ -342,10 +342,10 @@ public class TestNumericUtils : LuceneTestCase
     };
     public virtual void TestSortableFloatNaN()
     {
-        int plusInf = NumericUtils.FloatToSortableInt(Float.POSITIVE_INFINITY);
+        int plusInf = NumericUtils.FloatToSortableInt(float.PositiveInfinity);
         foreach (float nan in FLOAT_NANs)
         {
-            AssertTrue(Float.IsNaN(nan));
+            AssertTrue(float.IsNaN(nan));
             int sortable = NumericUtils.FloatToSortableInt(nan);
             AssertTrue("Float not sorted correctly: " + nan + ", int repr: " + sortable + ", positive inf.: " + plusInf, sortable > plusInf);
         }
@@ -382,7 +382,7 @@ public class TestNumericUtils : LuceneTestCase
         DummyArrays.Fill(bytes, (byte)(0xff));
         byte[] one = new byte[4];
         one[3] = 1;
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             NumericUtils.Add(4, 0, bytes, one, new byte[4]);
         }));
@@ -429,7 +429,7 @@ public class TestNumericUtils : LuceneTestCase
         v1[3] = (byte)(0xf0);
         byte[] v2 = new byte[4];
         v2[3] = (byte)(0xf1);
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             NumericUtils.Subtract(4, 0, v1, v2, new byte[4]);
         }));

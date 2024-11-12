@@ -247,7 +247,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         // Make sure we deleted all parallel indices for segments that are no longer in the main index:
         private void AssertNoExtraSegments()
         {
-            HashSet<string> liveIDs = new HashSet();
+            HashSet<string> liveIDs = new HashSet<string>();
             foreach (SegmentCommitInfo info in SegmentInfos.ReadLatestCommit(indexDir))
             {
                 string idString = StringHelper.IdToString(info.info.GetId());
@@ -495,7 +495,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             SegmentInfos lastCommit = SegmentInfos.ReadLatestCommit(indexDir);
             if (DEBUG)
                 System.@out.Println("TEST: prune");
-            HashSet<string> liveIDs = new HashSet();
+            HashSet<string> liveIDs = new HashSet<string>();
             foreach (SegmentCommitInfo info in lastCommit)
             {
                 string idString = StringHelper.IdToString(info.info.GetId());
@@ -541,7 +541,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         {
             internal class ReindexingOneMerge : Lucene.Index.MergePolicy.OneMerge
             {
-                internal readonly IList<ParallelLeafReader> parallelReaders = new List();
+                internal readonly IList<ParallelLeafReader> parallelReaders = new List<ParallelLeafReader>();
                 internal readonly long schemaGen;
                 internal ReindexingOneMerge(IList<SegmentCommitInfo> segments) : base(segments)
                 {
@@ -1599,7 +1599,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
     internal static readonly Regex SEG_GEN_SUB_DIR_PATTERN = Pattern.Compile("^[a-z0-9]+_([0-9]+)$");
     private static IList<System.IO.DirectoryInfo> SegSubDirs(System.IO.DirectoryInfo segsPath)
     {
-        IList<System.IO.DirectoryInfo> result = new List();
+        IList<System.IO.DirectoryInfo> result = new List<System.IO.DirectoryInfo>();
         using (DirectoryStream<System.IO.DirectoryInfo> stream = Files.NewDirectoryStream(segsPath))
         {
             foreach (System.IO.DirectoryInfo path in stream)

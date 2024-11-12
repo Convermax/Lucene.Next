@@ -51,7 +51,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         // w.w.setNoCFSRatio(0.0);
         int docCount = AtLeast(200);
         int fieldCount = TestUtil.NextInt(rand, 1, 5);
-        IList<int> fieldIDs = new List();
+        IList<int> fieldIDs = new List<int>();
         FieldType customType = new FieldType(TextField.TYPE_STORED);
         customType.SetTokenized(false);
         Lucene.Document.Field idField = NewField("id", "", customType);
@@ -60,7 +60,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
             fieldIDs.Add(i);
         }
 
-        Dictionary<string, Lucene.Document.Document> docs = new Dictionary();
+        Dictionary<string, Lucene.Document.Document> docs = new Dictionary<string, Lucene.Document.Document>();
         if (VERBOSE)
         {
             DummySystem.@out.Println("TEST: build index docCount=" + docCount);
@@ -423,7 +423,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         IndexSearcher searcher = new IndexSearcher(rd);
         int concurrentReads = AtLeast(5);
         int readsPerThread = AtLeast(50);
-        IList<ThreadWrapper> readThreads = new List();
+        IList<ThreadWrapper> readThreads = new List<ThreadWrapper>();
         AtomicReference<Exception> ex = new AtomicReference();
         for (int i = 0; i < concurrentReads; ++i)
         {
@@ -940,7 +940,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
             };
         }
 
-        IList<string> storedFields = new List();
+        IList<string> storedFields = new List<string>();
         int numFields = TestUtil.NextInt(Random(), 1, 10);
         for (int i = 0; i < numFields; i++)
         {
@@ -974,7 +974,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
 
             return doc;
         });
-        Dictionary<string, Lucene.Document.Document> docs = new Dictionary();
+        Dictionary<string, Lucene.Document.Document> docs = new Dictionary<string, Lucene.Document.Document>();
         int numDocs = AtLeast(100);
         for (int i = 0; i < numDocs; i++)
         {
@@ -987,7 +987,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         iwc.SetMaxBufferedDocs(TestUtil.NextInt(Random(), 5, 20));
         iwc.SetIndexSort(new Sort(sortFields));
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
-        IList<string> addedIds = new List();
+        IList<string> addedIds = new List<string>();
         Runnable verifyStoreFields = (() =>
         {
             if (addedIds.IsEmpty())
@@ -1029,7 +1029,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
                 throw new System.IO.IOException(e);
             }
         });
-        IList<string> ids = new List(docs.KeySet());
+        IList<string> ids = new List<string>(docs.KeySet());
         Collections.Shuffle(ids, Random());
         foreach (string id in ids)
         {

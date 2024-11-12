@@ -60,8 +60,8 @@ public class FloatRange : Lucene.Document.Field
     /// <summary>
     /// Changes the values of the field.
     /// </summary>
-    /// <param name = "min">array of min values. (accepts {@code Float.NEGATIVE_INFINITY})</param>
-    /// <param name = "max">array of max values. (accepts {@code Float.POSITIVE_INFINITY})</param>
+    /// <param name = "min">array of min values. (accepts {@code float.NegativeInfinity})</param>
+    /// <param name = "max">array of max values. (accepts {@code float.PositiveInfinity})</param>
     /// <exception cref = "IllegalArgumentException">if {@code min} or {@code max} is invalid</exception>
     public virtual void SetRangeValues(float[] min, float[] max)
     {
@@ -118,7 +118,7 @@ public class FloatRange : Lucene.Document.Field
     }
 
     /// <summary>
-    /// encode the ranges into a sortable byte array ({@code Float.NaN} not allowed)
+    /// encode the ranges into a sortable byte array ({@code float.NaN} not allowed)
     /// 
     /// <p>example for 4 dimensions (8 bytes per dimension value): minD1 ... minD4 | maxD1 ... maxD4
     /// </summary>
@@ -198,7 +198,7 @@ public class FloatRange : Lucene.Document.Field
     /// Create a query for matching indexed ranges that intersect the defined range.
     /// </summary>
     /// <param name = "field">field name. must not be null.</param>
-    /// <param name = "min">array of min values. (accepts {@code Float.NEGATIVE_INFINITY})</param>
+    /// <param name = "min">array of min values. (accepts {@code float.NegativeInfinity})</param>
     /// <param name = "max">array of max values. (accepts {@code float.MaxValue})</param>
     /// <returns>query for matching intersecting ranges (overlap, within, or contains)</returns>
     /// <exception cref = "IllegalArgumentException">if {@code field} is null, {@code min} or {@code max} is
@@ -212,8 +212,8 @@ public class FloatRange : Lucene.Document.Field
     /// Create a query for matching indexed float ranges that contain the defined range.
     /// </summary>
     /// <param name = "field">field name. must not be null.</param>
-    /// <param name = "min">array of min values. (accepts {@code Float.NEGATIVE_INFINITY})</param>
-    /// <param name = "max">array of max values. (accepts {@code Float.POSITIVE_INFINITY})</param>
+    /// <param name = "min">array of min values. (accepts {@code float.NegativeInfinity})</param>
+    /// <param name = "max">array of max values. (accepts {@code float.PositiveInfinity})</param>
     /// <returns>query for matching ranges that contain the defined range</returns>
     /// <exception cref = "IllegalArgumentException">if {@code field} is null, {@code min} or {@code max} is
     ///     invalid</exception>
@@ -226,8 +226,8 @@ public class FloatRange : Lucene.Document.Field
     /// Create a query for matching indexed ranges that are within the defined range.
     /// </summary>
     /// <param name = "field">field name. must not be null.</param>
-    /// <param name = "min">array of min values. (accepts {@code Float.NEGATIVE_INFINITY})</param>
-    /// <param name = "max">array of max values. (accepts {@code Float.POSITIVE_INFINITY})</param>
+    /// <param name = "min">array of min values. (accepts {@code float.NegativeInfinity})</param>
+    /// <param name = "max">array of max values. (accepts {@code float.PositiveInfinity})</param>
     /// <returns>query for matching ranges within the defined range</returns>
     /// <exception cref = "IllegalArgumentException">if {@code field} is null, {@code min} or {@code max} is
     ///     invalid</exception>
@@ -242,8 +242,8 @@ public class FloatRange : Lucene.Document.Field
     /// its the complement of union(WITHIN, DISJOINT).
     /// </summary>
     /// <param name = "field">field name. must not be null.</param>
-    /// <param name = "min">array of min values. (accepts {@code Float.NEGATIVE_INFINITY})</param>
-    /// <param name = "max">array of max values. (accepts {@code Float.POSITIVE_INFINITY})</param>
+    /// <param name = "min">array of min values. (accepts {@code float.NegativeInfinity})</param>
+    /// <param name = "max">array of max values. (accepts {@code float.PositiveInfinity})</param>
     /// <returns>query for matching ranges within the defined range</returns>
     /// <exception cref = "IllegalArgumentException">if {@code field} is null, {@code min} or {@code max} is
     ///     invalid</exception>

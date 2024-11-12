@@ -27,7 +27,7 @@ public class WindowsFS : HandleTrackingFS
     // in the rename case we have to transfer ownership but need to make sure we only transfer
     // ownership for
     // the path we rename ie. hardlinks will still resolve to the same key
-    internal readonly Dictionary<object, Dictionary<System.IO.DirectoryInfo, int>> openFiles = new Dictionary();
+    internal readonly Dictionary<object, Dictionary<System.IO.DirectoryInfo, int>> openFiles = new Dictionary<object, Dictionary<System.IO.DirectoryInfo, int>>();
     // TODO: try to make this as realistic as possible... it depends e.g. how you
     // open files, if you map them, etc, if you can delete them (Uwe knows the rules)
     // TODO: add case-insensitivity

@@ -467,7 +467,7 @@ public class TestAutomaton : LuceneTestCase
         int s2 = a.CreateState();
         a.AddTransition(s1, s2, 'a');
         a.AddTransition(s2, s2, 'a');
-        ExpectThrows(typeof(InvalidOperationException), (() =>
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
         {
             a.AddTransition(s1, s2, 'b');
         }));
@@ -480,7 +480,7 @@ public class TestAutomaton : LuceneTestCase
         {
             Lucene.Util.Automaton.Automaton a = AutomatonTestUtil.RandomAutomaton(Random());
             // Just get all transitions, shuffle, and build a new automaton with the same transitions:
-            IList<Transition> allTrans = new List();
+            IList<Transition> allTrans = new List<Transition>();
             int numStates = a.GetNumStates();
             for (int s = 0; s < numStates; s++)
             {
@@ -656,7 +656,7 @@ public class TestAutomaton : LuceneTestCase
 
     private void AssertMatches(Lucene.Util.Automaton.Automaton a, params string[] strings)
     {
-        HashSet<IntsRef> expected = new HashSet();
+        HashSet<IntsRef> expected = new HashSet<IntsRef>();
         foreach (string s in strings)
         {
             IntsRefBuilder ints = new IntsRefBuilder();
@@ -873,7 +873,7 @@ public class TestAutomaton : LuceneTestCase
                 System.@out.Println("TEST: unionTerms: use makeStringUnion");
             }
 
-            IList<BytesRef> termsList = new List(terms);
+            IList<BytesRef> termsList = new List<BytesRef>(terms);
             Collections.Sort(termsList);
             a = Automata.MakeStringUnion(termsList);
         }
@@ -896,7 +896,7 @@ public class TestAutomaton : LuceneTestCase
             System.@out.Println("TEST: numTerms=" + numTerms + " iters=" + iters);
         }
 
-        HashSet<BytesRef> terms = new HashSet();
+        HashSet<BytesRef> terms = new HashSet<BytesRef>();
         while (terms.Count < numTerms)
         {
             terms.Add(NewBytesRef(GetRandomString()));
@@ -926,7 +926,7 @@ public class TestAutomaton : LuceneTestCase
                         System.@out.Println("  op=concat prefix");
                     }
 
-                    HashSet<BytesRef> newTerms = new HashSet();
+                    HashSet<BytesRef> newTerms = new HashSet<BytesRef>();
                     BytesRef prefix = NewBytesRef(GetRandomString());
                     BytesRefBuilder newTerm = new BytesRefBuilder();
                     foreach (BytesRef term in terms)
@@ -955,7 +955,7 @@ public class TestAutomaton : LuceneTestCase
                         System.@out.Println("  op=concat suffix " + suffix);
                     }
 
-                    HashSet<BytesRef> newTerms = new HashSet();
+                    HashSet<BytesRef> newTerms = new HashSet<BytesRef>();
                     BytesRefBuilder newTerm = new BytesRefBuilder();
                     foreach (BytesRef term in terms)
                     {
@@ -1004,7 +1004,7 @@ public class TestAutomaton : LuceneTestCase
                         System.@out.Println("  op=union");
                     }
 
-                    HashSet<BytesRef> newTerms = new HashSet();
+                    HashSet<BytesRef> newTerms = new HashSet<BytesRef>();
                     int numNewTerms = Random().NextInt(5);
                     while (newTerms.Count < numNewTerms)
                     {
@@ -1042,7 +1042,7 @@ public class TestAutomaton : LuceneTestCase
                     if (terms.Count > 0)
                     {
                         RandomAcceptedStrings rasl = new RandomAcceptedStrings(Operations.RemoveDeadStates(a));
-                        HashSet<BytesRef> toRemove = new HashSet();
+                        HashSet<BytesRef> toRemove = new HashSet<BytesRef>();
                         int numToRemove = TestUtil.NextInt(Random(), 1, (terms.Count + 1) / 2);
                         while (toRemove.Count < numToRemove)
                         {
@@ -1071,7 +1071,7 @@ public class TestAutomaton : LuceneTestCase
                     // minus infinite
                     IList<Lucene.Util.Automaton.Automaton> @as = new List();
                     int count = TestUtil.NextInt(Random(), 1, 5);
-                    HashSet<int> prefixes = new HashSet();
+                    HashSet<int> prefixes = new HashSet<int>();
                     while (prefixes.Count < count)
                     {
                         // prefix is a leading ascii byte; we remove <prefix>* from a
@@ -1121,7 +1121,7 @@ public class TestAutomaton : LuceneTestCase
 
                     // intersect infinite
                     IList<Lucene.Util.Automaton.Automaton> @as = new List();
-                    HashSet<int> prefixes = new HashSet();
+                    HashSet<int> prefixes = new HashSet<int>();
                     while (prefixes.Count < count)
                     {
                         int prefix = Random().NextInt(128);
@@ -1191,7 +1191,7 @@ public class TestAutomaton : LuceneTestCase
                     }
 
                     a = Operations.Reverse(a);
-                    HashSet<BytesRef> newTerms = new HashSet();
+                    HashSet<BytesRef> newTerms = new HashSet<BytesRef>();
                     foreach (BytesRef term in terms)
                     {
                         newTerms.Add(NewBytesRef(new StringBuilder(term.Utf8ToString()).Reverse().ToString()));
@@ -1271,7 +1271,7 @@ public class TestAutomaton : LuceneTestCase
                         }
 
                         int count = Random().NextBoolean() ? 2 : 3;
-                        HashSet<BytesRef> addTerms = new HashSet();
+                        HashSet<BytesRef> addTerms = new HashSet<BytesRef>();
                         while (addTerms.Count < count)
                         {
                             addTerms.Add(NewBytesRef(GetRandomString()));
@@ -1286,7 +1286,7 @@ public class TestAutomaton : LuceneTestCase
                         }
 
                         Lucene.Util.Automaton.Automaton a2 = UnionTerms(addTerms);
-                        HashSet<BytesRef> newTerms = new HashSet();
+                        HashSet<BytesRef> newTerms = new HashSet<BytesRef>();
                         if (Random().NextBoolean())
                         {
                             // suffix
@@ -1403,7 +1403,7 @@ public class TestAutomaton : LuceneTestCase
             }
 
             // Use getFiniteStrings:
-            HashSet<IntsRef> expected = new HashSet();
+            HashSet<IntsRef> expected = new HashSet<IntsRef>();
             foreach (BytesRef term in terms)
             {
                 IntsRefBuilder intsRef = new IntsRefBuilder();
@@ -1439,7 +1439,7 @@ public class TestAutomaton : LuceneTestCase
             AssertTrue(AutomatonTestUtil.SameLanguage(a2, Operations.RemoveDeadStates(Operations.Determinize(a, int.MaxValue))));
             // Do same check, in UTF8 space
             Lucene.Util.Automaton.Automaton utf8 = RandomNoOp(new UTF32ToUTF8().Convert(a));
-            HashSet<IntsRef> expected2 = new HashSet();
+            HashSet<IntsRef> expected2 = new HashSet<IntsRef>();
             foreach (BytesRef term in terms)
             {
                 IntsRefBuilder intsRef = new IntsRefBuilder();
@@ -1861,13 +1861,13 @@ public class TestAutomaton : LuceneTestCase
     public virtual void TestDeterminizeTooMuchEffort()
     {
         // make sure determinize properly aborts, relatively quickly, for this regexp:
-        ExpectThrows(typeof(TooComplexToDeterminizeException), (() =>
+        ExpectThrows<TooComplexToDeterminizeException>(typeof(TooComplexToDeterminizeException), (() =>
         {
             Lucene.Util.Automaton.Automaton a = new RegExp("(.*a){2000}").ToAutomaton();
             Operations.Determinize(a, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
         }));
         // ... and for its reversed form too:
-        ExpectThrows(typeof(TooComplexToDeterminizeException), (() =>
+        ExpectThrows<TooComplexToDeterminizeException>(typeof(TooComplexToDeterminizeException), (() =>
         {
             Lucene.Util.Automaton.Automaton a = new RegExp("(.*a){2000}").ToAutomaton();
             a = Operations.Reverse(a);

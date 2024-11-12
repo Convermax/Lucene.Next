@@ -41,14 +41,14 @@ public class TestFloatingPointUlpEquality : LuceneTestCase
         )
         {
             AssertTrue(DoubleUlpEquals(value, value, 1));
-            AssertTrue(DoubleUlpEquals(value, Math.NextUp(value), 1));
-            AssertFalse(DoubleUlpEquals(value, Math.NextUp(Math.NextUp(value)), 1));
-            AssertTrue(DoubleUlpEquals(value, Math.NextDown(value), 1));
-            AssertFalse(DoubleUlpEquals(value, Math.NextDown(Math.NextDown(value)), 1));
+            AssertTrue(DoubleUlpEquals(value, MathUtils.NextUp(value), 1));
+            AssertFalse(DoubleUlpEquals(value, MathUtils.NextUp(MathUtils.NextUp(value)), 1));
+            AssertTrue(DoubleUlpEquals(value, MathUtils.NextDown(value), 1));
+            AssertFalse(DoubleUlpEquals(value, MathUtils.NextDown(MathUtils.NextDown(value)), 1));
             AssertFalse(DoubleUlpEquals(value, value, -1));
-            AssertFalse(DoubleUlpEquals(value, Math.NextUp(value), 0));
-            AssertTrue(DoubleUlpEquals(value, Math.NextUp(Math.NextUp(value)), 2));
-            AssertTrue(DoubleUlpEquals(value, Math.NextDown(Math.NextDown(value)), 2));
+            AssertFalse(DoubleUlpEquals(value, MathUtils.NextUp(value), 0));
+            AssertTrue(DoubleUlpEquals(value, MathUtils.NextUp(MathUtils.NextUp(value)), 2));
+            AssertTrue(DoubleUlpEquals(value, MathUtils.NextDown(MathUtils.NextDown(value)), 2));
         }
 
         AssertTrue(DoubleUlpEquals(double.PositiveInfinity, double.PositiveInfinity, 1));
@@ -72,13 +72,13 @@ public class TestFloatingPointUlpEquality : LuceneTestCase
         // it is used to test the maximum ULP distance between two opposite sign numbers.
         double f = BitConverter.Int64BitsToDouble(1L << 30);
         AssertFalse(DoubleUlpEquals(-f, f, int.MaxValue));
-        AssertTrue(DoubleUlpEquals(-f, Math.NextDown(f), int.MaxValue));
-        AssertTrue(DoubleUlpEquals(Math.NextUp(-f), f, int.MaxValue));
+        AssertTrue(DoubleUlpEquals(-f, MathUtils.NextDown(f), int.MaxValue));
+        AssertTrue(DoubleUlpEquals(MathUtils.NextUp(-f), f, int.MaxValue));
         // Maximum distance between same sign numbers.
         double f2 = BitConverter.Int64BitsToDouble((1L << 30) + int.MaxValue);
         AssertTrue(DoubleUlpEquals(f, f2, int.MaxValue));
-        AssertFalse(DoubleUlpEquals(f, Math.NextUp(f2), int.MaxValue));
-        AssertFalse(DoubleUlpEquals(Math.NextDown(f), f2, int.MaxValue));
+        AssertFalse(DoubleUlpEquals(f, MathUtils.NextUp(f2), int.MaxValue));
+        AssertFalse(DoubleUlpEquals(MathUtils.NextDown(f), f2, int.MaxValue));
     }
 
     public static void TestFloatEqualsWithAllowedUlps()
@@ -99,27 +99,27 @@ public class TestFloatingPointUlpEquality : LuceneTestCase
         )
         {
             AssertTrue(FloatUlpEquals(value, value, (short)(1)));
-            AssertTrue(FloatUlpEquals(value, Math.NextUp(value), (short)(1)));
-            AssertFalse(FloatUlpEquals(value, Math.NextUp(Math.NextUp(value)), (short)(1)));
-            AssertTrue(FloatUlpEquals(value, Math.NextDown(value), (short)(1)));
-            AssertFalse(FloatUlpEquals(value, Math.NextDown(Math.NextDown(value)), (short)(1)));
+            AssertTrue(FloatUlpEquals(value, MathUtils.NextUp(value), (short)(1)));
+            AssertFalse(FloatUlpEquals(value, MathUtils.NextUp(MathUtils.NextUp(value)), (short)(1)));
+            AssertTrue(FloatUlpEquals(value, MathUtils.NextDown(value), (short)(1)));
+            AssertFalse(FloatUlpEquals(value, MathUtils.NextDown(MathUtils.NextDown(value)), (short)(1)));
             AssertFalse(FloatUlpEquals(value, value, (short)(-1)));
-            AssertFalse(FloatUlpEquals(value, Math.NextUp(value), (short)(0)));
-            AssertTrue(FloatUlpEquals(value, Math.NextUp(Math.NextUp(value)), (short)(2)));
-            AssertTrue(FloatUlpEquals(value, Math.NextDown(Math.NextDown(value)), (short)(2)));
+            AssertFalse(FloatUlpEquals(value, MathUtils.NextUp(value), (short)(0)));
+            AssertTrue(FloatUlpEquals(value, MathUtils.NextUp(MathUtils.NextUp(value)), (short)(2)));
+            AssertTrue(FloatUlpEquals(value, MathUtils.NextDown(MathUtils.NextDown(value)), (short)(2)));
         }
 
-        AssertTrue(FloatUlpEquals(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY, (short)(1)));
-        AssertTrue(FloatUlpEquals(float.MaxValue, Float.POSITIVE_INFINITY, (short)(1)));
-        AssertTrue(FloatUlpEquals(Float.NEGATIVE_INFINITY, Float.NEGATIVE_INFINITY, (short)(1)));
-        AssertTrue(FloatUlpEquals(-float.MaxValue, Float.NEGATIVE_INFINITY, (short)(1)));
-        AssertFalse(FloatUlpEquals(Float.NaN, Float.NaN, (short)(1)));
-        AssertFalse(FloatUlpEquals(Float.NaN, Float.NaN, (short)(0)));
-        AssertFalse(FloatUlpEquals(Float.NaN, 0, (short)(0)));
-        AssertFalse(FloatUlpEquals(0, Float.NaN, (short)(0)));
-        AssertFalse(FloatUlpEquals(Float.NaN, Float.POSITIVE_INFINITY, (short)(0)));
-        AssertFalse(FloatUlpEquals(Float.NaN, Float.NEGATIVE_INFINITY, (short)(0)));
-        AssertFalse(FloatUlpEquals(Float.NEGATIVE_INFINITY, Float.POSITIVE_INFINITY, (short)(32767)));
+        AssertTrue(FloatUlpEquals(float.PositiveInfinity, float.PositiveInfinity, (short)(1)));
+        AssertTrue(FloatUlpEquals(float.MaxValue, float.PositiveInfinity, (short)(1)));
+        AssertTrue(FloatUlpEquals(float.NegativeInfinity, float.NegativeInfinity, (short)(1)));
+        AssertTrue(FloatUlpEquals(-float.MaxValue, float.NegativeInfinity, (short)(1)));
+        AssertFalse(FloatUlpEquals(float.NaN, float.NaN, (short)(1)));
+        AssertFalse(FloatUlpEquals(float.NaN, float.NaN, (short)(0)));
+        AssertFalse(FloatUlpEquals(float.NaN, 0, (short)(0)));
+        AssertFalse(FloatUlpEquals(0, float.NaN, (short)(0)));
+        AssertFalse(FloatUlpEquals(float.NaN, float.PositiveInfinity, (short)(0)));
+        AssertFalse(FloatUlpEquals(float.NaN, float.NegativeInfinity, (short)(0)));
+        AssertFalse(FloatUlpEquals(float.NegativeInfinity, float.PositiveInfinity, (short)(32767)));
         // The 31-bit integer specification of the max positive ULP allows an extremely
         // large range of a 23-bit mantissa and 8-bit exponent
         AssertTrue(FloatUlpEquals(0, float.MaxValue, (short)(32767)));
@@ -127,8 +127,8 @@ public class TestFloatingPointUlpEquality : LuceneTestCase
         // it is used to test the maximum ULP distance between two opposite sign numbers.
         float f = Float.IntBitsToFloat(1 << 30);
         AssertFalse(FloatUlpEquals(-f, f, (short)(32767)));
-        AssertTrue(FloatUlpEquals(-f, Math.NextDown(f), (short)(32767)));
-        AssertTrue(FloatUlpEquals(Math.NextUp(-f), f, (short)(32767)));
+        AssertTrue(FloatUlpEquals(-f, MathUtils.NextDown(f), (short)(32767)));
+        AssertTrue(FloatUlpEquals(MathUtils.NextUp(-f), f, (short)(32767)));
         // Maximum distance between same sign finite numbers is not possible as the upper
         // limit is NaN. Check that it is not equal to anything.
         float f2 = Float.IntBitsToFloat(int.MaxValue);

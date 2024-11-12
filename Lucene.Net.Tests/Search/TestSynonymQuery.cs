@@ -60,40 +60,40 @@ public class TestSynonymQuery : LuceneTestCase
 
     public virtual void TestBogusParams()
     {
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new SynonymQuery.Builder("field1").AddTerm(new Term("field1", "a")).AddTerm(new Term("field2", "b"));
         }));
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new SynonymQuery.Builder("field1").AddTerm(new Term("field1", "a"), 1.3F);
         }));
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            new SynonymQuery.Builder("field1").AddTerm(new Term("field1", "a"), Float.NaN);
+            new SynonymQuery.Builder("field1").AddTerm(new Term("field1", "a"), float.NaN);
         }));
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            new SynonymQuery.Builder("field1").AddTerm(new Term("field1", "a"), Float.POSITIVE_INFINITY);
+            new SynonymQuery.Builder("field1").AddTerm(new Term("field1", "a"), float.PositiveInfinity);
         }));
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            new SynonymQuery.Builder("field1").AddTerm(new Term("field1", "a"), Float.NEGATIVE_INFINITY);
+            new SynonymQuery.Builder("field1").AddTerm(new Term("field1", "a"), float.NegativeInfinity);
         }));
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new SynonymQuery.Builder("field1").AddTerm(new Term("field1", "a"), -0.3F);
         }));
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new SynonymQuery.Builder("field1").AddTerm(new Term("field1", "a"), 0F);
         }));
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new SynonymQuery.Builder("field1").AddTerm(new Term("field1", "a"), -0F);
         }));
-        ExpectThrows(typeof(NullReferenceException), (() => new SynonymQuery.Builder(null).AddTerm(new Term("field1", "a"), -0F)));
-        ExpectThrows(typeof(NullReferenceException), (() => new SynonymQuery.Builder(null).Build()));
+        ExpectThrows<NullReferenceException>(typeof(NullReferenceException), (() => new SynonymQuery.Builder(null).AddTerm(new Term("field1", "a"), -0F)));
+        ExpectThrows<NullReferenceException>(typeof(NullReferenceException), (() => new SynonymQuery.Builder(null).Build()));
     }
 
     public virtual void TestToString()

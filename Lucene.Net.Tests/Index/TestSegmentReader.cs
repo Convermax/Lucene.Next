@@ -196,19 +196,19 @@ public class TestSegmentReader : LuceneTestCase
     public virtual void TestOutOfBoundsAccess()
     {
         int numDocs = reader.MaxDoc();
-        ExpectThrows(typeof(IndexOutOfBoundsException), (() =>
+        ExpectThrows<IndexOutOfBoundsException>(typeof(IndexOutOfBoundsException), (() =>
         {
             reader.StoredFields().Document(-1);
         }));
-        ExpectThrows(typeof(IndexOutOfBoundsException), (() =>
+        ExpectThrows<IndexOutOfBoundsException>(typeof(IndexOutOfBoundsException), (() =>
         {
             reader.TermVectors()[-1];
         }));
-        ExpectThrows(typeof(IndexOutOfBoundsException), (() =>
+        ExpectThrows<IndexOutOfBoundsException>(typeof(IndexOutOfBoundsException), (() =>
         {
             reader.StoredFields().Document(numDocs);
         }));
-        ExpectThrows(typeof(IndexOutOfBoundsException), (() =>
+        ExpectThrows<IndexOutOfBoundsException>(typeof(IndexOutOfBoundsException), (() =>
         {
             reader.TermVectors()[numDocs];
         }));

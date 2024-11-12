@@ -442,7 +442,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         int numBinaryFields = AtLeast(5);
         // terms should affect many docs
         int numTerms = TestUtil.NextInt(random, 10, 100);
-        HashSet<string> updateTerms = new HashSet();
+        HashSet<string> updateTerms = new HashSet<string>();
         while (updateTerms.Count < numTerms)
         {
             updateTerms.Add(TestUtil.RandomSimpleString(random));
@@ -820,9 +820,9 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
             Lucene.Document.Document doc1 = new Lucene.Document.Document();
             doc1.Add(new StringField("id", "2", Store.YES));
             doc1.Add(new BinaryDocValuesField("not_existing", new BytesRef()));
-            ArgumentException iae = ExpectThrows(typeof(ArgumentException), (() => writer.AddDocument(doc1)));
+            ArgumentException iae = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.AddDocument(doc1)));
             AssertEquals("cannot change field \"not_existing\" from doc values type=NUMERIC to inconsistent doc values type=BINARY", iae.GetMessage());
-            iae = ExpectThrows(typeof(ArgumentException), (() => writer.UpdateDocValues(new Term("id", "1"), new BinaryDocValuesField("not_existing", new BytesRef()))));
+            iae = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.UpdateDocValues(new Term("id", "1"), new BinaryDocValuesField("not_existing", new BytesRef()))));
             AssertEquals("Can't update [BINARY] doc values; the field [not_existing] has inconsistent doc values' type of [NUMERIC].", iae.GetMessage());
         }
     }
@@ -849,7 +849,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
                 writer.Commit();
             }
 
-            ArgumentException exception = ExpectThrows(typeof(ArgumentException), (() => writer.UpdateDocValues(new Term("id", "1"), new NumericDocValuesField("id", 1))));
+            ArgumentException exception = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.UpdateDocValues(new Term("id", "1"), new NumericDocValuesField("id", 1))));
             AssertEquals("Can't update [NUMERIC] doc values; the field [id] has inconsistent doc values' type of [NONE].", exception.GetMessage());
         }
     }

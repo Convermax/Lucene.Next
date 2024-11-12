@@ -42,7 +42,7 @@ public class TestShuffleFS : MockFileSystemTestCase
         Files.CreateFile(dir.Resolve("file1"));
         Files.CreateFile(dir.Resolve("file2"));
         Files.CreateFile(dir.Resolve("file3"));
-        IList<System.IO.DirectoryInfo> seen = new List();
+        IList<System.IO.DirectoryInfo> seen = new List<System.IO.DirectoryInfo>();
         using (DirectoryStream<System.IO.DirectoryInfo> stream = Files.NewDirectoryStream(dir))
         {
             foreach (System.IO.DirectoryInfo path in stream)
@@ -68,7 +68,7 @@ public class TestShuffleFS : MockFileSystemTestCase
             Files.CreateFile(dir.Resolve("file" + i));
         }
 
-        IList<string> expected = new List();
+        IList<string> expected = new List<string>();
         // get the raw listing from the actual filesystem
         using (DirectoryStream<System.IO.DirectoryInfo> stream = Files.NewDirectoryStream(dir))
         {
@@ -82,7 +82,7 @@ public class TestShuffleFS : MockFileSystemTestCase
         for (int i = 0; i < 10000; i++)
         {
             System.IO.DirectoryInfo wrapped = Wrap(dir, Random().NextLong());
-            IList<string> seen = new List();
+            IList<string> seen = new List<string>();
             using (DirectoryStream<System.IO.DirectoryInfo> stream = Files.NewDirectoryStream(wrapped))
             {
                 foreach (System.IO.DirectoryInfo path in stream)
@@ -117,7 +117,7 @@ public class TestShuffleFS : MockFileSystemTestCase
         long seed = Random().NextLong();
         System.IO.DirectoryInfo dirExpected = Wrap(raw, seed);
         // get the shuffled listing for the seed.
-        IList<string> expected = new List();
+        IList<string> expected = new List<string>();
         using (DirectoryStream<System.IO.DirectoryInfo> stream = Files.NewDirectoryStream(dirExpected))
         {
             foreach (System.IO.DirectoryInfo path in stream)
@@ -131,7 +131,7 @@ public class TestShuffleFS : MockFileSystemTestCase
         {
             System.IO.DirectoryInfo scrambled = Wrap(raw, Random().NextLong());
             System.IO.DirectoryInfo ordered = Wrap(scrambled, seed);
-            IList<string> seen = new List();
+            IList<string> seen = new List<string>();
             using (DirectoryStream<System.IO.DirectoryInfo> stream = Files.NewDirectoryStream(ordered))
             {
                 foreach (System.IO.DirectoryInfo path in stream)
@@ -154,7 +154,7 @@ public class TestShuffleFS : MockFileSystemTestCase
         Files.CreateFile(dir.Resolve("file1"));
         Files.CreateFile(dir.Resolve("file2"));
         Files.CreateFile(dir.Resolve("file3"));
-        IList<string> expected = new List();
+        IList<string> expected = new List<string>();
         using (DirectoryStream<System.IO.DirectoryInfo> stream = Files.NewDirectoryStream(dir))
         {
             foreach (System.IO.DirectoryInfo path in stream)
@@ -168,7 +168,7 @@ public class TestShuffleFS : MockFileSystemTestCase
         Files.CreateFile(subdir.Resolve("file3"));
         Files.CreateFile(subdir.Resolve("file2"));
         Files.CreateFile(subdir.Resolve("file1"));
-        IList<string> actual = new List();
+        IList<string> actual = new List<string>();
         using (DirectoryStream<System.IO.DirectoryInfo> stream = Files.NewDirectoryStream(subdir))
         {
             foreach (System.IO.DirectoryInfo path in stream)

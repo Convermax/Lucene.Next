@@ -76,7 +76,7 @@ public class TestScalarQuantizer : LuceneTestCase
             {
                 for (int j = 0; j < dims; j++)
                 {
-                    floats[i][j] = Random().NextBoolean() ? Float.NaN : Float.POSITIVE_INFINITY;
+                    floats[i][j] = Random().NextBoolean() ? float.NaN : float.PositiveInfinity;
                 }
             }
 
@@ -89,9 +89,9 @@ public class TestScalarQuantizer : LuceneTestCase
             )
             {
                 FloatVectorValues floatVectorValues = FromFloats(floats);
-                ExpectThrows(typeof(InvalidOperationException), (() => ScalarQuantizer.FromVectors(floatVectorValues, 0.9F, numVecs, bits)));
+                ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() => ScalarQuantizer.FromVectors(floatVectorValues, 0.9F, numVecs, bits)));
                 VectorSimilarityFunction actualFunction = function == VectorSimilarityFunction.COSINE ? VectorSimilarityFunction.DOT_PRODUCT : function;
-                ExpectThrows(typeof(InvalidOperationException), (() => ScalarQuantizer.FromVectorsAutoInterval(floatVectorValues, actualFunction, numVecs, bits)));
+                ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() => ScalarQuantizer.FromVectorsAutoInterval(floatVectorValues, actualFunction, numVecs, bits)));
             }
         }
     }
@@ -301,7 +301,7 @@ public class TestScalarQuantizer : LuceneTestCase
 
     internal static TestSimpleFloatVectorValues FromFloatsWithRandomDeletions(float[][] floats, int numDeleted)
     {
-        HashSet<int> deletedVectors = new HashSet();
+        HashSet<int> deletedVectors = new HashSet<int>();
         for (int i = 0; i < numDeleted; i++)
         {
             deletedVectors.Add(Random().NextInt(floats.Length));

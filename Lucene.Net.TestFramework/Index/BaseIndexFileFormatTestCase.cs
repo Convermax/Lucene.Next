@@ -96,7 +96,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
             }
             else
             {
-                IList<object> references = new List();
+                IList<object> references = new List<object>();
                 v = base.AccumulateObject(o, shallowSize, fieldValues, references);
                 foreach (object r in references)
                 {
@@ -129,7 +129,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
     /// </summary>
     protected virtual int GetCreatedVersionMajor()
     {
-        return Version.LATEST.major;
+        return Lucene.Util.Version.LATEST.major;
     }
 
     /// <summary>
@@ -143,7 +143,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
             throw new ArgumentException("Cannot set the created version on a Directory that already has segments");
         }
 
-        if (GetCreatedVersionMajor() != Version.LATEST.major || Random().NextBoolean())
+        if (GetCreatedVersionMajor() != Lucene.Util.Version.LATEST.major || Random().NextBoolean())
         {
             new SegmentInfos(GetCreatedVersionMajor()).Commit(d);
         }
@@ -173,7 +173,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
     protected abstract void AddRandomFields(Lucene.Document.Document doc);
     private Dictionary<string, long> BytesUsedByExtension(Lucene.Store.Directory d)
     {
-        Dictionary<string, long> bytesUsedByExtension = new Dictionary();
+        Dictionary<string, long> bytesUsedByExtension = new Dictionary<string, long>();
         foreach (string file in d.ListAll())
         {
             if (IndexFileNames.CODEC_FILE_PATTERN.Matcher(file).Matches())
@@ -269,7 +269,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         // close(), etc
         Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir("justSoYouGetSomeChannelErrors"));
         Codec codec = GetCodec();
-        Lucene.Index.SegmentInfo segmentInfo = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "_0", 1, false, false, codec, Collections.EmptyMap(), StringHelper.RandomId(), Collections.EmptyMap(), null);
+        Lucene.Index.SegmentInfo segmentInfo = new Lucene.Index.SegmentInfo(dir, Lucene.Util.Version.LATEST, Lucene.Util.Version.LATEST, "_0", 1, false, false, codec, Collections.EmptyMap(), StringHelper.RandomId(), Collections.EmptyMap(), null);
         FieldInfo proto = oneDocReader.GetFieldInfos().FieldInfo("field");
         FieldInfo field = new FieldInfo(proto.name, proto.number, proto.HasTermVectors(), proto.OmitsNorms(), proto.HasPayloads(), proto.GetIndexOptions(), proto.GetDocValuesType(), proto.DocValuesSkipIndexType(), proto.GetDocValuesGen(), new Dictionary(), proto.GetPointDimensionCount(), proto.GetPointIndexDimensionCount(), proto.GetPointNumBytes(), proto.GetVectorDimension(), proto.GetVectorEncoding(), proto.GetVectorSimilarityFunction(), proto.IsSoftDeletesField(), proto.IsParentField());
         FieldInfos fieldInfos = new FieldInfos(new FieldInfo[] { field });
@@ -346,19 +346,19 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
             StoredValue value = customField.StoredValue();
             switch (value.GetType())
             {
-                case INTEGER:
+                case StoredValue.Type.INTEGER:
                     consumer.WriteField(field, value.GetIntValue());
                     break;
-                case LONG:
+                case StoredValue.Type.LONG:
                     consumer.WriteField(field, value.GetLongValue());
                     break;
-                case FLOAT:
+                case StoredValue.Type.FLOAT:
                     consumer.WriteField(field, value.GetFloatValue());
                     break;
-                case DOUBLE:
+                case StoredValue.Type.DOUBLE:
                     consumer.WriteField(field, value.GetDoubleValue());
                     break;
-                case BINARY:
+                case StoredValue.Type.BINARY:
                     consumer.WriteField(field, value.GetBinaryValue());
                     break;
                 case DATA_INPUT:
@@ -701,7 +701,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
             exceptionStream.Flush();
             DummySystem.@out.Println(exceptionLog.ToString(UTF_8));
             DummySystem.@out.Flush();
-            Rethrow.Rethrow(t);
+            Rethrow.DoRethrow(t);
         }
 
         if (VERBOSE)
@@ -726,7 +726,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
             ex = ex.GetCause();
         }
 
-        Rethrow.Rethrow(e);
+        Rethrow.DoRethrow(e);
     }
 
     /// <summary>
@@ -868,22 +868,22 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
                 throw new InvalidOperationException();
             }
 
-            return new AnonymousLuceneStoreChecksumIndexInput(@in.ToString(), this, set);
+            return new AnonymousLuceneStoreChecksumIndexInput(@in.ToString(), this, set, @in);
         }
 
         private sealed class AnonymousLuceneStoreChecksumIndexInput : Lucene.Store.ChecksumIndexInput
         {
             public override void ReadBytes(byte[] b, int offset, int len)
             {
-                int fp = Math.ToIntExact(GetFilePointer());
-                set[fp] = Math.AddExact(fp, len);
-                this.pclass.pclass.@in.ReadBytes(b, offset, len);
+                int fp = checked((int)GetFilePointer());
+                set[fp] = checked(fp + len);
+                @in.ReadBytes(b, offset, len);
             }
 
             public override byte ReadByte()
             {
-                set.Set(Math.ToIntExact(GetFilePointer()));
-                return this.pclass.pclass.@in.ReadByte();
+                set.Set(checked((int)GetFilePointer()));
+                return @in.ReadByte();
             }
 
             public override IndexInput Slice(string sliceDescription, long offset, long length)
@@ -893,31 +893,34 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
 
             public override long Length()
             {
-                return this.pclass.pclass.@in.Length();
+                return @in.Length();
             }
 
             public override long GetFilePointer()
             {
-                return this.pclass.pclass.@in.GetFilePointer();
+                return @in.GetFilePointer();
             }
 
             public override void Dispose()
             {
-                this.pclass.pclass.@in.Dispose();
+                @in.Dispose();
             }
 
             public override long GetChecksum()
             {
-                return this.pclass.pclass.@in.GetChecksum();
+                return @in.GetChecksum();
             }
 
             private readonly string resourceDescription;
             private readonly ReadBytesDirectoryWrapper pclass;
             private readonly FixedBitSet set;
-            public AnonymousLuceneStoreChecksumIndexInput(string resourceDescription, ReadBytesDirectoryWrapper pclass, FixedBitSet set) : base(resourceDescription)
+            private readonly ChecksumIndexInput @in;
+
+            public AnonymousLuceneStoreChecksumIndexInput(string resourceDescription, ReadBytesDirectoryWrapper pclass, FixedBitSet set, ChecksumIndexInput @in) : base(resourceDescription)
             {
                 this.pclass = pclass;
                 this.set = set;
+                this.@in = @in;
             }
         }
 
@@ -962,12 +965,12 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         LeafReader leafReader = GetOnlyLeafReader(reader);
         leafReader.CheckIntegrity();
         Dictionary<string, FixedBitSet> readBytesMap = readBytesWrapperDir.GetReadBytes();
-        HashSet<string> unreadFiles = new HashSet(dir.GetFiles());
+        HashSet<string> unreadFiles = new HashSet<string>(dir.GetFiles());
         DummySystem.@out.Println(Arrays.ToString(dir.ListAll()));
         unreadFiles.RemoveAll(readBytesMap.KeySet());
         unreadFiles.Remove(IndexWriter.WRITE_LOCK_NAME);
         AssertTrue("Some files have not been open: " + unreadFiles, unreadFiles.IsEmpty());
-        IList<string> messages = new List();
+        IList<string> messages = new List<string>();
         foreach (KeyValuePair<string, FixedBitSet> entry in readBytesMap.EntrySet())
         {
             string name = entry.GetKey();

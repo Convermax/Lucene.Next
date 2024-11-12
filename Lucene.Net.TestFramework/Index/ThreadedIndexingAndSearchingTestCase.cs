@@ -199,9 +199,9 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                             }
 
                             Lucene.Document.Field packIDField = NewStringField("packID", packID, Field.Store.YES);
-                            IList<string> docIDs = new List();
+                            IList<string> docIDs = new List<string>();
                             SubDocs subDocs = new SubDocs(packID, docIDs);
-                            IList<Lucene.Document.Document> docsList = new List();
+                            IList<Lucene.Document.Document> docsList = new List<Lucene.Document.Document>();
                             allSubDocs.Add(subDocs);
                             doc.Add(packIDField);
                             docsList.Add(TestUtil.CloneDocument(doc));

@@ -44,7 +44,7 @@ public class TestTaskExecutor : LuceneTestCase
     public virtual void TestUnwrapIOExceptionFromExecutionException()
     {
         TaskExecutor taskExecutor = new TaskExecutor(executorService);
-        System.IO.IOException ioException = ExpectThrows(typeof(System.IO.IOException), (() => taskExecutor.InvokeAll(Collections.SingletonList((() =>
+        System.IO.IOException ioException = ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() => taskExecutor.InvokeAll(Collections.SingletonList((() =>
         {
             throw new System.IO.IOException("io exception");
         })))));
@@ -54,7 +54,7 @@ public class TestTaskExecutor : LuceneTestCase
     public virtual void TestUnwrapRuntimeExceptionFromExecutionException()
     {
         TaskExecutor taskExecutor = new TaskExecutor(executorService);
-        Exception runtimeException = ExpectThrows(typeof(Exception), (() => taskExecutor.InvokeAll(Collections.SingletonList((() =>
+        Exception runtimeException = ExpectThrows<Exception>(typeof(Exception), (() => taskExecutor.InvokeAll(Collections.SingletonList((() =>
         {
             throw new Exception("runtime");
         })))));
@@ -65,7 +65,7 @@ public class TestTaskExecutor : LuceneTestCase
     public virtual void TestUnwrapErrorFromExecutionException()
     {
         TaskExecutor taskExecutor = new TaskExecutor(executorService);
-        OutOfMemoryException outOfMemoryError = ExpectThrows(typeof(OutOfMemoryException), (() => taskExecutor.InvokeAll(Collections.SingletonList((() =>
+        OutOfMemoryException outOfMemoryError = ExpectThrows<OutOfMemoryException>(typeof(OutOfMemoryException), (() => taskExecutor.InvokeAll(Collections.SingletonList((() =>
         {
             throw new OutOfMemoryException("oom");
         })))));
@@ -76,7 +76,7 @@ public class TestTaskExecutor : LuceneTestCase
     public virtual void TestUnwrappedExceptions()
     {
         TaskExecutor taskExecutor = new TaskExecutor(executorService);
-        Exception runtimeException = ExpectThrows(typeof(Exception), (() => taskExecutor.InvokeAll(Collections.SingletonList((() =>
+        Exception runtimeException = ExpectThrows<Exception>(typeof(Exception), (() => taskExecutor.InvokeAll(Collections.SingletonList((() =>
         {
             throw new Exception("exc");
         })))));
@@ -268,7 +268,7 @@ public class TestTaskExecutor : LuceneTestCase
             }));
         }
 
-        ExpectThrows(typeof(Exception), (() => taskExecutor.InvokeAll(callables)));
+        ExpectThrows<Exception>(typeof(Exception), (() => taskExecutor.InvokeAll(callables)));
         AssertEquals(1, tasksExecuted.Get());
         // the callables are technically all run, but the cancelled ones will be no-op
         AssertEquals(tasksWithNormalExit, tasksStarted.Get());
@@ -303,7 +303,7 @@ public class TestTaskExecutor : LuceneTestCase
                 latchA.Await();
                 throw new InvalidOperationException("exception B");
             }));
-            Exception exc = ExpectThrows(typeof(Exception), (() => taskExecutor.InvokeAll(callables)));
+            Exception exc = ExpectThrows<Exception>(typeof(Exception), (() => taskExecutor.InvokeAll(callables)));
             Exception[] suppressed = exc.GetSuppressed();
             AssertEquals(1, suppressed.Length);
             if (exc.GetMessage().Equals("exception A"))
@@ -362,11 +362,11 @@ public class TestTaskExecutor : LuceneTestCase
         Exception throwable;
         if (error)
         {
-            throwable = ExpectThrows(typeof(OutOfMemoryException), (() => taskExecutor.InvokeAll(tasks)));
+            throwable = ExpectThrows<OutOfMemoryException>(typeof(OutOfMemoryException), (() => taskExecutor.InvokeAll(tasks)));
         }
         else
         {
-            throwable = ExpectThrows(typeof(Exception), (() => taskExecutor.InvokeAll(tasks)));
+            throwable = ExpectThrows<Exception>(typeof(Exception), (() => taskExecutor.InvokeAll(tasks)));
         }
 
         AssertEquals(0, throwable.GetSuppressed().length);

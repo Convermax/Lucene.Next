@@ -50,7 +50,7 @@ public class TestFloatHeap : LuceneTestCase
             heap.Offer(next);
         }
 
-        float last = Float.NEGATIVE_INFINITY;
+        float last = float.NegativeInfinity;
         for (long i = 0; i < size; i++)
         {
             float next = heap.Poll();

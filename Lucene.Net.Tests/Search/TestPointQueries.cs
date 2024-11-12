@@ -230,7 +230,7 @@ public class TestPointQueries : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new FloatPoint("point", Float.NEGATIVE_INFINITY));
+        doc.Add(new FloatPoint("point", float.NegativeInfinity));
         w.AddDocument(doc);
         doc = new Lucene.Document.Document();
         doc.Add(new FloatPoint("point", -0.0F));
@@ -245,40 +245,40 @@ public class TestPointQueries : LuceneTestCase
         doc.Add(new FloatPoint("point", float.MaxValue));
         w.AddDocument(doc);
         doc = new Lucene.Document.Document();
-        doc.Add(new FloatPoint("point", Float.POSITIVE_INFINITY));
+        doc.Add(new FloatPoint("point", float.PositiveInfinity));
         w.AddDocument(doc);
         doc = new Lucene.Document.Document();
-        doc.Add(new FloatPoint("point", Float.NaN));
+        doc.Add(new FloatPoint("point", float.NaN));
         w.AddDocument(doc);
         Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
         IndexSearcher s = new IndexSearcher(r);
         // exact queries
-        AssertEquals(1, s.Count(FloatPoint.NewExactQuery("point", Float.NEGATIVE_INFINITY)));
+        AssertEquals(1, s.Count(FloatPoint.NewExactQuery("point", float.NegativeInfinity)));
         AssertEquals(1, s.Count(FloatPoint.NewExactQuery("point", -0.0F)));
         AssertEquals(1, s.Count(FloatPoint.NewExactQuery("point", +0.0F)));
         AssertEquals(1, s.Count(FloatPoint.NewExactQuery("point", float.MinValue)));
         AssertEquals(1, s.Count(FloatPoint.NewExactQuery("point", float.MaxValue)));
-        AssertEquals(1, s.Count(FloatPoint.NewExactQuery("point", Float.POSITIVE_INFINITY)));
-        AssertEquals(1, s.Count(FloatPoint.NewExactQuery("point", Float.NaN)));
+        AssertEquals(1, s.Count(FloatPoint.NewExactQuery("point", float.PositiveInfinity)));
+        AssertEquals(1, s.Count(FloatPoint.NewExactQuery("point", float.NaN)));
         // set query
         float[] set = new float[]
         {
             float.MaxValue,
             Float.NaN,
             +0.0F,
-            Float.NEGATIVE_INFINITY,
+            float.NegativeInfinity,
             float.MinValue,
             -0.0F,
-            Float.POSITIVE_INFINITY
+            float.PositiveInfinity
         };
         AssertEquals(7, s.Count(FloatPoint.NewSetQuery("point", set)));
         // ranges
-        AssertEquals(2, s.Count(FloatPoint.NewRangeQuery("point", Float.NEGATIVE_INFINITY, -0.0F)));
+        AssertEquals(2, s.Count(FloatPoint.NewRangeQuery("point", float.NegativeInfinity, -0.0F)));
         AssertEquals(2, s.Count(FloatPoint.NewRangeQuery("point", -0.0F, 0.0F)));
         AssertEquals(2, s.Count(FloatPoint.NewRangeQuery("point", 0.0F, float.MinValue)));
         AssertEquals(2, s.Count(FloatPoint.NewRangeQuery("point", float.MinValue, float.MaxValue)));
-        AssertEquals(2, s.Count(FloatPoint.NewRangeQuery("point", float.MaxValue, Float.POSITIVE_INFINITY)));
-        AssertEquals(2, s.Count(FloatPoint.NewRangeQuery("point", Float.POSITIVE_INFINITY, Float.NaN)));
+        AssertEquals(2, s.Count(FloatPoint.NewRangeQuery("point", float.MaxValue, float.PositiveInfinity)));
+        AssertEquals(2, s.Count(FloatPoint.NewRangeQuery("point", float.PositiveInfinity, float.NaN)));
         w.Dispose();
         r.Dispose();
         dir.Dispose();
@@ -477,7 +477,7 @@ public class TestPointQueries : LuceneTestCase
             System.@out.Println("TEST: use " + numThreads + " query threads; searcher=" + s);
         }
 
-        IList<ThreadWrapper> threads = new List();
+        IList<ThreadWrapper> threads = new List<ThreadWrapper>();
         int iters = AtLeast(100);
         CountDownLatch startingGun = new CountDownLatch(1);
         AtomicBoolean failed = new AtomicBoolean();
@@ -779,7 +779,7 @@ public class TestPointQueries : LuceneTestCase
             System.@out.Println("TEST: use " + numThreads + " query threads; searcher=" + s);
         }
 
-        IList<ThreadWrapper> threads = new List();
+        IList<ThreadWrapper> threads = new List<ThreadWrapper>();
         int iters = AtLeast(100);
         CountDownLatch startingGun = new CountDownLatch(1);
         AtomicBoolean failed = new AtomicBoolean();
@@ -1134,7 +1134,7 @@ public class TestPointQueries : LuceneTestCase
         byte[][] point = new byte[2][];
         point[0] = new byte[8];
         point[1] = new byte[8];
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             s.Count(BinaryPoint.NewRangeQuery("value", point, point));
         }));
@@ -1156,7 +1156,7 @@ public class TestPointQueries : LuceneTestCase
         IndexSearcher s = new IndexSearcher(r);
         byte[][] point = new byte[1][];
         point[0] = new byte[10];
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             s.Count(BinaryPoint.NewRangeQuery("value", point, point));
         }));
@@ -1331,7 +1331,7 @@ public class TestPointQueries : LuceneTestCase
             numValues = TestUtil.NextInt(Random(), 1, 100);
         }
 
-        HashSet<int> valuesSet = new HashSet();
+        HashSet<int> valuesSet = new HashSet<int>();
         while (valuesSet.Count < numValues)
         {
             valuesSet.Add(RandomIntValue(valueMin, valueMax));
@@ -1386,7 +1386,7 @@ public class TestPointQueries : LuceneTestCase
             System.@out.Println("TEST: use " + numThreads + " query threads; searcher=" + s);
         }
 
-        IList<ThreadWrapper> threads = new List();
+        IList<ThreadWrapper> threads = new List<ThreadWrapper>();
         int iters = AtLeast(100);
         CountDownLatch startingGun = new CountDownLatch(1);
         AtomicBoolean failed = new AtomicBoolean();
@@ -1428,7 +1428,7 @@ public class TestPointQueries : LuceneTestCase
             for (int iter = 0; iter < iters && failed.Get() == false; iter++)
             {
                 int numValidValuesToQuery = Random().NextInt(values.length);
-                HashSet<int> valuesToQuery = new HashSet();
+                HashSet<int> valuesToQuery = new HashSet<int>();
                 while (valuesToQuery.Count < numValidValuesToQuery)
                 {
                     valuesToQuery.Add(values[Random().NextInt(values.length)]);
@@ -1627,7 +1627,7 @@ public class TestPointQueries : LuceneTestCase
 
     public virtual void TestInvalidMultiDimPointInSetQuery()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             NewMultiDimIntSetQuery("int", 2, 3, 4, 5);
         }));
@@ -1955,7 +1955,7 @@ public class TestPointQueries : LuceneTestCase
 
     public virtual void TestInvalidPointInSetQuery()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new AnonymousPointInSetQuery1("foo", 3, 4, new AnonymousStream1());
         }));
@@ -1980,7 +1980,7 @@ public class TestPointQueries : LuceneTestCase
 
     public virtual void TestInvalidPointInSetBinaryQuery()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             BinaryPoint.NewSetQuery("bytes", new byte[] { 2 }, new byte[0]);
         }));
@@ -2004,7 +2004,7 @@ public class TestPointQueries : LuceneTestCase
     public virtual void TestPointInSetQueryGetPackedPoints()
     {
         int numValues = RandomIntValue(1, 32);
-        IList<byte[]> values = new List(numValues);
+        IList<byte[]> values = new List<byte[]>(numValues);
         for (byte i = 0; i < numValues; i++)
         {
             values.Add(new byte[] { i });
@@ -2019,7 +2019,7 @@ public class TestPointQueries : LuceneTestCase
             AssertArrayEquals(expectedValue, iterator.Next());
         }
 
-        ExpectThrows(typeof(NoSuchElementException), (() => iterator.Next()));
+        ExpectThrows<NoSuchElementException>(typeof(NoSuchElementException), (() => iterator.Next()));
         AssertFalse(iterator.HasNext());
     }
 
@@ -2261,7 +2261,7 @@ public class TestPointQueries : LuceneTestCase
 
     public virtual void TestInvalidPointLength()
     {
-        ArgumentException e = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new AnonymousPointRangeQuery("field", new byte[4], new byte[8], 1);
         }));
@@ -2285,9 +2285,9 @@ public class TestPointQueries : LuceneTestCase
         AssertTrue(Double.Compare(-double.MaxValue, DoublePoint.NextUp(double.NegativeInfinity)) == 0);
         AssertTrue(Float.Compare(0F, FloatPoint.NextUp(-0F)) == 0);
         AssertTrue(Float.Compare(float.MinValue, FloatPoint.NextUp(0F)) == 0);
-        AssertTrue(Float.Compare(Float.POSITIVE_INFINITY, FloatPoint.NextUp(float.MaxValue)) == 0);
-        AssertTrue(Float.Compare(Float.POSITIVE_INFINITY, FloatPoint.NextUp(Float.POSITIVE_INFINITY)) == 0);
-        AssertTrue(Float.Compare(-float.MaxValue, FloatPoint.NextUp(Float.NEGATIVE_INFINITY)) == 0);
+        AssertTrue(Float.Compare(float.PositiveInfinity, FloatPoint.NextUp(float.MaxValue)) == 0);
+        AssertTrue(Float.Compare(float.PositiveInfinity, FloatPoint.NextUp(float.PositiveInfinity)) == 0);
+        AssertTrue(Float.Compare(-float.MaxValue, FloatPoint.NextUp(float.NegativeInfinity)) == 0);
     }
 
     public virtual void TestNextDown()
@@ -2299,9 +2299,9 @@ public class TestPointQueries : LuceneTestCase
         AssertTrue(Double.Compare(double.MaxValue, DoublePoint.NextDown(double.PositiveInfinity)) == 0);
         AssertTrue(Float.Compare(-0F, FloatPoint.NextDown(0F)) == 0);
         AssertTrue(Float.Compare(-float.MinValue, FloatPoint.NextDown(-0F)) == 0);
-        AssertTrue(Float.Compare(Float.NEGATIVE_INFINITY, FloatPoint.NextDown(-float.MaxValue)) == 0);
-        AssertTrue(Float.Compare(Float.NEGATIVE_INFINITY, FloatPoint.NextDown(Float.NEGATIVE_INFINITY)) == 0);
-        AssertTrue(Float.Compare(float.MaxValue, FloatPoint.NextDown(Float.POSITIVE_INFINITY)) == 0);
+        AssertTrue(Float.Compare(float.NegativeInfinity, FloatPoint.NextDown(-float.MaxValue)) == 0);
+        AssertTrue(Float.Compare(float.NegativeInfinity, FloatPoint.NextDown(float.NegativeInfinity)) == 0);
+        AssertTrue(Float.Compare(float.MaxValue, FloatPoint.NextDown(float.PositiveInfinity)) == 0);
     }
 
     [Nightly]

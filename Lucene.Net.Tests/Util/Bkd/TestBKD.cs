@@ -384,7 +384,7 @@ public class TestBKD : LuceneTestCase
     {
         using (Lucene.Store.Directory dir = GetDirectory(0))
         {
-            ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+            ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
             {
                 new BKDWriter(1, dir, "bkd", new BKDConfig(1, 1, 16, 1000000), 0.001, 0);
             }));
@@ -617,8 +617,8 @@ public class TestBKD : LuceneTestCase
         int numDataDims = TestUtil.NextInt(Random(), 1, PointValues.MAX_DIMENSIONS);
         int numIndexDims = Math.Min(TestUtil.NextInt(Random(), 1, numDataDims), PointValues.MAX_INDEX_DIMENSIONS);
         int numDocs = AtLeast(1000);
-        List<byte[][]> docValues = new List();
-        IList<int> docIDs = new List();
+        List<byte[][]> docValues = new List<byte[][]>();
+        IList<int> docIDs = new List<int>();
         for (int docID = 0; docID < numDocs; docID++)
         {
             int numValuesInDoc = TestUtil.NextInt(Random(), 1, 5);
@@ -777,7 +777,7 @@ public class TestBKD : LuceneTestCase
                 @in = dir.OpenInput("bkd", IOContext.DEFAULT);
                 seg++;
                 w = new BKDWriter(numValues, dir, "_" + seg, new BKDConfig(numDataDims, numIndexDims, numBytesPerDim, maxPointsInLeafNode), maxMB, docValues.Length);
-                IList<PointValues> readers = new List();
+                IList<PointValues> readers = new List<PointValues>();
                 foreach (long fp in toMerge)
                 {
                     @in.Seek(fp);
@@ -1133,7 +1133,7 @@ public class TestBKD : LuceneTestCase
         using (Lucene.Store.Directory dir0 = NewMockDirectory())
         {
             Lucene.Store.Directory dir = new AnonymousFilterDirectory(dir0);
-            Lucene.Index.CorruptIndexException e = ExpectThrows(typeof(Lucene.Index.CorruptIndexException), (() =>
+            Lucene.Index.CorruptIndexException e = ExpectThrows<Lucene.Index.CorruptIndexException>(typeof(Lucene.Index.CorruptIndexException), (() =>
             {
                 Verify(dir, docValues, null, numDims, numDims, numBytesPerDim, 50, 0.1);
             }));
@@ -1189,7 +1189,7 @@ public class TestBKD : LuceneTestCase
         using (Lucene.Store.Directory dir0 = NewMockDirectory())
         {
             Lucene.Store.Directory dir = new AnonymousFilterDirectory1(dir0);
-            Exception t = ExpectThrows(typeof(Lucene.Index.CorruptIndexException), (() =>
+            Exception t = ExpectThrows<Lucene.Index.CorruptIndexException>(typeof(Lucene.Index.CorruptIndexException), (() =>
             {
                 Verify(dir, docValues, null, numDims, numDims, numBytesPerDim, 50, 0.1);
             }));
@@ -1613,7 +1613,7 @@ public class TestBKD : LuceneTestCase
         Random().NextBytes(pointValue);
         MutablePointTree reader = new AnonymousMutablePointTree(pointValue, numPointsAdded);
         BKDWriter w = new BKDWriter(numValues, dir, "_temp", new BKDConfig(1, 1, numBytesPerDim, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE), BKDWriter.DEFAULT_MAX_MB_SORT_IN_HEAP, numValues);
-        ExpectThrows(typeof(InvalidOperationException), (() =>
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
         {
             try
             {
@@ -1699,7 +1699,7 @@ public class TestBKD : LuceneTestCase
         }
 
         Random().NextBytes(pointValue);
-        InvalidOperationException ex = ExpectThrows(typeof(InvalidOperationException), (() =>
+        InvalidOperationException ex = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
         {
             w.Add(pointValue, numValues);
         }));
@@ -1725,7 +1725,7 @@ public class TestBKD : LuceneTestCase
         MutablePointTree val = new AnonymousMutablePointTree1(numValues, pointValue, numBytesPerDim, docId);
         using (Lucene.Store.IndexOutput @out = dir.CreateOutput("bkd", IOContext.DEFAULT))
         {
-            InvalidOperationException ex = ExpectThrows(typeof(InvalidOperationException), (() =>
+            InvalidOperationException ex = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
             {
                 w.WriteField(@out, @out, @out, "", val);
             }));

@@ -103,7 +103,7 @@ public class TestMergedIterator : LuceneTestCase
     private void TestCase(int itrsWithVal, int specifiedValsOnItr, bool removeDups)
     {
         // Build a random number of lists
-        IList<int> expected = new List();
+        IList<int> expected = new List<int>();
         Random random = new Random(Random().NextLong());
         int numLists = itrsWithVal + random.NextInt(1000 - itrsWithVal);
         IList<int>[] lists = new IList[numLists];

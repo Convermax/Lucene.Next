@@ -125,7 +125,7 @@ public class TestConjunctions : LuceneTestCase
             BooleanQuery query = (BooleanQuery)(weight.GetQuery());
             IList<BooleanClause> clauseList = query.Clauses();
             AssertEquals(2, clauseList.Count);
-            HashSet<string> terms = new HashSet();
+            HashSet<string> terms = new HashSet<string>();
             foreach (BooleanClause clause in clauseList)
             {
                 if (!((clause.Query() is TermQuery)))

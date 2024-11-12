@@ -67,7 +67,7 @@ public class TestStressLockFactories : LuceneTestCase
         int delay = 1;
         int rounds = (TEST_NIGHTLY ? 30000 : 500) * RANDOM_MULTIPLIER;
         System.IO.DirectoryInfo dir = CreateTempDir(impl.GetSimpleName());
-        IList<Process> processes = new List(clients);
+        IList<Process> processes = new List<Process>(clients);
         try
         {
             LockVerifyServer.Run(host, clients, ((addr) =>
@@ -77,7 +77,7 @@ public class TestStressLockFactories : LuceneTestCase
                 {
                     try
                     {
-                        IList<string> args = new List();
+                        IList<string> args = new List<string>();
                         args.Add(Paths.Get(System.GetProperty("java.home"), "bin", "java").ToString());
                         args.AddAll(GetJvmForkArguments());
                         args.AddAll(List.Of("-Xmx32M", typeof(LockStressTest).GetName(), Convert.ToString(i), addr.GetHostString(), Convert.ToString(addr.GetPort()), impl.GetName(), dir.ToString(), Convert.ToString(delay), Convert.ToString(rounds)));

@@ -35,8 +35,8 @@ public class TestFiniteStringsIterator : LuceneTestCase
             System.@out.Println("TEST: numStrings=" + numStrings);
         }
 
-        HashSet<IntsRef> strings = new HashSet();
-        IList<Lucene.Util.Automaton.Automaton> automata = new List();
+        HashSet<IntsRef> strings = new HashSet<IntsRef>();
+        IList<Lucene.Util.Automaton.Automaton> automata = new List<Lucene.Util.Automaton.Automaton>();
         IntsRefBuilder scratch = new IntsRefBuilder();
         for (int i = 0; i < numStrings; i++)
         {
@@ -89,9 +89,9 @@ public class TestFiniteStringsIterator : LuceneTestCase
         if (!strings.Equals(new HashSet(actual)))
         {
             System.@out.Println("strings.size()=" + strings.Count + " actual.size=" + actual.Count);
-            IList<IntsRef> x = new List(strings);
+            IList<IntsRef> x = new List<IntsRef>(strings);
             Collections.Sort(x);
-            IList<IntsRef> y = new List(actual);
+            IList<IntsRef> y = new List<IntsRef>(actual);
             Collections.Sort(y);
             int end = Math.Min(x.Count, y.Count);
             for (int i = 0; i < end; i++)
@@ -142,7 +142,7 @@ public class TestFiniteStringsIterator : LuceneTestCase
 
     public virtual void TestWithCycle()
     {
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             Lucene.Util.Automaton.Automaton a = new RegExp("abc.*", RegExp.NONE).ToAutomaton();
             FiniteStringsIterator iterator = new FiniteStringsIterator(a);
@@ -196,7 +196,7 @@ public class TestFiniteStringsIterator : LuceneTestCase
     /// </summary>
     internal static IList<IntsRef> GetFiniteStrings(FiniteStringsIterator iterator)
     {
-        IList<IntsRef> result = new List();
+        IList<IntsRef> result = new List<IntsRef>();
         for (IntsRef finiteString; (finiteString = iterator.Next()) != null;)
         {
             result.Add(IntsRef.DeepCopyOf(finiteString));

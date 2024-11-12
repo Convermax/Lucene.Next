@@ -58,8 +58,8 @@ public class TestCompressingTermVectorsFormat : BaseTermVectorsFormatTestCase
         AssertNotNull(terms);
         Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
         AssertEquals(SeekStatus.FOUND, termsEnum.SeekCeil(new BytesRef("this")));
-        ExpectThrows(typeof(NotSupportedException), termsEnum.Ord());
-        ExpectThrows(typeof(NotSupportedException), (() => termsEnum.SeekExact(0)));
+        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), termsEnum.Ord());
+        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() => termsEnum.SeekExact(0)));
         ir.Dispose();
         iw.Dispose();
         dir.Dispose();

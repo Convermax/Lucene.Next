@@ -280,7 +280,7 @@ public class TestCustomTermFreq : LuceneTestCase
         FieldType fieldType = new FieldType(TextField.TYPE_NOT_STORED);
         Lucene.Document.Field field = new Lucene.Document.Field("field", new CannedTermFreqs(new string[] { "foo", "bar", "foo", "bar" }, new int[] { 42, 128, 17, 100 }), fieldType);
         doc.Add(field);
-        Exception e = ExpectThrows(typeof(InvalidOperationException), (() =>
+        Exception e = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
         {
             w.AddDocument(doc);
         }));
@@ -298,7 +298,7 @@ public class TestCustomTermFreq : LuceneTestCase
         fieldType.SetIndexOptions(IndexOptions.DOCS);
         Lucene.Document.Field field = new Lucene.Document.Field("field", new CannedTermFreqs(new string[] { "foo", "bar", "foo", "bar" }, new int[] { 42, 128, 17, 100 }), fieldType);
         doc.Add(field);
-        Exception e = ExpectThrows(typeof(InvalidOperationException), (() =>
+        Exception e = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
         {
             w.AddDocument(doc);
         }));
@@ -319,7 +319,7 @@ public class TestCustomTermFreq : LuceneTestCase
         Lucene.Document.Document doc2 = new Lucene.Document.Document();
         Lucene.Document.Field field = new Lucene.Document.Field("field", new CannedTermFreqs(new string[] { "foo", "bar" }, new int[] { 3, int.MaxValue }), fieldType);
         doc2.Add(field);
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             w.AddDocument(doc2);
         }));
@@ -372,7 +372,7 @@ public class TestCustomTermFreq : LuceneTestCase
         fieldType.SetStoreTermVectorPositions(true);
         Lucene.Document.Field field = new Lucene.Document.Field("field", new CannedTermFreqs(new string[] { "foo", "bar", "foo", "bar" }, new int[] { 42, 128, 17, 100 }), fieldType);
         doc.Add(field);
-        Exception e = ExpectThrows(typeof(ArgumentException), (() =>
+        Exception e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             w.AddDocument(doc);
         }));
@@ -390,7 +390,7 @@ public class TestCustomTermFreq : LuceneTestCase
         fieldType.SetStoreTermVectorOffsets(true);
         Lucene.Document.Field field = new Lucene.Document.Field("field", new CannedTermFreqs(new string[] { "foo", "bar", "foo", "bar" }, new int[] { 42, 128, 17, 100 }), fieldType);
         doc.Add(field);
-        Exception e = ExpectThrows(typeof(ArgumentException), (() =>
+        Exception e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             w.AddDocument(doc);
         }));

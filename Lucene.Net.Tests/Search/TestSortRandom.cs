@@ -40,7 +40,7 @@ public class TestSortRandom : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(random, dir);
         bool allowDups = random.NextBoolean();
-        HashSet<string> seen = new HashSet();
+        HashSet<string> seen = new HashSet<string>();
         int maxLength = TestUtil.NextInt(random, 5, 100);
         if (VERBOSE)
         {
@@ -48,7 +48,7 @@ public class TestSortRandom : LuceneTestCase
         }
 
         int numDocs = 0;
-        IList<BytesRef> docValues = new List();
+        IList<BytesRef> docValues = new List<BytesRef>();
         // TODO: deletions
         while (numDocs < NUM_DOCS)
         {

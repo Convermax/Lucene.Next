@@ -29,7 +29,7 @@ public class TestFSTDirectAddressing : LuceneTestCase
     public virtual void TestDenseWithGap()
     {
         IList<string> words = DummyArrays.AsList("ah", "bi", "cj", "dk", "fl", "gm");
-        IList<BytesRef> entries = new List();
+        IList<BytesRef> entries = new List<BytesRef>();
         foreach (string word in words)
         {
             entries.Add(new BytesRef(word.GetBytes(StandardCharsets.US_ASCII)));
@@ -44,7 +44,7 @@ public class TestFSTDirectAddressing : LuceneTestCase
 
     public virtual void TestDeDupTails()
     {
-        IList<BytesRef> entries = new List();
+        IList<BytesRef> entries = new List<BytesRef>();
         for (int i = 0; i < 1000000; i += 4)
         {
             byte[] b = new byte[3];
@@ -73,7 +73,7 @@ public class TestFSTDirectAddressing : LuceneTestCase
         double MEMORY_INCREASE_LIMIT_PERCENT = 1D;
         int NUM_WORDS = 1000000;
         // Generate words with specially crafted bytes.
-        HashSet<BytesRef> wordSet = new HashSet();
+        HashSet<BytesRef> wordSet = new HashSet<BytesRef>();
         for (int i = 0; i < NUM_WORDS; ++i)
         {
             byte[] b = new byte[5];
@@ -87,7 +87,7 @@ public class TestFSTDirectAddressing : LuceneTestCase
             wordSet.Add(new BytesRef(b));
         }
 
-        IList<BytesRef> wordList = new List(wordSet);
+        IList<BytesRef> wordList = new List<BytesRef>(wordSet);
         Collections.Sort(wordList);
         // Disable direct addressing and measure the FST size.
         FSTCompiler<object> fstCompiler = CreateFSTCompiler(-1F);
@@ -200,7 +200,7 @@ public class TestFSTDirectAddressing : LuceneTestCase
     {
         int MAX_NUM_WORDS = 1000000;
         // Read real english words.
-        IList<BytesRef> wordList = new List();
+        IList<BytesRef> wordList = new List<BytesRef>();
         using (System.IO.StreamReader reader = Files.NewBufferedReader(Paths[wordsFilePath]))
         {
             while (wordList.Count < MAX_NUM_WORDS)

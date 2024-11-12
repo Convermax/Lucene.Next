@@ -718,10 +718,13 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         {
             case 0:
                 booleanSupplier = (() => true);
+                break;
             case 1:
                 booleanSupplier = (() => Random().NextBoolean());
+                break;
             case 2:
                 booleanSupplier = (() => Random().NextBoolean() && Random().NextBoolean());
+                break;
             default:
                 throw new InvalidOperationException();
                 break;
@@ -763,7 +766,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
             Lucene.Index.CheckIndex.Status.DocValuesStatus status = CheckIndex.TestDocValues((CodecReader)(reader), infoStream, true);
             if (status.error != null)
             {
-                throw new Exception(status.error);
+                throw new Exception(nameof(Exception), status.error);
             }
 
             readDocs += AssertDocValuesSkipSequential(testDocValueSkipper.DocValuesWrapper(reader), testDocValueSkipper.DocValuesSkipper(reader));

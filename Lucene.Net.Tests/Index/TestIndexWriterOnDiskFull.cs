@@ -648,14 +648,14 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
         FailTwiceDuringMerge ftdm = new FailTwiceDuringMerge();
         ftdm.SetDoFail();
         dir.FailOn(ftdm);
-        ExpectThrows(typeof(System.IO.IOException), (() =>
+        ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() =>
         {
             w.Commit();
         }));
         AssertTrue(ftdm.didFail1 || ftdm.didFail2);
         TestUtil.CheckIndex(dir);
         ftdm.ClearDoFail();
-        ExpectThrows(typeof(ObjectDisposedException), (() =>
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
         {
             w.AddDocument(doc);
         }));
@@ -684,7 +684,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
         Lucene.Document.Document doc = new Lucene.Document.Document();
         FieldType customType = new FieldType(TextField.TYPE_STORED);
         doc.Add(NewField("field", "aaa bbb ccc ddd eee fff ggg hhh iii jjj", customType));
-        ExpectThrows(typeof(System.IO.IOException), (() =>
+        ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() =>
         {
             writer.AddDocument(doc);
         }));

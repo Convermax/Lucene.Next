@@ -147,7 +147,7 @@ public class TestMSBRadixSorter : LuceneTestCase
         int letterCount = TestUtil.NextInt(Random(), 2, 10);
         // how many substring fragments to use
         int substringCount = TestUtil.NextInt(Random(), 2, 10);
-        HashSet<BytesRef> substringsSet = new HashSet();
+        HashSet<BytesRef> substringsSet = new HashSet<BytesRef>();
         // how many strings to make
         int stringCount = AtLeast(10000);
         // System.out.println("letterCount=" + letterCount + " substringCount=" + substringCount + "
@@ -182,7 +182,7 @@ public class TestMSBRadixSorter : LuceneTestCase
             chance[i] = accum;
         }
 
-        HashSet<BytesRef> stringsSet = new HashSet();
+        HashSet<BytesRef> stringsSet = new HashSet<BytesRef>();
         int iters = 0;
         while (stringsSet.Count < stringCount && iters < stringCount * 5)
         {

@@ -47,7 +47,7 @@ public class TestHnswBitVectorsFormat : BaseIndexFileFormatTestCase
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
-            ArgumentException e = ExpectThrows(typeof(ArgumentException), (() => w.AddDocument(doc)));
+            ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc)));
             e.GetMessage().Contains("HnswBitVectorsFormat only supports BYTE encoding");
         }
     }
@@ -131,11 +131,11 @@ public class TestHnswBitVectorsFormat : BaseIndexFileFormatTestCase
 
     public virtual void TestLimits()
     {
-        ExpectThrows(typeof(ArgumentException), (() => new HnswBitVectorsFormat(-1, 20)));
-        ExpectThrows(typeof(ArgumentException), (() => new HnswBitVectorsFormat(0, 20)));
-        ExpectThrows(typeof(ArgumentException), (() => new HnswBitVectorsFormat(20, 0)));
-        ExpectThrows(typeof(ArgumentException), (() => new HnswBitVectorsFormat(20, -1)));
-        ExpectThrows(typeof(ArgumentException), (() => new HnswBitVectorsFormat(512 + 1, 20)));
-        ExpectThrows(typeof(ArgumentException), (() => new HnswBitVectorsFormat(20, 3201)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new HnswBitVectorsFormat(-1, 20)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new HnswBitVectorsFormat(0, 20)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new HnswBitVectorsFormat(20, 0)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new HnswBitVectorsFormat(20, -1)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new HnswBitVectorsFormat(512 + 1, 20)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new HnswBitVectorsFormat(20, 3201)));
     }
 }

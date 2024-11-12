@@ -23,7 +23,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Tests.Search;
-public class CheckHits
+public class CheckHits:DummyAssert
 {
     /// <summary>
     /// Tests that all documents up to maxDoc which are *not* in the expected result set, have an
@@ -425,7 +425,7 @@ public class CheckHits
 
                 double sum = 0;
                 float product = 1;
-                float max = Float.NEGATIVE_INFINITY;
+                float max = float.NegativeInfinity;
                 double maxError = 0;
                 for (int i = 0; i < detail.Length; i++)
                 {

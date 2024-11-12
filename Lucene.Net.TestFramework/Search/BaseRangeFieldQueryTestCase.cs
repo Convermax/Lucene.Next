@@ -238,7 +238,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
             dir = NewDirectory();
         }
 
-        HashSet<int> deleted = new HashSet();
+        HashSet<int> deleted = new HashSet<int>();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         for (int id = 0; id < ranges.Length; ++id)
         {

@@ -39,7 +39,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
     internal bool allowReadingFilesStillOpenForWrite = false;
     private HashSet<string> unSyncedFiles;
     private HashSet<string> createdFiles;
-    private HashSet<string> openFilesForWrite = new HashSet();
+    private HashSet<string> openFilesForWrite = new HashSet<string>();
     internal ConcurrentDictionary<string, Exception> openLocks = new ConcurrentDictionary();
     internal volatile bool crashed;
     private ThrottledIndexOutput throttledOutput;
@@ -271,7 +271,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                 DummySystem.@out.Println("MDW: corrupt unknown files");
             }
 
-            HashSet<string> knownFiles = new HashSet();
+            HashSet<string> knownFiles = new HashSet<string>();
             foreach (string fileName in ListAll())
             {
                 if (fileName.StartsWith(IndexFileNames.SEGMENTS))
@@ -300,7 +300,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                 }
             }
 
-            HashSet<string> toCorrupt = new HashSet();
+            HashSet<string> toCorrupt = new HashSet<string>();
             Matcher m = IndexFileNames.CODEC_FILE_PATTERN.Matcher("");
             foreach (string fileName in ListAll())
             {
@@ -342,7 +342,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
             // syncMetaData was not called!!
             // Must make a copy because we change the incoming unsyncedFiles
             // when we create temp files, delete, etc., below:
-            IList<string> filesToCorrupt = new List(files);
+            IList<string> filesToCorrupt = new List<string>(files);
             // sort the files otherwise we have reproducibility issues
             // across JVMs if the incoming collection is a hashSet etc.
             CollectionUtil.TimSort(filesToCorrupt);
@@ -1055,7 +1055,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                         endFiles = endSet.ToArray();
                         if (!DummyArrays.Equals(startFiles, endFiles))
                         {
-                            IList<string> removed = new List();
+                            IList<string> removed = new List<string>();
                             foreach (string fileName in startFiles)
                             {
                                 if (!endSet.Contains(fileName))
@@ -1064,7 +1064,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                                 }
                             }
 
-                            IList<string> added = new List();
+                            IList<string> added = new List<string>();
                             foreach (string fileName in endFiles)
                             {
                                 if (!startSet.Contains(fileName))

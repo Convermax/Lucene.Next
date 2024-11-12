@@ -123,7 +123,7 @@ public class TestCodecs : LuceneTestCase
         int numTerms = 1 + Random().NextInt(NUM_TERMS_RAND);
         // final int numTerms = 2;
         TermData[] terms = new TermData[numTerms];
-        HashSet<string> termsSeen = new HashSet();
+        HashSet<string> termsSeen = new HashSet<string>();
         for (int i = 0; i < numTerms; i++)
         {
             // Make term text

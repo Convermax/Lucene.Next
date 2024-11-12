@@ -29,7 +29,7 @@ public class TestCircle : LuceneTestCase
     /// </summary>
     public virtual void TestInvalidLat()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new Circle(134.14, 45.23, 1000);
         }));
@@ -41,7 +41,7 @@ public class TestCircle : LuceneTestCase
     /// </summary>
     public virtual void TestInvalidLon()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new Circle(43.5, 180.5, 1000);
         }));
@@ -53,7 +53,7 @@ public class TestCircle : LuceneTestCase
     /// </summary>
     public virtual void TestNegativeRadius()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new Circle(43.5, 45.23, -1000);
         }));
@@ -65,7 +65,7 @@ public class TestCircle : LuceneTestCase
     /// </summary>
     public virtual void TestInfiniteRadius()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new Circle(43.5, 45.23, double.PositiveInfinity);
         }));

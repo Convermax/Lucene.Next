@@ -255,6 +255,10 @@ public class Field : IndexableField
         this.fieldsData = value;
         this.type = type;
     }
+    public Field(string name, string value, IndexableFieldType type):this(name, CharBuffer.Wrap(value), type)
+    {
+        
+    }
 
     /// <summary>
     /// The value of the field as a String, or null. If null, the Reader value or binary value is used.

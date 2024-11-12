@@ -217,7 +217,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         Lucene.Store.Directory directory = NewDirectory();
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory);
         int numDocs = 1 + Random().NextInt(100);
-        Dictionary<int, BytesRef> writtenValues = new Dictionary();
+        Dictionary<int, BytesRef> writtenValues = new Dictionary<int, BytesRef>();
         // Small vocabulary ranges will be highly compressible
         int vocabRange = 1 + Random().NextInt(byte.MaxValue - 1);
         for (int i = 0; i < numDocs; i++)
@@ -1160,7 +1160,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, cfg);
         int numDocs = AtLeast(100);
         BytesRefHash hash = new BytesRefHash();
-        Dictionary<string, string> docToString = new Dictionary();
+        Dictionary<string, string> docToString = new Dictionary<string, string>();
         int maxLength = TestUtil.NextInt(Random(), 1, 50);
         for (int i = 0; i < numDocs; i++)
         {
@@ -2428,7 +2428,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir("dvduel"));
         Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
-        HashSet<string> valueSet = new HashSet();
+        HashSet<string> valueSet = new HashSet<string>();
         for (int i = 0; i < 10000 && valueSet.Count < maxUniqueValues; ++i)
         {
             int length = TestUtil.NextInt(Random(), minLength, maxLength);
@@ -2462,7 +2462,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             }
 
             // add in any order to the dv field
-            List<string> unordered = new List(values);
+            List<string> unordered = new List<string>(values);
             Collections.Shuffle(unordered, Random());
             foreach (string v in unordered)
             {
@@ -3537,7 +3537,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             return;
         }
 
-        IList<BytesRef> terms = new List();
+        IList<BytesRef> terms = new List<BytesRef>();
         Lucene.Index.TermsEnum te = dv.TermsEnum();
         terms.Add(BytesRef.DeepCopyOf(te.Next()));
         terms.Add(BytesRef.DeepCopyOf(te.Next()));
@@ -3856,7 +3856,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         RandomIndexWriter w = new RandomIndexWriter(Random(), directory, conf);
         int numChunks = AtLeast(10);
         int id = 0;
-        HashSet<int> missingSet = new HashSet();
+        HashSet<int> missingSet = new HashSet<int>();
         for (int i = 0; i < numChunks; i++)
         {
             // change sparseness for each chunk

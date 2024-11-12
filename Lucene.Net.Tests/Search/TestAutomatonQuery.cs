@@ -223,7 +223,7 @@ public class TestAutomatonQuery : LuceneTestCase
     public virtual void TestBiggishAutomaton()
     {
         int numTerms = TEST_NIGHTLY ? 3000 : 500;
-        IList<BytesRef> terms = new List();
+        IList<BytesRef> terms = new List<BytesRef>();
         while (terms.Count < numTerms)
         {
             terms.Add(new BytesRef(TestUtil.RandomUnicodeString(Random())));

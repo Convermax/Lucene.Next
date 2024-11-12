@@ -121,7 +121,7 @@ public class TestIndexSearcher : LuceneTestCase
         IndexReader r = w.GetReader();
         w.Dispose();
         IndexSearcher s = new IndexSearcher(r);
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             s.SearchAfter(new ScoreDoc(r.MaxDoc(), 0.54F), MatchAllDocsQuery.INSTANCE, 10);
         }));
@@ -303,7 +303,7 @@ public class TestIndexSearcher : LuceneTestCase
     {
         protected override LeafSlice[] Slices(IList<LeafReaderContext> leaves)
         {
-            List<LeafSlice> slices = new List();
+            List<LeafSlice> slices = new List<LeafSlice>();
             foreach (LeafReaderContext ctx in leaves)
             {
                 slices.Add(new LeafSlice(Collections.SingletonList(LeafReaderContextPartition.CreateForEntireSegment(ctx))));
@@ -323,7 +323,7 @@ public class TestIndexSearcher : LuceneTestCase
     {
         IndexSearcher indexSearcher = new AnonymousIndexSearcher2(reader, Runnable.Run());
         AssumeTrue("Needs at least 2 docs in the same segment", indexSearcher.leafContexts.Stream().AllMatch(((ctx) => ctx.Reader().MaxDoc() > 1)));
-        InvalidOperationException e = ExpectThrows(typeof(InvalidOperationException), indexSearcher.GetSlices());
+        InvalidOperationException e = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), indexSearcher.GetSlices());
         AssertEquals("The same slice targets multiple leaf partitions of the same leaf reader context. A physical segment should rather get partitioned to be searched concurrently from as many slices as the number of leaf partitions it is split into.", e.GetMessage());
     }
 
@@ -331,7 +331,7 @@ public class TestIndexSearcher : LuceneTestCase
     {
         protected override LeafSlice[] Slices(IList<LeafReaderContext> leaves)
         {
-            IList<LeafSlice> slices = new List();
+            IList<LeafSlice> slices = new List<LeafSlice>();
             foreach (LeafReaderContext ctx in leaves)
             {
                 slices.Add(new LeafSlice(new List(List.Of(LeafReaderContextPartition.CreateFromAndTo(ctx, 0, 1), LeafReaderContextPartition.CreateFromAndTo(ctx, 1, ctx.Reader().MaxDoc())))));

@@ -107,7 +107,7 @@ public class TestSearchAfter : LuceneTestCase
         Random r = Random();
         for (int i = 0; i < numDocs; i++)
         {
-            IList<Lucene.Document.Field> fields = new List();
+            IList<Lucene.Document.Field> fields = new List<Lucene.Document.Field>();
             fields.Add(NewTextField("english", English.IntToEnglish(i), Field.Store.NO));
             fields.Add(NewTextField("oddeven", (i % 2 == 0) ? "even" : "odd", Field.Store.NO));
             fields.Add(new NumericDocValuesField("byte", (byte)(r.NextInt())));

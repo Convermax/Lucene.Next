@@ -453,7 +453,7 @@ public class TestIntHashSet : LuceneTestCase
 
     private static HashSet<int> Set(params int[] elements)
     {
-        HashSet<int> set = new HashSet();
+        HashSet<int> set = new HashSet<int>();
         foreach (int element in elements)
         {
             set.Add(element);

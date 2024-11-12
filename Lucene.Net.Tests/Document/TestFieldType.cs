@@ -70,7 +70,7 @@ public class TestFieldType : LuceneTestCase
         FieldType ft = new FieldType();
         ft.PutAttribute("dummy", "d");
         ft.Freeze();
-        ExpectThrows(typeof(InvalidOperationException), (() => ft.PutAttribute("dummy", "a")));
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() => ft.PutAttribute("dummy", "a")));
     }
 
     /// <summary>

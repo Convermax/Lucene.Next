@@ -27,7 +27,7 @@ public class TestFilterIterator : LuceneTestCase
     private static void AssertNoMore(IEnumerator<object> it)
     {
         AssertFalse(it.HasNext());
-        ExpectThrows(typeof(NoSuchElementException), (() =>
+        ExpectThrows<NoSuchElementException>(typeof(NoSuchElementException), (() =>
         {
             it.Next();
         }));
@@ -153,7 +153,7 @@ public class TestFilterIterator : LuceneTestCase
     {
         IEnumerator<string> it = new AnonymousFilterIterator7(set.GetEnumerator());
         AssertEquals("a", it.Next());
-        ExpectThrows(typeof(NotSupportedException), (() =>
+        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() =>
         {
             it.Remove();
         }));

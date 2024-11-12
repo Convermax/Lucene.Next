@@ -83,12 +83,12 @@ public class TestTessellator : LuceneTestCase
         string wkt = "POLYGON((0 0, 1 1, 0 1, 1 0, 0 0))";
         Polygon polygon = (Polygon)(SimpleWKTShapeParser.Parse(wkt));
         {
-            ArgumentException ex = ExpectThrows(typeof(ArgumentException), (() => Tessellator.Tessellate(polygon, true)));
+            ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => Tessellator.Tessellate(polygon, true)));
             AssertEquals("Polygon self-intersection at lat=0.5 lon=0.5", ex.GetMessage());
         }
 
         {
-            ArgumentException ex = ExpectThrows(typeof(ArgumentException), (() => Tessellator.Tessellate(polygon, false)));
+            ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => Tessellator.Tessellate(polygon, false)));
             AssertEquals("Unable to Tessellate shape. Possible malformed shape detected.", ex.GetMessage());
         }
     }
@@ -99,12 +99,12 @@ public class TestTessellator : LuceneTestCase
         string wkt = "POLYGON((6.0373903 52.0927095, 6.0363363 52.0924929, 6.0364421 52.0925414, 6.0366551 52.0927136, 6.0367463 52.092781, 6.0370682 52.0929958, 6.0372052 52.093085, 6.0373191 52.0931397, 6.037441 52.0931853, 6.0387158 52.0935294, 6.0388509 52.093564, 6.0388904 52.093572, 6.03894 52.0935172, 6.0389929 52.093481, 6.0390607 52.0934904, 6.0395233 52.0936092, 6.0397184 52.0936688, 6.0398596 52.0937371, 6.0399905 52.0938164, 6.0401399 52.0939142, 6.0402279 52.0939553, 6.0403145 52.0939837, 6.0405561 52.0940279, 6.0437818 52.0947554, 6.043835 52.0947734," + " 6.0438704 52.0947948, 6.0438877 52.0948026, 6.0439294 52.0948214, 6.0440239 52.0948431, 6.0440735 52.0948507, 6.0441791 52.0948543, 6.045512 52.0947949, 6.0455192 52.0948216, 6.0456981 52.0947986, 6.0459013 52.0947863, 6.0460089 52.0947857, 6.0461408 52.0948108, 6.0462669 52.0948578, 6.0463578 52.0949239, 6.0463764 52.0949825, 6.0463582 52.0950124, 6.0463968 52.0950234, 6.0463915 52.0950928, 6.0473354 52.0963349, 6.0485817 52.0963608, 6.0490603 52.0962177, 6.0489671 52.0960387, 6.0462486 52.0946473, 6.0438777 52.094124, 6.0425991 52.0938519," + " 6.0415155 52.0936271, 6.0413498 52.093569, 6.040999 52.0934704, 6.0406499 52.0933945, 6.040265 52.0933135, 6.0401695 52.0926941, 6.0401431 52.092505, 6.0393746 52.0924531, 6.0392555 52.0924338, 6.039146 52.0923841, 6.0390625 52.0923275, 6.0389748 52.0922443, 6.0378985 52.0913116, 6.0376887 52.0914018, 6.0375636 52.0914061, 6.037535 52.0914026, 6.037483 52.0913363, 6.0374139 52.0912876, 6.037277 52.0912639, 6.0370897 52.091257, 6.0370336 52.0913821, 6.0368773 52.0915326, 6.0366141 52.0917119, 6.0361993 52.091979, 6.0360755 52.0920244," + " 6.0360358 52.0920367, 6.0359538 52.0920908, 6.035886 52.0921313, 6.0358394 52.0921889, 6.0358354 52.0922414, 6.035836 52.0922822, 6.0358481 52.0923161, 6.0358538 52.0923315, 6.0358873 52.0923605, 6.0376211 52.0927082, 6.0379741 52.0927953, 6.0379461 52.0928399, 6.0376294 52.0927647, 6.0373903 52.0927095), " + " (6.0391557 52.0929189, 6.0388667 52.0928373, 6.0387045 52.0928107, 6.038578 52.0927855, 6.0384897 52.0927195, 6.0384626 52.0927036, 6.0384412 52.0926911, 6.0382642 52.0926086, 6.0380309 52.092529, 6.0377877 52.0924683, 6.0377571 52.0924499, 6.0377263 52.0924189, 6.037857 52.0923747, 6.0383203 52.0923097, 6.0385012 52.0922528, 6.0385416 52.0922588, 6.0385632 52.0923458, 6.0386452 52.0924386, 6.0387875 52.0925001, 6.0391495 52.0926998, 6.0393437 52.0928496, 6.0393774 52.0928918, 6.0393715 52.092914, 6.0393239 52.0929308, 6.039246 52.0929349, 6.0391557 52.0929189)," + " (6.0377263 52.0924189, 6.0377571 52.0924499, 6.0377877 52.0924683, 6.0380309 52.092529, 6.0382642 52.0926086, 6.0384412 52.0926911, 6.0384626 52.0927036, 6.0384897 52.0927195, 6.038578 52.0927855, 6.0387045 52.0928107, 6.0388667 52.0928373, 6.0391557 52.0929189, 6.039246 52.0929349, 6.0393239 52.0929308, 6.0393715 52.092914, 6.0393774 52.0928918, 6.0393437 52.0928496, 6.0391495 52.0926998, 6.0387875 52.0925001, 6.0386452 52.0924386, 6.0385632 52.0923458, 6.0385416 52.0922588, 6.0385012 52.0922528, 6.0383203 52.0923097, 6.037857 52.0923747, 6.0377263 52.0924189))";
         Polygon polygon = (Polygon)(SimpleWKTShapeParser.Parse(wkt));
         {
-            ArgumentException ex = ExpectThrows(typeof(ArgumentException), (() => Tessellator.Tessellate(polygon, true)));
+            ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => Tessellator.Tessellate(polygon, true)));
             AssertEquals("Polygon ring self-intersection at lat=52.0924189 lon=6.0377263", ex.GetMessage());
         }
 
         {
-            ArgumentException ex = ExpectThrows(typeof(ArgumentException), (() => Tessellator.Tessellate(polygon, false)));
+            ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => Tessellator.Tessellate(polygon, false)));
             AssertEquals("Unable to Tessellate shape. Possible malformed shape detected.", ex.GetMessage());
         }
     }
@@ -125,7 +125,7 @@ public class TestTessellator : LuceneTestCase
     {
         string wkt = "POLYGON ((18.9401790919516 -33.9681188869036, 18.9401790919516 -33.9681188869036, 18.9401790919517 -33.9681188869036, 18.9401790919517 -33.9681188869036, 18.9401790919516 -33.9681188869036))";
         Polygon polygon = (Polygon)(SimpleWKTShapeParser.Parse(wkt));
-        ArgumentException ex = ExpectThrows(typeof(ArgumentException), (() => Tessellator.Tessellate(polygon, true)));
+        ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => Tessellator.Tessellate(polygon, true)));
         AssertEquals("at least three non-collinear points required", ex.GetMessage());
     }
 
@@ -300,14 +300,14 @@ public class TestTessellator : LuceneTestCase
     {
         string wkt = "POLYGON((130.67658 33.4549747, 130.6766161 33.454976, 130.6766609 33.4549775, 130.6766642 33.454912, 130.6766212 33.4549105, 130.6766102 33.4549066, 130.6766061 33.454879, 130.6765768 33.4548779, 130.6765765 33.4548831," + " 130.6765691 33.4548828, 130.6765693 33.4548793, 130.6765507 33.4548786, 130.6765509 33.4548761, 130.6765281 33.4548753, 130.6765273 33.4548919, 130.6765322 33.454892, 130.6765315 33.4549065, 130.6765323 33.4549065," + " 130.6765321 33.4549107, 130.6765257 33.4549105, 130.6765238 33.454949, 130.6765515 33.45495, 130.6765512 33.4549572, 130.6765808 33.4549583, 130.67658 33.4549747)," + " (130.6765844 33.4549234, 130.6765847 33.4549188, 130.6765847 33.4549188, 130.6765844 33.4549234))";
         Polygon polygon = (Polygon)(SimpleWKTShapeParser.Parse(wkt));
-        ExpectThrows(typeof(ArgumentException), (() => Tessellator.Tessellate(polygon, Random().NextBoolean())));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => Tessellator.Tessellate(polygon, Random().NextBoolean())));
     }
 
     public virtual void TestComplexPolygon25()
     {
         string wkt = "POLYGON((33.3275991 -8.9353026, 33.3276122 -8.9353021, 33.3276139 -8.9353425, 33.3276095 -8.9353427, 33.3276107 -8.9353706, 33.3276074 -8.9353707, 33.3276087 -8.9354024, 33.3275766 -8.9354038, 33.3275753 -8.9353739," + " 33.3275354 -8.9353756, 33.3275342 -8.9353464, 33.3275184 -8.935347, 33.3275167 -8.9353066, 33.3275381 -8.9353057, 33.3275375 -8.9352901, 33.3275598 -8.9352892, 33.3275594 -8.9352808, 33.3275981 -8.9352792, 33.3275991 -8.9353026)," + " (33.3275601 -8.9353046, 33.3275599 -8.9352988, 33.3275601 -8.9353046, 33.3275601 -8.9353046))";
         Polygon polygon = (Polygon)(SimpleWKTShapeParser.Parse(wkt));
-        ExpectThrows(typeof(ArgumentException), (() => Tessellator.Tessellate(polygon, Random().NextBoolean())));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => Tessellator.Tessellate(polygon, Random().NextBoolean())));
     }
 
     public virtual void TestComplexPolygon26()
@@ -433,7 +433,7 @@ public class TestTessellator : LuceneTestCase
             if (i == 21)
             {
                 Polygon illegalPolygon = polygons[i];
-                ArgumentException ex = ExpectThrows(typeof(ArgumentException), (() => Tessellator.Tessellate(illegalPolygon, true)));
+                ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => Tessellator.Tessellate(illegalPolygon, true)));
                 AssertEquals("Polygon self-intersection at lat=34.21165542666664 lon=-83.88787058666672", ex.GetMessage());
             }
             else
@@ -507,7 +507,7 @@ public class TestTessellator : LuceneTestCase
         AssertEquals("Only one polygon", 1, polygons.Length);
         Polygon polygon = polygons[0];
         bool checkSelfIntersections = Random().NextBoolean();
-        ArgumentException ex = ExpectThrows(typeof(ArgumentException), (() => Tessellator.Tessellate(polygon, checkSelfIntersections)));
+        ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => Tessellator.Tessellate(polygon, checkSelfIntersections)));
         string error = checkSelfIntersections ? "Polygon self-intersection at lat=2.8440144262027296 lon=177.96701124393607" : "Unable to Tessellate shape. Possible malformed shape detected.";
         AssertEquals("Expected specific error depending on checkSelfIntersections=" + checkSelfIntersections, error, ex.GetMessage());
     }
@@ -519,7 +519,7 @@ public class TestTessellator : LuceneTestCase
         AssertEquals("Only one polygon", 1, polygons.Length);
         Polygon polygon = polygons[0];
         bool checkSelfIntersections = Random().NextBoolean();
-        ArgumentException ex = ExpectThrows(typeof(ArgumentException), (() => Tessellator.Tessellate(polygon, checkSelfIntersections)));
+        ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => Tessellator.Tessellate(polygon, checkSelfIntersections)));
         string error = checkSelfIntersections ? "Polygon self-intersection at lat=-11.22876335157631 lon=126.94854431224186" : "Unable to Tessellate shape. Possible malformed shape detected.";
         AssertEquals("Expected specific error depending on checkSelfIntersections=" + checkSelfIntersections, error, ex.GetMessage());
     }

@@ -106,24 +106,24 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
     {
         Lucene.Document.Document document = new Lucene.Document.Document();
         ArgumentException expected;
-        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            AddPointToDoc("foo", document, Math.NextUp(90.0), 50.0);
+            AddPointToDoc("foo", document, MathUtils.NextUp(90.0), 50.0);
         }));
         AssertTrue(expected.GetMessage().Contains("invalid latitude"));
-        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            AddPointToDoc("foo", document, Math.NextDown(-90.0), 50.0);
+            AddPointToDoc("foo", document, MathUtils.NextDown(-90.0), 50.0);
         }));
         AssertTrue(expected.GetMessage().Contains("invalid latitude"));
-        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            AddPointToDoc("foo", document, 90.0, Math.NextUp(180.0));
+            AddPointToDoc("foo", document, 90.0, MathUtils.NextUp(180.0));
         }));
         AssertTrue(expected.GetMessage().Contains("invalid longitude"));
-        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            AddPointToDoc("foo", document, 90.0, Math.NextDown(-180.0));
+            AddPointToDoc("foo", document, 90.0, MathUtils.NextDown(-180.0));
         }));
         AssertTrue(expected.GetMessage().Contains("invalid longitude"));
     }
@@ -135,12 +135,12 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
     {
         Lucene.Document.Document document = new Lucene.Document.Document();
         ArgumentException expected;
-        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             AddPointToDoc("foo", document, double.NaN, 50.0);
         }));
         AssertTrue(expected.GetMessage().Contains("invalid latitude"));
-        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             AddPointToDoc("foo", document, 50.0, double.NaN);
         }));
@@ -154,22 +154,22 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
     {
         Lucene.Document.Document document = new Lucene.Document.Document();
         ArgumentException expected;
-        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             AddPointToDoc("foo", document, double.PositiveInfinity, 50.0);
         }));
         AssertTrue(expected.GetMessage().Contains("invalid latitude"));
-        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             AddPointToDoc("foo", document, double.NegativeInfinity, 50.0);
         }));
         AssertTrue(expected.GetMessage().Contains("invalid latitude"));
-        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             AddPointToDoc("foo", document, 50.0, double.PositiveInfinity);
         }));
         AssertTrue(expected.GetMessage().Contains("invalid longitude"));
-        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             AddPointToDoc("foo", document, 50.0, double.NegativeInfinity);
         }));
@@ -202,7 +202,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestBoxNull()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             NewRectQuery(null, 18, 19, -66, -65);
         }));
@@ -212,7 +212,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
     // box should not accept invalid lat/lon
     public virtual void TestBoxInvalidCoordinates()
     {
-        ExpectThrows(typeof(Exception), (() =>
+        ExpectThrows<Exception>(typeof(Exception), (() =>
         {
             NewRectQuery("field", -92.0, -91.0, 179.0, 181.0);
         }));
@@ -243,7 +243,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestDistanceNull()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             NewDistanceQuery(null, 18, -65, 50000);
         }));
@@ -255,7 +255,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestDistanceIllegal()
     {
-        ExpectThrows(typeof(Exception), (() =>
+        ExpectThrows<Exception>(typeof(Exception), (() =>
         {
             NewDistanceQuery("field", 92.0, 181.0, 120000);
         }));
@@ -266,7 +266,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestDistanceNegative()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             NewDistanceQuery("field", 18, 19, -1);
         }));
@@ -279,7 +279,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestDistanceNaN()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             NewDistanceQuery("field", 18, 19, double.NaN);
         }));
@@ -293,13 +293,13 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
     public virtual void TestDistanceInf()
     {
         ArgumentException expected;
-        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             NewDistanceQuery("field", 18, 19, double.PositiveInfinity);
         }));
         AssertTrue(expected.GetMessage().Contains("radiusMeters"));
         AssertTrue(expected.GetMessage().Contains("invalid"));
-        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             NewDistanceQuery("field", 18, 19, double.NegativeInfinity);
         }));
@@ -398,7 +398,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestPolygonNullField()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             NewPolygonQuery(null, new Polygon(new double[] { 18, 18, 19, 19, 18 }, new double[] { -66, -65, -65, -66, -66 }));
         }));
@@ -472,7 +472,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
                 while (true)
                 {
                     oldDocID = Random().NextInt(docID);
-                    if (Double.IsNaN(lats[oldDocID]) == false)
+                    if (double.IsNaN(lats[oldDocID]) == false)
                     {
                         break;
                     }
@@ -529,7 +529,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
                 while (true)
                 {
                     oldDocID = Random().NextInt(docID);
-                    if (Double.IsNaN(lats[oldDocID]) == false)
+                    if (double.IsNaN(lats[oldDocID]) == false)
                     {
                         break;
                     }
@@ -701,7 +701,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
                 while (true)
                 {
                     oldID = Random().NextInt(id);
-                    if (Double.IsNaN(lats[oldID]) == false)
+                    if (double.IsNaN(lats[oldID]) == false)
                     {
                         break;
                     }
@@ -804,7 +804,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         // NaN means missing for the doc!!!!!
         for (int i = 0; i < lats.Length; i++)
         {
-            if (!Double.IsNaN(lats[i]))
+            if (!double.IsNaN(lats[i]))
             {
                 lats[i] = QuantizeLat(lats[i]);
             }
@@ -812,7 +812,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
 
         for (int i = 0; i < lons.Length; i++)
         {
-            if (!Double.IsNaN(lons[i]))
+            if (!double.IsNaN(lons[i]))
             {
                 lons[i] = QuantizeLon(lons[i]);
             }
@@ -848,7 +848,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
             dir = NewDirectory();
         }
 
-        HashSet<int> deleted = new HashSet();
+        HashSet<int> deleted = new HashSet<int>();
         // RandomIndexWriter is too slow here:
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         IndexPoints(lats, lons, deleted, w);
@@ -885,7 +885,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
                     // document is deleted
                     expected = false;
                 }
-                else if (Double.IsNaN(lats[id]))
+                else if (double.IsNaN(lats[id]))
                 {
                     expected = false;
                 }
@@ -934,7 +934,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
             dir = NewDirectory();
         }
 
-        HashSet<int> deleted = new HashSet();
+        HashSet<int> deleted = new HashSet<int>();
         // RandomIndexWriter is too slow here:
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         IndexPoints(lats, lons, deleted, w);
@@ -981,7 +981,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
                     // document is deleted
                     expected = false;
                 }
-                else if (Double.IsNaN(lats[id]))
+                else if (double.IsNaN(lats[id]))
                 {
                     expected = false;
                 }
@@ -994,7 +994,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
                 {
                     Action<StringBuilder> explain = ((b) =>
                     {
-                        if (Double.IsNaN(lats[id]) == false)
+                        if (double.IsNaN(lats[id]) == false)
                         {
                             double distanceMeters = SloppyMath.HaversinMeters(centerLat, centerLon, lats[id], lons[id]);
                             b.Append("  centerLat=").Append(centerLat).Append(" centerLon=").Append(centerLon).Append(" distanceMeters=").Append(distanceMeters).Append(" vs radiusMeters=").Append(radiusMeters);
@@ -1038,7 +1038,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
             dir = NewDirectory();
         }
 
-        HashSet<int> deleted = new HashSet();
+        HashSet<int> deleted = new HashSet<int>();
         // RandomIndexWriter is too slow here:
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         IndexPoints(lats, lons, deleted, w);
@@ -1077,7 +1077,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
                     // document is deleted
                     expected = false;
                 }
-                else if (Double.IsNaN(lats[id]))
+                else if (double.IsNaN(lats[id]))
                 {
                     expected = false;
                 }
@@ -1126,7 +1126,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
             dir = NewDirectory();
         }
 
-        HashSet<int> deleted = new HashSet();
+        HashSet<int> deleted = new HashSet<int>();
         // RandomIndexWriter is too slow here:
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         IndexPoints(lats, lons, deleted, w);
@@ -1166,7 +1166,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
                     // document is deleted
                     expected = false;
                 }
-                else if (Double.IsNaN(lats[id]))
+                else if (double.IsNaN(lats[id]))
                 {
                     expected = false;
                 }
@@ -1198,7 +1198,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
             Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new StringField("id", "" + id, Field.Store.NO));
             doc.Add(new NumericDocValuesField("id", id));
-            if (Double.IsNaN(lats[id]) == false)
+            if (double.IsNaN(lats[id]) == false)
             {
                 AddPointToDoc(FIELD_NAME, doc, lats[id], lons[id]);
             }
@@ -1324,22 +1324,22 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         // expand 1 ulp in each direction if possible and test a slightly larger box!
         if (rect.minLat != -90)
         {
-            AssertEquals(8, s.Count(NewRectQuery(FIELD_NAME, Math.NextDown(rect.minLat), rect.maxLat, rect.minLon, rect.maxLon)));
+            AssertEquals(8, s.Count(NewRectQuery(FIELD_NAME, MathUtils.NextDown(rect.minLat), rect.maxLat, rect.minLon, rect.maxLon)));
         }
 
         if (rect.maxLat != 90)
         {
-            AssertEquals(8, s.Count(NewRectQuery(FIELD_NAME, rect.minLat, Math.NextUp(rect.maxLat), rect.minLon, rect.maxLon)));
+            AssertEquals(8, s.Count(NewRectQuery(FIELD_NAME, rect.minLat, MathUtils.NextUp(rect.maxLat), rect.minLon, rect.maxLon)));
         }
 
         if (rect.minLon != -180)
         {
-            AssertEquals(8, s.Count(NewRectQuery(FIELD_NAME, rect.minLat, rect.maxLat, Math.NextDown(rect.minLon), rect.maxLon)));
+            AssertEquals(8, s.Count(NewRectQuery(FIELD_NAME, rect.minLat, rect.maxLat, MathUtils.NextDown(rect.minLon), rect.maxLon)));
         }
 
         if (rect.maxLon != 180)
         {
-            AssertEquals(8, s.Count(NewRectQuery(FIELD_NAME, rect.minLat, rect.maxLat, rect.minLon, Math.NextUp(rect.maxLon))));
+            AssertEquals(8, s.Count(NewRectQuery(FIELD_NAME, rect.minLat, rect.maxLat, rect.minLon, MathUtils.NextUp(rect.maxLon))));
         }
 
         // now shrink 1 ulp in each direction if possible: it should not include bogus stuff
@@ -1349,7 +1349,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         {
             // note we put points on "sides" not just "corners" so we just shrink all 4 at once for now:
             // it should exclude all points!
-            AssertEquals(0, s.Count(NewRectQuery(FIELD_NAME, Math.NextUp(rect.minLat), Math.NextDown(rect.maxLat), Math.NextUp(rect.minLon), Math.NextDown(rect.maxLon))));
+            AssertEquals(0, s.Count(NewRectQuery(FIELD_NAME, MathUtils.NextUp(rect.minLat), MathUtils.NextDown(rect.maxLat), MathUtils.NextUp(rect.minLon), MathUtils.NextDown(rect.maxLon))));
         }
 
         r.Dispose();
@@ -1389,7 +1389,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         iwc.SetMergeScheduler(new SerialMergeScheduler());
         int pointsInLeaf = 2 + Random().NextInt(4);
         Codec @in = TestUtil.GetDefaultCodec();
-        iwc.SetCodec(new AnonymousFilterCodec(@in.GetName(), @in));
+        iwc.SetCodec(new AnonymousFilterCodec(@in.GetName(), @in, pointsInLeaf));
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
         for (int i = 0; i < numDocs; i++)
         {
@@ -1414,7 +1414,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
             double lat = NextLatitude();
             double lon = NextLongitude();
             double radius = 50000000D * Random().NextDouble();
-            Lucene.Util.BitSet expected = new Lucene.Util.BitSet();
+            System.BitSet expected = new System.BitSet();
             for (int doc = 0; doc < reader.MaxDoc(); doc++)
             {
                 double docLatitude = storedFields.Document(doc).GetField("lat").NumericValue().DoubleValue();
@@ -1427,7 +1427,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
             }
 
             TopDocs topDocs = searcher.Search(NewDistanceQuery("field", lat, lon, radius), reader.MaxDoc(), Sort.INDEXORDER);
-            Lucene.Util.BitSet actual = new Lucene.Util.BitSet();
+            System.BitSet actual = new System.BitSet();
             foreach (ScoreDoc doc in topDocs.scoreDocs)
             {
                 actual.Set(doc.doc);
@@ -1459,6 +1459,13 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
 
     private sealed class AnonymousPointsFormat : PointsFormat
     {
+        private int pointsInLeaf;
+
+        public AnonymousPointsFormat(int pointsInLeaf)
+        {
+            this.pointsInLeaf = pointsInLeaf;
+        }
+
         public override PointsWriter FieldsWriter(SegmentWriteState writeState)
         {
             return new Lucene90PointsWriter(writeState, pointsInLeaf, BKDWriter.DEFAULT_MAX_MB_SORT_IN_HEAP);
@@ -1472,9 +1479,16 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
 
     private sealed class AnonymousFilterCodec : FilterCodec
     {
+        private readonly int pointsInLeaf;
+
+        public AnonymousFilterCodec(string name, Codec @delegate, int pointsInLeaf) : base(name, @delegate)
+        {
+            this.pointsInLeaf = pointsInLeaf;
+        }
+
         public override PointsFormat PointsFormat()
         {
-            return new AnonymousPointsFormat();
+            return new AnonymousPointsFormat(pointsInLeaf);
         }
     }
 
@@ -1650,50 +1664,50 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
     public virtual void TestSmallSetRect()
     {
         TopDocs td = SearchSmallSet(NewRectQuery("point", 32.778, 32.779, -96.778, -96.777), 5);
-        AssertEquals(4, td.totalHits.Value());
+        AssertEquals(4, td.totalHits.value);
     }
 
     public virtual void TestSmallSetDateline()
     {
         TopDocs td = SearchSmallSet(NewRectQuery("point", -45.0, -44.0, 179.0, -179.0), 20);
-        AssertEquals(2, td.totalHits.Value());
+        AssertEquals(2, td.totalHits.value);
     }
 
     public virtual void TestSmallSetMultiValued()
     {
         TopDocs td = SearchSmallSet(NewRectQuery("point", 32.755, 32.776, -96.454, -96.770), 20);
         // 3 single valued docs + 2 multi-valued docs
-        AssertEquals(5, td.totalHits.Value());
+        AssertEquals(5, td.totalHits.value);
     }
 
     public virtual void TestSmallSetWholeMap()
     {
         TopDocs td = SearchSmallSet(NewRectQuery("point", GeoUtils.MIN_LAT_INCL, GeoUtils.MAX_LAT_INCL, GeoUtils.MIN_LON_INCL, GeoUtils.MAX_LON_INCL), 20);
-        AssertEquals(24, td.totalHits.Value());
+        AssertEquals(24, td.totalHits.value);
     }
 
     public virtual void TestSmallSetPoly()
     {
         TopDocs td = SearchSmallSet(NewPolygonQuery("point", new Polygon(new double[] { 33.073130, 32.9942669, 32.938386, 33.0374494, 33.1369762, 33.1162747, 33.073130, 33.073130 }, new double[] { -96.7682647, -96.8280029, -96.6288757, -96.4929199, -96.6041564, -96.7449188, -96.76826477, -96.7682647 })), 5);
-        AssertEquals(2, td.totalHits.Value());
+        AssertEquals(2, td.totalHits.value);
     }
 
     public virtual void TestSmallSetPolyWholeMap()
     {
         TopDocs td = SearchSmallSet(NewPolygonQuery("point", new Polygon(new double[] { GeoUtils.MIN_LAT_INCL, GeoUtils.MAX_LAT_INCL, GeoUtils.MAX_LAT_INCL, GeoUtils.MIN_LAT_INCL, GeoUtils.MIN_LAT_INCL }, new double[] { GeoUtils.MIN_LON_INCL, GeoUtils.MIN_LON_INCL, GeoUtils.MAX_LON_INCL, GeoUtils.MAX_LON_INCL, GeoUtils.MIN_LON_INCL })), 20);
-        AssertEquals("testWholeMap failed", 24, td.totalHits.Value());
+        AssertEquals("testWholeMap failed", 24, td.totalHits.value);
     }
 
     public virtual void TestSmallSetDistance()
     {
         TopDocs td = SearchSmallSet(NewDistanceQuery("point", 32.94823588839368, -96.4538113027811, 6000), 20);
-        AssertEquals(2, td.totalHits.Value());
+        AssertEquals(2, td.totalHits.value);
     }
 
     public virtual void TestSmallSetTinyDistance()
     {
         TopDocs td = SearchSmallSet(NewDistanceQuery("point", 40.720611, -73.998776, 1), 20);
-        AssertEquals(2, td.totalHits.Value());
+        AssertEquals(2, td.totalHits.value);
     }
 
     /// <summary>
@@ -1702,7 +1716,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
     public virtual void TestSmallSetDistanceNotEmpty()
     {
         TopDocs td = SearchSmallSet(NewDistanceQuery("point", -88.56029371730983, -177.23537676036358, 7757.999232959935), 20);
-        AssertEquals(2, td.totalHits.Value());
+        AssertEquals(2, td.totalHits.value);
     }
 
     /// <summary>
@@ -1711,13 +1725,13 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
     public virtual void TestSmallSetHugeDistance()
     {
         TopDocs td = SearchSmallSet(NewDistanceQuery("point", 32.94823588839368, -96.4538113027811, 6000000), 20);
-        AssertEquals(16, td.totalHits.Value());
+        AssertEquals(16, td.totalHits.value);
     }
 
     public virtual void TestSmallSetDistanceDateline()
     {
         TopDocs td = SearchSmallSet(NewDistanceQuery("point", 32.94823588839368, -179.9538113027811, 120000), 20);
-        AssertEquals(3, td.totalHits.Value());
+        AssertEquals(3, td.totalHits.value);
     }
 
     public virtual void TestNarrowPolygonCloseToNorthPole()

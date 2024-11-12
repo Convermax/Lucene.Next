@@ -188,7 +188,7 @@ public class TestTermsHashPerField : LuceneTestCase
         AtomicInt32 addCalled = new AtomicInt32(0);
         TermsHashPerField hash = CreateNewHash(newCalled, addCalled);
         hash.Start(null, true);
-        Dictionary<BytesRef, Posting> postingMap = new Dictionary();
+        Dictionary<BytesRef, Posting> postingMap = new Dictionary<BytesRef, Posting>();
         int numStrings = 1 + Random().NextInt(200);
         for (int i = 0; i < numStrings; i++)
         {
@@ -196,7 +196,7 @@ public class TestTermsHashPerField : LuceneTestCase
             postingMap.PutIfAbsent(NewBytesRef(randomString), new Posting());
         }
 
-        IList<BytesRef> bytesRefs = new List(postingMap.KeySet());
+        IList<BytesRef> bytesRefs = new List<BytesRef>(postingMap.KeySet());
         Collections.Sort(bytesRefs);
         int numDocs = 1 + Random().NextInt(200);
         int termOrd = 0;

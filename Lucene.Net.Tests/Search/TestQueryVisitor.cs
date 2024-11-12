@@ -27,17 +27,17 @@ public class TestQueryVisitor : LuceneTestCase
     private static readonly Query query = new BooleanQuery.Builder().Add(new TermQuery(new Term("field1", "t1")), BooleanClause.Occur.MUST).Add(new BooleanQuery.Builder().Add(new TermQuery(new Term("field1", "tm2")), BooleanClause.Occur.SHOULD).Add(new BoostQuery(new TermQuery(new Term("field1", "tm3")), 2), BooleanClause.Occur.SHOULD).Build(), BooleanClause.Occur.MUST).Add(new BoostQuery(new PhraseQuery.Builder().Add(new Term("field1", "term4")).Add(new Term("field1", "term5")).Build(), 3), BooleanClause.Occur.MUST).Add(new TermQuery(new Term("field1", "term8")), BooleanClause.Occur.MUST_NOT).Add(new PrefixQuery(new Term("field1", "term9")), BooleanClause.Occur.SHOULD).Add(new BoostQuery(new BooleanQuery.Builder().Add(new BoostQuery(new TermQuery(new Term("field2", "term10")), 3), BooleanClause.Occur.MUST).Build(), 2), BooleanClause.Occur.SHOULD).Build();
     public virtual void TestExtractTermsEquivalent()
     {
-        HashSet<Term> terms = new HashSet();
-        HashSet<Term> expected = new HashSet(DummyArrays.AsList(new Term("field1", "t1"), new Term("field1", "tm2"), new Term("field1", "tm3"), new Term("field1", "term4"), new Term("field1", "term5"), new Term("field2", "term10")));
+        HashSet<Term> terms = new HashSet<Term>();
+        HashSet<Term> expected = new HashSet<Term>(DummyArrays.AsList(new Term("field1", "t1"), new Term("field1", "tm2"), new Term("field1", "tm3"), new Term("field1", "term4"), new Term("field1", "term5"), new Term("field2", "term10")));
         query.Visit(QueryVisitor.TermCollector(terms));
         AssertEquals(expected, terms);
     }
 
     public virtual void ExtractAllTerms()
     {
-        HashSet<Term> terms = new HashSet();
+        HashSet<Term> terms = new HashSet<Term>();
         QueryVisitor visitor = new AnonymousQueryVisitor(terms);
-        HashSet<Term> expected = new HashSet(DummyArrays.AsList(new Term("field1", "t1"), new Term("field1", "tm2"), new Term("field1", "tm3"), new Term("field1", "term4"), new Term("field1", "term5"), new Term("field1", "term8"), new Term("field2", "term10")));
+        HashSet<Term> expected = new HashSet<Term>(DummyArrays.AsList(new Term("field1", "t1"), new Term("field1", "tm2"), new Term("field1", "tm3"), new Term("field1", "term4"), new Term("field1", "term5"), new Term("field1", "term8"), new Term("field2", "term10")));
         query.Visit(visitor);
         AssertEquals(expected, terms);
     }
@@ -63,8 +63,8 @@ public class TestQueryVisitor : LuceneTestCase
 
     public virtual void ExtractTermsFromField()
     {
-        HashSet<Term> actual = new HashSet();
-        HashSet<Term> expected = new HashSet(DummyArrays.AsList(new Term("field2", "term10")));
+        HashSet<Term> actual = new HashSet<Term>();
+        HashSet<Term> expected = new HashSet<Term>(DummyArrays.AsList(new Term("field2", "term10")));
         query.Visit(new AnonymousQueryVisitor1());
         AssertEquals(expected, actual);
     }
@@ -113,9 +113,9 @@ public class TestQueryVisitor : LuceneTestCase
 
     public virtual void TestExtractTermsAndBoosts()
     {
-        Dictionary<Term, float> termsToBoosts = new Dictionary();
+        Dictionary<Term, float> termsToBoosts = new Dictionary<Term, float>();
         query.Visit(new BoostedTermExtractor(1, termsToBoosts));
-        Dictionary<Term, float> expected = new Dictionary();
+        Dictionary<Term, float> expected = new Dictionary<Term, float>();
         expected.Put(new Term("field1", "t1"), 1F);
         expected.Put(new Term("field1", "tm2"), 1F);
         expected.Put(new Term("field1", "tm3"), 2F);
@@ -127,7 +127,7 @@ public class TestQueryVisitor : LuceneTestCase
 
     public virtual void TestLeafQueryTypeCounts()
     {
-        Dictionary<Type, int> queryCounts = new Dictionary();
+        Dictionary<Type, int> queryCounts = new Dictionary<Type, int>();
         query.Visit(new AnonymousQueryVisitor2());
         AssertEquals(4, queryCounts[typeof(TermQuery)].IntValue());
         AssertEquals(1, queryCounts[typeof(PhraseQuery)].IntValue());
@@ -161,7 +161,7 @@ public class TestQueryVisitor : LuceneTestCase
 
     internal abstract class QueryNode : QueryVisitor
     {
-        internal readonly IList<QueryNode> children = new List();
+        internal readonly IList<QueryNode> children = new List<QueryNode>();
         internal abstract int GetWeight();
         internal abstract void CollectTerms(HashSet<Term> terms);
         internal abstract bool NextTermSet();
@@ -316,19 +316,19 @@ public class TestQueryVisitor : LuceneTestCase
     {
         QueryNode extractor = new ConjunctionNode();
         query.Visit(extractor);
-        HashSet<Term> minimumTermSet = new HashSet();
+        HashSet<Term> minimumTermSet = new HashSet<Term>();
         extractor.CollectTerms(minimumTermSet);
-        HashSet<Term> expected1 = new HashSet(Collections.SingletonList(new Term("field1", "t1")));
+        HashSet<Term> expected1 = new HashSet<Term>(Collections.SingletonList(new Term("field1", "t1")));
         AssertEquals(expected1, minimumTermSet);
         AssertTrue(extractor.NextTermSet());
-        HashSet<Term> expected2 = new HashSet(DummyArrays.AsList(new Term("field1", "tm2"), new Term("field1", "tm3")));
+        HashSet<Term> expected2 = new HashSet<Term>(DummyArrays.AsList(new Term("field1", "tm2"), new Term("field1", "tm3")));
         minimumTermSet.Clear();
         extractor.CollectTerms(minimumTermSet);
         AssertEquals(expected2, minimumTermSet);
         BooleanQuery bq = new BooleanQuery.Builder().Add(new BooleanQuery.Builder().Add(new TermQuery(new Term("f", "1")), BooleanClause.Occur.MUST).Add(new TermQuery(new Term("f", "61")), BooleanClause.Occur.MUST).Add(new TermQuery(new Term("f", "211")), BooleanClause.Occur.FILTER).Add(new TermQuery(new Term("f", "5")), BooleanClause.Occur.SHOULD).Build(), BooleanClause.Occur.SHOULD).Add(new PhraseQuery("f", "3333", "44444"), BooleanClause.Occur.SHOULD).Build();
         QueryNode ex2 = new ConjunctionNode();
         bq.Visit(ex2);
-        HashSet<Term> expected3 = new HashSet(DummyArrays.AsList(new Term("f", "1"), new Term("f", "3333")));
+        HashSet<Term> expected3 = new HashSet<Term>(DummyArrays.AsList(new Term("f", "1"), new Term("f", "3333")));
         minimumTermSet.Clear();
         ex2.CollectTerms(minimumTermSet);
         AssertEquals(expected3, minimumTermSet);

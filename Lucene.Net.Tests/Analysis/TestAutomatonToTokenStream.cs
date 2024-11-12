@@ -27,7 +27,7 @@ public class TestAutomatonToTokenStream : BaseTokenStreamTestCase
 {
     public virtual void TestSinglePath()
     {
-        IList<BytesRef> acceptStrings = new List();
+        IList<BytesRef> acceptStrings = new List<BytesRef>();
         acceptStrings.Add(new BytesRef("abc"));
         Lucene.Util.Automaton.Automaton flatPathAutomaton = Automata.MakeStringUnion(acceptStrings);
         TokenStream ts = AutomatonToTokenStream.ToTokenStream(flatPathAutomaton);
@@ -36,7 +36,7 @@ public class TestAutomatonToTokenStream : BaseTokenStreamTestCase
 
     public virtual void TestParallelPaths()
     {
-        IList<BytesRef> acceptStrings = new List();
+        IList<BytesRef> acceptStrings = new List<BytesRef>();
         acceptStrings.Add(new BytesRef("123"));
         acceptStrings.Add(new BytesRef("abc"));
         Lucene.Util.Automaton.Automaton flatPathAutomaton = Automata.MakeStringUnion(acceptStrings);
@@ -46,7 +46,7 @@ public class TestAutomatonToTokenStream : BaseTokenStreamTestCase
 
     public virtual void TestForkedPath()
     {
-        IList<BytesRef> acceptStrings = new List();
+        IList<BytesRef> acceptStrings = new List<BytesRef>();
         acceptStrings.Add(new BytesRef("ab3"));
         acceptStrings.Add(new BytesRef("abc"));
         Lucene.Util.Automaton.Automaton flatPathAutomaton = Automata.MakeStringUnion(acceptStrings);
@@ -82,7 +82,7 @@ public class TestAutomatonToTokenStream : BaseTokenStreamTestCase
         builder.AddTransition(middle, start, '1');
         builder.SetAccept(accept, true);
         Lucene.Util.Automaton.Automaton cycleGraph = builder.Finish();
-        ExpectThrows(typeof(ArgumentException), (() => AutomatonToTokenStream.ToTokenStream(cycleGraph)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => AutomatonToTokenStream.ToTokenStream(cycleGraph)));
     }
 
     public virtual void TestGraphWithNonStartCycle()
@@ -96,6 +96,6 @@ public class TestAutomatonToTokenStream : BaseTokenStreamTestCase
         builder.AddTransition(accept, middle, 'c');
         builder.SetAccept(accept, true);
         Lucene.Util.Automaton.Automaton cycleGraph = builder.Finish();
-        ExpectThrows(typeof(ArgumentException), (() => AutomatonToTokenStream.ToTokenStream(cycleGraph)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => AutomatonToTokenStream.ToTokenStream(cycleGraph)));
     }
 }

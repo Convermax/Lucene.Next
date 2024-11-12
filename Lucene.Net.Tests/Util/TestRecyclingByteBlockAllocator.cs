@@ -39,7 +39,7 @@ public class TestRecyclingByteBlockAllocator : LuceneTestCase
     public virtual void TestAllocate()
     {
         RecyclingByteBlockAllocator allocator = NewAllocator();
-        HashSet<byte[]> set = new HashSet();
+        HashSet<byte[]> set = new HashSet<byte[]>();
         byte[] block = allocator.GetByteBlock();
         set.Add(block);
         AssertNotNull(block);
@@ -60,7 +60,7 @@ public class TestRecyclingByteBlockAllocator : LuceneTestCase
     public virtual void TestAllocateAndRecycle()
     {
         RecyclingByteBlockAllocator allocator = NewAllocator();
-        HashSet<byte[]> allocated = new HashSet();
+        HashSet<byte[]> allocated = new HashSet<byte[]>();
         byte[] block = allocator.GetByteBlock();
         allocated.Add(block);
         AssertNotNull(block);
@@ -81,7 +81,7 @@ public class TestRecyclingByteBlockAllocator : LuceneTestCase
             byte[][] array = allocated.ToArray<byte[][]>();
             int begin = Random().NextInt(array.Length);
             int end = begin + Random().NextInt(array.Length - begin);
-            IList<byte[]> selected = new List();
+            IList<byte[]> selected = new List<byte[]>();
             for (int j = begin; j < end; j++)
             {
                 selected.Add(array[j]);
@@ -100,7 +100,7 @@ public class TestRecyclingByteBlockAllocator : LuceneTestCase
     public virtual void TestAllocateAndFree()
     {
         RecyclingByteBlockAllocator allocator = NewAllocator();
-        HashSet<byte[]> allocated = new HashSet();
+        HashSet<byte[]> allocated = new HashSet<byte[]>();
         int freeButAllocated = 0;
         byte[] block = allocator.GetByteBlock();
         allocated.Add(block);

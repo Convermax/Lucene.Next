@@ -44,7 +44,7 @@ public class TestLatLonMultiPointShapeQueries : BaseLatLonShapeTestCase
     protected override Lucene.Document.Field[] CreateIndexableFields(string name, object o)
     {
         Point[] points = (Point[])(o);
-        IList<Lucene.Document.Field> allFields = new List();
+        IList<Lucene.Document.Field> allFields = new List<Lucene.Document.Field>();
         foreach (Point point in points)
         {
             Lucene.Document.Field[] fields = LatLonShape.CreateIndexableFields(name, point.GetLat(), point.GetLon());

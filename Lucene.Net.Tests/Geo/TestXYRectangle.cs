@@ -29,7 +29,7 @@ public class TestXYRectangle : LuceneTestCase
     /// </summary>
     public virtual void TesInvalidMinMaxX()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new XYRectangle(5, 4, 3, 4);
         }));
@@ -41,7 +41,7 @@ public class TestXYRectangle : LuceneTestCase
     /// </summary>
     public virtual void TesInvalidMinMaxY()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new XYRectangle(4, 5, 5, 4);
         }));
@@ -53,24 +53,24 @@ public class TestXYRectangle : LuceneTestCase
     /// </summary>
     public virtual void TestNaN()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            new XYRectangle(Float.NaN, 4, 3, 4);
+            new XYRectangle(float.NaN, 4, 3, 4);
         }));
         AssertTrue(expected.GetMessage().Contains("invalid value NaN"));
-        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            new XYRectangle(3, Float.NaN, 3, 4);
+            new XYRectangle(3, float.NaN, 3, 4);
         }));
         AssertTrue(expected.GetMessage().Contains("invalid value NaN"));
-        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            new XYRectangle(3, 4, Float.NaN, 4);
+            new XYRectangle(3, 4, float.NaN, 4);
         }));
         AssertTrue(expected.GetMessage().Contains("invalid value NaN"));
-        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            new XYRectangle(3, 4, 3, Float.NaN);
+            new XYRectangle(3, 4, 3, float.NaN);
         }));
         AssertTrue(expected.GetMessage().Contains("invalid value NaN"));
     }
@@ -80,14 +80,14 @@ public class TestXYRectangle : LuceneTestCase
     /// </summary>
     public virtual void TestPositiveInf()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            new XYRectangle(3, Float.POSITIVE_INFINITY, 3, 4);
+            new XYRectangle(3, float.PositiveInfinity, 3, 4);
         }));
         AssertTrue(expected.GetMessage().Contains("invalid value Inf"));
-        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            new XYRectangle(3, 4, 3, Float.POSITIVE_INFINITY);
+            new XYRectangle(3, 4, 3, float.PositiveInfinity);
         }));
         AssertTrue(expected.GetMessage().Contains("invalid value Inf"));
     }
@@ -97,14 +97,14 @@ public class TestXYRectangle : LuceneTestCase
     /// </summary>
     public virtual void TestNegativeInf()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            new XYRectangle(Float.NEGATIVE_INFINITY, 4, 3, 4);
+            new XYRectangle(float.NegativeInfinity, 4, 3, 4);
         }));
         AssertTrue(expected.GetMessage().Contains("invalid value -Inf"));
-        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            new XYRectangle(3, 4, Float.NEGATIVE_INFINITY, 4);
+            new XYRectangle(3, 4, float.NegativeInfinity, 4);
         }));
         AssertTrue(expected.GetMessage().Contains("invalid value -Inf"));
     }

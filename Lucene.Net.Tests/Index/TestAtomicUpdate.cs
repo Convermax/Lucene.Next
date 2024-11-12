@@ -126,7 +126,7 @@ public class TestAtomicUpdate : LuceneTestCase
         IndexReader r = DirectoryReader.Open(directory);
         AssertEquals(100, r.NumDocs());
         r.Dispose();
-        IList<TimedThread> threads = new List();
+        IList<TimedThread> threads = new List<TimedThread>();
         for (int i = 0; i < indexThreads; i++)
         {
             threads.Add(new IndexerThread(writer, indexIterations));

@@ -223,7 +223,7 @@ public class TestPostingsOffsets : LuceneTestCase
     public virtual void TestRandom()
     {
         // token -> docID -> tokens
-        Dictionary<string, Dictionary<int, IList<Token>>> actualTokens = new Dictionary();
+        Dictionary<string, Dictionary<int, IList<Token>>> actualTokens = new Dictionary<string, Dictionary<int, IList<Token>>>();
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         int numDocs = AtLeast(20);
@@ -242,7 +242,7 @@ public class TestPostingsOffsets : LuceneTestCase
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new NumericDocValuesField("id", docCount));
-            IList<Token> tokens = new List();
+            IList<Token> tokens = new List<Token>();
             int numTokens = AtLeast(100);
             // final int numTokens = atLeast(20);
             int pos = -1;
@@ -411,7 +411,7 @@ public class TestPostingsOffsets : LuceneTestCase
     // NOTE: the next two tests aren't that good as we need an EvilToken...
     public virtual void TestNegativeOffsets()
     {
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             CheckTokens(new Token[] { MakeToken("foo", 1, -1, -1) });
         }));
@@ -419,7 +419,7 @@ public class TestPostingsOffsets : LuceneTestCase
 
     public virtual void TestIllegalOffsets()
     {
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             CheckTokens(new Token[] { MakeToken("foo", 1, 1, 0) });
         }));
@@ -427,7 +427,7 @@ public class TestPostingsOffsets : LuceneTestCase
 
     public virtual void TestIllegalOffsetsAcrossFieldInstances()
     {
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             CheckTokens(new Token[] { MakeToken("use", 1, 150, 160) }, new Token[] { MakeToken("use", 1, 50, 60) });
         }));
@@ -435,7 +435,7 @@ public class TestPostingsOffsets : LuceneTestCase
 
     public virtual void TestBackwardsOffsets()
     {
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             CheckTokens(new Token[] { MakeToken("foo", 1, 0, 3), MakeToken("foo", 1, 4, 7), MakeToken("foo", 0, 3, 6) });
         }));
@@ -454,7 +454,7 @@ public class TestPostingsOffsets : LuceneTestCase
         // add good document
         Lucene.Document.Document doc = new Lucene.Document.Document();
         iw.AddDocument(doc);
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
             ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);

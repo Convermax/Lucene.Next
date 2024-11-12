@@ -61,7 +61,7 @@ public class TestBooleanQuery : LuceneTestCase
         };
         for (int iter = 0; iter < 10; ++iter)
         {
-            IList<BooleanClause> clauses = new List();
+            IList<BooleanClause> clauses = new List<BooleanClause>();
             int numClauses = Random().NextInt(20);
             for (int i = 0; i < numClauses; ++i)
             {
@@ -143,7 +143,7 @@ public class TestBooleanQuery : LuceneTestCase
             bq.Add(new TermQuery(new Term("foo", "bar-" + i)), Occur.SHOULD);
         }
 
-        ExpectThrows(typeof(IndexSearcher.TooManyClauses), (() =>
+        ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), (() =>
         {
             bq.Add(new TermQuery(new Term("foo", "bar-MAX")), Occur.SHOULD);
         }));
@@ -269,7 +269,7 @@ public class TestBooleanQuery : LuceneTestCase
                 System.@out.Println("iter=" + iter);
             }
 
-            IList<string> terms = new List(DummyArrays.AsList("a", "b", "c", "d", "e", "f"));
+            IList<string> terms = new List<string>(DummyArrays.AsList("a", "b", "c", "d", "e", "f"));
             int numTerms = TestUtil.NextInt(Random(), 1, terms.Count);
             while (terms.Count > numTerms)
             {
@@ -290,7 +290,7 @@ public class TestBooleanQuery : LuceneTestCase
             Weight weight = s.CreateWeight(s.Rewrite(q.Build()), ScoreMode.COMPLETE, 1);
             Scorer scorer = weight.Scorer(s.leafContexts[0]);
             // First pass: just use .nextDoc() to gather all hits
-            IList<ScoreDoc> hits = new List();
+            IList<ScoreDoc> hits = new List<ScoreDoc>();
             while (scorer.GetEnumerator().NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
             {
                 hits.Add(new ScoreDoc(scorer.DocID(), scorer.Score()));
@@ -826,7 +826,7 @@ public class TestBooleanQuery : LuceneTestCase
     {
         int largerTermCount = RandomNumbers.RandomIntBetween(Random(), 11, 100);
         int smallerTermCount = RandomNumbers.RandomIntBetween(Random(), 1, (largerTermCount - 1) / 10);
-        IList<string[]> docContent = new List(largerTermCount + smallerTermCount);
+        IList<string[]> docContent = new List<string[]>(largerTermCount + smallerTermCount);
         for (int i = 0; i < largerTermCount; i++)
         {
             docContent.Add(new string[] { "large" });

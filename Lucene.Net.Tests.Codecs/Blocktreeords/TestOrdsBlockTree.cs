@@ -76,7 +76,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        IList<string> terms = new List();
+        IList<string> terms = new List<string>();
         for (int i = 0; i < 36; i++)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
@@ -162,7 +162,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        IList<string> terms = new List();
+        IList<string> terms = new List<string>();
         for (int i = 0; i < 36; i++)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
@@ -304,7 +304,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        IList<string> terms = new List();
+        IList<string> terms = new List<string>();
         for (int i = 0; i < 36; i++)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
@@ -360,7 +360,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        IList<string> terms = new List();
+        IList<string> terms = new List<string>();
         for (int i = 0; i < 30; i++)
         {
             for (int j = 0; j < 30; j++)

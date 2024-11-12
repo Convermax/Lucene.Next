@@ -167,7 +167,7 @@ public class TestSegmentToThreadMapping : LuceneTestCase
 
     private static IList<LeafReaderContext> CreateLeafReaderContexts(params int[] maxDocs)
     {
-        IList<LeafReaderContext> leafReaderContexts = new List();
+        IList<LeafReaderContext> leafReaderContexts = new List<LeafReaderContext>();
         foreach (int maxDoc in maxDocs)
         {
             leafReaderContexts.Add(new LeafReaderContext(DummyIndexReader(maxDoc)));
@@ -451,7 +451,7 @@ public class TestSegmentToThreadMapping : LuceneTestCase
 
     public virtual void TestRandom()
     {
-        IList<LeafReaderContext> leafReaderContexts = new List();
+        IList<LeafReaderContext> leafReaderContexts = new List<LeafReaderContext>();
         int max = 500000;
         int min = 10000;
         int numSegments = 1 + Random().NextInt(50);

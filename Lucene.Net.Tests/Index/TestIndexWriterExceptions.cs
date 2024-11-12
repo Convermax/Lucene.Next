@@ -365,7 +365,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         doc.Add(NewTextField("field", "a field", Field.Store.YES));
         w.AddDocument(doc);
         testPoint.doFail = true;
-        ExpectThrows(typeof(Exception), (() =>
+        ExpectThrows<Exception>(typeof(Exception), (() =>
         {
             w.AddDocument(doc);
         }));
@@ -386,7 +386,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         Lucene.Document.Document crashDoc = new Lucene.Document.Document();
         crashDoc.Add(NewTextField("crash", "do it on token 4", Field.Store.YES));
         doCrash.Set(true);
-        ExpectThrows(typeof(System.IO.IOException), (() =>
+        ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() =>
         {
             w.AddDocument(crashDoc);
         }));
@@ -483,7 +483,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         Lucene.Document.Document brokenDoc = new Lucene.Document.Document();
         string contents = "aa bb cc dd ee ff gg hh ii jj kk";
         brokenDoc.Add(NewTextField("content", contents, Field.Store.NO));
-        ExpectThrows(typeof(Exception), (() =>
+        ExpectThrows<Exception>(typeof(Exception), (() =>
         {
             writer.AddDocument(brokenDoc);
         }));
@@ -589,7 +589,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         doc.Add(NewTextField("content", contents, Field.Store.NO));
         bool hitError = false;
         writer.AddDocument(doc);
-        ExpectThrows(typeof(System.IO.IOException), (() =>
+        ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() =>
         {
             writer.AddDocument(doc);
         }));
@@ -723,7 +723,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
                 writer.AddDocument(doc);
                 doc.Add(NewField("crash", "this should crash after 4 terms", DocCopyIterator.custom5));
                 doc.Add(NewField("other", "this will not get indexed", DocCopyIterator.custom5));
-                ExpectThrows(typeof(System.IO.IOException), (() =>
+                ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() =>
                 {
                     writer.AddDocument(doc);
                 }));
@@ -864,7 +864,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
                     writer.AddDocument(doc);
                     doc.Add(NewField("crash", "this should crash after 4 terms", DocCopyIterator.custom5));
                     doc.Add(NewField("other", "this will not get indexed", DocCopyIterator.custom5));
-                    ExpectThrows(typeof(System.IO.IOException), (() =>
+                    ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() =>
                     {
                         writer.AddDocument(doc);
                     }));
@@ -1026,7 +1026,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
             doc.Add(NewTextField("field", "a field", Field.Store.YES));
             w.AddDocument(doc);
             dir.FailOn(failure);
-            ExpectThrows(typeof(Exception), (() =>
+            ExpectThrows<Exception>(typeof(Exception), (() =>
             {
                 w.Dispose();
             }));
@@ -1100,7 +1100,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         AtomicBoolean thrown = new AtomicBoolean(false);
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetInfoStream(new AnonymousInfoStream()));
-        ExpectThrows(typeof(OutOfMemoryException), (() =>
+        ExpectThrows<OutOfMemoryException>(typeof(OutOfMemoryException), (() =>
         {
             writer.Dispose();
         }));
@@ -1138,7 +1138,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetInfoStream(new AnonymousInfoStream1()));
         writer.AddDocument(new Lucene.Document.Document());
-        ExpectThrows(typeof(OutOfMemoryException), (() =>
+        ExpectThrows<OutOfMemoryException>(typeof(OutOfMemoryException), (() =>
         {
             writer.Commit();
         }));
@@ -1150,7 +1150,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         {
         }
 
-        ExpectThrows(typeof(ObjectDisposedException), (() =>
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
         {
             writer.AddDocument(new Lucene.Document.Document());
         }));
@@ -1198,7 +1198,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         Lucene.Index.IndexWriter w = RandomIndexWriter.MockIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())), testPoint);
         AddDoc(w);
         testPoint.doFail = true;
-        ExpectThrows(typeof(Exception), (() =>
+        ExpectThrows<Exception>(typeof(Exception), (() =>
         {
             w.Rollback();
         }));
@@ -1233,7 +1233,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         @out.WriteByte((byte)((1 + b)));
         @out.Dispose();
         @in.Dispose();
-        ExpectThrows(typeof(Lucene.Index.CorruptIndexException), (() =>
+        ExpectThrows<Lucene.Index.CorruptIndexException>(typeof(Lucene.Index.CorruptIndexException), (() =>
         {
             DirectoryReader.Open(dir);
         }));
@@ -1273,7 +1273,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         @in.Dispose();
         @out.Dispose();
         dir.DeleteFile(fileNameIn);
-        ExpectThrows(typeof(Exception), (() =>
+        ExpectThrows<Exception>(typeof(Exception), (() =>
         {
             DirectoryReader.Open(dir);
         }));
@@ -1316,7 +1316,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         }
 
         AssertTrue("failed to find cfs file to remove: ", corrupted);
-        ExpectThrows(typeof(Exception), (() =>
+        ExpectThrows<Exception>(typeof(Exception), (() =>
         {
             DirectoryReader.Open(dir);
         }));
@@ -1444,7 +1444,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
             w.AddDocument(doc);
         }
 
-        IList<Lucene.Document.Document> docs = new List();
+        IList<Lucene.Document.Document> docs = new List<Lucene.Document.Document>();
         for (int docCount = 0; docCount < 7; docCount++)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
@@ -1461,7 +1461,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
             }
         }
 
-        System.IO.IOException expected = ExpectThrows(typeof(System.IO.IOException), (() =>
+        System.IO.IOException expected = ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() =>
         {
             w.AddDocuments(docs);
         }));
@@ -1498,7 +1498,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         }
 
         // Use addDocs (no exception) to get docs in the index:
-        IList<Lucene.Document.Document> docs = new List();
+        IList<Lucene.Document.Document> docs = new List<Lucene.Document.Document>();
         int numDocs2 = Random().NextInt(25);
         for (int docCount = 0; docCount < numDocs2; docCount++)
         {
@@ -1537,7 +1537,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
             }
         }
 
-        System.IO.IOException expected = ExpectThrows(typeof(System.IO.IOException), (() =>
+        System.IO.IOException expected = ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() =>
         {
             w.UpdateDocuments(new Term("subid", "subs"), docs);
         }));
@@ -1572,7 +1572,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         // add good document
         Lucene.Document.Document doc = new Lucene.Document.Document();
         iw.AddDocument(doc);
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             // set to null value
             string value = null;
@@ -1601,7 +1601,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         Lucene.Document.Field theField = new StoredField("foo", "hello", StoredField.TYPE);
         doc.Add(theField);
         iw.AddDocument(doc);
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             // set to null value
             theField.SetStringValue(null);
@@ -1627,7 +1627,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         // add good document
         Lucene.Document.Document doc = new Lucene.Document.Document();
         iw.AddDocument(doc);
-        ExpectThrows(typeof(NullReferenceException), (() =>
+        ExpectThrows<NullReferenceException>(typeof(NullReferenceException), (() =>
         {
             // set to null value
             byte[] v = null;
@@ -1657,7 +1657,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         Lucene.Document.Field theField = new StoredField("foo", new BytesRef("hello").bytes);
         doc.Add(theField);
         iw.AddDocument(doc);
-        ExpectThrows(typeof(NullReferenceException), (() =>
+        ExpectThrows<NullReferenceException>(typeof(NullReferenceException), (() =>
         {
             // set to null value
             byte[] v = null;
@@ -1684,7 +1684,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         // add good document
         Lucene.Document.Document doc = new Lucene.Document.Document();
         iw.AddDocument(doc);
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             // set to null value
             BytesRef v = null;
@@ -1714,7 +1714,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         Lucene.Document.Field theField = new StoredField("foo", new BytesRef("hello"));
         doc.Add(theField);
         iw.AddDocument(doc);
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             // set to null value
             BytesRef v = null;
@@ -1766,7 +1766,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         // add good document
         Lucene.Document.Document doc = new Lucene.Document.Document();
         iw.AddDocument(doc);
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             doc.Add(NewTextField("foo", "bar", Field.Store.NO));
             doc.Add(NewTextField("foo", "bar", Field.Store.NO));
@@ -1825,7 +1825,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         iw.AddDocument(new Lucene.Document.Document());
         iw.Dispose();
         uoe.doFail = true;
-        ExpectThrows(typeof(NotSupportedException), (() =>
+        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() =>
         {
             new Lucene.Index.IndexWriter(d, NewIndexWriterConfig(null));
         }));
@@ -1928,7 +1928,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);
         doc.Add(new Lucene.Document.Field("foo", new AnonymousTokenStream(), ft));
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             iw.AddDocument(doc);
         }));
@@ -1998,7 +1998,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
             iw.PrepareCommit();
         }
 
-        Exception expected = ExpectThrows(typeof(Exception), (() =>
+        Exception expected = ExpectThrows<Exception>(typeof(Exception), (() =>
         {
             iw.Rollback();
         }));
@@ -2355,7 +2355,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         Lucene.Document.Document newdoc = new Lucene.Document.Document();
         newdoc.Add(NewTextField("crash", "do it on token 4", Field.Store.NO));
         newdoc.Add(new IntPoint("int", 42));
-        ExpectThrows(typeof(System.IO.IOException), (() => w.AddDocument(newdoc)));
+        ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() => w.AddDocument(newdoc)));
         Lucene.Index.DirectoryReader r = w.GetReader(false, false);
         LeafReader onlyReader = GetOnlyLeafReader(r);
         // we mark the failed doc as deleted

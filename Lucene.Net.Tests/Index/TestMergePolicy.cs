@@ -153,7 +153,7 @@ public class TestMergePolicy : LuceneTestCase
             oneMerge.Dispose(true, false, ((_) =>
             {
             }));
-            ExpectThrows(typeof(InvalidOperationException), (() => oneMerge.Dispose(false, false, ((_) =>
+            ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() => oneMerge.Dispose(false, false, ((_) =>
             {
             }))));
         }

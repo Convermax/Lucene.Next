@@ -185,7 +185,7 @@ public class UniformSplitTermsWriter : FieldsConsumer
 
     protected virtual void WriteEncodedFieldsMetadata(ByteBuffersDataOutput fieldsOutput)
     {
-        BlockEncoder.WritableBytes encodedBytes = blockEncoder.Encode(fieldsOutput.ToDataInput(), fieldsOutput.Size());
+        WritableBytes encodedBytes = blockEncoder(fieldsOutput.ToDataInput(), fieldsOutput.Size());
         blockOutput.WriteVLong(encodedBytes.Size());
         encodedBytes.WriteTo(blockOutput);
     }

@@ -87,7 +87,7 @@ public interface Bits
     /// <summary>
     /// Bits impl of the specified length with no bits set.
     /// </summary>
-    internal class MatchNoBits : Bits
+    public class MatchNoBits : Bits
     {
         internal readonly int len;
         public MatchNoBits(int len)

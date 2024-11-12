@@ -122,7 +122,7 @@ public class TestCachingTokenFilter : BaseTokenStreamTestCase
         CachingTokenFilter buffer = new CachingTokenFilter(input);
         // ok
         buffer.Reset();
-        InvalidOperationException e = ExpectThrows(typeof(InvalidOperationException), (() =>
+        InvalidOperationException e = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
         {
             // bad (this used to work which we don't want)
             buffer.Reset();

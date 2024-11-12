@@ -188,7 +188,7 @@ public class TestSimpleWKTShapeParsing : LuceneTestCase
     {
         StringBuilder b = new StringBuilder();
         b.Append(ShapeType.POLYGON + "((100.0 0.0, 101.0 0.0, 101.0 1.0, 100.0 1.0))\n");
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             SimpleWKTShapeParser.Parse(b.ToString());
         }));

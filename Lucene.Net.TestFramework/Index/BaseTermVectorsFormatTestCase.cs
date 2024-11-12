@@ -350,7 +350,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
             fieldTypes = new FieldType[fieldCount];
             tokenStreams = new RandomTokenStream[fieldCount];
             DummyArrays.Fill(fieldTypes, this.pclass.FieldType(options));
-            HashSet<string> usedFileNames = new HashSet();
+            HashSet<string> usedFileNames = new HashSet<string>();
             for (int i = 0; i < fieldCount; ++i)
             {
                 do
@@ -387,7 +387,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         private readonly BytesRef[] termBytes;
         protected RandomDocumentFactory(int distinctFieldNames, int distinctTerms)
         {
-            HashSet<string> fieldNames = new HashSet();
+            HashSet<string> fieldNames = new HashSet<string>();
             while (fieldNames.Count < distinctFieldNames)
             {
                 fieldNames.Add(TestUtil.RandomSimpleString(Random()));
@@ -416,8 +416,8 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertNotNull(doc);
         AssertNotNull(fields);
         AssertEquals(doc.fieldNames.length, fields.Count);
-        HashSet<string> fields1 = new HashSet();
-        HashSet<string> fields2 = new HashSet();
+        HashSet<string> fields1 = new HashSet<string>();
+        HashSet<string> fields2 = new HashSet<string>();
         Collections.AddAll(fields1, doc.fieldNames);
         foreach (string field in fields)
         {
@@ -454,7 +454,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         AssertEquals(ft.StoreTermVectorPositions(), terms.HasPositions());
         AssertEquals(ft.StoreTermVectorOffsets(), terms.HasOffsets());
         AssertEquals(ft.StoreTermVectorPayloads() && tk.HasPayloads(), terms.HasPayloads());
-        HashSet<BytesRef> uniqueTerms = new HashSet();
+        HashSet<BytesRef> uniqueTerms = new HashSet<BytesRef>();
         foreach (string term in tk.freqs.KeySet())
         {
             uniqueTerms.Add(new BytesRef(term));
@@ -744,7 +744,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         int numDocs = TEST_NIGHTLY ? AtLeast(100) : AtLeast(10);
         foreach (Options options in ValidOptions())
         {
-            Dictionary<string, RandomDocument> docs = new Dictionary();
+            Dictionary<string, RandomDocument> docs = new Dictionary<string, RandomDocument>();
             for (int i = 0; i < numDocs; ++i)
             {
                 docs.Put(Convert.ToString(i), docFactory.NewDocument(TestUtil.NextInt(Random(), 1, 3), AtLeast(10), options));
@@ -758,8 +758,8 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
             }
 
             RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
-            IList<string> liveDocIDs = new List();
-            IList<string> ids = new List(docs.KeySet());
+            IList<string> liveDocIDs = new List<string>();
+            IList<string> ids = new List<string>(docs.KeySet());
             Collections.Shuffle(ids, Random());
             Runnable verifyTermVectors = (() =>
             {

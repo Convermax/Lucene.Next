@@ -117,7 +117,7 @@ public class TestRegexpQuery : LuceneTestCase
         AssertEquals(1, RegexQueryNrHits("\\d{1,3}(\\.(\\d{1,2}))+"));
         AssertEquals(1, RegexQueryNrHits("\\\\"));
         AssertEquals(1, RegexQueryNrHits("\\\\.*"));
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             RegexQueryNrHits("\\p");
         }));

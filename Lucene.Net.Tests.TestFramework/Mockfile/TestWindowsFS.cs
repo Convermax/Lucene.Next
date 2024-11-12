@@ -44,7 +44,7 @@ public class TestWindowsFS : MockFileSystemTestCase
         file.Write(5);
         file.Dispose();
         System.IO.Stream @is = Files.NewInputStream(dir.Resolve("stillopen"));
-        System.IO.IOException e = ExpectThrows(typeof(System.IO.IOException), (() => Files.Delete(dir.Resolve("stillopen"))));
+        System.IO.IOException e = ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() => Files.Delete(dir.Resolve("stillopen"))));
         AssertTrue(e.GetMessage().Contains("access denied"));
         @is.Dispose();
     }
@@ -59,7 +59,7 @@ public class TestWindowsFS : MockFileSystemTestCase
         file.Write(5);
         file.Dispose();
         System.IO.Stream @is = Files.NewInputStream(dir.Resolve("stillopen"));
-        System.IO.IOException e = ExpectThrows(typeof(System.IO.IOException), (() => Files.DeleteIfExists(dir.Resolve("stillopen"))));
+        System.IO.IOException e = ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() => Files.DeleteIfExists(dir.Resolve("stillopen"))));
         AssertTrue(e.GetMessage().Contains("access denied"));
         @is.Dispose();
     }
@@ -75,7 +75,7 @@ public class TestWindowsFS : MockFileSystemTestCase
         file.Write(5);
         file.Dispose();
         System.IO.Stream @is = Files.NewInputStream(dir.Resolve("stillopen"));
-        System.IO.IOException e = ExpectThrows(typeof(System.IO.IOException), (() => Files.Move(dir.Resolve("stillopen"), dir.Resolve("target"), StandardCopyOption.ATOMIC_MOVE)));
+        System.IO.IOException e = ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() => Files.Move(dir.Resolve("stillopen"), dir.Resolve("target"), StandardCopyOption.ATOMIC_MOVE)));
         AssertTrue(e.GetMessage().Contains("access denied"));
         @is.Dispose();
     }

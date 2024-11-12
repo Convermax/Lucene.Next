@@ -201,7 +201,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
             {
                 IndexSearcher localSearcher = new IndexSearcher(GetIndexReader());
                 original = localSearcher.Rewrite(original);
-                HashSet<Term> terms = new HashSet();
+                HashSet<Term> terms = new HashSet<Term>();
                 original.Visit(QueryVisitor.TermCollector(terms));
                 // Make a single request to remote nodes for term
                 // stats:
@@ -212,7 +212,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                         continue;
                     }
 
-                    HashSet<Term> missing = new HashSet();
+                    HashSet<Term> missing = new HashSet<Term>();
                     foreach (Term term in terms)
                     {
                         TermAndShardVersion key = new TermAndShardVersion(nodeID, nodeVersions[nodeID], term);

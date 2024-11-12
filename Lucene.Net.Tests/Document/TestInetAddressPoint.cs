@@ -130,7 +130,7 @@ public class TestInetAddressPoint : LuceneTestCase
         AssertEquals(InetAddress.GetByName("1.2.4.0"), InetAddressPoint.NextUp(InetAddress.GetByName("1.2.3.255")));
         AssertEquals(InetAddress.GetByName("0.0.0.0"), InetAddressPoint.NextUp(InetAddress.GetByName("::fffe:ffff:ffff")));
         AssertEquals(InetAddress.GetByName("::1:0:0:0"), InetAddressPoint.NextUp(InetAddress.GetByName("255.255.255.255")));
-        ArithmeticException e = ExpectThrows(typeof(ArithmeticException), (() => InetAddressPoint.NextUp(InetAddress.GetByName("ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff"))));
+        ArithmeticException e = ExpectThrows<ArithmeticException>(typeof(ArithmeticException), (() => InetAddressPoint.NextUp(InetAddress.GetByName("ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff"))));
         AssertEquals("Overflow: there is no greater InetAddress than ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff", e.GetMessage());
     }
 
@@ -141,7 +141,7 @@ public class TestInetAddressPoint : LuceneTestCase
         AssertEquals(InetAddress.GetByName("1.2.3.255"), InetAddressPoint.NextDown(InetAddress.GetByName("1.2.4.0")));
         AssertEquals(InetAddress.GetByName("::fffe:ffff:ffff"), InetAddressPoint.NextDown(InetAddress.GetByName("0.0.0.0")));
         AssertEquals(InetAddress.GetByName("255.255.255.255"), InetAddressPoint.NextDown(InetAddress.GetByName("::1:0:0:0")));
-        ArithmeticException e = ExpectThrows(typeof(ArithmeticException), (() => InetAddressPoint.NextDown(InetAddress.GetByName("::"))));
+        ArithmeticException e = ExpectThrows<ArithmeticException>(typeof(ArithmeticException), (() => InetAddressPoint.NextDown(InetAddress.GetByName("::"))));
         AssertEquals("Underflow: there is no smaller InetAddress than 0:0:0:0:0:0:0:0", e.GetMessage());
     }
 }

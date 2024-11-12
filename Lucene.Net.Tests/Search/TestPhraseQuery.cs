@@ -532,7 +532,7 @@ public class TestPhraseQuery : LuceneTestCase
         {
             // at night, must be > 4096 so it spans multiple chunks
             int termCount = TEST_NIGHTLY ? AtLeast(4097) : AtLeast(200);
-            IList<string> doc = new List();
+            IList<string> doc = new List<string>();
             StringBuilder sb = new StringBuilder();
             while (doc.Count < termCount)
             {
@@ -623,7 +623,7 @@ public class TestPhraseQuery : LuceneTestCase
 
     public virtual void TestNegativeSlop()
     {
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new PhraseQuery(-2, "field", "two", "one");
         }));
@@ -632,7 +632,7 @@ public class TestPhraseQuery : LuceneTestCase
     public virtual void TestNegativePosition()
     {
         PhraseQuery.Builder builder = new PhraseQuery.Builder();
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             builder.Add(new Term("field", "two"), -42);
         }));
@@ -643,7 +643,7 @@ public class TestPhraseQuery : LuceneTestCase
         PhraseQuery.Builder builder = new PhraseQuery.Builder();
         builder.Add(new Term("field", "one"), 1);
         builder.Add(new Term("field", "two"), 5);
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             builder.Add(new Term("field", "three"), 4);
         }));
@@ -914,11 +914,11 @@ public class TestPhraseQuery : LuceneTestCase
 
     public virtual void TestNullTerm()
     {
-        NullReferenceException e = ExpectThrows(typeof(NullReferenceException), (() => new PhraseQuery.Builder().Add(null)));
+        NullReferenceException e = ExpectThrows<NullReferenceException>(typeof(NullReferenceException), (() => new PhraseQuery.Builder().Add(null)));
         AssertEquals("Cannot add a null term to PhraseQuery", e.GetMessage());
-        e = ExpectThrows(typeof(NullReferenceException), (() => new PhraseQuery("field", (BytesRef)(null))));
+        e = ExpectThrows<NullReferenceException>(typeof(NullReferenceException), (() => new PhraseQuery("field", (BytesRef)(null))));
         AssertEquals("Cannot add a null term to PhraseQuery", e.GetMessage());
-        e = ExpectThrows(typeof(NullReferenceException), (() => new PhraseQuery("field", (string)(null))));
+        e = ExpectThrows<NullReferenceException>(typeof(NullReferenceException), (() => new PhraseQuery("field", (string)(null))));
         AssertEquals("Cannot add a null term to PhraseQuery", e.GetMessage());
     }
 }

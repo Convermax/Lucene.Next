@@ -29,7 +29,7 @@ public class TestXYPolygon : LuceneTestCase
     /// </summary>
     public virtual void TestPolygonNullPolyLats()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new XYPolygon(null, new float[] { -66, -65, -65, -66, -66 });
         }));
@@ -41,7 +41,7 @@ public class TestXYPolygon : LuceneTestCase
     /// </summary>
     public virtual void TestPolygonNullPolyLons()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new XYPolygon(new float[] { 18, 18, 19, 19, 18 }, null);
         }));
@@ -53,7 +53,7 @@ public class TestXYPolygon : LuceneTestCase
     /// </summary>
     public virtual void TestPolygonLine()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new XYPolygon(new float[] { 18, 18, 18 }, new float[] { -66, -65, -66 });
         }));
@@ -65,7 +65,7 @@ public class TestXYPolygon : LuceneTestCase
     /// </summary>
     public virtual void TestPolygonBogus()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new XYPolygon(new float[] { 18, 18, 19, 19 }, new float[] { -66, -65, -65, -66, -66 });
         }));
@@ -77,7 +77,7 @@ public class TestXYPolygon : LuceneTestCase
     /// </summary>
     public virtual void TestPolygonNotClosed()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new XYPolygon(new float[] { 18, 18, 19, 19, 19 }, new float[] { -66, -65, -65, -66, -67 });
         }));
@@ -89,9 +89,9 @@ public class TestXYPolygon : LuceneTestCase
     /// </summary>
     public virtual void TestPolygonNaN()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            new XYPolygon(new float[] { 18, 18, 19, Float.NaN, 18 }, new float[] { -66, -65, -65, -66, -66 });
+            new XYPolygon(new float[] { 18, 18, 19, float.NaN, 18 }, new float[] { -66, -65, -65, -66, -66 });
         }));
         AssertTrue(expected.GetMessage(), expected.GetMessage().Contains("invalid value NaN"));
     }
@@ -101,9 +101,9 @@ public class TestXYPolygon : LuceneTestCase
     /// </summary>
     public virtual void TestPolygonPositiveInfinite()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            new XYPolygon(new float[] { 18, 18, 19, 19, 18 }, new float[] { -66, Float.POSITIVE_INFINITY, -65, -66, -66 });
+            new XYPolygon(new float[] { 18, 18, 19, 19, 18 }, new float[] { -66, float.PositiveInfinity, -65, -66, -66 });
         }));
         AssertTrue(expected.GetMessage(), expected.GetMessage().Contains("invalid value Inf"));
     }
@@ -113,9 +113,9 @@ public class TestXYPolygon : LuceneTestCase
     /// </summary>
     public virtual void TestPolygonNegativeInfinite()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            new XYPolygon(new float[] { 18, 18, 19, 19, 18 }, new float[] { -66, -65, -65, Float.NEGATIVE_INFINITY, -66 });
+            new XYPolygon(new float[] { 18, 18, 19, 19, 18 }, new float[] { -66, -65, -65, float.NegativeInfinity, -66 });
         }));
         AssertTrue(expected.GetMessage(), expected.GetMessage().Contains("invalid value -Inf"));
     }

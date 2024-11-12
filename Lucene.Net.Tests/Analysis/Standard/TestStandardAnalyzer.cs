@@ -713,7 +713,7 @@ public class TestStandardAnalyzer : BaseTokenStreamTestCase
         // Collect tokens with normal reader
         StandardAnalyzer a = new StandardAnalyzer();
         TokenStream ts = a.TokenStream("dummy", text);
-        IList<string> tokens = new List();
+        IList<string> tokens = new List<string>();
         CharTermAttribute termAtt = ts.AddAttribute(typeof(CharTermAttribute));
         ts.Reset();
         while (ts.IncrementToken())

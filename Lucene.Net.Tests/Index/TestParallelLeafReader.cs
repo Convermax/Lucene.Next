@@ -122,7 +122,7 @@ public class TestParallelLeafReader : LuceneTestCase
         ParallelLeafReader pr = new ParallelLeafReader(true, new LeafReader[] { ir1 }, new LeafReader[] { ir1 });
         ir1.Dispose();
         // should already be closed because inner reader is closed!
-        ExpectThrows(typeof(ObjectDisposedException), (() =>
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
         {
             pr.StoredFields().Document(0);
         }));
@@ -145,11 +145,11 @@ public class TestParallelLeafReader : LuceneTestCase
         LeafReader ir1 = GetOnlyLeafReader(DirectoryReader.Open(dir1));
         LeafReader ir2 = GetOnlyLeafReader(DirectoryReader.Open(dir2));
         // indexes don't have the same number of documents
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new ParallelLeafReader(ir1, ir2);
         }));
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new ParallelLeafReader(Random().NextBoolean(), new LeafReader[] { ir1, ir2 }, new LeafReader[] { ir1, ir2 });
         }));
@@ -205,7 +205,7 @@ public class TestParallelLeafReader : LuceneTestCase
         AssertNotNull(pr.Terms("f4"));
         pr.Dispose();
         // no main readers
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new ParallelLeafReader(true, new LeafReader[0], new LeafReader[] { ir1 });
         }));
@@ -323,7 +323,7 @@ public class TestParallelLeafReader : LuceneTestCase
         w2.ForceMerge(1);
         w2.Dispose();
         IndexReader r2 = DirectoryReader.Open(dir2);
-        string message = ExpectThrows(typeof(ArgumentException), (() =>
+        string message = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new ParallelLeafReader(GetOnlyLeafReader(r1), GetOnlyLeafReader(r2));
         })).GetMessage();

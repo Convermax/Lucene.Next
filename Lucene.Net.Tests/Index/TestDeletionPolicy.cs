@@ -119,7 +119,7 @@ public class TestDeletionPolicy : LuceneTestCase
         internal int numOnCommit;
         internal int numToKeep;
         internal int numDelete;
-        internal HashSet<string> seen = new HashSet();
+        internal HashSet<string> seen = new HashSet<string>();
         public KeepLastNDeletionPolicy(int numToKeep)
         {
             this.numToKeep = numToKeep;

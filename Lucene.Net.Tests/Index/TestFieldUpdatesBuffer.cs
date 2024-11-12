@@ -180,7 +180,7 @@ public class TestFieldUpdatesBuffer : LuceneTestCase
 
     public virtual void TestBinaryRandom()
     {
-        IList<DocValuesUpdate.BinaryDocValuesUpdate> updates = new List();
+        IList<DocValuesUpdate.BinaryDocValuesUpdate> updates = new List<DocValuesUpdate.BinaryDocValuesUpdate>();
         int numUpdates = 1 + Random().NextInt(1000);
         Counter counter = Counter.NewCounter();
         DocValuesUpdate.BinaryDocValuesUpdate randomUpdate = GetRandomBinaryUpdate(0);
@@ -227,7 +227,7 @@ public class TestFieldUpdatesBuffer : LuceneTestCase
 
     public virtual void TestNumericRandom()
     {
-        IList<DocValuesUpdate.NumericDocValuesUpdate> updates = new List();
+        IList<DocValuesUpdate.NumericDocValuesUpdate> updates = new List<DocValuesUpdate.NumericDocValuesUpdate>();
         int numUpdates = 1 + Random().NextInt(1000);
         Counter counter = Counter.NewCounter();
         DocValuesUpdate.NumericDocValuesUpdate randomUpdate = GetRandomNumericUpdate(0);
@@ -263,7 +263,7 @@ public class TestFieldUpdatesBuffer : LuceneTestCase
 
     public virtual void TestSortAndDedupNumericUpdatesByTerms()
     {
-        IList<DocValuesUpdate.NumericDocValuesUpdate> updates = new List();
+        IList<DocValuesUpdate.NumericDocValuesUpdate> updates = new List<DocValuesUpdate.NumericDocValuesUpdate>();
         int numUpdates = 1 + Random().NextInt(1000);
         Counter counter = Counter.NewCounter();
         string termField = RandomPicks.RandomFrom(Random(), DummyArrays.AsList("id", "_id", "some_other_field"));

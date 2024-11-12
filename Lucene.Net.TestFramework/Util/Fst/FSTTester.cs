@@ -24,7 +24,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Tests.Util.Fst;
-public class FSTTester<T>
+public class FSTTester<T>: DummyAssert
 {
     public readonly Random random;
     public readonly IList<InputOutput<T>> pairs;
@@ -430,7 +430,7 @@ public class FSTTester<T>
             AssertNull(fstEnum.Next());
         }
 
-        Dictionary<IntsRef, T> termsMap = new Dictionary();
+        Dictionary<IntsRef, T> termsMap = new Dictionary<IntsRef, T>();
         foreach (InputOutput<T> pair in pairs)
         {
             termsMap.Put(pair.input, pair.output);

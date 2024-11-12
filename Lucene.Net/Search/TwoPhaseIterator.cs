@@ -23,7 +23,7 @@ using Xunit.Abstractions;
 namespace Lucene.Search;
 public abstract class TwoPhaseIterator
 {
-    internal readonly DocIdSetIterator approximation;
+    public readonly DocIdSetIterator approximation;
     /// <summary>
     /// Takes the approximation to be returned by {@link #approximation}. Not null.
     /// </summary>

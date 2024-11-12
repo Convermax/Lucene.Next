@@ -650,7 +650,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
             Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(NewStringField("id", "" + i, Field.Store.NO));
             writer.AddDocument(doc);
-            Dictionary<string, string> data = new Dictionary();
+            Dictionary<string, string> data = new Dictionary<string, string>();
             data.Put("index", i + "");
             writer.SetLiveCommitData(data.EntrySet());
             writer.Commit();
@@ -659,7 +659,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         for (int i = 0; i < 4; i++)
         {
             writer.DeleteDocuments(new Term("id", "" + i));
-            Dictionary<string, string> data = new Dictionary();
+            Dictionary<string, string> data = new Dictionary<string, string>();
             data.Put("index", (4 + i) + "");
             writer.SetLiveCommitData(data.EntrySet());
             writer.Commit();
@@ -750,7 +750,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         dir.FailOn(new AnonymousFailure());
         // Now reopen:
         // System.out.println("TEST: now reopen");
-        ExpectThrows(typeof(FakeIOException), (() =>
+        ExpectThrows<FakeIOException>(typeof(FakeIOException), (() =>
         {
             DirectoryReader.OpenIfChanged(r);
         }));
@@ -823,7 +823,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         w.UpdateNumericDocValue(new Term("id", "id"), "ndv", 17L);
         w.Commit();
         w.Dispose();
-        ExpectThrows(typeof(InvalidOperationException), (() =>
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
         {
             DirectoryReader.OpenIfChanged(r);
         }));
@@ -864,7 +864,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         w.AddDocument(doc);
         w.Commit();
         w.Dispose();
-        ExpectThrows(typeof(InvalidOperationException), (() =>
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
         {
             DirectoryReader.OpenIfChanged(r);
         }));
@@ -1065,7 +1065,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         w.AddDocument(doc);
         // Writes another segments file, so openIfChanged sees that the index has in fact changed:
         w.Dispose();
-        ExpectThrows(typeof(InvalidOperationException), (() =>
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
         {
             DirectoryReader.OpenIfChanged(r);
         }));

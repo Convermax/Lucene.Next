@@ -52,7 +52,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
 
         public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
         {
-            IList<SegmentCommitInfo> segments = new List();
+            IList<SegmentCommitInfo> segments = new List<SegmentCommitInfo>();
             foreach (SegmentCommitInfo sci in segmentInfos)
             {
                 segments.Add(sci);
@@ -818,7 +818,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
             // Optimize down to a single segment on commit
             if (mergeTrigger == trigger && segmentInfos.Count() > 1)
             {
-                IList<SegmentCommitInfo> nonMergingSegments = new List();
+                IList<SegmentCommitInfo> nonMergingSegments = new List<SegmentCommitInfo>();
                 foreach (SegmentCommitInfo sci in segmentInfos)
                 {
                     if (mergeContext.GetMergingSegments().Contains(sci) == false)

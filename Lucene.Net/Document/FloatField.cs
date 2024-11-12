@@ -112,7 +112,7 @@ public sealed class FloatField : Lucene.Document.Field
     /// Create a range query for float values.
     /// 
     /// <p>You can have half-open ranges (which are in fact &lt;/&le; or &gt;/&ge; queries) by setting
-    /// {@code lowerValue = Float.NEGATIVE_INFINITY} or {@code upperValue = Float.POSITIVE_INFINITY}.
+    /// {@code lowerValue = float.NegativeInfinity} or {@code upperValue = float.PositiveInfinity}.
     /// 
     /// <p>Range comparisons are consistent with {@link Float#compareTo(Float)}.
     /// </summary>

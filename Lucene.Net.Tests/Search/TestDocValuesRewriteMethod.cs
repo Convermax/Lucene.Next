@@ -42,7 +42,7 @@ public class TestDocValuesRewriteMethod : LuceneTestCase
         dir = NewDirectory();
         fieldName = Random().NextBoolean() ? "field" : ""; // sometimes use an empty string as field name
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.KEYWORD, false)).SetMaxBufferedDocs(TestUtil.NextInt(Random(), 50, 1000)));
-        IList<string> terms = new List();
+        IList<string> terms = new List<string>();
         int num = AtLeast(200);
         for (int i = 0; i < num; i++)
         {

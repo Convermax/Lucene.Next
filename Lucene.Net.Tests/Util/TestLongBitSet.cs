@@ -245,7 +245,7 @@ public class TestLongBitSet : LuceneTestCase
 
     public virtual void TestTooLarge()
     {
-        Exception e = ExpectThrows(typeof(ArgumentException), (() =>
+        Exception e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new LongBitSet(LongBitSet.MAX_NUM_BITS + 1);
         }));
@@ -254,7 +254,7 @@ public class TestLongBitSet : LuceneTestCase
 
     public virtual void TestNegativeNumBits()
     {
-        Exception e = ExpectThrows(typeof(ArgumentException), (() =>
+        Exception e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new LongBitSet(-17);
         }));

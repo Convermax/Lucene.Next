@@ -141,7 +141,7 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
 
         public Dictionary<int, int> Reduce(Collection<MyCollector> collectors)
         {
-            Dictionary<int, int> docCounts = new Dictionary();
+            Dictionary<int, int> docCounts = new Dictionary<int, int>();
             foreach (MyCollector myCollector in collectors)
             {
                 docCounts.PutAll(myCollector.docCounts);
@@ -281,7 +281,7 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
 
     private class ScoreSummary
     {
-        private readonly IList<string> summaries = new List();
+        private readonly IList<string> summaries = new List<string>();
         private readonly AtomicInt32 numHits = new AtomicInt32();
     }
 

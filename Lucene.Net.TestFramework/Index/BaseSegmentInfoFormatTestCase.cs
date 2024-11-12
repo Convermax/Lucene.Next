@@ -87,7 +87,7 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
         Lucene.Index.SegmentInfo info2 = codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.DEFAULT);
         AssertEquals(info.Files(), info2.Files());
         // files set should be immutable
-        ExpectThrows(typeof(NotSupportedException), (() =>
+        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() =>
         {
             info2.Files().Add("bogus");
         }));
@@ -102,7 +102,7 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
         Lucene.Store.Directory dir = NewDirectory();
         Codec codec = GetCodec();
         byte[] id = StringHelper.RandomId();
-        Dictionary<string, string> diagnostics = new Dictionary();
+        Dictionary<string, string> diagnostics = new Dictionary<string, string>();
         diagnostics.Put("key1", "value1");
         diagnostics.Put("key2", "value2");
         Lucene.Index.SegmentInfo info = new Lucene.Index.SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, false, codec, diagnostics, id, Collections.EmptyMap(), null);
@@ -111,7 +111,7 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
         Lucene.Index.SegmentInfo info2 = codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.DEFAULT);
         AssertEquals(diagnostics, info2.GetDiagnostics());
         // diagnostics map should be immutable
-        ExpectThrows(typeof(NotSupportedException), (() =>
+        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() =>
         {
             info2.GetDiagnostics().Put("bogus", "bogus");
         }));
@@ -126,7 +126,7 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
         Lucene.Store.Directory dir = NewDirectory();
         Codec codec = GetCodec();
         byte[] id = StringHelper.RandomId();
-        Dictionary<string, string> attributes = new Dictionary();
+        Dictionary<string, string> attributes = new Dictionary<string, string>();
         attributes.Put("key1", "value1");
         attributes.Put("key2", "value2");
         Lucene.Index.SegmentInfo info = new Lucene.Index.SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, false, codec, Collections.EmptyMap(), id, attributes, null);
@@ -135,7 +135,7 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
         Lucene.Index.SegmentInfo info2 = codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.DEFAULT);
         AssertEquals(attributes, info2.GetAttributes());
         // attributes map should be immutable
-        ExpectThrows(typeof(NotSupportedException), (() =>
+        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() =>
         {
             info2.GetAttributes().Put("bogus", "bogus");
         }));
@@ -279,7 +279,7 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
         Lucene.Index.SegmentInfo info = new Lucene.Index.SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, false, codec, Collections.EmptyMap(), id, Collections.EmptyMap(), null);
         info.SetFiles(Collections.EmptySet());
         fail.SetDoFail();
-        ExpectThrows(typeof(FakeIOException), (() =>
+        ExpectThrows<FakeIOException>(typeof(FakeIOException), (() =>
         {
             codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
         }));
@@ -312,7 +312,7 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
         Lucene.Index.SegmentInfo info = new Lucene.Index.SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, false, codec, Collections.EmptyMap(), id, Collections.EmptyMap(), null);
         info.SetFiles(Collections.EmptySet());
         fail.SetDoFail();
-        ExpectThrows(typeof(FakeIOException), (() =>
+        ExpectThrows<FakeIOException>(typeof(FakeIOException), (() =>
         {
             codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
         }));
@@ -346,7 +346,7 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
         info.SetFiles(Collections.EmptySet());
         codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
         fail.SetDoFail();
-        ExpectThrows(typeof(FakeIOException), (() =>
+        ExpectThrows<FakeIOException>(typeof(FakeIOException), (() =>
         {
             codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.DEFAULT);
         }));
@@ -380,7 +380,7 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
         info.SetFiles(Collections.EmptySet());
         codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
         fail.SetDoFail();
-        ExpectThrows(typeof(FakeIOException), (() =>
+        ExpectThrows<FakeIOException>(typeof(FakeIOException), (() =>
         {
             codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.DEFAULT);
         }));
@@ -415,7 +415,7 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
             string name = "_" + Convert.ToString(randomSegmentIndex != long.MinValue ? randomSegmentIndex : Random().NextInt(int.MaxValue), Character.MAX_RADIX);
             int docCount = TestUtil.NextInt(Random(), 1, IndexWriter.MAX_DOCS);
             bool isCompoundFile = Random().NextBoolean();
-            HashSet<string> files = new HashSet();
+            HashSet<string> files = new HashSet<string>();
             int numFiles = Random().NextInt(10);
             for (int j = 0; j < numFiles; j++)
             {
@@ -424,7 +424,7 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
                 dir.CreateOutput(file, IOContext.DEFAULT).Dispose();
             }
 
-            Dictionary<string, string> diagnostics = new Dictionary();
+            Dictionary<string, string> diagnostics = new Dictionary<string, string>();
             int numDiags = Random().NextInt(10);
             for (int j = 0; j < numDiags; j++)
             {
@@ -433,7 +433,7 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
 
             byte[] id = new byte[StringHelper.ID_LENGTH];
             Random().NextBytes(id);
-            Dictionary<string, string> attributes = new Dictionary();
+            Dictionary<string, string> attributes = new Dictionary<string, string>();
             int numAttributes = Random().NextInt(10);
             for (int j = 0; j < numAttributes; j++)
             {

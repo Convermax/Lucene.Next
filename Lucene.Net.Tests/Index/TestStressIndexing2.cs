@@ -117,7 +117,7 @@ public class TestStressIndexing2 : LuceneTestCase
 
     public virtual DocsAndWriter IndexRandomIWReader(int nThreads, int iterations, int range, Lucene.Store.Directory dir)
     {
-        Dictionary<string, Lucene.Document.Document> docs = new Dictionary();
+        Dictionary<string, Lucene.Document.Document> docs = new Dictionary<string, Lucene.Document.Document>();
         Lucene.Index.IndexWriter w = RandomIndexWriter.MockIndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetRAMBufferSizeMB(0.1).SetMaxBufferedDocs(maxBufferedDocs).SetMergePolicy(NewLogMergePolicy()), Random());
         w.Commit();
         LogMergePolicy lmp = (LogMergePolicy)(w.GetConfig().GetMergePolicy());
@@ -162,7 +162,7 @@ public class TestStressIndexing2 : LuceneTestCase
 
     public virtual Dictionary<string, Lucene.Document.Document> IndexRandom(int nThreads, int iterations, int range, Lucene.Store.Directory dir, bool doReaderPooling)
     {
-        Dictionary<string, Lucene.Document.Document> docs = new Dictionary();
+        Dictionary<string, Lucene.Document.Document> docs = new Dictionary<string, Lucene.Document.Document>();
         Lucene.Index.IndexWriter w = RandomIndexWriter.MockIndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetRAMBufferSizeMB(0.1).SetMaxBufferedDocs(maxBufferedDocs).SetReaderPooling(doReaderPooling).SetMergePolicy(NewLogMergePolicy()), Random());
         LogMergePolicy lmp = (LogMergePolicy)(w.GetConfig().GetMergePolicy());
         w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
@@ -212,7 +212,7 @@ public class TestStressIndexing2 : LuceneTestCase
         while (iter.HasNext())
         {
             Lucene.Document.Document d = iter.Next();
-            List<IndexableField> fields = new List();
+            List<IndexableField> fields = new List<IndexableField>();
             fields.AddAll(d.GetFields());
             // put fields in same order each time
             Collections.Sort(fields, fieldNameComparator);
@@ -606,8 +606,8 @@ public class TestStressIndexing2 : LuceneTestCase
 
     public static void VerifyEquals(Lucene.Document.Document d1, Lucene.Document.Document d2)
     {
-        IList<IndexableField> ff1 = new List(d1.GetFields());
-        IList<IndexableField> ff2 = new List(d2.GetFields());
+        IList<IndexableField> ff1 = new List<IndexableField>(d1.GetFields());
+        IList<IndexableField> ff2 = new List<IndexableField>(d2.GetFields());
         Collections.Sort(ff1, fieldNameComparator);
         Collections.Sort(ff2, fieldNameComparator);
         AssertEquals(ff1 + " : " + ff2, ff1.Count, ff2.Count);
@@ -721,7 +721,7 @@ public class TestStressIndexing2 : LuceneTestCase
         internal int @base;
         internal int range;
         internal int iterations;
-        internal Dictionary<string, Lucene.Document.Document> docs = new Dictionary();
+        internal Dictionary<string, Lucene.Document.Document> docs = new Dictionary<string, Lucene.Document.Document>();
         internal Random r;
         public virtual int NextInt(int lim)
         {
@@ -807,7 +807,7 @@ public class TestStressIndexing2 : LuceneTestCase
             FieldType customType1 = new FieldType(TextField.TYPE_STORED);
             customType1.SetTokenized(false);
             customType1.SetOmitNorms(true);
-            List<Lucene.Document.Field> fields = new List();
+            List<Lucene.Document.Field> fields = new List<Lucene.Document.Field>();
             string idString = GetIdString();
             Lucene.Document.Field idField = NewField("id", idString, customType1);
             fields.Add(idField);

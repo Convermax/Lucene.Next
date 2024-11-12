@@ -373,14 +373,14 @@ public class TestIndexWriterWithThreads : LuceneTestCase
             writer.AddDocument(doc);
         dir.FailOn(failure);
         failure.SetDoFail();
-        ExpectThrows(typeof(System.IO.IOException), (() =>
+        ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() =>
         {
             writer.AddDocument(doc);
             writer.AddDocument(doc);
             writer.Commit();
         }));
         failure.ClearDoFail();
-        ExpectThrows(typeof(ObjectDisposedException), (() =>
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
         {
             writer.AddDocument(doc);
             writer.Commit();

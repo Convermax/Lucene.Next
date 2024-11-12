@@ -161,7 +161,7 @@ public class TestOmitTf : LuceneTestCase
         TermQuery q3 = new TermQuery(c);
         TermQuery q4 = new TermQuery(d);
         PhraseQuery pq = new PhraseQuery(a.Field(), a.Bytes(), c.Bytes());
-        Exception expected = ExpectThrows(typeof(Exception), (() =>
+        Exception expected = ExpectThrows<Exception>(typeof(Exception), (() =>
         {
             searcher.Search(pq, 10);
         }));

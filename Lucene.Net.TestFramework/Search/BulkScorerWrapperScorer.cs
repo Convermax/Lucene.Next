@@ -76,7 +76,7 @@ public class BulkScorerWrapperScorer : Scorer
 
     public override float GetMaxScore(int upTo)
     {
-        return Float.POSITIVE_INFINITY;
+        return float.PositiveInfinity;
     }
 
     public override int DocID()

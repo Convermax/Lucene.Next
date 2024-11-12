@@ -31,9 +31,9 @@ public class TestSegmentInfos : LuceneTestCase
 {
     public virtual void TestIllegalCreatedVersion()
     {
-        ArgumentException e = ExpectThrows(typeof(ArgumentException), (() => new SegmentInfos(5)));
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new SegmentInfos(5)));
         AssertEquals("indexCreatedVersionMajor must be >= 6, got: 5", e.GetMessage());
-        e = ExpectThrows(typeof(ArgumentException), (() => new SegmentInfos(Version.LATEST.major + 1)));
+        e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new SegmentInfos(Version.LATEST.major + 1)));
         AssertEquals("indexCreatedVersionMajor is in the future: " + (Version.LATEST.major + 1), e.GetMessage());
     }
 

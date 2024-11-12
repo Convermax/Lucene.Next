@@ -32,12 +32,12 @@ public class TestPositiveScoresOnlyCollector : LuceneTestCase
         private int idx = -1;
         public override float Score()
         {
-            return idx == scores.Length ? Float.NaN : scores[idx];
+            return idx == scores.Length ? float.NaN : scores[idx];
         }
 
         public override float GetMaxScore(int upTo)
         {
-            return Float.POSITIVE_INFINITY;
+            return float.PositiveInfinity;
         }
 
         public override int DocID()

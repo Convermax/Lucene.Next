@@ -26,7 +26,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-
+using Version = Lucene.Util.Version;
 namespace Lucene.Tests.Index;
 public abstract class BaseMergePolicyTestCase : LuceneTestCase
 {
@@ -302,7 +302,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
         }
 
         SegmentCommitInfo mergedInfo = MakeSegmentCommitInfo(mergedSegmentName, newMaxDoc, 0, newSize, IndexWriter.SOURCE_MERGE);
-        HashSet<SegmentCommitInfo> mergedAway = new HashSet(merge.segments);
+        HashSet<SegmentCommitInfo> mergedAway = new HashSet<SegmentCommitInfo>(merge.segments);
         bool mergedSegmentAdded = false;
         SegmentInfos newInfos = new SegmentInfos(Version.LATEST.major);
         for (int i = 0; i < infos.Count(); ++i)
@@ -339,7 +339,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
         }
 
         double w = (double)(numDeletes) / totalNumDocs;
-        IList<SegmentCommitInfo> newInfoList = new List();
+        IList<SegmentCommitInfo> newInfoList = new List<SegmentCommitInfo>();
         for (int i = 0; i < infoList.Count; ++i)
         {
             if (!(numDeletes >= 0))

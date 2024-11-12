@@ -88,7 +88,7 @@ public sealed class TrivialLookaheadFilter : LookaheadTokenFilter<TrivialLookahe
 
     private void PeekSentence()
     {
-        IList<string> facts = new List();
+        IList<string> facts = new List<string>();
         bool haveSentence = false;
         do
         {

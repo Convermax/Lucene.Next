@@ -41,7 +41,7 @@ public class TestNIOFSDirectory : BaseDirectoryTestCase
                 @out.WriteString("hello");
             }
 
-            System.IO.IOException error = ExpectThrows(typeof(System.IO.IOException), (() => dir.OpenInput("test.bin", IOContext.DEFAULT)));
+            System.IO.IOException error = ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() => dir.OpenInput("test.bin", IOContext.DEFAULT)));
             AssertEquals("simulated", error.GetMessage());
         }
     }

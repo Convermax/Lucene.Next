@@ -39,7 +39,7 @@ public class TestLeakFS : MockFileSystemTestCase
         file.Write(5);
         file.Dispose();
         System.IO.Stream leak = Files.NewInputStream(dir.Resolve("stillopen"));
-        Exception e = ExpectThrows(typeof(Exception), (() => dir.GetFileSystem().Dispose()));
+        Exception e = ExpectThrows<Exception>(typeof(Exception), (() => dir.GetFileSystem().Dispose()));
         AssertTrue(e.GetMessage().Contains("file handle leaks"));
         leak.Dispose();
     }
@@ -51,7 +51,7 @@ public class TestLeakFS : MockFileSystemTestCase
     {
         System.IO.DirectoryInfo dir = Wrap(CreateTempDir());
         System.IO.Stream leak = Files.NewOutputStream(dir.Resolve("leaky"));
-        Exception e = ExpectThrows(typeof(Exception), (() => dir.GetFileSystem().Dispose()));
+        Exception e = ExpectThrows<Exception>(typeof(Exception), (() => dir.GetFileSystem().Dispose()));
         AssertTrue(e.GetMessage().Contains("file handle leaks"));
         leak.Dispose();
     }
@@ -66,7 +66,7 @@ public class TestLeakFS : MockFileSystemTestCase
         file.Write(5);
         file.Dispose();
         FileChannel leak = FileChannel.Open(dir.Resolve("stillopen"));
-        Exception e = ExpectThrows(typeof(Exception), (() => dir.GetFileSystem().Dispose()));
+        Exception e = ExpectThrows<Exception>(typeof(Exception), (() => dir.GetFileSystem().Dispose()));
         AssertTrue(e.GetMessage().Contains("file handle leaks"));
         leak.Dispose();
     }
@@ -84,7 +84,7 @@ public class TestLeakFS : MockFileSystemTestCase
         try
         {
             AsynchronousFileChannel leak = AsynchronousFileChannel.Open(dir.Resolve("stillopen"), Collections.EmptySet(), executorService);
-            Exception e = ExpectThrows(typeof(Exception), (() => dir.GetFileSystem().Dispose()));
+            Exception e = ExpectThrows<Exception>(typeof(Exception), (() => dir.GetFileSystem().Dispose()));
             AssertTrue(e.GetMessage().Contains("file handle leaks"));
             leak.Dispose();
         }
@@ -105,7 +105,7 @@ public class TestLeakFS : MockFileSystemTestCase
         file.Write(5);
         file.Dispose();
         SeekableByteChannel leak = Files.NewByteChannel(dir.Resolve("stillopen"));
-        Exception e = ExpectThrows(typeof(Exception), (() => dir.GetFileSystem().Dispose()));
+        Exception e = ExpectThrows<Exception>(typeof(Exception), (() => dir.GetFileSystem().Dispose()));
         AssertTrue(e.GetMessage().Contains("file handle leaks"));
         leak.Dispose();
     }

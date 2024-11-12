@@ -90,22 +90,22 @@ public class TestVirtualMethod : LuceneTestCase
     public virtual void TestExceptions()
     {
         // Object is not a subclass and can never override publicTest(String)
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             publicTestMethod.GetImplementationDistance((Type)(typeof(object)));
         }));
         // Method bogus() does not exist, so IAE should be thrown
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new VirtualMethod(typeof(Base), "bogus");
         }));
         // Method publicTest(String) is not declared in TestClass2, so IAE should be thrown
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new VirtualMethod(typeof(Nested2), "publicTest", typeof(string));
         }));
         // try to create a second instance of the same baseClass / method combination
-        ExpectThrows(typeof(NotSupportedException), (() =>
+        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() =>
         {
             new VirtualMethod(typeof(Base), "publicTest", typeof(string));
         }));

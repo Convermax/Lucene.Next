@@ -341,8 +341,8 @@ public class TestFlushByRamOrCountsPolicy : LuceneTestCase
         internal bool hasMarkedPending = false;
         public override void OnChange(DocumentsWriterFlushControl control, DocumentsWriterPerThread dwpt)
         {
-            List<DocumentsWriterPerThread> pending = new List();
-            List<DocumentsWriterPerThread> notPending = new List();
+            List<DocumentsWriterPerThread> pending = new List<DocumentsWriterPerThread>();
+            List<DocumentsWriterPerThread> notPending = new List<DocumentsWriterPerThread>();
             FindPending(control, pending, notPending);
             bool flushCurrent = dwpt.IsFlushPending();
             long activeBytes = control.ActiveBytes();

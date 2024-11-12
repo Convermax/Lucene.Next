@@ -62,7 +62,7 @@ public class TestShardSearching : ShardSearchingTestBase
         }
 
         Start(numNodes, runTimeSec, maxSearcherAgeSeconds);
-        IList<PreviousSearchState> priorSearches = new List();
+        IList<PreviousSearchState> priorSearches = new List<PreviousSearchState>();
         IList<BytesRef> terms = null;
         while (DummySystem.NanoTime() < endTimeNanos)
         {

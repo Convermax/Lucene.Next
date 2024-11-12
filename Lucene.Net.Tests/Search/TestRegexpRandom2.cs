@@ -49,7 +49,7 @@ public class TestRegexpRandom2 : LuceneTestCase
         doc.Add(field);
         Lucene.Document.Field dvField = new SortedDocValuesField(fieldName, NewBytesRef());
         doc.Add(dvField);
-        IList<string> terms = new List();
+        IList<string> terms = new List<string>();
         int num = AtLeast(200);
         for (int i = 0; i < num; i++)
         {

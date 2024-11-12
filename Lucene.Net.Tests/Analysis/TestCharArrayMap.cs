@@ -26,7 +26,7 @@ public class TestCharArrayMap : LuceneTestCase
     public virtual void DoRandom(int iter, bool ignoreCase)
     {
         CharArrayMap<int> map = new CharArrayMap(1, ignoreCase);
-        Dictionary<string, int> hmap = new Dictionary();
+        Dictionary<string, int> hmap = new Dictionary<string, int>();
         char[] key;
         for (int i = 0; i < iter; i++)
         {
@@ -66,7 +66,7 @@ public class TestCharArrayMap : LuceneTestCase
     public virtual void TestMethods()
     {
         CharArrayMap<int> cm = new CharArrayMap(2, false);
-        Dictionary<string, int> hm = new Dictionary();
+        Dictionary<string, int> hm = new Dictionary<string, int>();
         hm.Put("foo", 1);
         hm.Put("bar", 2);
         cm.PutAll(hm);
@@ -91,7 +91,7 @@ public class TestCharArrayMap : LuceneTestCase
         AssertEquals(0, cs.Count);
         AssertEquals(0, cm.Count);
         // keySet() should not allow adding new keys
-        ExpectThrows(typeof(NotSupportedException), (() =>
+        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() =>
         {
             cs.Add("test");
         }));
@@ -151,29 +151,29 @@ public class TestCharArrayMap : LuceneTestCase
         string NOT_IN_MAP = "SirGallahad";
         AssertFalse("Test String already exists in map", unmodifiableMap.ContainsKey(NOT_IN_MAP));
         AssertNull("Test String already exists in map", unmodifiableMap[NOT_IN_MAP]);
-        ExpectThrows(typeof(NotSupportedException), (() => unmodifiableMap.Put(NOT_IN_MAP.ToCharArray(), 3)));
+        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() => unmodifiableMap.Put(NOT_IN_MAP.ToCharArray(), 3)));
         AssertFalse("Test String has been added to unmodifiable map", unmodifiableMap.ContainsKey(NOT_IN_MAP));
         AssertNull("Test String has been added to unmodifiable map", unmodifiableMap[NOT_IN_MAP]);
         AssertEquals("Size of unmodifiable map has changed", size, unmodifiableMap.Count);
-        ExpectThrows(typeof(NotSupportedException), (() => unmodifiableMap.Put(NOT_IN_MAP, 3)));
+        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() => unmodifiableMap.Put(NOT_IN_MAP, 3)));
         AssertFalse("Test String has been added to unmodifiable map", unmodifiableMap.ContainsKey(NOT_IN_MAP));
         AssertNull("Test String has been added to unmodifiable map", unmodifiableMap[NOT_IN_MAP]);
         AssertEquals("Size of unmodifiable map has changed", size, unmodifiableMap.Count);
-        ExpectThrows(typeof(NotSupportedException), (() => unmodifiableMap.Put(new StringBuilder(NOT_IN_MAP), 3)));
+        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() => unmodifiableMap.Put(new StringBuilder(NOT_IN_MAP), 3)));
         AssertFalse("Test String has been added to unmodifiable map", unmodifiableMap.ContainsKey(NOT_IN_MAP));
         AssertNull("Test String has been added to unmodifiable map", unmodifiableMap[NOT_IN_MAP]);
         AssertEquals("Size of unmodifiable map has changed", size, unmodifiableMap.Count);
-        ExpectThrows(typeof(NotSupportedException), unmodifiableMap.Clear());
+        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), unmodifiableMap.Clear());
         AssertEquals("Size of unmodifiable map has changed", size, unmodifiableMap.Count);
-        ExpectThrows(typeof(NotSupportedException), (() => unmodifiableMap.EntrySet().Clear()));
+        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() => unmodifiableMap.EntrySet().Clear()));
         AssertEquals("Size of unmodifiable map has changed", size, unmodifiableMap.Count);
-        ExpectThrows(typeof(NotSupportedException), (() => unmodifiableMap.KeySet().Clear()));
+        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() => unmodifiableMap.KeySet().Clear()));
         AssertEquals("Size of unmodifiable map has changed", size, unmodifiableMap.Count);
-        ExpectThrows(typeof(NotSupportedException), (() => unmodifiableMap.Put((object)(NOT_IN_MAP), 3)));
+        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() => unmodifiableMap.Put((object)(NOT_IN_MAP), 3)));
         AssertFalse("Test String has been added to unmodifiable map", unmodifiableMap.ContainsKey(NOT_IN_MAP));
         AssertNull("Test String has been added to unmodifiable map", unmodifiableMap[NOT_IN_MAP]);
         AssertEquals("Size of unmodifiable map has changed", size, unmodifiableMap.Count);
-        ExpectThrows(typeof(NotSupportedException), (() => unmodifiableMap.PutAll(Collections.SingletonMap(NOT_IN_MAP, 3))));
+        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() => unmodifiableMap.PutAll(Collections.SingletonMap(NOT_IN_MAP, 3))));
         AssertFalse("Test String has been added to unmodifiable map", unmodifiableMap.ContainsKey(NOT_IN_MAP));
         AssertNull("Test String has been added to unmodifiable map", unmodifiableMap[NOT_IN_MAP]);
         AssertEquals("Size of unmodifiable map has changed", size, unmodifiableMap.Count);

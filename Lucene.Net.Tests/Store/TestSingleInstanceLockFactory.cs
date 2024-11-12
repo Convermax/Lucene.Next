@@ -38,7 +38,7 @@ public class TestSingleInstanceLockFactory : BaseLockFactoryTestCase
         AssertTrue(dir.lockFactory is SingleInstanceLockFactory);
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
         // Create a 2nd IndexWriter.  This should fail.
-        ExpectThrows(typeof(System.IO.IOException), (() =>
+        ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() =>
         {
             new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND));
         }));

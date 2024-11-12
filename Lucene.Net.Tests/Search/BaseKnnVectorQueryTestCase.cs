@@ -236,7 +236,7 @@ internal abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
         {
             IndexSearcher searcher = NewSearcher(reader);
             AbstractKnnVectorQuery kvq = GetKnnVectorQuery("field", new float[] { 0 }, 1);
-            ArgumentException e = ExpectThrows(typeof(ArgumentException), (() => searcher.Search(kvq, 10)));
+            ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => searcher.Search(kvq, 10)));
             AssertEquals("vector query dimension: 1 differs from field dimension: 2", e.GetMessage());
         }
     }
@@ -260,7 +260,7 @@ internal abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestIllegalArguments()
     {
-        ExpectThrows(typeof(ArgumentException), (() => GetKnnVectorQuery("xx", new float[] { 1 }, 0)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => GetKnnVectorQuery("xx", new float[] { 1 }, 0)));
     }
 
     public virtual void TestDifferentReader()
@@ -271,7 +271,7 @@ internal abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
             AbstractKnnVectorQuery query = GetKnnVectorQuery("field", new float[] { 2, 3 }, 3);
             Query dasq = query.Rewrite(NewSearcher(reader));
             IndexSearcher leafSearcher = NewSearcher(reader.Leaves()[0].Reader());
-            ExpectThrows(typeof(InvalidOperationException), (() => dasq.CreateWeight(leafSearcher, ScoreMode.COMPLETE, 1)));
+            ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() => dasq.CreateWeight(leafSearcher, ScoreMode.COMPLETE, 1)));
         }
     }
 
@@ -297,7 +297,7 @@ internal abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
             Scorer scorer = weight.Scorer(reader.Leaves()[0]);
             // prior to advancing, score is 0
             AssertEquals(-1, scorer.DocID());
-            ExpectThrows(typeof(IndexOutOfBoundsException), scorer.Score());
+            ExpectThrows<IndexOutOfBoundsException>(typeof(IndexOutOfBoundsException), scorer.Score());
             // This is 1 / ((l2distance((2,3), (2, 2)) = 1) + 1) = 0.5
             AssertEquals(1 / 2F, scorer.GetMaxScore(2), 0);
             AssertEquals(1 / 2F, scorer.GetMaxScore(int.MaxValue), 0);
@@ -320,7 +320,7 @@ internal abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
                 AssertEquals(NO_MORE_DOCS, it.Advance(5));
             }
 
-            ExpectThrows(typeof(IndexOutOfBoundsException), scorer.Score());
+            ExpectThrows<IndexOutOfBoundsException>(typeof(IndexOutOfBoundsException), scorer.Score());
         }
     }
 
@@ -785,7 +785,7 @@ internal abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
 
             w.Commit();
             // Delete some documents at random, both those with and without vectors
-            HashSet<Term> toDelete = new HashSet();
+            HashSet<Term> toDelete = new HashSet<Term>();
             for (int i = 0; i < 25; i++)
             {
                 int index = Random().NextInt(numDocs);
@@ -797,7 +797,7 @@ internal abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
             int hits = 50;
             using (IndexReader reader = DirectoryReader.Open(dir))
             {
-                HashSet<string> allIds = new HashSet();
+                HashSet<string> allIds = new HashSet<string>();
                 IndexSearcher searcher = new IndexSearcher(reader);
                 AbstractKnnVectorQuery query = GetKnnVectorQuery("vector", RandomVector(dim), hits);
                 TopDocs topDocs = searcher.Search(query, numDocs);
@@ -940,7 +940,7 @@ internal abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
             {
                 IndexSearcher searcher = new IndexSearcher(reader);
                 Query filter = new ThrowingBitSetQuery(new FixedBitSet(numDocs));
-                ExpectThrows(typeof(NotSupportedException), (() => searcher.Search(GetKnnVectorQuery("vector", RandomVector(dim), 10, filter), numDocs)));
+                ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() => searcher.Search(GetKnnVectorQuery("vector", RandomVector(dim), 10, filter), numDocs)));
             }
         }
     }

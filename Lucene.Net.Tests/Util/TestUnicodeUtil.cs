@@ -69,7 +69,7 @@ public class TestUnicodeUtil : LuceneTestCase
 
     private void AssertcodePointCountThrowsAssertionOn(params byte[] bytes)
     {
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             UnicodeUtil.CodePointCount(NewBytesRef(bytes));
         }));

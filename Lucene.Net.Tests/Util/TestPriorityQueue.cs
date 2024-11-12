@@ -62,7 +62,7 @@ public class TestPriorityQueue : LuceneTestCase
             pq.InsertWithOverflow(new Value(i, 0));
         }
 
-        List<int> indexes = new List();
+        List<int> indexes = new List<int>();
         foreach (Value e in pq)
         {
             indexes.Add(e.index);
@@ -242,7 +242,7 @@ public class TestPriorityQueue : LuceneTestCase
     {
         Random random = Random();
         int size = 10;
-        IList<int> list = new List();
+        IList<int> list = new List<int>();
         for (int i = 0; i < size; i++)
         {
             list.Add(random.NextInt());
@@ -257,8 +257,8 @@ public class TestPriorityQueue : LuceneTestCase
     public virtual void TestAddAllToPartiallyFilledQueue()
     {
         IntegerQueue pq = new IntegerQueue(20);
-        IList<int> oneByOne = new List();
-        IList<int> bulkAdded = new List();
+        IList<int> oneByOne = new List<int>();
+        IList<int> bulkAdded = new List<int>();
         Random random = Random();
         for (int i = 0; i < 10; i++)
         {
@@ -278,7 +278,7 @@ public class TestPriorityQueue : LuceneTestCase
     public virtual void TestAddAllDoesNotFitIntoQueue()
     {
         IntegerQueue pq = new IntegerQueue(20);
-        IList<int> list = new List();
+        IList<int> list = new List<int>();
         Random random = Random();
         for (int i = 0; i < 11; i++)
         {
@@ -336,7 +336,7 @@ public class TestPriorityQueue : LuceneTestCase
         IntegerQueue queue = new IntegerQueue(3);
         IEnumerator<int> it = queue.GetEnumerator();
         AssertFalse(it.HasNext());
-        ExpectThrows(typeof(NoSuchElementException), (() =>
+        ExpectThrows<NoSuchElementException>(typeof(NoSuchElementException), (() =>
         {
             it.Next();
         }));
@@ -350,7 +350,7 @@ public class TestPriorityQueue : LuceneTestCase
         AssertTrue(it.HasNext());
         AssertEquals(Integer.ValueOf(1), it.Next());
         AssertFalse(it.HasNext());
-        ExpectThrows(typeof(NoSuchElementException), (() =>
+        ExpectThrows<NoSuchElementException>(typeof(NoSuchElementException), (() =>
         {
             it.Next();
         }));
@@ -367,7 +367,7 @@ public class TestPriorityQueue : LuceneTestCase
         AssertTrue(it.HasNext());
         AssertEquals(Integer.ValueOf(2), it.Next());
         AssertFalse(it.HasNext());
-        ExpectThrows(typeof(NoSuchElementException), (() =>
+        ExpectThrows<NoSuchElementException>(typeof(NoSuchElementException), (() =>
         {
             it.Next();
         }));
@@ -378,7 +378,7 @@ public class TestPriorityQueue : LuceneTestCase
         int maxSize = TestUtil.NextInt(Random(), 1, 20);
         IntegerQueue queue = new IntegerQueue(maxSize);
         int iters = AtLeast(100);
-        IList<int> expected = new List();
+        IList<int> expected = new List<int>();
         for (int iter = 0; iter < iters; ++iter)
         {
             if (queue.Count()() == 0 || (queue.Count()() < maxSize && Random().NextBoolean()))
@@ -392,7 +392,7 @@ public class TestPriorityQueue : LuceneTestCase
                 expected.Remove(queue.Pop());
             }
 
-            IList<int> actual = new List();
+            IList<int> actual = new List<int>();
             foreach (int value in queue)
             {
                 actual.Add(value);

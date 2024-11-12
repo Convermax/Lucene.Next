@@ -484,7 +484,7 @@ public class TestKnnGraph : LuceneTestCase
                         int node = nodesItr.NextInt();
                         graphValues.Seek(level, node);
                         int arc;
-                        IList<int> friends = new List();
+                        IList<int> friends = new List<int>();
                         while ((arc = graphValues.NextNeighbor()) != NO_MORE_DOCS)
                         {
                             friends.Add(arc);

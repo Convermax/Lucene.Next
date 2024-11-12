@@ -58,7 +58,7 @@ public class TestDocIDMerger : LuceneTestCase
     public virtual void TestNoSort()
     {
         int subCount = TestUtil.NextInt(Random(), 1, 20);
-        IList<TestSubUnsorted> subs = new List();
+        IList<TestSubUnsorted> subs = new List<TestSubUnsorted>();
         int valueStart = 0;
         for (int i = 0; i < subCount; i++)
         {
@@ -119,9 +119,9 @@ public class TestDocIDMerger : LuceneTestCase
     public virtual void TestWithSort()
     {
         int subCount = TestUtil.NextInt(Random(), 1, 20);
-        IList<int[]> oldToNew = new List();
+        IList<int[]> oldToNew = new List<int[]>();
         // how many docs we've written to each sub:
-        IList<int> uptos = new List();
+        IList<int> uptos = new List<int>();
         int totDocCount = 0;
         for (int i = 0; i < subCount; i++)
         {
@@ -131,7 +131,7 @@ public class TestDocIDMerger : LuceneTestCase
             totDocCount += maxDoc;
         }
 
-        IList<int[]> completedSubs = new List();
+        IList<int[]> completedSubs = new List<int[]>();
         // randomly distribute target docIDs into the segments:
         for (int docID = 0; docID < totDocCount; docID++)
         {
@@ -170,7 +170,7 @@ public class TestDocIDMerger : LuceneTestCase
             liveDocs = null;
         }
 
-        IList<TestSubSorted> subs = new List();
+        IList<TestSubSorted> subs = new List<TestSubSorted>();
         for (int i = 0; i < subCount; i++)
         {
             int[] docMap = completedSubs[i];

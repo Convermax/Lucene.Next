@@ -49,7 +49,7 @@ public class TestSortedSetDocValuesSetQuery : LuceneTestCase
         IndexSearcher searcher = NewSearcher(reader);
         int numDocs = reader.NumDocs();
         ScoreDoc[] results;
-        IList<BytesRef> terms = new List();
+        IList<BytesRef> terms = new List<BytesRef>();
         terms.Add(new BytesRef("5"));
         results = searcher.Search(SortedDocValuesField.NewSlowSetQuery(fieldName, terms), numDocs).scoreDocs;
         AssertEquals("Must match nothing", 0, results.Length);
@@ -68,18 +68,18 @@ public class TestSortedSetDocValuesSetQuery : LuceneTestCase
 
     public virtual void TestEquals()
     {
-        IList<BytesRef> bar = new List();
+        IList<BytesRef> bar = new List<BytesRef>();
         bar.Add(new BytesRef("bar"));
-        IList<BytesRef> barbar = new List();
+        IList<BytesRef> barbar = new List<BytesRef>();
         barbar.Add(new BytesRef("bar"));
         barbar.Add(new BytesRef("bar"));
-        IList<BytesRef> barbaz = new List();
+        IList<BytesRef> barbaz = new List<BytesRef>();
         barbaz.Add(new BytesRef("bar"));
         barbaz.Add(new BytesRef("baz"));
-        IList<BytesRef> bazbar = new List();
+        IList<BytesRef> bazbar = new List<BytesRef>();
         bazbar.Add(new BytesRef("baz"));
         bazbar.Add(new BytesRef("bar"));
-        IList<BytesRef> baz = new List();
+        IList<BytesRef> baz = new List<BytesRef>();
         baz.Add(new BytesRef("baz"));
         AssertEquals(SortedDocValuesField.NewSlowSetQuery("foo", bar), SortedDocValuesField.NewSlowSetQuery("foo", bar));
         AssertEquals(SortedDocValuesField.NewSlowSetQuery("foo", bar), SortedDocValuesField.NewSlowSetQuery("foo", barbar));
@@ -93,7 +93,7 @@ public class TestSortedSetDocValuesSetQuery : LuceneTestCase
         int iters = AtLeast(2);
         for (int iter = 0; iter < iters; ++iter)
         {
-            IList<Term> allTerms = new List();
+            IList<Term> allTerms = new List<Term>();
             int numTerms = TestUtil.NextInt(Random(), 1, 1 << TestUtil.NextInt(Random(), 1, 10));
             for (int i = 0; i < numTerms; ++i)
             {
@@ -133,7 +133,7 @@ public class TestSortedSetDocValuesSetQuery : LuceneTestCase
             {
                 float boost = Random().NextFloat() * 10;
                 int numQueryTerms = TestUtil.NextInt(Random(), 1, 1 << TestUtil.NextInt(Random(), 1, 8));
-                IList<Term> queryTerms = new List();
+                IList<Term> queryTerms = new List<Term>();
                 for (int j = 0; j < numQueryTerms; ++j)
                 {
                     queryTerms.Add(allTerms[Random().NextInt(allTerms.Count)]);
@@ -146,7 +146,7 @@ public class TestSortedSetDocValuesSetQuery : LuceneTestCase
                 }
 
                 Query q1 = new BoostQuery(new ConstantScoreQuery(bq.Build()), boost);
-                IList<BytesRef> bytesTerms = new List();
+                IList<BytesRef> bytesTerms = new List<BytesRef>();
                 foreach (Term term in queryTerms)
                 {
                     bytesTerms.Add(term.Bytes());
@@ -166,7 +166,7 @@ public class TestSortedSetDocValuesSetQuery : LuceneTestCase
         int iters = AtLeast(2);
         for (int iter = 0; iter < iters; ++iter)
         {
-            IList<Term> allTerms = new List();
+            IList<Term> allTerms = new List<Term>();
             int numTerms = TestUtil.NextInt(Random(), 1, 1 << TestUtil.NextInt(Random(), 1, 10));
             for (int i = 0; i < numTerms; ++i)
             {
@@ -206,7 +206,7 @@ public class TestSortedSetDocValuesSetQuery : LuceneTestCase
             {
                 float boost = Random().NextFloat() * 10;
                 int numQueryTerms = TestUtil.NextInt(Random(), 1, 1 << TestUtil.NextInt(Random(), 1, 8));
-                IList<Term> queryTerms = new List();
+                IList<Term> queryTerms = new List<Term>();
                 for (int j = 0; j < numQueryTerms; ++j)
                 {
                     queryTerms.Add(allTerms[Random().NextInt(allTerms.Count)]);
@@ -219,7 +219,7 @@ public class TestSortedSetDocValuesSetQuery : LuceneTestCase
                 }
 
                 Query q1 = new BoostQuery(new ConstantScoreQuery(bq.Build()), boost);
-                IList<BytesRef> bytesTerms = new List();
+                IList<BytesRef> bytesTerms = new List<BytesRef>();
                 foreach (Term term in queryTerms)
                 {
                     bytesTerms.Add(term.Bytes());

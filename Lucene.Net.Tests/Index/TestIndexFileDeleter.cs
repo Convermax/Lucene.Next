@@ -142,9 +142,9 @@ public class TestIndexFileDeleter : LuceneTestCase
 
     private static HashSet<string> DifFiles(string[] files1, string[] files2)
     {
-        HashSet<string> set1 = new HashSet();
-        HashSet<string> set2 = new HashSet();
-        HashSet<string> extra = new HashSet();
+        HashSet<string> set1 = new HashSet<string>();
+        HashSet<string> set2 = new HashSet<string>();
+        HashSet<string> extra = new HashSet<string>();
         Collections.AddAll(set1, files1);
         Collections.AddAll(set2, files2);
         foreach (string o in set1)
@@ -354,7 +354,7 @@ public class TestIndexFileDeleter : LuceneTestCase
     // and rightfully so, it filters them out.
     internal static void InflateGens(SegmentInfos sis, Collection<string> files, InfoStream stream)
     {
-        IList<string> filtered = new List();
+        IList<string> filtered = new List<string>();
         foreach (string file in files)
         {
             if (IndexFileNames.CODEC_FILE_PATTERN.Matcher(file).Matches() || file.StartsWith(IndexFileNames.SEGMENTS) || file.StartsWith(IndexFileNames.PENDING_SEGMENTS))

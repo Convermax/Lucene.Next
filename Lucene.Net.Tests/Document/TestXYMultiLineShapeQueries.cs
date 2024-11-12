@@ -44,7 +44,7 @@ public class TestXYMultiLineShapeQueries : BaseXYShapeTestCase
     protected override Lucene.Document.Field[] CreateIndexableFields(string name, object o)
     {
         XYLine[] lines = (XYLine[])(o);
-        IList<Lucene.Document.Field> allFields = new List();
+        IList<Lucene.Document.Field> allFields = new List<Lucene.Document.Field>();
         foreach (XYLine line in lines)
         {
             Lucene.Document.Field[] fields = XYShape.CreateIndexableFields(name, line);

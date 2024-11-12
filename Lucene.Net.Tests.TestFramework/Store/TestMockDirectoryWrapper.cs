@@ -64,7 +64,7 @@ public class TestMockDirectoryWrapper : BaseDirectoryTestCase
         // against the directory size
         @out.Dispose();
         Lucene.Store.IndexOutput out2 = dir.CreateOutput("bar", IOContext.DEFAULT);
-        ExpectThrows(typeof(System.IO.IOException), (() => out2.WriteBytes(bytes, bytes.length)));
+        ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() => out2.WriteBytes(bytes, bytes.length)));
         out2.Dispose();
         dir.Dispose();
         // test copyBytes
@@ -77,7 +77,7 @@ public class TestMockDirectoryWrapper : BaseDirectoryTestCase
         // against the directory size
         @out.Dispose();
         Lucene.Store.IndexOutput out3 = dir.CreateOutput("bar", IOContext.DEFAULT);
-        ExpectThrows(typeof(System.IO.IOException), (() => out3.CopyBytes(new ByteArrayDataInput(bytes), bytes.length)));
+        ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() => out3.CopyBytes(new ByteArrayDataInput(bytes), bytes.length)));
         out3.Dispose();
         dir.Dispose();
     }
@@ -200,7 +200,7 @@ public class TestMockDirectoryWrapper : BaseDirectoryTestCase
         @out.Dispose();
         IndexInput @in = dir.OpenInput("foo", IOContext.DEFAULT);
         @in.Dispose();
-        ExpectThrows(typeof(Exception), @in.ReadByte());
+        ExpectThrows<Exception>(typeof(Exception), @in.ReadByte());
         dir.Dispose();
     }
 
@@ -213,7 +213,7 @@ public class TestMockDirectoryWrapper : BaseDirectoryTestCase
         IndexInput @in = dir.OpenInput("foo", IOContext.DEFAULT);
         IndexInput clone = @in.Clone();
         @in.Dispose();
-        ExpectThrows(typeof(Exception), clone.ReadByte());
+        ExpectThrows<Exception>(typeof(Exception), clone.ReadByte());
         dir.Dispose();
     }
 
@@ -227,7 +227,7 @@ public class TestMockDirectoryWrapper : BaseDirectoryTestCase
         IndexInput clone1 = @in.Clone();
         IndexInput clone2 = clone1.Clone();
         @in.Dispose();
-        ExpectThrows(typeof(Exception), clone2.ReadByte());
+        ExpectThrows<Exception>(typeof(Exception), clone2.ReadByte());
         dir.Dispose();
     }
 }

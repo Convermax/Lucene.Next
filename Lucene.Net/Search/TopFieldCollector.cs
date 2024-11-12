@@ -501,7 +501,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
 
     internal void UpdateBottom(int doc)
     {
-        // bottom.score is already set to Float.NaN in add().
+        // bottom.score is already set to float.NaN in add().
         bottom.doc = docBase + doc;
         bottom = pq.UpdateTop();
     }

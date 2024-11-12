@@ -66,7 +66,7 @@ public class TestAttributeSource : LuceneTestCase
         termAtt = src3.AddAttribute(typeof(CharTermAttribute));
         // The third instance is missing the TypeAttribute, so restoreState() should throw
         // IllegalArgumentException
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             src3.RestoreState(state);
         }));
@@ -118,17 +118,17 @@ public class TestAttributeSource : LuceneTestCase
 
     public virtual void TestInvalidArguments()
     {
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             AttributeSource src = new AttributeSource();
             src.AddAttribute(typeof(Token));
         }));
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             AttributeSource src = new AttributeSource(Token.TOKEN_ATTRIBUTE_FACTORY);
             src.AddAttribute(typeof(Token));
         }));
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             AttributeSource src = new AttributeSource();
             // break this by unsafe cast
@@ -167,7 +167,7 @@ public class TestAttributeSource : LuceneTestCase
 
     public virtual void TestRemoveAllAttributes()
     {
-        IList<Type> attrClasses = new List();
+        IList<Type> attrClasses = new List<Type>();
         attrClasses.Add(typeof(CharTermAttribute));
         attrClasses.Add(typeof(OffsetAttribute));
         attrClasses.Add(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute));

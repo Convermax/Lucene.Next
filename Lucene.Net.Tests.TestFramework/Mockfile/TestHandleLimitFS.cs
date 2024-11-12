@@ -42,7 +42,7 @@ public class TestHandleLimitFS : MockFileSystemTestCase
         int n = 60;
         System.IO.DirectoryInfo dir = Wrap(CreateTempDir(), n);
         // create open files to exact limit
-        IList<IDisposable> toClose = new List();
+        IList<IDisposable> toClose = new List<IDisposable>();
         for (int i = 0; i < n; i++)
         {
             System.IO.DirectoryInfo p = Files.CreateTempFile(dir, null, null);
@@ -50,7 +50,7 @@ public class TestHandleLimitFS : MockFileSystemTestCase
         }
 
         // now exceed
-        System.IO.IOException e = ExpectThrows(typeof(System.IO.IOException), (() => Files.NewOutputStream(Files.CreateTempFile(dir, null, null))));
+        System.IO.IOException e = ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() => Files.NewOutputStream(Files.CreateTempFile(dir, null, null))));
         AssertTrue(e.GetMessage().Contains("Too many open files"));
         IOUtils.Dispose(toClose);
     }

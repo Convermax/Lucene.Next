@@ -137,7 +137,7 @@ public class TestWeakIdentityMap : LuceneTestCase
         AssertTrue(map.IsEmpty());
         IEnumerator<string> it = map.KeyIterator();
         AssertFalse(it.HasNext());
-        ExpectThrows(typeof(NoSuchElementException), (() =>
+        ExpectThrows<NoSuchElementException>(typeof(NoSuchElementException), (() =>
         {
             it.Next();
         }));

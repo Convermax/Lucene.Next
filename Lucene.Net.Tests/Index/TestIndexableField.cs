@@ -449,7 +449,7 @@ public class TestIndexableField : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        ExpectThrows(typeof(ArgumentException), (() => w.AddDocument(Collections.SingletonList(new CustomField()))));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(Collections.SingletonList(new CustomField()))));
         w.Dispose();
         dir.Dispose();
     }

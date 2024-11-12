@@ -81,7 +81,7 @@ public class TestLatLonMultiPolygonShapeQueries : BaseLatLonShapeTestCase
     protected override Lucene.Document.Field[] CreateIndexableFields(string name, object o)
     {
         Polygon[] polygons = (Polygon[])(o);
-        IList<Lucene.Document.Field> allFields = new List();
+        IList<Lucene.Document.Field> allFields = new List<Lucene.Document.Field>();
         foreach (Polygon polygon in polygons)
         {
             Lucene.Document.Field[] fields = LatLonShape.CreateIndexableFields(name, polygon);

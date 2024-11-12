@@ -527,7 +527,7 @@ public class TestQueryRescorer : LuceneTestCase
 
             public override float GetMaxScore(int upTo)
             {
-                return Float.POSITIVE_INFINITY;
+                return float.PositiveInfinity;
             }
 
             private readonly AnonymousWeight pclass;

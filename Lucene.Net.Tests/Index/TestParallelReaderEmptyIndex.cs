@@ -46,7 +46,7 @@ public class TestParallelReaderEmptyIndex : LuceneTestCase
         ParallelCompositeReader cpr = new ParallelCompositeReader(DirectoryReader.Open(rd1), DirectoryReader.Open(rd2));
         // When unpatched, Lucene crashes here with a NoSuchElementException (caused by
         // ParallelTermEnum)
-        IList<CodecReader> leaves = new List();
+        IList<CodecReader> leaves = new List<CodecReader>();
         foreach (LeafReaderContext leaf in cpr.Leaves())
         {
             leaves.Add(SlowCodecReaderWrapper.Wrap(leaf.Reader()));

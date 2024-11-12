@@ -30,7 +30,7 @@ public class TestMockRandomMergePolicy : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig().SetParentField("_parent"));
-        IList<Lucene.Document.Document> docs = new List();
+        IList<Lucene.Document.Document> docs = new List<Lucene.Document.Document>();
         for (int i = 0; i < 5; ++i)
         {
             docs.Add(new Lucene.Document.Document());

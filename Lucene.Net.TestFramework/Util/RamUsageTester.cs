@@ -95,7 +95,7 @@ public sealed class RamUsageTester
         // Class cache with reference Field and precalculated shallow size.
         IdentityHashMap<Type, ClassCache> classCache = new IdentityHashMap();
         // Stack of objects pending traversal. Recursion caused stack overflows.
-        List<object> stack = new List();
+        List<object> stack = new List<object>();
         stack.Add(root);
         long totalSize = 0;
         while (!stack.IsEmpty())
@@ -183,7 +183,7 @@ public sealed class RamUsageTester
                 classCache.Put(obClazz, cachedInfo = CreateCacheEntry(obClazz));
             }
 
-            Dictionary<Lucene.Document.Field, object> fieldValues = new Dictionary();
+            Dictionary<Lucene.Document.Field, object> fieldValues = new Dictionary<Lucene.Document.Field, object>();
             foreach (Lucene.Document.Field f in cachedInfo.referenceFields)
             {
                 fieldValues.Put(f, f[ob]);

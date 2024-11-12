@@ -164,7 +164,7 @@ public class LineFileDocs : IDisposable
 
                 using (System.IO.StreamReader reader = new System.IO.StreamReader(new System.IO.StreamReader(seekIS, StandardCharsets.UTF_8)))
                 {
-                    IList<long> skipPoints = new List();
+                    IList<long> skipPoints = new List<long>();
                     // explicitly insert implicit 0 as the first skip point:
                     skipPoints.Add(0L);
                     while (true)

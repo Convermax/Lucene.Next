@@ -90,7 +90,7 @@ public class TestBytesRefHash : LuceneTestCase
         int num = AtLeast(2);
         for (int j = 0; j < num; j++)
         {
-            Dictionary<string, int> strings = new Dictionary();
+            Dictionary<string, int> strings = new Dictionary<string, int>();
             int uniqueCount = 0;
             for (int i = 0; i < 797; i++)
             {
@@ -236,7 +236,7 @@ public class TestBytesRefHash : LuceneTestCase
         int num = AtLeast(2);
         for (int j = 0; j < num; j++)
         {
-            HashSet<string> strings = new HashSet();
+            HashSet<string> strings = new HashSet<string>();
             int uniqueCount = 0;
             for (int i = 0; i < 797; i++)
             {
@@ -279,7 +279,7 @@ public class TestBytesRefHash : LuceneTestCase
         int num = AtLeast(2);
         for (int j = 0; j < num; j++)
         {
-            HashSet<string> strings = new HashSet();
+            HashSet<string> strings = new HashSet<string>();
             int uniqueCount = 0;
             for (int i = 0; i < 797; i++)
             {
@@ -324,7 +324,7 @@ public class TestBytesRefHash : LuceneTestCase
         for (int j = 0; j < num; j++)
         {
             int numStrings = 797;
-            IList<string> strings = new List(numStrings);
+            IList<string> strings = new List<string>(numStrings);
             for (int i = 0; i < numStrings; i++)
             {
                 string str = TestUtil.RandomRealisticUnicodeString(Random(), 1, 1000);
@@ -427,7 +427,7 @@ public class TestBytesRefHash : LuceneTestCase
         int num = AtLeast(2);
         for (int j = 0; j < num; j++)
         {
-            HashSet<string> strings = new HashSet();
+            HashSet<string> strings = new HashSet<string>();
             int uniqueCount = 0;
             for (int i = 0; i < 797; i++)
             {

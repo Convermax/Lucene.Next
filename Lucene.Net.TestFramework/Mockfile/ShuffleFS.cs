@@ -36,7 +36,7 @@ public class ShuffleFS : FilterFileSystemProvider
         using (DirectoryStream<System.IO.DirectoryInfo> stream = base.NewDirectoryStream(dir, filter))
         {
             // read complete directory listing
-            IList<System.IO.DirectoryInfo> contents = new List();
+            IList<System.IO.DirectoryInfo> contents = new List<System.IO.DirectoryInfo>();
             foreach (System.IO.DirectoryInfo path in stream)
             {
                 contents.Add(path);

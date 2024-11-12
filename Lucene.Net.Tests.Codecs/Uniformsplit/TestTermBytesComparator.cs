@@ -75,7 +75,7 @@ public class TestTermBytesComparator : LuceneTestCase
 
     private IList<BlockLine> GenerateBlockLines(TermBytes[] words)
     {
-        IList<BlockLine> lines = new List(words.Length);
+        IList<BlockLine> lines = new List<BlockLine>(words.Length);
         foreach (TermBytes word in words)
         {
             lines.Add(new BlockLine(word, null));

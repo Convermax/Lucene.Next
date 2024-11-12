@@ -69,7 +69,7 @@ public class TestIndexWriterOnJRECrash : TestNRTThreads
     [SuppressForbidden(reason: "ProcessBuilder requires java.io.File for setting ProcessBuilder.directory")]
     public virtual void ForkTest(int crashDelayMs)
     {
-        IList<string> cmd = new List();
+        IList<string> cmd = new List<string>();
         cmd.Add(Paths.Get(System.GetProperty("java.home"), "bin", "java").ToString());
         cmd.Add("-Xmx512m");
         cmd.Add("-Dtests.crashmode=true");

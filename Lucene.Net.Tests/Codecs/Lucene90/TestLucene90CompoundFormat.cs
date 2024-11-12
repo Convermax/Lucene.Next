@@ -42,7 +42,7 @@ public class TestLucene90CompoundFormat : BaseCompoundFormatTestCase
         int chunk = 1024;
         Lucene.Index.SegmentInfo si = NewSegmentInfo(dir, segment);
         byte[] segId = si.GetId();
-        IList<string> orderedFiles = new List();
+        IList<string> orderedFiles = new List<string>();
         int randomFileSize = Random().NextInt(0, chunk);
         for (int i = 0; i < 10; i++)
         {
@@ -53,7 +53,7 @@ public class TestLucene90CompoundFormat : BaseCompoundFormatTestCase
             orderedFiles.Add(filename);
         }
 
-        IList<string> shuffledFiles = new List(orderedFiles);
+        IList<string> shuffledFiles = new List<string>(orderedFiles);
         Collections.Shuffle(shuffledFiles, Random());
         si.SetFiles(shuffledFiles);
         si.GetCodec().CompoundFormat().Write(dir, si, IOContext.DEFAULT);

@@ -149,7 +149,7 @@ public class TestMultiCollectorManager : LuceneTestCase
     private static object CollectAll<C>(LeafReaderContext ctx, Collection<int> values, CollectorManager<C, object> collectorManager)
         where C : Collector
     {
-        IList<C> collectors = new List();
+        IList<C> collectors = new List<C>();
         C collector = collectorManager.NewCollector();
         collectors.Add(collector);
         LeafCollector leafCollector = collector.GetLeafCollector(ctx);
@@ -206,7 +206,7 @@ public class TestMultiCollectorManager : LuceneTestCase
 
         public IList<int> Reduce(Collection<SimpleListCollector> collectors)
         {
-            IList<int> all = new List();
+            IList<int> all = new List<int>();
             foreach (SimpleListCollector c in collectors)
             {
                 all.AddAll(c.collected);
@@ -219,7 +219,7 @@ public class TestMultiCollectorManager : LuceneTestCase
     private sealed class SimpleListCollector : Collector
     {
         internal readonly Predicate<int> predicate;
-        internal readonly IList<int> collected = new List();
+        internal readonly IList<int> collected = new List<int>();
         internal SimpleListCollector(Predicate<int> predicate)
         {
             this.predicate = predicate;

@@ -33,7 +33,7 @@ public class TestFileSwitchDirectory : BaseDirectoryTestCase
     /// </summary>
     public virtual void TestBasic()
     {
-        HashSet<string> fileExtensions = new HashSet();
+        HashSet<string> fileExtensions = new HashSet<string>();
         fileExtensions.Add(Lucene90CompressingStoredFieldsWriter.FIELDS_EXTENSION);
         fileExtensions.Add("fdx");
         fileExtensions.Add("fdm");
@@ -100,7 +100,7 @@ public class TestFileSwitchDirectory : BaseDirectoryTestCase
         System.IO.DirectoryInfo primDir = CreateTempDir("foo");
         System.IO.DirectoryInfo secondDir = CreateTempDir("bar");
         Lucene.Store.Directory dir = NewFSSwitchDirectory(primDir, secondDir, Collections.EmptySet());
-        ExpectThrows(typeof(IndexNotFoundException), (() => DirectoryReader.Open(dir)));
+        ExpectThrows<IndexNotFoundException>(typeof(IndexNotFoundException), (() => DirectoryReader.Open(dir)));
         dir.Dispose();
     }
 
@@ -131,14 +131,14 @@ public class TestFileSwitchDirectory : BaseDirectoryTestCase
                 brokenName = @out.GetName();
             }
 
-            AtomicMoveNotSupportedException exception = ExpectThrows(typeof(AtomicMoveNotSupportedException), (() => directory.Rename(brokenName, "foo.bar")));
+            AtomicMoveNotSupportedException exception = ExpectThrows<AtomicMoveNotSupportedException>(typeof(AtomicMoveNotSupportedException), (() => directory.Rename(brokenName, "foo.bar")));
             AssertEquals("foo_bar_0.tmp -> foo.bar: source and dest are in different directories", exception.GetMessage());
         }
     }
 
     protected override Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path)
     {
-        HashSet<string> extensions = new HashSet();
+        HashSet<string> extensions = new HashSet<string>();
         if (Random().NextBoolean())
         {
             extensions.Add("cfs");

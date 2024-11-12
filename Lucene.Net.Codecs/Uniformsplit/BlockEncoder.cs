@@ -19,30 +19,29 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-
 namespace Lucene.Codecs.Uniformsplit;
-public interface BlockEncoder
+
+
+/// <summary>
+/// Encodes all the bytes of one block in a single operation. The encoding is per block.
+/// </summary>
+/// <param name = "blockBytes">The input block bytes to read.</param>
+/// <param name = "length">The number of bytes to read from the input.</param>
+/// <returns>The encoded block bytes.</returns>
+/// <exception cref = "IOException">If an encoding error occurs.</exception>
+public delegate WritableBytes BlockEncoder(Lucene.Store.DataInput blockBytes, long length);
+/// <summary>
+/// Writable byte buffer.
+/// </summary
+
+public interface WritableBytes
 {
     /// <summary>
-    /// Encodes all the bytes of one block in a single operation. The encoding is per block.
+    /// Gets the number of bytes.
     /// </summary>
-    /// <param name = "blockBytes">The input block bytes to read.</param>
-    /// <param name = "length">The number of bytes to read from the input.</param>
-    /// <returns>The encoded block bytes.</returns>
-    /// <exception cref = "IOException">If an encoding error occurs.</exception>
-    WritableBytes Encode(Lucene.Store.DataInput blockBytes, long length);
+    long Size();
     /// <summary>
-    /// Writable byte buffer.
+    /// Writes the bytes to the provided {@link DataOutput}.
     /// </summary>
-    public interface WritableBytes
-    {
-        /// <summary>
-        /// Gets the number of bytes.
-        /// </summary>
-        long Size();
-        /// <summary>
-        /// Writes the bytes to the provided {@link DataOutput}.
-        /// </summary>
-        void WriteTo(Lucene.Store.DataOutput dataOutput);
-    }
+    void WriteTo(Lucene.Store.DataOutput dataOutput);
 }

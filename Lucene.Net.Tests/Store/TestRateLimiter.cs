@@ -39,7 +39,7 @@ public sealed class TestRateLimiter : LuceneTestCase
     {
         public void Run()
         {
-            ExpectThrows(typeof(ThreadInterruptedException), (() =>
+            ExpectThrows<ThreadInterruptedException>(typeof(ThreadInterruptedException), (() =>
             {
                 new SimpleRateLimiter(1).Pause((long)((1.5 * int.MaxValue * 1024 * 1024 / 1000)));
             }));

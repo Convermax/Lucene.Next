@@ -32,7 +32,7 @@ public class TestElevationComparator : LuceneTestCase
     private Lucene.Store.Directory directory;
     private IndexReader reader;
     private IndexSearcher searcher;
-    private readonly Dictionary<BytesRef, int> priority = new Dictionary();
+    private readonly Dictionary<BytesRef, int> priority = new Dictionary<BytesRef, int>();
     public override void SetUp()
     {
         base.SetUp();

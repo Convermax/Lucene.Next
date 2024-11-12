@@ -481,7 +481,7 @@ public class TestConjunctionDISI : LuceneTestCase
         int idx = TestUtil.NextInt(Random(), 0, iterators.Length - 1);
         iterators[idx].NextDoc(); // illegally advancing one of the sub-iterators outside of the conjunction
         // iterator
-        InvalidOperationException ex = ExpectThrows(typeof(InvalidOperationException), (() => conjunction.NextDoc()));
+        InvalidOperationException ex = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() => conjunction.NextDoc()));
         AssertEquals("Sub-iterators of ConjunctionDISI are not on the same document!", ex.GetMessage());
     }
 

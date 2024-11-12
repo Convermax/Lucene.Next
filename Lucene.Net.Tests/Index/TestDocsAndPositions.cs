@@ -122,7 +122,7 @@ public class TestDocsAndPositions : LuceneTestCase
         for (int i = 0; i < numDocs; i++)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            List<int> positions = new List();
+            List<int> positions = new List<int>();
             StringBuilder builder = new StringBuilder();
             int num = AtLeast(131);
             for (int j = 0; j < num; j++)

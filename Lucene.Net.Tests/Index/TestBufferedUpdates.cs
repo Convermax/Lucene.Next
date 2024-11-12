@@ -69,7 +69,7 @@ public class TestBufferedUpdates : LuceneTestCase
         BufferedUpdates.DeletedTerms actual = new BufferedUpdates.DeletedTerms();
         for (int iter = 0; iter < iters; iter++)
         {
-            Dictionary<Term, int> expected = new Dictionary();
+            Dictionary<Term, int> expected = new Dictionary<Term, int>();
             AssertTrue(actual.IsEmpty());
             int termCount = AtLeast(5000);
             int maxBytesNum = Random().NextInt(3) + 1;

@@ -76,7 +76,7 @@ public class TestTopDocsMerge : LuceneTestCase
             ArrayUtil.Swap(topDocs, 0, 1);
         }
 
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             TopDocs.Merge(0, 2, topDocs);
         }));
@@ -86,8 +86,8 @@ public class TestTopDocsMerge : LuceneTestCase
     {
         bool useConstantScore = Random().NextBoolean();
         int numTopDocs = 2 + Random().NextInt(10);
-        List<TopDocs> topDocs = new List(numTopDocs);
-        Dictionary<int, TopDocs> shardResultMapping = new Dictionary();
+        List<TopDocs> topDocs = new List<TopDocs>(numTopDocs);
+        Dictionary<int, TopDocs> shardResultMapping = new Dictionary<int, TopDocs>();
         int numHitsTotal = 0;
         for (int i = 0; i < numTopDocs; i++)
         {
@@ -235,7 +235,7 @@ public class TestTopDocsMerge : LuceneTestCase
             }
         }
 
-        IList<SortField> sortFields = new List();
+        IList<SortField> sortFields = new List<SortField>();
         sortFields.Add(new SortField("string", SortField.Type.STRING, true));
         sortFields.Add(new SortField("string", SortField.Type.STRING, false));
         sortFields.Add(new SortField("int", SortField.Type.INT, true));

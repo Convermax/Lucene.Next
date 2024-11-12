@@ -74,11 +74,11 @@ public class TestLucene90StoredFieldsFormatHighCompression : BaseStoredFieldsFor
 
     public virtual void TestInvalidOptions()
     {
-        ExpectThrows(typeof(NullReferenceException), (() =>
+        ExpectThrows<NullReferenceException>(typeof(NullReferenceException), (() =>
         {
             new Lucene104Codec(null);
         }));
-        ExpectThrows(typeof(NullReferenceException), (() =>
+        ExpectThrows<NullReferenceException>(typeof(NullReferenceException), (() =>
         {
             new Lucene90StoredFieldsFormat(null);
         }));

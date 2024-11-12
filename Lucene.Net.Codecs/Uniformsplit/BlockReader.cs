@@ -482,7 +482,7 @@ public class BlockReader : BaseTermsEnum, Accountable
         }
 
         blockReadBuffer.Reset(scratchBlockBytes.bytes, 0, numBlockBytes);
-        return blockDecoder.Decode(blockReadBuffer, numBlockBytes);
+        return blockDecoder(blockReadBuffer, numBlockBytes);
     }
 
     /// <summary>

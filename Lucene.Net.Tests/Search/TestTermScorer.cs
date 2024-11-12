@@ -82,7 +82,7 @@ public class TestTermScorer : LuceneTestCase
         BulkScorer ts = weight.BulkScorer(context);
         // we have 2 documents with the term all in them, one document for all the
         // other values
-        IList<TestHit> docs = new List();
+        IList<TestHit> docs = new List<TestHit>();
         ts.Score(new AnonymousSimpleCollector(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
         AssertThat(docs, HasSize(2));
         TestHit doc0 = docs[0];

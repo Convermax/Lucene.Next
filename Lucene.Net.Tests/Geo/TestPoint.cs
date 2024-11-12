@@ -26,7 +26,7 @@ public class TestPoint : LuceneTestCase
 {
     public virtual void TestInvalidLat()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new Point(134.14, 45.23);
         }));
@@ -35,7 +35,7 @@ public class TestPoint : LuceneTestCase
 
     public virtual void TestInvalidLon()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new Point(43.5, 180.5);
         }));

@@ -63,7 +63,7 @@ public class TestVectorUtil : LuceneTestCase
             0,
             1
         };
-        ExpectThrows(typeof(ArgumentException), (() => VectorUtil.DotProduct(u, v)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => VectorUtil.DotProduct(u, v)));
     }
 
     public virtual void TestSelfSquareDistance()
@@ -90,7 +90,7 @@ public class TestVectorUtil : LuceneTestCase
             0,
             1
         };
-        ExpectThrows(typeof(ArgumentException), (() => VectorUtil.SquareDistance(u, v)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => VectorUtil.SquareDistance(u, v)));
     }
 
     public virtual void TestRandomSquareDistance()
@@ -141,7 +141,7 @@ public class TestVectorUtil : LuceneTestCase
             0,
             1
         };
-        ExpectThrows(typeof(ArgumentException), (() => VectorUtil.Cosine(u, v)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => VectorUtil.Cosine(u, v)));
     }
 
     public virtual void TestNormalize()
@@ -161,7 +161,7 @@ public class TestVectorUtil : LuceneTestCase
             0,
             0
         };
-        ExpectThrows(typeof(ArgumentException), (() => VectorUtil.L2normalize(v)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => VectorUtil.L2normalize(v)));
     }
 
     public virtual void TestNormalizeToUnitInterval()

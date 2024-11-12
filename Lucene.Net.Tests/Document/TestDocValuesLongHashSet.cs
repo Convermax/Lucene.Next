@@ -30,7 +30,7 @@ public class TestDocValuesLongHashSet : LuceneTestCase
         LuceneTestCase.AssertEquals(set1, set2);
         if (set1.IsEmpty() == false)
         {
-            HashSet<long> set3 = new HashSet(set1);
+            HashSet<long> set3 = new HashSet<long>(set1);
             long removed = set3.GetEnumerator().Next();
             while (true)
             {
@@ -59,7 +59,7 @@ public class TestDocValuesLongHashSet : LuceneTestCase
 
     public virtual void TestEmpty()
     {
-        HashSet<long> set1 = new HashSet();
+        HashSet<long> set1 = new HashSet<long>();
         DocValuesLongHashSet set2 = new DocValuesLongHashSet(new long[] { });
         AssertEquals(0, set2.Count);
         AssertEquals(long.MaxValue, set2.minValue);
@@ -69,7 +69,7 @@ public class TestDocValuesLongHashSet : LuceneTestCase
 
     public virtual void TestOneValue()
     {
-        HashSet<long> set1 = new HashSet(DummyArrays.AsList(42L));
+        HashSet<long> set1 = new HashSet<long>(DummyArrays.AsList(42L));
         DocValuesLongHashSet set2 = new DocValuesLongHashSet(new long[] { 42L });
         AssertEquals(1, set2.Count);
         AssertEquals(42L, set2.minValue);
@@ -85,7 +85,7 @@ public class TestDocValuesLongHashSet : LuceneTestCase
 
     public virtual void TestTwoValues()
     {
-        HashSet<long> set1 = new HashSet(DummyArrays.AsList(42L, long.MaxValue));
+        HashSet<long> set1 = new HashSet<long>(DummyArrays.AsList(42L, long.MaxValue));
         DocValuesLongHashSet set2 = new DocValuesLongHashSet(new long[] { 42L, long.MaxValue });
         AssertEquals(2, set2.Count);
         AssertEquals(42, set2.minValue);

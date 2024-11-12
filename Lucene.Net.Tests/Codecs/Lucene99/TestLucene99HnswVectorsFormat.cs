@@ -54,13 +54,13 @@ public class TestLucene99HnswVectorsFormat : BaseKnnVectorsFormatTestCase
 
     public virtual void TestLimits()
     {
-        ExpectThrows(typeof(ArgumentException), (() => new Lucene99HnswVectorsFormat(-1, 20)));
-        ExpectThrows(typeof(ArgumentException), (() => new Lucene99HnswVectorsFormat(0, 20)));
-        ExpectThrows(typeof(ArgumentException), (() => new Lucene99HnswVectorsFormat(20, 0)));
-        ExpectThrows(typeof(ArgumentException), (() => new Lucene99HnswVectorsFormat(20, -1)));
-        ExpectThrows(typeof(ArgumentException), (() => new Lucene99HnswVectorsFormat(512 + 1, 20)));
-        ExpectThrows(typeof(ArgumentException), (() => new Lucene99HnswVectorsFormat(20, 3201)));
-        ExpectThrows(typeof(ArgumentException), (() => new Lucene99HnswVectorsFormat(20, 100, 1, new SameThreadExecutorService())));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new Lucene99HnswVectorsFormat(-1, 20)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new Lucene99HnswVectorsFormat(0, 20)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new Lucene99HnswVectorsFormat(20, 0)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new Lucene99HnswVectorsFormat(20, -1)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new Lucene99HnswVectorsFormat(512 + 1, 20)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new Lucene99HnswVectorsFormat(20, 3201)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new Lucene99HnswVectorsFormat(20, 100, 1, new SameThreadExecutorService())));
     }
 
     public virtual void TestSimpleOffHeapSize()

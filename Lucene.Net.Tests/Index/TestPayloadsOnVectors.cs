@@ -129,7 +129,7 @@ public class TestPayloadsOnVectors : LuceneTestCase
         customType.SetStoreTermVectorPayloads(true);
         customType.SetStoreTermVectorOffsets(Random().NextBoolean());
         doc.Add(new Lucene.Document.Field("field", "foo", customType));
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             writer.AddDocument(doc);
         }));

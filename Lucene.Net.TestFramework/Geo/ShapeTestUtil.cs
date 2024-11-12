@@ -178,8 +178,8 @@ public class ShapeTestUtil
             float centerY = NextFloat(random);
             double radius = 0.1 + 20 * random.NextDouble();
             double radiusDelta = random.NextDouble();
-            List<float> xList = new List();
-            List<float> yList = new List();
+            List<float> xList = new List<float>();
+            List<float> yList = new List<float>();
             double angle = 0.0;
             while (true)
             {
@@ -193,8 +193,8 @@ public class ShapeTestUtil
                 float maxX = StrictMath.Min(StrictMath.Abs(float.MaxValue - centerX), StrictMath.Abs(-float.MaxValue - centerX));
                 float maxY = StrictMath.Min(StrictMath.Abs(float.MaxValue - centerY), StrictMath.Abs(-float.MaxValue - centerY));
                 len = StrictMath.Min(len, StrictMath.Min(maxX, maxY));
-                float x = (float)((centerX + len * Math.Cos(Math.ToRadians(angle))));
-                float y = (float)((centerY + len * Math.Sin(Math.ToRadians(angle))));
+                float x = (float)((centerX + len * Math.Cos(MathUtils.ToRadians(angle))));
+                float y = (float)((centerY + len * Math.Sin(MathUtils.ToRadians(angle))));
                 xList.Add(x);
                 yList.Add(y);
             }

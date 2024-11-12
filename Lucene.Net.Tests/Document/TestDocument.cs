@@ -112,7 +112,7 @@ public class TestDocument : LuceneTestCase
         new Lucene.Document.Field("name", "value", ft);
         // okay
         new StringField("name", "value", Field.Store.NO);
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new Lucene.Document.Field("name", "value", new FieldType());
         }));
@@ -125,7 +125,7 @@ public class TestDocument : LuceneTestCase
         ft2.SetStored(true);
         ft2.SetStoreTermVectors(true);
         doc.Add(new Lucene.Document.Field("name", "value", ft2));
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             w.AddDocument(doc);
         }));
@@ -149,11 +149,11 @@ public class TestDocument : LuceneTestCase
         Lucene.Document.Document doc = MakeDocumentWithFields();
         AssertThat(doc.GetFields(), HasSize(10));
         IList<IndexableField> fields = doc.GetFields();
-        ExpectThrows(typeof(NotSupportedException), (() =>
+        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() =>
         {
             fields.Add(new StringField("name", "value", Field.Store.NO));
         }));
-        ExpectThrows(typeof(NotSupportedException), (() =>
+        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() =>
         {
             fields.Clear();
         }));
@@ -314,7 +314,7 @@ public class TestDocument : LuceneTestCase
     // LUCENE-3616
     public virtual void TestInvalidFields()
     {
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             Tokenizer tok = new MockTokenizer();
             tok.SetReader(new System.IO.StringReader(""));

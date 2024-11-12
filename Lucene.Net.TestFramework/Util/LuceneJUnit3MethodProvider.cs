@@ -25,7 +25,7 @@ public sealed class LuceneJUnit3MethodProvider : TestMethodProvider
     public Collection<Method> GetTestMethods(Type suiteClass, ClassModel classModel)
     {
         Dictionary<Method, MethodModel> methods = classModel.GetMethods();
-        List<Method> result = new List();
+        List<Method> result = new List<Method>();
         foreach (MethodModel mm in methods.Values())
         {
             // Skip any methods that have overrieds/ shadows.

@@ -38,7 +38,7 @@ public class TestTermInSetQuery : LuceneTestCase
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         string field = "f";
         BytesRef denseTerm = new BytesRef(TestUtil.RandomAnalysisString(Random(), 10, true));
-        HashSet<BytesRef> randomTerms = new HashSet();
+        HashSet<BytesRef> randomTerms = new HashSet<BytesRef>();
         while (randomTerms.Count < AbstractMultiTermQueryConstantScoreWrapper.BOOLEAN_REWRITE_TERM_COUNT_THRESHOLD)
         {
             randomTerms.Add(new BytesRef(TestUtil.RandomAnalysisString(Random(), 10, true)));
@@ -91,7 +91,7 @@ public class TestTermInSetQuery : LuceneTestCase
         string field = "f";
         for (int iter = 0; iter < iters; ++iter)
         {
-            IList<BytesRef> allTerms = new List();
+            IList<BytesRef> allTerms = new List<BytesRef>();
             int numTerms = TestUtil.NextInt(Random(), 1, 1 << TestUtil.NextInt(Random(), 1, 10));
             for (int i = 0; i < numTerms; ++i)
             {
@@ -133,7 +133,7 @@ public class TestTermInSetQuery : LuceneTestCase
             {
                 float boost = Random().NextFloat() * 10;
                 int numQueryTerms = TestUtil.NextInt(Random(), 1, 1 << TestUtil.NextInt(Random(), 1, 8));
-                IList<BytesRef> queryTerms = new List();
+                IList<BytesRef> queryTerms = new List<BytesRef>();
                 for (int j = 0; j < numQueryTerms; ++j)
                 {
                     queryTerms.Add(allTerms[Random().NextInt(allTerms.Count)]);
@@ -174,7 +174,7 @@ public class TestTermInSetQuery : LuceneTestCase
 
             using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(directory))
             {
-                IList<BytesRef> terms = new List();
+                IList<BytesRef> terms = new List<BytesRef>();
                 for (char ch = 'a'; ch <= 'z'; ch++)
                 {
                     terms.Add(NewBytesRef(Character.ToString(ch)));
@@ -287,8 +287,8 @@ public class TestTermInSetQuery : LuceneTestCase
     public virtual void TestHashCodeAndEquals()
     {
         int num = AtLeast(100);
-        IList<BytesRef> terms = new List();
-        HashSet<BytesRef> uniqueTerms = new HashSet();
+        IList<BytesRef> terms = new List<BytesRef>();
+        HashSet<BytesRef> uniqueTerms = new HashSet<BytesRef>();
         for (int i = 0; i < num; i++)
         {
             string @string = TestUtil.RandomRealisticUnicodeString(Random());
@@ -301,7 +301,7 @@ public class TestTermInSetQuery : LuceneTestCase
             AssertEquals(right.GetHashCode(), left.GetHashCode());
             if (uniqueTerms.Count > 1)
             {
-                IList<BytesRef> asList = new List(uniqueTerms);
+                IList<BytesRef> asList = new List<BytesRef>(uniqueTerms);
                 asList.Remove(0);
                 TermInSetQuery notEqual = new TermInSetQuery("field", asList);
                 AssertFalse(left.Equals(notEqual));
@@ -350,7 +350,7 @@ public class TestTermInSetQuery : LuceneTestCase
 
     public virtual void TestRamBytesUsed()
     {
-        IList<BytesRef> terms = new List();
+        IList<BytesRef> terms = new List<BytesRef>();
         int numTerms = 10000 + Random().NextInt(1000);
         for (int i = 0; i < numTerms; ++i)
         {
@@ -455,7 +455,7 @@ public class TestTermInSetQuery : LuceneTestCase
         w.Dispose();
         AtomicInt32 counter = new AtomicInt32();
         Lucene.Index.DirectoryReader wrapped = new TermsCountingDirectoryReaderWrapper(reader, counter);
-        IList<BytesRef> terms = new List();
+        IList<BytesRef> terms = new List<BytesRef>();
         // enough terms to avoid the rewrite
         int numTerms = TestUtil.NextInt(Random(), AbstractMultiTermQueryConstantScoreWrapper.BOOLEAN_REWRITE_TERM_COUNT_THRESHOLD + 1, 100);
         for (int i = 0; i < numTerms; ++i)
@@ -496,7 +496,7 @@ public class TestTermInSetQuery : LuceneTestCase
         TermInSetQuery singleton = new TermInSetQuery("field", List.Of(NewBytesRef("term1")));
         singleton.Visit(new AnonymousQueryVisitor());
         // multiple values built into automaton
-        IList<BytesRef> terms = new List();
+        IList<BytesRef> terms = new List<BytesRef>();
         for (int i = 0; i < 100; i++)
         {
             terms.Add(NewBytesRef("term" + i));

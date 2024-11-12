@@ -252,7 +252,7 @@ public class TestMatchesIterator : MatchesTestBase
         CheckFieldMatches(m.GetMatches("id"), new int[] { -1, 0, 0, -1, -1 });
         CheckFieldMatches(m.GetMatches(FIELD_WITH_OFFSETS), new int[] { -1, 1, 1, 3, 5, 3, 3, 9, 11 });
         AssertNull(m.GetMatches("bogus"));
-        HashSet<string> fields = new HashSet();
+        HashSet<string> fields = new HashSet<string>();
         foreach (string field in m)
         {
             fields.Add(field);

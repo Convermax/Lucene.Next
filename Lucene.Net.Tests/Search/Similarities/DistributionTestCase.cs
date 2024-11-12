@@ -68,7 +68,7 @@ public abstract class DistributionTestCase : BaseSimilarityTestCase
                 break;
             case 1:
                 // maximum value
-                z = Math.NextDown(0.5F);
+                z = MathUtils.NextDown(0.5F);
                 break;
             default:
                 // random value
@@ -76,7 +76,7 @@ public abstract class DistributionTestCase : BaseSimilarityTestCase
                 if (zcand == 0F)
                 {
                     // nextFloat returns 0 inclusive, we have to avoid it.
-                    z = Math.NextUp(zcand);
+                    z = MathUtils.NextUp(zcand);
                 }
                 else
                 {

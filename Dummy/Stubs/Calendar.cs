@@ -11,6 +11,10 @@ public class Calendar
 
     public int this[int kind]
     {
+        get
+        {
+            throw new NotImplementedException();
+        }
         set
         {
             throw new NotImplementedException();

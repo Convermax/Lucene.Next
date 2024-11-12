@@ -499,7 +499,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         w.Commit();
         IndexReader other = DirectoryReader.Open(dir);
         SearcherFactory theEvilOne = new AnonymousSearcherFactory1(other);
-        ExpectThrows(typeof(InvalidOperationException), (() =>
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
         {
             new SearcherManager(w.w, false, false, theEvilOne);
         }));
@@ -583,7 +583,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         ControlledRealTimeReopenThread<IndexSearcher> controlledRealTimeReopenThread = new ControlledRealTimeReopenThread(iw, sm, maxStale, Duration.OfSeconds(0));
         controlledRealTimeReopenThread.SetDaemon(true);
         controlledRealTimeReopenThread.Start();
-        IList<ThreadWrapper> commitThreads = new List();
+        IList<ThreadWrapper> commitThreads = new List<ThreadWrapper>();
         for (int i = 0; i < 500; i++)
         {
             if (i > 0 && i % 50 == 0)

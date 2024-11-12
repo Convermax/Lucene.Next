@@ -42,7 +42,7 @@ public class TestLiveFieldValues : LuceneTestCase
         }
 
         CountDownLatch startingGun = new CountDownLatch(1);
-        IList<ThreadWrapper> threads = new List();
+        IList<ThreadWrapper> threads = new List<ThreadWrapper>();
         int iters = AtLeast(1000);
         int idCount = TestUtil.NextInt(Random(), 100, 10000);
         double reopenChance = Random().NextDouble() * 0.01;
@@ -104,7 +104,7 @@ public class TestLiveFieldValues : LuceneTestCase
         {
             try
             {
-                Dictionary<string, int> values = new Dictionary();
+                Dictionary<string, int> values = new Dictionary<string, int>();
                 IList<string> allIDs = Collections.SynchronizedList(new List<string>());
                 startingGun.Await();
                 for (int iter = 0; iter < iters; iter++)

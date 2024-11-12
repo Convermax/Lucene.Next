@@ -39,7 +39,7 @@ public class TestRecyclingIntBlockAllocator : LuceneTestCase
     public virtual void TestAllocate()
     {
         RecyclingIntBlockAllocator allocator = NewAllocator();
-        HashSet<int[]> set = new HashSet();
+        HashSet<int[]> set = new HashSet<int[]>();
         int[] block = allocator.GetIntBlock();
         set.Add(block);
         AssertNotNull(block);
@@ -60,7 +60,7 @@ public class TestRecyclingIntBlockAllocator : LuceneTestCase
     public virtual void TestAllocateAndRecycle()
     {
         RecyclingIntBlockAllocator allocator = NewAllocator();
-        HashSet<int[]> allocated = new HashSet();
+        HashSet<int[]> allocated = new HashSet<int[]>();
         int[] block = allocator.GetIntBlock();
         allocated.Add(block);
         AssertNotNull(block);
@@ -81,7 +81,7 @@ public class TestRecyclingIntBlockAllocator : LuceneTestCase
             int[][] array = allocated.ToArray<int[][]>();
             int begin = Random().NextInt(array.Length);
             int end = begin + Random().NextInt(array.Length - begin);
-            IList<int[]> selected = new List();
+            IList<int[]> selected = new List<int[]>();
             for (int j = begin; j < end; j++)
             {
                 selected.Add(array[j]);
@@ -100,7 +100,7 @@ public class TestRecyclingIntBlockAllocator : LuceneTestCase
     public virtual void TestAllocateAndFree()
     {
         RecyclingIntBlockAllocator allocator = NewAllocator();
-        HashSet<int[]> allocated = new HashSet();
+        HashSet<int[]> allocated = new HashSet<int[]>();
         int freeButAllocated = 0;
         int[] block = allocator.GetIntBlock();
         allocated.Add(block);

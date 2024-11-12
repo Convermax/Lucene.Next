@@ -203,7 +203,7 @@ public class BlockWriter
         }
         else
         {
-            BlockEncoder.WritableBytes encodedBytes = blockEncoder.Encode(blockWriteBuffer.ToDataInput(), checked((int)blockWriteBuffer.Size()));
+            WritableBytes encodedBytes = blockEncoder(blockWriteBuffer.ToDataInput(), checked((int)blockWriteBuffer.Size()));
             blockOutput.WriteVInt(checked((int)encodedBytes.Size()));
             encodedBytes.WriteTo(blockOutput);
         }

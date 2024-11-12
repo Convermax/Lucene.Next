@@ -367,7 +367,7 @@ public class TestIndexWriterReader : LuceneTestCase
         internal int numDirs;
         internal readonly ThreadWrapper[] threads = new ThreadWrapper[this.pclass.numThreads];
         internal Lucene.Index.IndexWriter mainWriter;
-        internal readonly IList<Exception> failures = new List();
+        internal readonly IList<Exception> failures = new List<Exception>();
         internal Lucene.Index.DirectoryReader[] readers;
         internal AtomicInt32 count = new AtomicInt32(0);
         internal AtomicInt32 numaddIndexes = new AtomicInt32(0);
@@ -671,7 +671,7 @@ public class TestIndexWriterReader : LuceneTestCase
         Query q = new TermQuery(new Term("indexname", "test"));
         IndexSearcher searcher = NewSearcher(r);
         AssertEquals(100, searcher.Count(q));
-        ExpectThrows(typeof(ObjectDisposedException), (() => DirectoryReader.OpenIfChanged(r)));
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() => DirectoryReader.OpenIfChanged(r)));
         r.Dispose();
         dir1.Dispose();
     }
@@ -1096,7 +1096,7 @@ public class TestIndexWriterReader : LuceneTestCase
         for (int i = 0; i < 2; i++)
         {
             shouldFail.Set(true);
-            ExpectThrows(typeof(FakeIOException), (() => DirectoryReader.Open(writer).Dispose()));
+            ExpectThrows<FakeIOException>(typeof(FakeIOException), (() => DirectoryReader.Open(writer).Dispose()));
         }
 
         writer.Dispose();

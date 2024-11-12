@@ -115,7 +115,7 @@ public class TestTopFieldCollector : LuceneTestCase
             ScoreDoc[] sd = td.scoreDocs;
             for (int j = 0; j < sd.Length; j++)
             {
-                AssertTrue(Float.IsNaN(sd[j].score));
+                AssertTrue(float.IsNaN(sd[j].score));
             }
         }
     }
@@ -140,7 +140,7 @@ public class TestTopFieldCollector : LuceneTestCase
             ScoreDoc[] sd = td.scoreDocs;
             for (int j = 0; j < sd.Length; j++)
             {
-                AssertTrue(Float.IsNaN(sd[j].score));
+                AssertTrue(float.IsNaN(sd[j].score));
             }
 
             CheckHits.CheckEqual(q, td.scoreDocs, td2.scoreDocs);
@@ -162,7 +162,7 @@ public class TestTopFieldCollector : LuceneTestCase
             }
             else
             {
-                FieldDoc fieldDoc = new FieldDoc(1, Float.NaN, new object[] { 1 });
+                FieldDoc fieldDoc = new FieldDoc(1, float.NaN, new object[] { 1 });
                 manager = new TopFieldCollectorManager(sort, 10, fieldDoc, 1);
             }
 
@@ -170,7 +170,7 @@ public class TestTopFieldCollector : LuceneTestCase
             ScoreDoc[] sd = td.scoreDocs;
             for (int j = 0; j < sd.Length; j++)
             {
-                AssertTrue(Float.IsNaN(sd[j].score));
+                AssertTrue(float.IsNaN(sd[j].score));
             }
         }
     }
@@ -202,7 +202,7 @@ public class TestTopFieldCollector : LuceneTestCase
             foreach (FieldDoc after in new FieldDoc[]
             {
                 null,
-                new FieldDoc(4, Float.NaN, new object[] { 2L })
+                new FieldDoc(4, float.NaN, new object[] { 2L })
             }
 
             )
@@ -233,7 +233,7 @@ public class TestTopFieldCollector : LuceneTestCase
                 scorer.score = 4;
                 if (totalHitsThreshold == 3)
                 {
-                    ExpectThrows(typeof(CollectionTerminatedException), (() => leafCollector2.Collect(1)));
+                    ExpectThrows<CollectionTerminatedException>(typeof(CollectionTerminatedException), (() => leafCollector2.Collect(1)));
                     TopDocs topDocs = collector.TopDocs();
                     AssertEquals(new TotalHits(4, TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO), topDocs.totalHits);
                     continue;
@@ -296,9 +296,9 @@ public class TestTopFieldCollector : LuceneTestCase
         AssertEquals(2F, scorer.minCompetitiveScore, 0F);
         scorer.score = 0.5F;
         // Make sure we do not call setMinCompetitiveScore for non-competitive hits
-        scorer.minCompetitiveScore = Float.NaN;
+        scorer.minCompetitiveScore = float.NaN;
         leafCollector.Collect(3);
-        AssertTrue(Float.IsNaN(scorer.minCompetitiveScore));
+        AssertTrue(float.IsNaN(scorer.minCompetitiveScore));
         scorer.score = 4;
         leafCollector.Collect(4);
         AssertEquals(3F, scorer.minCompetitiveScore, 0F);

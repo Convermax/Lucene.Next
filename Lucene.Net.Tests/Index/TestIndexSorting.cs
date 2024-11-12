@@ -149,7 +149,7 @@ public class TestIndexSorting : LuceneTestCase
             }
         }
 
-        HashSet<int> deletedDocs = new HashSet();
+        HashSet<int> deletedDocs = new HashSet<int>();
         int num = Random().NextInt(20);
         for (int i = 0; i < num; i++)
         {
@@ -2060,7 +2060,7 @@ public class TestIndexSorting : LuceneTestCase
         Sort indexSort = new Sort(new SortField("foo", SortField.Type.LONG));
         iwc.SetIndexSort(indexSort);
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Dictionary<int, long> values = new Dictionary();
+        Dictionary<int, long> values = new Dictionary<int, long>();
         int numDocs = AtLeast(100);
         ThreadWrapper[] threads = new ThreadWrapper[2];
         AtomicInt32 updateCount = new AtomicInt32(AtLeast(1000));
@@ -2120,9 +2120,9 @@ public class TestIndexSorting : LuceneTestCase
         doc.Add(new NumericDocValuesField("foo", Random().NextInt()));
         w.AddDocument(doc);
         w.Commit();
-        ArgumentException exc = ExpectThrows(typeof(ArgumentException), (() => w.UpdateDocValues(new Term("id", "0"), new NumericDocValuesField("foo", -1))));
+        ArgumentException exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.UpdateDocValues(new Term("id", "0"), new NumericDocValuesField("foo", -1))));
         AssertEquals(exc.GetMessage(), "cannot update docvalues field involved in the index sort, field=foo, sort=<long: \"foo\">");
-        exc = ExpectThrows(typeof(ArgumentException), (() => w.UpdateNumericDocValue(new Term("id", "0"), "foo", -1)));
+        exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.UpdateNumericDocValue(new Term("id", "0"), "foo", -1)));
         AssertEquals(exc.GetMessage(), "cannot update docvalues field involved in the index sort, field=foo, sort=<long: \"foo\">");
         w.Dispose();
         dir.Dispose();
@@ -2193,7 +2193,7 @@ public class TestIndexSorting : LuceneTestCase
         Sort indexSort = new Sort(new SortField("foo", SortField.Type.LONG));
         iwc.SetIndexSort(indexSort);
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Dictionary<int, long> values = new Dictionary();
+        Dictionary<int, long> values = new Dictionary<int, long>();
         int numDocs = AtLeast(100);
         for (int i = 0; i < numDocs; ++i)
         {
@@ -2265,7 +2265,7 @@ public class TestIndexSorting : LuceneTestCase
             w2.AddDocument(new Lucene.Document.Document());
             IndexReader reader = DirectoryReader.Open(w2);
             w2.Dispose();
-            ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() => w.AddIndexes(dir2)));
+            ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddIndexes(dir2)));
             MatcherAssert.AssertThat(expected.GetMessage(), ContainsString("cannot change index sort"));
             CodecReader[] codecReaders = new CodecReader[reader.Leaves().Count];
             for (int i = 0; i < codecReaders.Length; ++i)
@@ -2273,7 +2273,7 @@ public class TestIndexSorting : LuceneTestCase
                 codecReaders[i] = (CodecReader)(reader.Leaves()[i].Reader());
             }
 
-            expected = ExpectThrows(typeof(ArgumentException), (() => w.AddIndexes(codecReaders)));
+            expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddIndexes(codecReaders)));
             MatcherAssert.AssertThat(expected.GetMessage(), ContainsString("cannot change index sort"));
             reader.Dispose();
             dir2.Dispose();
@@ -2403,7 +2403,7 @@ public class TestIndexSorting : LuceneTestCase
     public virtual void TestBadSort()
     {
         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() => iwc.SetIndexSort(Sort.RELEVANCE)));
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => iwc.SetIndexSort(Sort.RELEVANCE)));
         AssertEquals("Cannot sort index with sort field <score>", expected.GetMessage());
     }
 
@@ -2421,7 +2421,7 @@ public class TestIndexSorting : LuceneTestCase
         w.Dispose();
         Lucene.Index.IndexWriterConfig iwc2 = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
         iwc2.SetIndexSort(new Sort(new SortField("bar", SortField.Type.LONG)));
-        ArgumentException e = ExpectThrows(typeof(ArgumentException), (() => new Lucene.Index.IndexWriter(dir, iwc2)));
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new Lucene.Index.IndexWriter(dir, iwc2)));
         string message = e.GetMessage();
         MatcherAssert.AssertThat(message, ContainsString("cannot change previous indexSort=<long: \"foo\">"));
         MatcherAssert.AssertThat(message, ContainsString("to new indexSort=<long: \"bar\">"));
@@ -2505,7 +2505,7 @@ public class TestIndexSorting : LuceneTestCase
         TERM_VECTORS_TYPE.SetStoreTermVectors(true);
         TERM_VECTORS_TYPE.Freeze();
         Analyzer a = new AnonymousAnalyzer();
-        IList<Lucene.Document.Document> docs = new List();
+        IList<Lucene.Document.Document> docs = new List<Lucene.Document.Document>();
         for (int i = 0; i < numDocs; i++)
         {
             int id = i * 10;
@@ -2690,7 +2690,7 @@ public class TestIndexSorting : LuceneTestCase
     public virtual void TestRandom3()
     {
         int numDocs = AtLeast(1000);
-        IList<RandomDoc> docs = new List();
+        IList<RandomDoc> docs = new List<RandomDoc>();
         Sort sort = RandomSort();
         if (VERBOSE)
         {
@@ -2706,7 +2706,7 @@ public class TestIndexSorting : LuceneTestCase
         Lucene.Index.IndexWriterConfig iwc2 = NewIndexWriterConfig(new MockAnalyzer(Random()));
         iwc2.SetIndexSort(sort);
         Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir2, iwc2);
-        HashSet<int> toDelete = new HashSet();
+        HashSet<int> toDelete = new HashSet<int>();
         double deleteChance = Random().NextDouble();
         for (int id = 0; id < numDocs; id++)
         {
@@ -2977,12 +2977,12 @@ public class TestIndexSorting : LuceneTestCase
     public virtual void TestWrongSortFieldType()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        IList<Lucene.Document.Field> dvs = new List();
+        IList<Lucene.Document.Field> dvs = new List<Lucene.Document.Field>();
         dvs.Add(new SortedDocValuesField("field", NewBytesRef("")));
         dvs.Add(new SortedSetDocValuesField("field", NewBytesRef("")));
         dvs.Add(new NumericDocValuesField("field", 42));
         dvs.Add(new SortedNumericDocValuesField("field", 42));
-        IList<SortField> sortFields = new List();
+        IList<SortField> sortFields = new List<SortField>();
         sortFields.Add(new SortField("field", SortField.Type.STRING));
         sortFields.Add(new SortedSetSortField("field", false));
         sortFields.Add(new SortField("field", SortField.Type.INT));
@@ -3002,13 +3002,13 @@ public class TestIndexSorting : LuceneTestCase
                 Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
                 Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(dvs[j]);
-                ArgumentException exc = ExpectThrows(typeof(ArgumentException), (() => w.AddDocument(doc)));
+                ArgumentException exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc)));
                 MatcherAssert.AssertThat(exc.GetMessage(), ContainsString("expected field [field] to be "));
                 doc.Clear();
                 doc.Add(dvs[i]);
                 w.AddDocument(doc);
                 doc.Add(dvs[j]);
-                exc = ExpectThrows(typeof(ArgumentException), (() => w.AddDocument(doc)));
+                exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc)));
                 AssertEquals("Inconsistency of field data structures across documents for field [field] of doc [2]. doc values type: expected '" + dvs[i].FieldType().DocValuesType() + "', but it has '" + dvs[j].FieldType().DocValuesType() + "'.", exc.GetMessage());
                 w.Rollback();
                 IOUtils.Dispose(w);
@@ -3375,7 +3375,7 @@ public class TestIndexSorting : LuceneTestCase
             iwc.SetIndexSort(indexSort);
             using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, iwc))
             {
-                ArgumentException ex = ExpectThrows(typeof(ArgumentException), (() =>
+                ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
                 {
                     writer.AddDocuments(DummyArrays.AsList(new Lucene.Document.Document(), new Lucene.Document.Document()));
                 }));
@@ -3397,7 +3397,7 @@ public class TestIndexSorting : LuceneTestCase
             {
                 IList<Runnable> runnabels = DummyArrays.AsList((() =>
                 {
-                    ArgumentException ex = ExpectThrows(typeof(ArgumentException), (() =>
+                    ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
                     {
                         Lucene.Document.Document doc = new Lucene.Document.Document();
                         doc.Add(new NumericDocValuesField("parent", 0));
@@ -3406,7 +3406,7 @@ public class TestIndexSorting : LuceneTestCase
                     AssertEquals("\"parent\" is a reserved field and should not be added to any document", ex.GetMessage());
                 }), (() =>
                 {
-                    ArgumentException ex = ExpectThrows(typeof(ArgumentException), (() =>
+                    ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
                     {
                         Lucene.Document.Document doc = new Lucene.Document.Document();
                         doc.Add(new NumericDocValuesField("parent", 0));
@@ -3534,7 +3534,7 @@ public class TestIndexSorting : LuceneTestCase
                     randomIndexWriter.DeleteDocuments(new Term("id", "" + Random().NextInt(0, i + 1)));
                 }
 
-                IList<Lucene.Document.Document> docs = new List();
+                IList<Lucene.Document.Document> docs = new List<Lucene.Document.Document>();
                 switch (Random().NextInt(100) % 5)
                 {
                     case 4:

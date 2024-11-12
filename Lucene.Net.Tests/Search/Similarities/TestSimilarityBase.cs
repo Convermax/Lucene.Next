@@ -226,7 +226,7 @@ public class TestSimilarityBase : LuceneTestCase
             float score = (float)(sim.Score(realStats, freq, docLen));
             float explScore = sim.Explain(realStats, Explanation.Match(freq, "freq"), docLen).GetValue().FloatValue();
             AssertFalse("Score infinite: " + sim.ToString(), Float.IsInfinite(score));
-            AssertFalse("Score NaN: " + sim.ToString(), Float.IsNaN(score));
+            AssertFalse("Score NaN: " + sim.ToString(), float.IsNaN(score));
             AssertTrue("Score negative: " + sim.ToString(), score >= 0);
             AssertEquals("score() and explain() return different values: " + sim.ToString(), score, explScore, FLOAT_EPSILON);
         }

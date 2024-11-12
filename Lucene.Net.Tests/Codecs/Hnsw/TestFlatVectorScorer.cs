@@ -172,7 +172,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
                 foreach (var sim in List.Of(COSINE, DOT_PRODUCT, EUCLIDEAN, MAXIMUM_INNER_PRODUCT))
                 {
                     var vectorValues = ByteVectorValues(4, 1, @in, sim);
-                    ExpectThrows(typeof(ArgumentException), (() => flatVectorsScorer.GetRandomVectorScorer(sim, vectorValues, new byte[5])));
+                    ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => flatVectorsScorer.GetRandomVectorScorer(sim, vectorValues, new byte[5])));
                 }
             }
         }
@@ -194,7 +194,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
                 foreach (var sim in List.Of(COSINE, DOT_PRODUCT, EUCLIDEAN, MAXIMUM_INNER_PRODUCT))
                 {
                     var vectorValues = FloatVectorValues(4, 1, @in, sim);
-                    ExpectThrows(typeof(ArgumentException), (() => flatVectorsScorer.GetRandomVectorScorer(sim, vectorValues, new float[5])));
+                    ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => flatVectorsScorer.GetRandomVectorScorer(sim, vectorValues, new float[5])));
                 }
             }
         }

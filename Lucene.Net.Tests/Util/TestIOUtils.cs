@@ -142,7 +142,7 @@ public class TestIOUtils : LuceneTestCase
         }
         else
         {
-            ExpectThrows(typeof(UnauthorizedAccessException), (() => IOUtils.Fsync(wrapped, true)));
+            ExpectThrows<UnauthorizedAccessException>(typeof(UnauthorizedAccessException), (() => IOUtils.Fsync(wrapped, true)));
         }
     }
 
@@ -150,7 +150,7 @@ public class TestIOUtils : LuceneTestCase
     {
         System.IO.DirectoryInfo dir = FilterPath.Unwrap(CreateTempDir()).ToRealPath();
         System.IO.DirectoryInfo nonExistentDir = dir.Resolve("non-existent");
-        ExpectThrows(typeof(System.IO.FileNotFoundException), (() => IOUtils.Fsync(nonExistentDir, true)));
+        ExpectThrows<System.IO.FileNotFoundException>(typeof(System.IO.FileNotFoundException), (() => IOUtils.Fsync(nonExistentDir, true)));
     }
 
     public virtual void TestFsyncFile()
@@ -170,8 +170,8 @@ public class TestIOUtils : LuceneTestCase
 
     public virtual void TestApplyToAll()
     {
-        List<int> closed = new List();
-        Exception runtimeException = ExpectThrows(typeof(Exception), (() => IOUtils.ApplyToAll(DummyArrays.AsList(1, 2), ((i) =>
+        List<int> closed = new List<int>();
+        Exception runtimeException = ExpectThrows<Exception>(typeof(Exception), (() => IOUtils.ApplyToAll(DummyArrays.AsList(1, 2), ((i) =>
         {
             closed.Add(i);
             throw new Exception("" + i);

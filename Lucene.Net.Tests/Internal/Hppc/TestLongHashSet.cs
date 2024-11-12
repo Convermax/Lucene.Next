@@ -453,7 +453,7 @@ public class TestLongHashSet : LuceneTestCase
 
     private static HashSet<long> Set(params long[] elements)
     {
-        HashSet<long> set = new HashSet();
+        HashSet<long> set = new HashSet<long>();
         foreach (long element in elements)
         {
             set.Add(element);

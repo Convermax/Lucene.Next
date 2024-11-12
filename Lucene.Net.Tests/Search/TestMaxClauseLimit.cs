@@ -27,7 +27,7 @@ public class TestMaxClauseLimit : LuceneTestCase
     public virtual void TestIllegalArgumentExceptionOnZero()
     {
         int current = IndexSearcher.GetMaxClauseCount();
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             IndexSearcher.SetMaxClauseCount(0);
         }));
@@ -45,7 +45,7 @@ public class TestMaxClauseLimit : LuceneTestCase
 
         Query inner = builder1024.Build();
         Query query = new BooleanQuery.Builder().Add(inner, BooleanClause.Occur.SHOULD).Add(new TermQuery(new Term("foo", "baz")), BooleanClause.Occur.SHOULD).Build();
-        Exception e = ExpectThrows(typeof(IndexSearcher.TooManyClauses), (() =>
+        Exception e = ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), (() =>
         {
             searcher.Rewrite(query);
         }));
@@ -72,7 +72,7 @@ public class TestMaxClauseLimit : LuceneTestCase
 
         Query query = builderMixed.Build();
         // Can't be flattened, but high clause count should still be cause during nested walk...
-        ExpectThrows(typeof(IndexSearcher.TooManyNestedClauses), (() =>
+        ExpectThrows<IndexSearcher.TooManyNestedClauses>(typeof(IndexSearcher.TooManyNestedClauses), (() =>
         {
             searcher.Rewrite(query);
         }));
@@ -99,7 +99,7 @@ public class TestMaxClauseLimit : LuceneTestCase
         builderMixed.Add(inner, BooleanClause.Occur.SHOULD);
         Query query = builderMixed.Build();
         // Can't be flattened, but high clause count should still be cause during nested walk...
-        ExpectThrows(typeof(IndexSearcher.TooManyNestedClauses), (() =>
+        ExpectThrows<IndexSearcher.TooManyNestedClauses>(typeof(IndexSearcher.TooManyNestedClauses), (() =>
         {
             searcher.Rewrite(query);
         }));
@@ -118,7 +118,7 @@ public class TestMaxClauseLimit : LuceneTestCase
         clausesQueryArray[1049] = pq;
         DisjunctionMaxQuery dmq = new DisjunctionMaxQuery(DummyArrays.AsList(clausesQueryArray), 0.5F);
         // Can't be flattened, but high clause count should still be cause during nested walk...
-        ExpectThrows(typeof(IndexSearcher.TooManyNestedClauses), (() =>
+        ExpectThrows<IndexSearcher.TooManyNestedClauses>(typeof(IndexSearcher.TooManyNestedClauses), (() =>
         {
             searcher.Rewrite(dmq);
         }));
@@ -134,7 +134,7 @@ public class TestMaxClauseLimit : LuceneTestCase
         }
 
         // Can't be flattened, but high clause count should still be cause during nested walk...
-        ExpectThrows(typeof(IndexSearcher.TooManyNestedClauses), (() =>
+        ExpectThrows<IndexSearcher.TooManyNestedClauses>(typeof(IndexSearcher.TooManyNestedClauses), (() =>
         {
             searcher.Rewrite(qb.Build());
         }));

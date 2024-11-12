@@ -524,7 +524,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
 
     private static Dictionary<SegmentCommitInfo, bool> SegmentsToMerge(SegmentInfos infos)
     {
-        Dictionary<SegmentCommitInfo, bool> segmentsToMerge = new Dictionary();
+        Dictionary<SegmentCommitInfo, bool> segmentsToMerge = new Dictionary<SegmentCommitInfo, bool>();
         foreach (SegmentCommitInfo info in infos)
         {
             segmentsToMerge.Put(info, true);
@@ -560,8 +560,8 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
 
         // There should be exactly two segments in the before not in after and one in after not in
         // before.
-        IList<string> testBefore = new List(segNamesBefore);
-        IList<string> testAfter = new List(segNamesAfter);
+        IList<string> testBefore = new List<string>(segNamesBefore);
+        IList<string> testAfter = new List<string>(segNamesAfter);
         testBefore.RemoveAll(segNamesAfter);
         testAfter.RemoveAll(segNamesBefore);
         if (testBefore.Count != 2 || testAfter.Count != 1)
@@ -572,7 +572,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
 
     internal virtual IList<string> GetSegmentNames(Lucene.Index.IndexWriter w)
     {
-        IList<string> names = new List();
+        IList<string> names = new List<string>();
         foreach (SegmentCommitInfo info in w.CloneSegmentInfos())
         {
             names.Add(info.info.name);
@@ -585,7 +585,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
     internal virtual int DeletePctDocsFromEachSeg(Lucene.Index.IndexWriter w, int pct, bool roundUp)
     {
         IndexReader reader = DirectoryReader.Open(w);
-        IList<Term> toDelete = new List();
+        IList<Term> toDelete = new List<Term>();
         foreach (LeafReaderContext ctx in reader.Leaves())
         {
             toDelete.AddAll(GetRandTerms(ctx, pct, roundUp));
@@ -607,7 +607,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         AssertFalse("This method assumes no deleted documents", ctx.Reader().HasDeletions());
         // The indeterminate last segment is a pain, if we're there the number of docs is much less than
         // we expect
-        IList<Term> ret = new List(100);
+        IList<Term> ret = new List<Term>(100);
         double numDocs = ctx.Reader().NumDocs();
         double tmp = (numDocs * (double)(pct)) / 100.0;
         if (tmp <= 1.0)

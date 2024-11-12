@@ -63,7 +63,7 @@ public class TestIndexReaderClose : LuceneTestCase
                 reader.GetReaderCacheHelper().AddClosedListener(new FaultyListener());
             }
 
-            InvalidOperationException expected = ExpectThrows(typeof(InvalidOperationException), (() => reader.Dispose()));
+            InvalidOperationException expected = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() => reader.Dispose()));
             if (throwOnClose)
             {
                 AssertEquals("BOOM!", expected.GetMessage());
@@ -73,7 +73,7 @@ public class TestIndexReaderClose : LuceneTestCase
                 AssertEquals("GRRRRRRRRRRRR!", expected.GetMessage());
             }
 
-            ExpectThrows(typeof(ObjectDisposedException), (() => reader.Terms("someField")));
+            ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() => reader.Terms("someField")));
             if (Random().NextBoolean())
             {
                 // call it again
@@ -141,7 +141,7 @@ public class TestIndexReaderClose : LuceneTestCase
         IndexReader reader = DirectoryReader.Open(w.w.GetDirectory());
         LeafReader leafReader = new AssertingLeafReader(GetOnlyLeafReader(reader));
         int numListeners = TestUtil.NextInt(Random(), 1, 10);
-        IList<IndexReader.ClosedListener> listeners = new List();
+        IList<IndexReader.ClosedListener> listeners = new List<IndexReader.ClosedListener>();
         AtomicInt32 counter = new AtomicInt32(numListeners);
         for (int i = 0; i < numListeners; ++i)
         {

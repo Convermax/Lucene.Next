@@ -99,10 +99,10 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestFieldConstructorExceptions()
     {
-        ExpectThrows(typeof(ArgumentException), (() => new KnnFloatVectorField(null, new float[1])));
-        ExpectThrows(typeof(ArgumentException), (() => new KnnFloatVectorField("f", null)));
-        ExpectThrows(typeof(ArgumentException), (() => new KnnFloatVectorField("f", new float[1], (VectorSimilarityFunction)(null))));
-        ExpectThrows(typeof(ArgumentException), (() => new KnnFloatVectorField("f", new float[0])));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new KnnFloatVectorField(null, new float[1])));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new KnnFloatVectorField("f", null)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new KnnFloatVectorField("f", new float[1], (VectorSimilarityFunction)(null))));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new KnnFloatVectorField("f", new float[0])));
     }
 
     public virtual void TestFieldSetValue()
@@ -111,8 +111,8 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         float[] v1 = new float[1];
         field.SetVectorValue(v1);
         AssertSame(v1, field.VectorValue());
-        ExpectThrows(typeof(ArgumentException), (() => field.SetVectorValue(new float[2])));
-        ExpectThrows(typeof(ArgumentException), (() => field.SetVectorValue(null)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => field.SetVectorValue(new float[2])));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => field.SetVectorValue(null)));
     }
 
     // Illegal schema change tests:
@@ -127,7 +127,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             w.AddDocument(doc);
             Lucene.Document.Document doc2 = new Lucene.Document.Document();
             doc2.Add(new KnnFloatVectorField("f", new float[6], VectorSimilarityFunction.DOT_PRODUCT));
-            ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() => w.AddDocument(doc2)));
+            ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc2)));
             string errMsg = "Inconsistency of field data structures across documents for field [f] of doc [1]." + " vector dimension: expected '4', but it has '6'.";
             AssertEquals(errMsg, expected.GetMessage());
         }
@@ -142,7 +142,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             w.Commit();
             Lucene.Document.Document doc2 = new Lucene.Document.Document();
             doc2.Add(new KnnFloatVectorField("f", new float[6], VectorSimilarityFunction.DOT_PRODUCT));
-            ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() => w.AddDocument(doc2)));
+            ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc2)));
             string errMsg = "cannot change field \"f\" from vector dimension=4, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT " + "to inconsistent vector dimension=6, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT";
             AssertEquals(errMsg, expected.GetMessage());
         }
@@ -159,7 +159,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             w.AddDocument(doc);
             Lucene.Document.Document doc2 = new Lucene.Document.Document();
             doc2.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.EUCLIDEAN));
-            ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() => w.AddDocument(doc2)));
+            ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc2)));
             string errMsg = "Inconsistency of field data structures across documents for field [f] of doc [1]." + " vector similarity function: expected 'DOT_PRODUCT', but it has 'EUCLIDEAN'.";
             AssertEquals(errMsg, expected.GetMessage());
         }
@@ -174,7 +174,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             w.Commit();
             Lucene.Document.Document doc2 = new Lucene.Document.Document();
             doc2.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.EUCLIDEAN));
-            ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() => w.AddDocument(doc2)));
+            ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc2)));
             string errMsg = "cannot change field \"f\" from vector dimension=4, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT " + "to inconsistent vector dimension=4, vector encoding=FLOAT32, vector similarity function=EUCLIDEAN";
             AssertEquals(errMsg, expected.GetMessage());
         }
@@ -195,7 +195,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             {
                 Lucene.Document.Document doc2 = new Lucene.Document.Document();
                 doc2.Add(new KnnFloatVectorField("f", new float[2], VectorSimilarityFunction.DOT_PRODUCT));
-                ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() => w2.AddDocument(doc2)));
+                ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w2.AddDocument(doc2)));
                 AssertEquals("cannot change field \"f\" from vector dimension=4, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT " + "to inconsistent vector dimension=2, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT", expected.GetMessage());
             }
         }
@@ -410,7 +410,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             {
                 Lucene.Document.Document doc2 = new Lucene.Document.Document();
                 doc2.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.EUCLIDEAN));
-                ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() => w2.AddDocument(doc2)));
+                ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w2.AddDocument(doc2)));
                 AssertEquals("cannot change field \"f\" from vector dimension=4, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT " + "to inconsistent vector dimension=4, vector encoding=FLOAT32, vector similarity function=EUCLIDEAN", expected.GetMessage());
             }
         }
@@ -533,7 +533,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(new KnnFloatVectorField("f", new float[6], VectorSimilarityFunction.DOT_PRODUCT));
                 w2.AddDocument(doc);
-                ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() => w2.AddIndexes(new Lucene.Store.Directory[] { dir })));
+                ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w2.AddIndexes(new Lucene.Store.Directory[] { dir })));
                 AssertEquals("cannot change field \"f\" from vector dimension=6, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT " + "to inconsistent vector dimension=4, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT", expected.GetMessage());
             }
         }
@@ -556,7 +556,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.EUCLIDEAN));
                 w2.AddDocument(doc);
-                ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() => w2.AddIndexes(dir)));
+                ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w2.AddIndexes(dir)));
                 AssertEquals("cannot change field \"f\" from vector dimension=4, vector encoding=FLOAT32, vector similarity function=EUCLIDEAN " + "to inconsistent vector dimension=4, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT", expected.GetMessage());
             }
         }
@@ -581,7 +581,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 w2.AddDocument(doc);
                 using (Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir))
                 {
-                    ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() => w2.AddIndexes(new CodecReader[] { (CodecReader)(GetOnlyLeafReader(r)) })));
+                    ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w2.AddIndexes(new CodecReader[] { (CodecReader)(GetOnlyLeafReader(r)) })));
                     AssertEquals("cannot change field \"f\" from vector dimension=6, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT " + "to inconsistent vector dimension=4, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT", expected.GetMessage());
                 }
             }
@@ -607,7 +607,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 w2.AddDocument(doc);
                 using (Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir))
                 {
-                    ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() => w2.AddIndexes(new CodecReader[] { (CodecReader)(GetOnlyLeafReader(r)) })));
+                    ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w2.AddIndexes(new CodecReader[] { (CodecReader)(GetOnlyLeafReader(r)) })));
                     AssertEquals("cannot change field \"f\" from vector dimension=4, vector encoding=FLOAT32, vector similarity function=EUCLIDEAN " + "to inconsistent vector dimension=4, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT", expected.GetMessage());
                 }
             }
@@ -633,7 +633,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 w2.AddDocument(doc);
                 using (Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir))
                 {
-                    ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() => TestUtil.AddIndexesSlowly(w2, r)));
+                    ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => TestUtil.AddIndexesSlowly(w2, r)));
                     AssertEquals("cannot change field \"f\" from vector dimension=6, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT " + "to inconsistent vector dimension=4, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT", expected.GetMessage());
                 }
             }
@@ -659,7 +659,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 w2.AddDocument(doc);
                 using (Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir))
                 {
-                    ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() => TestUtil.AddIndexesSlowly(w2, r)));
+                    ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => TestUtil.AddIndexesSlowly(w2, r)));
                     AssertEquals("cannot change field \"f\" from vector dimension=4, vector encoding=FLOAT32, vector similarity function=EUCLIDEAN " + "to inconsistent vector dimension=4, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT", expected.GetMessage());
                 }
             }
@@ -674,7 +674,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
             doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
-            ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() => w.AddDocument(doc)));
+            ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc)));
             AssertEquals("VectorValuesField \"f\" appears more than once in this document (only one value is allowed per field)", expected.GetMessage());
         }
     }
@@ -686,19 +686,19 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new KnnFloatVectorField("f", new float[GetVectorsMaxDimensions("f") + 1], VectorSimilarityFunction.DOT_PRODUCT));
-            Exception exc = ExpectThrows(typeof(ArgumentException), (() => w.AddDocument(doc)));
+            Exception exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc)));
             AssertTrue(exc.GetMessage().Contains("vector's dimensions must be <= [" + GetVectorsMaxDimensions("f") + "]"));
             Lucene.Document.Document doc2 = new Lucene.Document.Document();
             doc2.Add(new KnnFloatVectorField("f", new float[2], VectorSimilarityFunction.DOT_PRODUCT));
             w.AddDocument(doc2);
             Lucene.Document.Document doc3 = new Lucene.Document.Document();
             doc3.Add(new KnnFloatVectorField("f", new float[GetVectorsMaxDimensions("f") + 1], VectorSimilarityFunction.DOT_PRODUCT));
-            exc = ExpectThrows(typeof(ArgumentException), (() => w.AddDocument(doc3)));
+            exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc3)));
             AssertTrue(exc.GetMessage().Contains("Inconsistency of field data structures across documents for field [f]") || exc.GetMessage().Contains("vector's dimensions must be <= [" + GetVectorsMaxDimensions("f") + "]"));
             w.Flush();
             Lucene.Document.Document doc4 = new Lucene.Document.Document();
             doc4.Add(new KnnFloatVectorField("f", new float[GetVectorsMaxDimensions("f") + 1], VectorSimilarityFunction.DOT_PRODUCT));
-            exc = ExpectThrows(typeof(ArgumentException), (() => w.AddDocument(doc4)));
+            exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc4)));
             AssertTrue(exc.GetMessage().Contains("vector's dimensions must be <= [" + GetVectorsMaxDimensions("f") + "]"));
         }
     }
@@ -709,7 +709,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            Exception e = ExpectThrows(typeof(ArgumentException), (() => doc.Add(new KnnFloatVectorField("f", new float[0], VectorSimilarityFunction.EUCLIDEAN))));
+            Exception e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => doc.Add(new KnnFloatVectorField("f", new float[0], VectorSimilarityFunction.EUCLIDEAN))));
             AssertEquals("cannot index an empty vector", e.GetMessage());
             Lucene.Document.Document doc2 = new Lucene.Document.Document();
             doc2.Add(new KnnFloatVectorField("f", new float[2], VectorSimilarityFunction.EUCLIDEAN));
@@ -768,8 +768,8 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     public virtual void TestInvalidKnnVectorFieldUsage()
     {
         KnnFloatVectorField field = new KnnFloatVectorField("field", new float[2], VectorSimilarityFunction.EUCLIDEAN);
-        ExpectThrows(typeof(ArgumentException), (() => field.SetIntValue(14)));
-        ExpectThrows(typeof(ArgumentException), (() => field.SetVectorValue(new float[1])));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => field.SetIntValue(14)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => field.SetVectorValue(new float[1])));
         AssertNull(field.NumericValue());
     }
 

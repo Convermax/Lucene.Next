@@ -673,8 +673,8 @@ public class TestLRUQueryCache : LuceneTestCase
 
         Lucene.Index.DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = new IndexSearcher(reader);
-        Dictionary<Query, int> actualCounts = new Dictionary();
-        Dictionary<Query, int> expectedCounts = new Dictionary();
+        Dictionary<Query, int> actualCounts = new Dictionary<Query, int>();
+        Dictionary<Query, int> expectedCounts = new Dictionary<Query, int>();
         QueryCachingPolicy countingPolicy = new AnonymousQueryCachingPolicy2(expectedCounts);
         Query[] queries = new Query[10 + Random().NextInt(10)];
         for (int i = 0; i < queries.Length; ++i)
@@ -850,7 +850,7 @@ public class TestLRUQueryCache : LuceneTestCase
         Lucene.Index.DirectoryReader reader2 = w2.GetReader();
         int segmentCount2 = reader2.Leaves().Count;
         IndexSearcher searcher2 = new IndexSearcher(reader2);
-        Dictionary<IndexReader.CacheKey, int> indexId = new Dictionary();
+        Dictionary<IndexReader.CacheKey, int> indexId = new Dictionary<IndexReader.CacheKey, int>();
         foreach (LeafReaderContext ctx in reader1.Leaves())
         {
             indexId.Put(ctx.Reader().GetCoreCacheHelper().GetKey(), 1);
@@ -1247,7 +1247,7 @@ public class TestLRUQueryCache : LuceneTestCase
             case 4:
                 return new ConstantScoreQuery(BuildRandomQuery(level + 1));
             case 5:
-                IList<Query> disjuncts = new List();
+                IList<Query> disjuncts = new List<Query>();
                 int numQueries = TestUtil.NextInt(Random(), 1, 3);
                 for (int i = 0; i < numQueries; ++i)
                 {
@@ -1500,7 +1500,7 @@ public class TestLRUQueryCache : LuceneTestCase
 
     private class FrequencyCountingPolicy : QueryCachingPolicy
     {
-        private readonly Dictionary<Query, AtomicInt32> counts = new Dictionary();
+        private readonly Dictionary<Query, AtomicInt32> counts = new Dictionary<Query, AtomicInt32>();
         public virtual int Frequency(Query query)
         {
             AtomicInt32 count;
@@ -2437,7 +2437,7 @@ public class TestLRUQueryCache : LuceneTestCase
         TermQuery subQuery1 = new TermQuery(new Term("name", "tom"));
         IndexOrDocValuesQuery subQuery2 = new IndexOrDocValuesQuery(LongPoint.NewRangeQuery("age", 10, 20), SortedNumericDocValuesField.NewSlowRangeQuery("age", 10, 20));
         BooleanQuery query = bq.Add(subQuery1, Occur.FILTER).Add(subQuery2, Occur.FILTER).Build();
-        HashSet<Query> cacheSet = new HashSet();
+        HashSet<Query> cacheSet = new HashSet<Query>();
         // only term query is cached
         LRUQueryCache partCache = new LRUQueryCache(1000000, 10000000, ((_) => true), 1);
         searcher.SetQueryCache(partCache);
@@ -2508,7 +2508,7 @@ public class TestLRUQueryCache : LuceneTestCase
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
         TermQuery subQuery2 = new TermQuery(new Term("name", "alice"));
         BooleanQuery query = bq.Add(new ConstantScoreQuery(subQuery1), Occur.FILTER).Add(subQuery2, Occur.FILTER).Build();
-        HashSet<Query> cacheSet = new HashSet();
+        HashSet<Query> cacheSet = new HashSet<Query>();
         // both queries are not cached
         LRUQueryCache partCache = new LRUQueryCache(1000000, 10000000, ((_) => true), 1);
         searcher.SetQueryCache(partCache);

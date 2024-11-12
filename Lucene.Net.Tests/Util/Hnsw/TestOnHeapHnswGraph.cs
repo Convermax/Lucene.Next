@@ -27,7 +27,7 @@ public class TestOnHeapHnswGraph : LuceneTestCase
     public virtual void TestNoGrowth()
     {
         OnHeapHnswGraph graph = new OnHeapHnswGraph(10, 100);
-        ExpectThrows(typeof(InvalidOperationException), (() => graph.AddNode(1, 100)));
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() => graph.AddNode(1, 100)));
     }
 
     /* assert exception will be thrown when we call getNodeOnLevel for an incomplete graph */
@@ -38,7 +38,7 @@ public class TestOnHeapHnswGraph : LuceneTestCase
         graph.AddNode(0, 0);
         AssertEquals(1, graph.GetNodesOnLevel(1).Count);
         graph.AddNode(0, 5);
-        ExpectThrows(typeof(InvalidOperationException), (() => graph.GetNodesOnLevel(0)));
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() => graph.GetNodesOnLevel(0)));
     }
 
     public virtual void TestGraphGrowth()

@@ -323,7 +323,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
                 }
                 else
                 {
-                    HashSet<long> valueSet = new HashSet();
+                    HashSet<long> valueSet = new HashSet<long>();
                     foreach (IndexableField sf in valuesFields)
                     {
                         valueSet.Add(sf.NumericValue().LongValue());
@@ -372,14 +372,14 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
             doc.Add(idField);
             int numValues = Random().NextInt(17);
             // create a random list of strings
-            IList<string> values = new List();
+            IList<string> values = new List<string>();
             for (int v = 0; v < numValues; v++)
             {
                 values.Add(valuesProducer.Get());
             }
 
             // add in any order to the indexed field
-            List<string> unordered = new List(values);
+            List<string> unordered = new List<string>(values);
             Collections.Shuffle(unordered, Random());
             foreach (string v in values)
             {
@@ -387,7 +387,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
             }
 
             // add in any order to the dv field
-            List<string> unordered2 = new List(values);
+            List<string> unordered2 = new List<string>(values);
             Collections.Shuffle(unordered2, Random());
             foreach (string v in unordered2)
             {
@@ -759,7 +759,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         int numDocs = AtLeast(Lucene90DocValuesFormat.NUMERIC_BLOCK_SIZE * 3);
         LongSupplier values = BlocksOfVariousBPV();
-        IList<long[]> writeDocValues = new List();
+        IList<long[]> writeDocValues = new List<long[]>();
         for (int i = 0; i < numDocs; i++)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
@@ -912,7 +912,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
             valueSet.Add(TestUtil.RandomSimpleString(Random(), 64));
         }
 
-        IList<string> values = new List(valueSet);
+        IList<string> values = new List<string>(valueSet);
         Collections.Sort(values);
         // Create one non-existent value just between block-1 and block-2.
         string nonexistentValue = values[Lucene90DocValuesFormat.TERMS_DICT_BLOCK_LZ4_SIZE - 1] + TestUtil.RandomSimpleString(Random(), 64, 128);
@@ -955,7 +955,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
     public virtual void TestLargeTermsCompression()
     {
         int CARDINALITY = 64;
-        HashSet<string> valuesSet = new HashSet();
+        HashSet<string> valuesSet = new HashSet<string>();
         for (int i = 0; i < CARDINALITY; ++i)
         {
             int length = TestUtil.NextInt(Random(), 512, 1024);
@@ -963,7 +963,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         }
 
         int valuesCount = valuesSet.Count;
-        IList<string> values = new List(valuesSet);
+        IList<string> values = new List<string>(valuesSet);
         using (Lucene.Store.Directory directory = NewDirectory())
         {
             Analyzer analyzer = new StandardAnalyzer();
@@ -1039,7 +1039,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
 
     private void DoTestTermsDictLookupOrd(Lucene.Index.TermsEnum te)
     {
-        IList<BytesRef> terms = new List();
+        IList<BytesRef> terms = new List<BytesRef>();
         for (BytesRef term = te.Next(); term != null; term = te.Next())
         {
             terms.Add(BytesRef.DeepCopyOf(term));

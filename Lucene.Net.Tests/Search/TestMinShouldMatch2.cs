@@ -273,7 +273,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
     /// </summary>
     public virtual void TestNextAllTerms()
     {
-        IList<string> termsList = new List();
+        IList<string> termsList = new List<string>();
         termsList.AddAll(DummyArrays.AsList(commonTerms));
         termsList.AddAll(DummyArrays.AsList(mediumTerms));
         termsList.AddAll(DummyArrays.AsList(rareTerms));
@@ -294,7 +294,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
     /// </summary>
     public virtual void TestAdvanceAllTerms()
     {
-        IList<string> termsList = new List();
+        IList<string> termsList = new List<string>();
         termsList.AddAll(DummyArrays.AsList(commonTerms));
         termsList.AddAll(DummyArrays.AsList(mediumTerms));
         termsList.AddAll(DummyArrays.AsList(rareTerms));
@@ -318,7 +318,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
     /// </summary>
     public virtual void TestNextVaryingNumberOfTerms()
     {
-        IList<string> termsList = new List();
+        IList<string> termsList = new List<string>();
         termsList.AddAll(DummyArrays.AsList(commonTerms));
         termsList.AddAll(DummyArrays.AsList(mediumTerms));
         termsList.AddAll(DummyArrays.AsList(rareTerms));
@@ -344,7 +344,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
     [Nightly]
     public virtual void TestAdvanceVaryingNumberOfTerms()
     {
-        IList<string> termsList = new List();
+        IList<string> termsList = new List<string>();
         termsList.AddAll(DummyArrays.AsList(commonTerms));
         termsList.AddAll(DummyArrays.AsList(mediumTerms));
         termsList.AddAll(DummyArrays.AsList(rareTerms));
@@ -383,7 +383,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
         internal readonly Lucene.Search.Similarities.Similarity.SimScorer[] sims;
         internal readonly NumericDocValues norms;
         internal readonly int minNrShouldMatch;
-        internal double score = Float.NaN;
+        internal double score = float.NaN;
         internal SlowMinShouldMatchScorer(BooleanWeight weight, LeafReader reader, IndexSearcher searcher)
         {
             this.dv = reader.GetSortedSetDocValues("dv");
@@ -422,7 +422,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
 
         public override float GetMaxScore(int upTo)
         {
-            return Float.POSITIVE_INFINITY;
+            return float.PositiveInfinity;
         }
 
         public override int DocID()

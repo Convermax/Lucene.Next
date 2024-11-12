@@ -43,7 +43,7 @@ public class TestMultiset : LuceneTestCase
 
     private static Dictionary<T, int> ToCountMap<T>(Multiset<T> set)
     {
-        Dictionary<T, int> map = new Dictionary();
+        Dictionary<T, int> map = new Dictionary<T, int>();
         int recomputedSize = 0;
         foreach (T element in set)
         {
@@ -79,7 +79,7 @@ public class TestMultiset : LuceneTestCase
 
     public virtual void TestRandom()
     {
-        Dictionary<int, int> reference = new Dictionary();
+        Dictionary<int, int> reference = new Dictionary<int, int>();
         Multiset<int> multiset = new Multiset();
         int iters = AtLeast(100);
         for (int i = 0; i < iters; ++i)

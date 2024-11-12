@@ -28,7 +28,7 @@ public class TestPolygon : LuceneTestCase
     /// </summary>
     public virtual void TestPolygonNullPolyLats()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new Polygon(null, new double[] { -66, -65, -65, -66, -66 });
         }));
@@ -40,7 +40,7 @@ public class TestPolygon : LuceneTestCase
     /// </summary>
     public virtual void TestPolygonNullPolyLons()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new Polygon(new double[] { 18, 18, 19, 19, 18 }, null);
         }));
@@ -52,7 +52,7 @@ public class TestPolygon : LuceneTestCase
     /// </summary>
     public virtual void TestPolygonLine()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new Polygon(new double[] { 18, 18, 18 }, new double[] { -66, -65, -66 });
         }));
@@ -64,7 +64,7 @@ public class TestPolygon : LuceneTestCase
     /// </summary>
     public virtual void TestPolygonBogus()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new Polygon(new double[] { 18, 18, 19, 19 }, new double[] { -66, -65, -65, -66, -66 });
         }));
@@ -76,7 +76,7 @@ public class TestPolygon : LuceneTestCase
     /// </summary>
     public virtual void TestPolygonNotClosed()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new Polygon(new double[] { 18, 18, 19, 19, 19 }, new double[] { -66, -65, -65, -66, -67 });
         }));
@@ -245,7 +245,7 @@ public class TestPolygon : LuceneTestCase
         b.Append("  ]\n");
         b.Append("}\n");
         b.Append("foo\n");
-        Exception e = ExpectThrows(typeof(ParseException), (() => Polygon.FromGeoJSON(b.ToString())));
+        Exception e = ExpectThrows<ParseException>(typeof(ParseException), (() => Polygon.FromGeoJSON(b.ToString())));
         AssertTrue(e.GetMessage().Contains("unexpected character 'f' after end of GeoJSON object"));
     }
 
@@ -266,7 +266,7 @@ public class TestPolygon : LuceneTestCase
         b.Append("    }\n");
         b.Append("  }    \n");
         b.Append("}\n");
-        Exception e = ExpectThrows(typeof(ParseException), (() => Polygon.FromGeoJSON(b.ToString())));
+        Exception e = ExpectThrows<ParseException>(typeof(ParseException), (() => Polygon.FromGeoJSON(b.ToString())));
         AssertTrue(e.GetMessage().Contains("cannot handle linked crs"));
     }
 
@@ -307,7 +307,7 @@ public class TestPolygon : LuceneTestCase
         b.Append("    }\n");
         b.Append("  ]\n");
         b.Append("}    \n");
-        Exception e = ExpectThrows(typeof(ParseException), (() => Polygon.FromGeoJSON(b.ToString())));
+        Exception e = ExpectThrows<ParseException>(typeof(ParseException), (() => Polygon.FromGeoJSON(b.ToString())));
         AssertTrue(e.GetMessage().Contains("can only handle type FeatureCollection (if it has a single polygon geometry), Feature, Polygon or MultiPolygon, but got Point"));
     }
 

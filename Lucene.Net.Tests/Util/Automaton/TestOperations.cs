@@ -31,7 +31,7 @@ public class TestOperations : LuceneTestCase
     /// </summary>
     public virtual void TestStringUnion()
     {
-        IList<BytesRef> strings = new List();
+        IList<BytesRef> strings = new List<BytesRef>();
         for (int i = RandomNumbers.RandomIntBetween(Random(), 0, 1000); --i >= 0;)
         {
             strings.Add(new BytesRef(TestUtil.RandomUnicodeString(Random())));
@@ -78,7 +78,7 @@ public class TestOperations : LuceneTestCase
     public virtual void TestCycledAutomaton()
     {
         Lucene.Util.Automaton.Automaton a = GenerateRandomAutomaton(true);
-        ArgumentException exc = ExpectThrows(typeof(ArgumentException), (() => TopoSortStates(a)));
+        ArgumentException exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => TopoSortStates(a)));
         AssertTrue(exc.GetMessage().Contains("Input automaton has a cycle"));
     }
 
@@ -231,7 +231,7 @@ public class TestOperations : LuceneTestCase
     /// </summary>
     private static HashSet<IntsRef> GetFiniteStrings(FiniteStringsIterator iterator)
     {
-        HashSet<IntsRef> result = new HashSet();
+        HashSet<IntsRef> result = new HashSet<IntsRef>();
         for (IntsRef finiteString; (finiteString = iterator.Next()) != null;)
         {
             result.Add(IntsRef.DeepCopyOf(finiteString));
@@ -253,14 +253,14 @@ public class TestOperations : LuceneTestCase
     private Lucene.Util.Automaton.Automaton GenerateRandomAutomaton(bool hasCycle)
     {
         Lucene.Util.Automaton.Automaton a = new Lucene.Util.Automaton.Automaton();
-        IList<int> lastLevelStates = new List();
+        IList<int> lastLevelStates = new List<int>();
         int initialState = a.CreateState();
         int maxLevel = Random().NextInt(4, 10);
         lastLevelStates.Add(initialState);
         for (int level = 1; level < maxLevel; level++)
         {
             int numStates = Random().NextInt(3, 10);
-            IList<int> nextLevelStates = new List();
+            IList<int> nextLevelStates = new List<int>();
             for (int i = 0; i < numStates; i++)
             {
                 int nextState = a.CreateState();

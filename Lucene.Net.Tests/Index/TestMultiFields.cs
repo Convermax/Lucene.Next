@@ -40,9 +40,9 @@ public class TestMultiFields : LuceneTestCase
 
             Lucene.Store.Directory dir = NewDirectory();
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(new AnonymousFilterMergePolicy(NoMergePolicy.INSTANCE)));
-            Dictionary<BytesRef, IList<int>> docs = new Dictionary();
-            HashSet<int> deleted = new HashSet();
-            IList<BytesRef> terms = new List();
+            Dictionary<BytesRef, IList<int>> docs = new Dictionary<BytesRef, IList<int>>();
+            HashSet<int> deleted = new HashSet<int>();
+            IList<BytesRef> terms = new List<BytesRef>();
             int numDocs = TestUtil.NextInt(Random(), 1, 100 * RANDOM_MULTIPLIER);
             Lucene.Document.Document doc = new Lucene.Document.Document();
             Lucene.Document.Field f = NewStringField("field", "", Field.Store.NO);
@@ -55,7 +55,7 @@ public class TestMultiFields : LuceneTestCase
                 System.@out.Println("TEST: onlyUniqueTerms=" + onlyUniqueTerms + " numDocs=" + numDocs);
             }
 
-            HashSet<BytesRef> uniqueTerms = new HashSet();
+            HashSet<BytesRef> uniqueTerms = new HashSet<BytesRef>();
             for (int i = 0; i < numDocs; i++)
             {
                 if (!onlyUniqueTerms && Random().NextBoolean() && terms.Count > 0)
@@ -101,7 +101,7 @@ public class TestMultiFields : LuceneTestCase
 
             if (VERBOSE)
             {
-                IList<BytesRef> termsList = new List(uniqueTerms);
+                IList<BytesRef> termsList = new List<BytesRef>(uniqueTerms);
                 Collections.Sort(termsList);
                 System.@out.Println("TEST: terms in UTF-8 order:");
                 foreach (BytesRef b in termsList)

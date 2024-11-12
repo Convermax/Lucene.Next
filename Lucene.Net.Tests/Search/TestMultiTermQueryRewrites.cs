@@ -243,7 +243,7 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
         MultiTermQuery mtq = TermRangeQuery.NewStringRange("data", "2", "7", true, true, method);
         try
         {
-            IndexSearcher.TooManyClauses expected = ExpectThrows(typeof(IndexSearcher.TooManyClauses), (() =>
+            IndexSearcher.TooManyClauses expected = ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), (() =>
             {
                 multiSearcherDupls.Rewrite(mtq);
             }));

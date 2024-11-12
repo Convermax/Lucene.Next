@@ -379,7 +379,7 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
     private sealed class MergeRecordingPostingsFormatWrapper : PostingsFormat
     {
         private readonly PostingsFormat @delegate;
-        internal readonly IList<string> fieldNames = new List();
+        internal readonly IList<string> fieldNames = new List<string>();
         internal int nbMergeCalls = 0;
         internal MergeRecordingPostingsFormatWrapper(PostingsFormat @delegate) : base(@delegate.GetName())
         {

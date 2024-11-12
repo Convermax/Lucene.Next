@@ -134,8 +134,8 @@ public class TestNFARunAutomaton : LuceneTestCase
         int automatonNum = 50;
         Lucene.Store.Directory directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
-        HashSet<string> vocab = new HashSet();
-        HashSet<string> perDocVocab = new HashSet();
+        HashSet<string> vocab = new HashSet<string>();
+        HashSet<string> perDocVocab = new HashSet<string>();
         for (int i = 0; i < docNum; i++)
         {
             perDocVocab.Clear();
@@ -159,7 +159,7 @@ public class TestNFARunAutomaton : LuceneTestCase
         writer.Commit();
         IndexReader reader = DirectoryReader.Open(directory);
         IndexSearcher searcher = new IndexSearcher(reader);
-        HashSet<string> foreignVocab = new HashSet();
+        HashSet<string> foreignVocab = new HashSet<string>();
         while (foreignVocab.Count < vocab.Count)
         {
             string randomString;
@@ -170,9 +170,9 @@ public class TestNFARunAutomaton : LuceneTestCase
             foreignVocab.Add(randomString);
         }
 
-        List<string> vocabList = new List(vocab);
-        List<string> foreignVocabList = new List(foreignVocab);
-        HashSet<string> perQueryVocab = new HashSet();
+        List<string> vocabList = new List<string>(vocab);
+        List<string> foreignVocabList = new List<string>(foreignVocab);
+        HashSet<string> perQueryVocab = new HashSet<string>();
         for (int i = 0; i < automatonNum; i++)
         {
             perQueryVocab.Clear();

@@ -59,7 +59,7 @@ public class TestByteBlockPool : LuceneTestCase
         bool reuseFirst = Random().NextBoolean();
         for (int j = 0; j < 2; j++)
         {
-            IList<BytesRef> list = new List();
+            IList<BytesRef> list = new List<BytesRef>();
             int maxLength = AtLeast(500);
             int numValues = AtLeast(100);
             BytesRefBuilder @ref = new BytesRefBuilder();
@@ -118,7 +118,7 @@ public class TestByteBlockPool : LuceneTestCase
         ByteBlockPool pool = new ByteBlockPool(new ByteBlockPool.DirectTrackingAllocator(bytesUsed));
         pool.NextBuffer();
         long totalBytes = 0;
-        IList<byte[]> items = new List();
+        IList<byte[]> items = new List<byte[]>();
         for (int i = 0; i < 100; i++)
         {
             int size;

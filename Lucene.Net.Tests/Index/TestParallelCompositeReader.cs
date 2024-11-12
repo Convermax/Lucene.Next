@@ -194,11 +194,11 @@ public class TestParallelCompositeReader : LuceneTestCase
         AssertEquals(1, psub.GetRefCount());
         ir1.Dispose();
         AssertEquals("refCount of synthetic subreader should be unchanged", 1, psub.GetRefCount());
-        ExpectThrows(typeof(ObjectDisposedException), (() =>
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
         {
             psub.StoredFields().Document(0);
         }));
-        ExpectThrows(typeof(ObjectDisposedException), (() =>
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
         {
             pr.StoredFields().Document(0);
         }));
@@ -220,11 +220,11 @@ public class TestParallelCompositeReader : LuceneTestCase
         w2.AddDocument(d3);
         w2.Dispose();
         Lucene.Index.DirectoryReader ir1 = DirectoryReader.Open(dir1), ir2 = DirectoryReader.Open(dir2);
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new ParallelCompositeReader(ir1, ir2);
         }));
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new ParallelCompositeReader(Random().NextBoolean(), ir1, ir2);
         }));
@@ -248,11 +248,11 @@ public class TestParallelCompositeReader : LuceneTestCase
             ir1,
             ir2
         };
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new ParallelCompositeReader(readers);
         }));
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new ParallelCompositeReader(Random().NextBoolean(), readers, readers);
         }));
@@ -309,7 +309,7 @@ public class TestParallelCompositeReader : LuceneTestCase
         AssertNotNull(MultiTerms.GetTerms(pr, "f4"));
         pr.Dispose();
         // no main readers
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new ParallelCompositeReader(true, new CompositeReader[0], new CompositeReader[] { ir1 });
         }));

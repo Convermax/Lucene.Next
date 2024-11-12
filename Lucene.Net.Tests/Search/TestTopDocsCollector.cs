@@ -202,7 +202,7 @@ public class TestTopDocsCollector : LuceneTestCase
         int numResults = 5;
         TopDocsCollector<ScoreDoc> tdc = DoSearch(numResults);
         // start < 0
-        ArgumentException exception = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException exception = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             tdc.TopDocs(-1);
         }));
@@ -210,7 +210,7 @@ public class TestTopDocsCollector : LuceneTestCase
         // start == pq.size()
         AssertEquals(0, tdc.TopDocs(numResults).scoreDocs.Length);
         // howMany < 0
-        exception = ExpectThrows(typeof(ArgumentException), (() =>
+        exception = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             tdc.TopDocs(0, -1);
         }));
@@ -261,12 +261,12 @@ public class TestTopDocsCollector : LuceneTestCase
     public virtual void TestIllegalArguments()
     {
         TopDocsCollector<ScoreDoc> tdc = DoSearch(15);
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             tdc.TopDocs(-1);
         }));
         AssertEquals("Expected value of starting position is between 0 and 15, got -1", expected.GetMessage());
-        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             tdc.TopDocs(9, -1);
         }));
@@ -329,7 +329,7 @@ public class TestTopDocsCollector : LuceneTestCase
         AssertNull(scorer.minCompetitiveScore);
         scorer.score = 3;
         leafCollector.Collect(2);
-        AssertEquals(Math.NextUp(2F), scorer.minCompetitiveScore, 0F);
+        AssertEquals(MathUtils.NextUp(2F), scorer.minCompetitiveScore, 0F);
         scorer.score = 0.5F;
         // Make sure we do not call setMinCompetitiveScore for non-competitive hits
         scorer.minCompetitiveScore = null;
@@ -337,18 +337,18 @@ public class TestTopDocsCollector : LuceneTestCase
         AssertNull(scorer.minCompetitiveScore);
         scorer.score = 4;
         leafCollector.Collect(4);
-        AssertEquals(Math.NextUp(3F), scorer.minCompetitiveScore, 0F);
+        AssertEquals(MathUtils.NextUp(3F), scorer.minCompetitiveScore, 0F);
         // Make sure the min score is set on scorers on new segments
         scorer = new Score();
         leafCollector = collector.GetLeafCollector(reader.Leaves()[1]);
         leafCollector.SetScorer(scorer);
-        AssertEquals(Math.NextUp(3F), scorer.minCompetitiveScore, 0F);
+        AssertEquals(MathUtils.NextUp(3F), scorer.minCompetitiveScore, 0F);
         scorer.score = 1;
         leafCollector.Collect(0);
-        AssertEquals(Math.NextUp(3F), scorer.minCompetitiveScore, 0F);
+        AssertEquals(MathUtils.NextUp(3F), scorer.minCompetitiveScore, 0F);
         scorer.score = 4;
         leafCollector.Collect(1);
-        AssertEquals(Math.NextUp(4F), scorer.minCompetitiveScore, 0F);
+        AssertEquals(MathUtils.NextUp(4F), scorer.minCompetitiveScore, 0F);
         reader.Dispose();
         dir.Dispose();
     }
@@ -499,7 +499,7 @@ public class TestTopDocsCollector : LuceneTestCase
         leafCollector.Collect(2);
         AssertEquals(DocScoreEncoder.ToScore(minValueChecker.GetRaw()), 7F, 0F);
         AssertEquals(7F, scorer.minCompetitiveScore, 0F);
-        AssertEquals(Math.NextUp(7F), scorer2.minCompetitiveScore, 0F);
+        AssertEquals(MathUtils.NextUp(7F), scorer2.minCompetitiveScore, 0F);
         scorer.score = 11;
         leafCollector.Collect(3);
         AssertEquals(DocScoreEncoder.ToScore(minValueChecker.GetRaw()), 10, 0F);
@@ -509,7 +509,7 @@ public class TestTopDocsCollector : LuceneTestCase
         LeafCollector leafCollector3 = collector3.GetLeafCollector(reader.Leaves()[2]);
         Score scorer3 = new Score();
         leafCollector3.SetScorer(scorer3);
-        AssertEquals(Math.NextUp(10F), scorer3.minCompetitiveScore, 0F);
+        AssertEquals(MathUtils.NextUp(10F), scorer3.minCompetitiveScore, 0F);
         scorer3.score = 1F;
         leafCollector3.Collect(0);
         AssertEquals(10F, DocScoreEncoder.ToScore(minValueChecker.GetRaw()), 0F);

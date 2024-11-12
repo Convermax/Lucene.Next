@@ -567,7 +567,7 @@ public class TestFieldExistsQuery : LuceneTestCase
         IndexSearcher searcher = new IndexSearcher(reader);
         AssertNormsCountWithShortcut(searcher, "text", randomNumDocs);
         AssertNormsCountWithShortcut(searcher, "doesNotExist", 0);
-        ExpectThrows(typeof(InvalidOperationException), (() => searcher.Count(new FieldExistsQuery("text_n"))));
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() => searcher.Count(new FieldExistsQuery("text_n"))));
         // docs that have a text field that analyzes to an empty token
         // stream still have a recorded norm value but don't show up in
         // Reader.getDocCount(field), so we can't use the shortcut for

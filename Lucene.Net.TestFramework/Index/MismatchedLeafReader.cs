@@ -72,7 +72,7 @@ public class MismatchedLeafReader : FilterLeafReader
     internal static FieldInfos ShuffleInfos(FieldInfos infos, Random random)
     {
         // first, shuffle the order
-        IList<FieldInfo> shuffled = new List();
+        IList<FieldInfo> shuffled = new List<FieldInfo>();
         foreach (FieldInfo info in infos)
         {
             shuffled.Add(info);

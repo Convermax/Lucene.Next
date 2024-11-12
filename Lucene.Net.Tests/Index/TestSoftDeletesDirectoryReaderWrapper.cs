@@ -157,7 +157,7 @@ public class TestSoftDeletesDirectoryReaderWrapper : LuceneTestCase
         string softDeletesField = "soft_delete";
         indexWriterConfig.SetSoftDeletesField(softDeletesField);
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, indexWriterConfig);
-        HashSet<int> uniqueDocs = new HashSet();
+        HashSet<int> uniqueDocs = new HashSet<int>();
         for (int i = 0; i < 100; i++)
         {
             int docId = Random().NextInt(5);

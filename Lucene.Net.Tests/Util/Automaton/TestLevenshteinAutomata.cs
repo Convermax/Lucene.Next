@@ -141,7 +141,7 @@ public class TestLevenshteinAutomata : LuceneTestCase
     /// </summary>
     private Lucene.Util.Automaton.Automaton InsertionsOf(string s)
     {
-        IList<Lucene.Util.Automaton.Automaton> list = new List();
+        IList<Lucene.Util.Automaton.Automaton> list = new List<Lucene.Util.Automaton.Automaton>();
         for (int i = 0; i <= s.Length(); i++)
         {
             Lucene.Util.Automaton.Automaton pre = Automata.MakeString(s.Substring(0, i));
@@ -158,7 +158,7 @@ public class TestLevenshteinAutomata : LuceneTestCase
     /// </summary>
     private Lucene.Util.Automaton.Automaton DeletionsOf(string s)
     {
-        IList<Lucene.Util.Automaton.Automaton> list = new List();
+        IList<Lucene.Util.Automaton.Automaton> list = new List<Lucene.Util.Automaton.Automaton>();
         for (int i = 0; i < s.Length(); i++)
         {
             Lucene.Util.Automaton.Automaton pre = Automata.MakeString(s.Substring(0, i));
@@ -174,7 +174,7 @@ public class TestLevenshteinAutomata : LuceneTestCase
     /// </summary>
     private Lucene.Util.Automaton.Automaton SubstitutionsOf(string s)
     {
-        IList<Lucene.Util.Automaton.Automaton> list = new List();
+        IList<Lucene.Util.Automaton.Automaton> list = new List<Lucene.Util.Automaton.Automaton>();
         for (int i = 0; i < s.Length(); i++)
         {
             Lucene.Util.Automaton.Automaton pre = Automata.MakeString(s.Substring(0, i));
@@ -196,7 +196,7 @@ public class TestLevenshteinAutomata : LuceneTestCase
             return Automata.MakeEmpty();
         }
 
-        IList<Lucene.Util.Automaton.Automaton> list = new List();
+        IList<Lucene.Util.Automaton.Automaton> list = new List<Lucene.Util.Automaton.Automaton>();
         for (int i = 0; i < s.Length() - 1; i++)
         {
             StringBuilder sb = new StringBuilder();

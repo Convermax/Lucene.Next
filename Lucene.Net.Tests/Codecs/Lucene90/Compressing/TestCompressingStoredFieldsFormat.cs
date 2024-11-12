@@ -74,11 +74,11 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
         {
             -0.0F,
             +0.0F,
-            Float.NEGATIVE_INFINITY,
-            Float.POSITIVE_INFINITY,
+            float.NegativeInfinity,
+            float.PositiveInfinity,
             float.MinValue,
             float.MaxValue,
-            Float.NaN
+            float.NaN
         };
         foreach (float f in special)
         {

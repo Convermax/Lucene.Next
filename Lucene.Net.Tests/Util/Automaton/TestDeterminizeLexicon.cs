@@ -24,8 +24,8 @@ using Xunit.Abstractions;
 namespace Lucene.Util.Automaton;
 public class TestDeterminizeLexicon : LuceneTestCase
 {
-    private IList<Lucene.Util.Automaton.Automaton> automata = new List();
-    private IList<string> terms = new List();
+    private IList<Lucene.Util.Automaton.Automaton> automata = new List<Lucene.Util.Automaton.Automaton>();
+    private IList<string> terms = new List<string>();
     public virtual void TestLexicon()
     {
         int num = AtLeast(1);

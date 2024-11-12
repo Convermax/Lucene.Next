@@ -175,7 +175,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
         Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
         AssertEquals(1, reader.NumDocs());
         AssertEquals(3, reader.MaxDoc());
-        HashSet<string> versions = new HashSet();
+        HashSet<string> versions = new HashSet<string>();
         versions.Add(reader.StoredFields().Document(0, Collections.Singleton("version"))["version"]);
         versions.Add(reader.StoredFields().Document(1, Collections.Singleton("version"))["version"]);
         versions.Add(reader.StoredFields().Document(2, Collections.Singleton("version"))["version"]);
@@ -680,7 +680,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
         Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetMaxBufferedDocs(2 + Random().NextInt(50)).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetSoftDeletesField(softDeletesField).SetMergePolicy(new SoftDeletesRetentionMergePolicy(softDeletesField, MatchAllDocsQuery.New(), NewMergePolicy()));
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, config);
         int numDocs = 10 + Random().NextInt(100);
-        HashSet<string> liveDocs = new HashSet();
+        HashSet<string> liveDocs = new HashSet<string>();
         for (int i = 0; i < numDocs; i++)
         {
             string id = Convert.ToString(i);

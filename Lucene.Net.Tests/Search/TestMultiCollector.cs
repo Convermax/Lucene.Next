@@ -118,8 +118,8 @@ public class TestMultiCollector : LuceneTestCase
             IndexReader reader = w.GetReader();
             w.Dispose();
             IndexSearcher searcher = NewSearcher(reader, true, true, false);
-            Dictionary<DummyTotalHitCountCollector, int> expectedCounts = new Dictionary();
-            IList<Collector> collectors = new List();
+            Dictionary<DummyTotalHitCountCollector, int> expectedCounts = new Dictionary<DummyTotalHitCountCollector, int>();
+            IList<Collector> collectors = new List<Collector>();
             int numCollectors = TestUtil.NextInt(Random(), 1, 5);
             for (int i = 0; i < numCollectors; ++i)
             {
@@ -179,7 +179,7 @@ public class TestMultiCollector : LuceneTestCase
         leafCollector.SetScorer(scorer);
         AssertFalse(setScorerCalled1.Get());
         AssertTrue(setScorerCalled2.Get());
-        ExpectThrows(typeof(CollectionTerminatedException), (() =>
+        ExpectThrows<CollectionTerminatedException>(typeof(CollectionTerminatedException), (() =>
         {
             leafCollector.Collect(1);
         }));
@@ -237,7 +237,7 @@ public class TestMultiCollector : LuceneTestCase
 
         public override void Collect(int doc)
         {
-            minScore = Math.NextUp(minScore);
+            minScore = MathUtils.NextUp(minScore);
             scorer.SetMinCompetitiveScore(minScore);
         }
     }
@@ -253,7 +253,7 @@ public class TestMultiCollector : LuceneTestCase
         Collector collector = new AnonymousSimpleCollector1();
         for (int numCol = 1; numCol < 4; numCol++)
         {
-            IList<Collector> cols = new List();
+            IList<Collector> cols = new List<Collector>();
             cols.Add(collector);
             for (int col = 0; col < numCol; col++)
             {
@@ -301,7 +301,7 @@ public class TestMultiCollector : LuceneTestCase
 
         public override void Collect(int doc)
         {
-            minScore = Math.NextUp(minScore);
+            minScore = MathUtils.NextUp(minScore);
             scorer.SetMinCompetitiveScore(minScore);
         }
     }
@@ -335,7 +335,7 @@ public class TestMultiCollector : LuceneTestCase
     public virtual void TestNullCollectors()
     {
         // Tests that the collector rejects all null collectors.
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             MultiCollector.Wrap(null, null);
         }));
@@ -534,7 +534,7 @@ public class TestMultiCollector : LuceneTestCase
         AssertFalse("c1 should be removed already", c1.collectCalled);
         AssertTrue("c2's collect should be called", c2.collectCalled);
         c2.collectCalled = false;
-        ExpectThrows(typeof(CollectionTerminatedException), (() =>
+        ExpectThrows<CollectionTerminatedException>(typeof(CollectionTerminatedException), (() =>
         {
             lc.Collect(2);
         }));
@@ -586,7 +586,7 @@ public class TestMultiCollector : LuceneTestCase
         AssertFalse(c1.setScorerCalled);
         AssertTrue(c2.setScorerCalled);
         c2.setScorerCalled = false;
-        ExpectThrows(typeof(CollectionTerminatedException), (() =>
+        ExpectThrows<CollectionTerminatedException>(typeof(CollectionTerminatedException), (() =>
         {
             lc.Collect(2);
         }));

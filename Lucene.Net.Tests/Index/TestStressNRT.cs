@@ -30,7 +30,7 @@ public class TestStressNRT : LuceneTestCase
 {
     internal volatile Lucene.Index.DirectoryReader reader;
     internal readonly ConcurrentDictionary<int, long> model = new ConcurrentDictionary();
-    internal Dictionary<int, long> committedModel = new Dictionary();
+    internal Dictionary<int, long> committedModel = new Dictionary<int, long>();
     internal long snapshotCount;
     internal long committedModelClock;
     internal volatile int lastId;
@@ -88,7 +88,7 @@ public class TestStressNRT : LuceneTestCase
         }
 
         AtomicInt32 numCommitting = new AtomicInt32();
-        IList<ThreadWrapper> threads = new List();
+        IList<ThreadWrapper> threads = new List<ThreadWrapper>();
         Lucene.Store.Directory dir = NewMaybeVirusCheckingDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())), useSoftDeletes);
         writer.SetDoRandomForceMergeAssert(false);

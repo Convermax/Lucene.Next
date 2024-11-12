@@ -80,7 +80,7 @@ public class TestReqOptSumScorer : LuceneTestCase
         ScorerSupplier ss = weight.ScorerSupplier(context);
         ss.SetTopLevelScoringClause();
         scorer = ss[long.MaxValue];
-        scorer.SetMinCompetitiveScore(Math.NextDown(1F));
+        scorer.SetMinCompetitiveScore(MathUtils.NextDown(1F));
         if (reqOccur == Occur.MUST)
         {
             AssertEquals(0, scorer.GetEnumerator().NextDoc());
@@ -97,7 +97,7 @@ public class TestReqOptSumScorer : LuceneTestCase
         ss = weight.ScorerSupplier(context);
         ss.SetTopLevelScoringClause();
         scorer = ss[long.MaxValue];
-        scorer.SetMinCompetitiveScore(Math.NextUp(1F));
+        scorer.SetMinCompetitiveScore(MathUtils.NextUp(1F));
         if (reqOccur == Occur.MUST)
         {
             AssertEquals(1, scorer.GetEnumerator().NextDoc());
@@ -109,7 +109,7 @@ public class TestReqOptSumScorer : LuceneTestCase
         ss.SetTopLevelScoringClause();
         scorer = ss[long.MaxValue];
         AssertEquals(0, scorer.GetEnumerator().NextDoc());
-        scorer.SetMinCompetitiveScore(Math.NextUp(1F));
+        scorer.SetMinCompetitiveScore(MathUtils.NextUp(1F));
         if (reqOccur == Occur.MUST)
         {
             AssertEquals(1, scorer.GetEnumerator().NextDoc());
@@ -154,7 +154,7 @@ public class TestReqOptSumScorer : LuceneTestCase
         Query boolQ = new BooleanQuery.Builder().Add(reqQ, Occur.MUST).Add(optQ, Occur.SHOULD).Build();
         Scorer actual = ReqOptScorer(searcher, reqQ, optQ, true);
         Scorer expected = searcher.CreateWeight(boolQ, ScoreMode.COMPLETE, 1).Scorer(searcher.GetIndexReader().Leaves()[0]);
-        actual.SetMinCompetitiveScore(Math.NextUp(1));
+        actual.SetMinCompetitiveScore(MathUtils.NextUp(1));
         // Checks that all blocks are fully visited
         for (int i = 0; i < 1024; i++)
         {
@@ -201,7 +201,7 @@ public class TestReqOptSumScorer : LuceneTestCase
         AssertEquals(2, scorer.Score(), 0);
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, scorer.GetEnumerator().NextDoc());
         scorer = ReqOptScorer(searcher, reqQ, optQ, false);
-        scorer.SetMinCompetitiveScore(Math.NextDown(1F));
+        scorer.SetMinCompetitiveScore(MathUtils.NextDown(1F));
         AssertEquals(0, scorer.GetEnumerator().NextDoc());
         AssertEquals(1, scorer.Score(), 0);
         AssertEquals(1, scorer.GetEnumerator().NextDoc());
@@ -214,14 +214,14 @@ public class TestReqOptSumScorer : LuceneTestCase
         AssertEquals(2, scorer.Score(), 0);
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, scorer.GetEnumerator().NextDoc());
         scorer = ReqOptScorer(searcher, reqQ, optQ, false);
-        scorer.SetMinCompetitiveScore(Math.NextUp(1F));
+        scorer.SetMinCompetitiveScore(MathUtils.NextUp(1F));
         AssertEquals(3, scorer.GetEnumerator().NextDoc());
         AssertEquals(2, scorer.Score(), 0);
         AssertEquals(6, scorer.GetEnumerator().NextDoc());
         AssertEquals(2, scorer.Score(), 0);
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, scorer.GetEnumerator().NextDoc());
         scorer = ReqOptScorer(searcher, reqQ, optQ, true);
-        scorer.SetMinCompetitiveScore(Math.NextUp(2F));
+        scorer.SetMinCompetitiveScore(MathUtils.NextUp(2F));
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, scorer.GetEnumerator().NextDoc());
         reader.Dispose();
         dir.Dispose();
@@ -348,7 +348,7 @@ public class TestReqOptSumScorer : LuceneTestCase
     {
         public override float GetMaxScore(int upTo)
         {
-            return Float.POSITIVE_INFINITY;
+            return float.PositiveInfinity;
         }
     }
 

@@ -32,7 +32,7 @@ public class TestBagOfPositions : LuceneTestCase
 {
     public virtual void Test()
     {
-        IList<string> postingsList = new List();
+        IList<string> postingsList = new List<string>();
         int numTerms = AtLeast(100);
         int maxTermsPerDoc = TestUtil.NextInt(Random(), 10, 20);
         bool isSimpleText = "SimpleText".Equals(TestUtil.GetPostingsFormat("field"));

@@ -26,7 +26,7 @@ public class TestBaseExplanationTestCase : BaseExplanationTestCase
 {
     public virtual void TestQueryNoMatchWhenExpected()
     {
-        ExpectThrows(typeof(InvalidOperationException), (() =>
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
         {
             Qtest(new TermQuery(new Term(FIELD, "BOGUS")), new int[] { 3 });
         }));
@@ -34,7 +34,7 @@ public class TestBaseExplanationTestCase : BaseExplanationTestCase
 
     public virtual void TestQueryMatchWhenNotExpected()
     {
-        ExpectThrows(typeof(InvalidOperationException), (() =>
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
         {
             Qtest(new TermQuery(new Term(FIELD, "w1")), new int[] { 0, 1 });
         }));
@@ -45,7 +45,7 @@ public class TestBaseExplanationTestCase : BaseExplanationTestCase
         // sanity check what a real TermQuery matches
         Qtest(new TermQuery(new Term(FIELD, "zz")), new int[] { 1, 3 });
         // ensure when the Explanations are broken, we get an error about those matches
-        ExpectThrows(typeof(InvalidOperationException), (() =>
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
         {
             Qtest(new BrokenExplainTermQuery(new Term(FIELD, "zz"), false, true), new int[] { 1, 3 });
         }));
@@ -56,7 +56,7 @@ public class TestBaseExplanationTestCase : BaseExplanationTestCase
         // sanity check what a real TermQuery matches
         Qtest(new TermQuery(new Term(FIELD, "zz")), new int[] { 1, 3 });
         // ensure when the Explanations are broken, we get an error about the non matches
-        ExpectThrows(typeof(InvalidOperationException), (() =>
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
         {
             CheckHits.CheckNoMatchExplanations(new BrokenExplainTermQuery(new Term(FIELD, "zz"), true, false), FIELD, searcher, new int[] { 1, 3 });
         }));

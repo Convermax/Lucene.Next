@@ -412,7 +412,7 @@ public class TestDocumentWriter : LuceneTestCase
 
     public virtual void TestIndexBinaryValueWithoutTokenStream()
     {
-        IList<FieldType> illegalFieldTypes = new List();
+        IList<FieldType> illegalFieldTypes = new List<FieldType>();
         {
             FieldType illegalFT = new FieldType();
             // cannot index a tokenized binary field
@@ -460,7 +460,7 @@ public class TestDocumentWriter : LuceneTestCase
                 MockIndexableField field = new MockIndexableField("field", new BytesRef("a"), ft);
                 Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(field);
-                ExpectThrows(typeof(ArgumentException), (() => w.AddDocument(doc)));
+                ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc)));
             }
         }
 
@@ -470,10 +470,10 @@ public class TestDocumentWriter : LuceneTestCase
             MockIndexableField field = new MockIndexableField("field", null, StringField.TYPE_NOT_STORED);
             Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(field);
-            ExpectThrows(typeof(ArgumentException), (() => w.AddDocument(doc)));
+            ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc)));
         }
 
-        IList<FieldType> legalFieldTypes = new List();
+        IList<FieldType> legalFieldTypes = new List<FieldType>();
         {
             FieldType ft = new FieldType();
             ft.SetTokenized(false);

@@ -40,9 +40,9 @@ public class AlcoholicMergePolicy : LogMergePolicy
         int hourOfDay = calendar[Calendar.HOUR_OF_DAY];
         if (hourOfDay < 6 || hourOfDay > 20 || random.NextInt(23) == 5)
         {
-            Drink[] values = Drink.Values();
+            Drink[] values = Enum.GetValues<Drink>();
             // pick a random drink during the day
-            return values[random.NextInt(values.Length)].drunkFactor * info.SizeInBytes();
+            return ((int)values[random.NextInt(values.Length)]) * info.SizeInBytes();
         }
 
         return info.SizeInBytes();
@@ -51,15 +51,15 @@ public class AlcoholicMergePolicy : LogMergePolicy
     private enum Drink
     {
         // Beer(15)
-        Beer,
+        Beer = 15,
         // Wine(17)
-        Wine,
+        Wine = 17,
         // Champagne(21)
-        Champagne,
+        Champagne = 21,
         // WhiteRussian(22)
-        WhiteRussian,
+        WhiteRussian = 22,
         // SingleMalt(30)
-        SingleMalt
+        SingleMalt = 30
     // --------------------
     // TODO enum body members
     // long drunkFactor;

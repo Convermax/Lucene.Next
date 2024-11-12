@@ -119,7 +119,7 @@ public class TestTermBytes : LuceneTestCase
 
     private static IList<TermBytes> CompressPrefixes(IList<BytesRef> vocab)
     {
-        IList<TermBytes> termBytes = new List(vocab.Count);
+        IList<TermBytes> termBytes = new List<TermBytes>(vocab.Count);
         BytesRef last = null;
         TermBytes term;
         int mdp;

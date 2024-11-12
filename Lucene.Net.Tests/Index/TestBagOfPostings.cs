@@ -34,7 +34,7 @@ public class TestBagOfPostings : LuceneTestCase
     [Nightly]
     public virtual void Test()
     {
-        IList<string> postingsList = new List();
+        IList<string> postingsList = new List<string>();
         int numTerms = AtLeast(300);
         int maxTermsPerDoc = TestUtil.NextInt(Random(), 10, 20);
         bool isSimpleText = "SimpleText".Equals(TestUtil.GetPostingsFormat("field"));
@@ -120,7 +120,7 @@ public class TestBagOfPostings : LuceneTestCase
                 while (!postings.IsEmpty())
                 {
                     StringBuilder text = new StringBuilder();
-                    HashSet<string> visited = new HashSet();
+                    HashSet<string> visited = new HashSet<string>();
                     for (int i = 0; i < maxTermsPerDoc; i++)
                     {
                         string token = postings.Poll();

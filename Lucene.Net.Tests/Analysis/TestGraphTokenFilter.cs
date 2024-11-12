@@ -172,7 +172,7 @@ public class TestGraphTokenFilter : BaseTokenStreamTestCase
         }
 
         GraphTokenFilter gts = new TestFilter(new CannedTokenStream(tokens));
-        Exception e = ExpectThrows(typeof(InvalidOperationException), (() =>
+        Exception e = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
         {
             gts.Reset();
             gts.IncrementBaseToken();
@@ -198,7 +198,7 @@ public class TestGraphTokenFilter : BaseTokenStreamTestCase
             tokens[i] = new Token("term" + i, i % 2, 2, 3);
         }
 
-        Exception e = ExpectThrows(typeof(InvalidOperationException), (() =>
+        Exception e = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
         {
             GraphTokenFilter graph = new TestFilter(new CannedTokenStream(tokens));
             graph.Reset();

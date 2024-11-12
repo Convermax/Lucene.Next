@@ -72,7 +72,7 @@ public class TestExceedMaxTermLength : LuceneTestCase
             }
 
             doc.Add(f);
-            ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+            ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
             {
                 w.AddDocument(doc);
             }));
@@ -117,7 +117,7 @@ public class TestExceedMaxTermLength : LuceneTestCase
             }
 
             doc.Add(f);
-            ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+            ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
             {
                 w.AddDocument(doc);
             }));

@@ -303,7 +303,7 @@ public class TestFSTs : LuceneTestCase
             for (int inputMode = 0; inputMode < 2; inputMode++)
             {
                 int numWords = random.NextInt(maxNumWords + 1);
-                HashSet<IntsRef> termsSet = new HashSet();
+                HashSet<IntsRef> termsSet = new HashSet<IntsRef>();
                 while (termsSet.Count < numWords)
                 {
                     string term = GetRandomString(random);
@@ -935,7 +935,7 @@ public class TestFSTs : LuceneTestCase
                 System.@out.Println("TEST: NUM_IDS=" + NUM_IDS);
             }
 
-            HashSet<string> allIDs = new HashSet();
+            HashSet<string> allIDs = new HashSet<string>();
             for (int id = 0; id < NUM_IDS; id++)
             {
                 string idString;
@@ -967,11 +967,11 @@ public class TestFSTs : LuceneTestCase
             IndexReader r = w.GetReader();
             IndexSearcher s = NewSearcher(r);
             w.Dispose();
-            IList<string> allIDsList = new List(allIDs);
-            IList<string> sortedAllIDsList = new List(allIDsList);
+            IList<string> allIDsList = new List<string>(allIDs);
+            IList<string> sortedAllIDsList = new List<string>(allIDsList);
             Collections.Sort(sortedAllIDsList);
             // Sprinkle in some non-existent PKs:
-            HashSet<string> outOfBounds = new HashSet();
+            HashSet<string> outOfBounds = new HashSet<string>();
             for (int idx = 0; idx < NUM_IDS / 10; idx++)
             {
                 string idString;
@@ -1095,7 +1095,7 @@ public class TestFSTs : LuceneTestCase
             System.@out.Println("TEST: NUM_TERMS=" + NUM_TERMS);
         }
 
-        HashSet<string> allTerms = new HashSet();
+        HashSet<string> allTerms = new HashSet<string>();
         while (allTerms.Count < NUM_TERMS)
         {
             allTerms.Add(SimpleRandomString(Random()));
@@ -1121,7 +1121,7 @@ public class TestFSTs : LuceneTestCase
 
         IndexSearcher s = NewSearcher(r);
         w.Dispose();
-        IList<string> allTermsList = new List(allTerms);
+        IList<string> allTermsList = new List<string>(allTerms);
         Collections.Shuffle(allTermsList, Random());
         // verify exact lookup
         foreach (string term in allTermsList)
@@ -1745,7 +1745,7 @@ public class TestFSTs : LuceneTestCase
             }
         }
 
-        IList<BytesRef> termsList = new List(terms);
+        IList<BytesRef> termsList = new List<BytesRef>(terms);
         Collections.Sort(termsList);
         ByteSequenceOutputs outputs = ByteSequenceOutputs.GetSingleton();
         FSTCompiler<BytesRef> fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, outputs).Build();

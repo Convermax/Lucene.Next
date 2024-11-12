@@ -106,7 +106,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
         // blueberry pizza, bluebird pizza, bluebird
         AssertEquals(3, result.Length);
         MultiPhraseQuery.Builder query4builder = new MultiPhraseQuery.Builder();
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             query4builder.Add(new Term("field1", "foo"));
             query4builder.Add(new Term("field2", "foobar"));
@@ -570,7 +570,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
         MultiPhraseQuery.Builder queryBuilder = new MultiPhraseQuery.Builder();
         queryBuilder.Add(new Term("field", "two"));
         queryBuilder.Add(new Term("field", "one"));
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             queryBuilder.SetSlop(-2);
         }));

@@ -226,8 +226,8 @@ public class EarthDebugger
         newAngle:
             while (angle < 360)
             {
-                double x = Math.Cos(Math.ToRadians(angle));
-                double y = Math.Sin(Math.ToRadians(angle));
+                double x = Math.Cos(MathUtils.ToRadians(angle));
+                double y = Math.Sin(MathUtils.ToRadians(angle));
                 double factor = 2.0;
                 double step = 1.0;
                 int last = 0;

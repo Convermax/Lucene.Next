@@ -392,7 +392,7 @@ public class TestTermVectorsReader : LuceneTestCase
         ft.SetStoreTermVectorPayloads(true);
         Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new Lucene.Document.Field("field", "value", ft));
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             w.AddDocument(doc);
         }));
@@ -412,7 +412,7 @@ public class TestTermVectorsReader : LuceneTestCase
         ft.SetStoreTermVectorOffsets(true);
         Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new Lucene.Document.Field("field", "value", ft));
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             w.AddDocument(doc);
         }));
@@ -432,7 +432,7 @@ public class TestTermVectorsReader : LuceneTestCase
         ft.SetStoreTermVectorPositions(true);
         Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new Lucene.Document.Field("field", "value", ft));
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             w.AddDocument(doc);
         }));
@@ -452,7 +452,7 @@ public class TestTermVectorsReader : LuceneTestCase
         ft.SetStoreTermVectorPayloads(true);
         Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new Lucene.Document.Field("field", "value", ft));
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             w.AddDocument(doc);
         }));
@@ -471,7 +471,7 @@ public class TestTermVectorsReader : LuceneTestCase
         ft.SetStoreTermVectors(true);
         Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new Lucene.Document.Field("field", "value", ft));
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             w.AddDocument(doc);
         }));
@@ -490,7 +490,7 @@ public class TestTermVectorsReader : LuceneTestCase
         ft.SetStoreTermVectorPositions(true);
         Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new Lucene.Document.Field("field", "value", ft));
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             w.AddDocument(doc);
         }));
@@ -509,7 +509,7 @@ public class TestTermVectorsReader : LuceneTestCase
         ft.SetStoreTermVectorOffsets(true);
         Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new Lucene.Document.Field("field", "value", ft));
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             w.AddDocument(doc);
         }));
@@ -528,7 +528,7 @@ public class TestTermVectorsReader : LuceneTestCase
         ft.SetStoreTermVectorPayloads(true);
         Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new Lucene.Document.Field("field", "value", ft));
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             w.AddDocument(doc);
         }));

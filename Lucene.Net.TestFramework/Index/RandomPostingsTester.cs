@@ -30,7 +30,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Tests.Index;
-public class RandomPostingsTester
+public class RandomPostingsTester : DummyAssert
 {
     private static readonly IndexPackageAccess INDEX_PACKAGE_ACCESS = TestSecrets.GetIndexPackageAccess();
     private static readonly IntToLongFunction DOC_TO_NORM = ((doc) => 1 + (doc & 0x0f));
@@ -94,7 +94,7 @@ public class RandomPostingsTester
             fieldUpto++;
             SortedDictionary<BytesRef, SeedAndOrd> postings = new TreeMap();
             fields.Put(field, postings);
-            HashSet<string> seenTerms = new HashSet();
+            HashSet<string> seenTerms = new HashSet<string>();
             int numTerms;
             if (random.NextInt(10) == 7)
             {
@@ -1528,8 +1528,8 @@ public class RandomPostingsTester
     {
         ThreadState threadState = new ThreadState();
         // Test random terms/fields:
-        IList<TermState> termStates = new List();
-        IList<FieldAndTerm> termStateTerms = new List();
+        IList<TermState> termStates = new List<TermState>();
+        IList<FieldAndTerm> termStateTerms = new List<FieldAndTerm>();
         bool supportsOrds = true;
         Collections.Shuffle(allTerms, random);
         int upto = 0;
@@ -1694,7 +1694,7 @@ public class RandomPostingsTester
                 }
 
                 Lucene.Index.TermsEnum intersected = fieldsSource.Terms(field).Intersect(ca, startTerm);
-                HashSet<BytesRef> intersectedTerms = new HashSet();
+                HashSet<BytesRef> intersectedTerms = new HashSet<BytesRef>();
                 BytesRef term;
                 while ((term = intersected.Next()) != null)
                 {
@@ -1752,7 +1752,7 @@ public class RandomPostingsTester
         }
 
         AssertFalse(iterator.HasNext());
-        LuceneTestCase.ExpectThrows(typeof(NoSuchElementException), iterator.Next());
+        LuceneTestCase.ExpectThrows<NoSuchElementException>(typeof(NoSuchElementException), iterator.Next());
     }
 
     /// <summary>

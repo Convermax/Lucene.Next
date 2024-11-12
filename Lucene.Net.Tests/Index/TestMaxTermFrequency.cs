@@ -32,7 +32,7 @@ public class TestMaxTermFrequency : LuceneTestCase
     internal Lucene.Store.Directory dir;
     internal IndexReader reader;
     /* expected maxTermFrequency values for our documents */
-    internal List<int> expected = new List();
+    internal List<int> expected = new List<int>();
     public override void SetUp()
     {
         base.SetUp();
@@ -77,7 +77,7 @@ public class TestMaxTermFrequency : LuceneTestCase
     /// </summary>
     private string AddValue()
     {
-        IList<string> terms = new List();
+        IList<string> terms = new List<string>();
         int maxCeiling = TestUtil.NextInt(Random(), 0, 255);
         int max = 0;
         for (char ch = 'a'; ch <= 'z'; ch++)

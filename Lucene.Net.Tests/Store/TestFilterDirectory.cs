@@ -32,7 +32,7 @@ public class TestFilterDirectory : BaseDirectoryTestCase
     {
         // verify that all methods of Directory are overridden by FilterDirectory,
         // except those under the 'exclude' list
-        HashSet<Method> exclude = new HashSet();
+        HashSet<Method> exclude = new HashSet<Method>();
         exclude.Add(typeof(Lucene.Store.Directory).GetMethod("copyFrom", typeof(Lucene.Store.Directory), typeof(string), typeof(string), typeof(Lucene.Store.IOContext)));
         exclude.Add(typeof(Lucene.Store.Directory).GetMethod("openChecksumInput", typeof(string)));
         foreach (Method m in typeof(FilterDirectory).GetMethods())

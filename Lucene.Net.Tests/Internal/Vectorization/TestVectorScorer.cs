@@ -405,8 +405,8 @@ public class TestVectorScorer : LuceneTestCase
                         AssertTrue(scorer2.ToString().ToLowerCase(ROOT).Contains("float"));
                         expected = scorer1.Score(0);
                         AssertEquals(scorer2.Score(0), expected, DELTA);
-                        ExpectThrows(typeof(Exception), (() => DEFAULT_SCORER.GetRandomVectorScorer(sim, vectorValues, new byte[] { 1 })));
-                        ExpectThrows(typeof(Exception), (() => MEMSEG_SCORER.GetRandomVectorScorer(sim, vectorValues, new byte[] { 1 })));
+                        ExpectThrows<Exception>(typeof(Exception), (() => DEFAULT_SCORER.GetRandomVectorScorer(sim, vectorValues, new byte[] { 1 })));
+                        ExpectThrows<Exception>(typeof(Exception), (() => MEMSEG_SCORER.GetRandomVectorScorer(sim, vectorValues, new byte[] { 1 })));
                     }
                 }
             }

@@ -200,7 +200,7 @@ public sealed class FloatPoint : Lucene.Document.Field
     /// #newRangeQuery(String, float[], float[])} instead.
     /// 
     /// <p>You can have half-open ranges (which are in fact &lt;/&le; or &gt;/&ge; queries) by setting
-    /// {@code lowerValue = Float.NEGATIVE_INFINITY} or {@code upperValue = Float.POSITIVE_INFINITY}.
+    /// {@code lowerValue = float.NegativeInfinity} or {@code upperValue = float.PositiveInfinity}.
     /// 
     /// <p>Ranges are inclusive. For exclusive ranges, pass {@link #nextUp(float) nextUp(lowerValue)}
     /// or {@link #nextUp(float) nextDown(upperValue)}.
@@ -221,8 +221,8 @@ public sealed class FloatPoint : Lucene.Document.Field
     /// Create a range query for n-dimensional float values.
     /// 
     /// <p>You can have half-open ranges (which are in fact &lt;/&le; or &gt;/&ge; queries) by setting
-    /// {@code lowerValue[i] = Float.NEGATIVE_INFINITY} or {@code upperValue[i] =
-    /// Float.POSITIVE_INFINITY}.
+    /// {@code lowerValue[i] = float.NegativeInfinity} or {@code upperValue[i] =
+    /// float.PositiveInfinity}.
     /// 
     /// <p>Ranges are inclusive. For exclusive ranges, pass {@code Math#nextUp(lowerValue[i])} or
     /// {@code Math.nextDown(upperValue[i])}.

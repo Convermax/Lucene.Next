@@ -114,7 +114,7 @@ public class TestKnnByteVectorQuery : BaseKnnVectorQueryTestCase
 
             AbstractKnnVectorQuery query = new KnnFloatVectorQuery("field", new float[] { 0, 1 }, 10, filter);
             IndexSearcher searcher = NewSearcher(reader);
-            ExpectThrows(typeof(InvalidOperationException), (() => searcher.Search(query, 10)));
+            ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() => searcher.Search(query, 10)));
         }
     }
 

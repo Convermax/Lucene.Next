@@ -243,7 +243,7 @@ public class TestAddIndexes : LuceneTestCase
         writer.Dispose();
         // cannot add self
         Lucene.Index.IndexWriter writer2 = NewWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND));
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             writer2.AddIndexes(aux, dir);
         }));
@@ -659,7 +659,7 @@ public class TestAddIndexes : LuceneTestCase
 
     public virtual void TestAddIndexesWithPartialMergeFailures()
     {
-        IList<MergePolicy.OneMerge> merges = new List();
+        IList<MergePolicy.OneMerge> merges = new List<MergePolicy.OneMerge>();
         ConcurrentAddIndexesMergePolicy mp = new AnonymousConcurrentAddIndexesMergePolicy(merges);
         AddIndexesWithReadersSetup c = new AddIndexesWithReadersSetup(new PartialMergeScheduler(2), mp);
         AssertThrows(typeof(Exception), (() => TestUtil.AddIndexesSlowly(c.destWriter, c.readers)));
@@ -875,7 +875,7 @@ public class TestAddIndexes : LuceneTestCase
         internal Lucene.Store.Directory dir, dir2;
         internal static readonly int NUM_INIT_DOCS = 17;
         internal Lucene.Index.IndexWriter writer2;
-        internal readonly IList<Exception> failures = new List();
+        internal readonly IList<Exception> failures = new List<Exception>();
         internal volatile bool didClose;
         internal readonly Lucene.Index.DirectoryReader[] readers;
         internal readonly int NUM_COPY;
@@ -1423,7 +1423,7 @@ public class TestAddIndexes : LuceneTestCase
             Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
             conf.SetCodec(TestUtil.AlwaysPostingsFormat(new DirectPostingsFormat()));
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, conf);
-            ExpectThrows(typeof(ArgumentException), (() =>
+            ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
             {
                 w.AddIndexes(toAdd);
             }));
@@ -1434,7 +1434,7 @@ public class TestAddIndexes : LuceneTestCase
             dir.Dispose();
         }
 
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             DirectoryReader.Open(toAdd);
         }));
@@ -1542,7 +1542,7 @@ public class TestAddIndexes : LuceneTestCase
         Lucene.Store.Directory dest = NewDirectory();
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
         RandomIndexWriter w2 = new RandomIndexWriter(Random(), dest, iwc);
-        ExpectThrows(typeof(LockObtainFailedException), (() =>
+        ExpectThrows<LockObtainFailedException>(typeof(LockObtainFailedException), (() =>
         {
             w2.AddIndexes(src);
         }));
@@ -1568,7 +1568,7 @@ public class TestAddIndexes : LuceneTestCase
         Lucene.Index.IndexWriterConfig iwc2 = NewIndexWriterConfig(new MockAnalyzer(Random()));
         iwc2.SetIndexSort(new Sort(new SortField("foo", SortField.Type.STRING)));
         RandomIndexWriter w2 = new RandomIndexWriter(Random(), dir2, iwc2);
-        string message = ExpectThrows(typeof(ArgumentException), (() =>
+        string message = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             w2.AddIndexes(dir1);
         })).GetMessage();
@@ -1594,7 +1594,7 @@ public class TestAddIndexes : LuceneTestCase
         iwc2.SetIndexSort(new Sort(new SortField("foo", SortField.Type.STRING)));
         RandomIndexWriter w2 = new RandomIndexWriter(Random(), dir2, iwc2);
         IndexReader r1 = DirectoryReader.Open(dir1);
-        string message = ExpectThrows(typeof(ArgumentException), (() =>
+        string message = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             w2.AddIndexes((SegmentReader)(GetOnlyLeafReader(r1)));
         })).GetMessage();
@@ -1770,7 +1770,7 @@ public class TestAddIndexes : LuceneTestCase
                     for (int i = 0; i < numBlocks; i++)
                     {
                         int numDocs = baseHasBlocks ? Random().NextInt(2, 10) : 1;
-                        IList<Lucene.Document.Document> docs = new List();
+                        IList<Lucene.Document.Document> docs = new List<Lucene.Document.Document>();
                         for (int j = 0; j < numDocs; j++)
                         {
                             Lucene.Document.Document doc = new Lucene.Document.Document();
@@ -1793,7 +1793,7 @@ public class TestAddIndexes : LuceneTestCase
                         for (int i = 0; i < numBlocks; i++)
                         {
                             int numDocs = addHasBlocks ? Random().NextInt(2, 10) : 1;
-                            IList<Lucene.Document.Document> docs = new List();
+                            IList<Lucene.Document.Document> docs = new List<Lucene.Document.Document>();
                             for (int j = 0; j < numDocs; j++)
                             {
                                 Lucene.Document.Document doc = new Lucene.Document.Document();
@@ -1928,12 +1928,12 @@ public class TestAddIndexes : LuceneTestCase
         iwc2.SetParentField("foo");
         RandomIndexWriter w2 = new RandomIndexWriter(Random(), dir2, iwc2);
         IndexReader r1 = DirectoryReader.Open(dir1);
-        string message = ExpectThrows(typeof(ArgumentException), (() =>
+        string message = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             w2.AddIndexes((SegmentReader)(GetOnlyLeafReader(r1)));
         })).GetMessage();
         AssertEquals("can't add field [foobar] as parent document field; this IndexWriter is configured with [foo] as parent document field", message);
-        message = ExpectThrows(typeof(ArgumentException), (() =>
+        message = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             w2.AddIndexes(dir1);
         })).GetMessage();
@@ -1961,12 +1961,12 @@ public class TestAddIndexes : LuceneTestCase
         iwc2.SetParentField("foo");
         RandomIndexWriter w2 = new RandomIndexWriter(Random(), dir2, iwc2);
         IndexReader r1 = DirectoryReader.Open(dir1);
-        string message = ExpectThrows(typeof(ArgumentException), (() =>
+        string message = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             w2.AddIndexes((SegmentReader)(GetOnlyLeafReader(r1)));
         })).GetMessage();
         AssertEquals("can't add [foo] as non parent document field; this IndexWriter is configured with [foo] as parent document field", message);
-        message = ExpectThrows(typeof(ArgumentException), (() =>
+        message = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             w2.AddIndexes(dir1);
         })).GetMessage();

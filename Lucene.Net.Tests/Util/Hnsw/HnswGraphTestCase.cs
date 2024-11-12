@@ -253,7 +253,7 @@ internal abstract class HnswGraphTestCase<T> : LuceneTestCase
         RandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectors);
         HnswGraphBuilder builder = HnswGraphBuilder.Create(scorerSupplier, M, beamWidth, seed);
         HnswGraph hnsw = builder.Build(vectors.Count);
-        ExpectThrows(typeof(InvalidOperationException), (() => builder.AddGraphNode(0)));
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() => builder.AddGraphNode(0)));
         // Recreate the graph while indexing with the same random seed and write it out
         HnswGraphBuilder.randSeed = seed;
         using (Lucene.Store.Directory dir = NewDirectory())
@@ -351,10 +351,10 @@ internal abstract class HnswGraphTestCase<T> : LuceneTestCase
                         // as graphs of 2 indices are organized differently
                         Query query = KnnQuery("vector", RandomVector(dim), 60);
                         int searchSize = 5;
-                        IList<string> ids1 = new List(searchSize);
-                        IList<int> docs1 = new List(searchSize);
-                        IList<string> ids2 = new List(searchSize);
-                        IList<int> docs2 = new List(searchSize);
+                        IList<string> ids1 = new List<string>(searchSize);
+                        IList<int> docs1 = new List<int>(searchSize);
+                        IList<string> ids2 = new List<string>(searchSize);
+                        IList<int> docs2 = new List<int>(searchSize);
                         // Check if a duplicate score exists in n+1, if so, this test is invalid
                         // Else, continue to fail on ID equality as this test failed
                         TopDocs topDocs = searcher.Search(query, searchSize + 1);
@@ -401,7 +401,7 @@ internal abstract class HnswGraphTestCase<T> : LuceneTestCase
     internal virtual IList<int> SortedNodesOnLevel(HnswGraph h, int level)
     {
         Lucene.Util.Hnsw.HnswGraph.NodesIterator nodesOnLevel = h.GetNodesOnLevel(level);
-        IList<int> nodes = new List();
+        IList<int> nodes = new List<int>();
         while (nodesOnLevel.HasNext())
         {
             nodes.Add(nodesOnLevel.Next());
@@ -745,9 +745,9 @@ internal abstract class HnswGraphTestCase<T> : LuceneTestCase
     {
         RandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(VectorValues(1, 1));
         // M must be > 0
-        ExpectThrows(typeof(ArgumentException), (() => HnswGraphBuilder.Create(scorerSupplier, 0, 10, 0)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => HnswGraphBuilder.Create(scorerSupplier, 0, 10, 0)));
         // beamWidth must be > 0
-        ExpectThrows(typeof(ArgumentException), (() => HnswGraphBuilder.Create(scorerSupplier, 10, 0, 0)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => HnswGraphBuilder.Create(scorerSupplier, 10, 0, 0)));
     }
 
     // TODO: incredibly slow
@@ -1001,8 +1001,8 @@ internal abstract class HnswGraphTestCase<T> : LuceneTestCase
         HnswGraphBuilder builder = HnswGraphBuilder.Create(scorerSupplier, 10, 30, Random().NextLong());
         OnHeapHnswGraph hnsw = builder.Build(vectors.Count);
         Bits acceptOrds = Random().NextBoolean() ? null : CreateRandomAcceptOrds(0, size);
-        IList<T> queries = new List();
-        IList<KnnCollector> expects = new List();
+        IList<T> queries = new List<T>();
+        IList<KnnCollector> expects = new List<KnnCollector>();
         for (int i = 0; i < 100; i++)
         {
             KnnCollector expect;
@@ -1032,7 +1032,7 @@ internal abstract class HnswGraphTestCase<T> : LuceneTestCase
             })));
         }
 
-        IList<KnnCollector> actuals = new List();
+        IList<KnnCollector> actuals = new List<KnnCollector>();
         foreach (Future<KnnCollector> future in futures)
         {
             actuals.Add(future.Get(10, TimeUnit.SECONDS));
@@ -1087,7 +1087,7 @@ internal abstract class HnswGraphTestCase<T> : LuceneTestCase
         }
 
         // cannot build twice
-        ExpectThrows(typeof(InvalidOperationException), (() => builder.Build(size)));
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() => builder.Build(size)));
     }
 
     public virtual void TestAllNodesVisitedInSingleLevel()
@@ -1302,7 +1302,7 @@ internal abstract class HnswGraphTestCase<T> : LuceneTestCase
 
     private HashSet<int> GetNeighborNodes(HnswGraph g)
     {
-        HashSet<int> neighbors = new HashSet();
+        HashSet<int> neighbors = new HashSet<int>();
         for (int n = g.NextNeighbor(); n != NO_MORE_DOCS; n = g.NextNeighbor())
         {
             neighbors.Add(n);

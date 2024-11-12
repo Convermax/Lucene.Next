@@ -606,11 +606,11 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         writer.Commit();
         // in-memory document
         writer.AddDocument(doc);
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             writer.UpdateNumericDocValue(new Term("key", "doc"), "ndv", 17L);
         }));
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             writer.UpdateNumericDocValue(new Term("key", "doc"), "foo", 17L);
         }));
@@ -916,7 +916,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         int refreshChance = TestUtil.NextInt(Random(), 5, 200);
         int deleteChance = TestUtil.NextInt(Random(), 2, 100);
         int deletedCount = 0;
-        IList<OneSortDoc> docs = new List();
+        IList<OneSortDoc> docs = new List<OneSortDoc>();
         Lucene.Index.DirectoryReader r = w.GetReader();
         int numIters = AtLeast(1000);
         for (int iter = 0; iter < numIters; iter++)
@@ -1306,7 +1306,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         writer.UpdateNumericDocValue(new Term("id", "doc1"), "ndv", 5L);
         // update docValues of "ndv2" field in the second segment
         // since global "ndv2" field is not docValues only field this NOT allowed
-        ArgumentException exception = ExpectThrows(typeof(ArgumentException), (() => writer.UpdateNumericDocValue(new Term("id", "doc1"), "ndv2", 10L)));
+        ArgumentException exception = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.UpdateNumericDocValue(new Term("id", "doc1"), "ndv2", 10L)));
         string expectedErrMsg = "Can't update [NUMERIC] doc values; the field [ndv2] must be doc values only field, but is also indexed with postings.";
         AssertEquals(expectedErrMsg, exception.GetMessage());
         writer.Dispose();
@@ -1338,7 +1338,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         doc.Add(new NumericDocValuesField("f", 5));
         writer.AddDocument(doc);
         writer.Commit();
-        ArgumentException exception = ExpectThrows(typeof(ArgumentException), (() => writer.UpdateNumericDocValue(new Term("f", "mock-value"), "f", 17L)));
+        ArgumentException exception = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.UpdateNumericDocValue(new Term("f", "mock-value"), "f", 17L)));
         string expectedErrMsg = "Can't update [NUMERIC] doc values; the field [f] must be doc values only field, but is also indexed with postings.";
         AssertEquals(expectedErrMsg, exception.GetMessage());
         writer.Dispose();
@@ -1639,7 +1639,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir1, conf);
         int numDocs = AtLeast(50);
         int numTerms = TestUtil.NextInt(Random(), 1, numDocs / 5);
-        HashSet<string> randomTerms = new HashSet();
+        HashSet<string> randomTerms = new HashSet<string>();
         while (randomTerms.Count < numTerms)
         {
             randomTerms.Add(TestUtil.RandomSimpleString(Random()));
@@ -1737,7 +1737,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(mainDir, conf))
         {
             writer.AddIndexes(dir1, dir2);
-            IList<FieldInfos> originalFieldInfos = new List();
+            IList<FieldInfos> originalFieldInfos = new List<FieldInfos>();
             using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
             {
                 foreach (LeafReaderContext leaf in reader.Leaves())
@@ -1818,7 +1818,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(mainDir, conf))
         {
             writer.AddIndexes(dir1, dir2);
-            IList<FieldInfos> originalFieldInfos = new List();
+            IList<FieldInfos> originalFieldInfos = new List<FieldInfos>();
             using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
             {
                 foreach (LeafReaderContext leaf in reader.Leaves())
@@ -1922,7 +1922,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         int numNumericFields = AtLeast(5);
         // terms should affect many docs
         int numTerms = TestUtil.NextInt(random, 10, 100);
-        HashSet<string> updateTerms = new HashSet();
+        HashSet<string> updateTerms = new HashSet<string>();
         while (updateTerms.Count < numTerms)
         {
             updateTerms.Add(TestUtil.RandomSimpleString(random));

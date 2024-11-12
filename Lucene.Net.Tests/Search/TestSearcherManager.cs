@@ -52,7 +52,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
 
     private SearcherManager mgr;
     private SearcherLifetimeManager lifetimeMGR;
-    private readonly IList<long> pastSearchers = new List();
+    private readonly IList<long> pastSearchers = new List<long>();
     private bool isNRT;
     protected override void DoAfterWriter(ExecutorService es)
     {
@@ -277,7 +277,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         searcherManager.Dispose();
         awaitClose.CountDown();
         thread.Join();
-        ExpectThrows(typeof(ObjectDisposedException), (() =>
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
         {
             searcherManager.Acquire();
         }));
@@ -384,7 +384,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         acquire = sm.Acquire();
         acquire.GetIndexReader().DecRef();
         sm.Release(acquire);
-        ExpectThrows(typeof(InvalidOperationException), (() =>
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
         {
             sm.Acquire();
         }));
@@ -403,12 +403,12 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         // this should succeed;
         sm.Release(s);
         // this should fail
-        ExpectThrows(typeof(ObjectDisposedException), (() =>
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
         {
             sm.Acquire();
         }));
         // this should fail
-        ExpectThrows(typeof(ObjectDisposedException), (() =>
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
         {
             sm.MaybeRefresh();
         }));
@@ -455,11 +455,11 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         w.Commit();
         IndexReader other = DirectoryReader.Open(dir);
         SearcherFactory theEvilOne = new AnonymousSearcherFactory2(other);
-        ExpectThrows(typeof(InvalidOperationException), (() =>
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
         {
             new SearcherManager(dir, theEvilOne);
         }));
-        ExpectThrows(typeof(InvalidOperationException), (() =>
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
         {
             new SearcherManager(w.w, random.NextBoolean(), false, theEvilOne);
         }));

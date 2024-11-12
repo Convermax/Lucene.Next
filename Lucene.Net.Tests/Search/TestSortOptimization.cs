@@ -867,7 +867,7 @@ public class TestSortOptimization : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
-        IList<long> seqNos = new List();
+        IList<long> seqNos = new List<long>();
         int limit = TEST_NIGHTLY ? 10000 : 1000;
         int iterations = limit + Random().NextInt(limit);
         long seqNoGenerator = Random().NextInt(1000);
@@ -1293,7 +1293,7 @@ public class TestSortOptimization : LuceneTestCase
             SortField sortField = KeywordField.NewSortField("my_field", false, SortedSetSelector.Type.MIN, SortField.STRING_LAST);
             Sort sort = new Sort(sortField);
             BytesRef afterValue = new BytesRef(Random().NextBoolean() ? "23" : "230000000");
-            FieldDoc after = new FieldDoc(2, Float.NaN, new object[] { afterValue });
+            FieldDoc after = new FieldDoc(2, float.NaN, new object[] { afterValue });
             TopDocs topDocs = AssertSort(reader, sort, numHits, after);
             AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.Value(), numDocs);
         }
@@ -1303,7 +1303,7 @@ public class TestSortOptimization : LuceneTestCase
             SortField sortField = KeywordField.NewSortField("my_field", true, SortedSetSelector.Type.MIN, SortField.STRING_FIRST);
             Sort sort = new Sort(sortField);
             BytesRef afterValue = new BytesRef(Random().NextBoolean() ? "17" : "170000000");
-            FieldDoc after = new FieldDoc(2, Float.NaN, new object[] { afterValue });
+            FieldDoc after = new FieldDoc(2, float.NaN, new object[] { afterValue });
             TopDocs topDocs = AssertSort(reader, sort, numHits, after);
             AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.Value(), numDocs);
         }
@@ -1313,7 +1313,7 @@ public class TestSortOptimization : LuceneTestCase
             SortField sortField = KeywordField.NewSortField("my_field", false, SortedSetSelector.Type.MIN, SortField.STRING_FIRST);
             Sort sort = new Sort(sortField);
             BytesRef afterValue = new BytesRef(Random().NextBoolean() ? "23" : "230000000");
-            FieldDoc after = new FieldDoc(2, Float.NaN, new object[] { afterValue });
+            FieldDoc after = new FieldDoc(2, float.NaN, new object[] { afterValue });
             TopDocs topDocs = AssertSort(reader, sort, numHits, after);
             AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.Value(), numDocs);
         }
@@ -1323,7 +1323,7 @@ public class TestSortOptimization : LuceneTestCase
             SortField sortField = KeywordField.NewSortField("my_field", true, SortedSetSelector.Type.MIN, SortField.STRING_LAST);
             Sort sort = new Sort(sortField);
             BytesRef afterValue = new BytesRef(Random().NextBoolean() ? "17" : "170000000");
-            FieldDoc after = new FieldDoc(2, Float.NaN, new object[] { afterValue });
+            FieldDoc after = new FieldDoc(2, float.NaN, new object[] { afterValue });
             TopDocs topDocs = AssertSort(reader, sort, numHits, after);
             AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.Value(), numDocs);
         }

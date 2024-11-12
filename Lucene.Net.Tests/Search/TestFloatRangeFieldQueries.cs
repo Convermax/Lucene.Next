@@ -33,9 +33,9 @@ public class TestFloatRangeFieldQueries : BaseRangeFieldQueryTestCase
         switch (Random().NextInt(5))
         {
             case 0:
-                return Float.NEGATIVE_INFINITY;
+                return float.NegativeInfinity;
             case 1:
-                return Float.POSITIVE_INFINITY;
+                return float.PositiveInfinity;
             default:
                 if (Random().NextBoolean())
                 {
@@ -124,7 +124,7 @@ public class TestFloatRangeFieldQueries : BaseRangeFieldQueryTestCase
         writer.AddDocument(document);
         // intersects (crosses)
         document = new Lucene.Document.Document();
-        document.Add(new FloatRange(FIELD_NAME, new float[] { Float.NEGATIVE_INFINITY, 1.2F }, new float[] { -11.0F, 29.9F }));
+        document.Add(new FloatRange(FIELD_NAME, new float[] { float.NegativeInfinity, 1.2F }, new float[] { -11.0F, 29.9F }));
         writer.AddDocument(document);
         // equal (within, contains, intersects)
         document = new Lucene.Document.Document();

@@ -36,7 +36,7 @@ public class TestDirectory : LuceneTestCase
             largeBuffer[i] = (byte)(i);
         }
 
-        IList<FSDirectory> dirs0 = new List();
+        IList<FSDirectory> dirs0 = new List<FSDirectory>();
         dirs0.Add(new NIOFSDirectory(path));
         dirs0.Add(new MMapDirectory(path));
         FSDirectory[] dirs = dirs0.ToArray<FSDirectory[]>();
@@ -79,7 +79,7 @@ public class TestDirectory : LuceneTestCase
             Lucene.Store.Lock @lock = dir.ObtainLock(lockname);
             foreach (Lucene.Store.Directory other in dirs)
             {
-                ExpectThrows(typeof(LockObtainFailedException), (() => other.ObtainLock(lockname)));
+                ExpectThrows<LockObtainFailedException>(typeof(LockObtainFailedException), (() => other.ObtainLock(lockname)));
             }
 
             @lock.Dispose();
@@ -105,7 +105,7 @@ public class TestDirectory : LuceneTestCase
             Lucene.Store.IndexOutput @out = fsDir.CreateOutput("afile", NewIOContext(Random()));
             @out.Dispose();
             AssertTrue(SlowFileExists(fsDir, "afile"));
-            ExpectThrows(typeof(System.IO.IOException), (() => new NIOFSDirectory(path.Resolve("afile"))));
+            ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() => new NIOFSDirectory(path.Resolve("afile"))));
         }
     }
 
@@ -115,7 +115,7 @@ public class TestDirectory : LuceneTestCase
         AssumeFalse("this test does not expect extra files", dir.GetFileSystem().Provider() is ExtrasFS);
         System.IO.DirectoryInfo file1 = Files.CreateFile(dir.Resolve("tempfile1"));
         System.IO.DirectoryInfo file2 = Files.CreateFile(dir.Resolve("tempfile2"));
-        HashSet<string> files = new HashSet(DummyArrays.AsList(FSDirectory.ListAll(dir)));
+        HashSet<string> files = new HashSet<string>(DummyArrays.AsList(FSDirectory.ListAll(dir)));
         AssertTrue(files.Count == 2);
         AssertTrue(files.Contains(file1.GetFileName().ToString()));
         AssertTrue(files.Contains(file2.GetFileName().ToString()));

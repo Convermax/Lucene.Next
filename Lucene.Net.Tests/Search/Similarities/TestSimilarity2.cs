@@ -194,7 +194,7 @@ public class TestSimilarity2 : LuceneTestCase
         queryBuilder.Add(new TermQuery(new Term("foo", "baz")), BooleanClause.Occur.SHOULD);
         Query query = queryBuilder.Build();
         // collect scores
-        IList<Explanation> scores = new List();
+        IList<Explanation> scores = new List<Explanation>();
         foreach (Similarity sim in sims)
         {
             @is.SetSimilarity(sim);

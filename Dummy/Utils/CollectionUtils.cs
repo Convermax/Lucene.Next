@@ -15,6 +15,10 @@ public static class CollectionUtils
     {
         return dic[key] = val;
     }
+    public static TK LastKey<TK, TV>(this SortedDictionary<TK, TV> dic)
+    {
+        throw new NotImplementedException();
+    }
 
     public static TV Compute<TK, TV>(this IDictionary<TK, TV> dic, TK key, Func<TK,TV,TV> remap)
     {

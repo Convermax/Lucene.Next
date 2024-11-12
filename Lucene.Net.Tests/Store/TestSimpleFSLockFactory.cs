@@ -50,7 +50,7 @@ public class TestSimpleFSLockFactory : BaseLockFactoryTestCase
                 AssumeNoException("test requires the ability to delete a locked file", e);
             }
 
-            ExpectThrows(typeof(System.IO.IOException), (() =>
+            ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() =>
             {
                 @lock.EnsureValid();
             }));

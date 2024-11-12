@@ -740,7 +740,7 @@ public class TestDirectoryReader : LuceneTestCase
     {
         System.IO.DirectoryInfo tempDir = CreateTempDir("doesnotexist");
         Lucene.Store.Directory dir = NewFSDirectory(tempDir);
-        ExpectThrows(typeof(IndexNotFoundException), (() => DirectoryReader.Open(dir)));
+        ExpectThrows<IndexNotFoundException>(typeof(IndexNotFoundException), (() => DirectoryReader.Open(dir)));
         dir.Dispose();
     }
 
@@ -773,7 +773,7 @@ public class TestDirectoryReader : LuceneTestCase
         foreach (IndexCommit commit in commits)
         {
             Collection<string> files = commit.GetFileNames();
-            HashSet<string> seen = new HashSet();
+            HashSet<string> seen = new HashSet<string>();
             foreach (string fileName in files)
             {
                 AssertFalse("file " + fileName + " was duplicated", seen.Contains(fileName));
@@ -998,7 +998,7 @@ public class TestDirectoryReader : LuceneTestCase
         Lucene.Index.DirectoryReader r = DirectoryReader.Open(writer);
         writer.Dispose();
         r.StoredFields().Document(0);
-        ExpectThrows(typeof(ArgumentException), (() => r.StoredFields().Document(1)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => r.StoredFields().Document(1)));
         r.Dispose();
         dir.Dispose();
     }
@@ -1089,7 +1089,7 @@ public class TestDirectoryReader : LuceneTestCase
         writer.AddDocument(doc);
         Lucene.Index.DirectoryReader r = writer.GetReader();
         writer.Dispose();
-        HashSet<string> fieldsToLoad = new HashSet();
+        HashSet<string> fieldsToLoad = new HashSet<string>();
         AssertEquals(0, r.StoredFields().Document(0, fieldsToLoad).GetFields().Count);
         fieldsToLoad.Add("field1");
         Lucene.Document.Document doc2 = r.StoredFields().Document(0, fieldsToLoad);
@@ -1118,7 +1118,7 @@ public class TestDirectoryReader : LuceneTestCase
             writer.AddDocument(doc);
             writer.Commit();
             IndexCommit commit = DirectoryReader.ListCommits(dir)[0];
-            ExpectThrows(typeof(ArgumentException), (() => DirectoryReader.Open(commit, -1, null)));
+            ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => DirectoryReader.Open(commit, -1, null)));
             DirectoryReader.Open(commit, Random().NextInt(Version.LATEST.major + 1), null).Dispose();
         }
     }

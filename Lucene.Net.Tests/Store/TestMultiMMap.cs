@@ -49,14 +49,14 @@ public class TestMultiMMap : BaseChunkedDirectoryTestCase
                 var e = ExpectThrowsAnyOf(List.Of(typeof(ArgumentException), typeof(InvalidOperationException)), (() => @in.Seek(negativePos)));
                 AssertTrue("does not mention negative position", e.GetMessage().Contains("negative position"));
                 long posAfterEOF = size + 123;
-                var eof = ExpectThrows(typeof(System.IO.EndOfStreamException), (() => @in.Seek(posAfterEOF)));
+                var eof = ExpectThrows<System.IO.EndOfStreamException>(typeof(System.IO.EndOfStreamException), (() => @in.Seek(posAfterEOF)));
                 AssertTrue("wrong position in error message: " + eof, eof.GetMessage().Contains(String.Format(Locale.ROOT, "(pos=%d)", posAfterEOF)));
                 // this test verifies that the invalid position is transformed back to original one for
                 // exception by slicing:
                 IndexInput slice = @in.Slice("slice", 33, sliceSize + 15);
                 // ensure that the slice uses multi-mmap:
                 AssertCorrectImpl(false, slice);
-                eof = ExpectThrows(typeof(System.IO.EndOfStreamException), (() => slice.Seek(posAfterEOF)));
+                eof = ExpectThrows<System.IO.EndOfStreamException>(typeof(System.IO.EndOfStreamException), (() => slice.Seek(posAfterEOF)));
                 AssertTrue("wrong position in error message: " + eof, eof.GetMessage().Contains(String.Format(Locale.ROOT, "(pos=%d)", posAfterEOF)));
             }
         }
@@ -73,15 +73,15 @@ public class TestMultiMMap : BaseChunkedDirectoryTestCase
         // clone of clone
         IndexInput three = two.Clone();
         one.Dispose();
-        ExpectThrows(typeof(ObjectDisposedException), (() =>
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
         {
             one.ReadVInt();
         }));
-        ExpectThrows(typeof(ObjectDisposedException), (() =>
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
         {
             two.ReadVInt();
         }));
-        ExpectThrows(typeof(ObjectDisposedException), (() =>
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
         {
             three.ReadVInt();
         }));
@@ -107,19 +107,19 @@ public class TestMultiMMap : BaseChunkedDirectoryTestCase
         // clone of clone
         IndexInput four = two.Clone();
         slicer.Dispose();
-        ExpectThrows(typeof(ObjectDisposedException), (() =>
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
         {
             one.ReadInt();
         }));
-        ExpectThrows(typeof(ObjectDisposedException), (() =>
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
         {
             two.ReadInt();
         }));
-        ExpectThrows(typeof(ObjectDisposedException), (() =>
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
         {
             three.ReadInt();
         }));
-        ExpectThrows(typeof(ObjectDisposedException), (() =>
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
         {
             four.ReadInt();
         }));

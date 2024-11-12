@@ -382,7 +382,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
             t.Join();
         }
 
-        HashSet<string> segSeen = new HashSet();
+        HashSet<string> segSeen = new HashSet<string>();
         int thread0Count = 0;
         int thread1Count = 0;
         // At this point the writer should have 2 thread states w/ docs; now we index with only 1 thread

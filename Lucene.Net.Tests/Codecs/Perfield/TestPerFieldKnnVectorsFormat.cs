@@ -189,7 +189,7 @@ public class TestPerFieldKnnVectorsFormat : BaseKnnVectorsFormatTestCase
             {
                 Lucene.Document.Document doc1 = new Lucene.Document.Document();
                 doc1.Add(new KnnFloatVectorField("field1", new float[33]));
-                Exception exc = ExpectThrows(typeof(ArgumentException), (() => writer.AddDocument(doc1)));
+                Exception exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.AddDocument(doc1)));
                 AssertTrue(exc.GetMessage().Contains("vector's dimensions must be <= [32]"));
                 Lucene.Document.Document doc2 = new Lucene.Document.Document();
                 doc2.Add(new KnnFloatVectorField("field1", new float[32]));

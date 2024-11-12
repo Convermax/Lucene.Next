@@ -38,7 +38,7 @@ public class TestSTBlockReader : LuceneTestCase
     {
         base.SetUp();
         fieldInfos = MockFieldInfos();
-        IList<BlockLineDefinition> vocab = new List();
+        IList<BlockLineDefinition> vocab = new List<BlockLineDefinition>();
         vocab.Add(BlockLineDef(1, "abaco", "f1", "f3"));
         vocab.Add(BlockLineDef(2, "amiga", "f1", "f2", "f4"));
         vocab.Add(BlockLineDef(5, "amigo", "f1", "f2", "f3", "f4"));
@@ -152,7 +152,7 @@ public class TestSTBlockReader : LuceneTestCase
 
     private static IList<MockSTBlockLine> GenerateBlockLines(IEnumerable<BlockLineDefinition> blockLineDefinitions)
     {
-        IList<MockSTBlockLine> lines = new List();
+        IList<MockSTBlockLine> lines = new List<MockSTBlockLine>();
         foreach (BlockLineDefinition blockLineDefinition in blockLineDefinitions)
         {
             lines.Add(new MockSTBlockLine(blockLineDefinition.termBytes, blockLineDefinition.fields));

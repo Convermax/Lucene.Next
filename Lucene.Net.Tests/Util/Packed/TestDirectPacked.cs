@@ -65,7 +65,7 @@ public class TestDirectPacked : LuceneTestCase
         writer.Add(0);
         writer.Add(2);
         writer.Add(1);
-        InvalidOperationException expected = ExpectThrows(typeof(InvalidOperationException), (() =>
+        InvalidOperationException expected = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
         {
             writer.Finish();
         }));

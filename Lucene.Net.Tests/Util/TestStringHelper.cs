@@ -34,7 +34,7 @@ public class TestStringHelper : LuceneTestCase
         AssertEquals(0, StringHelper.BytesDifference(NewBytesRef("foo"), NewBytesRef("g")));
         AssertEquals(3, StringHelper.BytesDifference(NewBytesRef("foo"), NewBytesRef("food")));
         // we can detect terms are out of order if we see a duplicate
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             StringHelper.BytesDifference(NewBytesRef("ab"), NewBytesRef("ab"));
         }));
@@ -85,7 +85,7 @@ public class TestStringHelper : LuceneTestCase
         AssertEquals(1, StringHelper.SortKeyLength(NewBytesRef("foo"), NewBytesRef("g")));
         AssertEquals(4, StringHelper.SortKeyLength(NewBytesRef("foo"), NewBytesRef("food")));
         // we can detect terms are out of order if we see a duplicate
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             StringHelper.SortKeyLength(NewBytesRef("ab"), NewBytesRef("ab"));
         }));

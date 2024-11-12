@@ -31,7 +31,7 @@ public sealed class FieldFilterLeafReader : FilterLeafReader
     {
         this.fields = fields;
         this.negate = negate;
-        List<FieldInfo> filteredInfos = new List();
+        List<FieldInfo> filteredInfos = new List<FieldInfo>();
         foreach (FieldInfo fi in @in.GetFieldInfos())
         {
             if (HasField(fi.name))
@@ -90,6 +90,13 @@ public sealed class FieldFilterLeafReader : FilterLeafReader
 
     private sealed class AnonymousStoredFieldVisitor : StoredFieldVisitor
     {
+        private StoredFieldVisitor visitor;
+
+        public AnonymousStoredFieldVisitor(StoredFieldVisitor visitor)
+        {
+            this.visitor = visitor;
+        }
+
         public override void BinaryField(FieldInfo fieldInfo, byte[] value)
         {
             visitor.BinaryField(fieldInfo, value);
@@ -130,7 +137,7 @@ public sealed class FieldFilterLeafReader : FilterLeafReader
     {
         public override void Document(int docID, StoredFieldVisitor visitor)
         {
-            orig.Document(docID, new AnonymousStoredFieldVisitor());
+            orig.Document(docID, new AnonymousStoredFieldVisitor(visitor));
         }
 
         private readonly StoredFields orig;

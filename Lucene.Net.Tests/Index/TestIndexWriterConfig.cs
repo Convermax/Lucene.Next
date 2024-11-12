@@ -59,7 +59,7 @@ public class TestIndexWriterConfig : LuceneTestCase
         AssertEquals(IndexWriterConfig.DEFAULT_USE_COMPOUND_FILE_SYSTEM, conf.GetUseCompoundFile());
         AssertTrue(conf.IsCheckPendingFlushOnUpdate());
         // Sanity check - validate that all getters are covered.
-        HashSet<string> getters = new HashSet();
+        HashSet<string> getters = new HashSet<string>();
         getters.Add("getAnalyzer");
         getters.Add("getIndexCommit");
         getters.Add("getIndexDeletionPolicy");
@@ -96,8 +96,8 @@ public class TestIndexWriterConfig : LuceneTestCase
     public virtual void TestSettersChaining()
     {
         // Ensures that every setter returns IndexWriterConfig to allow chaining.
-        HashSet<string> liveSetters = new HashSet();
-        HashSet<string> allSetters = new HashSet();
+        HashSet<string> liveSetters = new HashSet<string>();
+        HashSet<string> allSetters = new HashSet<string>();
         foreach (Method m in typeof(Lucene.Index.IndexWriterConfig).GetDeclaredMethods())
         {
             if (m.GetName().StartsWith("set") && !Modifier.IsStatic(m.GetModifiers()))
@@ -131,7 +131,7 @@ public class TestIndexWriterConfig : LuceneTestCase
         Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(null);
         new RandomIndexWriter(Random(), dir, conf).Dispose();
         // this should fail
-        ExpectThrows(typeof(InvalidOperationException), (() =>
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
         {
             AssertNotNull(new RandomIndexWriter(Random(), dir, conf));
         }));
@@ -143,7 +143,7 @@ public class TestIndexWriterConfig : LuceneTestCase
         // Test that IndexWriterConfig overrides all getters, so that javadocs
         // contain all methods for the users. Also, ensures that IndexWriterConfig
         // doesn't declare getters that are not declared on LiveIWC.
-        HashSet<string> liveGetters = new HashSet();
+        HashSet<string> liveGetters = new HashSet<string>();
         foreach (Method m in typeof(LiveIndexWriterConfig).GetDeclaredMethods())
         {
             if (m.GetName().StartsWith("get") && !Modifier.IsStatic(m.GetModifiers()))
@@ -207,7 +207,7 @@ public class TestIndexWriterConfig : LuceneTestCase
         AssertEquals(typeof(KeepOnlyLastCommitDeletionPolicy), conf.GetIndexDeletionPolicy().GetType());
         conf.SetIndexDeletionPolicy(new SnapshotDeletionPolicy(null));
         AssertEquals(typeof(SnapshotDeletionPolicy), conf.GetIndexDeletionPolicy().GetType());
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             conf.SetIndexDeletionPolicy(null);
         }));
@@ -215,7 +215,7 @@ public class TestIndexWriterConfig : LuceneTestCase
         AssertEquals(typeof(ConcurrentMergeScheduler), conf.GetMergeScheduler().GetType());
         conf.SetMergeScheduler(new SerialMergeScheduler());
         AssertEquals(typeof(SerialMergeScheduler), conf.GetMergeScheduler().GetType());
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             conf.SetMergeScheduler(null);
         }));
@@ -224,15 +224,15 @@ public class TestIndexWriterConfig : LuceneTestCase
         AssertTrue(IndexSearcher.GetDefaultSimilarity() == conf.GetSimilarity());
         conf.SetSimilarity(new MySimilarity());
         AssertEquals(typeof(MySimilarity), conf.GetSimilarity().GetType());
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             conf.SetSimilarity(null);
         }));
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             conf.SetMaxBufferedDocs(1);
         }));
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             // Disable both MAX_BUF_DOCS and RAM_SIZE_MB
             conf.SetMaxBufferedDocs(4);
@@ -241,15 +241,15 @@ public class TestIndexWriterConfig : LuceneTestCase
         }));
         conf.SetRAMBufferSizeMB(IndexWriterConfig.DEFAULT_RAM_BUFFER_SIZE_MB);
         conf.SetMaxBufferedDocs(IndexWriterConfig.DEFAULT_MAX_BUFFERED_DOCS);
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             conf.SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH);
         }));
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             conf.SetRAMPerThreadHardLimitMB(2048);
         }));
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             conf.SetRAMPerThreadHardLimitMB(0);
         }));
@@ -257,7 +257,7 @@ public class TestIndexWriterConfig : LuceneTestCase
         AssertEquals(typeof(TieredMergePolicy), conf.GetMergePolicy().GetType());
         conf.SetMergePolicy(new LogDocMergePolicy());
         AssertEquals(typeof(LogDocMergePolicy), conf.GetMergePolicy().GetType());
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             conf.SetMergePolicy(null);
         }));

@@ -82,7 +82,7 @@ public class TestPrefixQuery : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         int numTerms = AtLeast(1000);
-        HashSet<BytesRef> terms = new HashSet();
+        HashSet<BytesRef> terms = new HashSet<BytesRef>();
         while (terms.Count < numTerms)
         {
             byte[] bytes = new byte[TestUtil.NextInt(Random(), 1, 10)];
@@ -90,7 +90,7 @@ public class TestPrefixQuery : LuceneTestCase
             terms.Add(new BytesRef(bytes));
         }
 
-        IList<BytesRef> termsList = new List(terms);
+        IList<BytesRef> termsList = new List<BytesRef>(terms);
         Collections.Shuffle(termsList, Random());
         foreach (BytesRef term in termsList)
         {

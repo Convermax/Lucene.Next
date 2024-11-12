@@ -32,7 +32,7 @@ public class TestUniqueTermCount : LuceneTestCase
     internal Lucene.Store.Directory dir;
     internal IndexReader reader;
     /* expected uniqueTermCount values for our documents */
-    internal List<int> expected = new List();
+    internal List<int> expected = new List<int>();
     public override void SetUp()
     {
         base.SetUp();
@@ -80,7 +80,7 @@ public class TestUniqueTermCount : LuceneTestCase
     private string AddValue()
     {
         StringBuilder sb = new StringBuilder();
-        HashSet<string> terms = new HashSet();
+        HashSet<string> terms = new HashSet<string>();
         int num = TestUtil.NextInt(Random(), 0, 255);
         for (int i = 0; i < num; i++)
         {

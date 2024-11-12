@@ -39,13 +39,13 @@ public class TestHandleTrackingFS : MockFileSystemTestCase
         System.IO.DirectoryInfo dir = provider.WrapPath(path);
         System.IO.Stream file = Files.NewOutputStream(dir.Resolve("somefile"));
         file.Write(5);
-        ExpectThrows(typeof(System.IO.IOException), file.Dispose());
+        ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), file.Dispose());
         SeekableByteChannel channel = Files.NewByteChannel(dir.Resolve("somefile"));
-        ExpectThrows(typeof(System.IO.IOException), channel.Dispose());
+        ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), channel.Dispose());
         System.IO.Stream stream = Files.NewInputStream(dir.Resolve("somefile"));
-        ExpectThrows(typeof(System.IO.IOException), stream.Dispose());
+        ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), stream.Dispose());
         DirectoryStream<System.IO.DirectoryInfo> dirStream = Files.NewDirectoryStream(dir);
-        ExpectThrows(typeof(System.IO.IOException), dirStream.Dispose());
+        ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), dirStream.Dispose());
     }
 
     private sealed class AnonymousHandleTrackingFS : HandleTrackingFS
@@ -69,10 +69,10 @@ public class TestHandleTrackingFS : MockFileSystemTestCase
         // fails
         HandleTrackingFS provider = new AnonymousHandleTrackingFS1("test://", path.GetFileSystem());
         System.IO.DirectoryInfo dir = provider.WrapPath(path);
-        ExpectThrows(typeof(System.IO.IOException), (() => Files.NewOutputStream(dir.Resolve("somefile"))));
-        ExpectThrows(typeof(System.IO.IOException), (() => Files.NewByteChannel(dir.Resolve("somefile"))));
-        ExpectThrows(typeof(System.IO.IOException), (() => Files.NewInputStream(dir.Resolve("somefile"))));
-        ExpectThrows(typeof(System.IO.IOException), (() => Files.NewDirectoryStream(dir)));
+        ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() => Files.NewOutputStream(dir.Resolve("somefile"))));
+        ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() => Files.NewByteChannel(dir.Resolve("somefile"))));
+        ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() => Files.NewInputStream(dir.Resolve("somefile"))));
+        ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() => Files.NewDirectoryStream(dir)));
     }
 
     private sealed class AnonymousHandleTrackingFS1 : HandleTrackingFS

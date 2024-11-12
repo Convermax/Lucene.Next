@@ -29,7 +29,7 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
         ByteBuffersDataOutput @out = new ByteBuffersDataOutput();
         ByteBuffersDataInput o1 = @out.ToDataInput();
         AssertEquals(0, o1.Length());
-        LuceneTestCase.ExpectThrows(typeof(System.IO.EndOfStreamException), (() =>
+        LuceneTestCase.ExpectThrows<System.IO.EndOfStreamException>(typeof(System.IO.EndOfStreamException), (() =>
         {
             o1.ReadByte();
         }));
@@ -42,7 +42,7 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
         AssertEquals(1, o2.ReadByte());
         AssertEquals(1, o2.Position());
         AssertEquals(1, o2.ReadByte(0));
-        LuceneTestCase.ExpectThrows(typeof(System.IO.EndOfStreamException), (() =>
+        LuceneTestCase.ExpectThrows<System.IO.EndOfStreamException>(typeof(System.IO.EndOfStreamException), (() =>
         {
             o2.ReadByte();
         }));
@@ -60,7 +60,7 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
             c.Accept(src);
         }
 
-        LuceneTestCase.ExpectThrows(typeof(System.IO.EndOfStreamException), (() =>
+        LuceneTestCase.ExpectThrows<System.IO.EndOfStreamException>(typeof(System.IO.EndOfStreamException), (() =>
         {
             src.ReadByte();
         }));
@@ -85,7 +85,7 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
                 c.Accept(src);
             }
 
-            LuceneTestCase.ExpectThrows(typeof(System.IO.EndOfStreamException), (() =>
+            LuceneTestCase.ExpectThrows<System.IO.EndOfStreamException>(typeof(System.IO.EndOfStreamException), (() =>
             {
                 src.ReadByte();
             }));
@@ -97,12 +97,12 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
         ByteBuffersDataOutput dst = new ByteBuffersDataOutput();
         ByteBuffersDataInput @in = dst.ToDataInput();
         @in.Seek(0);
-        LuceneTestCase.ExpectThrows(typeof(System.IO.EndOfStreamException), (() =>
+        LuceneTestCase.ExpectThrows<System.IO.EndOfStreamException>(typeof(System.IO.EndOfStreamException), (() =>
         {
             @in.Seek(1);
         }));
         @in.Seek(0);
-        LuceneTestCase.ExpectThrows(typeof(System.IO.EndOfStreamException), (() =>
+        LuceneTestCase.ExpectThrows<System.IO.EndOfStreamException>(typeof(System.IO.EndOfStreamException), (() =>
         {
             @in.ReadByte();
         }));
@@ -164,7 +164,7 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
 
             @in.Seek(@in.Length());
             AssertEquals(@in.Length(), @in.Position());
-            LuceneTestCase.ExpectThrows(typeof(System.IO.EndOfStreamException), (() =>
+            LuceneTestCase.ExpectThrows<System.IO.EndOfStreamException>(typeof(System.IO.EndOfStreamException), (() =>
             {
                 @in.ReadByte();
             }));
@@ -193,12 +193,12 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
     {
         ByteBuffersDataOutput dst = new ByteBuffersDataOutput();
         dst.WriteBytes(new byte[10]);
-        LuceneTestCase.ExpectThrows(typeof(System.IO.EndOfStreamException), (() =>
+        LuceneTestCase.ExpectThrows<System.IO.EndOfStreamException>(typeof(System.IO.EndOfStreamException), (() =>
         {
             ByteBuffersDataInput @in = dst.ToDataInput();
             @in.ReadBytes(new byte[100], 0, 100);
         }));
-        LuceneTestCase.ExpectThrows(typeof(System.IO.EndOfStreamException), (() =>
+        LuceneTestCase.ExpectThrows<System.IO.EndOfStreamException>(typeof(System.IO.EndOfStreamException), (() =>
         {
             ByteBuffersDataInput @in = dst.ToDataInput();
             @in.ReadBytes(ByteBuffer.Allocate(100), 100);
@@ -216,7 +216,7 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
         // Add some head shift on the first buffer.
         int shift = RandomIntBetween(0, pageBytes.Length / 2);
         long simulatedLength = RandomLongBetween(0, 2018) + 4L * int.MaxValue;
-        IList<ByteBuffer> buffers = new List();
+        IList<ByteBuffer> buffers = new List<ByteBuffer>();
         long remaining = simulatedLength + shift;
         while (remaining > 0)
         {

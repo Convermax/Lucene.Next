@@ -120,7 +120,7 @@ public class TestAllFilesDetectMismatchedChecksum : LuceneTestCase
             }
 
             // corruption must be detected
-            ExpectThrows(typeof(Lucene.Index.CorruptIndexException), (() =>
+            ExpectThrows<Lucene.Index.CorruptIndexException>(typeof(Lucene.Index.CorruptIndexException), (() =>
             {
                 using (IndexReader reader = DirectoryReader.Open(dirCopy))
                 {

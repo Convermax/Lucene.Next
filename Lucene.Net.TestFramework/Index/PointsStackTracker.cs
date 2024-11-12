@@ -25,7 +25,7 @@ public class PointsStackTracker
 {
     private readonly int numDims;
     private readonly int bytesPerDim;
-    public readonly IList<Cell> stack = new List();
+    public readonly IList<Cell> stack = new List<Cell>();
     /// <summary>
     /// Individual BKD stack frame
     /// </summary>

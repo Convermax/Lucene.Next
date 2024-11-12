@@ -1,4 +1,4 @@
 namespace System;
-public class URISyntaxException
+public class URISyntaxException:Exception
 {
 }

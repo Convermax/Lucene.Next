@@ -54,7 +54,7 @@ public class TestNRTCachingDirectory : BaseDirectoryTestCase
             System.@out.Println("TEST: numDocs=" + numDocs);
         }
 
-        IList<BytesRef> ids = new List();
+        IList<BytesRef> ids = new List<BytesRef>();
         Lucene.Index.DirectoryReader r = null;
         for (int docCount = 0; docCount < numDocs; docCount++)
         {

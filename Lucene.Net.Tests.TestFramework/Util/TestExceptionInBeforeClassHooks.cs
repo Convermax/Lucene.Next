@@ -135,8 +135,8 @@ public class TestExceptionInBeforeClassHooks : WithNestedTests
         Result runClasses = JUnitCore.RunClasses(typeof(Nested2));
         AssertFailureCount(3, runClasses);
         DummyAssert.AssertEquals(3, runClasses.GetRunCount());
-        List<string> foobars = new List();
-        foreach (Failure f in runClasses.GetFailures())
+        List<string> foobars = new List<string>();
+        foreach (Org.Apache.Lucene.Tests.Store.MockDirectoryWrapper.Failure f in runClasses.GetFailures())
         {
             Matcher m = Pattern.Compile("foobar[0-9]+").Matcher(f.GetTrace());
             while (m.Find())

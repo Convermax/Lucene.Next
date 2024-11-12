@@ -51,8 +51,8 @@ public class TestStringsToAutomaton : LuceneTestCase
         {
             bool buildBinary = Random().NextBoolean();
             int size = Random().NextInt(2, 50);
-            HashSet<BytesRef> terms = new HashSet();
-            IList<Lucene.Util.Automaton.Automaton> automatonList = new List(size);
+            HashSet<BytesRef> terms = new HashSet<BytesRef>();
+            IList<Lucene.Util.Automaton.Automaton> automatonList = new List<Lucene.Util.Automaton.Automaton>(size);
             for (int j = 0; j < size; j++)
             {
                 if (buildBinary)
@@ -90,7 +90,7 @@ public class TestStringsToAutomaton : LuceneTestCase
     {
         byte[] b10k = new byte[10000];
         DummyArrays.Fill(b10k, (byte)('a'));
-        ArgumentException e = ExpectThrows(typeof(ArgumentException), (() => Build(Collections.Singleton(new BytesRef(b10k)), false)));
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => Build(Collections.Singleton(new BytesRef(b10k)), false)));
         AssertTrue(e.GetMessage().StartsWith("This builder doesn't allow terms that are larger than " + Automata.MAX_STRING_UNION_TERM_LENGTH + " UTF-8 bytes"));
         byte[] b1k = ArrayUtil.CopyOfSubArray(b10k, 0, 1000);
         // no exception
@@ -103,7 +103,7 @@ public class TestStringsToAutomaton : LuceneTestCase
         for (int i = 0; i < iters; i++)
         {
             int size = Random().NextInt(500, 2000);
-            HashSet<BytesRef> terms = new HashSet(size);
+            HashSet<BytesRef> terms = new HashSet<BytesRef>(size);
             for (int j = 0; j < size; j++)
             {
                 if (allowBinary && Random().NextInt(10) < 2)
@@ -159,7 +159,7 @@ public class TestStringsToAutomaton : LuceneTestCase
 
     private IList<BytesRef> BasicTerms()
     {
-        IList<BytesRef> terms = new List();
+        IList<BytesRef> terms = new List<BytesRef>();
         terms.Add(NewBytesRef("dog"));
         terms.Add(NewBytesRef("day"));
         terms.Add(NewBytesRef("dad"));

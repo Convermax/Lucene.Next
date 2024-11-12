@@ -42,7 +42,7 @@ public class Rot13CypherTestUtil
     {
         length -= ENCODING_OFFSET;
         bytesInput.SkipBytes(ENCODING_OFFSET);
-        byte[] decodedBytes = new byte[Math.ToIntExact(length)];
+        byte[] decodedBytes = new byte[checked((int)length)];
         for (int i = 0; i < length; i++)
         {
             decodedBytes[i] = (byte)((bytesInput.ReadByte() - ENCODING_ROTATION));
@@ -55,21 +55,21 @@ public class Rot13CypherTestUtil
     {
         return ((blockBytes, length) =>
         {
-            byte[] encodedBytes = Rot13CypherTestUtil.Encode(blockBytes, Math.ToIntExact(length));
+            byte[] encodedBytes = Rot13CypherTestUtil.Encode(blockBytes, checked((int)length));
             return new AnonymousWritableBytes(encodedBytes);
         });
     }
 
-    private sealed class AnonymousWritableBytes : BlockEncoder.WritableBytes
+    private sealed class AnonymousWritableBytes : WritableBytes
     {
         public long Size()
         {
-            return encodedBytes.length;
+            return encodedBytes.Length;
         }
 
         public void WriteTo(Lucene.Store.DataOutput dataOutput)
         {
-            dataOutput.WriteBytes(encodedBytes, 0, encodedBytes.length);
+            dataOutput.WriteBytes(encodedBytes, 0, encodedBytes.Length);
         }
 
         private readonly byte[] encodedBytes;

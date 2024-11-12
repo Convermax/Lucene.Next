@@ -328,7 +328,7 @@ public class TestPackedInts : LuceneTestCase
 
     private static IList<PackedInts.Mutable> CreatePackedInts(int valueCount, int bitsPerValue)
     {
-        IList<PackedInts.Mutable> packedInts = new List();
+        IList<PackedInts.Mutable> packedInts = new List<PackedInts.Mutable>();
         packedInts.Add(new Packed64(valueCount, bitsPerValue));
         for (int bpv = bitsPerValue; bpv <= Packed64SingleBlock.MAX_SUPPORTED_BITS_PER_VALUE; ++bpv)
         {
@@ -1019,7 +1019,7 @@ public class TestPackedInts : LuceneTestCase
 
                 AssertEquals(arr.Length, buf.Count);
                 PackedLongValues values = buf.Build();
-                ExpectThrows(typeof(InvalidOperationException), (() =>
+                ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
                 {
                     buf.Add(Random().NextLong());
                 }));
@@ -1260,7 +1260,7 @@ public class TestPackedInts : LuceneTestCase
             }
 
             AssertEquals(fp, @in is ByteArrayDataInput ? ((ByteArrayDataInput)(@in)).GetPosition() : ((IndexInput)(@in)).GetFilePointer());
-            ExpectThrows(typeof(System.IO.IOException), (() =>
+            ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() =>
             {
                 it.Next();
             }));
@@ -1293,7 +1293,7 @@ public class TestPackedInts : LuceneTestCase
             }
 
             AssertEquals(fp, @in is ByteArrayDataInput ? ((ByteArrayDataInput)(@in)).GetPosition() : ((IndexInput)(@in)).GetFilePointer());
-            ExpectThrows(typeof(System.IO.IOException), (() =>
+            ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() =>
             {
                 it2.Skip(1);
             }));

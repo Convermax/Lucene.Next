@@ -49,7 +49,7 @@ public class TestMaxPosition : LuceneTestCase
         }
 
         doc.Add(new TextField("foo", new CannedTokenStream(new Token[] { t1, t2 })));
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             iw.AddDocument(doc);
         }));

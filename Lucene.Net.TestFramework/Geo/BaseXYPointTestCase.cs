@@ -98,14 +98,14 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
     {
         Lucene.Document.Document document = new Lucene.Document.Document();
         ArgumentException expected;
-        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            AddPointToDoc("foo", document, Float.NaN, 50.0F);
+            AddPointToDoc("foo", document, float.NaN, 50.0F);
         }));
         AssertTrue(expected.GetMessage().Contains("invalid value"));
-        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            AddPointToDoc("foo", document, 50.0F, Float.NaN);
+            AddPointToDoc("foo", document, 50.0F, float.NaN);
         }));
         AssertTrue(expected.GetMessage().Contains("invalid value"));
     }
@@ -117,24 +117,24 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
     {
         Lucene.Document.Document document = new Lucene.Document.Document();
         ArgumentException expected;
-        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            AddPointToDoc("foo", document, Float.POSITIVE_INFINITY, 0.0F);
+            AddPointToDoc("foo", document, float.PositiveInfinity, 0.0F);
         }));
         AssertTrue(expected.GetMessage().Contains("invalid value"));
-        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            AddPointToDoc("foo", document, Float.NEGATIVE_INFINITY, 0.0F);
+            AddPointToDoc("foo", document, float.NegativeInfinit, 0.0F);
         }));
         AssertTrue(expected.GetMessage().Contains("invalid value"));
-        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            AddPointToDoc("foo", document, 0.0F, Float.POSITIVE_INFINITY);
+            AddPointToDoc("foo", document, 0.0F, float.PositiveInfinity);
         }));
         AssertTrue(expected.GetMessage().Contains("invalid value"));
-        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            AddPointToDoc("foo", document, 0.0F, Float.NEGATIVE_INFINITY);
+            AddPointToDoc("foo", document, 0.0F, float.NegativeInfinity);
         }));
         AssertTrue(expected.GetMessage().Contains("invalid value"));
     }
@@ -164,7 +164,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestBoxNull()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             NewRectQuery(null, 18, 19, -66, -65);
         }));
@@ -174,9 +174,9 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
     // box should not accept invalid x/y
     public virtual void TestBoxInvalidCoordinates()
     {
-        ExpectThrows(typeof(Exception), (() =>
+        ExpectThrows<Exception>(typeof(Exception), (() =>
         {
-            NewRectQuery("field", Float.NaN, Float.NaN, Float.NaN, Float.NaN);
+            NewRectQuery("field", float.NaN, float.NaN, float.NaN, float.NaN);
         }));
     }
 
@@ -205,7 +205,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestDistanceNull()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             NewDistanceQuery(null, 18, -65, 50000);
         }));
@@ -217,9 +217,9 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestDistanceIllegal()
     {
-        ExpectThrows(typeof(Exception), (() =>
+        ExpectThrows<Exception>(typeof(Exception), (() =>
         {
-            NewDistanceQuery("field", Float.NaN, Float.NaN, 120000);
+            NewDistanceQuery("field", float.NaN, float.NaN, 120000);
         }));
     }
 
@@ -228,7 +228,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestDistanceNegative()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             NewDistanceQuery("field", 18, 19, -1);
         }));
@@ -240,9 +240,9 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestDistanceNaN()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            NewDistanceQuery("field", 18, 19, Float.NaN);
+            NewDistanceQuery("field", 18, 19, float.NaN);
         }));
         AssertTrue(expected.GetMessage().Contains("radius"));
         AssertTrue(expected.GetMessage().Contains("NaN"));
@@ -254,15 +254,15 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
     public virtual void TestDistanceInf()
     {
         ArgumentException expected;
-        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            NewDistanceQuery("field", 18, 19, Float.POSITIVE_INFINITY);
+            NewDistanceQuery("field", 18, 19, float.PositiveInfinity);
         }));
         AssertTrue(expected.GetMessage(), expected.GetMessage().Contains("radius"));
         AssertTrue(expected.GetMessage(), expected.GetMessage().Contains("finite"));
-        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            NewDistanceQuery("field", 18, 19, Float.NEGATIVE_INFINITY);
+            NewDistanceQuery("field", 18, 19, float.NegativeInfinity);
         }));
         AssertTrue(expected.GetMessage(), expected.GetMessage().Contains("radius"));
         AssertTrue(expected.GetMessage(), expected.GetMessage().Contains("bigger than 0"));
@@ -359,7 +359,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestPolygonNullField()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             NewPolygonQuery(null, new XYPolygon(new float[] { 18, 18, 19, 19, 18 }, new float[] { -66, -65, -65, -66, -66 }));
         }));
@@ -418,7 +418,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
             if (x == 17)
             {
                 // Some docs don't have a point:
-                ys[docID] = Float.NaN;
+                ys[docID] = float.NaN;
                 if (VERBOSE)
                 {
                     DummySystem.@out.Println("  doc=" + docID + " is missing");
@@ -433,7 +433,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
                 while (true)
                 {
                     oldDocID = Random().NextInt(docID);
-                    if (Float.IsNaN(ys[oldDocID]) == false)
+                    if (float.IsNaN(ys[oldDocID]) == false)
                     {
                         break;
                     }
@@ -475,7 +475,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
             if (x == 17)
             {
                 // Some docs don't have a point:
-                ys[docID] = Float.NaN;
+                ys[docID] = float.NaN;
                 if (VERBOSE)
                 {
                     DummySystem.@out.Println("  doc=" + docID + " is missing");
@@ -490,7 +490,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
                 while (true)
                 {
                     oldDocID = Random().NextInt(docID);
-                    if (Float.IsNaN(ys[oldDocID]) == false)
+                    if (float.IsNaN(ys[oldDocID]) == false)
                     {
                         break;
                     }
@@ -647,7 +647,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
             if (x == 17)
             {
                 // Some docs don't have a point:
-                ys[id] = Float.NaN;
+                ys[id] = float.NaN;
                 if (VERBOSE)
                 {
                     DummySystem.@out.Println("  id=" + id + " is missing");
@@ -662,7 +662,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
                 while (true)
                 {
                     oldID = Random().NextInt(id);
-                    if (Float.IsNaN(ys[oldID]) == false)
+                    if (float.IsNaN(ys[oldID]) == false)
                     {
                         break;
                     }
@@ -771,7 +771,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
             dir = NewDirectory();
         }
 
-        HashSet<int> deleted = new HashSet();
+        HashSet<int> deleted = new HashSet<int>();
         // RandomIndexWriter is too slow here:
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         IndexPoints(xs, ys, deleted, w);
@@ -808,7 +808,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
                     // document is deleted
                     expected = false;
                 }
-                else if (Float.IsNaN(xs[id]) || Float.IsNaN(ys[id]))
+                else if (float.IsNaN(xs[id]) || float.IsNaN(ys[id]))
                 {
                     expected = false;
                 }
@@ -857,7 +857,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
             dir = NewDirectory();
         }
 
-        HashSet<int> deleted = new HashSet();
+        HashSet<int> deleted = new HashSet<int>();
         // RandomIndexWriter is too slow here:
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         IndexPoints(xs, ys, deleted, w);
@@ -909,7 +909,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
                     // document is deleted
                     expected = false;
                 }
-                else if (Float.IsNaN(xs[id]) || Float.IsNaN(ys[id]))
+                else if (float.IsNaN(xs[id]) || float.IsNaN(ys[id]))
                 {
                     expected = false;
                 }
@@ -923,7 +923,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
                     float finalRadius = radius;
                     Action<StringBuilder> explain = ((b) =>
                     {
-                        if (Double.IsNaN(xs[id]) == false)
+                        if (double.IsNaN(xs[id]) == false)
                         {
                             double distance = CartesianDistance(centerX, centerY, xs[id], ys[id]);
                             b.Append("  centerX=").Append(centerX).Append(" centerY=").Append(centerY).Append(" distance=").Append(distance).Append(" vs radius=").Append(finalRadius);
@@ -967,7 +967,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
             dir = NewDirectory();
         }
 
-        HashSet<int> deleted = new HashSet();
+        HashSet<int> deleted = new HashSet<int>();
         // RandomIndexWriter is too slow here:
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         IndexPoints(xs, ys, deleted, w);
@@ -1006,7 +1006,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
                     // document is deleted
                     expected = false;
                 }
-                else if (Float.IsNaN(xs[id]) || Float.IsNaN(ys[id]))
+                else if (float.IsNaN(xs[id]) || float.IsNaN(ys[id]))
                 {
                     expected = false;
                 }
@@ -1055,7 +1055,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
             dir = NewDirectory();
         }
 
-        HashSet<int> deleted = new HashSet();
+        HashSet<int> deleted = new HashSet<int>();
         // RandomIndexWriter is too slow here:
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         IndexPoints(xs, ys, deleted, w);
@@ -1095,7 +1095,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
                     // document is deleted
                     expected = false;
                 }
-                else if (Float.IsNaN(xs[id]) || Float.IsNaN(ys[id]))
+                else if (float.IsNaN(xs[id]) || float.IsNaN(ys[id]))
                 {
                     expected = false;
                 }
@@ -1127,7 +1127,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
             Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new StringField("id", "" + id, Field.Store.NO));
             doc.Add(new NumericDocValuesField("id", id));
-            if (Float.IsNaN(xs[id]) == false && Float.IsNaN(ys[id]) == false)
+            if (float.IsNaN(xs[id]) == false && float.IsNaN(ys[id]) == false)
             {
                 AddPointToDoc(FIELD_NAME, doc, xs[id], ys[id]);
             }
@@ -1240,22 +1240,22 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         // expand 1 ulp in each direction if possible and test a slightly larger box!
         if (rect.minX != -float.MaxValue)
         {
-            AssertEquals(8, s.Count(NewRectQuery(FIELD_NAME, Math.NextDown(rect.minX), rect.maxX, rect.minY, rect.maxY)));
+            AssertEquals(8, s.Count(NewRectQuery(FIELD_NAME, MathUtils.NextDown(rect.minX), rect.maxX, rect.minY, rect.maxY)));
         }
 
         if (rect.maxX != float.MaxValue)
         {
-            AssertEquals(8, s.Count(NewRectQuery(FIELD_NAME, rect.minX, Math.NextUp(rect.maxX), rect.minY, rect.maxY)));
+            AssertEquals(8, s.Count(NewRectQuery(FIELD_NAME, rect.minX, MathUtils.NextUp(rect.maxX), rect.minY, rect.maxY)));
         }
 
         if (rect.minY != -float.MaxValue)
         {
-            AssertEquals(8, s.Count(NewRectQuery(FIELD_NAME, rect.minX, rect.maxX, Math.NextDown(rect.minY), rect.maxY)));
+            AssertEquals(8, s.Count(NewRectQuery(FIELD_NAME, rect.minX, rect.maxX, MathUtils.NextDown(rect.minY), rect.maxY)));
         }
 
         if (rect.maxY != float.MaxValue)
         {
-            AssertEquals(8, s.Count(NewRectQuery(FIELD_NAME, rect.minX, rect.maxX, rect.minY, Math.NextUp(rect.maxY))));
+            AssertEquals(8, s.Count(NewRectQuery(FIELD_NAME, rect.minX, rect.maxX, rect.minY, MathUtils.NextUp(rect.maxY))));
         }
 
         r.Dispose();
@@ -1295,7 +1295,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         iwc.SetMergeScheduler(new SerialMergeScheduler());
         int pointsInLeaf = 2 + Random().NextInt(4);
         Codec @in = TestUtil.GetDefaultCodec();
-        iwc.SetCodec(new AnonymousFilterCodec(@in.GetName(), @in));
+        iwc.SetCodec(new AnonymousFilterCodec(@in.GetName(), @in, pointsInLeaf));
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
         for (int i = 0; i < numDocs; i++)
         {
@@ -1317,7 +1317,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
             float x = circle.GetX();
             float y = circle.GetY();
             float radius = circle.GetRadius();
-            Lucene.Util.BitSet expected = new Lucene.Util.BitSet();
+            System.BitSet expected = new System.BitSet();
             for (int doc = 0; doc < reader.MaxDoc(); doc++)
             {
                 float docX = storedFields.Document(doc).GetField("x").NumericValue().FloatValue();
@@ -1330,7 +1330,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
             }
 
             TopDocs topDocs = searcher.Search(NewDistanceQuery("field", x, y, radius), reader.MaxDoc(), Sort.INDEXORDER);
-            Lucene.Util.BitSet actual = new Lucene.Util.BitSet();
+            System.BitSet actual = new System.BitSet();
             foreach (ScoreDoc doc in topDocs.scoreDocs)
             {
                 actual.Set(doc.doc);
@@ -1362,6 +1362,13 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
 
     private sealed class AnonymousPointsFormat : PointsFormat
     {
+        private int pointsInLeaf;
+
+        public AnonymousPointsFormat(int pointsInLeaf)
+        {
+            this.pointsInLeaf = pointsInLeaf;
+        }
+
         public override PointsWriter FieldsWriter(SegmentWriteState writeState)
         {
             return new Lucene90PointsWriter(writeState, pointsInLeaf, BKDWriter.DEFAULT_MAX_MB_SORT_IN_HEAP);
@@ -1375,9 +1382,16 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
 
     private sealed class AnonymousFilterCodec : FilterCodec
     {
+        private int pointsInLeaf;
+
+        public AnonymousFilterCodec(string name, Codec @delegate, int pointsInLeaf) : base(name, @delegate)
+        {
+            this.pointsInLeaf = pointsInLeaf;
+        }
+
         public override PointsFormat PointsFormat()
         {
-            return new AnonymousPointsFormat();
+            return new AnonymousPointsFormat(pointsInLeaf);
         }
     }
 
@@ -1545,50 +1559,50 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
     public virtual void TestSmallSetRect()
     {
         TopDocs td = SearchSmallSet(NewRectQuery("point", 32.778F, 32.779F, -96.778F, -96.777F), 5);
-        AssertEquals(4, td.totalHits.Value());
+        AssertEquals(4, td.totalHits.value);
     }
 
     public virtual void TestSmallSetRect2()
     {
         TopDocs td = SearchSmallSet(NewRectQuery("point", -45.0F, -44.0F, -180.0F, 180.0F), 20);
-        AssertEquals(2, td.totalHits.Value());
+        AssertEquals(2, td.totalHits.value);
     }
 
     public virtual void TestSmallSetMultiValued()
     {
         TopDocs td = SearchSmallSet(NewRectQuery("point", 32.755F, 32.776F, -180F, 180.770F), 20);
         // 3 single valued docs + 2 multi-valued docs
-        AssertEquals(5, td.totalHits.Value());
+        AssertEquals(5, td.totalHits.value);
     }
 
     public virtual void TestSmallSetWholeSpace()
     {
         TopDocs td = SearchSmallSet(NewRectQuery("point", -float.MaxValue, float.MaxValue, -float.MaxValue, float.MaxValue), 20);
-        AssertEquals(24, td.totalHits.Value());
+        AssertEquals(24, td.totalHits.value);
     }
 
     public virtual void TestSmallSetPoly()
     {
         TopDocs td = SearchSmallSet(NewPolygonQuery("point", new XYPolygon(new float[] { 33.073130F, 32.9942669F, 32.938386F, 33.0374494F, 33.1369762F, 33.1162747F, 33.073130F, 33.073130F }, new float[] { -96.7682647F, -96.8280029F, -96.6288757F, -96.4929199F, -96.6041564F, -96.7449188F, -96.76826477F, -96.7682647F })), 5);
-        AssertEquals(2, td.totalHits.Value());
+        AssertEquals(2, td.totalHits.value);
     }
 
     public virtual void TestSmallSetPolyWholeSpace()
     {
         TopDocs td = SearchSmallSet(NewPolygonQuery("point", new XYPolygon(new float[] { -float.MaxValue, float.MaxValue, float.MaxValue, -float.MaxValue, -float.MaxValue }, new float[] { -float.MaxValue, -float.MaxValue, float.MaxValue, float.MaxValue, -float.MaxValue })), 20);
-        AssertEquals("testWholeMap failed", 24, td.totalHits.Value());
+        AssertEquals("testWholeMap failed", 24, td.totalHits.value);
     }
 
     public virtual void TestSmallSetDistance()
     {
         TopDocs td = SearchSmallSet(NewDistanceQuery("point", 32.94823588839368F, -96.4538113027811F, 6.0F), 20);
-        AssertEquals(11, td.totalHits.Value());
+        AssertEquals(11, td.totalHits.value);
     }
 
     public virtual void TestSmallSetTinyDistance()
     {
         TopDocs td = SearchSmallSet(NewDistanceQuery("point", 40.720611F, -73.998776F, 0.1F), 20);
-        AssertEquals(2, td.totalHits.Value());
+        AssertEquals(2, td.totalHits.value);
     }
 
     /// <summary>
@@ -1596,7 +1610,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestSmallSetHugeDistance()
     {
-        TopDocs td = SearchSmallSet(NewDistanceQuery("point", 32.94823588839368F, -96.4538113027811F, float.MaxValue), 20);
-        AssertEquals(24, td.totalHits.Value());
+        TopDocs td = SearchSmallSet(NewDistanceQuery("point", 32.948235F, -96.45381F, float.MaxValue), 20);
+        AssertEquals(24, td.totalHits.value);
     }
 }

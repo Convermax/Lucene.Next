@@ -53,7 +53,7 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
         dir = NewDirectory();
         numDocs = AtLeast(150);
         int numTerms = TestUtil.NextInt(Random(), 1, numDocs / 5);
-        HashSet<string> randomTerms = new HashSet();
+        HashSet<string> randomTerms = new HashSet<string>();
         while (randomTerms.Count < numTerms)
         {
             randomTerms.Add(TestUtil.RandomSimpleString(Random()));

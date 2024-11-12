@@ -27,7 +27,7 @@ public class TestBytesRefArray : LuceneTestCase
     {
         Random random = Random();
         BytesRefArray list = new BytesRefArray(Counter.NewCounter());
-        IList<string> stringList = new List();
+        IList<string> stringList = new List<string>();
         for (int j = 0; j < 2; j++)
         {
             if (j > 0 && random.NextBoolean())
@@ -76,7 +76,7 @@ public class TestBytesRefArray : LuceneTestCase
     {
         Random random = Random();
         BytesRefArray list = new BytesRefArray(Counter.NewCounter());
-        IList<string> stringList = new List();
+        IList<string> stringList = new List<string>();
         for (int j = 0; j < 5; j++)
         {
             if (j > 0 && random.NextBoolean())
@@ -115,7 +115,7 @@ public class TestBytesRefArray : LuceneTestCase
     {
         Random random = Random();
         BytesRefArray list = new BytesRefArray(Counter.NewCounter());
-        IList<string> stringList = new List();
+        IList<string> stringList = new List<string>();
         for (int j = 0; j < 5; j++)
         {
             if (j > 0 && random.NextBoolean())

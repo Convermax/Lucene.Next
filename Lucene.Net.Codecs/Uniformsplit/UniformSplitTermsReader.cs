@@ -121,7 +121,7 @@ public class UniformSplitTermsReader : FieldsProducer
             throw new Lucene.Index.CorruptIndexException("Illegal encoded length: " + encodedLength, metadataInput);
         }
 
-        BytesRef decodedBytes = blockDecoder.Decode(metadataInput, encodedLength);
+        BytesRef decodedBytes = blockDecoder(metadataInput, encodedLength);
         Lucene.Store.DataInput decodedMetadataInput = new ByteArrayDataInput(decodedBytes.bytes, 0, decodedBytes.length);
         return ReadUnencodedFieldsMetadata(numFields, decodedMetadataInput, fieldInfos, fieldMetadataReader, maxNumDocs);
     }

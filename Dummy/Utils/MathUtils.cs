@@ -18,6 +18,11 @@ public class MathUtils
         throw new NotImplementedException();
     }
 
+    public static double NextAfter(int adjustMe, double high)
+    {
+        throw new NotImplementedException();
+    }
+
     public static double NextDown(int v)
     {
         throw new NotImplementedException();

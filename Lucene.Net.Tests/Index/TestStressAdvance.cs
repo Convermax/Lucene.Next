@@ -40,7 +40,7 @@ public class TestStressAdvance : LuceneTestCase
 
             Lucene.Store.Directory dir = NewDirectory();
             RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-            HashSet<int> aDocs = new HashSet();
+            HashSet<int> aDocs = new HashSet<int>();
             Lucene.Document.Document doc = new Lucene.Document.Document();
             Lucene.Document.Field f = NewStringField("field", "", Field.Store.NO);
             doc.Add(f);
@@ -73,8 +73,8 @@ public class TestStressAdvance : LuceneTestCase
             }
 
             w.ForceMerge(1);
-            IList<int> aDocIDs = new List();
-            IList<int> bDocIDs = new List();
+            IList<int> aDocIDs = new List<int>();
+            IList<int> bDocIDs = new List<int>();
             Lucene.Index.DirectoryReader r = w.GetReader();
             StoredFields storedFields = r.StoredFields();
             int[] idToDocID = new int[r.MaxDoc()];

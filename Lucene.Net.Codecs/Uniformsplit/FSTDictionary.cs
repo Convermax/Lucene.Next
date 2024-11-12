@@ -41,7 +41,7 @@ public class FSTDictionary : IndexDictionary
         {
             ByteBuffersDataOutput bytesDataOutput = ByteBuffersDataOutput.NewResettableInstance();
             fst.Save(bytesDataOutput, bytesDataOutput);
-            BlockEncoder.WritableBytes encodedBytes = blockEncoder.Encode(bytesDataOutput.ToDataInput(), bytesDataOutput.Size());
+            WritableBytes encodedBytes = blockEncoder(bytesDataOutput.ToDataInput(), bytesDataOutput.Size());
             output.WriteVLong(encodedBytes.Size());
             encodedBytes.WriteTo(output);
         }
@@ -61,7 +61,7 @@ public class FSTDictionary : IndexDictionary
         else
         {
             long numBytes = input.ReadVLong();
-            BytesRef decodedBytes = blockDecoder.Decode(input, numBytes);
+            BytesRef decodedBytes = blockDecoder(input, numBytes);
             fstDataInput = new ByteArrayDataInput(decodedBytes.bytes, 0, decodedBytes.length);
             // OffHeapFSTStore.init() requires a DataInput which is an instance of IndexInput.
             // When the block is decoded we must load the FST on heap.

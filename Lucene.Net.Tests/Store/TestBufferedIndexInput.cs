@@ -134,19 +134,19 @@ public class TestBufferedIndexInput : LuceneTestCase
         CheckReadBytes(input, 10, pos);
         input.Seek(pos);
         // block read past end of file
-        ExpectThrows(typeof(System.IO.IOException), (() =>
+        ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() =>
         {
             CheckReadBytes(input, 11, pos);
         }));
         input.Seek(pos);
         // block read past end of file
-        ExpectThrows(typeof(System.IO.IOException), (() =>
+        ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() =>
         {
             CheckReadBytes(input, 50, pos);
         }));
         input.Seek(pos);
         // block read past end of file
-        ExpectThrows(typeof(System.IO.IOException), (() =>
+        ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() =>
         {
             CheckReadBytes(input, 100000, pos);
         }));

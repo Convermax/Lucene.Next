@@ -37,7 +37,7 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
 
     public virtual void TestSkipIndexIntervalSize()
     {
-        ArgumentException ex = ExpectThrows(typeof(ArgumentException), (() => new Lucene90DocValuesFormat(Random().NextInt(int.MinValue, 2))));
+        ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new Lucene90DocValuesFormat(Random().NextInt(int.MinValue, 2))));
         AssertTrue(ex.GetMessage().Contains("skipIndexIntervalSize must be > 1"));
     }
 

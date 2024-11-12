@@ -480,7 +480,7 @@ public class TestIndexWriterDelete : LuceneTestCase
                 }
 
                 AtomicInt64 numFields = new AtomicInt64(0);
-                IList<ThreadWrapper> threads = new List();
+                IList<ThreadWrapper> threads = new List<ThreadWrapper>();
                 int nThreads = AtLeast(8);
                 for (int i = 0; i < nThreads; i++)
                 {
@@ -882,7 +882,7 @@ public class TestIndexWriterDelete : LuceneTestCase
             System.@out.Println("TEST: now commit for failure");
         }
 
-        Exception expected = ExpectThrows(typeof(Exception), modifier.Commit());
+        Exception expected = ExpectThrows<Exception>(typeof(Exception), modifier.Commit());
         if (VERBOSE)
         {
             System.@out.Println("TEST: hit exc:");
@@ -1069,7 +1069,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         int NUM_DOCS = AtLeast(1000);
-        IList<int> ids = new List(NUM_DOCS);
+        IList<int> ids = new List<int>(NUM_DOCS);
         for (int id = 0; id < NUM_DOCS; id++)
         {
             ids.Add(id);

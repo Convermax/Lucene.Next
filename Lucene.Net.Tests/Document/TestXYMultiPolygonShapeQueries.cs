@@ -46,7 +46,7 @@ public class TestXYMultiPolygonShapeQueries : BaseXYShapeTestCase
     protected override Lucene.Document.Field[] CreateIndexableFields(string name, object o)
     {
         XYPolygon[] polygons = (XYPolygon[])(o);
-        IList<Lucene.Document.Field> allFields = new List();
+        IList<Lucene.Document.Field> allFields = new List<Lucene.Document.Field>();
         foreach (XYPolygon polygon in polygons)
         {
             Lucene.Document.Field[] fields = XYShape.CreateIndexableFields(name, polygon);

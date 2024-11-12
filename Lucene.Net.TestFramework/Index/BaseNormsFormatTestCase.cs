@@ -305,7 +305,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         int iterations = AtLeast(1);
         for (int i = 0; i < iterations; i++)
         {
-            DoTestNormsVersusDocValues(Random().NextDouble(), new AnonymousLongSupplier13());
+            DoTestNormsVersusDocValues(Random().NextDouble(), new AnonymousLongSupplier13().GetAsLong);
         }
     }
 
@@ -323,7 +323,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         Random r = Random();
         for (int i = 0; i < iterations; i++)
         {
-            DoTestNormsVersusDocValues(1, new AnonymousLongSupplier14());
+            DoTestNormsVersusDocValues(1, new AnonymousLongSupplier14().GetAsLong);
         }
     }
 
@@ -759,7 +759,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         Lucene.Store.Directory dir = ApplyCreatedVersionMajor(NewDirectory());
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         int numDocs = AtLeast(500);
-        IList<int> toDelete = new List();
+        IList<int> toDelete = new List<int>();
         for (int i = 0; i < numDocs; i++)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();

@@ -348,7 +348,7 @@ public class TestPayloads : LuceneTestCase
     /// </summary>
     private class PayloadAnalyzer : Analyzer
     {
-        internal Dictionary<string, PayloadData> fieldToData = new Dictionary();
+        internal Dictionary<string, PayloadData> fieldToData = new Dictionary<string, PayloadData>();
         public PayloadAnalyzer() : base(PER_FIELD_REUSE_STRATEGY)
         {
         }

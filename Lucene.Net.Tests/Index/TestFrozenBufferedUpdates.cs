@@ -77,7 +77,7 @@ public class TestFrozenBufferedUpdates : LuceneTestCase
                 bool nonMatches = Random().NextBoolean();
                 BytesRefArray array = new BytesRefArray(Counter.NewCounter());
                 int numDocs = 10 + Random().NextInt(1000);
-                HashSet<BytesRef> randomIds = new HashSet();
+                HashSet<BytesRef> randomIds = new HashSet<BytesRef>();
                 for (int i = 0; i < numDocs; i++)
                 {
                     BytesRef id;
@@ -88,7 +88,7 @@ public class TestFrozenBufferedUpdates : LuceneTestCase
                     while (randomIds.Add(id) == false);
                 }
 
-                IList<BytesRef> asList = new List(randomIds);
+                IList<BytesRef> asList = new List<BytesRef>(randomIds);
                 foreach (BytesRef @ref in randomIds)
                 {
                     Lucene.Document.Document doc = new Lucene.Document.Document();

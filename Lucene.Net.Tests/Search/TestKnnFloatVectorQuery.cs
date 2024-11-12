@@ -89,7 +89,7 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
 
             AbstractKnnVectorQuery query = new KnnByteVectorQuery("field", new byte[] { 0, 1 }, 10, filter);
             IndexSearcher searcher = NewSearcher(reader);
-            ExpectThrows(typeof(InvalidOperationException), (() => searcher.Search(query, 10)));
+            ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() => searcher.Search(query, 10)));
         }
     }
 
@@ -162,7 +162,7 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
                 Scorer scorer = weight.Scorer(reader.Leaves()[0]);
                 // prior to advancing, score is undefined
                 AssertEquals(-1, scorer.DocID());
-                ExpectThrows(typeof(IndexOutOfBoundsException), scorer.Score());
+                ExpectThrows<IndexOutOfBoundsException>(typeof(IndexOutOfBoundsException), scorer.Score());
                 /* score0 = ((2,3) * (1, 1) = 5) / (||2, 3|| * ||1, 1|| = sqrt(26)), then
                  * normalized by (1 + x) /2.
                  */
@@ -183,7 +183,7 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
                 AssertEquals(score1, scorer.Score(), 0.0001);
                 // since topK was 3
                 AssertEquals(NO_MORE_DOCS, it.Advance(4));
-                ExpectThrows(typeof(IndexOutOfBoundsException), scorer.Score());
+                ExpectThrows<IndexOutOfBoundsException>(typeof(IndexOutOfBoundsException), scorer.Score());
             }
         }
     }
@@ -212,7 +212,7 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
             using (reader)
             {
                 IndexSearcher searcher = LuceneTestCase.NewSearcher(reader);
-                IList<ScoreDoc> scoreDocsList = new List();
+                IList<ScoreDoc> scoreDocsList = new List<ScoreDoc>();
                 for (int doc = 0; doc < 30; doc += 1 + Random().NextInt(5))
                 {
                     scoreDocsList.Add(new ScoreDoc(doc, RandomFloat()));

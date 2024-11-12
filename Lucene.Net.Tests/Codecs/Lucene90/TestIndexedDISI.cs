@@ -492,11 +492,11 @@ public class TestIndexedDISI : LuceneTestCase
 
         )
         {
-            ExpectThrows(typeof(ArgumentException), (() =>
+            ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
             {
                 CreateAndOpenDISI(denseRankPower, (byte)(8)); // Illegal write, legal read (should not reach read)
             }));
-            ExpectThrows(typeof(ArgumentException), (() =>
+            ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
             {
                 CreateAndOpenDISI((byte)(8), denseRankPower); // Legal write, illegal read (should reach read)
             }));

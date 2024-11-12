@@ -414,7 +414,7 @@ public class TestIndexWriterCommit : LuceneTestCase
         Lucene.Document.Document doc = new Lucene.Document.Document();
         w.AddDocument(doc);
         // commit to "first"
-        Dictionary<string, string> commitData = new Dictionary();
+        Dictionary<string, string> commitData = new Dictionary<string, string>();
         commitData.Put("tag", "first");
         w.SetLiveCommitData(commitData.EntrySet());
         w.Commit();
@@ -464,7 +464,7 @@ public class TestIndexWriterCommit : LuceneTestCase
         // new index.
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        ExpectThrows(typeof(IndexNotFoundException), (() =>
+        ExpectThrows<IndexNotFoundException>(typeof(IndexNotFoundException), (() =>
         {
             DirectoryReader.ListCommits(dir);
         }));
@@ -587,7 +587,7 @@ public class TestIndexWriterCommit : LuceneTestCase
         w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2));
         for (int j = 0; j < 17; j++)
             TestIndexWriter.AddDoc(w);
-        Dictionary<string, string> data = new Dictionary();
+        Dictionary<string, string> data = new Dictionary<string, string>();
         data.Put("label", "test1");
         w.SetLiveCommitData(data.EntrySet());
         w.Dispose();
@@ -606,7 +606,7 @@ public class TestIndexWriterCommit : LuceneTestCase
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         w.AddDocument(new Lucene.Document.Document());
         w.PrepareCommit();
-        ExpectThrows(typeof(InvalidOperationException), (() =>
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
         {
             w.Dispose();
         }));
@@ -624,7 +624,7 @@ public class TestIndexWriterCommit : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         w.AddDocument(new Lucene.Document.Document());
-        Dictionary<string, string> commitData = new Dictionary();
+        Dictionary<string, string> commitData = new Dictionary<string, string>();
         commitData.Put("foo", "bar");
         // make sure "foo" / "bar" doesn't take
         w.SetLiveCommitData(commitData.EntrySet());

@@ -42,7 +42,7 @@ public class TestCharTermAttributeImpl : LuceneTestCase
         CharTermAttributeImpl t = new CharTermAttributeImpl();
         char[] content = "hello".ToCharArray();
         t.CopyBuffer(content, 0, content.Length);
-        ExpectThrows(typeof(IndexOutOfBoundsException), (() =>
+        ExpectThrows<IndexOutOfBoundsException>(typeof(IndexOutOfBoundsException), (() =>
         {
             t.SetLength(-1);
         }));
@@ -213,11 +213,11 @@ public class TestCharTermAttributeImpl : LuceneTestCase
         AssertEquals("4test", t.ToString());
         t.Append((CharSequence)(t2), 1, 2);
         AssertEquals("4teste", t.ToString());
-        ExpectThrows(typeof(IndexOutOfBoundsException), (() =>
+        ExpectThrows<IndexOutOfBoundsException>(typeof(IndexOutOfBoundsException), (() =>
         {
             t.Append((CharSequence)(t2), 1, 5);
         }));
-        ExpectThrows(typeof(IndexOutOfBoundsException), (() =>
+        ExpectThrows<IndexOutOfBoundsException>(typeof(IndexOutOfBoundsException), (() =>
         {
             t.Append((CharSequence)(t2), 1, 0);
         }));
@@ -292,19 +292,19 @@ public class TestCharTermAttributeImpl : LuceneTestCase
         CharTermAttributeImpl t = new CharTermAttributeImpl();
         t.Append("test");
         AssertEquals("test", t.ToString());
-        ExpectThrows(typeof(IndexOutOfBoundsException), (() =>
+        ExpectThrows<IndexOutOfBoundsException>(typeof(IndexOutOfBoundsException), (() =>
         {
             t.CharAt(-1);
         }));
-        ExpectThrows(typeof(IndexOutOfBoundsException), (() =>
+        ExpectThrows<IndexOutOfBoundsException>(typeof(IndexOutOfBoundsException), (() =>
         {
             t.CharAt(4);
         }));
-        ExpectThrows(typeof(IndexOutOfBoundsException), (() =>
+        ExpectThrows<IndexOutOfBoundsException>(typeof(IndexOutOfBoundsException), (() =>
         {
             t.SubSequence(0, 5);
         }));
-        ExpectThrows(typeof(IndexOutOfBoundsException), (() =>
+        ExpectThrows<IndexOutOfBoundsException>(typeof(IndexOutOfBoundsException), (() =>
         {
             t.SubSequence(5, 0);
         }));

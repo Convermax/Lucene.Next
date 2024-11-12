@@ -83,7 +83,7 @@ public class TestTermsEnum2 : LuceneTestCase
         {
             string reg = AutomatonTestUtil.RandomRegexp(Random());
             Lucene.Util.Automaton.Automaton automaton = Operations.Determinize(new RegExp(reg, RegExp.NONE).ToAutomaton(), DEFAULT_DETERMINIZE_WORK_LIMIT);
-            IList<BytesRef> matchedTerms = new List();
+            IList<BytesRef> matchedTerms = new List<BytesRef>();
             foreach (BytesRef t in terms)
             {
                 if (Operations.Run(automaton, t.Utf8ToString()))
@@ -115,7 +115,7 @@ public class TestTermsEnum2 : LuceneTestCase
             string reg = AutomatonTestUtil.RandomRegexp(Random());
             Lucene.Util.Automaton.Automaton automaton = Operations.Determinize(new RegExp(reg, RegExp.NONE).ToAutomaton(), DEFAULT_DETERMINIZE_WORK_LIMIT);
             Lucene.Index.TermsEnum te = MultiTerms.GetTerms(reader, "field").GetEnumerator();
-            List<BytesRef> unsortedTerms = new List(terms);
+            List<BytesRef> unsortedTerms = new List<BytesRef>(terms);
             Collections.Shuffle(unsortedTerms, Random());
             foreach (BytesRef term in unsortedTerms)
             {

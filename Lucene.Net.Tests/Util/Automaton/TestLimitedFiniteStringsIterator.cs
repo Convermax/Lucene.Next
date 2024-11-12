@@ -53,7 +53,7 @@ public class TestLimitedFiniteStringsIterator : LuceneTestCase
     public virtual void TestInvalidLimitNegative()
     {
         Lucene.Util.Automaton.Automaton a = AutomatonTestUtil.RandomAutomaton(Random());
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new LimitedFiniteStringsIterator(a, -7);
         }));
@@ -62,7 +62,7 @@ public class TestLimitedFiniteStringsIterator : LuceneTestCase
     public virtual void TestInvalidLimitNull()
     {
         Lucene.Util.Automaton.Automaton a = AutomatonTestUtil.RandomAutomaton(Random());
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new LimitedFiniteStringsIterator(a, 0);
         }));

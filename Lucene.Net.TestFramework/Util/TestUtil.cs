@@ -321,7 +321,7 @@ public sealed class TestUtil
     public static void CheckReader(LeafReader reader, int level)
     {
         System.IO.MemoryStream bos = new System.IO.MemoryStream(1024);
-        System.IO.Stream infoStream = new System.IO.Stream(bos, false, UTF_8);
+        System.IO.StreamWriter infoStream = new System.IO.StreamWriter(bos, false, UTF_8);
         CodecReader codecReader;
         if (reader is CodecReader)
         {
@@ -460,7 +460,7 @@ public sealed class TestUtil
         }
 
         // Numbers have same sign, there is no risk of overflow.
-        return Math.Abs(xInt - yInt) <= maxUlps && !Float.IsNaN(x) && !Float.IsNaN(y);
+        return Math.Abs(xInt - yInt) <= maxUlps && !float.IsNaN(x) && !float.IsNaN(y);
     }
 
     /// <summary>
@@ -500,7 +500,7 @@ public sealed class TestUtil
         }
 
         // Numbers have same sign, there is no risk of overflow.
-        return Math.Abs(xInt - yInt) <= maxUlps && !Double.IsNaN(x) && !Double.IsNaN(y);
+        return Math.Abs(xInt - yInt) <= maxUlps && !double.IsNaN(x) && !double.IsNaN(y);
     }
 
     /// <summary>
@@ -1915,7 +1915,7 @@ public sealed class TestUtil
 
     public static void AddIndexesSlowly(Lucene.Index.IndexWriter writer, params Lucene.Index.DirectoryReader[] readers)
     {
-        IList<CodecReader> leaves = new List();
+        IList<CodecReader> leaves = new List<CodecReader>();
         foreach (Lucene.Index.DirectoryReader reader in readers)
         {
             foreach (LeafReaderContext context in reader.Leaves())
@@ -1958,7 +1958,7 @@ public sealed class TestUtil
     /// <param name = "reflectedValues">contains a map with "AttributeClass#key" as values</param>
     public static void AssertAttributeReflection<T>(AttributeImpl att, Dictionary<string, T> reflectedValues)
     {
-        Dictionary<string, object> map = new Dictionary();
+        Dictionary<string, object> map = new Dictionary<string, object>();
         att.ReflectWith(((attClass, key, value) => map.Put(attClass.GetName() + '#' + key, value)));
         DummyAssert.AssertEquals("Reflection does not produce same map", reflectedValues, map);
     }

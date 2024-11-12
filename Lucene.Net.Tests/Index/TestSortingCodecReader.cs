@@ -90,7 +90,7 @@ public class TestSortingCodecReader : LuceneTestCase
         w = new Lucene.Index.IndexWriter(dir, iwc);
         using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(tmpDir))
         {
-            IList<CodecReader> readers = new List();
+            IList<CodecReader> readers = new List<CodecReader>();
             foreach (LeafReaderContext ctx in reader.Leaves())
             {
                 CodecReader wrap = SortingCodecReader.Wrap(SlowCodecReaderWrapper.Wrap(ctx.Reader()), indexSort);
@@ -121,7 +121,7 @@ public class TestSortingCodecReader : LuceneTestCase
         {
             int numDocs = AtLeast(200);
             int actualNumDocs;
-            IList<int> docIds = new List(numDocs);
+            IList<int> docIds = new List<int>(numDocs);
             for (int i = 0; i < numDocs; i++)
             {
                 docIds.Add(i);
@@ -191,7 +191,7 @@ public class TestSortingCodecReader : LuceneTestCase
                 {
                     using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir))
                     {
-                        IList<CodecReader> readers = new List();
+                        IList<CodecReader> readers = new List<CodecReader>();
                         foreach (LeafReaderContext ctx in reader.Leaves())
                         {
                             CodecReader wrap = SortingCodecReader.Wrap(SlowCodecReaderWrapper.Wrap(ctx.Reader()), indexSort);

@@ -129,7 +129,7 @@ public class TestExitableDirectoryReader : LuceneTestCase
         exitableDirectoryReader = new ExitableDirectoryReader(directoryReader, ImmediateQueryTimeout());
         reader = new TestReader(GetOnlyLeafReader(exitableDirectoryReader));
         IndexSearcher slowSearcher = new IndexSearcher(reader);
-        ExpectThrows(typeof(ExitingReaderException), (() =>
+        ExpectThrows<ExitingReaderException>(typeof(ExitingReaderException), (() =>
         {
             slowSearcher.Search(query, 10);
         }));
@@ -233,7 +233,7 @@ public class TestExitableDirectoryReader : LuceneTestCase
         exitableDirectoryReader = new ExitableDirectoryReader(directoryReader, ImmediateQueryTimeout());
         reader = new TestReader(GetOnlyLeafReader(exitableDirectoryReader));
         IndexSearcher slowSearcher = new IndexSearcher(reader);
-        ExpectThrows(typeof(ExitingReaderException), (() =>
+        ExpectThrows<ExitingReaderException>(typeof(ExitingReaderException), (() =>
         {
             slowSearcher.Search(query, 10);
         }));
@@ -422,7 +422,7 @@ public class TestExitableDirectoryReader : LuceneTestCase
         LeafReader leaf = context.Reader();
         if (queryTimeout.ShouldExit())
         {
-            ExpectThrows(typeof(ExitingReaderException), (() =>
+            ExpectThrows<ExitingReaderException>(typeof(ExitingReaderException), (() =>
             {
                 KnnVectorValues values = leaf.GetFloatVectorValues("vector");
                 ScanAndRetrieve(leaf, values);
@@ -483,7 +483,7 @@ public class TestExitableDirectoryReader : LuceneTestCase
         LeafReader leaf = context.Reader();
         if (queryTimeout.ShouldExit())
         {
-            ExpectThrows(typeof(ExitingReaderException), (() =>
+            ExpectThrows<ExitingReaderException>(typeof(ExitingReaderException), (() =>
             {
                 KnnVectorValues values = leaf.GetByteVectorValues("vector");
                 ScanAndRetrieve(leaf, values);

@@ -28,7 +28,7 @@ public class TestCompiledAutomaton : LuceneTestCase
 {
     private CompiledAutomaton Build(int determinizeWorkLimit, params string[] strings)
     {
-        IList<BytesRef> terms = new List();
+        IList<BytesRef> terms = new List<BytesRef>();
         foreach (string s in strings)
         {
             terms.Add(new BytesRef(s));
@@ -113,7 +113,7 @@ public class TestCompiledAutomaton : LuceneTestCase
     public virtual void TestRandom()
     {
         int numTerms = AtLeast(400);
-        HashSet<string> terms = new HashSet();
+        HashSet<string> terms = new HashSet<string>();
         while (terms.Count != numTerms)
         {
             terms.Add(RandomString());

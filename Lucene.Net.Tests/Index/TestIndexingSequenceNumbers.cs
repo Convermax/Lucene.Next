@@ -91,7 +91,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
 
             // now confirm that the reported sequence numbers agree with the index:
             int maxThread = 0;
-            HashSet<long> allSeqNos = new HashSet();
+            HashSet<long> allSeqNos = new HashSet<long>();
             for (int i = 0; i < threads.Length; i++)
             {
                 allSeqNos.Add(seqNos[i]);
@@ -184,13 +184,13 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
         CountDownLatch startingGun = new CountDownLatch(1);
         IList<IList<Operation>> threadOps = new List();
         object commitLock = new object ();
-        IList<Operation> commits = new List();
+        IList<Operation> commits = new List<Operation>();
         // multiple threads update the same set of documents, and we randomly commit, recording the
         // commit seqNo and then opening each commit in
         // the end to verify it reflects the correct updates
         for (int i = 0; i < threads.Length; i++)
         {
-            IList<Operation> ops = new List();
+            IList<Operation> ops = new List<Operation>();
             threadOps.Add(ops);
             int threadID = i;
             threads[i] = new AnonymousThreadWrapper1(startingGun, opCount, threadID, commitLock, w, commits, idCount, ops);
@@ -344,7 +344,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
                             doc.Add(new StringField("id", "" + op.id, Field.Store.NO));
                             if (Random().NextBoolean())
                             {
-                                IList<Lucene.Document.Document> docs = new List();
+                                IList<Lucene.Document.Document> docs = new List<Lucene.Document.Document>();
                                 docs.Add(doc);
                                 op.seqNo = w.UpdateDocuments(idTerm, docs);
                             }
@@ -415,8 +415,8 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
         CountDownLatch startingGun = new CountDownLatch(1);
         IList<IList<Operation>> threadOps = new List();
         object commitLock = new object ();
-        IList<Operation> commits = new List();
-        IList<Operation> ops1 = new List();
+        IList<Operation> commits = new List<Operation>();
+        IList<Operation> ops1 = new List<Operation>();
         threadOps.Add(ops1);
         // pre-index every ID so none are missing:
         for (int id = 0; id < idCount; id++)
@@ -620,11 +620,11 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
         CountDownLatch startingGun = new CountDownLatch(1);
         IList<IList<Operation>> threadOps = new List();
         object commitLock = new object ();
-        IList<Operation> commits = new List();
+        IList<Operation> commits = new List<Operation>();
         // multiple threads update the same set of documents, and we randomly commit
         for (int i = 0; i < threads.Length; i++)
         {
-            IList<Operation> ops = new List();
+            IList<Operation> ops = new List<Operation>();
             threadOps.Add(ops);
             int threadID = i;
             threads[i] = new AnonymousThreadWrapper3(startingGun, opCount, threadID, commitLock, w, commits, idCount, ops);
@@ -788,7 +788,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
                             doc.Add(new StringField("id", "" + op.id, Field.Store.NO));
                             if (Random().NextBoolean())
                             {
-                                IList<Lucene.Document.Document> docs = new List();
+                                IList<Lucene.Document.Document> docs = new List<Lucene.Document.Document>();
                                 docs.Add(doc);
                                 op.seqNo = w.AddDocuments(docs);
                             }

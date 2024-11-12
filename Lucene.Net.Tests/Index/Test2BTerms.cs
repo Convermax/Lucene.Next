@@ -41,7 +41,7 @@ public class Test2BTerms : LuceneTestCase
     {
         private readonly int tokensPerDoc;
         private int tokenCount;
-        public readonly IList<BytesRef> savedTerms = new List();
+        public readonly IList<BytesRef> savedTerms = new List<BytesRef>();
         private int nextSave;
         private long termCounter;
         private readonly Random random;
@@ -191,7 +191,7 @@ public class Test2BTerms : LuceneTestCase
         }
 
         int numSavedTerms = savedTerms.Count;
-        IList<BytesRef> bigOrdTerms = new List(savedTerms.SubList(numSavedTerms - 10, numSavedTerms));
+        IList<BytesRef> bigOrdTerms = new List<BytesRef>(savedTerms.SubList(numSavedTerms - 10, numSavedTerms));
         System.@out.Println("TEST: test big ord terms...");
         TestSavedTerms(r, bigOrdTerms);
         System.@out.Println("TEST: test all saved terms...");
@@ -209,7 +209,7 @@ public class Test2BTerms : LuceneTestCase
     {
         System.@out.Println("TEST: findTerms");
         Lucene.Index.TermsEnum termsEnum = MultiTerms.GetTerms(r, "field").GetEnumerator();
-        IList<BytesRef> savedTerms = new List();
+        IList<BytesRef> savedTerms = new List<BytesRef>();
         int nextSave = TestUtil.NextInt(Random(), 500000, 1000000);
         BytesRef term;
         while ((term = termsEnum.Next()) != null)

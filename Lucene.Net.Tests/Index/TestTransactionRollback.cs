@@ -55,7 +55,7 @@ public class TestTransactionRollback : LuceneTestCase
         }
 
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(new RollbackDeletionPolicy(id)).SetIndexCommit(last));
-        Dictionary<string, string> data = new Dictionary();
+        Dictionary<string, string> data = new Dictionary<string, string>();
         data.Put("index", "Rolled back to 1-" + id);
         w.SetLiveCommitData(data.EntrySet());
         w.Dispose();
@@ -113,7 +113,7 @@ public class TestTransactionRollback : LuceneTestCase
             w.AddDocument(doc);
             if (currentRecordId % 10 == 0)
             {
-                Dictionary<string, string> data = new Dictionary();
+                Dictionary<string, string> data = new Dictionary<string, string>();
                 data.Put("index", "records 1-" + currentRecordId);
                 w.SetLiveCommitData(data.EntrySet());
                 w.Commit();

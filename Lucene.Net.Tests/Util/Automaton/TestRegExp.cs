@@ -128,7 +128,7 @@ public class TestRegExp : LuceneTestCase
         for (int i = 0; i < illegalChars.Length(); i++)
         {
             string illegalExpression = "\\" + illegalChars.CharAt(i);
-            ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+            ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
             {
                 new RegExp(illegalExpression);
             }));
@@ -149,7 +149,7 @@ public class TestRegExp : LuceneTestCase
     public virtual void TestParseIllegalRepeatExp()
     {
         // out of order
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new RegExp("a{99,11}");
         }));

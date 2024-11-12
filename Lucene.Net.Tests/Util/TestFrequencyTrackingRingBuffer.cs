@@ -66,7 +66,7 @@ public class TestFrequencyTrackingRingBuffer : LuceneTestCase
             int maxSize = 2 + Random().NextInt(100);
             int numitems = Random().NextInt(5000);
             int maxitem = 1 + Random().NextInt(100);
-            IList<int> items = new List();
+            IList<int> items = new List<int>();
             int sentinel = Random().NextInt(200);
             FrequencyTrackingRingBuffer buffer = new FrequencyTrackingRingBuffer(maxSize, sentinel);
             for (int j = 0; j < numitems; ++j)

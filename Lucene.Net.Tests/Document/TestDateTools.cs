@@ -34,17 +34,17 @@ public class TestDateTools : LuceneTestCase
         AssertEquals("2004-07-05 09:10:00:000", IsoFormat(d));
         d = DateTools.StringToDate("20040705091055990");
         AssertEquals("2004-07-05 09:10:55:990", IsoFormat(d));
-        ExpectThrows(typeof(ParseException), (() =>
+        ExpectThrows<ParseException>(typeof(ParseException), (() =>
         {
             // no date
             DateTools.StringToDate("97");
         }));
-        ExpectThrows(typeof(ParseException), (() =>
+        ExpectThrows<ParseException>(typeof(ParseException), (() =>
         {
             // no date
             DateTools.StringToDate("200401011235009999");
         }));
-        ExpectThrows(typeof(ParseException), (() =>
+        ExpectThrows<ParseException>(typeof(ParseException), (() =>
         {
             // no date
             DateTools.StringToDate("aaaa");

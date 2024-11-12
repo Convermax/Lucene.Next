@@ -458,7 +458,7 @@ public class TestFuzzyQuery : LuceneTestCase
         hits = searcher.Search(q, 10).scoreDocs;
         AssertEquals(1, hits.Length);
         AssertEquals("foobar", searcher.StoredFields().Document(hits[0].doc)["field"]);
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new FuzzyQuery(new Term("field", "t"), 3);
         }));
@@ -468,27 +468,27 @@ public class TestFuzzyQuery : LuceneTestCase
 
     public virtual void TestValidation()
     {
-        ArgumentException expected = ExpectThrows(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new FuzzyQuery(new Term("field", "foo"), -1, 0, 1, false);
         }));
         AssertTrue(expected.GetMessage().Contains("maxEdits"));
-        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new FuzzyQuery(new Term("field", "foo"), LevenshteinAutomata.MAXIMUM_SUPPORTED_DISTANCE + 1, 0, 1, false);
         }));
         AssertTrue(expected.GetMessage().Contains("maxEdits must be between"));
-        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new FuzzyQuery(new Term("field", "foo"), 1, -1, 1, false);
         }));
         AssertTrue(expected.GetMessage().Contains("prefixLength cannot be negative"));
-        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new FuzzyQuery(new Term("field", "foo"), 1, 0, -1, false);
         }));
         AssertTrue(expected.GetMessage().Contains("maxExpansions must be positive"));
-        expected = ExpectThrows(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new FuzzyQuery(new Term("field", "foo"), 1, 0, -1, false);
         }));
@@ -521,7 +521,7 @@ public class TestFuzzyQuery : LuceneTestCase
         // maybe generate, it assumes all terms have a length of 7
         int vocabularySize = digits << 7;
         int numTerms = Math.Min(AtLeast(100), vocabularySize);
-        HashSet<string> terms = new HashSet();
+        HashSet<string> terms = new HashSet<string>();
         while (terms.Count < numTerms)
         {
             terms.Add(RandomSimpleString(digits));
@@ -581,7 +581,7 @@ public class TestFuzzyQuery : LuceneTestCase
                  */
                 FuzzyQuery query = new FuzzyQuery(new Term("field", queryTerm), ed, prefixLength, queueSize, true);
                 TopDocs hits = s.Search(query, terms.Count);
-                HashSet<string> actual = new HashSet();
+                HashSet<string> actual = new HashSet<string>();
                 StoredFields storedFields = s.StoredFields();
                 foreach (ScoreDoc hit in hits.scoreDocs)
                 {
@@ -589,7 +589,7 @@ public class TestFuzzyQuery : LuceneTestCase
                     actual.Add(doc["field"]); // System.out.println("   actual: " + doc.get("field") + " score=" + hit.score);
                 }
 
-                HashSet<string> expectedTop = new HashSet();
+                HashSet<string> expectedTop = new HashSet<string>();
                 int limit = Math.Min(queueSize, expected[ed].Count);
                 for (int i = 0; i < limit; i++)
                 {

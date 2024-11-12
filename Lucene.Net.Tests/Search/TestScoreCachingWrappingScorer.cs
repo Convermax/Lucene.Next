@@ -36,12 +36,12 @@ public class TestScoreCachingWrappingScorer : LuceneTestCase
             // different results. This is to emulate computation of a score. If
             // ScoreCachingWrappingScorer is used, this should not be called more than
             // once per document.
-            return idx == scores.Length ? Float.NaN : scores[idx++];
+            return idx == scores.Length ? float.NaN : scores[idx++];
         }
 
         public override float GetMaxScore(int upTo)
         {
-            return Float.POSITIVE_INFINITY;
+            return float.PositiveInfinity;
         }
 
         public override int DocID()

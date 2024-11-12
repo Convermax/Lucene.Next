@@ -26,7 +26,15 @@ public static class NumberUtils
     {
         throw new NotImplementedException();
     }
+    public static BigInteger Negate(this BigInteger bi)
+    {
+        throw new NotImplementedException();
+    }
     public static BigInteger CreateBigInteger(int sign, byte[] val)
+    {
+        throw new NotImplementedException();
+    }
+    public static BigInteger CreateBigInteger(int sign, System.Random rnd)
     {
         throw new NotImplementedException();
     }

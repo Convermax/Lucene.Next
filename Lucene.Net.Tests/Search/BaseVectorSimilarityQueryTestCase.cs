@@ -229,7 +229,7 @@ internal abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestC
             IndexSearcher searcher = NewSearcher(reader);
             Query query = GetVectorQuery(vectorField, GetRandomVector(newDim), Float.NEGATIVE_INFINITY, DECAY_MAX_QUALITY, null);
             // Check that an exception for differing dimensions is thrown
-            ArgumentException e = ExpectThrows(typeof(ArgumentException), (() => searcher.Count(query)));
+            ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => searcher.Count(query)));
             AssertEquals(String.Format(Locale.ROOT, "vector query dimension: %d differs from field dimension: %d", newDim, dim), e.GetMessage());
         }
     }
@@ -335,7 +335,7 @@ internal abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestC
         // Find score above which we get (at least) numAccepted vectors
         float resultSimilarity = GetSimilarity(vectors, queryVector, numAccepted);
         // Cache scores of vectors
-        Dictionary<int, float> scores = new Dictionary();
+        Dictionary<int, float> scores = new Dictionary<int, float>();
         for (int i = 0; i < numDocs; i++)
         {
             float score = Compare(queryVector, vectors[i]);
@@ -465,7 +465,7 @@ internal abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestC
         AssertTrue(targetVisited >= 0 && targetVisited <= numDocs);
         if (targetVisited == 0)
         {
-            return Float.POSITIVE_INFINITY;
+            return float.PositiveInfinity;
         }
 
         float[] scores = new float[numDocs];
@@ -480,7 +480,7 @@ internal abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestC
 
     private int[] GetFiltered(int numFiltered)
     {
-        HashSet<int> accepted = new HashSet();
+        HashSet<int> accepted = new HashSet<int>();
         for (int i = 0; i < numFiltered;)
         {
             int index = Random().NextInt(numDocs);

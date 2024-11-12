@@ -300,7 +300,7 @@ public class AutomatonTestUtil : DummyAssert
                 {
                     // pick a transition that we know is the fastest
                     // path to an accept state
-                    IList<Transition> toAccept = new List();
+                    IList<Transition> toAccept = new List<Transition>();
                     foreach (Transition t0 in transitions[s])
                     {
                         if (leadsToAccept.ContainsKey(t0))
@@ -507,7 +507,7 @@ public class AutomatonTestUtil : DummyAssert
     /// </summary>
     public static Lucene.Util.Automaton.Automaton DeterminizeSimple(Lucene.Util.Automaton.Automaton a)
     {
-        HashSet<int> initialset = new HashSet();
+        HashSet<int> initialset = new HashSet<int>();
         initialset.Add(0);
         return DeterminizeSimple(a, initialset);
     }
@@ -549,7 +549,7 @@ public class AutomatonTestUtil : DummyAssert
 
             for (int n = 0; n < points.Length; n++)
             {
-                HashSet<int> p = new HashSet();
+                HashSet<int> p = new HashSet<int>();
                 foreach (int q in s)
                 {
                     int count = a.InitTransition(q, t);
@@ -785,7 +785,7 @@ public class AutomatonTestUtil : DummyAssert
         Transition[][] transitions1 = a1.GetSortedTransitions();
         Transition[][] transitions2 = a2.GetSortedTransitions();
         ArrayDeque<StatePair> worklist = new ArrayDeque();
-        HashSet<StatePair> visited = new HashSet();
+        HashSet<StatePair> visited = new HashSet<StatePair>();
         StatePair p = new StatePair(0, 0);
         worklist.Add(p);
         visited.Add(p);

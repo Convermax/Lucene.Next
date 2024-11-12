@@ -95,8 +95,8 @@ public class TestStopFilter : BaseTokenStreamTestCase
         // at least 1 token
         int numberOfTokens = Random().NextInt(MAX_NUMBER_OF_TOKENS - 1) + 1;
         StringBuilder sb = new StringBuilder();
-        IList<string> stopwords = new List(numberOfTokens);
-        IList<int> stopwordPositions = new List(numberOfTokens);
+        IList<string> stopwords = new List<string>(numberOfTokens);
+        IList<int> stopwordPositions = new List<int>(numberOfTokens);
         GenerateTestSetWithStopwordsAndStopwordPositions(numberOfTokens, sb, stopwords, stopwordPositions);
         CharArraySet stopSet = StopFilter.MakeStopSet(stopwords);
         LogStopwords("All stopwords", stopwords);
@@ -117,8 +117,8 @@ public class TestStopFilter : BaseTokenStreamTestCase
         // at least 1 token
         int numberOfTokens = Random().NextInt(MAX_NUMBER_OF_TOKENS - 1) + 1;
         StringBuilder sb = new StringBuilder();
-        IList<string> stopwords = new List(numberOfTokens);
-        IList<int> stopwordPositions = new List();
+        IList<string> stopwords = new List<string>(numberOfTokens);
+        IList<int> stopwordPositions = new List<int>();
         GenerateTestSetWithStopwordsAndStopwordPositions(numberOfTokens, sb, stopwords, stopwordPositions);
         // we want to make sure that concatenating two list of stopwords
         // produce the same results of using one unique list of stopwords.
@@ -129,7 +129,7 @@ public class TestStopFilter : BaseTokenStreamTestCase
         int partition = Random().NextInt(stopwords.Count);
         Collections.Shuffle(stopwords, Random());
         IList<string> stopwordsRandomPartition = stopwords.SubList(0, partition);
-        HashSet<string> stopwordsRemaining = new HashSet(stopwords);
+        HashSet<string> stopwordsRemaining = new HashSet<string>(stopwords);
         stopwordsRemaining.RemoveAll(stopwordsRandomPartition); // remove the first partition from all the stopwords
         CharArraySet firstStopSet = StopFilter.MakeStopSet(stopwordsRandomPartition);
         LogStopwords("Stopwords-first", stopwordsRandomPartition);

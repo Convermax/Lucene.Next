@@ -173,7 +173,7 @@ public class TestTragicIndexWriterDeadlock : LuceneTestCase
         w.AddDocument(new Lucene.Document.Document());
         // w writes third segment
         w.AddDocument(new Lucene.Document.Document());
-        InvalidOperationException e = ExpectThrows(typeof(InvalidOperationException), (() => w.Commit()));
+        InvalidOperationException e = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() => w.Commit()));
         AssertTrue(e.GetMessage(), e.GetMessage().StartsWith("this writer hit an unrecoverable error"));
         // w writes fourth segment, and commit flushes and kicks off merge that stalls
         w.Dispose();

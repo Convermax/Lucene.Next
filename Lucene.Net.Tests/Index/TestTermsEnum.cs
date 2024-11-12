@@ -48,7 +48,7 @@ public class TestTermsEnum : LuceneTestCase
 
         IndexReader r = w.GetReader();
         w.Dispose();
-        IList<BytesRef> terms = new List();
+        IList<BytesRef> terms = new List<BytesRef>();
         Lucene.Index.TermsEnum termsEnum = MultiTerms.GetTerms(r, "body").GetEnumerator();
         BytesRef term;
         while ((term = termsEnum.Next()) != null)
@@ -227,9 +227,9 @@ public class TestTermsEnum : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         int numTerms = AtLeast(300);
-        HashSet<string> terms = new HashSet();
+        HashSet<string> terms = new HashSet<string>();
         Collection<string> pendingTerms = new List();
-        Dictionary<BytesRef, int> termToID = new Dictionary();
+        Dictionary<BytesRef, int> termToID = new Dictionary<BytesRef, int>();
         int id = 0;
         while (terms.Count != numTerms)
         {
@@ -247,7 +247,7 @@ public class TestTermsEnum : LuceneTestCase
 
         AddDoc(w, pendingTerms, termToID, id++);
         BytesRef[] termsArray = new BytesRef[terms.Count];
-        HashSet<BytesRef> termsSet = new HashSet();
+        HashSet<BytesRef> termsSet = new HashSet<BytesRef>();
         {
             int upto = 0;
             foreach (string s in terms)
@@ -285,7 +285,7 @@ public class TestTermsEnum : LuceneTestCase
             // TODO: can we also test infinite As here...?
             // From the random terms, pick some ratio and compile an
             // automaton:
-            HashSet<string> acceptTerms = new HashSet();
+            HashSet<string> acceptTerms = new HashSet<string>();
             TreeSet<BytesRef> sortedAcceptTerms = new TreeSet();
             double keepPct = Random().NextDouble();
             Lucene.Util.Automaton.Automaton a;
@@ -326,7 +326,7 @@ public class TestTermsEnum : LuceneTestCase
 
             CompiledAutomaton c = new CompiledAutomaton(a, true, false, false);
             BytesRef[] acceptTermsArray = new BytesRef[acceptTerms.Count];
-            HashSet<BytesRef> acceptTermsSet = new HashSet();
+            HashSet<BytesRef> acceptTermsSet = new HashSet<BytesRef>();
             int upto = 0;
             foreach (string s in acceptTerms)
             {
@@ -593,7 +593,7 @@ public class TestTermsEnum : LuceneTestCase
     public virtual void TestRandomTerms()
     {
         string[] terms = new string[TestUtil.NextInt(Random(), 1, AtLeast(1000))];
-        HashSet<string> seen = new HashSet();
+        HashSet<string> seen = new HashSet<string>();
         bool allowEmptyString = Random().NextBoolean();
         if (Random().NextInt(10) == 7 && terms.Length > 2)
         {
@@ -700,7 +700,7 @@ public class TestTermsEnum : LuceneTestCase
 
         Lucene.Index.TermsEnum te = MultiTerms.GetTerms(r, FIELD).GetEnumerator();
         int END_LOC = -validTerms.Length - 1;
-        IList<TermAndState> termStates = new List();
+        IList<TermAndState> termStates = new List<TermAndState>();
         for (int iter = 0; iter < 100 * RANDOM_MULTIPLIER; iter++)
         {
             BytesRef t;
@@ -1019,7 +1019,7 @@ public class TestTermsEnum : LuceneTestCase
         PerThreadPKLookup pkLookup = new PerThreadPKLookup(r, "id");
         StoredFields storedFields = r.StoredFields();
         int iters = AtLeast(numTerms * 3);
-        IList<string> termsList = new List(terms);
+        IList<string> termsList = new List<string>(terms);
         for (int iter = 0; iter < iters; iter++)
         {
             string term;
@@ -1093,7 +1093,7 @@ public class TestTermsEnum : LuceneTestCase
             terms.Add(NewBytesRef(TestUtil.RandomSimpleString(Random(), 1, 40)));
         }
 
-        IList<BytesRef> termsList = new List(terms);
+        IList<BytesRef> termsList = new List<BytesRef>(terms);
         StringBuilder sb = new StringBuilder();
         for (int termCount = 0; termCount < MAX_TERMS; termCount++)
         {
@@ -1141,7 +1141,7 @@ public class TestTermsEnum : LuceneTestCase
         IndexReader r = w.GetReader();
         Terms terms = MultiTerms.GetTerms(r, "field");
         CompiledAutomaton automaton = new CompiledAutomaton(new RegExp("do_not_match_anything").ToAutomaton());
-        string message = ExpectThrows(typeof(ArgumentException), (() =>
+        string message = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             terms.Intersect(automaton, null);
         })).GetMessage();
@@ -1154,7 +1154,7 @@ public class TestTermsEnum : LuceneTestCase
     // LUCENE-7576
     public virtual void TestInvalidAutomatonTermsEnum()
     {
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new AutomatonTermsEnum(TermsEnum.EMPTY, new CompiledAutomaton(Automata.MakeString("foo")));
         }));

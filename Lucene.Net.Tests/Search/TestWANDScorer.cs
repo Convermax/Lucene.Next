@@ -33,17 +33,17 @@ public class TestWANDScorer : LuceneTestCase
     {
         DoTestScalingFactor(1);
         DoTestScalingFactor(2);
-        DoTestScalingFactor(Math.NextDown(1F));
-        DoTestScalingFactor(Math.NextUp(1F));
+        DoTestScalingFactor(MathUtils.NextDown(1F));
+        DoTestScalingFactor(MathUtils.NextUp(1F));
         DoTestScalingFactor(float.MinValue);
-        DoTestScalingFactor(Math.NextUp(float.MinValue));
+        DoTestScalingFactor(MathUtils.NextUp(float.MinValue));
         DoTestScalingFactor(float.MaxValue);
-        DoTestScalingFactor(Math.NextDown(float.MaxValue));
+        DoTestScalingFactor(MathUtils.NextDown(float.MaxValue));
         AssertEquals(WANDScorer.ScalingFactor(float.MinValue) + 1, WANDScorer.ScalingFactor(0));
-        AssertEquals(WANDScorer.ScalingFactor(float.MaxValue) - 1, WANDScorer.ScalingFactor(Float.POSITIVE_INFINITY));
+        AssertEquals(WANDScorer.ScalingFactor(float.MaxValue) - 1, WANDScorer.ScalingFactor(float.PositiveInfinity));
         // Greater scores produce lower scaling factors
         AssertTrue(WANDScorer.ScalingFactor(1F) > WANDScorer.ScalingFactor(10F));
-        AssertTrue(WANDScorer.ScalingFactor(float.MaxValue) > WANDScorer.ScalingFactor(Float.POSITIVE_INFINITY));
+        AssertTrue(WANDScorer.ScalingFactor(float.MaxValue) > WANDScorer.ScalingFactor(float.PositiveInfinity));
         AssertTrue(WANDScorer.ScalingFactor(0F) > WANDScorer.ScalingFactor(float.MinValue));
     }
 
@@ -59,7 +59,7 @@ public class TestWANDScorer : LuceneTestCase
     {
         AssertEquals(1 << (WANDScorer.FLOAT_MANTISSA_BITS - 1), WANDScorer.ScaleMaxScore(32F, WANDScorer.ScalingFactor(32F)));
         AssertEquals(1, WANDScorer.ScaleMaxScore(32F, WANDScorer.ScalingFactor(Math.Scalb(1F, 60))));
-        AssertEquals(1, WANDScorer.ScaleMaxScore(32F, WANDScorer.ScalingFactor(Float.POSITIVE_INFINITY)));
+        AssertEquals(1, WANDScorer.ScaleMaxScore(32F, WANDScorer.ScalingFactor(float.PositiveInfinity)));
     }
 
     private Query MaybeWrap(Query query)
@@ -540,7 +540,7 @@ public class TestWANDScorer : LuceneTestCase
     [Nightly]
     public virtual void TestRandomWithInfiniteMaxScore()
     {
-        DoTestRandomSpecialMaxScore(Float.POSITIVE_INFINITY);
+        DoTestRandomSpecialMaxScore(float.PositiveInfinity);
     }
 
     /// <summary>

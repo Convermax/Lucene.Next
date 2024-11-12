@@ -314,7 +314,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
 
         public virtual DummyVoid Call()
         {
-            IList<IndexInput> closeables = new List();
+            IList<IndexInput> closeables = new List<IndexInput>();
             foreach (var name in names)
             {
                 closeables.Add(dir.OpenInput(name, this.pclass.IOContext.DEFAULT));
@@ -348,7 +348,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
                 }
             }
 
-            IList<IndexInput> closeables = new List();
+            IList<IndexInput> closeables = new List<IndexInput>();
             foreach (var name in names)
             {
                 closeables.Add(dir.OpenInput(name, IOContext.DEFAULT));

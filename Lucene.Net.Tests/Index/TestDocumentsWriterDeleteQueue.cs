@@ -44,7 +44,7 @@ public class TestDocumentsWriterDeleteQueue : LuceneTestCase
         BufferedUpdates bd2 = new BufferedUpdates("bd2");
         int last1 = 0;
         int last2 = 0;
-        HashSet<Term> uniqueValues = new HashSet();
+        HashSet<Term> uniqueValues = new HashSet<Term>();
         for (int j = 0; j < ids.Length; j++)
         {
             int i = ids[j];
@@ -78,7 +78,7 @@ public class TestDocumentsWriterDeleteQueue : LuceneTestCase
 
         AssertEquals(uniqueValues, bd1.deleteTerms.KeySet());
         AssertEquals(uniqueValues, bd2.deleteTerms.KeySet());
-        HashSet<Term> frozenSet = new HashSet();
+        HashSet<Term> frozenSet = new HashSet<Term>();
         BytesRefBuilder bytesRef = new BytesRefBuilder();
         Lucene.Index.PrefixCodedTerms.TermIterator iter = queue.FreezeGlobalBuffer(null).deleteTerms.GetEnumerator();
         while (iter.Next() != null)
@@ -196,7 +196,7 @@ public class TestDocumentsWriterDeleteQueue : LuceneTestCase
     public virtual void TestStressDeleteQueue()
     {
         DocumentsWriterDeleteQueue queue = new DocumentsWriterDeleteQueue(null);
-        HashSet<Term> uniqueValues = new HashSet();
+        HashSet<Term> uniqueValues = new HashSet<Term>();
         int size = 10000 + Random().NextInt(500) * RANDOM_MULTIPLIER;
         int[] ids = new int[size];
         for (int i = 0; i < ids.Length; i++)
@@ -231,7 +231,7 @@ public class TestDocumentsWriterDeleteQueue : LuceneTestCase
         }
 
         queue.TryApplyGlobalSlice();
-        HashSet<Term> frozenSet = new HashSet();
+        HashSet<Term> frozenSet = new HashSet<Term>();
         BytesRefBuilder builder = new BytesRefBuilder();
         Lucene.Index.PrefixCodedTerms.TermIterator iter = queue.FreezeGlobalBuffer(null).deleteTerms.GetEnumerator();
         while (iter.Next() != null)
@@ -257,11 +257,11 @@ public class TestDocumentsWriterDeleteQueue : LuceneTestCase
                 queue.Dispose();
             }
 
-            ExpectThrows(typeof(ObjectDisposedException), (() => queue.AddDelete(new Term("foo", "bar"))));
-            ExpectThrows(typeof(ObjectDisposedException), (() => queue.FreezeGlobalBuffer(null)));
-            ExpectThrows(typeof(ObjectDisposedException), (() => queue.AddDelete(MatchNoDocsQuery.INSTANCE)));
-            ExpectThrows(typeof(ObjectDisposedException), (() => queue.AddDocValuesUpdates(new DocValuesUpdate.NumericDocValuesUpdate(new Term("foo", "bar"), "foo", 1))));
-            ExpectThrows(typeof(ObjectDisposedException), (() => queue.Add(null)));
+            ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() => queue.AddDelete(new Term("foo", "bar"))));
+            ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() => queue.FreezeGlobalBuffer(null)));
+            ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() => queue.AddDelete(MatchNoDocsQuery.INSTANCE)));
+            ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() => queue.AddDocValuesUpdates(new DocValuesUpdate.NumericDocValuesUpdate(new Term("foo", "bar"), "foo", 1))));
+            ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() => queue.Add(null)));
             // this is fine
             AssertNull(queue.MaybeFreezeGlobalBuffer());
             AssertFalse(queue.IsOpen());
@@ -270,7 +270,7 @@ public class TestDocumentsWriterDeleteQueue : LuceneTestCase
         {
             DocumentsWriterDeleteQueue queue = new DocumentsWriterDeleteQueue(null);
             queue.AddDelete(new Term("foo", "bar"));
-            ExpectThrows(typeof(InvalidOperationException), (() => queue.Dispose()));
+            ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() => queue.Dispose()));
             AssertTrue(queue.IsOpen());
             queue.TryApplyGlobalSlice();
             queue.FreezeGlobalBuffer(null);

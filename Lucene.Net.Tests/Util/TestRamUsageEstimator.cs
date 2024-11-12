@@ -120,7 +120,7 @@ public class TestRamUsageEstimator : LuceneTestCase
 
     public virtual void TestMap()
     {
-        Dictionary<string, object> map = new Dictionary();
+        Dictionary<string, object> map = new Dictionary<string, object>();
         map.Put("primitive", 1234L);
         map.Put("string", "string");
         for (int i = 0; i < 100; i++)
@@ -141,7 +141,7 @@ public class TestRamUsageEstimator : LuceneTestCase
 
     public virtual void TestCollection()
     {
-        IList<object> list = new List();
+        IList<object> list = new List<object>();
         list.Add(1234L);
         list.Add("string");
         for (int i = 0; i < 100; i++)

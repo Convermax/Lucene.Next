@@ -31,7 +31,7 @@ public abstract class AbstractBeforeAfterRule : TestRule
     {
         public void Evaluate()
         {
-            List<Exception> errors = new List();
+            List<Exception> errors = new List<Exception>();
             try
             {
                 this.pclass.Before();

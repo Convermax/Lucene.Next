@@ -199,7 +199,7 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
                 dir.SetRandomIOExceptionRateOnOpen(0.0);
                 r = DirectoryReader.Open(dir);
                 dirCopy = NewMockFSDirectory(CreateTempDir("TestIndexWriterOutOfFileDescriptors.copy"));
-                HashSet<string> files = new HashSet();
+                HashSet<string> files = new HashSet<string>();
                 foreach (string file in dir.ListAll())
                 {
                     if (file.StartsWith(IndexFileNames.SEGMENTS) || IndexFileNames.CODEC_FILE_PATTERN.Matcher(file).Matches())

@@ -122,7 +122,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
                         // make sure we are closed or closing - if we are unlucky a merge does
                         // the actual closing for us. this is rare but might happen since the
                         // tragicEvent is checked by IFD and that might throw during a merge
-                        ExpectThrows(typeof(ObjectDisposedException), writer.EnsureOpen());
+                        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), writer.EnsureOpen());
                         // Abort should have closed the deleter:
                         AssertTrue(writer.IsDeleterClosed());
                         // now wait for the close to actually happen if a merge thread did the
@@ -572,8 +572,8 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
     public virtual void TestInvalidMaxMergeCountAndThreads()
     {
         ConcurrentMergeScheduler cms = new ConcurrentMergeScheduler();
-        ExpectThrows(typeof(ArgumentException), (() => cms.SetMaxMergesAndThreads(ConcurrentMergeScheduler.AUTO_DETECT_MERGES_AND_THREADS, 3)));
-        ExpectThrows(typeof(ArgumentException), (() => cms.SetMaxMergesAndThreads(3, ConcurrentMergeScheduler.AUTO_DETECT_MERGES_AND_THREADS)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => cms.SetMaxMergesAndThreads(ConcurrentMergeScheduler.AUTO_DETECT_MERGES_AND_THREADS, 3)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => cms.SetMaxMergesAndThreads(3, ConcurrentMergeScheduler.AUTO_DETECT_MERGES_AND_THREADS)));
     }
 
     public virtual void TestLiveMaxMergeCount()
@@ -635,7 +635,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
             // The test is about testing that CMS bounds the number of merging threads, so we just
             // return many merges.
             Lucene.Index.MergePolicy.MergeSpecification spec = new Lucene.Index.MergePolicy.MergeSpecification();
-            IList<SegmentCommitInfo> oneMerge = new List();
+            IList<SegmentCommitInfo> oneMerge = new List<SegmentCommitInfo>();
             foreach (SegmentCommitInfo sci in segmentsToMerge.KeySet())
             {
                 oneMerge.Add(sci);
@@ -910,8 +910,8 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         cms.SetMaxMergesAndThreads(4, 3);
         AssertEquals(4, cms.GetMaxMergeCount());
         AssertEquals(3, cms.GetMaxThreadCount());
-        ExpectThrows(typeof(ArgumentException), (() => cms.SetMaxMergesAndThreads(ConcurrentMergeScheduler.AUTO_DETECT_MERGES_AND_THREADS, 4)));
-        ExpectThrows(typeof(ArgumentException), (() => cms.SetMaxMergesAndThreads(4, ConcurrentMergeScheduler.AUTO_DETECT_MERGES_AND_THREADS)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => cms.SetMaxMergesAndThreads(ConcurrentMergeScheduler.AUTO_DETECT_MERGES_AND_THREADS, 4)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => cms.SetMaxMergesAndThreads(4, ConcurrentMergeScheduler.AUTO_DETECT_MERGES_AND_THREADS)));
         cms.SetMaxMergesAndThreads(ConcurrentMergeScheduler.AUTO_DETECT_MERGES_AND_THREADS, ConcurrentMergeScheduler.AUTO_DETECT_MERGES_AND_THREADS);
         AssertEquals(ConcurrentMergeScheduler.AUTO_DETECT_MERGES_AND_THREADS, cms.GetMaxMergeCount());
         AssertEquals(ConcurrentMergeScheduler.AUTO_DETECT_MERGES_AND_THREADS, cms.GetMaxThreadCount());

@@ -513,11 +513,11 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         writer.Commit();
         // in-memory document
         writer.AddDocument(doc);
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             writer.UpdateBinaryDocValue(new Term("key", "doc"), "bdv", ToBytes(17L));
         }));
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             writer.UpdateBinaryDocValue(new Term("key", "doc"), "foo", ToBytes(17L));
         }));
@@ -747,7 +747,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         int refreshChance = TestUtil.NextInt(Random(), 5, 200);
         int deleteChance = TestUtil.NextInt(Random(), 2, 100);
         int deletedCount = 0;
-        IList<OneSortDoc> docs = new List();
+        IList<OneSortDoc> docs = new List<OneSortDoc>();
         Lucene.Index.DirectoryReader r = w.GetReader();
         int numIters = TEST_NIGHTLY ? AtLeast(1000) : AtLeast(100);
         for (int iter = 0; iter < numIters; iter++)
@@ -1031,13 +1031,13 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         Lucene.Document.Document doc2 = new Lucene.Document.Document();
         doc2.Add(new StringField("id", "doc1", Store.NO));
         doc2.Add(new StringField("bdv", "mock-value", Store.NO));
-        ArgumentException exception = ExpectThrows(typeof(ArgumentException), (() => writer.AddDocument(doc2)));
+        ArgumentException exception = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.AddDocument(doc2)));
         string expectedErrMsg = "cannot change field \"bdv\" from doc values type=BINARY to inconsistent doc values type=NONE";
         AssertEquals(expectedErrMsg, exception.GetMessage());
         doc2.Add(new BinaryDocValuesField("bdv", ToBytes(10L)));
         writer.AddDocument(doc2);
         // update doc values of bdv field in the second segment
-        exception = ExpectThrows(typeof(ArgumentException), (() => writer.UpdateBinaryDocValue(new Term("id", "doc1"), "bdv", ToBytes(5L))));
+        exception = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.UpdateBinaryDocValue(new Term("id", "doc1"), "bdv", ToBytes(5L))));
         expectedErrMsg = "Can't update [BINARY] doc values; the field [bdv] must be doc values only field, but is also indexed with postings.";
         AssertEquals(expectedErrMsg, exception.GetMessage());
         writer.Commit();
@@ -1067,7 +1067,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         doc.Add(new BinaryDocValuesField("f", ToBytes(5L)));
         writer.AddDocument(doc);
         writer.Commit();
-        ArgumentException exception = ExpectThrows(typeof(ArgumentException), (() => writer.UpdateBinaryDocValue(new Term("f", "mock-value"), "f", ToBytes(17L))));
+        ArgumentException exception = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.UpdateBinaryDocValue(new Term("f", "mock-value"), "f", ToBytes(17L))));
         string expectedErrMsg = "Can't update [BINARY] doc values; the field [f] must be doc values only field, but is also indexed with postings.";
         AssertEquals(expectedErrMsg, exception.GetMessage());
         writer.Dispose();
@@ -1378,7 +1378,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir1, conf);
         int numDocs = AtLeast(50);
         int numTerms = TestUtil.NextInt(Random(), 1, numDocs / 5);
-        HashSet<string> randomTerms = new HashSet();
+        HashSet<string> randomTerms = new HashSet<string>();
         while (randomTerms.Count < numTerms)
         {
             randomTerms.Add(TestUtil.RandomSimpleString(Random()));
@@ -1486,7 +1486,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         int numBinaryFields = AtLeast(5);
         // terms should affect many docs
         int numTerms = TestUtil.NextInt(random, 10, 100);
-        HashSet<string> updateTerms = new HashSet();
+        HashSet<string> updateTerms = new HashSet<string>();
         while (updateTerms.Count < numTerms)
         {
             updateTerms.Add(TestUtil.RandomSimpleString(random));

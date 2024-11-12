@@ -67,11 +67,11 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
         IndexInput three = two.Clone();
         two.Dispose();
         AssertEquals(5, one.ReadVInt());
-        ExpectThrows(typeof(ObjectDisposedException), (() =>
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
         {
             two.ReadVInt();
         }));
-        ExpectThrows(typeof(ObjectDisposedException), (() =>
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
         {
             GroupVIntUtil.ReadGroupVInts(two, values, values.length);
         }));
@@ -101,11 +101,11 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
         IndexInput one = slicer.Slice("first int", 0, 4 + 5);
         IndexInput two = slicer.Slice("second int", 4, 4);
         one.Dispose();
-        ExpectThrows(typeof(ObjectDisposedException), (() =>
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
         {
             one.ReadInt();
         }));
-        ExpectThrows(typeof(ObjectDisposedException), (() =>
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
         {
             GroupVIntUtil.ReadGroupVInts(one, values, values.length);
         }));
@@ -424,9 +424,9 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
             using (Lucene.Store.IndexOutput @out = dir.CreateOutput("Floats", NewIOContext(Random())))
             {
                 @out.WriteByte((byte)(2));
-                @out.WriteInt(Float.FloatToIntBits(3F));
-                @out.WriteInt(Float.FloatToIntBits(float.MaxValue));
-                @out.WriteInt(Float.FloatToIntBits(-3F));
+                @out.WriteInt(FloatUtils.FloatToIntBits(3F));
+                @out.WriteInt(FloatUtils.FloatToIntBits(float.MaxValue));
+                @out.WriteInt(FloatUtils.FloatToIntBits(-3F));
             }
 
             using (IndexInput input = dir.OpenInput("Floats", NewIOContext(Random())))

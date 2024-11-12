@@ -199,7 +199,7 @@ public class TestPerFieldDocValuesFormat : BaseDocValuesFormatTestCase
     private sealed class MergeRecordingDocValueFormatWrapper : DocValuesFormat
     {
         private readonly DocValuesFormat @delegate;
-        internal readonly IList<string> fieldNames = new List();
+        internal readonly IList<string> fieldNames = new List<string>();
         internal volatile int nbMergeCalls = 0;
         internal MergeRecordingDocValueFormatWrapper(DocValuesFormat @delegate) : base(@delegate.GetName())
         {

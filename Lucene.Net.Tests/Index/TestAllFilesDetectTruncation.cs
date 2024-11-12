@@ -157,9 +157,9 @@ public class TestAllFilesDetectTruncation : LuceneTestCase
             // ensure that a specific exception type gets throws upon opening an index.
             // NOTE: we .close so that if the test fails (truncation not detected) we don't also get all
             // these confusing errors about open files:
-            ExpectThrows(typeof(Exception), (() => DirectoryReader.Open(dirCopy).Dispose()));
+            ExpectThrows<Exception>(typeof(Exception), (() => DirectoryReader.Open(dirCopy).Dispose()));
             // CheckIndex should also fail:
-            ExpectThrows(typeof(Exception), (() => TestUtil.CheckIndex(dirCopy, CheckIndex.Level.MIN_LEVEL_FOR_SLOW_CHECKS, true, true, null)));
+            ExpectThrows<Exception>(typeof(Exception), (() => TestUtil.CheckIndex(dirCopy, CheckIndex.Level.MIN_LEVEL_FOR_SLOW_CHECKS, true, true, null)));
         }
     }
 }

@@ -80,7 +80,7 @@ public class BaseTestCheckIndex : LuceneTestCase
         AssertEquals(18, seg.termVectorStatus.totVectors);
         AssertNotNull(seg.diagnostics["java.runtime.version"]);
         AssertTrue(seg.diagnostics.Count > 0);
-        IList<string> onlySegments = new List();
+        IList<string> onlySegments = new List<string>();
         onlySegments.Add("_0");
         AssertTrue(checker.DoCheckIndex(onlySegments).clean);
         checker.Dispose();
@@ -144,7 +144,7 @@ public class BaseTestCheckIndex : LuceneTestCase
         iw.AddDocument(new Lucene.Document.Document());
         iw.Commit();
         // keep IW open... should not be able to obtain write lock
-        ExpectThrows(typeof(LockObtainFailedException), (() => new CheckIndex(dir)));
+        ExpectThrows<LockObtainFailedException>(typeof(LockObtainFailedException), (() => new CheckIndex(dir)));
         iw.Dispose();
     }
 }

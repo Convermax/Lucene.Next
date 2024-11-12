@@ -269,12 +269,12 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                     AssertEquals(4096, doc);
                     AssertEquals(2, scorer.Score(), 0);
                     // simulate top-2 retrieval
-                    scorer.SetMinCompetitiveScore(Math.NextUp(2));
+                    scorer.SetMinCompetitiveScore(MathUtils.NextUp(2));
                     break;
                 case 2:
                     AssertEquals(12288, doc);
                     AssertEquals(2 + 1, scorer.Score(), 0);
-                    scorer.SetMinCompetitiveScore(Math.NextUp(2 + 1));
+                    scorer.SetMinCompetitiveScore(MathUtils.NextUp(2 + 1));
                     break;
                 default:
                     Fail();
@@ -386,17 +386,17 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                     AssertEquals(4096, doc);
                     AssertEquals(2, scorer.Score(), 0);
                     // simulate top-2 retrieval
-                    scorer.SetMinCompetitiveScore(Math.NextUp(2));
+                    scorer.SetMinCompetitiveScore(MathUtils.NextUp(2));
                     break;
                 case 2:
                     AssertEquals(12288, doc);
                     AssertEquals(2 + 1 + 3, scorer.Score(), 0);
-                    scorer.SetMinCompetitiveScore(Math.NextUp(2 + 1));
+                    scorer.SetMinCompetitiveScore(MathUtils.NextUp(2 + 1));
                     break;
                 case 3:
                     AssertEquals(20480, doc);
                     AssertEquals(1 + 3, scorer.Score(), 0);
-                    scorer.SetMinCompetitiveScore(Math.NextUp(1 + 3));
+                    scorer.SetMinCompetitiveScore(MathUtils.NextUp(1 + 3));
                     break;
                 default:
                     Fail();

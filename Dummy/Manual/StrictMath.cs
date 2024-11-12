@@ -8,6 +8,15 @@ namespace System;
 
 public class StrictMath
 {
+    public static int Abs(float v)
+    {
+        throw new NotImplementedException();
+    }
+    public static int Abs(double v)
+    {
+        throw new NotImplementedException();
+    }
+
     public static double Asin(double x)
     {
         throw new NotImplementedException();
@@ -44,6 +53,11 @@ public class StrictMath
     }
 
     public static double Sqrt(double oneMinusXSqInv)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static double ToRadians(double angle)
     {
         throw new NotImplementedException();
     }

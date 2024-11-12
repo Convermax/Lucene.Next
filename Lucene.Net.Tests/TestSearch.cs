@@ -108,7 +108,7 @@ public class TestSearch : LuceneTestCase
 
     private IList<Query> BuildQueries()
     {
-        IList<Query> queries = new List();
+        IList<Query> queries = new List<Query>();
         BooleanQuery.Builder booleanAB = new BooleanQuery.Builder();
         booleanAB.Add(new TermQuery(new Term("contents", "a")), BooleanClause.Occur.SHOULD);
         booleanAB.Add(new TermQuery(new Term("contents", "b")), BooleanClause.Occur.SHOULD);

@@ -625,7 +625,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
         IndexSearcher searcher = NewSearcher(reader);
         for (int i = 0; i < 4; i++)
         {
-            IList<Query> clauses = new List();
+            IList<Query> clauses = new List<Query>();
             for (int j = 0; j < numFields; j++)
             {
                 if (i % 2 == 1)

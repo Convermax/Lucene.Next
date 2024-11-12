@@ -453,7 +453,7 @@ public class TestCharHashSet : LuceneTestCase
 
     private static HashSet<Character> Set(params char[] elements)
     {
-        HashSet<Character> set = new HashSet();
+        HashSet<Character> set = new HashSet<Character>();
         foreach (char element in elements)
         {
             set.Add(element);

@@ -460,7 +460,7 @@ public class AssertingLeafReader : FilterLeafReader
             state = State.TWO_PHASE_SEEKING;
             return (() =>
             {
-                bool exists = @in.Get();
+                bool exists = @in();
                 if (exists)
                 {
                     state = State.POSITIONED;
@@ -723,7 +723,7 @@ public class AssertingLeafReader : FilterLeafReader
         private static readonly IndexPackageAccess INDEX_PACKAGE_ACCESS = TestSecrets.GetIndexPackageAccess();
         private readonly AssertingPostingsEnum assertingPostings;
         private readonly ImpactsEnum @in;
-        private int lastShallowTarget = -1;
+        internal int lastShallowTarget = -1;
         internal AssertingImpactsEnum(ImpactsEnum impacts)
         {
             @in = impacts;
@@ -1435,7 +1435,7 @@ public class AssertingLeafReader : FilterLeafReader
         private int lastDocID = -1;
         private int ordsRetrieved;
         private bool exists;
-        private AssertingSortedSetDocValues(SortedSetDocValues @in, int maxDoc)
+        internal AssertingSortedSetDocValues(SortedSetDocValues @in, int maxDoc)
         {
             this.@in = @in;
             this.maxDoc = maxDoc;
@@ -1807,7 +1807,7 @@ public class AssertingLeafReader : FilterLeafReader
         public override long Size()
         {
             AssertThread("Points", creationThread);
-            return @in.Count();
+            return @in.Size();
         }
 
         public override int GetDocCount()
@@ -1859,7 +1859,7 @@ public class AssertingLeafReader : FilterLeafReader
 
         public virtual long Size()
         {
-            long size = @in.Count();
+            long size = @in.Size();
             if (!(size > 0))
                 Debug.Fail("size>0");
             return size;
@@ -1894,7 +1894,7 @@ public class AssertingLeafReader : FilterLeafReader
         internal readonly byte[] lastDocValue;
         internal readonly byte[] lastMinPackedValue;
         internal readonly byte[] lastMaxPackedValue;
-        private Lucene.Index.PointValues.Relation lastCompareResult;
+        private Lucene.Index.PointValues.Relation? lastCompareResult;
         private int lastDocID = -1;
         private int docBudget;
         internal AssertingIntersectVisitor(int numDataDims, int numIndexDims, int bytesPerDim, Lucene.Index.PointValues.IntersectVisitor @in)
@@ -1994,7 +1994,7 @@ public class AssertingLeafReader : FilterLeafReader
             Array.Copy(maxPackedValue, 0, lastMaxPackedValue, 0, numIndexDims * bytesPerDim);
             Array.Copy(minPackedValue, 0, lastMinPackedValue, 0, numIndexDims * bytesPerDim);
             lastCompareResult = @in.Compare(minPackedValue, maxPackedValue);
-            return lastCompareResult;
+            return lastCompareResult.Value;
         }
     }
 

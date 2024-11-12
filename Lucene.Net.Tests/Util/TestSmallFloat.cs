@@ -117,18 +117,18 @@ public class TestSmallFloat : LuceneTestCase
         AssertEquals(0, SmallFloat.FloatToByte315(0));
         AssertEquals(1, SmallFloat.FloatToByte315(float.MinValue)); // underflow rounds up to smallest positive
         AssertEquals(255, SmallFloat.FloatToByte315(float.MaxValue) & 0xff); // overflow rounds down to largest positive
-        AssertEquals(255, SmallFloat.FloatToByte315(Float.POSITIVE_INFINITY) & 0xff);
+        AssertEquals(255, SmallFloat.FloatToByte315(float.PositiveInfinity) & 0xff);
         // all negatives map to 0
         AssertEquals(0, SmallFloat.FloatToByte315(-float.MinValue));
         AssertEquals(0, SmallFloat.FloatToByte315(-float.MaxValue));
-        AssertEquals(0, SmallFloat.FloatToByte315(Float.NEGATIVE_INFINITY));
+        AssertEquals(0, SmallFloat.FloatToByte315(float.NegativeInfinity));
         // up iterations for more exhaustive test after changing something
         int num = AtLeast(100000);
         for (int i = 0; i < num; i++)
         {
             float f = Float.IntBitsToFloat(Random().NextInt());
             // skip NaN
-            if (Float.IsNaN(f))
+            if (float.IsNaN(f))
                 continue;
             byte b1 = Orig_floatToByte(f);
             byte b2 = SmallFloat.FloatToByte(f, 3, 15);
@@ -205,7 +205,7 @@ public class TestSmallFloat : LuceneTestCase
         for (int i = int.MinValue;; i++)
         {
             float f = Float.IntBitsToFloat(i);
-            if (!Float.IsNaN(f))
+            if (!float.IsNaN(f))
             {
                 byte b1 = Orig_floatToByte(f);
                 byte b2 = SmallFloat.FloatToByte315(f);

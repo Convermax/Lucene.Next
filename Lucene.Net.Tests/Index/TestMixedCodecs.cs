@@ -75,7 +75,7 @@ public class TestMixedCodecs : LuceneTestCase
         }
 
         // Random delete half the docs:
-        HashSet<int> deleted = new HashSet();
+        HashSet<int> deleted = new HashSet<int>();
         while (deleted.Count < NUM_DOCS / 2)
         {
             int toDelete = Random().NextInt(NUM_DOCS);

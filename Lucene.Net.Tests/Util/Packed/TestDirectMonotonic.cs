@@ -27,11 +27,11 @@ public class TestDirectMonotonic : LuceneTestCase
 {
     public virtual void TestValidation()
     {
-        ArgumentException e = ExpectThrows(typeof(ArgumentException), (() => DirectMonotonicWriter.GetInstance(null, null, -1, 10)));
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => DirectMonotonicWriter.GetInstance(null, null, -1, 10)));
         AssertEquals("numValues can't be negative, got -1", e.GetMessage());
-        e = ExpectThrows(typeof(ArgumentException), (() => DirectMonotonicWriter.GetInstance(null, null, 10, 1)));
+        e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => DirectMonotonicWriter.GetInstance(null, null, 10, 1)));
         AssertEquals("blockShift must be in [2-22], got 1", e.GetMessage());
-        e = ExpectThrows(typeof(ArgumentException), (() => DirectMonotonicWriter.GetInstance(null, null, 1L << 40, 5)));
+        e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => DirectMonotonicWriter.GetInstance(null, null, 1L << 40, 5)));
         AssertEquals("blockShift is too low for the provided number of values: blockShift=5, numValues=1099511627776, MAX_ARRAY_LENGTH=" + ArrayUtil.MAX_ARRAY_LENGTH, e.GetMessage());
     }
 
@@ -100,7 +100,7 @@ public class TestDirectMonotonic : LuceneTestCase
         int numValues = TestUtil.NextInt(Random(), 1, 1 << 20);
         long min = Random().NextLong();
         long inc = Random().NextInt(1 << Random().NextInt(20));
-        IList<long> actualValues = new List();
+        IList<long> actualValues = new List<long>();
         for (int i = 0; i < numValues; ++i)
         {
             actualValues.Add(min + inc * i);
@@ -208,7 +208,7 @@ public class TestDirectMonotonic : LuceneTestCase
                 numValues = TestUtil.NextInt(random, 0, numBlocks) << blockShift;
             }
 
-            IList<long> actualValues = new List();
+            IList<long> actualValues = new List<long>();
             long previous = random.NextLong();
             if (numValues > 0)
             {

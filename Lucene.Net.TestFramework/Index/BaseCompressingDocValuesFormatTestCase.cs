@@ -47,7 +47,7 @@ public abstract class BaseCompressingDocValuesFormatTestCase : BaseDocValuesForm
             iwc.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
             Lucene.Index.IndexWriter iwriter = new Lucene.Index.IndexWriter(dir, iwc);
             int uniqueValueCount = TestUtil.NextInt(Random(), 1, 256);
-            IList<long> values = new List();
+            IList<long> values = new List<long>();
             Lucene.Document.Document doc = new Lucene.Document.Document();
             NumericDocValuesField dvf = new NumericDocValuesField("dv", 0);
             doc.Add(dvf);

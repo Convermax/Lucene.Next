@@ -140,7 +140,7 @@ public class TestKeywordField : LuceneTestCase
 
     public virtual void TestValueClone()
     {
-        IList<BytesRef> values = new List(100);
+        IList<BytesRef> values = new List<BytesRef>(100);
         for (int i = 0; i < 100; i++)
         {
             string s = TestUtil.RandomSimpleString(Random(), 10, 20);
@@ -148,7 +148,7 @@ public class TestKeywordField : LuceneTestCase
         }
 
         // Make sure we don't modify the input values array.
-        IList<BytesRef> expected = new List(values);
+        IList<BytesRef> expected = new List<BytesRef>(values);
         KeywordField.NewSetQuery("f", values);
         AssertEquals(expected, values);
     }

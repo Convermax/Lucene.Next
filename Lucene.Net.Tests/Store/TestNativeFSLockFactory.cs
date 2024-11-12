@@ -54,7 +54,7 @@ public class TestNativeFSLockFactory : BaseLockFactoryTestCase
         NativeFSLockFactory.NativeFSLock @lock = (NativeFSLockFactory.NativeFSLock)(dir.ObtainLock("test.lock"));
         @lock.EnsureValid();
         @lock.@lock.Release();
-        ExpectThrows(typeof(ObjectDisposedException), (() =>
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
         {
             @lock.EnsureValid();
         }));
@@ -71,7 +71,7 @@ public class TestNativeFSLockFactory : BaseLockFactoryTestCase
         NativeFSLockFactory.NativeFSLock @lock = (NativeFSLockFactory.NativeFSLock)(dir.ObtainLock("test.lock"));
         @lock.EnsureValid();
         @lock.channel.Dispose();
-        ExpectThrows(typeof(ObjectDisposedException), (() =>
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
         {
             @lock.EnsureValid();
         }));
@@ -90,7 +90,7 @@ public class TestNativeFSLockFactory : BaseLockFactoryTestCase
             Lucene.Store.Lock @lock = dir.ObtainLock("test.lock");
             @lock.EnsureValid();
             dir.DeleteFile("test.lock");
-            ExpectThrows(typeof(System.IO.IOException), (() =>
+            ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() =>
             {
                 @lock.EnsureValid();
             }));
@@ -128,7 +128,7 @@ public class TestNativeFSLockFactory : BaseLockFactoryTestCase
         // we should get an IOException (typically NoSuchFileException but no guarantee) with
         // our fake AccessDenied added as suppressed.
         Lucene.Store.Directory dir = GetDirectory(mockPath.Resolve("indexDir"));
-        System.IO.IOException expected = ExpectThrows(typeof(System.IO.IOException), (() =>
+        System.IO.IOException expected = ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() =>
         {
             dir.ObtainLock("test.lock");
         }));

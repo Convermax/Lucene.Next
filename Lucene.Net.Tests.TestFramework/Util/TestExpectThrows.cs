@@ -36,7 +36,7 @@ public class TestExpectThrows : LuceneTestCase
     public virtual void TestPass()
     {
         AtomicBoolean ran = new AtomicBoolean(false);
-        System.IO.IOException returned = ExpectThrows(typeof(System.IO.IOException), (() =>
+        System.IO.IOException returned = ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() =>
         {
             ran.GetAndSet(true);
             throw new HuperDuperException();
@@ -57,7 +57,7 @@ public class TestExpectThrows : LuceneTestCase
         InvalidOperationException caught = null;
         try
         {
-            ExpectThrows(typeof(System.IO.IOException), (() =>
+            ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() =>
             {
                 ran.GetAndSet(true);
             }));
@@ -84,7 +84,7 @@ public class TestExpectThrows : LuceneTestCase
         InvalidOperationException caught = null;
         try
         {
-            ExpectThrows(typeof(System.IO.IOException), (() =>
+            ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() =>
             {
                 ran.GetAndSet(true);
                 Fail("this failure should propagate");
@@ -113,7 +113,7 @@ public class TestExpectThrows : LuceneTestCase
         AssumptionViolatedException caught = null;
         try
         {
-            ExpectThrows(typeof(System.IO.IOException), (() =>
+            ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() =>
             {
                 ran.GetAndSet(true);
                 AssumeTrue("this assumption should propagate", false);
@@ -142,7 +142,7 @@ public class TestExpectThrows : LuceneTestCase
         InvalidOperationException returned = null;
         try
         {
-            returned = ExpectThrows(typeof(InvalidOperationException), (() =>
+            returned = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
             {
                 ran.GetAndSet(true);
                 Fail("this failure should be returned, not propagated");
@@ -170,7 +170,7 @@ public class TestExpectThrows : LuceneTestCase
         AssumptionViolatedException returned = null;
         try
         {
-            returned = ExpectThrows(typeof(AssumptionViolatedException), (() =>
+            returned = ExpectThrows<AssumptionViolatedException>(typeof(AssumptionViolatedException), (() =>
             {
                 ran.GetAndSet(true);
                 AssumeTrue("this assumption should be returned, not propagated", false);

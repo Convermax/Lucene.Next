@@ -119,7 +119,7 @@ public class TestCollectorManager : LuceneTestCase
 
         public virtual IList<int> Reduce(Collection<Collector> collectors)
         {
-            IList<int> all = new List();
+            IList<int> all = new List<int>();
             foreach (Collector m in collectors)
             {
                 foreach (Collector c in ((MultiCollector)(m)).GetCollectors())
@@ -135,7 +135,7 @@ public class TestCollectorManager : LuceneTestCase
     private sealed class SimpleListCollector : Collector
     {
         internal readonly Predicate<int> predicate;
-        internal readonly IList<int> collected = new List();
+        internal readonly IList<int> collected = new List<int>();
         internal SimpleListCollector(Predicate<int> predicate)
         {
             this.predicate = predicate;

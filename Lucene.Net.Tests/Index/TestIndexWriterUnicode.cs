@@ -159,7 +159,7 @@ public class TestIndexWriterUnicode : LuceneTestCase
     {
         Lucene.Index.TermsEnum terms = MultiTerms.GetTerms(r, "f").GetEnumerator();
         BytesRefBuilder last = new BytesRefBuilder();
-        HashSet<string> seenTerms = new HashSet();
+        HashSet<string> seenTerms = new HashSet<string>();
         while (true)
         {
             BytesRef term = terms.Next();
@@ -301,7 +301,7 @@ public class TestIndexWriterUnicode : LuceneTestCase
         Lucene.Document.Field f = NewStringField("f", "", Field.Store.NO);
         d.Add(f);
         char[] chars = new char[2];
-        HashSet<string> allTerms = new HashSet();
+        HashSet<string> allTerms = new HashSet<string>();
         int num = AtLeast(200);
         for (int i = 0; i < num; i++)
         {

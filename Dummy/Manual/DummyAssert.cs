@@ -28,6 +28,10 @@ public class DummyAssert
     {
         throw new NotImplementedException();
     }
+    public static void AssertEquals<T>(T a, T b, T precision)
+    {
+        throw new NotImplementedException();
+    }
 
     public static void AssertNotEquals<T>(T a, T b)
     {
