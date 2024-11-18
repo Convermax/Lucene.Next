@@ -172,7 +172,7 @@ public class VerboseFS : FilterFileSystemProvider
 
     private bool ContainsDestructive(HashSet<OpenOption> options)
     {
-        return (options.Contains(StandardOpenOption.APPEND) || options.Contains(StandardOpenOption.WRITE) || options.Contains(StandardOpenOption.DELETE_ON_CLOSE));
+        return (options.Contains(OpenOption.APPEND) || options.Contains(OpenOption.WRITE) || options.Contains(OpenOption.DELETE_ON_CLOSE));
     }
 
     public override FileChannel NewFileChannel(System.IO.DirectoryInfo path, HashSet<OpenOption> options, params FileAttribute<object>[] attrs)

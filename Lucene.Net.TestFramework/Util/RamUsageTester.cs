@@ -19,6 +19,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Reflection;
 
 namespace Lucene.Tests.Util;
 public sealed class RamUsageTester
@@ -42,7 +43,7 @@ public sealed class RamUsageTester
         /// Accumulate transitive references for the provided values of the given array into <code>queue
         /// </code> and return the shallow size of this array.
         /// </summary>
-        public virtual long AccumulateArray(object array, long shallowSize, IList<object> values, Collection<object> queue)
+        public virtual long AccumulateArray(object array, long shallowSize, IList<object> values, ICollection<object> queue)
         {
             queue.AddAll(values);
             return shallowSize;
@@ -91,9 +92,9 @@ public sealed class RamUsageTester
     private static long MeasureObjectSize(object root, Accumulator accumulator)
     {
         // Objects seen so far.
-        HashSet<object> seen = Collections.NewSetFromMap(new IdentityHashMap());
+        HashSet<object> seen = Collections.NewSetFromMap(new IdentityHashMap<object, object>());
         // Class cache with reference Field and precalculated shallow size.
-        IdentityHashMap<Type, ClassCache> classCache = new IdentityHashMap();
+        IdentityHashMap<Type, ClassCache> classCache = new IdentityHashMap<Type, ClassCache>();
         // Stack of objects pending traversal. Recursion caused stack overflows.
         List<object> stack = new List<object>();
         stack.Add(root);
@@ -111,7 +112,7 @@ public sealed class RamUsageTester
             Type obClazz = ob.GetType();
             if (!(obClazz != null))
                 Debug.Fail("jvm bug detected (Object.getClass() == null). please report this to your vendor");
-            if (obClazz.IsArray())
+            if (obClazz.IsArray)
             {
                 obSize = HandleArray(accumulator, stack, ob, obClazz);
             }
@@ -137,7 +138,7 @@ public sealed class RamUsageTester
         Predicate<object> isIgnorable = ((clazz) => (clazz is CharsetEncoder) || (clazz is CharsetDecoder) || (clazz is ReentrantReadWriteLock) || (clazz is AtomicReference<object>));
         if (isIgnorable.Test(ob))
         {
-            return accumulator.AccumulateObject(ob, 0, Collections.EmptyMap(), stack);
+            return accumulator.AccumulateObject(ob, 0, Collections.EmptyMap<FieldInfo, object>(), stack);
         }
 
         /*
@@ -155,7 +156,7 @@ public sealed class RamUsageTester
             {
                 // some simple type like String where the size is easy to get from public
                 // properties
-                return accumulator.AccumulateObject(ob, alignedShallowInstanceSize + func.ApplyAsLong(ob), Collections.EmptyMap(), stack);
+                return accumulator.AccumulateObject(ob, alignedShallowInstanceSize + func(ob), Collections.EmptyMap<FieldInfo, object>(), stack);
             }
             else if (ob is Enum)
             {
@@ -164,7 +165,7 @@ public sealed class RamUsageTester
             else if (ob is ByteBuffer)
             {
                 // Approximate ByteBuffers with their underlying storage (ignores field overhead).
-                return ByteArraySize(((ByteBuffer)(ob)).Capacity());
+                return ByteArraySize(((ByteBuffer)(ob)).Capacity);
             }
             else if (isJavaModule.Test(obClazz) && ob is Dictionary)
             {
@@ -183,8 +184,8 @@ public sealed class RamUsageTester
                 classCache.Put(obClazz, cachedInfo = CreateCacheEntry(obClazz));
             }
 
-            Dictionary<Lucene.Document.Field, object> fieldValues = new Dictionary<Lucene.Document.Field, object>();
-            foreach (Lucene.Document.Field f in cachedInfo.referenceFields)
+            Dictionary<System.Reflection.FieldInfo, object> fieldValues = new Dictionary<System.Reflection.FieldInfo, object>();
+            foreach (System.Reflection.FieldInfo f in cachedInfo.referenceFields)
             {
                 fieldValues.Put(f, f[ob]);
             }
@@ -208,9 +209,9 @@ public sealed class RamUsageTester
         int len = Array.GetLength(ob);
         IList<object> values;
         Type componentClazz = obClazz.GetComponentType();
-        if (componentClazz.IsPrimitive())
+        if (componentClazz.IsPrimitive)
         {
-            values = Collections.EmptyList();
+            values = Collections.EmptyList<object>();
         }
         else
         {
@@ -258,17 +259,17 @@ public sealed class RamUsageTester
         private void Init()
         {
             // String types:
-            A(typeof(string), ((v) => CharArraySize(v.Length()))); // may not be correct with Java 9's compact strings!
-            A(typeof(StringBuilder), ((v) => CharArraySize(v.Capacity())));
-            A(typeof(StringBuffer), ((v) => CharArraySize(v.Capacity())));
+            A<string>(typeof(string), ((v) => CharArraySize(v.Length))); // may not be correct with Java 9's compact strings!
+            A<StringBuffer>(typeof(StringBuilder), ((v) => CharArraySize(v.Capacity)));
+            A<StringBuffer>(typeof(StringBuffer), ((v) => CharArraySize(v.Capacity)));
             // Approximate the underlying long[] buffer.
-            A(typeof(Lucene.Util.BitSet), ((v) => (v.Count / (sizeof(byte) * 8))));
+            A<System.BitSet>(typeof(System.BitSet), ((v) => (v.Count() / (sizeof(byte) * 8))));
             // Types with large buffers:
-            A(typeof(System.IO.MemoryStream), ((v) => ByteArraySize(v.Count)));
+            A<MemoryStream>(typeof(System.IO.MemoryStream), ((v) => ByteArraySize((int)v.Length)));
             // For File and Path, we just take the length of String representation as
             // approximation:
-            A(typeof(File), ((v) => CharArraySize(v.ToString().Length())));
-            A(typeof(System.IO.DirectoryInfo), ((v) => CharArraySize(v.ToString().Length())));
+            A<File>(typeof(File), ((v) => CharArraySize(v.ToString().Length())));
+            A<DirectoryInfo>(typeof(System.IO.DirectoryInfo), ((v) => CharArraySize(v.ToString().Length)));
             // Ignorable JDK classes.
             A(typeof(ByteOrder), ((_) => 0));
             // For LongAdder, assume it has the size of a single long, as we can't access its
@@ -291,7 +292,7 @@ public sealed class RamUsageTester
     /// <summary>
     /// Cached information about a given class.
     /// </summary>
-    private record ClassCache(long alignedShallowInstanceSize, Lucene.Document.Field[] referenceFields)
+    private record ClassCache(long alignedShallowInstanceSize, System.Reflection.FieldInfo[] referenceFields)
     {
     }
 

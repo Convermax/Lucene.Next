@@ -8,9 +8,14 @@ namespace System;
 
 public class Map
 {
-    public static Dictionary<TK, TV> CopyOf<TK,TV>(Dictionary<TK, TV> args)
+    public static Dictionary<TK, TV> CopyOf<TK,TV>(IDictionary<TK, TV> args)
     {
         return args.ToDictionary(kv=>kv.Key,kv=>kv.Value);
+    }
+
+    public static Dictionary<TK, TV> Of<TK, TV>()
+    {
+        throw new NotImplementedException();
     }
 
     public class Entry

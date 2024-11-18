@@ -6,4 +6,9 @@ public class BasicFileAttributes
     {
         throw new NotImplementedException();
     }
+
+    public object FileKey()
+    {
+        throw new NotImplementedException();
+    }
 }

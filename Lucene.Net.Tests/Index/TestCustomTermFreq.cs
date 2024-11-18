@@ -36,8 +36,8 @@ public class TestCustomTermFreq : LuceneTestCase
     {
         private readonly string[] terms;
         private readonly int[] termFreqs;
-        private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-        private readonly TermFrequencyAttribute termFreqAtt = AddAttribute(typeof(TermFrequencyAttribute));
+        private readonly CharTermAttribute termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        private readonly TermFrequencyAttribute termFreqAtt = AddAttribute<TermFrequencyAttribute>(typeof(TermFrequencyAttribute));
         private int upto;
         public CannedTermFreqs(string[] terms, int[] termFreqs)
         {

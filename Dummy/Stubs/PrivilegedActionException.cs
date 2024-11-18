@@ -1,4 +1,4 @@
 namespace System;
-public class PrivilegedActionException
+public class PrivilegedActionException:Exception
 {
 }

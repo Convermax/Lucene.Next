@@ -83,8 +83,8 @@ public class TestCachingTokenFilter : BaseTokenStreamTestCase
     private sealed class AnonymousTokenStream : TokenStream
     {
         private int index = 0;
-        private CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-        private OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
+        private CharTermAttribute termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        private OffsetAttribute offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
         public override void Reset()
         {
             base.Reset();

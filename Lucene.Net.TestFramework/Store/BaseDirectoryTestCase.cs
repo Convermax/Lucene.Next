@@ -507,7 +507,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
         {
             Lucene.Store.IndexOutput output = dir.CreateOutput("stringset", NewIOContext(Random()));
             output.WriteSetOfStrings(AsSet("test1", "test2"));
-            output.WriteSetOfStrings(Collections.EmptySet());
+            output.WriteSetOfStrings(Collections.EmptySet<string>());
             output.WriteSetOfStrings(AsSet("test3"));
             output.Dispose();
             IndexInput input = dir.OpenInput("stringset", NewIOContext(Random()));
@@ -546,7 +546,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
         {
             Lucene.Store.IndexOutput output = dir.CreateOutput("stringmap", NewIOContext(Random()));
             output.WriteMapOfStrings(m);
-            output.WriteMapOfStrings(Collections.EmptyMap());
+            output.WriteMapOfStrings(Collections.EmptyMap<string, string>());
             output.WriteMapOfStrings(Collections.SingletonMap("key", "value"));
             output.Dispose();
             IndexInput input = dir.OpenInput("stringmap", NewIOContext(Random()));
@@ -558,7 +558,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                 map1.Put("bogus1", "bogus2");
             }));
             Dictionary<string, string> map2 = input.ReadMapOfStrings();
-            AssertEquals(Collections.EmptyMap(), map2);
+            AssertEquals(Collections.EmptyMap<string, string>(), map2);
             // map should be immutable
             ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() =>
             {
@@ -810,7 +810,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
         IOUtils.Rm(tempDir);
         using (Lucene.Store.Directory dir = GetDirectory(tempDir))
         {
-            ExpectThrowsAnyOf(DummyArrays.AsList(typeof(System.IO.FileNotFoundException), typeof(IndexNotFoundException)), (() =>
+            ExpectThrowsAnyOf<FileNotFoundException>(DummyArrays.AsList(typeof(System.IO.FileNotFoundException), typeof(IndexNotFoundException)), (() =>
             {
                 DirectoryReader.Open(dir);
             }));
@@ -980,7 +980,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             Files.Delete(path.Resolve("afile"));
             int fileCount = fsdir.ListAll().Length;
             // fsync it
-            ExpectThrowsAnyOf(DummyArrays.AsList(typeof(FileNotFoundException), typeof(System.IO.FileNotFoundException)), (() =>
+            ExpectThrowsAnyOf<FileNotFoundException>(DummyArrays.AsList(typeof(FileNotFoundException), typeof(System.IO.FileNotFoundException)), (() =>
             {
                 fsdir.Sync(Collections.Singleton("afile"));
             }));
@@ -1518,7 +1518,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                 fsDir.DeleteFile(fileName);
             }));
             // Make sure we cannot open it for reading:
-            ExpectThrowsAnyOf(DummyArrays.AsList(typeof(System.IO.FileNotFoundException), typeof(FileNotFoundException)), (() =>
+            ExpectThrowsAnyOf<FileNotFoundException>(DummyArrays.AsList(typeof(System.IO.FileNotFoundException), typeof(FileNotFoundException)), (() =>
             {
                 fsDir.OpenInput(fileName, IOContext.DEFAULT);
             }));

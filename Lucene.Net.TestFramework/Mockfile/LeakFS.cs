@@ -23,7 +23,7 @@ namespace Lucene.Tests.Mockfile;
 public class LeakFS : HandleTrackingFS
 {
     // we explicitly use reference hashcode/equality in our keys
-    private readonly Dictionary<object, Exception> openHandles = new ConcurrentDictionary();
+    private readonly IDictionary<object, Exception> openHandles = new ConcurrentDictionary<object, Exception>();
     /// <summary>
     /// Create a new instance, tracking file handle leaks for the specified delegate filesystem.
     /// </summary>

@@ -47,7 +47,7 @@ public class BulkScorerWrapperScorer : Scorer
         {
             int min = Math.Max(target, next);
             int max = min + docs.Length;
-            next = scorer.Score(new AnonymousLeafCollector(), null, min, max);
+            next = scorer.Score(new AnonymousLeafCollector(this), null, min, max);
         }
 
         i = -1;
@@ -66,6 +66,12 @@ public class BulkScorerWrapperScorer : Scorer
             this.pclass.docs[this.pclass.bufferLength] = doc;
             this.pclass.scores[this.pclass.bufferLength] = scorer.Score();
             this.pclass.bufferLength += 1;
+        }
+
+        private readonly BulkScorerWrapperScorer pclass;
+        public AnonymousLeafCollector(BulkScorerWrapperScorer pclass)
+        {
+            this.pclass = pclass;
         }
     }
 

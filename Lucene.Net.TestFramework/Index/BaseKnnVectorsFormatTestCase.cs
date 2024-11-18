@@ -1,4 +1,5 @@
 using static Lucene.Index.VectorSimilarityFunction;
+using static Lucene.Index.VectorEncoding;
 using static Lucene.Search.DocIdSetIterator;
 using Lucene.Codecs;
 using Lucene.Codecs.Hnsw;
@@ -35,6 +36,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Version = Org.Apache.Lucene.Util.Version;
 
 namespace Lucene.Tests.Index;
 public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
@@ -70,8 +72,10 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         {
             case BYTE:
                 doc.Add(new KnnByteVectorField("v2", RandomVector8(30), similarityFunction));
+                break;
             case FLOAT32:
                 doc.Add(new KnnFloatVectorField("v2", RandomNormalizedVector(30), similarityFunction));
+                break;
         }
     }
 
@@ -101,7 +105,8 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     {
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new KnnFloatVectorField(null, new float[1])));
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new KnnFloatVectorField("f", null)));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new KnnFloatVectorField("f", new float[1], (VectorSimilarityFunction)(null))));
+        //ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new KnnFloatVectorField("f", new float[1], (VectorSimilarityFunction)(null))));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new KnnFloatVectorField("f", new float[1], (VectorSimilarityFunction)(-1))));
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new KnnFloatVectorField("f", new float[0])));
     }
 
@@ -210,7 +215,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             if (codec.KnnVectorsFormat()is PerFieldKnnVectorsFormat perFieldKnnVectorsFormat)
             {
                 KnnVectorsFormat format = perFieldKnnVectorsFormat.GetKnnVectorsFormatForField("field");
-                iwc.SetCodec(new AnonymousFilterCodec(codec.GetName(), codec));
+                iwc.SetCodec(new AnonymousFilterCodec(codec.GetName(), codec, format));
             }
 
             TestMergeScheduler mergeScheduler = new TestMergeScheduler();
@@ -242,6 +247,13 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
     private sealed class AnonymousFilterCodec : FilterCodec
     {
+        private readonly KnnVectorsFormat format;
+
+        public AnonymousFilterCodec(string name, Codec @delegate, KnnVectorsFormat format) : base(name, @delegate)
+        {
+            this.format = format;
+        }
+
         public override KnnVectorsFormat KnnVectorsFormat()
         {
             return format;
@@ -257,7 +269,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             if (codec.KnnVectorsFormat()is PerFieldKnnVectorsFormat perFieldKnnVectorsFormat)
             {
                 KnnVectorsFormat format = perFieldKnnVectorsFormat.GetKnnVectorsFormatForField("field");
-                iwc.SetCodec(new AnonymousFilterCodec1(codec.GetName(), codec));
+                iwc.SetCodec(new AnonymousFilterCodec1(codec.GetName(), codec, format));
             }
 
             TestMergeScheduler mergeScheduler = new TestMergeScheduler();
@@ -289,6 +301,13 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
     private sealed class AnonymousFilterCodec1 : FilterCodec
     {
+        private KnnVectorsFormat format;
+
+        public AnonymousFilterCodec1(string name, Codec @delegate, KnnVectorsFormat format) : base(name, @delegate)
+        {
+            this.format = format;
+        }
+
         public override KnnVectorsFormat KnnVectorsFormat()
         {
             return format;
@@ -297,7 +316,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
     private sealed class TestMergeScheduler : MergeScheduler
     {
-        internal AtomicReference<Exception> ex = new AtomicReference();
+        internal AtomicReference<Exception> ex = new AtomicReference<Exception>();
         public override void Merge(MergeSource mergeSource, MergeTrigger trigger)
         {
             while (true)
@@ -335,7 +354,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         FieldInfos fieldInfos = new FieldInfos(new FieldInfo[0]);
         Lucene.Store.Directory dir = NewDirectory();
         Codec codec = Codec.GetDefault();
-        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "0", 10000, false, false, codec, Collections.EmptyMap(), StringHelper.RandomId(), new Dictionary(), null);
+        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "0", 10000, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
         SegmentWriteState state = new SegmentWriteState(InfoStream.GetDefault(), dir, si, fieldInfos, null, NewIOContext(Random()));
         KnnVectorsFormat format = codec.KnnVectorsFormat();
         using (KnnVectorsWriter writer = format.FieldsWriter(state))
@@ -348,7 +367,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             }
 
             int numDocs = AtLeast(100);
-            KnnFieldVectorsWriter<float[]> fieldWriter = (KnnFieldVectorsWriter<float[]>)(writer.AddField(new FieldInfo("fieldA", 0, false, false, false, IndexOptions.NONE, DocValuesType.NONE, DocValuesSkipIndexType.NONE, -1, Map.Of(), 0, 0, 0, dim, VectorEncoding.FLOAT32, VectorSimilarityFunction.DOT_PRODUCT, false, false)));
+            KnnFieldVectorsWriter<float[]> fieldWriter = (KnnFieldVectorsWriter<float[]>)(writer.AddField(new FieldInfo("fieldA", 0, false, false, false, IndexOptions.NONE, DocValuesType.NONE, DocValuesSkipIndexType.NONE, -1, Map.Of<string, string>(), 0, 0, 0, dim, VectorEncoding.FLOAT32, VectorSimilarityFunction.DOT_PRODUCT, false, false)));
             for (int i = 0; i < numDocs; i++)
             {
                 fieldWriter.AddValue(i, RandomVector(dim));
@@ -788,7 +807,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             {
                 FloatVectorValues values = GetOnlyLeafReader(r).GetFloatVectorValues("v");
                 AssertNotNull(values);
-                AssertEquals(1, values.Count);
+                AssertEquals(1, values.Size());
             }
 
             w.DeleteDocuments(new Term("id", "0"));
@@ -798,7 +817,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 LeafReader leafReader = GetOnlyLeafReader(r);
                 FloatVectorValues values = leafReader.GetFloatVectorValues("v");
                 AssertNotNull(values);
-                AssertEquals(0, values.Count);
+                AssertEquals(0, values.Size());
                 // assert that knn search doesn't fail on a field with all deleted docs
                 TopDocs results = leafReader.SearchNearestVectors("v", RandomNormalizedVector(4), 1, AcceptDocs.FromLiveDocs(leafReader.GetLiveDocs(), leafReader.MaxDoc()), int.MaxValue);
                 AssertEquals(0, results.scoreDocs.Length);
@@ -862,6 +881,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                                 byte[] b = RandomVector8(fieldDims[field]);
                                 doc.Add(new KnnByteVectorField(fieldName, b, fieldSimilarityFunctions[field]));
                                 fieldTotals[field] += b[0];
+                                break;
                             }
 
                             case FLOAT32:
@@ -869,6 +889,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                                 float[] v = RandomNormalizedVector(fieldDims[field]);
                                 doc.Add(new KnnFloatVectorField(fieldName, v, fieldSimilarityFunctions[field]));
                                 fieldTotals[field] += v[0];
+                                break;
                             }
                         }
 
@@ -905,6 +926,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                                     }
                                 }
                             }
+                            break;
                         }
 
                         case FLOAT32:
@@ -924,6 +946,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                                     }
                                 }
                             }
+                            break;
                         }
                     }
 
@@ -997,7 +1020,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                     AssertNotNull(scorer);
                     DocIdSetIterator iterator = scorer.GetEnumerator();
                     AssertSame(iterator, scorer.GetEnumerator());
-                    AssertNotSame(iterator, scorer);
+                    AssertNotSame<object>(iterator, scorer);
                     // verify scorer iteration scores are valid & iteration with vectorValues is consistent
                     KnnVectorValues.DocIndexIterator valuesIterator = vectorValues.GetEnumerator();
                     while (iterator.NextDoc() != NO_MORE_DOCS)
@@ -1080,7 +1103,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                     AssertNotNull(scorer);
                     DocIdSetIterator iterator = scorer.GetEnumerator();
                     AssertSame(iterator, scorer.GetEnumerator());
-                    AssertNotSame(iterator, scorer);
+                    AssertNotSame<object>(iterator, scorer);
                     // verify scorer iteration scores are valid & iteration with vectorValues is consistent
                     KnnVectorValues.DocIndexIterator valuesIterator = vectorValues.GetEnumerator();
                     while (iterator.NextDoc() != NO_MORE_DOCS)
@@ -1122,7 +1145,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 LeafReader r = GetOnlyLeafReader(reader);
                 FloatVectorValues values = r.GetFloatVectorValues("v");
                 AssertNotNull(values);
-                AssertEquals(0, values.Count);
+                AssertEquals(0, values.Size());
                 AssertNull(values.Scorer(new float[] { 2, 3, 5, 6 }));
                 AssertOffHeapByteSize(r, "v");
             }
@@ -1149,7 +1172,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 LeafReader r = GetOnlyLeafReader(reader);
                 ByteVectorValues values = r.GetByteVectorValues("v");
                 AssertNotNull(values);
-                AssertEquals(0, values.Count);
+                AssertEquals(0, values.Size());
                 AssertNull(values.Scorer(new byte[] { 2, 3, 5, 6 }));
                 AssertOffHeapByteSize(r, "v");
             }
@@ -1158,7 +1181,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
     protected virtual VectorSimilarityFunction RandomSimilarity()
     {
-        return VectorSimilarityFunction.Values()[Random().NextInt(VectorSimilarityFunction.Values().length)];
+        return Enum.GetValues < VectorSimilarityFunction>()[Random().NextInt(Enum.GetValues < VectorSimilarityFunction>().Length)];
     }
 
     /// <summary>
@@ -1167,7 +1190,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     /// </summary>
     protected virtual VectorEncoding RandomVectorEncoding()
     {
-        return VectorEncoding.Values()[Random().NextInt(VectorEncoding.Values().length)];
+        return Enum.GetValues <VectorEncoding>()[Random().NextInt(Enum.GetValues<VectorEncoding>().Length)];
     }
 
     public virtual void TestIndexedValueNotAliased()
@@ -1177,8 +1200,8 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         string fieldName = "field";
         float[] v = new[]
         {
-            0,
-            0
+            0f,
+            0f
         };
         using (Lucene.Store.Directory dir = NewDirectory())
         using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE).SetMaxBufferedDocs(3).SetRAMBufferSizeMB(-1)))
@@ -1199,7 +1222,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             {
                 LeafReader r = GetOnlyLeafReader(reader);
                 FloatVectorValues vectorValues = r.GetFloatVectorValues(fieldName);
-                AssertEquals(3, vectorValues.Count);
+                AssertEquals(3, vectorValues.Size());
                 KnnVectorValues.DocIndexIterator iterator = vectorValues.GetEnumerator();
                 iterator.NextDoc();
                 AssertEquals(0, iterator.Index());
@@ -1233,7 +1256,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 StoredFields storedFields = leaf.StoredFields();
                 FloatVectorValues vectorValues = leaf.GetFloatVectorValues(fieldName);
                 AssertEquals(2, vectorValues.Dimension());
-                AssertEquals(3, vectorValues.Count);
+                AssertEquals(3, vectorValues.Size());
                 KnnVectorValues.DocIndexIterator iterator = vectorValues.GetEnumerator();
                 AssertEquals("1", storedFields.Document(iterator.NextDoc())["id"]);
                 AssertEquals(-1F, vectorValues.VectorValue(0)[0], 0);
@@ -1254,7 +1277,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         using (Lucene.Store.Directory dir = NewDirectory())
         using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc))
         {
-            Add(iw, fieldName, 1, 1, new byte[] { -1, 0 });
+            Add(iw, fieldName, 1, 1, new byte[] { unchecked((byte)-1), 0 });
             Add(iw, fieldName, 4, 4, new byte[] { 0, 1 });
             Add(iw, fieldName, 3, 3, (byte[])(null));
             Add(iw, fieldName, 2, 2, new byte[] { 1, 0 });
@@ -1265,7 +1288,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 StoredFields storedFields = leaf.StoredFields();
                 ByteVectorValues vectorValues = leaf.GetByteVectorValues(fieldName);
                 AssertEquals(2, vectorValues.Dimension());
-                AssertEquals(3, vectorValues.Count);
+                AssertEquals(3, vectorValues.Size());
                 AssertEquals("1", storedFields.Document(vectorValues.GetEnumerator().NextDoc())["id"]);
                 AssertEquals(-1, vectorValues.VectorValue(0)[0], 0);
                 AssertEquals("2", storedFields.Document(vectorValues.GetEnumerator().NextDoc())["id"]);
@@ -1302,7 +1325,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 LeafReader leaf = reader.Leaves()[0].Reader();
                 FloatVectorValues vectorValues = leaf.GetFloatVectorValues("field1");
                 AssertEquals(2, vectorValues.Dimension());
-                AssertEquals(2, vectorValues.Count);
+                AssertEquals(2, vectorValues.Size());
                 KnnVectorValues.DocIndexIterator iterator = vectorValues.GetEnumerator();
                 iterator.NextDoc();
                 AssertEquals(1F, vectorValues.VectorValue(0)[0], 0);
@@ -1312,7 +1335,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 FloatVectorValues vectorValues2 = leaf.GetFloatVectorValues("field2");
                 KnnVectorValues.DocIndexIterator it2 = vectorValues2.GetEnumerator();
                 AssertEquals(4, vectorValues2.Dimension());
-                AssertEquals(2, vectorValues2.Count);
+                AssertEquals(2, vectorValues2.Size());
                 it2.NextDoc();
                 AssertEquals(2F, vectorValues2.VectorValue(0)[1], 0);
                 it2.NextDoc();
@@ -1320,7 +1343,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 AssertEquals(NO_MORE_DOCS, it2.NextDoc());
                 FloatVectorValues vectorValues3 = leaf.GetFloatVectorValues("field3");
                 AssertEquals(4, vectorValues3.Dimension());
-                AssertEquals(1, vectorValues3.Count);
+                AssertEquals(1, vectorValues3.Size());
                 KnnVectorValues.DocIndexIterator it3 = vectorValues3.GetEnumerator();
                 it3.NextDoc();
                 AssertEquals(1F, vectorValues3.VectorValue(0)[0], 0.1);
@@ -1834,7 +1857,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             // ... across 2 fields:
             AssertEquals(2, segStatus.vectorValuesStatus.totalKnnVectorFields);
             // Make sure CheckIndex in fact declares that it is testing vectors!
-            AssertTrue(output.ToString(UTF_8).Contains("test: vectors..."));
+            AssertTrue(output.ToString(Encoding.UTF8).Contains("test: vectors..."));
         }
     }
 
@@ -1846,7 +1869,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         AssertEquals(1, VectorSimilarityFunction.DOT_PRODUCT.Ordinal());
         AssertEquals(2, VectorSimilarityFunction.COSINE.Ordinal());
         AssertEquals(3, VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT.Ordinal());
-        AssertEquals(4, VectorSimilarityFunction.Values().length);
+        AssertEquals(4, Enum.GetValues<VectorSimilarityFunction>().Length);
     }
 
     public virtual void TestVectorEncodingOrdinals()
@@ -1855,7 +1878,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         // enumerators
         AssertEquals(0, VectorEncoding.BYTE.Ordinal());
         AssertEquals(1, VectorEncoding.FLOAT32.Ordinal());
-        AssertEquals(2, VectorEncoding.Values().length);
+        AssertEquals(2, Enum.GetValues<VectorEncoding>().Length);
     }
 
     public virtual void TestAdvance()
@@ -1954,6 +1977,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                             byte[] b = RandomVector8(dim);
                             fieldValuesCheckSum += b[0];
                             doc.Add(new KnnByteVectorField("knn_vector", b, similarityFunction));
+                            break;
                         }
 
                         case FLOAT32:
@@ -1961,6 +1985,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                             float[] v = RandomNormalizedVector(dim);
                             fieldValuesCheckSum += v[0];
                             doc.Add(new KnnFloatVectorField("knn_vector", v, similarityFunction));
+                            break;
                         }
                     }
 
@@ -2011,6 +2036,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                                 AssertOffHeapByteSize(ctx.Reader(), "knn_vector");
                             }
                         }
+                        break;
                     }
 
                     case FLOAT32:
@@ -2040,6 +2066,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                                 AssertOffHeapByteSize(ctx.Reader(), "knn_vector");
                             }
                         }
+                        break;
                     }
                 }
 

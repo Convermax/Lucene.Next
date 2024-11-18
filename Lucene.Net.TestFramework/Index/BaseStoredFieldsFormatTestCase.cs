@@ -30,6 +30,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Number = System.DummyNumber;
 
 namespace Lucene.Tests.Index;
 public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCase
@@ -137,7 +138,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
                     }
 
                     TopDocs hits = s.Search(new TermQuery(new Term("id", testID)), 1);
-                    AssertEquals(1, hits.totalHits.Value());
+                    AssertEquals(1, hits.totalHits.value);
                     Lucene.Document.Document doc = storedFields.Document(hits.scoreDocs[0].doc);
                     Lucene.Document.Document docExp = docs[testID];
                     for (int i = 0; i < fieldCount; i++)
@@ -238,14 +239,14 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
                 if (Random().NextBoolean())
                 {
                     float f = Random().NextFloat();
-                    answer = Float.ValueOf(f);
+                    answer = f;
                     nf = new StoredField("nf", f);
                     typeAnswer = typeof(float);
                 }
                 else
                 {
                     double d = Random().NextDouble();
-                    answer = Double.ValueOf(d);
+                    answer = d;
                     nf = new StoredField("nf", d);
                     typeAnswer = typeof(double);
                 }
@@ -256,14 +257,14 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
                 if (Random().NextBoolean())
                 {
                     int i = Random().NextInt();
-                    answer = Integer.ValueOf(i);
+                    answer = i;
                     nf = new StoredField("nf", i);
                     typeAnswer = typeof(int);
                 }
                 else
                 {
                     long l = Random().NextLong();
-                    answer = Long.ValueOf(l);
+                    answer = l;
                     nf = new StoredField("nf", l);
                     typeAnswer = typeof(long);
                 }
@@ -330,7 +331,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         ft.SetStored(true);
         ft.Freeze();
         string @string = TestUtil.RandomSimpleString(Random(), 50);
-        byte[] bytes = @string.GetBytes(StandardCharsets.UTF_8);
+        byte[] bytes = @string.GetBytes(Encoding.UTF8);
         long l = Random().NextBoolean() ? Random().NextInt(42) : Random().NextLong();
         int i = Random().NextBoolean() ? Random().NextInt(42) : Random().NextInt();
         float f = Random().NextFloat();
@@ -409,7 +410,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwConf);
         // make sure the readers are properly cloned
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        Lucene.Document.Field field = new StringField("fld", "", Store.YES);
+        Lucene.Document.Field field = new StringField("fld", "", Field.Store.YES);
         doc.Add(field);
         int numDocs = AtLeast(1000);
         for (int i = 0; i < numDocs; ++i)
@@ -424,10 +425,10 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         int concurrentReads = AtLeast(5);
         int readsPerThread = AtLeast(50);
         IList<ThreadWrapper> readThreads = new List<ThreadWrapper>();
-        AtomicReference<Exception> ex = new AtomicReference();
+        AtomicReference<Exception> ex = new AtomicReference<Exception>();
         for (int i = 0; i < concurrentReads; ++i)
         {
-            readThreads.Add(new AnonymousThreadWrapper());
+            readThreads.Add(new AnonymousThreadWrapper(ex, readsPerThread, numDocs, rd,searcher));
         }
 
         foreach (ThreadWrapper thread in readThreads)
@@ -453,8 +454,19 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
     private sealed class AnonymousThreadWrapper : ThreadWrapper
     {
         internal readonly int[] queries;
-        AnonymousThreadWrapper()
+        private AtomicReference<Exception> ex;
+        private int readsPerThread;
+        private int numDocs;
+        private DirectoryReader rd;
+        private IndexSearcher searcher;
+
+        public AnonymousThreadWrapper(AtomicReference<Exception> ex, int readsPerThread, int numDocs, DirectoryReader rd, IndexSearcher searcher)
         {
+            this.ex = ex;
+            this.readsPerThread = readsPerThread;
+            this.numDocs = numDocs;
+            this.rd = rd;
+            this.searcher = searcher;
             queries = new int[readsPerThread];
             for (int i = 0; i < queries.Length; ++i)
             {
@@ -471,9 +483,9 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
                 {
                     StoredFields storedFields = rd.StoredFields();
                     TopDocs topDocs = searcher.Search(query, 1);
-                    if (topDocs.totalHits.Value() != 1)
+                    if (topDocs.totalHits.value != 1)
                     {
-                        throw new InvalidOperationException("Expected 1 hit, got " + topDocs.totalHits.Value());
+                        throw new InvalidOperationException("Expected 1 hit, got " + topDocs.totalHits.value);
                     }
 
                     Lucene.Document.Document sdoc = storedFields.Document(topDocs.scoreDocs[0].doc);
@@ -637,7 +649,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         {
             public override void Document(int docID, StoredFieldVisitor visitor)
             {
-                orig.Document(this.pclass.pclass.MaxDoc() - 1 - docID, visitor);
+                orig.Document(this.pclass.MaxDoc() - 1 - docID, visitor);
             }
 
             private readonly DummyFilterLeafReader pclass;
@@ -702,7 +714,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         for (int i = 0; i < numDocs; ++i)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new StringField("to_delete", Random().NextBoolean() ? "yes" : "no", Store.NO));
+            doc.Add(new StringField("to_delete", Random().NextBoolean() ? "yes" : "no", Field.Store.NO));
             doc.Add(new StoredField("id", i));
             doc.Add(new StoredField("i", Random().NextInt(50)));
             doc.Add(new StoredField("l", Random().NextLong()));
@@ -775,7 +787,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         Lucene.Document.Document bigDoc1 = new Lucene.Document.Document();
         // 1 very big field
         Lucene.Document.Document bigDoc2 = new Lucene.Document.Document();
-        Lucene.Document.Field idField = new StringField("id", "", Store.NO);
+        Lucene.Document.Field idField = new StringField("id", "", Field.Store.NO);
         emptyDoc.Add(idField);
         bigDoc1.Add(idField);
         bigDoc2.Add(idField);
@@ -817,7 +829,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         {
             Query query = new TermQuery(new Term("id", "" + i));
             TopDocs topDocs = searcher.Search(query, 1);
-            AssertEquals("" + i, 1, topDocs.totalHits.Value());
+            AssertEquals("" + i, 1, topDocs.totalHits.value);
             Lucene.Document.Document doc = storedFields.Document(topDocs.scoreDocs[0].doc);
             AssertNotNull(doc);
             IndexableField[] fieldValues = doc.GetFields("fld");
@@ -841,7 +853,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         for (int i = 0; i < numDocs; ++i)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new StringField("id", Convert.ToString(i), Store.YES));
+            doc.Add(new StringField("id", Convert.ToString(i), Field.Store.YES));
             doc.Add(new StoredField("f", TestUtil.RandomSimpleString(Random())));
             w.AddDocument(doc);
         }
@@ -873,7 +885,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         {
             Lucene.Store.Directory dir = NewDirectory();
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(null);
-            Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc);
+            Lucene.Index.IndexWriter subiw = new Lucene.Index.IndexWriter(dir, iwc);
             Lucene.Document.Document doc = new Lucene.Document.Document();
             for (int j = 0; j < 10; j++)
             {
@@ -883,10 +895,10 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
 
             for (int j = 0; j < 10; j++)
             {
-                iw.AddDocument(doc);
+                subiw.AddDocument(doc);
             }
 
-            Lucene.Index.DirectoryReader reader = MaybeWrapWithMergingReader(DirectoryReader.Open(iw));
+            Lucene.Index.DirectoryReader reader = MaybeWrapWithMergingReader(DirectoryReader.Open(subiw));
             // mix up fields explicitly
             if (Random().NextBoolean())
             {
@@ -898,7 +910,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
             TestUtil.AddIndexesSlowly(adder, reader);
             adder.Commit();
             adder.Dispose();
-            IOUtils.Dispose(reader, iw, dir);
+            IOUtils.Dispose(reader, subiw, dir);
         }
 
         Lucene.Store.Directory everything = NewDirectory();
@@ -952,7 +964,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         Func<string, Lucene.Document.Document> documentFactory = ((id) =>
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new StringField("id", id, Random().NextBoolean() ? Store.YES : Store.NO));
+            doc.Add(new StringField("id", id, Random().NextBoolean() ? Field.Store.YES : Field.Store.NO));
             if (Random().NextInt(100) <= 5)
             {
                 Collections.Shuffle(storedFields, Random());
@@ -1011,14 +1023,14 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
                         }
 
                         TopDocs hits = searcher.Search(new TermQuery(new Term("id", testID)), 1);
-                        AssertEquals(1, hits.totalHits.Value());
+                        AssertEquals(1, hits.totalHits.value);
                         IList<IndexableField> expectedFields = docs[testID].GetFields().Stream().Filter(((f) => f.FieldType().Stored())).ToList();
                         Lucene.Document.Document actualDoc = actualStoredFields.Document(hits.scoreDocs[0].doc);
                         AssertEquals(expectedFields.Count, actualDoc.GetFields().Count);
                         foreach (IndexableField expectedField in expectedFields)
                         {
                             IndexableField[] actualFields = actualDoc.GetFields(expectedField.Name());
-                            AssertEquals(1, actualFields.length);
+                            AssertEquals(1, actualFields.Length);
                             AssertEquals(expectedField.StringValue(), actualFields[0].StringValue());
                         }
                     }
@@ -1026,7 +1038,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
             }
             catch (System.IO.IOException e)
             {
-                throw new System.IO.IOException(e);
+                throw new System.IO.IOException(nameof(IOException), e);
             }
         });
         IList<string> ids = new List<string>(docs.KeySet());
@@ -1073,7 +1085,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
 
             if (Random().NextInt(100) < 5)
             {
-                verifyStoreFields.Run();
+                verifyStoreFields();
             }
 
             if (Random().NextInt(100) < 2)
@@ -1082,9 +1094,9 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
             }
         }
 
-        verifyStoreFields.Run();
+        verifyStoreFields();
         iw.ForceMerge(TestUtil.NextInt(Random(), 1, 3));
-        verifyStoreFields.Run();
+        verifyStoreFields();
         IOUtils.Dispose(iw, dir);
     }
 

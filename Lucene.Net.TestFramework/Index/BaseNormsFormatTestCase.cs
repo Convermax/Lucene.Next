@@ -46,12 +46,19 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         Random r = Random();
         for (int i = 0; i < iterations; i++)
         {
-            DoTestNormsVersusDocValues(1, new AnonymousLongSupplier());
+            DoTestNormsVersusDocValues(1, new AnonymousLongSupplier(r).GetAsLong);
         }
     }
 
     private sealed class AnonymousLongSupplier/* : LongSupplier*/
     {
+        private Random r;
+
+        public AnonymousLongSupplier(Random r)
+        {
+            this.r = r;
+        }
+
         public long GetAsLong()
         {
             return TestUtil.NextLong(r, byte.MinValue, byte.MaxValue);
@@ -65,12 +72,19 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         Random r = Random();
         for (int i = 0; i < iterations; i++)
         {
-            DoTestNormsVersusDocValues(Random().NextDouble(), new AnonymousLongSupplier1());
+            DoTestNormsVersusDocValues(Random().NextDouble(), new AnonymousLongSupplier1(r).GetAsLong);
         }
     }
 
     private sealed class AnonymousLongSupplier1/* : LongSupplier*/
     {
+        private Random r;
+
+        public AnonymousLongSupplier1(Random r)
+        {
+            this.r = r;
+        }
+
         public long GetAsLong()
         {
             return TestUtil.NextLong(r, byte.MinValue, byte.MaxValue);
@@ -83,12 +97,19 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         Random r = Random();
         for (int i = 0; i < iterations; i++)
         {
-            DoTestNormsVersusDocValues(1, new AnonymousLongSupplier2());
+            DoTestNormsVersusDocValues(1, new AnonymousLongSupplier2(r).GetAsLong);
         }
     }
 
     private sealed class AnonymousLongSupplier2/* : LongSupplier*/
     {
+        private Random r;
+
+        public AnonymousLongSupplier2(Random r)
+        {
+            this.r = r;
+        }
+
         public long GetAsLong()
         {
             return TestUtil.NextLong(r, short.MinValue, short.MaxValue);
@@ -102,12 +123,19 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         Random r = Random();
         for (int i = 0; i < iterations; i++)
         {
-            DoTestNormsVersusDocValues(Random().NextDouble(), new AnonymousLongSupplier3());
+            DoTestNormsVersusDocValues(Random().NextDouble(), new AnonymousLongSupplier3(r).GetAsLong);
         }
     }
 
     private sealed class AnonymousLongSupplier3/* : LongSupplier*/
     {
+        private Random r;
+
+        public AnonymousLongSupplier3(Random r)
+        {
+            this.r = r;
+        }
+
         public long GetAsLong()
         {
             return TestUtil.NextLong(r, short.MinValue, short.MaxValue);
@@ -120,12 +148,19 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         Random r = Random();
         for (int i = 0; i < iterations; i++)
         {
-            DoTestNormsVersusDocValues(1, new AnonymousLongSupplier4());
+            DoTestNormsVersusDocValues(1, new AnonymousLongSupplier4(r).GetAsLong);
         }
     }
 
     private sealed class AnonymousLongSupplier4/* : LongSupplier*/
     {
+        private Random r;
+
+        public AnonymousLongSupplier4(Random r)
+        {
+            this.r = r;
+        }
+
         public long GetAsLong()
         {
             return TestUtil.NextLong(r, long.MinValue, long.MaxValue);
@@ -139,12 +174,19 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         Random r = Random();
         for (int i = 0; i < iterations; i++)
         {
-            DoTestNormsVersusDocValues(Random().NextDouble(), new AnonymousLongSupplier5());
+            DoTestNormsVersusDocValues(Random().NextDouble(), new AnonymousLongSupplier5(r).GetAsLong);
         }
     }
 
     private sealed class AnonymousLongSupplier5/* : LongSupplier*/
     {
+        private Random r;
+
+        public AnonymousLongSupplier5(Random r)
+        {
+            this.r = r;
+        }
+
         public long GetAsLong()
         {
             return TestUtil.NextLong(r, long.MinValue, long.MaxValue);
@@ -157,12 +199,19 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         Random r = Random();
         for (int i = 0; i < iterations; i++)
         {
-            DoTestNormsVersusDocValues(1, new AnonymousLongSupplier6());
+            DoTestNormsVersusDocValues(1, new AnonymousLongSupplier6(r).GetAsLong);
         }
     }
 
     private sealed class AnonymousLongSupplier6/* : LongSupplier*/
     {
+        private Random r;
+
+        public AnonymousLongSupplier6(Random r)
+        {
+            this.r = r;
+        }
+
         public long GetAsLong()
         {
             int thingToDo = r.NextInt(3);
@@ -186,12 +235,19 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         Random r = Random();
         for (int i = 0; i < iterations; i++)
         {
-            DoTestNormsVersusDocValues(Random().NextDouble(), new AnonymousLongSupplier7());
+            DoTestNormsVersusDocValues(Random().NextDouble(), new AnonymousLongSupplier7(r).GetAsLong);
         }
     }
 
     private sealed class AnonymousLongSupplier7/* : LongSupplier*/
     {
+        private Random r;
+
+        public AnonymousLongSupplier7(Random r)
+        {
+            this.r = r;
+        }
+
         public long GetAsLong()
         {
             int thingToDo = r.NextInt(3);
@@ -214,12 +270,19 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         Random r = Random();
         for (int i = 0; i < iterations; i++)
         {
-            DoTestNormsVersusDocValues(1, new AnonymousLongSupplier8());
+            DoTestNormsVersusDocValues(1, new AnonymousLongSupplier8(r).GetAsLong);
         }
     }
 
     private sealed class AnonymousLongSupplier8/* : LongSupplier*/
     {
+        private Random r;
+
+        public AnonymousLongSupplier8(Random r)
+        {
+            this.r = r;
+        }
+
         public long GetAsLong()
         {
             return r.NextBoolean() ? 20 : 3;
@@ -233,12 +296,19 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         Random r = Random();
         for (int i = 0; i < iterations; i++)
         {
-            DoTestNormsVersusDocValues(Random().NextDouble(), new AnonymousLongSupplier9());
+            DoTestNormsVersusDocValues(Random().NextDouble(), new AnonymousLongSupplier9(r).GetAsLong);
         }
     }
 
     private sealed class AnonymousLongSupplier9/* : LongSupplier*/
     {
+        private Random r;
+
+        public AnonymousLongSupplier9(Random r)
+        {
+            this.r = r;
+        }
+
         public long GetAsLong()
         {
             return r.NextBoolean() ? 20 : 3;
@@ -251,12 +321,19 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         Random r = Random();
         for (int i = 0; i < iterations; i++)
         {
-            DoTestNormsVersusDocValues(1, new AnonymousLongSupplier10());
+            DoTestNormsVersusDocValues(1, new AnonymousLongSupplier10(r).GetAsLong);
         }
     }
 
     private sealed class AnonymousLongSupplier10/* : LongSupplier*/
     {
+        private Random r;
+
+        public AnonymousLongSupplier10(Random r)
+        {
+            this.r = r;
+        }
+
         public long GetAsLong()
         {
             return r.NextBoolean() ? 1000000L : -5000;
@@ -270,12 +347,19 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         Random r = Random();
         for (int i = 0; i < iterations; i++)
         {
-            DoTestNormsVersusDocValues(Random().NextDouble(), new AnonymousLongSupplier11());
+            DoTestNormsVersusDocValues(Random().NextDouble(), new AnonymousLongSupplier11(r).GetAsLong);
         }
     }
 
     private sealed class AnonymousLongSupplier11/* : LongSupplier*/
     {
+        private Random r;
+
+        public AnonymousLongSupplier11(Random r)
+        {
+            this.r = r;
+        }
+
         public long GetAsLong()
         {
             return r.NextBoolean() ? 1000000L : -5000;
@@ -287,7 +371,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         int iterations = AtLeast(1);
         for (int i = 0; i < iterations; i++)
         {
-            DoTestNormsVersusDocValues(1, new AnonymousLongSupplier12());
+            DoTestNormsVersusDocValues(1, new AnonymousLongSupplier12().GetAsLong);
         }
     }
 
@@ -323,12 +407,19 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         Random r = Random();
         for (int i = 0; i < iterations; i++)
         {
-            DoTestNormsVersusDocValues(1, new AnonymousLongSupplier14().GetAsLong);
+            DoTestNormsVersusDocValues(1, new AnonymousLongSupplier14(r).GetAsLong);
         }
     }
 
     private sealed class AnonymousLongSupplier14/* : LongSupplier*/
     {
+        private Random r;
+
+        public AnonymousLongSupplier14(Random r)
+        {
+            this.r = r;
+        }
+
         public long GetAsLong()
         {
             return r.NextInt(100) == 0 ? TestUtil.NextLong(r, byte.MinValue, byte.MaxValue) : 0;
@@ -342,12 +433,21 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         for (int i = 0; i < iterations; i++)
         {
             long commonValue = TestUtil.NextLong(r, byte.MinValue, byte.MaxValue);
-            DoTestNormsVersusDocValues(1, new AnonymousLongSupplier15());
+            DoTestNormsVersusDocValues(1, new AnonymousLongSupplier15(commonValue, r).GetAsLong);
         }
     }
 
     private sealed class AnonymousLongSupplier15/* : LongSupplier*/
     {
+        private long commonValue;
+        private readonly Random r;
+
+        public AnonymousLongSupplier15(long commonValue, Random r)
+        {
+            this.commonValue = commonValue;
+            this.r = r;
+        }
+
         public long GetAsLong()
         {
             return r.NextInt(100) == 0 ? TestUtil.NextLong(r, byte.MinValue, byte.MaxValue) : commonValue;
@@ -362,12 +462,21 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         for (int i = 0; i < iterations; i++)
         {
             long commonValue = TestUtil.NextLong(r, byte.MinValue, byte.MaxValue);
-            DoTestNormsVersusDocValues(Random().NextDouble(), new AnonymousLongSupplier16());
+            DoTestNormsVersusDocValues(Random().NextDouble(), new AnonymousLongSupplier16(commonValue, r).GetAsLong);
         }
     }
 
     private sealed class AnonymousLongSupplier16/* : LongSupplier*/
     {
+        private long commonValue;
+        private readonly Random r;
+
+        public AnonymousLongSupplier16(long commonValue, Random r)
+        {
+            this.commonValue = commonValue;
+            this.r = r;
+        }
+
         public long GetAsLong()
         {
             return r.NextInt(100) == 0 ? TestUtil.NextLong(r, byte.MinValue, byte.MaxValue) : commonValue;
@@ -382,12 +491,23 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         {
             long commonValue = TestUtil.NextLong(r, byte.MinValue, byte.MaxValue);
             long uncommonValue = TestUtil.NextLong(r, byte.MinValue, byte.MaxValue);
-            DoTestNormsVersusDocValues(1, new AnonymousLongSupplier17());
+            DoTestNormsVersusDocValues(1, new AnonymousLongSupplier17(commonValue, uncommonValue,r).GetAsLong);
         }
     }
 
     private sealed class AnonymousLongSupplier17/* : LongSupplier*/
     {
+        private long commonValue;
+        private long uncommonValue;
+        private readonly Random r;
+
+        public AnonymousLongSupplier17(long commonValue, long uncommonValue, Random r)
+        {
+            this.commonValue = commonValue;
+            this.uncommonValue = uncommonValue;
+            this.r = r;
+        }
+
         public long GetAsLong()
         {
             return r.NextInt(100) == 0 ? uncommonValue : commonValue;
@@ -403,12 +523,23 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         {
             long commonValue = TestUtil.NextLong(r, byte.MinValue, byte.MaxValue);
             long uncommonValue = TestUtil.NextLong(r, byte.MinValue, byte.MaxValue);
-            DoTestNormsVersusDocValues(Random().NextDouble(), new AnonymousLongSupplier18());
+            DoTestNormsVersusDocValues(Random().NextDouble(), new AnonymousLongSupplier18(commonValue, uncommonValue, r).GetAsLong);
         }
     }
 
     private sealed class AnonymousLongSupplier18/* : LongSupplier*/
     {
+        private long commonValue;
+        private long uncommonValue;
+        private readonly Random r;
+
+        public AnonymousLongSupplier18(long commonValue, long uncommonValue, Random r)
+        {
+            this.commonValue = commonValue;
+            this.uncommonValue = uncommonValue;
+            this.r = r;
+        }
+
         public long GetAsLong()
         {
             return r.NextInt(100) == 0 ? uncommonValue : commonValue;
@@ -432,11 +563,26 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
             otherValues[j] = TestUtil.NextLong(r, byte.MinValue, byte.MaxValue);
         }
 
-        DoTestNormsVersusDocValues(1, new AnonymousLongSupplier19());
+        DoTestNormsVersusDocValues(1, new AnonymousLongSupplier19(commonValues, numOtherValues, otherValues,r, N).GetAsLong);
     }
 
     private sealed class AnonymousLongSupplier19/* : LongSupplier*/
     {
+        private long[] commonValues;
+        private int numOtherValues;
+        private long[] otherValues;
+        private readonly Random r;
+        private readonly int N;
+
+        public AnonymousLongSupplier19(long[] commonValues, int numOtherValues, long[] otherValues, Random r, int N)
+        {
+            this.commonValues = commonValues;
+            this.numOtherValues = numOtherValues;
+            this.otherValues = otherValues;
+            this.r = r;
+            this.N = N;
+        }
+
         public long GetAsLong()
         {
             return r.NextInt(100) == 0 ? otherValues[r.NextInt(numOtherValues - 1)] : commonValues[r.NextInt(N - 1)];
@@ -461,11 +607,26 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
             otherValues[j] = TestUtil.NextLong(r, byte.MinValue, byte.MaxValue);
         }
 
-        DoTestNormsVersusDocValues(Random().NextDouble(), new AnonymousLongSupplier20());
+        DoTestNormsVersusDocValues(Random().NextDouble(), new AnonymousLongSupplier20(otherValues, commonValues, numOtherValues, r, N).GetAsLong);
     }
 
     private sealed class AnonymousLongSupplier20/* : LongSupplier*/
     {
+        private long[] otherValues;
+        private long[] commonValues;
+        private int numOtherValues;
+        private Random r;
+        private int N;
+
+        public AnonymousLongSupplier20(long[] otherValues, long[] commonValues, int numOtherValues, Random r, int N)
+        {
+            this.otherValues = otherValues;
+            this.commonValues = commonValues;
+            this.numOtherValues = numOtherValues;
+            this.r = r;
+            this.N = N;
+        }
+
         public long GetAsLong()
         {
             return r.NextInt(100) == 0 ? otherValues[r.NextInt(numOtherValues - 1)] : commonValues[r.NextInt(N - 1)];
@@ -499,13 +660,28 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
                     otherValues[j] = TestUtil.NextLong(r, byte.MinValue, byte.MaxValue);
                 }
 
-                DoTestNormsVersusDocValues(1, new AnonymousLongSupplier21());
+                DoTestNormsVersusDocValues(1, new AnonymousLongSupplier21(otherValues, numOtherValues, commonValues, r, N).GetAsLong);
             }
         }
     }
 
     private sealed class AnonymousLongSupplier21/* : LongSupplier*/
     {
+        private long[] otherValues;
+        private int numOtherValues;
+        private long[] commonValues;
+        private Random r;
+        private int N;
+
+        public AnonymousLongSupplier21(long[] otherValues, int numOtherValues, long[] commonValues, Random r, int N)
+        {
+            this.otherValues = otherValues;
+            this.numOtherValues = numOtherValues;
+            this.commonValues = commonValues;
+            this.r = r;
+            this.N = N;
+        }
+
         public long GetAsLong()
         {
             return r.NextInt(100) == 0 ? otherValues[r.NextInt(numOtherValues - 1)] : commonValues[r.NextInt(N - 1)];
@@ -540,13 +716,28 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
                     otherValues[j] = TestUtil.NextLong(r, byte.MinValue, byte.MaxValue);
                 }
 
-                DoTestNormsVersusDocValues(Random().NextDouble(), new AnonymousLongSupplier22());
+                DoTestNormsVersusDocValues(Random().NextDouble(), new AnonymousLongSupplier22(otherValues, numOtherValues, commonValues, r, N).GetAsLong);
             }
         }
     }
 
     private sealed class AnonymousLongSupplier22/* : LongSupplier*/
     {
+        private long[] otherValues;
+        private int numOtherValues;
+        private long[] commonValues;
+        private Random r;
+        private int N;
+
+        public AnonymousLongSupplier22(long[] otherValues, int numOtherValues, long[] commonValues, Random r, int N)
+        {
+            this.otherValues = otherValues;
+            this.numOtherValues = numOtherValues;
+            this.commonValues = commonValues;
+            this.r = r;
+            this.N = N;
+        }
+
         public long GetAsLong()
         {
             return r.NextInt(100) == 0 ? otherValues[r.NextInt(numOtherValues - 1)] : commonValues[r.NextInt(N - 1)];
@@ -560,17 +751,17 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         int numDocsWithField = Math.Max(1, (int)((density * numDocs)));
         if (numDocsWithField == numDocs)
         {
-            docsWithField[0] = numDocs;
+            docsWithField.Set(0, numDocs);
         }
         else
         {
             int i = 0;
             while (i < numDocsWithField)
             {
-                int doc = Random().NextInt(numDocs);
-                if (docsWithField[doc] == false)
+                int subdoc = Random().NextInt(numDocs);
+                if (docsWithField[subdoc] == false)
                 {
-                    docsWithField.Set(doc);
+                    docsWithField.Set(subdoc);
                     ++i;
                 }
             }
@@ -579,7 +770,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         long[] norms = new long[numDocsWithField];
         for (int i = 0; i < numDocsWithField; i++)
         {
-            norms[i] = longs.GetAsLong();
+            norms[i] = longs();
         }
 
         Lucene.Store.Directory dir = ApplyCreatedVersionMajor(NewDirectory());
@@ -812,17 +1003,17 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         int numDocsWithField = Math.Max(1, (int)((density * numDocs)));
         if (numDocsWithField == numDocs)
         {
-            docsWithField[0] = numDocs;
+            docsWithField.Set(0, numDocs);
         }
         else
         {
             int i = 0;
             while (i < numDocsWithField)
             {
-                int doc = Random().NextInt(numDocs);
-                if (docsWithField[doc] == false)
+                int subdoc = Random().NextInt(numDocs);
+                if (docsWithField[subdoc] == false)
                 {
-                    docsWithField.Set(doc);
+                    docsWithField.Set(subdoc);
                     ++i;
                 }
             }
@@ -877,7 +1068,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         CountDownLatch latch = new CountDownLatch(1);
         for (int i = 0; i < numThreads; ++i)
         {
-            threads[i] = new ThreadWrapper(new AnonymousRunnable());
+            threads[i] = new ThreadWrapper(new AnonymousRunnable(reader, latch, this).Run);
         }
 
         foreach (ThreadWrapper thread in threads)
@@ -897,17 +1088,27 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
 
     private sealed class AnonymousRunnable/* : Runnable*/
     {
+        private DirectoryReader reader;
+        private CountDownLatch latch;
+        private readonly BaseNormsFormatTestCase pclass;
+        public AnonymousRunnable(DirectoryReader reader, CountDownLatch latch, BaseNormsFormatTestCase pclass)
+        {
+            this.reader = reader;
+            this.latch = latch;
+            this.pclass = pclass;
+        }
+
         public void Run()
         {
             try
             {
                 latch.Await();
-                CheckNormsVsDocValues(reader);
+                this.pclass.CheckNormsVsDocValues(reader);
                 TestUtil.CheckReader(reader);
             }
             catch (Exception e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(Exception), e);
             }
         }
     }

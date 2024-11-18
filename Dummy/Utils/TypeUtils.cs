@@ -57,6 +57,10 @@ public static class TypeUtils
     {
         throw new NotImplementedException();
     }
+    public static bool IsAnnotationPresent(this Type type, Type another)
+    {
+        throw new NotImplementedException();
+    }
     public static bool IsInstance(this Type type, object another)
     {
         throw new NotImplementedException();
@@ -85,6 +89,10 @@ public static class TypeUtils
 
     }
     public static Constructor<T> GetConstructor<T>(this Type type, Type arg)
+    {
+        throw new NotImplementedException();
+    }
+    public static T GetAnnotation<T>(this Type type, Type arg)
     {
         throw new NotImplementedException();
     }

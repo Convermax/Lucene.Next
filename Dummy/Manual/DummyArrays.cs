@@ -8,7 +8,7 @@ namespace System;
 
 public class DummyArrays
 {
-    public static Collections.ObjectModel.Collection<T> AsList<T>(params T[] subQueries)
+    public static List<T> AsList<T>(params T[] subQueries)
     {
         throw new NotImplementedException();
     }

@@ -1939,8 +1939,8 @@ public class TestIndexWriterExceptions : LuceneTestCase
 
     private sealed class AnonymousTokenStream : TokenStream
     {
-        internal CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-        internal PositionIncrementAttribute posIncAtt = AddAttribute(typeof(PositionIncrementAttribute));
+        internal CharTermAttribute termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        internal PositionIncrementAttribute posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
         internal long num = 0;
         public override bool IncrementToken()
         {

@@ -356,8 +356,8 @@ public class TestReqOptSumScorer : LuceneTestCase
     {
         private readonly string term;
         private readonly int termFreq;
-        private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-        private readonly TermFrequencyAttribute termFreqAtt = AddAttribute(typeof(TermFrequencyAttribute));
+        private readonly CharTermAttribute termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        private readonly TermFrequencyAttribute termFreqAtt = AddAttribute<TermFrequencyAttribute>(typeof(TermFrequencyAttribute));
         private bool finish;
         public TermFreqTokenStream(string term, int termFreq)
         {

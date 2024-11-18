@@ -40,7 +40,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
     private HashSet<string> unSyncedFiles;
     private HashSet<string> createdFiles;
     private HashSet<string> openFilesForWrite = new HashSet<string>();
-    internal ConcurrentDictionary<string, Exception> openLocks = new ConcurrentDictionary();
+    internal ConcurrentDictionary<string, Exception> openLocks = new ConcurrentDictionary<string, Exception>();
     internal volatile bool crashed;
     private ThrottledIndexOutput throttledOutput;
     private Lucene.Tests.Store.MockDirectoryWrapper.Throttling throttling = LuceneTestCase.TEST_NIGHTLY ? Throttling.SOMETIMES : Throttling.NEVER;
@@ -64,14 +64,14 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
         {
             if (openFiles == null)
             {
-                openFiles = new Dictionary();
-                openFilesDeleted = new HashSet();
+                openFiles = new Dictionary<string, int>();
+                openFilesDeleted = new HashSet<string>();
             }
 
             if (createdFiles == null)
-                createdFiles = new HashSet();
+                createdFiles = new HashSet<string>();
             if (unSyncedFiles == null)
-                unSyncedFiles = new HashSet();
+                unSyncedFiles = new HashSet<string>();
         }
     }
 
@@ -301,7 +301,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
             }
 
             HashSet<string> toCorrupt = new HashSet<string>();
-            Matcher m = IndexFileNames.CODEC_FILE_PATTERN.Matcher("");
+            Matcher<string> m = IndexFileNames.CODEC_FILE_PATTERN.Matcher("");
             foreach (string fileName in ListAll())
             {
                 m.Reset(fileName);
@@ -315,7 +315,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
         }
     }
 
-    public virtual void CorruptFiles(Collection<string> files)
+    public virtual void CorruptFiles(ICollection<string> files)
     {
         lock (this)
         {
@@ -334,7 +334,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
         }
     }
 
-    private void _corruptFiles(Collection<string> files)
+    private void _corruptFiles(ICollection<string> files)
     {
         lock (this)
         {
@@ -539,12 +539,12 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
     {
         lock (this)
         {
-            openFiles = new Dictionary();
-            openFilesForWrite = new HashSet();
-            openFilesDeleted = new HashSet();
+            openFiles = new Dictionary<string, int>();
+            openFilesForWrite = new HashSet<string>();
+            openFilesDeleted = new HashSet<string>();
             // first force-close all files, so we can corrupt on windows etc.
             // clone the file map, as these guys want to remove themselves on close.
-            Dictionary<IDisposable, Exception> m = new IdentityHashMap(openFileHandles);
+            Dictionary<IDisposable, Exception> m = new IdentityHashMap<IDisposable, Exception>(openFileHandles);
             foreach (IDisposable f in m.KeySet())
             {
                 try
@@ -558,7 +558,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
 
             CorruptFiles(unSyncedFiles);
             crashed = true;
-            unSyncedFiles = new HashSet();
+            unSyncedFiles = new HashSet<string>();
         }
     }
 
@@ -750,7 +750,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
     {
         lock (this)
         {
-            return new HashSet(openFilesDeleted);
+            return new HashSet<string>(openFilesDeleted);
         }
     }
 
@@ -975,8 +975,8 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                 MaybeYield();
                 if (openFiles == null)
                 {
-                    openFiles = new Dictionary();
-                    openFilesDeleted = new HashSet();
+                    openFiles = new Dictionary<string, int>();
+                    openFilesDeleted = new HashSet<string>();
                 }
 
                 if (openFiles.Count > 0)
@@ -1210,7 +1210,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
         {
             if (failures == null)
             {
-                failures = new List();
+                failures = new List<Failure>();
             }
 
             failures.Add(fail);

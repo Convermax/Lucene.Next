@@ -25,7 +25,7 @@ public class FilterFileSystem : FileSystem
     /// <summary>
     /// FileSystemProvider that created this FilterFileSystem
     /// </summary>
-    protected readonly FilterFileSystemProvider parent;
+    internal readonly FilterFileSystemProvider parent;
     /// <summary>
     /// The underlying {@code FileSystem} instance.
     /// </summary>

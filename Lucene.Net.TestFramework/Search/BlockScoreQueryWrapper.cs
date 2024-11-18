@@ -89,6 +89,13 @@ public sealed class BlockScoreQueryWrapper : Query
 
     private sealed class AnonymousDocIdSetIterator : DocIdSetIterator
     {
+        private int[] docs;
+
+        public AnonymousDocIdSetIterator(int[] docs)
+        {
+            this.docs = docs;
+        }
+
         public override int NextDoc()
         {
             if (!(docs[i] != NO_MORE_DOCS))
@@ -103,7 +110,7 @@ public sealed class BlockScoreQueryWrapper : Query
 
         public override long Cost()
         {
-            return docs.length - 2;
+            return docs.Length - 2;
         }
 
         public override int Advance(int target)
@@ -135,7 +142,7 @@ public sealed class BlockScoreQueryWrapper : Query
 
         public override DocIdSetIterator GetEnumerator()
         {
-            return new AnonymousDocIdSetIterator();
+            return new AnonymousDocIdSetIterator(docs);
         }
 
         private int StartOfBlock(int target)
@@ -151,7 +158,7 @@ public sealed class BlockScoreQueryWrapper : Query
 
         private int EndOfBlock(int target)
         {
-            return Math.Min(StartOfBlock(target) + this.pclass.blockLength, docs.length - 1);
+            return Math.Min(StartOfBlock(target) + this.pclass.blockLength, docs.Length - 1);
         }
 
         internal int lastShallowTarget = -1;
@@ -177,7 +184,7 @@ public sealed class BlockScoreQueryWrapper : Query
                 }
 
                 max = Math.Max(max, scores[j]);
-                if (j == docs.length - 1)
+                if (j == docs.Length - 1)
                 {
                     break;
                 }
@@ -186,10 +193,10 @@ public sealed class BlockScoreQueryWrapper : Query
             return max;
         }
 
-        private readonly AnonymousWeight pclass;
+        private readonly BlockScoreQueryWrapper pclass;
         private readonly int[] docs;
         private readonly float[] scores;
-        public AnonymousScorer(AnonymousWeight pclass, int[] docs, float[] scores)
+        public AnonymousScorer(BlockScoreQueryWrapper pclass, int[] docs, float[] scores)
         {
             this.pclass = pclass;
             this.docs = docs;
@@ -234,7 +241,7 @@ public sealed class BlockScoreQueryWrapper : Query
 
             int[] docs = ArrayUtil.CopyOfSubArray(tmpDocs, 0, i);
             float[] scores = ArrayUtil.CopyOfSubArray(tmpScores, 0, i);
-            var scorer = new AnonymousScorer(this, docs, scores);
+            var scorer = new AnonymousScorer(pclass, docs, scores);
             return new DefaultScorerSupplier(scorer);
         }
 
@@ -245,6 +252,7 @@ public sealed class BlockScoreQueryWrapper : Query
 
         private readonly Lucene.Search.Query query;
         private readonly Weight inWeight;
+        private readonly BlockScoreQueryWrapper pclass;
         public AnonymousWeight(Lucene.Search.Query query, Weight inWeight) : base(query)
         {
             this.inWeight = inWeight;

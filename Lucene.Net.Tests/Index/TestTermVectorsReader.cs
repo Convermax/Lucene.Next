@@ -161,9 +161,9 @@ public class TestTermVectorsReader : LuceneTestCase
         private readonly OffsetAttribute offsetAtt;
         public MyTokenizer() : base()
         {
-            termAtt = AddAttribute(typeof(CharTermAttribute));
-            posIncrAtt = AddAttribute(typeof(PositionIncrementAttribute));
-            offsetAtt = AddAttribute(typeof(OffsetAttribute));
+            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+            offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
         }
 
         public override bool IncrementToken()

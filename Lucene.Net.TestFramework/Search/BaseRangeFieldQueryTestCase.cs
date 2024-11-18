@@ -412,7 +412,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
     /// </summary>
     protected abstract class Range
     {
-        protected bool isMissing = false;
+        public bool isMissing = false;
         /// <summary>
         /// supported query relations
         /// </summary>
@@ -424,16 +424,16 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
             CROSSES
         }
 
-        protected abstract int NumDimensions();
-        protected abstract object GetMin(int dim);
-        protected abstract void SetMin(int dim, object val);
-        protected abstract object GetMax(int dim);
-        protected abstract void SetMax(int dim, object val);
-        protected abstract bool IsEqual(Range other);
+        public abstract int NumDimensions();
+        public abstract object GetMin(int dim);
+        public abstract void SetMin(int dim, object val);
+        public abstract object GetMax(int dim);
+        public abstract void SetMax(int dim, object val);
+        public abstract bool IsEqual(Range other);
         protected abstract bool IsDisjoint(Range other);
         protected abstract bool IsWithin(Range other);
         protected abstract bool Contains(Range other);
-        protected virtual Lucene.Document.RangeFieldQuery.QueryType Relate(Range other)
+        public virtual QueryType Relate(Range other)
         {
             if (IsDisjoint(other))
             {

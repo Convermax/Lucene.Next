@@ -134,7 +134,7 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
             }
             catch (Exception e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(Exception), e);
             }
 
             while (running.Get())
@@ -232,12 +232,12 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
         {
             try
             {
-                return baos.ToString("UTF8");
+                return baos.ToString(Encoding.UTF8);
             }
             catch (UnsupportedEncodingException uee)
             {
                 // shouldn't happen
-                throw new Exception(uee);
+                throw new Exception(nameof(UnsupportedEncodingException), uee);
             }
         }
 
@@ -254,15 +254,16 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
 
                 Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
                 // We only print the IW infoStream output on exc, below:
-                System.IO.Stream printStream;
+                System.IO.StreamWriter printStream;
                 try
                 {
-                    printStream = new System.IO.Stream(baos, true, "UTF8");
+                    printStream = new System.IO.StreamWriter(baos,Encoding.UTF8);
+                    printStream.AutoFlush = true;
                 }
                 catch (UnsupportedEncodingException uee)
                 {
                     // shouldn't happen
-                    throw new Exception(uee);
+                    throw new Exception(nameof(UnsupportedEncodingException), uee);
                 }
 
                 iwc.SetInfoStream(new PrintStreamInfoStream(printStream));

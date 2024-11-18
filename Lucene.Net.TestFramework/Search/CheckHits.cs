@@ -32,7 +32,7 @@ public class CheckHits:DummyAssert
     public static void CheckNoMatchExplanations(Query q, string defaultFieldName, IndexSearcher searcher, int[] results)
     {
         string d = q.ToString(defaultFieldName);
-        HashSet<int> ignore = new TreeSet();
+        HashSet<int> ignore = new TreeSet<int>();
         for (int i = 0; i < results.Length; i++)
         {
             ignore.Add(Integer.ValueOf(results[i]));
@@ -63,7 +63,7 @@ public class CheckHits:DummyAssert
     public static void CheckHitCollector(Random random, Query query, string defaultFieldName, IndexSearcher searcher, int[] results)
     {
         QueryUtils.Check(random, query, searcher);
-        HashSet<int> correct = new TreeSet();
+        HashSet<int> correct = new TreeSet<int>();
         for (int i = 0; i < results.Length; i++)
         {
             correct.Add(Integer.ValueOf(results[i]));
@@ -127,7 +127,7 @@ public class CheckHits:DummyAssert
 
         public override ScoreMode ScoreMode()
         {
-            return ScoreMode.COMPLETE_NO_SCORES;
+            return Lucene.Search.ScoreMode.COMPLETE_NO_SCORES;
         }
     }
 
@@ -145,13 +145,13 @@ public class CheckHits:DummyAssert
     public static void DoCheckHits(Random random, Query query, string defaultFieldName, IndexSearcher searcher, int[] results)
     {
         ScoreDoc[] hits = searcher.Search(query, Math.Max(10, results.Length * 2)).scoreDocs;
-        HashSet<int> correct = new TreeSet();
+        HashSet<int> correct = new TreeSet<int>();
         foreach (int result in results)
         {
             correct.Add(result);
         }
 
-        HashSet<int> actual = new TreeSet();
+        HashSet<int> actual = new TreeSet<int>();
         foreach (ScoreDoc hit in hits)
         {
             actual.Add(hit.doc);
@@ -292,11 +292,24 @@ public class CheckHits:DummyAssert
     /// <remarks>@seeExplanationAsserter</remarks>
     public static void CheckExplanations(Query query, string defaultFieldName, IndexSearcher searcher, bool deep)
     {
-        searcher.Search(query, new AnonymousCollectorManager());
+        searcher.Search(query, new AnonymousCollectorManager(query, defaultFieldName, searcher, deep));
     }
 
     private sealed class AnonymousCollectorManager : CollectorManager<ExplanationAsserter, DummyVoid>
     {
+        private Query query;
+        private string defaultFieldName;
+        private IndexSearcher searcher;
+        private bool deep;
+
+        public AnonymousCollectorManager(Query query, string defaultFieldName, IndexSearcher searcher, bool deep)
+        {
+            this.query = query;
+            this.defaultFieldName = defaultFieldName;
+            this.searcher = searcher;
+            this.deep = deep;
+        }
+
         public ExplanationAsserter NewCollector()
         {
             return new ExplanationAsserter(query, defaultFieldName, searcher, deep);
@@ -316,11 +329,20 @@ public class CheckHits:DummyAssert
     /// <param name = "searcher">the search to test against</param>
     public static void CheckMatches(Query query, IndexSearcher searcher)
     {
-        searcher.Search(query, new AnonymousCollectorManager1());
+        searcher.Search(query, new AnonymousCollectorManager1(query, searcher));
     }
 
     private sealed class AnonymousCollectorManager1 : CollectorManager<MatchesAsserter, DummyVoid>
     {
+        private Query query;
+        private IndexSearcher searcher;
+
+        public AnonymousCollectorManager1(Query query, IndexSearcher searcher)
+        {
+            this.query = query;
+            this.searcher = searcher;
+        }
+
         public MatchesAsserter NewCollector()
         {
             return new MatchesAsserter(query, searcher);
@@ -332,7 +354,7 @@ public class CheckHits:DummyAssert
         }
     }
 
-    private static readonly Regex COMPUTED_FROM_PATTERN = Pattern.Compile(".*, computed as .* from:");
+    private static readonly Regex COMPUTED_FROM_PATTERN = new Regex(".*, computed as .* from:", RegexOptions.Compiled);
     /// <summary>
     /// Assert that an explanation has the expected score, and optionally that its sub-details
     /// max/sum/factor match to that score.
@@ -401,11 +423,11 @@ public class CheckHits:DummyAssert
                     int k1 = descr.IndexOf("max plus ");
                     if (k1 >= 0)
                     {
-                        k1 += "max plus ".Length();
+                        k1 += "max plus ".Length;
                         int k2 = descr.IndexOf(' ', k1);
                         try
                         {
-                            x = Float.ParseFloat(descr.Substring(k1, k2).Trim());
+                            x = float.Parse(descr.Substring(k1, k2).Trim());
                             if (descr.Substring(k2).Trim().Equals("times others of:"))
                             {
                                 maxTimesOthers = true;
@@ -441,7 +463,7 @@ public class CheckHits:DummyAssert
                         // contributions to the score to a float before doing another sum.
                         // So we introduce some (reasonable) leniency.
                         // TODO: remove this leniency
-                        maxError += Math.Ulp(dval) * 2;
+                        maxError += MathUtils.Ulp(dval) * 2;
                     }
                 }
 
@@ -494,14 +516,23 @@ public class CheckHits:DummyAssert
 
         protected virtual void CheckExplanations(Query q)
         {
-            base.Search(q, new AnonymousCollectorManager2());
+            base.Search(q, new AnonymousCollectorManager2(q, this));
         }
 
         private sealed class AnonymousCollectorManager2 : CollectorManager<ExplanationAsserter, DummyVoid>
         {
+            private Query q;
+            private ExplanationAssertingSearcher pclass;
+
+            public AnonymousCollectorManager2(Query q, ExplanationAssertingSearcher pclass)
+            {
+                this.q = q;
+                this.pclass = pclass;
+            }
+
             public ExplanationAsserter NewCollector()
             {
-                return new ExplanationAsserter(q, null, this);
+                return new ExplanationAsserter(q, null, pclass);
             }
 
             public DummyVoid Reduce(ICollection<ExplanationAsserter> collectors)
@@ -597,7 +628,7 @@ public class CheckHits:DummyAssert
 
         public override ScoreMode ScoreMode()
         {
-            return ScoreMode.COMPLETE;
+            return Lucene.Search.ScoreMode.COMPLETE;
         }
     }
 
@@ -618,7 +649,7 @@ public class CheckHits:DummyAssert
         internal bool collectedOnce = false;
         public MatchesAsserter(Query query, IndexSearcher searcher)
         {
-            this.weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.COMPLETE_NO_SCORES, 1);
+            this.weight = searcher.CreateWeight(searcher.Rewrite(query), Lucene.Search.ScoreMode.COMPLETE_NO_SCORES, 1);
         }
 
         protected override void DoSetNextReader(LeafReaderContext context)
@@ -642,7 +673,7 @@ public class CheckHits:DummyAssert
 
         public override ScoreMode ScoreMode()
         {
-            return ScoreMode.COMPLETE_NO_SCORES;
+            return Lucene.Search.ScoreMode.COMPLETE_NO_SCORES;
         }
     }
 

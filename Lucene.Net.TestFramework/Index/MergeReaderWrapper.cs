@@ -227,7 +227,7 @@ internal class MergeReaderWrapper : LeafReader
         EnsureOpen();
         if (vectors == null)
         {
-            return TermVectors.EMPTY;
+            return Lucene.Index.TermVectors.EMPTY;
         }
         else
         {

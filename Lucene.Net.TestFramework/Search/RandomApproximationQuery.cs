@@ -145,7 +145,7 @@ public class RandomApproximationQuery : Query
 
         public override DocIdSetIterator GetEnumerator()
         {
-            return TwoPhaseIterator.AsDocIdSetIterator(twoPhaseView);
+            return Lucene.Search.TwoPhaseIterator.AsDocIdSetIterator(twoPhaseView);
         }
     }
 

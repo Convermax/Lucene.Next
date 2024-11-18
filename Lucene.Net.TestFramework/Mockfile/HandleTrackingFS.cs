@@ -100,7 +100,7 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
 
         public override int GetHashCode()
         {
-            return System.IdentityHashCode(this);
+            return DummySystem.IdentityHashCode(this);
         }
 
         public override bool Equals(object obj)
@@ -149,7 +149,7 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
 
         public override int GetHashCode()
         {
-            return System.IdentityHashCode(this);
+            return DummySystem.IdentityHashCode(this);
         }
 
         public override bool Equals(object obj)
@@ -261,7 +261,7 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
 
         public override int GetHashCode()
         {
-            return System.IdentityHashCode(this);
+            return DummySystem.IdentityHashCode(this);
         }
 
         public override bool Equals(object obj)
@@ -310,7 +310,7 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
 
         public override int GetHashCode()
         {
-            return System.IdentityHashCode(this);
+            return DummySystem.IdentityHashCode(this);
         }
 
         public override bool Equals(object obj)
@@ -359,7 +359,7 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
 
         public override int GetHashCode()
         {
-            return System.IdentityHashCode(this);
+            return DummySystem.IdentityHashCode(this);
         }
 
         public override bool Equals(object obj)
@@ -377,7 +377,7 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
 
     public override DirectoryStream<System.IO.DirectoryInfo> NewDirectoryStream(System.IO.DirectoryInfo dir, Filter<System.IO.DirectoryInfo> filter)
     {
-        Filter<System.IO.DirectoryInfo> wrappedFilter = new AnonymousFilter();
+        Filter<System.IO.DirectoryInfo> wrappedFilter = new AnonymousFilter(filter);
         DirectoryStream<System.IO.DirectoryInfo> stream = @delegate.NewDirectoryStream(ToDelegate(dir), wrappedFilter);
         stream = new AnonymousFilterDirectoryStream(stream, fileSystem, dir);
         CallOpenHook(dir, stream);
@@ -425,7 +425,7 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
 
         public override int GetHashCode()
         {
-            return System.IdentityHashCode(this);
+            return DummySystem.IdentityHashCode(this);
         }
 
         public override bool Equals(object obj)

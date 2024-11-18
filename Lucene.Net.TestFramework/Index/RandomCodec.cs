@@ -83,11 +83,18 @@ public class RandomCodec : AssertingCodec
     private readonly int bkdSplitRandomSeed;
     public override PointsFormat PointsFormat()
     {
-        return new AssertingPointsFormat(new AnonymousPointsFormat());
+        return new AssertingPointsFormat(new AnonymousPointsFormat(maxPointsInLeafNode, maxMBSortInHeap, this));
     }
 
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
     {
+        private BKDWriter writer;
+
+        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor(BKDWriter writer)
+        {
+            this.writer = writer;
+        }
+
         public void Visit(int docID)
         {
             throw new InvalidOperationException();
@@ -110,16 +117,16 @@ public class RandomCodec : AssertingCodec
         {
             PointValues.PointTree values = reader.GetValues(fieldInfo.name).GetPointTree();
             BKDConfig config = new BKDConfig(fieldInfo.GetPointDimensionCount(), fieldInfo.GetPointIndexDimensionCount(), fieldInfo.GetPointNumBytes(), maxPointsInLeafNode);
-            using (BKDWriter writer = new RandomlySplittingBKDWriter(writeState.segmentInfo.MaxDoc(), writeState.directory, writeState.segmentInfo.name, config, maxMBSortInHeap, values.Count, this.pclass.bkdSplitRandomSeed ^ fieldInfo.name.GetHashCode()))
+            using (BKDWriter writer = new RandomlySplittingBKDWriter(writeState.segmentInfo.MaxDoc(), writeState.directory, writeState.segmentInfo.name, config, maxMBSortInHeap, values.Size(), this.pclass.bkdSplitRandomSeed ^ fieldInfo.name.GetHashCode()))
             {
-                values.VisitDocValues(new AnonymousLuceneIndexPointValuesIntersectVisitor());
+                values.VisitDocValues(new AnonymousLuceneIndexPointValuesIntersectVisitor(writer));
                 // We could have 0 points on merge since all docs with dimensional fields may be
                 // deleted:
                 IORunnable finalizer = writer.Finish(metaOut, indexOut, dataOut);
                 if (finalizer != null)
                 {
                     metaOut.WriteInt(fieldInfo.number);
-                    finalizer.Run();
+                    finalizer();
                 }
             }
         }
@@ -127,8 +134,8 @@ public class RandomCodec : AssertingCodec
         private readonly Lucene.Index.SegmentWriteState writeState;
         private readonly int maxPointsInLeafNode;
         private readonly double maxMBSortInHeap;
-        private readonly AnonymousPointsFormat pclass;
-        public AnonymousLucene90PointsWriter(Lucene.Index.SegmentWriteState writeState, int maxPointsInLeafNode, double maxMBSortInHeap, AnonymousPointsFormat pclass) : base(writeState, maxPointsInLeafNode, maxMBSortInHeap)
+        private readonly RandomCodec pclass;
+        public AnonymousLucene90PointsWriter(Lucene.Index.SegmentWriteState writeState, int maxPointsInLeafNode, double maxMBSortInHeap, RandomCodec pclass) : base(writeState, maxPointsInLeafNode, maxMBSortInHeap)
         {
             this.writeState = writeState;
             this.maxPointsInLeafNode = maxPointsInLeafNode;
@@ -139,9 +146,20 @@ public class RandomCodec : AssertingCodec
 
     private sealed class AnonymousPointsFormat : PointsFormat
     {
+        private int maxPointsInLeafNode;
+        private double maxMBSortInHeap;
+        private RandomCodec pclass;
+
+        public AnonymousPointsFormat(int maxPointsInLeafNode, double maxMBSortInHeap, RandomCodec pclass)
+        {
+            this.maxPointsInLeafNode = maxPointsInLeafNode;
+            this.maxMBSortInHeap = maxMBSortInHeap;
+            this.pclass = pclass;
+        }
+
         public override PointsWriter FieldsWriter(SegmentWriteState writeState)
         {
-            return new AnonymousLucene90PointsWriter(writeState, maxPointsInLeafNode, maxMBSortInHeap, this);
+            return new AnonymousLucene90PointsWriter(writeState, maxPointsInLeafNode, maxMBSortInHeap, pclass);
         }
 
         public override PointsReader FieldsReader(SegmentReadState readState)
@@ -231,7 +249,7 @@ public class RandomCodec : AssertingCodec
         }
     }
 
-    public RandomCodec(Random random) : this(random, Collections.EmptySet())
+    public RandomCodec(Random random) : this(random, Collections.EmptySet<string>())
     {
     }
 
@@ -292,7 +310,7 @@ public class RandomCodec : AssertingCodec
         {
             // BKD normally defaults by the widest dimension, to try to make as squarish cells as
             // possible, but we just pick a random one ;)
-            return random.NextInt(config.NumIndexDims());
+            return random.NextInt(config.numIndexDims);
         }
     }
 }

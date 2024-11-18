@@ -85,16 +85,18 @@ public sealed class FieldFilterLeafReader : FilterLeafReader
     public override StoredFields StoredFields()
     {
         StoredFields orig = base.StoredFields();
-        return new AnonymousStoredFields(orig);
+        return new AnonymousStoredFields(orig, this);
     }
 
     private sealed class AnonymousStoredFieldVisitor : StoredFieldVisitor
     {
         private StoredFieldVisitor visitor;
+        private readonly FieldFilterLeafReader pclass;
 
-        public AnonymousStoredFieldVisitor(StoredFieldVisitor visitor)
+        public AnonymousStoredFieldVisitor(StoredFieldVisitor visitor, FieldFilterLeafReader pclass)
         {
             this.visitor = visitor;
+            this.pclass = pclass;
         }
 
         public override void BinaryField(FieldInfo fieldInfo, byte[] value)
@@ -137,13 +139,16 @@ public sealed class FieldFilterLeafReader : FilterLeafReader
     {
         public override void Document(int docID, StoredFieldVisitor visitor)
         {
-            orig.Document(docID, new AnonymousStoredFieldVisitor(visitor));
+            orig.Document(docID, new AnonymousStoredFieldVisitor(visitor, pclass));
         }
 
         private readonly StoredFields orig;
-        public AnonymousStoredFields(StoredFields orig)
+        private readonly FieldFilterLeafReader pclass;
+
+        public AnonymousStoredFields(StoredFields orig, FieldFilterLeafReader pclass)
         {
             this.orig = orig;
+            this.pclass = pclass;
         }
     }
 

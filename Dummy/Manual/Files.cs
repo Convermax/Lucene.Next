@@ -13,6 +13,11 @@ public static class Files
         throw new NotImplementedException();
     }
 
+    public static void CreateDirectory(DirectoryInfo f)
+    {
+        throw new NotImplementedException();
+    }
+
     public static void CreateFile(DirectoryInfo lockFile)
     {
         throw new NotImplementedException();
@@ -33,7 +38,17 @@ public static class Files
         throw new NotImplementedException();
     }
 
+    public static BasicFileAttributeView GetFileAttributeView(DirectoryInfo existing, Type type)
+    {
+        throw new NotImplementedException();
+    }
+
     public static bool IsDirectory(DirectoryInfo path)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static bool IsRegularFile(DirectoryInfo directoryInfo)
     {
         throw new NotImplementedException();
     }
@@ -53,7 +68,17 @@ public static class Files
         throw new NotImplementedException();
     }
 
+    public static SeekableByteChannel NewByteChannel(DirectoryInfo file)
+    {
+        throw new NotImplementedException();
+    }
+
     public static DirectoryStream<DirectoryInfo> NewDirectoryStream(DirectoryInfo dir)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static DirectoryStream<DirectoryInfo> NewDirectoryStream(DirectoryInfo dir, string v)
     {
         throw new NotImplementedException();
     }

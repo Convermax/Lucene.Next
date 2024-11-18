@@ -76,7 +76,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         AssertEquals(1, isearcher.Count(new TermQuery(new Term("fieldname", longTerm))));
         Query query = new TermQuery(new Term("fieldname", "text"));
         TopDocs hits = isearcher.Search(query, 1);
-        AssertEquals(1, hits.totalHits.Value());
+        AssertEquals(1, hits.totalHits.value);
         // Iterate through the results:
         for (int i = 0; i < hits.scoreDocs.Length; i++)
         {
@@ -112,7 +112,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         AssertEquals(1, isearcher.Count(new TermQuery(new Term("fieldname", longTerm))));
         Query query = new TermQuery(new Term("fieldname", "text"));
         TopDocs hits = isearcher.Search(query, 1);
-        AssertEquals(1, hits.totalHits.Value());
+        AssertEquals(1, hits.totalHits.value);
         // Iterate through the results:
         for (int i = 0; i < hits.scoreDocs.Length; i++)
         {
@@ -123,7 +123,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
                 Debug.Fail("ireader.Leaves().Count==1");
             NumericDocValues dv = ireader.Leaves()[0].Reader().GetNumericDocValues("dv");
             AssertEquals(docID, dv.Advance(docID));
-            AssertEquals(Float.FloatToRawIntBits(5.7F), dv.LongValue());
+            AssertEquals(FloatUtils.FloatToRawIntBits(5.7F), dv.LongValue());
         }
 
         ireader.Dispose();
@@ -149,7 +149,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         AssertEquals(1, isearcher.Count(new TermQuery(new Term("fieldname", longTerm))));
         Query query = new TermQuery(new Term("fieldname", "text"));
         TopDocs hits = isearcher.Search(query, 1);
-        AssertEquals(1, hits.totalHits.Value());
+        AssertEquals(1, hits.totalHits.value);
         // Iterate through the results:
         for (int i = 0; i < hits.scoreDocs.Length; i++)
         {
@@ -189,7 +189,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         AssertEquals(1, isearcher.Count(new TermQuery(new Term("fieldname", longTerm))));
         Query query = new TermQuery(new Term("fieldname", "text"));
         TopDocs hits = isearcher.Search(query, 1);
-        AssertEquals(1, hits.totalHits.Value());
+        AssertEquals(1, hits.totalHits.value);
         // Iterate through the results:
         for (int i = 0; i < hits.scoreDocs.Length; i++)
         {
@@ -248,7 +248,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             string id = Convert.ToString(i);
             Query query = new TermQuery(new Term("id", id));
             TopDocs hits = isearcher.Search(query, 1);
-            AssertEquals(1, hits.totalHits.Value());
+            AssertEquals(1, hits.totalHits.value);
             // Iterate through the results:
             int hitDocID = hits.scoreDocs[0].doc;
             Lucene.Document.Document hitDoc = storedFields.Document(hitDocID);
@@ -284,7 +284,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         AssertEquals(1, isearcher.Count(new TermQuery(new Term("fieldname", longTerm))));
         Query query = new TermQuery(new Term("fieldname", "text"));
         TopDocs hits = isearcher.Search(query, 1);
-        AssertEquals(1, hits.totalHits.Value());
+        AssertEquals(1, hits.totalHits.value);
         // Iterate through the results:
         for (int i = 0; i < hits.scoreDocs.Length; i++)
         {
@@ -325,7 +325,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         Query query = new TermQuery(new Term("fieldname", "text"));
         TopDocs hits = isearcher.Search(query, 1);
         StoredFields storedFields = isearcher.StoredFields();
-        AssertEquals(1, hits.totalHits.Value());
+        AssertEquals(1, hits.totalHits.value);
         // Iterate through the results:
         for (int i = 0; i < hits.scoreDocs.Length; i++)
         {
@@ -371,7 +371,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         AssertEquals(1, isearcher.Count(new TermQuery(new Term("fieldname", longTerm))));
         Query query = new TermQuery(new Term("fieldname", "text"));
         TopDocs hits = isearcher.Search(query, 1);
-        AssertEquals(1, hits.totalHits.Value());
+        AssertEquals(1, hits.totalHits.value);
         BytesRef scratch;
         // Iterate through the results:
         for (int i = 0; i < hits.scoreDocs.Length; i++)
@@ -547,7 +547,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         AssertEquals(1, isearcher.Count(new TermQuery(new Term("fieldname", longTerm))));
         Query query = new TermQuery(new Term("fieldname", "text"));
         TopDocs hits = isearcher.Search(query, 1);
-        AssertEquals(1, hits.totalHits.Value());
+        AssertEquals(1, hits.totalHits.value);
         // Iterate through the results:
         for (int i = 0; i < hits.scoreDocs.Length; i++)
         {
@@ -654,7 +654,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         AssertEquals(1, isearcher.Count(new TermQuery(new Term("fieldname", longTerm))));
         Query query = new TermQuery(new Term("fieldname", "text"));
         TopDocs hits = isearcher.Search(query, 1);
-        AssertEquals(1, hits.totalHits.Value());
+        AssertEquals(1, hits.totalHits.value);
         BytesRef scratch;
         // Iterate through the results:
         StoredFields storedFields = isearcher.StoredFields();
@@ -1139,7 +1139,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         query.Add(new TermQuery(new Term("docId", "3")), BooleanClause.Occur.SHOULD);
         query.Add(new TermQuery(new Term("docId", "4")), BooleanClause.Occur.SHOULD);
         TopDocs search = searcher.Search(query.Build(), 10);
-        AssertEquals(5, search.totalHits.Value());
+        AssertEquals(5, search.totalHits.value);
         ScoreDoc[] scoreDocs = search.scoreDocs;
         NumericDocValues docValues = GetOnlyLeafReader(reader).GetNumericDocValues("docId");
         for (int i = 0; i < scoreDocs.Length; i++)
@@ -1210,8 +1210,8 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         SortedDocValues docValues = MultiDocValues.GetSortedValues(reader, "field");
         int[] sort = hash.Sort();
         BytesRef expected = NewBytesRef();
-        AssertEquals(hash.Count, docValues.GetValueCount());
-        for (int i = 0; i < hash.Count(); i++)
+        AssertEquals(hash.Size(), docValues.GetValueCount());
+        for (int i = 0; i < hash.Size(); i++)
         {
             hash.Get(sort[i], expected);
             BytesRef actual = docValues.LookupOrd(i);
@@ -1220,8 +1220,8 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             AssertEquals(i, ord);
         }
 
-        HashSet<Entry<string, string>> entrySet = docToString.EntrySet();
-        foreach (Entry<string, string> entry in entrySet)
+        HashSet<KeyValuePair<string, string>> entrySet = docToString.EntrySet();
+        foreach (KeyValuePair<string, string> entry in entrySet)
         {
             // pk lookup
             PostingsEnum termPostingsEnum = TestUtil.Docs(Random(), reader, "id", NewBytesRef(entry.GetKey()), null, 0);
@@ -1270,7 +1270,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             }
 
             idField.SetStringValue(Convert.ToString(i));
-            long value = longs.GetAsLong();
+            long value = longs();
             storedField.SetStringValue(Convert.ToString(value));
             dvField.SetLongValue(value);
             writer.AddDocument(doc);
@@ -1360,8 +1360,10 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
                 {
                     case 0:
                         AssertEquals(doc, docValues.NextDoc());
+                        break;
                     case 1:
                         AssertEquals(doc, docValues.Advance(doc));
+                        break;
                     default:
                         AssertTrue(docValues.AdvanceExact(doc));
                         break;
@@ -1478,11 +1480,11 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
-            int valueCount = (int)(counts.GetAsLong());
+            int valueCount = (int)(counts());
             long[] valueArray = new long[valueCount];
             for (int j = 0; j < valueCount; j++)
             {
-                long value = values.GetAsLong();
+                long value = values();
                 valueArray[j] = value;
                 doc.Add(new SortedNumericDocValuesField("dv", value));
             }
@@ -1586,7 +1588,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         int numIterations = AtLeast(1);
         for (int i = 0; i < numIterations; i++)
         {
-            DoTestNumericsVsStoredFields(1, Random().NextInt());
+            DoTestNumericsVsStoredFields(1, () => Random().NextInt());
         }
     }
 
@@ -1595,7 +1597,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         int numIterations = AtLeast(1);
         for (int i = 0; i < numIterations; i++)
         {
-            DoTestNumericsVsStoredFields(Random().NextDouble(), Random().NextInt());
+            DoTestNumericsVsStoredFields(Random().NextDouble(), () => Random().NextInt());
         }
     }
 
@@ -1604,7 +1606,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         int numIterations = AtLeast(1);
         for (int i = 0; i < numIterations; i++)
         {
-            DoTestNumericsVsStoredFields(1, Random().NextLong());
+            DoTestNumericsVsStoredFields(1, Random().NextLong);
         }
     }
 
@@ -1613,7 +1615,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         int numIterations = AtLeast(1);
         for (int i = 0; i < numIterations; i++)
         {
-            DoTestNumericsVsStoredFields(Random().NextDouble(), Random().NextLong());
+            DoTestNumericsVsStoredFields(Random().NextDouble(), Random().NextLong);
         }
     }
 
@@ -2318,8 +2320,10 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
                 {
                     case 0:
                         AssertEquals(doc, docValues.NextDoc());
+                        break;
                     case 1:
                         AssertEquals(doc, docValues.Advance(doc));
+                        break;
                     default:
                         AssertTrue(docValues.AdvanceExact(doc));
                         break;
@@ -2449,7 +2453,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             doc.Add(idField);
             int numValues = TestUtil.NextInt(Random(), 0, maxValuesPerDoc);
             // create a random set of strings
-            HashSet<string> values = new TreeSet();
+            HashSet<string> values = new TreeSet<string>();
             for (int v = 0; v < numValues; v++)
             {
                 values.Add(RandomPicks.RandomFrom(Random(), uniqueValues));
@@ -2515,7 +2519,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         int numIterations = AtLeast(1);
         for (int i = 0; i < numIterations; i++)
         {
-            DoTestSortedNumericsVsStoredFields((() => 1), Random().NextLong());
+            DoTestSortedNumericsVsStoredFields((() => 1), Random().NextLong);
         }
     }
 
@@ -2524,7 +2528,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         int numIterations = AtLeast(1);
         for (int i = 0; i < numIterations; i++)
         {
-            DoTestSortedNumericsVsStoredFields((() => Random().NextBoolean() ? 0 : 1), Random().NextLong());
+            DoTestSortedNumericsVsStoredFields((() => Random().NextBoolean() ? 0 : 1), Random().NextLong);
         }
     }
 
@@ -2535,7 +2539,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         int numIterations = AtLeast(1);
         for (int i = 0; i < numIterations; i++)
         {
-            DoTestSortedNumericsVsStoredFields((() => TestUtil.NextLong(Random(), 0, 50)), Random().NextLong());
+            DoTestSortedNumericsVsStoredFields((() => TestUtil.NextLong(Random(), 0, 50)), Random().NextLong);
         }
     }
 
@@ -2550,7 +2554,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         int numIterations = AtLeast(1);
         for (int i = 0; i < numIterations; i++)
         {
-            DoTestSortedNumericsVsStoredFields((() => TestUtil.NextLong(Random(), 0, 6)), (() => values[Random().NextInt(values.length)]));
+            DoTestSortedNumericsVsStoredFields((() => TestUtil.NextLong(Random(), 0, 6)), (() => values[Random().NextInt(values.Length)]));
         }
     }
 
@@ -2938,7 +2942,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             }
             catch (Exception e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(Exception), e);
             }
         }
 
@@ -2998,7 +3002,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             }
 
             int numSortedSetFields = Random().NextInt(3);
-            HashSet<string> values = new TreeSet();
+            HashSet<string> values = new TreeSet<string>();
             for (int j = 0; j < numSortedSetFields; j++)
             {
                 values.Add(TestUtil.RandomSimpleString(Random()));
@@ -3011,7 +3015,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             }
 
             int numSortedNumericFields = Random().NextInt(3);
-            HashSet<long> numValues = new TreeSet();
+            HashSet<long> numValues = new TreeSet<long>();
             for (int j = 0; j < numSortedNumericFields; j++)
             {
                 numValues.Add(TestUtil.NextLong(Random(), long.MinValue, long.MaxValue));
@@ -3135,7 +3139,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             }
             catch (Exception e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(Exception), e);
             }
         }
 
@@ -3219,7 +3223,8 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             try
             {
                 System.IO.MemoryStream bos = new System.IO.MemoryStream(1024);
-                System.IO.Stream infoStream = new System.IO.Stream(bos, false, UTF_8);
+                System.IO.StreamWriter infoStream = new System.IO.StreamWriter(bos, Encoding.UTF8);
+                infoStream.AutoFlush = false;
                 startingGun.Await();
                 foreach (LeafReaderContext leaf in r.Leaves())
                 {
@@ -3232,7 +3237,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             }
             catch (Exception e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(Exception), e);
             }
         }
 
@@ -3264,9 +3269,9 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             BytesRef bytes = NewBytesRef(new byte[1 << i], 0, 1 << i);
             for (int j = 0; j < 4; j++)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
-                doc.Add(new BinaryDocValuesField("field", bytes));
-                w.AddDocument(doc);
+                Lucene.Document.Document subdoc = new Lucene.Document.Document();
+                subdoc.Add(new BinaryDocValuesField("field", bytes));
+                w.AddDocument(subdoc);
             }
 
             Lucene.Document.Document doc = new Lucene.Document.Document();
@@ -3761,11 +3766,18 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             longRange = TestUtil.NextLong(Random(), 1, long.MaxValue);
         }
 
-        DoTestRandomAdvance(new AnonymousFieldCreator());
+        DoTestRandomAdvance(new AnonymousFieldCreator(longRange));
     }
 
     private sealed class AnonymousFieldCreator : FieldCreator
     {
+        private long longRange;
+
+        public AnonymousFieldCreator(long longRange)
+        {
+            this.longRange = longRange;
+        }
+
         public Lucene.Document.Field Next()
         {
             return new NumericDocValuesField("field", TestUtil.NextLong(Random(), 0, longRange));

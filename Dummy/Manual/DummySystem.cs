@@ -11,12 +11,22 @@ public class DummySystem
     public static StreamWriter err;
     public static StreamWriter @out;
 
+    public static void ClearProperty(string key)
+    {
+        throw new NotImplementedException();
+    }
+
     public static long CurrentTimeMillis()
     {
         throw new NotImplementedException();
     }
 
     public static void Exit(int exitCode)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static bool GetBoolean(string pROPERTY_RUN_NESTED)
     {
         throw new NotImplementedException();
     }
@@ -40,12 +50,37 @@ public class DummySystem
         throw new NotImplementedException();
     }
 
+    public static int IdentityHashCode(object anonymousFilterInputStream2)
+    {
+        throw new NotImplementedException();
+    }
+
     public static bool LineSeparator()
     {
         throw new NotImplementedException();
     }
 
     public static long NanoTime()
+    {
+        throw new NotImplementedException();
+    }
+
+    public static void SetErr(StreamWriter capturedSystemErr)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static void SetOut(StreamWriter capturedSystemOut)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static void SetProperty(string key, string value)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static bool SystemPropertyAsBoolean(string sYSPROP_NIGHTLY, object value)
     {
         throw new NotImplementedException();
     }

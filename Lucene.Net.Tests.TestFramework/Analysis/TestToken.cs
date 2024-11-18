@@ -110,13 +110,13 @@ public class TestToken : LuceneTestCase
     {
         TokenStream ts = new MockTokenizer(Token.TOKEN_ATTRIBUTE_FACTORY, MockTokenizer.WHITESPACE, false, MockTokenizer.DEFAULT_MAX_TOKEN_LENGTH);
         ((Tokenizer)(ts)).SetReader(new System.IO.StringReader("foo bar"));
-        AssertTrue("SenselessAttribute is not implemented by SenselessAttributeImpl", ts.AddAttribute(typeof(SenselessAttribute)) is SenselessAttributeImpl);
-        AssertTrue("CharTermAttribute is not implemented by Token", ts.AddAttribute(typeof(CharTermAttribute)) is Token);
-        AssertTrue("OffsetAttribute is not implemented by Token", ts.AddAttribute(typeof(OffsetAttribute)) is Token);
-        AssertTrue("FlagsAttribute is not implemented by Token", ts.AddAttribute(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute)) is Token);
-        AssertTrue("PayloadAttribute is not implemented by Token", ts.AddAttribute(typeof(PayloadAttribute)) is Token);
-        AssertTrue("PositionIncrementAttribute is not implemented by Token", ts.AddAttribute(typeof(PositionIncrementAttribute)) is Token);
-        AssertTrue("TypeAttribute is not implemented by Token", ts.AddAttribute(typeof(TypeAttribute)) is Token);
+        AssertTrue("SenselessAttribute is not implemented by SenselessAttributeImpl", ts.AddAttribute<SenselessAttribute>(typeof(SenselessAttribute)) is SenselessAttributeImpl);
+        AssertTrue("CharTermAttribute is not implemented by Token", ts.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute)) is Token);
+        AssertTrue("OffsetAttribute is not implemented by Token", ts.AddAttribute<OffsetAttribute>(typeof(OffsetAttribute)) is Token);
+        AssertTrue("FlagsAttribute is not implemented by Token", ts.AddAttribute<Lucene.Analysis.Tokenattributes.FlagsAttribute>(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute)) is Token);
+        AssertTrue("PayloadAttribute is not implemented by Token", ts.AddAttribute<PayloadAttribute>(typeof(PayloadAttribute)) is Token);
+        AssertTrue("PositionIncrementAttribute is not implemented by Token", ts.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute)) is Token);
+        AssertTrue("TypeAttribute is not implemented by Token", ts.AddAttribute<TypeAttribute>(typeof(TypeAttribute)) is Token);
     }
 
     public virtual void TestAttributeReflection()

@@ -189,7 +189,7 @@ public sealed class TestUtil
     /// Checks that the provided collection is read-only.
     /// </summary>
     /// <remarks>@see#checkIterator(Iterator)</remarks>
-    public static void CheckReadOnly<T>(Collection<T> coll)
+    public static void CheckReadOnly<T>(ICollection<T> coll)
     {
         int size = 0;
         foreach (T _ in coll)
@@ -277,7 +277,7 @@ public sealed class TestUtil
         {
             checker.SetLevel(level);
             checker.SetFailFast(failFast);
-            checker.SetInfoStream(new System.IO.Stream(output, false, UTF_8), false);
+            checker.SetInfoStream(new System.IO.StreamWriter(output, false, Encoding.UTF8), false);
             if (concurrent)
             {
                 checker.SetThreadCount(RandomNumbers.RandomIntBetween(LuceneTestCase.Random(), 2, 5));
@@ -291,14 +291,14 @@ public sealed class TestUtil
             if (indexStatus == null || indexStatus.clean == false)
             {
                 DummySystem.@out.Println("CheckIndex failed");
-                DummySystem.@out.Println(output.ToString(UTF_8));
+                DummySystem.@out.Println(output.ToString(Encoding.UTF8));
                 throw new Exception("CheckIndex failed");
             }
             else
             {
                 if (LuceneTestCase.INFOSTREAM)
                 {
-                    DummySystem.@out.Println(output.ToString(UTF_8));
+                    DummySystem.@out.Println(output.ToString(Encoding.UTF8));
                 }
 
                 return indexStatus;
@@ -321,7 +321,7 @@ public sealed class TestUtil
     public static void CheckReader(LeafReader reader, int level)
     {
         System.IO.MemoryStream bos = new System.IO.MemoryStream(1024);
-        System.IO.StreamWriter infoStream = new System.IO.StreamWriter(bos, false, UTF_8);
+        System.IO.StreamWriter infoStream = new System.IO.StreamWriter(bos, false, Encoding.UTF8);
         CodecReader codecReader;
         if (reader is CodecReader)
         {
@@ -345,7 +345,7 @@ public sealed class TestUtil
         CheckReaderSanity(reader);
         if (LuceneTestCase.INFOSTREAM)
         {
-            DummySystem.@out.Println(bos.ToString(UTF_8));
+            DummySystem.@out.Println(bos.ToString(Encoding.UTF8));
         }
 
         // FieldInfos should be cached at the reader and always return the same instance
@@ -374,42 +374,42 @@ public sealed class TestUtil
             // reader shouldn't return multiple docvalues types for the same field.
             switch (info.GetDocValuesType())
             {
-                case NONE:
+                case DocValuesType.NONE:
                     if (reader.GetBinaryDocValues(info.name) != null || reader.GetNumericDocValues(info.name) != null || reader.GetSortedDocValues(info.name) != null || reader.GetSortedSetDocValues(info.name) != null)
                     {
                         throw new Exception("field: " + info.name + " has docvalues but should omit them!");
                     }
 
                     break;
-                case SORTED:
+                case DocValuesType.SORTED:
                     if (reader.GetBinaryDocValues(info.name) != null || reader.GetNumericDocValues(info.name) != null || reader.GetSortedNumericDocValues(info.name) != null || reader.GetSortedSetDocValues(info.name) != null)
                     {
                         throw new Exception(info.name + " returns multiple docvalues types!");
                     }
 
                     break;
-                case SORTED_NUMERIC:
+                case DocValuesType.SORTED_NUMERIC:
                     if (reader.GetBinaryDocValues(info.name) != null || reader.GetNumericDocValues(info.name) != null || reader.GetSortedSetDocValues(info.name) != null || reader.GetSortedDocValues(info.name) != null)
                     {
                         throw new Exception(info.name + " returns multiple docvalues types!");
                     }
 
                     break;
-                case SORTED_SET:
+                case DocValuesType.SORTED_SET:
                     if (reader.GetBinaryDocValues(info.name) != null || reader.GetNumericDocValues(info.name) != null || reader.GetSortedNumericDocValues(info.name) != null || reader.GetSortedDocValues(info.name) != null)
                     {
                         throw new Exception(info.name + " returns multiple docvalues types!");
                     }
 
                     break;
-                case BINARY:
+                case DocValuesType.BINARY:
                     if (reader.GetNumericDocValues(info.name) != null || reader.GetSortedDocValues(info.name) != null || reader.GetSortedNumericDocValues(info.name) != null || reader.GetSortedSetDocValues(info.name) != null)
                     {
                         throw new Exception(info.name + " returns multiple docvalues types!");
                     }
 
                     break;
-                case NUMERIC:
+                case DocValuesType.NUMERIC:
                     if (reader.GetBinaryDocValues(info.name) != null || reader.GetSortedDocValues(info.name) != null || reader.GetSortedNumericDocValues(info.name) != null || reader.GetSortedSetDocValues(info.name) != null)
                     {
                         throw new Exception(info.name + " returns multiple docvalues types!");
@@ -443,8 +443,8 @@ public sealed class TestUtil
     ///     {@code x} and {@code y}.</returns>
     public static bool FloatUlpEquals(float x, float y, short maxUlps)
     {
-        int xInt = Float.FloatToRawIntBits(x);
-        int yInt = Float.FloatToRawIntBits(y);
+        int xInt = FloatUtils.FloatToRawIntBits(x);
+        int yInt = FloatUtils.FloatToRawIntBits(y);
         if ((xInt ^ yInt) < 0)
         {
             // Numbers have opposite signs, take care of overflow.
@@ -518,8 +518,8 @@ public sealed class TestUtil
     {
         if (!(end >= start))
             Debug.Fail("start=" + start + ",end=" + end);
-        BigInteger range = BigInteger.ValueOf(end).Add(BigInteger.ValueOf(1)).Subtract(BigInteger.ValueOf(start));
-        if (range.CompareTo(BigInteger.ValueOf(int.MaxValue)) <= 0)
+        BigInteger range = new BigInteger(end) +new BigInteger(1) - new BigInteger(start);
+        if (range.CompareTo(new BigInteger(int.MaxValue)) <= 0)
         {
             return start + r.NextInt(range.IntValue());
         }
@@ -527,7 +527,7 @@ public sealed class TestUtil
         {
             // probably not evenly distributed when range is large, but OK for tests
             BigInteger augend = new BigDecimal(range).Multiply(new BigDecimal(r.NextDouble())).ToBigInteger();
-            long result = BigInteger.ValueOf(start).Add(augend).LongValue();
+            long result = new BigInteger(start).Add(augend).LongValue();
             if (!(result >= start))
                 Debug.Fail("result>=start");
             if (!(result <= end))
@@ -1155,21 +1155,22 @@ public sealed class TestUtil
     {
         StringBuilder builder = new StringBuilder();
         int pos = 0;
-        while (pos < str.Length())
+        while (pos < str.Length)
         {
             int codePoint = str.CodePointAt(pos);
             pos += Character.CharCount(codePoint);
             switch (NextInt(random, 0, 2))
             {
                 case 0:
-                    builder.AppendCodePoint(Character.ToUpperCase(codePoint));
+                    builder.AppendCodePoint(Character.ToUpper(codePoint));
                     break;
                 case 1:
-                    builder.AppendCodePoint(Character.ToLowerCase(codePoint));
+                    builder.AppendCodePoint(Character.ToLower(codePoint));
                     break;
                 case 2:
                     // leave intact
                     builder.AppendCodePoint(codePoint);
+                    break;
             }
         }
 
@@ -1969,9 +1970,9 @@ public sealed class TestUtil
     public static void AssertConsistent(TopDocs expected, TopDocs actual)
     {
         DummyAssert.AssertEquals("wrong total hits", expected.totalHits.value == 0, actual.totalHits.value == 0);
-        if (expected.totalHits.Relation() == TotalHits.Relation.EQUAL_TO)
+        if (expected.totalHits.relation== TotalHits.Relation.EQUAL_TO)
         {
-            if (actual.totalHits.Relation() == TotalHits.Relation.EQUAL_TO)
+            if (actual.totalHits.relation == TotalHits.Relation.EQUAL_TO)
             {
                 AssertThat("wrong total hits", actual.totalHits.Value(), EqualTo(expected.totalHits.Value()));
             }
@@ -1980,7 +1981,7 @@ public sealed class TestUtil
                 AssertThat("wrong total hits", actual.totalHits.Value(), LessThanOrEqualTo(expected.totalHits.Value()));
             }
         }
-        else if (actual.totalHits.Relation() == TotalHits.Relation.EQUAL_TO)
+        else if (actual.totalHits.relation == TotalHits.Relation.EQUAL_TO)
         {
             AssertThat("wrong total hits", actual.totalHits.Value(), GreaterThanOrEqualTo(expected.totalHits.Value()));
         }
@@ -2028,18 +2029,18 @@ public sealed class TestUtil
             {
                 switch (dvType)
                 {
-                    case NUMERIC:
+                    case DocValuesType.NUMERIC:
                         field2 = new NumericDocValuesField(field1.Name(), field1.NumericValue().LongValue());
                         break;
-                    case BINARY:
+                    case DocValuesType.BINARY:
                         field2 = new BinaryDocValuesField(field1.Name(), field1.BinaryValue());
                         break;
-                    case SORTED:
+                    case DocValuesType.SORTED:
                         field2 = new SortedDocValuesField(field1.Name(), field1.BinaryValue());
                         break;
-                    case NONE:
-                    case SORTED_SET:
-                    case SORTED_NUMERIC:
+                    case DocValuesType.NONE:
+                    case DocValuesType.SORTED_SET:
+                    case DocValuesType.SORTED_NUMERIC:
                     default:
                         throw new InvalidOperationException("unknown Type: " + dvType);
                         break;
@@ -2135,7 +2136,7 @@ public sealed class TestUtil
             case 3:
                 return CharBuffer.Wrap(@ref.Utf8ToString());
             default:
-                return @ref.Utf8ToString();
+                return CharBuffer.Wrap(@ref.Utf8ToString());
                 break;
         }
     }
@@ -2214,9 +2215,9 @@ public sealed class TestUtil
         maxLength = random.NextInt(maxLength);
         int avgWordLength = TestUtil.NextInt(random, 3, 8);
         StringBuilder sb = new StringBuilder();
-        while (sb.Length() < maxLength)
+        while (sb.Length < maxLength)
         {
-            if (sb.Length() > 0)
+            if (sb.Length > 0)
             {
                 sb.Append(' ');
             }
@@ -2227,7 +2228,7 @@ public sealed class TestUtil
                 wordLength = (int)((random.NextGaussian() * 3 + avgWordLength));
             }
 
-            wordLength = Math.Min(wordLength, maxLength - sb.Length());
+            wordLength = Math.Min(wordLength, maxLength - sb.Length);
             sb.Append(RandomSubString(random, wordLength, simple));
         }
 
@@ -2244,7 +2245,7 @@ public sealed class TestUtil
 
         int evilness = TestUtil.NextInt(random, 0, 20);
         StringBuilder sb = new StringBuilder();
-        while (sb.Length() < wordLength)
+        while (sb.Length < wordLength)
         {
             if (simple)
             {
@@ -2279,7 +2280,7 @@ public sealed class TestUtil
             }
         }
 
-        if (sb.Length() > wordLength)
+        if (sb.Length > wordLength)
         {
             sb.SetLength(wordLength);
             if (Character.IsHighSurrogate(sb.CharAt(wordLength - 1)))

@@ -1,4 +1,2 @@
 namespace System;
-public class IntToLongFunction
-{
-}
+public delegate long IntToLongFunction(int val);

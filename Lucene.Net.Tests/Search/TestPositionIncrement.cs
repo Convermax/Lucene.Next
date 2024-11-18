@@ -139,9 +139,9 @@ public class TestPositionIncrement : LuceneTestCase
             1
         };
         private int i = 0;
-        internal PositionIncrementAttribute posIncrAtt = AddAttribute(typeof(PositionIncrementAttribute));
-        internal CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-        internal OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
+        internal PositionIncrementAttribute posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        internal CharTermAttribute termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        internal OffsetAttribute offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
         public override bool IncrementToken()
         {
             if (i == TOKENS.Length)

@@ -27,7 +27,7 @@ internal class SlowOpeningMockIndexInputWrapper : MockIndexInputWrapper
 {
     static SlowOpeningMockIndexInputWrapper()
     {
-        TestSecrets.GetFilterInputIndexAccess().AddTestFilterType(typeof(SlowOpeningMockIndexInputWrapper));
+        TestSecrets.GetFilterInputIndexAccess()(typeof(SlowOpeningMockIndexInputWrapper));
     }
 
     public SlowOpeningMockIndexInputWrapper(MockDirectoryWrapper dir, string name, IndexInput @delegate, bool confined) : base(dir, name, @delegate, null, confined)
@@ -46,7 +46,7 @@ internal class SlowOpeningMockIndexInputWrapper : MockIndexInputWrapper
             {
             }
 
-            throw new ThreadInterruptedException(ie);
+            throw new Lucene.Util.ThreadInterruptedException(ie);
         }
     }
 }

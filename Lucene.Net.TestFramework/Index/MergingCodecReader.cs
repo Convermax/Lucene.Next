@@ -92,6 +92,9 @@ public class MergingCodecReader : FilterCodecReader
     /// </summary>
     public MergingCodecReader(CodecReader @in) : base(@in)
     {
+        fieldsReader = new AnonymousCloseableThreadLocal(this);
+        normsReader = new AnonymousCloseableThreadLocal1(this);
+        docValuesReader = new AnonymousCloseableThreadLocal2(this);
     }
 
     public override StoredFieldsReader GetFieldsReader()

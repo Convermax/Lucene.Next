@@ -67,7 +67,7 @@ internal sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
 
     internal class ThreadNameFixingPrintStreamInfoStream : PrintStreamInfoStream
     {
-        public ThreadNameFixingPrintStreamInfoStream(System.IO.Stream @out) : base(@out)
+        public ThreadNameFixingPrintStreamInfoStream(System.IO.StreamWriter @out) : base(@out)
         {
         }
 
@@ -125,7 +125,7 @@ internal sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
         avoidCodecs = new HashSet();
         if (targetClass.IsAnnotationPresent(typeof(SuppressCodecs)))
         {
-            SuppressCodecs a = targetClass.GetAnnotation(typeof(SuppressCodecs));
+            SuppressCodecs a = targetClass.GetAnnotation<SuppressCodecs>(typeof(SuppressCodecs));
             avoidCodecs.AddAll(DummyArrays.AsList(a.Value()));
         }
 
@@ -201,8 +201,8 @@ internal sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
 
         Codec.SetDefault(codec);
         // Initialize locale/ timezone.
-        string testLocale = System.GetProperty("tests.locale", "random");
-        string testTimeZone = System.GetProperty("tests.timezone", "random");
+        string testLocale = DummySystem.GetProperty("tests.locale", "random");
+        string testTimeZone = DummySystem.GetProperty("tests.timezone", "random");
         // Always pick a random one for consistency (whether tests.locale was specified or not).
         savedLocale = Locale.GetDefault();
         Locale randomLocale = RandomLocale(random);

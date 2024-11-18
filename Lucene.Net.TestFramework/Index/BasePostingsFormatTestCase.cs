@@ -91,7 +91,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase
             postingsTester.TestFields(fieldsProducer);
             // NOTE: you can also test "weaker" index options than
             // you indexed with:
-            postingsTester.TestTerms(fieldsProducer, EnumSet.AllOf(typeof(RandomPostingsTester.Option)), IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS, IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS, false);
+            postingsTester.TestTerms(fieldsProducer, EnumSet<RandomPostingsTester.Option>.AllOf(typeof(RandomPostingsTester.Option)), IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS, IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS, false);
             fieldsProducer.Dispose();
             fieldsProducer = null;
             dir.Dispose();
@@ -148,7 +148,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase
         iw.AddDocument(doc);
         Lucene.Index.DirectoryReader ir = iw.GetReader();
         LeafReader ar = GetOnlyLeafReader(ir);
-        AssertEquals(1, ar.GetFieldInfos().Count);
+        AssertEquals(1, ar.GetFieldInfos().Size());
         Terms terms = ar.Terms("");
         AssertNotNull(terms);
         Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
@@ -171,7 +171,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase
         iw.AddDocument(doc);
         Lucene.Index.DirectoryReader ir = iw.GetReader();
         LeafReader ar = GetOnlyLeafReader(ir);
-        AssertEquals(1, ar.GetFieldInfos().Count);
+        AssertEquals(1, ar.GetFieldInfos().Size());
         Terms terms = ar.Terms("");
         AssertNotNull(terms);
         Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
@@ -428,10 +428,10 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase
         // while up to one thread flushes, and each of those
         // threads iterates over the map while the flushing
         // thread might be adding to it:
-        Dictionary<string, TermFreqs> termFreqs = new ConcurrentDictionary();
+        IDictionary<string, TermFreqs> termFreqs = new ConcurrentDictionary<string, TermFreqs>();
         AtomicInt64 sumDocFreq = new AtomicInt64();
         AtomicInt64 sumTotalTermFreq = new AtomicInt64();
-        iwc.SetCodec(new AnonymousFilterCodec(GetCodec().GetName(), GetCodec()));
+        iwc.SetCodec(new AnonymousFilterCodec(GetCodec().GetName(), GetCodec(), termFreqs, sumDocFreq, sumTotalTermFreq));
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         LineFileDocs docs = new LineFileDocs(Random());
         int bytesToIndex = AtLeast(100) * 1024;
@@ -442,7 +442,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase
             Lucene.Document.Document justBodyDoc = new Lucene.Document.Document();
             justBodyDoc.Add(doc.GetField("body"));
             w.AddDocument(justBodyDoc);
-            bytesIndexed += RamUsageTester.RamUsed(justBodyDoc);
+            bytesIndexed += (int)RamUsageTester.RamUsed(justBodyDoc);
         }
 
         IndexReader r = w.GetReader();
@@ -490,7 +490,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase
         public override void Write(Fields fields, NormsProducer norms)
         {
             fieldsConsumer.Write(fields, norms);
-            bool isMerge = state.context.Context() == IOContext.Context.MERGE;
+            bool isMerge = state.context.context == IOContext.Context.MERGE;
             // We only use one thread for flushing
             // in this test:
             if (!(isMerge || Thread.CurrentThread() == mainThread))
@@ -638,10 +638,17 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase
 
         private readonly FieldsConsumer fieldsConsumer;
         private readonly SegmentWriteState state;
-        public AnonymousFieldsConsumer(FieldsConsumer fieldsConsumer, SegmentWriteState state)
+        private readonly IDictionary<string, TermFreqs> termFreqs;
+        private readonly AtomicInt64 sumDocFreq;
+        private readonly AtomicInt64 sumTotalTermFreq;
+
+        public AnonymousFieldsConsumer(FieldsConsumer fieldsConsumer, SegmentWriteState state, IDictionary<string, TermFreqs> termFreqs, AtomicInt64 sumDocFreq, AtomicInt64 sumTotalTermFreq)
         {
             this.fieldsConsumer = fieldsConsumer;
             this.state = state;
+            this.termFreqs = termFreqs;
+            this.sumDocFreq = sumDocFreq;
+            this.sumTotalTermFreq = sumTotalTermFreq;
         }
     }
 
@@ -650,7 +657,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase
         public override FieldsConsumer FieldsConsumer(SegmentWriteState state)
         {
             FieldsConsumer fieldsConsumer = defaultPostingsFormat.FieldsConsumer(state);
-            return new AnonymousFieldsConsumer(fieldsConsumer, state);
+            return new AnonymousFieldsConsumer(fieldsConsumer, state, termFreqs, sumDocFreq, sumTotalTermFreq);
         }
 
         public override FieldsProducer FieldsProducer(SegmentReadState state)
@@ -659,20 +666,40 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase
         }
 
         private readonly string name;
+        private readonly string name1;
         private readonly PostingsFormat defaultPostingsFormat;
-        public AnonymousPostingsFormat(string name, PostingsFormat defaultPostingsFormat) : base(name)
+        private readonly IDictionary<string, TermFreqs> termFreqs;
+        private readonly AtomicInt64 sumDocFreq;
+        private readonly AtomicInt64 sumTotalTermFreq;
+
+        public AnonymousPostingsFormat(string name, PostingsFormat defaultPostingsFormat, IDictionary<string, TermFreqs> termFreqs, AtomicInt64 sumDocFreq, AtomicInt64 sumTotalTermFreq) : base(name)
         {
+            name1 = name;
             this.defaultPostingsFormat = defaultPostingsFormat;
+            this.termFreqs = termFreqs;
+            this.sumDocFreq = sumDocFreq;
+            this.sumTotalTermFreq = sumTotalTermFreq;
         }
     }
 
     private sealed class AnonymousFilterCodec : FilterCodec
     {
+        private IDictionary<string, TermFreqs> termFreqs;
+        private AtomicInt64 sumDocFreq;
+        private AtomicInt64 sumTotalTermFreq;
+
+        public AnonymousFilterCodec(string name, Codec @delegate, IDictionary<string, TermFreqs> termFreqs, AtomicInt64 sumDocFreq, AtomicInt64 sumTotalTermFreq) : base(name, @delegate)
+        {
+            this.termFreqs = termFreqs;
+            this.sumDocFreq = sumDocFreq;
+            this.sumTotalTermFreq = sumTotalTermFreq;
+        }
+
         public override PostingsFormat PostingsFormat()
         {
             PostingsFormat defaultPostingsFormat = @delegate.PostingsFormat();
             ThreadWrapper mainThread = Thread.CurrentThread;
-            return new AnonymousPostingsFormat(defaultPostingsFormat.GetName(), defaultPostingsFormat);
+            return new AnonymousPostingsFormat(defaultPostingsFormat.GetName(), defaultPostingsFormat, termFreqs, sumDocFreq, sumTotalTermFreq);
         }
     }
 
@@ -1560,7 +1587,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase
 
     protected override void AddRandomFields(Lucene.Document.Document doc)
     {
-        foreach (IndexOptions opts in IndexOptions.Values())
+        foreach (IndexOptions opts in Enum.GetValues<IndexOptions>())
         {
             if (opts == IndexOptions.NONE || opts == IndexOptions.DOCS_AND_CUSTOM_FREQS)
             {
@@ -1600,7 +1627,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase
                     AssertNotNull(body);
                     AssertNotNull(body.StringValue());
                     AssertNotEquals(IndexOptions.NONE, body.FieldType().IndexOptions());
-                    body = new TextField("body", body.StringValue(), Store.NO);
+                    body = new TextField("body", body.StringValue(),Field.Store.NO);
                     w.AddDocument(Collections.SingletonList(body));
                 }
 
@@ -1616,8 +1643,8 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase
         Lucene.Store.Directory dir1 = NewDirectory();
         Lucene.Index.IndexWriter w1 = new Lucene.Index.IndexWriter(dir1, NewIndexWriterConfig());
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new StringField("f", "a", Store.NO));
-        doc.Add(new StringField("g", "b", Store.NO));
+        doc.Add(new StringField("f", "a", Field.Store.NO));
+        doc.Add(new StringField("g", "b", Field.Store.NO));
         w1.AddDocument(doc);
         Lucene.Store.Directory dir2 = NewDirectory();
         Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig().SetMergeScheduler(new SerialMergeScheduler()));

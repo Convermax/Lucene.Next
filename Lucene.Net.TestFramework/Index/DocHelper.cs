@@ -73,7 +73,7 @@ public class DocHelper
             buffer.Append("Lazily loading lengths of language in lieu of laughing ");
         }
 
-        LAZY_FIELD_BINARY_BYTES = "These are some binary field bytes".GetBytes(StandardCharsets.UTF_8);
+        LAZY_FIELD_BINARY_BYTES = "These are some binary field bytes".GetBytes(Encoding.UTF8);
         lazyFieldBinary = new StoredField(LAZY_FIELD_BINARY_KEY, LAZY_FIELD_BINARY_BYTES);
         fields[fields.Length - 2] = lazyFieldBinary;
         LARGE_LAZY_FIELD_TEXT = buffer.ToString();
@@ -102,7 +102,7 @@ public class DocHelper
             if (f.FieldType().IndexOptions() == IndexOptions.DOCS)
                 Add(noTf, f);
         }
-        nameValues = new Dictionary();
+        nameValues = new Dictionary<string, object>();
         nameValues.Put(TEXT_FIELD_1_KEY, FIELD_1_TEXT);
         nameValues.Put(TEXT_FIELD_2_KEY, FIELD_2_TEXT);
         nameValues.Put(TEXT_FIELD_3_KEY, FIELD_3_TEXT);

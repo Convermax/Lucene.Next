@@ -24,9 +24,9 @@ using Xunit.Abstractions;
 namespace Lucene.Tests.Analysis;
 public sealed class TrivialLookaheadFilter : LookaheadTokenFilter<TrivialLookaheadFilter.TestPosition>
 {
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-    private readonly PositionIncrementAttribute posIncAtt = AddAttribute(typeof(PositionIncrementAttribute));
-    private readonly OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
+    private readonly CharTermAttribute termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+    private readonly PositionIncrementAttribute posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+    private readonly OffsetAttribute offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
     private int insertUpto;
     public class TestPosition : LookaheadTokenFilter.Position
     {

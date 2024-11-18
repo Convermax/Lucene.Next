@@ -1,4 +1,4 @@
 namespace System;
-public class UnsupportedEncodingException
+public class UnsupportedEncodingException:Exception
 {
 }

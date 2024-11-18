@@ -249,8 +249,8 @@ internal class AssertingLeafCollector : FilterLeafCollector
                     Debug.Fail("Out of range: " + doc + " < " + min);
                 if (!(doc < max))
                     Debug.Fail("Out of range: " + doc + " >= " + max);
-                consumer.Accept(doc);
-                lastCollected = doc;
+                consumer(doc);
+                this.pclass.lastCollected = doc;
             }));
             lastUpTo = upTo;
             if (upTo == DocIdSetIterator.NO_MORE_DOCS)

@@ -670,8 +670,8 @@ public class TestIndexWriter : LuceneTestCase
 
     private sealed class AnonymousTokenStream : TokenStream
     {
-        internal readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-        internal readonly PositionIncrementAttribute posIncrAtt = AddAttribute(typeof(PositionIncrementAttribute));
+        internal readonly CharTermAttribute termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        internal readonly PositionIncrementAttribute posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
         internal readonly IEnumerator<string> terms = DummyArrays.AsList("a", "b", "c").GetEnumerator();
         internal bool first = true;
         public override bool IncrementToken()
@@ -1435,7 +1435,7 @@ public class TestIndexWriter : LuceneTestCase
     {
         private string[] tokens;
         private int upto;
-        private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
+        private readonly CharTermAttribute termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         public StringSplitTokenizer() : base()
         {
         }

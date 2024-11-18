@@ -221,7 +221,7 @@ public class TestQueryBuilder : LuceneTestCase
 
     protected class SimpleCJKTokenizer : Tokenizer
     {
-        private CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
+        private CharTermAttribute termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         public SimpleCJKTokenizer() : base()
         {
         }
@@ -279,8 +279,8 @@ public class TestQueryBuilder : LuceneTestCase
     /// </summary>
     protected class MockCJKSynonymFilter : TokenFilter
     {
-        internal CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-        internal PositionIncrementAttribute posIncAtt = AddAttribute(typeof(PositionIncrementAttribute));
+        internal CharTermAttribute termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        internal PositionIncrementAttribute posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
         internal bool addSynonym = false;
         public MockCJKSynonymFilter(TokenStream input) : base(input)
         {
@@ -474,8 +474,8 @@ public class TestQueryBuilder : LuceneTestCase
 
     private sealed class MockBoostTokenFilter : TokenFilter
     {
-        internal readonly BoostAttribute boostAtt = AddAttribute(typeof(BoostAttribute));
-        internal readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
+        internal readonly BoostAttribute boostAtt = AddAttribute<BoostAttribute>(typeof(BoostAttribute));
+        internal readonly CharTermAttribute termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         protected MockBoostTokenFilter(TokenStream input) : base(input)
         {
         }

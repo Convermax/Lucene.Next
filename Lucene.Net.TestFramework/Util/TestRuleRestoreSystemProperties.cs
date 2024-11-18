@@ -40,7 +40,7 @@ public class TestRuleRestoreSystemProperties : TestRuleAdapter
             Debug.Fail("restore.IsEmpty()");
         foreach (string key in propertyNames)
         {
-            restore.Put(key, System.GetProperty(key));
+            restore.Put(key, DummySystem.GetProperty(key));
         }
     }
 
@@ -53,11 +53,11 @@ public class TestRuleRestoreSystemProperties : TestRuleAdapter
                 string value = restore[key];
                 if (value == null)
                 {
-                    System.ClearProperty(key);
+                    DummySystem.ClearProperty(key);
                 }
                 else
                 {
-                    System.SetProperty(key, value);
+                    DummySystem.SetProperty(key, value);
                 }
             }
             catch (SecurityException e)

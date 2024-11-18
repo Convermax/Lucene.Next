@@ -31,7 +31,7 @@ public class RandomSimilarity : PerFieldSimilarityWrapper
     {
         perFieldSeed = random.NextInt();
         shouldQueryNorm = random.NextBoolean();
-        knownSims = new List(allSims);
+        knownSims = new List<Similarity>(allSims);
         Collections.Shuffle(knownSims, random);
     }
 
@@ -102,7 +102,7 @@ public class RandomSimilarity : PerFieldSimilarityWrapper
     private static readonly IList<Similarity> allSims;
     static RandomSimilarity()
     {
-        allSims = new List();
+        allSims = new List<Similarity>();
         allSims.Add(new ClassicSimilarity());
         allSims.Add(new BM25Similarity());
         allSims.Add(new AxiomaticF1EXP());

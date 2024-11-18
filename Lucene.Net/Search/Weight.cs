@@ -209,7 +209,7 @@ public abstract class Weight : SegmentCacheable
     /// Just wraps a Scorer and performs top scoring using it.
     /// </summary>
     /// <remarks>@lucene.internal</remarks>
-    internal class DefaultBulkScorer : BulkScorer
+    public class DefaultBulkScorer : BulkScorer
     {
         private readonly Scorer scorer;
         private readonly DocIdSetIterator iterator;

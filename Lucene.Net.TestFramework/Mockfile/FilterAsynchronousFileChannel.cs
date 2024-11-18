@@ -37,43 +37,43 @@ public class FilterAsynchronousFileChannel : AsynchronousFileChannel
         this.@delegate = Objects.RequireNonNull(@delegate);
     }
 
-    public virtual void Dispose()
+    public override void Dispose()
     {
         @delegate.Dispose();
     }
 
-    public virtual bool IsOpen()
+    public override bool IsOpen()
     {
         return @delegate.IsOpen();
     }
 
-    public virtual long Size()
+    public override long Count()
     {
         return @delegate.Count();
     }
 
-    public virtual AsynchronousFileChannel Truncate(long size)
+    public override AsynchronousFileChannel Truncate(long size)
     {
         @delegate.Truncate(size);
         return this;
     }
 
-    public virtual void Force(bool metaData)
+    public override void Force(bool metaData)
     {
         @delegate.Force(metaData);
     }
 
-    public virtual void Lock<A>(long position, long size, bool shared, A attachment, CompletionHandler<FileLock, A> handler)
+    public override void Lock<A>(long position, long size, bool shared, A attachment, CompletionHandler<FileLock, A> handler)
     {
         @delegate.Lock(position, size, shared, attachment, handler);
     }
 
-    public virtual Future<FileLock> Lock(long position, long size, bool shared)
+    public override Future<FileLock> Lock(long position, long size, bool shared)
     {
         return @delegate.Lock(position, size, shared);
     }
 
-    public virtual FileLock TryLock(long position, long size, bool shared)
+    public override FileLock TryLock(long position, long size, bool shared)
     {
         return @delegate.TryLock(position, size, shared);
     }

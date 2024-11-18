@@ -57,39 +57,39 @@ public abstract class FilterFileChannel : FileChannel
         return @delegate.Write(srcs, offset, length);
     }
 
-    public virtual long Position()
+    public override long Position()
     {
         return @delegate.Position();
     }
 
-    public virtual FileChannel Position(long newPosition)
+    public override FileChannel Position(long newPosition)
     {
         @delegate.Position(newPosition);
         return this;
     }
 
-    public virtual long Size()
+    public override long Count()
     {
         return @delegate.Count();
     }
 
-    public virtual FileChannel Truncate(long size)
+    public override FileChannel Truncate(long size)
     {
         @delegate.Truncate(size);
         return this;
     }
 
-    public virtual void Force(bool metaData)
+    public override void Force(bool metaData)
     {
         @delegate.Force(metaData);
     }
 
-    public virtual long TransferTo(long position, long count, WritableByteChannel target)
+    public override long TransferTo(long position, long count, WritableByteChannel target)
     {
         return @delegate.TransferTo(position, count, target);
     }
 
-    public virtual long TransferFrom(ReadableByteChannel src, long position, long count)
+    public override long TransferFrom(ReadableByteChannel src, long position, long count)
     {
         return @delegate.TransferFrom(src, position, count);
     }
@@ -104,7 +104,7 @@ public abstract class FilterFileChannel : FileChannel
         return @delegate.Write(src, position);
     }
 
-    public virtual MappedByteBuffer Map(MapMode mode, long position, long size)
+    public override MappedByteBuffer Map(MapMode mode, long position, long size)
     {
         return @delegate.Map(mode, position, size);
     }
@@ -119,12 +119,12 @@ public abstract class FilterFileChannel : FileChannel
         return @delegate.Lock(position, size, shared);
     }
 
-    public virtual FileLock TryLock(long position, long size, bool shared)
+    public override FileLock TryLock(long position, long size, bool shared)
     {
         return @delegate.TryLock(position, size, shared);
     }
 
-    protected virtual void ImplCloseChannel()
+    protected override void ImplCloseChannel()
     {
         // we can't call implCloseChannel, but calling this instead is "ok":
         // http://mail.openjdk.java.net/pipermail/nio-dev/2015-September/003322.html

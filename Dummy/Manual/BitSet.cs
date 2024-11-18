@@ -63,4 +63,24 @@ public class BitSet
     {
         throw new NotImplementedException();
     }
+
+    public void Clear()
+    {
+        throw new NotImplementedException();
+    }
+
+    public void Clear(int startIndex, int endIndex)
+    {
+        throw new NotImplementedException();
+    }
+
+    public int PreviousSetBit(int index)
+    {
+        throw new NotImplementedException();
+    }
+
+    public void Set(int v, int numBits)
+    {
+        throw new NotImplementedException();
+    }
 }

@@ -68,7 +68,7 @@ public class AutomatonTestUtil : DummyAssert
         {
             string regexp = RandomRegexpString(r);
             // we will also generate some undefined unicode queries
-            if (!UnicodeUtil.ValidUTF16String(regexp))
+            if (!UnicodeUtil.ValidUTF16String(CharBuffer.Wrap(regexp)))
                 continue;
             try
             {
@@ -230,7 +230,7 @@ public class AutomatonTestUtil : DummyAssert
                     IList<ArrivingTransition> tl = allArriving[t.dest];
                     if (tl == null)
                     {
-                        tl = new List();
+                        tl = new List<ArrivingTransition>();
                         allArriving.Put(t.dest, tl);
                     }
 
@@ -550,9 +550,9 @@ public class AutomatonTestUtil : DummyAssert
             for (int n = 0; n < points.Length; n++)
             {
                 HashSet<int> p = new HashSet<int>();
-                foreach (int q in s)
+                foreach (int subq in s)
                 {
-                    int count = a.InitTransition(q, t);
+                    int count = a.InitTransition(subq, t);
                     for (int i = 0; i < count; i++)
                     {
                         a.GetNextTransition(t);
@@ -663,7 +663,7 @@ public class AutomatonTestUtil : DummyAssert
             return true;
         }
 
-        return IsFinite(new Transition(), a, 0, new Lucene.Util.BitSet(a.GetNumStates()), new Lucene.Util.BitSet(a.GetNumStates()), 0);
+        return IsFinite(new Transition(), a, 0, new System.BitSet(a.GetNumStates()), new System.BitSet(a.GetNumStates()), 0);
     }
 
     /// <summary>
@@ -672,7 +672,7 @@ public class AutomatonTestUtil : DummyAssert
     /// </summary>
      // TODO: not great that this is recursive... in theory a
     // large automata could exceed java's stack so the maximum level of recursion is bounded to 1000
-    private static bool IsFinite(Transition scratch, Lucene.Util.Automaton.Automaton a, int state, Lucene.Util.BitSet path, Lucene.Util.BitSet visited, int level)
+    private static bool IsFinite(Transition scratch, Lucene.Util.Automaton.Automaton a, int state, System.BitSet path, System.BitSet visited, int level)
     {
         if (level > MAX_RECURSION_LEVEL)
         {
@@ -784,7 +784,7 @@ public class AutomatonTestUtil : DummyAssert
         // TODO: cutover to iterators instead
         Transition[][] transitions1 = a1.GetSortedTransitions();
         Transition[][] transitions2 = a2.GetSortedTransitions();
-        ArrayDeque<StatePair> worklist = new ArrayDeque();
+        ArrayDeque<StatePair> worklist = new ArrayDeque<StatePair>();
         HashSet<StatePair> visited = new HashSet<StatePair>();
         StatePair p = new StatePair(0, 0);
         worklist.Add(p);
@@ -814,14 +814,14 @@ public class AutomatonTestUtil : DummyAssert
                         return false;
                     }
 
-                    if (t2[n2].max < Character.MAX_CODE_POINT)
+                    if (t2[n2].max < Character.MaxCodePoint)
                     {
                         min1 = t2[n2].max + 1;
                     }
                     else
                     {
-                        min1 = Character.MAX_CODE_POINT;
-                        max1 = Character.MIN_CODE_POINT;
+                        min1 = Character.MaxCodePoint;
+                        max1 = Character.MaxCodePoint;
                     }
 
                     StatePair q = new StatePair(t1[n1].dest, t2[n2].dest);

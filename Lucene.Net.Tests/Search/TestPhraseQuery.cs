@@ -551,7 +551,7 @@ public class TestPhraseQuery : LuceneTestCase
 
                     using (TokenStream ts = analyzer.TokenStream("ignore", term))
                     {
-                        CharTermAttribute termAttr = ts.AddAttribute(typeof(CharTermAttribute));
+                        CharTermAttribute termAttr = ts.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
                         ts.Reset();
                         while (ts.IncrementToken())
                         {

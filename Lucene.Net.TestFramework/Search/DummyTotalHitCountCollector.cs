@@ -42,7 +42,7 @@ public class DummyTotalHitCountCollector : Collector
 
     public virtual ScoreMode ScoreMode()
     {
-        return ScoreMode.COMPLETE_NO_SCORES;
+        return Lucene.Search.ScoreMode.COMPLETE_NO_SCORES;
     }
 
     public virtual LeafCollector GetLeafCollector(LeafReaderContext context)

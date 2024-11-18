@@ -22,7 +22,7 @@ using Xunit.Abstractions;
 namespace Lucene.Tests.Util;
 public sealed class LuceneJUnit3MethodProvider : TestMethodProvider
 {
-    public Collection<Method> GetTestMethods(Type suiteClass, ClassModel classModel)
+    public ICollection<Method> GetTestMethods(Type suiteClass, ClassModel classModel)
     {
         Dictionary<Method, MethodModel> methods = classModel.GetMethods();
         List<Method> result = new List<Method>();
@@ -32,7 +32,7 @@ public sealed class LuceneJUnit3MethodProvider : TestMethodProvider
             if (mm.GetDown() != null)
                 continue;
             Method m = mm.element;
-            if (m.GetName().StartsWith("test") && Modifier.IsPublic(m.GetModifiers()) && !Modifier.IsStatic(m.GetModifiers()) && m.GetParameterTypes().length == 0)
+            if (m.GetName().StartsWith("test") && Modifier.IsPublic(m.GetModifiers()) && !Modifier.IsStatic(m.GetModifiers()) && m.GetParameterTypes().Length == 0)
             {
                 result.Add(m);
             }

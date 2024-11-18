@@ -1,4 +1,6 @@
 namespace System;
-public class LifecycleScope
+public enum LifecycleScope
 {
+    TEST,
+    SUITE
 }

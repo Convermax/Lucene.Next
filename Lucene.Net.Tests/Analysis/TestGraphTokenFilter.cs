@@ -40,8 +40,8 @@ public class TestGraphTokenFilter : BaseTokenStreamTestCase
     {
         TestGraphTokenizers.GraphTokenizer tok = new TestGraphTokenizers.GraphTokenizer();
         GraphTokenFilter graph = new TestFilter(tok);
-        CharTermAttribute termAtt = graph.AddAttribute(typeof(CharTermAttribute));
-        PositionIncrementAttribute posIncAtt = graph.AddAttribute(typeof(PositionIncrementAttribute));
+        CharTermAttribute termAtt = graph.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        PositionIncrementAttribute posIncAtt = graph.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
         tok.SetReader(new System.IO.StringReader("a b/c d e/f:3 g/h i j k"));
         tok.Reset();
         AssertFalse(graph.IncrementGraph());

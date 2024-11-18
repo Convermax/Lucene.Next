@@ -64,9 +64,9 @@ public class TestSameTokenSamePosition : LuceneTestCase
 
 internal sealed class BugReproTokenStream : TokenStream
 {
-    private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-    private readonly OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
-    private readonly PositionIncrementAttribute posIncAtt = AddAttribute(typeof(PositionIncrementAttribute));
+    private readonly CharTermAttribute termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+    private readonly OffsetAttribute offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+    private readonly PositionIncrementAttribute posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
     private static readonly int TOKEN_COUNT = 4;
     private int nextTokenIndex = 0;
     private readonly string[] terms = new string[]

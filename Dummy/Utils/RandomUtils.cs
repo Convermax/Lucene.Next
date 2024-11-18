@@ -36,4 +36,8 @@ public static class RandomUtils
     {
         throw new NotImplementedException();
     }
+    public static double NextGaussian(this Random random)
+    {
+        throw new NotImplementedException();
+    }
 }

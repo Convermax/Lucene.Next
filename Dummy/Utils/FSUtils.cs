@@ -16,15 +16,31 @@ public static class FSUtils
     {
         throw new NotImplementedException();
     }
+    public static DirectoryInfo Resolve(this DirectoryInfo di, DirectoryInfo name)
+    {
+        throw new NotImplementedException();
+    }
     public static DirectoryInfo ToRealPath(this DirectoryInfo di)
     {
         throw new NotImplementedException();
     }
-    public static string ToAbsolutePath(this DirectoryInfo di)
+    public static DirectoryInfo ToAbsolutePath(this DirectoryInfo di)
+    {
+        throw new NotImplementedException();
+    }
+    public static DirectoryInfo Normalize(this DirectoryInfo di)
+    {
+        throw new NotImplementedException();
+    }
+    public static DirectoryInfo Relativize(this DirectoryInfo di)
     {
         throw new NotImplementedException();
     }
     public static FileSystem GetFileSystem(this DirectoryInfo di)
+    {
+        throw new NotImplementedException();
+    }
+    public static Uri ToUri(this DirectoryInfo di)
     {
         throw new NotImplementedException();
     }

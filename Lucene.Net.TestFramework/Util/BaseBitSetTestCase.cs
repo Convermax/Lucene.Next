@@ -24,6 +24,7 @@ using Xunit.Abstractions;
 namespace Lucene.Tests.Util;
 [SkippableFact]
 public abstract class BaseBitSetTestCase<T> : LuceneTestCase
+    where T : Org.Apache.Lucene.Util.BitSet
 {
     /// <summary>
     /// Create a copy of the given {@link BitSet} which has <code>length</code> bits.
@@ -39,7 +40,7 @@ public abstract class BaseBitSetTestCase<T> : LuceneTestCase
         System.BitSet set = new System.BitSet(numBits);
         if (numBitsSet == numBits)
         {
-            set[0] = numBits;
+            set.Set(0, numBits);
         }
         else
         {
@@ -446,9 +447,9 @@ public abstract class BaseBitSetTestCase<T> : LuceneTestCase
             return -1;
         }
 
-        public virtual Collection<Accountable> GetChildResources()
+        public virtual ICollection<Accountable> GetChildResources()
         {
-            return Collections.EmptyList();
+            return Collections.EmptyList<Accountable>();
         }
 
         public override void Set(int i)

@@ -64,7 +64,7 @@ public class DisablingBulkScorerQuery : Query
 
         public override BulkScorer BulkScorer()
         {
-            return new DefaultBulkScorer(Get(long.MaxValue));
+            return new Lucene.Search.Weight.DefaultBulkScorer(Get(long.MaxValue));
         }
 
         private readonly ScorerSupplier scorerSupplier;
@@ -76,6 +76,10 @@ public class DisablingBulkScorerQuery : Query
 
     private sealed class AnonymousFilterWeight : FilterWeight
     {
+        public AnonymousFilterWeight(Weight weight) : base(weight)
+        {
+        }
+
         public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
         {
             ScorerSupplier scorerSupplier = base.ScorerSupplier(context);

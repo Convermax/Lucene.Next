@@ -42,7 +42,7 @@ internal class WindowsPath : FilterPath
             throw new InvalidPathException(fileName, "File name: " + fileName + " is one of the reserved file names");
         }
 
-        for (int i = 0; i < fileName.Length(); i++)
+        for (int i = 0; i < fileName.Length; i++)
         {
             if (RESERVED_CHARACTERS.Contains(fileName.CharAt(i)))
             {

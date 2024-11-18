@@ -121,4 +121,9 @@ public class Collections
     {
         throw new NotImplementedException();
     }
+
+    public static IList<T> SynchronizedList<T>(List<T> subDocs)
+    {
+        throw new NotImplementedException();
+    }
 }

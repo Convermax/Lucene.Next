@@ -332,7 +332,7 @@ public sealed class IOUtils
     /// 
     /// <p>Some of the files may be null, if so they are ignored.
     /// </summary>
-    public static void DeleteFilesIgnoringExceptions(Collection<System.IO.DirectoryInfo> files)
+    public static void DeleteFilesIgnoringExceptions(ICollection<System.IO.DirectoryInfo> files)
     {
         foreach (System.IO.DirectoryInfo name in files)
         {
@@ -399,7 +399,7 @@ public sealed class IOUtils
     /// exception it hit while deleting, or completes normally if there were no exceptions.
     /// </summary>
     /// <param name = "files">files to delete</param>
-    public static void DeleteFilesIfExist(Collection<System.IO.DirectoryInfo> files)
+    public static void DeleteFilesIfExist(ICollection<System.IO.DirectoryInfo> files)
     {
         Exception th = null;
         foreach (System.IO.DirectoryInfo file in files)

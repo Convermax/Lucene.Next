@@ -28,6 +28,8 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Version = Org.Apache.Lucene.Util.Version;
+using J2N.Collections.Generic.Extensions;
 
 namespace Lucene.Tests.Index;
 public class RandomPostingsTester : DummyAssert
@@ -64,14 +66,14 @@ public class RandomPostingsTester : DummyAssert
     private long totalPostings;
     private long totalPayloadBytes;
     // Holds all postings:
-    private readonly Dictionary<string, SortedDictionary<BytesRef, SeedAndOrd>> fields;
+    private readonly SortedDictionary<string, SortedDictionary<BytesRef, SeedAndOrd>> fields;
     private readonly FieldInfos fieldInfos;
     internal IList<FieldAndTerm> allTerms;
     private int maxDoc;
     internal readonly Random random;
     public RandomPostingsTester(Random random)
     {
-        fields = new TreeMap();
+        fields = new TreeMap<string, SortedDictionary<BytesRef, SeedAndOrd>>();
         this.random = random;
         int numFields = TestUtil.NextInt(random, 1, 5);
         if (LuceneTestCase.VERBOSE)
@@ -90,9 +92,9 @@ public class RandomPostingsTester : DummyAssert
                 continue;
             }
 
-            fieldInfoArray[fieldUpto] = new FieldInfo(field, fieldUpto, false, false, true, IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS, DocValuesType.NONE, DocValuesSkipIndexType.NONE, -1, new Dictionary(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, false, false);
+            fieldInfoArray[fieldUpto] = new FieldInfo(field, fieldUpto, false, false, true, IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS, DocValuesType.NONE, DocValuesSkipIndexType.NONE, -1, new Dictionary<string, string>(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, false, false);
             fieldUpto++;
-            SortedDictionary<BytesRef, SeedAndOrd> postings = new TreeMap();
+            SortedDictionary<BytesRef, SeedAndOrd> postings = new TreeMap<BytesRef, SeedAndOrd>();
             fields.Put(field, postings);
             HashSet<string> seenTerms = new HashSet<string>();
             int numTerms;
@@ -164,7 +166,7 @@ public class RandomPostingsTester : DummyAssert
         fieldInfos = new FieldInfos(fieldInfoArray);
         // It's the count, not the last docID:
         maxDoc++;
-        allTerms = new List();
+        allTerms = new List<FieldAndTerm>();
         foreach (KeyValuePair<string, SortedDictionary<BytesRef, SeedAndOrd>> fieldEnt in fields.EntrySet())
         {
             string field = fieldEnt.GetKey();
@@ -444,11 +446,11 @@ public class RandomPostingsTester : DummyAssert
 
     private class SeedFields : Fields
     {
-        internal readonly Dictionary<string, SortedDictionary<BytesRef, SeedAndOrd>> fields;
+        internal readonly IDictionary<string, SortedDictionary<BytesRef, SeedAndOrd>> fields;
         internal readonly FieldInfos fieldInfos;
         internal readonly IndexOptions maxAllowed;
         internal readonly bool allowPayloads;
-        public SeedFields(Dictionary<string, SortedDictionary<BytesRef, SeedAndOrd>> fields, FieldInfos fieldInfos, IndexOptions maxAllowed, bool allowPayloads)
+        public SeedFields(IDictionary<string, SortedDictionary<BytesRef, SeedAndOrd>> fields, FieldInfos fieldInfos, IndexOptions maxAllowed, bool allowPayloads)
         {
             this.fields = fields;
             this.fieldInfos = fieldInfos;
@@ -666,8 +668,8 @@ public class RandomPostingsTester : DummyAssert
     // randomly index at lower IndexOption
     public virtual FieldsProducer BuildIndex(Codec codec, Lucene.Store.Directory dir, IndexOptions maxAllowed, bool allowPayloads, bool alwaysTestMax)
     {
-        Lucene.Index.SegmentInfo segmentInfo = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "_0", maxDoc, false, false, codec, Collections.EmptyMap(), StringHelper.RandomId(), new Dictionary(), null);
-        int maxIndexOption = DummyArrays.AsList(IndexOptions.Values()).IndexOf(maxAllowed);
+        Lucene.Index.SegmentInfo segmentInfo = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "_0", maxDoc, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
+        int maxIndexOption = DummyArrays.AsList(Enum.GetValues<IndexOptions>()).IndexOf(maxAllowed);
         if (LuceneTestCase.VERBOSE)
         {
             DummySystem.@out.Println("\nTEST: now build index");
@@ -690,7 +692,7 @@ public class RandomPostingsTester : DummyAssert
         long bytes = totalPostings * 8 + totalPayloadBytes;
         SegmentWriteState writeState = new SegmentWriteState(null, dir, segmentInfo, newFieldInfos, null, IOContext.Flush(new FlushInfo(maxDoc, bytes)));
         Fields seedFields = new SeedFields(fields, newFieldInfos, maxAllowed, allowPayloads);
-        NormsProducer fakeNorms = new AnonymousNormsProducer(newFieldInfos);
+        NormsProducer fakeNorms = new AnonymousNormsProducer(newFieldInfos, segmentInfo);
         FieldsConsumer consumer = codec.PostingsFormat().FieldsConsumer(writeState);
         bool success = false;
         try
@@ -727,6 +729,13 @@ public class RandomPostingsTester : DummyAssert
     private sealed class AnonymousNumericDocValues : NumericDocValues
     {
         internal int doc = -1;
+        private SegmentInfo segmentInfo;
+
+        public AnonymousNumericDocValues(SegmentInfo segmentInfo)
+        {
+            this.segmentInfo = segmentInfo;
+        }
+
         public override int NextDoc()
         {
             if (++doc == segmentInfo.MaxDoc())
@@ -760,7 +769,7 @@ public class RandomPostingsTester : DummyAssert
 
         public override long LongValue()
         {
-            return DOC_TO_NORM.ApplyAsLong(doc);
+            return DOC_TO_NORM(doc);
         }
     }
 
@@ -774,7 +783,7 @@ public class RandomPostingsTester : DummyAssert
         {
             if (newFieldInfos.FieldInfo(field.number).HasNorms())
             {
-                return new AnonymousNumericDocValues();
+                return new AnonymousNumericDocValues(segmentInfo);
             }
             else
             {
@@ -787,9 +796,12 @@ public class RandomPostingsTester : DummyAssert
         }
 
         private readonly FieldInfos newFieldInfos;
-        public AnonymousNormsProducer(FieldInfos newFieldInfos)
+        private readonly SegmentInfo segmentInfo;
+
+        public AnonymousNormsProducer(FieldInfos newFieldInfos, SegmentInfo segmentInfo)
         {
             this.newFieldInfos = newFieldInfos;
+            this.segmentInfo = segmentInfo;
         }
     }
 
@@ -1218,8 +1230,8 @@ public class RandomPostingsTester : DummyAssert
                 }
 
                 freq = impactsEnum.Freq();
-                long norm = docToNorm.ApplyAsLong(doc);
-                int idx = Collections.BinarySearch(impactsCopy, new Lucene.Index.Impact(freq, norm), Comparator.Comparing(((i) => i.freq)));
+                long norm = docToNorm(doc);
+                int idx = impactsCopy.BinarySearch(new Lucene.Index.Impact(freq, norm), Comparator.Comparing<Impact>(((i) => i.freq)));
                 if (idx < 0)
                 {
                     idx = -1 - idx;
@@ -1318,8 +1330,8 @@ public class RandomPostingsTester : DummyAssert
                 }
 
                 freq = impactsEnum.Freq();
-                long norm = docToNorm.ApplyAsLong(doc);
-                int idx = Collections.BinarySearch(impactsCopy, new Lucene.Index.Impact(freq, norm), Comparator.Comparing(((i) => i.freq)));
+                long norm = docToNorm(doc);
+                int idx = impactsCopy.BinarySearch(new Lucene.Index.Impact(freq, norm), Comparator.Comparing<Impact>(((i) => i.freq)));
                 if (idx < 0)
                 {
                     idx = -1 - idx;
@@ -1490,7 +1502,7 @@ public class RandomPostingsTester : DummyAssert
                 }
                 catch (Exception t)
                 {
-                    throw new Exception(t);
+                    throw new Exception(nameof(Exception), t);
                 }
             }
             finally
@@ -1723,7 +1735,7 @@ public class RandomPostingsTester : DummyAssert
                         }
                         else
                         {
-                            expected = ca.runAutomaton.Run(term2.bytes, term2.offset, term2.length);
+                            expected = ((ByteRunnable)ca.runAutomaton).Run(term2.bytes, term2.offset, term2.length);
                         }
 
                         AssertEquals("term=" + term2, expected, intersectedTerms.Contains(term2));
@@ -1738,6 +1750,7 @@ public class RandomPostingsTester : DummyAssert
     public virtual void TestFields(Fields fields)
     {
         IEnumerator<string> iterator = fields.GetEnumerator();
+        var toRemove = new List<string>();
         while (iterator.HasNext())
         {
             iterator.Next();
@@ -1750,9 +1763,13 @@ public class RandomPostingsTester : DummyAssert
             {
             }
         }
+        foreach(var field in toRemove)
+        {
+
+        }
 
         AssertFalse(iterator.HasNext());
-        LuceneTestCase.ExpectThrows<NoSuchElementException>(typeof(NoSuchElementException), iterator.Next());
+        LuceneTestCase.ExpectThrows<NoSuchElementException>(typeof(NoSuchElementException), () => iterator.Next());
     }
 
     /// <summary>
@@ -1764,15 +1781,15 @@ public class RandomPostingsTester : DummyAssert
         // TODO test thread safety of buildIndex too
         FieldsProducer fieldsProducer = BuildIndex(codec, dir, options, withPayloads, true);
         TestFields(fieldsProducer);
-        IndexOptions[] allOptions = IndexOptions.Values();
+        IndexOptions[] allOptions = Enum.GetValues<IndexOptions>();
         int maxIndexOption = DummyArrays.AsList(allOptions).IndexOf(options);
         for (int i = 0; i <= maxIndexOption; i++)
         {
-            TestTerms(fieldsProducer, EnumSet.AllOf(typeof(Option)), allOptions[i], options, true);
+            TestTerms(fieldsProducer, EnumSet<Option>.AllOf(typeof(Option)), allOptions[i], options, true);
             if (withPayloads)
             {
                 // If we indexed w/ payloads, also test enums w/o accessing payloads:
-                TestTerms(fieldsProducer, EnumSet.ComplementOf(EnumSet.Of(Option.PAYLOADS)), allOptions[i], options, true);
+                TestTerms(fieldsProducer, EnumSet<Option>.ComplementOf(EnumSet<Option>.Of(Option.PAYLOADS)), allOptions[i], options, true);
             }
         }
 

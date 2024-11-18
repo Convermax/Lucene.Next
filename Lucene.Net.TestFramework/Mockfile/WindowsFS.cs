@@ -76,13 +76,13 @@ public class WindowsFS : HandleTrackingFS
             int v = pathMap[path];
             if (v != null)
             {
-                if (v.IntValue() == 1)
+                if (v == 1)
                 {
                     pathMap.Remove(path);
                 }
                 else
                 {
-                    v = Integer.ValueOf(v.IntValue() - 1);
+                    v = v- 1;
                     pathMap.Put(path, v);
                 }
             }
@@ -155,7 +155,7 @@ public class WindowsFS : HandleTrackingFS
                     Dictionary<System.IO.DirectoryInfo, int> map = openFiles[key];
                     if (map != null)
                     {
-                        int v = map.Remove(target);
+                        int v = map.RemoveAt(target);
                         if (v != null)
                         {
                             Dictionary<System.IO.DirectoryInfo, int> pathIntegerMap = openFiles.ComputeIfAbsent(newKey, ((_) => new Dictionary()));

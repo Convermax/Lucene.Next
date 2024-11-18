@@ -47,15 +47,17 @@ public class BaseTestCheckIndex : LuceneTestCase
         writer.Dispose();
         System.IO.MemoryStream bos = new System.IO.MemoryStream(1024);
         CheckIndex checker = new CheckIndex(dir);
-        checker.SetInfoStream(new System.IO.Stream(bos, false, UTF_8));
+        var stream = new System.IO.StreamWriter(bos, Encoding.UTF8);
+        stream.AutoFlush = false;
+        checker.SetInfoStream(stream);
         checker.SetLevel(CheckIndex.Level.MIN_LEVEL_FOR_INTEGRITY_CHECKS);
         if (VERBOSE)
             checker.SetInfoStream(DummySystem.@out);
-        CheckIndex.Status indexStatus = checker.CheckIndexMethod();
+        CheckIndex.Status indexStatus = checker.DoCheckIndex();
         if (indexStatus.clean == false)
         {
             DummySystem.@out.Println("CheckIndex failed");
-            DummySystem.@out.Println(bos.ToString(UTF_8));
+            DummySystem.@out.Println(bos.ToString(Encoding.UTF8));
             Fail();
         }
 
@@ -103,10 +105,12 @@ public class BaseTestCheckIndex : LuceneTestCase
         lf.Dispose();
         System.IO.MemoryStream bos = new System.IO.MemoryStream(1024);
         CheckIndex checker = new CheckIndex(dir);
-        checker.SetInfoStream(new System.IO.Stream(bos, false, UTF_8));
+        var stream = new System.IO.StreamWriter(bos, Encoding.UTF8);
+        stream.AutoFlush = false;
+        checker.SetInfoStream(stream);
         if (VERBOSE)
             checker.SetInfoStream(DummySystem.@out);
-        CheckIndex.Status indexStatus = checker.CheckIndexMethod();
+        CheckIndex.Status indexStatus = checker.DoCheckIndex();
         AssertTrue(indexStatus.clean);
         checker.Dispose();
         analyzer.Dispose();
@@ -129,10 +133,12 @@ public class BaseTestCheckIndex : LuceneTestCase
         lf.Dispose();
         System.IO.MemoryStream bos = new System.IO.MemoryStream(1024);
         CheckIndex checker = new CheckIndex(dir);
-        checker.SetInfoStream(new System.IO.Stream(bos, true, UTF_8));
+        var stream = new System.IO.StreamWriter(bos, Encoding.UTF8);
+        stream.AutoFlush = true;
+        checker.SetInfoStream(stream);
         if (VERBOSE)
             checker.SetInfoStream(DummySystem.@out);
-        CheckIndex.Status indexStatus = checker.CheckIndexMethod();
+        CheckIndex.Status indexStatus = checker.DoCheckIndex();
         AssertTrue(indexStatus.clean);
         checker.Dispose();
         analyzer.Dispose();

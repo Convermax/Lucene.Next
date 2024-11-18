@@ -4,5 +4,7 @@ public enum OpenOption
     READ,
     CREATE_NEW,
     WRITE,
-    CREATE
+    CREATE,
+    APPEND,
+    DELETE_ON_CLOSE
 }

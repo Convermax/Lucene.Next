@@ -125,7 +125,7 @@ public abstract class DocIdSetIterator
     /// When returned by {@link #nextDoc()}, {@link #advance(int)} and {@link #docID()} it means there
     /// are no more docs in the iterator.
     /// </summary>
-    public static readonly int NO_MORE_DOCS = int.MaxValue;
+    public const int NO_MORE_DOCS = int.MaxValue;
     /// <summary>
     /// Returns the following:
     /// 

@@ -8,7 +8,7 @@ namespace System;
 
 public class Set
 {
-    public static HashSet<TK> CopyOf<TK>(HashSet<TK> args)
+    public static HashSet<TK> CopyOf<TK>(IEnumerable<TK> args)
     {
         return args.AsEnumerable().ToHashSet();
     }

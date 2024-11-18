@@ -64,6 +64,6 @@ public sealed class TestRuleIgnoreTestSuites : TestRule
     /// </summary>
     public static bool IsRunningNested()
     {
-        return Boolean.GetBoolean(PROPERTY_RUN_NESTED);
+        return DummySystem.GetBoolean(PROPERTY_RUN_NESTED);
     }
 }

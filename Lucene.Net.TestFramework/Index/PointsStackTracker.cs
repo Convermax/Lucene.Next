@@ -35,8 +35,8 @@ public class PointsStackTracker
         public readonly byte[] maxPackedValue;
         public Cell(byte[] minPackedValue, byte[] maxPackedValue)
         {
-            this.minPackedValue = minPackedValue.Clone();
-            this.maxPackedValue = maxPackedValue.Clone();
+            this.minPackedValue = (byte[])minPackedValue.Clone();
+            this.maxPackedValue = (byte[])maxPackedValue.Clone();
         }
 
         public virtual bool Contains(Cell other)

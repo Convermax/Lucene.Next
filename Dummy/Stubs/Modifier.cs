@@ -14,7 +14,17 @@ public class Modifier
         throw new NotImplementedException();
     }
 
+    public static bool IsPublic(object value)
+    {
+        throw new NotImplementedException();
+    }
+
     public static bool IsStatic(int modifier)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static bool IsStatic(object v)
     {
         throw new NotImplementedException();
     }

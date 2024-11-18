@@ -5832,7 +5832,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 SegmentReader sr = rld.GetReader(IOContext.DEFAULT);
                 try
                 {
-                    mergedSegmentWarmer.Warm(sr);
+                    mergedSegmentWarmer(sr);
                 }
                 finally
                 {
@@ -6188,14 +6188,11 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     ///     <p><b>NOTE</b>: {@link #warm(LeafReader)} is called before any deletes have been carried
     ///     over to the merged segment.
     /// </remarks>
-    public interface IndexReaderWarmer
-    {
-        /// <summary>
-        /// Invoked on the {@link LeafReader} for the newly merged segment, before that segment is made
-        /// visible to near-real-time readers.
-        /// </summary>
-        void Warm(LeafReader reader);
-    }
+    /// <summary>
+    /// Invoked on the {@link LeafReader} for the newly merged segment, before that segment is made
+    /// visible to near-real-time readers.
+    /// </summary>
+    public delegate void IndexReaderWarmer(LeafReader reader);
 
     /// <summary>
     /// This method should be called on a tragic event ie. if a downstream class of the writer hits an

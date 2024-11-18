@@ -65,12 +65,12 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
 
     protected virtual HashSet<Options> ValidOptions()
     {
-        return EnumSet.AllOf(typeof(Options));
+        return EnumSet<Options>.AllOf(typeof(Options));
     }
 
     protected virtual Options RandomOptions()
     {
-        return RandomPicks.RandomFrom(Random(), new List(ValidOptions()));
+        return RandomPicks.RandomFrom(Random(), new List<Options>(ValidOptions()));
     }
 
     protected virtual FieldType FieldType(Options options)
@@ -151,8 +151,8 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
 
         public override void ReflectWith(AttributeReflector reflector)
         {
-            reflector.Reflect(typeof(OffsetAttribute), "startOffset", start);
-            reflector.Reflect(typeof(OffsetAttribute), "endOffset", end);
+            reflector(typeof(OffsetAttribute), "startOffset", start);
+            reflector(typeof(OffsetAttribute), "endOffset", end);
         }
     }
 
@@ -236,17 +236,17 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
                 startOffsetToTerms.ComputeIfAbsent(startOffsets[i], ((_) => new HashSet(1))).Add(i);
             }
 
-            freqs = new Dictionary();
+            freqs = new Dictionary<string, int>();
             foreach (string term in terms)
             {
-                freqs.Merge(term, 1, @int.Sum());
+                freqs.Merge(term, 1, (l, r)=>l+r);
             }
 
             AddAttributeImpl(new PermissiveOffsetAttributeImpl());
-            termAtt = AddAttribute(typeof(CharTermAttribute));
-            piAtt = AddAttribute(typeof(PositionIncrementAttribute));
-            oAtt = AddAttribute(typeof(OffsetAttribute));
-            pAtt = AddAttribute(typeof(PayloadAttribute));
+            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            piAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+            oAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+            pAtt = AddAttribute<PayloadAttribute>(typeof(PayloadAttribute));
         }
 
         protected virtual BytesRef RandomPayload()
@@ -339,7 +339,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         internal readonly string[] fieldNames;
         internal readonly FieldType[] fieldTypes;
         internal readonly RandomTokenStream[] tokenStreams;
-        protected RandomDocument(int fieldCount, int maxTermCount, Options options, string[] fieldNames, string[] sampleTerms, BytesRef[] sampleTermBytes)
+        public RandomDocument(int fieldCount, int maxTermCount, Options options, string[] fieldNames, string[] sampleTerms, BytesRef[] sampleTermBytes)
         {
             if (fieldCount > fieldNames.Length)
             {
@@ -415,7 +415,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         // compare field names
         AssertNotNull(doc);
         AssertNotNull(fields);
-        AssertEquals(doc.fieldNames.length, fields.Count);
+        AssertEquals(doc.fieldNames.Length, fields.Size());
         HashSet<string> fields1 = new HashSet<string>();
         HashSet<string> fields2 = new HashSet<string>();
         Collections.AddAll(fields1, doc.fieldNames);
@@ -425,7 +425,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         }
 
         AssertEquals(fields1, fields2);
-        for (int i = 0; i < doc.fieldNames.length; ++i)
+        for (int i = 0; i < doc.fieldNames.Length; ++i)
         {
             AssertEquals(doc.tokenStreams[i], doc.fieldTypes[i], fields.Terms(doc.fieldNames[i]));
         }
@@ -444,12 +444,12 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
     }
 
     // to test reuse
-    private readonly ThreadLocal<PostingsEnum> docsEnum = new ThreadLocal();
+    private readonly ThreadLocal<PostingsEnum> docsEnum = new ThreadLocal<PostingsEnum>();
     protected virtual void AssertEquals(RandomTokenStream tk, FieldType ft, Terms terms)
     {
         AssertEquals(1, terms.GetDocCount());
-        int termCount = new HashSet(DummyArrays.AsList(tk.terms)).Count;
-        AssertEquals(termCount, terms.Count);
+        int termCount = new HashSet<string>(DummyArrays.AsList(tk.terms)).Count;
+        AssertEquals(termCount, terms.Size());
         AssertEquals(termCount, terms.GetSumDocFreq());
         AssertEquals(ft.StoreTermVectorPositions(), terms.HasPositions());
         AssertEquals(ft.StoreTermVectorOffsets(), terms.HasOffsets());
@@ -476,7 +476,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
             AssertEquals(0, postingsEnum.DocID());
             AssertEquals(tk.freqs[termsEnum.Term().Utf8ToString()], (int)(postingsEnum.Freq()));
             AssertEquals(PostingsEnum.NO_MORE_DOCS, postingsEnum.NextDoc());
-            this.docsEnum.Set(postingsEnum);
+            this.docsEnum.Value = (postingsEnum);
             PostingsEnum docsAndPositionsEnum = termsEnum.Postings(null);
             docsAndPositionsEnum = termsEnum.Postings(Random().NextBoolean() ? null : docsAndPositionsEnum, PostingsEnum.POSITIONS);
             if (terms.HasPositions() || terms.HasOffsets())
@@ -554,7 +554,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
                 AssertEquals(PostingsEnum.NO_MORE_DOCS, docsAndPositionsEnum.NextDoc());
             }
 
-            this.docsEnum.Set(docsAndPositionsEnum);
+            this.docsEnum.Value = (docsAndPositionsEnum);
         }
 
         AssertNull(termsEnum.Next());
@@ -578,7 +578,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
 
     protected virtual Lucene.Document.Document AddId(Lucene.Document.Document doc, string id)
     {
-        doc.Add(new StringField("id", id, Store.NO));
+        doc.Add(new StringField("id", id, Field.Store.NO));
         return doc;
     }
 
@@ -617,14 +617,14 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
             for (int i = 0; i < 10; ++i)
             {
                 int docID = Random().NextInt(numDocs);
-                Fields fields = termVectors[docID];
+                Fields subfields = termVectors[docID];
                 if (docID == docWithVectorsID)
                 {
-                    AssertEquals(doc, fields);
+                    AssertEquals(doc, subfields);
                 }
                 else
                 {
-                    AssertNull(fields);
+                    AssertNull(subfields);
                 }
             }
 
@@ -777,7 +777,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
                 }
                 catch (System.IO.IOException e)
                 {
-                    throw new System.IO.IOException(e);
+                    throw new System.IO.IOException(nameof(IOException), e);
                 }
             });
             foreach (string id in ids)
@@ -825,19 +825,19 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
                 if (Rarely())
                 {
                     writer.Commit();
-                    verifyTermVectors.Run();
+                    verifyTermVectors();
                 }
 
                 if (Rarely())
                 {
                     writer.ForceMerge(1);
-                    verifyTermVectors.Run();
+                    verifyTermVectors();
                 }
             }
 
-            verifyTermVectors.Run();
+            verifyTermVectors();
             writer.ForceMerge(1);
-            verifyTermVectors.Run();
+            verifyTermVectors();
             IOUtils.Dispose(writer, dir);
         }
     }
@@ -903,11 +903,11 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
                 AssertEquals(docs[i], termVectors[docID]);
             }
 
-            AtomicReference<Exception> exception = new AtomicReference();
+            AtomicReference<Exception> exception = new AtomicReference<Exception>();
             ThreadWrapper[] threads = new ThreadWrapper[2];
             for (int i = 0; i < threads.Length; ++i)
             {
-                threads[i] = new AnonymousThreadWrapper(reader, numDocs, docs, exception);
+                threads[i] = new AnonymousThreadWrapper(reader, numDocs, docs, exception, this);
             }
 
             foreach (ThreadWrapper thread in threads)
@@ -937,8 +937,8 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
                 for (int i = 0; i < AtLeast(100); ++i)
                 {
                     int idx = Random().NextInt(numDocs);
-                    int docID = DocID(reader, "" + idx);
-                    AssertEquals(docs[idx], termVectors[docID]);
+                    int docID = this.pclass.DocID(reader, "" + idx);
+                    this.pclass.AssertEquals(docs[idx], termVectors[docID]);
                 }
             }
             catch (Exception t)
@@ -951,12 +951,14 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         private readonly int numDocs;
         private readonly RandomDocument[] docs;
         private readonly AtomicReference<Exception> exception;
-        public AnonymousThreadWrapper(IndexReader reader, int numDocs, RandomDocument[] docs, AtomicReference<Exception> exception)
+        private readonly BaseTermVectorsFormatTestCase pclass;
+        public AnonymousThreadWrapper(IndexReader reader, int numDocs, RandomDocument[] docs, AtomicReference<Exception> exception, BaseTermVectorsFormatTestCase pclass)
         {
             this.reader = reader;
             this.numDocs = numDocs;
             this.docs = docs;
             this.exception = exception;
+            this.pclass = pclass;
         }
     }
 

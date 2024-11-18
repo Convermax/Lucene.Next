@@ -128,8 +128,8 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
             int numSegs = Random().NextInt(10);
             for (int i = 0; i < numSegs; i++)
             {
-                Lucene.Index.SegmentInfo info = new Lucene.Index.SegmentInfo(directory, Version.LATEST, Version.LATEST, TestUtil.RandomSimpleString(Random()), Random().NextInt(int.MaxValue), Random().NextBoolean(), false, null, Collections.EmptyMap(), TestUtil.RandomSimpleString(Random(), StringHelper.ID_LENGTH, StringHelper.ID_LENGTH).GetBytes(StandardCharsets.US_ASCII), Collections.EmptyMap(), null);
-                info.SetFiles(Collections.EmptyList());
+                Lucene.Index.SegmentInfo info = new Lucene.Index.SegmentInfo(directory, Version.LATEST, Version.LATEST, TestUtil.RandomSimpleString(Random()), Random().NextInt(int.MaxValue), Random().NextBoolean(), false, null, Collections.EmptyMap<string, string>(), TestUtil.RandomSimpleString(Random(), StringHelper.ID_LENGTH, StringHelper.ID_LENGTH).GetBytes(Encoding.ASCII), Collections.EmptyMap<string, string>(), null);
+                info.SetFiles(Collections.EmptyList<string>());
                 infos.Add(new SegmentCommitInfo(info, Random().NextInt(1), 0, -1, -1, -1, StringHelper.RandomId()));
             }
 
@@ -157,7 +157,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
             }
         }
 
-        private HashSet<SegmentCommitInfo> mergingSegments = Collections.EmptySet();
+        private HashSet<SegmentCommitInfo> mergingSegments = Collections.EmptySet<SegmentCommitInfo>();
         public MockMergeContext(ToIntFunction<SegmentCommitInfo> numDeletesFunc)
         {
             this.numDeletesFunc = numDeletesFunc;
@@ -165,7 +165,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
 
         public int NumDeletesToMerge(SegmentCommitInfo info)
         {
-            return numDeletesFunc.ApplyAsInt(info);
+            return numDeletesFunc(info);
         }
 
         public int NumDeletedDocs(SegmentCommitInfo info)
@@ -202,7 +202,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
 
         byte[] id = new byte[StringHelper.ID_LENGTH];
         Random().NextBytes(id);
-        Lucene.Index.SegmentInfo info = new Lucene.Index.SegmentInfo(FAKE_DIRECTORY, Version.LATEST, Version.LATEST, name, maxDoc, false, false, TestUtil.GetDefaultCodec(), Collections.EmptyMap(), id, Collections.SingletonMap(IndexWriter.SOURCE, source), null);
+        Lucene.Index.SegmentInfo info = new Lucene.Index.SegmentInfo(FAKE_DIRECTORY, Version.LATEST, Version.LATEST, name, maxDoc, false, false, TestUtil.GetDefaultCodec(), Collections.EmptyMap<string, string>(), id, Collections.SingletonMap(IndexWriter.SOURCE, source), null);
         info.SetFiles(Collections.Singleton(name + "_size=" + Convert.ToString((long)((sizeMB * 1024 * 1024))) + ".fake"));
         return new SegmentCommitInfo(info, numDeletedDocs, 0, 0, 0, 0, StringHelper.RandomId());
     }
@@ -235,8 +235,8 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
                 throw new ArgumentException(name);
             }
 
-            int startIndex = name.IndexOf("_size=") + "_size=".Length();
-            int endIndex = name.Length() - ".fake".Length();
+            int startIndex = name.IndexOf("_size=") + "_size=".Length;
+            int endIndex = name.Length - ".fake".Length;
             return long.Parse(name.Substring(startIndex, endIndex));
         }
 
@@ -322,7 +322,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
             }
         }
 
-        stats.mergeBytesWritten += newSize * 1024 * 1024;
+        stats.mergeBytesWritten += (long)(newSize * 1024 * 1024);
         return newInfos;
     }
 
@@ -352,7 +352,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
             }
             else
             {
-                segDeletes = Math.Min(numDeletes, (int)(Math.Ceil(w * (sci.info.MaxDoc() - sci.GetDelCount()))));
+                segDeletes = Math.Min(numDeletes, (int)(Math.Ceiling(w * (sci.info.MaxDoc() - sci.GetDelCount()))));
             }
 
             int newDelCount = sci.GetDelCount() + segDeletes;
@@ -393,7 +393,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
     {
         IOStats stats = new IOStats();
         AtomicInt64 segNameGenerator = new AtomicInt64();
-        MergeContext mergeContext = new MockMergeContext(SegmentCommitInfo.GetDelCount());
+        MergeContext mergeContext = new MockMergeContext(v=>v.GetDelCount());
         SegmentInfos segmentInfos = new SegmentInfos(Version.LATEST.major);
         // 5kB
         double avgDocSizeMB = 5. / 1024;
@@ -402,7 +402,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
             int flushDocCount = TestUtil.NextInt(Random(), 1, maxDocsPerFlush);
             numDocs += flushDocCount;
             double flushSizeMB = flushDocCount * avgDocSizeMB;
-            stats.flushBytesWritten += flushSizeMB * 1024 * 1024;
+            stats.flushBytesWritten += (long)(flushSizeMB * 1024 * 1024);
             segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), flushDocCount, 0, flushSizeMB, IndexWriter.SOURCE_FLUSH));
             Lucene.Index.MergePolicy.MergeSpecification merges = mergePolicy.FindFullFlushMerges(MergeTrigger.SEGMENT_FLUSH, segmentInfos, mergeContext);
             if (merges == null)
@@ -449,7 +449,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
     {
         IOStats stats = new IOStats();
         AtomicInt64 segNameGenerator = new AtomicInt64();
-        MergeContext mergeContext = new MockMergeContext(SegmentCommitInfo.GetDelCount());
+        MergeContext mergeContext = new MockMergeContext(v=>v.GetDelCount());
         SegmentInfos segmentInfos = new SegmentInfos(Version.LATEST.major);
         // 5kB
         double avgDocSizeMB = 5. / 1024;
@@ -472,7 +472,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
             numDocs += flushDocCount - delCount;
             segmentInfos = ApplyDeletes(segmentInfos, delCount);
             double flushSize = flushDocCount * avgDocSizeMB;
-            stats.flushBytesWritten += flushSize * 1024 * 1024;
+            stats.flushBytesWritten += (long)(flushSize * 1024 * 1024);
             segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), flushDocCount, 0, flushSize, IndexWriter.SOURCE_FLUSH));
             Lucene.Index.MergePolicy.MergeSpecification merges = mergePolicy.FindFullFlushMerges(MergeTrigger.SEGMENT_FLUSH, segmentInfos, mergeContext);
             if (merges == null)
@@ -497,8 +497,8 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
         if (VERBOSE)
         {
             DummySystem.@out.Println("Write amplification for update: " + (double)((stats.flushBytesWritten + stats.mergeBytesWritten)) / stats.flushBytesWritten);
-            int totalDelCount = segmentInfos.AsList().Stream().MapToInt(SegmentCommitInfo.GetDelCount()).Sum();
-            int totalMaxDoc = segmentInfos.AsList().Stream().Map(((s) => s.info)).MapToInt(Lucene.Index.SegmentInfo.MaxDoc()).Sum();
+            int totalDelCount = segmentInfos.AsList().Stream().MapToInt(v => v.GetDelCount()).Sum();
+            int totalMaxDoc = segmentInfos.AsList().Stream().Map(((s) => s.info)).MapToInt(v=>v.MaxDoc()).Sum();
             DummySystem.@out.Println("Final live ratio: " + (1 - (double)(totalDelCount) / totalMaxDoc));
         }
     }
@@ -523,7 +523,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
         MergePolicy mergePolicy = MergePolicy();
         IOStats stats = new IOStats();
         AtomicInt64 segNameGenerator = new AtomicInt64();
-        MergeContext mergeContext = new MockMergeContext(SegmentCommitInfo.GetDelCount());
+        MergeContext mergeContext = new MockMergeContext(v => v.GetDelCount());
         SegmentInfos segmentInfos = new SegmentInfos(Version.LATEST.major);
         // Both the docs per flush and doc size are small because these are the typical cases that used
         // to trigger pathological O(n^2) merging due to floor segment sizes
@@ -536,7 +536,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
             int flushDocCount = TestUtil.NextInt(Random(), 1, maxDocsPerFlush);
             numDocs += flushDocCount;
             double flushSizeMB = flushDocCount * avgDocSizeMB;
-            stats.flushBytesWritten += flushSizeMB * 1024 * 1024;
+            stats.flushBytesWritten += (long)(flushSizeMB * 1024 * 1024);
             segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), flushDocCount, 0, flushSizeMB, IndexWriter.SOURCE_FLUSH));
             ++numFlushes;
             Lucene.Index.MergePolicy.MergeSpecification merges = mergePolicy.FindMerges(MergeTrigger.SEGMENT_FLUSH, segmentInfos, mergeContext);

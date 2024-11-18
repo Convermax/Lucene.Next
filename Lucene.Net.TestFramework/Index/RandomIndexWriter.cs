@@ -27,6 +27,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Collections;
 
 namespace Lucene.Tests.Index;
 public class RandomIndexWriter : IDisposable
@@ -49,11 +50,18 @@ public class RandomIndexWriter : IDisposable
     {
         // Randomly calls Thread.yield so we mixup thread scheduling
         Random random = new Random(r.NextLong());
-        return MockIndexWriter(r, dir, conf, new AnonymousTestPoint());
+        return MockIndexWriter(r, dir, conf, new AnonymousTestPoint(random));
     }
 
     private sealed class AnonymousTestPoint : TestPoint
     {
+        private Random random;
+
+        public AnonymousTestPoint(Random random)
+        {
+            this.random = random;
+        }
+
         public void Apply(string message)
         {
             if (random.NextInt(4) == 2)
@@ -106,6 +114,10 @@ public class RandomIndexWriter : IDisposable
 
     private sealed class AnonymousLuceneIndexIndexWriter : Lucene.Index.IndexWriter
     {
+        public AnonymousOrgApacheLuceneIndexIndexWriter(Lucene.Store.Directory d, IndexWriterConfig conf) : base(d, conf)
+        {
+        }
+
         protected override bool IsEnableTestPoints()
         {
             return true;
@@ -191,11 +203,11 @@ public class RandomIndexWriter : IDisposable
             // (but we need to clone them), and only when
             // getReader, commit, etc. are called, we do an
             // addDocuments?  Would be better testing.
-            seqNo = w.AddDocuments(new AnonymousIEnumerable());
+            seqNo = w.AddDocuments(new AnonymousIEnumerable<T>(doc).Cast<IEnumerable<IndexableField>>());
         }
         else
         {
-            seqNo = w.AddDocument(doc);
+            seqNo = w.AddDocument((IEnumerable<IndexableField>)doc);
         }
 
         MaybeFlushOrCommit();
@@ -205,6 +217,13 @@ public class RandomIndexWriter : IDisposable
     private sealed class AnonymousIEnumerator : IEnumerator
     {
         internal bool done;
+        private IEnumerable<T> doc;
+
+        public AnonymousIEnumerator(IEnumerable<T> doc)
+        {
+            this.doc = doc;
+        }
+
         public bool HasNext()
         {
             return !done;
@@ -231,7 +250,7 @@ public class RandomIndexWriter : IDisposable
     {
         public IEnumerator<IEnumerable<T>> GetEnumerator()
         {
-            return new AnonymousIEnumerator();
+            return new AnonymousIEnumerator<T>(doc);
         }
 
         System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
@@ -347,22 +366,22 @@ public class RandomIndexWriter : IDisposable
         {
             if (r.NextInt(5) == 3)
             {
-                seqNo = w.SoftUpdateDocuments(t, DummyArrays.AsList(doc), new NumericDocValuesField(config.GetSoftDeletesField(), 1));
+                seqNo = w.SoftUpdateDocuments(t, (IEnumerable<IEnumerable<IndexableField>>)DummyArrays.AsList(doc), new NumericDocValuesField(config.GetSoftDeletesField(), 1));
             }
             else
             {
-                seqNo = w.SoftUpdateDocument(t, doc, new NumericDocValuesField(config.GetSoftDeletesField(), 1));
+                seqNo = w.SoftUpdateDocument(t, (IEnumerable<IndexableField>)doc, new NumericDocValuesField(config.GetSoftDeletesField(), 1));
             }
         }
         else
         {
             if (r.NextInt(5) == 3)
             {
-                seqNo = w.UpdateDocuments(t, DummyArrays.AsList(doc));
+                seqNo = w.UpdateDocuments(t, (IEnumerable<IEnumerable<IndexableField>>)DummyArrays.AsList(doc));
             }
             else
             {
-                seqNo = w.UpdateDocument(t, doc);
+                seqNo = w.UpdateDocument(t,(IEnumerable<IndexableField>) doc);
             }
         }
 
@@ -422,7 +441,7 @@ public class RandomIndexWriter : IDisposable
         LuceneTestCase.MaybeChangeLiveIndexWriterConfig(r, config);
         if (flushConcurrently)
         {
-            IList<Exception> throwableList = new CopyOnWriteArrayList();
+            IList<Exception> throwableList = new CopyOnWriteArrayList<Exception>();
             ThreadWrapper thread = new ThreadWrapper((() =>
             {
                 try
@@ -475,7 +494,7 @@ public class RandomIndexWriter : IDisposable
                 }
                 else
                 {
-                    throw new InvalidOperationException(primary);
+                    throw new InvalidOperationException(nameof(Exception), primary);
                 }
             }
         }

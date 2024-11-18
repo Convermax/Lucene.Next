@@ -110,7 +110,7 @@ public abstract class SearchEquivalenceTestBase : LuceneTestCase
         int numTerms = Random().NextInt(15);
         for (int i = 0; i < numTerms; i++)
         {
-            if (sb.Length() > 0)
+            if (sb.Length > 0)
             {
                 // whitespace
                 sb.Append(' ');
@@ -223,9 +223,9 @@ public abstract class SearchEquivalenceTestBase : LuceneTestCase
             // not efficient, but simple!
             TopDocs td1 = s1.Search(q1, reader.MaxDoc(), sort);
             TopDocs td2 = s2.Search(q2, reader.MaxDoc(), sort);
-            AssertTrue("too many hits: " + td1.totalHits.Value() + " > " + td2.totalHits.Value(), td1.totalHits.Value() <= td2.totalHits.Value());
+            AssertTrue("too many hits: " + td1.totalHits.value + " > " + td2.totalHits.value, td1.totalHits.value <= td2.totalHits.value);
             // fill the superset into a bitset
-            Lucene.Util.BitSet bitset = new Lucene.Util.BitSet();
+            System.BitSet bitset = new System.BitSet();
             for (int i = 0; i < td2.scoreDocs.Length; i++)
             {
                 bitset.Set(td2.scoreDocs[i].doc);
@@ -268,7 +268,7 @@ public abstract class SearchEquivalenceTestBase : LuceneTestCase
 
         TopDocs td1 = s1.Search(q1, reader.MaxDoc());
         TopDocs td2 = s2.Search(q2, reader.MaxDoc());
-        AssertEquals(td1.totalHits.Value(), td2.totalHits.Value());
+        AssertEquals(td1.totalHits.value, td2.totalHits.value);
         for (int i = 0; i < td1.scoreDocs.Length; ++i)
         {
             AssertEquals(td1.scoreDocs[i].doc, td2.scoreDocs[i].doc);

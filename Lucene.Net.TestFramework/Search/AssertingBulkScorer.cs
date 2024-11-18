@@ -83,7 +83,7 @@ public sealed class AssertingBulkScorer : BulkScorer
                     interval = 1 + random.NextInt(random.NextBoolean() ? 100 : 5000);
                 }
 
-                upTo = Math.ToIntExact(Math.Min(next + interval, max));
+                upTo = checked((int)Math.Min(next + interval, max));
             }
 
             next = @in.Score(new AssertingLeafCollector(collector, next, upTo), acceptDocs, next, upTo);

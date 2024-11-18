@@ -39,7 +39,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
         }
     }
 
-    private record FieldAndShardVersion(int nodeID, long version, string field)
+    internal record FieldAndShardVersion(int nodeID, long version, string field)
     {
         public override string ToString()
         {
@@ -262,9 +262,9 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                         }
                     }
 
-                    long nodeDocFreq = subStats.DocFreq();
+                    long nodeDocFreq = subStats.docFreq;
                     distributedDocFreq += nodeDocFreq;
-                    long nodeTotalTermFreq = subStats.TotalTermFreq();
+                    long nodeTotalTermFreq = subStats.totalTermFreq;
                     distributedTotalTermFreq += nodeTotalTermFreq;
                 }
 
@@ -301,15 +301,15 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                         continue;
                     }
 
-                    long nodeDocCount = nodeStats.DocCount();
+                    long nodeDocCount = nodeStats.docCount;
                     docCount += nodeDocCount;
-                    long nodeSumTotalTermFreq = nodeStats.SumTotalTermFreq();
+                    long nodeSumTotalTermFreq = nodeStats.sumTotalTermFreq;
                     sumTotalTermFreq += nodeSumTotalTermFreq;
-                    long nodeSumDocFreq = nodeStats.SumDocFreq();
+                    long nodeSumDocFreq = nodeStats.sumDocFreq;
                     sumDocFreq += nodeSumDocFreq;
                     if (!(nodeStats.MaxDoc() >= 0))
                         Debug.Fail("nodeStats.MaxDoc()>=0");
-                    maxDoc += nodeStats.MaxDoc();
+                    maxDoc += nodeStats.maxDoc;
                 }
 
                 if (maxDoc == 0)
@@ -494,7 +494,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
             if (!(currentShardSearcher == null))
                 Debug.Fail("currentShardSearcher==null");
             Array.Copy(nodeVersions, 0, currentNodeVersions, 0, currentNodeVersions.Length);
-            currentShardSearcher = new ShardIndexSearcher(currentNodeVersions.Clone(), mgr.Acquire().GetIndexReader(), myNodeID);
+            currentShardSearcher = new ShardIndexSearcher((long[])currentNodeVersions.Clone(), mgr.Acquire().GetIndexReader(), myNodeID);
         }
 
         public void UpdateNodeVersion(int nodeID, long version)
@@ -505,7 +505,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                 currentShardSearcher.GetIndexReader().DecRef();
             }
 
-            currentShardSearcher = new ShardIndexSearcher(currentNodeVersions.Clone(), mgr.Acquire().GetIndexReader(), myNodeID);
+            currentShardSearcher = new ShardIndexSearcher((long[])currentNodeVersions.Clone(), mgr.Acquire().GetIndexReader(), myNodeID);
         }
 
         // Get the current (fresh) searcher for this node
@@ -597,7 +597,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                     while (DummySystem.NanoTime() < this.pclass.endTimeNanos)
                     {
                         int what = Random().NextInt(3);
-                        NodeState node = this.pclass.nodes[Random().NextInt(this.pclass.nodes.length)];
+                        NodeState node = this.pclass.nodes[Random().NextInt(this.pclass.nodes.Length)];
                         if (numDocs == 0 || what == 0)
                         {
                             node.writer.AddDocument(docs.NextDoc());
@@ -620,7 +620,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
 
                         if (Random().NextInt(17) == 12)
                         {
-                            this.pclass.nodes[Random().NextInt(this.pclass.nodes.length)].Reopen();
+                            this.pclass.nodes[Random().NextInt(this.pclass.nodes.Length)].Reopen();
                         }
                     }
                 }
@@ -629,7 +629,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
             {
                 DummySystem.@out.Println("FAILED:");
                 t.PrintStackTrace(DummySystem.@out);
-                throw new Exception(t);
+                throw new Exception(nameof(Exception), t);
             }
         }
 

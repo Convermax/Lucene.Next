@@ -26,7 +26,7 @@ public class MockIndexInputWrapper : FilterIndexInput
 {
     static MockIndexInputWrapper()
     {
-        TestSecrets.GetFilterInputIndexAccess().AddTestFilterType(typeof(MockIndexInputWrapper));
+        TestSecrets.GetFilterInputIndexAccess()(typeof(MockIndexInputWrapper));
     }
 
     private MockDirectoryWrapper dir;

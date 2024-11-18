@@ -34,10 +34,10 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
         private IList<Token> tokens;
         private int upto;
         private int inputLength;
-        private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-        private readonly OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
-        private readonly PositionIncrementAttribute posIncrAtt = AddAttribute(typeof(PositionIncrementAttribute));
-        private readonly PositionLengthAttribute posLengthAtt = AddAttribute(typeof(PositionLengthAttribute));
+        private readonly CharTermAttribute termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        private readonly OffsetAttribute offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        private readonly PositionIncrementAttribute posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        private readonly PositionLengthAttribute posLengthAtt = AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
         public override void Reset()
         {
             base.Reset();
@@ -206,8 +206,8 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
     private sealed class RemoveATokens : TokenFilter
     {
         private int pendingPosInc;
-        private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-        private readonly PositionIncrementAttribute posIncAtt = AddAttribute(typeof(PositionIncrementAttribute));
+        private readonly CharTermAttribute termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        private readonly PositionIncrementAttribute posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
         public RemoveATokens(TokenStream @in) : base(@in)
         {
         }

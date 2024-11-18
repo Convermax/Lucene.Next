@@ -12,4 +12,9 @@ public class AccessController
     {
         throw new NotImplementedException();
     }
+
+    public static T DoPrivileged<T>(PrivilegedExceptionAction<T> action, AccessControlContext ctx)
+    {
+        throw new NotImplementedException();
+    }
 }

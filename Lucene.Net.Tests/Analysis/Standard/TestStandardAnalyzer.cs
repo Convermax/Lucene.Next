@@ -714,7 +714,7 @@ public class TestStandardAnalyzer : BaseTokenStreamTestCase
         StandardAnalyzer a = new StandardAnalyzer();
         TokenStream ts = a.TokenStream("dummy", text);
         IList<string> tokens = new List<string>();
-        CharTermAttribute termAtt = ts.AddAttribute(typeof(CharTermAttribute));
+        CharTermAttribute termAtt = ts.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         ts.Reset();
         while (ts.IncrementToken())
         {
@@ -728,7 +728,7 @@ public class TestStandardAnalyzer : BaseTokenStreamTestCase
         // surrogate pair at a read boundary
         System.IO.TextReader reader = new SpoonFeedMaxCharsReaderWrapper(9, new System.IO.StringReader(text));
         ts = a.TokenStream("dummy", reader);
-        termAtt = ts.AddAttribute(typeof(CharTermAttribute));
+        termAtt = ts.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         ts.Reset();
         for (int tokenNum = 0; ts.IncrementToken(); ++tokenNum)
         {

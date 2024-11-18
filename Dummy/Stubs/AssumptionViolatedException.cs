@@ -1,4 +1,4 @@
 namespace System;
-public class AssumptionViolatedException
+public class AssumptionViolatedException:Exception
 {
 }

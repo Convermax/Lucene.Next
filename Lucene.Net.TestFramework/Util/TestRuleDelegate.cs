@@ -21,7 +21,7 @@ using Xunit.Abstractions;
 
 namespace Lucene.Tests.Util;
 internal sealed class TestRuleDelegate<T> : TestRule
-    where T: class
+    where T: TestRule
 {
     private AtomicReference<T> @delegate;
     private TestRuleDelegate(AtomicReference<T> @delegate)

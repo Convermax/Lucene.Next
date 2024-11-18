@@ -1,4 +1,4 @@
 namespace System;
-public class Permissions
+public class Permissions: PermissionCollection
 {
 }

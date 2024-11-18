@@ -22,7 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Index;
-public class SimpleMergedSegmentWarmer : Lucene.Index.IndexWriter.IndexReaderWarmer
+public class SimpleMergedSegmentWarmer /*: Lucene.Index.IndexWriter.IndexReaderWarmer*/
 {
     private readonly InfoStream infoStream;
     /// <summary>

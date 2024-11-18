@@ -14,6 +14,10 @@ public static class StreamUtils
     {
         throw new NotImplementedException();
     }
+    public static void Println(this StreamWriter stream, object val)
+    {
+        throw new NotImplementedException();
+    }
     public static void Println(this Stream stream, string val)
     {
         throw new NotImplementedException();
@@ -27,6 +31,10 @@ public static class StreamUtils
         throw new NotImplementedException();
     }
     public static void Println(this StreamWriter stream)
+    {
+        throw new NotImplementedException();
+    }
+    public static string ToString(this MemoryStream stream, Encoding enc)
     {
         throw new NotImplementedException();
     }
@@ -47,6 +55,10 @@ public static class StreamUtils
         throw new NotImplementedException();
     }
     public static void Print(this Stream stream, string val)
+    {
+        throw new NotImplementedException();
+    }
+    public static void Write(this Stream stream, int val)
     {
         throw new NotImplementedException();
     }
@@ -71,6 +83,10 @@ public static class StreamUtils
         throw new NotImplementedException();
     }
     public static int Read(this Stream stream)
+    {
+        throw new NotImplementedException();
+    }
+    public static int Available(this Stream stream)
     {
         throw new NotImplementedException();
     }

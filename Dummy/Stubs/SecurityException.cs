@@ -1,4 +1,7 @@
 namespace System;
-public class SecurityException:Exception
+public class SecurityException : Exception
 {
+    public SecurityException(string? message) : base(message)
+    {
+    }
 }

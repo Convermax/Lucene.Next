@@ -123,7 +123,7 @@ public class Test2BPostingsBytes : LuceneTestCase
 
     public sealed class MyTokenStream : TokenStream
     {
-        private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
+        private readonly CharTermAttribute termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         internal int index;
         internal int n;
         public override bool IncrementToken()

@@ -14,6 +14,9 @@ public class ThreadWrapper:IComparable<Thread>
     public ThreadWrapper(Thread currentThread)
     {
     }
+    public ThreadWrapper(Runnable r)
+    {
+    }
 
     public string GetName()
     {
@@ -51,6 +54,11 @@ public class ThreadWrapper:IComparable<Thread>
     }
 
     public int CompareTo(Thread? other)
+    {
+        throw new NotImplementedException();
+    }
+
+    public StackTraceElement[] GetStackTrace()
     {
         throw new NotImplementedException();
     }

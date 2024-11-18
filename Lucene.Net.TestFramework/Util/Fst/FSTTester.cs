@@ -22,6 +22,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using J2N.Collections.Generic.Extensions;
 
 namespace Lucene.Tests.Util.Fst;
 public class FSTTester<T>: DummyAssert
@@ -142,7 +143,7 @@ public class FSTTester<T>: DummyAssert
 
     internal static IntsRef ToIntsRefUTF32(string s, IntsRefBuilder ir)
     {
-        int charLength = s.Length();
+        int charLength = s.Length;
         int charIdx = 0;
         int intIdx = 0;
         ir.Clear();
@@ -189,7 +190,7 @@ public class FSTTester<T>: DummyAssert
     {
         if (!(prefixLength == null || prefixLength.Length == 1))
             Debug.Fail("prefixLength==null||prefixLength.length==1");
-        FST.Arc<T> arc = fst.GetFirstArc(new FST.Arc());
+        FST<T>.Arc<T> arc = fst.GetFirstArc(new FST<T>.Arc<T>());
         T output = fst.outputs.GetNoOutput();
         FST.BytesReader fstReader = fst.GetBytesReader();
         for (int i = 0; i <= term.length; i++)
@@ -197,7 +198,7 @@ public class FSTTester<T>: DummyAssert
             int label;
             if (i == term.length)
             {
-                label = FST.END_LABEL;
+                label = FST<T>.END_LABEL;
             }
             else
             {
@@ -234,8 +235,8 @@ public class FSTTester<T>: DummyAssert
 
     private T RandomAcceptedWord(FST<T> fst, IntsRefBuilder @in)
     {
-        FST.Arc<T> arc = fst.GetFirstArc(new FST.Arc());
-        IList<FST.Arc<T>> arcs = new List();
+        FST<T>.Arc<T> arc = fst.GetFirstArc(new FST<T>.Arc<T>());
+        IList<FST<T>.Arc<T>> arcs = new List<FST<T>.Arc<T>>();
         @in.Clear();
         T output = fst.outputs.GetNoOutput();
         FST.BytesReader fstReader = fst.GetBytesReader();
@@ -243,11 +244,11 @@ public class FSTTester<T>: DummyAssert
         {
             // read all arcs:
             fst.ReadFirstTargetArc(arc, arc, fstReader);
-            arcs.Add(new FST.Arc<T>().CopyFrom(arc));
+            arcs.Add(new FST<T>.Arc<T>().CopyFrom(arc));
             while (!arc.IsLast())
             {
                 fst.ReadNextArc(arc, fstReader);
-                arcs.Add(new FST.Arc<T>().CopyFrom(arc));
+                arcs.Add(new FST<T>.Arc<T>().CopyFrom(arc));
             }
 
             // pick one
@@ -256,7 +257,7 @@ public class FSTTester<T>: DummyAssert
             // accumulate output
             output = fst.outputs.Add(output, arc.Output());
             // append label
-            if (arc.Label() == FST.END_LABEL)
+            if (arc.Label() == FST<T>.END_LABEL)
             {
                 break;
             }
@@ -269,7 +270,7 @@ public class FSTTester<T>: DummyAssert
 
     public virtual FST<T> DoTest()
     {
-        FSTCompiler.Builder<T> fstCompilerBuilder = new FSTCompiler.Builder(inputMode == 0 ? FST.INPUT_TYPE.BYTE1 : FST.INPUT_TYPE.BYTE4, outputs);
+        FSTCompiler<T>.Builder<T> fstCompilerBuilder = new FSTCompiler<T>.Builder<T>(inputMode == 0 ? FST<T>.INPUT_TYPE.BYTE1 : FST<T>.INPUT_TYPE.BYTE4, outputs);
         Lucene.Store.IndexOutput indexOutput = null;
         bool useOffHeap = random.NextBoolean();
         if (useOffHeap)
@@ -281,7 +282,7 @@ public class FSTTester<T>: DummyAssert
         FSTCompiler<T> fstCompiler = fstCompilerBuilder.Build();
         foreach (InputOutput<T> pair in pairs)
         {
-            if (pair.output is IList)
+            if (pair.output is IList<T>)
             {
                 IList<long> longValues = (IList<long>)(pair.output);
                 FSTCompiler<object> fstCompilerObject = (FSTCompiler<object>)(fstCompiler);
@@ -297,7 +298,7 @@ public class FSTTester<T>: DummyAssert
         }
 
         FST<T> fst = null;
-        FST.FSTMetadata<T> fstMetadata = fstCompiler.Compile();
+        FST<T>.FSTMetadata<T> fstMetadata = fstCompiler.Compile();
         if (useOffHeap)
         {
             indexOutput.Dispose();
@@ -311,7 +312,7 @@ public class FSTTester<T>: DummyAssert
                 {
                     using (IndexInput @in = dir.OpenInput("fstOffHeap.bin", IOContext.DEFAULT))
                     {
-                        fst = new FST(fstMetadata, @in);
+                        fst = new FST<T>(fstMetadata, @in);
                     }
                 }
                 finally
@@ -322,7 +323,7 @@ public class FSTTester<T>: DummyAssert
         }
         else if (fstMetadata != null)
         {
-            fst = FST.FromFSTReader(fstMetadata, fstCompiler.GetFSTReader());
+            fst = FST<T>.FromFSTReader(fstMetadata, fstCompiler.GetFSTReader());
             if (random.NextBoolean())
             {
                 Lucene.Store.IOContext context = LuceneTestCase.NewIOContext(random);
@@ -335,7 +336,7 @@ public class FSTTester<T>: DummyAssert
                 {
                     using (IndexInput @in = dir.OpenInput("fst.bin", context))
                     {
-                        fst = new FST(FST.ReadMetadata(@in, outputs), @in);
+                        fst = new FST<T>(FST<T>.ReadMetadata(@in, outputs), @in);
                     }
                 }
                 finally
@@ -408,7 +409,7 @@ public class FSTTester<T>: DummyAssert
         }
 
         {
-            IntsRefFSTEnum<T> fstEnum = new IntsRefFSTEnum(fst);
+            IntsRefFSTEnum<T> reffstEnum = new IntsRefFSTEnum<T>(fst);
             foreach (InputOutput<T> pair in pairs)
             {
                 IntsRef term = pair.input;
@@ -421,13 +422,13 @@ public class FSTTester<T>: DummyAssert
                 AssertNotNull("term " + InputToString(inputMode, term) + " is not accepted", output);
                 AssertTrue(OutputsEqual(pair.output, output));
                 // verify enum's next
-                IntsRefFSTEnum.InputOutput<T> t = fstEnum.Next();
+                IntsRefFSTEnum<T>.InputOutput<T> t = reffstEnum.Next();
                 AssertNotNull(t);
                 AssertEquals("expected input=" + InputToString(inputMode, term) + " but fstEnum returned " + InputToString(inputMode, t.input), term, t.input);
                 AssertTrue(OutputsEqual(pair.output, t.output));
             }
 
-            AssertNull(fstEnum.Next());
+            AssertNull(reffstEnum.Next());
         }
 
         Dictionary<IntsRef, T> termsMap = new Dictionary<IntsRef, T>();
@@ -457,7 +458,7 @@ public class FSTTester<T>: DummyAssert
             DummySystem.@out.Println("TEST: verify seek");
         }
 
-        IntsRefFSTEnum<T> fstEnum = new IntsRefFSTEnum(fst);
+        IntsRefFSTEnum<T> fstEnum = new IntsRefFSTEnum<T>(fst);
         num = LuceneTestCase.AtLeast(random, 100);
         for (int iter = 0; iter < num; iter++)
         {
@@ -472,13 +473,13 @@ public class FSTTester<T>: DummyAssert
                 while (true)
                 {
                     IntsRef term = ToIntsRef(GetRandomString(random), inputMode);
-                    int pos = Collections.BinarySearch(pairs, new InputOutput(term, null));
+                    int pos = pairs.BinarySearch(new InputOutput<T>(term, null));
                     if (pos < 0)
                     {
                         pos = -(pos + 1);
                         // ok doesn't exist
                         // System.out.println("  seek " + inputToString(inputMode, term));
-                        IntsRefFSTEnum.InputOutput<T> seekResult;
+                        IntsRefFSTEnum<T>.InputOutput<T> seekResult;
                         if (random.NextInt(3) == 0)
                         {
                             if (LuceneTestCase.VERBOSE)
@@ -541,7 +542,7 @@ public class FSTTester<T>: DummyAssert
             {
                 // seek to term that does exist:
                 InputOutput<T> pair = pairs[random.NextInt(pairs.Count)];
-                IntsRefFSTEnum.InputOutput<T> seekResult;
+                IntsRefFSTEnum<T>.InputOutput<T> seekResult;
                 if (random.NextInt(3) == 2)
                 {
                     if (LuceneTestCase.VERBOSE)
@@ -591,7 +592,7 @@ public class FSTTester<T>: DummyAssert
             }
 
             // reset:
-            fstEnum = new IntsRefFSTEnum(fst);
+            fstEnum = new IntsRefFSTEnum<T>(fst);
             int upto = -1;
             while (true)
             {
@@ -615,7 +616,7 @@ public class FSTTester<T>: DummyAssert
                         IntsRef term = ToIntsRef(GetRandomString(random), inputMode);
                         if (!termsMap.ContainsKey(term) && term.CompareTo(pairs[upto].input) > 0)
                         {
-                            int pos = Collections.BinarySearch(pairs, new InputOutput(term, null));
+                            int pos = pairs.BinarySearch(new InputOutput<T>(term, null));
                             if (!(pos < 0))
                                 Debug.Fail("pos<0");
                             upto = -(pos + 1);

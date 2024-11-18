@@ -42,7 +42,7 @@ public class PerThreadPKLookup
         this.idFieldName = idFieldName;
         IList<LeafReaderContext> leaves = new List(reader.Leaves());
         // Larger segments are more likely to have the id, so we sort largest to smallest by numDocs:
-        leaves.Sort(((c1, c2) => c2.Reader().NumDocs() - c1.Reader().NumDocs()));
+        leaves.Sort(WrapperUtils.Create<LeafReaderContext>((c1, c2) => c2.Reader().NumDocs() - c1.Reader().NumDocs()));
         termsEnums = new Lucene.Index.TermsEnum[leaves.Count];
         postingsEnums = new PostingsEnum[leaves.Count];
         liveDocs = new Bits[leaves.Count];

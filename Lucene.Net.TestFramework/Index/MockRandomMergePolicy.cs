@@ -227,6 +227,10 @@ public class MockRandomMergePolicy : MergePolicy
 
         private sealed class AnonymousFilterLeafReader : FilterLeafReader
         {
+            public AnonymousFilterLeafReader(LeafReader @in) : base(@in)
+            {
+            }
+
             public override CacheHelper GetCoreCacheHelper()
             {
                 return @in.GetCoreCacheHelper();
@@ -257,7 +261,7 @@ public class MockRandomMergePolicy : MergePolicy
                 Runnable dummyRunnable = (() =>
                 {
                 });
-                FutureTask<DummyVoid> task = new FutureTask(dummyRunnable, null);
+                FutureTask<DummyVoid> task = new FutureTask<DummyVoid>(dummyRunnable, null);
                 executor.Execute(task);
                 try
                 {
@@ -265,7 +269,7 @@ public class MockRandomMergePolicy : MergePolicy
                 }
                 catch (InterruptedException e)
                 {
-                    throw new ThreadInterruptedException(e);
+                    throw new Lucene.Util.ThreadInterruptedException(e);
                 }
                 catch (ExecutionException e)
                 {
@@ -287,7 +291,7 @@ public class MockRandomMergePolicy : MergePolicy
         }
         else
         {
-            parents = BitSet.Of(DocValues.GetNumeric(reader, reader.GetFieldInfos().GetParentField()), maxDoc);
+            parents = Lucene.Util.BitSet.Of(DocValues.GetNumeric(reader, reader.GetFieldInfos().GetParentField()), maxDoc);
         }
 
         return new AnonymousDocMap(maxDoc, parents);

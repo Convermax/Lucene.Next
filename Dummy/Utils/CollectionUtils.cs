@@ -15,6 +15,11 @@ public static class CollectionUtils
     {
         return dic[key] = val;
     }
+    public static TK FirstKey<TK, TV>(this SortedDictionary<TK, TV> dic)
+    {
+        throw new NotImplementedException();
+    }
+
     public static TK LastKey<TK, TV>(this SortedDictionary<TK, TV> dic)
     {
         throw new NotImplementedException();
@@ -28,7 +33,12 @@ public static class CollectionUtils
     {
         throw new NotImplementedException();
     }
-    
+    public static void Merge<TK, TV>(this IDictionary<TK, TV> dic, TK key, TV value, Func<TV,TV,TV> merge)
+    {
+        throw new NotImplementedException();
+    }
+
+
 
     public static ICollection<TV> Values<TK, TV>(this IDictionary<TK, TV> dic)
     {
@@ -71,11 +81,15 @@ public static class CollectionUtils
     {
         return !list.Any();
     }
+    public static void Add<TK>(this LinkedList<TK> list, TK val)
+    {
+        throw new NotImplementedException();
+    }
     public static bool IsEmpty<TK>(this ICollection<TK> list)
     {
         return !list.Any();
     }
-    public static IList<TK> SubList<TK>(this IList<TK> list, int start, int last)
+    public static IList<TK> SubList<TK>(this ICollection<TK> list, int start, int last)
     {
         throw new NotImplementedException();
     }
@@ -120,6 +134,10 @@ public static class CollectionUtils
         throw new NotImplementedException();
     }
     public static Stream<TK> Stream<TK>(this HashSet<TK> list)
+    {
+        throw new NotImplementedException();
+    }
+    public static bool ContainsAll<TK>(this HashSet<TK> list, HashSet<TK> other)
     {
         throw new NotImplementedException();
     }

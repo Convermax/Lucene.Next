@@ -143,7 +143,7 @@ public class AssertingScorer : Scorer
         return score;
     }
 
-    public override Collection<ChildScorable> GetChildren()
+    public override ICollection<ChildScorable> GetChildren()
     {
         // We cannot hide that we hold a single child, else
         // collectors (e.g. ToParentBlockJoinCollector) that
@@ -258,6 +258,7 @@ public class AssertingScorer : Scorer
         {
             this.@in = @in;
             this.pclass = pclass;
+            this.@in = @in;
         }
     }
 
@@ -343,7 +344,7 @@ public class AssertingScorer : Scorer
         {
             if (!(this.pclass.state == IteratorState.APPROXIMATING))
                 Debug.Fail(this.pclass.state);
-            bool matches = this.pclass.@in.Matches();
+            bool matches = @in.Matches();
             if (matches)
             {
                 if (!(this.@in.GetEnumerator().DocID() == inApproximation.DocID()))
@@ -357,7 +358,7 @@ public class AssertingScorer : Scorer
 
         public override float MatchCost()
         {
-            float matchCost = this.pclass.@in.MatchCost();
+            float matchCost = @in.MatchCost();
             if (!(!Float.IsNaN(matchCost)))
                 Debug.Fail("!Float.IsNaN(matchCost)");
             if (!(matchCost >= 0))
@@ -373,11 +374,13 @@ public class AssertingScorer : Scorer
         private readonly Lucene.Search.DocIdSetIterator assertingApproximation;
         private readonly AssertingScorer pclass;
         private readonly DocIdSetIterator inApproximation;
-        public AnonymousTwoPhaseIterator(Lucene.Search.DocIdSetIterator assertingApproximation, AssertingScorer pclass, DocIdSetIterator inApproximation) : base(assertingApproximation)
+        private readonly TwoPhaseIterator @in;
+        public AnonymousTwoPhaseIterator(Lucene.Search.DocIdSetIterator assertingApproximation, AssertingScorer pclass, DocIdSetIterator inApproximation, TwoPhaseIterator @in) : base(assertingApproximation)
         {
             this.assertingApproximation = assertingApproximation;
             this.pclass = pclass;
             this.inApproximation = inApproximation;
+            this.@in = @in;
         }
     }
 

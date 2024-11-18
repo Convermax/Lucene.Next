@@ -22,6 +22,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Version = Org.Apache.Lucene.Util.Version;
 
 namespace Lucene.Tests.Search;
 public class QueryUtils: DummyAssert
@@ -66,7 +67,7 @@ public class QueryUtils: DummyAssert
 
         public override int GetHashCode()
         {
-            return System.IdentityHashCode(this);
+            return DummySystem.IdentityHashCode(this);
         }
     }
 
@@ -131,7 +132,7 @@ public class QueryUtils: DummyAssert
         }
         catch (System.IO.IOException e)
         {
-            throw new Exception(e);
+            throw new Exception(nameof(Exception), e);
         }
     }
 
@@ -240,7 +241,7 @@ public class QueryUtils: DummyAssert
             return FieldInfos.EMPTY;
         }
 
-        internal readonly Bits liveDocs = new Bits.MatchNoBits(maxDoc);
+        internal readonly Bits liveDocs;
         public override Bits GetLiveDocs()
         {
             return liveDocs;
@@ -257,7 +258,7 @@ public class QueryUtils: DummyAssert
 
         public override TermVectors TermVectors()
         {
-            return TermVectors.EMPTY;
+            return Lucene.Index.TermVectors.EMPTY;
         }
 
         public override int NumDocs()
@@ -298,6 +299,7 @@ public class QueryUtils: DummyAssert
         public AnonymousLeafReader(int maxDoc)
         {
             this.maxDoc = maxDoc;
+            liveDocs = new Bits.MatchNoBits(maxDoc);
         }
     }
 
@@ -369,11 +371,11 @@ public class QueryUtils: DummyAssert
                 -1
             };
             float maxDiff = 1E-5F;
-            LeafReader[] lastReader = new[]
+            LeafReader[] lastReader = new LeafReader[]
             {
                 null
             };
-            s.Search(q, new AnonymousSimpleCollector(readerContextArray, order, q, maxDiff, lastReader, lastDoc));
+            s.Search(q, new AnonymousSimpleCollector(readerContextArray, order, q, maxDiff, lastReader, lastDoc, skip_op, opidx, s));
             if (lastReader[0] != null)
             {
                 AssertNoPastSegmentEnd(q, s, lastReader[0], lastDoc[0], lastReader[0].GetLiveDocs());
@@ -393,8 +395,11 @@ public class QueryUtils: DummyAssert
         private float maxDiff;
         private LeafReader[] lastReader;
         private int[] lastDoc;
+        private readonly int skip_op;
+        private readonly int[] opidx;
+        private readonly IndexSearcher s;
 
-        public AnonymousSimpleCollector(IList<LeafReaderContext> readerContextArray, int[] order, Query q, float maxDiff, LeafReader[] lastReader, int[] lastDoc)
+        public AnonymousSimpleCollector(IList<LeafReaderContext> readerContextArray, int[] order, Query q, float maxDiff, LeafReader[] lastReader, int[] lastDoc, int skip_op, int[] opidx, IndexSearcher s)
         {
             this.readerContextArray = readerContextArray;
             this.order = order;
@@ -402,6 +407,9 @@ public class QueryUtils: DummyAssert
             this.maxDiff = maxDiff;
             this.lastReader = lastReader;
             this.lastDoc = lastDoc;
+            this.skip_op = skip_op;
+            this.opidx = opidx;
+            this.s = s;
         }
 
         public override void SetScorer(Scorable scorer)
@@ -418,13 +426,13 @@ public class QueryUtils: DummyAssert
                 if (scorer == null)
                 {
                     Query rewritten = s.Rewrite(q);
-                    Weight w = s.CreateWeight(rewritten, ScoreMode.COMPLETE, 1);
+                    Weight w = s.CreateWeight(rewritten, Lucene.Search.ScoreMode.COMPLETE, 1);
                     LeafReaderContext context = readerContextArray[leafPtr];
                     scorer = w.Scorer(context);
                     iterator = scorer.GetEnumerator();
                 }
 
-                int op = order[(opidx[0]++) % order.length];
+                int op = order[(opidx[0]++) % order.Length];
                 // System.out.println(op==skip_op ?
                 // "skip("+(sdoc[0]+1)+")":"next()");
                 bool more = op == skip_op ? iterator.Advance(scorer.DocID() + 1) != DocIdSetIterator.NO_MORE_DOCS : iterator.NextDoc() != DocIdSetIterator.NO_MORE_DOCS;
@@ -449,7 +457,7 @@ public class QueryUtils: DummyAssert
                         if (LuceneTestCase.VERBOSE)
                         {
                             StringBuilder sbord = new StringBuilder();
-                            for (int i = 0; i < order.length; i++)
+                            for (int i = 0; i < order.Length; i++)
                             {
                                 sbord.Append(order[i] == skip_op ? " skip()" : " next()");
                             }
@@ -461,13 +469,13 @@ public class QueryUtils: DummyAssert
             }
             catch (System.IO.IOException e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(Exception), e);
             }
         }
 
         public override ScoreMode ScoreMode()
         {
-            return ScoreMode.COMPLETE;
+            return Lucene.Search.ScoreMode.COMPLETE;
         }
 
         protected override void DoSetNextReader(LeafReaderContext context)
@@ -499,13 +507,13 @@ public class QueryUtils: DummyAssert
         {
             -1
         };
-        LeafReader[] lastReader = new[]
+        LeafReader[] lastReader = new LeafReader[]
         {
             null
         };
         IList<LeafReaderContext> context = s.GetTopReaderContext().Leaves();
         Query rewritten = s.Rewrite(q);
-        s.Search(q, new AnonymousSimpleCollector1());
+        s.Search(q, new AnonymousSimpleCollector1(lastDoc, context, lastReader, maxDiff, rewritten, s));
         if (lastReader[0] != null)
         {
             AssertNoPastSegmentEnd(q, s, lastReader[0], lastDoc[0], lastReader[0].GetLiveDocs());
@@ -514,10 +522,28 @@ public class QueryUtils: DummyAssert
 
     private sealed class AnonymousSimpleCollector1 : SimpleCollector
     {
-        private readonly Weight w = s.CreateWeight(rewritten, ScoreMode.COMPLETE, 1);
+        private readonly Weight w;
         private Scorable scorer;
         private int leafPtr;
         private long intervalTimes32 = 1 * 32;
+        private int[] lastDoc;
+        private IList<LeafReaderContext> context;
+        private LeafReader[] lastReader;
+        private float maxDiff;
+        private Query rewritten;
+        private readonly IndexSearcher s;
+
+        public AnonymousSimpleCollector1(int[] lastDoc, IList<LeafReaderContext> context, LeafReader[] lastReader, float maxDiff, Query rewritten, IndexSearcher s)
+        {
+            this.lastDoc = lastDoc;
+            this.context = context;
+            this.lastReader = lastReader;
+            this.maxDiff = maxDiff;
+            this.rewritten = rewritten;
+            this.s = s;
+            w = s.CreateWeight(rewritten, Lucene.Search.ScoreMode.COMPLETE, 1);
+        }
+
         public override void SetScorer(Scorable scorer)
         {
             this.scorer = scorer;
@@ -530,7 +556,7 @@ public class QueryUtils: DummyAssert
             {
                 // The intervalTimes32 trick helps contain the runtime of this check: first we check
                 // every single doc in the interval, then after 32 docs we check every 2 docs, etc.
-                for (int i = lastDoc[0] + 1; i <= doc; i += intervalTimes32++ / 1024)
+                for (int i = lastDoc[0] + 1; i <= doc; i += (int)(intervalTimes32++ / 1024))
                 {
                     ScorerSupplier supplier = w.ScorerSupplier(context[leafPtr]);
                     // only checking one doc, so leadCost = 1
@@ -546,13 +572,13 @@ public class QueryUtils: DummyAssert
             }
             catch (System.IO.IOException e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(Exception), e);
             }
         }
 
         public override ScoreMode ScoreMode()
         {
-            return ScoreMode.COMPLETE;
+            return Lucene.Search.ScoreMode.COMPLETE;
         }
 
         protected override void DoSetNextReader(LeafReaderContext context)
@@ -605,7 +631,7 @@ public class QueryUtils: DummyAssert
     public static void CheckBulkScorerSkipTo(Random r, Query query, IndexSearcher searcher)
     {
         query = searcher.Rewrite(query);
-        Weight weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1);
+        Weight weight = searcher.CreateWeight(query, Lucene.Search.ScoreMode.COMPLETE, 1);
         foreach (LeafReaderContext context in searcher.GetIndexReader().Leaves())
         {
             Scorer scorer;
@@ -645,7 +671,7 @@ public class QueryUtils: DummyAssert
                     iterator.Advance(min);
                 }
 
-                int next = bulkScorer.Score(new AnonymousLeafCollector(), null, min, max);
+                int next = bulkScorer.Score(new AnonymousLeafCollector(scorer, iterator), null, min, max);
                 if (!(max <= next))
                     Debug.Fail("max<=next");
                 if (!(next <= scorer.DocID()))
@@ -663,6 +689,15 @@ public class QueryUtils: DummyAssert
     private sealed class AnonymousLeafCollector : LeafCollector
     {
         internal Scorable scorer2;
+        private Scorer scorer;
+        private DocIdSetIterator iterator;
+
+        public AnonymousLeafCollector(Scorer scorer, DocIdSetIterator iterator)
+        {
+            this.scorer = scorer;
+            this.iterator = iterator;
+        }
+
         public void SetScorer(Scorable scorer)
         {
             this.scorer2 = scorer;
@@ -701,7 +736,7 @@ public class QueryUtils: DummyAssert
     public static void CheckCount(Query query, IndexSearcher searcher)
     {
         query = searcher.Rewrite(query);
-        Weight weight = searcher.CreateWeight(query, ScoreMode.COMPLETE_NO_SCORES, 1);
+        Weight weight = searcher.CreateWeight(query, Lucene.Search.ScoreMode.COMPLETE_NO_SCORES, 1);
         foreach (LeafReaderContext context in searcher.GetIndexReader().Leaves())
         {
             BulkScorer scorer = weight.BulkScorer(context);
@@ -718,7 +753,7 @@ public class QueryUtils: DummyAssert
             {
                 false
             };
-            scorer.Score(new AnonymousLeafCollector2(), context.Reader().GetLiveDocs(), 0, DocIdSetIterator.NO_MORE_DOCS);
+            scorer.Score(new AnonymousLeafCollector2(docIdStream, expectedCount), context.Reader().GetLiveDocs(), 0, DocIdSetIterator.NO_MORE_DOCS);
             if (docIdStream[0] == false)
             {
                 // Don't spend cycles running the query one more time, it doesn't use the DocIdStream
@@ -737,13 +772,22 @@ public class QueryUtils: DummyAssert
             {
                 0
             };
-            scorer.Score(new AnonymousLeafCollector3(), context.Reader().GetLiveDocs(), 0, DocIdSetIterator.NO_MORE_DOCS);
+            scorer.Score(new AnonymousLeafCollector3(actualCount), context.Reader().GetLiveDocs(), 0, DocIdSetIterator.NO_MORE_DOCS);
             AssertEquals(expectedCount[0], actualCount[0]);
         }
     }
 
     private sealed class AnonymousLeafCollector2 : LeafCollector
     {
+        private bool[] docIdStream;
+        private int[] expectedCount;
+
+        public AnonymousLeafCollector2(bool[] docIdStream, int[] expectedCount)
+        {
+            this.docIdStream = docIdStream;
+            this.expectedCount = expectedCount;
+        }
+
         public void Collect(DocIdStream stream)
         {
             // Don't use DocIdStream#count, we want to count the slow way here.
@@ -763,6 +807,13 @@ public class QueryUtils: DummyAssert
 
     private sealed class AnonymousLeafCollector3 : LeafCollector
     {
+        private int[] actualCount;
+
+        public AnonymousLeafCollector3(int[] actualCount)
+        {
+            this.actualCount = actualCount;
+        }
+
         public void Collect(DocIdStream stream)
         {
             actualCount[0] += stream.Count();

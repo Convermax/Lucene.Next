@@ -56,8 +56,8 @@ public class TestRuleLimitSysouts : TestRuleAdapter
     }
 
     private static readonly AtomicInt64 bytesWritten = new AtomicInt64();
-    private static readonly System.IO.Stream capturedSystemOut;
-    private static readonly System.IO.Stream capturedSystemErr;
+    private static readonly System.IO.StreamWriter capturedSystemOut;
+    private static readonly System.IO.StreamWriter capturedSystemErr;
     private static readonly AtomicInt64 hardLimit;
     /*
      * We capture system output and error streams as early as possible because certain components
@@ -68,8 +68,8 @@ public class TestRuleLimitSysouts : TestRuleAdapter
      */
     static TestRuleLimitSysouts()
     {
-        System.IO.Stream sout = DummySystem.@out;
-        System.IO.Stream serr = DummySystem.err;
+        System.IO.StreamWriter sout = DummySystem.@out;
+        System.IO.StreamWriter serr = DummySystem.err;
         sout.Flush();
         serr.Flush();
         hardLimit = new AtomicInt64(int.MaxValue);
@@ -91,16 +91,16 @@ public class TestRuleLimitSysouts : TestRuleAdapter
         string csn = Charset.DefaultCharset().Name();
         try
         {
-            capturedSystemOut = new System.IO.Stream(new DelegateStream(sout, bytesWritten, limitCheck), true, csn);
-            capturedSystemErr = new System.IO.Stream(new DelegateStream(serr, bytesWritten, limitCheck), true, csn);
+            capturedSystemOut = new System.IO.StreamWriter(new DelegateStream(sout, bytesWritten, limitCheck), true, csn);
+            capturedSystemErr = new System.IO.StreamWriter(new DelegateStream(serr, bytesWritten, limitCheck), true, csn);
         }
         catch (UnsupportedEncodingException e)
         {
             throw new System.IO.IOException(e);
         }
 
-        System.SetOut(capturedSystemOut);
-        System.SetErr(capturedSystemErr);
+        DummySystem.SetOut(capturedSystemOut);
+        DummySystem.SetErr(capturedSystemErr);
     }
 
     /// <summary>
@@ -118,10 +118,10 @@ public class TestRuleLimitSysouts : TestRuleAdapter
     /// </summary>
     internal sealed class DelegateStream : System.IO.Stream, IDisposable
     {
-        private readonly System.IO.Stream @delegate;
+        private readonly System.IO.StreamWriter @delegate;
         private readonly LimitPredicate limitPredicate;
         private readonly AtomicInt64 bytesCounter;
-        public DelegateStream(System.IO.Stream @delegate, AtomicInt64 bytesCounter, LimitPredicate limitPredicate)
+        public DelegateStream(System.IO.StreamWriter @delegate, AtomicInt64 bytesCounter, LimitPredicate limitPredicate)
         {
             this.@delegate = @delegate;
             this.bytesCounter = bytesCounter;

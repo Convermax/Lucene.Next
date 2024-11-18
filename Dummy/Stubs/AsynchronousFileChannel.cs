@@ -1,4 +1,30 @@
+
+using J2N.IO;
+
 namespace System;
-public class AsynchronousFileChannel
+public abstract class AsynchronousFileChannel
 {
+    public abstract long Count();
+
+    public abstract void Dispose();
+
+    public abstract void Force(bool metaData);
+
+    public abstract bool IsOpen();
+
+    public abstract void Lock<A>(long position, long size, bool shared, A? attachment, CompletionHandler<FileLock, A> handler);
+
+    public abstract Future<FileLock> Lock(long position, long size, bool shared);
+
+    public abstract void Read<A>(ByteBuffer dst, long position, A? attachment, CompletionHandler<int, A> handler);
+
+    public abstract Future<int> Read(ByteBuffer dst, long position);
+
+    public abstract AsynchronousFileChannel Truncate(long size);
+
+    public abstract FileLock TryLock(long position, long size, bool shared);
+
+    public abstract void Write<A>(ByteBuffer src, long position, A? attachment, CompletionHandler<int, A> handler);
+
+    public abstract Future<int> Write(ByteBuffer src, long position);
 }

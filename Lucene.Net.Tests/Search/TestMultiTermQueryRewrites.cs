@@ -184,7 +184,7 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
 
     private sealed class AnonymousFilteredTermsEnum : FilteredTermsEnum
     {
-        internal readonly BoostAttribute boostAtt = Attributes().AddAttribute(typeof(BoostAttribute));
+        internal readonly BoostAttribute boostAtt = Attributes().AddAttribute<BoostAttribute>(typeof(BoostAttribute));
         protected override AcceptStatus Accept(BytesRef term)
         {
             boostAtt.SetBoost(Float.ParseFloat(term.Utf8ToString()));

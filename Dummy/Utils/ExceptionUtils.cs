@@ -31,7 +31,7 @@ public static class ExceptionUtils
     {
         throw new NotImplementedException();
     }
-    public static void InitCause(this ParseException ex, Exception suppressed)
+    public static void InitCause(this Exception ex, Exception suppressed)
     {
         throw new NotImplementedException();
     }

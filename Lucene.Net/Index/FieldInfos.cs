@@ -47,7 +47,7 @@ public class FieldInfos : IEnumerable<FieldInfo>
     /// <summary>
     /// Iterator in ascending order of field number.
     /// </summary>
-    private readonly Collection<FieldInfo> values;
+    private readonly ICollection<FieldInfo> values;
     /// <summary>
     /// Constructs a new FieldInfos from an array of FieldInfo objects. The array can be used directly
     /// as the backing structure.

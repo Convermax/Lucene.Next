@@ -125,7 +125,7 @@ public class ThrottledIndexOutput : FilterIndexOutput
         }
         catch (InterruptedException e)
         {
-            throw new ThreadInterruptedException(e);
+            throw new Lucene.Util.ThreadInterruptedException(e);
         }
     }
 }

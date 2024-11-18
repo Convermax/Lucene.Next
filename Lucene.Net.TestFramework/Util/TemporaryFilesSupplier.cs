@@ -127,7 +127,7 @@ internal sealed class TemporaryFilesSupplier : BeforeAfterCallback
         HashSet<string> avoid = new HashSet();
         if (targetClass.IsAnnotationPresent(typeof(SuppressFileSystems)))
         {
-            SuppressFileSystems a = targetClass.GetAnnotation(typeof(SuppressFileSystems));
+            SuppressFileSystems a = targetClass.GetAnnotation<SuppressFileSystems>(typeof(SuppressFileSystems));
             avoid.AddAll(DummyArrays.AsList(a.Value()));
         }
 
@@ -198,7 +198,7 @@ internal sealed class TemporaryFilesSupplier : BeforeAfterCallback
 
     private System.IO.DirectoryInfo InitializeJavaTempDir()
     {
-        System.IO.DirectoryInfo javaTempDir = fileSystem.GetPath(System.GetProperty("tempDir", System.GetProperty("java.io.tmpdir")));
+        System.IO.DirectoryInfo javaTempDir = fileSystem.GetPath(DummySystem.GetProperty("tempDir", DummySystem.GetProperty("java.io.tmpdir")));
         Files.CreateDirectories(javaTempDir);
         if (!(Files.IsDirectory(javaTempDir) && Files.IsWritable(javaTempDir)))
             Debug.Fail("Files.IsDirectory(javaTempDir)&&Files.IsWritable(javaTempDir)");

@@ -26,7 +26,7 @@ namespace Lucene.Tests.Store;
 public class SerialIOCountingDirectory : FilterDirectory
 {
     // 4096 bytes per page
-    private static readonly long PAGE_SHIFT = 12;
+    private static readonly int PAGE_SHIFT = 12;
     // Assumed number of pages that are read ahead
     private static readonly int PAGE_READAHEAD = 4;
     private readonly LongAdder counter = new LongAdder();
@@ -128,7 +128,7 @@ public class SerialIOCountingDirectory : FilterDirectory
                 currentPage = page;
             }
 
-            this.pclass.pendingFetch.Set(false);
+            this.pclass.pendingFetch.Set(new Lazy<bool>(false));
         }
 
         public override bool Prefetch(long offset, long length)
@@ -149,13 +149,13 @@ public class SerialIOCountingDirectory : FilterDirectory
             if (firstPage >= currentPage && lastPage <= readAheadUpto)
             {
             }
-            else if (this.pclass.pendingFetch.Get() == false)
+            else if (this.pclass.pendingFetch.Get().Value == false)
             {
                 this.pclass.// If multiple prefetch calls are performed without a readXXX() call in-between, count a
                 // single increment as these I/O requests can be performed in parallel.
                 counter.Increment();
                 pendingPages.Clear();
-                this.pclass.pendingFetch.Set(true);
+                this.pclass.pendingFetch.Set(new Lazy<bool>(true));
             }
 
             for (long page = firstPage; page <= lastPage; ++page)

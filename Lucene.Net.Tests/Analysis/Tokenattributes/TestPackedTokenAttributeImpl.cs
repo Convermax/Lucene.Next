@@ -58,11 +58,11 @@ public class TestPackedTokenAttributeImpl : LuceneTestCase
     {
         TokenStream ts = new MockTokenizer(TokenStream.DEFAULT_TOKEN_ATTRIBUTE_FACTORY, MockTokenizer.WHITESPACE, false, MockTokenizer.DEFAULT_MAX_TOKEN_LENGTH);
         ((Tokenizer)(ts)).SetReader(new System.IO.StringReader("foo bar"));
-        AssertTrue("CharTermAttribute is not implemented by Token", ts.AddAttribute(typeof(CharTermAttribute)) is PackedTokenAttributeImpl);
-        AssertTrue("OffsetAttribute is not implemented by Token", ts.AddAttribute(typeof(OffsetAttribute)) is PackedTokenAttributeImpl);
-        AssertTrue("PositionIncrementAttribute is not implemented by Token", ts.AddAttribute(typeof(PositionIncrementAttribute)) is PackedTokenAttributeImpl);
-        AssertTrue("TypeAttribute is not implemented by Token", ts.AddAttribute(typeof(TypeAttribute)) is PackedTokenAttributeImpl);
-        AssertTrue("FlagsAttribute is not implemented by FlagsAttributeImpl", ts.AddAttribute(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute)) is FlagsAttributeImpl);
+        AssertTrue("CharTermAttribute is not implemented by Token", ts.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute)) is PackedTokenAttributeImpl);
+        AssertTrue("OffsetAttribute is not implemented by Token", ts.AddAttribute<OffsetAttribute>(typeof(OffsetAttribute)) is PackedTokenAttributeImpl);
+        AssertTrue("PositionIncrementAttribute is not implemented by Token", ts.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute)) is PackedTokenAttributeImpl);
+        AssertTrue("TypeAttribute is not implemented by Token", ts.AddAttribute<TypeAttribute>(typeof(TypeAttribute)) is PackedTokenAttributeImpl);
+        AssertTrue("FlagsAttribute is not implemented by FlagsAttributeImpl", ts.AddAttribute<Lucene.Analysis.Tokenattributes.FlagsAttribute>(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute)) is FlagsAttributeImpl);
     }
 
     public virtual void TestAttributeReflection()

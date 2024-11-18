@@ -43,6 +43,6 @@ public class StringMockResourceLoader : ResourceLoader
 
     public virtual System.IO.Stream OpenResource(string resource)
     {
-        return new System.IO.MemoryStream(text.GetBytes(StandardCharsets.UTF_8));
+        return new System.IO.MemoryStream(text.GetBytes(Encoding.UTF8));
     }
 }

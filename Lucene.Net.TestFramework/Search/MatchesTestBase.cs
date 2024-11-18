@@ -161,7 +161,7 @@ public abstract class MatchesTestBase : LuceneTestCase
                 AssertNotNull(it);
             }
 
-            IdentityHashMap<Query, int> labels = new IdentityHashMap();
+            IdentityHashMap<Query, int> labels = new IdentityHashMap<Query, int>();
             while (it.Next())
             {
                 labels.Put(it.GetQuery(), 1);
@@ -249,7 +249,7 @@ public abstract class MatchesTestBase : LuceneTestCase
             }
 
             HashSet<string> expectedQueries = new HashSet<string>(DummyArrays.AsList(expectedNames[i]));
-            HashSet<string> actualQueries = NamedMatches.FindNamedMatches(matches).Stream().Map(NamedMatches.GetName()).Collect(Collectors.ToSet());
+            HashSet<string> actualQueries = NamedMatches.FindNamedMatches(matches).Stream().Map(v=>v.GetName()).Collect<string>(Collectors.ToSet);
             HashSet<string> unexpected = new HashSet<string>(actualQueries);
             unexpected.RemoveAll(expectedQueries);
             AssertEquals("Unexpected matching leaf queries: " + unexpected, 0, unexpected.Count);
@@ -341,7 +341,7 @@ public abstract class MatchesTestBase : LuceneTestCase
 
             if (expectedMatches.Count != 0)
             {
-                Fail("Missing term matches: " + expectedMatches.Stream().Map(@object.ToString()).Collect(Collectors.Joining(", ")));
+                Fail("Missing term matches: " + expectedMatches.Stream().Map(v=>v.ToString()).Collect(Collectors.Joining(", ")));
             }
 
             upTo++;

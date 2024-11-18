@@ -41,12 +41,12 @@ public abstract class FilterFileStore : FileStore
         this.scheme = Objects.RequireNonNull(scheme);
     }
 
-    public virtual string Name()
+    public override string Name()
     {
         return @delegate.Name();
     }
 
-    public virtual string Type()
+    public override string Type()
     {
         return @delegate.Type();
     }
@@ -56,43 +56,42 @@ public abstract class FilterFileStore : FileStore
         return @delegate.ToString();
     }
 
-    public virtual bool IsReadOnly()
+    public override bool IsReadOnly()
     {
         return @delegate.IsReadOnly();
     }
 
-    public virtual long GetTotalSpace()
+    public override long GetTotalSpace()
     {
         return @delegate.GetTotalSpace();
     }
 
-    public virtual long GetUsableSpace()
+    public override long GetUsableSpace()
     {
         return @delegate.GetUsableSpace();
     }
 
-    public virtual long GetUnallocatedSpace()
+    public override long GetUnallocatedSpace()
     {
         return @delegate.GetUnallocatedSpace();
     }
 
-    public virtual bool SupportsFileAttributeView(Type type)
+    public override bool SupportsFileAttributeView(Type type)
     {
         return @delegate.SupportsFileAttributeView(type);
     }
 
-    public virtual bool SupportsFileAttributeView(string name)
+    public override bool SupportsFileAttributeView(string name)
     {
         return @delegate.SupportsFileAttributeView(name);
     }
 
-    public virtual V GetFileStoreAttributeView<V>(Type type)
-        where V : FileStoreAttributeView
+    public override V GetFileStoreAttributeView<V>(Type type)
     {
-        return @delegate.GetFileStoreAttributeView(type);
+        return @delegate.GetFileStoreAttributeView<V>(type);
     }
 
-    public virtual object GetAttribute(string attribute)
+    public override object GetAttribute(string attribute)
     {
         return @delegate.GetAttribute(attribute);
     }

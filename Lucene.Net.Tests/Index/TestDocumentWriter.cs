@@ -192,9 +192,9 @@ public class TestDocumentWriter : LuceneTestCase
             state = null;
         }
 
-        internal readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-        internal readonly PayloadAttribute payloadAtt = AddAttribute(typeof(PayloadAttribute));
-        internal readonly PositionIncrementAttribute posIncrAtt = AddAttribute(typeof(PositionIncrementAttribute));
+        internal readonly CharTermAttribute termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        internal readonly PayloadAttribute payloadAtt = AddAttribute<PayloadAttribute>(typeof(PayloadAttribute));
+        internal readonly PositionIncrementAttribute posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
     }
 
     private sealed class AnonymousAnalyzer1 : Analyzer
@@ -242,7 +242,7 @@ public class TestDocumentWriter : LuceneTestCase
             "term2"
         };
         private int index = 0;
-        private CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
+        private CharTermAttribute termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         public override bool IncrementToken()
         {
             if (index == tokens.Length)

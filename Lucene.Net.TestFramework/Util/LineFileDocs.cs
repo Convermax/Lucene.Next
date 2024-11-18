@@ -99,7 +99,7 @@ public class LineFileDocs : IDisposable
             if (@is == null)
             {
                 // if it's not in classpath, we load it as absolute filesystem path (e.g. Jenkins' home dir)
-                System.IO.DirectoryInfo file = Paths[path];
+                System.IO.DirectoryInfo file = new DirectoryInfo(path);
                 size = Files.Size(file);
                 if (path.EndsWith(".gz"))
                 {
@@ -159,10 +159,10 @@ public class LineFileDocs : IDisposable
                 System.IO.Stream seekIS = GetType().GetResourceAsStream(seekFilePath);
                 if (seekIS == null)
                 {
-                    seekIS = Files.NewInputStream(Paths[seekFilePath]);
+                    seekIS = Files.NewInputStream(new DirectoryInfo(seekFilePath));
                 }
 
-                using (System.IO.StreamReader reader = new System.IO.StreamReader(new System.IO.StreamReader(seekIS, StandardCharsets.UTF_8)))
+                using (System.IO.StreamReader reader = new System.IO.StreamReader(seekIS, Encoding.UTF8))
                 {
                     IList<long> skipPoints = new List<long>();
                     // explicitly insert implicit 0 as the first skip point:
@@ -243,7 +243,7 @@ public class LineFileDocs : IDisposable
         }
     }
 
-    private readonly CloseableThreadLocal<DocState> threadDocs = new CloseableThreadLocal();
+    private readonly CloseableThreadLocal<DocState> threadDocs = new CloseableThreadLocal<DocState>();
     /// <summary>
     /// Note: Document instance is re-used per-thread
     /// </summary>
@@ -308,19 +308,19 @@ public class LineFileDocs : IDisposable
             if (random.NextInt(3) == 1)
             {
                 int x = random.NextInt(4);
-                doc.Add(new IntPoint("docLength" + x, line.Length()));
+                doc.Add(new IntPoint("docLength" + x, line.Length));
             }
 
             if (random.NextInt(3) == 1)
             {
                 int x = random.NextInt(4);
-                doc.Add(new IntPoint("docTitleLength" + x, title.Length()));
+                doc.Add(new IntPoint("docTitleLength" + x, title.Length));
             }
 
             if (random.NextInt(3) == 1)
             {
                 int x = random.NextInt(4);
-                doc.Add(new NumericDocValuesField("docLength" + x, line.Length()));
+                doc.Add(new NumericDocValuesField("docLength" + x, line.Length));
             } // TODO: more random sparse fields here too
         }
 

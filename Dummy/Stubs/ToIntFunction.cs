@@ -1,4 +1,2 @@
 namespace System;
-public class ToIntFunction<T1>
-{
-}
+public delegate int ToIntFunction<T1>(T1 arg);

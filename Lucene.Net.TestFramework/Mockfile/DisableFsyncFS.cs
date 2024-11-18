@@ -36,6 +36,10 @@ public class DisableFsyncFS : FilterFileSystemProvider
 
     private sealed class AnonymousFilterFileChannel : FilterFileChannel
     {
+        public AnonymousFilterFileChannel(FileChannel @delegate) : base(@delegate)
+        {
+        }
+
         public override void Force(bool metaData)
         {
         }
@@ -48,6 +52,10 @@ public class DisableFsyncFS : FilterFileSystemProvider
 
     private sealed class AnonymousFilterAsynchronousFileChannel : FilterAsynchronousFileChannel
     {
+        public AnonymousFilterAsynchronousFileChannel(AsynchronousFileChannel @delegate) : base(@delegate)
+        {
+        }
+
         public override void Force(bool metaData)
         {
         }

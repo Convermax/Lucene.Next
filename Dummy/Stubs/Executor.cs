@@ -6,4 +6,8 @@ public class Executor
     {
         throw new NotImplementedException();
     }
+    public void Execute(FutureTask<DummyVoid> work)
+    {
+        throw new NotImplementedException();
+    }
 }

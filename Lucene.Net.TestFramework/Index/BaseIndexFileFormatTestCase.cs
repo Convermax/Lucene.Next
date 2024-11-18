@@ -29,21 +29,22 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using ConcurrentCollections;
 
 namespace Lucene.Tests.Index;
 public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
 {
     private static readonly IndexWriterAccess INDEX_WRITER_ACCESS = TestSecrets.GetIndexWriterAccess();
     // metadata or Directory-level objects
-    private static readonly HashSet<Type> EXCLUDED_CLASSES = Collections.NewSetFromMap(new IdentityHashMap());
+    private static readonly HashSet<Type> EXCLUDED_CLASSES = Collections.NewSetFromMap(new IdentityHashMap<Type, Type>());
     static BaseIndexFileFormatTestCase()
     {
         // Directory objects, don't take into account, e.g. the NIO buffers
         EXCLUDED_CLASSES.Add(typeof(Lucene.Store.Directory));
         EXCLUDED_CLASSES.Add(typeof(IndexInput));
         // used for thread management, not by the index
-        EXCLUDED_CLASSES.Add(typeof(CloseableThreadLocal));
-        EXCLUDED_CLASSES.Add(typeof(ThreadLocal));
+        EXCLUDED_CLASSES.Add(typeof(CloseableThreadLocal<>));
+        EXCLUDED_CLASSES.Add(typeof(ThreadLocal<>));
         // don't follow references to the top-level reader
         EXCLUDED_CLASSES.Add(typeof(IndexReader));
         EXCLUDED_CLASSES.Add(typeof(IndexReaderContext));
@@ -112,7 +113,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
             return v;
         }
 
-        public override long AccumulateArray(object array, long shallowSize, IList<object> values, Collection<object> queue)
+        public override long AccumulateArray(object array, long shallowSize, IList<object> values, ICollection<object> queue)
         {
             long v = base.AccumulateArray(array, shallowSize, values, queue);
             // System.out.println(array.getClass() + "=" + v);
@@ -192,9 +193,9 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
     /// Return the list of extensions that should be excluded from byte counts when comparing indices
     /// that store the same content.
     /// </summary>
-    protected virtual Collection<string> ExcludedExtensionsFromByteCounts()
+    protected virtual ICollection<string> ExcludedExtensionsFromByteCounts()
     {
-        return new HashSet(DummyArrays.AsList("si", "lock"));
+        return new HashSet<string>(DummyArrays.AsList("si", "lock"));
     }
 
     /// <summary>
@@ -269,9 +270,9 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         // close(), etc
         Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir("justSoYouGetSomeChannelErrors"));
         Codec codec = GetCodec();
-        Lucene.Index.SegmentInfo segmentInfo = new Lucene.Index.SegmentInfo(dir, Lucene.Util.Version.LATEST, Lucene.Util.Version.LATEST, "_0", 1, false, false, codec, Collections.EmptyMap(), StringHelper.RandomId(), Collections.EmptyMap(), null);
+        Lucene.Index.SegmentInfo segmentInfo = new Lucene.Index.SegmentInfo(dir, Lucene.Util.Version.LATEST, Lucene.Util.Version.LATEST, "_0", 1, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), null);
         FieldInfo proto = oneDocReader.GetFieldInfos().FieldInfo("field");
-        FieldInfo field = new FieldInfo(proto.name, proto.number, proto.HasTermVectors(), proto.OmitsNorms(), proto.HasPayloads(), proto.GetIndexOptions(), proto.GetDocValuesType(), proto.DocValuesSkipIndexType(), proto.GetDocValuesGen(), new Dictionary(), proto.GetPointDimensionCount(), proto.GetPointIndexDimensionCount(), proto.GetPointNumBytes(), proto.GetVectorDimension(), proto.GetVectorEncoding(), proto.GetVectorSimilarityFunction(), proto.IsSoftDeletesField(), proto.IsParentField());
+        FieldInfo field = new FieldInfo(proto.name, proto.number, proto.HasTermVectors(), proto.OmitsNorms(), proto.HasPayloads(), proto.GetIndexOptions(), proto.GetDocValuesType(), proto.DocValuesSkipIndexType(), proto.GetDocValuesGen(), new Dictionary<string, string>(), proto.GetPointDimensionCount(), proto.GetPointIndexDimensionCount(), proto.GetPointNumBytes(), proto.GetVectorDimension(), proto.GetVectorEncoding(), proto.GetVectorSimilarityFunction(), proto.IsSoftDeletesField(), proto.IsParentField());
         FieldInfos fieldInfos = new FieldInfos(new FieldInfo[] { field });
         SegmentWriteState writeState = new SegmentWriteState(null, dir, segmentInfo, fieldInfos, null, IOContext.Flush(new FlushInfo(1, 20)));
         SegmentReadState readState = new SegmentReadState(dir, segmentInfo, fieldInfos, IOContext.DEFAULT);
@@ -416,7 +417,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
 
     private sealed class AnonymousFields : Fields
     {
-        internal readonly TreeSet<string> indexedFields = new TreeSet(FieldInfos.GetIndexedFields(oneDocReader));
+        internal readonly TreeSet<string> indexedFields;
         public override IEnumerator<string> GetEnumerator()
         {
             return indexedFields.GetEnumerator();
@@ -436,6 +437,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         public AnonymousFields(LeafReader oneDocReader)
         {
             this.oneDocReader = oneDocReader;
+            indexedFields = new TreeSet<string>(FieldInfos.GetIndexedFields(oneDocReader));
         }
     }
 
@@ -579,7 +581,8 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         dir.SetRandomIOExceptionRate(0.001);
         // log all exceptions we hit, in case we fail (for debugging)
         System.IO.MemoryStream exceptionLog = new System.IO.MemoryStream();
-        System.IO.Stream exceptionStream = new System.IO.Stream(exceptionLog, true, UTF_8);
+        System.IO.StreamWriter exceptionStream = new System.IO.StreamWriter(exceptionLog, Encoding.UTF8);
+        exceptionStream.AutoFlush = true;
         Analyzer analyzer = new MockAnalyzer(Random());
         Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
         // just for now, try to keep this test reproducible
@@ -699,7 +702,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         {
             DummySystem.@out.Println("Unexpected exception: dumping fake-exception-log:...");
             exceptionStream.Flush();
-            DummySystem.@out.Println(exceptionLog.ToString(UTF_8));
+            DummySystem.@out.Println(exceptionLog.ToString(Encoding.UTF8));
             DummySystem.@out.Flush();
             Rethrow.DoRethrow(t);
         }
@@ -707,11 +710,11 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         if (VERBOSE)
         {
             DummySystem.@out.Println("TEST PASSED: dumping fake-exception-log:...");
-            DummySystem.@out.Println(exceptionLog.ToString(UTF_8));
+            DummySystem.@out.Println(exceptionLog.ToString(Encoding.UTF8));
         }
     }
 
-    private void HandleFakeIOException(System.IO.IOException e, System.IO.Stream exceptionStream)
+    private void HandleFakeIOException(System.IO.IOException e, System.IO.StreamWriter exceptionStream)
     {
         Exception ex = e;
         while (ex != null)
@@ -753,7 +756,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
     /// </summary>
     protected class FileTrackingDirectoryWrapper : FilterDirectory
     {
-        private readonly HashSet<string> files = ConcurrentHashMap.NewKeySet();
+        private readonly ConcurrentHashSet<string> files = new ConcurrentHashSet<string>();
         /// <summary>
         /// Sole constructor.
         /// </summary>
@@ -777,14 +780,14 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
 
         public override void Rename(string source, string dest)
         {
-            files.Remove(source);
+            files.TryRemove(source);
             files.Add(dest);
             base.Rename(source, dest);
         }
 
         public override void DeleteFile(string name)
         {
-            files.Remove(name);
+            files.TryRemove(name);
             base.DeleteFile(name);
         }
     }
@@ -805,21 +808,21 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         public override IndexInput Slice(string sliceDescription, long offset, long length)
         {
             IndexInput slice = @in.Slice(sliceDescription, offset, length);
-            return new ReadBytesIndexInputWrapper(slice, ((o) => readByte.Accept(Math.ToIntExact(offset + o))));
+            return new ReadBytesIndexInputWrapper(slice, ((o) => readByte.Accept(checked((int)(offset + o)))));
         }
 
         public override byte ReadByte()
         {
-            readByte.Accept(Math.ToIntExact(GetFilePointer()));
+            readByte.Accept(checked((int)GetFilePointer()));
             return @in.ReadByte();
         }
 
         public override void ReadBytes(byte[] b, int offset, int len)
         {
-            int fp = Math.ToIntExact(GetFilePointer());
+            int fp = checked((int)GetFilePointer());
             for (int i = 0; i < len; ++i)
             {
-                readByte.Accept(Math.AddExact(fp, i));
+                readByte.Accept(checked(fp + i));
             }
 
             @in.ReadBytes(b, offset, len);
@@ -838,7 +841,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         {
         }
 
-        private readonly Dictionary<string, FixedBitSet> readBytes = new ConcurrentDictionary();
+        private readonly IDictionary<string, FixedBitSet> readBytes = new ConcurrentDictionary<string, FixedBitSet>();
         /// <summary>
         /// Get information about which bytes have been read.
         /// </summary>
@@ -856,7 +859,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
                 throw new InvalidOperationException();
             }
 
-            return new ReadBytesIndexInputWrapper(@in, set.Set());
+            return new ReadBytesIndexInputWrapper(@in, set.Set);
         }
 
         public override Lucene.Store.ChecksumIndexInput OpenChecksumInput(string name)
@@ -876,7 +879,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
             public override void ReadBytes(byte[] b, int offset, int len)
             {
                 int fp = checked((int)GetFilePointer());
-                set[fp] = checked(fp + len);
+                set.Set(fp, checked(fp + len));
                 @in.ReadBytes(b, offset, len);
             }
 
@@ -966,7 +969,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         leafReader.CheckIntegrity();
         Dictionary<string, FixedBitSet> readBytesMap = readBytesWrapperDir.GetReadBytes();
         HashSet<string> unreadFiles = new HashSet<string>(dir.GetFiles());
-        DummySystem.@out.Println(Arrays.ToString(dir.ListAll()));
+        DummySystem.@out.Println(DummyArrays.ToString(dir.ListAll()));
         unreadFiles.RemoveAll(readBytesMap.KeySet());
         unreadFiles.Remove(IndexWriter.WRITE_LOCK_NAME);
         AssertTrue("Some files have not been open: " + unreadFiles, unreadFiles.IsEmpty());

@@ -4,6 +4,7 @@ public class TreeSet<T1>:HashSet<T1>
 {
     private IComparer<T1> comparator;
     private TreeSet<T1> otherFreqNormPairs;
+    private ICollection<string> collection;
 
     public TreeSet()
     {
@@ -17,6 +18,11 @@ public class TreeSet<T1>:HashSet<T1>
     public TreeSet(TreeSet<T1> otherFreqNormPairs)
     {
         this.otherFreqNormPairs = otherFreqNormPairs;
+    }
+
+    public TreeSet(ICollection<string> collection)
+    {
+        this.collection = collection;
     }
 
     public void Add(T1 newEntry)

@@ -23,6 +23,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Version = Org.Apache.Lucene.Util.Version;
 
 namespace Lucene.Tests.Index;
 public abstract class BaseLiveDocsFormatTestCase : LuceneTestCase
@@ -81,7 +82,7 @@ public abstract class BaseLiveDocsFormatTestCase : LuceneTestCase
         FixedBitSet liveDocs = new FixedBitSet(maxDoc);
         if (numLiveDocs > maxDoc / 2)
         {
-            liveDocs[0] = maxDoc;
+            liveDocs.Set(0, maxDoc);
             for (int i = 0; i < maxDoc - numLiveDocs; ++i)
             {
                 int clearBit;
@@ -119,7 +120,7 @@ public abstract class BaseLiveDocsFormatTestCase : LuceneTestCase
         }
 
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "foo", maxDoc, Random().NextBoolean(), false, codec, Collections.EmptyMap(), StringHelper.RandomId(), Collections.EmptyMap(), null);
+        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "foo", maxDoc, Random().NextBoolean(), false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), null);
         SegmentCommitInfo sci = new SegmentCommitInfo(si, 0, 0, 0, -1, -1, StringHelper.RandomId());
         format.WriteLiveDocs(bits, dir, sci, maxDoc - numLiveDocs, IOContext.DEFAULT);
         sci = new SegmentCommitInfo(si, maxDoc - numLiveDocs, 0, 1, -1, -1, StringHelper.RandomId());

@@ -152,7 +152,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
         long upperBound;
         try
         {
-            upperBound = Math.Min(MAXTOKENS_FORTESTING, Math.MultiplyExact(docCount, int.MaxValue));
+            upperBound = Math.Min(MAXTOKENS_FORTESTING, checked(docCount * int.MaxValue));
         }
         catch (ArithmeticException _)
         {
@@ -217,11 +217,11 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
                 break;
             case 1:
                 // common term
-                docFreq = corpus.DocCount();
+                docFreq = corpus.docCount;
                 break;
             default:
                 // random specificity
-                docFreq = TestUtil.NextLong(random, 1, corpus.DocCount());
+                docFreq = TestUtil.NextLong(random, 1, corpus.docCount);
                 break;
         }
 
@@ -230,14 +230,14 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
         long upperBound;
         try
         {
-            upperBound = Math.Min(corpus.SumTotalTermFreq(), Math.MultiplyExact(docFreq, int.MaxValue));
+            upperBound = Math.Min(corpus.sumTotalTermFreq, checked(docFreq * int.MaxValue));
         }
         catch (ArithmeticException _)
         {
-            upperBound = corpus.SumTotalTermFreq();
+            upperBound = corpus.sumTotalTermFreq;
         }
 
-        if (corpus.SumTotalTermFreq() == corpus.SumDocFreq())
+        if (corpus.sumTotalTermFreq == corpus.sumDocFreq)
         {
             // omitTF
             totalTermFreq = docFreq;
@@ -305,20 +305,20 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
                     {
                         TermStats term = NewTerm(random, corpus);
                         float freq;
-                        if (term.TotalTermFreq() == term.DocFreq())
+                        if (term.totalTermFreq == term.docFreq)
                         {
                             // omit TF
                             freq = 1;
                         }
-                        else if (term.DocFreq() == 1)
+                        else if (term.docFreq == 1)
                         {
                             // only one document, all the instances must be here.
-                            freq = Math.ToIntExact(term.TotalTermFreq());
+                            freq = checked((int)term.totalTermFreq);
                         }
                         else
                         {
                             // there is at least one other document, and those must have at least 1 instance each.
-                            int upperBound = Math.ToIntExact(Math.Min(term.TotalTermFreq() - term.DocFreq() + 1, int.MaxValue));
+                            int upperBound = checked((int)Math.Min(term.totalTermFreq - term.docFreq + 1, int.MaxValue));
                             if (random.NextBoolean())
                             {
                                 // integer freq
@@ -440,7 +440,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
             // check score(freq-1), given the same norm it should be <= score(freq) [scores non-decreasing
             // for more term occurrences]
             float prevFreq;
-            if (Random().NextBoolean() && freq == (int)(freq) && freq > 1 && term.DocFreq() > 1)
+            if (Random().NextBoolean() && freq == (int)(freq) && freq > 1 && term.docFreq > 1)
             {
                 // previous in integer space
                 prevFreq = freq - 1;
@@ -512,7 +512,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
 
             // check score(term-1), given the same freq/norm it should be >= score(term) [scores
             // non-decreasing as terms get rarer]
-            if (term.DocFreq() > 1 && freq < term.TotalTermFreq())
+            if (term.docFreq > 1 && freq < term.totalTermFreq)
             {
                 TermStats prevTerm = new TermStats(term.Term(), term.DocFreq() - 1, term.TotalTermFreq() - 1);
                 Lucene.Search.Similarities.Similarity.SimScorer prevTermScorer = similarity.Scorer(boost, corpus, term);

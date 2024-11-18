@@ -19,6 +19,11 @@ public class DummyAssert
     {
         throw new NotImplementedException();
     }
+    public static void AssertNotSame<T>(string message, T a, T b)
+    {
+        throw new NotImplementedException();
+    }
+
 
     public static void AssertEquals<T>(string message, T a, T b)
     {
@@ -52,6 +57,12 @@ public class DummyAssert
     {
         throw new NotImplementedException();
     }
+
+    public static void AssertArrayEquals<T>(string message, T[] a, T[] b, T precision)
+    {
+        throw new NotImplementedException();
+    }
+
 
     public static void AssertNull<T>(T a)
     {
@@ -98,6 +109,10 @@ public class DummyAssert
         throw new NotImplementedException();
     }
 
+    public static void Fail()
+    {
+        throw new NotImplementedException();
+    }
     public static void Fail(string reason)
     {
         throw new NotImplementedException();

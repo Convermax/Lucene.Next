@@ -8,6 +8,11 @@ namespace System;
 
 public class Executors
 {
+    public static ExecutorService NewCachedThreadPool(ThreadFactory threadFactory)
+    {
+        throw new NotImplementedException();
+    }
+
     public static ExecutorService? NewFixedThreadPool(int threadCount, ThreadFactory threadFactory)
     {
         throw new NotImplementedException();
