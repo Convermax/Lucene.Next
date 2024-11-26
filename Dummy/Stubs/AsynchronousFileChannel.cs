@@ -2,7 +2,7 @@
 using J2N.IO;
 
 namespace System;
-public abstract class AsynchronousFileChannel
+public abstract class AsynchronousFileChannel :IDisposable
 {
     public abstract long Count();
 

@@ -90,22 +90,24 @@ public sealed class BlockScoreQueryWrapper : Query
     private sealed class AnonymousDocIdSetIterator : DocIdSetIterator
     {
         private int[] docs;
+        private readonly AnonymousScorer aclass;
 
-        public AnonymousDocIdSetIterator(int[] docs)
+        public AnonymousDocIdSetIterator(int[] docs, AnonymousScorer aclass)
         {
             this.docs = docs;
+            this.aclass = aclass;
         }
 
         public override int NextDoc()
         {
             if (!(docs[i] != NO_MORE_DOCS))
                 Debug.Fail("docs[i]!=NO_MORE_DOCS");
-            return docs[++i];
+            return docs[++this.aclass.i];
         }
 
         public override int DocID()
         {
-            return docs[i];
+            return docs[this.aclass.i];
         }
 
         public override long Cost()
@@ -115,15 +117,15 @@ public sealed class BlockScoreQueryWrapper : Query
 
         public override int Advance(int target)
         {
-            i = DummyArrays.BinarySearch(docs, target);
-            if (i < 0)
+            this.aclass.i = DummyArrays.BinarySearch(docs, target);
+            if (this.aclass.i < 0)
             {
-                i = -1 - i;
+                this.aclass.i = -1 - this.aclass.i;
             }
 
             if (!(docs[i] >= target))
                 Debug.Fail("docs[i]>=target");
-            return docs[i];
+            return docs[this.aclass.i];
         }
     }
 
@@ -142,7 +144,7 @@ public sealed class BlockScoreQueryWrapper : Query
 
         public override DocIdSetIterator GetEnumerator()
         {
-            return new AnonymousDocIdSetIterator(docs);
+            return new AnonymousDocIdSetIterator(docs, this);
         }
 
         private int StartOfBlock(int target)

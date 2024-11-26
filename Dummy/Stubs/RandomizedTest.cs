@@ -17,12 +17,17 @@ public class RandomizedTest
         throw new NotImplementedException();
     }
 
-    public static object GetContext()
+    public static RandomizedContext GetContext()
     {
         throw new NotImplementedException();
     }
 
     public static int RandomIntBetween(int v1, int v2)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static int RandomLong()
     {
         throw new NotImplementedException();
     }

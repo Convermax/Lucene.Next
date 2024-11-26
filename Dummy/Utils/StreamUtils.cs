@@ -62,6 +62,18 @@ public static class StreamUtils
     {
         throw new NotImplementedException();
     }
+    public static void Mark(this Stream stream, int readlimit)
+    {
+        throw new NotImplementedException();
+    }
+    public static void Reset(this Stream stream)
+    {
+        throw new NotImplementedException();
+    }
+    public static bool MarkSupported(this Stream stream)
+    {
+        throw new NotImplementedException();
+    }
     public static void Print(this StreamWriter stream, string val)
     {
         throw new NotImplementedException();

@@ -152,7 +152,7 @@ internal sealed class TemporaryFilesSupplier : BeforeAfterCallback
         {
             if (Allowed(avoid, typeof(ShuffleFS)))
             {
-                fs = new ShuffleFS(fs, random.NextLong()).GetFileSystem(null);
+                fs = new ShuffleFS(fs, random.NextInt()).GetFileSystem(null);
             }
         }
 
@@ -170,7 +170,7 @@ internal sealed class TemporaryFilesSupplier : BeforeAfterCallback
                 int limit = HandleLimitFS.MaxOpenHandles.MAX_OPEN_FILES;
                 if (targetClass.IsAnnotationPresent(typeof(HandleLimitFS.MaxOpenHandles)))
                 {
-                    limit = targetClass.GetAnnotation(typeof(HandleLimitFS.MaxOpenHandles)).Limit();
+                    limit = targetClass.GetAnnotation<HandleLimitFS.MaxOpenHandles>(typeof(HandleLimitFS.MaxOpenHandles)).Limit();
                 }
 
                 fs = new HandleLimitFS(fs, limit).GetFileSystem(null);
@@ -193,7 +193,7 @@ internal sealed class TemporaryFilesSupplier : BeforeAfterCallback
             DummySystem.@out.Println("filesystem: " + fs.Provider());
         }
 
-        return fs.Provider().GetFileSystem(URI.Create("file:///"));
+        return fs.Provider().GetFileSystem(new Uri("file:///"));
     }
 
     private System.IO.DirectoryInfo InitializeJavaTempDir()

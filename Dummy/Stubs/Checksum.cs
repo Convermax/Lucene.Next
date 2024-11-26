@@ -18,6 +18,11 @@ public class Checksum
     {
         throw new NotImplementedException();
     }
+    public void Update(byte[] buffer)
+    {
+        throw new NotImplementedException();
+    }
+
 
     public void Update(byte b)
     {

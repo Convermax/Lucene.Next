@@ -49,7 +49,7 @@ public class RandomIndexWriter : IDisposable
     public static Lucene.Index.IndexWriter MockIndexWriter(Lucene.Store.Directory dir, Lucene.Index.IndexWriterConfig conf, Random r)
     {
         // Randomly calls Thread.yield so we mixup thread scheduling
-        Random random = new Random(r.NextLong());
+        Random random = new Random(r.NextInt());
         return MockIndexWriter(r, dir, conf, new AnonymousTestPoint(random));
     }
 
@@ -155,7 +155,7 @@ public class RandomIndexWriter : IDisposable
     private RandomIndexWriter(Random r, Lucene.Store.Directory dir, Lucene.Index.IndexWriterConfig c, bool closeAnalyzer, bool useSoftDeletes)
     {
         // TODO: this should be solved in a different way; Random should not be shared (!).
-        this.r = new Random(r.NextLong());
+        this.r = new Random(r.NextInt());
         if (useSoftDeletes)
         {
             c.SetSoftDeletesField("___soft_deletes");

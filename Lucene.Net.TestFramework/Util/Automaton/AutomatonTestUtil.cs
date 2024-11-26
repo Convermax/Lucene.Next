@@ -530,7 +530,7 @@ public class AutomatonTestUtil : DummyAssert
         Dictionary<HashSet<int>, int> newstate = new Dictionary();
         sets.Put(initialset, initialset);
         worklist.Add(initialset);
-        Automaton.Builder result = new Automaton.Builder();
+        Lucene.Util.Automaton.Automaton.Builder result = new Lucene.Util.Automaton.Automaton.Builder();
         result.CreateState();
         newstate.Put(initialset, 0);
         Transition t = new Transition();

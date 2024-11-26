@@ -33,7 +33,7 @@ public class TestRuleRestoreSystemProperties : TestRuleAdapter
         }
     }
 
-    protected virtual void Before()
+    protected override void Before()
     {
         base.Before();
         if (!(restore.IsEmpty()))
@@ -44,7 +44,7 @@ public class TestRuleRestoreSystemProperties : TestRuleAdapter
         }
     }
 
-    protected virtual void AfterAlways(IList<Exception> errors)
+    protected override void AfterAlways(IList<Exception> errors)
     {
         foreach (string key in propertyNames)
         {

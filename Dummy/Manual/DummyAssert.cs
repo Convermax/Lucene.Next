@@ -57,6 +57,10 @@ public class DummyAssert
     {
         throw new NotImplementedException();
     }
+    public static void AssertArrayEquals<T>(string message, T[] a, T[] b)
+    {
+        throw new NotImplementedException();
+    }
 
     public static void AssertArrayEquals<T>(string message, T[] a, T[] b, T precision)
     {
@@ -117,4 +121,24 @@ public class DummyAssert
     {
         throw new NotImplementedException();
     }
+
+    public static bool RandomBoolean()
+    {
+        throw new NotImplementedException();
+    }
+    public static System.BitSet RandomSet()
+    {
+        throw new NotImplementedException();
+    }
+    public static System.BitSet RandomSet(int numBits, float percentSet)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static bool Frequently()
+    {
+        throw new NotImplementedException();
+
+    }
+
 }

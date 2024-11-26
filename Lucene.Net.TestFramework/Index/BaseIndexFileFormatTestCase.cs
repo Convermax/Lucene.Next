@@ -113,7 +113,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
             return v;
         }
 
-        public override long AccumulateArray(object array, long shallowSize, IList<object> values, ICollection<object> queue)
+        public override long AccumulateArray(object array, long shallowSize, IReadOnlyList<object> values, ICollection<object> queue)
         {
             long v = base.AccumulateArray(array, shallowSize, values, queue);
             // System.out.println(array.getClass() + "=" + v);

@@ -37,43 +37,43 @@ public class FilterSeekableByteChannel : SeekableByteChannel
         this.@delegate = @delegate;
     }
 
-    public virtual bool IsOpen()
+    public override bool IsOpen()
     {
         return @delegate.IsOpen();
     }
 
-    public virtual void Dispose()
+    public override void Dispose()
     {
         @delegate.Dispose();
     }
 
-    public virtual int Read(ByteBuffer dst)
+    public override int Read(ByteBuffer dst)
     {
         return @delegate.Read(dst);
     }
 
-    public virtual int Write(ByteBuffer src)
+    public override int Write(ByteBuffer src)
     {
         return @delegate.Write(src);
     }
 
-    public virtual long Position()
+    public override long Position()
     {
         return @delegate.Position();
     }
 
-    public virtual SeekableByteChannel Position(long newPosition)
+    public override SeekableByteChannel Position(long newPosition)
     {
         @delegate.Position(newPosition);
         return this;
     }
 
-    public virtual long Size()
+    public override long Size()
     {
-        return @delegate.Count();
+        return @delegate.Size();
     }
 
-    public virtual SeekableByteChannel Truncate(long size)
+    public override SeekableByteChannel Truncate(long size)
     {
         @delegate.Truncate(size);
         return this;

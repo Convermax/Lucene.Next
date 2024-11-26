@@ -18,6 +18,10 @@ public static class NumberUtils
     {
         throw new NotImplementedException();
     }
+    public static int IntValue(this BigInteger num)
+    {
+        throw new NotImplementedException();
+    }
     public static int IntValue(this long num)
     {
         throw new NotImplementedException();

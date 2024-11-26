@@ -21,6 +21,11 @@ public class Collectors
         throw new NotImplementedException();
     }
 
+    public static Func<T, T, List<T>> ToList<T>()
+    {
+        throw new NotImplementedException();
+    }
+
     public static Func<TIn, TIn, Dictionary<TK,TV>> ToMap<TIn, TK,TV>(Func<TIn,TK> value1, Func<TIn, TV> value2)
     {
         throw new NotImplementedException();

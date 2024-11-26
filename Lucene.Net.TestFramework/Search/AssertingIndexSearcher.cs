@@ -27,22 +27,22 @@ public class AssertingIndexSearcher : IndexSearcher
     internal readonly Random random;
     public AssertingIndexSearcher(Random random, IndexReader r) : base(r)
     {
-        this.random = new Random(random.NextLong());
+        this.random = new Random(random.NextInt());
     }
 
     public AssertingIndexSearcher(Random random, IndexReaderContext context) : base(context)
     {
-        this.random = new Random(random.NextLong());
+        this.random = new Random(random.NextInt());
     }
 
     public AssertingIndexSearcher(Random random, IndexReader r, ExecutorService ex) : base(r, ex)
     {
-        this.random = new Random(random.NextLong());
+        this.random = new Random(random.NextInt());
     }
 
     public AssertingIndexSearcher(Random random, IndexReaderContext context, ExecutorService ex) : base(context, ex)
     {
-        this.random = new Random(random.NextLong());
+        this.random = new Random(random.NextInt());
     }
 
     public override Weight CreateWeight(Query query, ScoreMode scoreMode, float boost)

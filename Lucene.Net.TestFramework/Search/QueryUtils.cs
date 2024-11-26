@@ -792,7 +792,7 @@ public class QueryUtils: DummyAssert
         {
             // Don't use DocIdStream#count, we want to count the slow way here.
             docIdStream[0] = true;
-            base.Collect(stream);
+            ((LeafCollector)this).Collect(stream);
         }
 
         public void Collect(int doc)

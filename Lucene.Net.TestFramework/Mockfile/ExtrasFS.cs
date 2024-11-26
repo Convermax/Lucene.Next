@@ -48,7 +48,7 @@ public class ExtrasFS : FilterFileSystemProvider
                 System.IO.DirectoryInfo target = dir.Resolve(EXTRA_FILE_NAME);
                 if (createDirectory)
                 {
-                    base.CreateDirectory(target);
+                    base.CreateDirectory(target, new FileAttribute<object>[0]);
                 }
                 else
                 {

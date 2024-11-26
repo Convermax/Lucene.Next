@@ -1,4 +1,6 @@
 
+using static System.Runtime.InteropServices.JavaScript.JSType;
+
 namespace System;
 public class Writer : IDisposable
 {
@@ -16,4 +18,6 @@ public class Writer : IDisposable
     {
         throw new NotImplementedException();
     }
+
+    public static implicit operator Writer(StreamWriter d) => throw new NotImplementedException();
 }

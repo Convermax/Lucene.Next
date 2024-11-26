@@ -20,7 +20,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Tests.Mockfile;
-public abstract class FilterFileStore : FileStore
+public class FilterFileStore : FileStore
 {
     /// <summary>
     /// The underlying {@code FileStore} instance.

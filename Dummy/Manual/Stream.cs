@@ -116,4 +116,14 @@ public class Stream<T>
     {
         throw new NotImplementedException();
     }
+
+    public static Stream<T> Of(T v1, T v2)
+    {
+        throw new NotImplementedException();
+    }
+
+    public void ForEach<T>(Action<T> action)
+    {
+        throw new NotImplementedException();
+    }
 }

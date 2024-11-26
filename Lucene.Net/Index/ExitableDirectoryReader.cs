@@ -563,7 +563,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
 
         private void CheckAndThrowForSearchVectors()
         {
-            if (queryTimeout.ShouldExit())
+            if (queryTimeout())
             {
                 throw new ExitingReaderException("The request took too long to search nearest vectors. Timeout: " + queryTimeout.ToString() + ", Reader=" + @in);
             }
@@ -580,7 +580,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
         /// <param name = "in">underneath docValues</param>
         private void CheckAndThrow(DocIdSetIterator @in)
         {
-            if (queryTimeout.ShouldExit())
+            if (queryTimeout())
             {
                 throw new ExitingReaderException("The request took too long to iterate over doc values. Timeout: " + queryTimeout.ToString() + ", DocValues=" + @in);
             }
@@ -734,7 +734,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
 
         private void CheckAndThrow()
         {
-            if (queryTimeout.ShouldExit())
+            if (queryTimeout())
             {
                 throw new ExitingReaderException("The request took too long to iterate over knn vector values. Timeout: " + queryTimeout.ToString() + ", KnnVectorValues=" + @delegate);
             }
@@ -773,7 +773,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
         /// </summary>
         private void CheckAndThrow()
         {
-            if (queryTimeout.ShouldExit())
+            if (queryTimeout())
             {
                 throw new ExitingReaderException("The request took too long to iterate over point values. Timeout: " + queryTimeout.ToString() + ", PointValues=" + @in);
             }
@@ -862,7 +862,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
 
         private void CheckAndThrow()
         {
-            if (queryTimeout.ShouldExit())
+            if (queryTimeout())
             {
                 throw new ExitingReaderException("The request took too long to intersect point values. Timeout: " + queryTimeout + ", PointValues=" + pointValues);
             }
@@ -963,7 +963,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
 
         private void CheckAndThrow()
         {
-            if (queryTimeout.ShouldExit())
+            if (queryTimeout())
             {
                 throw new ExitingReaderException("The request took too long to intersect point values. Timeout: " + queryTimeout.ToString() + ", PointValues=" + @in);
             }
@@ -1061,7 +1061,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
         {
             if ((calls++ & NUM_CALLS_PER_TIMEOUT_CHECK) == 0)
             {
-                if (queryTimeout.ShouldExit())
+                if (queryTimeout())
                 {
                     throw new ExitingReaderException("The request took too long to iterate over terms. Timeout: " + queryTimeout.ToString() + ", TermsEnum=" + @in);
                 }

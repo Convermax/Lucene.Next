@@ -32,7 +32,7 @@ public class MockRandomMergePolicy : MergePolicy
     {
         // fork a private random, since we are called
         // unpredictably from threads:
-        this.random = new Random(random.NextLong());
+        this.random = new Random(random.NextInt());
     }
 
     /// <summary>
@@ -66,7 +66,7 @@ public class MockRandomMergePolicy : MergePolicy
             int segsToMerge = TestUtil.NextInt(random, 1, numSegments);
             if (doNonBulkMerges && random.NextBoolean())
             {
-                mergeSpec.Add(new MockRandomOneMerge(segments.SubList(0, segsToMerge), random.NextLong()));
+                mergeSpec.Add(new MockRandomOneMerge(segments.SubList(0, segsToMerge), random.NextInt()));
             }
             else
             {
@@ -103,7 +103,7 @@ public class MockRandomMergePolicy : MergePolicy
                 int inc = max <= 2 ? max : TestUtil.NextInt(random, 2, max);
                 if (doNonBulkMerges && random.NextBoolean())
                 {
-                    mergeSpec.Add(new MockRandomOneMerge(eligibleSegments.SubList(upto, upto + inc), random.NextLong()));
+                    mergeSpec.Add(new MockRandomOneMerge(eligibleSegments.SubList(upto, upto + inc), random.NextInt()));
                 }
                 else
                 {
@@ -184,7 +184,7 @@ public class MockRandomMergePolicy : MergePolicy
     internal class MockRandomOneMerge : Lucene.Index.MergePolicy.OneMerge
     {
         internal readonly Random r;
-        internal MockRandomOneMerge(IList<SegmentCommitInfo> segments, long seed) : base(segments)
+        internal MockRandomOneMerge(IList<SegmentCommitInfo> segments, int seed) : base(segments)
         {
             r = new Random(seed);
         }

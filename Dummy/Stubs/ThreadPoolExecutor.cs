@@ -1,6 +1,6 @@
 
 namespace System;
-public class ThreadPoolExecutor
+public class ThreadPoolExecutor:ExecutorService
 {
     private int v1;
     private int v2;
@@ -17,13 +17,13 @@ public class ThreadPoolExecutor
         this.synchronousQueue = synchronousQueue;
     }
 
+    public ThreadPoolExecutor(int threads1, int threads2, int v, TimeUnit mILLISECONDS, LinkedBlockingQueue linkedBlockingQueue, ThreadFactory namedThreadFactory)
+    {
+    }
+
     public void Execute(Action value)
     {
         throw new NotImplementedException();
     }
 
-    public void Shutdown()
-    {
-        throw new NotImplementedException();
-    }
 }

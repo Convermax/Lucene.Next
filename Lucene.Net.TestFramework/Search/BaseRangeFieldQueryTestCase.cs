@@ -393,7 +393,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
             return true;
         }
 
-        Range.QueryType relation = range.Relate(queryRange);
+        Range.QueryType? relation = range.Relate(queryRange);
         if (queryType == Range.QueryType.INTERSECTS)
         {
             return relation != null;
@@ -433,7 +433,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
         protected abstract bool IsDisjoint(Range other);
         protected abstract bool IsWithin(Range other);
         protected abstract bool Contains(Range other);
-        public virtual QueryType Relate(Range other)
+        public virtual QueryType? Relate(Range other)
         {
             if (IsDisjoint(other))
             {

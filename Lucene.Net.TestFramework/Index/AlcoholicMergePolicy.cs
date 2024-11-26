@@ -20,15 +20,16 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Tests.Index;
 public class AlcoholicMergePolicy : LogMergePolicy
 {
     private readonly Random random;
-    private readonly Calendar calendar;
-    public AlcoholicMergePolicy(TimeZone tz, Random random)
+    private readonly System.Calendar calendar;
+    public AlcoholicMergePolicy(CultureInfo tz, Random random)
     {
-        this.calendar = new GregorianCalendar(tz, Locale.ROOT);
+        this.calendar = new System.GregorianCalendar(tz, Locale.ROOT);
         calendar.SetTimeInMillis(TestUtil.NextLong(random, 0, long.MaxValue));
         this.random = random;
         maxMergeSize = TestUtil.NextInt(random, 1024 * 1024, int.MaxValue);
@@ -37,7 +38,7 @@ public class AlcoholicMergePolicy : LogMergePolicy
     public override // @BlackMagic(level=Voodoo);
  long Size(SegmentCommitInfo info, MergeContext mergeContext)
     {
-        int hourOfDay = calendar[Calendar.HOUR_OF_DAY];
+        int hourOfDay = calendar[System.Calendar.HOUR_OF_DAY];
         if (hourOfDay < 6 || hourOfDay > 20 || random.NextInt(23) == 5)
         {
             Drink[] values = Enum.GetValues<Drink>();

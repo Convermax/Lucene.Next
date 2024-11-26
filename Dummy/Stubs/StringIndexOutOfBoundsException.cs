@@ -1,4 +1,4 @@
 namespace System;
-public class StringIndexOutOfBoundsException
+public class StringIndexOutOfBoundsException:Exception
 {
 }

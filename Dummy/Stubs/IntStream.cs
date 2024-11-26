@@ -11,6 +11,11 @@ public class IntStream
         throw new NotImplementedException();
     }
 
+    public Stream<T> MapToObj<T>(Func<int, T> value)
+    {
+        throw new NotImplementedException();
+    }
+
     public int Sum()
     {
         throw new NotImplementedException();

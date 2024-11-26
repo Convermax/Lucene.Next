@@ -140,7 +140,7 @@ public class RandomPostingsTester : DummyAssert
                     term = "verylow_" + term;
                 }
 
-                long termSeed = random.NextLong();
+                int termSeed = random.NextInt();
                 postings.Put(new BytesRef(term), new SeedAndOrd(termSeed));
                 // NOTE: sort of silly: we enum all the docs just to
                 // get the maxDoc
@@ -183,7 +183,7 @@ public class RandomPostingsTester : DummyAssert
         }
     }
 
-    public static SeedPostings GetSeedPostings(string term, long seed, IndexOptions options, bool allowPayloads)
+    public static SeedPostings GetSeedPostings(string term, int seed, IndexOptions options, bool allowPayloads)
     {
         int minDocFreq, maxDocFreq;
         if (term.StartsWith("big_"))
@@ -235,10 +235,10 @@ public class RandomPostingsTester : DummyAssert
         private int endOffset;
         private int posSpacing;
         private int posUpto;
-        public SeedPostings(long seed, int minDocFreq, int maxDocFreq, IndexOptions options, bool allowPayloads)
+        public SeedPostings(int seed, int minDocFreq, int maxDocFreq, IndexOptions options, bool allowPayloads)
         {
             random = new Random(seed);
-            docRandom = new Random(random.NextLong());
+            docRandom = new Random(random.NextInt());
             docFreq = TestUtil.NextInt(random, minDocFreq, maxDocFreq);
             this.allowPayloads = allowPayloads;
             // TODO: more realistic to inversely tie this to numDocs:
@@ -436,9 +436,9 @@ public class RandomPostingsTester : DummyAssert
 
     private class SeedAndOrd
     {
-        internal readonly long seed;
+        internal readonly int seed;
         internal long ord;
-        public SeedAndOrd(long seed)
+        public SeedAndOrd(int seed)
         {
             this.seed = seed;
         }
@@ -1521,7 +1521,7 @@ public class RandomPostingsTester : DummyAssert
             ThreadWrapper[] threads = new ThreadWrapper[numThreads];
             for (int threadUpto = 0; threadUpto < numThreads; threadUpto++)
             {
-                threads[threadUpto] = new TestThread(new Random(random.NextLong()), this, fieldsSource, options, maxTestOptions, maxIndexOptions, alwaysTestMax);
+                threads[threadUpto] = new TestThread(new Random(random.NextInt()), this, fieldsSource, options, maxTestOptions, maxIndexOptions, alwaysTestMax);
                 threads[threadUpto].Start();
             }
 
@@ -1756,7 +1756,8 @@ public class RandomPostingsTester : DummyAssert
             iterator.Next();
             try
             {
-                iterator.Remove();
+                throw new NotImplementedException("Do something with remove check");
+                //iterator.Remove();
                 throw new InvalidOperationException("Fields.iterator() allows for removal");
             }
             catch (NotSupportedException _)
@@ -1765,7 +1766,6 @@ public class RandomPostingsTester : DummyAssert
         }
         foreach(var field in toRemove)
         {
-
         }
 
         AssertFalse(iterator.HasNext());

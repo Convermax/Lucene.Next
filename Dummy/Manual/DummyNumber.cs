@@ -33,6 +33,7 @@ public class DummyNumber
     {
         throw new NotImplementedException();
     }
+    public static implicit operator int(DummyNumber f) => throw new NotImplementedException();
     public static implicit operator DummyNumber(float f) => new DummyNumber(f);
     public static implicit operator DummyNumber(double f) => new DummyNumber(f);
     public static implicit operator DummyNumber(BigInteger b) => throw new NotImplementedException();

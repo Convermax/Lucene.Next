@@ -25,6 +25,10 @@ public static class TypeUtils
     {
         throw new NotImplementedException();
     }
+    public static T NewInstance<T>(this ConstructorInfo ctor, params object[] args)
+    {
+        throw new NotImplementedException();
+    }
     public static Type AsSubclass(this Type type, Type other)
     {
         throw new NotImplementedException();
@@ -96,4 +100,10 @@ public static class TypeUtils
     {
         throw new NotImplementedException();
     }
+    public static Uri GetResource(this Type type ,string name)
+    {
+        throw new NotImplementedException();
+
+    }
+    
 }

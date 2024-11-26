@@ -54,7 +54,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
     // order in which our constructor actually does this
     // member initialization vs when it calls super.  It seems
     // like super is called, then our members are initialized:
-    private Dictionary<string, int> openFiles;
+    private Dictionary<string, int?> openFiles;
     // Only tracked if noDeleteOpenFile is true: if an attempt
     // is made to delete an open file, we enroll it here.
     private HashSet<string> openFilesDeleted;
@@ -64,7 +64,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
         {
             if (openFiles == null)
             {
-                openFiles = new Dictionary<string, int>();
+                openFiles = new Dictionary<string, int?>();
                 openFilesDeleted = new HashSet<string>();
             }
 
@@ -539,7 +539,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
     {
         lock (this)
         {
-            openFiles = new Dictionary<string, int>();
+            openFiles = new Dictionary<string, int?>();
             openFilesForWrite = new HashSet<string>();
             openFilesDeleted = new HashSet<string>();
             // first force-close all files, so we can corrupt on windows etc.
@@ -862,15 +862,15 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
     {
         lock (this)
         {
-            int v = openFiles[name];
+            int? v = openFiles[name];
             if (v != null)
             {
-                v = Integer.ValueOf(v.IntValue() + 1);
+                v = v.IntValue() + 1;
                 openFiles.Put(name, v);
             }
             else
             {
-                openFiles.Put(name, Integer.ValueOf(1));
+                openFiles.Put(name, 1);
             }
 
             openFileHandles.Put(c, new Exception("unclosed Index" + handle.Name() + ": " + name));
@@ -975,7 +975,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                 MaybeYield();
                 if (openFiles == null)
                 {
-                    openFiles = new Dictionary<string, int>();
+                    openFiles = new Dictionary<string, int?>();
                     openFilesDeleted = new HashSet<string>();
                 }
 
@@ -1124,7 +1124,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
     {
         lock (this)
         {
-            int v = openFiles[name];
+            int? v = openFiles[name];
             // Could be null when crash() was called
             if (v != null)
             {
@@ -1134,7 +1134,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                 }
                 else
                 {
-                    v = Integer.ValueOf(v.IntValue() - 1);
+                    v = v.IntValue() - 1;
                     openFiles.Put(name, v);
                 }
             }

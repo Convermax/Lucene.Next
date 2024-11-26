@@ -126,4 +126,9 @@ public class Collections
     {
         throw new NotImplementedException();
     }
+
+    public static void Reverse(IList<DirectoryInfo> cleanupQueue)
+    {
+        throw new NotImplementedException();
+    }
 }

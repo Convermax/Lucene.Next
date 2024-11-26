@@ -38,7 +38,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
     /// <summary>
     /// A combination of term vectors options.
     /// </summary>
-    protected enum Options
+    public enum Options
     {
         // NONE(false, false, false)
         NONE,
@@ -62,6 +62,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
     // }
     // --------------------
     }
+    
 
     protected virtual HashSet<Options> ValidOptions()
     {
@@ -77,9 +78,9 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
     {
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetStoreTermVectors(true);
-        ft.SetStoreTermVectorPositions(options.positions);
-        ft.SetStoreTermVectorOffsets(options.offsets);
-        ft.SetStoreTermVectorPayloads(options.payloads);
+        ft.SetStoreTermVectorPositions(options.Positions());
+        ft.SetStoreTermVectorOffsets(options.Offsets());
+        ft.SetStoreTermVectorPayloads(options.Payloads());
         ft.Freeze();
         return ft;
     }
@@ -1948,5 +1949,31 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         iw.Dispose();
         reader.Dispose();
         dir.Dispose();
+    }
+}
+
+public static class OptionsUtils
+{
+    static Dictionary<BaseTermVectorsFormatTestCase.Options, (bool positions, bool offsets, bool payloads)> Map = new Dictionary<BaseTermVectorsFormatTestCase.Options, (bool, bool, bool)>()
+        {
+
+            { BaseTermVectorsFormatTestCase.Options.NONE, (false, false, false) },
+            { BaseTermVectorsFormatTestCase.Options.POSITIONS, (true, false, false) },
+            { BaseTermVectorsFormatTestCase.Options.OFFSETS, (false, true, false) },
+            { BaseTermVectorsFormatTestCase.Options.POSITIONS_AND_OFFSETS, (true, true, false) },
+            { BaseTermVectorsFormatTestCase.Options.POSITIONS_AND_PAYLOADS, (true, false, true) },
+            { BaseTermVectorsFormatTestCase.Options.POSITIONS_AND_OFFSETS_AND_PAYLOADS, (true, true, true) }
+        };
+    public static bool Positions(this BaseTermVectorsFormatTestCase.Options op)
+    {
+        return Map[op].positions;
+    }
+    public static bool Offsets(this BaseTermVectorsFormatTestCase.Options op)
+    {
+        return Map[op].offsets;
+    }
+    public static bool Payloads(this BaseTermVectorsFormatTestCase.Options op)
+    {
+        return Map[op].positions;
     }
 }

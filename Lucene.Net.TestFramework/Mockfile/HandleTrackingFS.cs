@@ -84,7 +84,7 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
                 if (!closed)
                 {
                     closed = true;
-                    OnClose(path, this);
+                    this.pclass.OnClose(path, this);
                 }
             }
             finally
@@ -110,6 +110,7 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
 
         private readonly System.IO.Stream @delegate;
         private readonly System.IO.DirectoryInfo path;
+        private readonly HandleTrackingFS pclass;
         public AnonymousFilterInputStream2(System.IO.Stream @delegate, System.IO.DirectoryInfo path) : base(@delegate)
         {
             this.path = path;
@@ -133,7 +134,7 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
                 if (!closed)
                 {
                     closed = true;
-                    OnClose(path, this);
+                    this.pclass.OnClose(path, this);
                 }
             }
             finally
@@ -222,6 +223,7 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
 
         private readonly System.IO.Stream @delegate;
         private readonly System.IO.DirectoryInfo path;
+        private readonly HandleTrackingFS pclass;
         public AnonymousFilterOutputStream2(System.IO.Stream @delegate, System.IO.DirectoryInfo path) : base(@delegate)
         {
             this.path = path;
@@ -245,7 +247,7 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
                 closed = true;
                 try
                 {
-                    OnClose(path, this);
+                    this.pclass.OnClose(path, this);
                 }
                 finally
                 {
@@ -271,6 +273,7 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
 
         private readonly System.FileChannel @delegate;
         private readonly System.IO.DirectoryInfo path;
+        private readonly HandleTrackingFS pclass;
         public AnonymousFilterFileChannel(System.FileChannel @delegate, System.IO.DirectoryInfo path) : base(@delegate)
         {
             this.path = path;
@@ -294,7 +297,7 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
                 if (!closed)
                 {
                     closed = true;
-                    OnClose(path, this);
+                    this.pclass.OnClose(path, this);
                 }
             }
             finally
@@ -320,6 +323,7 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
 
         private readonly System.AsynchronousFileChannel @delegate;
         private readonly System.IO.DirectoryInfo path;
+        private readonly HandleTrackingFS pclass;
         public AnonymousFilterAsynchronousFileChannel(System.AsynchronousFileChannel @delegate, System.IO.DirectoryInfo path) : base(@delegate)
         {
             this.path = path;
@@ -343,7 +347,7 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
                 if (!closed)
                 {
                     closed = true;
-                    OnClose(path, this);
+                    this.pclass.OnClose(path, this);
                 }
             }
             finally
@@ -369,6 +373,7 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
 
         private readonly System.SeekableByteChannel @delegate;
         private readonly System.IO.DirectoryInfo path;
+        private readonly HandleTrackingFS pclass;
         public AnonymousFilterSeekableByteChannel(System.SeekableByteChannel @delegate, System.IO.DirectoryInfo path) : base(@delegate)
         {
             this.path = path;
@@ -377,7 +382,7 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
 
     public override DirectoryStream<System.IO.DirectoryInfo> NewDirectoryStream(System.IO.DirectoryInfo dir, Filter<System.IO.DirectoryInfo> filter)
     {
-        Filter<System.IO.DirectoryInfo> wrappedFilter = new AnonymousFilter(filter);
+        Filter<System.IO.DirectoryInfo> wrappedFilter = new AnonymousFilter(filter, this);
         DirectoryStream<System.IO.DirectoryInfo> stream = @delegate.NewDirectoryStream(ToDelegate(dir), wrappedFilter);
         stream = new AnonymousFilterDirectoryStream(stream, fileSystem, dir);
         CallOpenHook(dir, stream);
@@ -391,9 +396,9 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
             return filter.Accept(this.pclass.WrapPath(entry));
         }
 
-        private readonly object arg1;
+        private readonly Filter<System.IO.DirectoryInfo> filter;
         private readonly HandleTrackingFS pclass;
-        public AnonymousFilter(object arg1, HandleTrackingFS pclass) : base(arg1)
+        public AnonymousFilter(Filter<System.IO.DirectoryInfo> filter, HandleTrackingFS pclass) : base(filter)
         {
             this.pclass = pclass;
         }
@@ -409,7 +414,7 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
                 if (!closed)
                 {
                     closed = true;
-                    OnClose(dir, this);
+                    this.pclass.OnClose(dir, this);
                 }
             }
             finally
@@ -435,6 +440,7 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
 
         private readonly System.DirectoryStream<System.IO.DirectoryInfo> stream;
         private readonly Lucene.Tests.Mockfile.FilterFileSystem fileSystem;
+        private readonly HandleTrackingFS pclass;
         private readonly System.IO.DirectoryInfo dir;
         public AnonymousFilterDirectoryStream(System.DirectoryStream<System.IO.DirectoryInfo> stream, Lucene.Tests.Mockfile.FilterFileSystem fileSystem, System.IO.DirectoryInfo dir) : base(stream, fileSystem)
         {

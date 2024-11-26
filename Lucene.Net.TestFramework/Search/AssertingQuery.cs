@@ -46,7 +46,7 @@ public sealed class AssertingQuery : Query
     {
         if (!(boost >= 0))
             Debug.Fail("boost>=0");
-        return new AssertingWeight(new Random(random.NextLong()), @in.CreateWeight(searcher, scoreMode, boost), scoreMode);
+        return new AssertingWeight(new Random(random.NextInt()), @in.CreateWeight(searcher, scoreMode, boost), scoreMode);
     }
 
     public override string ToString(string field)
@@ -83,7 +83,7 @@ public sealed class AssertingQuery : Query
         }
         else
         {
-            return Wrap(new Random(random.NextLong()), rewritten);
+            return Wrap(new Random(random.NextInt()), rewritten);
         }
     }
 

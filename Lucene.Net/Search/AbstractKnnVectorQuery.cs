@@ -293,7 +293,7 @@ public abstract class AbstractKnnVectorQuery : Query
         for (float maxScore = bulkScorer.NextDocsAndScores(DocIdSetIterator.NO_MORE_DOCS, null, buffer); buffer.size > 0; maxScore = bulkScorer.NextDocsAndScores(DocIdSetIterator.NO_MORE_DOCS, null, buffer))
         {
             // Mark results as partial if timeout is met
-            if (queryTimeout != null && queryTimeout.ShouldExit())
+            if (queryTimeout != null && queryTimeout())
             {
                 relation = TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO;
                 break;

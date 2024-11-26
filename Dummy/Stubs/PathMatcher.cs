@@ -1,4 +1,2 @@
 namespace System;
-public class PathMatcher
-{
-}
+public delegate bool PathMatcher(DirectoryInfo di);

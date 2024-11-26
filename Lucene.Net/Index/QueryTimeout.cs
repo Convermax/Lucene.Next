@@ -20,11 +20,8 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Index;
-public interface QueryTimeout
-{
-    /// <summary>
-    /// Called to determine whether to stop processing a query
-    /// </summary>
-    /// <returns>true if the query should stop, false otherwise</returns>
-    bool ShouldExit();
-}
+/// <summary>
+/// Called to determine whether to stop processing a query
+/// </summary>
+/// <returns>true if the query should stop, false otherwise</returns>
+public delegate bool QueryTimeout();

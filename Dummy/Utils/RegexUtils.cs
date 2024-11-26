@@ -13,6 +13,10 @@ public static class RegexUtils
     {
         throw new NotImplementedException();
     }
+    public static bool Matches(this string val, string regex)
+    {
+        throw new NotImplementedException();
+    }
     public static string Pattern(this Regex regex)
     {
         throw new NotImplementedException();

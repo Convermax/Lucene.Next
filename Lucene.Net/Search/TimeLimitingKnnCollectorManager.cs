@@ -66,7 +66,7 @@ public class TimeLimitingKnnCollectorManager /*: KnnCollectorManager*/
         {
             TopDocs docs = base.TopDocs();
             // Mark results as partial if timeout is met
-            TotalHits.Relation relation = this.pclass.queryTimeout.ShouldExit() ? TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO : docs.totalHits.relation;
+            TotalHits.Relation relation = this.pclass.queryTimeout() ? TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO : docs.totalHits.relation;
             return new TopDocs(new TotalHits(docs.totalHits.value, relation), docs.scoreDocs);
         }
 

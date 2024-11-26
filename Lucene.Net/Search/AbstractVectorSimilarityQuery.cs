@@ -210,7 +210,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
 
                 // Perform an approximate search
                 TopDocs results = this.pclass.ApproximateSearch(context, acceptDocs, cardinality, timeLimitingKnnCollectorManager.NewCollector);
-                if (results.totalHits.relation == TotalHits.Relation.EQUAL_TO || (queryTimeout != null && queryTimeout.ShouldExit()))
+                if (results.totalHits.relation == TotalHits.Relation.EQUAL_TO || (queryTimeout != null && queryTimeout()))
                 {
                     // Return an iterator over the collected results
                     return VectorSimilarityScorerSupplier.FromScoreDocs(boost, results.scoreDocs);

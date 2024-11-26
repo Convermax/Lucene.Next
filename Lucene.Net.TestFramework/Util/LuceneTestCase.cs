@@ -20,6 +20,8 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
+using System.Security.Claims;
 
 namespace Lucene.Tests.Util;
 [RunWith(typeof(RandomizedRunner))]

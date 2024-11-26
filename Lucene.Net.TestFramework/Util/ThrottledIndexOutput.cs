@@ -121,7 +121,7 @@ public class ThrottledIndexOutput : FilterIndexOutput
 
         try
         {
-            Thread.Sleep(ms);
+            Thread.Sleep(checked((int)ms));
         }
         catch (InterruptedException e)
         {

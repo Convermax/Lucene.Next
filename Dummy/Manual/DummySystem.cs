@@ -84,4 +84,9 @@ public class DummySystem
     {
         throw new NotImplementedException();
     }
+
+    public static int SystemPropertyAsInt(string sYSPROP_MAXFAILURES, int maxValue)
+    {
+        throw new NotImplementedException();
+    }
 }

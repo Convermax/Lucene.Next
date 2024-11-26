@@ -17,6 +17,11 @@ public class Matcher<T1>
         throw new NotImplementedException();
     }
 
+    public string ReplaceAll(string v)
+    {
+        throw new NotImplementedException();
+    }
+
     public void Reset(string fileName)
     {
         throw new NotImplementedException();

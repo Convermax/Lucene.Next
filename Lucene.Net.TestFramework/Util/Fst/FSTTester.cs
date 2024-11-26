@@ -218,7 +218,7 @@ public class FSTTester<T>: DummyAssert
                 }
                 else
                 {
-                    return null;
+                    return default;
                 }
             }
 
@@ -285,10 +285,10 @@ public class FSTTester<T>: DummyAssert
             if (pair.output is IList<T>)
             {
                 IList<long> longValues = (IList<long>)(pair.output);
-                FSTCompiler<object> fstCompilerObject = (FSTCompiler<object>)(fstCompiler);
+                FSTCompiler<T> fstCompilerObject = (FSTCompiler<T>)(fstCompiler);
                 foreach (long value in longValues)
                 {
-                    fstCompilerObject.Add(pair.input, value);
+                    fstCompilerObject.Add(pair.input,(T)(object) value);
                 }
             }
             else
@@ -349,8 +349,8 @@ public class FSTTester<T>: DummyAssert
         if (LuceneTestCase.VERBOSE && pairs.Count <= 20 && fst != null)
         {
             DummySystem.@out.Println("Printing FST as dot file to stdout:");
-            Writer w = new System.IO.StreamWriter(DummySystem.@out, Charset.DefaultCharset());
-            Util.ToDot(fst, w, false, false);
+            Writer w = new System.IO.StreamWriter(DummySystem.@out.BaseStream, Encoding.Default);
+            Lucene.Util.Fst.Util.ToDot(fst, w, false, false);
             w.Flush();
             DummySystem.@out.Println("END dot file");
         }
@@ -473,7 +473,7 @@ public class FSTTester<T>: DummyAssert
                 while (true)
                 {
                     IntsRef term = ToIntsRef(GetRandomString(random), inputMode);
-                    int pos = pairs.BinarySearch(new InputOutput<T>(term, null));
+                    int pos = pairs.BinarySearch(new InputOutput<T>(term, default));
                     if (pos < 0)
                     {
                         pos = -(pos + 1);
@@ -616,7 +616,7 @@ public class FSTTester<T>: DummyAssert
                         IntsRef term = ToIntsRef(GetRandomString(random), inputMode);
                         if (!termsMap.ContainsKey(term) && term.CompareTo(pairs[upto].input) > 0)
                         {
-                            int pos = pairs.BinarySearch(new InputOutput<T>(term, null));
+                            int pos = pairs.BinarySearch(new InputOutput<T>(term, default));
                             if (!(pos < 0))
                                 Debug.Fail("pos<0");
                             upto = -(pos + 1);

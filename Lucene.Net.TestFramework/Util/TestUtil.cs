@@ -48,11 +48,11 @@ public sealed class TestUtil
     /// <p><b>Warning:</b> This comparator is rather inefficient, because it converts the strings to a
     /// {@code int[]} array on each invocation.
     /// </summary>
-    public static readonly IComparer<ICharSequence> STRING_CODEPOINT_COMPARATOR = ((a, b) =>
+    public static readonly IComparer<ICharSequence> STRING_CODEPOINT_COMPARATOR = WrapperUtils.Create<ICharSequence>((a, b) =>
     {
         int[] aCodePoints = a.CodePoints().ToArray();
         int[] bCodePoints = b.CodePoints().ToArray();
-        for (int i = 0, c = Math.Min(aCodePoints.length, bCodePoints.length); i < c; i++)
+        for (int i = 0, c = Math.Min(aCodePoints.Length, bCodePoints.Length); i < c; i++)
         {
             if (aCodePoints[i] < bCodePoints[i])
             {
@@ -64,7 +64,7 @@ public sealed class TestUtil
             }
         }
 
-        return aCodePoints.length - bCodePoints.length;
+        return aCodePoints.Length - bCodePoints.Length;
     });
     /// <summary>
     /// Convenience method unzipping zipName into destDir. You must pass it a clean destDir.
@@ -125,9 +125,10 @@ public sealed class TestUtil
             // for the first element, check that remove is not supported
             if (i == 0)
             {
+                throw new NotImplementedException("Do something with remove check");
                 try
                 {
-                    iterator.Remove();
+                    //iterator.Remove();
                     throw new InvalidOperationException("broken iterator (supports remove): " + iterator);
                 }
                 catch (NotSupportedException _)
@@ -167,7 +168,8 @@ public sealed class TestUtil
                 Debug.Fail("v!=null");
             try
             {
-                iterator.Remove();
+                throw new NotImplementedException("Do something with remove check");
+                //iterator.Remove();
                 throw new InvalidOperationException("broken iterator (supports remove): " + iterator);
             }
             catch (NotSupportedException _)
@@ -216,7 +218,7 @@ public sealed class TestUtil
 
         try
         {
-            coll.Add(null);
+            coll.Add(default(T));
             throw new InvalidOperationException("broken collection (supports add): " + coll);
         }
         catch (NotSupportedException _)
@@ -225,7 +227,7 @@ public sealed class TestUtil
 
         try
         {
-            coll.AddAll(Collections.Singleton(null));
+            coll.AddAll(Collections.Singleton(default(T)));
             throw new InvalidOperationException("broken collection (supports addAll): " + coll);
         }
         catch (NotSupportedException _)
@@ -277,7 +279,7 @@ public sealed class TestUtil
         {
             checker.SetLevel(level);
             checker.SetFailFast(failFast);
-            checker.SetInfoStream(new System.IO.StreamWriter(output, false, Encoding.UTF8), false);
+            checker.SetInfoStream(new System.IO.StreamWriter(output, Encoding.UTF8), false);
             if (concurrent)
             {
                 checker.SetThreadCount(RandomNumbers.RandomIntBetween(LuceneTestCase.Random(), 2, 5));
@@ -321,7 +323,7 @@ public sealed class TestUtil
     public static void CheckReader(LeafReader reader, int level)
     {
         System.IO.MemoryStream bos = new System.IO.MemoryStream(1024);
-        System.IO.StreamWriter infoStream = new System.IO.StreamWriter(bos, false, Encoding.UTF8);
+        System.IO.StreamWriter infoStream = new System.IO.StreamWriter(bos, Encoding.UTF8);
         CodecReader codecReader;
         if (reader is CodecReader)
         {
@@ -526,8 +528,8 @@ public sealed class TestUtil
         else
         {
             // probably not evenly distributed when range is large, but OK for tests
-            BigInteger augend = new BigDecimal(range).Multiply(new BigDecimal(r.NextDouble())).ToBigInteger();
-            long result = new BigInteger(start).Add(augend).LongValue();
+            BigInteger augend = (new BigDecimal(range) * new BigDecimal(r.NextDouble())).ToBigInteger();
+            long result = (new BigInteger(start) + (augend)).LongValue();
             if (!(result >= start))
                 Debug.Fail("result>=start");
             if (!(result <= end))
@@ -1959,9 +1961,9 @@ public sealed class TestUtil
     /// <param name = "reflectedValues">contains a map with "AttributeClass#key" as values</param>
     public static void AssertAttributeReflection<T>(AttributeImpl att, Dictionary<string, T> reflectedValues)
     {
-        Dictionary<string, object> map = new Dictionary<string, object>();
-        att.ReflectWith(((attClass, key, value) => map.Put(attClass.GetName() + '#' + key, value)));
-        DummyAssert.AssertEquals("Reflection does not produce same map", reflectedValues, map);
+        Dictionary<string, T> map = new Dictionary<string, T>();
+        att.ReflectWith(((attClass, key, value) => map.Put<string, T>(attClass.GetName() + '#' + key,(T) value)));
+        DummyAssert.AssertEquals<Dictionary<string, T>>("Reflection does not produce same map", reflectedValues, map);
     }
 
     /// <summary>
@@ -2174,7 +2176,7 @@ public sealed class TestUtil
         {
             try
             {
-                Regex p = Pattern.Compile(TestUtil.RandomRegexpishString(random));
+                Regex p = new Regex(TestUtil.RandomRegexpishString(random), RegexOptions.Compiled);
                 string replacement = null;
                 // ignore bugs in Sun's regex impl
                 try
@@ -2189,7 +2191,7 @@ public sealed class TestUtil
 
                 // Make sure the result of applying the pattern to a string with extended
                 // unicode characters is a valid utf16 string. See LUCENE-4078 for discussion.
-                if (replacement != null && UnicodeUtil.ValidUTF16String(replacement))
+                if (replacement != null && UnicodeUtil.ValidUTF16String(CharBuffer.Wrap(replacement)))
                 {
                     return p;
                 }
@@ -2283,7 +2285,7 @@ public sealed class TestUtil
         if (sb.Length > wordLength)
         {
             sb.SetLength(wordLength);
-            if (Character.IsHighSurrogate(sb.CharAt(wordLength - 1)))
+            if (Char.IsHighSurrogate(sb[(wordLength - 1)]))
             {
                 sb.SetLength(wordLength - 1);
             }

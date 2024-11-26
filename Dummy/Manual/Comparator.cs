@@ -21,7 +21,7 @@ public class Comparator
         throw new NotImplementedException();
     }
 
-    public static IComparer<T> Comparing<T>(Func<T, float> value)
+    public static IComparer<T> Comparing<T>(Func<T, IComparable> value)
     {
         throw new NotImplementedException();
     }

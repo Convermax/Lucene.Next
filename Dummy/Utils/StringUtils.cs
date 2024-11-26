@@ -1,4 +1,5 @@
-﻿using System;
+﻿using J2N.Text;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -41,6 +42,10 @@ public static class StringUtils
         throw new NotImplementedException();
     }
     public static byte GetChars(this StringBuilder str, int start, int len, char[] dest, int destlen)
+    {
+        throw new NotImplementedException();
+    }
+    public static IEnumerable<int> CodePoints(this ICharSequence str)
     {
         throw new NotImplementedException();
     }

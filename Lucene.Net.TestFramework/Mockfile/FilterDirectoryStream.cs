@@ -47,7 +47,7 @@ public class FilterDirectoryStream : DirectoryStream<System.IO.DirectoryInfo>
         @delegate.Dispose();
     }
 
-    public virtual IEnumerator<System.IO.DirectoryInfo> GetEnumerator()
+    public virtual IEnumerator<DummyDirectoryInfo> GetEnumerator()
     {
         IEnumerator<System.IO.DirectoryInfo> delegateIterator = @delegate.GetEnumerator();
         return new AnonymousIEnumerator(this, delegateIterator);
@@ -60,15 +60,15 @@ public class FilterDirectoryStream : DirectoryStream<System.IO.DirectoryInfo>
             return delegateIterator.HasNext();
         }
 
-        public System.IO.DirectoryInfo Next()
+        public DummyDirectoryInfo Next()
         {
             return this.pclass.fileSystem.parent.WrapPath(delegateIterator.Next());
         }
 
-        public void Remove()
-        {
-            delegateIterator.Remove();
-        }
+        //public void Remove()
+        //{
+        //    delegateIterator.Remove();
+        //}
 
         private readonly FilterDirectoryStream pclass;
         private readonly IEnumerator<System.IO.DirectoryInfo> delegateIterator;

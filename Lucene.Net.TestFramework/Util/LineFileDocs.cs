@@ -59,7 +59,7 @@ public class LineFileDocs : IDisposable
     public LineFileDocs(Random random, string path)
     {
         this.path = path;
-        this.random = new Random(random.NextLong());
+        this.random = new Random(random.NextInt());
         Open();
     }
 
@@ -191,7 +191,7 @@ public class LineFileDocs : IDisposable
             }
 
             CharsetDecoder decoder = StandardCharsets.UTF_8.NewDecoder().OnMalformedInput(CodingErrorAction.REPORT).OnUnmappableCharacter(CodingErrorAction.REPORT);
-            reader = new System.IO.StreamReader(new System.IO.StreamReader(@is, decoder), BUFFER_SIZE);
+            reader = new System.IO.StreamReader(@is, decoder.ToEncoding(),bufferSize: BUFFER_SIZE);
         }
     }
 

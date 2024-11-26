@@ -1,4 +1,4 @@
 namespace System;
-public class NoInstanceHooksOverridesRule
+public class NoInstanceHooksOverridesRule: TestRule
 {
 }

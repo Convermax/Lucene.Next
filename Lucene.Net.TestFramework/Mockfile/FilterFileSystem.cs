@@ -43,12 +43,12 @@ public class FilterFileSystem : FileSystem
         this.@delegate = Objects.RequireNonNull(@delegate);
     }
 
-    public virtual FilterFileSystemProvider Provider()
+    public override FilterFileSystemProvider Provider()
     {
         return parent;
     }
 
-    public virtual void Dispose()
+    public override void Dispose()
     {
         if (@delegate == FileSystems.GetDefault())
         {
@@ -67,27 +67,27 @@ public class FilterFileSystem : FileSystem
         }
     }
 
-    public virtual bool IsOpen()
+    public override bool IsOpen()
     {
         return @delegate.IsOpen();
     }
 
-    public virtual bool IsReadOnly()
+    public override bool IsReadOnly()
     {
         return @delegate.IsReadOnly();
     }
 
-    public virtual string GetSeparator()
+    public override string GetSeparator()
     {
         return @delegate.GetSeparator();
     }
 
-    public virtual IEnumerable<System.IO.DirectoryInfo> GetRootDirectories()
+    public override IEnumerable<DummyDirectoryInfo> GetRootDirectories()
     {
-        IEnumerable<System.IO.DirectoryInfo> roots = @delegate.GetRootDirectories();
-        return (() =>
+        IEnumerable<DummyDirectoryInfo> roots = @delegate.GetRootDirectories();
+        return WrapperUtils.Create(() =>
         {
-            IEnumerator<System.IO.DirectoryInfo> iterator = roots.GetEnumerator();
+            IEnumerator<DummyDirectoryInfo> iterator = roots.GetEnumerator();
             return new AnonymousIEnumerator(this, iterator);
         });
     }
@@ -99,29 +99,29 @@ public class FilterFileSystem : FileSystem
             return iterator.HasNext();
         }
 
-        public System.IO.DirectoryInfo Next()
+        public DummyDirectoryInfo Next()
         {
             return this.pclass.parent.WrapPath(iterator.Next());
         }
 
-        public void Remove()
-        {
-            iterator.Remove();
-        }
+        //public void Remove()
+        //{
+        //    iterator.Remove();
+        //}
 
         private readonly FilterFileSystem pclass;
-        private readonly IEnumerator<System.IO.DirectoryInfo> iterator;
-        public AnonymousIEnumerator(FilterFileSystem pclass, IEnumerator<System.IO.DirectoryInfo> iterator)
+        private readonly IEnumerator<DummyDirectoryInfo> iterator;
+        public AnonymousIEnumerator(FilterFileSystem pclass, IEnumerator<DummyDirectoryInfo> iterator)
         {
             this.pclass = pclass;
             this.iterator = iterator;
         }
     }
 
-    public virtual IEnumerable<FileStore> GetFileStores()
+    public override IEnumerable<FileStore> GetFileStores()
     {
         IEnumerable<FileStore> fileStores = @delegate.GetFileStores();
-        return (() =>
+        return WrapperUtils.Create(() =>
         {
             IEnumerator<FileStore> iterator = fileStores.GetEnumerator();
             return new AnonymousIEnumerator1(this, iterator);
@@ -140,10 +140,10 @@ public class FilterFileSystem : FileSystem
             return new FilterFileStore(iterator.Next(), this.pclass.parent.GetScheme());
         }
 
-        public void Remove()
-        {
-            iterator.Remove();
-        }
+        //public void Remove()
+        //{
+        //    iterator.Remove();
+        //}
 
         private readonly FilterFileSystem pclass;
         private readonly IEnumerator<FileStore> iterator;
@@ -154,36 +154,36 @@ public class FilterFileSystem : FileSystem
         }
     }
 
-    public virtual HashSet<string> SupportedFileAttributeViews()
+    public override HashSet<string> SupportedFileAttributeViews()
     {
         return @delegate.SupportedFileAttributeViews();
     }
 
-    public virtual System.IO.DirectoryInfo GetPath(string first, params string[] more)
+    public override System.IO.DirectoryInfo GetPath(string first, params string[] more)
     {
         return parent.WrapPath(@delegate.GetPath(first, more));
     }
 
-    public virtual PathMatcher GetPathMatcher(string syntaxAndPattern)
+    public override PathMatcher GetPathMatcher(string syntaxAndPattern)
     {
         PathMatcher matcher = @delegate.GetPathMatcher(syntaxAndPattern);
         return ((path) =>
         {
             if (path is FilterPath)
             {
-                return matcher.Matches(((FilterPath)(path)).@delegate);
+                return matcher(((FilterPath)(path)).@delegate);
             }
 
             return false;
         });
     }
 
-    public virtual UserPrincipalLookupService GetUserPrincipalLookupService()
+    public override UserPrincipalLookupService GetUserPrincipalLookupService()
     {
         return @delegate.GetUserPrincipalLookupService();
     }
 
-    public virtual WatchService NewWatchService()
+    public override WatchService NewWatchService()
     {
         return @delegate.NewWatchService();
     }

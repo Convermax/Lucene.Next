@@ -21,16 +21,16 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Tests.Mockfile;
-public class FilterPath : /*System.IO.DirectoryInfo,*/ Unwrappable<System.IO.DirectoryInfo>
+public class FilterPath : DummyDirectoryInfo, /*System.IO.DirectoryInfo,*/ Unwrappable<System.IO.DirectoryInfo>
 {
     /// <summary>
     /// The underlying {@code Path} instance.
     /// </summary>
-    protected readonly System.IO.DirectoryInfo @delegate;
+    internal readonly DummyDirectoryInfo @delegate;
     /// <summary>
     /// The parent {@code FileSystem} for this path.
     /// </summary>
-    protected readonly FilterFileSystem fileSystem;
+    internal readonly FilterFileSystem fileSystem;
     /// <summary>
     /// Construct a {@code FilterPath} with parent {@code fileSystem}, based on the specified base
     /// path.
@@ -62,12 +62,12 @@ public class FilterPath : /*System.IO.DirectoryInfo,*/ Unwrappable<System.IO.Dir
         return fileSystem;
     }
 
-    public virtual bool IsAbsolute()
+    public override bool IsAbsolute()
     {
         return @delegate.IsAbsolute();
     }
 
-    public virtual System.IO.DirectoryInfo GetRoot()
+    public override System.IO.DirectoryInfo GetRoot()
     {
         System.IO.DirectoryInfo root = @delegate.GetRoot();
         if (root == null)
@@ -78,7 +78,7 @@ public class FilterPath : /*System.IO.DirectoryInfo,*/ Unwrappable<System.IO.Dir
         return Wrap(root);
     }
 
-    public virtual System.IO.DirectoryInfo GetFileName()
+    public override System.IO.DirectoryInfo GetFileName()
     {
         System.IO.DirectoryInfo fileName = @delegate.GetFileName();
         if (fileName == null)
@@ -89,7 +89,7 @@ public class FilterPath : /*System.IO.DirectoryInfo,*/ Unwrappable<System.IO.Dir
         return Wrap(fileName);
     }
 
-    public virtual System.IO.DirectoryInfo GetParent()
+    public override System.IO.DirectoryInfo GetParent()
     {
         System.IO.DirectoryInfo parent = @delegate.GetParent();
         if (parent == null)
@@ -100,72 +100,72 @@ public class FilterPath : /*System.IO.DirectoryInfo,*/ Unwrappable<System.IO.Dir
         return Wrap(parent);
     }
 
-    public virtual int GetNameCount()
+    public override int GetNameCount()
     {
         return @delegate.GetNameCount();
     }
 
-    public virtual System.IO.DirectoryInfo GetName(int index)
+    public override System.IO.DirectoryInfo GetName(int index)
     {
         return Wrap(@delegate.GetName(index));
     }
 
-    public virtual System.IO.DirectoryInfo Subpath(int beginIndex, int endIndex)
+    public override System.IO.DirectoryInfo Subpath(int beginIndex, int endIndex)
     {
         return Wrap(@delegate.Subpath(beginIndex, endIndex));
     }
 
-    public virtual bool StartsWith(System.IO.DirectoryInfo other)
+    public override bool StartsWith(System.IO.DirectoryInfo other)
     {
         return @delegate.StartsWith(ToDelegate(other));
     }
 
-    public bool StartsWith(string other)
+    public override bool StartsWith(string other)
     {
         return base.StartsWith(other);
     }
 
-    public virtual bool EndsWith(System.IO.DirectoryInfo other)
+    public override bool EndsWith(System.IO.DirectoryInfo other)
     {
         return @delegate.EndsWith(ToDelegate(other));
     }
 
-    public bool EndsWith(string other)
+    public override bool EndsWith(string other)
     {
         return base.EndsWith(other);
     }
 
-    public virtual System.IO.DirectoryInfo Normalize()
+    public override System.IO.DirectoryInfo Normalize()
     {
         return Wrap(@delegate.Normalize());
     }
 
-    public virtual System.IO.DirectoryInfo Resolve(System.IO.DirectoryInfo other)
+    public override System.IO.DirectoryInfo Resolve(System.IO.DirectoryInfo other)
     {
         return Wrap(@delegate.Resolve(ToDelegate(other)));
     }
 
-    public System.IO.DirectoryInfo Resolve(string other)
+    public override System.IO.DirectoryInfo Resolve(string other)
     {
         return base.Resolve(other);
     }
 
-    public virtual System.IO.DirectoryInfo ResolveSibling(System.IO.DirectoryInfo other)
+    public override System.IO.DirectoryInfo ResolveSibling(System.IO.DirectoryInfo other)
     {
         return Wrap(@delegate.ResolveSibling(ToDelegate(other)));
     }
 
-    public System.IO.DirectoryInfo ResolveSibling(string other)
+    public override System.IO.DirectoryInfo ResolveSibling(string other)
     {
         return base.ResolveSibling(other);
     }
 
-    public virtual System.IO.DirectoryInfo Relativize(System.IO.DirectoryInfo other)
+    public override System.IO.DirectoryInfo Relativize(System.IO.DirectoryInfo other)
     {
         return Wrap(@delegate.Relativize(ToDelegate(other)));
     }
 
-    public virtual Uri ToUri()
+    public override Uri ToUri()
     {
         return @delegate.ToUri();
     }
@@ -175,33 +175,33 @@ public class FilterPath : /*System.IO.DirectoryInfo,*/ Unwrappable<System.IO.Dir
         return @delegate.ToString();
     }
 
-    public virtual System.IO.DirectoryInfo ToAbsolutePath()
+    public override System.IO.DirectoryInfo ToAbsolutePath()
     {
         return Wrap(@delegate.ToAbsolutePath());
     }
 
-    public virtual System.IO.DirectoryInfo ToRealPath(params LinkOption[] options)
+    public override System.IO.DirectoryInfo ToRealPath(params LinkOption[] options)
     {
         return Wrap(@delegate.ToRealPath(options));
     }
     [SuppressForbidden(reason: "Abstract API requires to use java.io.File")]
-    public virtual FileInfo ToFile()
+    public override FileInfo ToFile()
     {
         // TODO: should we throw exception here?
         return @delegate.ToFile();
     }
 
-    public virtual WatchKey Register(WatchService watcher, Kind<object>[] events, params Modifier[] modifiers)
+    public override WatchKey Register(WatchService watcher, Kind<object>[] events, params Modifier[] modifiers)
     {
         return @delegate.Register(watcher, events, modifiers);
     }
 
-    public virtual WatchKey Register(WatchService watcher, params Kind<object>[] events)
+    public override WatchKey Register(WatchService watcher, params Kind<object>[] events)
     {
         return @delegate.Register(watcher, events);
     }
 
-    public virtual IEnumerator<System.IO.DirectoryInfo> GetEnumerator()
+    public override IEnumerator<System.IO.DirectoryInfo> GetEnumerator()
     {
         IEnumerator<System.IO.DirectoryInfo> iterator = @delegate.GetEnumerator();
         return new AnonymousIEnumerator(iterator);
@@ -216,22 +216,23 @@ public class FilterPath : /*System.IO.DirectoryInfo,*/ Unwrappable<System.IO.Dir
 
         public System.IO.DirectoryInfo Next()
         {
-            return Wrap(iterator.Next());
+            return this.pclass.Wrap(iterator.Next());
         }
 
-        public void Remove()
-        {
-            iterator.Remove();
-        }
+        //public void Remove()
+        //{
+        //    iterator.Remove();
+        //}
 
         private readonly IEnumerator<System.IO.DirectoryInfo> iterator;
+        private readonly FilterPath pclass;
         public AnonymousIEnumerator(IEnumerator<System.IO.DirectoryInfo> iterator)
         {
             this.iterator = iterator;
         }
     }
 
-    public virtual int CompareTo(System.IO.DirectoryInfo other)
+    public override int CompareTo(System.IO.DirectoryInfo other)
     {
         return @delegate.CompareTo(ToDelegate(other));
     }
@@ -276,7 +277,7 @@ public class FilterPath : /*System.IO.DirectoryInfo,*/ Unwrappable<System.IO.Dir
     /// <returns>innermost Path instance</returns>
     public static System.IO.DirectoryInfo Unwrap(System.IO.DirectoryInfo path)
     {
-        return Unwrappable.UnwrapAll(path);
+        return Unwrappable<DirectoryInfo>.UnwrapAll(path);
     }
 
     protected System.IO.DirectoryInfo Wrap(System.IO.DirectoryInfo other)

@@ -1,4 +1,4 @@
 namespace System;
-public class NoClassHooksShadowingRule
+public class NoClassHooksShadowingRule: TestRule
 {
 }

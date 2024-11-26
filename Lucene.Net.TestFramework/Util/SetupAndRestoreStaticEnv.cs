@@ -31,6 +31,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Tests.Util;
 internal sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
@@ -39,11 +40,11 @@ internal sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
     private readonly Func<Type> targetClassSupplier;
     private Codec savedCodec;
     private Locale savedLocale;
-    private TimeZone savedTimeZone;
+    private CultureInfo savedTimeZone;
     private InfoStream savedInfoStream;
     private LiveIWCFlushMode flushMode;
     internal Locale locale;
-    internal TimeZone timeZone;
+    internal CultureInfo timeZone;
     internal Similarity similarity;
     internal Codec codec;
     /// <summary>
@@ -145,7 +146,7 @@ internal sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
             }
             else if ("MockRandom".Equals(TEST_POSTINGSFORMAT))
             {
-                format = new MockRandomPostingsFormat(new Random(random.NextLong()));
+                format = new MockRandomPostingsFormat(new Random(random.NextInt()));
             }
             else
             {
@@ -293,7 +294,7 @@ internal sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
         if (savedLocale != null)
             Locale.SetDefault(savedLocale);
         if (savedTimeZone != null)
-            TimeZone.SetDefault(savedTimeZone);
+            CultureInfo.CurrentCulture = savedTimeZone;
     }
 
     /// <summary>

@@ -13,6 +13,11 @@ public static class Files
         throw new NotImplementedException();
     }
 
+    public static void CreateDirectories(object value)
+    {
+        throw new NotImplementedException();
+    }
+
     public static void CreateDirectory(DirectoryInfo f)
     {
         throw new NotImplementedException();
@@ -94,6 +99,11 @@ public static class Files
     }
 
     public static Stream NewOutputStream(DirectoryInfo path)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static IList<string> ReadAllLines(DirectoryInfo forkArgsPath, Charset uTF_8)
     {
         throw new NotImplementedException();
     }

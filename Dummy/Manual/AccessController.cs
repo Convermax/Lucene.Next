@@ -8,6 +8,11 @@ namespace System;
 
 public class AccessController
 {
+    public static void CheckPermission(SecurityPermission securityPermission)
+    {
+        throw new NotImplementedException();
+    }
+
     public static T DoPrivileged<T>(PrivilegedAction<T> action)
     {
         throw new NotImplementedException();

@@ -97,9 +97,9 @@ public sealed class TestRuleMarkFailure : TestRule, BeforeAfterCallback, SuiteFa
     /// </summary>
     private static IList<Exception> ExpandFromMultiple(Exception t, IList<Exception> list)
     {
-        if (t is org.junit.runners.model.MultipleFailureException)
+        if (t is AggregateException)
         {
-            foreach (Exception sub in ((org.junit.runners.model.MultipleFailureException)(t)).GetFailures())
+            foreach (Exception sub in ((AggregateException)(t)).InnerExceptions)
             {
                 ExpandFromMultiple(sub, list);
             }

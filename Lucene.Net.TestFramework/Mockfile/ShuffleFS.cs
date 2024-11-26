@@ -22,11 +22,11 @@ using Xunit.Abstractions;
 namespace Lucene.Tests.Mockfile;
 public class ShuffleFS : FilterFileSystemProvider
 {
-    internal readonly long seed;
+    internal readonly int seed;
     /// <summary>
     /// Create a new instance, wrapping {@code delegate}.
     /// </summary>
-    public ShuffleFS(FileSystem @delegate, long seed) : base("shuffle://", @delegate)
+    public ShuffleFS(FileSystem @delegate, int seed) : base("shuffle://", @delegate)
     {
         this.seed = seed;
     }

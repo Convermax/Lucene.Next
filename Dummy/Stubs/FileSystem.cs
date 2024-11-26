@@ -1,18 +1,28 @@
+
+
 namespace System;
-public class FileSystem : IDisposable
+public abstract class FileSystem : IDisposable
 {
-    public void Dispose()
-    {
-        throw new NotImplementedException();
-    }
+    public abstract void Dispose();
 
-    public DirectoryInfo GetPath(string v)
-    {
-        throw new NotImplementedException();
-    }
+    public abstract IEnumerable<FileStore> GetFileStores();
 
-    public FileSystemProvider Provider()
-    {
-        throw new NotImplementedException();
-    }
+    public abstract DirectoryInfo GetPath(string first, params string[] more);
+    public abstract PathMatcher GetPathMatcher(string syntaxAndPattern);
+
+    public abstract IEnumerable<DummyDirectoryInfo> GetRootDirectories();
+
+    public abstract string GetSeparator();
+
+    public abstract UserPrincipalLookupService GetUserPrincipalLookupService();
+
+    public abstract bool IsOpen();
+
+    public abstract bool IsReadOnly();
+
+    public abstract WatchService NewWatchService();
+
+    public abstract FileSystemProvider Provider();
+
+    public abstract HashSet<string> SupportedFileAttributeViews();
 }

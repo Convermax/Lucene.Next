@@ -538,7 +538,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
         delCount.Set(0);
         packCount.Set(0);
         long t0 = DummySystem.NanoTime();
-        Random random = new Random(Random().NextLong());
+        Random random = new Random(Random().NextInt());
         LineFileDocs docs = new LineFileDocs(random);
         System.IO.DirectoryInfo tempDir = CreateTempDir(testName);
         // some subclasses rely on this being MDW
@@ -569,7 +569,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
             warmed.Put(core, true);
             int maxDoc = reader.MaxDoc();
             Bits liveDocs = reader.GetLiveDocs();
-            int sum = 0;
+            long sum = 0;
             int inc = Math.Max(1, maxDoc / 50);
             StoredFields storedFields = reader.StoredFields();
             for (int docID = 0; docID < maxDoc; docID += inc)

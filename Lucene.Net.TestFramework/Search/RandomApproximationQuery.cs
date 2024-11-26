@@ -66,7 +66,7 @@ public class RandomApproximationQuery : Query
     public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
     {
         Weight weight = query.CreateWeight(searcher, scoreMode, boost);
-        return new RandomApproximationWeight(weight, new Random(random.NextLong()));
+        return new RandomApproximationWeight(weight, new Random(random.NextInt()));
     }
 
     private class RandomApproximationWeight : FilterWeight
@@ -88,7 +88,7 @@ public class RandomApproximationQuery : Query
             else
             {
                 var subScorer = scorerSupplier[long.MaxValue];
-                scorer = new RandomApproximationScorer(subScorer, new Random(random.NextLong()));
+                scorer = new RandomApproximationScorer(subScorer, new Random(random.NextInt()));
             }
 
             return new DefaultScorerSupplier(scorer);

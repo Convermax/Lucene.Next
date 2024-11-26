@@ -93,6 +93,10 @@ public static class CollectionUtils
     {
         throw new NotImplementedException();
     }
+    public static void ToArray<TK>(this IList<TK> list, TK[] dest)
+    {
+        throw new NotImplementedException();
+    }
     public static TK Poll<TK>(this Queue<TK> list)
     {
         throw new NotImplementedException();

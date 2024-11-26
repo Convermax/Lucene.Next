@@ -71,7 +71,7 @@ internal sealed class TimeLimitingBulkScorer : BulkScorer
                 interval = newInterval;
             }
 
-            if (queryTimeout.ShouldExit())
+            if (queryTimeout())
             {
                 throw new TimeLimitingBulkScorer.TimeExceededException();
             }

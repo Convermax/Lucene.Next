@@ -265,7 +265,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             using (IndexInput input = dir.OpenInput("Ints", NewIOContext(Random())))
             {
                 AssertEquals(12 + padding, input.Length());
-                for (int i = 0; i < padding; i++)
+                for (int iiter = 0; iiter < padding; iiter++)
                 {
                     AssertEquals(2, input.ReadByte());
                 }
@@ -519,7 +519,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                 set1.Add("bogus");
             }));
             HashSet<string> set2 = input.ReadSetOfStrings();
-            AssertEquals(Collections.EmptySet(), set2);
+            AssertEquals(Collections.EmptySet<string>(), set2);
             // set should be immutable
             ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() =>
             {
@@ -647,7 +647,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                 }
                 catch (System.IO.IOException e)
                 {
-                    throw new System.IO.IOException(e);
+                    throw new System.IO.IOException(nameof(IOException), e);
                 }
                 finally
                 {
@@ -661,8 +661,8 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                     Random rnd = new Random(RandomizedTest.RandomLong());
                     while (!stop.Get())
                     {
-                        string[] files = DummyArrays.Stream(dir.ListAll()).Filter(((name) => !ExtrasFS.IsExtra(name))).ToArray<String[]>();
-                        if (files.length > 0)
+                        string[] files = DummyArrays.Stream(dir.ListAll()).Filter(((name) => !ExtrasFS.IsExtra(name))).ToArray();
+                        if (files.Length > 0)
                         {
                             do
                             {
@@ -690,7 +690,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                 }
                 catch (System.IO.IOException e)
                 {
-                    throw new System.IO.IOException(e);
+                    throw new System.IO.IOException(nameof(IOException), e);
                 }
             }));
             reader.Start();
@@ -763,7 +763,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             // Seeking exactly to EOF should never throw any exception.
             i.Seek(len);
             // But any read following the seek(len) should throw an EOFException.
-            ExpectThrows<System.IO.EndOfStreamException>(typeof(System.IO.EndOfStreamException), i.ReadByte());
+            ExpectThrows<System.IO.EndOfStreamException>(typeof(System.IO.EndOfStreamException),()=> i.ReadByte());
             ExpectThrows<System.IO.EndOfStreamException>(typeof(System.IO.EndOfStreamException), (() =>
             {
                 i.ReadBytes(new byte[1], 0, 1);
@@ -929,12 +929,12 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                     }
                     catch (Exception e)
                     {
-                        throw new Exception(e);
+                        throw new Exception(nameof(Exception), e);
                     }
                 }));
                 t.Start();
                 return t;
-            })).ToArray<Thread[]>();
+            })).ToArray();
             foreach (ThreadWrapper t in copies)
             {
                 t.Join();
@@ -1551,7 +1551,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             }
 
             string[] actual = dir.ListAll();
-            string[] expected = actual.Clone();
+            string[] expected = (string[])actual.Clone();
             DummyArrays.Sort(expected);
             AssertArrayEquals(expected, actual);
         }

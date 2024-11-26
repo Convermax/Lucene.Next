@@ -37,6 +37,11 @@ public class Integer
         throw new NotImplementedException();
     }
 
+    public static object Signum(int v1)
+    {
+        throw new NotImplementedException();
+    }
+
     public static bool ToBinaryString(int v)
     {
         throw new NotImplementedException();

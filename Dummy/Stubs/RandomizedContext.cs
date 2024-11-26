@@ -17,6 +17,11 @@ public class RandomizedContext
         throw new NotImplementedException();
     }
 
+    public string GetRunnerSeedAsString()
+    {
+        throw new NotImplementedException();
+    }
+
     public Type GetTargetClass()
     {
         throw new NotImplementedException();

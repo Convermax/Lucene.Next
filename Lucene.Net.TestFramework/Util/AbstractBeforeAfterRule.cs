@@ -51,7 +51,10 @@ public abstract class AbstractBeforeAfterRule : TestRule
                 errors.Add(t);
             }
 
-            MultipleFailureException.AssertEmpty(errors);
+            if (errors.Any())
+            {
+                throw new AggregateException(errors);
+            }
         }
 
         private readonly AbstractBeforeAfterRule pclass;

@@ -35,13 +35,13 @@ public class CheckHits:DummyAssert
         HashSet<int> ignore = new TreeSet<int>();
         for (int i = 0; i < results.Length; i++)
         {
-            ignore.Add(Integer.ValueOf(results[i]));
+            ignore.Add(results[i]);
         }
 
         int maxDoc = searcher.GetIndexReader().MaxDoc();
         for (int doc = 0; doc < maxDoc; doc++)
         {
-            if (ignore.Contains(Integer.ValueOf(doc)))
+            if (ignore.Contains(doc))
                 continue;
             Explanation exp = searcher.Explain(q, doc);
             AssertNotNull("Explanation of [[" + d + "]] for #" + doc + " is null", exp);
@@ -66,7 +66,7 @@ public class CheckHits:DummyAssert
         HashSet<int> correct = new TreeSet<int>();
         for (int i = 0; i < results.Length; i++)
         {
-            correct.Add(Integer.ValueOf(results[i]));
+            correct.Add(results[i]);
         }
 
         HashSet<int> actual = searcher.Search(query, new SetCollectorManager());
@@ -117,7 +117,7 @@ public class CheckHits:DummyAssert
 
         public override void Collect(int doc)
         {
-            bag.Add(Integer.ValueOf(doc + @base));
+            bag.Add(doc + @base);
         }
 
         protected override void DoSetNextReader(LeafReaderContext context)

@@ -249,7 +249,7 @@ public abstract class MatchesTestBase : LuceneTestCase
             }
 
             HashSet<string> expectedQueries = new HashSet<string>(DummyArrays.AsList(expectedNames[i]));
-            HashSet<string> actualQueries = NamedMatches.FindNamedMatches(matches).Stream().Map(v=>v.GetName()).Collect<string>(Collectors.ToSet);
+            HashSet<string> actualQueries = NamedMatches.FindNamedMatches(matches).Stream().Map(v=>v.GetName()).Collect(Collectors.ToSet<string>());
             HashSet<string> unexpected = new HashSet<string>(actualQueries);
             unexpected.RemoveAll(expectedQueries);
             AssertEquals("Unexpected matching leaf queries: " + unexpected, 0, unexpected.Count);

@@ -10,6 +10,16 @@ public class DecimalFormat
     {
         throw new NotImplementedException();
     }
+    public string Format(int v)
+    {
+        throw new NotImplementedException();
+    }
+    public string Format(long v)
+    {
+        throw new NotImplementedException();
+    }
+
+
 
     public string Format(DummyNumber delta)
     {

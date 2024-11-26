@@ -20,7 +20,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Index;
-public class QueryTimeoutImpl : QueryTimeout
+public class QueryTimeoutImpl /*: QueryTimeout*/
 {
     /// <summary>
     /// The local variable to store the time beyond which, the processing should exit.
