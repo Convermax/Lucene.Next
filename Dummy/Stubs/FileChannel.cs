@@ -4,12 +4,7 @@ using J2N.IO;
 namespace System;
 public abstract class FileChannel: IDisposable
 {
-    public static FileChannel Open(DirectoryInfo path, object rEAD)
-    {
-        throw new NotImplementedException();
-    }
-
-    public static FileChannel? Open(DirectoryInfo realPath, OpenOption cREATE, OpenOption wRITE)
+    public static FileChannel Open(DirectoryInfo path, params OpenOption[]  rEAD)
     {
         throw new NotImplementedException();
     }

@@ -100,6 +100,10 @@ public static class FSUtils
     {
         throw new NotImplementedException();
     }
+    public static DirectoryInfo ResolveSibling(this DirectoryInfo di, string other)
+    {
+        throw new NotImplementedException();
+    }
     public static DirectoryInfo ResolveSibling(this DirectoryInfo di, DirectoryInfo other)
     {
         throw new NotImplementedException();

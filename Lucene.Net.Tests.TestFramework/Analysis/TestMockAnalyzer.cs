@@ -158,7 +158,7 @@ public class TestMockAnalyzer : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer t = new MockTokenizer(MockTokenizer.WHITESPACE, false, 5);
             return new TokenStreamComponents(t, t);
@@ -210,7 +210,7 @@ public class TestMockAnalyzer : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer1 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer t = new MockTokenizer(dfa, lowercase, limit);
             return new TokenStreamComponents(t, t);

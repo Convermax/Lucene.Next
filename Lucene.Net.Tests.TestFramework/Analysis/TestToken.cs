@@ -131,18 +131,18 @@ public class TestToken : LuceneTestCase
 
     private sealed class AnonymousDictionary : Dictionary<string, object>
     {
-        AnonymousDictionary()
+        public AnonymousDictionary()
         {
-            Put(typeof(CharTermAttribute).GetName() + "#term", "foobar");
-            Put(typeof(TermToBytesRefAttribute).GetName() + "#bytes", new BytesRef("foobar"));
-            Put(typeof(OffsetAttribute).GetName() + "#startOffset", 6);
-            Put(typeof(OffsetAttribute).GetName() + "#endOffset", 22);
-            Put(typeof(PositionIncrementAttribute).GetName() + "#positionIncrement", 3);
-            Put(typeof(PositionLengthAttribute).GetName() + "#positionLength", 11);
-            Put(typeof(PayloadAttribute).GetName() + "#payload", null);
-            Put(typeof(TypeAttribute).GetName() + "#type", TypeAttribute.DEFAULT_TYPE);
-            Put(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute).GetName() + "#flags", 8);
-            Put(typeof(TermFrequencyAttribute).GetName() + "#termFrequency", 42);
+            this.Put(typeof(CharTermAttribute).GetName() + "#term", "foobar");
+            this.Put(typeof(TermToBytesRefAttribute).GetName() + "#bytes", new BytesRef("foobar"));
+            this.Put(typeof(OffsetAttribute).GetName() + "#startOffset", 6);
+            this.Put(typeof(OffsetAttribute).GetName() + "#endOffset", 22);
+            this.Put(typeof(PositionIncrementAttribute).GetName() + "#positionIncrement", 3);
+            this.Put(typeof(PositionLengthAttribute).GetName() + "#positionLength", 11);
+            this.Put(typeof(PayloadAttribute).GetName() + "#payload", null);
+            this.Put(typeof(TypeAttribute).GetName() + "#type", TypeAttribute.DEFAULT_TYPE);
+            this.Put(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute).GetName() + "#flags", 8);
+            this.Put(typeof(TermFrequencyAttribute).GetName() + "#termFrequency", 42);
         }
     }
 
@@ -158,7 +158,7 @@ public class TestToken : LuceneTestCase
     public static T AssertCopyIsEqual<T>(T att)
         where T : AttributeImpl
     {
-        T copy = (T)(att.GetType().GetConstructor().NewInstance());
+        T copy = (T)(att.GetType().GetConstructor().NewInstance<T>());
         att.CopyTo(copy);
         AssertEquals("Copied instance must be equal", att, copy);
         AssertEquals("Copied instance's hashcode must be equal", att.GetHashCode(), copy.GetHashCode());

@@ -18,6 +18,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static System.MatcherAssert.AssertMethods;
 
 namespace Lucene.Tests.Util;
 public class TestReproduceMessage : WithNestedTests
@@ -38,10 +39,10 @@ public class TestReproduceMessage : WithNestedTests
         public TestRule rule = ((@base, _) => new AnonymousStatement());
         private sealed class AnonymousStatement : Statement
         {
-            public void Evaluate()
+            public override void Evaluate()
             {
                 TriggerOn(SorePoint.RULE);
-                @base.Evaluate();
+                base.Evaluate();
             }
         }
 
@@ -88,12 +89,12 @@ public class TestReproduceMessage : WithNestedTests
             {
                 switch (type)
                 {
-                    case ASSUMPTION:
+                    case SoreType.ASSUMPTION:
                         LuceneTestCase.AssumeTrue(pt.ToString(), false);
                         throw new Exception("unreachable");
-                    case ERROR:
+                    case SoreType.ERROR:
                         throw new Exception(pt.ToString());
-                    case FAILURE:
+                    case SoreType.FAILURE:
                         Fail(pt.ToString());
                         throw new Exception("unreachable");
                 }

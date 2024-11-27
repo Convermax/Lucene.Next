@@ -18,6 +18,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Result = Special.Result;
 
 namespace Lucene.Tests.Util;
 public class TestSetupTeardownChaining : WithNestedTests
@@ -27,7 +28,7 @@ public class TestSetupTeardownChaining : WithNestedTests
         public override void SetUp()
         {
             // missing call.
-            System.@out.Println("Hello.");
+            DummySystem.@out.Println("Hello.");
         }
 
         [Test]

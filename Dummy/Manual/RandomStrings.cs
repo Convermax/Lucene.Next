@@ -1,4 +1,5 @@
-﻿using System;
+﻿using J2N;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -8,6 +9,11 @@ namespace System;
 
 public class RandomStrings
 {
+    public static string RandomAsciiLettersOfLength(Random r, int v)
+    {
+        throw new NotImplementedException();
+    }
+
     public static string RandomRealisticUnicodeOfLength(Random random, int v)
     {
         throw new NotImplementedException();

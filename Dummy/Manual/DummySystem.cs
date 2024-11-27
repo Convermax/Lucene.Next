@@ -50,6 +50,11 @@ public class DummySystem
         throw new NotImplementedException();
     }
 
+    public static bool HasZombieThreads()
+    {
+        throw new NotImplementedException();
+    }
+
     public static int IdentityHashCode(object anonymousFilterInputStream2)
     {
         throw new NotImplementedException();
@@ -76,6 +81,26 @@ public class DummySystem
     }
 
     public static void SetProperty(string key, string value)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static string SYSPROP_ITERATIONS()
+    {
+        throw new NotImplementedException();
+    }
+
+    public static string SYSPROP_TESTCLASS()
+    {
+        throw new NotImplementedException();
+    }
+
+    public static string SYSPROP_TESTFILTER()
+    {
+        throw new NotImplementedException();
+    }
+
+    public static string SYSPROP_TESTMETHOD()
     {
         throw new NotImplementedException();
     }

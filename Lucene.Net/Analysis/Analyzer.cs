@@ -21,6 +21,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Runtime.CompilerServices;
 
 namespace Lucene.Analysis;
 public abstract class Analyzer : IDisposable
@@ -56,13 +57,13 @@ public abstract class Analyzer : IDisposable
     /// <param name = "fieldName">the name of the fields content passed to the {@link TokenStreamComponents}
     ///     sink as a reader</param>
     /// <returns>the {@link TokenStreamComponents} for this analyzer.</returns>
-    protected abstract TokenStreamComponents CreateComponents(string fieldName);
+    public abstract TokenStreamComponents CreateComponents(string fieldName);
     /// <summary>
     /// Wrap the given {@link TokenStream} in order to apply normalization filters. The default
     /// implementation returns the {@link TokenStream} as-is. This is used by {@link #normalize(String,
     /// String)}.
     /// </summary>
-    protected virtual TokenStream Normalize(string fieldName, TokenStream @in)
+    public virtual TokenStream Normalize(string fieldName, TokenStream @in)
     {
         return @in;
     }
@@ -214,7 +215,7 @@ public abstract class Analyzer : IDisposable
     /// <param name = "fieldName">IndexableField name being indexed</param>
     /// <param name = "reader">original Reader</param>
     /// <returns>reader, optionally decorated with CharFilter(s)</returns>
-    protected virtual System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
+    public virtual System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
     {
         return reader;
     }
@@ -224,7 +225,7 @@ public abstract class Analyzer : IDisposable
     /// is typically a subset of the {@link CharFilter}s that are applied in {@link #initReader(String,
     /// Reader)}. This is used by {@link #normalize(String, String)}.
     /// </summary>
-    protected virtual System.IO.TextReader InitReaderForNormalization(string fieldName, System.IO.TextReader reader)
+    public virtual System.IO.TextReader InitReaderForNormalization(string fieldName, System.IO.TextReader reader)
     {
         return reader;
     }
@@ -234,7 +235,7 @@ public abstract class Analyzer : IDisposable
     /// #normalize(String, String) normalization} on the given {@code FieldName}. The default
     /// implementation returns {@link TokenStream#DEFAULT_TOKEN_ATTRIBUTE_FACTORY}.
     /// </summary>
-    protected virtual AttributeFactory AttributeFactory(string fieldName)
+    public virtual AttributeFactory AttributeFactory(string fieldName)
     {
         return Org.Apache.Lucene.Analysis.TokenStream.DEFAULT_TOKEN_ATTRIBUTE_FACTORY;
     }

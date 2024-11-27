@@ -25,6 +25,6 @@ public class TestJvmInfo : RandomizedTest
     [Test]
     public virtual void TestEchoJvmInfo()
     {
-        System.@out.Printf(Locale.ROOT, "This test runs with Java %s (%s, %s %s).%n", System.GetProperty("java.version"), System.GetProperty("java.vendor"), System.GetProperty("java.vm.name"), System.GetProperty("java.vm.version"));
+        DummySystem.@out.Printf(Locale.ROOT, "This test runs with Java %s (%s, %s %s).%n", DummySystem.GetProperty("java.version"), DummySystem.GetProperty("java.vendor"), DummySystem.GetProperty("java.vm.name"), DummySystem.GetProperty("java.vm.version"));
     }
 }

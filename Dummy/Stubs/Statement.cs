@@ -2,7 +2,7 @@
 namespace System;
 public class Statement
 {
-    public void Evaluate()
+    public virtual void Evaluate()
     {
         throw new NotImplementedException();
     }

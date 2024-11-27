@@ -24,10 +24,10 @@ public class TestShuffleFS : MockFileSystemTestCase
 {
     protected override System.IO.DirectoryInfo Wrap(System.IO.DirectoryInfo path)
     {
-        return Wrap(path, Random().NextLong());
+        return Wrap(path, Random().NextInt());
     }
 
-    internal virtual System.IO.DirectoryInfo Wrap(System.IO.DirectoryInfo path, long seed)
+    internal virtual System.IO.DirectoryInfo Wrap(System.IO.DirectoryInfo path, int seed)
     {
         ShuffleFS provider = new ShuffleFS(path.GetFileSystem(), seed);
         return provider.WrapPath(path);
@@ -81,7 +81,7 @@ public class TestShuffleFS : MockFileSystemTestCase
         // shuffle until the order changes.
         for (int i = 0; i < 10000; i++)
         {
-            System.IO.DirectoryInfo wrapped = Wrap(dir, Random().NextLong());
+            System.IO.DirectoryInfo wrapped = Wrap(dir, Random().NextInt());
             IList<string> seen = new List<string>();
             using (DirectoryStream<System.IO.DirectoryInfo> stream = Files.NewDirectoryStream(wrapped))
             {
@@ -92,7 +92,7 @@ public class TestShuffleFS : MockFileSystemTestCase
             }
 
             // we should always see the same files.
-            AssertEquals(new HashSet(expected), new HashSet(seen));
+            AssertEquals(new HashSet<string>(expected), new HashSet<string>(seen));
             if (!expected.Equals(seen))
             {
                 return;
@@ -114,7 +114,7 @@ public class TestShuffleFS : MockFileSystemTestCase
             Files.CreateFile(raw.Resolve("file" + i));
         }
 
-        long seed = Random().NextLong();
+        int seed = Random().NextInt();
         System.IO.DirectoryInfo dirExpected = Wrap(raw, seed);
         // get the shuffled listing for the seed.
         IList<string> expected = new List<string>();
@@ -129,7 +129,7 @@ public class TestShuffleFS : MockFileSystemTestCase
         // shuffle wrapping a different scrambled ordering each time, it should always be the same.
         for (int i = 0; i < 100; i++)
         {
-            System.IO.DirectoryInfo scrambled = Wrap(raw, Random().NextLong());
+            System.IO.DirectoryInfo scrambled = Wrap(raw, Random().NextInt());
             System.IO.DirectoryInfo ordered = Wrap(scrambled, seed);
             IList<string> seen = new List<string>();
             using (DirectoryStream<System.IO.DirectoryInfo> stream = Files.NewDirectoryStream(ordered))

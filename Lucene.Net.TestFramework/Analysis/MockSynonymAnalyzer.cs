@@ -23,7 +23,7 @@ using Xunit.Abstractions;
 namespace Lucene.Tests.Analysis;
 public class MockSynonymAnalyzer : Analyzer
 {
-    protected override TokenStreamComponents CreateComponents(string fieldName)
+    public override TokenStreamComponents CreateComponents(string fieldName)
     {
         MockTokenizer tokenizer = new MockTokenizer();
         return new TokenStreamComponents(tokenizer, new MockSynonymFilter(tokenizer));

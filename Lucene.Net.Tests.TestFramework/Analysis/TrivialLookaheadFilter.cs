@@ -24,9 +24,9 @@ using Xunit.Abstractions;
 namespace Lucene.Tests.Analysis;
 public sealed class TrivialLookaheadFilter : LookaheadTokenFilter<TrivialLookaheadFilter.TestPosition>
 {
-    private readonly CharTermAttribute termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-    private readonly PositionIncrementAttribute posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-    private readonly OffsetAttribute offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+    private readonly CharTermAttribute termAtt;
+    private readonly PositionIncrementAttribute posIncAtt;
+    private readonly OffsetAttribute offsetAtt;
     private int insertUpto;
     public class TestPosition : LookaheadTokenFilter.Position
     {
@@ -42,8 +42,11 @@ public sealed class TrivialLookaheadFilter : LookaheadTokenFilter<TrivialLookahe
         }
     }
 
-    protected TrivialLookaheadFilter(TokenStream input) : base(input)
+    internal TrivialLookaheadFilter(TokenStream input) : base(input)
     {
+        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
     }
 
     protected override TestPosition NewPosition()
@@ -94,7 +97,7 @@ public sealed class TrivialLookaheadFilter : LookaheadTokenFilter<TrivialLookahe
         {
             if (PeekToken())
             {
-                string term = new string (termAtt.Buffer(), 0, termAtt.length());
+                string term = new string (termAtt.Buffer(), 0, termAtt.Length);
                 facts.Add(term + "-huh?");
                 if (".".Equals(term))
                 {

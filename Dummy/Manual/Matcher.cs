@@ -12,6 +12,11 @@ public class Matcher<T1>
         throw new NotImplementedException();
     }
 
+    public string Group()
+    {
+        throw new NotImplementedException();
+    }
+
     public bool Matches()
     {
         throw new NotImplementedException();

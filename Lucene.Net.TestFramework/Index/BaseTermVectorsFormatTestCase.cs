@@ -1051,7 +1051,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             return new TokenStreamComponents(new MockTokenizer());
         }
@@ -1223,7 +1223,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
 
     private sealed class AnonymousAnalyzer1 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             return new TokenStreamComponents(new MockTokenizer());
         }
@@ -1404,7 +1404,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
 
     private sealed class AnonymousAnalyzer2 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             return new TokenStreamComponents(new MockTokenizer());
         }
@@ -1584,7 +1584,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
 
     private sealed class AnonymousAnalyzer3 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             return new TokenStreamComponents(new MockTokenizer());
         }

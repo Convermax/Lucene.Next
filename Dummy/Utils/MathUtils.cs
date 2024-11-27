@@ -56,7 +56,7 @@ public class MathUtils
         throw new NotImplementedException();
     }
 
-    public static double Ulp(float dval)
+    public static float Ulp(float dval)
     {
         throw new NotImplementedException();
     }

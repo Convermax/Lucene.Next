@@ -33,7 +33,7 @@ public class TestLookaheadTokenFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Random random = Random();
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, random.NextBoolean(), IndexWriter.MAX_TERM_LENGTH / 2);
@@ -48,9 +48,9 @@ public class TestLookaheadTokenFilter : BaseTokenStreamTestCase
         {
         }
 
-        public override Position NewPosition()
+        protected override LookaheadTokenFilter.Position NewPosition()
         {
-            return new Position();
+            return new LookaheadTokenFilter.Position();
         }
 
         public override bool IncrementToken()
@@ -68,7 +68,7 @@ public class TestLookaheadTokenFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer1 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, Random().NextBoolean(), IndexWriter.MAX_TERM_LENGTH / 2);
             TokenStream output = new NeverPeeksLookaheadTokenFilter(tokenizer);
@@ -84,7 +84,7 @@ public class TestLookaheadTokenFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer2 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer source = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             TrivialLookaheadFilter filter = new TrivialLookaheadFilter(source);

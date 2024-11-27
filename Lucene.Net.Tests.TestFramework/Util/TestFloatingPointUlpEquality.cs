@@ -28,8 +28,8 @@ public class TestFloatingPointUlpEquality : LuceneTestCase
         AssertTrue(DoubleUlpEquals(0.0, -0.0, 1));
         AssertTrue(DoubleUlpEquals(double.MinValue, -0.0, 1));
         AssertFalse(DoubleUlpEquals(double.MinValue, -double.MinValue, 1));
-        AssertTrue(DoubleUlpEquals(1.0, 1 + Math.Ulp(1D), 1));
-        AssertFalse(DoubleUlpEquals(1.0, 1 + 2 * Math.Ulp(1D), 1));
+        AssertTrue(DoubleUlpEquals(1.0, 1 + MathUtils.Ulp(1D), 1));
+        AssertFalse(DoubleUlpEquals(1.0, 1 + 2 * MathUtils.Ulp(1D), 1));
         foreach (double value in new double[]
         {
             153.0,
@@ -86,8 +86,8 @@ public class TestFloatingPointUlpEquality : LuceneTestCase
         AssertTrue(FloatUlpEquals(0.0F, -0.0F, (short)(1)));
         AssertTrue(FloatUlpEquals(float.MinValue, -0.0F, (short)(1)));
         AssertFalse(FloatUlpEquals(float.MinValue, -float.MinValue, (short)(1)));
-        AssertTrue(FloatUlpEquals(1.0F, 1F + Math.Ulp(1F), (short)(1)));
-        AssertFalse(FloatUlpEquals(1.0F, 1F + 2 * Math.Ulp(1F), (short)(1)));
+        AssertTrue(FloatUlpEquals(1.0F, 1F + MathUtils.Ulp(1F), (short)(1)));
+        AssertFalse(FloatUlpEquals(1.0F, 1F + 2 * MathUtils.Ulp(1F), (short)(1)));
         foreach (float value in new float[]
         {
             153.0F,
@@ -125,13 +125,13 @@ public class TestFloatingPointUlpEquality : LuceneTestCase
         AssertTrue(FloatUlpEquals(0, float.MaxValue, (short)(32767)));
         // Here: f == 2;
         // it is used to test the maximum ULP distance between two opposite sign numbers.
-        float f = Float.IntBitsToFloat(1 << 30);
+        float f = FloatUtils.IntBitsToFloat(1 << 30);
         AssertFalse(FloatUlpEquals(-f, f, (short)(32767)));
         AssertTrue(FloatUlpEquals(-f, MathUtils.NextDown(f), (short)(32767)));
         AssertTrue(FloatUlpEquals(MathUtils.NextUp(-f), f, (short)(32767)));
         // Maximum distance between same sign finite numbers is not possible as the upper
         // limit is NaN. Check that it is not equal to anything.
-        float f2 = Float.IntBitsToFloat(int.MaxValue);
+        float f2 = FloatUtils.IntBitsToFloat(int.MaxValue);
         AssertEquals(double.NaN, f2, 0);
         AssertFalse(FloatUlpEquals(f2, float.MaxValue, (short)(32767)));
         AssertFalse(FloatUlpEquals(f2, 0, (short)(32767)));

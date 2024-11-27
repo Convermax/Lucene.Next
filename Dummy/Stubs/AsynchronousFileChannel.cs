@@ -4,6 +4,15 @@ using J2N.IO;
 namespace System;
 public abstract class AsynchronousFileChannel :IDisposable
 {
+    public static AsynchronousFileChannel Open(DirectoryInfo directoryInfo, HashSet<OpenOption> opts, ExecutorService? executorService)
+    {
+        throw new NotImplementedException();
+    }
+    public static AsynchronousFileChannel Open(DirectoryInfo directoryInfo)
+    {
+        throw new NotImplementedException();
+    }
+
     public abstract long Count();
 
     public abstract void Dispose();

@@ -19,6 +19,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Text.Unicode;
 
 namespace Lucene.Tests.Util;
 public abstract class WithNestedTests
@@ -38,17 +39,17 @@ public abstract class WithNestedTests
         this.suppressOutputStreams = suppressOutputStreams;
     }
 
-    protected System.IO.Stream prevSysErr;
-    protected System.IO.Stream prevSysOut;
+    protected System.IO.StreamWriter prevSysErr;
+    protected System.IO.StreamWriter prevSysOut;
     private System.IO.MemoryStream sysout;
     private System.IO.MemoryStream syserr;
     public static readonly TestRule classRules = RuleChain.OuterRule(new AnonymousTestRuleAdapter());
     private sealed class AnonymousTestRuleAdapter : TestRuleAdapter
     {
         private TestRuleIgnoreAfterMaxFailures prevRule;
-        protected void Before()
+        protected override void Before()
         {
-            if (!IsPropertyEmpty(SysGlobals.SYSPROP_TESTFILTER()) || !IsPropertyEmpty(SysGlobals.SYSPROP_TESTCLASS()) || !IsPropertyEmpty(SysGlobals.SYSPROP_TESTMETHOD()) || !IsPropertyEmpty(SysGlobals.SYSPROP_ITERATIONS()))
+            if (!IsPropertyEmpty(DummySystem.SYSPROP_TESTFILTER()) || !IsPropertyEmpty(DummySystem.SYSPROP_TESTCLASS()) || !IsPropertyEmpty(DummySystem.SYSPROP_TESTMETHOD()) || !IsPropertyEmpty(DummySystem.SYSPROP_ITERATIONS()))
             {
                 // We're running with a complex test filter that is properly handled by classes
                 // which are executed by RandomizedRunner. The "outer" classes testing
@@ -59,13 +60,13 @@ public abstract class WithNestedTests
             }
 
             // Check zombie threads from previous suites. Don't run if zombies are around.
-            RandomizedTest.AssumeFalse(RandomizedRunner.HasZombieThreads());
+            RandomizedTest.AssumeFalse(DummySystem.HasZombieThreads());
             TestRuleIgnoreAfterMaxFailures newRule = new TestRuleIgnoreAfterMaxFailures(int.MaxValue);
             prevRule = LuceneTestCase.ReplaceMaxFailureRule(newRule);
             RandomizedTest.AssumeFalse(FailureMarker.HadFailures());
         }
 
-        protected void AfterAlways(IList<Exception> errors)
+        protected override void AfterAlways(IList<Exception> errors)
         {
             if (prevRule != null)
             {
@@ -77,7 +78,7 @@ public abstract class WithNestedTests
 
         private bool IsPropertyEmpty(string propertyName)
         {
-            string value = System.GetProperty(propertyName);
+            string value = DummySystem.GetProperty(propertyName);
             return value == null || value.Trim().IsEmpty();
         }
     }
@@ -89,17 +90,26 @@ public abstract class WithNestedTests
     WithNestedTests()
     {
         TestRuleMarkFailure marker = new TestRuleMarkFailure();
-        rules = RuleChain.OuterRule(new TestRuleRestoreSystemProperties(TestRuleIgnoreTestSuites.PROPERTY_RUN_NESTED)).Around(new AnonymousTestRuleAdapter1()).Around(marker);
+        rules = RuleChain.OuterRule(new TestRuleRestoreSystemProperties(TestRuleIgnoreTestSuites.PROPERTY_RUN_NESTED)).Around(new AnonymousTestRuleAdapter1(this, marker)).Around(marker);
     }
 
     private sealed class AnonymousTestRuleAdapter1 : TestRuleAdapter
     {
+        private readonly WithNestedTests pclass;
+        private readonly TestRuleMarkFailure marker;
+
+        public AnonymousTestRuleAdapter1(WithNestedTests pclass, TestRuleMarkFailure marker)
+        {
+            this.pclass = pclass;
+            this.marker = marker;
+        }
+
         protected void AfterAlways(IList<Exception> errors)
         {
             if (marker.HadFailures() && this.pclass.suppressOutputStreams)
             {
-                System.@out.Println("sysout from nested test: " + this.pclass.GetSysOut() + "\n");
-                System.@out.Println("syserr from nested test: " + this.pclass.GetSysErr());
+                DummySystem.@out.Println("sysout from nested test: " + this.pclass.GetSysOut() + "\n");
+                DummySystem.@out.Println("syserr from nested test: " + this.pclass.GetSysErr());
             }
         }
     }
@@ -109,16 +119,20 @@ public abstract class WithNestedTests
     {
         if (suppressOutputStreams)
         {
-            prevSysOut = System.@out;
-            prevSysErr = System.err;
+            prevSysOut = DummySystem.@out;
+            prevSysErr = DummySystem.err;
             sysout = new System.IO.MemoryStream();
-            System.SetOut(new System.IO.Stream(sysout, true, UTF_8));
+            StreamWriter newOut = new System.IO.StreamWriter(sysout, Encoding.UTF8);
+            newOut.AutoFlush = true;
+            DummySystem.SetOut(newOut);
             syserr = new System.IO.MemoryStream();
-            System.SetErr(new System.IO.Stream(syserr, true, UTF_8));
+            StreamWriter newErr = new System.IO.StreamWriter(syserr, Encoding.UTF8);
+            newErr.AutoFlush = true;
+            DummySystem.SetErr(newErr);
         }
 
         FailureMarker.ResetFailures();
-        System.SetProperty(TestRuleIgnoreTestSuites.PROPERTY_RUN_NESTED, "true");
+        DummySystem.SetProperty(TestRuleIgnoreTestSuites.PROPERTY_RUN_NESTED, "true");
     }
 
     [After]
@@ -126,14 +140,14 @@ public abstract class WithNestedTests
     {
         if (suppressOutputStreams)
         {
-            System.@out.Flush();
-            System.err.Flush();
-            System.SetOut(prevSysOut);
-            System.SetErr(prevSysErr);
+            DummySystem.@out.Flush();
+            DummySystem.err.Flush();
+            DummySystem.SetOut(prevSysOut);
+            DummySystem.SetErr(prevSysErr);
         }
     }
 
-    protected virtual void AssertFailureCount(int expected, Result result)
+    protected virtual void AssertFailureCount(int expected, Special.Result result)
     {
         if (result.GetFailureCount() != expected)
         {
@@ -153,14 +167,14 @@ public abstract class WithNestedTests
     protected virtual string GetSysOut()
     {
         DummyAssert.AssertTrue(suppressOutputStreams);
-        System.@out.Flush();
-        return sysout.ToString(UTF_8);
+        DummySystem.@out.Flush();
+        return sysout.ToString(Encoding.UTF8);
     }
 
     protected virtual string GetSysErr()
     {
         DummyAssert.AssertTrue(suppressOutputStreams);
-        System.err.Flush();
-        return syserr.ToString(UTF_8);
+        DummySystem.err.Flush();
+        return syserr.ToString(Encoding.UTF8);
     }
 }

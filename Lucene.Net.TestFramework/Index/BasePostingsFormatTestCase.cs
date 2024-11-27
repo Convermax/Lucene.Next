@@ -861,7 +861,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             return new TokenStreamComponents(new MockTokenizer());
         }
@@ -1034,7 +1034,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase
 
     private sealed class AnonymousAnalyzer1 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             return new TokenStreamComponents(new MockTokenizer());
         }
@@ -1217,7 +1217,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase
 
     private sealed class AnonymousAnalyzer2 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             return new TokenStreamComponents(new MockTokenizer());
         }

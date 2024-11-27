@@ -57,13 +57,13 @@ public class TestWorstCaseTestBehavior : LuceneTestCase
         for (int i = 0; i < howMuch; i++)
         {
             if (i > 0)
-                System.@out.Print(",\n");
-            System.@out.Print(message);
+                DummySystem.@out.Print(",\n");
+            DummySystem.@out.Print(message);
             // approximately.
-            howMuch -= message.Length();
+            howMuch -= message.Length;
         }
 
-        System.@out.Println(".");
+        DummySystem.@out.Println(".");
     }
 
     [SkippableFact]
@@ -71,10 +71,10 @@ public class TestWorstCaseTestBehavior : LuceneTestCase
     {
         for (int i = 0; i < 20; i++)
         {
-            System.@out.Println("Emitting sysout line: " + i);
-            System.err.Println("Emitting syserr line: " + i);
-            System.@out.Flush();
-            System.err.Flush();
+            DummySystem.@out.Println("Emitting sysout line: " + i);
+            DummySystem.err.Println("Emitting syserr line: " + i);
+            DummySystem.@out.Flush();
+            DummySystem.err.Flush();
             RandomizedTest.Sleep(1000);
         }
     }

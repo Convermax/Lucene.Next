@@ -8,5 +8,6 @@ namespace System;
 
 public enum StandardCopyOption
 {
-    ATOMIC_MOVE
+    ATOMIC_MOVE,
+    REPLACE_EXISTING
 }

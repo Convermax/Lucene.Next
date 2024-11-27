@@ -18,6 +18,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Result = Special.Result;
 
 namespace Lucene.Tests.Util;
 public class TestExceptionInBeforeClassHooks : WithNestedTests
@@ -136,9 +137,9 @@ public class TestExceptionInBeforeClassHooks : WithNestedTests
         AssertFailureCount(3, runClasses);
         DummyAssert.AssertEquals(3, runClasses.GetRunCount());
         List<string> foobars = new List<string>();
-        foreach (Org.Apache.Lucene.Tests.Store.MockDirectoryWrapper.Failure f in runClasses.GetFailures())
+        foreach (Failure f in runClasses.GetFailures())
         {
-            Matcher m = Pattern.Compile("foobar[0-9]+").Matcher(f.GetTrace());
+            Matcher<string> m = new Regex("foobar[0-9]+").Matcher(f.GetTrace());
             while (m.Find())
             {
                 foobars.Add(m.Group());

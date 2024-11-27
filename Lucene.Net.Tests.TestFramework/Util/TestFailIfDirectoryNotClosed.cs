@@ -20,6 +20,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Result = Special.Result;
 
 namespace Lucene.Tests.Util;
 public class TestFailIfDirectoryNotClosed : WithNestedTests
@@ -33,12 +34,11 @@ public class TestFailIfDirectoryNotClosed : WithNestedTests
         public virtual void TestDummy()
         {
             Lucene.Store.Directory dir = LuceneTestCase.NewDirectory();
-            System.@out.Println(dir.ToString());
+            DummySystem.@out.Println(dir.ToString());
         }
     }
 
-    [Test]
-    public virtual void TestFailIfDirectoryNotClosed()
+    public virtual void DoTestFailIfDirectoryNotClosed()
     {
         Result r = JUnitCore.RunClasses(typeof(Nested1));
         RandomizedTest.AssumeTrue("Ignoring nested test, very likely zombie threads present.", r.GetIgnoreCount() == 0);

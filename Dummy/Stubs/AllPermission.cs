@@ -1,4 +1,4 @@
 namespace System;
-public class AllPermission
+public class AllPermission:Permission
 {
 }

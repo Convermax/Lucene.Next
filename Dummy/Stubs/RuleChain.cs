@@ -6,6 +6,11 @@ public class RuleChain:TestRule
     {
         throw new NotImplementedException();
     }
+    public static RuleChain OuterRule(TestRuleAdapter testRuleIgnoreTestSuites)
+    {
+        throw new NotImplementedException();
+    }
+
 
     public RuleChain Around(TestRule ignoreAfterMaxFailures)
     {

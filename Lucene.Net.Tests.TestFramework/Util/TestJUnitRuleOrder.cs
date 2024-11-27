@@ -74,7 +74,7 @@ public class TestJUnitRuleOrder : WithNestedTests
         [BeforeClass]
         public static void BeforeClassCleanup()
         {
-            stack = new List();
+            stack = new List<string>();
         }
 
         [AfterClass]
@@ -88,6 +88,6 @@ public class TestJUnitRuleOrder : WithNestedTests
     public virtual void TestRuleOrder()
     {
         JUnitCore.RunClasses(typeof(Nested));
-        DummyAssert.AssertEquals(List.Of("@Rule before", "@Before", "@After", "@Rule after", "@AfterClass"), stack);
+        DummyAssert.AssertEquals(new List<string> { "@Rule before", "@Before", "@After", "@Rule after", "@AfterClass" }, stack);
     }
 }

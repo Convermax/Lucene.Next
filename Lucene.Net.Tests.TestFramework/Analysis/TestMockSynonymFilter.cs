@@ -46,7 +46,7 @@ public class TestMockSynonymFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             MockTokenizer tokenizer = new MockTokenizer();
             return new TokenStreamComponents(tokenizer, new MockSynonymFilter(tokenizer));

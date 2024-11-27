@@ -7,6 +7,11 @@ public class RandomizedTest
         throw new NotImplementedException();
     }
 
+    public static void AssumeFalse(bool v)
+    {
+        throw new NotImplementedException();
+    }
+
     public static void AssumeNoException(string msg, Exception e)
     {
         throw new NotImplementedException();
@@ -22,12 +27,22 @@ public class RandomizedTest
         throw new NotImplementedException();
     }
 
+    public static string RandomAsciiLettersOfLength(int v)
+    {
+        throw new NotImplementedException();
+    }
+
     public static int RandomIntBetween(int v1, int v2)
     {
         throw new NotImplementedException();
     }
 
     public static int RandomLong()
+    {
+        throw new NotImplementedException();
+    }
+
+    public static void Sleep(int v)
     {
         throw new NotImplementedException();
     }

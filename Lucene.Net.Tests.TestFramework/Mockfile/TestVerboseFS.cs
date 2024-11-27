@@ -19,6 +19,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using StandardOpenOption = System.OpenOption;
 
 namespace Lucene.Tests.Mockfile;
 public class TestVerboseFS : MockFileSystemTestCase

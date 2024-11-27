@@ -83,7 +83,7 @@ public class TestLeakFS : MockFileSystemTestCase
         ExecutorService executorService = Executors.NewFixedThreadPool(1, new NamedThreadFactory("async-io"));
         try
         {
-            AsynchronousFileChannel leak = AsynchronousFileChannel.Open(dir.Resolve("stillopen"), Collections.EmptySet(), executorService);
+            AsynchronousFileChannel leak = AsynchronousFileChannel.Open(dir.Resolve("stillopen"), Collections.EmptySet<OpenOption>(), executorService);
             Exception e = ExpectThrows<Exception>(typeof(Exception), (() => dir.GetFileSystem().Dispose()));
             AssertTrue(e.GetMessage().Contains("file handle leaks"));
             leak.Dispose();

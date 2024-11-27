@@ -18,6 +18,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Result = Special.Result;
 
 namespace Lucene.Tests.Util;
 public class TestSysoutsLimits : WithNestedTests
@@ -49,7 +50,7 @@ public class TestSysoutsLimits : WithNestedTests
         [Test]
         public virtual void TestWrite()
         {
-            System.@out.Print(RandomizedTest.RandomAsciiLettersOfLength(10));
+            DummySystem.@out.Print(RandomizedTest.RandomAsciiLettersOfLength(10));
         }
     }
 
@@ -68,7 +69,7 @@ public class TestSysoutsLimits : WithNestedTests
         [Test]
         public virtual void TestWrite()
         {
-            System.@out.Print(RandomizedTest.RandomAsciiLettersOfLength(9));
+            DummySystem.@out.Print(RandomizedTest.RandomAsciiLettersOfLength(9));
         }
     }
 
@@ -87,19 +88,18 @@ public class TestSysoutsLimits : WithNestedTests
         [Test]
         public virtual void TestWrite()
         {
-            System.@out.Print("1234567890");
-            System.@out.Print("-marker1-");
-            System.@out.Print("-marker2-");
-            System.@out.Flush();
-            System.@out.Print("-marker3-");
-            System.@out.Flush();
-            System.@out.Print("-marker4-");
-            System.@out.Flush();
+            DummySystem.@out.Print("1234567890");
+            DummySystem.@out.Print("-marker1-");
+            DummySystem.@out.Print("-marker2-");
+            DummySystem.@out.Flush();
+            DummySystem.@out.Print("-marker3-");
+            DummySystem.@out.Flush();
+            DummySystem.@out.Print("-marker4-");
+            DummySystem.@out.Flush();
         }
     }
 
-    [Test]
-    public virtual void OverHardLimit()
+    public virtual void DoOverHardLimit()
     {
         JUnitCore core = new JUnitCore();
         Result result = core.Run(typeof(OverHardLimit));

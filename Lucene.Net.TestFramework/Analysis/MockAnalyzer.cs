@@ -90,7 +90,7 @@ public sealed class MockAnalyzer : Analyzer
     {
     }
 
-    protected override TokenStreamComponents CreateComponents(string fieldName)
+    public override TokenStreamComponents CreateComponents(string fieldName)
     {
         MockTokenizer tokenizer = new MockTokenizer(runAutomaton, lowerCase, maxTokenLength);
         tokenizer.SetEnableChecks(enableChecks);
@@ -99,7 +99,7 @@ public sealed class MockAnalyzer : Analyzer
         return new TokenStreamComponents(tokenizer, MaybePayload(filt, fieldName));
     }
 
-    protected override TokenStream Normalize(string fieldName, TokenStream @in)
+    public override TokenStream Normalize(string fieldName, TokenStream @in)
     {
         TokenStream result = @in;
         if (lowerCase)

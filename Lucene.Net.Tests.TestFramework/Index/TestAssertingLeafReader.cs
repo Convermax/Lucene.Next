@@ -58,7 +58,7 @@ public class TestAssertingLeafReader : LuceneTestCase
         {
             foreach (LeafReaderContext context in r2.Leaves())
             {
-                context.Reader().GetLiveDocs()[0];
+                bool dummy = context.Reader().GetLiveDocs()[0];
             }
         }
 

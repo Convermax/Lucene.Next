@@ -8,6 +8,11 @@ namespace System;
 
 public static class Files
 {
+    public static void Copy(DirectoryInfo directoryInfo1, DirectoryInfo directoryInfo2)
+    {
+        throw new NotImplementedException();
+    }
+
     public static void CreateDirectories(DirectoryInfo path)
     {
         throw new NotImplementedException();
@@ -24,6 +29,11 @@ public static class Files
     }
 
     public static void CreateFile(DirectoryInfo lockFile)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static DirectoryInfo CreateTempFile(DirectoryInfo dir, object value1, object value2)
     {
         throw new NotImplementedException();
     }
@@ -63,6 +73,11 @@ public static class Files
         throw new NotImplementedException();
     }
 
+    public static void Move(DirectoryInfo file, DirectoryInfo target)
+    {
+        throw new NotImplementedException();
+    }
+
     public static StreamReader NewBufferedReader(DirectoryInfo stopwords, Charset uTF_8)
     {
         throw new NotImplementedException();
@@ -73,7 +88,7 @@ public static class Files
         throw new NotImplementedException();
     }
 
-    public static SeekableByteChannel NewByteChannel(DirectoryInfo file)
+    public static SeekableByteChannel NewByteChannel(DirectoryInfo file, params OpenOption[] options)
     {
         throw new NotImplementedException();
     }
@@ -93,7 +108,7 @@ public static class Files
         throw new NotImplementedException();
     }
 
-    public static Stream NewOutputStream(DirectoryInfo directoryInfo, OpenOption[] options)
+    public static Stream NewOutputStream(DirectoryInfo directoryInfo, params OpenOption[] options)
     {
         throw new NotImplementedException();
     }

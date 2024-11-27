@@ -25,7 +25,7 @@ using Xunit.Abstractions;
 namespace Lucene.Tests.Analysis;
 public sealed class MockPayloadAnalyzer : Analyzer
 {
-    protected override TokenStreamComponents CreateComponents(string fieldName)
+    public override TokenStreamComponents CreateComponents(string fieldName)
     {
         Tokenizer result = new MockTokenizer(MockTokenizer.WHITESPACE, true);
         return new TokenStreamComponents(result, new MockPayloadFilter(result, fieldName));

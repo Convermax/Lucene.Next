@@ -41,7 +41,7 @@ public abstract class AnalyzerWrapper : Analyzer
     /// </summary>
     /// <param name = "fieldName">Name of the field which is to be analyzed</param>
     /// <returns>Analyzer for the field with the given name. Assumed to be non-null</returns>
-    protected abstract AnalyzerWrapper GetWrappedAnalyzer(string fieldName);
+    protected abstract Analyzer GetWrappedAnalyzer(string fieldName);
     /// <summary>
     /// Wraps / alters the given TokenStreamComponents, taken from the wrapped Analyzer, to form new
     /// components. It is through this method that new TokenFilters can be added by AnalyzerWrappers.
@@ -92,12 +92,12 @@ public abstract class AnalyzerWrapper : Analyzer
         return reader;
     }
 
-    protected override TokenStreamComponents CreateComponents(string fieldName)
+    public override TokenStreamComponents CreateComponents(string fieldName)
     {
         return WrapComponents(fieldName, GetWrappedAnalyzer(fieldName).CreateComponents(fieldName));
     }
 
-    protected override TokenStream Normalize(string fieldName, TokenStream @in)
+    public override TokenStream Normalize(string fieldName, TokenStream @in)
     {
         return WrapTokenStreamForNormalization(fieldName, GetWrappedAnalyzer(fieldName).Normalize(fieldName, @in));
     }
@@ -112,17 +112,17 @@ public abstract class AnalyzerWrapper : Analyzer
         return GetWrappedAnalyzer(fieldName).GetOffsetGap(fieldName);
     }
 
-    protected override System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
+    public override System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
     {
         return GetWrappedAnalyzer(fieldName).InitReader(fieldName, WrapReader(fieldName, reader));
     }
 
-    protected override System.IO.TextReader InitReaderForNormalization(string fieldName, System.IO.TextReader reader)
+    public override System.IO.TextReader InitReaderForNormalization(string fieldName, System.IO.TextReader reader)
     {
         return GetWrappedAnalyzer(fieldName).InitReaderForNormalization(fieldName, WrapReaderForNormalization(fieldName, reader));
     }
 
-    protected override AttributeFactory AttributeFactory(string fieldName)
+    public override AttributeFactory AttributeFactory(string fieldName)
     {
         return GetWrappedAnalyzer(fieldName).AttributeFactory(fieldName);
     }

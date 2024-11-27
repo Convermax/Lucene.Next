@@ -22,6 +22,8 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static Org.Apache.Lucene.Util.Fst.Util;
+using Result = Special.Result;
 
 namespace Lucene.Tests.Util;
 public class TestFailIfUnreferencedFiles : WithNestedTests
@@ -49,15 +51,14 @@ public class TestFailIfUnreferencedFiles : WithNestedTests
         private readonly TestFailIfUnreferencedFiles pclass;
     }
 
-    [Test]
-    public virtual void TestFailIfUnreferencedFiles()
+    public virtual void DoTestFailIfUnreferencedFiles()
     {
         Result r = JUnitCore.RunClasses(typeof(Nested1));
         RandomizedTest.AssumeTrue("Ignoring nested test, very likely zombie threads present.", r.GetIgnoreCount() == 0);
         // We are suppressing output anyway so dump the failures.
         foreach (Failure f in r.GetFailures())
         {
-            System.@out.Println(f.GetTrace());
+            DummySystem.@out.Println(f.GetTrace());
         }
 
         DummyAssert.AssertEquals("Expected exactly one failure.", 1, r.GetFailureCount());

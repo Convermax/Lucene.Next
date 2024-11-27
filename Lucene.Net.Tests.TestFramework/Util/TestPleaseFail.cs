@@ -24,12 +24,12 @@ public class TestPleaseFail : LuceneTestCase
 {
     public virtual void TestFail()
     {
-        DummyAssert.AssertNull("(intentional failure)", System.GetProperty("please.fail"));
+        DummyAssert.AssertNull("(intentional failure)", DummySystem.GetProperty("please.fail"));
     }
 
     public virtual void TestError()
     {
-        if (System.GetProperty("please.fail") != null)
+        if (DummySystem.GetProperty("please.fail") != null)
         {
             throw new Exception("(intentional error)");
         }

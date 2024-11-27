@@ -39,17 +39,21 @@ public class TestHandleTrackingFS : MockFileSystemTestCase
         System.IO.DirectoryInfo dir = provider.WrapPath(path);
         System.IO.Stream file = Files.NewOutputStream(dir.Resolve("somefile"));
         file.Write(5);
-        ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), file.Dispose());
+        ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), file.Dispose);
         SeekableByteChannel channel = Files.NewByteChannel(dir.Resolve("somefile"));
-        ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), channel.Dispose());
+        ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), channel.Dispose);
         System.IO.Stream stream = Files.NewInputStream(dir.Resolve("somefile"));
-        ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), stream.Dispose());
+        ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), stream.Dispose);
         DirectoryStream<System.IO.DirectoryInfo> dirStream = Files.NewDirectoryStream(dir);
-        ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), dirStream.Dispose());
+        ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), dirStream.Dispose);
     }
 
     private sealed class AnonymousHandleTrackingFS : HandleTrackingFS
     {
+        public AnonymousHandleTrackingFS(string scheme, FileSystem @delegate) : base(scheme, @delegate)
+        {
+        }
+
         protected override void OnClose(System.IO.DirectoryInfo path, object stream)
         {
             throw new System.IO.IOException("boom");
@@ -77,6 +81,10 @@ public class TestHandleTrackingFS : MockFileSystemTestCase
 
     private sealed class AnonymousHandleTrackingFS1 : HandleTrackingFS
     {
+        public AnonymousHandleTrackingFS1(string scheme, FileSystem @delegate) : base(scheme, @delegate)
+        {
+        }
+
         protected override void OnClose(System.IO.DirectoryInfo path, object stream)
         {
         }

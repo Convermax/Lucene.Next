@@ -18,6 +18,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Result = Special.Result;
 
 namespace Lucene.Tests.Util;
 public class TestMaxFailuresRule : WithNestedTests
@@ -55,7 +56,7 @@ public class TestMaxFailuresRule : WithNestedTests
         LuceneTestCase.ReplaceMaxFailureRule(new TestRuleIgnoreAfterMaxFailures(2));
         JUnitCore core = new JUnitCore();
         StringBuilder results = new StringBuilder();
-        core.AddListener(new AnonymousRunListener());
+        core.AddListener(new AnonymousRunListener(results));
         Result result = core.Run(typeof(Nested));
         DummyAssert.AssertEquals(500, result.GetRunCount());
         DummyAssert.AssertEquals(0, result.GetIgnoreCount());
@@ -68,6 +69,13 @@ public class TestMaxFailuresRule : WithNestedTests
     private sealed class AnonymousRunListener : RunListener
     {
         internal char lastTest;
+        private StringBuilder results;
+
+        public AnonymousRunListener(StringBuilder results)
+        {
+            this.results = results;
+        }
+
         public void TestStarted(Description description)
         {
             // success.
@@ -146,7 +154,7 @@ public class TestMaxFailuresRule : WithNestedTests
         LuceneTestCase.ReplaceMaxFailureRule(new TestRuleIgnoreAfterMaxFailures(1));
         JUnitCore core = new JUnitCore();
         StringBuilder results = new StringBuilder();
-        core.AddListener(new AnonymousRunListener1());
+        core.AddListener(new AnonymousRunListener1(results));
         Result result = core.Run(typeof(Nested2));
         if (Nested2.die != null)
         {
@@ -162,6 +170,13 @@ public class TestMaxFailuresRule : WithNestedTests
     private sealed class AnonymousRunListener1 : RunListener
     {
         internal char lastTest;
+        private StringBuilder results;
+
+        public AnonymousRunListener1(StringBuilder results)
+        {
+            this.results = results;
+        }
+
         public void TestStarted(Description description)
         {
             // success.
@@ -178,7 +193,7 @@ public class TestMaxFailuresRule : WithNestedTests
         {
             // failure
             lastTest = 'F';
-            System.@out.Println(failure.GetMessage());
+            DummySystem.@out.Println(failure.GetMessage());
         }
 
         public void TestFinished(Description description)
