@@ -106,7 +106,7 @@ public class TestConjunctions : LuceneTestCase
             return new TestCollector();
         }
 
-        public DummyVoid Reduce(Collection<TestCollector> collectors)
+        public DummyVoid Reduce(ICollection<TestCollector> collectors)
         {
             foreach (TestCollector collector in collectors)
             {

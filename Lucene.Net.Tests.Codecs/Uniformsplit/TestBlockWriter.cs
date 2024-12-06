@@ -98,12 +98,12 @@ public class TestBlockWriter : LuceneTestCase
         // we release memory
         AssertTrue(blockWriter.blockLines.IsEmpty());
         AssertNull(blockWriter.lastTerm);
-        AssertEquals(0, blockWriter.blockLinesWriteBuffer.Count);
-        AssertEquals(0, blockWriter.termStatesWriteBuffer.Count);
+        AssertEquals(0, blockWriter.blockLinesWriteBuffer.Size());
+        AssertEquals(0, blockWriter.termStatesWriteBuffer.Size());
     }
 
     private static FieldInfo GetMockFieldInfo(string fieldName, int number)
     {
-        return new FieldInfo(fieldName, number, false, false, true, IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS, DocValuesType.NONE, DocValuesSkipIndexType.NONE, -1, Collections.EmptyMap(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, true, false);
+        return new FieldInfo(fieldName, number, false, false, true, IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS, DocValuesType.NONE, DocValuesSkipIndexType.NONE, -1, Collections.EmptyMap<string, string>(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, true, false);
     }
 }

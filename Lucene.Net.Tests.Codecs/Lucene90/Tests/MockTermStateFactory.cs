@@ -26,8 +26,8 @@ public class MockTermStateFactory
     /// <summary>
     /// Creates an empty {@link IntBlockTermState}.
     /// </summary>
-    public static Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState Create()
+    public static Lucene.Codecs.Lucene912.Lucene912PostingsFormat.IntBlockTermState Create()
     {
-        return new Lucene.Codecs.Lucene99.Lucene99PostingsFormat.IntBlockTermState();
+        return new Lucene.Codecs.Lucene912.Lucene912PostingsFormat.IntBlockTermState();
     }
 }

@@ -58,7 +58,6 @@ public class TestLookaheadTokenFilter : BaseTokenStreamTestCase
             return NextToken();
         }
     }
-
     public virtual void TestNeverCallingPeek()
     {
         Analyzer a = new AnonymousAnalyzer1();

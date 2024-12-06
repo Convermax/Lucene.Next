@@ -32,8 +32,7 @@ public class TestIndexWriterOnJRECrash : TestNRTThreads
         tempDir = CreateTempDir("jrecrash");
     }
 
-    [Nightly]
-    public override void TestNRTThreads()
+    public override void DoTestNRTThreads()
     {
         // if we are not the fork
         if (System.GetProperty("tests.crashmode") == null)

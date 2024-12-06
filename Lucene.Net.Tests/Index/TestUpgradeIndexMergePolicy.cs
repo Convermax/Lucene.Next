@@ -25,7 +25,7 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 public class TestUpgradeIndexMergePolicy : BaseMergePolicyTestCase
 {
-    public override MergePolicy MergePolicy()
+    protected override MergePolicy MergePolicy()
     {
         TieredMergePolicy @in = NewTieredMergePolicy();
         // Avoid low values of the max merged segment size which prevent this merge policy from

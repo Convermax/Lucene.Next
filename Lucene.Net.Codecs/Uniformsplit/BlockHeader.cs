@@ -44,7 +44,7 @@ public class BlockHeader : Accountable
     /// <param name = "termStatesBaseOffset">Offset to the details region of the block (the term states),
     ///     relative to the block start.</param>
     /// <param name = "middleLineOffset">Offset to the middle term of the block, relative to the block start.</param>
-    protected BlockHeader(int linesCount, long baseDocsFP, long basePositionsFP, long basePayloadsFP, int termStatesBaseOffset, int middleLineOffset)
+    internal BlockHeader(int linesCount, long baseDocsFP, long basePositionsFP, long basePayloadsFP, int termStatesBaseOffset, int middleLineOffset)
     {
         Reset(linesCount, baseDocsFP, basePositionsFP, basePayloadsFP, termStatesBaseOffset, middleLineOffset);
     }

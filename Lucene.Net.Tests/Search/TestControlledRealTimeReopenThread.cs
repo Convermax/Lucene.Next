@@ -40,7 +40,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
     private ControlledRealTimeReopenThread<IndexSearcher> nrtNoDeletesThread;
     private readonly ThreadLocal<long> lastGens = new ThreadLocal();
     private bool warmCalled;
-    public virtual void TestControlledRealTimeReopenThread()
+    public virtual void DoTestControlledRealTimeReopenThread()
     {
         RunTest("TestControlledRealTimeReopenThread");
     }
@@ -74,7 +74,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         }
     }
 
-    protected override void UpdateDocuments(Term id, IList<IEnumerable<IndexableField>> docs)
+    protected override void UpdateDocuments(Term id, IReadOnlyList<IEnumerable<IndexableField>> docs)
     {
         long gen = genWriter.UpdateDocuments(id, docs);
         // Randomly verify the update "took":
@@ -106,7 +106,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         lastGens.Set(gen);
     }
 
-    protected override void AddDocuments(Term id, IList<IEnumerable<IndexableField>> docs)
+    protected override void AddDocuments(Term id, IReadOnlyList<IEnumerable<IndexableField>> docs)
     {
         long gen = genWriter.AddDocuments(docs);
         // Randomly verify the add "took":
@@ -539,7 +539,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         dir.Dispose();
     }
 
-    private sealed class AnonymousRefreshListener : ReferenceManager.RefreshListener
+    private sealed class AnonymousRefreshListener : ReferenceManager<IndexSearcher>.RefreshListener
     {
         public void BeforeRefresh()
         {
@@ -618,7 +618,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         dir.Dispose();
     }
 
-    private sealed class AnonymousRunnable : Runnable
+    private sealed class AnonymousRunnable/* : Runnable*/
     {
         public void Run()
         {

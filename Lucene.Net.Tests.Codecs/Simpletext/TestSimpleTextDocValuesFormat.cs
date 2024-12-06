@@ -45,7 +45,7 @@ public class TestSimpleTextDocValuesFormat : BaseDocValuesFormatTestCase
             {
                 for (int i = 0; i < 100; i++)
                 {
-                    writer.AddDocument(List.Of(new SortedDocValuesField("sortedVal", NewBytesRef(TestUtil.RandomSimpleString(Random()))), new SortedSetDocValuesField("sortedSetVal", NewBytesRef(TestUtil.RandomSimpleString(Random()))), new NumericDocValuesField("numberVal", Random().NextLong()), new BinaryDocValuesField("binaryVal", TestUtil.RandomBinaryTerm(Random()))));
+                    writer.AddDocument(new List<IndexableField> { new SortedDocValuesField("sortedVal", NewBytesRef(TestUtil.RandomSimpleString(Random()))), new SortedSetDocValuesField("sortedSetVal", NewBytesRef(TestUtil.RandomSimpleString(Random()))), new NumericDocValuesField("numberVal", Random().NextLong()), new BinaryDocValuesField("binaryVal", TestUtil.RandomBinaryTerm(Random())) });
                 }
             }
 

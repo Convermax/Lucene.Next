@@ -33,7 +33,7 @@ namespace Lucene.Index;
 public class Test2BDocs : LuceneTestCase
 {
     // indexes int.MaxValue docs with indexed field(s)
-    public virtual void Test2BDocs()
+    public virtual void DoTest2BDocs()
     {
         BaseDirectoryWrapper dir = NewFSDirectory(CreateTempDir("2BDocs"));
         if (dir is MockDirectoryWrapper)

@@ -70,9 +70,9 @@ public class TestLongObjectHashMap : LuceneTestCase
     /// Per-test fresh initialized instance.
     /// </summary>
     private LongObjectHashMap<object> map = NewInstance();
-    private LongObjectHashMap NewInstance()
+    private LongObjectHashMap<object> NewInstance()
     {
-        return new LongObjectHashMap();
+        return new LongObjectHashMap<object>();
     }
 
     /// <summary>
@@ -125,7 +125,7 @@ public class TestLongObjectHashMap : LuceneTestCase
         AssertEquals(before, expands.Get());
     }
 
-    private sealed class AnonymousLongObjectHashMap : LongObjectHashMap
+    private sealed class AnonymousLongObjectHashMap : LongObjectHashMap<object>
     {
         protected void AllocateBuffers(int arraySize)
         {
@@ -441,7 +441,7 @@ public class TestLongObjectHashMap : LuceneTestCase
         AssertEquals(reallocationsBefore + 1, reallocations.Get());
     }
 
-    private sealed class AnonymousLongObjectHashMap1 : LongObjectHashMap
+    private sealed class AnonymousLongObjectHashMap1 : LongObjectHashMap<object>
     {
         protected double VerifyLoadFactor(double loadFactor)
         {

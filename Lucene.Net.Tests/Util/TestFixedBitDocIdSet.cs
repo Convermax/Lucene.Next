@@ -23,7 +23,7 @@ using Xunit.Abstractions;
 namespace Lucene.Util;
 public class TestFixedBitDocIdSet : BaseDocIdSetTestCase<BitDocIdSet>
 {
-    public override BitDocIdSet CopyOf(Lucene.Util.BitSet bs, int length)
+    public override BitDocIdSet CopyOf(System.BitSet bs, int length)
     {
         FixedBitSet set = new FixedBitSet(length);
         for (int doc = bs.NextSetBit(0); doc != -1; doc = bs.NextSetBit(doc + 1))

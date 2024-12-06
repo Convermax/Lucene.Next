@@ -351,7 +351,7 @@ public class TestStandardAnalyzer : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new StandardTokenizer(NewAttributeFactory());
             return new TokenStreamComponents(tokenizer);
@@ -673,7 +673,7 @@ public class TestStandardAnalyzer : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer1 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new StandardTokenizer(NewAttributeFactory());
             TokenStream tokenStream = new MockGraphTokenFilter(Random(), tokenizer);
@@ -740,7 +740,7 @@ public class TestStandardAnalyzer : BaseTokenStreamTestCase
     }
 }
 
-internal class SpoonFeedMaxCharsReaderWrapper : System.IO.TextReader
+internal class SpoonFeedMaxCharsReaderWrapper : System.IO.TextReader, IDisposable
 {
     private readonly System.IO.TextReader @in;
     private readonly int maxChars;
@@ -750,7 +750,7 @@ internal class SpoonFeedMaxCharsReaderWrapper : System.IO.TextReader
         this.maxChars = maxChars;
     }
 
-    public override void Dispose()
+    public new /*override*/ void Dispose()
     {
         @in.Dispose();
     }

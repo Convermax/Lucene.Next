@@ -25,7 +25,7 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 public class TestLogMergePolicy : BaseMergePolicyTestCase
 {
-    public override LogMergePolicy MergePolicy()
+    protected override LogMergePolicy MergePolicy()
     {
         return NewLogMergePolicy(Random());
     }

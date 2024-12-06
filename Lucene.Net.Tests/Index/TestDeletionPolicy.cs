@@ -29,7 +29,7 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 public class TestDeletionPolicy : LuceneTestCase
 {
-    private void VerifyCommitOrder(IList<IndexCommit> commits)
+    private void VerifyCommitOrder(IReadOnlyList<IndexCommit> commits)
     {
         if (commits.IsEmpty())
         {
@@ -59,13 +59,13 @@ public class TestDeletionPolicy : LuceneTestCase
             this.dir = dir;
         }
 
-        public override void OnInit(IList<IndexCommit> commits)
+        public override void OnInit(IReadOnlyList<IndexCommit> commits)
         {
             this.pclass.VerifyCommitOrder(commits);
             numOnInit++;
         }
 
-        public override void OnCommit(IList<IndexCommit> commits)
+        public override void OnCommit(IReadOnlyList<IndexCommit> commits)
         {
             IndexCommit lastCommit = commits[commits.Count - 1];
             Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir);
@@ -85,7 +85,7 @@ public class TestDeletionPolicy : LuceneTestCase
     {
         internal int numOnInit;
         internal int numOnCommit;
-        public override void OnInit(IList<IndexCommit> commits)
+        public override void OnInit(IReadOnlyList<IndexCommit> commits)
         {
             this.pclass.VerifyCommitOrder(commits);
             numOnInit++;
@@ -97,7 +97,7 @@ public class TestDeletionPolicy : LuceneTestCase
             }
         }
 
-        public override void OnCommit(IList<IndexCommit> commits)
+        public override void OnCommit(IReadOnlyList<IndexCommit> commits)
         {
             this.pclass.VerifyCommitOrder(commits);
             int size = commits.Count;
@@ -125,7 +125,7 @@ public class TestDeletionPolicy : LuceneTestCase
             this.numToKeep = numToKeep;
         }
 
-        public override void OnInit(IList<IndexCommit> commits)
+        public override void OnInit(IReadOnlyList<IndexCommit> commits)
         {
             if (VERBOSE)
             {
@@ -138,7 +138,7 @@ public class TestDeletionPolicy : LuceneTestCase
             DoDeletes(commits, false);
         }
 
-        public override void OnCommit(IList<IndexCommit> commits)
+        public override void OnCommit(IReadOnlyList<IndexCommit> commits)
         {
             if (VERBOSE)
             {
@@ -196,7 +196,7 @@ public class TestDeletionPolicy : LuceneTestCase
             this.expirationTimeSeconds = seconds;
         }
 
-        public override void OnInit(IList<IndexCommit> commits)
+        public override void OnInit(IReadOnlyList<IndexCommit> commits)
         {
             if (commits.IsEmpty())
             {
@@ -207,7 +207,7 @@ public class TestDeletionPolicy : LuceneTestCase
             OnCommit(commits);
         }
 
-        public override void OnCommit(IList<IndexCommit> commits)
+        public override void OnCommit(IReadOnlyList<IndexCommit> commits)
         {
             this.pclass.VerifyCommitOrder(commits);
             IndexCommit lastCommit = commits[commits.Count - 1];

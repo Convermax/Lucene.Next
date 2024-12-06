@@ -132,7 +132,7 @@ public class Test2BTerms : LuceneTestCase
         }
     }
 
-    public virtual void Test2BTerms()
+    public virtual void DoTest2BTerms()
     {
         System.@out.Println("Starting Test2B");
         long TERM_COUNT = ((long)(int.MaxValue)) + 100000000;

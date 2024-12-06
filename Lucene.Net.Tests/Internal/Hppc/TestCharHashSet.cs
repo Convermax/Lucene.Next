@@ -451,9 +451,9 @@ public class TestCharHashSet : LuceneTestCase
         return min + Random().NextInt(max + 1 - min);
     }
 
-    private static HashSet<Character> Set(params char[] elements)
+    private static HashSet<char> Set(params char[] elements)
     {
-        HashSet<Character> set = new HashSet<Character>();
+        HashSet<char> set = new HashSet<char>();
         foreach (char element in elements)
         {
             set.Add(element);

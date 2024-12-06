@@ -217,7 +217,7 @@ public class TestWeakIdentityMap : LuceneTestCase
             }
     }
 
-    private sealed class AnonymousRunnable : Runnable
+    private sealed class AnonymousRunnable/* : Runnable*/
     {
         public void Run()
         {

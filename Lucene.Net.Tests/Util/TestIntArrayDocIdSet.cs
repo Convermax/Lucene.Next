@@ -24,7 +24,7 @@ using Xunit.Abstractions;
 namespace Lucene.Util;
 public class TestIntArrayDocIdSet : BaseDocIdSetTestCase<IntArrayDocIdSet>
 {
-    public override IntArrayDocIdSet CopyOf(Lucene.Util.BitSet bs, int length)
+    public override IntArrayDocIdSet CopyOf(System.BitSet bs, int length)
     {
         int[] docs = new int[0];
         int l = 0;

@@ -77,9 +77,9 @@ public class TestIntObjectHashMap : LuceneTestCase
     /// Per-test fresh initialized instance.
     /// </summary>
     private IntObjectHashMap<object> map = NewInstance();
-    private IntObjectHashMap NewInstance()
+    private IntObjectHashMap<object> NewInstance()
     {
-        return new IntObjectHashMap();
+        return new IntObjectHashMap<object>();
     }
 
     /// <summary>
@@ -132,7 +132,7 @@ public class TestIntObjectHashMap : LuceneTestCase
         AssertEquals(before, expands.Get());
     }
 
-    private sealed class AnonymousIntObjectHashMap : IntObjectHashMap
+    private sealed class AnonymousIntObjectHashMap : IntObjectHashMap<object>
     {
         protected void AllocateBuffers(int arraySize)
         {
@@ -448,7 +448,7 @@ public class TestIntObjectHashMap : LuceneTestCase
         AssertEquals(reallocationsBefore + 1, reallocations.Get());
     }
 
-    private sealed class AnonymousIntObjectHashMap1 : IntObjectHashMap
+    private sealed class AnonymousIntObjectHashMap1 : IntObjectHashMap<object>
     {
         protected double VerifyLoadFactor(double loadFactor)
         {

@@ -67,7 +67,7 @@ public class TestMSBRadixSorter : LuceneTestCase
             return @ref.bytes[@ref.offset + k] & 0xff;
         }
 
-        protected void Swap(int i, int j)
+        protected override void Swap(int i, int j)
         {
             BytesRef tmp = refs[i];
             refs[i] = refs[j];

@@ -39,9 +39,9 @@ public class TestXYPolygonShapeQueries : BaseXYShapeTestCase
         return new PolygonValidator(this.ENCODER);
     }
 
-    protected class PolygonValidator : Validator
+    internal class PolygonValidator : Validator
     {
-        protected PolygonValidator(Encoder encoder) : base(encoder)
+        public PolygonValidator(Encoder encoder) : base(encoder)
         {
         }
 

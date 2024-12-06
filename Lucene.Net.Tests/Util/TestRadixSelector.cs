@@ -129,12 +129,10 @@ public class TestRadixSelector : LuceneTestCase
 
         private readonly int enforcedMaxLen;
         private readonly BytesRef[] actual;
-        private readonly int enforcedMaxLen;
-        public AnonymousRadixSelector(int enforcedMaxLen, BytesRef[] actual, int enforcedMaxLen) : base(enforcedMaxLen)
+        public AnonymousRadixSelector(int enforcedMaxLen, BytesRef[] actual) : base(enforcedMaxLen)
         {
             this.enforcedMaxLen = enforcedMaxLen;
             this.actual = actual;
-            this.enforcedMaxLen = enforcedMaxLen;
         }
     }
 }

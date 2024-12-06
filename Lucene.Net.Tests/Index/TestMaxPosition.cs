@@ -61,7 +61,7 @@ public class TestMaxPosition : LuceneTestCase
         dir.Dispose();
     }
 
-    public virtual void TestMaxPosition()
+    public virtual void DoTestMaxPosition()
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(null));

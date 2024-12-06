@@ -204,7 +204,7 @@ public class TestMultiCollectorManager : LuceneTestCase
             return new SimpleListCollector(predicate);
         }
 
-        public IList<int> Reduce(Collection<SimpleListCollector> collectors)
+        public IList<int> Reduce(ICollection<SimpleListCollector> collectors)
         {
             IList<int> all = new List<int>();
             foreach (SimpleListCollector c in collectors)
@@ -277,7 +277,7 @@ public class TestMultiCollectorManager : LuceneTestCase
             }
         }
 
-        public object Reduce(Collection<Collector> collectors)
+        public object Reduce(ICollection<Collector> collectors)
         {
             return null;
         }
@@ -324,14 +324,14 @@ public class TestMultiCollectorManager : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousCollectorManager : CollectorManager
+    private sealed class AnonymousCollectorManager : CollectorManager<Collector, object>
     {
         public Collector NewCollector()
         {
             return new AnonymousCollector();
         }
 
-        public object Reduce(Collection<Collector> collectors)
+        public object Reduce(ICollection<Collector> collectors)
         {
             return null;
         }

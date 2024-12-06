@@ -76,9 +76,9 @@ public class TestLatLonLineShapeQueries : BaseLatLonShapeTestCase
         return new LineValidator(this.ENCODER);
     }
 
-    public class LineValidator : Validator
+    internal class LineValidator : Validator
     {
-        protected LineValidator(Encoder encoder) : base(encoder)
+        public LineValidator(Encoder encoder) : base(encoder)
         {
         }
 

@@ -24,12 +24,12 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 public class TestNoMergePolicy : BaseMergePolicyTestCase
 {
-    public override MergePolicy MergePolicy()
+    protected override MergePolicy MergePolicy()
     {
         return NoMergePolicy.INSTANCE;
     }
 
-    public virtual void TestNoMergePolicy()
+    public virtual void DoTestNoMergePolicy()
     {
         MergePolicy mp = MergePolicy();
         AssertNull(mp.FindMerges(null, (SegmentInfos)(null), null));

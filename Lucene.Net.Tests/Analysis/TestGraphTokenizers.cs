@@ -168,7 +168,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer t = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             TokenStream t2 = new MockGraphTokenFilter(Random(), t);
@@ -194,7 +194,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer1 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer t = new GraphTokenizer();
             TokenStream t2 = new MockGraphTokenFilter(Random(), t);
@@ -269,7 +269,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer2 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer t = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             TokenStream t2 = new MockGraphTokenFilter(Random(), t);
@@ -300,7 +300,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer3 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer t = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             TokenStream t2 = new RemoveATokens(t);
@@ -328,7 +328,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer4 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer t = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             TokenStream t2 = new MockGraphTokenFilter(Random(), t);
@@ -356,7 +356,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer5 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer t = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             TokenStream t1 = new MockGraphTokenFilter(Random(), t);
@@ -384,7 +384,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer6 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer t = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             TokenStream t1 = new MockGraphTokenFilter(Random(), t);
@@ -412,7 +412,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
 
     private sealed class AnonymousAnalyzer7 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer t = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             TokenStream t1 = new MockHoleInjectingTokenFilter(Random(), t);

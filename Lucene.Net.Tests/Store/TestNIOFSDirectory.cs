@@ -48,7 +48,7 @@ public class TestNIOFSDirectory : BaseDirectoryTestCase
 
     private sealed class AnonymousFilterFileChannel : FilterFileChannel
     {
-        public override long Size()
+        public override long Count()
         {
             throw new System.IO.IOException("simulated");
         }

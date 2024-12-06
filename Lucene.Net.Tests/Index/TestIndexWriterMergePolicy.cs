@@ -50,7 +50,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
             this.mergeFactor = mergeFactor;
         }
 
-        public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
+        public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
         {
             IList<SegmentCommitInfo> segments = new List<SegmentCommitInfo>();
             foreach (SegmentCommitInfo sci in segmentInfos)
@@ -880,7 +880,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
 
     private sealed class AnonymousFilterMergePolicy : FilterMergePolicy
     {
-        public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
+        public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
         {
             return WrapSpecification(base.FindMerges(mergeTrigger, segmentInfos, mergeContext));
         }
@@ -1044,7 +1044,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
 
     private sealed class AnonymousLogDocMergePolicy : LogDocMergePolicy
     {
-        public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
+        public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
         {
             // only allow force merge
             return null;
@@ -1348,7 +1348,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
 
     private sealed class AnonymousTieredMergePolicy : TieredMergePolicy
     {
-        public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
+        public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
         {
             // only allow force merge
             return null;

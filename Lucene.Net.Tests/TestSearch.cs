@@ -37,7 +37,7 @@ public class TestSearch : LuceneTestCase
     /// assert statements. Right now, the test passes if the results are the same between multi-file
     /// and single-file formats, even if the results are wrong.
     /// </summary>
-    public virtual void TestSearch()
+    public virtual void DoTestSearch()
     {
         System.IO.StringWriter sw = new System.IO.StringWriter();
         PrintWriter pw = new PrintWriter(sw, true);

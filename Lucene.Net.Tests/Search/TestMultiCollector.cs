@@ -148,7 +148,7 @@ public class TestMultiCollector : LuceneTestCase
             return MultiCollector.Wrap(collectors);
         }
 
-        public DummyVoid Reduce(Collection<Collector> collectors)
+        public DummyVoid Reduce(ICollection<Collector> collectors)
         {
             return null;
         }

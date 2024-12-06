@@ -10,4 +10,7 @@
     <ProjectReference Include="..\Lucene.Net\Lucene.Net.csproj" />
   </ItemGroup>
 
+	<ItemGroup>
+		<InternalsVisibleTo Include="Lucene.Net.Tests.Codecs" />
+	</ItemGroup>
 </Project>

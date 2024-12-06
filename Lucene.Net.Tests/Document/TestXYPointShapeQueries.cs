@@ -77,9 +77,9 @@ public class TestXYPointShapeQueries : BaseXYShapeTestCase
         return new PointValidator(this.ENCODER);
     }
 
-    protected class PointValidator : Validator
+    internal class PointValidator : Validator
     {
-        protected PointValidator(Encoder encoder) : base(encoder)
+        public PointValidator(Encoder encoder) : base(encoder)
         {
         }
 

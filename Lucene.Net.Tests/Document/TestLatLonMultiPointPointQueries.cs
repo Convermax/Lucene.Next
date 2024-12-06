@@ -53,7 +53,7 @@ public class TestLatLonMultiPointPointQueries : BaseLatLonPointTestCase
         return fields;
     }
 
-    public override Validator GetValidator()
+    protected override Validator GetValidator()
     {
         return new MultiPointValidator(ENCODER);
     }

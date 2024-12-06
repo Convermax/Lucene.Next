@@ -52,7 +52,7 @@ public class TestEarlyTermination : LuceneTestCase
         dir.Dispose();
     }
 
-    public virtual void TestEarlyTermination()
+    public virtual void DoTestEarlyTermination()
     {
         int iters = AtLeast(5);
         IndexReader reader = writer.GetReader();
@@ -104,7 +104,7 @@ public class TestEarlyTermination : LuceneTestCase
             return new AnonymousSimpleCollector();
         }
 
-        public DummyVoid Reduce(Collection<SimpleCollector> collectors)
+        public DummyVoid Reduce(ICollection<SimpleCollector> collectors)
         {
             return null;
         }

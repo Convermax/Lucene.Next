@@ -26,7 +26,7 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 public class TestNoDeletionPolicy : LuceneTestCase
 {
-    public virtual void TestNoDeletionPolicy()
+    public virtual void DoTestNoDeletionPolicy()
     {
         IndexDeletionPolicy idp = NoDeletionPolicy.INSTANCE;
         idp.OnInit(null);

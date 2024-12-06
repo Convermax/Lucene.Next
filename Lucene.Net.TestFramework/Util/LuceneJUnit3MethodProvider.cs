@@ -15,29 +15,94 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using Xunit.Sdk;
+using System.Globalization;
+using System.Reflection;
+using Xunit.v3;
+using Xunit.Internal;
 using System.Diagnostics;
 using Xunit;
-using Xunit.Abstractions;
+using Lucene.Net.Tests.TestFramework;
 
-namespace Lucene.Tests.Util;
-public sealed class LuceneJUnit3MethodProvider : TestMethodProvider
+namespace Lucene.Net.Tests.TestFramework;
+
+public class LuceneXunitFramework : XunitTestFramework
 {
-    public ICollection<Method> GetTestMethods(Type suiteClass, ClassModel classModel)
+    private readonly string? configFileName;
+
+    public LuceneXunitFramework():base()
     {
-        Dictionary<Method, MethodModel> methods = classModel.GetMethods();
-        List<Method> result = new List<Method>();
-        foreach (MethodModel mm in methods.Values())
+    }
+
+    public LuceneXunitFramework(string? configFileName) : base(configFileName)
+    {
+        this.configFileName = configFileName;
+    }
+
+    protected override ITestFrameworkDiscoverer CreateDiscoverer(Assembly assembly)
+    {
+        return new LuceneXunitMethodProvider(new XunitTestAssembly(Guard.ArgumentNotNull(assembly), configFileName, assembly.GetName().Version));
+    }
+
+   
+}
+
+internal class LuceneXunitMethodProvider : XunitTestFrameworkDiscoverer
+{
+
+    static readonly FactAttribute defaultFactAttribute = new();
+    public LuceneXunitMethodProvider(XunitTestAssembly xunitTestAssembly):base(xunitTestAssembly)
+    {
+    }
+
+    protected override async ValueTask<bool> FindTestsForType(IXunitTestClass testClass, ITestFrameworkDiscoveryOptions discoveryOptions, Func<ITestCase, ValueTask<bool>> discoveryCallback)
+    {
+        foreach (var method in testClass.Methods)
         {
-            // Skip any methods that have overrieds/ shadows.
-            if (mm.GetDown() != null)
-                continue;
-            Method m = mm.element;
-            if (m.GetName().StartsWith("test") && Modifier.IsPublic(m.GetModifiers()) && !Modifier.IsStatic(m.GetModifiers()) && m.GetParameterTypes().Length == 0)
+            var testMethod = new XunitTestMethod(testClass, method, []);
+            try
             {
-                result.Add(m);
+                var isTest = (testMethod.Method.Name.StartsWith("Test") || testMethod.Method.Name.StartsWith("DoTest")) && !testMethod.Method.IsStatic && testMethod.Method.IsPublic && testMethod.Method.GetParameters().Count() == 0;
+
+                if (!isTest)
+                    continue;
+                var factAttributeType = defaultFactAttribute.GetType();
+
+                if (!DiscovererTypeCache.TryGetValue(factAttributeType, out var discovererType))
+                {
+                    var testCaseDiscovererAttribute = factAttributeType.GetCustomAttribute<XunitTestCaseDiscovererAttribute>();
+                    if (testCaseDiscovererAttribute is not null)
+                        discovererType = testCaseDiscovererAttribute.Type;
+
+                    DiscovererTypeCache[factAttributeType] = discovererType;
+                }
+
+                if (discovererType is null)
+                    continue;
+
+                var discoverer = GetDiscoverer(discovererType);
+                if (discoverer is null)
+                    continue;
+                
+                foreach (var testCase in await discoverer.Discover(discoveryOptions, testMethod, defaultFactAttribute))
+                    if (!await discoveryCallback(testCase))
+                        return false;
+            }
+            catch (Exception ex)
+            {
+                var details = TestIntrospectionHelper.GetTestCaseDetails(discoveryOptions, testMethod, defaultFactAttribute);
+#pragma warning disable CA2000  // Ownership of this object is handed off to the callback
+                var errorTestCase = new ExecutionErrorTestCase(
+                    testMethod,
+                    details.TestCaseDisplayName,
+                    details.UniqueID,
+                    string.Format(CultureInfo.CurrentCulture, "Exception during discovery:{0}{1}", Environment.NewLine, ex.Unwrap())
+                );
+#pragma warning restore CA2000
+                await discoveryCallback(errorTestCase);
             }
         }
 
-        return result;
+        return true;
     }
 }

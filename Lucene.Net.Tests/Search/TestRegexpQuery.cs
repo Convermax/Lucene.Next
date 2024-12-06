@@ -145,7 +145,7 @@ public class TestRegexpQuery : LuceneTestCase
         AssertEquals(1, searcher.Search(query, 5).totalHits.Value());
     }
 
-    private sealed class AnonymousAutomatonProvider : AutomatonProvider
+    private sealed class AnonymousAutomatonProvider/* : AutomatonProvider*/
     {
         // automaton that matches quick or brown
         private Lucene.Util.Automaton.Automaton quickBrownAutomaton = Operations.Union(DummyArrays.AsList(Automata.MakeString("quick"), Automata.MakeString("brown"), Automata.MakeString("bob")));

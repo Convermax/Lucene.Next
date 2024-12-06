@@ -31,7 +31,7 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 public class TestDirectoryReaderReopen : LuceneTestCase
 {
-    public virtual void TestReopen()
+    public virtual void DoTestReopen()
     {
         Lucene.Store.Directory dir1 = NewDirectory();
         CreateIndex(Random(), dir1, false);
@@ -392,7 +392,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         }
     }
 
-    private class ReaderCouple
+    internal class ReaderCouple
     {
         internal ReaderCouple(Lucene.Index.DirectoryReader r1, Lucene.Index.DirectoryReader r2)
         {
@@ -632,11 +632,11 @@ public class TestDirectoryReaderReopen : LuceneTestCase
 
     internal class KeepAllCommits : IndexDeletionPolicy
     {
-        public override void OnInit(IList<IndexCommit> commits)
+        public override void OnInit(IReadOnlyList<IndexCommit> commits)
         {
         }
 
-        public override void OnCommit(IList<IndexCommit> commits)
+        public override void OnCommit(IReadOnlyList<IndexCommit> commits)
         {
         }
     }

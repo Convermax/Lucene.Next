@@ -70,9 +70,9 @@ public class TestCharObjectHashMap : LuceneTestCase
     /// Per-test fresh initialized instance.
     /// </summary>
     private CharObjectHashMap<object> map = NewInstance();
-    private CharObjectHashMap NewInstance()
+    private CharObjectHashMap<object> NewInstance()
     {
-        return new CharObjectHashMap();
+        return new CharObjectHashMap<object>();
     }
 
     [After]
@@ -149,7 +149,7 @@ public class TestCharObjectHashMap : LuceneTestCase
         AssertEquals(before, expands.Get());
     }
 
-    private sealed class AnonymousCharObjectHashMap : CharObjectHashMap
+    private sealed class AnonymousCharObjectHashMap : CharObjectHashMap<object>
     {
         protected void AllocateBuffers(int arraySize)
         {
@@ -465,7 +465,7 @@ public class TestCharObjectHashMap : LuceneTestCase
         AssertEquals(reallocationsBefore + 1, reallocations.Get());
     }
 
-    private sealed class AnonymousCharObjectHashMap1 : CharObjectHashMap
+    private sealed class AnonymousCharObjectHashMap1 : CharObjectHashMap<object>
     {
         protected double VerifyLoadFactor(double loadFactor)
         {

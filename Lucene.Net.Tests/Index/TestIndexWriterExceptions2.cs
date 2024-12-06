@@ -281,7 +281,7 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.SIMPLE, false);
             tokenizer.SetEnableChecks(false); // TODO: can we turn this on? our filter is probably too evil

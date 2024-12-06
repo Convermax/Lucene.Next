@@ -1,5 +1,5 @@
 using Lucene.Tests.Util;
-using Lucene.Util.SetOnce;
+//using Lucene.Util.SetOnce;
 using J2N;
 using J2N.IO;
 using J2N.Collections;
@@ -69,7 +69,7 @@ public class TestSetOnce : LuceneTestCase
         ExpectThrows(typeof(AlreadySetException), (() => set.Set(7)));
     }
 
-    public virtual void TestSetOnce()
+    public virtual void DoTestSetOnce()
     {
         SetOnce<int> set = new SetOnce();
         set.Set(5);

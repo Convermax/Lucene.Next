@@ -77,9 +77,9 @@ public class TestXYLineShapeQueries : BaseXYShapeTestCase
         return new LineValidator(this.ENCODER);
     }
 
-    protected class LineValidator : Validator
+    public class LineValidator : Validator
     {
-        protected LineValidator(Encoder encoder) : base(encoder)
+        public LineValidator(Encoder encoder) : base(encoder)
         {
         }
 

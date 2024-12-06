@@ -59,7 +59,7 @@ public class TestScorerPerf : LuceneTestCase
             return new CountingHitCollector();
         }
 
-        public virtual CountingHitCollector Reduce(Collection<CountingHitCollector> collectors)
+        public virtual CountingHitCollector Reduce(ICollection<CountingHitCollector> collectors)
         {
             CountingHitCollector result = new CountingHitCollector();
             foreach (CountingHitCollector collector in collectors)

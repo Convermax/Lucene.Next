@@ -227,7 +227,7 @@ public class TestIndexWriterOnError : LuceneTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             // we are going to make it angry

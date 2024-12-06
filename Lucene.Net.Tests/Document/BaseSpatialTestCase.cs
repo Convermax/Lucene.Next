@@ -28,7 +28,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Document;
-public abstract class BaseSpatialTestCase : LuceneTestCase
+public abstract class BaseSpatialTestCase<T> : LuceneTestCase
 {
     /// <summary>
     /// name of the LatLonShape indexed field
@@ -126,7 +126,7 @@ public abstract class BaseSpatialTestCase : LuceneTestCase
         Verify(shapes);
     }
 
-    protected abstract object GetShapeType();
+    protected abstract T GetShapeType();
     protected abstract object NextShape();
     protected abstract Encoder GetEncoder();
     /// <summary>
@@ -775,7 +775,7 @@ public abstract class BaseSpatialTestCase : LuceneTestCase
     }
 
     protected abstract Validator GetValidator();
-    protected abstract class Encoder
+    public abstract class Encoder
     {
         internal abstract double DecodeX(int encoded);
         internal abstract double DecodeY(int encoded);
@@ -808,7 +808,7 @@ public abstract class BaseSpatialTestCase : LuceneTestCase
     /// <summary>
     /// validator class used to test query results against "ground truth"
     /// </summary>
-    protected abstract class Validator
+    public abstract class Validator
     {
         internal Encoder encoder;
         internal Validator(Encoder encoder)

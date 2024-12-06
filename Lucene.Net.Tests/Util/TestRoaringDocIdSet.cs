@@ -24,7 +24,7 @@ using Xunit.Abstractions;
 namespace Lucene.Util;
 public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
 {
-    public override RoaringDocIdSet CopyOf(Lucene.Util.BitSet bs, int length)
+    public override RoaringDocIdSet CopyOf(System.BitSet bs, int length)
     {
         RoaringDocIdSet.Builder builder = new RoaringDocIdSet.Builder(length);
         for (int i = bs.NextSetBit(0); i != -1; i = bs.NextSetBit(i + 1))
@@ -35,7 +35,7 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
         return builder.Build();
     }
 
-    public override void AssertEquals(int numBits, Lucene.Util.BitSet ds1, RoaringDocIdSet ds2)
+    public override void AssertEquals(int numBits, System.BitSet ds1, RoaringDocIdSet ds2)
     {
         base.AssertEquals(numBits, ds1, ds2);
         AssertEquals(ds1.Cardinality(), ds2.Cardinality());

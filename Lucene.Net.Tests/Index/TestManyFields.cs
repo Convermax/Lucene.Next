@@ -29,7 +29,7 @@ namespace Lucene.Index;
 public class TestManyFields : LuceneTestCase
 {
     private static readonly FieldType storedTextType = new FieldType(TextField.TYPE_NOT_STORED);
-    public virtual void TestManyFields()
+    public virtual void DoTestManyFields()
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(10));

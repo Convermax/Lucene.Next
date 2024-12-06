@@ -21,7 +21,6 @@ using Xunit.Abstractions;
 
 namespace Lucene.Index;
 internal sealed class ConcurrentApproximatePriorityQueue<T>
-    where T: class
 {
     internal static readonly int MIN_CONCURRENCY = 1;
     internal static readonly int MAX_CONCURRENCY = 256;
@@ -146,7 +145,7 @@ internal sealed class ConcurrentApproximatePriorityQueue<T>
             }
         }
 
-        return null;
+        return default;
     }
 
     // Only used for assertions

@@ -24,7 +24,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Index;
-internal sealed class PendingSoftDeletes : PendingDeletes
+public sealed class PendingSoftDeletes : PendingDeletes
 {
     private readonly string field;
     private long dvGeneration = -2;

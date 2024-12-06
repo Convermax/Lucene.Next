@@ -158,7 +158,7 @@ public class TestTaskExecutor : LuceneTestCase
             return new AnonymousCollector();
         }
 
-        public DummyVoid Reduce(Collection<Collector> collectors)
+        public DummyVoid Reduce(ICollection<Collector> collectors)
         {
             return null;
         }
@@ -238,7 +238,7 @@ public class TestTaskExecutor : LuceneTestCase
             return new AnonymousCollector1();
         }
 
-        public DummyVoid Reduce(Collection<Collector> collectors)
+        public DummyVoid Reduce(ICollection<Collector> collectors)
         {
             return null;
         }

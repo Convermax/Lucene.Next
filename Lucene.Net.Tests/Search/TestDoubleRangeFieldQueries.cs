@@ -159,17 +159,17 @@ public class TestDoubleRangeFieldQueries : BaseRangeFieldQueryTestCase
             this.max = max;
         }
 
-        protected override int NumDimensions()
+        public override int NumDimensions()
         {
             return min.Length;
         }
 
-        protected override double GetMin(int dim)
+        public override object GetMin(int dim)
         {
             return min[dim];
         }
 
-        protected override void SetMin(int dim, object val)
+        public override void SetMin(int dim, object val)
         {
             double v = (double)(val);
             if (min[dim] < v)
@@ -182,12 +182,12 @@ public class TestDoubleRangeFieldQueries : BaseRangeFieldQueryTestCase
             }
         }
 
-        protected override double GetMax(int dim)
+        public override object GetMax(int dim)
         {
             return max[dim];
         }
 
-        protected override void SetMax(int dim, object val)
+        public override void SetMax(int dim, object val)
         {
             double v = (double)(val);
             if (max[dim] > v)
@@ -200,7 +200,7 @@ public class TestDoubleRangeFieldQueries : BaseRangeFieldQueryTestCase
             }
         }
 
-        protected override bool IsEqual(Range other)
+        public override bool IsEqual(Range other)
         {
             DoubleTestRange o = (DoubleTestRange)(other);
             return DummyArrays.Equals(min, o.min) && DummyArrays.Equals(max, o.max);

@@ -135,7 +135,7 @@ public class TestThreadedForceMerge : LuceneTestCase
     }
 
     /* */
-    public virtual void TestThreadedForceMerge()
+    public virtual void DoTestThreadedForceMerge()
     {
         Lucene.Store.Directory directory = NewDirectory();
         RunTest(Random(), directory);

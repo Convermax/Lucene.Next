@@ -54,7 +54,7 @@ public class TestReadOnlyIndex : LuceneTestCase
         indexPath = null;
     }
 
-    public virtual void TestReadOnlyIndex()
+    public virtual void DoTestReadOnlyIndex()
     {
         Lucene.Store.Directory dir = FSDirectory.Open(indexPath);
         IndexReader ireader = DirectoryReader.Open(dir);

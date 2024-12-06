@@ -23,7 +23,7 @@ using Xunit.Abstractions;
 using Org.Apache.Lucene.Document;
 
 namespace Lucene.Index;
-internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
+public sealed class DocumentsWriterFlushControl : Accountable, IDisposable
 {
     private readonly long hardMaxBytesPerDWPT;
     private long activeBytes = 0;

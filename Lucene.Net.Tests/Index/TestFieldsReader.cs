@@ -128,7 +128,7 @@ public class TestFieldsReader : LuceneTestCase
             }
         }
 
-        public override void ReadInternal(ByteBuffer b)
+        protected override void ReadInternal(ByteBuffer b)
         {
             SimOutage();
             @delegate.Seek(GetFilePointer());
@@ -136,7 +136,7 @@ public class TestFieldsReader : LuceneTestCase
             b.Position(b.Limit());
         }
 
-        public override void SeekInternal(long pos)
+        protected override void SeekInternal(long pos)
         {
         }
 

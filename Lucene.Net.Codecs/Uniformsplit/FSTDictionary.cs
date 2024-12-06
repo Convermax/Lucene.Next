@@ -51,7 +51,7 @@ public class FSTDictionary : IndexDictionary
     /// Reads a {@link FSTDictionary} from the provided input.
     /// </summary>
     /// <param name = "blockDecoder">The {@link BlockDecoder} to use for specific decoding; or null if none.</param>
-    protected static FSTDictionary Read(Lucene.Store.DataInput input, BlockDecoder blockDecoder, bool isFSTOnHeap)
+    internal static FSTDictionary Read(Lucene.Store.DataInput input, BlockDecoder blockDecoder, bool isFSTOnHeap)
     {
         Lucene.Store.DataInput fstDataInput;
         if (blockDecoder == null)

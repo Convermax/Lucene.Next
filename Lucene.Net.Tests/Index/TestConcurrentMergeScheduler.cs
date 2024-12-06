@@ -525,7 +525,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
             this.atLeastOneMerge = atLeastOneMerge;
         }
 
-        public override void DoMerge(MergeSource mergeSource, MergePolicy.OneMerge merge)
+        protected override void DoMerge(MergeSource mergeSource, MergePolicy.OneMerge merge)
         {
             totMergedBytes += merge.TotalBytesSize();
             atLeastOneMerge.CountDown();
@@ -618,7 +618,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
 
     private sealed class AnonymousMergePolicy : MergePolicy
     {
-        public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
+        public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
         {
             // no natural merges
             return null;
@@ -653,7 +653,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
     private sealed class AnonymousConcurrentMergeScheduler3 : ConcurrentMergeScheduler
     {
         internal readonly AtomicInt32 runningMergeCount = new AtomicInt32();
-        public override void DoMerge(MergeSource mergeSource, MergePolicy.OneMerge merge)
+        protected override void DoMerge(MergeSource mergeSource, MergePolicy.OneMerge merge)
         {
             int count = runningMergeCount.IncrementAndGet();
             // evil?

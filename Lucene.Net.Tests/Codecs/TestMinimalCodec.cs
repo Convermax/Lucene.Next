@@ -27,7 +27,7 @@ using Xunit.Abstractions;
 namespace Lucene.Codecs;
 public class TestMinimalCodec : LuceneTestCase
 {
-    public virtual void TestMinimalCodec()
+    public virtual void DoTestMinimalCodec()
     {
         RunMinimalCodecTest(false);
     }

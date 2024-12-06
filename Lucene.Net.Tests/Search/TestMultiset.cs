@@ -42,6 +42,7 @@ public class TestMultiset : LuceneTestCase
     }
 
     private static Dictionary<T, int> ToCountMap<T>(Multiset<T> set)
+        where T: class
     {
         Dictionary<T, int> map = new Dictionary<T, int>();
         int recomputedSize = 0;

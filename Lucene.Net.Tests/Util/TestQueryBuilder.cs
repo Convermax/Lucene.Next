@@ -113,7 +113,7 @@ public class TestQueryBuilder : LuceneTestCase
     /// </summary>
     internal class MockSynonymAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             MockTokenizer tokenizer = new MockTokenizer();
             return new TokenStreamComponents(tokenizer, new MockSynonymFilter(tokenizer));
@@ -312,7 +312,7 @@ public class TestQueryBuilder : LuceneTestCase
 
     internal class MockCJKSynonymAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new SimpleCJKTokenizer();
             return new TokenStreamComponents(tokenizer, new MockCJKSynonymFilter(tokenizer));
@@ -428,7 +428,7 @@ public class TestQueryBuilder : LuceneTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             return new TokenStreamComponents(new AnonymousTokenizer());
         }

@@ -38,7 +38,7 @@ public class TestDocInverterPerFieldErrorInfo : LuceneTestCase
 
     private class ThrowingAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer();
             if (fieldName.Equals("distinctiveFieldName"))

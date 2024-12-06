@@ -246,8 +246,9 @@ public class TestCharTermAttributeImpl : LuceneTestCase
         AssertEquals("4567890123456" + longTestString, t.ToString());
     }
 
-    private sealed class AnonymousCharSequence : CharSequence
+    private sealed class AnonymousCharSequence : ICharSequence
     {
+
         public char CharAt(int i)
         {
             return longTestString.CharAt(i);
@@ -258,7 +259,7 @@ public class TestCharTermAttributeImpl : LuceneTestCase
             return longTestString.Length();
         }
 
-        public CharSequence SubSequence(int start, int end)
+        public ICharSequence SubSequence(int start, int end)
         {
             return longTestString.SubSequence(start, end);
         }
@@ -267,6 +268,16 @@ public class TestCharTermAttributeImpl : LuceneTestCase
         {
             return longTestString;
         }
+
+        public ICharSequence Subsequence(int startIndex, int length)
+        {
+            throw new NotImplementedException();
+        }
+        public char this[int index] => throw new NotImplementedException();
+
+        public bool HasValue => throw new NotImplementedException();
+
+        int ICharSequence.Length => throw new NotImplementedException();
     }
 
     public virtual void TestNonCharSequenceAppend()

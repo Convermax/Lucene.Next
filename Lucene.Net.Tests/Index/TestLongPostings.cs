@@ -75,7 +75,7 @@ public class TestLongPostings : LuceneTestCase
         }
     }
 
-    public virtual void TestLongPostings()
+    public virtual void DoTestLongPostings()
     {
         // Don't use _TestUtil.getTempDir so that we own the
         // randomness (ie same seed will point to same dir):

@@ -55,7 +55,7 @@ public class TestXYMultiPointShapeQueries : BaseXYShapeTestCase
         return allFields.ToArray<Field[]>();
     }
 
-    public override Validator GetValidator()
+    protected override Validator GetValidator()
     {
         return new MultiPointValidator(ENCODER);
     }

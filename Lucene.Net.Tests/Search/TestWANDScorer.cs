@@ -692,7 +692,7 @@ public class TestWANDScorer : LuceneTestCase
         public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
         {
             var weight = query.CreateWeight(searcher, scoreMode, boost);
-            return new AnonymousFilterWeight(weight, weight);
+            return new AnonymousFilterWeight(weight);
         }
 
         private sealed class AnonymousScorerSupplier : ScorerSupplier
@@ -730,10 +730,8 @@ public class TestWANDScorer : LuceneTestCase
             }
 
             private readonly Lucene.Search.Weight weight;
-            private readonly var weight;
-            public AnonymousFilterWeight(Lucene.Search.Weight weight, var weight) : base(weight)
+            public AnonymousFilterWeight(Lucene.Search.Weight weight) : base(weight)
             {
-                this.weight = weight;
                 this.weight = weight;
             }
         }

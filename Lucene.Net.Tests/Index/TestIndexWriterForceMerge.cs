@@ -178,7 +178,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             return new TokenStreamComponents(new MockTokenizer(MockTokenizer.WHITESPACE, true));
         }
@@ -385,8 +385,8 @@ public class TestIndexWriterForceMerge : LuceneTestCase
             }
 
             private readonly BlockingOnMergePostingsFormat pclass;
-            private readonly var @in;
-            public AnonymousFieldsConsumer(BlockingOnMergePostingsFormat pclass, var @in)
+            private readonly Codecs.FieldsConsumer @in;
+            public AnonymousFieldsConsumer(BlockingOnMergePostingsFormat pclass, Codecs.FieldsConsumer @in)
             {
                 this.pclass = pclass;
                 this.@in = @in;

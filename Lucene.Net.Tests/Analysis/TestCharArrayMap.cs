@@ -52,7 +52,7 @@ public class TestCharArrayMap : LuceneTestCase
         }
     }
 
-    public virtual void TestCharArrayMap()
+    public virtual void DoTestCharArrayMap()
     {
         int num = 5 * RANDOM_MULTIPLIER;
         for (int i = 0; i < num; i++)

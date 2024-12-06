@@ -52,7 +52,7 @@ public class TestSimilarity : LuceneTestCase
         }
     }
 
-    public virtual void TestSimilarity()
+    public virtual void DoTestSimilarity()
     {
         Lucene.Store.Directory store = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), store, NewIndexWriterConfig(new MockAnalyzer(Random())).SetSimilarity(new SimpleSimilarity()).SetMergePolicy(NewMergePolicy(Random(), false)));
@@ -107,7 +107,7 @@ public class TestSimilarity : LuceneTestCase
             return new AnonymousScoreAssertingCollector();
         }
 
-        public DummyVoid Reduce(Collection<SimpleCollector> collectors)
+        public DummyVoid Reduce(ICollection<SimpleCollector> collectors)
         {
             return null;
         }
@@ -301,7 +301,7 @@ public class TestSimilarity : LuceneTestCase
             return new AnonymousScoreAssertingCollector3();
         }
 
-        public DummyVoid Reduce(Collection<SimpleCollector> collectors)
+        public DummyVoid Reduce(ICollection<SimpleCollector> collectors)
         {
             return null;
         }

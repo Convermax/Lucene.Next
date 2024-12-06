@@ -1,6 +1,5 @@
 ﻿using J2N.IO;
 using J2N.Threading.Atomic;
-using Org.Apache.Lucene.Util;
 using System;
 using System.Collections.Generic;
 using System.Linq;

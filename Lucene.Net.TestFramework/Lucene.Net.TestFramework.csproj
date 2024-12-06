@@ -13,5 +13,8 @@
     <ItemGroup>
 	    <InternalsVisibleTo Include="Lucene.Net.Tests.TestFramework" />
     </ItemGroup>
+    <ItemGroup>
+		<PackageReference Include="xunit.v3" Version="0.7.0-pre.15" />
+    </ItemGroup>
 
 </Project>

@@ -198,7 +198,7 @@ public class TestSloppyPhraseQuery : LuceneTestCase
             return new MaxFreqCollector();
         }
 
-        public virtual Result Reduce(Collection<MaxFreqCollector> collectors)
+        public virtual Result Reduce(ICollection<MaxFreqCollector> collectors)
         {
             Result result = new Result();
             foreach (MaxFreqCollector collector in collectors)
@@ -275,7 +275,7 @@ public class TestSloppyPhraseQuery : LuceneTestCase
             return new AnonymousSimpleCollector();
         }
 
-        public DummyVoid Reduce(Collection<SimpleCollector> collectors)
+        public DummyVoid Reduce(ICollection<SimpleCollector> collectors)
         {
             return null;
         }

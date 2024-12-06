@@ -29,6 +29,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Number = System.DummyNumber;
 
 namespace Lucene.Index;
 public class TestDocumentWriter : LuceneTestCase
@@ -364,6 +365,10 @@ public class TestDocumentWriter : LuceneTestCase
 
     private record MockIndexableField(string field, BytesRef value, IndexableFieldType fieldType) : IndexableField
     {
+        public virtual IndexableFieldType FieldType()
+        {
+            return fieldType;
+        }
         public virtual string Name()
         {
             return field;

@@ -50,7 +50,7 @@ public class TestStringSorter : LuceneTestCase
             result.bytes = @ref.bytes;
         }
 
-        protected void Swap(int i, int j)
+        protected override void Swap(int i, int j)
         {
             BytesRef tmp = refs[i];
             refs[i] = refs[j];
@@ -104,7 +104,7 @@ public class TestStringSorter : LuceneTestCase
             result.bytes = @ref.bytes;
         }
 
-        protected void Swap(int i, int j)
+        protected override void Swap(int i, int j)
         {
             int tmp = ord[i];
             ord[i] = ord[j];

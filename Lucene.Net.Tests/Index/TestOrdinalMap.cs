@@ -45,7 +45,7 @@ public class TestOrdinalMap : LuceneTestCase
     private static readonly RamUsageTester.Accumulator ORDINAL_MAP_ACCUMULATOR = new AnonymousAccumulator();
     private sealed class AnonymousAccumulator : RamUsageTester.Accumulator
     {
-        public long AccumulateObject(object o, long shallowSize, java.util.Map<Lucene.Document.Field, object> fieldValues, java.util.Collection<object> queue)
+        public override long AccumulateObject(object o, long shallowSize, Dictionary<System.Reflection.FieldInfo, object> fieldValues, ICollection<object> queue)
         {
             if (o == LongValues.ZEROES || o == LongValues.IDENTITY || o == PackedInts.NullReader.ForCount(PackedLongValues.DEFAULT_PAGE_SIZE))
             {

@@ -78,7 +78,7 @@ public class TestPackedInts : LuceneTestCase
         AssertEquals("64 bit -> max == long.MaxValue (same as for 63 bit)", long.MaxValue, PackedInts.MaxValue(64));
     }
 
-    public virtual void TestPackedInts()
+    public virtual void DoTestPackedInts()
     {
         int num = AtLeast(3);
         for (int iter = 0; iter < num; iter++)
@@ -926,7 +926,7 @@ public class TestPackedInts : LuceneTestCase
 
     private sealed class IgnoreNullReaderSingletonAccumulator : RamUsageTester.Accumulator
     {
-        public override long AccumulateObject(object o, long shallowSize, Dictionary<Lucene.Document.Field, object> fieldValues, Collection<object> queue)
+        public override long AccumulateObject(object o, long shallowSize, Dictionary<System.Reflection.FieldInfo, object> fieldValues, ICollection<object> queue)
         {
             if (o == PackedInts.NullReader.ForCount(PackedLongValues.DEFAULT_PAGE_SIZE))
             {

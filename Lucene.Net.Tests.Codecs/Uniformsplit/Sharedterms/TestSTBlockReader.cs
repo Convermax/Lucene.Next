@@ -56,12 +56,12 @@ public class TestSTBlockReader : LuceneTestCase
         IndexDictionary.Builder builder = new FSTDictionary.Builder();
         builder.Add(new BytesRef("a"), 0);
         IndexDictionary indexDictionary = builder.Build();
-        supplier = new AnonymousBrowserSupplier(indexDictionary);
+        supplier = new AnonymousBrowserSupplier(indexDictionary).Get;
     }
 
-    private sealed class AnonymousBrowserSupplier : IndexDictionary.BrowserSupplier
+    private sealed class AnonymousBrowserSupplier /*: IndexDictionary.BrowserSupplier*/
     {
-        public IndexDictionary.Browser Get()
+        public IndexDictionary.BrowserInterface Get()
         {
             return indexDictionary.Browser();
         }
@@ -142,7 +142,7 @@ public class TestSTBlockReader : LuceneTestCase
 
     private static FieldInfo MockFieldInfo(string fieldName, int number)
     {
-        return new FieldInfo(fieldName, number, false, false, true, IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS, DocValuesType.NONE, DocValuesSkipIndexType.NONE, -1, Collections.EmptyMap(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, false, false);
+        return new FieldInfo(fieldName, number, false, false, true, IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS, DocValuesType.NONE, DocValuesSkipIndexType.NONE, -1, Collections.EmptyMap<string, string>(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, false, false);
     }
 
     private BlockLineDefinition BlockLineDef(int mdpLength, string term, params string[] fields)
@@ -170,7 +170,7 @@ public class TestSTBlockReader : LuceneTestCase
         internal readonly Dictionary<string, BlockTermState> termStates;
         internal MockSTBlockLine(TermBytes termBytes, IList<string> fields) : base(termBytes, Collections.SingletonList(new FieldMetadataTermState(null, null)))
         {
-            this.termStates = new Dictionary();
+            this.termStates = new Dictionary<string, BlockTermState>();
             foreach (string field in fields)
             {
                 termStates.Put(field, MockTermStateFactory.Create());

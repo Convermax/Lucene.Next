@@ -194,7 +194,7 @@ public class TestLRUQueryCache : LuceneTestCase
             return new AnonymousFilterCollector(collectorManager.NewCollector());
         }
 
-        public int Reduce(Collection<FilterCollector> collectors)
+        public int Reduce(ICollection<FilterCollector> collectors)
         {
             return collectorManager.Reduce(collectors.Stream().Map(((filterCollector) => (DummyTotalHitCountCollector)(filterCollector.@in))).ToList());
         }
@@ -415,7 +415,7 @@ public class TestLRUQueryCache : LuceneTestCase
 
     private sealed class AnonymousAccumulator : RamUsageTester.Accumulator
     {
-        public override long AccumulateObject(object o, long shallowSize, Dictionary<Lucene.Document.Field, object> fieldValues, Collection<object> queue)
+        public override long AccumulateObject(object o, long shallowSize, Dictionary<System.Reflection.FieldInfo, object> fieldValues, ICollection<object> queue)
         {
             if (o is DocIdSet)
             {
@@ -447,7 +447,7 @@ public class TestLRUQueryCache : LuceneTestCase
             return 0;
         }
 
-        public override long AccumulateArray(object array, long shallowSize, IList<object> values, Collection<object> queue)
+        public override long AccumulateArray(object array, long shallowSize, IReadOnlyList<object> values, ICollection<object> queue)
         {
             // follow links to other objects, but ignore their memory usage
             base.AccumulateArray(array, shallowSize, values, queue);
@@ -556,7 +556,7 @@ public class TestLRUQueryCache : LuceneTestCase
 
     private sealed class AnonymousAccumulator1 : RamUsageTester.Accumulator
     {
-        public override long AccumulateObject(object o, long shallowSize, Dictionary<Lucene.Document.Field, object> fieldValues, Collection<object> queue)
+        public override long AccumulateObject(object o, long shallowSize, Dictionary<System.Reflection.FieldInfo, object> fieldValues, ICollection<object> queue)
         {
             if (o is DocIdSet)
             {
@@ -1571,9 +1571,9 @@ public class TestLRUQueryCache : LuceneTestCase
             }
 
             private readonly WeightWrapper pclass;
-            private readonly var scorer;
+            private readonly Search.Scorer scorer;
             private readonly LeafReaderContext context;
-            public AnonymousScorerSupplier(WeightWrapper pclass, var scorer, LeafReaderContext context)
+            public AnonymousScorerSupplier(WeightWrapper pclass, Search.Scorer scorer, LeafReaderContext context)
             {
                 this.pclass = pclass;
                 this.scorer = scorer;
@@ -2109,11 +2109,9 @@ public class TestLRUQueryCache : LuceneTestCase
 
             private readonly Lucene.Search.Query query;
             private readonly float boost;
-            private readonly float boost;
             private readonly ScoreMode scoreMode;
             public AnonymousConstantScoreWeight3(Lucene.Search.Query query, float boost, float boost, ScoreMode scoreMode) : base(query, boost)
             {
-                this.boost = boost;
                 this.boost = boost;
                 this.scoreMode = scoreMode;
             }

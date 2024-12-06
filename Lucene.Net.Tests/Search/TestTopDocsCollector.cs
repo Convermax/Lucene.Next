@@ -43,7 +43,7 @@ public class TestTopDocsCollector : LuceneTestCase
             return new MyTopDocsCollector(numHits);
         }
 
-        public MyTopDocsCollector Reduce(Collection<MyTopDocsCollector> collectors)
+        public MyTopDocsCollector Reduce(ICollection<MyTopDocsCollector> collectors)
         {
             int totalHits = 0;
             MyTopDocsCollector myTopDocsCollector = new MyTopDocsCollector(numHits);
@@ -286,7 +286,7 @@ public class TestTopDocsCollector : LuceneTestCase
         }
     }
 
-    private class Score : Scorable
+    private class ScoreClass : Scorable
     {
         internal float score;
         internal float minCompetitiveScore = null;

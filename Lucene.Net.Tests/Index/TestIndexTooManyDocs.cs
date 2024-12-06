@@ -31,7 +31,7 @@ public class TestIndexTooManyDocs : LuceneTestCase
      * This test produces a boat load of very small segments with lot of deletes which are likely deleting
      * the entire segment. see https://issues.apache.org/jira/browse/LUCENE-8043
      */
-    public virtual void TestIndexTooManyDocs()
+    public virtual void DoTestIndexTooManyDocs()
     {
         Lucene.Store.Directory dir = NewDirectory();
         int numMaxDoc = 25;

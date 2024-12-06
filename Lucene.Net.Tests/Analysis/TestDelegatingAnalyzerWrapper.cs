@@ -96,12 +96,12 @@ public class TestDelegatingAnalyzerWrapper : LuceneTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override System.IO.TextReader InitReaderForNormalization(string fieldName, System.IO.TextReader reader)
+        public override System.IO.TextReader InitReaderForNormalization(string fieldName, System.IO.TextReader reader)
         {
             return new DummyCharFilter(reader, 'b', 'z');
         }
 
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer(AttributeFactory(fieldName));
             return new TokenStreamComponents(tokenizer);

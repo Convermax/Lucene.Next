@@ -52,7 +52,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
         AssertEquals(cardinality, set.ApproximateCardinality(), cardinality / 20);
     }
 
-    internal virtual void DoGet(java.util.BitSet a, FixedBitSet b)
+    internal virtual void DoGet(System.BitSet a, FixedBitSet b)
     {
         AssertEquals(a.Cardinality(), b.Cardinality());
         int max = b.Length();
@@ -65,7 +65,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
         }
     }
 
-    internal virtual void DoNextSetBit(java.util.BitSet a, FixedBitSet b)
+    internal virtual void DoNextSetBit(System.BitSet a, FixedBitSet b)
     {
         AssertEquals(a.Cardinality(), b.Cardinality());
         int aa = -1;
@@ -162,12 +162,12 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
 
     internal virtual void DoRandomSets(int maxSize, int iter)
     {
-        java.util.BitSet a0 = null;
+        System.BitSet a0 = null;
         FixedBitSet b0 = null;
         for (int i = 0; i < iter; i++)
         {
             int sz = TestUtil.NextInt(Random(), 2, maxSize);
-            java.util.BitSet a = new java.util.BitSet(sz);
+            System.BitSet a = new System.BitSet(sz);
             FixedBitSet b = new FixedBitSet(sz);
             // test the various ways of setting bits
             if (sz > 0)
@@ -204,7 +204,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
             int fromIndex, toIndex;
             fromIndex = Random().NextInt(sz / 2);
             toIndex = fromIndex + Random().NextInt(sz - fromIndex);
-            java.util.BitSet aa = (java.util.BitSet)(a.Clone());
+            System.BitSet aa = (System.BitSet)(a.Clone());
             aa.Flip(fromIndex, toIndex);
             FixedBitSet bb = b.Clone();
             bb.Flip(fromIndex, toIndex);
@@ -212,7 +212,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
             DoIterate(aa, bb);
             fromIndex = Random().NextInt(sz / 2);
             toIndex = fromIndex + Random().NextInt(sz - fromIndex);
-            aa = (java.util.BitSet)(a.Clone());
+            aa = (System.BitSet)(a.Clone());
             aa.Clear(fromIndex, toIndex);
             bb = b.Clone();
             bb.Clear(fromIndex, toIndex);
@@ -222,7 +222,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
             DoPrevSetBit(aa, bb);
             fromIndex = Random().NextInt(sz / 2);
             toIndex = fromIndex + Random().NextInt(sz - fromIndex);
-            aa = (java.util.BitSet)(a.Clone());
+            aa = (System.BitSet)(a.Clone());
             aa[fromIndex] = toIndex;
             bb = b.Clone();
             bb[fromIndex] = toIndex;
@@ -233,13 +233,13 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
             if (b0 != null && b0.Length() <= b.Length())
             {
                 AssertEquals(a.Cardinality(), b.Cardinality());
-                java.util.BitSet a_and = (java.util.BitSet)(a.Clone());
+                System.BitSet a_and = (System.BitSet)(a.Clone());
                 a_and.And(a0);
-                java.util.BitSet a_or = (java.util.BitSet)(a.Clone());
+                System.BitSet a_or = (System.BitSet)(a.Clone());
                 a_or.Or(a0);
-                java.util.BitSet a_xor = (java.util.BitSet)(a.Clone());
+                System.BitSet a_xor = (System.BitSet)(a.Clone());
                 a_xor.Xor(a0);
-                java.util.BitSet a_andn = (java.util.BitSet)(a.Clone());
+                System.BitSet a_andn = (System.BitSet)(a.Clone());
                 a_andn.AndNot(a0);
                 FixedBitSet b_and = b.Clone();
                 AssertEquals(b, b_and);
@@ -366,9 +366,9 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
         return bs;
     }
 
-    private java.util.BitSet MakeBitSet(int[] a)
+    private System.BitSet MakeBitSet(int[] a)
     {
-        java.util.BitSet bs = new java.util.BitSet();
+        System.BitSet bs = new System.BitSet();
         foreach (int e in a)
         {
             bs.Set(e);
@@ -380,7 +380,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
     private void CheckPrevSetBitArray(int[] a, int numBits)
     {
         FixedBitSet obs = MakeFixedBitSet(a, numBits);
-        java.util.BitSet bs = MakeBitSet(a);
+        System.BitSet bs = MakeBitSet(a);
         DoPrevSetBit(bs, obs);
     }
 
@@ -394,7 +394,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
     private void CheckNextSetBitArray(int[] a, int numBits)
     {
         FixedBitSet obs = MakeFixedBitSet(a, numBits);
-        java.util.BitSet bs = MakeBitSet(a);
+        System.BitSet bs = MakeBitSet(a);
         DoNextSetBit(bs, obs);
     }
 
@@ -479,8 +479,8 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
         FixedBitSet fixedBitSet1 = MakeFixedBitSet(bits1, numBits1);
         FixedBitSet fixedBitSet2 = MakeFixedBitSet(bits2, numBits2);
         long intersectionCount = FixedBitSet.IntersectionCount(fixedBitSet1, fixedBitSet2);
-        java.util.BitSet bitSet1 = MakeBitSet(bits1);
-        java.util.BitSet bitSet2 = MakeBitSet(bits2);
+        System.BitSet bitSet1 = MakeBitSet(bits1);
+        System.BitSet bitSet2 = MakeBitSet(bits2);
         bitSet1.And(bitSet2);
         AssertEquals(bitSet1.Cardinality(), intersectionCount);
     }
@@ -497,8 +497,8 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
         int offset1 = offSetWord1 << 6;
         int[] bits1 = MakeIntArray(random, count1, min, numBits1 - 1);
         int[] bits2 = MakeIntArray(random, count2, 0, numBits2 - 1);
-        java.util.BitSet bitSet1 = MakeBitSet(bits1);
-        java.util.BitSet bitSet2 = MakeBitSet(bits2);
+        System.BitSet bitSet1 = MakeBitSet(bits1);
+        System.BitSet bitSet2 = MakeBitSet(bits2);
         bitSet2.AndNot(bitSet1);
         {
             // test BitSetIterator
@@ -542,8 +542,8 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
         FixedBitSet fixedBitSet1 = MakeFixedBitSet(bits1, numBits1);
         FixedBitSet fixedBitSet2 = MakeFixedBitSet(bits2, numBits2);
         long unionCount = FixedBitSet.UnionCount(fixedBitSet1, fixedBitSet2);
-        java.util.BitSet bitSet1 = MakeBitSet(bits1);
-        java.util.BitSet bitSet2 = MakeBitSet(bits2);
+        System.BitSet bitSet1 = MakeBitSet(bits1);
+        System.BitSet bitSet2 = MakeBitSet(bits2);
         bitSet1.Or(bitSet2);
         AssertEquals(bitSet1.Cardinality(), unionCount);
     }
@@ -561,8 +561,8 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
         FixedBitSet fixedBitSet1 = MakeFixedBitSet(bits1, numBits1);
         FixedBitSet fixedBitSet2 = MakeFixedBitSet(bits2, numBits2);
         long andNotCount = FixedBitSet.AndNotCount(fixedBitSet1, fixedBitSet2);
-        java.util.BitSet bitSet1 = MakeBitSet(bits1);
-        java.util.BitSet bitSet2 = MakeBitSet(bits2);
+        System.BitSet bitSet1 = MakeBitSet(bits1);
+        System.BitSet bitSet2 = MakeBitSet(bits2);
         bitSet1.AndNot(bitSet2);
         AssertEquals(bitSet1.Cardinality(), andNotCount);
     }

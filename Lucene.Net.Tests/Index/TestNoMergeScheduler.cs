@@ -23,7 +23,7 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 public class TestNoMergeScheduler : LuceneTestCase
 {
-    public virtual void TestNoMergeScheduler()
+    public virtual void DoTestNoMergeScheduler()
     {
         MergeScheduler ms = NoMergeScheduler.INSTANCE;
         ms.Dispose();

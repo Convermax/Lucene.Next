@@ -117,7 +117,7 @@ public class TestCollectorManager : LuceneTestCase
             return MultiCollector.Wrap(predicates.Stream().Map(SimpleListCollector.New()).ToArray<Collector[]>());
         }
 
-        public virtual IList<int> Reduce(Collection<Collector> collectors)
+        public virtual IList<int> Reduce(ICollection<Collector> collectors)
         {
             IList<int> all = new List<int>();
             foreach (Collector m in collectors)

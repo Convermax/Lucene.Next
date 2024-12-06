@@ -76,9 +76,9 @@ public class TestLatLonPointShapeQueries : BaseLatLonShapeTestCase
         return new PointValidator(this.ENCODER);
     }
 
-    protected class PointValidator : Validator
+    internal class PointValidator : Validator
     {
-        protected PointValidator(Encoder encoder) : base(encoder)
+        internal PointValidator(Encoder encoder) : base(encoder)
         {
         }
 

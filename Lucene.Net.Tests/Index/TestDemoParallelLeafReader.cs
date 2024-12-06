@@ -175,7 +175,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 return new ParallelLeafDirectoryReader(@in);
             }
 
-            protected override void DoClose()
+            public override void DoClose()
             {
                 Exception firstExc = null;
                 foreach (LeafReader r in GetSequentialSubReaders())
@@ -321,7 +321,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             }
         }
 
-        private class ParallelReaderClosed : IndexReader.ClosedListener
+        private class ParallelReaderClosed/* : IndexReader.ClosedListener*/
         {
             private readonly SegmentIDAndGen segIDGen;
             private readonly Lucene.Store.Directory dir;
@@ -637,7 +637,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             {
             }
 
-            public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
+            public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
             {
                 return Wrap(@in.FindMerges(mergeTrigger, segmentInfos, mergeContext));
             }

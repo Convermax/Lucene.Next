@@ -75,7 +75,7 @@ public class TestIntRangeFieldQueries : BaseRangeFieldQueryTestCase
         return new IntTestRange(min, max);
     }
 
-    protected override org.apache.lucene.document.IntRange NewRangeField(Range r)
+    protected override Org.Apache.Lucene.Document.IntRange NewRangeField(Range r)
     {
         return new IntRange(FIELD_NAME, ((IntTestRange)(r)).min, ((IntTestRange)(r)).max);
     }
@@ -168,17 +168,17 @@ public class TestIntRangeFieldQueries : BaseRangeFieldQueryTestCase
             this.max = max;
         }
 
-        protected override int NumDimensions()
+        public override int NumDimensions()
         {
             return min.Length;
         }
 
-        protected override int GetMin(int dim)
+        public override object GetMin(int dim)
         {
             return min[dim];
         }
 
-        protected override void SetMin(int dim, object val)
+        public override void SetMin(int dim, object val)
         {
             int v = (int)(val);
             if (min[dim] < v)
@@ -191,12 +191,12 @@ public class TestIntRangeFieldQueries : BaseRangeFieldQueryTestCase
             }
         }
 
-        protected override int GetMax(int dim)
+        public override object GetMax(int dim)
         {
             return max[dim];
         }
 
-        protected override void SetMax(int dim, object val)
+        public override void SetMax(int dim, object val)
         {
             int v = (int)(val);
             if (max[dim] > v)
@@ -209,7 +209,7 @@ public class TestIntRangeFieldQueries : BaseRangeFieldQueryTestCase
             }
         }
 
-        protected override bool IsEqual(Range other)
+        public override bool IsEqual(Range other)
         {
             IntTestRange o = (IntTestRange)(other);
             return DummyArrays.Equals(min, o.min) && DummyArrays.Equals(max, o.max);

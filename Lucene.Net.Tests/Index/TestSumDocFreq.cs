@@ -26,7 +26,7 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 public class TestSumDocFreq : LuceneTestCase
 {
-    public virtual void TestSumDocFreq()
+    public virtual void DoTestSumDocFreq()
     {
         int numDocs = AtLeast(500);
         Lucene.Store.Directory dir = NewDirectory();

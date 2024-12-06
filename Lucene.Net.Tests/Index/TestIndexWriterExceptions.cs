@@ -30,6 +30,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Collections;
 
 namespace Lucene.Index;
 [SuppressCodecs("SimpleText")]
@@ -1783,7 +1784,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
 
     private sealed class AnonymousAnalyzer5 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             return new TokenStreamComponents(new MockTokenizer(MockTokenizer.KEYWORD, false));
         }

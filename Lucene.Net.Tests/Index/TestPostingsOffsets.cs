@@ -473,7 +473,7 @@ public class TestPostingsOffsets : LuceneTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             return new TokenStreamComponents(new MockTokenizer(MockTokenizer.KEYWORD, false));
         }

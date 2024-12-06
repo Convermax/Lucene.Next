@@ -269,7 +269,7 @@ public class TestTransactions : LuceneTestCase
 
     // TODO: incredibly slow
     [Nightly]
-    public virtual void TestTransactions()
+    public virtual void DoTestTransactions()
     {
         // we cant use non-ramdir on windows, because this test needs to double-write.
         MockDirectoryWrapper dir1 = new MockDirectoryWrapper(Random(), new ByteBuffersDirectory());

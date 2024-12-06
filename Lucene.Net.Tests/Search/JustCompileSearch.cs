@@ -85,32 +85,32 @@ internal sealed class JustCompileSearch
         }
     }
 
-    internal sealed class JustCompileFieldComparator : FieldComparator<object>
-    {
-        public override void SetTopValue(object value)
-        {
-            throw new NotSupportedException(UNSUPPORTED_MSG);
-        }
+    //internal sealed class JustCompileFieldComparator : FieldComparator
+    //{
+    //    public override void SetTopValue(object value)
+    //    {
+    //        throw new NotSupportedException(UNSUPPORTED_MSG);
+    //    }
 
-        public override object Value(int slot)
-        {
-            throw new NotSupportedException(UNSUPPORTED_MSG);
-        }
+    //    public override object ObjValue(int slot)
+    //    {
+    //        throw new NotSupportedException(UNSUPPORTED_MSG);
+    //    }
 
-        public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
-        {
-            throw new NotSupportedException(UNSUPPORTED_MSG);
-        }
+    //    public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
+    //    {
+    //        throw new NotSupportedException(UNSUPPORTED_MSG);
+    //    }
 
-        public override int Compare(int slot1, int slot2)
-        {
-            throw new NotSupportedException(UNSUPPORTED_MSG);
-        }
-    }
+    //    public override int Compare(int slot1, int slot2)
+    //    {
+    //        throw new NotSupportedException(UNSUPPORTED_MSG);
+    //    }
+    //}
 
     internal sealed class JustCompileFieldComparatorSource : FieldComparatorSource
     {
-        public override FieldComparator<object> NewComparator(string fieldname, int numHits, Pruning pruning, bool reversed)
+        public FieldComparator NewComparator(string fieldname, int numHits, Pruning pruning, bool reversed)
         {
             throw new NotSupportedException(UNSUPPORTED_MSG);
         }

@@ -28,7 +28,7 @@ using Xunit.Abstractions;
 namespace Lucene.Search;
 public class TestTimeLimitingBulkScorer : LuceneTestCase
 {
-    public virtual void TestTimeLimitingBulkScorer()
+    public virtual void DoTestTimeLimitingBulkScorer()
     {
         Lucene.Store.Directory directory = NewDirectory();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())));
@@ -112,7 +112,7 @@ public class TestTimeLimitingBulkScorer : LuceneTestCase
         return new AnonymousQueryTimeout(timeallowed);
     }
 
-    private sealed class AnonymousQueryTimeout : QueryTimeout
+    private sealed class AnonymousQueryTimeout/* : QueryTimeout*/
     {
         internal int counter = 0;
         public bool ShouldExit()

@@ -21,7 +21,6 @@ using Xunit.Abstractions;
 
 namespace Lucene.Index;
 internal sealed class ApproximatePriorityQueue<T>
-    where T: class
 {
     // Indexes between 0 and 63 are sparsely populated, and indexes that are
     // greater than or equal to 64 are densely populated
@@ -34,7 +33,7 @@ internal sealed class ApproximatePriorityQueue<T>
     {
         for (int i = 0; i < (sizeof(long) * 8); ++i)
         {
-            slots.Add(null);
+            slots.Add(default);
         }
     }
 
@@ -89,7 +88,7 @@ internal sealed class ApproximatePriorityQueue<T>
             if (predicate.Test(entry))
             {
                 usedSlots &= ~(1L << nextUsedSlot);
-                slots[nextUsedSlot] = null;
+                slots[nextUsedSlot] = default;
                 return entry;
             }
             else
@@ -114,7 +113,7 @@ internal sealed class ApproximatePriorityQueue<T>
         }
 
         // No entry matching the predicate was found.
-        return null;
+        return default;
     }
 
     // Only used for assertions
@@ -125,7 +124,7 @@ internal sealed class ApproximatePriorityQueue<T>
             throw new NullReferenceException();
         }
 
-        return slots.Contains(o);
+        return slots.Contains((T)o);
     }
 
     internal bool IsEmpty()
@@ -153,7 +152,7 @@ internal sealed class ApproximatePriorityQueue<T>
         else
         {
             usedSlots &= ~(1L << index);
-            slots[index] = null;
+            slots[index] = default;
         }
 
         return true;

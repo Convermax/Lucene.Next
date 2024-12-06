@@ -24,7 +24,7 @@ using Xunit.Abstractions;
 namespace Lucene.Util;
 public class TestNotDocIdSet : BaseDocIdSetTestCase<NotDocIdSet>
 {
-    public override NotDocIdSet CopyOf(Lucene.Util.BitSet bs, int length)
+    public override NotDocIdSet CopyOf(System.BitSet bs, int length)
     {
         FixedBitSet set = new FixedBitSet(length);
         for (int doc = bs.NextClearBit(0); doc < length; doc = bs.NextClearBit(doc + 1))

@@ -386,7 +386,7 @@ public class TestDocumentsWriterStallControl : LuceneTestCase
     /// Waits for all incoming threads to be in wait() methods.
     /// </summary>
     [SuppressForbidden(reason: "Thread sleep")]
-    public static void AwaitState(Thread.State state, params ThreadWrapper[] threads)
+    public static void AwaitState(ThreadState state, params ThreadWrapper[] threads)
     {
         while (true)
         {
@@ -416,7 +416,7 @@ public class TestDocumentsWriterStallControl : LuceneTestCase
         }
     }
 
-    private sealed class Synchronizer
+    public sealed class Synchronizer
     {
         internal volatile CountDownLatch waiter;
         internal volatile CountDownLatch updateJoin;

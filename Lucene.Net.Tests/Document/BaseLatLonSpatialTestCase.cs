@@ -27,9 +27,9 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Document;
-public abstract class BaseLatLonSpatialTestCase : BaseSpatialTestCase
+public abstract class BaseLatLonSpatialTestCase : BaseSpatialTestCase<BaseLatLonSpatialTestCase.ShapeType>
 {
-    protected abstract override ShapeType GetShapeType();
+    //protected abstract override ShapeType GetShapeType();
     protected override object NextShape()
     {
         return GetShapeType().NextShape();
@@ -37,12 +37,12 @@ public abstract class BaseLatLonSpatialTestCase : BaseSpatialTestCase
 
     protected override Component2D ToLine2D(params object[] lines)
     {
-        return LatLonGeometry.Create(DummyArrays.Stream(lines).ToArray<Line[]>());
+        return LatLonGeometry.Create(DummyArrays.Stream(lines).ToArray());
     }
 
     protected override Component2D ToPolygon2D(params object[] polygons)
     {
-        return LatLonGeometry.Create(DummyArrays.Stream(polygons).ToArray<Polygon[]>());
+        return LatLonGeometry.Create(DummyArrays.Stream(polygons).ToArray());
     }
 
     protected override Component2D ToRectangle2D(double minX, double maxX, double minY, double maxY)
@@ -52,7 +52,7 @@ public abstract class BaseLatLonSpatialTestCase : BaseSpatialTestCase
 
     protected override Component2D ToPoint2D(params object[] points)
     {
-        double[][] p = DummyArrays.Stream(points).ToArray<double[][]>();
+        double[][] p = DummyArrays.Stream(points).ToArray();
         Point[] pointArray = new Point[points.Length];
         for (int i = 0; i < points.Length; i++)
         {
@@ -73,7 +73,7 @@ public abstract class BaseLatLonSpatialTestCase : BaseSpatialTestCase
         return new Circle(NextLatitude(), NextLongitude(), radiusMeters);
     }
 
-    public override Rectangle RandomQueryBox()
+    protected override Rectangle RandomQueryBox()
     {
         return GeoTestUtil.NextBox();
     }
@@ -124,7 +124,7 @@ public abstract class BaseLatLonSpatialTestCase : BaseSpatialTestCase
         return ((Rectangle)(rect)).CrossesDateline();
     }
 
-    public override Line NextLine()
+    protected override Line NextLine()
     {
         return GeoTestUtil.NextLine();
     }
@@ -175,7 +175,7 @@ public abstract class BaseLatLonSpatialTestCase : BaseSpatialTestCase
     /// <summary>
     /// internal shape type for testing different shape types
     /// </summary>
-    protected enum ShapeType
+    public enum ShapeType
     {
         // POINT {
         // 

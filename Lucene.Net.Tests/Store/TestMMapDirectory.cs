@@ -302,7 +302,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
         }
     }
 
-    internal class IndicesOpenTask : Callable<DummyVoid>
+    internal class IndicesOpenTask /*: Callable<DummyVoid>*/
     {
         internal readonly IList<string> names;
         internal readonly Lucene.Store.Directory dir;

@@ -27,7 +27,7 @@ using Xunit.Abstractions;
 using System.Collections;
 
 namespace Lucene.Index;
-internal sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable, IDummyLockLike
+public sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable, IDummyLockLike
 {
     private Exception abortingException;
     private void OnAbortingException(Exception throwable)

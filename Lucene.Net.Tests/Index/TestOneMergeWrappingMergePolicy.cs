@@ -37,7 +37,7 @@ public class TestOneMergeWrappingMergePolicy : LuceneTestCase
             this.forcedDeletesMerges = forcedDeletesMerges;
         }
 
-        public override MergePolicy.MergeSpecification FindMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
+        public override MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
         {
             return merges;
         }

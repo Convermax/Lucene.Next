@@ -26,7 +26,7 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 public class TestFieldInfos : LuceneTestCase
 {
-    public virtual void TestFieldInfos()
+    public virtual void DoTestFieldInfos()
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));

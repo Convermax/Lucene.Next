@@ -26,7 +26,7 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 public class TestIndexWriterLockRelease : LuceneTestCase
 {
-    public virtual void TestIndexWriterLockRelease()
+    public virtual void DoTestIndexWriterLockRelease()
     {
         Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir("testLockRelease"));
         try

@@ -36,7 +36,7 @@ public class TestStopFilter : BaseTokenStreamTestCase
         AssertTokenStreamContents(stream, new string[] { "Now", "The" });
     }
 
-    public virtual void TestStopFilter()
+    public virtual void DoTestStopFilter()
     {
         System.IO.StringReader reader = new System.IO.StringReader("Now is The Time");
         string[] stopWords = new string[]

@@ -63,7 +63,7 @@ public abstract class BaseSortTestCase : LuceneTestCase
         AssertSorted(arr, ArrayUtil.CopyOfSubArray(toSort, o, o + arr.Length));
     }
 
-    internal enum Strategy
+    public enum Strategy
     {
         // RANDOM {
         // 

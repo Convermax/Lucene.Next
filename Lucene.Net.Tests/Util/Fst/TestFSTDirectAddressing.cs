@@ -1,4 +1,3 @@
-using Lucene.Util.Fst.FST;
 using Lucene.Store;
 using Lucene.Tests.Util;
 using Lucene.Util;

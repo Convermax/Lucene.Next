@@ -32,7 +32,7 @@ using Xunit.Abstractions;
 
 namespace Lucene.Search;
 [LuceneTestCase.SuppressCodecs("SimpleText")]
-internal abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCase
+public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCase
 {
     internal string vectorField, idField;
     internal VectorSimilarityFunction function;
@@ -541,7 +541,7 @@ internal abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestC
         return dir;
     }
 
-    private class CountingQueryTimeout : QueryTimeout
+    private class CountingQueryTimeout/* : QueryTimeout*/
     {
         private int remaining;
         public CountingQueryTimeout(int count)

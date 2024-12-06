@@ -141,7 +141,7 @@ internal class ElevationComparatorSource : FieldComparatorSource
         this.priority = boosts;
     }
 
-    public override FieldComparator<int> NewComparator(string fieldname, int numHits, Pruning pruning, bool reversed)
+    public virtual FieldComparator NewComparator(string fieldname, int numHits, Pruning pruning, bool reversed)
     {
         return new AnonymousFieldComparator(numHits);
     }

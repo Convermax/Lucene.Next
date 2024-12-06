@@ -238,7 +238,7 @@ public class TestPerSegmentDeletes : LuceneTestCase
         {
         }
 
-        public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
+        public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
         {
             Lucene.Index.MergePolicy.MergeSpecification ms = new Lucene.Index.MergePolicy.MergeSpecification();
             if (doMerge)

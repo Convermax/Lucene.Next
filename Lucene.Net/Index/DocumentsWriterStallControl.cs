@@ -21,7 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Index;
-internal sealed class DocumentsWriterStallControl
+public sealed class DocumentsWriterStallControl
 {
     private volatile bool stalled;
     // only with assert

@@ -139,7 +139,7 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
             return new MyCollector();
         }
 
-        public Dictionary<int, int> Reduce(Collection<MyCollector> collectors)
+        public Dictionary<int, int> Reduce(ICollection<MyCollector> collectors)
         {
             Dictionary<int, int> docCounts = new Dictionary<int, int>();
             foreach (MyCollector myCollector in collectors)
@@ -292,7 +292,7 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
             return new ScorerSummarizingCollector();
         }
 
-        public virtual ScoreSummary Reduce(Collection<ScorerSummarizingCollector> collectors)
+        public virtual ScoreSummary Reduce(ICollection<ScorerSummarizingCollector> collectors)
         {
             ScoreSummary scoreSummary = new ScoreSummary();
             foreach (ScorerSummarizingCollector collector in collectors)

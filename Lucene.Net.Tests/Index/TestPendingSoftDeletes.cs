@@ -289,36 +289,36 @@ public class TestPendingSoftDeletes : TestPendingDeletes
         return new AnonymousDocValuesFieldUpdates(maxDoc, 0, "_soft_deletes", DocValuesType.NUMERIC);
     }
 
-    private sealed class AnonymousIEnumerator : IEnumerator
+    private sealed class AnonymousIEnumerator : DocValuesFieldUpdates.Iterator
     {
-        internal java.util.Iterator<int> iter = docsChanged.GetEnumerator();
+        internal IEnumerator<int> iter = docsChanged.GetEnumerator();
         internal int doc = -1;
-        public int NextDoc()
+        public override int NextDoc()
         {
             return doc = iter.Next();
         }
 
-        internal long LongValue()
+        internal override long LongValue()
         {
             return 1;
         }
 
-        internal BytesRef BinaryValue()
+        internal override BytesRef BinaryValue()
         {
             throw new NotSupportedException();
         }
 
-        public int DocID()
+        public override int DocID()
         {
             return doc;
         }
 
-        internal long DelGen()
+        internal override long DelGen()
         {
             return 0;
         }
 
-        internal bool HasValue()
+        internal override bool HasValue()
         {
             return hasValue;
         }
@@ -326,22 +326,22 @@ public class TestPendingSoftDeletes : TestPendingDeletes
 
     private sealed class AnonymousDocValuesFieldUpdates : DocValuesFieldUpdates
     {
-        public override void Add(int doc, long value)
+        internal override void Add(int doc, long value)
         {
             throw new NotSupportedException();
         }
 
-        public override void Add(int doc, BytesRef value)
+        internal override void Add(int doc, BytesRef value)
         {
             throw new NotSupportedException();
         }
 
-        public override void Add(int docId, IEnumerator iterator)
+        internal override void Add(int docId, Iterator iterator)
         {
             throw new NotSupportedException();
         }
 
-        public override IEnumerator GetEnumerator()
+        internal override Iterator GetEnumerator()
         {
             return new AnonymousIEnumerator();
         }

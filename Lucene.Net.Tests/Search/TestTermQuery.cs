@@ -151,7 +151,7 @@ public class TestTermQuery : LuceneTestCase
             searcher.SetSimilarity(new AnonymousSimilarity());
             TermQuery termQuery = new AnonymousTermQuery(new Term("foo", "bar"), scoreModeInWeight);
             termQuery.CreateWeight(searcher, scoreMode, 1F);
-            AssertEquals(scoreMode, scoreModeInWeight.Get());
+            AssertEquals(scoreMode, (ScoreMode) scoreModeInWeight.Get());
             AssertEquals(scoreMode.NeedsScores(), scorerCalled.Get());
         }
 
@@ -181,8 +181,8 @@ public class TestTermQuery : LuceneTestCase
         }
 
         private readonly Lucene.Index.Term t;
-        private readonly AtomicReference<ScoreMode> scoreModeInWeight;
-        public AnonymousTermQuery(Lucene.Index.Term t, AtomicReference<ScoreMode> scoreModeInWeight) : base(t)
+        private readonly AtomicInt32 scoreModeInWeight;
+        public AnonymousTermQuery(Lucene.Index.Term t, AtomicInt32 scoreModeInWeight) : base(t)
         {
             this.scoreModeInWeight = scoreModeInWeight;
         }

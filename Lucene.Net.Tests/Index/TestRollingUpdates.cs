@@ -31,7 +31,7 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 public class TestRollingUpdates : LuceneTestCase
 {
-    public virtual void TestRollingUpdates()
+    public virtual void DoTestRollingUpdates()
     {
         Random random = new Random(Random().NextLong());
         BaseDirectoryWrapper dir = NewDirectory();

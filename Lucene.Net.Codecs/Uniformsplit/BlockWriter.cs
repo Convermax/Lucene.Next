@@ -27,17 +27,17 @@ public class BlockWriter
 {
     protected readonly int targetNumBlockLines;
     protected readonly int deltaNumLines;
-    protected readonly IList<BlockLine> blockLines;
+    internal readonly IList<BlockLine> blockLines;
     protected readonly Lucene.Store.IndexOutput blockOutput;
-    protected readonly ByteBuffersDataOutput blockLinesWriteBuffer;
-    protected readonly ByteBuffersDataOutput termStatesWriteBuffer;
+    internal readonly ByteBuffersDataOutput blockLinesWriteBuffer;
+    internal readonly ByteBuffersDataOutput termStatesWriteBuffer;
     protected readonly BlockHeader.Serializer blockHeaderWriter;
     protected readonly BlockLine.Serializer blockLineWriter;
     protected readonly DeltaBaseTermStateSerializer termStateSerializer;
     protected readonly BlockEncoder blockEncoder;
     protected readonly ByteBuffersDataOutput blockWriteBuffer;
     protected FieldMetadata fieldMetadata;
-    protected BytesRef lastTerm;
+    internal BytesRef lastTerm;
     protected readonly BlockHeader reusableBlockHeader;
     protected BytesRef scratchBytesRef;
     public BlockWriter(Lucene.Store.IndexOutput blockOutput, int targetNumBlockLines, int deltaNumLines, BlockEncoder blockEncoder)

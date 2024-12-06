@@ -132,9 +132,9 @@ public class TestFSTDictionary : LuceneTestCase
             blockFPs[i] = i;
         }
 
-        IList<BytesRef> blockKeys = vocab.Stream().Map(BytesRef.New()).ToList();
+        IList<BytesRef> blockKeys = vocab.Stream().Map(v=>new BytesRef(v)).ToList();
         FSTDictionary indexDictionary = CreateFSTDictionary(blockKeys, blockFPs);
-        IndexDictionary.Browser browser = indexDictionary.Browser();
+        IndexDictionary.BrowserInterface browser = indexDictionary.Browser();
         for (int i = 0; i < vocab.Count; i++)
         {
             AssertEquals(blockFPs[i], browser.SeekBlock(blockKeys[i]));

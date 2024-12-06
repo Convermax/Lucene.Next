@@ -32,7 +32,7 @@ public class TestSimpleTextSegmentInfoFormat : BaseSegmentInfoFormatTestCase
     {
         return new Lucene.Util.Version[]
         {
-            Version.LATEST
+            Util.Version.LATEST
         };
     }
 
@@ -46,8 +46,8 @@ public class TestSimpleTextSegmentInfoFormat : BaseSegmentInfoFormatTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Codec codec = GetCodec();
         byte[] id = StringHelper.RandomId();
-        Lucene.Index.SegmentInfo info = new Lucene.Index.SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, false, codec, Collections.EmptyMap(), id, Collections.EmptyMap(), null);
-        info.SetFiles(Collections.EmptySet());
+        Lucene.Index.SegmentInfo info = new Lucene.Index.SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, false, codec, Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), null);
+        info.SetFiles(Collections.EmptySet<string>());
         codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
         string segFileName = IndexFileNames.SegmentFileName("_123", "", SimpleTextSegmentInfoFormat.SI_EXTENSION);
         using (Lucene.Store.ChecksumIndexInput input = dir.OpenChecksumInput(segFileName))

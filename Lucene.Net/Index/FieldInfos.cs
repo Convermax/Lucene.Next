@@ -20,7 +20,6 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-using Xunit.Sdk;
 
 namespace Lucene.Index;
 public class FieldInfos : IEnumerable<FieldInfo>

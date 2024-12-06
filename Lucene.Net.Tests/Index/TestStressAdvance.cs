@@ -28,7 +28,7 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 public class TestStressAdvance : LuceneTestCase
 {
-    public virtual void TestStressAdvance()
+    public virtual void DoTestStressAdvance()
     {
         int numIters = TEST_NIGHTLY ? 3 : 1;
         for (int iter = 0; iter < numIters; iter++)

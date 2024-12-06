@@ -120,7 +120,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
     /// Maximum number of simultaneous threads to use for each iteration.
     /// </summary>
     private static readonly int MAX_THREADS_AT_ONCE = 10;
-    internal class CheckSegmentCount : Runnable, IDisposable
+    internal class CheckSegmentCount : /*Runnable,*/ IDisposable
     {
         private readonly AtomicInt32 maxThreadCountPerIter;
         private readonly AtomicInt32 indexingCount;

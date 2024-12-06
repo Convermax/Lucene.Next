@@ -93,7 +93,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         }
     }
 
-    public virtual void TestSnapshotDeletionPolicy()
+    public virtual void DoTestSnapshotDeletionPolicy()
     {
         Lucene.Store.Directory fsDir = NewDirectory();
         RunTest(Random(), fsDir);

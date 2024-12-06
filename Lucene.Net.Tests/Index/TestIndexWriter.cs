@@ -34,6 +34,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Collections;
 
 namespace Lucene.Index;
 public class TestIndexWriter : LuceneTestCase
@@ -619,7 +620,7 @@ public class TestIndexWriter : LuceneTestCase
 
         internal bool afterWasCalled;
         internal bool beforeWasCalled;
-        public override void DoAfterFlush()
+        protected override void DoAfterFlush()
         {
             afterWasCalled = true;
         }
@@ -1779,7 +1780,7 @@ public class TestIndexWriter : LuceneTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             throw new InvalidOperationException("don't invoke me!");
         }
@@ -1841,7 +1842,7 @@ public class TestIndexWriter : LuceneTestCase
 
     private sealed class AnonymousAnalyzer1 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer();
             TokenStream stream = new MockTokenFilter(tokenizer, MockTokenFilter.ENGLISH_STOPSET);
@@ -1876,7 +1877,7 @@ public class TestIndexWriter : LuceneTestCase
 
     private sealed class AnonymousAnalyzer2 : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer();
             TokenStream stream = new MockTokenFilter(tokenizer, MockTokenFilter.ENGLISH_STOPSET);
@@ -2277,10 +2278,10 @@ public class TestIndexWriter : LuceneTestCase
         public virtual IEnumerator<T> GetEnumerator()
         {
             IEnumerator<T> docIter = list.GetEnumerator();
-            return new AnonymousIEnumerator1(this, docIter);
+            return new AnonymousIEnumerator1<T>(this, docIter);
         }
 
-        private sealed class AnonymousIEnumerator1 : IEnumerator
+        private sealed class AnonymousIEnumerator1<T> : IEnumerator<T>
         {
             internal int count = 0;
             public bool HasNext()
@@ -2299,18 +2300,38 @@ public class TestIndexWriter : LuceneTestCase
                 return docIter.Next();
             }
 
+            private readonly RandomFailingIterable<T> pclass;
+            private readonly IEnumerator<T> docIter;
+
+            public AnonymousIEnumerator1(RandomFailingIterable<T> pclass, IEnumerator<T> docIter)
+            {
+                this.pclass = pclass;
+                this.docIter = docIter;
+            }
+
             public void Remove()
             {
                 throw new NotSupportedException();
             }
 
-            private readonly RandomFailingIterable pclass;
-            private readonly IEnumerator<T> docIter;
-            public AnonymousIEnumerator1(RandomFailingIterable pclass, IEnumerator<T> docIter)
+            public bool MoveNext()
             {
-                this.pclass = pclass;
-                this.docIter = docIter;
+                throw new NotImplementedException();
             }
+
+            public void Reset()
+            {
+                throw new NotImplementedException();
+            }
+
+            public void Dispose()
+            {
+                throw new NotImplementedException();
+            }
+
+            public T Current => throw new NotImplementedException();
+
+            object IEnumerator.Current => throw new NotImplementedException();
         }
 
         System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
@@ -2584,7 +2605,7 @@ public class TestIndexWriter : LuceneTestCase
 
     private sealed class AnonymousConcurrentMergeScheduler : ConcurrentMergeScheduler
     {
-        public override void DoMerge(MergeSource mergeSource, MergePolicy.OneMerge merge)
+        protected override void DoMerge(MergeSource mergeSource, MergePolicy.OneMerge merge)
         {
             mergeStarted.CountDown();
             try

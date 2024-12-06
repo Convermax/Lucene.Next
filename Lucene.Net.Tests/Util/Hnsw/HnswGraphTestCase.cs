@@ -33,7 +33,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Util.Hnsw;
-internal abstract class HnswGraphTestCase<T> : LuceneTestCase
+public abstract class HnswGraphTestCase<T> : LuceneTestCase
 {
     internal VectorSimilarityFunction similarityFunction;
     internal DefaultFlatVectorScorer flatVectorScorer = DefaultFlatVectorScorer.INSTANCE;

@@ -3,7 +3,7 @@ using Lucene.Document;
 using static Lucene.Document.Field;
 using Lucene.Index;
 using static Lucene.Search.BooleanClause;
-using Lucene.Search.FieldValueHitQueue;
+//using Lucene.Search.FieldValueHitQueue;
 using Lucene.Store;
 using Lucene.Tests.Index;
 using Lucene.Tests.Search;
@@ -28,6 +28,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static Org.Apache.Lucene.Tests.Index.PointsStackTracker;
 
 namespace Lucene.Search;
 public class TestTopFieldCollector : LuceneTestCase
@@ -252,7 +253,7 @@ public class TestTopFieldCollector : LuceneTestCase
         dir.Dispose();
     }
 
-    private class Score : Scorable
+    private class ScoreClass : Scorable
     {
         internal float score;
         internal float minCompetitiveScore = null;
@@ -424,10 +425,8 @@ public class TestTopFieldCollector : LuceneTestCase
         }
 
         private readonly Lucene.Search.Scorable scorer;
-        private readonly Scorable scorer;
-        public AnonymousFilterScorable(Lucene.Search.Scorable scorer, Scorable scorer) : base(scorer)
+        public AnonymousFilterScorable(Lucene.Search.Scorable scorer) : base(scorer)
         {
-            this.scorer = scorer;
             this.scorer = scorer;
         }
     }
@@ -462,7 +461,7 @@ public class TestTopFieldCollector : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousCollectorManager : CollectorManager
+    private sealed class AnonymousCollectorManager : CollectorManager<Collector, DummyVoid>
     {
         internal TopFieldCollectorManager topFieldCollectorManager = new TopFieldCollectorManager(sort, TestUtil.NextInt(Random(), 1, 2), int.MaxValue);
         public Collector NewCollector()
@@ -471,7 +470,7 @@ public class TestTopFieldCollector : LuceneTestCase
             return new AnonymousCollector();
         }
 
-        public DummyVoid Reduce(Collection<Collector> collectors)
+        public DummyVoid Reduce(ICollection<Collector> collectors)
         {
             return null;
         }

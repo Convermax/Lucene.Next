@@ -46,14 +46,14 @@ public class TestTimSorterWorstCase : LuceneTestCase
 
     private sealed class AnonymousTimSorter : TimSorter
     {
-        protected void Swap(int i, int j)
+        protected override void Swap(int i, int j)
         {
             long tmp = arr[i];
             arr[i] = arr[j];
             arr[j] = tmp;
         }
 
-        protected int Compare(int i, int j)
+        protected override int Compare(int i, int j)
         {
             return Long.Compare(arr[i], arr[j]);
         }

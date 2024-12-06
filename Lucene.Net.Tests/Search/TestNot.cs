@@ -27,7 +27,7 @@ using Xunit.Abstractions;
 namespace Lucene.Search;
 public class TestNot : LuceneTestCase
 {
-    public virtual void TestNot()
+    public virtual void DoTestNot()
     {
         Lucene.Store.Directory store = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), store);

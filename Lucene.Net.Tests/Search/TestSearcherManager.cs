@@ -33,7 +33,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
 {
     internal bool warmCalled;
     private SearcherLifetimeManager.Pruner pruner;
-    public virtual void TestSearcherManager()
+    public virtual void DoTestSearcherManager()
     {
         pruner = new SearcherLifetimeManager.PruneByAge(TEST_NIGHTLY ? TestUtil.NextInt(Random(), 1, 10) : 1);
         RunTest("TestSearcherManager");
@@ -325,7 +325,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         }
     }
 
-    private sealed class AnonymousRunnable : Runnable
+    private sealed class AnonymousRunnable/* : Runnable*/
     {
         public void Run()
         {
@@ -432,7 +432,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         dir.Dispose();
     }
 
-    private sealed class AnonymousRefreshListener : ReferenceManager.RefreshListener
+    private sealed class AnonymousRefreshListener : ReferenceManager<IndexSearcher>.RefreshListener
     {
         public void BeforeRefresh()
         {

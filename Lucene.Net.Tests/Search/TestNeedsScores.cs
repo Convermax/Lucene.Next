@@ -143,8 +143,8 @@ public class TestNeedsScores : LuceneTestCase
             }
 
             private readonly AnonymousFilterWeight pclass;
-            private readonly var scorer;
-            public AnonymousScorerSupplier(AnonymousFilterWeight pclass, var scorer)
+            private readonly Search.Scorer scorer;
+            public AnonymousScorerSupplier(AnonymousFilterWeight pclass, Search.Scorer scorer)
             {
                 this.pclass = pclass;
                 this.scorer = scorer;
@@ -166,10 +166,8 @@ public class TestNeedsScores : LuceneTestCase
             }
 
             private readonly Lucene.Search.Weight w;
-            private readonly Weight w;
-            public AnonymousFilterWeight(Lucene.Search.Weight w, Weight w) : base(w)
+            public AnonymousFilterWeight(Lucene.Search.Weight w) : base(w)
             {
-                this.w = w;
                 this.w = w;
             }
         }

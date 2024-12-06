@@ -26,9 +26,9 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Document;
-public abstract class BaseXYShapeTestCase : BaseSpatialTestCase
+public abstract class BaseXYShapeTestCase : BaseSpatialTestCase<BaseXYShapeTestCase.ShapeType>
 {
-    protected abstract override ShapeType GetShapeType();
+    //protected abstract override ShapeType GetShapeType();
     protected override object NextShape()
     {
         return GetShapeType().NextShape();
@@ -100,7 +100,7 @@ public abstract class BaseXYShapeTestCase : BaseSpatialTestCase
         return XYGeometry.Create((XYCircle)(circle));
     }
 
-    public override XYRectangle RandomQueryBox()
+    protected override XYRectangle RandomQueryBox()
     {
         return ShapeTestUtil.NextBox(Random());
     }
@@ -133,7 +133,7 @@ public abstract class BaseXYShapeTestCase : BaseSpatialTestCase
     /// <summary>
     /// use {@link ShapeTestUtil#nextPolygon()} to create a random line
     /// </summary>
-    public override XYLine NextLine()
+    protected override XYLine NextLine()
     {
         return ShapeTestUtil.NextLine();
     }
@@ -203,7 +203,7 @@ public abstract class BaseXYShapeTestCase : BaseSpatialTestCase
     /// <summary>
     /// internal shape type for testing different shape types
     /// </summary>
-    protected enum ShapeType
+    public enum ShapeType
     {
         // POINT {
         // 

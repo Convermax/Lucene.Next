@@ -98,7 +98,7 @@ public class TestIndexReaderClose : LuceneTestCase
             return @in.GetReaderCacheHelper();
         }
 
-        protected override void DoClose()
+        public override void DoClose()
         {
             try
             {
@@ -171,7 +171,7 @@ public class TestIndexReaderClose : LuceneTestCase
         w.w.GetDirectory().Dispose();
     }
 
-    private sealed class CountListener : IndexReader.ClosedListener
+    private sealed class CountListener/* : IndexReader.ClosedListener*/
     {
         private readonly AtomicInt32 count;
         private readonly object coreCacheKey;
@@ -188,7 +188,7 @@ public class TestIndexReaderClose : LuceneTestCase
         }
     }
 
-    private sealed class FaultyListener : IndexReader.ClosedListener
+    private sealed class FaultyListener /*: IndexReader.ClosedListener*/
     {
         public void OnClose(IndexReader.CacheKey cacheKey)
         {

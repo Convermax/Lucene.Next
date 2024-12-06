@@ -522,13 +522,11 @@ public class TestHnswUtil : LuceneTestCase
 
             private readonly int finalCount;
             private readonly MockGraph pclass;
-            private readonly int finalCount;
             private readonly int level;
-            public AnonymousLuceneUtilHnswHnswGraphNodesIterator(int finalCount, MockGraph pclass, int finalCount, int level) : base(finalCount)
+            public AnonymousLuceneUtilHnswHnswGraphNodesIterator(int finalCount, MockGraph pclass, int level) : base(finalCount)
             {
                 this.finalCount = finalCount;
                 this.pclass = pclass;
-                this.finalCount = finalCount;
                 this.level = level;
             }
         }

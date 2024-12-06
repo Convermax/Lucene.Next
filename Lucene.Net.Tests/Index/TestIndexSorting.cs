@@ -1992,7 +1992,7 @@ public class TestIndexSorting : LuceneTestCase
         dir.Dispose();
     }
 
-    internal class UpdateRunnable : Runnable
+    internal class UpdateRunnable/* : Runnable*/
     {
         private readonly int numDocs;
         private readonly Random random;
@@ -2128,7 +2128,7 @@ public class TestIndexSorting : LuceneTestCase
         dir.Dispose();
     }
 
-    internal class DVUpdateRunnable : Runnable
+    internal class DVUpdateRunnable/* : Runnable*/
     {
         private readonly int numDocs;
         private readonly Random random;
@@ -2603,7 +2603,7 @@ public class TestIndexSorting : LuceneTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        protected override TokenStreamComponents CreateComponents(string fieldName)
+        public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer tokenizer = new MockTokenizer();
             return new TokenStreamComponents(tokenizer, tokenizer);

@@ -1,4 +1,4 @@
-using Lucene.Tests.Util.Fst.FSTTester;
+//using Lucene.Tests.Util.Fst.FSTTester;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Search;
@@ -11,9 +11,9 @@ using static Lucene.Tests.Util.LuceneTestCase;
 using Lucene.Tests.Util.Fst;
 using Lucene.Util;
 using Lucene.Util.Automaton;
-using Lucene.Util.Fst.BytesRefFSTEnum;
-using Lucene.Util.Fst.FST;
-using Lucene.Util.Fst.PairOutputs;
+//using Lucene.Util.Fst.BytesRefFSTEnum;
+//using Lucene.Util.Fst.FST;
+//using Lucene.Util.Fst.PairOutputs;
 using static Lucene.Util.Fst.Util;
 using J2N;
 using J2N.IO;
@@ -767,10 +767,10 @@ public class TestFSTs : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousVisitTerms : VisitTerms
+    private sealed class AnonymousVisitTerms : VisitTerms<PairOutputs<long, long>.Pair<long, long>>
     {
         internal Random rand;
-        public PairOutputs.Pair<long, long> GetOutput(IntsRef input, int ord)
+        public PairOutputs<long, long>.Pair<long, long> GetOutput(IntsRef input, int ord)
         {
             if (ord == 0)
             {
@@ -799,7 +799,7 @@ public class TestFSTs : LuceneTestCase
 
     private sealed class AnonymousVisitTerms1 : VisitTerms
     {
-        public long GetOutput(IntsRef input, int ord)
+        protected override long GetOutput(IntsRef input, int ord)
         {
             return (long)(ord);
         }
@@ -808,7 +808,7 @@ public class TestFSTs : LuceneTestCase
     private sealed class AnonymousVisitTerms2 : VisitTerms
     {
         internal Random rand;
-        public long GetOutput(IntsRef input, int ord)
+        protected override long GetOutput(IntsRef input, int ord)
         {
             if (ord == 0)
             {
@@ -821,7 +821,7 @@ public class TestFSTs : LuceneTestCase
 
     private sealed class AnonymousVisitTerms3 : VisitTerms
     {
-        public object GetOutput(IntsRef input, int ord)
+        protected override object GetOutput(IntsRef input, int ord)
         {
             return NO_OUTPUT;
         }
@@ -1411,7 +1411,7 @@ public class TestFSTs : LuceneTestCase
         AssertFalse(res.isComplete);
     }
 
-    private sealed class AnonymousTopNSearcher : Util.TopNSearcher
+    private sealed class AnonymousTopNSearcher : Util.TopNSearcher<long>
     {
         protected bool AcceptResult(IntsRef input, long output)
         {
@@ -1437,7 +1437,7 @@ public class TestFSTs : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousTopNSearcher1 : Util.TopNSearcher
+    private sealed class AnonymousTopNSearcher1 : Util.TopNSearcher<long>
     {
         protected bool AcceptResult(IntsRef input, long output)
         {

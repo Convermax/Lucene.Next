@@ -25,7 +25,7 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 public class TestDocIDMerger : LuceneTestCase
 {
-    private class TestSubUnsorted : DocIDMerger.Sub
+    private class TestSubUnsorted : DocIDMerger<TestSubUnsorted>.Sub
     {
         private int docID = -1;
         internal readonly int valueStart;
@@ -68,7 +68,7 @@ public class TestDocIDMerger : LuceneTestCase
             valueStart += maxDoc;
         }
 
-        DocIDMerger<TestSubUnsorted> merger = DocIDMerger.Of(subs, false);
+        DocIDMerger<TestSubUnsorted> merger = DocIDMerger<TestSubUnsorted>.Of(subs, false);
         int count = 0;
         while (true)
         {
@@ -86,7 +86,7 @@ public class TestDocIDMerger : LuceneTestCase
         AssertEquals(valueStart, count);
     }
 
-    private class TestSubSorted : DocIDMerger.Sub
+    private class TestSubSorted : DocIDMerger<TestSubUnsorted>.Sub
     {
         private int docID = -1;
         internal readonly int maxDoc;

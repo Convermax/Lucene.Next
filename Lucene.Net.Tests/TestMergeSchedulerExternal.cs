@@ -70,7 +70,6 @@ public class TestMergeSchedulerExternal : LuceneTestCase
         }
 
         private readonly TestMergeSchedulerExternal pclass;
-        private readonly TestMergeSchedulerExternal pclass;
     }
 
     private class FailOnlyOnMerge : MockDirectoryWrapper.Failure

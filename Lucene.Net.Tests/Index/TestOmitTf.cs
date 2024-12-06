@@ -203,7 +203,7 @@ public class TestOmitTf : LuceneTestCase
             return new AnonymousScoreAssertingCollector();
         }
 
-        public DummyVoid Reduce(Collection<SimpleCollector> collectors)
+        public DummyVoid Reduce(ICollection<SimpleCollector> collectors)
         {
             return null;
         }
@@ -226,7 +226,7 @@ public class TestOmitTf : LuceneTestCase
             return new AnonymousScoreAssertingCollector1();
         }
 
-        public DummyVoid Reduce(Collection<SimpleCollector> collectors)
+        public DummyVoid Reduce(ICollection<SimpleCollector> collectors)
         {
             return null;
         }
@@ -250,7 +250,7 @@ public class TestOmitTf : LuceneTestCase
             return new AnonymousScoreAssertingCollector2();
         }
 
-        public DummyVoid Reduce(Collection<SimpleCollector> collectors)
+        public DummyVoid Reduce(ICollection<SimpleCollector> collectors)
         {
             return null;
         }
@@ -274,7 +274,7 @@ public class TestOmitTf : LuceneTestCase
             return new AnonymousScoreAssertingCollector3();
         }
 
-        public DummyVoid Reduce(Collection<SimpleCollector> collectors)
+        public DummyVoid Reduce(ICollection<SimpleCollector> collectors)
         {
             return null;
         }

@@ -284,7 +284,7 @@ public class TestDoubleValuesSource : LuceneTestCase
             return new AnonymousSimpleCollector();
         }
 
-        public DummyVoid Reduce(Collection<SimpleCollector> collectors)
+        public DummyVoid Reduce(ICollection<SimpleCollector> collectors)
         {
             return null;
         }
@@ -345,7 +345,7 @@ public class TestDoubleValuesSource : LuceneTestCase
             return new AnonymousSimpleCollector1();
         }
 
-        public DummyVoid Reduce(Collection<SimpleCollector> collectors)
+        public DummyVoid Reduce(ICollection<SimpleCollector> collectors)
         {
             return null;
         }

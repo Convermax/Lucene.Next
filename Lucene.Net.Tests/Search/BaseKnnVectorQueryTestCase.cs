@@ -31,7 +31,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Search;
-internal abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
+public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
 {
     // handle quantization noise
     internal static readonly float EPSILON = 0.001F;
@@ -1294,7 +1294,7 @@ internal abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
         }
     }
 
-    private class CountingQueryTimeout : QueryTimeout
+    private class CountingQueryTimeout/* : QueryTimeout*/
     {
         private int remaining;
         public CountingQueryTimeout(int count)

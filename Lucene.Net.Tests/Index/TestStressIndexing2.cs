@@ -715,7 +715,7 @@ public class TestStressIndexing2 : LuceneTestCase
         AssertFalse(fieldsEnum2.HasNext());
     }
 
-    private class IndexingThread : ThreadWrapper
+    internal class IndexingThread : ThreadWrapper
     {
         internal Lucene.Index.IndexWriter w;
         internal int @base;

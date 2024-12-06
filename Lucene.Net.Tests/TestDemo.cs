@@ -30,7 +30,7 @@ using Xunit.Abstractions;
 namespace Lucene;
 public class TestDemo : LuceneTestCase
 {
-    public virtual void TestDemo()
+    public virtual void DoTestDemo()
     {
         string longTerm = "longtermlongtermlongtermlongtermlongtermlongtermlongtermlong" + "termlongtermlongtermlongtermlongtermlongtermlongtermlongterm" + "longtermlongtermlongterm";
         string text = "This is the text to be indexed. " + longTerm;

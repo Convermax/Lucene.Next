@@ -142,17 +142,17 @@ public class TestInetAddressRangeQueries : BaseRangeFieldQueryTestCase
             this.max = InetAddressPoint.Encode(max);
         }
 
-        protected override int NumDimensions()
+        public override int NumDimensions()
         {
             return 1;
         }
 
-        protected override IPAddress GetMin(int dim)
+        public override IPAddress GetMin(int dim)
         {
             return minAddress;
         }
 
-        protected override void SetMin(int dim, object val)
+        public override void SetMin(int dim, object val)
         {
             IPAddress v = (IPAddress)(val);
             byte[] e = InetAddressPoint.Encode(v);
@@ -168,12 +168,12 @@ public class TestInetAddressRangeQueries : BaseRangeFieldQueryTestCase
             }
         }
 
-        protected override IPAddress GetMax(int dim)
+        public override IPAddress GetMax(int dim)
         {
             return maxAddress;
         }
 
-        protected override void SetMax(int dim, object val)
+        public override void SetMax(int dim, object val)
         {
             IPAddress v = (IPAddress)(val);
             byte[] e = InetAddressPoint.Encode(v);
@@ -189,7 +189,7 @@ public class TestInetAddressRangeQueries : BaseRangeFieldQueryTestCase
             }
         }
 
-        protected override bool IsEqual(Range o)
+        public override bool IsEqual(Range o)
         {
             IpRange other = (IpRange)(o);
             return DummyArrays.Equals(min, other.min) && DummyArrays.Equals(max, other.max);

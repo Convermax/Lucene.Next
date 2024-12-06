@@ -79,7 +79,7 @@ public class BlockReader : BaseTermsEnum, Accountable
     /// <summary>
     /// Current line index in the block.
     /// </summary>
-    protected int lineIndexInBlock;
+    internal int lineIndexInBlock;
     /// <summary>
     /// Whether the current {@link TermState} has been forced with a call to {@link
     /// #seekExact(BytesRef, TermState)}.
@@ -179,7 +179,7 @@ public class BlockReader : BaseTermsEnum, Accountable
     /// Seeks to the provided term in the block starting at the provided file pointer. Does not exceed
     /// the block.
     /// </summary>
-    protected virtual Lucene.Index.TermsEnum.SeekStatus SeekInBlock(BytesRef searchedTerm, long blockStartFP)
+    internal virtual Lucene.Index.TermsEnum.SeekStatus SeekInBlock(BytesRef searchedTerm, long blockStartFP)
     {
         InitializeHeader(searchedTerm, blockStartFP);
         if (blockHeader == null)
@@ -201,7 +201,7 @@ public class BlockReader : BaseTermsEnum, Accountable
     /// 
     /// <p>Scans linearly the terms. Updates the current block line with the current term.
     /// </summary>
-    protected virtual Lucene.Index.TermsEnum.SeekStatus SeekInBlock(BytesRef searchedTerm)
+    internal virtual Lucene.Index.TermsEnum.SeekStatus SeekInBlock(BytesRef searchedTerm)
     {
         if (CompareToMiddleAndJump(searchedTerm) == 0)
         {

@@ -123,6 +123,10 @@ public class TestHnswBitVectorsFormat : BaseIndexFileFormatTestCase
 
     private sealed class AnonymousFilterCodec : FilterCodec
     {
+        public AnonymousFilterCodec(string name, Codec @delegate) : base(name, @delegate)
+        {
+        }
+
         public override KnnVectorsFormat KnnVectorsFormat()
         {
             return new HnswBitVectorsFormat(10, 20);

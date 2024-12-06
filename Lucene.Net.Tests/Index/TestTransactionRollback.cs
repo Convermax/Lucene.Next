@@ -138,11 +138,11 @@ public class TestTransactionRollback : LuceneTestCase
             this.rollbackPoint = rollbackPoint;
         }
 
-        public override void OnCommit(IList<IndexCommit> commits)
+        public override void OnCommit(IReadOnlyList<IndexCommit> commits)
         {
         }
 
-        public override void OnInit(IList<IndexCommit> commits)
+        public override void OnInit(IReadOnlyList<IndexCommit> commits)
         {
             foreach (IndexCommit commit in commits)
             {
@@ -166,11 +166,11 @@ public class TestTransactionRollback : LuceneTestCase
 
     internal class DeleteLastCommitPolicy : IndexDeletionPolicy
     {
-        public override void OnCommit(IList<IndexCommit> commits)
+        public override void OnCommit(IReadOnlyList<IndexCommit> commits)
         {
         }
 
-        public override void OnInit(IList<IndexCommit> commits)
+        public override void OnInit(IReadOnlyList<IndexCommit> commits)
         {
             commits[commits.Count - 1].Delete();
         }
@@ -192,11 +192,11 @@ public class TestTransactionRollback : LuceneTestCase
     // Keeps all commit points (used to build index)
     internal class KeepAllDeletionPolicy : IndexDeletionPolicy
     {
-        public override void OnCommit(IList<IndexCommit> commits)
+        public override void OnCommit(IReadOnlyList<IndexCommit> commits)
         {
         }
 
-        public override void OnInit(IList<IndexCommit> commits)
+        public override void OnInit(IReadOnlyList<IndexCommit> commits)
         {
         }
     }

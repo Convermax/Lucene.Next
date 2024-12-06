@@ -28,7 +28,7 @@ using Xunit.Abstractions;
 namespace Lucene.Search;
 public class TestPrefixQuery : LuceneTestCase
 {
-    public virtual void TestPrefixQuery()
+    public virtual void DoTestPrefixQuery()
     {
         Lucene.Store.Directory directory = NewDirectory();
         string[] categories = new string[]

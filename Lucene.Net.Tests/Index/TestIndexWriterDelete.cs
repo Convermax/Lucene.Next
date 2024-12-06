@@ -1284,7 +1284,7 @@ public class TestIndexWriterDelete : LuceneTestCase
 
     private sealed class AnonymousLuceneIndexIndexWriter : Lucene.Index.IndexWriter
     {
-        public override void DoAfterFlush()
+        protected override void DoAfterFlush()
         {
             AssertTrue("only " + docsInSegment.Get() + " in segment", closing.Get() || docsInSegment.Get() >= 7);
             docsInSegment.Set(0);

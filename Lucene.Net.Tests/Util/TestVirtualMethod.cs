@@ -49,7 +49,7 @@ public class TestVirtualMethod : LuceneTestCase
 
     internal class Nested2 : Nested1
     {
-        public override void ProtectedTest(int test)
+        protected override void ProtectedTest(int test)
         {
         }
     }
