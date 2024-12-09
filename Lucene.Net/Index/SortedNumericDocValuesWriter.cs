@@ -242,7 +242,7 @@ internal class SortedNumericDocValuesWriter : DocValuesWriter<SortedNumericDocVa
         LongValues sorted;
         if (sortMap != null)
         {
-            sorted = new Lucene.Util.LongValues(state.segmentInfo.MaxDoc(), sortMap, GetValues(values, valueCounts, docsWithField), PackedInts.FASTEST);
+            sorted = new LongValues(state.segmentInfo.MaxDoc(), sortMap, GetValues(values, valueCounts, docsWithField), PackedInts.FASTEST);
         }
         else
         {

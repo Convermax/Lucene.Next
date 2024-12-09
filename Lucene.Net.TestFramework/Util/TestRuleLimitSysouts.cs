@@ -23,18 +23,18 @@ using Xunit.Abstractions;
 namespace Lucene.Tests.Util;
 public class TestRuleLimitSysouts : TestRuleAdapter
 {
-    private static readonly long KB = 1024;
-    private static readonly long MB = KB * 1024;
-    private static readonly long GB = MB * 1024;
+    private const long KB = 1024;
+    private const long MB = KB * 1024;
+    private const long GB = MB * 1024;
     /// <summary>
     /// Max limit of bytes printed to either {@link System#out} or {@link System#err}. This limit is
     /// enforced per-class (suite).
     /// </summary>
-    public static readonly long DEFAULT_LIMIT = 8 * KB;
+    public const long DEFAULT_LIMIT = 8 * KB;
     /// <summary>
     /// Max hard limit of sysout bytes.
     /// </summary>
-    public static readonly long DEFAULT_HARD_LIMIT = 2 * GB;
+    public const long DEFAULT_HARD_LIMIT = 2 * GB;
     /// <summary>
     /// Maximum limit allowed for {@link Limit#bytes()} before sysout check suppression is suggested.
     /// </summary>
@@ -212,18 +212,15 @@ public class TestRuleLimitSysouts : TestRuleAdapter
 
         public override long Length
         {
-            get
+            set
             {
                 throw new NotImplementedException();
             }
         }
 
-        public override long Position
+        public override long Seek(long offset, System.IO.SeekOrigin origin)
         {
-            get
-            {
-                throw new NotImplementedException();
-            }
+            throw new NotImplementedException();
         }
 
         public override void SetLength(long value)
@@ -286,7 +283,7 @@ public class TestRuleLimitSysouts : TestRuleAdapter
     protected virtual bool IsEnforced()
     {
         Type target = RandomizedTest.GetContext().GetTargetClass();
-        if (LuceneTestCase.VERBOSE || LuceneTestCase.INFOSTREAM || target.IsAnnotationPresent(typeof(Monster)) || target.IsAnnotationPresent(typeof(SuppressSysoutChecks)))
+        if (LuceneTestCase.VERBOSE || LuceneTestCase.INFOSTREAM || target.IsAnnotationPresent(typeof(MonsterAttribute)) || target.IsAnnotationPresent(typeof(SuppressSysoutChecks)))
         {
             return false;
         }

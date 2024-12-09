@@ -1,9 +1,14 @@
 
 namespace System;
-public class TestGroup
+public class TestGroup:Attribute
 {
-    public object Enabled()
+    public TestGroup(bool enabled, string? sysProperty = null)
     {
-        throw new NotImplementedException();
+        Enabled = enabled;
+        SysProperty = sysProperty;
     }
+
+    public bool Enabled { get; }
+    public string? SysProperty { get; }
+
 }

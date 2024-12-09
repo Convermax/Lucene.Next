@@ -112,27 +112,22 @@ public abstract class DoubleValuesSource : SegmentCacheable
             this.inner = Objects.RequireNonNull(inner);
         }
 
-        public override Lucene.Util.LongValues GetValues(LeafReaderContext ctx, DoubleValues scores)
+        public override Lucene.Search.LongValues GetValues(LeafReaderContext ctx, DoubleValues scores)
         {
             DoubleValues @in = inner.GetValues(ctx, scores);
             return new AnonymousLuceneUtilLongValues(@in);
         }
 
-        private sealed class AnonymousLuceneUtilLongValues : Lucene.Util.LongValues
+        private sealed class AnonymousLuceneUtilLongValues : Lucene.Search.LongValues
         {
-            public long LongValue()
+            public override long LongValue()
             {
                 return NumericUtils.DoubleToSortableLong(@in.DoubleValue());
             }
 
-            public bool AdvanceExact(int doc)
+            public override bool AdvanceExact(int doc)
             {
                 return @in.AdvanceExact(doc);
-            }
-
-            public override long Get(long index)
-            {
-                throw new NotImplementedException();
             }
 
             private readonly DoubleValues @in;
@@ -186,27 +181,22 @@ public abstract class DoubleValuesSource : SegmentCacheable
             this.inner = inner;
         }
 
-        public override Lucene.Util.LongValues GetValues(LeafReaderContext ctx, DoubleValues scores)
+        public override Lucene.Search.LongValues GetValues(LeafReaderContext ctx, DoubleValues scores)
         {
             DoubleValues @in = inner.GetValues(ctx, scores);
             return new AnonymousLuceneUtilLongValues1(@in);
         }
 
-        private sealed class AnonymousLuceneUtilLongValues1 : Lucene.Util.LongValues
+        private sealed class AnonymousLuceneUtilLongValues1 : Lucene.Search.LongValues
         {
-            public long LongValue()
+            public override long LongValue()
             {
                 return (long)(@in.DoubleValue());
             }
 
-            public bool AdvanceExact(int doc)
+            public override bool AdvanceExact(int doc)
             {
                 return @in.AdvanceExact(doc);
-            }
-
-            public override long Get(long index)
-            {
-                throw new NotImplementedException();
             }
 
             private readonly DoubleValues @in;

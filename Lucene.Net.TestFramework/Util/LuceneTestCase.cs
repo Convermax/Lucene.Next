@@ -24,17 +24,17 @@ using System.Globalization;
 using System.Security.Claims;
 
 namespace Lucene.Tests.Util;
-[RunWith(typeof(RandomizedRunner))]
-[TestMethodProviders(typeof(LuceneJUnit3MethodProvider), typeof(JUnit4MethodProvider))]
-[Listeners(typeof(RunListenerPrintReproduceInfo), typeof(FailureMarker))]
-[SeedDecorators(typeof(MixWithSuiteName))]
-[ThreadLeakScope(Scope.SUITE)]
-[ThreadLeakGroup(Group.MAIN)]
-[ThreadLeakAction(Action.WARN, Action.INTERRUPT)]
-[ThreadLeakLingering(linger: 20000)]
-[ThreadLeakZombies(Consequence.IGNORE_REMAINING_TESTS)]
-[TimeoutSuite(millis: 2 * TimeUnits.HOUR)]
-[ThreadLeakFilters(defaultFilters: true, filters: new[] { typeof(QuickPatchThreadsFilter) })]
+//[RunWith(typeof(RandomizedRunner))]
+//[TestMethodProviders(typeof(LuceneJUnit3MethodProvider), typeof(JUnit4MethodProvider))]
+//[Listeners(typeof(RunListenerPrintReproduceInfo), typeof(FailureMarker))]
+//[SeedDecorators(typeof(MixWithSuiteName))]
+//[ThreadLeakScope(Scope.SUITE)]
+//[ThreadLeakGroup(Group.MAIN)]
+//[ThreadLeakAction(Action.WARN, Action.INTERRUPT)]
+//[ThreadLeakLingering(linger: 20000)]
+//[ThreadLeakZombies(Consequence.IGNORE_REMAINING_TESTS)]
+//[TimeoutSuite(millis: 2 * TimeUnits.HOUR)]
+//[ThreadLeakFilters(defaultFilters: true, filters: new[] { typeof(QuickPatchThreadsFilter) })]
 [TestRuleLimitSysouts.Limit(bytes: TestRuleLimitSysouts.DEFAULT_LIMIT, hardLimit: TestRuleLimitSysouts.DEFAULT_HARD_LIMIT)]
 public abstract class LuceneTestCase : LuceneTestCaseParent
 {
@@ -103,7 +103,7 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
     {
         public string[] value { get; private init; }
 
-        public SuppressCodecsAttribute(string[] value)
+        public SuppressCodecsAttribute(params string[] value)
         {
             this.value = value;
         }
@@ -121,7 +121,7 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
     {
         public string[] value { get; private init; }
 
-        public SuppressFileSystemsAttribute(string[] value)
+        public SuppressFileSystemsAttribute(params string[] value)
         {
             this.value = value;
         }

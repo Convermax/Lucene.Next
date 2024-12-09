@@ -202,18 +202,15 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
 
         public override long Length
         {
-            get
+            set
             {
                 throw new NotImplementedException();
             }
         }
 
-        public override long Position
+        public override long Seek(long offset, System.IO.SeekOrigin origin)
         {
-            get
-            {
-                throw new NotImplementedException();
-            }
+            throw new NotImplementedException();
         }
 
         public override void SetLength(long value)

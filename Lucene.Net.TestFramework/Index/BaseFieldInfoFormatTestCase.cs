@@ -27,6 +27,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Failure = Org.Apache.Lucene.Tests.Store.MockDirectoryWrapper.Failure;
 
 namespace Lucene.Tests.Index;
 public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase

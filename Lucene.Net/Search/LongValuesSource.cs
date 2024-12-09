@@ -31,7 +31,7 @@ public abstract class LongValuesSource : SegmentCacheable
     /// <p>If scores are not needed to calculate the values (ie {@link #needsScores() returns false},
     /// callers may safely pass {@code null} for the {@code scores} parameter.
     /// </summary>
-    public abstract Lucene.Util.LongValues GetValues(LeafReaderContext ctx, DoubleValues scores);
+    public abstract Lucene.Search.LongValues GetValues(LeafReaderContext ctx, DoubleValues scores);
     /// <summary>
     /// Return true if document scores are needed to calculate values
     /// </summary>
@@ -83,7 +83,7 @@ public abstract class LongValuesSource : SegmentCacheable
 
         public override DoubleValues GetValues(LeafReaderContext ctx, DoubleValues scores)
         {
-            Lucene.Util.LongValues v = inner.GetValues(ctx, scores);
+            Lucene.Search.LongValues v = inner.GetValues(ctx, scores);
             return new AnonymousDoubleValues(v);
         }
 
@@ -99,8 +99,8 @@ public abstract class LongValuesSource : SegmentCacheable
                 return v.AdvanceExact(doc);
             }
 
-            private readonly Lucene.Util.LongValues v;
-            public AnonymousDoubleValues(Lucene.Util.LongValues v)
+            private readonly Lucene.Search.LongValues v;
+            public AnonymousDoubleValues(Lucene.Search.LongValues v)
             {
                 this.v = v;
             }
@@ -178,26 +178,21 @@ public abstract class LongValuesSource : SegmentCacheable
             this.value = value;
         }
 
-        public override Lucene.Util.LongValues GetValues(LeafReaderContext ctx, DoubleValues scores)
+        public override Lucene.Search.LongValues GetValues(LeafReaderContext ctx, DoubleValues scores)
         {
             return new AnonymousLuceneUtilLongValues(this);
         }
 
-        private sealed class AnonymousLuceneUtilLongValues : Lucene.Util.LongValues
+        private sealed class AnonymousLuceneUtilLongValues : Lucene.Search.LongValues
         {
-            public long LongValue()
+            public override long LongValue()
             {
                 return this.pclass.value;
             }
 
-            public bool AdvanceExact(int doc)
+            public override bool AdvanceExact(int doc)
             {
                 return true;
-            }
-
-            public override long Get(long index)
-            {
-                throw new NotImplementedException();
             }
 
             private readonly ConstantLongValuesSource pclass;
@@ -279,7 +274,7 @@ public abstract class LongValuesSource : SegmentCacheable
             return Objects.Hash(field);
         }
 
-        public override Lucene.Util.LongValues GetValues(LeafReaderContext ctx, DoubleValues scores)
+        public override Lucene.Search.LongValues GetValues(LeafReaderContext ctx, DoubleValues scores)
         {
             NumericDocValues values = DocValues.GetNumeric(ctx.Reader(), field);
             return ToLongValues(values);
@@ -337,7 +332,7 @@ public abstract class LongValuesSource : SegmentCacheable
 
     private class LongValuesHolder
     {
-        internal Lucene.Util.LongValues values;
+        internal Lucene.Search.LongValues values;
     }
 
     private class LongValuesComparatorSource : FieldComparatorSource
@@ -397,26 +392,21 @@ public abstract class LongValuesSource : SegmentCacheable
         }
     }
 
-    private static Lucene.Util.LongValues ToLongValues(NumericDocValues @in)
+    private static Lucene.Search.LongValues ToLongValues(NumericDocValues @in)
     {
         return new AnonymousLuceneUtilLongValues1(@in);
     }
 
-    private sealed class AnonymousLuceneUtilLongValues1 : Lucene.Util.LongValues
+    private sealed class AnonymousLuceneUtilLongValues1 : Lucene.Search.LongValues
     {
-        public long LongValue()
+        public override long LongValue()
         {
             return @in.LongValue();
         }
 
-        public bool AdvanceExact(int target)
+        public override bool AdvanceExact(int target)
         {
             return @in.AdvanceExact(target);
-        }
-
-        public override long Get(long index)
-        {
-            throw new NotImplementedException();
         }
 
         private readonly NumericDocValues @in;
