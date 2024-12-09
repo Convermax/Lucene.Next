@@ -168,7 +168,7 @@ public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
                 {
                     CodecUtil.WriteHeader(@out, CODEC_NAME, VERSION_CURRENT);
                     @out.WriteVInt(refCounts.Count);
-                    foreach (Org.Apache.Lucene.Util.BaseSortTestCase.Entry<long, int> ent in refCounts.EntrySet())
+                    foreach (Entry<long, int> ent in refCounts.EntrySet())
                     {
                         @out.WriteVLong(ent.GetKey());
                         @out.WriteVInt(ent.GetValue());

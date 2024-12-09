@@ -61,7 +61,7 @@ public abstract class FieldValueHitQueue<T> : PriorityQueue<T>
         /// <param name = "hitB">Entry</param>
         /// <returns><code>true</code> if document <code>hitA</code> should be sorted after document
         ///     <code>hitB</code>.</returns>
-        protected override bool LessThan(Org.Apache.Lucene.Util.BaseSortTestCase.Entry hitA, Org.Apache.Lucene.Util.BaseSortTestCase.Entry hitB)
+        protected override bool LessThan(Entry hitA, Entry hitB)
         {
             int c = oneReverseMul * oneComparator.Compare(hitA.slot, hitB.slot);
             if (c != 0)
@@ -89,7 +89,7 @@ public abstract class FieldValueHitQueue<T> : PriorityQueue<T>
         {
         }
 
-        protected override bool LessThan(Org.Apache.Lucene.Util.BaseSortTestCase.Entry hitA, Org.Apache.Lucene.Util.BaseSortTestCase.Entry hitB)
+        protected override bool LessThan(Entry hitA, Entry hitB)
         {
             int numComparators = comparators.Length;
             for (int i = 0; i < numComparators; ++i)
@@ -182,7 +182,7 @@ public abstract class FieldValueHitQueue<T> : PriorityQueue<T>
     protected readonly SortField[] fields;
     protected readonly FieldComparator<object>[] comparators;
     protected readonly int[] reverseMul;
-    protected abstract virtual bool LessThan(Org.Apache.Lucene.Util.BaseSortTestCase.Entry a, Org.Apache.Lucene.Util.BaseSortTestCase.Entry b);
+    protected abstract virtual bool LessThan(Entry a, Entry b);
     /// <summary>
     /// Given a queue Entry, creates a corresponding FieldDoc that contains the values used to sort the
     /// given document. These values are not the raw values out of the index, but the internal
@@ -192,7 +192,7 @@ public abstract class FieldValueHitQueue<T> : PriorityQueue<T>
     /// <param name = "entry">The Entry used to create a FieldDoc</param>
     /// <returns>The newly created FieldDoc</returns>
     /// <remarks>@seeIndexSearcher#search(Query,int,Sort)</remarks>
-    internal virtual FieldDoc FillFields(Org.Apache.Lucene.Util.BaseSortTestCase.Entry entry)
+    internal virtual FieldDoc FillFields(Entry entry)
     {
         int n = comparators.Length;
         object[] fields = new object[n];

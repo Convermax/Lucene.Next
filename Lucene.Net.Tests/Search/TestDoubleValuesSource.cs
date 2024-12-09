@@ -26,6 +26,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Search;
+[LuceneTestCase.SuppressCodecs("SimpleText")]
 public class TestDoubleValuesSource : LuceneTestCase
 {
     private static readonly double LEAST_DOUBLE_VALUE = 45.72;

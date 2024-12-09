@@ -25,6 +25,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Search;
+[SuppressCodecs("SimpleText")]
 public class TestSortedSetSelector : LuceneTestCase
 {
     public virtual void TestMax()

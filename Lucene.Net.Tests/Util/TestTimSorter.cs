@@ -26,7 +26,7 @@ public class TestTimSorter : BaseSortTestCase
     {
     }
 
-    public override Org.Apache.Lucene.Index.Sorter NewSorter(Org.Apache.Lucene.Util.BaseSortTestCase.Entry[] arr)
+    public override Org.Apache.Lucene.Index.Sorter NewSorter(Entry[] arr)
     {
         return new ArrayTimSorter(arr, Comparator.NaturalOrder(), TestUtil.NextInt(Random(), 0, arr.Length));
     }

@@ -36,6 +36,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Util.Fst;
+[SuppressCodecs("SimpleText", "Direct")]
 public class TestFSTs : LuceneTestCase
 {
     private MockDirectoryWrapper dir;

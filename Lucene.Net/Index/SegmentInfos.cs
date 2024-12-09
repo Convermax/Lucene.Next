@@ -603,7 +603,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             @out.WriteSetOfStrings(siPerCommit.GetFieldInfosFiles());
             Dictionary<int, HashSet<string>> dvUpdatesFiles = siPerCommit.GetDocValuesUpdatesFiles();
             CodecUtil.WriteBEInt(@out, dvUpdatesFiles.Count);
-            foreach (Org.Apache.Lucene.Util.BaseSortTestCase.Entry<int, HashSet<string>> e in dvUpdatesFiles.EntrySet())
+            foreach (Entry<int, HashSet<string>> e in dvUpdatesFiles.EntrySet())
             {
                 CodecUtil.WriteBEInt(@out, e.GetKey());
                 @out.WriteSetOfStrings(e.GetValue());

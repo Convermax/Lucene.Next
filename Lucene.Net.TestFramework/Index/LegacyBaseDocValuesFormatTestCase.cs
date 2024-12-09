@@ -1167,8 +1167,8 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             AssertEquals(i, ord);
         }
 
-        HashSet<Org.Apache.Lucene.Util.BaseSortTestCase.Entry<string, string>> entrySet = docToString.EntrySet();
-        foreach (Org.Apache.Lucene.Util.BaseSortTestCase.Entry<string, string> entry in entrySet)
+        HashSet<Entry<string, string>> entrySet = docToString.EntrySet();
+        foreach (Entry<string, string> entry in entrySet)
         {
             // pk lookup
             PostingsEnum termPostingsEnum = TestUtil.Docs(Random(), reader, "id", NewBytesRef(entry.GetKey()), null, 0);

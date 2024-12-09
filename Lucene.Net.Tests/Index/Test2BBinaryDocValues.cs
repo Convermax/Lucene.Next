@@ -26,6 +26,10 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Index;
+[SuppressCodecs("SimpleText", "Direct")]
+[TimeoutSuite(millis: 80 * TimeUnits.HOUR)]
+[Monster("takes ~ 6 hours if the heap is 5gb")]
+[SuppressSysoutChecks(bugUrl: "Stuff gets printed.")]
 public class Test2BBinaryDocValues : LuceneTestCase
 {
     // indexes IndexWriter.MAX_DOCS docs with a fixed binary field

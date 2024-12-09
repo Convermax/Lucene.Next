@@ -94,8 +94,8 @@ public class SelectorBenchmark
     {
         for (int i = 0; i < RUNS; i++)
         {
-            Org.Apache.Lucene.Util.BaseSortTestCase.Entry[] original = CreateArray(strategy, random);
-            Org.Apache.Lucene.Util.BaseSortTestCase.Entry[] clone = original.Clone();
+            Entry[] original = CreateArray(strategy, random);
+            Entry[] clone = original.Clone();
             Selector selector = selectorFactory.builder.Build(clone, strategy);
             long startTimeNs = System.NanoTime();
             int k = random.NextInt(clone.Length);
@@ -115,9 +115,9 @@ public class SelectorBenchmark
         }
     }
 
-    private static Org.Apache.Lucene.Util.BaseSortTestCase.Entry[] CreateArray(Org.Apache.Lucene.Util.BaseSortTestCase.Strategy strategy, Random random)
+    private static Entry[] CreateArray(Org.Apache.Lucene.Util.BaseSortTestCase.Strategy strategy, Random random)
     {
-        Org.Apache.Lucene.Util.BaseSortTestCase.Entry[] arr = new Org.Apache.Lucene.Util.BaseSortTestCase.Entry[ARRAY_LENGTH];
+        Entry[] arr = new Entry[ARRAY_LENGTH];
         for (int i = 0; i < arr.Length; ++i)
         {
             strategy.Set(arr, i, random);

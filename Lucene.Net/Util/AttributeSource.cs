@@ -532,7 +532,7 @@ public class AttributeSource
             }
 
             // now the interfaces
-            foreach (Org.Apache.Lucene.Util.BaseSortTestCase.Entry<Type, AttributeImpl> entry in this.attributes.EntrySet())
+            foreach (Entry<Type, AttributeImpl> entry in this.attributes.EntrySet())
             {
                 clone.attributes.Put(entry.GetKey(), clone.attributeImpls[entry.GetValue().GetType()]);
             }

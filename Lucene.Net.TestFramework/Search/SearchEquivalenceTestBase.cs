@@ -30,6 +30,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Tests.Search;
+[SuppressCodecs("SimpleText")]
 public abstract class SearchEquivalenceTestBase : LuceneTestCase
 {
     protected static IndexSearcher s1, s2;

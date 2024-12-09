@@ -26,6 +26,8 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Index;
+[SuppressCodecs("SimpleText", "Direct")]
+[Monster("uses lots of space and takes a few minutes")]
 public class Test2BPositions : LuceneTestCase
 {
     public virtual void Test()

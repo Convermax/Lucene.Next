@@ -50,7 +50,7 @@ public class TestSeedFromUncaught : WithNestedTests
     {
         Result result = JUnitCore.RunClasses(typeof(ThrowInUncaught));
         AssertFailureCount(1, result);
-        Org.Apache.Lucene.Tests.Store.MockDirectoryWrapper.Failure f = result.GetFailures()[0];
+        Failure f = result.GetFailures()[0];
         string trace = f.GetTrace();
         DummyAssert.AssertTrue(trace.Contains("SeedInfo.seed("));
         DummyAssert.AssertTrue(trace.Contains("foobar"));

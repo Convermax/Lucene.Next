@@ -31,6 +31,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Codecs.Perfield;
+[LuceneTestCase.SuppressCodecs("SimpleText")]
 public class TestPerFieldPostingsFormat2 : LuceneTestCase
 {
     private Org.Apache.Lucene.Index.IndexWriter NewWriter(Org.Apache.Lucene.Store.Directory dir, Org.Apache.Lucene.Index.IndexWriterConfig conf)

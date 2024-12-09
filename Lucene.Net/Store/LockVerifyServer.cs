@@ -20,6 +20,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Store;
+[SuppressForbidden(reason: "System.out required: command line tool")]
 public class LockVerifyServer
 {
     public static readonly int START_GUN_SIGNAL = 43;

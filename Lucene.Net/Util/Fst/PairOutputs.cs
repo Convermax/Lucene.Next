@@ -204,12 +204,12 @@ public class PairOutputs<A, B> : Outputs<PairOutputs.Pair<A, B>>
         throw new NotImplementedException();
     }
 
-    public override void Write(Org.Apache.Lucene.Util.Fst.PairOutputs.Pair<A, B> output, Org.Apache.Lucene.Store.DataOutput @out)
+    public override Org.Apache.Lucene.Util.Fst.PairOutputs.Pair<A, B> Subtract(Org.Apache.Lucene.Util.Fst.PairOutputs.Pair<A, B> output, Org.Apache.Lucene.Util.Fst.PairOutputs.Pair<A, B> inc)
     {
         throw new NotImplementedException();
     }
 
-    public override Org.Apache.Lucene.Util.Fst.PairOutputs.Pair<A, B> Subtract(Org.Apache.Lucene.Util.Fst.PairOutputs.Pair<A, B> output, Org.Apache.Lucene.Util.Fst.PairOutputs.Pair<A, B> inc)
+    public override Org.Apache.Lucene.Util.Fst.PairOutputs.Pair<A, B> Add(Org.Apache.Lucene.Util.Fst.PairOutputs.Pair<A, B> prefix, Org.Apache.Lucene.Util.Fst.PairOutputs.Pair<A, B> output)
     {
         throw new NotImplementedException();
     }
@@ -224,7 +224,7 @@ public class PairOutputs<A, B> : Outputs<PairOutputs.Pair<A, B>>
         throw new NotImplementedException();
     }
 
-    public override Org.Apache.Lucene.Util.Fst.PairOutputs.Pair<A, B> Add(Org.Apache.Lucene.Util.Fst.PairOutputs.Pair<A, B> prefix, Org.Apache.Lucene.Util.Fst.PairOutputs.Pair<A, B> output)
+    public override void Write(Org.Apache.Lucene.Util.Fst.PairOutputs.Pair<A, B> output, Org.Apache.Lucene.Store.DataOutput @out)
     {
         throw new NotImplementedException();
     }

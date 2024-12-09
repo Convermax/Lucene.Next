@@ -30,6 +30,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Index;
+[SuppressCodecs("SimpleText")]
 public class TestIndexWriterExceptions2 : LuceneTestCase
 {
     // just one thread, serial merge policy, hopefully debuggable

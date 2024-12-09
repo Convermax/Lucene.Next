@@ -26,6 +26,8 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Index;
+[SuppressCodecs("SimpleText", "Direct", "Compressing")]
+[TimeoutSuite(millis: 4 * TimeUnits.HOUR)]
 public class Test2BPostings : LuceneTestCase
 {
     public virtual void Test()

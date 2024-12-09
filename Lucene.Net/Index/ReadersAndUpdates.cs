@@ -311,7 +311,7 @@ internal sealed class ReadersAndUpdates
     {
         lock (this)
         {
-            foreach (Org.Apache.Lucene.Util.BaseSortTestCase.Entry<string, IList<DocValuesFieldUpdates>> ent in pendingDVUpdates.EntrySet())
+            foreach (Entry<string, IList<DocValuesFieldUpdates>> ent in pendingDVUpdates.EntrySet())
             {
                 string field = ent.GetKey();
                 IList<DocValuesFieldUpdates> updates = ent.GetValue();
@@ -731,7 +731,7 @@ internal sealed class ReadersAndUpdates
 
             long bytes = ramBytesUsed.AddAndGet(-bytesFreed);
             info.SetFieldInfosFiles(fieldInfosFiles);
-            foreach (Org.Apache.Lucene.Util.BaseSortTestCase.Entry<int, HashSet<string>> e in info.GetDocValuesUpdatesFiles().EntrySet())
+            foreach (Entry<int, HashSet<string>> e in info.GetDocValuesUpdatesFiles().EntrySet())
             {
                 if (newDVFiles.ContainsKey(e.GetKey()) == false)
                 {

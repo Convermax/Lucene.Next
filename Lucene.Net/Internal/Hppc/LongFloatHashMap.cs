@@ -551,7 +551,7 @@ public class LongFloatHashMap : IEnumerable<LongFloatHashMap.LongFloatCursor>, A
             return Done();
         }
 
-        public override void Dispose()
+        public override void Reset()
         {
             throw new NotImplementedException();
         }
@@ -561,7 +561,7 @@ public class LongFloatHashMap : IEnumerable<LongFloatHashMap.LongFloatCursor>, A
             throw new NotImplementedException();
         }
 
-        public override void Reset()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }
@@ -656,7 +656,7 @@ public class LongFloatHashMap : IEnumerable<LongFloatHashMap.LongFloatCursor>, A
             return Done();
         }
 
-        public override void Dispose()
+        public override void Reset()
         {
             throw new NotImplementedException();
         }
@@ -666,7 +666,7 @@ public class LongFloatHashMap : IEnumerable<LongFloatHashMap.LongFloatCursor>, A
             throw new NotImplementedException();
         }
 
-        public override void Reset()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }
@@ -755,7 +755,7 @@ public class LongFloatHashMap : IEnumerable<LongFloatHashMap.LongFloatCursor>, A
             return Done();
         }
 
-        public override void Dispose()
+        public override void Reset()
         {
             throw new NotImplementedException();
         }
@@ -765,7 +765,7 @@ public class LongFloatHashMap : IEnumerable<LongFloatHashMap.LongFloatCursor>, A
             throw new NotImplementedException();
         }
 
-        public override void Reset()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }

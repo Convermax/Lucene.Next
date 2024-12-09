@@ -446,7 +446,7 @@ public interface IndexSorter
             for (int readerIndex = 0; readerIndex < readers.Count; readerIndex++)
             {
                 SortedDocValues readerValues = values[readerIndex];
-                Org.Apache.Lucene.Search.LongValues globalOrds = ordinalMap.GetGlobalOrds(readerIndex);
+                Org.Apache.Lucene.Util.LongValues globalOrds = ordinalMap.GetGlobalOrds(readerIndex);
                 providers[readerIndex] = ((docID) =>
                 {
                     if (readerValues.AdvanceExact(docID))

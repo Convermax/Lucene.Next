@@ -179,11 +179,11 @@ public class OrdinalMap : Accountable
     // number of global ordinals
     internal readonly long valueCount;
     // that contains this term
-    internal readonly Org.Apache.Lucene.Search.LongValues globalOrdDeltas;
+    internal readonly Org.Apache.Lucene.Util.LongValues globalOrdDeltas;
     // globalOrd -> first segment container
-    internal readonly Org.Apache.Lucene.Search.LongValues firstSegments;
+    internal readonly Org.Apache.Lucene.Util.LongValues firstSegments;
     // for every segment, segmentOrd -> globalOrd
-    internal readonly Org.Apache.Lucene.Search.LongValues[] segmentToGlobalOrds;
+    internal readonly Org.Apache.Lucene.Util.LongValues[] segmentToGlobalOrds;
     // the map from/to segment ids
     internal readonly SegmentMap segmentMap;
     // ram usage
@@ -334,7 +334,7 @@ public class OrdinalMap : Accountable
         }
 
         // ordDeltas is typically the bottleneck, so let's see what we can do to make it faster
-        segmentToGlobalOrds = new Org.Apache.Lucene.Search.LongValues[subs.Length];
+        segmentToGlobalOrds = new Org.Apache.Lucene.Util.LongValues[subs.Length];
         ramBytesUsed += RamUsageEstimator.ShallowSizeOf(segmentToGlobalOrds);
         for (int i = 0; i < ordDeltas.Length; ++i)
         {
@@ -360,12 +360,12 @@ public class OrdinalMap : Accountable
                         newDeltas[ord] = it.Next();
                     }
 
-                    segmentToGlobalOrds[i] = new AnonymousOrgApacheLuceneSearchLongValues(newDeltas);
+                    segmentToGlobalOrds[i] = new AnonymousOrgApacheLuceneUtilLongValues(newDeltas);
                     ramBytesUsed += newDeltas.RamBytesUsed();
                 }
                 else
                 {
-                    segmentToGlobalOrds[i] = new AnonymousOrgApacheLuceneSearchLongValues1(deltas);
+                    segmentToGlobalOrds[i] = new AnonymousOrgApacheLuceneUtilLongValues1(deltas);
                     ramBytesUsed += deltas.RamBytesUsed();
                 }
 
@@ -376,49 +376,29 @@ public class OrdinalMap : Accountable
         this.ramBytesUsed = ramBytesUsed;
     }
 
-    private sealed class AnonymousOrgApacheLuceneSearchLongValues : Org.Apache.Lucene.Search.LongValues
+    private sealed class AnonymousOrgApacheLuceneUtilLongValues : Org.Apache.Lucene.Util.LongValues
     {
-        public long Get(long ord)
+        public override long Get(long ord)
         {
             return ord + newDeltas[(int)(ord)];
         }
 
-        public override long LongValue()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool AdvanceExact(int doc)
-        {
-            throw new NotImplementedException();
-        }
-
         private readonly PackedInts.Mutable newDeltas;
-        public AnonymousOrgApacheLuceneSearchLongValues(PackedInts.Mutable newDeltas)
+        public AnonymousOrgApacheLuceneUtilLongValues(PackedInts.Mutable newDeltas)
         {
             this.newDeltas = newDeltas;
         }
     }
 
-    private sealed class AnonymousOrgApacheLuceneSearchLongValues1 : Org.Apache.Lucene.Search.LongValues
+    private sealed class AnonymousOrgApacheLuceneUtilLongValues1 : Org.Apache.Lucene.Util.LongValues
     {
-        public long Get(long ord)
+        public override long Get(long ord)
         {
             return ord + deltas[ord];
         }
 
-        public override long LongValue()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool AdvanceExact(int doc)
-        {
-            throw new NotImplementedException();
-        }
-
         private readonly PackedLongValues deltas;
-        public AnonymousOrgApacheLuceneSearchLongValues1(PackedLongValues deltas)
+        public AnonymousOrgApacheLuceneUtilLongValues1(PackedLongValues deltas)
         {
             this.deltas = deltas;
         }
@@ -428,7 +408,7 @@ public class OrdinalMap : Accountable
     /// Given a segment number, return a {@link LongValues} instance that maps segment ordinals to
     /// global ordinals.
     /// </summary>
-    public virtual Org.Apache.Lucene.Search.LongValues GetGlobalOrds(int segmentIndex)
+    public virtual Org.Apache.Lucene.Util.LongValues GetGlobalOrds(int segmentIndex)
     {
         return segmentToGlobalOrds[segmentMap.OldToNew(segmentIndex)];
     }

@@ -51,7 +51,7 @@ public class TestFailIfUnreferencedFiles : WithNestedTests
         Result r = JUnitCore.RunClasses(typeof(Nested1));
         RandomizedTest.AssumeTrue("Ignoring nested test, very likely zombie threads present.", r.GetIgnoreCount() == 0);
         // We are suppressing output anyway so dump the failures.
-        foreach (Org.Apache.Lucene.Tests.Store.MockDirectoryWrapper.Failure f in r.GetFailures())
+        foreach (Failure f in r.GetFailures())
         {
             System.@out.Println(f.GetTrace());
         }

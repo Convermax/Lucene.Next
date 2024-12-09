@@ -29,6 +29,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Index;
+[SuppressCodecs("SimpleText")]
 public class TestIndexWriterDelete : LuceneTestCase
 {
     // test the simple case
@@ -790,7 +791,7 @@ public class TestIndexWriterDelete : LuceneTestCase
     public virtual // an Exception is hit during flush.
  void TestErrorAfterApplyDeletes()
     {
-        MockDirectoryWrapper.Failure failure = new AnonymousOrgApacheLuceneTestsStoreMockDirectoryWrapperFailure();
+        MockDirectoryWrapper.Failure failure = new AnonymousFailure();
         string[] keywords = new[]
         {
             "1",
@@ -891,7 +892,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         dir.Dispose();
     }
 
-    private sealed class AnonymousOrgApacheLuceneTestsStoreMockDirectoryWrapperFailure : MockDirectoryWrapper.Failure
+    private sealed class AnonymousFailure : MockDirectoryWrapper.Failure
     {
         internal bool sawMaybe = false;
         internal bool failed = false;
@@ -953,7 +954,7 @@ public class TestIndexWriterDelete : LuceneTestCase
 
     public virtual void TestErrorInDocsWriterAdd()
     {
-        MockDirectoryWrapper.Failure failure = new AnonymousOrgApacheLuceneTestsStoreMockDirectoryWrapperFailure1();
+        MockDirectoryWrapper.Failure failure = new AnonymousFailure1();
         string[] keywords = new[]
         {
             "1",
@@ -1008,7 +1009,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         dir.Dispose();
     }
 
-    private sealed class AnonymousOrgApacheLuceneTestsStoreMockDirectoryWrapperFailure1 : MockDirectoryWrapper.Failure
+    private sealed class AnonymousFailure1 : MockDirectoryWrapper.Failure
     {
         internal bool failed = false;
         public override MockDirectoryWrapper.Failure Reset()

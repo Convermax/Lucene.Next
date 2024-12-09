@@ -729,7 +729,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         // System.out.println("TEST: now commit");
         w.Commit();
         // Fail when reopen tries to open the live docs file:
-        dir.FailOn(new AnonymousOrgApacheLuceneTestsStoreMockDirectoryWrapperFailure());
+        dir.FailOn(new AnonymousFailure());
         // System.out.println("TEST: now reopen");
         ExpectThrows(typeof(FakeIOException), (() =>
         {
@@ -742,7 +742,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         dir.Dispose();
     }
 
-    private sealed class AnonymousOrgApacheLuceneTestsStoreMockDirectoryWrapperFailure : MockDirectoryWrapper.Failure
+    private sealed class AnonymousFailure : MockDirectoryWrapper.Failure
     {
         internal bool failed;
         public override void Eval(MockDirectoryWrapper dir)

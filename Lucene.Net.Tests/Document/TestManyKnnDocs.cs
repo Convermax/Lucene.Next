@@ -25,6 +25,8 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Document;
+[TimeoutSuite(millis: 86400000)]
+[Monster("takes ~10 minutes and needs extra heap, disk space, file handles")]
 public class TestManyKnnDocs : LuceneTestCase
 {
     public virtual void TestLargeSegment()

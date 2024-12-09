@@ -20,6 +20,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Analysis;
+[IgnoreRandomChains(reason: "doesn't actual reset itself! TODO: this statement is probably obsolete as of LUCENE-6121")]
 public sealed class CachingTokenFilter : TokenFilter
 {
     private IList<AttributeSource.State> cache = null;

@@ -87,12 +87,7 @@ public class FilterInputStream2 : System.IO.Stream
         return @delegate.MarkSupported();
     }
 
-    public override void Flush()
-    {
-        throw new NotImplementedException();
-    }
-
-    public override void SetLength(long value)
+    public override void Write(byte[] buffer, int offset, int count)
     {
         throw new NotImplementedException();
     }
@@ -105,6 +100,16 @@ public class FilterInputStream2 : System.IO.Stream
         }
     }
 
+    public override void SetLength(long value)
+    {
+        throw new NotImplementedException();
+    }
+
+    public override long Seek(long offset, System.IO.SeekOrigin origin)
+    {
+        throw new NotImplementedException();
+    }
+
     public override long Position
     {
         get
@@ -113,17 +118,7 @@ public class FilterInputStream2 : System.IO.Stream
         }
     }
 
-    public override long Seek(long offset, System.IO.SeekOrigin origin)
-    {
-        throw new NotImplementedException();
-    }
-
-    public override void Write(byte[] buffer, int offset, int count)
-    {
-        throw new NotImplementedException();
-    }
-
-    public override bool CanRead
+    public override bool CanWrite
     {
         get
         {
@@ -131,7 +126,12 @@ public class FilterInputStream2 : System.IO.Stream
         }
     }
 
-    public override bool CanWrite
+    public override void Flush()
+    {
+        throw new NotImplementedException();
+    }
+
+    public override bool CanRead
     {
         get
         {

@@ -21,6 +21,27 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Tests.Util;
 public class TestGroupFiltering : LuceneTestCase
 {
+    [TestGroup(enabled: false)]
+    public class FooAttribute : System.Attribute
+    {
+    }
+
+    [TestGroup(enabled: false)]
+    public class BarAttribute : System.Attribute
+    {
+    }
+
+    [TestGroup(enabled: false)]
+    public class JiraAttribute : System.Attribute
+    {
+        public string bug { get; private init; }
+
+        public JiraAttribute(string bug)
+        {
+            this.bug = bug;
+        }
+    }
+
     public virtual void TestFoo()
     {
     }

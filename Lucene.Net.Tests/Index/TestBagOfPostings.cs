@@ -26,6 +26,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Index;
+[SuppressCodecs("Direct")]
 public class TestBagOfPostings : LuceneTestCase
 {
     public virtual void Test()

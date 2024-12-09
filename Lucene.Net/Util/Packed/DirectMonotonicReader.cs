@@ -21,7 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Util.Packed;
-public sealed class DirectMonotonicReader : Org.Apache.Lucene.Search.LongValues
+public sealed class DirectMonotonicReader : Org.Apache.Lucene.Util.LongValues
 {
     /// <summary>
     /// In-memory metadata that needs to be kept around for {@link DirectMonotonicReader} to read data
@@ -91,7 +91,7 @@ public sealed class DirectMonotonicReader : Org.Apache.Lucene.Search.LongValues
     /// </summary>
     public static DirectMonotonicReader GetInstance(Meta meta, RandomAccessInput data, bool merging)
     {
-        Org.Apache.Lucene.Search.LongValues[] readers = new Org.Apache.Lucene.Search.LongValues[meta.numBlocks];
+        Org.Apache.Lucene.Util.LongValues[] readers = new Org.Apache.Lucene.Util.LongValues[meta.numBlocks];
         for (int i = 0; i < meta.numBlocks; ++i)
         {
             if (meta.bpvs[i] == 0)
@@ -113,11 +113,11 @@ public sealed class DirectMonotonicReader : Org.Apache.Lucene.Search.LongValues
 
     private readonly int blockShift;
     private readonly long blockMask;
-    private readonly Org.Apache.Lucene.Search.LongValues[] readers;
+    private readonly Org.Apache.Lucene.Util.LongValues[] readers;
     private readonly long[] mins;
     private readonly float[] avgs;
     private readonly byte[] bpvs;
-    private DirectMonotonicReader(int blockShift, Org.Apache.Lucene.Search.LongValues[] readers, long[] mins, float[] avgs, byte[] bpvs)
+    private DirectMonotonicReader(int blockShift, Org.Apache.Lucene.Util.LongValues[] readers, long[] mins, float[] avgs, byte[] bpvs)
     {
         this.blockShift = blockShift;
         this.blockMask = (1 << blockShift) - 1;
@@ -131,7 +131,7 @@ public sealed class DirectMonotonicReader : Org.Apache.Lucene.Search.LongValues
         }
     }
 
-    public long Get(long index)
+    public override long Get(long index)
     {
         int block = (int)((index >>> blockShift));
         long blockIndex = index & blockMask;
@@ -213,16 +213,6 @@ public sealed class DirectMonotonicReader : Org.Apache.Lucene.Search.LongValues
         }
 
         return -1 - lo;
-    }
-
-    public override long LongValue()
-    {
-        throw new NotImplementedException();
-    }
-
-    public override bool AdvanceExact(int doc)
-    {
-        throw new NotImplementedException();
     }
 
     public long this[long index]

@@ -583,6 +583,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
         private readonly ByteBuffersDataOutput suffixWriter = ByteBuffersDataOutput.NewResettableInstance();
         private readonly ByteBuffersDataOutput statsWriter = ByteBuffersDataOutput.NewResettableInstance();
         private readonly ByteBuffersDataOutput metaWriter = ByteBuffersDataOutput.NewResettableInstance();
+        private readonly OrdsBlockTreeTermsWriter pclass;
     }
 
     private bool closed;

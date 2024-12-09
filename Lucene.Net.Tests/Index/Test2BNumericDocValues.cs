@@ -24,6 +24,10 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Index;
+[SuppressCodecs("SimpleText", "Direct")]
+[TimeoutSuite(millis: 8 * TimeUnits.HOUR)]
+[Monster("takes ~ 2 hours if the heap is 5gb")]
+[SuppressSysoutChecks(bugUrl: "Stuff gets printed")]
 public class Test2BNumericDocValues : LuceneTestCase
 {
     // indexes IndexWriter.MAX_DOCS docs with an increasing dv field

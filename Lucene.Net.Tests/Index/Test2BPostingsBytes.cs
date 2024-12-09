@@ -28,6 +28,8 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Index;
+[SuppressCodecs("SimpleText", "Direct")]
+[Monster("takes ~20GB-30GB of space and 10 minutes")]
 public class Test2BPostingsBytes : LuceneTestCase
 {
     public virtual void Test()

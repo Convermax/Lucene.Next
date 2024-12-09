@@ -29,6 +29,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Index;
+[SuppressCodecs("SimpleText", "Direct")]
 public class TestLongPostings : LuceneTestCase
 {
     // survives MockAnalyzer unchanged:

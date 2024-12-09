@@ -27,6 +27,9 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Index;
+[SuppressCodecs("SimpleText", "Compressing")]
+[TimeoutSuite(millis: 4 * TimeUnits.HOUR)]
+[Monster("consumes a lot of disk space")]
 public class Test4GBStoredFields : LuceneTestCase
 {
     public virtual void Test()

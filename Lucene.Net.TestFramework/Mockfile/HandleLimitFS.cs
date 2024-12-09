@@ -24,6 +24,22 @@ public class HandleLimitFS : HandleTrackingFS
     internal readonly int limit;
     internal readonly AtomicInt32 count = new AtomicInt32();
     /// <summary>
+    /// An annotation
+    /// </summary>
+    [AttributeUsage(AttributeTargets.Class)]
+    public class MaxOpenHandlesAttribute : System.Attribute
+    {
+        // TODO: can we make the default even lower?
+        public static readonly int MAX_OPEN_FILES = 2048;
+        public int limit { get; private init; }
+
+        public MaxOpenHandlesAttribute(int limit)
+        {
+            this.limit = limit;
+        }
+    }
+
+    /// <summary>
     /// Create a new instance, limiting the maximum number of open files to {@code limit}
     /// </summary>
     /// <param name = "delegate">delegate filesystem to wrap.</param>

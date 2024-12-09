@@ -30,6 +30,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Search;
+[LuceneTestCase.SuppressCodecs("SimpleText")]
 public class TestPointQueries : LuceneTestCase
 {
     // Controls what range of values we randomly generate, so we sometimes test narrow ranges:

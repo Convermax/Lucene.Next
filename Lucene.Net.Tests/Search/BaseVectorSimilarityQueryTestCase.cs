@@ -26,6 +26,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Search;
+[LuceneTestCase.SuppressCodecs("SimpleText")]
 internal abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCase
 {
     internal string vectorField, idField;

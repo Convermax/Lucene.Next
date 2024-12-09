@@ -21,7 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Util.Packed;
-public class PackedLongValues : Org.Apache.Lucene.Search.LongValues, Accountable
+public class PackedLongValues : Org.Apache.Lucene.Util.LongValues, Accountable
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(PackedLongValues));
     public static readonly int DEFAULT_PAGE_SIZE = 256;
@@ -116,7 +116,7 @@ public class PackedLongValues : Org.Apache.Lucene.Search.LongValues, Accountable
         return values[block][element];
     }
 
-    public virtual long Get(long index)
+    public override long Get(long index)
     {
         int block = (int)((index >> pageShift));
         int element = (int)((index & pageMask));
@@ -187,8 +187,6 @@ public class PackedLongValues : Org.Apache.Lucene.Search.LongValues, Accountable
 
             return result;
         }
-
-        private readonly PackedLongValues pclass;
     }
 
     /// <summary>
@@ -334,16 +332,6 @@ public class PackedLongValues : Org.Apache.Lucene.Search.LongValues, Accountable
             values = ArrayUtil.GrowExact(values, newBlockCount);
             ramBytesUsed += RamUsageEstimator.ShallowSizeOf(values);
         }
-    }
-
-    public override long LongValue()
-    {
-        throw new NotImplementedException();
-    }
-
-    public override bool AdvanceExact(int doc)
-    {
-        throw new NotImplementedException();
     }
 
     public long this[long index]

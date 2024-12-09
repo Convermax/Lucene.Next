@@ -350,7 +350,7 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
     /// </summary>
     public virtual void TestExceptionOnCreateOutput()
     {
-        Org.Apache.Lucene.Tests.Store.MockDirectoryWrapper.Failure fail = new AnonymousOrgApacheLuceneTestsStoreMockDirectoryWrapperFailure();
+        Failure fail = new AnonymousFailure();
         MockDirectoryWrapper dir = NewMockDirectory();
         dir.FailOn(fail);
         Codec codec = GetCodec();
@@ -366,9 +366,9 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
         dir.Dispose();
     }
 
-    private sealed class AnonymousOrgApacheLuceneTestsStoreMockDirectoryWrapperFailure : Org.Apache.Lucene.Tests.Store.MockDirectoryWrapper.Failure
+    private sealed class AnonymousFailure : Failure
     {
-        public override void Eval(MockDirectoryWrapper dir)
+        public void Eval(MockDirectoryWrapper dir)
         {
             if (doFail && CallStackContainsAnyOf("createOutput"))
             {
@@ -383,7 +383,7 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
     /// </summary>
     public virtual void TestExceptionOnCloseOutput()
     {
-        Org.Apache.Lucene.Tests.Store.MockDirectoryWrapper.Failure fail = new AnonymousOrgApacheLuceneTestsStoreMockDirectoryWrapperFailure1();
+        Failure fail = new AnonymousFailure1();
         MockDirectoryWrapper dir = NewMockDirectory();
         dir.FailOn(fail);
         Codec codec = GetCodec();
@@ -399,9 +399,9 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
         dir.Dispose();
     }
 
-    private sealed class AnonymousOrgApacheLuceneTestsStoreMockDirectoryWrapperFailure1 : Org.Apache.Lucene.Tests.Store.MockDirectoryWrapper.Failure
+    private sealed class AnonymousFailure1 : Failure
     {
-        public override void Eval(MockDirectoryWrapper dir)
+        public void Eval(MockDirectoryWrapper dir)
         {
             if (doFail && CallStackContainsAnyOf("close"))
             {
@@ -416,7 +416,7 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
     /// </summary>
     public virtual void TestExceptionOnOpenInput()
     {
-        Org.Apache.Lucene.Tests.Store.MockDirectoryWrapper.Failure fail = new AnonymousOrgApacheLuceneTestsStoreMockDirectoryWrapperFailure2();
+        Failure fail = new AnonymousFailure2();
         MockDirectoryWrapper dir = NewMockDirectory();
         dir.FailOn(fail);
         Codec codec = GetCodec();
@@ -433,9 +433,9 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
         dir.Dispose();
     }
 
-    private sealed class AnonymousOrgApacheLuceneTestsStoreMockDirectoryWrapperFailure2 : Org.Apache.Lucene.Tests.Store.MockDirectoryWrapper.Failure
+    private sealed class AnonymousFailure2 : Failure
     {
-        public override void Eval(MockDirectoryWrapper dir)
+        public void Eval(MockDirectoryWrapper dir)
         {
             if (doFail && CallStackContainsAnyOf("openInput"))
             {
@@ -450,7 +450,7 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
     /// </summary>
     public virtual void TestExceptionOnCloseInput()
     {
-        Org.Apache.Lucene.Tests.Store.MockDirectoryWrapper.Failure fail = new AnonymousOrgApacheLuceneTestsStoreMockDirectoryWrapperFailure3();
+        Failure fail = new AnonymousFailure3();
         MockDirectoryWrapper dir = NewMockDirectory();
         dir.FailOn(fail);
         Codec codec = GetCodec();
@@ -467,9 +467,9 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
         dir.Dispose();
     }
 
-    private sealed class AnonymousOrgApacheLuceneTestsStoreMockDirectoryWrapperFailure3 : Org.Apache.Lucene.Tests.Store.MockDirectoryWrapper.Failure
+    private sealed class AnonymousFailure3 : Failure
     {
-        public override void Eval(MockDirectoryWrapper dir)
+        public void Eval(MockDirectoryWrapper dir)
         {
             if (doFail && CallStackContainsAnyOf("close"))
             {

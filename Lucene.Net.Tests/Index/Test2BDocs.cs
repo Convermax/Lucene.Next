@@ -25,6 +25,10 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Index;
+[SuppressCodecs("SimpleText", "Direct")]
+[TimeoutSuite(millis: 80 * TimeUnits.HOUR)]
+[Monster("Takes ~30min")]
+[SuppressSysoutChecks(bugUrl: "Stuff gets printed")]
 public class Test2BDocs : LuceneTestCase
 {
     // indexes int.MaxValue docs with indexed field(s)

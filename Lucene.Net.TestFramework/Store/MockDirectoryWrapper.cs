@@ -1156,7 +1156,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
         /// <p>A typical example of use is Failure failure = new Failure() { ... }; ...
         /// mock.failOn(failure.reset())
         /// </summary>
-        public virtual Org.Apache.Lucene.Tests.Store.MockDirectoryWrapper.Failure Reset()
+        public virtual Failure Reset()
         {
             return this;
         }
@@ -1173,11 +1173,11 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
         }
     }
 
-    internal List<Org.Apache.Lucene.Tests.Store.MockDirectoryWrapper.Failure> failures;
+    internal List<Failure> failures;
     /// <summary>
     /// add a Failure object to the list of objects to be evaluated at every potential failure point
     /// </summary>
-    public virtual void FailOn(Org.Apache.Lucene.Tests.Store.MockDirectoryWrapper.Failure fail)
+    public virtual void FailOn(Failure fail)
     {
         lock (this)
         {

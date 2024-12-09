@@ -24,6 +24,8 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Util.Bkd;
+[TimeoutSuite(millis: int.MaxValue)]
+[Monster("takes at least 4 hours and consumes many GB of temp disk space")]
 public class Test4BBKDPoints : LuceneTestCase
 {
     public virtual void Test1D()

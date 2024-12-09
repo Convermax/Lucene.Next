@@ -156,7 +156,7 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
             return this == obj;
         }
 
-        public override void SetLength(long value)
+        public override int Read(byte[] buffer, int offset, int count)
         {
             throw new NotImplementedException();
         }
@@ -169,12 +169,9 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
             }
         }
 
-        public override long Position
+        public override void SetLength(long value)
         {
-            get
-            {
-                throw new NotImplementedException();
-            }
+            throw new NotImplementedException();
         }
 
         public override long Seek(long offset, System.IO.SeekOrigin origin)
@@ -182,7 +179,7 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
             throw new NotImplementedException();
         }
 
-        public override bool CanRead
+        public override long Position
         {
             get
             {
@@ -198,9 +195,12 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
             }
         }
 
-        public override int Read(byte[] buffer, int offset, int count)
+        public override bool CanRead
         {
-            throw new NotImplementedException();
+            get
+            {
+                throw new NotImplementedException();
+            }
         }
 
         public override long Position

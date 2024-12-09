@@ -26,6 +26,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Search;
+[LuceneTestCase.SuppressCodecs(value: "SimpleText")]
 public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
 {
     public virtual void TestSameHitsAsPointRangeQuery()

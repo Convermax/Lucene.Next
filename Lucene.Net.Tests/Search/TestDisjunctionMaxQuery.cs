@@ -28,6 +28,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Search;
+[LuceneTestCase.SuppressCodecs("SimpleText")]
 public class TestDisjunctionMaxQuery : LuceneTestCase
 {
     /// <summary>

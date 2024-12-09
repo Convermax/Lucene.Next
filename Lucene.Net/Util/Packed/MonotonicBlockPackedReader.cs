@@ -23,7 +23,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Util.Packed;
-public class MonotonicBlockPackedReader : Org.Apache.Lucene.Search.LongValues, Accountable
+public class MonotonicBlockPackedReader : Org.Apache.Lucene.Util.LongValues, Accountable
 {
     internal static long Expected(long origin, float average, int index)
     {
@@ -40,7 +40,7 @@ public class MonotonicBlockPackedReader : Org.Apache.Lucene.Search.LongValues, A
     internal readonly long valueCount;
     internal readonly long[] minValues;
     internal readonly float[] averages;
-    internal readonly Org.Apache.Lucene.Search.LongValues[] subReaders;
+    internal readonly Org.Apache.Lucene.Util.LongValues[] subReaders;
     internal readonly long sumBPV;
     internal readonly long totalByteCount;
     /// <summary>
@@ -59,7 +59,7 @@ public class MonotonicBlockPackedReader : Org.Apache.Lucene.Search.LongValues, A
         int numBlocks = NumBlocks(valueCount, blockSize);
         minValues = new long[numBlocks];
         averages = new float[numBlocks];
-        subReaders = new Org.Apache.Lucene.Search.LongValues[numBlocks];
+        subReaders = new Org.Apache.Lucene.Util.LongValues[numBlocks];
         long sumBPV = 0, totalByteCount = 0;
         for (int i = 0; i < numBlocks; ++i)
         {
@@ -85,7 +85,7 @@ public class MonotonicBlockPackedReader : Org.Apache.Lucene.Search.LongValues, A
                 @in.ReadBytes(blocks, 0, byteCount);
                 long maskRight = ((1 << bitsPerValue) - 1);
                 int bpvMinusBlockSize = bitsPerValue - BLOCK_SIZE;
-                subReaders[i] = new AnonymousOrgApacheLuceneSearchLongValues(bitsPerValue, bpvMinusBlockSize, blocks, maskRight);
+                subReaders[i] = new AnonymousOrgApacheLuceneUtilLongValues(bitsPerValue, bpvMinusBlockSize, blocks, maskRight);
             }
         }
 
@@ -93,9 +93,9 @@ public class MonotonicBlockPackedReader : Org.Apache.Lucene.Search.LongValues, A
         this.totalByteCount = totalByteCount;
     }
 
-    private sealed class AnonymousOrgApacheLuceneSearchLongValues : Org.Apache.Lucene.Search.LongValues
+    private sealed class AnonymousOrgApacheLuceneUtilLongValues : Org.Apache.Lucene.Util.LongValues
     {
-        public long Get(long index)
+        public override long Get(long index)
         {
             // The abstract index in a bit stream
             long majorBitPos = index * bitsPerValue;
@@ -120,21 +120,11 @@ public class MonotonicBlockPackedReader : Org.Apache.Lucene.Search.LongValues, A
             return value | ((blocks[blockOffset] & 0xFF) >>> (BLOCK_SIZE - endBits));
         }
 
-        public override long LongValue()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool AdvanceExact(int doc)
-        {
-            throw new NotImplementedException();
-        }
-
         private readonly int bitsPerValue;
         private readonly int bpvMinusBlockSize;
         private readonly byte[] blocks;
         private readonly long maskRight;
-        public AnonymousOrgApacheLuceneSearchLongValues(int bitsPerValue, int bpvMinusBlockSize, byte[] blocks, long maskRight)
+        public AnonymousOrgApacheLuceneUtilLongValues(int bitsPerValue, int bpvMinusBlockSize, byte[] blocks, long maskRight)
         {
             this.bitsPerValue = bitsPerValue;
             this.bpvMinusBlockSize = bpvMinusBlockSize;
@@ -143,7 +133,7 @@ public class MonotonicBlockPackedReader : Org.Apache.Lucene.Search.LongValues, A
         }
     }
 
-    public virtual long Get(long index)
+    public override long Get(long index)
     {
         int block = (int)((index >>> blockShift));
         int idx = (int)((index & blockMask));
@@ -171,16 +161,6 @@ public class MonotonicBlockPackedReader : Org.Apache.Lucene.Search.LongValues, A
     {
         long avgBPV = subReaders.Length == 0 ? 0 : sumBPV / subReaders.Length;
         return GetType().GetSimpleName() + "(blocksize=" + (1 << blockShift) + ",size=" + valueCount + ",avgBPV=" + avgBPV + ")";
-    }
-
-    public override long LongValue()
-    {
-        throw new NotImplementedException();
-    }
-
-    public override bool AdvanceExact(int doc)
-    {
-        throw new NotImplementedException();
     }
 
     public long this[long index]

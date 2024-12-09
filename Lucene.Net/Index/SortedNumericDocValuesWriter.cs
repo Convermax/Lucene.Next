@@ -194,10 +194,10 @@ internal class SortedNumericDocValuesWriter : DocValuesWriter<SortedNumericDocVa
             return;
         }
 
-        Org.Apache.Lucene.Search.LongValues sorted;
+        Org.Apache.Lucene.Util.LongValues sorted;
         if (sortMap != null)
         {
-            sorted = new Org.Apache.Lucene.Search.LongValues(state.segmentInfo.MaxDoc(), sortMap, GetValues(values, valueCounts, docsWithField), PackedInts.FASTEST);
+            sorted = new Org.Apache.Lucene.Util.LongValues(state.segmentInfo.MaxDoc(), sortMap, GetValues(values, valueCounts, docsWithField), PackedInts.FASTEST);
         }
         else
         {
@@ -302,11 +302,11 @@ internal class SortedNumericDocValuesWriter : DocValuesWriter<SortedNumericDocVa
     internal class SortingSortedNumericDocValues : SortedNumericDocValues
     {
         private readonly SortedNumericDocValues @in;
-        private readonly Org.Apache.Lucene.Search.LongValues values;
+        private readonly Org.Apache.Lucene.Util.LongValues values;
         private int docID = -1;
         private long upto;
         private int numValues = -1;
-        internal SortingSortedNumericDocValues(SortedNumericDocValues @in, Org.Apache.Lucene.Search.LongValues values)
+        internal SortingSortedNumericDocValues(SortedNumericDocValues @in, Org.Apache.Lucene.Util.LongValues values)
         {
             this.@in = @in;
             this.values = values;

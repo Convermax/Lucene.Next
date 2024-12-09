@@ -26,6 +26,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Index;
+[SuppressFileSystems("WindowsFS")]
 public class TestNRTReaderCleanup : LuceneTestCase
 {
     public virtual void TestClosingNRTReaderDoesNotCorruptYourIndex()

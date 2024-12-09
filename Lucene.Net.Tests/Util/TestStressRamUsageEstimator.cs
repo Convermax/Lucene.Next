@@ -25,10 +25,10 @@ public class TestStressRamUsageEstimator : LuceneTestCase
     internal class Entry
     {
         internal object o;
-        internal Org.Apache.Lucene.Util.BaseSortTestCase.Entry next;
-        public virtual Org.Apache.Lucene.Util.BaseSortTestCase.Entry CreateNext(object o)
+        internal Entry next;
+        public virtual Entry CreateNext(object o)
         {
-            Org.Apache.Lucene.Util.BaseSortTestCase.Entry e = new Org.Apache.Lucene.Util.BaseSortTestCase.Entry();
+            Entry e = new Entry();
             e.o = o;
             e.next = next;
             this.next = e;

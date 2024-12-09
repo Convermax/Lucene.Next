@@ -26,6 +26,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Index;
+[SuppressFileSystems("ExtrasFS")]
 public class TestSwappedIndexFiles : LuceneTestCase
 {
     public virtual void Test()

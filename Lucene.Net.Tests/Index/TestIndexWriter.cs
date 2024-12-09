@@ -3366,7 +3366,7 @@ public class TestIndexWriter : LuceneTestCase
     {
         MockDirectoryWrapper dir = NewMockDirectory();
         HashSet<string> flushingThreads = Collections.SynchronizedSet(new HashSet());
-        dir.FailOn(new AnonymousOrgApacheLuceneTestsStoreMockDirectoryWrapperFailure());
+        dir.FailOn(new AnonymousFailure());
         Org.Apache.Lucene.Index.IndexWriter w = new Org.Apache.Lucene.Index.IndexWriter(dir, new Org.Apache.Lucene.Index.IndexWriterConfig().SetCheckPendingFlushUpdate(false).SetMaxBufferedDocs(int.MaxValue).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH));
         AtomicBoolean done = new AtomicBoolean(false);
         int numThreads = 2 + Random().NextInt(3);
@@ -3438,7 +3438,7 @@ public class TestIndexWriter : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousOrgApacheLuceneTestsStoreMockDirectoryWrapperFailure : MockDirectoryWrapper.Failure
+    private sealed class AnonymousFailure : MockDirectoryWrapper.Failure
     {
         public override void Eval(MockDirectoryWrapper dir)
         {

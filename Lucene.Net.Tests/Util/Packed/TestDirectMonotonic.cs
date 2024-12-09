@@ -81,7 +81,7 @@ public class TestDirectMonotonic : LuceneTestCase
         using (IndexInput dataIn = dir.OpenInput("data", IOContext.DEFAULT))
         {
             DirectMonotonicReader.Meta meta = DirectMonotonicReader.LoadMeta(metaIn, numValues, blockShift);
-            Org.Apache.Lucene.Search.LongValues values = DirectMonotonicReader.GetInstance(meta, dataIn.RandomAccessSlice(0, dataLength));
+            Org.Apache.Lucene.Util.LongValues values = DirectMonotonicReader.GetInstance(meta, dataIn.RandomAccessSlice(0, dataLength));
             for (int i = 0; i < numValues; ++i)
             {
                 long v = values[i];
@@ -123,7 +123,7 @@ public class TestDirectMonotonic : LuceneTestCase
         using (IndexInput dataIn = dir.OpenInput("data", IOContext.DEFAULT))
         {
             DirectMonotonicReader.Meta meta = DirectMonotonicReader.LoadMeta(metaIn, numValues, blockShift);
-            Org.Apache.Lucene.Search.LongValues values = DirectMonotonicReader.GetInstance(meta, dataIn.RandomAccessSlice(0, dataLength));
+            Org.Apache.Lucene.Util.LongValues values = DirectMonotonicReader.GetInstance(meta, dataIn.RandomAccessSlice(0, dataLength));
             for (int i = 0; i < numValues; ++i)
             {
                 AssertEquals(actualValues[i].LongValue(), values[i]);
@@ -163,7 +163,7 @@ public class TestDirectMonotonic : LuceneTestCase
             // read meta again and assert singleton Meta#SINGLE_ZERO_BLOCK instance is read every time
             metaIn.Seek(0);
             AssertSame(meta, DirectMonotonicReader.LoadMeta(metaIn, numValues, blockShift));
-            Org.Apache.Lucene.Search.LongValues values = DirectMonotonicReader.GetInstance(meta, dataIn.RandomAccessSlice(0, dataLength));
+            Org.Apache.Lucene.Util.LongValues values = DirectMonotonicReader.GetInstance(meta, dataIn.RandomAccessSlice(0, dataLength));
             for (int i = 0; i < numValues; ++i)
             {
                 AssertEquals(0, values[i]);
@@ -238,7 +238,7 @@ public class TestDirectMonotonic : LuceneTestCase
             using (IndexInput dataIn = dir.OpenInput("data", IOContext.DEFAULT))
             {
                 DirectMonotonicReader.Meta meta = DirectMonotonicReader.LoadMeta(metaIn, numValues, blockShift);
-                Org.Apache.Lucene.Search.LongValues values = DirectMonotonicReader.GetInstance(meta, dataIn.RandomAccessSlice(0, dataLength), merging);
+                Org.Apache.Lucene.Util.LongValues values = DirectMonotonicReader.GetInstance(meta, dataIn.RandomAccessSlice(0, dataLength), merging);
                 for (int i = 0; i < numValues; ++i)
                 {
                     AssertEquals(actualValues[i].LongValue(), values[i]);

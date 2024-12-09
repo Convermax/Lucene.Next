@@ -23,6 +23,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Util;
+[Monster("You must increase heap to > 2 G to run this")]
 public class Test2BPagedBytes : LuceneTestCase
 {
     public virtual void Test()

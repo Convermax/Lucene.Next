@@ -442,7 +442,7 @@ public class SegmentCommitInfo
         other.nextWriteFieldInfosGen = nextWriteFieldInfosGen;
         other.nextWriteDocValuesGen = nextWriteDocValuesGen;
         // deep clone
-        foreach (Org.Apache.Lucene.Util.BaseSortTestCase.Entry<int, HashSet<string>> e in dvUpdatesFiles.EntrySet())
+        foreach (Entry<int, HashSet<string>> e in dvUpdatesFiles.EntrySet())
         {
             other.dvUpdatesFiles.Put(e.GetKey(), new HashSet(e.GetValue()));
         }

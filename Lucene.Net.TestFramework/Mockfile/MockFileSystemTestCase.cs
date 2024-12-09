@@ -22,6 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Tests.Mockfile;
+[SuppressFileSystems("*")]
 public abstract class MockFileSystemTestCase : LuceneTestCase
 {
     /// <summary>

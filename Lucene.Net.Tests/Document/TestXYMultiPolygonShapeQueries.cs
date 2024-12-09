@@ -22,6 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Document;
+[LuceneTestCase.SuppressCodecs("SimpleText")]
 public class TestXYMultiPolygonShapeQueries : BaseXYShapeTestCase
 {
     protected override ShapeType GetShapeType()

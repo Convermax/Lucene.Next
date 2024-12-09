@@ -23,6 +23,9 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Util.Fst;
+[SkippableFact("Requires tons of heap to run (30 GB hits OOME but 35 GB passes after ~4.5 hours)")]
+[SuppressSysoutChecks(bugUrl: "test prints helpful progress reports with time")]
+[TimeoutSuite(millis: 100 * TimeUnits.HOUR)]
 public class Test2BFST : LuceneTestCase
 {
     private static long LIMIT = 3 * 1024 * 1024 * 1024;

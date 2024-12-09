@@ -362,7 +362,7 @@ public class TestIndexFileDeleter : LuceneTestCase
         dir.SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
         dir.SetUseSlowOpenClosers(false);
         AtomicBoolean doFailExc = new AtomicBoolean();
-        dir.FailOn(new AnonymousOrgApacheLuceneTestsStoreMockDirectoryWrapperFailure());
+        dir.FailOn(new AnonymousFailure());
         Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
         // iwc.setMergeScheduler(new SerialMergeScheduler());
         MergeScheduler ms = iwc.GetMergeScheduler();
@@ -415,7 +415,7 @@ public class TestIndexFileDeleter : LuceneTestCase
         dir.Dispose();
     }
 
-    private sealed class AnonymousOrgApacheLuceneTestsStoreMockDirectoryWrapperFailure : MockDirectoryWrapper.Failure
+    private sealed class AnonymousFailure : MockDirectoryWrapper.Failure
     {
         public override void Eval(MockDirectoryWrapper dir)
         {
@@ -460,7 +460,7 @@ public class TestIndexFileDeleter : LuceneTestCase
 
             MockDirectoryWrapper dir = NewMockDirectory();
             AtomicBoolean doFailExc = new AtomicBoolean();
-            dir.FailOn(new AnonymousOrgApacheLuceneTestsStoreMockDirectoryWrapperFailure1());
+            dir.FailOn(new AnonymousFailure1());
             Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
             iwc.SetMergeScheduler(new SerialMergeScheduler());
             RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
@@ -526,7 +526,7 @@ public class TestIndexFileDeleter : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousOrgApacheLuceneTestsStoreMockDirectoryWrapperFailure1 : MockDirectoryWrapper.Failure
+    private sealed class AnonymousFailure1 : MockDirectoryWrapper.Failure
     {
         public override void Eval(MockDirectoryWrapper dir)
         {
@@ -545,7 +545,7 @@ public class TestIndexFileDeleter : LuceneTestCase
         using (MockDirectoryWrapper dir = NewMockDirectory())
         {
             AtomicBoolean failOnDeleteCommits = new AtomicBoolean();
-            dir.FailOn(new AnonymousOrgApacheLuceneTestsStoreMockDirectoryWrapperFailure2());
+            dir.FailOn(new AnonymousFailure2());
             SnapshotDeletionPolicy snapshotDeletionPolicy = new SnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy());
             Org.Apache.Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetIndexDeletionPolicy(snapshotDeletionPolicy);
             using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config))
@@ -581,7 +581,7 @@ public class TestIndexFileDeleter : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousOrgApacheLuceneTestsStoreMockDirectoryWrapperFailure2 : MockDirectoryWrapper.Failure
+    private sealed class AnonymousFailure2 : MockDirectoryWrapper.Failure
     {
         public override void Eval(MockDirectoryWrapper dir)
         {

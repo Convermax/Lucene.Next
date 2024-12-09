@@ -22,6 +22,7 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Tests.Util;
 public abstract class WithNestedTests
 {
+    [SuppressSysoutChecks(bugUrl: "WithNestedTests has its own stream capture.")]
     public abstract class AbstractNestedTest : LuceneTestCase, TestRuleIgnoreTestSuites.NestedTestSuite
     {
         protected static bool IsRunningNested()
@@ -130,7 +131,7 @@ public abstract class WithNestedTests
         if (result.GetFailureCount() != expected)
         {
             StringBuilder b = new StringBuilder();
-            foreach (Org.Apache.Lucene.Tests.Store.MockDirectoryWrapper.Failure f in result.GetFailures())
+            foreach (Failure f in result.GetFailures())
             {
                 b.Append("\n\n");
                 b.Append(f.GetMessage());

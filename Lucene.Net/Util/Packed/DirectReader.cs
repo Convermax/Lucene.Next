@@ -30,7 +30,7 @@ public class DirectReader
     /// Retrieves an instance from the specified slice written decoding {@code bitsPerValue} for each
     /// value
     /// </summary>
-    public static Org.Apache.Lucene.Search.LongValues GetInstance(RandomAccessInput slice, int bitsPerValue)
+    public static Org.Apache.Lucene.Util.LongValues GetInstance(RandomAccessInput slice, int bitsPerValue)
     {
         return GetInstance(slice, bitsPerValue, 0);
     }
@@ -39,7 +39,7 @@ public class DirectReader
     /// Retrieves an instance from the specified {@code offset} of the given slice decoding {@code
     /// bitsPerValue} for each value
     /// </summary>
-    public static Org.Apache.Lucene.Search.LongValues GetInstance(RandomAccessInput slice, int bitsPerValue, long offset)
+    public static Org.Apache.Lucene.Util.LongValues GetInstance(RandomAccessInput slice, int bitsPerValue, long offset)
     {
         switch (bitsPerValue)
         {
@@ -81,7 +81,7 @@ public class DirectReader
     /// Retrieves an instance that is specialized for merges and is typically faster at sequential
     /// access but slower at random access.
     /// </summary>
-    public static Org.Apache.Lucene.Search.LongValues GetMergeInstance(RandomAccessInput slice, int bitsPerValue, long numValues)
+    public static Org.Apache.Lucene.Util.LongValues GetMergeInstance(RandomAccessInput slice, int bitsPerValue, long numValues)
     {
         return GetMergeInstance(slice, bitsPerValue, 0, numValues);
     }
@@ -90,16 +90,16 @@ public class DirectReader
     /// Retrieves an instance that is specialized for merges and is typically faster at sequential
     /// access.
     /// </summary>
-    public static Org.Apache.Lucene.Search.LongValues GetMergeInstance(RandomAccessInput slice, int bitsPerValue, long baseOffset, long numValues)
+    public static Org.Apache.Lucene.Util.LongValues GetMergeInstance(RandomAccessInput slice, int bitsPerValue, long baseOffset, long numValues)
     {
-        return new AnonymousOrgApacheLuceneSearchLongValues(numValues, slice, bitsPerValue, baseOffset);
+        return new AnonymousOrgApacheLuceneUtilLongValues(numValues, slice, bitsPerValue, baseOffset);
     }
 
-    private sealed class AnonymousOrgApacheLuceneSearchLongValues : Org.Apache.Lucene.Search.LongValues
+    private sealed class AnonymousOrgApacheLuceneUtilLongValues : Org.Apache.Lucene.Util.LongValues
     {
         private readonly long[] buffer = new long[MERGE_BUFFER_SIZE];
         private long blockIndex = -1;
-        public long Get(long index)
+        public override long Get(long index)
         {
             long blockIndex = index >>> MERGE_BUFFER_SHIFT;
             if (this.blockIndex != blockIndex)
@@ -125,7 +125,7 @@ public class DirectReader
             if (index >= numValues - MERGE_BUFFER_SIZE)
             {
                 // 128 values left or less
-                Org.Apache.Lucene.Search.LongValues slowInstance = GetInstance(slice, bitsPerValue, baseOffset);
+                Org.Apache.Lucene.Util.LongValues slowInstance = GetInstance(slice, bitsPerValue, baseOffset);
                 int numValuesLastBlock = Math.ToIntExact(numValues - index);
                 for (int i = 0; i < numValuesLastBlock; ++i)
                 {
@@ -203,21 +203,11 @@ public class DirectReader
             }
         }
 
-        public override long LongValue()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool AdvanceExact(int doc)
-        {
-            throw new NotImplementedException();
-        }
-
         private readonly long numValues;
         private readonly RandomAccessInput slice;
         private readonly int bitsPerValue;
         private readonly long baseOffset;
-        public AnonymousOrgApacheLuceneSearchLongValues(long numValues, RandomAccessInput slice, int bitsPerValue, long baseOffset)
+        public AnonymousOrgApacheLuceneUtilLongValues(long numValues, RandomAccessInput slice, int bitsPerValue, long baseOffset)
         {
             this.numValues = numValues;
             this.slice = slice;
@@ -226,7 +216,7 @@ public class DirectReader
         }
     }
 
-    internal sealed class DirectPackedReader1 : Org.Apache.Lucene.Search.LongValues
+    internal sealed class DirectPackedReader1 : Org.Apache.Lucene.Util.LongValues
     {
         internal readonly RandomAccessInput @in;
         internal readonly long offset;
@@ -236,7 +226,7 @@ public class DirectReader
             this.offset = offset;
         }
 
-        public long Get(long index)
+        public override long Get(long index)
         {
             try
             {
@@ -248,19 +238,9 @@ public class DirectReader
                 throw new Exception(e);
             }
         }
-
-        public override long LongValue()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool AdvanceExact(int doc)
-        {
-            throw new NotImplementedException();
-        }
     }
 
-    internal sealed class DirectPackedReader2 : Org.Apache.Lucene.Search.LongValues
+    internal sealed class DirectPackedReader2 : Org.Apache.Lucene.Util.LongValues
     {
         internal readonly RandomAccessInput @in;
         internal readonly long offset;
@@ -270,7 +250,7 @@ public class DirectReader
             this.offset = offset;
         }
 
-        public long Get(long index)
+        public override long Get(long index)
         {
             try
             {
@@ -282,19 +262,9 @@ public class DirectReader
                 throw new Exception(e);
             }
         }
-
-        public override long LongValue()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool AdvanceExact(int doc)
-        {
-            throw new NotImplementedException();
-        }
     }
 
-    internal sealed class DirectPackedReader4 : Org.Apache.Lucene.Search.LongValues
+    internal sealed class DirectPackedReader4 : Org.Apache.Lucene.Util.LongValues
     {
         internal readonly RandomAccessInput @in;
         internal readonly long offset;
@@ -304,7 +274,7 @@ public class DirectReader
             this.offset = offset;
         }
 
-        public long Get(long index)
+        public override long Get(long index)
         {
             try
             {
@@ -316,19 +286,9 @@ public class DirectReader
                 throw new Exception(e);
             }
         }
-
-        public override long LongValue()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool AdvanceExact(int doc)
-        {
-            throw new NotImplementedException();
-        }
     }
 
-    internal sealed class DirectPackedReader8 : Org.Apache.Lucene.Search.LongValues
+    internal sealed class DirectPackedReader8 : Org.Apache.Lucene.Util.LongValues
     {
         internal readonly RandomAccessInput @in;
         internal readonly long offset;
@@ -338,7 +298,7 @@ public class DirectReader
             this.offset = offset;
         }
 
-        public long Get(long index)
+        public override long Get(long index)
         {
             try
             {
@@ -349,19 +309,9 @@ public class DirectReader
                 throw new Exception(e);
             }
         }
-
-        public override long LongValue()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool AdvanceExact(int doc)
-        {
-            throw new NotImplementedException();
-        }
     }
 
-    internal sealed class DirectPackedReader12 : Org.Apache.Lucene.Search.LongValues
+    internal sealed class DirectPackedReader12 : Org.Apache.Lucene.Util.LongValues
     {
         internal readonly RandomAccessInput @in;
         internal readonly long offset;
@@ -371,7 +321,7 @@ public class DirectReader
             this.offset = offset;
         }
 
-        public long Get(long index)
+        public override long Get(long index)
         {
             try
             {
@@ -384,19 +334,9 @@ public class DirectReader
                 throw new Exception(e);
             }
         }
-
-        public override long LongValue()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool AdvanceExact(int doc)
-        {
-            throw new NotImplementedException();
-        }
     }
 
-    internal sealed class DirectPackedReader16 : Org.Apache.Lucene.Search.LongValues
+    internal sealed class DirectPackedReader16 : Org.Apache.Lucene.Util.LongValues
     {
         internal readonly RandomAccessInput @in;
         internal readonly long offset;
@@ -406,7 +346,7 @@ public class DirectReader
             this.offset = offset;
         }
 
-        public long Get(long index)
+        public override long Get(long index)
         {
             try
             {
@@ -417,19 +357,9 @@ public class DirectReader
                 throw new Exception(e);
             }
         }
-
-        public override long LongValue()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool AdvanceExact(int doc)
-        {
-            throw new NotImplementedException();
-        }
     }
 
-    internal sealed class DirectPackedReader20 : Org.Apache.Lucene.Search.LongValues
+    internal sealed class DirectPackedReader20 : Org.Apache.Lucene.Util.LongValues
     {
         internal readonly RandomAccessInput @in;
         internal readonly long offset;
@@ -439,7 +369,7 @@ public class DirectReader
             this.offset = offset;
         }
 
-        public long Get(long index)
+        public override long Get(long index)
         {
             try
             {
@@ -452,19 +382,9 @@ public class DirectReader
                 throw new Exception(e);
             }
         }
-
-        public override long LongValue()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool AdvanceExact(int doc)
-        {
-            throw new NotImplementedException();
-        }
     }
 
-    internal sealed class DirectPackedReader24 : Org.Apache.Lucene.Search.LongValues
+    internal sealed class DirectPackedReader24 : Org.Apache.Lucene.Util.LongValues
     {
         internal readonly RandomAccessInput @in;
         internal readonly long offset;
@@ -474,7 +394,7 @@ public class DirectReader
             this.offset = offset;
         }
 
-        public long Get(long index)
+        public override long Get(long index)
         {
             try
             {
@@ -485,19 +405,9 @@ public class DirectReader
                 throw new Exception(e);
             }
         }
-
-        public override long LongValue()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool AdvanceExact(int doc)
-        {
-            throw new NotImplementedException();
-        }
     }
 
-    internal sealed class DirectPackedReader28 : Org.Apache.Lucene.Search.LongValues
+    internal sealed class DirectPackedReader28 : Org.Apache.Lucene.Util.LongValues
     {
         internal readonly RandomAccessInput @in;
         internal readonly long offset;
@@ -507,7 +417,7 @@ public class DirectReader
             this.offset = offset;
         }
 
-        public long Get(long index)
+        public override long Get(long index)
         {
             try
             {
@@ -520,19 +430,9 @@ public class DirectReader
                 throw new Exception(e);
             }
         }
-
-        public override long LongValue()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool AdvanceExact(int doc)
-        {
-            throw new NotImplementedException();
-        }
     }
 
-    internal sealed class DirectPackedReader32 : Org.Apache.Lucene.Search.LongValues
+    internal sealed class DirectPackedReader32 : Org.Apache.Lucene.Util.LongValues
     {
         internal readonly RandomAccessInput @in;
         internal readonly long offset;
@@ -542,7 +442,7 @@ public class DirectReader
             this.offset = offset;
         }
 
-        public long Get(long index)
+        public override long Get(long index)
         {
             try
             {
@@ -553,19 +453,9 @@ public class DirectReader
                 throw new Exception(e);
             }
         }
-
-        public override long LongValue()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool AdvanceExact(int doc)
-        {
-            throw new NotImplementedException();
-        }
     }
 
-    internal sealed class DirectPackedReader40 : Org.Apache.Lucene.Search.LongValues
+    internal sealed class DirectPackedReader40 : Org.Apache.Lucene.Util.LongValues
     {
         internal readonly RandomAccessInput @in;
         internal readonly long offset;
@@ -575,7 +465,7 @@ public class DirectReader
             this.offset = offset;
         }
 
-        public long Get(long index)
+        public override long Get(long index)
         {
             try
             {
@@ -586,19 +476,9 @@ public class DirectReader
                 throw new Exception(e);
             }
         }
-
-        public override long LongValue()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool AdvanceExact(int doc)
-        {
-            throw new NotImplementedException();
-        }
     }
 
-    internal sealed class DirectPackedReader48 : Org.Apache.Lucene.Search.LongValues
+    internal sealed class DirectPackedReader48 : Org.Apache.Lucene.Util.LongValues
     {
         internal readonly RandomAccessInput @in;
         internal readonly long offset;
@@ -608,7 +488,7 @@ public class DirectReader
             this.offset = offset;
         }
 
-        public long Get(long index)
+        public override long Get(long index)
         {
             try
             {
@@ -619,19 +499,9 @@ public class DirectReader
                 throw new Exception(e);
             }
         }
-
-        public override long LongValue()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool AdvanceExact(int doc)
-        {
-            throw new NotImplementedException();
-        }
     }
 
-    internal sealed class DirectPackedReader56 : Org.Apache.Lucene.Search.LongValues
+    internal sealed class DirectPackedReader56 : Org.Apache.Lucene.Util.LongValues
     {
         internal readonly RandomAccessInput @in;
         internal readonly long offset;
@@ -641,7 +511,7 @@ public class DirectReader
             this.offset = offset;
         }
 
-        public long Get(long index)
+        public override long Get(long index)
         {
             try
             {
@@ -652,19 +522,9 @@ public class DirectReader
                 throw new Exception(e);
             }
         }
-
-        public override long LongValue()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool AdvanceExact(int doc)
-        {
-            throw new NotImplementedException();
-        }
     }
 
-    internal sealed class DirectPackedReader64 : Org.Apache.Lucene.Search.LongValues
+    internal sealed class DirectPackedReader64 : Org.Apache.Lucene.Util.LongValues
     {
         internal readonly RandomAccessInput @in;
         internal readonly long offset;
@@ -674,7 +534,7 @@ public class DirectReader
             this.offset = offset;
         }
 
-        public long Get(long index)
+        public override long Get(long index)
         {
             try
             {
@@ -684,16 +544,6 @@ public class DirectReader
             {
                 throw new Exception(e);
             }
-        }
-
-        public override long LongValue()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool AdvanceExact(int doc)
-        {
-            throw new NotImplementedException();
         }
     }
 }

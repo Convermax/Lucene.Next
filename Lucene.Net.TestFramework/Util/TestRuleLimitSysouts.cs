@@ -38,6 +38,22 @@ public class TestRuleLimitSysouts : TestRuleAdapter
     /// Maximum limit allowed for {@link Limit#bytes()} before sysout check suppression is suggested.
     /// </summary>
     public static readonly int MAX_LIMIT = 1 * 1024 * 1024;
+    /// <summary>
+    /// An annotation specifying the limit of bytes per class.
+    /// </summary>
+    [AttributeUsage(AttributeTargets.Class)]
+    public class LimitAttribute : System.Attribute
+    {
+        public long bytes { get; private init; }
+        public long hardLimit { get; private init; }
+
+        public LimitAttribute(long bytes, long hardLimit = DEFAULT_HARD_LIMIT)
+        {
+            this.bytes = bytes;
+            this.hardLimit = hardLimit;
+        }
+    }
+
     private static readonly AtomicInt64 bytesWritten = new AtomicInt64();
     private static readonly System.IO.Stream capturedSystemOut;
     private static readonly System.IO.Stream capturedSystemErr;
@@ -149,7 +165,7 @@ public class TestRuleLimitSysouts : TestRuleAdapter
             limitPredicate.Check(before, after);
         }
 
-        public override void SetLength(long value)
+        public override int Read(byte[] buffer, int offset, int count)
         {
             throw new NotImplementedException();
         }
@@ -162,12 +178,9 @@ public class TestRuleLimitSysouts : TestRuleAdapter
             }
         }
 
-        public override long Position
+        public override void SetLength(long value)
         {
-            get
-            {
-                throw new NotImplementedException();
-            }
+            throw new NotImplementedException();
         }
 
         public override long Seek(long offset, System.IO.SeekOrigin origin)
@@ -175,7 +188,7 @@ public class TestRuleLimitSysouts : TestRuleAdapter
             throw new NotImplementedException();
         }
 
-        public override bool CanRead
+        public override long Position
         {
             get
             {
@@ -191,9 +204,12 @@ public class TestRuleLimitSysouts : TestRuleAdapter
             }
         }
 
-        public override int Read(byte[] buffer, int offset, int count)
+        public override bool CanRead
         {
-            throw new NotImplementedException();
+            get
+            {
+                throw new NotImplementedException();
+            }
         }
 
         public override long Position

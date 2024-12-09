@@ -59,14 +59,4 @@ public sealed class PagedMutable : AbstractPagedMutable<PagedMutable>
     {
         return base.BaseRamBytesUsed() + RamUsageEstimator.NUM_BYTES_OBJECT_REF;
     }
-
-    public override long LongValue()
-    {
-        throw new NotImplementedException();
-    }
-
-    public override bool AdvanceExact(int doc)
-    {
-        throw new NotImplementedException();
-    }
 }

@@ -23,7 +23,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Search;
-public abstract class TopFieldCollector : TopDocsCollector<Org.Apache.Lucene.Util.BaseSortTestCase.Entry>
+public abstract class TopFieldCollector : TopDocsCollector<Entry>
 {
     private abstract class TopFieldLeafCollector : LeafCollector
     {
@@ -31,7 +31,7 @@ public abstract class TopFieldCollector : TopDocsCollector<Org.Apache.Lucene.Uti
         internal readonly int reverseMul;
         internal Scorable scorer;
         internal bool collectedAllCompetitiveHits = false;
-        internal TopFieldLeafCollector(FieldValueHitQueue<Org.Apache.Lucene.Util.BaseSortTestCase.Entry> queue, Sort sort, LeafReaderContext context)
+        internal TopFieldLeafCollector(FieldValueHitQueue<Entry> queue, Sort sort, LeafReaderContext context)
         {
             // indexSort
             if (this.pclass.searchSortPartOfIndexSort == null)
@@ -188,8 +188,8 @@ public abstract class TopFieldCollector : TopDocsCollector<Org.Apache.Lucene.Uti
     internal class SimpleFieldCollector : TopFieldCollector
     {
         internal readonly Sort sort;
-        internal readonly FieldValueHitQueue<Org.Apache.Lucene.Util.BaseSortTestCase.Entry> queue;
-        public SimpleFieldCollector(Sort sort, FieldValueHitQueue<Org.Apache.Lucene.Util.BaseSortTestCase.Entry> queue, int numHits, HitsThresholdChecker hitsThresholdChecker, MaxScoreAccumulator minScoreAcc) : base(queue, numHits, hitsThresholdChecker, sort.NeedsScores(), minScoreAcc)
+        internal readonly FieldValueHitQueue<Entry> queue;
+        public SimpleFieldCollector(Sort sort, FieldValueHitQueue<Entry> queue, int numHits, HitsThresholdChecker hitsThresholdChecker, MaxScoreAccumulator minScoreAcc) : base(queue, numHits, hitsThresholdChecker, sort.NeedsScores(), minScoreAcc)
         {
             this.sort = sort;
             this.queue = queue;
@@ -230,11 +230,11 @@ public abstract class TopFieldCollector : TopDocsCollector<Org.Apache.Lucene.Uti
                 }
             }
 
-            private readonly Org.Apache.Lucene.Search.FieldValueHitQueue<Org.Apache.Lucene.Util.BaseSortTestCase.Entry> queue;
+            private readonly Org.Apache.Lucene.Search.FieldValueHitQueue<System.Entry> queue;
             private readonly Org.Apache.Lucene.Search.Sort sort;
             private readonly Org.Apache.Lucene.Index.LeafReaderContext context;
             private readonly SimpleFieldCollector pclass;
-            public AnonymousTopFieldLeafCollector(Org.Apache.Lucene.Search.FieldValueHitQueue<Org.Apache.Lucene.Util.BaseSortTestCase.Entry> queue, Org.Apache.Lucene.Search.Sort sort, Org.Apache.Lucene.Index.LeafReaderContext context, SimpleFieldCollector pclass) : base(queue, sort, context)
+            public AnonymousTopFieldLeafCollector(Org.Apache.Lucene.Search.FieldValueHitQueue<System.Entry> queue, Org.Apache.Lucene.Search.Sort sort, Org.Apache.Lucene.Index.LeafReaderContext context, SimpleFieldCollector pclass) : base(queue, sort, context)
             {
                 this.queue = queue;
                 this.sort = sort;
@@ -251,9 +251,9 @@ public abstract class TopFieldCollector : TopDocsCollector<Org.Apache.Lucene.Uti
     {
         internal readonly Sort sort;
         internal int collectedHits;
-        internal readonly FieldValueHitQueue<Org.Apache.Lucene.Util.BaseSortTestCase.Entry> queue;
+        internal readonly FieldValueHitQueue<Entry> queue;
         internal readonly FieldDoc after;
-        public PagingFieldCollector(Sort sort, FieldValueHitQueue<Org.Apache.Lucene.Util.BaseSortTestCase.Entry> queue, FieldDoc after, int numHits, HitsThresholdChecker hitsThresholdChecker, MaxScoreAccumulator minScoreAcc) : base(queue, numHits, hitsThresholdChecker, sort.NeedsScores(), minScoreAcc)
+        public PagingFieldCollector(Sort sort, FieldValueHitQueue<Entry> queue, FieldDoc after, int numHits, HitsThresholdChecker hitsThresholdChecker, MaxScoreAccumulator minScoreAcc) : base(queue, numHits, hitsThresholdChecker, sort.NeedsScores(), minScoreAcc)
         {
             this.sort = sort;
             this.queue = queue;
@@ -320,12 +320,12 @@ public abstract class TopFieldCollector : TopDocsCollector<Org.Apache.Lucene.Uti
                 }
             }
 
-            private readonly Org.Apache.Lucene.Search.FieldValueHitQueue<Org.Apache.Lucene.Util.BaseSortTestCase.Entry> queue;
+            private readonly Org.Apache.Lucene.Search.FieldValueHitQueue<System.Entry> queue;
             private readonly Org.Apache.Lucene.Search.Sort sort;
             private readonly Org.Apache.Lucene.Index.LeafReaderContext context;
             private readonly PagingFieldCollector pclass;
             private readonly int afterDoc;
-            public AnonymousTopFieldLeafCollector1(Org.Apache.Lucene.Search.FieldValueHitQueue<Org.Apache.Lucene.Util.BaseSortTestCase.Entry> queue, Org.Apache.Lucene.Search.Sort sort, Org.Apache.Lucene.Index.LeafReaderContext context, PagingFieldCollector pclass, int afterDoc) : base(queue, sort, context)
+            public AnonymousTopFieldLeafCollector1(Org.Apache.Lucene.Search.FieldValueHitQueue<System.Entry> queue, Org.Apache.Lucene.Search.Sort sort, Org.Apache.Lucene.Index.LeafReaderContext context, PagingFieldCollector pclass, int afterDoc) : base(queue, sort, context)
             {
                 this.queue = queue;
                 this.sort = sort;
@@ -356,7 +356,7 @@ public abstract class TopFieldCollector : TopDocsCollector<Org.Apache.Lucene.Uti
     internal readonly bool needsScores;
     internal readonly ScoreMode scoreMode;
     // we want.
-    private TopFieldCollector(FieldValueHitQueue<Org.Apache.Lucene.Util.BaseSortTestCase.Entry> pq, int numHits, HitsThresholdChecker hitsThresholdChecker, bool needsScores, MaxScoreAccumulator minScoreAcc) : base(pq)
+    private TopFieldCollector(FieldValueHitQueue<Entry> pq, int numHits, HitsThresholdChecker hitsThresholdChecker, bool needsScores, MaxScoreAccumulator minScoreAcc) : base(pq)
     {
         this.needsScores = needsScores;
         this.numHits = numHits;
@@ -471,7 +471,7 @@ public abstract class TopFieldCollector : TopDocsCollector<Org.Apache.Lucene.Uti
 
     internal void Add(int slot, int doc)
     {
-        bottom = pq.Add(new Org.Apache.Lucene.Util.BaseSortTestCase.Entry(slot, docBase + doc));
+        bottom = pq.Add(new Entry(slot, docBase + doc));
         queueFull = slot == numHits - 1;
     }
 
@@ -485,7 +485,7 @@ public abstract class TopFieldCollector : TopDocsCollector<Org.Apache.Lucene.Uti
     protected override void PopulateResults(ScoreDoc[] results, int howMany)
     {
         // avoid casting if unnecessary.
-        FieldValueHitQueue<Org.Apache.Lucene.Util.BaseSortTestCase.Entry> queue = (FieldValueHitQueue<Org.Apache.Lucene.Util.BaseSortTestCase.Entry>)(pq);
+        FieldValueHitQueue<Entry> queue = (FieldValueHitQueue<Entry>)(pq);
         for (int i = howMany - 1; i >= 0; i--)
         {
             results[i] = queue.FillFields(queue.Pop());
@@ -500,7 +500,7 @@ public abstract class TopFieldCollector : TopDocsCollector<Org.Apache.Lucene.Uti
         }
 
         // If this is a maxScoring tracking collector and there were no results,
-        return new TopFieldDocs(new TotalHits(totalHits, totalHitsRelation), results, ((FieldValueHitQueue<Org.Apache.Lucene.Util.BaseSortTestCase.Entry>)(pq)).GetFields());
+        return new TopFieldDocs(new TotalHits(totalHits, totalHitsRelation), results, ((FieldValueHitQueue<Entry>)(pq)).GetFields());
     }
 
     public override TopFieldDocs TopDocs()

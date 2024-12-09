@@ -64,7 +64,7 @@ public sealed class RunListenerPrintReproduceInfo : RunListener
         this.scope = LifecycleScope.TEST;
     }
 
-    public void TestFailure(Org.Apache.Lucene.Tests.Store.MockDirectoryWrapper.Failure failure)
+    public override void TestFailure(Failure failure)
     {
         if (scope == LifecycleScope.TEST)
         {

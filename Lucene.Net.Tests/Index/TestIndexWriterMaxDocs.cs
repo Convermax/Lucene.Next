@@ -25,6 +25,8 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Index;
+[SuppressCodecs("SimpleText", "Direct")]
+[TimeoutSuite(millis: 24 * TimeUnits.HOUR)]
 public class TestIndexWriterMaxDocs : LuceneTestCase
 {
     // 3-core AMD at 2.5Ghz, 12 GB RAM, 5GB test heap, 2 test JVMs, 2TB SATA.

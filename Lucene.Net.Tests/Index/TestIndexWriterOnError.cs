@@ -28,6 +28,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Index;
+[SuppressCodecs("SimpleText")]
 public class TestIndexWriterOnError : LuceneTestCase
 {
     // just one thread, serial merge policy, hopefully debuggable
@@ -282,12 +283,12 @@ public class TestIndexWriterOnError : LuceneTestCase
     public virtual void TestOOM()
     {
         Random r = new Random(Random().NextLong());
-        DoTest(new AnonymousOrgApacheLuceneTestsStoreMockDirectoryWrapperFailure());
+        DoTest(new AnonymousFailure());
     }
 
-    private sealed class AnonymousOrgApacheLuceneTestsStoreMockDirectoryWrapperFailure : Org.Apache.Lucene.Tests.Store.MockDirectoryWrapper.Failure
+    private sealed class AnonymousFailure : Failure
     {
-        public override void Eval(MockDirectoryWrapper dir)
+        public void Eval(MockDirectoryWrapper dir)
         {
             if (r.NextInt(3000) == 0)
             {
@@ -302,12 +303,12 @@ public class TestIndexWriterOnError : LuceneTestCase
     public virtual void TestUnknownError()
     {
         Random r = new Random(Random().NextLong());
-        DoTest(new AnonymousOrgApacheLuceneTestsStoreMockDirectoryWrapperFailure1());
+        DoTest(new AnonymousFailure1());
     }
 
-    private sealed class AnonymousOrgApacheLuceneTestsStoreMockDirectoryWrapperFailure1 : Org.Apache.Lucene.Tests.Store.MockDirectoryWrapper.Failure
+    private sealed class AnonymousFailure1 : Failure
     {
-        public override void Eval(MockDirectoryWrapper dir)
+        public void Eval(MockDirectoryWrapper dir)
         {
             if (r.NextInt(3000) == 0)
             {
@@ -322,12 +323,12 @@ public class TestIndexWriterOnError : LuceneTestCase
     public virtual void TestLinkageError()
     {
         Random r = new Random(Random().NextLong());
-        DoTest(new AnonymousOrgApacheLuceneTestsStoreMockDirectoryWrapperFailure2());
+        DoTest(new AnonymousFailure2());
     }
 
-    private sealed class AnonymousOrgApacheLuceneTestsStoreMockDirectoryWrapperFailure2 : Org.Apache.Lucene.Tests.Store.MockDirectoryWrapper.Failure
+    private sealed class AnonymousFailure2 : Failure
     {
-        public override void Eval(MockDirectoryWrapper dir)
+        public void Eval(MockDirectoryWrapper dir)
         {
             if (r.NextInt(3000) == 0)
             {
@@ -342,12 +343,12 @@ public class TestIndexWriterOnError : LuceneTestCase
     public virtual void TestIOError()
     {
         Random r = new Random(Random().NextLong());
-        DoTest(new AnonymousOrgApacheLuceneTestsStoreMockDirectoryWrapperFailure3());
+        DoTest(new AnonymousFailure3());
     }
 
-    private sealed class AnonymousOrgApacheLuceneTestsStoreMockDirectoryWrapperFailure3 : Org.Apache.Lucene.Tests.Store.MockDirectoryWrapper.Failure
+    private sealed class AnonymousFailure3 : Failure
     {
-        public override void Eval(MockDirectoryWrapper dir)
+        public void Eval(MockDirectoryWrapper dir)
         {
             if (r.NextInt(3000) == 0)
             {
@@ -362,12 +363,12 @@ public class TestIndexWriterOnError : LuceneTestCase
     public virtual void TestCheckpoint()
     {
         Random r = new Random(Random().NextLong());
-        DoTest(new AnonymousOrgApacheLuceneTestsStoreMockDirectoryWrapperFailure4());
+        DoTest(new AnonymousFailure4());
     }
 
-    private sealed class AnonymousOrgApacheLuceneTestsStoreMockDirectoryWrapperFailure4 : Org.Apache.Lucene.Tests.Store.MockDirectoryWrapper.Failure
+    private sealed class AnonymousFailure4 : Failure
     {
-        public override void Eval(MockDirectoryWrapper dir)
+        public void Eval(MockDirectoryWrapper dir)
         {
             if (r.NextInt(4) == 0)
             {

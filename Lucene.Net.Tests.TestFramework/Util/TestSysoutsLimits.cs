@@ -33,6 +33,7 @@ public class TestSysoutsLimits : WithNestedTests
         }
     }
 
+    [TestRuleLimitSysouts.Limit(bytes: 10)]
     public class OverSoftLimit : ParentNestedTest
     {
         public virtual void TestWrite()
@@ -49,6 +50,7 @@ public class TestSysoutsLimits : WithNestedTests
         DummyAssert.AssertTrue(msg, msg.Contains("The test or suite printed 10 bytes"));
     }
 
+    [TestRuleLimitSysouts.Limit(bytes: 10)]
     public class UnderLimit : ParentNestedTest
     {
         public virtual void TestWrite()
@@ -65,6 +67,7 @@ public class TestSysoutsLimits : WithNestedTests
         DummyAssert.AssertTrue(msg, msg.IsEmpty());
     }
 
+    [TestRuleLimitSysouts.Limit(bytes: 10, hardLimit: 20)]
     public class OverHardLimit : ParentNestedTest
     {
         public virtual void TestWrite()

@@ -41,7 +41,7 @@ public class TestDirectPacked : LuceneTestCase
         writer.Finish();
         output.Dispose();
         IndexInput input = dir.OpenInput("foo", IOContext.DEFAULT);
-        Org.Apache.Lucene.Search.LongValues reader = DirectReader.GetInstance(input.RandomAccessSlice(0, input.Length()), bitsPerValue, 0);
+        Org.Apache.Lucene.Util.LongValues reader = DirectReader.GetInstance(input.RandomAccessSlice(0, input.Length()), bitsPerValue, 0);
         AssertEquals(1, reader[0]);
         AssertEquals(0, reader[1]);
         AssertEquals(2, reader[2]);
@@ -143,7 +143,7 @@ public class TestDirectPacked : LuceneTestCase
             writer.Finish();
             output.Dispose();
             IndexInput input = directory.OpenInput(name, IOContext.DEFAULT);
-            Org.Apache.Lucene.Search.LongValues reader;
+            Org.Apache.Lucene.Util.LongValues reader;
             if (merge)
             {
                 reader = DirectReader.GetMergeInstance(input.RandomAccessSlice(0, input.Length()), bitsRequired, offset, original.Length);

@@ -101,7 +101,7 @@ public class TestPersistentSnapshotDeletionPolicy : TestSnapshotDeletionPolicy
     public virtual void TestExceptionDuringSave()
     {
         MockDirectoryWrapper dir = NewMockDirectory();
-        dir.FailOn(new AnonymousOrgApacheLuceneTestsStoreMockDirectoryWrapperFailure());
+        dir.FailOn(new AnonymousFailure());
         Org.Apache.Lucene.Index.IndexWriter writer = new Org.Apache.Lucene.Index.IndexWriter(dir, GetConfig(Random(), new PersistentSnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy(), dir, OpenMode.CREATE_OR_APPEND)));
         writer.AddDocument(new Org.Apache.Lucene.Document.Document());
         writer.Commit();
@@ -127,7 +127,7 @@ public class TestPersistentSnapshotDeletionPolicy : TestSnapshotDeletionPolicy
         dir.Dispose();
     }
 
-    private sealed class AnonymousOrgApacheLuceneTestsStoreMockDirectoryWrapperFailure : MockDirectoryWrapper.Failure
+    private sealed class AnonymousFailure : MockDirectoryWrapper.Failure
     {
         public override void Eval(MockDirectoryWrapper dir)
         {

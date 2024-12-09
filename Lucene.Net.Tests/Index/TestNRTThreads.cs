@@ -24,6 +24,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Index;
+[SuppressCodecs("SimpleText", "Direct")]
 public class TestNRTThreads : ThreadedIndexingAndSearchingTestCase
 {
     private bool useNonNrtReaders = true;

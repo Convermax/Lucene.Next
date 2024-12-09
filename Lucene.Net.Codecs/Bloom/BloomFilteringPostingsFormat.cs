@@ -415,8 +415,8 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
             closed = true;
             delegateFieldsConsumer.Dispose();
             // Now we are done accumulating values for these fields
-            IList<Org.Apache.Lucene.Util.BaseSortTestCase.Entry<FieldInfo, FuzzySet>> nonSaturatedBlooms = new List();
-            foreach (Org.Apache.Lucene.Util.BaseSortTestCase.Entry<FieldInfo, FuzzySet> entry in bloomFilters.EntrySet())
+            IList<Entry<FieldInfo, FuzzySet>> nonSaturatedBlooms = new List();
+            foreach (Entry<FieldInfo, FuzzySet> entry in bloomFilters.EntrySet())
             {
                 FuzzySet bloomFilter = entry.GetValue();
                 if (!this.pclass.bloomFilterFactory.IsSaturated(bloomFilter, entry.GetKey()))
@@ -433,7 +433,7 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
                 bloomOutput.WriteString(this.pclass.delegatePostingsFormat.GetName());
                 // First field in the output file is the number of fields+blooms saved
                 bloomOutput.WriteInt(nonSaturatedBlooms.Count);
-                foreach (Org.Apache.Lucene.Util.BaseSortTestCase.Entry<FieldInfo, FuzzySet> entry in nonSaturatedBlooms)
+                foreach (Entry<FieldInfo, FuzzySet> entry in nonSaturatedBlooms)
                 {
                     FieldInfo fieldInfo = entry.GetKey();
                     FuzzySet bloomFilter = entry.GetValue();

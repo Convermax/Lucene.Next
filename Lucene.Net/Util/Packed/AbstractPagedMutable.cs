@@ -21,7 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Util.Packed;
-public abstract class AbstractPagedMutable<T> : Org.Apache.Lucene.Search.LongValues, Accountable
+public abstract class AbstractPagedMutable<T> : Org.Apache.Lucene.Util.LongValues, Accountable
 {
     internal static readonly int MIN_BLOCK_SIZE = 1 << 6;
     internal static readonly int MAX_BLOCK_SIZE = 1 << 30;
@@ -81,7 +81,7 @@ public abstract class AbstractPagedMutable<T> : Org.Apache.Lucene.Search.LongVal
         return (int)(index) & pageMask;
     }
 
-    public virtual long Get(long index)
+    public override long Get(long index)
     {
         int pageIndex = PageIndex(index);
         int indexInPage = IndexInPage(index);

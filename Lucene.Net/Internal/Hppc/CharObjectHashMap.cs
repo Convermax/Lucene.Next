@@ -532,12 +532,12 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap.CharObject
             return Done();
         }
 
-        public override void Dispose()
+        public override bool MoveNext()
         {
             throw new NotImplementedException();
         }
 
-        public override bool MoveNext()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }
@@ -632,7 +632,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap.CharObject
             return Done();
         }
 
-        public override void Dispose()
+        public override void Reset()
         {
             throw new NotImplementedException();
         }
@@ -642,7 +642,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap.CharObject
             throw new NotImplementedException();
         }
 
-        public override void Reset()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }
@@ -731,7 +731,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap.CharObject
             return Done();
         }
 
-        public override void Dispose()
+        public override void Reset()
         {
             throw new NotImplementedException();
         }
@@ -741,7 +741,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap.CharObject
             throw new NotImplementedException();
         }
 
-        public override void Reset()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }

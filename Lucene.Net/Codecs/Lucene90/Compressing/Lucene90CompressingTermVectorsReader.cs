@@ -370,14 +370,14 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
 
         // read field numbers and flags
         int[] fieldNumOffs = new int[numFields];
-        Org.Apache.Lucene.Search.LongValues flags;
+        Org.Apache.Lucene.Util.LongValues flags;
         {
             int bitsPerOff = DirectWriter.BitsRequired(fieldNums.Length - 1);
-            Org.Apache.Lucene.Search.LongValues allFieldNumOffs = DirectReader.GetInstance(Slice(vectorsStream), bitsPerOff);
+            Org.Apache.Lucene.Util.LongValues allFieldNumOffs = DirectReader.GetInstance(Slice(vectorsStream), bitsPerOff);
             switch (vectorsStream.ReadVInt())
             {
                 case 0:
-                    Org.Apache.Lucene.Search.LongValues fieldFlags = DirectReader.GetInstance(Slice(vectorsStream), FLAGS_BITS);
+                    Org.Apache.Lucene.Util.LongValues fieldFlags = DirectReader.GetInstance(Slice(vectorsStream), FLAGS_BITS);
                     ByteBuffersDataOutput @out = new ByteBuffersDataOutput();
                     DirectWriter writer = DirectWriter.GetInstance(@out, totalFields, FLAGS_BITS);
                     for (int i = 0; i < totalFields; ++i)
@@ -404,7 +404,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
         }
 
         // number of terms per field for all fields
-        Org.Apache.Lucene.Search.LongValues numTerms;
+        Org.Apache.Lucene.Util.LongValues numTerms;
         int totalTerms;
         {
             int bitsRequired = vectorsStream.ReadVInt();
@@ -729,7 +729,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
     }
 
     // field -> term index -> position index
-    private int[][] PositionIndex(int skip, int numFields, Org.Apache.Lucene.Search.LongValues numTerms, int[] termFreqs)
+    private int[][] PositionIndex(int skip, int numFields, Org.Apache.Lucene.Util.LongValues numTerms, int[] termFreqs)
     {
         int[][] positionIndex = new int[numFields][];
         int termIndex = 0;
@@ -755,7 +755,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
         return positionIndex;
     }
 
-    private int[][] ReadPositions(int skip, int numFields, Org.Apache.Lucene.Search.LongValues flags, Org.Apache.Lucene.Search.LongValues numTerms, int[] termFreqs, int flag, int totalPositions, int[][] positionIndex)
+    private int[][] ReadPositions(int skip, int numFields, Org.Apache.Lucene.Util.LongValues flags, Org.Apache.Lucene.Util.LongValues numTerms, int[] termFreqs, int flag, int totalPositions, int[][] positionIndex)
     {
         int[][] positions = new int[numFields][];
         reader.Reset(vectorsStream, totalPositions);

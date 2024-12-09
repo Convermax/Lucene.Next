@@ -23,6 +23,9 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Util.Fst;
+[SkippableFact("Will take long time to run (~4.5 hours)")]
+[SuppressSysoutChecks(bugUrl: "test prints helpful progress reports with time")]
+[TimeoutSuite(millis: 100 * TimeUnits.HOUR)]
 public class Test2BFSTOffHeap : LuceneTestCase
 {
     private static long LIMIT = 3 * 1024 * 1024 * 1024;

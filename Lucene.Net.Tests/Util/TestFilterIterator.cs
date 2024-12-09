@@ -51,12 +51,12 @@ public class TestFilterIterator : LuceneTestCase
             throw new NotImplementedException();
         }
 
-        public override void Dispose()
+        public override void Reset()
         {
             throw new NotImplementedException();
         }
 
-        public override void Reset()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }
@@ -82,12 +82,12 @@ public class TestFilterIterator : LuceneTestCase
             throw new NotImplementedException();
         }
 
-        public override void Dispose()
+        public override void Reset()
         {
             throw new NotImplementedException();
         }
 
-        public override void Reset()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }
@@ -113,12 +113,12 @@ public class TestFilterIterator : LuceneTestCase
             throw new NotImplementedException();
         }
 
-        public override void Dispose()
+        public override void Reset()
         {
             throw new NotImplementedException();
         }
 
-        public override void Reset()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }
@@ -144,12 +144,12 @@ public class TestFilterIterator : LuceneTestCase
             throw new NotImplementedException();
         }
 
-        public override void Dispose()
+        public override void Reset()
         {
             throw new NotImplementedException();
         }
 
-        public override void Reset()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }
@@ -175,12 +175,12 @@ public class TestFilterIterator : LuceneTestCase
             throw new NotImplementedException();
         }
 
-        public override void Dispose()
+        public override void Reset()
         {
             throw new NotImplementedException();
         }
 
-        public override void Reset()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }
@@ -210,12 +210,12 @@ public class TestFilterIterator : LuceneTestCase
             throw new NotImplementedException();
         }
 
-        public override void Dispose()
+        public override void Reset()
         {
             throw new NotImplementedException();
         }
 
-        public override void Reset()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }
@@ -242,12 +242,12 @@ public class TestFilterIterator : LuceneTestCase
             throw new NotImplementedException();
         }
 
-        public override void Dispose()
+        public override void Reset()
         {
             throw new NotImplementedException();
         }
 
-        public override void Reset()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }
@@ -275,12 +275,12 @@ public class TestFilterIterator : LuceneTestCase
             throw new NotImplementedException();
         }
 
-        public override void Dispose()
+        public override void Reset()
         {
             throw new NotImplementedException();
         }
 
-        public override void Reset()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }

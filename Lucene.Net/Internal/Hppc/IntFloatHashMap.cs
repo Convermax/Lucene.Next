@@ -550,7 +550,7 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
             return Done();
         }
 
-        public override void Dispose()
+        public override void Reset()
         {
             throw new NotImplementedException();
         }
@@ -560,7 +560,7 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
             throw new NotImplementedException();
         }
 
-        public override void Reset()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }
@@ -655,7 +655,7 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
             return Done();
         }
 
-        public override void Dispose()
+        public override void Reset()
         {
             throw new NotImplementedException();
         }
@@ -665,7 +665,7 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
             throw new NotImplementedException();
         }
 
-        public override void Reset()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }
@@ -754,7 +754,7 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
             return Done();
         }
 
-        public override void Dispose()
+        public override void Reset()
         {
             throw new NotImplementedException();
         }
@@ -764,7 +764,7 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
             throw new NotImplementedException();
         }
 
-        public override void Reset()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }

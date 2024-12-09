@@ -477,7 +477,7 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, Accountable
             return cursor;
         }
 
-        public override void Dispose()
+        public override void Reset()
         {
             throw new NotImplementedException();
         }
@@ -487,7 +487,7 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, Accountable
             throw new NotImplementedException();
         }
 
-        public override void Reset()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }

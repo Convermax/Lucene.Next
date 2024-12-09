@@ -27,6 +27,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Search;
+[SuppressCodecs("SimpleText", "Direct")]
 public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTestCase
 {
     // Not guaranteed to reflect deletes:

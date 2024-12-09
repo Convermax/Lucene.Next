@@ -115,7 +115,7 @@ public class TestBytesRefHash : LuceneTestCase
                 }
             }
 
-            foreach (Org.Apache.Lucene.Util.BaseSortTestCase.Entry<string, int> entry in strings.EntrySet())
+            foreach (Entry<string, int> entry in strings.EntrySet())
             {
                 @ref.CopyChars(entry.GetKey());
                 AssertEquals(@ref.Get(), hash.Get(entry.GetValue().IntValue(), scratch));

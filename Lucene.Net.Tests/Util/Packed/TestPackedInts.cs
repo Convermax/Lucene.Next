@@ -634,7 +634,7 @@ public class TestPackedInts : LuceneTestCase
 
         writer = new PagedGrowableWriter(size, pageSize, TestUtil.NextInt(random, 1, 64), random.NextFloat());
         AssertEquals(size, writer.Count);
-        Org.Apache.Lucene.Search.LongValues values = buf.Build();
+        Org.Apache.Lucene.Util.LongValues values = buf.Build();
         for (int i = size - 1; i >= 0; --i)
         {
             writer[i] = values[i];
@@ -695,7 +695,7 @@ public class TestPackedInts : LuceneTestCase
 
         writer = new PagedMutable(size, pageSize, bitsPerValue, random.NextFloat());
         AssertEquals(size, writer.Count);
-        Org.Apache.Lucene.Search.LongValues values = buf.Build();
+        Org.Apache.Lucene.Util.LongValues values = buf.Build();
         for (int i = size - 1; i >= 0; --i)
         {
             writer[i] = values[i];

@@ -20,6 +20,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Tests.Util;
+[SuppressForbidden(reason: "security manager")]
 public sealed class TestSecurityManager : SecurityManager
 {
     private static readonly string JUNIT4_TEST_RUNNER_PACKAGE = "com.carrotsearch.ant.tasks.junit4.";

@@ -147,8 +147,8 @@ public abstract class MergePolicy
         /// </summary>
         public virtual Dictionary<PauseReason, long> GetPauseTimes()
         {
-            HashSet<Org.Apache.Lucene.Util.BaseSortTestCase.Entry<PauseReason, AtomicInt64>> entries = pauseTimesNS.EntrySet();
-            return entries.Stream().Collect(Collectors.ToMap(Org.Apache.Lucene.Util.BaseSortTestCase.Entry.GetKey(), ((e) => e.GetValue().Get())));
+            HashSet<Entry<PauseReason, AtomicInt64>> entries = pauseTimesNS.EntrySet();
+            return entries.Stream().Collect(Collectors.ToMap(Entry.GetKey(), ((e) => e.GetValue().Get())));
         }
 
         internal void SetMergeThread(ThreadWrapper owner)

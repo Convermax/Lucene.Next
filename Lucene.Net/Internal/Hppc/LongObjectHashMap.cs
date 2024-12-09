@@ -531,12 +531,12 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap.LongObject
             return Done();
         }
 
-        public override bool MoveNext()
+        public override void Reset()
         {
             throw new NotImplementedException();
         }
 
-        public override void Reset()
+        public override bool MoveNext()
         {
             throw new NotImplementedException();
         }
@@ -631,7 +631,7 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap.LongObject
             return Done();
         }
 
-        public override void Dispose()
+        public override void Reset()
         {
             throw new NotImplementedException();
         }
@@ -641,7 +641,7 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap.LongObject
             throw new NotImplementedException();
         }
 
-        public override void Reset()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }
@@ -737,12 +737,12 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap.LongObject
             throw new NotImplementedException();
         }
 
-        public override bool MoveNext()
+        public override void Reset()
         {
             throw new NotImplementedException();
         }
 
-        public override void Reset()
+        public override bool MoveNext()
         {
             throw new NotImplementedException();
         }
@@ -986,7 +986,7 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap.LongObject
         return GetEnumerator();
     }
 
-    public object this[long key]
+    public Org.Apache.Lucene.Util.RefCount<Org.Apache.Lucene.Codecs.DocValuesProducer> this[long key]
     {
         get
         {

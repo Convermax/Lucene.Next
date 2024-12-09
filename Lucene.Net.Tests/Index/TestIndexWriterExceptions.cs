@@ -31,6 +31,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Index;
+[SuppressCodecs("SimpleText")]
 public class TestIndexWriterExceptions : LuceneTestCase
 {
     private record DocCopyIterator(Org.Apache.Lucene.Document.Document doc, int count) : IEnumerable<Org.Apache.Lucene.Document.Document>
@@ -1831,7 +1832,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
     public virtual void TestTooManyFileException()
     {
         // Create failure that throws Too many open files exception randomly
-        MockDirectoryWrapper.Failure failure = new AnonymousOrgApacheLuceneTestsStoreMockDirectoryWrapperFailure();
+        MockDirectoryWrapper.Failure failure = new AnonymousFailure();
         MockDirectoryWrapper dir = NewMockDirectory();
         // The exception is only thrown on open input
         dir.SetFailOnOpenInput(true);
@@ -1891,7 +1892,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         dir.Dispose();
     }
 
-    private sealed class AnonymousOrgApacheLuceneTestsStoreMockDirectoryWrapperFailure : MockDirectoryWrapper.Failure
+    private sealed class AnonymousFailure : MockDirectoryWrapper.Failure
     {
         public override MockDirectoryWrapper.Failure Reset()
         {
@@ -2049,7 +2050,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         for (int iter = 0; iter < numIters; iter++)
         {
             MockDirectoryWrapper dir = NewMockDirectory();
-            dir.FailOn(new AnonymousOrgApacheLuceneTestsStoreMockDirectoryWrapperFailure1());
+            dir.FailOn(new AnonymousFailure1());
             Org.Apache.Lucene.Index.IndexWriterConfig iwc = new Org.Apache.Lucene.Index.IndexWriterConfig(null);
             Org.Apache.Lucene.Index.IndexWriter iw = new Org.Apache.Lucene.Index.IndexWriter(dir, iwc);
             Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
@@ -2088,7 +2089,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousOrgApacheLuceneTestsStoreMockDirectoryWrapperFailure1 : MockDirectoryWrapper.Failure
+    private sealed class AnonymousFailure1 : MockDirectoryWrapper.Failure
     {
         public override void Eval(MockDirectoryWrapper dir)
         {
@@ -2115,7 +2116,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
     {
         MockDirectoryWrapper dir = NewMockDirectory();
         AtomicBoolean didFail = new AtomicBoolean();
-        dir.FailOn(new AnonymousOrgApacheLuceneTestsStoreMockDirectoryWrapperFailure2());
+        dir.FailOn(new AnonymousFailure2());
         Org.Apache.Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
         MergePolicy mp = iwc.GetMergePolicy();
         if (mp is TieredMergePolicy)
@@ -2176,7 +2177,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         dir.Dispose();
     }
 
-    private sealed class AnonymousOrgApacheLuceneTestsStoreMockDirectoryWrapperFailure2 : MockDirectoryWrapper.Failure
+    private sealed class AnonymousFailure2 : MockDirectoryWrapper.Failure
     {
         public override void Eval(MockDirectoryWrapper dir)
         {
@@ -2277,7 +2278,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
             writer.Commit();
             AtomicBoolean maybeFailDelete = new AtomicBoolean(false);
             Func<boolean> failDelete = (() => Random().NextBoolean() && maybeFailDelete.Get());
-            dir.FailOn(new AnonymousOrgApacheLuceneTestsStoreMockDirectoryWrapperFailure3());
+            dir.FailOn(new AnonymousFailure3());
             for (int i = 0; i < 5; i++)
             {
                 Org.Apache.Lucene.Document.Document doc = new Org.Apache.Lucene.Document.Document();
@@ -2331,7 +2332,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousOrgApacheLuceneTestsStoreMockDirectoryWrapperFailure3 : MockDirectoryWrapper.Failure
+    private sealed class AnonymousFailure3 : MockDirectoryWrapper.Failure
     {
         public override void Eval(MockDirectoryWrapper dir)
         {

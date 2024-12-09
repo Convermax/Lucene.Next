@@ -22,9 +22,9 @@ using Xunit.Abstractions;
 namespace Org.Apache.Lucene.Util;
 public abstract class BaseSortTestCase : LuceneTestCase
 {
-    public record Entry(int value, int ord) : IComparable<Org.Apache.Lucene.Util.BaseSortTestCase.Entry>
+    public record Entry(int value, int ord) : IComparable<Entry>
     {
-        public virtual int CompareTo(Org.Apache.Lucene.Util.BaseSortTestCase.Entry other)
+        public virtual int CompareTo(Entry other)
         {
             return Integer.Compare(value, other.value);
         }
@@ -36,11 +36,11 @@ public abstract class BaseSortTestCase : LuceneTestCase
         this.stable = stable;
     }
 
-    public abstract Org.Apache.Lucene.Index.Sorter NewSorter(Org.Apache.Lucene.Util.BaseSortTestCase.Entry[] arr);
-    public virtual void AssertSorted(Org.Apache.Lucene.Util.BaseSortTestCase.Entry[] original, Org.Apache.Lucene.Util.BaseSortTestCase.Entry[] sorted)
+    public abstract Org.Apache.Lucene.Index.Sorter NewSorter(Entry[] arr);
+    public virtual void AssertSorted(Entry[] original, Entry[] sorted)
     {
         AssertEquals(original.Length, sorted.Length);
-        Org.Apache.Lucene.Util.BaseSortTestCase.Entry[] actuallySorted = ArrayUtil.CopyArray(original);
+        Entry[] actuallySorted = ArrayUtil.CopyArray(original);
         DummyArrays.Sort(actuallySorted);
         for (int i = 0; i < original.Length; ++i)
         {
@@ -52,10 +52,10 @@ public abstract class BaseSortTestCase : LuceneTestCase
         }
     }
 
-    public virtual void Test(Org.Apache.Lucene.Util.BaseSortTestCase.Entry[] arr)
+    public virtual void Test(Entry[] arr)
     {
         int o = Random().NextInt(1000);
-        Org.Apache.Lucene.Util.BaseSortTestCase.Entry[] toSort = new Org.Apache.Lucene.Util.BaseSortTestCase.Entry[o + arr.Length + Random().NextInt(3)];
+        Entry[] toSort = new Entry[o + arr.Length + Random().NextInt(3)];
         Array.Copy(arr, 0, toSort, o, arr.Length);
         Org.Apache.Lucene.Index.Sorter sorter = NewSorter(toSort);
         sorter.Sort(o, o + arr.Length);
@@ -145,7 +145,7 @@ public abstract class BaseSortTestCase : LuceneTestCase
     public virtual void Test(Org.Apache.Lucene.Util.BaseSortTestCase.Strategy strategy, int length)
     {
         Random random = Random();
-        Org.Apache.Lucene.Util.BaseSortTestCase.Entry[] arr = new Org.Apache.Lucene.Util.BaseSortTestCase.Entry[length];
+        Entry[] arr = new Entry[length];
         for (int i = 0; i < arr.Length; ++i)
         {
             strategy.Set(arr, i, random);
@@ -161,7 +161,7 @@ public abstract class BaseSortTestCase : LuceneTestCase
 
     public virtual void TestEmpty()
     {
-        Test(new Org.Apache.Lucene.Util.BaseSortTestCase.Entry[0]);
+        Test(new Entry[0]);
     }
 
     public virtual void TestOne()

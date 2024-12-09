@@ -100,26 +100,31 @@ public abstract class DoubleValuesSource : SegmentCacheable
             this.inner = Objects.RequireNonNull(inner);
         }
 
-        public override Org.Apache.Lucene.Search.LongValues GetValues(LeafReaderContext ctx, DoubleValues scores)
+        public override Org.Apache.Lucene.Util.LongValues GetValues(LeafReaderContext ctx, DoubleValues scores)
         {
             DoubleValues @in = inner.GetValues(ctx, scores);
-            return new AnonymousOrgApacheLuceneSearchLongValues(@in);
+            return new AnonymousOrgApacheLuceneUtilLongValues(@in);
         }
 
-        private sealed class AnonymousOrgApacheLuceneSearchLongValues : Org.Apache.Lucene.Search.LongValues
+        private sealed class AnonymousOrgApacheLuceneUtilLongValues : Org.Apache.Lucene.Util.LongValues
         {
-            public override long LongValue()
+            public long LongValue()
             {
                 return NumericUtils.DoubleToSortableLong(@in.DoubleValue());
             }
 
-            public override bool AdvanceExact(int doc)
+            public bool AdvanceExact(int doc)
             {
                 return @in.AdvanceExact(doc);
             }
 
+            public override long Get(long index)
+            {
+                throw new NotImplementedException();
+            }
+
             private readonly DoubleValues @in;
-            public AnonymousOrgApacheLuceneSearchLongValues(DoubleValues @in)
+            public AnonymousOrgApacheLuceneUtilLongValues(DoubleValues @in)
             {
                 this.@in = @in;
             }
@@ -169,26 +174,31 @@ public abstract class DoubleValuesSource : SegmentCacheable
             this.inner = inner;
         }
 
-        public override Org.Apache.Lucene.Search.LongValues GetValues(LeafReaderContext ctx, DoubleValues scores)
+        public override Org.Apache.Lucene.Util.LongValues GetValues(LeafReaderContext ctx, DoubleValues scores)
         {
             DoubleValues @in = inner.GetValues(ctx, scores);
-            return new AnonymousOrgApacheLuceneSearchLongValues1(@in);
+            return new AnonymousOrgApacheLuceneUtilLongValues1(@in);
         }
 
-        private sealed class AnonymousOrgApacheLuceneSearchLongValues1 : Org.Apache.Lucene.Search.LongValues
+        private sealed class AnonymousOrgApacheLuceneUtilLongValues1 : Org.Apache.Lucene.Util.LongValues
         {
-            public override long LongValue()
+            public long LongValue()
             {
                 return (long)(@in.DoubleValue());
             }
 
-            public override bool AdvanceExact(int doc)
+            public bool AdvanceExact(int doc)
             {
                 return @in.AdvanceExact(doc);
             }
 
+            public override long Get(long index)
+            {
+                throw new NotImplementedException();
+            }
+
             private readonly DoubleValues @in;
-            public AnonymousOrgApacheLuceneSearchLongValues1(DoubleValues @in)
+            public AnonymousOrgApacheLuceneUtilLongValues1(DoubleValues @in)
             {
                 this.@in = @in;
             }

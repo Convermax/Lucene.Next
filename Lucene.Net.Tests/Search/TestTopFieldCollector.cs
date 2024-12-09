@@ -359,7 +359,7 @@ public class TestTopFieldCollector : LuceneTestCase
         };
         for (int i = 0; i < sort.Length; i++)
         {
-            TopDocsCollector<Org.Apache.Lucene.Util.BaseSortTestCase.Entry> tdc = new TopFieldCollectorManager(sort[i], 10, null, int.MaxValue, false).NewCollector();
+            TopDocsCollector<Entry> tdc = new TopFieldCollectorManager(sort[i], 10, null, int.MaxValue, false).NewCollector();
             TopDocs td = tdc.TopDocs();
             AssertEquals(0, td.totalHits.Value());
         }

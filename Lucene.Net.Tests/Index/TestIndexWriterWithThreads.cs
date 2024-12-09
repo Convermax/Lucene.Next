@@ -27,6 +27,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Index;
+[LuceneTestCase.SuppressCodecs("SimpleText")]
 public class TestIndexWriterWithThreads : LuceneTestCase
 {
     // Used by test cases below

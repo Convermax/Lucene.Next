@@ -26,6 +26,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Index;
+[LuceneTestCase.SuppressCodecs("SimpleText", "Direct")]
 public class TestIndexWriterThreadsToSegments : LuceneTestCase
 {
     // doc NOT at the same time, and should have shared the same thread state / segment

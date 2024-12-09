@@ -22,6 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Search;
+[SuppressCodecs("Direct")]
 public class TestInetAddressRangeQueries : BaseRangeFieldQueryTestCase
 {
     private static readonly string FIELD_NAME = "ipRangeField";

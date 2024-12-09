@@ -28,6 +28,10 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Index;
+[SuppressCodecs("SimpleText", "Direct")]
+[Monster("very slow, use 5g minimum heap")]
+[TimeoutSuite(millis: 80 * TimeUnits.HOUR)]
+[SuppressSysoutChecks(bugUrl: "Stuff gets printed")]
 public class Test2BTerms : LuceneTestCase
 {
     private static readonly int TOKEN_LEN = 5;

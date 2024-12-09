@@ -41,6 +41,18 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Tests.Util;
+[RunWith(typeof(RandomizedRunner))]
+[TestMethodProviders(typeof(LuceneJUnit3MethodProvider), typeof(JUnit4MethodProvider))]
+[Listeners(typeof(RunListenerPrintReproduceInfo), typeof(FailureMarker))]
+[SeedDecorators(typeof(MixWithSuiteName))]
+[ThreadLeakScope(Scope.SUITE)]
+[ThreadLeakGroup(Group.MAIN)]
+[ThreadLeakAction(Action.WARN, Action.INTERRUPT)]
+[ThreadLeakLingering(linger: 20000)]
+[ThreadLeakZombies(Consequence.IGNORE_REMAINING_TESTS)]
+[TimeoutSuite(millis: 2 * TimeUnits.HOUR)]
+[ThreadLeakFilters(defaultFilters: true, filters: new[] { typeof(QuickPatchThreadsFilter) })]
+[TestRuleLimitSysouts.Limit(bytes: TestRuleLimitSysouts.DEFAULT_LIMIT, hardLimit: TestRuleLimitSysouts.DEFAULT_HARD_LIMIT)]
 public abstract class LuceneTestCase : DummyAssert
 {
     public static readonly string SYSPROP_NIGHTLY = "tests.nightly";
@@ -55,6 +67,138 @@ public abstract class LuceneTestCase : DummyAssert
     /// </summary>
     /// <remarks>@see#ignoreAfterMaxFailures</remarks>
     public static readonly string SYSPROP_FAILFAST = "tests.failfast";
+    /// <summary>
+    /// Annotation for tests that should only be run during nightly builds.
+    /// </summary>
+    [TestGroup(enabled: false, sysProperty: SYSPROP_NIGHTLY)]
+    public class NightlyAttribute : System.Attribute
+    {
+    }
+
+    /// <summary>
+    /// Annotation for tests that should only be run during weekly builds
+    /// </summary>
+    [TestGroup(enabled: false, sysProperty: SYSPROP_WEEKLY)]
+    public class WeeklyAttribute : System.Attribute
+    {
+    }
+
+    /// <summary>
+    /// Annotation for monster tests that require special setup (e.g. use tons of disk and RAM)
+    /// </summary>
+    [TestGroup(enabled: false, sysProperty: SYSPROP_MONSTER)]
+    public class MonsterAttribute : System.Attribute
+    {
+        public string value { get; private init; }
+
+        public MonsterAttribute(string value)
+        {
+            this.value = value;
+        }
+    }
+
+    /// <summary>
+    /// Annotation for tests which exhibit a known issue and are temporarily disabled.
+    /// </summary>
+    [TestGroup(enabled: false, sysProperty: SYSPROP_AWAITSFIX)]
+    public class AwaitsFixAttribute : System.Attribute
+    {
+        public string bugUrl { get; private init; }
+
+        public AwaitsFixAttribute(string bugUrl)
+        {
+            this.bugUrl = bugUrl;
+        }
+    }
+
+    /// <summary>
+    /// Annotation for test classes that should avoid certain codec types (because they are expensive,
+    /// for example).
+    /// </summary>
+    [AttributeUsage(AttributeTargets.Class)]
+    public class SuppressCodecsAttribute : System.Attribute
+    {
+        public string[] value { get; private init; }
+
+        public SuppressCodecsAttribute(string[] value)
+        {
+            this.value = value;
+        }
+    }
+
+    /// <summary>
+    /// Annotation for test classes that should avoid mock filesystem types (because they test a bug
+    /// that only happens on linux, for example).
+    /// 
+    /// <p>You can avoid specific names {@link Class#getSimpleName()} or use the special value <code>*
+    /// </code> to disable all mock filesystems.
+    /// </summary>
+    [AttributeUsage(AttributeTargets.Class)]
+    public class SuppressFileSystemsAttribute : System.Attribute
+    {
+        public string[] value { get; private init; }
+
+        public SuppressFileSystemsAttribute(string[] value)
+        {
+            this.value = value;
+        }
+    }
+
+    /// <summary>
+    /// Annotation for test classes that should avoid always omit actual fsync calls from reaching the
+    /// filesystem.
+    /// 
+    /// <p>This can be useful, e.g. if they make many lucene commits.
+    /// </summary>
+    [AttributeUsage(AttributeTargets.Class)]
+    public class SuppressFsyncAttribute : System.Attribute
+    {
+    }
+
+    /// <summary>
+    /// Marks any suites which are known not to close all the temporary files. This may prevent temp.
+    /// files and folders from being cleaned up after the suite is completed.
+    /// </summary>
+    /// <remarks>
+    /// @seeLuceneTestCase#createTempDir()
+    /// @seeLuceneTestCase#createTempFile(String, String)
+    /// </remarks>
+    [AttributeUsage(AttributeTargets.Class)]
+    public class SuppressTempFileChecksAttribute : System.Attribute
+    {
+        public string bugUrl { get; private init; }
+
+        public SuppressTempFileChecksAttribute(string bugUrl = "None")
+        {
+            this.bugUrl = bugUrl;
+        }
+    }
+
+    /// <summary>
+    /// Ignore {@link TestRuleLimitSysouts} for any suite which is known to print over the default
+    /// limit of bytes to {@link System#out} or {@link System#err}.
+    /// </summary>
+    /// <remarks>@seeTestRuleLimitSysouts</remarks>
+    [AttributeUsage(AttributeTargets.Class)]
+    public class SuppressSysoutChecksAttribute : System.Attribute
+    {
+        public string bugUrl { get; private init; }
+
+        public SuppressSysoutChecksAttribute(string bugUrl)
+        {
+            this.bugUrl = bugUrl;
+        }
+    }
+
+    /// <summary>
+    /// Suppress the default {@code reproduce with: ant test...} Your own listener can be added as
+    /// needed for your build.
+    /// </summary>
+    [AttributeUsage(AttributeTargets.Class)]
+    public class SuppressReproduceLineAttribute : System.Attribute
+    {
+    }
+
     /// <summary>
     /// True if and only if tests are run in verbose mode. If this flag is false tests are not expected
     /// to print any messages. Enforced with {@link TestRuleLimitSysouts}.

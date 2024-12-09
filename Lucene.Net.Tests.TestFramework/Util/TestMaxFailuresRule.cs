@@ -70,13 +70,13 @@ public class TestMaxFailuresRule : WithNestedTests
             lastTest = 'S';
         }
 
-        public void TestAssumptionFailure(Org.Apache.Lucene.Tests.Store.MockDirectoryWrapper.Failure failure)
+        public void TestAssumptionFailure(Failure failure)
         {
             // assumption failure.
             lastTest = 'A';
         }
 
-        public void TestFailure(Org.Apache.Lucene.Tests.Store.MockDirectoryWrapper.Failure failure)
+        public void TestFailure(Failure failure)
         {
             // failure
             lastTest = 'F';
@@ -88,6 +88,10 @@ public class TestMaxFailuresRule : WithNestedTests
         }
     }
 
+    [ThreadLeakZombies(Consequence.IGNORE_REMAINING_TESTS)]
+    [ThreadLeakAction(ThreadLeakAction.Action.WARN)]
+    [ThreadLeakScope(Scope.TEST)]
+    [ThreadLeakLingering(linger: 500)]
     public class Nested2 : WithNestedTests.AbstractNestedTest
     {
         public static readonly int TOTAL_ITERS = 10;
@@ -155,13 +159,13 @@ public class TestMaxFailuresRule : WithNestedTests
             lastTest = 'S';
         }
 
-        public void TestAssumptionFailure(Org.Apache.Lucene.Tests.Store.MockDirectoryWrapper.Failure failure)
+        public void TestAssumptionFailure(Failure failure)
         {
             // assumption failure.
             lastTest = 'A';
         }
 
-        public void TestFailure(Org.Apache.Lucene.Tests.Store.MockDirectoryWrapper.Failure failure)
+        public void TestFailure(Failure failure)
         {
             // failure
             lastTest = 'F';

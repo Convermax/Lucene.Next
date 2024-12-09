@@ -29,6 +29,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Index;
+[SuppressFileSystems("ExtrasFS")]
 public class TestAllFilesDetectTruncation : LuceneTestCase
 {
     public virtual void Test()

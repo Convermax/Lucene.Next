@@ -21,6 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Codecs;
+[RunWith(typeof(RandomizedRunner))]
 public class TestCodecLoadingDeadlock : DummyAssert
 {
     private static readonly int MAX_TIME_SECONDS = 30;

@@ -469,7 +469,7 @@ public class CharHashSet : IEnumerable<CharCursor>, Accountable, ICloneable
             return Done();
         }
 
-        public override void Dispose()
+        public override void Reset()
         {
             throw new NotImplementedException();
         }
@@ -479,7 +479,7 @@ public class CharHashSet : IEnumerable<CharCursor>, Accountable, ICloneable
             throw new NotImplementedException();
         }
 
-        public override void Reset()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }

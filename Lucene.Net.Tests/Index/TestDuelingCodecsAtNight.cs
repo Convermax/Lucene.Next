@@ -20,6 +20,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Index;
+[SuppressCodecs("Direct")]
 public class TestDuelingCodecsAtNight : TestDuelingCodecs
 {
     // use a big number of documents

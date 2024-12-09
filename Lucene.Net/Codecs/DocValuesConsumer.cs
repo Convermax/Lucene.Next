@@ -601,8 +601,8 @@ public abstract class DocValuesConsumer : IDisposable
     private class SortedDocValuesSub : DocIDMerger.Sub
     {
         internal readonly SortedDocValues values;
-        internal readonly Org.Apache.Lucene.Search.LongValues map;
-        public SortedDocValuesSub(MergeState.DocMap docMap, SortedDocValues values, Org.Apache.Lucene.Search.LongValues map) : base(docMap)
+        internal readonly Org.Apache.Lucene.Util.LongValues map;
+        public SortedDocValuesSub(MergeState.DocMap docMap, SortedDocValues values, Org.Apache.Lucene.Util.LongValues map) : base(docMap)
         {
             this.values = values;
             this.map = map;
@@ -820,8 +820,8 @@ public abstract class DocValuesConsumer : IDisposable
     private class SortedSetDocValuesSub : DocIDMerger.Sub
     {
         internal readonly SortedSetDocValues values;
-        internal readonly Org.Apache.Lucene.Search.LongValues map;
-        public SortedSetDocValuesSub(MergeState.DocMap docMap, SortedSetDocValues values, Org.Apache.Lucene.Search.LongValues map) : base(docMap)
+        internal readonly Org.Apache.Lucene.Util.LongValues map;
+        public SortedSetDocValuesSub(MergeState.DocMap docMap, SortedSetDocValues values, Org.Apache.Lucene.Util.LongValues map) : base(docMap)
         {
             this.values = values;
             this.map = map;

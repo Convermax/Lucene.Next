@@ -19,13 +19,14 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Util;
+[RunWith(typeof(RandomizedRunner))]
 public class TestInPlaceMergeSorter : BaseSortTestCase
 {
     public TestInPlaceMergeSorter() : base(true)
     {
     }
 
-    public override Org.Apache.Lucene.Index.Sorter NewSorter(Org.Apache.Lucene.Util.BaseSortTestCase.Entry[] arr)
+    public override Org.Apache.Lucene.Index.Sorter NewSorter(Entry[] arr)
     {
         return new ArrayInPlaceMergeSorter(arr, Comparator.NaturalOrder());
     }

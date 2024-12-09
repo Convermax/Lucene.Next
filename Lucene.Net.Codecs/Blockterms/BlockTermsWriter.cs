@@ -307,7 +307,5 @@ public class BlockTermsWriter : FieldsConsumer
             lastPrevTerm.CopyBytes(pendingTerms[pendingCount - 1].term);
             pendingCount = 0;
         }
-
-        private readonly BlockTermsWriter pclass;
     }
 }

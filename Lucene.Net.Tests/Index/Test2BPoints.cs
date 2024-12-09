@@ -26,6 +26,9 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Index;
+[SuppressCodecs("SimpleText", "Direct", "Compressing")]
+[TimeoutSuite(millis: int.MaxValue)]
+[Monster("takes at least 4 hours and consumes many GB of temp disk space")]
 public class Test2BPoints : LuceneTestCase
 {
     public virtual void Test1D()

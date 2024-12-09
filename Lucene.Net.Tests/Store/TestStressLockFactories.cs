@@ -21,6 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Store;
+[LuceneTestCase.SuppressFileSystems("*")]
 public class TestStressLockFactories : LuceneTestCase
 {
     private static ProcessBuilder ApplyRedirection(ProcessBuilder pb, int client, System.IO.DirectoryInfo dir)

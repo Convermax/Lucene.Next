@@ -28,6 +28,8 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Index;
+[HandleLimitFS.MaxOpenHandles(limit: HandleLimitFS.MaxOpenHandles.MAX_OPEN_FILES * 2)]
+[LuceneTestCase.SuppressCodecs("SimpleText")]
 public class TestIndexWriterMergePolicy : LuceneTestCase
 {
     /// <summary>

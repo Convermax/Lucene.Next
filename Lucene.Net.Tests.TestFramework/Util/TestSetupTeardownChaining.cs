@@ -56,7 +56,7 @@ public class TestSetupTeardownChaining : WithNestedTests
     {
         Result result = JUnitCore.RunClasses(typeof(NestedSetupChain));
         DummyAssert.AssertEquals(1, result.GetFailureCount());
-        Org.Apache.Lucene.Tests.Store.MockDirectoryWrapper.Failure failure = result.GetFailures()[0];
+        Failure failure = result.GetFailures()[0];
         DummyAssert.AssertTrue(failure.GetMessage().Contains("One of the overrides of setUp does not propagate the call."));
     }
 
@@ -67,7 +67,7 @@ public class TestSetupTeardownChaining : WithNestedTests
     {
         Result result = JUnitCore.RunClasses(typeof(NestedTeardownChain));
         DummyAssert.AssertEquals(1, result.GetFailureCount());
-        Org.Apache.Lucene.Tests.Store.MockDirectoryWrapper.Failure failure = result.GetFailures()[0];
+        Failure failure = result.GetFailures()[0];
         DummyAssert.AssertTrue(failure.GetMessage().Contains("One of the overrides of tearDown does not propagate the call."));
     }
 }

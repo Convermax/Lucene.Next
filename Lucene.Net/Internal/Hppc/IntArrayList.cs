@@ -485,7 +485,7 @@ public class IntArrayList : IEnumerable<IntCursor>, ICloneable, Accountable
             return cursor;
         }
 
-        public override void Dispose()
+        public override void Reset()
         {
             throw new NotImplementedException();
         }
@@ -495,7 +495,7 @@ public class IntArrayList : IEnumerable<IntCursor>, ICloneable, Accountable
             throw new NotImplementedException();
         }
 
-        public override void Reset()
+        public override void Dispose()
         {
             throw new NotImplementedException();
         }

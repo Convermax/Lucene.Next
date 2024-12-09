@@ -24,41 +24,21 @@ public abstract class LongValues
     /// <summary>
     /// An instance that returns the provided value.
     /// </summary>
-    public static readonly Org.Apache.Lucene.Search.LongValues IDENTITY = new AnonymousOrgApacheLuceneSearchLongValues();
-    private sealed class AnonymousOrgApacheLuceneSearchLongValues : Org.Apache.Lucene.Search.LongValues
+    public static readonly Org.Apache.Lucene.Util.LongValues IDENTITY = new AnonymousOrgApacheLuceneUtilLongValues();
+    private sealed class AnonymousOrgApacheLuceneUtilLongValues : Org.Apache.Lucene.Util.LongValues
     {
-        public long Get(long index)
+        public override long Get(long index)
         {
             return index;
         }
-
-        public override long LongValue()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool AdvanceExact(int doc)
-        {
-            throw new NotImplementedException();
-        }
     }
 
-    public static readonly Org.Apache.Lucene.Search.LongValues ZEROES = new AnonymousOrgApacheLuceneSearchLongValues1();
-    private sealed class AnonymousOrgApacheLuceneSearchLongValues1 : Org.Apache.Lucene.Search.LongValues
+    public static readonly Org.Apache.Lucene.Util.LongValues ZEROES = new AnonymousOrgApacheLuceneUtilLongValues1();
+    private sealed class AnonymousOrgApacheLuceneUtilLongValues1 : Org.Apache.Lucene.Util.LongValues
     {
-        public long Get(long index)
+        public override long Get(long index)
         {
             return 0;
-        }
-
-        public override long LongValue()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool AdvanceExact(int doc)
-        {
-            throw new NotImplementedException();
         }
     }
 
@@ -66,4 +46,11 @@ public abstract class LongValues
     /// Get value at <code>index</code>.
     /// </summary>
     public abstract long Get(long index);
+    public long this[long index]
+    {
+        get
+        {
+            return Get(index);
+        }
+    }
 }

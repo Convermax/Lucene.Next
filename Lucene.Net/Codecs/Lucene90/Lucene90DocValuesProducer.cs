@@ -482,7 +482,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         }
     }
 
-    private Org.Apache.Lucene.Search.LongValues GetDirectReaderInstance(RandomAccessInput slice, int bitsPerValue, long offset, long numValues)
+    private Org.Apache.Lucene.Util.LongValues GetDirectReaderInstance(RandomAccessInput slice, int bitsPerValue, long offset, long numValues)
     {
         if (merging)
         {
@@ -524,7 +524,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                 }
                 else
                 {
-                    Org.Apache.Lucene.Search.LongValues values = GetDirectReaderInstance(slice, entry.bitsPerValue, 0, entry.numValues);
+                    Org.Apache.Lucene.Util.LongValues values = GetDirectReaderInstance(slice, entry.bitsPerValue, 0, entry.numValues);
                     if (entry.table != null)
                     {
                         long[] table = entry.table;
@@ -568,7 +568,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                 }
                 else
                 {
-                    Org.Apache.Lucene.Search.LongValues values = GetDirectReaderInstance(slice, entry.bitsPerValue, 0, entry.numValues);
+                    Org.Apache.Lucene.Util.LongValues values = GetDirectReaderInstance(slice, entry.bitsPerValue, 0, entry.numValues);
                     if (entry.table != null)
                     {
                         long[] table = entry.table;
@@ -633,8 +633,8 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
         private readonly int maxDoc;
         private readonly long[] table;
-        private readonly Org.Apache.Lucene.Search.LongValues values;
-        public AnonymousDenseNumericDocValues2(int maxDoc, long[] table, Org.Apache.Lucene.Search.LongValues values) : base(maxDoc)
+        private readonly Org.Apache.Lucene.Util.LongValues values;
+        public AnonymousDenseNumericDocValues2(int maxDoc, long[] table, Org.Apache.Lucene.Util.LongValues values) : base(maxDoc)
         {
             this.maxDoc = maxDoc;
             this.table = table;
@@ -650,8 +650,8 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         }
 
         private readonly int maxDoc;
-        private readonly Org.Apache.Lucene.Search.LongValues values;
-        public AnonymousDenseNumericDocValues3(int maxDoc, Org.Apache.Lucene.Search.LongValues values) : base(maxDoc)
+        private readonly Org.Apache.Lucene.Util.LongValues values;
+        public AnonymousDenseNumericDocValues3(int maxDoc, Org.Apache.Lucene.Util.LongValues values) : base(maxDoc)
         {
             this.maxDoc = maxDoc;
             this.values = values;
@@ -667,9 +667,9 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
         private readonly int maxDoc;
         private readonly long mul;
-        private readonly Org.Apache.Lucene.Search.LongValues values;
+        private readonly Org.Apache.Lucene.Util.LongValues values;
         private readonly long delta;
-        public AnonymousDenseNumericDocValues4(int maxDoc, long mul, Org.Apache.Lucene.Search.LongValues values, long delta) : base(maxDoc)
+        public AnonymousDenseNumericDocValues4(int maxDoc, long mul, Org.Apache.Lucene.Util.LongValues values, long delta) : base(maxDoc)
         {
             this.maxDoc = maxDoc;
             this.mul = mul;
@@ -723,8 +723,8 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
         private readonly Org.Apache.Lucene.Codecs.Lucene90.IndexedDISI disi;
         private readonly long[] table;
-        private readonly Org.Apache.Lucene.Search.LongValues values;
-        public AnonymousSparseNumericDocValues2(Org.Apache.Lucene.Codecs.Lucene90.IndexedDISI disi, long[] table, Org.Apache.Lucene.Search.LongValues values) : base(disi)
+        private readonly Org.Apache.Lucene.Util.LongValues values;
+        public AnonymousSparseNumericDocValues2(Org.Apache.Lucene.Codecs.Lucene90.IndexedDISI disi, long[] table, Org.Apache.Lucene.Util.LongValues values) : base(disi)
         {
             this.disi = disi;
             this.table = table;
@@ -740,8 +740,8 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         }
 
         private readonly Org.Apache.Lucene.Codecs.Lucene90.IndexedDISI disi;
-        private readonly Org.Apache.Lucene.Search.LongValues values;
-        public AnonymousSparseNumericDocValues3(Org.Apache.Lucene.Codecs.Lucene90.IndexedDISI disi, Org.Apache.Lucene.Search.LongValues values) : base(disi)
+        private readonly Org.Apache.Lucene.Util.LongValues values;
+        public AnonymousSparseNumericDocValues3(Org.Apache.Lucene.Codecs.Lucene90.IndexedDISI disi, Org.Apache.Lucene.Util.LongValues values) : base(disi)
         {
             this.disi = disi;
             this.values = values;
@@ -757,9 +757,9 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
         private readonly Org.Apache.Lucene.Codecs.Lucene90.IndexedDISI disi;
         private readonly long mul;
-        private readonly Org.Apache.Lucene.Search.LongValues values;
+        private readonly Org.Apache.Lucene.Util.LongValues values;
         private readonly long delta;
-        public AnonymousSparseNumericDocValues4(Org.Apache.Lucene.Codecs.Lucene90.IndexedDISI disi, long mul, Org.Apache.Lucene.Search.LongValues values, long delta) : base(disi)
+        public AnonymousSparseNumericDocValues4(Org.Apache.Lucene.Codecs.Lucene90.IndexedDISI disi, long mul, Org.Apache.Lucene.Util.LongValues values, long delta) : base(disi)
         {
             this.disi = disi;
             this.mul = mul;
@@ -768,11 +768,11 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         }
     }
 
-    private Org.Apache.Lucene.Search.LongValues GetNumericValues(NumericEntry entry)
+    private Org.Apache.Lucene.Util.LongValues GetNumericValues(NumericEntry entry)
     {
         if (entry.bitsPerValue == 0)
         {
-            return new AnonymousOrgApacheLuceneSearchLongValues(entry);
+            return new AnonymousOrgApacheLuceneUtilLongValues(entry);
         }
         else
         {
@@ -785,26 +785,26 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
             if (entry.blockShift >= 0)
             {
-                return new AnonymousOrgApacheLuceneSearchLongValues1(entry, slice);
+                return new AnonymousOrgApacheLuceneUtilLongValues1(entry, slice);
             }
             else
             {
-                Org.Apache.Lucene.Search.LongValues values = GetDirectReaderInstance(slice, entry.bitsPerValue, 0, entry.numValues);
+                Org.Apache.Lucene.Util.LongValues values = GetDirectReaderInstance(slice, entry.bitsPerValue, 0, entry.numValues);
                 if (entry.table != null)
                 {
                     long[] table = entry.table;
-                    return new AnonymousOrgApacheLuceneSearchLongValues2(table, values);
+                    return new AnonymousOrgApacheLuceneUtilLongValues2(table, values);
                 }
                 else if (entry.gcd != 1)
                 {
                     long gcd = entry.gcd;
                     long minValue = entry.minValue;
-                    return new AnonymousOrgApacheLuceneSearchLongValues3(values, gcd, minValue);
+                    return new AnonymousOrgApacheLuceneUtilLongValues3(values, gcd, minValue);
                 }
                 else if (entry.minValue != 0)
                 {
                     long minValue = entry.minValue;
-                    return new AnonymousOrgApacheLuceneSearchLongValues4(values, minValue);
+                    return new AnonymousOrgApacheLuceneUtilLongValues4(values, minValue);
                 }
                 else
                 {
@@ -814,34 +814,24 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         }
     }
 
-    private sealed class AnonymousOrgApacheLuceneSearchLongValues : Org.Apache.Lucene.Search.LongValues
+    private sealed class AnonymousOrgApacheLuceneUtilLongValues : Org.Apache.Lucene.Util.LongValues
     {
-        public long Get(long index)
+        public override long Get(long index)
         {
             return entry.minValue;
         }
 
-        public override long LongValue()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool AdvanceExact(int doc)
-        {
-            throw new NotImplementedException();
-        }
-
         private readonly NumericEntry entry;
-        public AnonymousOrgApacheLuceneSearchLongValues(NumericEntry entry)
+        public AnonymousOrgApacheLuceneUtilLongValues(NumericEntry entry)
         {
             this.entry = entry;
         }
     }
 
-    private sealed class AnonymousOrgApacheLuceneSearchLongValues1 : Org.Apache.Lucene.Search.LongValues
+    private sealed class AnonymousOrgApacheLuceneUtilLongValues1 : Org.Apache.Lucene.Util.LongValues
     {
         internal readonly VaryingBPVReader vBPVReader = new VaryingBPVReader(entry, slice);
-        public long Get(long index)
+        public override long Get(long index)
         {
             try
             {
@@ -853,72 +843,42 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             }
         }
 
-        public override long LongValue()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool AdvanceExact(int doc)
-        {
-            throw new NotImplementedException();
-        }
-
         private readonly NumericEntry entry;
         private readonly RandomAccessInput slice;
-        public AnonymousOrgApacheLuceneSearchLongValues1(NumericEntry entry, RandomAccessInput slice)
+        public AnonymousOrgApacheLuceneUtilLongValues1(NumericEntry entry, RandomAccessInput slice)
         {
             this.entry = entry;
             this.slice = slice;
         }
     }
 
-    private sealed class AnonymousOrgApacheLuceneSearchLongValues2 : Org.Apache.Lucene.Search.LongValues
+    private sealed class AnonymousOrgApacheLuceneUtilLongValues2 : Org.Apache.Lucene.Util.LongValues
     {
-        public long Get(long index)
+        public override long Get(long index)
         {
             return table[(int)(values[index])];
         }
 
-        public override long LongValue()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool AdvanceExact(int doc)
-        {
-            throw new NotImplementedException();
-        }
-
         private readonly long[] table;
-        private readonly Org.Apache.Lucene.Search.LongValues values;
-        public AnonymousOrgApacheLuceneSearchLongValues2(long[] table, Org.Apache.Lucene.Search.LongValues values)
+        private readonly Org.Apache.Lucene.Util.LongValues values;
+        public AnonymousOrgApacheLuceneUtilLongValues2(long[] table, Org.Apache.Lucene.Util.LongValues values)
         {
             this.table = table;
             this.values = values;
         }
     }
 
-    private sealed class AnonymousOrgApacheLuceneSearchLongValues3 : Org.Apache.Lucene.Search.LongValues
+    private sealed class AnonymousOrgApacheLuceneUtilLongValues3 : Org.Apache.Lucene.Util.LongValues
     {
-        public long Get(long index)
+        public override long Get(long index)
         {
             return values[index] * gcd + minValue;
         }
 
-        public override long LongValue()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool AdvanceExact(int doc)
-        {
-            throw new NotImplementedException();
-        }
-
-        private readonly Org.Apache.Lucene.Search.LongValues values;
+        private readonly Org.Apache.Lucene.Util.LongValues values;
         private readonly long gcd;
         private readonly long minValue;
-        public AnonymousOrgApacheLuceneSearchLongValues3(Org.Apache.Lucene.Search.LongValues values, long gcd, long minValue)
+        public AnonymousOrgApacheLuceneUtilLongValues3(Org.Apache.Lucene.Util.LongValues values, long gcd, long minValue)
         {
             this.values = values;
             this.gcd = gcd;
@@ -926,26 +886,16 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         }
     }
 
-    private sealed class AnonymousOrgApacheLuceneSearchLongValues4 : Org.Apache.Lucene.Search.LongValues
+    private sealed class AnonymousOrgApacheLuceneUtilLongValues4 : Org.Apache.Lucene.Util.LongValues
     {
-        public long Get(long index)
+        public override long Get(long index)
         {
             return values[index] + minValue;
         }
 
-        public override long LongValue()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool AdvanceExact(int doc)
-        {
-            throw new NotImplementedException();
-        }
-
-        private readonly Org.Apache.Lucene.Search.LongValues values;
+        private readonly Org.Apache.Lucene.Util.LongValues values;
         private readonly long minValue;
-        public AnonymousOrgApacheLuceneSearchLongValues4(Org.Apache.Lucene.Search.LongValues values, long minValue)
+        public AnonymousOrgApacheLuceneUtilLongValues4(Org.Apache.Lucene.Util.LongValues values, long minValue)
         {
             this.values = values;
             this.minValue = minValue;
@@ -1061,7 +1011,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                     addressesData.Prefetch(0, 1);
                 }
 
-                Org.Apache.Lucene.Search.LongValues addresses = DirectMonotonicReader.GetInstance(entry.addressesMeta, addressesData, merging);
+                Org.Apache.Lucene.Util.LongValues addresses = DirectMonotonicReader.GetInstance(entry.addressesMeta, addressesData, merging);
                 return new AnonymousDenseBinaryDocValues1(maxDoc, entry, addresses, bytesSlice);
             }
         }
@@ -1085,7 +1035,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                     addressesData.Prefetch(0, 1);
                 }
 
-                Org.Apache.Lucene.Search.LongValues addresses = DirectMonotonicReader.GetInstance(entry.addressesMeta, addressesData);
+                Org.Apache.Lucene.Util.LongValues addresses = DirectMonotonicReader.GetInstance(entry.addressesMeta, addressesData);
                 return new AnonymousSparseBinaryDocValues1(disi, entry, addresses, bytesSlice);
             }
         }
@@ -1128,9 +1078,9 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
         private readonly int maxDoc;
         private readonly BinaryEntry entry;
-        private readonly Org.Apache.Lucene.Search.LongValues addresses;
+        private readonly Org.Apache.Lucene.Util.LongValues addresses;
         private readonly IndexInput bytesSlice;
-        public AnonymousDenseBinaryDocValues1(int maxDoc, BinaryEntry entry, Org.Apache.Lucene.Search.LongValues addresses, IndexInput bytesSlice) : base(maxDoc)
+        public AnonymousDenseBinaryDocValues1(int maxDoc, BinaryEntry entry, Org.Apache.Lucene.Util.LongValues addresses, IndexInput bytesSlice) : base(maxDoc)
         {
             this.maxDoc = maxDoc;
             this.entry = entry;
@@ -1177,9 +1127,9 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
         private readonly Org.Apache.Lucene.Codecs.Lucene90.IndexedDISI disi;
         private readonly BinaryEntry entry;
-        private readonly Org.Apache.Lucene.Search.LongValues addresses;
+        private readonly Org.Apache.Lucene.Util.LongValues addresses;
         private readonly IndexInput bytesSlice;
-        public AnonymousSparseBinaryDocValues1(Org.Apache.Lucene.Codecs.Lucene90.IndexedDISI disi, BinaryEntry entry, Org.Apache.Lucene.Search.LongValues addresses, IndexInput bytesSlice) : base(disi)
+        public AnonymousSparseBinaryDocValues1(Org.Apache.Lucene.Codecs.Lucene90.IndexedDISI disi, BinaryEntry entry, Org.Apache.Lucene.Util.LongValues addresses, IndexInput bytesSlice) : base(disi)
         {
             this.disi = disi;
             this.entry = entry;
@@ -1212,7 +1162,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                 slice.Prefetch(0, 1);
             }
 
-            Org.Apache.Lucene.Search.LongValues values = GetDirectReaderInstance(slice, ordsEntry.bitsPerValue, 0, ordsEntry.numValues);
+            Org.Apache.Lucene.Util.LongValues values = GetDirectReaderInstance(slice, ordsEntry.bitsPerValue, 0, ordsEntry.numValues);
             if (ordsEntry.docsWithFieldOffset == -1)
             {
                 // dense
@@ -1271,8 +1221,8 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         }
 
         private readonly Org.Apache.Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedEntry entry;
-        private readonly Org.Apache.Lucene.Search.LongValues values;
-        public AnonymousBaseSortedDocValues(Org.Apache.Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedEntry entry, Org.Apache.Lucene.Search.LongValues values) : base(entry)
+        private readonly Org.Apache.Lucene.Util.LongValues values;
+        public AnonymousBaseSortedDocValues(Org.Apache.Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedEntry entry, Org.Apache.Lucene.Util.LongValues values) : base(entry)
         {
             this.entry = entry;
             this.values = values;
@@ -1312,10 +1262,10 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         }
 
         private readonly Org.Apache.Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedEntry entry;
-        private readonly Org.Apache.Lucene.Search.LongValues values;
+        private readonly Org.Apache.Lucene.Util.LongValues values;
         private readonly // sparse but non-empty
         IndexedDISI disi;
-        public AnonymousBaseSortedDocValues1(Org.Apache.Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedEntry entry, Org.Apache.Lucene.Search.LongValues values, // sparse but non-empty
+        public AnonymousBaseSortedDocValues1(Org.Apache.Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedEntry entry, Org.Apache.Lucene.Util.LongValues values, // sparse but non-empty
         IndexedDISI disi) : base(entry)
         {
             this.entry = entry;
@@ -1457,10 +1407,10 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
     {
         internal static readonly int LZ4_DECOMPRESSOR_PADDING = 7;
         internal readonly TermsDictEntry entry;
-        internal readonly Org.Apache.Lucene.Search.LongValues blockAddresses;
+        internal readonly Org.Apache.Lucene.Util.LongValues blockAddresses;
         internal readonly IndexInput bytes;
         internal readonly long blockMask;
-        internal readonly Org.Apache.Lucene.Search.LongValues indexAddresses;
+        internal readonly Org.Apache.Lucene.Util.LongValues indexAddresses;
         internal readonly IndexInput indexBytes;
         internal readonly BytesRef term;
         internal long ord = -1;
@@ -1736,8 +1686,8 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             addressesInput.Prefetch(0, 1);
         }
 
-        Org.Apache.Lucene.Search.LongValues addresses = DirectMonotonicReader.GetInstance(entry.addressesMeta, addressesInput, merging);
-        Org.Apache.Lucene.Search.LongValues values = GetNumericValues(entry);
+        Org.Apache.Lucene.Util.LongValues addresses = DirectMonotonicReader.GetInstance(entry.addressesMeta, addressesInput, merging);
+        Org.Apache.Lucene.Util.LongValues values = GetNumericValues(entry);
         if (entry.docsWithFieldOffset == -1)
         {
             // dense
@@ -1804,9 +1754,9 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         }
 
         private readonly Lucene90DocValuesProducer pclass;
-        private readonly Org.Apache.Lucene.Search.LongValues addresses;
-        private readonly Org.Apache.Lucene.Search.LongValues values;
-        public AnonymousSortedNumericDocValues(Lucene90DocValuesProducer pclass, Org.Apache.Lucene.Search.LongValues addresses, Org.Apache.Lucene.Search.LongValues values)
+        private readonly Org.Apache.Lucene.Util.LongValues addresses;
+        private readonly Org.Apache.Lucene.Util.LongValues values;
+        public AnonymousSortedNumericDocValues(Lucene90DocValuesProducer pclass, Org.Apache.Lucene.Util.LongValues addresses, Org.Apache.Lucene.Util.LongValues values)
         {
             this.pclass = pclass;
             this.addresses = addresses;
@@ -1873,10 +1823,10 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
         private readonly // sparse
         IndexedDISI disi;
-        private readonly Org.Apache.Lucene.Search.LongValues values;
-        private readonly Org.Apache.Lucene.Search.LongValues addresses;
+        private readonly Org.Apache.Lucene.Util.LongValues values;
+        private readonly Org.Apache.Lucene.Util.LongValues addresses;
         public AnonymousSortedNumericDocValues1(// sparse
-        IndexedDISI disi, Org.Apache.Lucene.Search.LongValues values, Org.Apache.Lucene.Search.LongValues addresses)
+        IndexedDISI disi, Org.Apache.Lucene.Util.LongValues values, Org.Apache.Lucene.Util.LongValues addresses)
         {
             this.disi = disi;
             this.values = values;
@@ -1908,7 +1858,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                 addressesInput.Prefetch(0, 1);
             }
 
-            Org.Apache.Lucene.Search.LongValues addresses = DirectMonotonicReader.GetInstance(ordsEntry.addressesMeta, addressesInput);
+            Org.Apache.Lucene.Util.LongValues addresses = DirectMonotonicReader.GetInstance(ordsEntry.addressesMeta, addressesInput);
             RandomAccessInput slice = data.RandomAccessSlice(ordsEntry.valuesOffset, ordsEntry.valuesLength);
             // read-ahead.
             if (slice.Length() > 0)
@@ -1916,7 +1866,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                 slice.Prefetch(0, 1);
             }
 
-            Org.Apache.Lucene.Search.LongValues values = DirectReader.GetInstance(slice, ordsEntry.bitsPerValue);
+            Org.Apache.Lucene.Util.LongValues values = DirectReader.GetInstance(slice, ordsEntry.bitsPerValue);
             if (ordsEntry.docsWithFieldOffset == -1)
             {
                 // dense
@@ -1989,9 +1939,9 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
         private readonly Org.Apache.Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedSetEntry entry;
         private readonly Org.Apache.Lucene.Store.IndexInput data;
-        private readonly Org.Apache.Lucene.Search.LongValues values;
-        private readonly Org.Apache.Lucene.Search.LongValues addresses;
-        public AnonymousBaseSortedSetDocValues(Org.Apache.Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedSetEntry entry, Org.Apache.Lucene.Store.IndexInput data, Org.Apache.Lucene.Search.LongValues values, Org.Apache.Lucene.Search.LongValues addresses) : base(entry, data)
+        private readonly Org.Apache.Lucene.Util.LongValues values;
+        private readonly Org.Apache.Lucene.Util.LongValues addresses;
+        public AnonymousBaseSortedSetDocValues(Org.Apache.Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedSetEntry entry, Org.Apache.Lucene.Store.IndexInput data, Org.Apache.Lucene.Util.LongValues values, Org.Apache.Lucene.Util.LongValues addresses) : base(entry, data)
         {
             this.entry = entry;
             this.data = data;
@@ -2059,12 +2009,12 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
         private readonly Org.Apache.Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedSetEntry entry;
         private readonly Org.Apache.Lucene.Store.IndexInput data;
-        private readonly Org.Apache.Lucene.Search.LongValues values;
+        private readonly Org.Apache.Lucene.Util.LongValues values;
         private readonly // sparse but non-empty
         IndexedDISI disi;
-        private readonly Org.Apache.Lucene.Search.LongValues addresses;
-        public AnonymousBaseSortedSetDocValues1(Org.Apache.Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedSetEntry entry, Org.Apache.Lucene.Store.IndexInput data, Org.Apache.Lucene.Search.LongValues values, // sparse but non-empty
-        IndexedDISI disi, Org.Apache.Lucene.Search.LongValues addresses) : base(entry, data)
+        private readonly Org.Apache.Lucene.Util.LongValues addresses;
+        public AnonymousBaseSortedSetDocValues1(Org.Apache.Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedSetEntry entry, Org.Apache.Lucene.Store.IndexInput data, Org.Apache.Lucene.Util.LongValues values, // sparse but non-empty
+        IndexedDISI disi, Org.Apache.Lucene.Util.LongValues addresses) : base(entry, data)
         {
             this.entry = entry;
             this.data = data;
@@ -2141,7 +2091,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         internal long delta;
         internal long offset;
         internal long blockEndOffset;
-        internal Org.Apache.Lucene.Search.LongValues values;
+        internal Org.Apache.Lucene.Util.LongValues values;
         internal VaryingBPVReader(NumericEntry entry, RandomAccessInput slice)
         {
             this.entry = entry;

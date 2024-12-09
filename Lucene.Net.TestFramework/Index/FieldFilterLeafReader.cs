@@ -206,12 +206,12 @@ public sealed class FieldFilterLeafReader : FilterLeafReader
                 throw new NotImplementedException();
             }
 
-            public override void Dispose()
+            public override void Reset()
             {
                 throw new NotImplementedException();
             }
 
-            public override void Reset()
+            public override void Dispose()
             {
                 throw new NotImplementedException();
             }

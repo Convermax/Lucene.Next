@@ -29,6 +29,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Org.Apache.Lucene.Index;
+[SuppressCodecs("SimpleText")]
 public class TestIndexWriterReader : LuceneTestCase
 {
     private readonly int numThreads = TEST_NIGHTLY ? 5 : 2;
@@ -1061,7 +1062,7 @@ public class TestIndexWriterReader : LuceneTestCase
         // don't leak file handles.
         MockDirectoryWrapper dir = (MockDirectoryWrapper)(GetAssertNoDeletesDirectory(NewMockDirectory()));
         AtomicBoolean shouldFail = new AtomicBoolean();
-        dir.FailOn(new AnonymousOrgApacheLuceneTestsStoreMockDirectoryWrapperFailure());
+        dir.FailOn(new AnonymousFailure());
         Org.Apache.Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxFullFlushMergeWaitMillis(0);
         // prevent merges from getting in the way
         conf.SetMergePolicy(NoMergePolicy.INSTANCE);
@@ -1082,7 +1083,7 @@ public class TestIndexWriterReader : LuceneTestCase
         dir.Dispose();
     }
 
-    private sealed class AnonymousOrgApacheLuceneTestsStoreMockDirectoryWrapperFailure : MockDirectoryWrapper.Failure
+    private sealed class AnonymousFailure : MockDirectoryWrapper.Failure
     {
         public override void Eval(MockDirectoryWrapper dir)
         {
