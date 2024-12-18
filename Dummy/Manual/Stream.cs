@@ -8,6 +8,13 @@ namespace System;
 
 public class Stream<T>
 {
+    private IEnumerable<T> enumerable;
+
+    public Stream(IEnumerable<T> enumerable)
+    {
+        this.enumerable = enumerable;
+    }
+
     public TOut Collect<TOut>(Func<T, T, TOut> func)
     {
         throw new NotImplementedException();
@@ -92,9 +99,9 @@ public class Stream<T>
         throw new NotImplementedException();
     }
 
-    public Stream<int> FlatMapToInt(Func<T, IntStream> stream)
+    public IntStream FlatMapToInt(Func<T, IntStream> convert)
     {
-        throw new NotImplementedException();
+        return DummyArrays.Stream(enumerable.SelectMany(v => convert(v)));
     }
 
     public Stream<T> Filter(Func<T, bool> value)
@@ -117,9 +124,9 @@ public class Stream<T>
         throw new NotImplementedException();
     }
 
-    public static Stream<T> Of(T v1, T v2)
+    public static Stream<T> Of(params T[] args)
     {
-        throw new NotImplementedException();
+        return new Stream<T>(args.AsEnumerable());
     }
 
     public void ForEach<T>(Action<T> action)

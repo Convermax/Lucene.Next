@@ -12,9 +12,14 @@ public class Integer
         throw new NotImplementedException();
     }
 
-    public static int HighestOneBit(int v)
+    public static int HighestOneBit(int i)
     {
-        throw new NotImplementedException();
+        i |= (i >> 1);
+        i |= (i >> 2);
+        i |= (i >> 4);
+        i |= (i >> 8);
+        i |= (i >> 16);
+        return i - (i >>> 1);
     }
 
     public static int NumberOfLeadingZeros(object value)

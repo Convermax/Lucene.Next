@@ -1228,12 +1228,12 @@ public abstract class DocValuesConsumer : IDisposable
 
     private sealed class AnonymousIEnumerator : IEnumerator
     {
-        public bool HasNext()
+        public override bool HasNext()
         {
             return countIterator.HasNext();
         }
 
-        public Number Next()
+        public override Number Next()
         {
             int count = countIterator.Next().IntValue();
             if (count == 0)
@@ -1255,7 +1255,7 @@ public abstract class DocValuesConsumer : IDisposable
         private readonly IEnumerator<Number> valuesIterator;
         private readonly Number missingValue;
 
-        public AnonymousIEnumerator(IEnumerator<Number> countIterator, IEnumerator<Number> valuesIterator, Number missingValue)
+        public AnonymousIEnumerator(IPeekableEnumerator<Number> countIterator, IEnumerator<Number> valuesIterator, Number missingValue)
         {
             this.countIterator = countIterator;
             this.valuesIterator = valuesIterator;
@@ -1267,7 +1267,7 @@ public abstract class DocValuesConsumer : IDisposable
     {
         public IEnumerator<Number> GetEnumerator()
         {
-            IEnumerator<Number> countIterator = docToValueCount.GetEnumerator();
+            IPeekableEnumerator<Number> countIterator = docToValueCount.GetEnumerator().AsPeekable();
             IEnumerator<Number> valuesIterator = values.GetEnumerator();
             return new AnonymousIEnumerator(countIterator, valuesIterator, missingValue);
         }

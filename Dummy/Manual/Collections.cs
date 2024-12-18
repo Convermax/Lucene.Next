@@ -55,7 +55,8 @@ public class Collections
 
     public static Dictionary<TK, TV> SynchronizedMap<TK,TV>(Dictionary<TK, TV> dictionary)
     {
-        throw new NotImplementedException();
+        //TODO: make syncronized
+        return dictionary.ToDictionary();
     }
 
     public static List<T> SingletonList<T>(T byteBuffer)
@@ -65,7 +66,8 @@ public class Collections
 
     public static Dictionary<TK,TV> UnmodifiableMap<TK, TV>(IDictionary<TK, TV>? mapping)
     {
-        throw new NotImplementedException();
+        //TODO: make unmodifiable
+        return mapping.ToDictionary();
     }
 
     public static HashSet<T> UnmodifiableSet<T>(HashSet<T> hashSet)

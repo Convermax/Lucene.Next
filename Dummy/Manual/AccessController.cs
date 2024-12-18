@@ -15,7 +15,7 @@ public class AccessController
 
     public static T DoPrivileged<T>(PrivilegedAction<T> action)
     {
-        throw new NotImplementedException();
+        return action();
     }
 
     public static T DoPrivileged<T>(PrivilegedExceptionAction<T> action, AccessControlContext ctx)

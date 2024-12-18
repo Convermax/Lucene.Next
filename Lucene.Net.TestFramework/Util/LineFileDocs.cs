@@ -155,7 +155,7 @@ public class LineFileDocs : IDisposable
                 }
 
                 // e.g. foo.txt --> foo.seek, foo.txt.gz --> foo.txt.seek
-                string seekFilePath = path.Substring(0, index) + ".seek";
+                string seekFilePath = path.SubstringFromTo(0, index) + ".seek";
                 System.IO.Stream seekIS = GetType().GetResourceAsStream(seekFilePath);
                 if (seekIS == null)
                 {
@@ -288,10 +288,10 @@ public class LineFileDocs : IDisposable
         }
 
         docState.body.SetStringValue(line.Substring(1 + spot2));
-        string title = line.Substring(0, spot);
+        string title = line.SubstringFromTo(0, spot);
         docState.title.SetStringValue(title);
         docState.titleTokenized.SetStringValue(title);
-        docState.date.SetStringValue(line.Substring(1 + spot, spot2));
+        docState.date.SetStringValue(line.SubstringFromTo(1 + spot, spot2));
         int i = id.GetAndIncrement();
         docState.id.SetStringValue(Convert.ToString(i));
         docState.idNum.SetIntValue(i);

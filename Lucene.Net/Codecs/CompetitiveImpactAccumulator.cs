@@ -169,9 +169,9 @@ public sealed class CompetitiveImpactAccumulator
         }
         List<Impact> toRemove = new List<Impact>();
         var set = freqNormPairs.HeadSet(newEntry, false);
-        for (IEnumerator<Lucene.Index.Impact> it = set.Reverse().GetEnumerator(); it.HasNext();)
+        for (IEnumerator<Lucene.Index.Impact> it = set.Reverse().GetEnumerator(); it.MoveNext();)
         {
-            Lucene.Index.Impact entry = it.Next();
+            Lucene.Index.Impact entry = it.Current;
             if (LongUtils.CompareUnsigned(entry.norm, newEntry.norm) >= 0)
             {
                 // less competitive

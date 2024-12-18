@@ -35,20 +35,20 @@ public sealed class Multiset<T> : AbstractCollection<T>
 
     public override IEnumerator<T> GetEnumerator()
     {
-        IEnumerator<KeyValuePair<T, int?>> mapIterator = map.EntrySet().GetEnumerator();
+        IPeekableEnumerator<KeyValuePair<T, int?>> mapIterator = map.EntrySet().GetEnumerator().AsPeekable();
         return new AnonymousIEnumerator(mapIterator);
     }
 
-    private sealed class AnonymousIEnumerator : IEnumerator
+    private sealed class AnonymousIEnumerator : Java2CSAdapterIterator<T>, IEnumerator<T>
     {
         internal T current;
         internal int? remaining;
-        public bool HasNext()
+        public override bool HasNext()
         {
             return remaining > 0 || mapIterator.HasNext();
         }
 
-        public T Next()
+        public override T Next()
         {
             if (remaining == 0)
             {

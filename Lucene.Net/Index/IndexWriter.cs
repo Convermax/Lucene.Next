@@ -21,6 +21,7 @@ using J2N.Numerics;
 using J2N.Text;
 using J2N.Threading.Atomic;
 using J2N.Threading;
+using Nito.Collections;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -258,7 +259,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     private readonly HashSet<SegmentCommitInfo> mergingSegments = new HashSet<SegmentCommitInfo>();
     private readonly MergeScheduler mergeScheduler;
     private readonly HashSet<SegmentMerger> runningAddIndexesMerges = new HashSet<SegmentMerger>();
-    private readonly Deque<MergePolicy.OneMerge> pendingMerges = new ArrayDeque<MergePolicy.OneMerge>();
+    private readonly Deque<MergePolicy.OneMerge> pendingMerges = new Deque<MergePolicy.OneMerge>();
     private readonly HashSet<MergePolicy.OneMerge> runningMerges = new HashSet<MergePolicy.OneMerge>();
     private readonly IList<MergePolicy.OneMerge> mergeExceptions = new List<MergePolicy.OneMerge>();
     private readonly Merges merges = new Merges();
@@ -3489,7 +3490,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
     private class AddIndexesMergeSource : MergeScheduler.MergeSource
     {
-        private readonly Queue<MergePolicy.OneMerge> pendingAddIndexesMerges = new ArrayDeque<MergePolicy.OneMerge>();
+        private readonly Deque<MergePolicy.OneMerge> pendingAddIndexesMerges = new Deque<MergePolicy.OneMerge>();
         private readonly Lucene.Index.IndexWriter writer;
         public AddIndexesMergeSource(Lucene.Index.IndexWriter writer)
         {

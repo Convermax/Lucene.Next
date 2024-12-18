@@ -31,7 +31,7 @@ public static class TypeUtils
     }
     public static Type AsSubclass(this Type type, Type other)
     {
-        throw new NotImplementedException();
+        return type;
     }
     public static MethodInfo GetMethod(this Type type, string name,Type argtype)
     {
@@ -84,21 +84,22 @@ public static class TypeUtils
 
     public static T Cast<T>(this Type type, object obj)
     {
-        throw new NotImplementedException();
+        return (T)obj;
     }
 
     public static ClassLoader GetClassLoader(this Type type)
     {
-        throw new NotImplementedException();
+        return new ClassLoader(type.Assembly);
 
     }
     public static Constructor<T> GetConstructor<T>(this Type type, Type arg)
     {
         throw new NotImplementedException();
     }
-    public static T GetAnnotation<T>(this Type type, Type arg)
+    public static T? GetAnnotation<T>(this Type type, Type arg)
+        where T: Attribute
     {
-        throw new NotImplementedException();
+        return type.GetCustomAttribute<T>();
     }
     public static Uri GetResource(this Type type ,string name)
     {

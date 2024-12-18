@@ -6,6 +6,7 @@ using J2N.Numerics;
 using J2N.Text;
 using J2N.Threading.Atomic;
 using J2N.Threading;
+using Nito.Collections;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -41,7 +42,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
     /// </summary>
     public sealed class ByteBufferRecycler
     {
-        private readonly ArrayDeque<ByteBuffer> reuse = new ArrayDeque<ByteBuffer>();
+        private readonly Deque<ByteBuffer> reuse = new Deque<ByteBuffer>();
         private readonly IntFunction<ByteBuffer> @delegate;
         public ByteBufferRecycler(IntFunction<ByteBuffer> @delegate)
         {
@@ -112,7 +113,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
     /// <summary>
     /// Blocks storing data.
     /// </summary>
-    private readonly ArrayDeque<ByteBuffer> blocks = new ArrayDeque<ByteBuffer>();
+    private readonly Deque<ByteBuffer> blocks = new Deque<ByteBuffer>();
     /// <summary>
     /// Cumulative RAM usage across all blocks.
     /// </summary>

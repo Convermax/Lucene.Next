@@ -39,7 +39,7 @@ public sealed class CheckIndex : IDisposable
     private readonly Lucene.Store.Directory dir;
     private readonly Lucene.Store.Lock writeLock;
     private readonly NumberFormat nf = NumberFormat.GetInstance(Locale.ROOT);
-    private StreamWriter infoStream;
+    private TextWriter infoStream;
     private volatile bool closed;
     /// <summary>
     /// Returned from {@link #checkIndex()} detailing the health and status of the index.
@@ -611,7 +611,7 @@ public sealed class CheckIndex : IDisposable
     /// Set infoStream where messages should go. If null, no messages are printed. If verbose is true
     /// then more details are printed.
     /// </summary>
-    public void SetInfoStream(StreamWriter @out, bool verbose)
+    public void SetInfoStream(TextWriter @out, bool verbose)
     {
         infoStream = @out;
         this.verbose = verbose;
@@ -620,12 +620,12 @@ public sealed class CheckIndex : IDisposable
     /// <summary>
     /// Set infoStream where messages should go. See {@link #setInfoStream(PrintStream,boolean)}.
     /// </summary>
-    public void SetInfoStream(StreamWriter @out)
+    public void SetInfoStream(TextWriter @out)
     {
         SetInfoStream(@out, false);
     }
 
-    private static void Msg(StreamWriter @out, System.IO.MemoryStream msg)
+    private static void Msg(TextWriter @out, System.IO.MemoryStream msg)
     {
         if (@out != null)
         {
@@ -633,7 +633,7 @@ public sealed class CheckIndex : IDisposable
         }
     }
 
-    private static void Msg(StreamWriter @out, string msg)
+    private static void Msg(TextWriter @out, string msg)
     {
         if (@out != null)
         {
@@ -1057,7 +1057,7 @@ public sealed class CheckIndex : IDisposable
         });
     }
 
-    private Status.SegmentInfoStatus TestSegment(SegmentInfos sis, SegmentCommitInfo info, StreamWriter infoStream)
+    private Status.SegmentInfoStatus TestSegment(SegmentInfos sis, SegmentCommitInfo info, TextWriter infoStream)
     {
         Status.SegmentInfoStatus segInfoStat = new Status.SegmentInfoStatus();
         segInfoStat.name = info.info.name;
@@ -1275,7 +1275,7 @@ public sealed class CheckIndex : IDisposable
     /// <summary>
     /// Tests index sort order.
     /// </summary>
-    public static Status.IndexSortStatus TestSort(CodecReader reader, Sort sort, StreamWriter infoStream, bool failFast)
+    public static Status.IndexSortStatus TestSort(CodecReader reader, Sort sort, TextWriter infoStream, bool failFast)
     {
         long startNS = DummySystem.NanoTime();
         Status.IndexSortStatus status = new Status.IndexSortStatus();
@@ -1365,7 +1365,7 @@ public sealed class CheckIndex : IDisposable
     /// <summary>
     /// Test live docs.
     /// </summary>
-    public static Status.LiveDocStatus TestLiveDocs(CodecReader reader, StreamWriter infoStream, bool failFast)
+    public static Status.LiveDocStatus TestLiveDocs(CodecReader reader, TextWriter infoStream, bool failFast)
     {
         long startNS = DummySystem.NanoTime();
         Status.LiveDocStatus status = new Status.LiveDocStatus();
@@ -1459,7 +1459,7 @@ public sealed class CheckIndex : IDisposable
     /// <summary>
     /// Test field infos.
     /// </summary>
-    public static Status.FieldInfoStatus TestFieldInfos(CodecReader reader, StreamWriter infoStream, bool failFast)
+    public static Status.FieldInfoStatus TestFieldInfos(CodecReader reader, TextWriter infoStream, bool failFast)
     {
         long startNS = DummySystem.NanoTime();
         Status.FieldInfoStatus status = new Status.FieldInfoStatus();
@@ -1501,7 +1501,7 @@ public sealed class CheckIndex : IDisposable
     /// <summary>
     /// Test field norms.
     /// </summary>
-    public static Status.FieldNormStatus TestFieldNorms(CodecReader reader, StreamWriter infoStream, bool failFast)
+    public static Status.FieldNormStatus TestFieldNorms(CodecReader reader, TextWriter infoStream, bool failFast)
     {
         long startNS = DummySystem.NanoTime();
         Status.FieldNormStatus status = new Status.FieldNormStatus();
@@ -1553,7 +1553,7 @@ public sealed class CheckIndex : IDisposable
     /// checks Fields api is consistent with itself. searcher is optional, to verify with queries. Can
     /// be null.
     /// </summary>
-    private static Status.TermIndexStatus CheckFields(Fields fields, Bits liveDocs, int maxDoc, FieldInfos fieldInfos, NormsProducer normsProducer, bool doPrint, bool isVectors, StreamWriter infoStream, bool verbose, int level)
+    private static Status.TermIndexStatus CheckFields(Fields fields, Bits liveDocs, int maxDoc, FieldInfos fieldInfos, NormsProducer normsProducer, bool doPrint, bool isVectors, TextWriter infoStream, bool verbose, int level)
     {
         // TODO: we should probably return our own stats thing...?!
         long startNS;
@@ -2651,7 +2651,7 @@ public sealed class CheckIndex : IDisposable
     /// <summary>
     /// Test the term index.
     /// </summary>
-    public static Status.TermIndexStatus TestPostings(CodecReader reader, StreamWriter infoStream)
+    public static Status.TermIndexStatus TestPostings(CodecReader reader, TextWriter infoStream)
     {
         return TestPostings(reader, infoStream, false, Level.MIN_LEVEL_FOR_SLOW_CHECKS, false);
     }
@@ -2659,7 +2659,7 @@ public sealed class CheckIndex : IDisposable
     /// <summary>
     /// Test the term index.
     /// </summary>
-    public static Status.TermIndexStatus TestPostings(CodecReader reader, StreamWriter infoStream, bool verbose, int level, bool failFast)
+    public static Status.TermIndexStatus TestPostings(CodecReader reader, TextWriter infoStream, bool verbose, int level, bool failFast)
     {
         // TODO: we should go and verify term vectors match, if the Level is high enough to
         // include slow checks
@@ -2713,7 +2713,7 @@ public sealed class CheckIndex : IDisposable
     /// <summary>
     /// Test the points index.
     /// </summary>
-    public static Status.PointsStatus TestPoints(CodecReader reader, StreamWriter infoStream, bool failFast)
+    public static Status.PointsStatus TestPoints(CodecReader reader, TextWriter infoStream, bool failFast)
     {
         if (infoStream != null)
         {
@@ -2804,7 +2804,7 @@ public sealed class CheckIndex : IDisposable
     /// <summary>
     /// Test the vectors index.
     /// </summary>
-    public static Status.VectorValuesStatus TestVectors(CodecReader reader, StreamWriter infoStream, bool failFast)
+    public static Status.VectorValuesStatus TestVectors(CodecReader reader, TextWriter infoStream, bool failFast)
     {
         if (infoStream != null)
         {
@@ -3335,7 +3335,7 @@ public sealed class CheckIndex : IDisposable
     /// <summary>
     /// Test stored fields.
     /// </summary>
-    public static Status.StoredFieldStatus TestStoredFields(CodecReader reader, StreamWriter infoStream, bool failFast)
+    public static Status.StoredFieldStatus TestStoredFields(CodecReader reader, TextWriter infoStream, bool failFast)
     {
         long startNS = DummySystem.NanoTime();
         Status.StoredFieldStatus status = new Status.StoredFieldStatus();
@@ -3397,7 +3397,7 @@ public sealed class CheckIndex : IDisposable
     /// <summary>
     /// Test docvalues.
     /// </summary>
-    public static Status.DocValuesStatus TestDocValues(CodecReader reader, StreamWriter infoStream, bool failFast)
+    public static Status.DocValuesStatus TestDocValues(CodecReader reader, TextWriter infoStream, bool failFast)
     {
         long startNS = DummySystem.NanoTime();
         Status.DocValuesStatus status = new Status.DocValuesStatus();
@@ -3940,7 +3940,7 @@ public sealed class CheckIndex : IDisposable
     /// <summary>
     /// Test term vectors.
     /// </summary>
-    public static Status.TermVectorStatus TestTermVectors(CodecReader reader, StreamWriter infoStream)
+    public static Status.TermVectorStatus TestTermVectors(CodecReader reader, TextWriter infoStream)
     {
         return TestTermVectors(reader, infoStream, false, Level.MIN_LEVEL_FOR_INTEGRITY_CHECKS, false);
     }
@@ -3948,7 +3948,7 @@ public sealed class CheckIndex : IDisposable
     /// <summary>
     /// Test term vectors.
     /// </summary>
-    public static Status.TermVectorStatus TestTermVectors(CodecReader reader, StreamWriter infoStream, bool verbose, int level, bool failFast)
+    public static Status.TermVectorStatus TestTermVectors(CodecReader reader, TextWriter infoStream, bool verbose, int level, bool failFast)
     {
         long startNS = DummySystem.NanoTime();
         Status.TermVectorStatus status = new Status.TermVectorStatus();
@@ -4272,7 +4272,7 @@ public sealed class CheckIndex : IDisposable
         internal IList<string> onlySegments = new List<string>();
         internal string indexPath = null;
         internal string dirImpl = null;
-        internal StreamWriter @out = null;
+        internal TextWriter @out = null;
         /// <summary>
         /// Sole constructor.
         /// </summary>
@@ -4547,7 +4547,7 @@ public sealed class CheckIndex : IDisposable
         return result.clean ? 0 : 1;
     }
 
-    private static Status.SoftDeletesStatus CheckSoftDeletes(string softDeletesField, SegmentCommitInfo info, SegmentReader reader, StreamWriter infoStream, bool failFast)
+    private static Status.SoftDeletesStatus CheckSoftDeletes(string softDeletesField, SegmentCommitInfo info, SegmentReader reader, TextWriter infoStream, bool failFast)
     {
         Status.SoftDeletesStatus status = new Status.SoftDeletesStatus();
         if (infoStream != null)

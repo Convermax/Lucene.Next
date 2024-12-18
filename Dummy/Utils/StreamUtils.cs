@@ -10,11 +10,11 @@ namespace System;
 
 public static class StreamUtils
 {
-    public static void Println(this StreamWriter stream, string val)
+    public static void Println(this TextWriter stream, string val)
     {
         throw new NotImplementedException();
     }
-    public static void Println(this StreamWriter stream, object val)
+    public static void Println(this TextWriter stream, object val)
     {
         throw new NotImplementedException();
     }
@@ -30,7 +30,7 @@ public static class StreamUtils
     {
         throw new NotImplementedException();
     }
-    public static void Println(this StreamWriter stream)
+    public static void Println(this TextWriter stream)
     {
         throw new NotImplementedException();
     }
@@ -50,7 +50,7 @@ public static class StreamUtils
     {
         throw new NotImplementedException();
     }
-    public static void Printf(this StreamWriter stream, IFormatProvider loc, string val, params object[] args)
+    public static void Printf(this TextWriter stream, IFormatProvider loc, string val, params object[] args)
     {
         throw new NotImplementedException();
     }
@@ -74,7 +74,7 @@ public static class StreamUtils
     {
         throw new NotImplementedException();
     }
-    public static void Print(this StreamWriter stream, string val)
+    public static void Print(this TextWriter stream, string val)
     {
         throw new NotImplementedException();
     }

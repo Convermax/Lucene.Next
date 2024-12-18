@@ -984,9 +984,9 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                     // print the first one as it's very verbose otherwise
                     Exception cause = null;
                     IEnumerator<Exception> stacktraces = openFileHandles.Values().GetEnumerator();
-                    if (stacktraces.HasNext())
+                    if (stacktraces.MoveNext())
                     {
-                        cause = stacktraces.Next();
+                        cause = stacktraces.Current;
                     }
 
                     // RuntimeException instead of IOException because
@@ -998,9 +998,9 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                 {
                     Exception cause = null;
                     IEnumerator<Exception> stacktraces = openLocks.Values().GetEnumerator();
-                    if (stacktraces.HasNext())
+                    if (stacktraces.MoveNext())
                     {
-                        cause = stacktraces.Next();
+                        cause = stacktraces.Current;
                     }
 
                     throw new Exception("MockDirectoryWrapper: cannot close: there are still open locks: " + openLocks, cause);

@@ -170,7 +170,7 @@ public sealed class ValidatingTokenFilter : TokenFilter
     /// </summary>
     /// <param name = "in">the input token stream</param>
     /// <param name = "out">the output print stream</param>
-    public static void DumpValidatingTokenFilters(TokenStream @in, StreamWriter @out)
+    public static void DumpValidatingTokenFilters(TokenStream @in, TextWriter @out)
     {
         if (@in is TokenFilter)
         {

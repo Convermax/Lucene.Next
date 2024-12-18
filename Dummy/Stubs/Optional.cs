@@ -1,21 +1,25 @@
 
+using System.Diagnostics.CodeAnalysis;
+
 namespace System;
-public class Optional<T1>
+public class Optional<T>
 {
-    public static Optional<T1> Empty()
+    private readonly T _value;
+
+    private Optional(T value)
     {
-        throw new NotImplementedException();
+        _value = value;
+    }
+    public static Optional<T> Empty() => new Optional<T>(default);
+
+    public static Optional<T> Of([AllowNull] T value)
+    {
+        return value is null ? Empty() : new Optional<T>(value);
     }
 
-    public static Optional<T1> Of<T>(T cosineScorer)
-        where T: T1
+    public static Optional<T> OfNullable(T value)
     {
-        throw new NotImplementedException();
-    }
-
-    public static Optional<T> OfNullable<T>(T value)
-    {
-        throw new NotImplementedException();
+        return value is null ? Empty() : new Optional<T>(value);
     }
 
     public bool IsPresent()
@@ -26,32 +30,36 @@ public class Optional<T1>
     {
         throw new NotImplementedException();
     }
-    public T1 Get()
+    public T Get()
+    {
+        throw new NotImplementedException();
+    }
+    public bool HasValue()
+    {
+        return _value is not null;
+    }
+
+    public T OrElse(T other)
+    {
+        return HasValue() ? _value : other;
+    }
+
+    public T OrElseGet(Func<T> method)
+    {
+        return HasValue() ? _value : method.Invoke();
+    }
+
+    public Optional<T> Filter(Func<T, bool> value)
     {
         throw new NotImplementedException();
     }
 
-    public T1 OrElse(T1 value)
+    public Optional<V> Map<V>(Func<T, V> parse)
     {
-        throw new NotImplementedException();
+        return HasValue() ? Optional<V>.Of(parse(_value)) : Optional<V>.Empty();
     }
 
-    public T1 OrElseGet(Func<T1> value)
-    {
-        throw new NotImplementedException();
-    }
-
-    public Optional<T1> Filter(Func<T1, bool> value)
-    {
-        throw new NotImplementedException();
-    }
-
-    public Optional<V> Map<V>(Func<T1, V> parse)
-    {
-        throw new NotImplementedException();
-    }
-
-    public void IfPresent(T1 module)
+    public void IfPresent(T module)
     {
         throw new NotImplementedException();
     }

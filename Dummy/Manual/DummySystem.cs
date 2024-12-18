@@ -3,14 +3,17 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Xml.Linq;
 
 namespace System;
 
 public class DummySystem
 {
-    public static StreamWriter err;
-    public static StreamWriter @out;
-
+    public static TextWriter err => Console.Error;
+    public static TextWriter @out => Console.Out;
+    static DummySystem()
+    {
+    }
     public static void ClearProperty(string key)
     {
         throw new NotImplementedException();
@@ -36,13 +39,13 @@ public class DummySystem
         throw new NotImplementedException();
     }
 
-    public static string GetProperty(string bULK_MERGE_ENABLED_SYSPROP, string v)
+    public static string GetProperty(string name, string value)
     {
-        throw new NotImplementedException();
+        return Environment.GetEnvironmentVariable(name) ?? value;
     }
-    public static string GetProperty(string bULK_MERGE_ENABLED_SYSPROP)
+    public static string GetProperty(string name)
     {
-        throw new NotImplementedException();
+        return Environment.GetEnvironmentVariable(name);
     }
 
     public static SecurityManager GetSecurityManager()
@@ -70,14 +73,14 @@ public class DummySystem
         throw new NotImplementedException();
     }
 
-    public static void SetErr(StreamWriter capturedSystemErr)
+    public static void SetErr(TextWriter capturedSystemErr)
     {
-        throw new NotImplementedException();
+        Console.SetError(capturedSystemErr);
     }
 
-    public static void SetOut(StreamWriter capturedSystemOut)
+    public static void SetOut(TextWriter capturedSystemOut)
     {
-        throw new NotImplementedException();
+        Console.SetOut(capturedSystemOut);
     }
 
     public static void SetProperty(string key, string value)
@@ -105,13 +108,13 @@ public class DummySystem
         throw new NotImplementedException();
     }
 
-    public static bool SystemPropertyAsBoolean(string sYSPROP_NIGHTLY, object value)
+    public static bool SystemPropertyAsBoolean(string name, bool value)
     {
-        throw new NotImplementedException();
+        return Environment.GetEnvironmentVariable(name) is string val ? bool.Parse(val) : value;
     }
 
-    public static int SystemPropertyAsInt(string sYSPROP_MAXFAILURES, int maxValue)
+    public static int SystemPropertyAsInt(string name, int value)
     {
-        throw new NotImplementedException();
+        return Environment.GetEnvironmentVariable(name) is string val ? int.Parse(val) : value;
     }
 }

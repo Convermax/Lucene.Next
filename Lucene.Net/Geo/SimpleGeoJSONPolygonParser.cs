@@ -440,7 +440,7 @@ internal class SimpleGeoJSONPolygonParser
                         throw NewParseException("hit EOF inside string literal");
                     }
 
-                    b.Append(Convert.ToInt32(input.Substring(upto, upto + 4), 16));
+                    b.Append(Convert.ToInt32(input.SubstringFromTo(upto, upto + 4), 16));
                 }
                 else if (ch == '\\')
                 {
@@ -531,7 +531,7 @@ internal class SimpleGeoJSONPolygonParser
             throw NewParseException("expected \"" + expected + "\" but hit EOF");
         }
 
-        string subString = input.Substring(upto, upto + expected.Length);
+        string subString = input.SubstringFromTo(upto, upto + expected.Length);
         if (subString.Equals(expected) == false)
         {
             throw NewParseException("expected \"" + expected + "\" but got \"" + subString + "\"");
@@ -555,11 +555,11 @@ internal class SimpleGeoJSONPolygonParser
         int end = Math.Min(input.Length, upto + 1);
         if (upto < 50)
         {
-            fragment = input.Substring(0, end);
+            fragment = input.SubstringFromTo(0, end);
         }
         else
         {
-            fragment = "..." + input.Substring(upto - 50, end);
+            fragment = "..." + input.SubstringFromTo(upto - 50, end);
         }
 
         return new ParseException(details + " at character offset " + upto + "; fragment leading to this:\n" + fragment, upto);

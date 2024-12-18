@@ -19,6 +19,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Collections;
 
 namespace Lucene.Search;
 public class IndriAndWeight : Weight
@@ -81,11 +82,11 @@ public class IndriAndWeight : Weight
     {
         IList<Explanation> subs = new List<Explanation>();
         bool fail = false;
-        IEnumerator<BooleanClause> cIter = query.GetEnumerator();
-        for (IEnumerator<Weight> wIter = weights.GetEnumerator(); wIter.HasNext();)
+        var pairs = query.Zip(weights);
+        foreach (var pair in pairs)
         {
-            Weight w = wIter.Next();
-            BooleanClause c = cIter.Next();
+            Weight w = pair.Second;
+            BooleanClause c = pair.First;
             Explanation e = w.Explain(context, doc);
             if (e.IsMatch())
             {

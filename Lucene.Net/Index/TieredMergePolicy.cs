@@ -295,9 +295,9 @@ public class TieredMergePolicy : MergePolicy
         List<SegmentSizeAndDocs> toRemove = new List<SegmentSizeAndDocs>();
         IList<SegmentSizeAndDocs> sortedInfos = GetSortedBySegmentSize(infos, mergeContext);
         IEnumerator<SegmentSizeAndDocs> iter = sortedInfos.GetEnumerator();
-        while (iter.HasNext())
+        while (iter.MoveNext())
         {
-            SegmentSizeAndDocs segSizeDocs = iter.Next();
+            SegmentSizeAndDocs segSizeDocs = iter.Current;
             long segBytes = segSizeDocs.sizeInBytes;
             if (Verbose(mergeContext))
             {
@@ -356,9 +356,9 @@ public class TieredMergePolicy : MergePolicy
         // 1> Overall percent deleted docs relatively small and this segment is larger than 50%
         // maxSegSize
         // 2> overall percent deleted docs large and this segment is large and has few deleted docs
-        while (iter.HasNext())
+        while (iter.MoveNext())
         {
-            SegmentSizeAndDocs segSizeDocs = iter.Next();
+            SegmentSizeAndDocs segSizeDocs = iter.Current;
             double segDelPct = 100 * (double)(segSizeDocs.delCount) / (double)(segSizeDocs.maxDoc);
             if (segSizeDocs.sizeInBytes > maxMergedSegmentBytes / 2 && (totalDelPct <= deletesPctAllowed || segDelPct <= deletesPctAllowed))
             {
@@ -452,9 +452,9 @@ public class TieredMergePolicy : MergePolicy
             // prior iterations
             List<SegmentSizeAndDocs> toRemove = new List<SegmentSizeAndDocs>();
             IEnumerator<SegmentSizeAndDocs> iter = sortedEligible.GetEnumerator();
-            while (iter.HasNext())
+            while (iter.MoveNext())
             {
-                SegmentSizeAndDocs segSizeDocs = iter.Next();
+                SegmentSizeAndDocs segSizeDocs = iter.Current;
                 if (toBeMerged.Contains(segSizeDocs.segInfo))
                 {
                     toRemove.Add(segSizeDocs);
@@ -708,9 +708,9 @@ public class TieredMergePolicy : MergePolicy
         List<SegmentSizeAndDocs> toRemove = new List<SegmentSizeAndDocs>();
         IEnumerator<SegmentSizeAndDocs> iter = sortedSizeAndDocs.GetEnumerator();
         bool forceMergeRunning = false;
-        while (iter.HasNext())
+        while (iter.MoveNext())
         {
-            SegmentSizeAndDocs segSizeDocs = iter.Next();
+            SegmentSizeAndDocs segSizeDocs = iter.Current;
             bool isOriginal = segmentsToMerge[segSizeDocs.segInfo];
             if (isOriginal == null)
             {
@@ -757,9 +757,9 @@ public class TieredMergePolicy : MergePolicy
         toRemove = new List<SegmentSizeAndDocs>();
         iter = sortedSizeAndDocs.GetEnumerator();
         bool foundDeletes = false;
-        while (iter.HasNext())
+        while (iter.MoveNext())
         {
-            SegmentSizeAndDocs segSizeDocs = iter.Next();
+            SegmentSizeAndDocs segSizeDocs = iter.Current;
             bool isOriginal = segmentsToMerge[segSizeDocs.segInfo];
             if (segSizeDocs.delCount != 0)
             {
@@ -932,9 +932,9 @@ public class TieredMergePolicy : MergePolicy
         IEnumerator<SegmentSizeAndDocs> iter = sortedInfos.GetEnumerator();
         List<SegmentSizeAndDocs> toRemove = new List<SegmentSizeAndDocs>();
 
-        while (iter.HasNext())
+        while (iter.MoveNext())
         {
-            SegmentSizeAndDocs segSizeDocs = iter.Next();
+            SegmentSizeAndDocs segSizeDocs = iter.Current;
             double pctDeletes = 100. * ((double)(segSizeDocs.delCount) / (double)(segSizeDocs.maxDoc));
             if (merging.Contains(segSizeDocs.segInfo) || pctDeletes <= forceMergeDeletesPctAllowed)
             {

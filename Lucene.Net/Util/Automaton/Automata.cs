@@ -755,7 +755,7 @@ public sealed class Automata
     ///     based (full unicode codepoints on transitions).</returns>
     public static Lucene.Util.Automaton.Automaton MakeStringUnion(IEnumerable<BytesRef> utf8Strings)
     {
-        if (utf8Strings.GetEnumerator().HasNext() == false)
+        if (utf8Strings.Any() == false)
         {
             return MakeEmpty();
         }
@@ -775,7 +775,7 @@ public sealed class Automata
     ///     based (UTF-8 encoded byte transition labels).</returns>
     public static Lucene.Util.Automaton.Automaton MakeBinaryStringUnion(IEnumerable<BytesRef> utf8Strings)
     {
-        if (utf8Strings.GetEnumerator().HasNext() == false)
+        if (utf8Strings.Any() == false)
         {
             return MakeEmpty();
         }

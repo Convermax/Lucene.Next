@@ -83,9 +83,9 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
     private IList<FieldMetadata> CreateFieldMetadataList(IEnumerator<FieldInfo> fieldInfos, int maxDoc)
     {
         IList<FieldMetadata> fieldMetadataList = new List<FieldMetadata>();
-        while (fieldInfos.HasNext())
+        while (fieldInfos.MoveNext())
         {
-            FieldMetadata fieldMetadata = new FieldMetadata(fieldInfos.Next(), maxDoc);
+            FieldMetadata fieldMetadata = new FieldMetadata(fieldInfos.Current, maxDoc);
             fieldMetadata.SetDictionaryStartFP(dictionaryOutput.GetFilePointer());
             fieldMetadataList.Add(fieldMetadata);
         }
@@ -425,55 +425,24 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
         }
     }
 
-    private class FieldsIterator : IEnumerator<FieldInfo>
+    private class FieldsIterator : Java2CSAdapterIterator<FieldInfo>, IEnumerator<FieldInfo>
     {
-        private readonly IEnumerator<string> fieldNames;
+        private readonly IPeekableEnumerator<string> fieldNames;
         private readonly FieldInfos fieldInfos;
         internal FieldsIterator(Fields fields, FieldInfos fieldInfos)
         {
-            this.fieldNames = fields.GetEnumerator();
+            this.fieldNames = fields.GetEnumerator().AsPeekable();
             this.fieldInfos = fieldInfos;
         }
 
-        public virtual bool HasNext()
+        public override bool HasNext()
         {
             return fieldNames.HasNext();
         }
 
-        public virtual FieldInfo Next()
+        public override FieldInfo Next()
         {
             return fieldInfos.FieldInfo(fieldNames.Next());
-        }
-
-        Lucene.Index.FieldInfo System.Collections.Generic.IEnumerator<Lucene.Index.FieldInfo>.Current
-        {
-            get
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        public bool MoveNext()
-        {
-            throw new NotImplementedException();
-        }
-
-        public void Reset()
-        {
-            throw new NotImplementedException();
-        }
-
-        object System.Collections.IEnumerator.Current
-        {
-            get
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        public void Dispose()
-        {
-            throw new NotImplementedException();
         }
     }
 }

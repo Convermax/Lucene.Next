@@ -41,15 +41,18 @@ public abstract class RollingBuffer<T>
     // How many valid Position are held in the
     // array:
     private int count;
-    public RollingBuffer()
+    private Func<T> deleg;
+
+    public RollingBuffer(Func<T> deleg)
     {
+        this.deleg = deleg;
         for (int idx = 0; idx < buffer.Length; idx++)
         {
             buffer[idx] = NewInstance();
         }
     }
 
-    protected abstract T NewInstance();
+    protected T NewInstance() => this.deleg();
     public virtual void Reset()
     {
         nextWrite--;

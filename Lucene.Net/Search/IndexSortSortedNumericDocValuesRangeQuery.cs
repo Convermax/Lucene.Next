@@ -11,6 +11,7 @@ using J2N.Numerics;
 using J2N.Text;
 using J2N.Threading.Atomic;
 using J2N.Threading;
+using Nito.Collections;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -347,7 +348,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
         // node that contains `value`.
         // While the logic looks a bit complicated due to the fact that the PointTree API doesn't allow
         // moving back to previous siblings, this effectively performs a binary search.
-        Deque<Lucene.Index.PointValues.PointTree> stack = new ArrayDeque<PointTree>();
+        Deque<Lucene.Index.PointValues.PointTree> stack = new Deque<PointTree>();
         outer:
             while (true)
             {

@@ -29,13 +29,13 @@ public sealed class TimeUnits
     /// <summary>
     /// 1 second in milliseconds
     /// </summary>
-    public static readonly int SECOND = 1000;
+    public const int SECOND = 1000;
     /// <summary>
     /// 1 minute in milliseconds
     /// </summary>
-    public static readonly int MINUTE = 60 * SECOND;
+    public const int MINUTE = 60 * SECOND;
     /// <summary>
     /// 1 hour in milliseconds
     /// </summary>
-    public static readonly int HOUR = 60 * MINUTE;
+    public const int HOUR = 60 * MINUTE;
 }

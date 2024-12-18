@@ -16,9 +16,12 @@ public class Objects
         throw new NotImplementedException();
     }
 
-    public static void CheckIndex(int level, int v)
+    public static int CheckIndex(int index, int length)
     {
-        throw new NotImplementedException();
+        if (index < 0) throw new IndexOutOfRangeException();
+        if (length < 0) throw new IndexOutOfRangeException();
+        if (index >= length) throw new IndexOutOfRangeException();
+        return index;
     }
 
     public static long CheckIndex(long v1, long v2)
@@ -41,14 +44,19 @@ public class Objects
         throw new NotImplementedException();
     }
 
-    public static T RequireNonNull<T>(T @in)
+    public static T RequireNonNull<T>(T? @in)
+        where T: notnull
     {
-        throw new NotImplementedException();
+        if (@in is null)
+            throw new NullReferenceException();
+        return @in;
     }
 
     public static T RequireNonNull<T>(T @in, string message)
     {
-        throw new NotImplementedException();
+        if (@in is null)
+            throw new NullReferenceException(message);
+        return @in;
     }
 
     public static T RequireNonNullElseGet<T>(T? bulkScorer, Func<T> value)

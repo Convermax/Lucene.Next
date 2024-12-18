@@ -66,14 +66,14 @@ public sealed class CachingTokenFilter : TokenFilter
             iterator = cache.GetEnumerator();
         }
 
-        if (!iterator.HasNext())
+        if (!iterator.MoveNext())
         {
             // the cache is exhausted, return false
             return false;
         }
 
         // Since the TokenFilter can be reset, the tokens need to be preserved as immutable.
-        RestoreState(iterator.Next());
+        RestoreState(iterator.Current);
         return true;
     }
 

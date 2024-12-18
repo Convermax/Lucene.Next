@@ -134,13 +134,4 @@ public class FileSystemProvider
         throw new NotImplementedException();
     }
 
-    public class MaxOpenHandles
-    {
-        public static int MAX_OPEN_FILES { get; set; }
-
-        public int Limit()
-        {
-            throw new NotImplementedException();
-        }
-    }
 }

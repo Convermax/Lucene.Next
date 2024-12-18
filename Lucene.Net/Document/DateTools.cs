@@ -257,7 +257,7 @@ public static class ResolutionUtils
 
     private static SimpleDateFormat ToFormat(DateTools.Resolution v)
     {
-        SimpleDateFormat format = new SimpleDateFormat("yyyyMMddHHmmssSSS".Substring(0, (int)v), Locale.ROOT);
+        SimpleDateFormat format = new SimpleDateFormat("yyyyMMddHHmmssSSS".SubstringFromTo(0, (int)v), Locale.ROOT);
         format.SetTimeZone(DateTools.GMT);
         return format;
     }

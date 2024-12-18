@@ -21,6 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 using System.Collections;
 using System.Runtime.CompilerServices;
+using System.Reflection;
 
 namespace Lucene.Util;
 public class AttributeSource
@@ -164,7 +165,8 @@ public class AttributeSource
     private static readonly ClassValue<Type[]> implInterfaces = new AnonymousClassValue();
     private sealed class AnonymousClassValue : ClassValue
     {
-        protected Type[] ComputeValue(Type clazz)
+        private ConcurrentDictionary<Type, Type[]> CtorMap = new ConcurrentDictionary<Type, Type[]>();
+        private Type[] ComputeValue(Type clazz)
         {
             HashSet<Type> intfSet = new LinkedHashSet<Type>();
             // find all interfaces that this attribute instance implements
@@ -184,6 +186,13 @@ public class AttributeSource
             while (clazz != null);
             Type[] a = intfSet.ToArray<Class[]>();
             return a;
+        }
+        public Type[] this[Type type]
+        {
+            get
+            {
+                return CtorMap.GetOrAdd(type, t => ComputeValue(t));
+            }
         }
     }
 
@@ -231,7 +240,7 @@ public class AttributeSource
     public T AddAttribute<T>(Type attClass)
         where T : Lucene.Util.Attribute
     {
-        AttributeImpl attImpl = attributes[attClass];
+        AttributeImpl attImpl = attributes.GetValueOrDefault(attClass);
         if (attImpl == null)
         {
             if (!(attClass.IsInterface && typeof(Lucene.Util.Attribute).IsAssignableFrom(attClass)))
@@ -290,11 +299,11 @@ public class AttributeSource
         State c = s = currentState[0] = new State();
         IEnumerator<AttributeImpl> it = attributeImpls.Values().GetEnumerator();
         c.attribute = it.Next();
-        while (it.HasNext())
+        while (it.MoveNext())
         {
             c.next = new State();
             c = c.next;
-            c.attribute = it.Next();
+            c.attribute = it.Current;
         }
 
         return s;

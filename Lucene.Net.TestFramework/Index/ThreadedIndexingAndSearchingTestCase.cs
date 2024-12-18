@@ -770,7 +770,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
 
     private sealed class AnonymousPrintStreamInfoStream : PrintStreamInfoStream
     {
-        public AnonymousPrintStreamInfoStream(StreamWriter stream) : base(stream)
+        public AnonymousPrintStreamInfoStream(TextWriter stream) : base(stream)
         {
         }
 

@@ -58,8 +58,6 @@ public class Automaton : Accountable, TransitionAccessor
     /// </summary>
     public Automaton() : this(2, 2)
     {
-        destMinMaxSorter = new AnonymousInPlaceMergeSorter(this);
-        minMaxDestSorter = new AnonymousInPlaceMergeSorter1(this);
     }
 
     /// <summary>
@@ -73,6 +71,8 @@ public class Automaton : Accountable, TransitionAccessor
         states = new int[numStates * 2];
         isAccept = new System.BitSet(numStates);
         transitions = new int[numTransitions * 3];
+        destMinMaxSorter = new AnonymousInPlaceMergeSorter(this);
+        minMaxDestSorter = new AnonymousInPlaceMergeSorter1(this);
     }
 
     /// <summary>

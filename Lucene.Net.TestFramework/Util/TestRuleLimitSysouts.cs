@@ -56,8 +56,8 @@ public class TestRuleLimitSysouts : TestRuleAdapter
     }
 
     private static readonly AtomicInt64 bytesWritten = new AtomicInt64();
-    private static readonly System.IO.StreamWriter capturedSystemOut;
-    private static readonly System.IO.StreamWriter capturedSystemErr;
+    private static readonly System.IO.TextWriter capturedSystemOut;
+    private static readonly System.IO.TextWriter capturedSystemErr;
     private static readonly AtomicInt64 hardLimit;
     /*
      * We capture system output and error streams as early as possible because certain components
@@ -68,8 +68,8 @@ public class TestRuleLimitSysouts : TestRuleAdapter
      */
     static TestRuleLimitSysouts()
     {
-        System.IO.StreamWriter sout = DummySystem.@out;
-        System.IO.StreamWriter serr = DummySystem.err;
+        System.IO.Stream sout = Console.OpenStandardOutput();
+        System.IO.Stream serr = Console.OpenStandardError();
         sout.Flush();
         serr.Flush();
         hardLimit = new AtomicInt64(int.MaxValue);
@@ -91,10 +91,12 @@ public class TestRuleLimitSysouts : TestRuleAdapter
         Encoding csn = Encoding.Default;
         try
         {
-            capturedSystemOut = new System.IO.StreamWriter(new DelegateStream(sout.BaseStream, bytesWritten, limitCheck), csn);
-            capturedSystemOut.AutoFlush = true;
-            capturedSystemErr = new System.IO.StreamWriter(new DelegateStream(serr.BaseStream, bytesWritten, limitCheck), csn);
-            capturedSystemErr.AutoFlush = true;
+            var writer = new System.IO.StreamWriter(new DelegateStream(sout, bytesWritten, limitCheck), csn);
+            writer.AutoFlush = true;
+            capturedSystemOut = TextWriter.Synchronized(writer);
+            var errWriter = new System.IO.StreamWriter(new DelegateStream(serr, bytesWritten, limitCheck), csn);
+            errWriter.AutoFlush = true;
+            capturedSystemErr = TextWriter.Synchronized(errWriter);
         }
         catch (UnsupportedEncodingException e)
         {
@@ -168,11 +170,19 @@ public class TestRuleLimitSysouts : TestRuleAdapter
             limitPredicate(before, after);
         }
 
+        public override long Position
+        {
+            set
+            {
+                return @delegate.CanSeek;
+            }
+        }
+
         public override bool CanRead
         {
             get
             {
-                throw new NotImplementedException();
+                return @delegate.CanWrite;
             }
         }
 
@@ -250,16 +260,16 @@ public class TestRuleLimitSysouts : TestRuleAdapter
     private void ApplyClassAnnotations()
     {
         Type target = RandomizedTest.GetContext().GetTargetClass();
-        if (target.IsAnnotationPresent(typeof(Limit)))
+        if (target.IsAnnotationPresent(typeof(LimitAttribute)))
         {
-            Limit limitAnn = target.GetAnnotation<Limit>(typeof(Limit));
-            long bytes = limitAnn.Bytes();
+            LimitAttribute limitAnn = target.GetAnnotation<LimitAttribute>(typeof(LimitAttribute));
+            long bytes = limitAnn.bytes;
             if (bytes < 0 || bytes > MAX_LIMIT)
             {
                 throw new InvalidOperationException("This sysout limit is very high: " + bytes + ". Did you want to use " + "@" + typeof(LuceneTestCase.SuppressSysoutChecksAttribute).GetName() + " annotation to " + "avoid sysout checks entirely (this is discouraged)?");
             }
 
-            hardLimit.Set(limitAnn.HardLimit());
+            hardLimit.Set(limitAnn.hardLimit);
         }
     }
 
@@ -288,7 +298,7 @@ public class TestRuleLimitSysouts : TestRuleAdapter
             return false;
         }
 
-        if (!target.IsAnnotationPresent(typeof(Limit)))
+        if (!target.IsAnnotationPresent(typeof(LimitAttribute)))
         {
             return false;
         }
@@ -309,13 +319,13 @@ public class TestRuleLimitSysouts : TestRuleAdapter
             capturedSystemOut.Flush();
             capturedSystemErr.Flush();
             // Check for offenders, but only if everything was successful so far.
-            Limit ann = RandomizedTest.GetContext().GetTargetClass().GetAnnotation<Limit>(typeof(Limit));
-            long limit = ann.Bytes();
-            long hardLimit = ann.HardLimit();
+            LimitAttribute ann = RandomizedTest.GetContext().GetTargetClass().GetAnnotation<LimitAttribute>(typeof(LimitAttribute));
+            long limit = ann.bytes;
+            long hardLimit = ann.hardLimit;
             long written = bytesWritten.Get();
             if (written >= limit && failureMarker.WasSuccessful())
             {
-                throw new InvalidOperationException(String.Format(Locale.ENGLISH, "The test or suite printed %d bytes to stdout and stderr," + " even though the limit was set to %d bytes.%s Increase the limit with @%s, ignore it completely" + " with @%s or run with -Dtests.verbose=true", written, limit, written <= hardLimit ? "" : "Hard limit was enforced so output is truncated.", typeof(Limit).GetSimpleName(), typeof(SuppressSysoutChecks).GetSimpleName()));
+                throw new InvalidOperationException(String.Format(Locale.ENGLISH, "The test or suite printed %d bytes to stdout and stderr," + " even though the limit was set to %d bytes.%s Increase the limit with @%s, ignore it completely" + " with @%s or run with -Dtests.verbose=true", written, limit, written <= hardLimit ? "" : "Hard limit was enforced so output is truncated.", typeof(LimitAttribute).GetSimpleName(), typeof(SuppressSysoutChecks).GetSimpleName()));
             }
         }
     }

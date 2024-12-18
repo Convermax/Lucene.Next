@@ -8,9 +8,9 @@ namespace System;
 
 public class DummyArrays
 {
-    public static List<T> AsList<T>(params T[] subQueries)
+    public static List<T> AsList<T>(params T[] items)
     {
-        throw new NotImplementedException();
+        return items.ToList();
     }
 
     public static int BinarySearch<T>(T[] docs, int resultIndex, int length, T upper)
@@ -49,7 +49,7 @@ public class DummyArrays
 
     public static void Fill<T>(T[] visited, T v)
     {
-        throw new NotImplementedException();
+        Array.Fill(visited, v);
     }
 
     public static int GetHashCode<T>(T[] holes)
@@ -69,7 +69,7 @@ public class DummyArrays
 
     public static void Sort<T>(T[] points)
     {
-        throw new NotImplementedException();
+        Array.Sort(points);
     }
 
     public static void Sort<T>(T[] currentDoc, int v, int ordCount)
@@ -82,13 +82,13 @@ public class DummyArrays
         throw new NotImplementedException();
     }
 
-    public static Stream<T> Stream<T>(T[] parentSplits)
+    public static Stream<T> Stream<T>(IEnumerable<T> parentSplits)
     {
-        throw new NotImplementedException();
+        return new System.Stream<T>(parentSplits);
     }
-    public static IntStream Stream(int[] parentSplits)
+    public static IntStream Stream(IEnumerable<int> enumerable)
     {
-        throw new NotImplementedException();
+        return new System.IntStream(enumerable);
     }
 
     public static IntStream Stream(int[] buffer, int v1, int v2)

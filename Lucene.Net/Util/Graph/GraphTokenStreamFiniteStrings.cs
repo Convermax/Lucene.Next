@@ -128,7 +128,7 @@ public sealed class GraphTokenStreamFiniteStrings
     /// <summary>
     /// Get all finite strings from the automaton.
     /// </summary>
-    public IEnumerator<TokenStream> GetFiniteStrings()
+    public IPeekableEnumerator<TokenStream> GetFiniteStrings()
     {
         return GetFiniteStrings(0, -1);
     }
@@ -136,17 +136,17 @@ public sealed class GraphTokenStreamFiniteStrings
     /// <summary>
     /// Get all finite strings that start at {@code startState} and end at {@code endState}.
     /// </summary>
-    public IEnumerator<TokenStream> GetFiniteStrings(int startState, int endState)
+    public IPeekableEnumerator<TokenStream> GetFiniteStrings(int startState, int endState)
     {
         FiniteStringsIterator it = new FiniteStringsIterator(det, startState, endState);
         return new AnonymousIEnumerator(it, this);
     }
 
-    private sealed class AnonymousIEnumerator : IEnumerator<TokenStream>
+    private sealed class AnonymousIEnumerator : Java2CSAdapterIterator<TokenStream>, IEnumerator<TokenStream>, IPeekableEnumerator<TokenStream>
     {
         internal IntsRef current;
         internal bool finished = false;
-        public bool HasNext()
+        public override bool HasNext()
         {
             if (finished == false && current == null)
             {
@@ -160,7 +160,7 @@ public sealed class GraphTokenStreamFiniteStrings
             return current != null;
         }
 
-        public TokenStream Next()
+        public override TokenStream Next()
         {
             if (current == null)
             {
@@ -172,27 +172,7 @@ public sealed class GraphTokenStreamFiniteStrings
             return next;
         }
 
-        public bool MoveNext()
-        {
-            throw new NotImplementedException();
-        }
-
-        public void Reset()
-        {
-            throw new NotImplementedException();
-        }
-
-        public void Dispose()
-        {
-            throw new NotImplementedException();
-        }
-
         private readonly FiniteStringsIterator it;
-
-        public TokenStream Current => throw new NotImplementedException();
-
-        object IEnumerator.Current => throw new NotImplementedException();
-
 
         private readonly GraphTokenStreamFiniteStrings pclass;
         public AnonymousIEnumerator(FiniteStringsIterator it, GraphTokenStreamFiniteStrings pclass)

@@ -1,3 +1,5 @@
+using Xunit;
+
 namespace System;
 public class DummyAssert
 {
@@ -7,8 +9,9 @@ public class DummyAssert
     }
 
     public static void AssertSame<T>(string message, T a, T b)
+        where T: class
     {
-        throw new NotImplementedException();
+        Assert.Same(a, b);
     }
     public static void AssertSame<T>(T a, T b)
     {
@@ -27,7 +30,7 @@ public class DummyAssert
 
     public static void AssertEquals<T>(string message, T a, T b)
     {
-        throw new NotImplementedException();
+        Assert.Equal(a, b);
     }
     public static void AssertEquals<T>(string message, T a, T b, T precision)
     {
@@ -90,7 +93,7 @@ public class DummyAssert
 
     public static void AssertNotNull<T>(T a)
     {
-        throw new NotImplementedException();
+        Assert.NotNull(a);
     }
 
     public static void AssertNotNull<T>(string message, T a)
@@ -105,7 +108,7 @@ public class DummyAssert
 
     public static void AssertTrue(string message, bool a)
     {
-        throw new NotImplementedException();
+        Assert.True(a, message);
     }
 
     public static void AssertThrows(Type type, Action cb)

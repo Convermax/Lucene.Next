@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Claims;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -8,14 +9,19 @@ namespace System;
 
 public class Class
 {
-    public static Type ForName(string hOTSPOT_BEAN_CLASS)
+    public static Type ForName(string v1)
     {
-        throw new NotImplementedException();
+        return ForName(v1, false, typeof(Class).GetClassLoader());
     }
 
     public static Type ForName(string v1, bool v2, ClassLoader classLoader)
     {
-        throw new NotImplementedException();
+        var type = classLoader.Load(v1, v2);
+        if (v2)
+        {
+            System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(type.TypeHandle);
+        }
+        return type;
     }
 
     public static Type ForName(Module module, string cname)

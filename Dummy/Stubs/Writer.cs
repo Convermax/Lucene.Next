@@ -19,5 +19,5 @@ public class Writer : IDisposable
         throw new NotImplementedException();
     }
 
-    public static implicit operator Writer(StreamWriter d) => throw new NotImplementedException();
+    public static implicit operator Writer(TextWriter d) => throw new NotImplementedException();
 }

@@ -860,9 +860,9 @@ internal sealed class ReadersAndUpdates
             long bytesFreed = 0;
             List<string> toRemove = new List<string>();
             IEnumerator<KeyValuePair<string, IList<DocValuesFieldUpdates>>> it = pendingDVUpdates.EntrySet().GetEnumerator();
-            while (it.HasNext())
+            while (it.MoveNext())
             {
-                KeyValuePair<string, IList<DocValuesFieldUpdates>> ent = it.Next();
+                KeyValuePair<string, IList<DocValuesFieldUpdates>> ent = it.Current;
                 int upto = 0;
                 IList<DocValuesFieldUpdates> updates = ent.GetValue();
                 foreach (DocValuesFieldUpdates update in updates)

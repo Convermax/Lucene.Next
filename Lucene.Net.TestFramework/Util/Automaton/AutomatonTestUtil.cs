@@ -8,6 +8,7 @@ using J2N.Numerics;
 using J2N.Text;
 using J2N.Threading.Atomic;
 using J2N.Threading;
+using Nito.Collections;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -784,7 +785,7 @@ public class AutomatonTestUtil : DummyAssert
         // TODO: cutover to iterators instead
         Transition[][] transitions1 = a1.GetSortedTransitions();
         Transition[][] transitions2 = a2.GetSortedTransitions();
-        ArrayDeque<StatePair> worklist = new ArrayDeque<StatePair>();
+        Deque<StatePair> worklist = new Deque<StatePair>();
         HashSet<StatePair> visited = new HashSet<StatePair>();
         StatePair p = new StatePair(0, 0);
         worklist.Add(p);

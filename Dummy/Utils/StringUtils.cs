@@ -37,9 +37,16 @@ public static class StringUtils
     {
         throw new NotImplementedException();
     }
-    public static byte GetChars(this string str, int start, int len, char[] dest, int destlen)
+    public static void GetChars(this string str, int start, int end, char[] dest, int position)
     {
-        throw new NotImplementedException();
+        if (start < 0)
+            throw new IndexOutOfBoundsException();
+        if (end < 0)
+            throw new IndexOutOfBoundsException();
+        if (start > end)
+            throw new IndexOutOfBoundsException();
+
+        str.CopyTo(start, dest, position, end - start);
     }
     public static byte GetChars(this StringBuilder str, int start, int len, char[] dest, int destlen)
     {
@@ -48,5 +55,9 @@ public static class StringUtils
     public static IEnumerable<int> CodePoints(this ICharSequence str)
     {
         throw new NotImplementedException();
+    }
+    public static string SubstringFromTo(this string str,int start, int end)
+    {
+        return str.Substring(start, end - start);
     }
 }

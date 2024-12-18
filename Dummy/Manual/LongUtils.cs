@@ -1,4 +1,5 @@
-﻿using System;
+﻿using J2N.Numerics;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -18,9 +19,13 @@ public class LongUtils
         throw new NotImplementedException();
     }
 
+    public static int NumberOfLeadingZeros(int weight)
+    {
+        return BitOperation.LeadingZeroCount(weight);
+    }
     public static int NumberOfLeadingZeros(long weight)
     {
-        throw new NotImplementedException();
+        return BitOperation.LeadingZeroCount(weight);
     }
 
     public static int NumberOfTrailingZeros(long v)

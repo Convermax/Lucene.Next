@@ -247,9 +247,9 @@ public abstract class TermVectorsWriter : IDisposable, Accountable
         {
             // count manually! TODO: Maybe enforce that Fields.size() returns something valid?
             numFields = 0;
-            for (IEnumerator<string> it = vectors.GetEnumerator(); it.HasNext();)
+            for (IEnumerator<string> it = vectors.GetEnumerator(); it.MoveNext();)
             {
-                it.Next();
+                //it.Next();
                 numFields++;
             }
         }

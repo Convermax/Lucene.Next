@@ -39,8 +39,8 @@ public abstract class WithNestedTests
         this.suppressOutputStreams = suppressOutputStreams;
     }
 
-    protected System.IO.StreamWriter prevSysErr;
-    protected System.IO.StreamWriter prevSysOut;
+    protected System.IO.TextWriter prevSysErr;
+    protected System.IO.TextWriter prevSysOut;
     private System.IO.MemoryStream sysout;
     private System.IO.MemoryStream syserr;
     public static readonly TestRule classRules = RuleChain.OuterRule(new AnonymousTestRuleAdapter());

@@ -133,7 +133,7 @@ internal class SimpleTextUtil
             return new BytesRef(BytesRef.EMPTY_BYTES);
         }
 
-        string[] parts = s.Substring(1, s.Length - 1).Split(" ");
+        string[] parts = s.SubstringFromTo(1, s.Length - 1).Split(" ");
         byte[] bytes = new byte[parts.Length];
         for (int i = 0; i < parts.Length; i++)
         {

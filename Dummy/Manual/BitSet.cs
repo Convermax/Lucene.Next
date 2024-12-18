@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -8,26 +9,27 @@ namespace System;
 
 public class BitSet
 {
-    private int numStates;
+    private readonly BitArray array;
 
     public BitSet(int numStates)
     {
-        this.numStates = numStates;
+        array = new BitArray((numStates / 64 + 1)* 64);
     }
 
     public BitSet()
     {
+        array = new BitArray(64);
     }
 
     public bool this[int index]
     {
-        get { throw new NotImplementedException(); }
-        set { throw new NotImplementedException(); }
+        get { return index < array.Length && array[index]; }
+        set { array[index] = value; }
     }
 
     public void And(BitSet bitSet)
     {
-        throw new NotImplementedException();
+        array.And(bitSet.array);
     }
 
     public void AndNot(BitSet reachableFromAccept)
@@ -50,18 +52,40 @@ public class BitSet
         throw new NotImplementedException();
     }
 
-    public int NextSetBit(int state)
+    public int NextSetBit(int setIndex)
     {
-        throw new NotImplementedException();
+        int i = 0;
+        while(i < array.Length)
+        {
+            if (array[i])
+            {
+                setIndex--;
+                if (setIndex < 0)
+                    return setIndex++;
+            }
+            i++;
+        }
+
+        return -1;
     }
-    public int Set(int state)
+    public void Set(int state)
     {
-        throw new NotImplementedException();
+        array[state] = true;
     }
 
     public int Cardinality()
     {
-        throw new NotImplementedException();
+        int i = 0, result = 0;
+        while (i < array.Length)
+        {
+            if (array[i])
+            {
+                result++;
+            }
+            i++;
+        }
+
+        return result;
     }
 
     public void Clear()

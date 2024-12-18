@@ -21,17 +21,13 @@ using Xunit.Abstractions;
 using System.Collections;
 
 namespace Lucene.Util;
-public abstract class FilterIterator<T, InnerT> : IEnumerator<T>
+public abstract class FilterIterator<T, InnerT> : Java2CSAdapterIterator<T>, IEnumerator<T>
     where InnerT: T
     where T: notnull
 {
     private readonly IEnumerator<InnerT> iterator;
     private T next = default(T);
     private bool nextIsSet = false;
-
-    public T Current => throw new NotImplementedException();
-
-    object IEnumerator.Current => throw new NotImplementedException();
 
     /// <summary>
     /// returns true, if this element should be returned by {@link #next()}.
@@ -42,12 +38,12 @@ public abstract class FilterIterator<T, InnerT> : IEnumerator<T>
         this.iterator = baseIterator;
     }
 
-    public bool HasNext()
+    public override bool HasNext()
     {
         return nextIsSet || SetNext();
     }
 
-    public T Next()
+    public override T Next()
     {
         if (!HasNext())
         {
@@ -74,9 +70,9 @@ public abstract class FilterIterator<T, InnerT> : IEnumerator<T>
 
     private bool SetNext()
     {
-        while (iterator.HasNext())
+        while (iterator.MoveNext())
         {
-            InnerT @object = iterator.Next();
+            InnerT @object = iterator.Current;
             if (PredicateFunction(@object))
             {
                 next = @object;
@@ -86,20 +82,5 @@ public abstract class FilterIterator<T, InnerT> : IEnumerator<T>
         }
 
         return false;
-    }
-
-    public bool MoveNext()
-    {
-        throw new NotImplementedException();
-    }
-
-    public void Reset()
-    {
-        throw new NotImplementedException();
-    }
-
-    public void Dispose()
-    {
-        throw new NotImplementedException();
     }
 }

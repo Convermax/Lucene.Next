@@ -204,9 +204,9 @@ public sealed class WeakIdentityMap<K, V>
                 Debug.Fail("!nextIsSet");
             List<IdentityWeakReference> toRemove = new List<IdentityWeakReference>();
 
-            while (iterator.HasNext())
+            while (iterator.MoveNext())
             {
-                var val = iterator.Next();
+                var val = iterator.Current;
                 next = val.Get();
                 if (next == null)
                 {

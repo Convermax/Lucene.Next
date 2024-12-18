@@ -35,7 +35,7 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
 
     public bool HasValue => throw new NotImplementedException();
 
-    int ICharSequence.Length => throw new NotImplementedException();
+    int ICharSequence.Length => this.Length();
 
     public char this[int index] => throw new NotImplementedException();
 

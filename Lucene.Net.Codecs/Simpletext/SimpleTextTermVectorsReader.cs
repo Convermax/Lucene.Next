@@ -343,17 +343,17 @@ public class SimpleTextTermVectorsReader : TermVectorsReader
     private class SimpleTVTermsEnum : BaseTermsEnum
     {
         internal SortedDictionary<BytesRef, SimpleTVPostings> terms;
-        internal IEnumerator<KeyValuePair<BytesRef, SimpleTextTermVectorsReader.SimpleTVPostings>> iterator;
+        internal IPeekableEnumerator<KeyValuePair<BytesRef, SimpleTextTermVectorsReader.SimpleTVPostings>> iterator;
         internal KeyValuePair<BytesRef, SimpleTextTermVectorsReader.SimpleTVPostings> current;
         internal SimpleTVTermsEnum(SortedDictionary<BytesRef, SimpleTVPostings> terms)
         {
             this.terms = terms;
-            this.iterator = terms.EntrySet().GetEnumerator();
+            this.iterator = terms.EntrySet().GetEnumerator().AsPeekable();
         }
 
         public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
         {
-            iterator = terms.TailMap(text).EntrySet().GetEnumerator();
+            iterator = terms.TailMap(text).EntrySet().GetEnumerator().AsPeekable();
             if (!iterator.HasNext())
             {
                 return SeekStatus.END;

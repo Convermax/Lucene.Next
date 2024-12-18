@@ -123,7 +123,7 @@ public abstract partial class LookaheadTokenFilter<T> : TokenFilter
         }
 
         private readonly LookaheadTokenFilter<T> pclass;
-        public AnonymousRollingBuffer(LookaheadTokenFilter<T> pclass)
+        public AnonymousRollingBuffer(LookaheadTokenFilter<T> pclass):base(pclass.NewPosition)
         {
             this.pclass = pclass;
         }

@@ -124,11 +124,11 @@ internal sealed class TemporaryFilesSupplier : BeforeAfterCallback
     private FileSystem InitializeFileSystem()
     {
         Type targetClass = targetClassSupplier.Get();
-        HashSet<string> avoid = new HashSet();
-        if (targetClass.IsAnnotationPresent(typeof(SuppressFileSystems)))
+        HashSet<string> avoid = new HashSet<string>();
+        if (targetClass.IsAnnotationPresent(typeof(SuppressFileSystemsAttribute)))
         {
-            SuppressFileSystems a = targetClass.GetAnnotation<SuppressFileSystems>(typeof(SuppressFileSystems));
-            avoid.AddAll(DummyArrays.AsList(a.Value()));
+            SuppressFileSystemsAttribute a = targetClass.GetAnnotation<SuppressFileSystemsAttribute>(typeof(SuppressFileSystemsAttribute));
+            avoid.AddAll(DummyArrays.AsList(a.value));
         }
 
         FileSystem fs = FileSystems.GetDefault();
@@ -167,10 +167,10 @@ internal sealed class TemporaryFilesSupplier : BeforeAfterCallback
 
             if (Allowed(avoid, typeof(HandleLimitFS)))
             {
-                int limit = HandleLimitFS.MaxOpenHandles.MAX_OPEN_FILES;
-                if (targetClass.IsAnnotationPresent(typeof(HandleLimitFS.MaxOpenHandles)))
+                int limit = HandleLimitFS.MaxOpenHandlesAttribute.MAX_OPEN_FILES;
+                if (targetClass.IsAnnotationPresent(typeof(HandleLimitFS.MaxOpenHandlesAttribute)))
                 {
-                    limit = targetClass.GetAnnotation<HandleLimitFS.MaxOpenHandles>(typeof(HandleLimitFS.MaxOpenHandles)).Limit();
+                    limit = targetClass.GetAnnotation<HandleLimitFS.MaxOpenHandlesAttribute>(typeof(HandleLimitFS.MaxOpenHandlesAttribute)).limit;
                 }
 
                 fs = new HandleLimitFS(fs, limit).GetFileSystem(null);

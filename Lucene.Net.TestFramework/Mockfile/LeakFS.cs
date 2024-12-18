@@ -51,9 +51,9 @@ public class LeakFS : HandleTrackingFS
                 // print the first one as it's very verbose otherwise
                 Exception cause = null;
                 IEnumerator<Exception> stacktraces = openHandles.Values().GetEnumerator();
-                if (stacktraces.HasNext())
+                if (stacktraces.MoveNext())
                 {
-                    cause = stacktraces.Next();
+                    cause = stacktraces.Current;
                 }
 
                 throw new Exception("file handle leaks: " + openHandles.KeySet(), cause);

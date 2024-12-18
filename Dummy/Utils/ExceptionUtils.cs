@@ -21,7 +21,7 @@ public static class ExceptionUtils
     {
         throw new NotImplementedException();
     }
-    public static void PrintStackTrace<T>(this T ex, StreamWriter stream)
+    public static void PrintStackTrace<T>(this T ex, TextWriter stream)
         where T: Exception
     {
         throw new NotImplementedException();

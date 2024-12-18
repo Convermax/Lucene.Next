@@ -1,9 +1,11 @@
 ﻿using J2N.IO;
 using J2N.Text;
+using Nito.Collections;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -42,12 +44,12 @@ public static class CollectionUtils
 
     public static ICollection<TV> Values<TK, TV>(this IDictionary<TK, TV> dic)
     {
-        throw new NotImplementedException();
+        return dic.Values;
     }
 
     public static HashSet<TK> KeySet<TK, TV>(this IDictionary<TK, TV> dic)
     {
-        throw new NotImplementedException();
+        return dic.Keys.ToHashSet();
     }
     public static TV ComputeIfAbsent<TK, TV>(this IDictionary<TK, TV> dic,TK key, Func<TK, TV> func)
     {
@@ -82,6 +84,58 @@ public static class CollectionUtils
         return !list.Any();
     }
     public static void Add<TK>(this LinkedList<TK> list, TK val)
+    {
+        throw new NotImplementedException();
+    }
+    public static void Add<TK>(this Deque<TK> list, TK val)
+    {
+        list.AddToBack(val);
+    }
+    public static void Push<TK>(this Deque<TK> list, TK val)
+    {
+        throw new NotImplementedException();
+    }
+    public static TK Pop<TK>(this Deque<TK> list)
+    {
+        throw new NotImplementedException();
+    }
+    public static TK Peek<TK>(this Deque<TK> list)
+    {
+        throw new NotImplementedException();
+    }
+    public static TK Dequeue<TK>(this Deque<TK> list)
+    {
+        throw new NotImplementedException();
+    }
+    public static TK PollFirst<TK>(this Deque<TK> list)
+    {
+        throw new NotImplementedException();
+    }
+    public static IEnumerator<TK> DescendingIterator<TK>(this Deque<TK> list)
+    {
+        throw new NotImplementedException();
+    }
+    public static void AddFirst<TK>(this Deque<TK> list, TK val)
+    {
+        list.AddToFront(val);
+    }
+    public static void AddLast<TK>(this Deque<TK> list, TK val)
+    {
+        list.AddToBack(val);
+    }
+    public static TK RemoveFirst<TK>(this Deque<TK> list)
+    {
+        return list.RemoveFromFront();
+    }
+    public static TK RemoveLast<TK>(this Deque<TK> list)
+    {
+        return list.RemoveFromBack();
+    }
+    public static TK GetFirst<TK>(this Deque<TK> list)
+    {
+        throw new NotImplementedException();
+    }
+    public static TK GetLast<TK>(this Deque<TK> list)
     {
         throw new NotImplementedException();
     }
@@ -219,13 +273,11 @@ public static class CollectionUtils
     {
         throw new NotImplementedException();
     }
-    public static bool HasNext<TK>(this IEnumerator<TK> enu)
-    {
-        throw new NotImplementedException();
-    }
     public static TK Next<TK>(this IEnumerator<TK> enu)
     {
-        throw new NotImplementedException();
+        if (!enu.MoveNext())
+            throw new Exception();
+        return enu.Current;
     }
     public static IComparer<TK> ThenComparing<TK>(this IComparer<TK> first, IComparer<TK> second)
     {

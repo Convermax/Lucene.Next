@@ -13,6 +13,7 @@ using J2N.Numerics;
 using J2N.Text;
 using J2N.Threading.Atomic;
 using J2N.Threading;
+using Nito.Collections;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -65,7 +66,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
         internal DocData(int numFields, int posStart, int offStart, int payStart)
         {
             this.numFields = numFields;
-            this.fields = new ArrayDeque<FieldData>(numFields);
+            this.fields = new Deque<FieldData>(numFields);
             this.posStart = posStart;
             this.offStart = offStart;
             this.payStart = payStart;
@@ -95,9 +96,9 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
     private DocData AddDocData(int numVectorFields)
     {
         FieldData last = null;
-        for (IEnumerator<DocData> it = pendingDocs.DescendingIterator(); it.HasNext();)
+        for (IEnumerator<DocData> it = pendingDocs.DescendingIterator(); it.MoveNext();)
         {
-            DocData ndoc = it.Next();
+            DocData ndoc = it.Current;
             if (!ndoc.fields.IsEmpty())
             {
                 last = ndoc.fields.GetLast();
@@ -231,7 +232,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter
         this.chunkSize = chunkSize;
         this.maxDocsPerChunk = maxDocsPerChunk;
         numDocs = 0;
-        pendingDocs = new ArrayDeque<DocData>();
+        pendingDocs = new Deque<DocData>();
         termSuffixes = ByteBuffersDataOutput.NewResettableInstance();
         payloadBytes = ByteBuffersDataOutput.NewResettableInstance();
         lastTerm = new BytesRef(ArrayUtil.Oversize(30, 1));

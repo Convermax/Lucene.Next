@@ -195,7 +195,7 @@ public class WordlistLoader
             {
                 int comment = line.IndexOf('|');
                 if (comment >= 0)
-                    line = line.Substring(0, comment);
+                    line = line.SubstringFromTo(0, comment);
                 string[] words = line.Split("\\s+");
                 for (int i = 0; i < words.Length; i++)
                 {

@@ -587,9 +587,9 @@ public class RandomPostingsTester : DummyAssert
 
         public override BytesRef Next()
         {
-            if (iterator.HasNext())
+            if (iterator.MoveNext())
             {
-                current = iterator.Next();
+                current = iterator.Current;
                 return Term();
             }
             else
@@ -1751,9 +1751,9 @@ public class RandomPostingsTester : DummyAssert
     {
         IEnumerator<string> iterator = fields.GetEnumerator();
         var toRemove = new List<string>();
-        while (iterator.HasNext())
+        while (iterator.MoveNext())
         {
-            iterator.Next();
+            string? dummy = iterator.Current;
             try
             {
                 throw new NotImplementedException("Do something with remove check");
@@ -1768,7 +1768,7 @@ public class RandomPostingsTester : DummyAssert
         {
         }
 
-        AssertFalse(iterator.HasNext());
+        AssertFalse(iterator.MoveNext());
         LuceneTestCase.ExpectThrows<NoSuchElementException>(typeof(NoSuchElementException), () => iterator.Next());
     }
 

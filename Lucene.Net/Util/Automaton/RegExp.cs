@@ -19,8 +19,11 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Xml.Linq;
+using System.Diagnostics;
 
 namespace Lucene.Util.Automaton;
+[DebuggerDisplay("{ToDebugString()}")]
 public class RegExp
 {
     /// <summary>
@@ -1064,7 +1067,7 @@ public class RegExp
                     Next();
                 if (start == pos)
                     throw new ArgumentException("integer expected at position " + pos);
-                int n = int.Parse(originalString.Substring(start, pos));
+                int n = int.Parse(originalString.SubstringFromTo(start, pos));
                 int m = -1;
                 if (Match(','))
                 {
@@ -1072,7 +1075,7 @@ public class RegExp
                     while (Peek("0123456789"))
                         Next();
                     if (start != pos)
-                        m = int.Parse(originalString.Substring(start, pos));
+                        m = int.Parse(originalString.SubstringFromTo(start, pos));
                 }
                 else
                     m = n;
@@ -1308,7 +1311,7 @@ public class RegExp
                 Next();
             if (!Match('"'))
                 throw new ArgumentException("expected '\"' at position " + pos);
-            return MakeString(flags, originalString.Substring(start, pos - 1));
+            return MakeString(flags, originalString.SubstringFromTo(start, pos - 1));
         }
         else if (Match('('))
         {
@@ -1326,7 +1329,7 @@ public class RegExp
                 Next();
             if (!Match('>'))
                 throw new ArgumentException("expected '>' at position " + pos);
-            string s = originalString.Substring(start, pos - 1);
+            string s = originalString.SubstringFromTo(start, pos - 1);
             int i = s.IndexOf('-');
             if (i == -1)
             {
@@ -1342,7 +1345,7 @@ public class RegExp
                 {
                     if (i == 0 || i == s.Length - 1 || i != s.LastIndexOf('-'))
                         throw new NumberFormatException();
-                    string smin = s.Substring(0, i);
+                    string smin = s.SubstringFromTo(0, i);
                     string smax = s.Substring(i + 1);
                     int imin = int.Parse(smin);
                     int imax = int.Parse(smax);

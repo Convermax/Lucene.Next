@@ -8,6 +8,7 @@ using J2N.Numerics;
 using J2N.Text;
 using J2N.Threading.Atomic;
 using J2N.Threading;
+using Nito.Collections;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -627,7 +628,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
         private readonly string field;
         private readonly bool dense;
         private readonly Lucene.Index.TermsEnum docValuesTerms;
-        private ArrayDeque<PostingsEnumAndOrd> postings;
+        private Deque<PostingsEnumAndOrd> postings;
         private DocIdSetIterator docsWithField;
         private PriorityQueue<PostingsEnumAndOrd> disjunction;
         private readonly DocIdSetIterator disjunctionIterator;
@@ -734,7 +735,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
         private void Init(int minOrd, int maxOrd)
         {
             int size = Math.Max(0, maxOrd - minOrd + 1);
-            postings = new ArrayDeque<PostingsEnumAndOrd>(size);
+            postings = new Deque<PostingsEnumAndOrd>(size);
             if (size > 0)
             {
                 docValuesTerms.SeekExact(minOrd);

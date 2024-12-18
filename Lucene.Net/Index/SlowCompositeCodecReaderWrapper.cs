@@ -359,13 +359,13 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
                     }
                 }
 
-                if (it.HasNext() == false)
+                if (it.MoveNext() == false)
                 {
                     ord = NO_MORE_DOCS;
                     return doc = NO_MORE_DOCS;
                 }
 
-                current = it.Next();
+                current = it.Current;
                 currentIterator = CurrentIterator();
                 ord = current.ordStart - 1;
             }

@@ -76,9 +76,8 @@ public class TokenStreamToAutomaton
 
     private class Positions : RollingBuffer<Position>
     {
-        protected override Position NewInstance()
+        public Positions() : base(() =>new Position())
         {
-            return new Position();
         }
     }
 

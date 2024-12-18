@@ -87,9 +87,9 @@ public class CloseableThreadLocal<T> : IDisposable
         {
             int stillAliveCount = 0;
             List<ThreadWrapper> toRemove = new List<ThreadWrapper>();
-            for (IEnumerator<ThreadWrapper> it = hardRefs.KeySet().GetEnumerator(); it.HasNext();)
+            for (IEnumerator<ThreadWrapper> it = hardRefs.KeySet().GetEnumerator(); it.MoveNext();)
             {
-                ThreadWrapper t = it.Next();
+                ThreadWrapper t = it.Current;
                 if (!t.IsAlive())
                 {
                     toRemove.Add(t);

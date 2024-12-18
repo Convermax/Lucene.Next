@@ -8,6 +8,7 @@ using J2N.Numerics;
 using J2N.Text;
 using J2N.Threading.Atomic;
 using J2N.Threading;
+using Nito.Collections;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -446,7 +447,7 @@ public sealed class Operations
         Transition[][] transitions2 = a2.GetSortedTransitions();
         Lucene.Util.Automaton.Automaton c = new Lucene.Util.Automaton.Automaton();
         c.CreateState();
-        ArrayDeque<StatePair> worklist = new ArrayDeque<StatePair>();
+        Deque<StatePair> worklist = new Deque<StatePair>();
         Dictionary<StatePair, StatePair> newstates = new Dictionary<StatePair, StatePair>();
         StatePair p = new StatePair(0, 0, 0);
         worklist.Add(p);
@@ -753,7 +754,7 @@ public sealed class Operations
         FrozenIntSet initialset = new FrozenIntSet(new int[] { 0 }, BitMixer.Mix(0) + 1, 0);
         // Create state 0:
         b.CreateState();
-        ArrayDeque<FrozenIntSet> worklist = new ArrayDeque<FrozenIntSet>();
+        Deque<FrozenIntSet> worklist = new Deque<FrozenIntSet>();
         Dictionary<IntSet, int> newstate = new Dictionary<IntSet, int>();
         worklist.Add(initialset);
         b.SetAccept(0, a.IsAccept(0));
@@ -893,7 +894,7 @@ public sealed class Operations
             return false;
         }
 
-        ArrayDeque<int> workList = new ArrayDeque<int>();
+        Deque<int> workList = new Deque<int>();
         System.BitSet seen = new System.BitSet(a.GetNumStates());
         workList.Add(0);
         seen.Set(0);
@@ -1053,7 +1054,7 @@ public sealed class Operations
             return live;
         }
 
-        ArrayDeque<int> workList = new ArrayDeque<int>();
+        Deque<int> workList = new Deque<int>();
         live.Set(0);
         workList.Add(0);
         Transition t = new Transition();
@@ -1100,7 +1101,7 @@ public sealed class Operations
         }
 
         Lucene.Util.Automaton.Automaton a2 = builder.Finish();
-        ArrayDeque<int> workList = new ArrayDeque<int>();
+        Deque<int> workList = new Deque<int>();
         System.BitSet live = new System.BitSet(numStates);
         System.BitSet acceptBits = a.GetAcceptStates();
         int s = 0;
@@ -1581,7 +1582,7 @@ public sealed class Operations
     {
         System.BitSet onStack = new System.BitSet(a.GetNumStates());
         System.BitSet visited = new System.BitSet(a.GetNumStates());
-        var stack = new ArrayDeque<int>();
+        var stack = new Deque<int>();
         // Assuming that the initial state is 0.
         stack.Push(0);
         int upto = 0;

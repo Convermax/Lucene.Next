@@ -135,7 +135,7 @@ public sealed class RamUsageTester
     private static long HandleOther(Accumulator accumulator, IdentityHashMap<Type, ClassCache> classCache, List<object> stack, object ob, Type obClazz)
     {
         // Ignore JDK objects we can't access or handle properly.
-        Predicate<object> isIgnorable = ((clazz) => (clazz is CharsetEncoder) || (clazz is CharsetDecoder) || (clazz is ReentrantReadWriteLock) || (clazz is AtomicReference<object>));
+        Predicate<object> isIgnorable = ((clazz) => (clazz is CharsetEncoder) || (clazz is CharsetDecoder) || (clazz is ReaderWriterLockSlim) || (clazz is AtomicReference<object>));
         if (isIgnorable.Test(ob))
         {
             return accumulator.AccumulateObject(ob, 0, Collections.EmptyMap<FieldInfo, object>(), stack);

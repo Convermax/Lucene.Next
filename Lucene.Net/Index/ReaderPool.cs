@@ -338,9 +338,9 @@ internal sealed class ReaderPool : IDisposable
         {
             Exception priorE = null;
             IEnumerator<KeyValuePair<SegmentCommitInfo, ReadersAndUpdates>> it = readerMap.EntrySet().GetEnumerator();
-            while (it.HasNext())
+            while (it.MoveNext())
             {
-                ReadersAndUpdates rld = it.Next().GetValue();
+                ReadersAndUpdates rld = it.Current.GetValue();
                 // Important to remove as-we-go, not with .clear()
                 // in the end, in case we hit an exception;
                 // otherwise we could over-decref if close() is

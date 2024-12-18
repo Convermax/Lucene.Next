@@ -190,7 +190,7 @@ public sealed class IndexFileNames
         int idx = IndexOfSegmentName(filename);
         if (idx != -1)
         {
-            filename = filename.Substring(0, idx);
+            filename = filename.SubstringFromTo(0, idx);
         }
 
         return filename;
@@ -204,7 +204,7 @@ public sealed class IndexFileNames
         int idx = filename.IndexOf('.');
         if (idx != -1)
         {
-            filename = filename.Substring(0, idx);
+            filename = filename.SubstringFromTo(0, idx);
         }
 
         return filename;

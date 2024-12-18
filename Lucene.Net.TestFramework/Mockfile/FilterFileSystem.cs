@@ -92,14 +92,14 @@ public class FilterFileSystem : FileSystem
         });
     }
 
-    private sealed class AnonymousIEnumerator : IEnumerator
+    private sealed class AnonymousIEnumerator : Java2CSAdapterIterator<DummyDirectoryInfo>, IEnumerator<DummyDirectoryInfo>
     {
-        public bool HasNext()
+        public override bool HasNext()
         {
             return iterator.HasNext();
         }
 
-        public DummyDirectoryInfo Next()
+        public override DummyDirectoryInfo Next()
         {
             return this.pclass.parent.WrapPath(iterator.Next());
         }
@@ -110,11 +110,11 @@ public class FilterFileSystem : FileSystem
         //}
 
         private readonly FilterFileSystem pclass;
-        private readonly IEnumerator<DummyDirectoryInfo> iterator;
+        private readonly IPeekableEnumerator<DummyDirectoryInfo> iterator;
         public AnonymousIEnumerator(FilterFileSystem pclass, IEnumerator<DummyDirectoryInfo> iterator)
         {
             this.pclass = pclass;
-            this.iterator = iterator;
+            this.iterator = iterator.AsPeekable();
         }
     }
 
@@ -128,14 +128,14 @@ public class FilterFileSystem : FileSystem
         });
     }
 
-    private sealed class AnonymousIEnumerator1 : IEnumerator
+    private sealed class AnonymousIEnumerator1 : Java2CSAdapterIterator<FileStore>, IEnumerator<FileStore>
     {
-        public bool HasNext()
+        public override bool HasNext()
         {
             return iterator.HasNext();
         }
 
-        public FileStore Next()
+        public override FileStore Next()
         {
             return new FilterFileStore(iterator.Next(), this.pclass.parent.GetScheme());
         }
@@ -146,11 +146,11 @@ public class FilterFileSystem : FileSystem
         //}
 
         private readonly FilterFileSystem pclass;
-        private readonly IEnumerator<FileStore> iterator;
+        private readonly IPeekableEnumerator<FileStore> iterator;
         public AnonymousIEnumerator1(FilterFileSystem pclass, IEnumerator<FileStore> iterator)
         {
             this.pclass = pclass;
-            this.iterator = iterator;
+            this.iterator = iterator.AsPeekable();
         }
     }
 

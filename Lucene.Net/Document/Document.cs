@@ -66,9 +66,9 @@ public sealed class Document : IEnumerable<IndexableField>
     public void RemoveField(string name)
     {
         IEnumerator<IndexableField> it = fields.GetEnumerator();
-        while (it.HasNext())
+        while (it.MoveNext())
         {
-            IndexableField field = it.Next();
+            IndexableField field = it.Current;
             if (field.Name().Equals(name))
             {
                 fields.Remove(field);

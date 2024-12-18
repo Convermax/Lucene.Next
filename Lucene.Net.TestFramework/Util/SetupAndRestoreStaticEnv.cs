@@ -32,6 +32,8 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 using System.Globalization;
+using Org.Apache.Lucene.TestFramework.Util;
+using System.Reflection;
 
 namespace Lucene.Tests.Util;
 internal sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
@@ -39,12 +41,12 @@ internal sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
     private readonly Func<Random> randomSupplier;
     private readonly Func<Type> targetClassSupplier;
     private Codec savedCodec;
-    private Locale savedLocale;
-    private CultureInfo savedTimeZone;
+    private CultureInfo savedLocale;
+    private TimeZoneInfo savedTimeZone;
     private InfoStream savedInfoStream;
     private LiveIWCFlushMode flushMode;
-    internal Locale locale;
-    internal CultureInfo timeZone;
+    internal CultureInfo locale;
+    internal TimeZoneInfo timeZone;
     internal Similarity similarity;
     internal Codec codec;
     /// <summary>
@@ -68,7 +70,7 @@ internal sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
 
     internal class ThreadNameFixingPrintStreamInfoStream : PrintStreamInfoStream
     {
-        public ThreadNameFixingPrintStreamInfoStream(System.IO.StreamWriter @out) : base(@out)
+        public ThreadNameFixingPrintStreamInfoStream(System.IO.TextWriter @out) : base(@out)
         {
         }
 
@@ -123,11 +125,11 @@ internal sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
         }
 
         Type targetClass = targetClassSupplier.Get();
-        avoidCodecs = new HashSet();
-        if (targetClass.IsAnnotationPresent(typeof(SuppressCodecs)))
+        avoidCodecs = new HashSet<string>();
+        if (targetClass.IsAnnotationPresent(typeof(SuppressCodecsAttribute)))
         {
-            SuppressCodecs a = targetClass.GetAnnotation<SuppressCodecs>(typeof(SuppressCodecs));
-            avoidCodecs.AddAll(DummyArrays.AsList(a.Value()));
+            SuppressCodecsAttribute a = targetClass.GetAnnotation<SuppressCodecsAttribute>(typeof(SuppressCodecsAttribute));
+            avoidCodecs.AddAll(DummyArrays.AsList(a.value));
         }
 
         savedCodec = Codec.GetDefault();
@@ -205,14 +207,14 @@ internal sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
         string testLocale = DummySystem.GetProperty("tests.locale", "random");
         string testTimeZone = DummySystem.GetProperty("tests.timezone", "random");
         // Always pick a random one for consistency (whether tests.locale was specified or not).
-        savedLocale = Locale.GetDefault();
-        Locale randomLocale = RandomLocale(random);
+        savedLocale = CultureInfo.CurrentCulture;
+        CultureInfo randomLocale = LuceneTestCase.RandomLocale(random);
         locale = testLocale.Equals("random") ? randomLocale : LocaleForLanguageTag(testLocale);
         Locale.SetDefault(locale);
-        savedTimeZone = TimeZone.GetDefault();
-        TimeZone randomTimeZone = RandomTimeZone(random);
-        timeZone = testTimeZone.Equals("random") ? randomTimeZone : TimeZone.GetTimeZone(testTimeZone);
-        TimeZone.SetDefault(timeZone);
+        savedTimeZone = TimeZoneInfo.Local;
+        TimeZoneInfo randomTimeZone = RandomTimeZone(random);
+        timeZone = testTimeZone.Equals("random", StringComparison.Ordinal) ? randomTimeZone : TimeZoneInfo.FindSystemTimeZoneById(testTimeZone);
+        //TimeZone.SetDefault(timeZone);
         similarity = new AssertingSimilarity(new RandomSimilarity(random));
         // Check codec restrictions once at class level.
         try
@@ -292,9 +294,18 @@ internal sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
         Codec.SetDefault(savedCodec);
         InfoStream.SetDefault(savedInfoStream);
         if (savedLocale != null)
-            Locale.SetDefault(savedLocale);
+        {
+            locale = savedLocale;
+#if FEATURE_CULTUREINFO_CURRENTCULTURE_SETTER
+                CultureInfo.CurrentCulture = savedLocale;
+#else
+            Thread.CurrentThread.CurrentCulture = savedLocale;
+#endif
+        }
         if (savedTimeZone != null)
-            CultureInfo.CurrentCulture = savedTimeZone;
+        {
+            timeZone = savedTimeZone;
+        }
     }
 
     /// <summary>

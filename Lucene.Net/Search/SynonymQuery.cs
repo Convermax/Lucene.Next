@@ -476,13 +476,13 @@ public sealed class SynonymQuery : Query
         public void Next()
         {
             previousFreq = current.freq;
-            if (iterator.HasNext() == false)
+            if (iterator.MoveNext() == false)
             {
                 current = null;
             }
             else
             {
-                current = iterator.Next();
+                current = iterator.Current;
             }
         }
     }

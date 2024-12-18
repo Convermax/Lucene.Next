@@ -28,7 +28,7 @@ public static class NumberUtils
     }
     public static int IntValue(this int? num)
     {
-        throw new NotImplementedException();
+        return num.Value;
     }
     public static BigInteger Negate(this BigInteger bi)
     {

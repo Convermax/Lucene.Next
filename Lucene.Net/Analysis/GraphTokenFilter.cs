@@ -7,6 +7,7 @@ using J2N.Numerics;
 using J2N.Text;
 using J2N.Threading.Atomic;
 using J2N.Threading;
+using Nito.Collections;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -24,7 +25,7 @@ using Xunit.Abstractions;
 namespace Lucene.Analysis;
 public abstract class GraphTokenFilter : TokenFilter
 {
-    private readonly Deque<Token> tokenPool = new ArrayDeque<Token>();
+    private readonly Deque<Token> tokenPool = new Deque<Token>();
     private readonly IList<Token> currentGraph = new List<Token>();
     /// <summary>
     /// The maximum permitted number of routes through a graph

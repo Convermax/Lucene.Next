@@ -178,12 +178,13 @@ public class ParallelLeafReader : LeafReader
     public override string ToString()
     {
         StringBuilder buffer = new StringBuilder("ParallelLeafReader(");
-        for (IEnumerator<LeafReader> iter = completeReaderSet.GetEnumerator(); iter.HasNext();)
-        {
-            buffer.Append(iter.Next());
-            if (iter.HasNext())
-                buffer.Append(", ");
-        }
+        buffer.AppendJoin(", ", completeReaderSet);
+        //for (IEnumerator<LeafReader> iter = completeReaderSet.GetEnumerator(); iter.HasNext();)
+        //{
+        //    buffer.Append(iter.Next());
+        //    if (iter.HasNext())
+        //        buffer.Append(", ");
+        //}
 
         return buffer.Append(')').ToString();
     }

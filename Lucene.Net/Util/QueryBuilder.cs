@@ -561,7 +561,7 @@ public class QueryBuilder
             Query positionalQuery;
             if (graph.HasSidePath(start))
             {
-                IEnumerator<TokenStream> sidePathsIterator = graph.GetFiniteStrings(start, end);
+                IPeekableEnumerator<TokenStream> sidePathsIterator = graph.GetFiniteStrings(start, end);
                 IEnumerator<Query> queries = new AnonymousIEnumerator(this, sidePathsIterator, field);
                 positionalQuery = NewGraphSynonymQuery(queries);
             }
@@ -595,43 +595,24 @@ public class QueryBuilder
         return builder.Build();
     }
 
-    private sealed class AnonymousIEnumerator : IEnumerator<Query>
+    private sealed class AnonymousIEnumerator : Java2CSAdapterIterator<Query>, IEnumerator<Query>
     {
-        public bool HasNext()
+        public override bool HasNext()
         {
             return sidePathsIterator.HasNext();
         }
 
-        public Query Next()
+        public override Query Next()
         {
             TokenStream sidePath = sidePathsIterator.Next();
             return this.pclass.CreateFieldQuery(sidePath, BooleanClause.Occur.MUST, field, this.pclass.GetAutoGenerateMultiTermSynonymsPhraseQuery(), 0);
         }
 
-        public bool MoveNext()
-        {
-            throw new NotImplementedException();
-        }
-
-        public void Reset()
-        {
-            throw new NotImplementedException();
-        }
-
-        public void Dispose()
-        {
-            throw new NotImplementedException();
-        }
-
         private readonly QueryBuilder pclass;
-        private readonly IEnumerator<TokenStream> sidePathsIterator;
+        private readonly IPeekableEnumerator<TokenStream> sidePathsIterator;
         private readonly string field;
 
-        public Query Current => throw new NotImplementedException();
-
-        object IEnumerator.Current => throw new NotImplementedException();
-
-        public AnonymousIEnumerator(QueryBuilder pclass, IEnumerator<TokenStream> sidePathsIterator, string field)
+        public AnonymousIEnumerator(QueryBuilder pclass, IPeekableEnumerator<TokenStream> sidePathsIterator, string field)
         {
             this.pclass = pclass;
             this.sidePathsIterator = sidePathsIterator;
@@ -651,9 +632,9 @@ public class QueryBuilder
         // the appropriate slop.
         BooleanQuery.Builder builder = new BooleanQuery.Builder();
         IEnumerator<TokenStream> it = graph.GetFiniteStrings();
-        while (it.HasNext())
+        while (it.MoveNext())
         {
-            Query query = CreateFieldQuery(it.Next(), BooleanClause.Occur.MUST, field, true, phraseSlop);
+            Query query = CreateFieldQuery(it.Current, BooleanClause.Occur.MUST, field, true, phraseSlop);
             if (query != null)
             {
                 builder.Add(query, BooleanClause.Occur.SHOULD);
@@ -700,9 +681,9 @@ public class QueryBuilder
     protected virtual Query NewGraphSynonymQuery(IEnumerator<Query> queries)
     {
         BooleanQuery.Builder builder = new BooleanQuery.Builder();
-        while (queries.HasNext())
+        while (queries.MoveNext())
         {
-            builder.Add(queries.Next(), BooleanClause.Occur.SHOULD);
+            builder.Add(queries.Current, BooleanClause.Occur.SHOULD);
         }
 
         BooleanQuery bq = builder.Build();

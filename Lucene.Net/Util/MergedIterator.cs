@@ -34,17 +34,17 @@ public sealed class MergedIterator<T> : IEnumerator<T>
 
     object IEnumerator.Current => throw new NotImplementedException();
 
-    public MergedIterator(params IEnumerator<T>[] iterators) : this(true, iterators)
+    public MergedIterator(params IPeekableEnumerator<T>[] iterators) : this(true, iterators)
     {
     }
 
-    public MergedIterator(bool removeDuplicates, params IEnumerator<T>[] iterators)
+    public MergedIterator(bool removeDuplicates, params IPeekableEnumerator<T>[] iterators)
     {
         this.removeDuplicates = removeDuplicates;
         queue = PriorityQueue.UsingComparator(iterators.Length, Comparator.Comparing(((it) => it.current)).ThenComparingInt(((it) => it.index)));
         top = new SubIterator[iterators.Length];
         int index = 0;
-        foreach (IEnumerator<T> iterator in iterators)
+        foreach (IPeekableEnumerator<T> iterator in iterators)
         {
             if (iterator.HasNext())
             {
@@ -156,7 +156,7 @@ public sealed class MergedIterator<T> : IEnumerator<T>
 
     private class SubIterator<I>
     {
-        internal IEnumerator<I> iterator;
+        internal IPeekableEnumerator<I> iterator;
         internal I current;
         internal int index;
     }

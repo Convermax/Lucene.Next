@@ -221,7 +221,7 @@ public sealed class DocumentsWriterPerThread : Lucene.Store.Lock, Accountable, I
             bool allDocsIndexed = false;
             try
             {
-                IEnumerator<IEnumerable<IndexableField>> iterator = docs.GetEnumerator();
+                IPeekableEnumerator<IEnumerable<IndexableField>> iterator = docs.GetEnumerator().AsPeekable();
                 while (iterator.HasNext())
                 {
                     IEnumerable<IndexableField> doc = iterator.Next();

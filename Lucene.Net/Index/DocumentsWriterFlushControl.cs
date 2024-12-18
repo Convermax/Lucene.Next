@@ -762,9 +762,9 @@ public sealed class DocumentsWriterFlushControl : Accountable, IDisposable
             Debug.Fail("Thread.HoldsLock(this)");
         Stack<DocumentsWriterPerThread> toRemove = new Stack<DocumentsWriterPerThread>();
         IEnumerator<DocumentsWriterPerThread> iterator = blockedFlushes.GetEnumerator();
-        while (iterator.HasNext())
+        while (iterator.MoveNext())
         {
-            DocumentsWriterPerThread blockedFlush = iterator.Next();
+            DocumentsWriterPerThread blockedFlush = iterator.Current;
             if (blockedFlush.deleteQueue == flushingQueue)
             {
                 toRemove.Push(blockedFlush);

@@ -408,9 +408,9 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
                 }
             }
 
-            if (it.HasNext())
+            if (it.MoveNext())
             {
-                current = it.Next();
+                current = it.Current;
                 return new BytesRef(current);
             }
             else

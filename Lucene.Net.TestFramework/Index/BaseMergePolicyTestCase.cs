@@ -237,7 +237,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
 
             int startIndex = name.IndexOf("_size=") + "_size=".Length;
             int endIndex = name.Length - ".fake".Length;
-            return long.Parse(name.Substring(startIndex, endIndex));
+            return long.Parse(name.SubstringFromTo(startIndex, endIndex));
         }
 
         public override Lucene.Store.IndexOutput CreateOutput(string name, Lucene.Store.IOContext context)

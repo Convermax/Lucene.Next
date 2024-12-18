@@ -226,7 +226,7 @@ public abstract class VectorizationProvider
     /// </summary>
     private static Optional<Module> LookupVectorModule()
     {
-        return Optional<Module>.OfNullable(typeof(VectorizationProvider).GetModule().GetLayer()).OrElse(ModuleLayer.Boot()).FindModule("jdk.incubator.vector");
+        return Optional<ModuleLayer>.OfNullable(typeof(VectorizationProvider).GetModule().GetLayer()).OrElse(ModuleLayer.Boot()).FindModule("jdk.incubator.vector");
     }
 
     // add all possible callers here as FQCN:

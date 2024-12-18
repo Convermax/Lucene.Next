@@ -277,13 +277,13 @@ public abstract class HnswGraph
     /// </summary>
     public class CollectionNodesIterator : Lucene.Util.Hnsw.HnswGraph.NodesIterator
     {
-        internal IEnumerator<IntCursor> nodes;
+        internal IPeekableEnumerator<IntCursor> nodes;
         /// <summary>
         /// Constructor for iterator based on collection representing nodes
         /// </summary>
         public CollectionNodesIterator(IntArrayList nodes) : base(nodes.Size())
         {
-            this.nodes = nodes.GetEnumerator();
+            this.nodes = nodes.GetPeekableEnumerator();
         }
 
         public override int Consume(int[] dest)

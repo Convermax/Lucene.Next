@@ -427,7 +427,7 @@ public class CheckHits:DummyAssert
                         int k2 = descr.IndexOf(' ', k1);
                         try
                         {
-                            x = float.Parse(descr.Substring(k1, k2).Trim());
+                            x = float.Parse(descr.SubstringFromTo(k1, k2).Trim());
                             if (descr.Substring(k2).Trim().Equals("times others of:"))
                             {
                                 maxTimesOthers = true;

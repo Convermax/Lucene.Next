@@ -209,12 +209,12 @@ public class FilterPath : DummyDirectoryInfo, /*System.IO.DirectoryInfo,*/ Unwra
 
     private sealed class AnonymousIEnumerator : IEnumerator
     {
-        public bool HasNext()
+        public override bool HasNext()
         {
             return iterator.HasNext();
         }
 
-        public System.IO.DirectoryInfo Next()
+        public override System.IO.DirectoryInfo Next()
         {
             return this.pclass.Wrap(iterator.Next());
         }
@@ -228,7 +228,7 @@ public class FilterPath : DummyDirectoryInfo, /*System.IO.DirectoryInfo,*/ Unwra
         private readonly FilterPath pclass;
         public AnonymousIEnumerator(IEnumerator<System.IO.DirectoryInfo> iterator)
         {
-            this.iterator = iterator;
+            this.iterator = iterator.AsPeekable();
         }
     }
 

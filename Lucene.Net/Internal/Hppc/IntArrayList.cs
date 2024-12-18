@@ -510,9 +510,13 @@ public class IntArrayList : IEnumerable<IntCursor>, ICloneable, Accountable
         }
     }
 
-    public virtual IEnumerator<IntCursor> GetEnumerator()
+    public virtual IPeekableEnumerator<IntCursor> GetPeekableEnumerator()
     {
         return new ValueIterator(buffer, Size());
+    }
+    public virtual IEnumerator<IntCursor> GetEnumerator()
+    {
+        return GetPeekableEnumerator();
     }
 
     /// <summary>

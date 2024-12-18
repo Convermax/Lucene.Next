@@ -37,10 +37,10 @@ public sealed class MultiFields : Fields
 
     public override IEnumerator<string> GetEnumerator()
     {
-        IEnumerator<string>[] subIterators = new IEnumerator<string>[subs.Length];
+        IPeekableEnumerator<string>[] subIterators = new IPeekableEnumerator<string>[subs.Length];
         for (int i = 0; i < subs.Length; i++)
         {
-            subIterators[i] = subs[i].GetEnumerator();
+            subIterators[i] = subs[i].GetEnumerator().AsPeekable();
         }
 
         return new MergedIterator<string>(subIterators);

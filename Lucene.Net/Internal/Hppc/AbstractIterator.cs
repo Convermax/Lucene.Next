@@ -21,7 +21,7 @@ using Xunit.Abstractions;
 using System.Collections;
 
 namespace Lucene.Internal.Hppc;
-public abstract class AbstractIterator<E> : IEnumerator<E>
+public abstract class AbstractIterator<E> : Java2CSAdapterIterator<E>, IPeekableEnumerator<E>
     where E: class
 {
     private static readonly int NOT_CACHED = 0;
@@ -36,11 +36,7 @@ public abstract class AbstractIterator<E> : IEnumerator<E>
     /// </summary>
     private E nextElement;
 
-    public E Current => throw new NotImplementedException();
-
-    object IEnumerator.Current => throw new NotImplementedException();
-
-    public virtual bool HasNext()
+    public override bool HasNext()
     {
         if (state == NOT_CACHED)
         {
@@ -51,7 +47,7 @@ public abstract class AbstractIterator<E> : IEnumerator<E>
         return state == CACHED;
     }
 
-    public virtual E Next()
+    public override E Next()
     {
         if (!HasNext())
         {
@@ -84,20 +80,5 @@ public abstract class AbstractIterator<E> : IEnumerator<E>
     {
         state = AT_END;
         return null;
-    }
-
-    public bool MoveNext()
-    {
-        throw new NotImplementedException();
-    }
-
-    public void Reset()
-    {
-        throw new NotImplementedException();
-    }
-
-    public void Dispose()
-    {
-        throw new NotImplementedException();
     }
 }

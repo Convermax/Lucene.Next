@@ -18,6 +18,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Reflection;
 
 namespace Lucene.Util;
 public abstract class AttributeFactory
@@ -32,11 +33,11 @@ public abstract class AttributeFactory
     /// <summary>
     /// Returns a correctly typed {@link MethodHandle} for the no-arg ctor of the given class.
     /// </summary>
-    internal static MethodHandle FindAttributeImplCtor(Type clazz)
+    internal static ConstructorInfo FindAttributeImplCtor(Type clazz)
     {
         try
         {
-            return lookup.FindConstructor(clazz, NO_ARG_CTOR).AsType(NO_ARG_RETURNING_ATTRIBUTEIMPL);
+            return clazz.GetConstructor(new Type[0]);
         }
         catch (NoSuchMethodException e)
         {
@@ -48,9 +49,9 @@ public abstract class AttributeFactory
         }
     }
 
-    private static readonly MethodHandles.Lookup lookup = MethodHandles.PublicLookup();
-    private static readonly MethodType NO_ARG_CTOR = MethodType.GetMethodType(typeof(void));
-    private static readonly MethodType NO_ARG_RETURNING_ATTRIBUTEIMPL = MethodType.GetMethodType(typeof(AttributeImpl));
+    //private static readonly MethodHandles.Lookup lookup = MethodHandles.PublicLookup();
+    //private static readonly MethodType NO_ARG_CTOR = MethodType.GetMethodType(typeof(void));
+    //private static readonly MethodType NO_ARG_RETURNING_ATTRIBUTEIMPL = MethodType.GetMethodType(typeof(AttributeImpl));
     /// <summary>
     /// This is the default factory that creates {@link AttributeImpl}s using the class name of the
     /// supplied {@link Attribute} interface class by appending <code>Impl</code> to it.
@@ -61,22 +62,38 @@ public abstract class AttributeFactory
         private readonly ClassValue<MethodHandle> constructors = new AnonymousClassValue();
         private sealed class AnonymousClassValue : ClassValue
         {
-            protected MethodHandle ComputeValue(Type attClass)
+            private ConcurrentDictionary<Type, ConstructorInfo> CtorMap = new ConcurrentDictionary<Type, ConstructorInfo>();
+            private ConstructorInfo ComputeValue(Type attClass)
             {
                 return FindAttributeImplCtor(this.pclass.FindImplClass(attClass.AsSubclass(typeof(Lucene.Util.Attribute))));
             }
+
+            public ConstructorInfo this[Type type]
+            {
+                get
+                {
+                    return CtorMap.GetOrAdd(type, t => ComputeValue(t));
+                }
+            }
+
+
             private readonly DefaultAttributeFactory pclass;
+            public AnonymousClassValue(DefaultAttributeFactory pclass)
+            {
+                this.pclass = pclass;
+            }
         }
 
         internal DefaultAttributeFactory()
         {
+            constructors = new AnonymousClassValue(this);
         }
 
         public override AttributeImpl CreateAttributeInstance(Type attClass)
         {
             try
             {
-                return (AttributeImpl)(constructors[attClass].InvokeExact());
+                return (AttributeImpl)(constructors[attClass].Invoke(new object[0]));
             }
             catch (Exception e)
             {
@@ -156,7 +173,7 @@ public abstract class AttributeFactory
     public static AttributeFactory GetStaticImplementation<A>(AttributeFactory @delegate, Type clazz)
         where A : AttributeImpl
     {
-        MethodHandle constr = FindAttributeImplCtor(clazz);
+        ConstructorInfo constr = FindAttributeImplCtor(clazz);
         return new AnonymousStaticImplementationAttributeFactory<A>(@delegate, clazz, constr);
     }
 
@@ -167,7 +184,7 @@ public abstract class AttributeFactory
             try
             {
                 // be explicit with casting, so javac compiles correct call to polymorphic signature:
-                AttributeImpl impl = (AttributeImpl)(constr.InvokeExact());
+                AttributeImpl impl = (AttributeImpl)(constr.Invoke(new object[0]));
                 // now cast to generic type:
                 return (A)(impl);
             }

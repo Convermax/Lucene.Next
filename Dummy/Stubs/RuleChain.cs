@@ -1,23 +1,39 @@
 
+using System.Data;
+
 namespace System;
 public class RuleChain:TestRule
 {
-    public static RuleChain OuterRule(TestRule testRuleIgnoreTestSuites)
+    private Queue<object> chain = new Queue<object>();
+
+    public RuleChain(TestRule rule)
     {
-        throw new NotImplementedException();
+        chain.Enqueue(rule);
     }
-    public static RuleChain OuterRule(TestRuleAdapter testRuleIgnoreTestSuites)
+
+    public RuleChain(TestRuleAdapter rule)
     {
-        throw new NotImplementedException();
+        chain.Enqueue(rule);
+    }
+
+    public static RuleChain OuterRule(TestRule rule)
+    {
+        return new RuleChain(rule);
+    }
+    public static RuleChain OuterRule(TestRuleAdapter rule)
+    {
+        return new RuleChain(rule);
     }
 
 
-    public RuleChain Around(TestRule ignoreAfterMaxFailures)
+    public RuleChain Around(TestRule rule)
     {
-        throw new NotImplementedException();
+        chain.Enqueue(rule);
+        return this;
     }
-    public RuleChain Around(TestRuleAdapter ignoreAfterMaxFailures)
+    public RuleChain Around(TestRuleAdapter rule)
     {
-        throw new NotImplementedException();
+        chain.Enqueue(rule);
+        return this;
     }
 }

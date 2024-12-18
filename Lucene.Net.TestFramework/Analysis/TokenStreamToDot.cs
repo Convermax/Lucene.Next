@@ -98,7 +98,7 @@ public class TokenStreamToDot
                 // inputText.length());
                 if (inputText != null)
                 {
-                    string fragment = inputText.Substring(startOffset, endOffset);
+                    string fragment = inputText.SubstringFromTo(startOffset, endOffset);
                     if (fragment.Equals(termAtt.ToString()) == false)
                     {
                         arcLabel += " / " + fragment;

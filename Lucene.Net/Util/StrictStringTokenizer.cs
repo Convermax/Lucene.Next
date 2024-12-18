@@ -39,7 +39,7 @@ internal sealed class StrictStringTokenizer
         string s1;
         if (pos1 >= 0)
         {
-            s1 = s.Substring(pos, pos1);
+            s1 = s.SubstringFromTo(pos, pos1);
             pos = pos1 + 1;
         }
         else

@@ -53,14 +53,14 @@ public class FilterDirectoryStream : DirectoryStream<System.IO.DirectoryInfo>
         return new AnonymousIEnumerator(this, delegateIterator);
     }
 
-    private sealed class AnonymousIEnumerator : IEnumerator
+    private sealed class AnonymousIEnumerator : Java2CSAdapterIterator<DummyDirectoryInfo>, IEnumerator<DummyDirectoryInfo>
     {
-        public bool HasNext()
+        public override bool HasNext()
         {
             return delegateIterator.HasNext();
         }
 
-        public DummyDirectoryInfo Next()
+        public override DummyDirectoryInfo Next()
         {
             return this.pclass.fileSystem.parent.WrapPath(delegateIterator.Next());
         }
@@ -71,11 +71,11 @@ public class FilterDirectoryStream : DirectoryStream<System.IO.DirectoryInfo>
         //}
 
         private readonly FilterDirectoryStream pclass;
-        private readonly IEnumerator<System.IO.DirectoryInfo> delegateIterator;
+        private readonly IPeekableEnumerator<System.IO.DirectoryInfo> delegateIterator;
         public AnonymousIEnumerator(FilterDirectoryStream pclass, IEnumerator<System.IO.DirectoryInfo> delegateIterator)
         {
             this.pclass = pclass;
-            this.delegateIterator = delegateIterator;
+            this.delegateIterator = delegateIterator.AsPeekable();
         }
     }
 }

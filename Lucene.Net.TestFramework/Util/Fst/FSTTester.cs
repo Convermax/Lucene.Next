@@ -349,7 +349,9 @@ public class FSTTester<T>: DummyAssert
         if (LuceneTestCase.VERBOSE && pairs.Count <= 20 && fst != null)
         {
             DummySystem.@out.Println("Printing FST as dot file to stdout:");
-            Writer w = new System.IO.StreamWriter(DummySystem.@out.BaseStream, Encoding.Default);
+            //Writer w = new System.IO.StreamWriter(DummySystem.@out, Encoding.Default);
+            Writer w = DummySystem.@out;
+
             Lucene.Util.Fst.Util.ToDot(fst, w, false, false);
             w.Flush();
             DummySystem.@out.Println("END dot file");

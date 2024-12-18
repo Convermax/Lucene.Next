@@ -155,7 +155,7 @@ public class FileSwitchDirectory : Lucene.Store.Directory
         string ext = name.Substring(i + 1);
         if (ext.Equals("tmp"))
         {
-            Matcher<string> matcher = EXT_PATTERN.Matcher(name.Substring(0, i + 1));
+            Matcher<string> matcher = EXT_PATTERN.Matcher(name.SubstringFromTo(0, i + 1));
             if (matcher.Find())
             {
                 return matcher.Group(1);

@@ -453,7 +453,7 @@ public abstract class Analyzer : IDisposable
         public override TokenStreamComponents GetReusableComponents(Analyzer analyzer, string fieldName)
         {
             Dictionary<string, TokenStreamComponents> componentsPerField = (Dictionary<string, TokenStreamComponents>)(GetStoredValue(analyzer));
-            return componentsPerField != null ? componentsPerField[fieldName] : null;
+            return componentsPerField != null ? componentsPerField.GetValueOrDefault(fieldName) : null;
         }
 
         public override void SetReusableComponents(Analyzer analyzer, string fieldName, TokenStreamComponents components)

@@ -30,9 +30,9 @@ public sealed class MockAnalyzer : Analyzer
     private readonly CharacterRunAutomaton filter;
     private readonly Func<CharSequence, int> customTermFreq;
     private int positionIncrementGap;
-    private int offsetGap;
+    private int? offsetGap;
     private readonly Random random;
-    private Dictionary<string, int> previousMappings = new Dictionary<string, int>();
+    private Dictionary<string, int?> previousMappings = new Dictionary<string, int?>();
     private bool enableChecks = true;
     private int maxTokenLength = MockTokenizer.DEFAULT_MAX_TOKEN_LENGTH;
     /// <summary>
@@ -114,7 +114,7 @@ public sealed class MockAnalyzer : Analyzer
     {
         lock (this)
         {
-            int val = previousMappings[fieldName];
+            int? val = previousMappings.GetValueOrDefault(fieldName);
             if (val == null)
             {
                 // no payloads
@@ -159,7 +159,7 @@ public sealed class MockAnalyzer : Analyzer
             else if (val == int.MaxValue)
                 return new MockVariableLengthPayloadFilter(random, stream);
             else
-                return new MockFixedLengthPayloadFilter(random, stream, val);
+                return new MockFixedLengthPayloadFilter(random, stream, val.Value);
         }
     }
 
@@ -189,7 +189,7 @@ public sealed class MockAnalyzer : Analyzer
     /// <param name = "fieldName">Currently not used, the same offset gap is returned for each field.</param>
     public override int GetOffsetGap(string fieldName)
     {
-        return offsetGap == null ? base.GetOffsetGap(fieldName) : offsetGap;
+        return offsetGap == null ? base.GetOffsetGap(fieldName) : offsetGap.Value;
     }
 
     /// <summary>

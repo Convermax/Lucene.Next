@@ -29,7 +29,7 @@ public sealed class HnswLock
         locks = new ReentrantReadWriteLock[NUM_LOCKS];
         for (int i = 0; i < NUM_LOCKS; i++)
         {
-            locks[i] = new ReentrantReadWriteLock();
+            locks[i] = new ReaderWriterLockSlim(LockRecursionPolicy.SupportsRecursion);
         }
     }
 

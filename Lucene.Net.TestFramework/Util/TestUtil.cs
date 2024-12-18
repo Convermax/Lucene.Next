@@ -116,10 +116,10 @@ public sealed class TestUtil
     {
         for (long i = 0; i < expectedSize; i++)
         {
-            bool hasNext = iterator.HasNext();
+            bool hasNext = iterator.MoveNext();
             if (!(hasNext))
                 Debug.Fail("hasNext");
-            T v = iterator.Next();
+            T v = iterator.Current;
             if (!(allowNull || v != null))
                 Debug.Fail("allowNull||v!=null");
             // for the first element, check that remove is not supported
@@ -161,9 +161,9 @@ public sealed class TestUtil
     /// </summary>
     public static void CheckIterator<T>(IEnumerator<T> iterator)
     {
-        while (iterator.HasNext())
+        while (iterator.MoveNext())
         {
-            T v = iterator.Next();
+            T v = iterator.Current;
             if (!(v != null))
                 Debug.Fail("v!=null");
             try
