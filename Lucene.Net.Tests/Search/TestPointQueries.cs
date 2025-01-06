@@ -56,7 +56,7 @@ public class TestPointQueries : LuceneTestCase
 
             if (VERBOSE)
             {
-                System.@out.Println("TEST: will generate long values " + valueMid + " +/- " + valueRange);
+                DummySystem.@out.Println("TEST: will generate long values " + valueMid + " +/- " + valueRange);
             }
         }
         else
@@ -65,7 +65,7 @@ public class TestPointQueries : LuceneTestCase
             valueRange = 0;
             if (VERBOSE)
             {
-                System.@out.Println("TEST: will generate all long values");
+                DummySystem.@out.Println("TEST: will generate all long values");
             }
         }
     }
@@ -291,7 +291,7 @@ public class TestPointQueries : LuceneTestCase
         long[] values = new long[numValues];
         if (VERBOSE)
         {
-            System.@out.Println("TEST: use same value=" + value);
+            DummySystem.@out.Println("TEST: use same value=" + value);
         }
 
         DummyArrays.Fill(values, value);
@@ -321,7 +321,7 @@ public class TestPointQueries : LuceneTestCase
         int numValues = TestUtil.NextInt(Random(), count, count * 2);
         if (VERBOSE)
         {
-            System.@out.Println("TEST: numValues=" + numValues);
+            DummySystem.@out.Println("TEST: numValues=" + numValues);
         }
 
         long[] values = new long[numValues];
@@ -395,12 +395,12 @@ public class TestPointQueries : LuceneTestCase
         int deletedPct = Random().NextInt(100);
         if (VERBOSE)
         {
-            System.@out.Println("  missingPct=" + missingPct);
-            System.@out.Println("  deletedPct=" + deletedPct);
+            DummySystem.@out.Println("  missingPct=" + missingPct);
+            DummySystem.@out.Println("  deletedPct=" + deletedPct);
         }
 
-        Lucene.Util.BitSet missing = new Lucene.Util.BitSet();
-        Lucene.Util.BitSet deleted = new Lucene.Util.BitSet();
+        System.BitSet missing = new System.BitSet();
+        System.BitSet deleted = new System.BitSet();
         Lucene.Document.Document doc = null;
         int lastID = -1;
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
@@ -423,7 +423,7 @@ public class TestPointQueries : LuceneTestCase
                     missing.Set(id);
                     if (VERBOSE)
                     {
-                        System.@out.Println("  missing id=" + id);
+                        DummySystem.@out.Println("  missing id=" + id);
                     }
                 }
 
@@ -437,7 +437,7 @@ public class TestPointQueries : LuceneTestCase
                         deleted.Set(idToDelete);
                         if (VERBOSE)
                         {
-                            System.@out.Println("  delete id=" + idToDelete);
+                            DummySystem.@out.Println("  delete id=" + idToDelete);
                         }
                     }
                 }
@@ -462,7 +462,7 @@ public class TestPointQueries : LuceneTestCase
         {
             if (VERBOSE)
             {
-                System.@out.Println("  forceMerge(1)");
+                DummySystem.@out.Println("  forceMerge(1)");
             }
 
             w.ForceMerge(1);
@@ -474,7 +474,7 @@ public class TestPointQueries : LuceneTestCase
         int numThreads = TestUtil.NextInt(Random(), 2, 5);
         if (VERBOSE)
         {
-            System.@out.Println("TEST: use " + numThreads + " query threads; searcher=" + s);
+            DummySystem.@out.Println("TEST: use " + numThreads + " query threads; searcher=" + s);
         }
 
         IList<ThreadWrapper> threads = new List<ThreadWrapper>();
@@ -530,12 +530,12 @@ public class TestPointQueries : LuceneTestCase
                 Query query;
                 if (VERBOSE)
                 {
-                    System.@out.Println("\n" + Thread.CurrentThread().GetName() + ": TEST: iter=" + iter + " value=" + lower + " TO " + upper);
+                    DummySystem.@out.Println("\n" + Thread.CurrentThread().GetName() + ": TEST: iter=" + iter + " value=" + lower + " TO " + upper);
                     byte[] tmp = new byte[8];
                     NumericUtils.LongToSortableBytes(lower, tmp, 0);
-                    System.@out.Println("  lower bytes=" + DummyArrays.ToString(tmp));
+                    DummySystem.@out.Println("  lower bytes=" + DummyArrays.ToString(tmp));
                     NumericUtils.LongToSortableBytes(upper, tmp, 0);
-                    System.@out.Println("  upper bytes=" + DummyArrays.ToString(tmp));
+                    DummySystem.@out.Println("  upper bytes=" + DummyArrays.ToString(tmp));
                 }
 
                 if (Random().NextBoolean())
@@ -553,13 +553,13 @@ public class TestPointQueries : LuceneTestCase
 
                 if (VERBOSE)
                 {
-                    System.@out.Println(Thread.CurrentThread().GetName() + ":  using query: " + query);
+                    DummySystem.@out.Println(Thread.CurrentThread().GetName() + ":  using query: " + query);
                 }
 
                 FixedBitSet hits = s.Search(query, FixedBitSetCollector.CreateManager(r.MaxDoc()));
                 if (VERBOSE)
                 {
-                    System.@out.Println(Thread.CurrentThread().GetName() + ":  hitCount: " + hits.Cardinality());
+                    DummySystem.@out.Println(Thread.CurrentThread().GetName() + ":  hitCount: " + hits.Cardinality());
                 }
 
                 NumericDocValues docIDToID = MultiDocValues.GetNumericValues(r, "id");
@@ -582,10 +582,10 @@ public class TestPointQueries : LuceneTestCase
         private readonly int iters;
         private readonly IndexSearcher s;
         private readonly IndexReader r;
-        private readonly Lucene.Util.BitSet missing;
-        private readonly Lucene.Util.BitSet deleted;
+        private readonly System.BitSet missing;
+        private readonly System.BitSet deleted;
         private readonly long[] values;
-        public AnonymousThreadWrapper(AtomicBoolean failed, CountDownLatch startingGun, int iters, IndexSearcher s, IndexReader r, Lucene.Util.BitSet missing, Lucene.Util.BitSet deleted, long[] values)
+        public AnonymousThreadWrapper(AtomicBoolean failed, CountDownLatch startingGun, int iters, IndexSearcher s, IndexReader r, System.BitSet missing, System.BitSet deleted, long[] values)
         {
             this.failed = failed;
             this.startingGun = startingGun;
@@ -616,7 +616,7 @@ public class TestPointQueries : LuceneTestCase
         int sameValuePct = Random().NextInt(100);
         if (VERBOSE)
         {
-            System.@out.Println("TEST: sameValuePct=" + sameValuePct);
+            DummySystem.@out.Println("TEST: sameValuePct=" + sameValuePct);
         }
 
         byte[][][] docValues = new byte[numValues][][];
@@ -625,7 +625,7 @@ public class TestPointQueries : LuceneTestCase
         int id = 0;
         if (VERBOSE)
         {
-            System.@out.Println("Picking values: " + numValues);
+            DummySystem.@out.Println("Picking values: " + numValues);
         }
 
         for (int ord = 0; ord < numValues; ord++)
@@ -686,19 +686,19 @@ public class TestPointQueries : LuceneTestCase
         int numValues = docValues.Length;
         if (VERBOSE)
         {
-            System.@out.Println("TEST: numValues=" + numValues + " numDims=" + numDims + " numBytesPerDim=" + numBytesPerDim);
+            DummySystem.@out.Println("TEST: numValues=" + numValues + " numDims=" + numDims + " numBytesPerDim=" + numBytesPerDim);
         }
 
         int missingPct = Random().NextInt(100);
         int deletedPct = Random().NextInt(100);
         if (VERBOSE)
         {
-            System.@out.Println("  missingPct=" + missingPct);
-            System.@out.Println("  deletedPct=" + deletedPct);
+            DummySystem.@out.Println("  missingPct=" + missingPct);
+            DummySystem.@out.Println("  deletedPct=" + deletedPct);
         }
 
-        Lucene.Util.BitSet missing = new Lucene.Util.BitSet();
-        Lucene.Util.BitSet deleted = new Lucene.Util.BitSet();
+        System.BitSet missing = new System.BitSet();
+        System.BitSet deleted = new System.BitSet();
         Lucene.Document.Document doc = null;
         int lastID = -1;
         for (int ord = 0; ord < numValues; ord++)
@@ -707,7 +707,7 @@ public class TestPointQueries : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    System.@out.Println("Adding docs: " + ord);
+                    DummySystem.@out.Println("Adding docs: " + ord);
                 }
             }
 
@@ -719,7 +719,7 @@ public class TestPointQueries : LuceneTestCase
                     missing.Set(id);
                     if (VERBOSE)
                     {
-                        System.@out.Println("  missing id=" + id);
+                        DummySystem.@out.Println("  missing id=" + id);
                     }
                 }
 
@@ -733,7 +733,7 @@ public class TestPointQueries : LuceneTestCase
                         deleted.Set(idToDelete);
                         if (VERBOSE)
                         {
-                            System.@out.Println("  delete id=" + idToDelete);
+                            DummySystem.@out.Println("  delete id=" + idToDelete);
                         }
                     }
                 }
@@ -750,10 +750,10 @@ public class TestPointQueries : LuceneTestCase
                 doc.Add(new SortedNumericDocValuesField("value", 1));
                 if (VERBOSE)
                 {
-                    System.@out.Println("id=" + id);
+                    DummySystem.@out.Println("id=" + id);
                     for (int dim = 0; dim < numDims; dim++)
                     {
-                        System.@out.Println("  dim=" + dim + " value=" + BytesToString(docValues[ord][dim]));
+                        DummySystem.@out.Println("  dim=" + dim + " value=" + BytesToString(docValues[ord][dim]));
                     }
                 }
             }
@@ -764,7 +764,7 @@ public class TestPointQueries : LuceneTestCase
         {
             if (VERBOSE)
             {
-                System.@out.Println("  forceMerge(1)");
+                DummySystem.@out.Println("  forceMerge(1)");
             }
 
             w.ForceMerge(1);
@@ -776,7 +776,7 @@ public class TestPointQueries : LuceneTestCase
         int numThreads = TestUtil.NextInt(Random(), 2, 5);
         if (VERBOSE)
         {
-            System.@out.Println("TEST: use " + numThreads + " query threads; searcher=" + s);
+            DummySystem.@out.Println("TEST: use " + numThreads + " query threads; searcher=" + s);
         }
 
         IList<ThreadWrapper> threads = new List<ThreadWrapper>();
@@ -838,26 +838,26 @@ public class TestPointQueries : LuceneTestCase
 
                 if (VERBOSE)
                 {
-                    System.@out.Println("\n" + Thread.CurrentThread().GetName() + ": TEST: iter=" + iter);
+                    DummySystem.@out.Println("\n" + Thread.CurrentThread().GetName() + ": TEST: iter=" + iter);
                     for (int dim = 0; dim < numDims; dim++)
                     {
-                        System.@out.Println("  dim=" + dim + " " + BytesToString(lower[dim]) + " TO " + BytesToString(upper[dim]));
+                        DummySystem.@out.Println("  dim=" + dim + " " + BytesToString(lower[dim]) + " TO " + BytesToString(upper[dim]));
                     }
                 }
 
                 Query query = BinaryPoint.NewRangeQuery("value", lower, upper);
                 if (VERBOSE)
                 {
-                    System.@out.Println(Thread.CurrentThread().GetName() + ":  using query: " + query);
+                    DummySystem.@out.Println(Thread.CurrentThread().GetName() + ":  using query: " + query);
                 }
 
                 FixedBitSet hits = s.Search(query, FixedBitSetCollector.CreateManager(r.MaxDoc()));
                 if (VERBOSE)
                 {
-                    System.@out.Println(Thread.CurrentThread().GetName() + ":  hitCount: " + hits.Cardinality());
+                    DummySystem.@out.Println(Thread.CurrentThread().GetName() + ":  hitCount: " + hits.Cardinality());
                 }
 
-                Lucene.Util.BitSet expected = new Lucene.Util.BitSet();
+                System.BitSet expected = new System.BitSet();
                 for (int ord = 0; ord < numValues; ord++)
                 {
                     int id = ids[ord];
@@ -875,10 +875,10 @@ public class TestPointQueries : LuceneTestCase
                     int id = (int)(docIDToID.LongValue());
                     if (hits[docID] != expected[id])
                     {
-                        System.@out.Println("FAIL: iter=" + iter + " id=" + id + " docID=" + docID + " expected=" + expected[id] + " but got " + hits[docID] + " deleted?=" + deleted[id] + " missing?=" + missing[id]);
+                        DummySystem.@out.Println("FAIL: iter=" + iter + " id=" + id + " docID=" + docID + " expected=" + expected[id] + " but got " + hits[docID] + " deleted?=" + deleted[id] + " missing?=" + missing[id]);
                         for (int dim = 0; dim < numDims; dim++)
                         {
-                            System.@out.Println("  dim=" + dim + " range: " + BytesToString(lower[dim]) + " TO " + BytesToString(upper[dim]));
+                            DummySystem.@out.Println("  dim=" + dim + " range: " + BytesToString(lower[dim]) + " TO " + BytesToString(upper[dim]));
                             failCount++;
                         }
                     }
@@ -900,10 +900,10 @@ public class TestPointQueries : LuceneTestCase
         private readonly IndexReader r;
         private readonly int numValues;
         private readonly int[] ids;
-        private readonly Lucene.Util.BitSet missing;
-        private readonly Lucene.Util.BitSet deleted;
+        private readonly System.BitSet missing;
+        private readonly System.BitSet deleted;
         private readonly byte[][][] docValues;
-        public AnonymousThreadWrapper1(AtomicBoolean failed, CountDownLatch startingGun, int iters, int numDims, int bytesPerDim, IndexSearcher s, IndexReader r, int numValues, int[] ids, Lucene.Util.BitSet missing, Lucene.Util.BitSet deleted, byte[][][] docValues)
+        public AnonymousThreadWrapper1(AtomicBoolean failed, CountDownLatch startingGun, int iters, int numDims, int bytesPerDim, IndexSearcher s, IndexReader r, int numValues, int[] ids, System.BitSet missing, System.BitSet deleted, byte[][][] docValues)
         {
             this.failed = failed;
             this.startingGun = startingGun;
@@ -1204,7 +1204,7 @@ public class TestPointQueries : LuceneTestCase
             double maxMBSortInHeap = 5.0 + (3 * Random().NextDouble());
             if (VERBOSE)
             {
-                System.@out.Println("TEST: using Lucene60PointsFormat with maxPointsInLeafNode=" + maxPointsInLeafNode + " and maxMBSortInHeap=" + maxMBSortInHeap);
+                DummySystem.@out.Println("TEST: using Lucene60PointsFormat with maxPointsInLeafNode=" + maxPointsInLeafNode + " and maxMBSortInHeap=" + maxMBSortInHeap);
             }
 
             return new AnonymousFilterCodec("Lucene84", Codec.GetDefault());
@@ -1341,7 +1341,7 @@ public class TestPointQueries : LuceneTestCase
         int numDocs = TestUtil.NextInt(Random(), 1, 10000);
         if (VERBOSE)
         {
-            System.@out.Println("TEST: numValues=" + numValues + " numDocs=" + numDocs);
+            DummySystem.@out.Println("TEST: numValues=" + numValues + " numDocs=" + numDocs);
         }
 
         Lucene.Store.Directory dir;
@@ -1371,7 +1371,7 @@ public class TestPointQueries : LuceneTestCase
         {
             if (VERBOSE)
             {
-                System.@out.Println("  forceMerge(1)");
+                DummySystem.@out.Println("  forceMerge(1)");
             }
 
             w.ForceMerge(1);
@@ -1383,7 +1383,7 @@ public class TestPointQueries : LuceneTestCase
         int numThreads = TestUtil.NextInt(Random(), 2, 5);
         if (VERBOSE)
         {
-            System.@out.Println("TEST: use " + numThreads + " query threads; searcher=" + s);
+            DummySystem.@out.Println("TEST: use " + numThreads + " query threads; searcher=" + s);
         }
 
         IList<ThreadWrapper> threads = new List<ThreadWrapper>();
@@ -1451,7 +1451,7 @@ public class TestPointQueries : LuceneTestCase
 
                 if (VERBOSE)
                 {
-                    System.@out.Println("TEST: thread=" + Thread.CurrentThread() + " values=" + valuesToQuery + " expectedCount=" + expectedCount);
+                    DummySystem.@out.Println("TEST: thread=" + Thread.CurrentThread() + " values=" + valuesToQuery + " expectedCount=" + expectedCount);
                 }
 
                 AssertEquals(expectedCount, s.Count(IntPoint.NewSetQuery("int", this.pclass.ToArray(valuesToQuery))));

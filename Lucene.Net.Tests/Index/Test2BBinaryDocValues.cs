@@ -58,15 +58,15 @@ public class Test2BBinaryDocValues : LuceneTestCase
             w.AddDocument(doc);
             if (i % 100000 == 0)
             {
-                System.@out.Println("indexed: " + i);
-                System.@out.Flush();
+                DummySystem.@out.Println("indexed: " + i);
+                DummySystem.@out.Flush();
             }
         }
 
         w.ForceMerge(1);
         w.Dispose();
-        System.@out.Println("verifying...");
-        System.@out.Flush();
+        DummySystem.@out.Println("verifying...");
+        DummySystem.@out.Flush();
         Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir);
         int expectedValue = 0;
         foreach (LeafReaderContext context in r.Leaves())
@@ -116,15 +116,15 @@ public class Test2BBinaryDocValues : LuceneTestCase
             w.AddDocument(doc);
             if (i % 100000 == 0)
             {
-                System.@out.Println("indexed: " + i);
-                System.@out.Flush();
+                DummySystem.@out.Println("indexed: " + i);
+                DummySystem.@out.Flush();
             }
         }
 
         w.ForceMerge(1);
         w.Dispose();
-        System.@out.Println("verifying...");
-        System.@out.Flush();
+        DummySystem.@out.Println("verifying...");
+        DummySystem.@out.Flush();
         Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir);
         int expectedValue = 0;
         ByteArrayDataInput input = new ByteArrayDataInput();

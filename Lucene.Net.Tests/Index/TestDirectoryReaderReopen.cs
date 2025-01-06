@@ -437,7 +437,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
             }
             catch (Exception r)
             {
-                r.PrintStackTrace(System.@out);
+                r.PrintStackTrace(DummySystem.@out);
                 this.error = r;
             }
         }
@@ -570,7 +570,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    System.@out.Println("TEST: modify index");
+                    DummySystem.@out.Println("TEST: modify index");
                 }
 
                 Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
@@ -777,8 +777,8 @@ public class TestDirectoryReaderReopen : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    System.@out.Println("TEST: now fail; exc:");
-                    new Exception().PrintStackTrace(System.@out);
+                    DummySystem.@out.Println("TEST: now fail; exc:");
+                    new Exception().PrintStackTrace(DummySystem.@out);
                 }
 
                 failed = true;

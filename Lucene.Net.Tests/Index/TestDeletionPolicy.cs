@@ -25,6 +25,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Version = Org.Apache.Lucene.Util.Version;
 
 namespace Lucene.Index;
 public class TestDeletionPolicy : LuceneTestCase
@@ -129,7 +130,7 @@ public class TestDeletionPolicy : LuceneTestCase
         {
             if (VERBOSE)
             {
-                System.@out.Println("TEST: onInit");
+                DummySystem.@out.Println("TEST: onInit");
             }
 
             this.pclass.VerifyCommitOrder(commits);
@@ -142,7 +143,7 @@ public class TestDeletionPolicy : LuceneTestCase
         {
             if (VERBOSE)
             {
-                System.@out.Println("TEST: onCommit");
+                DummySystem.@out.Println("TEST: onCommit");
             }
 
             this.pclass.VerifyCommitOrder(commits);
@@ -317,7 +318,7 @@ public class TestDeletionPolicy : LuceneTestCase
         {
             if (VERBOSE)
             {
-                System.@out.Println("TEST: cycle pass=" + pass);
+                DummySystem.@out.Println("TEST: cycle pass=" + pass);
             }
 
             bool useCompoundFile = (pass % 2) != 0;
@@ -345,7 +346,7 @@ public class TestDeletionPolicy : LuceneTestCase
                 conf.GetCodec().CompoundFormat().SetShouldUseCompoundFile(useCompoundFile);
                 if (VERBOSE)
                 {
-                    System.@out.Println("TEST: open writer for forceMerge");
+                    DummySystem.@out.Println("TEST: open writer for forceMerge");
                 }
 
                 writer = new Lucene.Index.IndexWriter(dir, conf);

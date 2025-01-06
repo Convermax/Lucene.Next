@@ -51,7 +51,7 @@ public class TestRollingUpdates : LuceneTestCase
         int numUpdates = (int)((SIZE * (2 + (TEST_NIGHTLY ? 200 * Random().NextDouble() : 5 * Random().NextDouble()))));
         if (VERBOSE)
         {
-            System.@out.Println("TEST: numUpdates=" + numUpdates);
+            DummySystem.@out.Println("TEST: numUpdates=" + numUpdates);
         }
 
         int updateCount = 0;
@@ -71,7 +71,7 @@ public class TestRollingUpdates : LuceneTestCase
 
             if (VERBOSE)
             {
-                System.@out.Println("  docIter=" + docIter + " id=" + id);
+                DummySystem.@out.Println("  docIter=" + docIter + " id=" + id);
             }
 
             ((Lucene.Document.Field)(doc.GetField("docid"))).SetStringValue(myID);
@@ -86,11 +86,11 @@ public class TestRollingUpdates : LuceneTestCase
                 {
                     if (doUpdate)
                     {
-                        System.@out.Println("  tryDeleteDocument failed");
+                        DummySystem.@out.Println("  tryDeleteDocument failed");
                     }
                     else
                     {
-                        System.@out.Println("  tryDeleteDocument succeeded");
+                        DummySystem.@out.Println("  tryDeleteDocument succeeded");
                     }
                 }
             }
@@ -99,7 +99,7 @@ public class TestRollingUpdates : LuceneTestCase
                 doUpdate = true;
                 if (VERBOSE)
                 {
-                    System.@out.Println("  no searcher: doUpdate=true");
+                    DummySystem.@out.Println("  no searcher: doUpdate=true");
                 }
             }
 
@@ -132,7 +132,7 @@ public class TestRollingUpdates : LuceneTestCase
                 bool applyDeletions = Random().NextBoolean();
                 if (VERBOSE)
                 {
-                    System.@out.Println("TEST: reopen applyDeletions=" + applyDeletions);
+                    DummySystem.@out.Println("TEST: reopen applyDeletions=" + applyDeletions);
                 }
 
                 r = w.GetReader(applyDeletions, false);

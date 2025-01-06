@@ -42,7 +42,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
         {
             if (VERBOSE)
             {
-                System.@out.Println("TEST: pass=" + pass);
+                DummySystem.@out.Println("TEST: pass=" + pass);
             }
 
             bool doAbort = pass == 1;
@@ -52,7 +52,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    System.@out.Println("TEST: cycle: diskFree=" + diskFree);
+                    DummySystem.@out.Println("TEST: cycle: diskFree=" + diskFree);
                 }
 
                 MockDirectoryWrapper dir = new MockDirectoryWrapper(Random(), new ByteBuffersDirectory());
@@ -77,7 +77,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
 
                     if (VERBOSE)
                     {
-                        System.@out.Println("TEST: done adding docs; now commit");
+                        DummySystem.@out.Println("TEST: done adding docs; now commit");
                     }
 
                     try
@@ -93,8 +93,8 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                     {
                         if (VERBOSE)
                         {
-                            System.@out.Println("TEST: exception on commit");
-                            e.PrintStackTrace(System.@out);
+                            DummySystem.@out.Println("TEST: exception on commit");
+                            e.PrintStackTrace(DummySystem.@out);
                         }
 
                         hitError = true;
@@ -103,8 +103,8 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                     {
                         if (VERBOSE)
                         {
-                            System.@out.Println("TEST: exception on commit");
-                            e.PrintStackTrace(System.@out);
+                            DummySystem.@out.Println("TEST: exception on commit");
+                            e.PrintStackTrace(DummySystem.@out);
                         }
 
                         hitError = true;
@@ -114,8 +114,8 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                 {
                     if (VERBOSE)
                     {
-                        System.@out.Println("TEST: exception on addDoc");
-                        e.PrintStackTrace(System.@out);
+                        DummySystem.@out.Println("TEST: exception on addDoc");
+                        e.PrintStackTrace(DummySystem.@out);
                     }
 
                     hitError = true;
@@ -127,7 +127,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                     {
                         if (VERBOSE)
                         {
-                            System.@out.Println("TEST: now rollback");
+                            DummySystem.@out.Println("TEST: now rollback");
                         }
 
                         writer.Rollback();
@@ -138,7 +138,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                         {
                             if (VERBOSE)
                             {
-                                System.@out.Println("TEST: now close");
+                                DummySystem.@out.Println("TEST: now close");
                             }
 
                             writer.Dispose();
@@ -147,8 +147,8 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                         {
                             if (VERBOSE)
                             {
-                                System.@out.Println("TEST: exception on close; retry w/ no disk space limit");
-                                e.PrintStackTrace(System.@out);
+                                DummySystem.@out.Println("TEST: exception on close; retry w/ no disk space limit");
+                                e.PrintStackTrace(DummySystem.@out);
                             }
 
                             dir.SetMaxSizeInBytes(0);
@@ -164,8 +164,8 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                         {
                             if (VERBOSE)
                             {
-                                System.@out.Println("TEST: exception on close; retry w/ no disk space limit");
-                                e.PrintStackTrace(System.@out);
+                                DummySystem.@out.Println("TEST: exception on close; retry w/ no disk space limit");
+                                e.PrintStackTrace(DummySystem.@out);
                             }
 
                             dir.SetMaxSizeInBytes(0);
@@ -279,7 +279,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
         {
             if (VERBOSE)
             {
-                System.@out.Println("TEST: iter=" + iter);
+                DummySystem.@out.Println("TEST: iter=" + iter);
             }
 
             // Start with 100 bytes more than we are currently using:
@@ -305,7 +305,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    System.@out.Println("TEST: cycle...");
+                    DummySystem.@out.Println("TEST: cycle...");
                 }
 
                 // Make a new dir that will enforce disk usage:
@@ -373,7 +373,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
 
                     if (VERBOSE)
                     {
-                        System.@out.Println("\ncycle: " + testName);
+                        DummySystem.@out.Println("\ncycle: " + testName);
                     }
 
                     dir.SetTrackDiskUsage(true);
@@ -385,13 +385,13 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                         {
                             if (VERBOSE)
                             {
-                                System.@out.Println("TEST: now addIndexes count=" + dirs.Length);
+                                DummySystem.@out.Println("TEST: now addIndexes count=" + dirs.Length);
                             }
 
                             writer.AddIndexes(dirs);
                             if (VERBOSE)
                             {
-                                System.@out.Println("TEST: now forceMerge");
+                                DummySystem.@out.Println("TEST: now forceMerge");
                             }
 
                             writer.ForceMerge(1);
@@ -424,7 +424,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                         success = true;
                         if (VERBOSE)
                         {
-                            System.@out.Println("  success!");
+                            DummySystem.@out.Println("  success!");
                         }
 
                         if (0 == x)
@@ -438,13 +438,13 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                         err = e;
                         if (VERBOSE)
                         {
-                            System.@out.Println("  hit Exception: " + e);
-                            e.PrintStackTrace(System.@out);
+                            DummySystem.@out.Println("  hit Exception: " + e);
+                            e.PrintStackTrace(DummySystem.@out);
                         }
 
                         if (1 == x && (e is MergePolicy.MergeException == false))
                         {
-                            e.PrintStackTrace(System.@out);
+                            e.PrintStackTrace(DummySystem.@out);
                             Fail(methodName + " hit IOException after disk space was freed up");
                         }
                     }
@@ -454,13 +454,13 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                         err = e;
                         if (VERBOSE)
                         {
-                            System.@out.Println("  hit Exception: " + e);
-                            e.PrintStackTrace(System.@out);
+                            DummySystem.@out.Println("  hit Exception: " + e);
+                            e.PrintStackTrace(DummySystem.@out);
                         }
 
                         if (1 == x && (e is MergePolicy.MergeException == false))
                         {
-                            e.PrintStackTrace(System.@out);
+                            e.PrintStackTrace(DummySystem.@out);
                             Fail(methodName + " hit IOException after disk space was freed up");
                         }
                     }
@@ -470,13 +470,13 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                         err = e;
                         if (VERBOSE)
                         {
-                            System.@out.Println("  hit Exception: " + e);
-                            e.PrintStackTrace(System.@out);
+                            DummySystem.@out.Println("  hit Exception: " + e);
+                            e.PrintStackTrace(DummySystem.@out);
                         }
 
                         if (1 == x && (e is MergePolicy.MergeException == false))
                         {
-                            e.PrintStackTrace(System.@out);
+                            e.PrintStackTrace(DummySystem.@out);
                             Fail(methodName + " hit IOException after disk space was freed up");
                         }
                     }
@@ -496,7 +496,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
 
                     if (VERBOSE)
                     {
-                        System.@out.Println("  now test readers");
+                        DummySystem.@out.Println("  now test readers");
                     }
 
                     // Finally, verify index is not corrupt, and, if
@@ -510,7 +510,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                     }
                     catch (System.IO.IOException e)
                     {
-                        e.PrintStackTrace(System.@out);
+                        e.PrintStackTrace(DummySystem.@out);
                         Fail(testName + ": exception when creating IndexReader: " + e);
                     }
 
@@ -528,7 +528,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                         // all docs:
                         if (result != START_COUNT && result != END_COUNT)
                         {
-                            err.PrintStackTrace(System.@out);
+                            err.PrintStackTrace(DummySystem.@out);
                             Fail(testName + ": method did throw exception but docFreq('aaa') is " + result + " instead of expected " + START_COUNT + " or " + END_COUNT);
                         }
                     }
@@ -540,7 +540,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                     }
                     catch (System.IO.IOException e)
                     {
-                        e.PrintStackTrace(System.@out);
+                        e.PrintStackTrace(DummySystem.@out);
                         Fail(testName + ": exception when searching: " + e);
                     }
 
@@ -558,7 +558,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                         // all docs:
                         if (result2 != result)
                         {
-                            err.PrintStackTrace(System.@out);
+                            err.PrintStackTrace(DummySystem.@out);
                             Fail(testName + ": method did throw exception but hits.length for search on term 'aaa' is " + result2 + " instead of expected " + result);
                         }
                     }
@@ -566,7 +566,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                     reader.Dispose();
                     if (VERBOSE)
                     {
-                        System.@out.Println("  count is " + result);
+                        DummySystem.@out.Println("  count is " + result);
                     }
 
                     if (done || result == END_COUNT)
@@ -577,7 +577,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
 
                 if (VERBOSE)
                 {
-                    System.@out.Println("  start disk = " + startDiskUsage + "; input disk = " + inputDiskUsage + "; max used = " + dir.GetMaxUsedSizeInBytes());
+                    DummySystem.@out.Println("  start disk = " + startDiskUsage + "; input disk = " + inputDiskUsage + "; max used = " + dir.GetMaxUsedSizeInBytes());
                 }
 
                 if (done)

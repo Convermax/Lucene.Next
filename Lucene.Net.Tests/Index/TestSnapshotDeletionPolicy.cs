@@ -161,7 +161,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
                     }
                     catch (Exception t)
                     {
-                        t.PrintStackTrace(System.@out);
+                        t.PrintStackTrace(DummySystem.@out);
                         Fail("addDocument failed");
                     }
 

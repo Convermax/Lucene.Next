@@ -44,7 +44,7 @@ public class CharArraySet : AbstractSet<object>
     /// <param name = "c">a collection whose elements to be placed into the set</param>
     /// <param name = "ignoreCase"><code>false</code> if and only if the set should be case sensitive otherwise
     ///     <code>true</code>.</param>
-    public CharArraySet(ICollection<object> c, bool ignoreCase) : this(c.Count, ignoreCase)
+    public CharArraySet(IReadOnlyCollection<object> c, bool ignoreCase) : this(c.Count, ignoreCase)
     {
         AddAll(c);
     }
@@ -149,7 +149,7 @@ public class CharArraySet : AbstractSet<object>
     /// <returns>a copy of the given set as a {@link CharArraySet}. If the given set is a {@link
     ///     CharArraySet} the ignoreCase property as well as the matchVersion will be of the given set
     ///     will be preserved.</returns>
-    public static CharArraySet Copy(HashSet<object> set)
+    public static CharArraySet Copy(IReadOnlyCollection<object> set)
     {
         if (set == EMPTY_SET)
             return EMPTY_SET;

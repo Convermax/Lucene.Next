@@ -96,7 +96,7 @@ public class TestAllFilesDetectMismatchedChecksum : LuceneTestCase
             long flipOffset = TestUtil.NextLong(Random(), Math.Max(0, victimLength - CodecUtil.FooterLength()), victimLength - 1);
             if (VERBOSE)
             {
-                System.@out.Println("TEST: now corrupt file " + victim + " by changing byte at offset " + flipOffset + " (length= " + victimLength + ")");
+                DummySystem.@out.Println("TEST: now corrupt file " + victim + " by changing byte at offset " + flipOffset + " (length= " + victimLength + ")");
             }
 
             foreach (string name in dir.ListAll())

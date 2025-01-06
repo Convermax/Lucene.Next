@@ -1552,11 +1552,11 @@ public class TestIndexSorting : LuceneTestCase
         AssertEquals(3, leaf.MaxDoc());
         NumericDocValues values = leaf.GetNumericDocValues("foo");
         AssertEquals(0, values.NextDoc());
-        AssertEquals(-1.0F, Float.IntBitsToFloat((int)(values.LongValue())), 0.0F);
+        AssertEquals(-1.0F, FloatUtils.IntBitsToFloat((int)(values.LongValue())), 0.0F);
         AssertEquals(1, values.NextDoc());
-        AssertEquals(7.0F, Float.IntBitsToFloat((int)(values.LongValue())), 0.0F);
+        AssertEquals(7.0F, FloatUtils.IntBitsToFloat((int)(values.LongValue())), 0.0F);
         AssertEquals(2, values.NextDoc());
-        AssertEquals(18.0F, Float.IntBitsToFloat((int)(values.LongValue())), 0.0F);
+        AssertEquals(18.0F, FloatUtils.IntBitsToFloat((int)(values.LongValue())), 0.0F);
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -1639,16 +1639,16 @@ public class TestIndexSorting : LuceneTestCase
             if (reverse)
             {
                 AssertEquals(0, values.NextDoc());
-                AssertEquals(18.0F, Float.IntBitsToFloat((int)(values.LongValue())), 0.0F);
+                AssertEquals(18.0F, FloatUtils.IntBitsToFloat((int)(values.LongValue())), 0.0F);
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(7.0F, Float.IntBitsToFloat((int)(values.LongValue())), 0.0F);
+                AssertEquals(7.0F, FloatUtils.IntBitsToFloat((int)(values.LongValue())), 0.0F);
             }
             else
             {
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(7.0F, Float.IntBitsToFloat((int)(values.LongValue())), 0.0F);
+                AssertEquals(7.0F, FloatUtils.IntBitsToFloat((int)(values.LongValue())), 0.0F);
                 AssertEquals(2, values.NextDoc());
-                AssertEquals(18.0F, Float.IntBitsToFloat((int)(values.LongValue())), 0.0F);
+                AssertEquals(18.0F, FloatUtils.IntBitsToFloat((int)(values.LongValue())), 0.0F);
             }
 
             r.Dispose();
@@ -1757,16 +1757,16 @@ public class TestIndexSorting : LuceneTestCase
             if (reverse)
             {
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(18.0F, Float.IntBitsToFloat((int)(values.LongValue())), 0.0F);
+                AssertEquals(18.0F, FloatUtils.IntBitsToFloat((int)(values.LongValue())), 0.0F);
                 AssertEquals(2, values.NextDoc());
-                AssertEquals(7.0F, Float.IntBitsToFloat((int)(values.LongValue())), 0.0F);
+                AssertEquals(7.0F, FloatUtils.IntBitsToFloat((int)(values.LongValue())), 0.0F);
             }
             else
             {
                 AssertEquals(0, values.NextDoc());
-                AssertEquals(7.0F, Float.IntBitsToFloat((int)(values.LongValue())), 0.0F);
+                AssertEquals(7.0F, FloatUtils.IntBitsToFloat((int)(values.LongValue())), 0.0F);
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(18.0F, Float.IntBitsToFloat((int)(values.LongValue())), 0.0F);
+                AssertEquals(18.0F, FloatUtils.IntBitsToFloat((int)(values.LongValue())), 0.0F);
             }
 
             AssertEquals(NO_MORE_DOCS, values.NextDoc());
@@ -2544,7 +2544,7 @@ public class TestIndexSorting : LuceneTestCase
         iwc1.SetMergePolicy(NewLogMergePolicy());
         if (VERBOSE)
         {
-            System.@out.Println("TEST: now index pre-sorted");
+            DummySystem.@out.Println("TEST: now index pre-sorted");
         }
 
         RandomIndexWriter w1 = new RandomIndexWriter(random1, dir1, iwc1);
@@ -2565,7 +2565,7 @@ public class TestIndexSorting : LuceneTestCase
         Collections.Shuffle(docs, Random());
         if (VERBOSE)
         {
-            System.@out.Println("TEST: now index with index-time sorting");
+            DummySystem.@out.Println("TEST: now index with index-time sorting");
         }
 
         RandomIndexWriter w2 = new RandomIndexWriter(random2, dir2, iwc2);
@@ -2585,7 +2585,7 @@ public class TestIndexSorting : LuceneTestCase
 
         if (VERBOSE)
         {
-            System.@out.Println("TEST: now force merge");
+            DummySystem.@out.Println("TEST: now force merge");
         }
 
         w2.ForceMerge(1);
@@ -2593,7 +2593,7 @@ public class TestIndexSorting : LuceneTestCase
         Lucene.Index.DirectoryReader r2 = w2.GetReader();
         if (VERBOSE)
         {
-            System.@out.Println("TEST: now compare r1=" + r1 + " r2=" + r2);
+            DummySystem.@out.Println("TEST: now compare r1=" + r1 + " r2=" + r2);
         }
 
         AssertEquals(sort, GetOnlyLeafReader(r2).GetMetaData().Sort());
@@ -2694,7 +2694,7 @@ public class TestIndexSorting : LuceneTestCase
         Sort sort = RandomSort();
         if (VERBOSE)
         {
-            System.@out.Println("TEST: numDocs=" + numDocs + " use sort=" + sort);
+            DummySystem.@out.Println("TEST: numDocs=" + numDocs + " use sort=" + sort);
         }
 
         // no index sorting, all search-time sorting:
@@ -2714,13 +2714,13 @@ public class TestIndexSorting : LuceneTestCase
             docs.Add(docValues);
             if (VERBOSE)
             {
-                System.@out.Println("TEST: doc id=" + id);
-                System.@out.Println("  int=" + docValues.intValue);
-                System.@out.Println("  long=" + docValues.longValue);
-                System.@out.Println("  float=" + docValues.floatValue);
-                System.@out.Println("  double=" + docValues.doubleValue);
-                System.@out.Println("  bytes=" + NewBytesRef(docValues.bytesValue));
-                System.@out.Println("  mvf=" + DummyArrays.ToString(docValues.floatValues));
+                DummySystem.@out.Println("TEST: doc id=" + id);
+                DummySystem.@out.Println("  int=" + docValues.intValue);
+                DummySystem.@out.Println("  long=" + docValues.longValue);
+                DummySystem.@out.Println("  float=" + docValues.floatValue);
+                DummySystem.@out.Println("  double=" + docValues.doubleValue);
+                DummySystem.@out.Println("  bytes=" + NewBytesRef(docValues.bytesValue));
+                DummySystem.@out.Println("  mvf=" + DummyArrays.ToString(docValues.floatValues));
             }
 
             Lucene.Document.Document doc = new Lucene.Document.Document();
@@ -2777,7 +2777,7 @@ public class TestIndexSorting : LuceneTestCase
             int maxSegmentCount = TestUtil.NextInt(Random(), 1, 5);
             if (VERBOSE)
             {
-                System.@out.Println("TEST: now forceMerge(" + maxSegmentCount + ")");
+                DummySystem.@out.Println("TEST: now forceMerge(" + maxSegmentCount + ")");
             }
 
             w2.ForceMerge(maxSegmentCount);
@@ -2790,23 +2790,23 @@ public class TestIndexSorting : LuceneTestCase
             int numHits = TestUtil.NextInt(Random(), 1, numDocs);
             if (VERBOSE)
             {
-                System.@out.Println("TEST: iter=" + iter + " numHits=" + numHits);
+                DummySystem.@out.Println("TEST: iter=" + iter + " numHits=" + numHits);
             }
 
             TopDocs hits1 = s1.Search(MatchAllDocsQuery.INSTANCE, new TopFieldCollectorManager(sort, numHits, int.MaxValue));
             TopDocs hits2 = s2.Search(MatchAllDocsQuery.INSTANCE, new TopFieldCollectorManager(sort, numHits, 1));
             if (VERBOSE)
             {
-                System.@out.Println("  topDocs query-time sort: totalHits=" + hits1.totalHits.Value());
+                DummySystem.@out.Println("  topDocs query-time sort: totalHits=" + hits1.totalHits.Value());
                 foreach (ScoreDoc scoreDoc in hits1.scoreDocs)
                 {
-                    System.@out.Println("    " + scoreDoc.doc);
+                    DummySystem.@out.Println("    " + scoreDoc.doc);
                 }
 
-                System.@out.Println("  topDocs index-time sort: totalHits=" + hits2.totalHits.Value());
+                DummySystem.@out.Println("  topDocs index-time sort: totalHits=" + hits2.totalHits.Value());
                 foreach (ScoreDoc scoreDoc in hits2.scoreDocs)
                 {
-                    System.@out.Println("    " + scoreDoc.doc);
+                    DummySystem.@out.Println("    " + scoreDoc.doc);
                 }
             }
 

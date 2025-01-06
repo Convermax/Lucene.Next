@@ -119,7 +119,7 @@ public class Collections
         throw new NotImplementedException();
     }
 
-    public static Dictionary<string, string> SingletonMap(string v1, string v2)
+    public static Dictionary<T1, T2> SingletonMap<T1, T2>(T1 v1, T2 v2)
     {
         throw new NotImplementedException();
     }

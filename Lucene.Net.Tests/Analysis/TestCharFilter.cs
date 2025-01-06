@@ -49,7 +49,7 @@ public class TestCharFilter : LuceneTestCase
 
     internal class CharFilter1 : CharFilter
     {
-        protected CharFilter1(System.IO.TextReader @in) : base(@in)
+        public CharFilter1(System.IO.TextReader @in) : base(@in)
         {
         }
 
@@ -66,7 +66,7 @@ public class TestCharFilter : LuceneTestCase
 
     internal class CharFilter2 : CharFilter
     {
-        protected CharFilter2(System.IO.TextReader @in) : base(@in)
+        public CharFilter2(System.IO.TextReader @in) : base(@in)
         {
         }
 

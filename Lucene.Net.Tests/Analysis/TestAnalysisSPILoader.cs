@@ -32,9 +32,9 @@ public class TestAnalysisSPILoader : LuceneTestCase
 
     private sealed class AnonymousDictionary : Dictionary
     {
-        AnonymousDictionary()
+        internal AnonymousDictionary()
         {
-            Put("luceneMatchVersion", Version.LATEST.ToString());
+            this.Put("luceneMatchVersion", Util.Version.LATEST.ToString());
         }
     }
 

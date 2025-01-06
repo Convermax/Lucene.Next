@@ -29,7 +29,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Index;
-[HandleLimitFS.MaxOpenHandles(limit: HandleLimitFS.MaxOpenHandles.MAX_OPEN_FILES * 2)]
+//[HandleLimitFS.MaxOpenHandles(limit: HandleLimitFS.MaxOpenHandles.MAX_OPEN_FILES * 2)]
 [LuceneTestCase.SuppressCodecs("SimpleText")]
 public class TestIndexWriterMergePolicy : LuceneTestCase
 {

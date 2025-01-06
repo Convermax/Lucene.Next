@@ -44,7 +44,7 @@ public class TestSortRandom : LuceneTestCase
         int maxLength = TestUtil.NextInt(random, 5, 100);
         if (VERBOSE)
         {
-            System.@out.Println("TEST: NUM_DOCS=" + NUM_DOCS + " maxLength=" + maxLength + " allowDups=" + allowDups);
+            DummySystem.@out.Println("TEST: NUM_DOCS=" + NUM_DOCS + " maxLength=" + maxLength + " allowDups=" + allowDups);
         }
 
         int numDocs = 0;
@@ -79,7 +79,7 @@ public class TestSortRandom : LuceneTestCase
 
                 if (VERBOSE)
                 {
-                    System.@out.Println("  " + numDocs + ": s=" + s);
+                    DummySystem.@out.Println("  " + numDocs + ": s=" + s);
                 }
 
                 br = new BytesRef(s);
@@ -91,7 +91,7 @@ public class TestSortRandom : LuceneTestCase
                 br = null;
                 if (VERBOSE)
                 {
-                    System.@out.Println("  " + numDocs + ": <missing>");
+                    DummySystem.@out.Println("  " + numDocs + ": <missing>");
                 }
 
                 docValues.Add(null);
@@ -112,7 +112,7 @@ public class TestSortRandom : LuceneTestCase
         writer.Dispose();
         if (VERBOSE)
         {
-            System.@out.Println("  reader=" + r);
+            DummySystem.@out.Println("  reader=" + r);
         }
 
         IndexSearcher s = NewSearcher(r, false);
@@ -140,7 +140,7 @@ public class TestSortRandom : LuceneTestCase
             hits = s.Search(f, hitCount, sort, false);
             if (VERBOSE)
             {
-                System.@out.Println("\nTEST: iter=" + iter + " " + hits.totalHits + " hits; topN=" + hitCount + "; reverse=" + reverse + "; sortMissingLast=" + sortMissingLast + " sort=" + sort);
+                DummySystem.@out.Println("\nTEST: iter=" + iter + " " + hits.totalHits + " hits; topN=" + hitCount + "; reverse=" + reverse + "; sortMissingLast=" + sortMissingLast + " sort=" + sort);
             }
 
             // Compute expected results:
@@ -153,11 +153,11 @@ public class TestSortRandom : LuceneTestCase
             IList<BytesRef> expected = f.matchValues;
             if (VERBOSE)
             {
-                System.@out.Println("  expected:");
+                DummySystem.@out.Println("  expected:");
                 for (int idx = 0; idx < expected.Count; idx++)
                 {
                     BytesRef br = expected[idx];
-                    System.@out.Println("    " + idx + ": " + (br == null ? "<missing>" : br.Utf8ToString()));
+                    DummySystem.@out.Println("    " + idx + ": " + (br == null ? "<missing>" : br.Utf8ToString()));
                     if (idx == hitCount - 1)
                     {
                         break;
@@ -167,13 +167,13 @@ public class TestSortRandom : LuceneTestCase
 
             if (VERBOSE)
             {
-                System.@out.Println("  actual:");
+                DummySystem.@out.Println("  actual:");
                 StoredFields storedFields = s.StoredFields();
                 for (int hitIDX = 0; hitIDX < hits.scoreDocs.Length; hitIDX++)
                 {
                     FieldDoc fd = (FieldDoc)(hits.scoreDocs[hitIDX]);
                     BytesRef br = (BytesRef)(fd.fields[0]);
-                    System.@out.Println("    " + hitIDX + ": " + (br == null ? "<missing>" : br.Utf8ToString()) + " id=" + storedFields.Document(fd.doc)["id"]);
+                    DummySystem.@out.Println("    " + hitIDX + ": " + (br == null ? "<missing>" : br.Utf8ToString()) + " id=" + storedFields.Document(fd.doc)["id"]);
                 }
             }
 

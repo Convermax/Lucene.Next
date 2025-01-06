@@ -221,7 +221,7 @@ public class TestPackedInts : LuceneTestCase
         {
             if (VERBOSE)
             {
-                System.@out.Println("\nTEST: iter=" + iter);
+                DummySystem.@out.Println("\nTEST: iter=" + iter);
             }
 
             int valueCount = TEST_NIGHTLY ? AtLeast(random, 100000) : AtLeast(random, 10000);
@@ -236,7 +236,7 @@ public class TestPackedInts : LuceneTestCase
 
             if (VERBOSE)
             {
-                System.@out.Println("  valueCount=" + valueCount + " bits1=" + bits1 + " bits2=" + bits2);
+                DummySystem.@out.Println("  valueCount=" + valueCount + " bits1=" + bits1 + " bits2=" + bits2);
             }
 
             PackedInts.Mutable packed1 = PackedInts.GetMutable(valueCount, bits1, PackedInts.COMPACT);
@@ -258,7 +258,7 @@ public class TestPackedInts : LuceneTestCase
                 int offset;
                 if (VERBOSE)
                 {
-                    System.@out.Println("  copy " + len + " values @ " + start);
+                    DummySystem.@out.Println("  copy " + len + " values @ " + start);
                 }
 
                 if (len == valueCount)

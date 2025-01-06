@@ -152,7 +152,7 @@ public class TestCharArraySet : LuceneTestCase
         ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() => unmodifiableSet.Add(new StringBuilder(NOT_IN_SET))));
         AssertFalse("Test String has been added to unmodifiable set", unmodifiableSet.Contains(NOT_IN_SET));
         AssertEquals("Size of unmodifiable set has changed", size, unmodifiableSet.Count);
-        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), unmodifiableSet.Clear());
+        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), unmodifiableSet.Clear);
         AssertFalse("Changed unmodifiable set", unmodifiableSet.Contains(NOT_IN_SET));
         AssertEquals("Size of unmodifiable set has changed", size, unmodifiableSet.Count);
         ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() => unmodifiableSet.Add((object)(NOT_IN_SET))));
@@ -432,7 +432,7 @@ public class TestCharArraySet : LuceneTestCase
     {
         CharArraySet set = new CharArraySet(1, true);
         ExpectThrows<NullReferenceException>(typeof(NullReferenceException), (() => set.Contains(null, 0, 10)));
-        ExpectThrows<NullReferenceException>(typeof(NullReferenceException), (() => set.Contains((CharSequence)(null))));
+        ExpectThrows<NullReferenceException>(typeof(NullReferenceException), (() => set.Contains((ICharSequence)(null))));
         ExpectThrows<NullReferenceException>(typeof(NullReferenceException), (() => set.Contains((object)(null))));
     }
 

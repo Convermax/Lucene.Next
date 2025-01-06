@@ -99,7 +99,7 @@ public class TestAllFilesCheckIndexHeader : LuceneTestCase
                 Debug.Fail("victimLength>0");
             if (VERBOSE)
             {
-                System.@out.Println("TEST: now break file " + victim + " by randomizing first " + wrongBytes + " of " + victimLength);
+                DummySystem.@out.Println("TEST: now break file " + victim + " by randomizing first " + wrongBytes + " of " + victimLength);
             }
 
             foreach (string name in dir.ListAll())

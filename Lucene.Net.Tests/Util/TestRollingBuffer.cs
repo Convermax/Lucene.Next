@@ -52,7 +52,7 @@ public class TestRollingBuffer : LuceneTestCase
                     posUpto = Math.Max(posUpto, pos);
                     if (VERBOSE)
                     {
-                        System.@out.Println("  check pos=" + pos + " posUpto=" + posUpto);
+                        DummySystem.@out.Println("  check pos=" + pos + " posUpto=" + posUpto);
                     }
 
                     Position posData = buffer[pos];
@@ -75,7 +75,7 @@ public class TestRollingBuffer : LuceneTestCase
 
                     if (VERBOSE)
                     {
-                        System.@out.Println("  freeBeforePos=" + freeBeforePos);
+                        DummySystem.@out.Println("  freeBeforePos=" + freeBeforePos);
                     }
 
                     buffer.FreeBefore(freeBeforePos);

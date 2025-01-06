@@ -208,13 +208,13 @@ public class TestBKDRadixSelector : LuceneTestCase
         int sortedOnHeap = Random().NextInt(5000);
         PointWriter points = GetRandomPointWriter(config, dir, values);
         byte[] value = new byte[config.PackedBytesLength()];
-        int dataOnlyDims = config.NumDims() - config.NumIndexDims();
-        byte[] dataValue = new byte[dataOnlyDims * config.BytesPerDim()];
+        int dataOnlyDims = config.numDims - config.numIndexDims;
+        byte[] dataValue = new byte[dataOnlyDims * config.bytesPerDim];
         Random().NextBytes(value);
         for (int i = 0; i < values; i++)
         {
             Random().NextBytes(dataValue);
-            Array.Copy(dataValue, 0, value, config.NumIndexDims() * config.BytesPerDim(), dataOnlyDims * config.BytesPerDim());
+            Array.Copy(dataValue, 0, value, config.numIndexDims * config.bytesPerDim, dataOnlyDims * config.bytesPerDim);
             points.Append(value, i);
         }
 
@@ -226,27 +226,27 @@ public class TestBKDRadixSelector : LuceneTestCase
     private void Verify(BKDConfig config, Lucene.Store.Directory dir, PointWriter points, long start, long end, long middle, int sortedOnHeap)
     {
         BKDRadixSelector radixSelector = new BKDRadixSelector(config, sortedOnHeap, dir, "test");
-        int dataOnlyDims = config.NumDims() - config.NumIndexDims();
+        int dataOnlyDims = config.numDims - config.numIndexDims;
         // we only split by indexed dimension so we check for each only those dimension
-        for (int splitDim = 0; splitDim < config.NumIndexDims(); splitDim++)
+        for (int splitDim = 0; splitDim < config.numIndexDims; splitDim++)
         {
             // We need to make a copy of the data as it is deleted in the process
-            BKDRadixSelector.PathSlice inputSlice = new BKDRadixSelector.PathSlice(CopyPoints(config, dir, points), 0, points.Count());
+            BKDRadixSelector.PathSlice inputSlice = new BKDRadixSelector.PathSlice(CopyPoints(config, dir, points), 0, points.count);
             int commonPrefixLengthInput = GetRandomCommonPrefix(config, inputSlice, splitDim);
             BKDRadixSelector.PathSlice[] slices = new BKDRadixSelector.PathSlice[2];
             byte[] partitionPoint = radixSelector.Select(inputSlice, slices, start, end, middle, splitDim, commonPrefixLengthInput);
-            AssertEquals(middle - start, slices[0].Count());
-            AssertEquals(end - middle, slices[1].Count());
+            AssertEquals(middle - start, slices[0].count);
+            AssertEquals(end - middle, slices[1].count);
             // check that left and right slices contain the correct points
             byte[] max = GetMax(config, slices[0], splitDim);
             byte[] min = GetMin(config, slices[1], splitDim);
-            int cmp = DummyArrays.CompareUnsigned(max, 0, config.BytesPerDim(), min, 0, config.BytesPerDim());
+            int cmp = DummyArrays.CompareUnsigned(max, 0, config.bytesPerDim, min, 0, config.bytesPerDim);
             AssertTrue(cmp <= 0);
             if (cmp == 0)
             {
                 byte[] maxDataDim = GetMaxDataDimension(config, slices[0], max, splitDim);
                 byte[] minDataDim = GetMinDataDimension(config, slices[1], min, splitDim);
-                cmp = DummyArrays.CompareUnsigned(maxDataDim, 0, dataOnlyDims * config.BytesPerDim(), minDataDim, 0, dataOnlyDims * config.BytesPerDim());
+                cmp = DummyArrays.CompareUnsigned(maxDataDim, 0, dataOnlyDims * config.bytesPerDim, minDataDim, 0, dataOnlyDims * config.bytesPerDim);
                 AssertTrue(cmp <= 0);
                 if (cmp == 0)
                 {
@@ -266,8 +266,8 @@ public class TestBKDRadixSelector : LuceneTestCase
 
     private PointWriter CopyPoints(BKDConfig config, Lucene.Store.Directory dir, PointWriter points)
     {
-        using (PointWriter copy = GetRandomPointWriter(config, dir, points.Count()))
-        using (PointReader reader = points.GetReader(0, points.Count()))
+        using (PointWriter copy = GetRandomPointWriter(config, dir, points.count))
+        using (PointReader reader = points.GetReader(0, points.count))
         {
             while (reader.Next())
             {
@@ -285,10 +285,10 @@ public class TestBKDRadixSelector : LuceneTestCase
     {
         byte[] pointsMax = GetMax(config, inputSlice, splitDim);
         byte[] pointsMin = GetMin(config, inputSlice, splitDim);
-        int commonPrefixLength = DummyArrays.Mismatch(pointsMin, 0, config.BytesPerDim(), pointsMax, 0, config.BytesPerDim());
+        int commonPrefixLength = DummyArrays.Mismatch(pointsMin, 0, config.bytesPerDim, pointsMax, 0, config.bytesPerDim);
         if (commonPrefixLength == -1)
         {
-            commonPrefixLength = config.BytesPerDim();
+            commonPrefixLength = config.bytesPerDim;
         }
 
         return (Random().NextBoolean()) ? commonPrefixLength : commonPrefixLength == 0 ? 0 : Random().NextInt(commonPrefixLength);
@@ -323,19 +323,19 @@ public class TestBKDRadixSelector : LuceneTestCase
 
     private byte[] GetMin(BKDConfig config, BKDRadixSelector.PathSlice pathSlice, int dimension)
     {
-        byte[] min = new byte[config.BytesPerDim()];
+        byte[] min = new byte[config.bytesPerDim];
         DummyArrays.Fill(min, (byte)(0xff));
-        using (PointReader reader = pathSlice.Writer().GetReader(pathSlice.Start(), pathSlice.Count()))
+        using (PointReader reader = pathSlice.writer.GetReader(pathSlice.start, pathSlice.count))
         {
-            byte[] value = new byte[config.BytesPerDim()];
+            byte[] value = new byte[config.bytesPerDim];
             while (reader.Next())
             {
                 PointValue pointValue = reader.PointValue();
                 BytesRef packedValue = pointValue.PackedValue();
-                Array.Copy(packedValue.bytes, packedValue.offset + dimension * config.BytesPerDim(), value, 0, config.BytesPerDim());
-                if (DummyArrays.CompareUnsigned(min, 0, config.BytesPerDim(), value, 0, config.BytesPerDim()) > 0)
+                Array.Copy(packedValue.bytes, packedValue.offset + dimension * config.bytesPerDim, value, 0, config.bytesPerDim);
+                if (DummyArrays.CompareUnsigned(min, 0, config.bytesPerDim, value, 0, config.bytesPerDim) > 0)
                 {
-                    Array.Copy(value, 0, min, 0, config.BytesPerDim());
+                    Array.Copy(value, 0, min, 0, config.bytesPerDim);
                 }
             }
         }
@@ -346,16 +346,16 @@ public class TestBKDRadixSelector : LuceneTestCase
     private int GetMinDocId(BKDConfig config, BKDRadixSelector.PathSlice p, int dimension, byte[] partitionPoint, byte[] dataDim)
     {
         int docID = int.MaxValue;
-        using (PointReader reader = p.Writer().GetReader(p.Start(), p.Count()))
+        using (PointReader reader = p.writer.GetReader(p.start, p.count))
         {
             while (reader.Next())
             {
                 PointValue pointValue = reader.PointValue();
                 BytesRef packedValue = pointValue.PackedValue();
-                int offset = dimension * config.BytesPerDim();
+                int offset = dimension * config.bytesPerDim;
                 int dataOffset = config.PackedIndexBytesLength();
-                int dataLength = (config.NumDims() - config.NumIndexDims()) * config.BytesPerDim();
-                if (DummyArrays.CompareUnsigned(packedValue.bytes, packedValue.offset + offset, packedValue.offset + offset + config.BytesPerDim(), partitionPoint, 0, config.BytesPerDim()) == 0 && DummyArrays.CompareUnsigned(packedValue.bytes, packedValue.offset + dataOffset, packedValue.offset + dataOffset + dataLength, dataDim, 0, dataLength) == 0)
+                int dataLength = (config.numDims - config.numIndexDims) * config.bytesPerDim;
+                if (DummyArrays.CompareUnsigned(packedValue.bytes, packedValue.offset + offset, packedValue.offset + offset + config.bytesPerDim, partitionPoint, 0, config.bytesPerDim) == 0 && DummyArrays.CompareUnsigned(packedValue.bytes, packedValue.offset + dataOffset, packedValue.offset + dataOffset + dataLength, dataDim, 0, dataLength) == 0)
                 {
                     int newDocID = pointValue.DocID();
                     if (newDocID < docID)
@@ -371,23 +371,23 @@ public class TestBKDRadixSelector : LuceneTestCase
 
     private byte[] GetMinDataDimension(BKDConfig config, BKDRadixSelector.PathSlice p, byte[] minDim, int splitDim)
     {
-        int numDataDims = config.NumDims() - config.NumIndexDims();
-        byte[] min = new byte[numDataDims * config.BytesPerDim()];
+        int numDataDims = config.numDims - config.numIndexDims;
+        byte[] min = new byte[numDataDims * config.bytesPerDim];
         DummyArrays.Fill(min, (byte)(0xff));
-        int offset = splitDim * config.BytesPerDim();
-        using (PointReader reader = p.Writer().GetReader(p.Start(), p.Count()))
+        int offset = splitDim * config.bytesPerDim;
+        using (PointReader reader = p.writer.GetReader(p.start, p.count))
         {
-            byte[] value = new byte[numDataDims * config.BytesPerDim()];
+            byte[] value = new byte[numDataDims * config.bytesPerDim];
             while (reader.Next())
             {
                 PointValue pointValue = reader.PointValue();
                 BytesRef packedValue = pointValue.PackedValue();
-                if (Arrays.Mismatch(minDim, 0, config.BytesPerDim(), packedValue.bytes, packedValue.offset + offset, packedValue.offset + offset + config.BytesPerDim()) == -1)
+                if (Arrays.Mismatch(minDim, 0, config.bytesPerDim, packedValue.bytes, packedValue.offset + offset, packedValue.offset + offset + config.bytesPerDim) == -1)
                 {
-                    Array.Copy(packedValue.bytes, packedValue.offset + config.NumIndexDims() * config.BytesPerDim(), value, 0, numDataDims * config.BytesPerDim());
-                    if (DummyArrays.CompareUnsigned(min, 0, numDataDims * config.BytesPerDim(), value, 0, numDataDims * config.BytesPerDim()) > 0)
+                    Array.Copy(packedValue.bytes, packedValue.offset + config.numIndexDims * config.bytesPerDim, value, 0, numDataDims * config.bytesPerDim);
+                    if (DummyArrays.CompareUnsigned(min, 0, numDataDims * config.bytesPerDim, value, 0, numDataDims * config.bytesPerDim) > 0)
                     {
-                        Array.Copy(value, 0, min, 0, numDataDims * config.BytesPerDim());
+                        Array.Copy(value, 0, min, 0, numDataDims * config.bytesPerDim);
                     }
                 }
             }
@@ -398,19 +398,19 @@ public class TestBKDRadixSelector : LuceneTestCase
 
     private byte[] GetMax(BKDConfig config, BKDRadixSelector.PathSlice p, int dimension)
     {
-        byte[] max = new byte[config.BytesPerDim()];
+        byte[] max = new byte[config.bytesPerDim];
         DummyArrays.Fill(max, (byte)(0));
-        using (PointReader reader = p.Writer().GetReader(p.Start(), p.Count()))
+        using (PointReader reader = p.writer.GetReader(p.start, p.count))
         {
-            byte[] value = new byte[config.BytesPerDim()];
+            byte[] value = new byte[config.bytesPerDim];
             while (reader.Next())
             {
                 PointValue pointValue = reader.PointValue();
                 BytesRef packedValue = pointValue.PackedValue();
-                Array.Copy(packedValue.bytes, packedValue.offset + dimension * config.BytesPerDim(), value, 0, config.BytesPerDim());
-                if (DummyArrays.CompareUnsigned(max, 0, config.BytesPerDim(), value, 0, config.BytesPerDim()) < 0)
+                Array.Copy(packedValue.bytes, packedValue.offset + dimension * config.bytesPerDim, value, 0, config.bytesPerDim);
+                if (DummyArrays.CompareUnsigned(max, 0, config.bytesPerDim, value, 0, config.bytesPerDim) < 0)
                 {
-                    Array.Copy(value, 0, max, 0, config.BytesPerDim());
+                    Array.Copy(value, 0, max, 0, config.bytesPerDim);
                 }
             }
         }
@@ -420,23 +420,23 @@ public class TestBKDRadixSelector : LuceneTestCase
 
     private byte[] GetMaxDataDimension(BKDConfig config, BKDRadixSelector.PathSlice p, byte[] maxDim, int splitDim)
     {
-        int numDataDims = config.NumDims() - config.NumIndexDims();
-        byte[] max = new byte[numDataDims * config.BytesPerDim()];
+        int numDataDims = config.numDims - config.numIndexDims;
+        byte[] max = new byte[numDataDims * config.bytesPerDim];
         DummyArrays.Fill(max, (byte)(0));
-        int offset = splitDim * config.BytesPerDim();
-        using (PointReader reader = p.Writer().GetReader(p.Start(), p.Count()))
+        int offset = splitDim * config.bytesPerDim;
+        using (PointReader reader = p.writer.GetReader(p.start, p.count))
         {
-            byte[] value = new byte[numDataDims * config.BytesPerDim()];
+            byte[] value = new byte[numDataDims * config.bytesPerDim];
             while (reader.Next())
             {
                 PointValue pointValue = reader.PointValue();
                 BytesRef packedValue = pointValue.PackedValue();
-                if (Arrays.Mismatch(maxDim, 0, config.BytesPerDim(), packedValue.bytes, packedValue.offset + offset, packedValue.offset + offset + config.BytesPerDim()) == -1)
+                if (Arrays.Mismatch(maxDim, 0, config.bytesPerDim, packedValue.bytes, packedValue.offset + offset, packedValue.offset + offset + config.bytesPerDim) == -1)
                 {
-                    Array.Copy(packedValue.bytes, packedValue.offset + config.PackedIndexBytesLength(), value, 0, numDataDims * config.BytesPerDim());
-                    if (DummyArrays.CompareUnsigned(max, 0, numDataDims * config.BytesPerDim(), value, 0, numDataDims * config.BytesPerDim()) < 0)
+                    Array.Copy(packedValue.bytes, packedValue.offset + config.PackedIndexBytesLength(), value, 0, numDataDims * config.bytesPerDim);
+                    if (DummyArrays.CompareUnsigned(max, 0, numDataDims * config.bytesPerDim, value, 0, numDataDims * config.bytesPerDim) < 0)
                     {
-                        Array.Copy(value, 0, max, 0, numDataDims * config.BytesPerDim());
+                        Array.Copy(value, 0, max, 0, numDataDims * config.bytesPerDim);
                     }
                 }
             }
@@ -448,16 +448,16 @@ public class TestBKDRadixSelector : LuceneTestCase
     private int GetMaxDocId(BKDConfig config, BKDRadixSelector.PathSlice p, int dimension, byte[] partitionPoint, byte[] dataDim)
     {
         int docID = int.MinValue;
-        using (PointReader reader = p.Writer().GetReader(p.Start(), p.Count()))
+        using (PointReader reader = p.writer.GetReader(p.start, p.count))
         {
             while (reader.Next())
             {
                 PointValue pointValue = reader.PointValue();
                 BytesRef packedValue = pointValue.PackedValue();
-                int offset = dimension * config.BytesPerDim();
+                int offset = dimension * config.bytesPerDim;
                 int dataOffset = config.PackedIndexBytesLength();
-                int dataLength = (config.NumDims() - config.NumIndexDims()) * config.BytesPerDim();
-                if (DummyArrays.CompareUnsigned(packedValue.bytes, packedValue.offset + offset, packedValue.offset + offset + config.BytesPerDim(), partitionPoint, 0, config.BytesPerDim()) == 0 && DummyArrays.CompareUnsigned(packedValue.bytes, packedValue.offset + dataOffset, packedValue.offset + dataOffset + dataLength, dataDim, 0, dataLength) == 0)
+                int dataLength = (config.numDims - config.numIndexDims) * config.bytesPerDim;
+                if (DummyArrays.CompareUnsigned(packedValue.bytes, packedValue.offset + offset, packedValue.offset + offset + config.bytesPerDim, partitionPoint, 0, config.bytesPerDim) == 0 && DummyArrays.CompareUnsigned(packedValue.bytes, packedValue.offset + dataOffset, packedValue.offset + dataOffset + dataLength, dataDim, 0, dataLength) == 0)
                 {
                     int newDocID = pointValue.DocID();
                     if (newDocID > docID)

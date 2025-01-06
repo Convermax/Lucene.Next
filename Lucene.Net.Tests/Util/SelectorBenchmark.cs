@@ -71,13 +71,13 @@ public class SelectorBenchmark
             Debug.Fail("Disable assertions to run the benchmark");
         Random random = new Random(DummySystem.NanoTime());
         long seed = random.NextLong();
-        System.@out.Println("SEED: " + seed);
-        System.@out.Println("WARMUP");
+        DummySystem.@out.Println("SEED: " + seed);
+        DummySystem.@out.Println("WARMUP");
         BenchmarkSelectors(Strategy.RANDOM, random, seed);
-        System.@out.Println();
+        DummySystem.@out.Println();
         foreach (Lucene.Util.BaseSortTestCase.Strategy strategy in Strategy.Values())
         {
-            System.@out.Println(strategy);
+            DummySystem.@out.Println(strategy);
             BenchmarkSelectors(strategy, random, seed);
         }
     }
@@ -86,10 +86,10 @@ public class SelectorBenchmark
     {
         foreach (SelectorFactory selectorFactory in SelectorFactory.Values())
         {
-            System.@out.Printf(Locale.ROOT, "  %-15s...", selectorFactory.name);
+            DummySystem.@out.Printf(Locale.ROOT, "  %-15s...", selectorFactory.name);
             random.SetSeed(seed);
             BenchmarkSelector(strategy, selectorFactory, random);
-            System.@out.Println();
+            DummySystem.@out.Println();
         }
     }
 

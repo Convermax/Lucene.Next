@@ -185,9 +185,9 @@ public class TestXYRectangle : LuceneTestCase
                 {
                     if (bboxSays == false)
                     {
-                        System.@out.Println("  centerX=" + centerX + " centerY=" + centerY + " radius=" + radius);
-                        System.@out.Println("  bbox: x=" + bbox.minX + " to " + bbox.maxX + " y=" + bbox.minY + " to " + bbox.maxY);
-                        System.@out.Println("  point: x=" + x + " y=" + y);
+                        DummySystem.@out.Println("  centerX=" + centerX + " centerY=" + centerY + " radius=" + radius);
+                        DummySystem.@out.Println("  bbox: x=" + bbox.minX + " to " + bbox.maxX + " y=" + bbox.minY + " to " + bbox.maxY);
+                        DummySystem.@out.Println("  point: x=" + x + " y=" + y);
                         Fail("point was within the distance according to cartesian distance, but the bbox doesn't contain it");
                     }
                 }

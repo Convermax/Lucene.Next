@@ -199,7 +199,7 @@ public class TestPerSegmentDeletes : LuceneTestCase
             return;
         for (int x = 0; x < bits.Length(); x++)
         {
-            System.@out.Println(x + ":" + bits[x]);
+            DummySystem.@out.Println(x + ":" + bits[x]);
         }
     }
 

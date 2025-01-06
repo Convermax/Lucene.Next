@@ -23,6 +23,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Version = Org.Apache.Lucene.Util.Version;
 
 namespace Lucene.Index;
 public class TestPendingSoftDeletes : TestPendingDeletes

@@ -149,7 +149,7 @@ public class TestManyFields : LuceneTestCase
 
             if (VERBOSE)
             {
-                System.@out.Println("TEST: iter=" + iter + " flushed after docCount=" + docCount);
+                DummySystem.@out.Println("TEST: iter=" + iter + " flushed after docCount=" + docCount);
             }
 
             if (iter == 0)

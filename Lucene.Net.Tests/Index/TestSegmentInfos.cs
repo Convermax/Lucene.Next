@@ -25,6 +25,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Version = Org.Apache.Lucene.Util.Version;
 
 namespace Lucene.Index;
 public class TestSegmentInfos : LuceneTestCase
@@ -199,7 +200,7 @@ public class TestSegmentInfos : LuceneTestCase
                         CodecUtil.ChecksumEntireFile(@in);
                         if (VERBOSE)
                         {
-                            System.@out.Println("TEST: Altering the file did not update the checksum, aborting...");
+                            DummySystem.@out.Println("TEST: Altering the file did not update the checksum, aborting...");
                         }
 
                         return;

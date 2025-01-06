@@ -50,10 +50,10 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         private readonly Dictionary<SegmentIDAndGen, LeafReader> parallelReaders = new ConcurrentDictionary();
         internal virtual void PrintRefCounts()
         {
-            System.@out.Println("All refCounts:");
+            DummySystem.@out.Println("All refCounts:");
             foreach (KeyValuePair<SegmentIDAndGen, LeafReader> ent in parallelReaders.EntrySet())
             {
-                System.@out.Println("  " + ent.GetKey() + " " + ent.GetValue() + " refCount=" + ent.GetValue().GetRefCount());
+                DummySystem.@out.Println("  " + ent.GetKey() + " " + ent.GetValue() + " refCount=" + ent.GetValue().GetRefCount());
             }
         }
 
@@ -68,7 +68,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             iwc.SetMergePolicy(new ReindexingMergePolicy(iwc.GetMergePolicy()));
             if (DEBUG)
             {
-                System.@out.Println("TEST: use IWC:\n" + iwc);
+                DummySystem.@out.Println("TEST: use IWC:\n" + iwc);
             }
 
             w = new Lucene.Index.IndexWriter(indexDir, iwc);
@@ -78,7 +78,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 // becomes visible, so reopen delay is only due to
                 // newly flushed segments:
                 if (DEBUG)
-                    System.@out.Println(Thread.CurrentThread().GetName() + ": TEST: now warm " + reader);
+                    DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": TEST: now warm " + reader);
                 // TODO: it's not great that we pass false here; it means we close the reader &
                 // reopen again for NRT reader; still we did "warm" by
                 // building the parallel index, if necessary
@@ -229,7 +229,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         {
             w.Dispose();
             if (DEBUG)
-                System.@out.Println("TEST: after close writer index=" + SegmentInfos.ReadLatestCommit(indexDir));
+                DummySystem.@out.Println("TEST: after close writer index=" + SegmentInfos.ReadLatestCommit(indexDir));
             /*
              DirectoryReader r = mgr.acquire();
              try {
@@ -267,7 +267,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 if (liveIDs.Contains(segIDGen.segID) == false)
                 {
                     if (DEBUG)
-                        System.@out.Println("TEST: fail seg=" + path.GetFileName() + " is not live but still has a parallel index");
+                        DummySystem.@out.Println("TEST: fail seg=" + path.GetFileName() + " is not live but still has a parallel index");
                     fail = true;
                 }
             }
@@ -339,7 +339,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                     lock (this)
                     {
                         if (DEBUG)
-                            System.@out.Println(Thread.CurrentThread().GetName() + ": TEST: now close parallel parLeafReader dir=" + dir + " segIDGen=" + segIDGen);
+                            DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": TEST: now close parallel parLeafReader dir=" + dir + " segIDGen=" + segIDGen);
                         this.pclass.parallelReaders.Remove(segIDGen);
                         dir.Dispose();
                         this.pclass.closedSegments.Add(segIDGen);
@@ -347,8 +347,8 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 }
                 catch (System.IO.IOException ioe)
                 {
-                    System.@out.Println("TEST: hit IOExc closing dir=" + dir);
-                    ioe.PrintStackTrace(System.@out);
+                    DummySystem.@out.Println("TEST: hit IOExc closing dir=" + dir);
+                    ioe.PrintStackTrace(DummySystem.@out);
                     throw new Exception(ioe);
                 }
             }
@@ -364,11 +364,11 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             Lucene.Index.SegmentInfo info = ((SegmentReader)(leaf)).GetSegmentInfo().info;
             long infoSchemaGen = GetSchemaGen(info);
             if (DEBUG)
-                System.@out.Println(Thread.CurrentThread().GetName() + ": TEST: getParallelLeafReader: " + leaf + " infoSchemaGen=" + infoSchemaGen + " vs schemaGen=" + schemaGen + " doCache=" + doCache);
+                DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": TEST: getParallelLeafReader: " + leaf + " infoSchemaGen=" + infoSchemaGen + " vs schemaGen=" + schemaGen + " doCache=" + doCache);
             if (infoSchemaGen == schemaGen)
             {
                 if (DEBUG)
-                    System.@out.Println(Thread.CurrentThread().GetName() + ": TEST: segment is already current schemaGen=" + schemaGen + "; skipping");
+                    DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": TEST: segment is already current schemaGen=" + schemaGen + "; skipping");
                 return null;
             }
 
@@ -394,12 +394,12 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                         if (SlowFileExists(dir, "done") == false)
                         {
                             if (DEBUG)
-                                System.@out.Println(Thread.CurrentThread().GetName() + ": TEST: build segment index for " + leaf + " " + segIDGen + " (source: " + info.GetDiagnostics()["source"] + ") dir=" + leafIndex);
+                                DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": TEST: build segment index for " + leaf + " " + segIDGen + " (source: " + info.GetDiagnostics()["source"] + ") dir=" + leafIndex);
                             if (dir.ListAll().Length != 0)
                             {
                                 // It crashed before finishing last time:
                                 if (DEBUG)
-                                    System.@out.Println(Thread.CurrentThread().GetName() + ": TEST: remove old incomplete index files: " + leafIndex);
+                                    DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": TEST: remove old incomplete index files: " + leafIndex);
                                 IOUtils.Rm(leafIndex);
                             }
 
@@ -412,17 +412,17 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                         else
                         {
                             if (DEBUG)
-                                System.@out.Println(Thread.CurrentThread().GetName() + ": TEST: segment index already exists for " + leaf + " " + segIDGen + " (source: " + info.GetDiagnostics()["source"] + ") dir=" + leafIndex);
+                                DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": TEST: segment index already exists for " + leaf + " " + segIDGen + " (source: " + info.GetDiagnostics()["source"] + ") dir=" + leafIndex);
                         }
 
                         if (DEBUG)
-                            System.@out.Println(Thread.CurrentThread().GetName() + ": TEST: now check index " + dir);
+                            DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": TEST: now check index " + dir);
                         SegmentInfos infos = SegmentInfos.ReadLatestCommit(dir);
                         if (!(infos.Count() == 1))
                             Debug.Fail("infos.Count==1");
                         LeafReader parLeafReader = new SegmentReader(infos.Info(0), Version.LATEST.major, this.pclass.IOContext.DEFAULT);
                         if (DEBUG)
-                            System.@out.Println(Thread.CurrentThread().GetName() + ": TEST: opened parallel reader: " + parLeafReader);
+                            DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": TEST: opened parallel reader: " + parLeafReader);
                         if (doCache)
                         {
                             parallelReaders.Put(segIDGen, parLeafReader);
@@ -437,7 +437,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                             // Used only for merged segment warming:
                             // Messy: we close this reader now, instead of leaving open for reuse:
                             if (DEBUG)
-                                System.@out.Println("TEST: now decRef non cached refCount=" + parLeafReader.GetRefCount());
+                                DummySystem.@out.Println("TEST: now decRef non cached refCount=" + parLeafReader.GetRefCount());
                             parLeafReader.DecRef();
                             dir.Dispose();
                             // Must do this after dir is closed, else another thread could "rm -rf" while we are
@@ -456,13 +456,13 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                             // opening a new reader, so this reader is now
                             // closed and we must try again.
                             if (DEBUG)
-                                System.@out.Println(Thread.CurrentThread().GetName() + ": TEST: tryIncRef failed for " + parReader + "; retry");
+                                DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": TEST: tryIncRef failed for " + parReader + "; retry");
                             parReader = null;
                             continue;
                         }
 
                         if (DEBUG)
-                            System.@out.Println(Thread.CurrentThread().GetName() + ": TEST: use existing already opened parReader=" + parReader + " refCount=" + parReader.GetRefCount()); // checkParallelReader(leaf, parReader, schemaGen);
+                            DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": TEST: use existing already opened parReader=" + parReader + " refCount=" + parReader.GetRefCount()); // checkParallelReader(leaf, parReader, schemaGen);
                     }
 
                     // We return the new reference to caller
@@ -494,7 +494,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         {
             SegmentInfos lastCommit = SegmentInfos.ReadLatestCommit(indexDir);
             if (DEBUG)
-                System.@out.Println("TEST: prune");
+                DummySystem.@out.Println("TEST: prune");
             HashSet<string> liveIDs = new HashSet<string>();
             foreach (SegmentCommitInfo info in lastCommit)
             {
@@ -515,7 +515,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                         if (liveIDs.Contains(segIDGen.segID) == false && (closedSegments.Contains(segIDGen) || (removeOldGens && segIDGen.schemaGen < currentSchemaGen)))
                         {
                             if (DEBUG)
-                                System.@out.Println("TEST: remove " + segIDGen);
+                                DummySystem.@out.Println("TEST: remove " + segIDGen);
                             try
                             {
                                 IOUtils.Rm(path);
@@ -525,7 +525,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                             {
                                 // OK, we'll retry later
                                 if (DEBUG)
-                                    System.@out.Println("TEST: ignore ioe during delete " + path + ":" + ioe);
+                                    DummySystem.@out.Println("TEST: ignore ioe during delete " + path + ":" + ioe);
                             }
                         }
                     }
@@ -813,7 +813,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         {
             string fieldName = "number_" + schemaGen;
             if (DEBUG)
-                System.@out.Println(Thread.CurrentThread().GetName() + ": TEST: now check parallel number DVs field=" + fieldName + " r=" + r + " parR=" + parR);
+                DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": TEST: now check parallel number DVs field=" + fieldName + " r=" + r + " parR=" + parR);
             NumericDocValues numbers = parR.GetNumericDocValues(fieldName);
             if (numbers == null)
             {
@@ -831,13 +831,13 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 if (value != numbers.LongValue())
                 {
                     if (DEBUG)
-                        System.@out.Println("FAIL: docID=" + i + " " + oldDoc + " value=" + value + " number=" + numbers.LongValue() + " numbers=" + numbers);
+                        DummySystem.@out.Println("FAIL: docID=" + i + " " + oldDoc + " value=" + value + " number=" + numbers.LongValue() + " numbers=" + numbers);
                     failed = true;
                 }
                 else if (failed)
                 {
                     if (DEBUG)
-                        System.@out.Println("OK: docID=" + i + " " + oldDoc + " value=" + value + " number=" + numbers.LongValue());
+                        DummySystem.@out.Println("OK: docID=" + i + " " + oldDoc + " value=" + value + " number=" + numbers.LongValue());
                 }
             }
 
@@ -943,7 +943,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         protected override void CheckParallelReader(LeafReader r, LeafReader parR, long schemaGen)
         {
             if (DEBUG)
-                System.@out.Println(Thread.CurrentThread().GetName() + ": TEST: now check parallel number DVs r=" + r + " parR=" + parR);
+                DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": TEST: now check parallel number DVs r=" + r + " parR=" + parR);
             NumericDocValues numbers = parR.GetNumericDocValues("numbers");
             if (numbers == null)
             {
@@ -961,12 +961,12 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 AssertEquals(i, numbers.NextDoc());
                 if (value != numbers.LongValue())
                 {
-                    System.@out.Println("FAIL: docID=" + i + " " + oldDoc + " value=" + value + " number=" + numbers.LongValue() + " numbers=" + numbers);
+                    DummySystem.@out.Println("FAIL: docID=" + i + " " + oldDoc + " value=" + value + " number=" + numbers.LongValue() + " numbers=" + numbers);
                     failed = true;
                 }
                 else if (failed)
                 {
-                    System.@out.Println("OK: docID=" + i + " " + oldDoc + " value=" + value + " number=" + numbers.LongValue());
+                    DummySystem.@out.Println("OK: docID=" + i + " " + oldDoc + " value=" + value + " number=" + numbers.LongValue());
                 }
             }
 
@@ -995,11 +995,11 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         doc.Add(NewTextField("text", "number " + Random().NextLong(), Field.Store.YES));
         reindexer.w.AddDocument(doc);
         if (DEBUG)
-            System.@out.Println(Thread.CurrentThread().GetName() + ": TEST: refresh @ 1 doc");
+            DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": TEST: refresh @ 1 doc");
         reindexer.mgr.MaybeRefresh();
         Lucene.Index.DirectoryReader r = reindexer.mgr.Acquire();
         if (DEBUG)
-            System.@out.Println(Thread.CurrentThread().GetName() + ": TEST: got reader=" + r);
+            DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": TEST: got reader=" + r);
         try
         {
             CheckAllNumberDVs(r, "number_" + currentSchemaGen.Get(), true, 1);
@@ -1011,20 +1011,20 @@ public class TestDemoParallelLeafReader : LuceneTestCase
 
         currentSchemaGen.IncrementAndGet();
         if (DEBUG)
-            System.@out.Println(Thread.CurrentThread().GetName() + ": TEST: increment schemaGen");
+            DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": TEST: increment schemaGen");
         if (DEBUG)
-            System.@out.Println(Thread.CurrentThread().GetName() + ": TEST: commit");
+            DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": TEST: commit");
         reindexer.Commit();
         doc = new Lucene.Document.Document();
         doc.Add(NewTextField("text", "number " + Random().NextLong(), Field.Store.YES));
         reindexer.w.AddDocument(doc);
         if (DEBUG)
-            System.@out.Println("TEST: refresh @ 2 docs");
+            DummySystem.@out.Println("TEST: refresh @ 2 docs");
         reindexer.mgr.MaybeRefresh();
         // reindexer.printRefCounts();
         r = reindexer.mgr.Acquire();
         if (DEBUG)
-            System.@out.Println("TEST: got reader=" + r);
+            DummySystem.@out.Println("TEST: got reader=" + r);
         try
         {
             CheckAllNumberDVs(r, "number_" + currentSchemaGen.Get(), true, 1);
@@ -1035,18 +1035,18 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         }
 
         if (DEBUG)
-            System.@out.Println("TEST: forceMerge");
+            DummySystem.@out.Println("TEST: forceMerge");
         reindexer.w.ForceMerge(1);
         currentSchemaGen.IncrementAndGet();
         if (DEBUG)
-            System.@out.Println("TEST: commit");
+            DummySystem.@out.Println("TEST: commit");
         reindexer.Commit();
         if (DEBUG)
-            System.@out.Println("TEST: refresh after forceMerge");
+            DummySystem.@out.Println("TEST: refresh after forceMerge");
         reindexer.mgr.MaybeRefresh();
         r = reindexer.mgr.Acquire();
         if (DEBUG)
-            System.@out.Println("TEST: got reader=" + r);
+            DummySystem.@out.Println("TEST: got reader=" + r);
         try
         {
             CheckAllNumberDVs(r, "number_" + currentSchemaGen.Get(), true, 1);
@@ -1057,7 +1057,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         }
 
         if (DEBUG)
-            System.@out.Println("TEST: close writer");
+            DummySystem.@out.Println("TEST: close writer");
         reindexer.Dispose();
     }
 
@@ -1107,11 +1107,11 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             if (Random().NextInt(refreshEveryNumDocs) == 17)
             {
                 if (DEBUG)
-                    System.@out.Println(Thread.CurrentThread().GetName() + ": TEST TOP: refresh @ " + (i + 1) + " docs");
+                    DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": TEST TOP: refresh @ " + (i + 1) + " docs");
                 reindexer.mgr.MaybeRefresh();
                 Lucene.Index.DirectoryReader r = reindexer.mgr.Acquire();
                 if (DEBUG)
-                    System.@out.Println(Thread.CurrentThread().GetName() + ": TEST TOP: got reader=" + r);
+                    DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": TEST TOP: got reader=" + r);
                 try
                 {
                     CheckAllNumberDVs(r, "number_" + currentSchemaGen.Get(), true, 1);
@@ -1130,7 +1130,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             {
                 currentSchemaGen.IncrementAndGet();
                 if (DEBUG)
-                    System.@out.Println(Thread.CurrentThread().GetName() + ": TEST TOP: advance schemaGen to " + currentSchemaGen);
+                    DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": TEST TOP: advance schemaGen to " + currentSchemaGen);
             }
 
             if (i > 0 && Random().NextInt(10) == 7)
@@ -1142,7 +1142,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             if (Random().NextInt(commitCloseNumDocs) == 17)
             {
                 if (DEBUG)
-                    System.@out.Println(Thread.CurrentThread().GetName() + ": TEST TOP: commit @ " + (i + 1) + " docs");
+                    DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": TEST TOP: commit @ " + (i + 1) + " docs");
                 reindexer.Commit();
                 // reindexer.printRefCounts();
                 commitCloseNumDocs = (int)((1.25 * commitCloseNumDocs));
@@ -1152,7 +1152,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             if (Random().NextInt(commitCloseNumDocs) == 17)
             {
                 if (DEBUG)
-                    System.@out.Println(Thread.CurrentThread().GetName() + ": TEST TOP: close writer @ " + (i + 1) + " docs");
+                    DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": TEST TOP: close writer @ " + (i + 1) + " docs");
                 reindexer.Dispose();
                 reindexer = null;
                 commitCloseNumDocs = (int)((1.25 * commitCloseNumDocs));
@@ -1185,7 +1185,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             if (reindexer == null)
             {
                 if (DEBUG)
-                    System.@out.Println(Thread.CurrentThread().GetName() + ": TEST TOP: open new reader/writer");
+                    DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": TEST TOP: open new reader/writer");
                 reindexer = GetReindexerSameDVField(root, currentSchemaGen, mergingSchemaGen);
             }
 
@@ -1218,11 +1218,11 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             if (Random().NextInt(refreshEveryNumDocs) == 17)
             {
                 if (DEBUG)
-                    System.@out.Println(Thread.CurrentThread().GetName() + ": TEST TOP: refresh @ " + (i + 1) + " docs");
+                    DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": TEST TOP: refresh @ " + (i + 1) + " docs");
                 reindexer.mgr.MaybeRefresh();
                 Lucene.Index.DirectoryReader r = reindexer.mgr.Acquire();
                 if (DEBUG)
-                    System.@out.Println(Thread.CurrentThread().GetName() + ": TEST TOP: got reader=" + r);
+                    DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": TEST TOP: got reader=" + r);
                 try
                 {
                     CheckAllNumberDVs(r, "number", true, (int)(currentSchemaGen.Get()));
@@ -1241,12 +1241,12 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             {
                 currentSchemaGen.IncrementAndGet();
                 if (DEBUG)
-                    System.@out.Println(Thread.CurrentThread().GetName() + ": TEST TOP: advance schemaGen to " + currentSchemaGen);
+                    DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": TEST TOP: advance schemaGen to " + currentSchemaGen);
                 if (Random().NextBoolean())
                 {
                     mergingSchemaGen.IncrementAndGet();
                     if (DEBUG)
-                        System.@out.Println(Thread.CurrentThread().GetName() + ": TEST TOP: advance mergingSchemaGen to " + mergingSchemaGen);
+                        DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": TEST TOP: advance mergingSchemaGen to " + mergingSchemaGen);
                 }
             }
 
@@ -1259,7 +1259,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             if (Random().NextInt(commitCloseNumDocs) == 17)
             {
                 if (DEBUG)
-                    System.@out.Println(Thread.CurrentThread().GetName() + ": TEST TOP: commit @ " + (i + 1) + " docs");
+                    DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": TEST TOP: commit @ " + (i + 1) + " docs");
                 reindexer.Commit();
                 // reindexer.printRefCounts();
                 commitCloseNumDocs = (int)((1.25 * commitCloseNumDocs));
@@ -1269,7 +1269,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             if (Random().NextInt(commitCloseNumDocs) == 17)
             {
                 if (DEBUG)
-                    System.@out.Println(Thread.CurrentThread().GetName() + ": TEST TOP: close writer @ " + (i + 1) + " docs");
+                    DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": TEST TOP: close writer @ " + (i + 1) + " docs");
                 reindexer.Dispose();
                 reindexer = null;
                 commitCloseNumDocs = (int)((1.25 * commitCloseNumDocs));
@@ -1324,11 +1324,11 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         doc.Add(NewTextField("text", "number " + Random().NextLong(), Field.Store.YES));
         reindexer.w.AddDocument(doc);
         if (DEBUG)
-            System.@out.Println("TEST: refresh @ 1 doc");
+            DummySystem.@out.Println("TEST: refresh @ 1 doc");
         reindexer.mgr.MaybeRefresh();
         Lucene.Index.DirectoryReader r = reindexer.mgr.Acquire();
         if (DEBUG)
-            System.@out.Println("TEST: got reader=" + r);
+            DummySystem.@out.Println("TEST: got reader=" + r);
         try
         {
             CheckAllNumberDVs(r);
@@ -1342,18 +1342,18 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         }
 
         if (DEBUG)
-            System.@out.Println("TEST: commit");
+            DummySystem.@out.Println("TEST: commit");
         reindexer.Commit();
         doc = new Lucene.Document.Document();
         doc.Add(NewTextField("text", "number " + Random().NextLong(), Field.Store.YES));
         reindexer.w.AddDocument(doc);
         if (DEBUG)
-            System.@out.Println("TEST: refresh @ 2 docs");
+            DummySystem.@out.Println("TEST: refresh @ 2 docs");
         reindexer.mgr.MaybeRefresh();
         // reindexer.printRefCounts();
         r = reindexer.mgr.Acquire();
         if (DEBUG)
-            System.@out.Println("TEST: got reader=" + r);
+            DummySystem.@out.Println("TEST: got reader=" + r);
         try
         {
             CheckAllNumberDVs(r);
@@ -1367,17 +1367,17 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         }
 
         if (DEBUG)
-            System.@out.Println("TEST: forceMerge");
+            DummySystem.@out.Println("TEST: forceMerge");
         reindexer.w.ForceMerge(1);
         if (DEBUG)
-            System.@out.Println("TEST: commit");
+            DummySystem.@out.Println("TEST: commit");
         reindexer.Commit();
         if (DEBUG)
-            System.@out.Println("TEST: refresh after forceMerge");
+            DummySystem.@out.Println("TEST: refresh after forceMerge");
         reindexer.mgr.MaybeRefresh();
         r = reindexer.mgr.Acquire();
         if (DEBUG)
-            System.@out.Println("TEST: got reader=" + r);
+            DummySystem.@out.Println("TEST: got reader=" + r);
         try
         {
             CheckAllNumberDVs(r);
@@ -1391,7 +1391,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         }
 
         if (DEBUG)
-            System.@out.Println("TEST: close writer");
+            DummySystem.@out.Println("TEST: close writer");
         reindexer.Dispose();
     }
 
@@ -1440,11 +1440,11 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             if (Random().NextInt(refreshEveryNumDocs) == 17)
             {
                 if (DEBUG)
-                    System.@out.Println("TEST: refresh @ " + (i + 1) + " docs");
+                    DummySystem.@out.Println("TEST: refresh @ " + (i + 1) + " docs");
                 reindexer.mgr.MaybeRefresh();
                 Lucene.Index.DirectoryReader r = reindexer.mgr.Acquire();
                 if (DEBUG)
-                    System.@out.Println("TEST: got reader=" + r);
+                    DummySystem.@out.Println("TEST: got reader=" + r);
                 try
                 {
                     CheckAllNumberDVs(r);
@@ -1469,7 +1469,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             if (Random().NextInt(commitCloseNumDocs) == 17)
             {
                 if (DEBUG)
-                    System.@out.Println("TEST: commit @ " + (i + 1) + " docs");
+                    DummySystem.@out.Println("TEST: commit @ " + (i + 1) + " docs");
                 reindexer.Commit();
                 commitCloseNumDocs = (int)((1.25 * commitCloseNumDocs));
             }
@@ -1478,7 +1478,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             if (Random().NextInt(commitCloseNumDocs) == 17)
             {
                 if (DEBUG)
-                    System.@out.Println("TEST: close writer @ " + (i + 1) + " docs");
+                    DummySystem.@out.Println("TEST: close writer @ " + (i + 1) + " docs");
                 reindexer.Dispose();
                 reindexer = null;
                 commitCloseNumDocs = (int)((1.25 * commitCloseNumDocs));
@@ -1509,12 +1509,12 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             AssertEquals(i, numbers.NextDoc());
             if (value != numbers.LongValue())
             {
-                System.@out.Println("FAIL: docID=" + i + " " + oldDoc + " value=" + value + " number=" + numbers.LongValue() + " numbers=" + numbers);
+                DummySystem.@out.Println("FAIL: docID=" + i + " " + oldDoc + " value=" + value + " number=" + numbers.LongValue() + " numbers=" + numbers);
                 failed = true;
             }
             else if (failed)
             {
-                System.@out.Println("OK: docID=" + i + " " + oldDoc + " value=" + value + " number=" + numbers.LongValue());
+                DummySystem.@out.Println("OK: docID=" + i + " " + oldDoc + " value=" + value + " number=" + numbers.LongValue());
             }
         }
 
@@ -1522,10 +1522,10 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         {
             if (r is LeafReader == false)
             {
-                System.@out.Println("TEST FAILED; check leaves");
+                DummySystem.@out.Println("TEST FAILED; check leaves");
                 foreach (LeafReaderContext ctx in r.Leaves())
                 {
-                    System.@out.Println("CHECK LEAF=" + ctx.Reader());
+                    DummySystem.@out.Println("CHECK LEAF=" + ctx.Reader());
                     CheckAllNumberDVs(ctx.Reader(), fieldName, false, 1);
                 }
             }
@@ -1536,7 +1536,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             }
             else
             {
-                System.@out.Println("FAILED field=" + fieldName + " r=" + r);
+                DummySystem.@out.Println("FAILED field=" + fieldName + " r=" + r);
             }
         }
     }

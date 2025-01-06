@@ -197,13 +197,13 @@ public class TestRamUsageEstimator : LuceneTestCase
     public virtual void TestPrintValues()
     {
         AssumeTrue("Specify -Dtests.verbose=true to print constants of RamUsageEstimator.", VERBOSE);
-        System.@out.Println("JVM_IS_HOTSPOT_64BIT = " + JVM_IS_HOTSPOT_64BIT);
-        System.@out.Println("COMPRESSED_REFS_ENABLED = " + COMPRESSED_REFS_ENABLED);
-        System.@out.Println("NUM_BYTES_OBJECT_ALIGNMENT = " + NUM_BYTES_OBJECT_ALIGNMENT);
-        System.@out.Println("NUM_BYTES_OBJECT_REF = " + NUM_BYTES_OBJECT_REF);
-        System.@out.Println("NUM_BYTES_OBJECT_HEADER = " + NUM_BYTES_OBJECT_HEADER);
-        System.@out.Println("NUM_BYTES_ARRAY_HEADER = " + NUM_BYTES_ARRAY_HEADER);
-        System.@out.Println("LONG_SIZE = " + LONG_SIZE);
+        DummySystem.@out.Println("JVM_IS_HOTSPOT_64BIT = " + JVM_IS_HOTSPOT_64BIT);
+        DummySystem.@out.Println("COMPRESSED_REFS_ENABLED = " + COMPRESSED_REFS_ENABLED);
+        DummySystem.@out.Println("NUM_BYTES_OBJECT_ALIGNMENT = " + NUM_BYTES_OBJECT_ALIGNMENT);
+        DummySystem.@out.Println("NUM_BYTES_OBJECT_REF = " + NUM_BYTES_OBJECT_REF);
+        DummySystem.@out.Println("NUM_BYTES_OBJECT_HEADER = " + NUM_BYTES_OBJECT_HEADER);
+        DummySystem.@out.Println("NUM_BYTES_ARRAY_HEADER = " + NUM_BYTES_ARRAY_HEADER);
+        DummySystem.@out.Println("LONG_SIZE = " + LONG_SIZE);
     }
 
     private class Holder

@@ -107,7 +107,7 @@ public class TestField : LuceneTestCase
         TrySetShortValue(field);
         TrySetStringValue(field);
         TrySetTokenStreamValue(field);
-        AssertEquals(6F, Float.IntBitsToFloat(field.NumericValue().IntValue()), 0.0F);
+        AssertEquals(6F, FloatUtils.IntBitsToFloat(field.NumericValue().IntValue()), 0.0F);
     }
 
     public virtual void TestFloatPoint()

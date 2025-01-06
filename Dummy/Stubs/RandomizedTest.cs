@@ -1,6 +1,6 @@
 
 namespace System;
-public class RandomizedTest
+public class RandomizedTest:DummyAssert
 {
     public static void AssumeFalse(string msg, bool condition)
     {
@@ -28,6 +28,11 @@ public class RandomizedTest
     }
 
     public static string RandomAsciiLettersOfLength(int v)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static T RandomFrom<T>(T[] value)
     {
         throw new NotImplementedException();
     }

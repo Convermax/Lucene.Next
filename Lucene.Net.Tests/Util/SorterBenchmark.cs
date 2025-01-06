@@ -61,13 +61,13 @@ public class SorterBenchmark
             Debug.Fail("Disable assertions to run the benchmark");
         Random random = new Random(DummySystem.NanoTime());
         long seed = random.NextLong();
-        System.@out.Println("SEED: " + seed);
-        System.@out.Println("WARMUP");
+        DummySystem.@out.Println("SEED: " + seed);
+        DummySystem.@out.Println("WARMUP");
         BenchmarkSorters(Strategy.RANDOM, random, seed);
-        System.@out.Println();
+        DummySystem.@out.Println();
         foreach (Lucene.Util.BaseSortTestCase.Strategy strategy in Strategy.Values())
         {
-            System.@out.Println(strategy);
+            DummySystem.@out.Println(strategy);
             BenchmarkSorters(strategy, random, seed);
         }
     }
@@ -76,10 +76,10 @@ public class SorterBenchmark
     {
         foreach (SorterFactory sorterFactory in SorterFactory.Values())
         {
-            System.@out.Printf(Locale.ROOT, "  %-12s...", sorterFactory.name);
+            DummySystem.@out.Printf(Locale.ROOT, "  %-12s...", sorterFactory.name);
             random.SetSeed(seed);
             BenchmarkSorter(strategy, sorterFactory, random);
-            System.@out.Println();
+            DummySystem.@out.Println();
         }
     }
 

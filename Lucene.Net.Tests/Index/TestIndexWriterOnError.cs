@@ -27,6 +27,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Failure = Org.Apache.Lucene.Tests.Store.MockDirectoryWrapper.Failure;
 
 namespace Lucene.Index;
 [SuppressCodecs("SimpleText")]
@@ -209,10 +210,10 @@ public class TestIndexWriterOnError : LuceneTestCase
                 }
                 catch (Exception t)
                 {
-                    System.@out.Println("Unexpected exception: dumping fake-exception-log:...");
+                    DummySystem.@out.Println("Unexpected exception: dumping fake-exception-log:...");
                     exceptionStream.Flush();
-                    System.@out.Println(exceptionLog.ToString(UTF_8));
-                    System.@out.Flush();
+                    DummySystem.@out.Println(exceptionLog.ToString(UTF_8));
+                    DummySystem.@out.Flush();
                     Rethrow.Rethrow(t);
                 }
             }
@@ -220,8 +221,8 @@ public class TestIndexWriterOnError : LuceneTestCase
         dir.Dispose();
         if (VERBOSE)
         {
-            System.@out.Println("TEST PASSED: dumping fake-exception-log:...");
-            System.@out.Println(exceptionLog.ToString(UTF_8));
+            DummySystem.@out.Println("TEST PASSED: dumping fake-exception-log:...");
+            DummySystem.@out.Println(exceptionLog.ToString(UTF_8));
         }
     }
 

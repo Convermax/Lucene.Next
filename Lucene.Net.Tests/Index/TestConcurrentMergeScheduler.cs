@@ -86,7 +86,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    System.@out.Println("TEST: iter=" + i);
+                    DummySystem.@out.Println("TEST: iter=" + i);
                 }
 
                 for (int j = 0; j < 20; j++)
@@ -115,7 +115,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
                     {
                         if (VERBOSE)
                         {
-                            ioe.PrintStackTrace(System.@out);
+                            ioe.PrintStackTrace(DummySystem.@out);
                         }
 
                         failure.ClearDoFail();
@@ -172,7 +172,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         {
             if (VERBOSE)
             {
-                System.@out.Println("\nTEST: cycle");
+                DummySystem.@out.Println("\nTEST: cycle");
             }
 
             for (int j = 0; j < 100; j++)
@@ -186,7 +186,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    System.@out.Println("TEST: del " + delID);
+                    DummySystem.@out.Println("TEST: del " + delID);
                 }
 
                 writer.DeleteDocuments(new Term("id", "" + delID));
@@ -212,7 +212,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         {
             if (VERBOSE)
             {
-                System.@out.Println("TEST: iter=" + iter);
+                DummySystem.@out.Println("TEST: iter=" + iter);
             }
 
             for (int j = 0; j < 21; j++)
@@ -312,7 +312,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         AtomicBoolean failed = new AtomicBoolean();
         if (VERBOSE)
         {
-            System.@out.Println("TEST: maxMergeCount=" + maxMergeCount + " maxMergeThreads=" + maxMergeThreads);
+            DummySystem.@out.Println("TEST: maxMergeCount=" + maxMergeCount + " maxMergeThreads=" + maxMergeThreads);
         }
 
         ConcurrentMergeScheduler cms = new AnonymousConcurrentMergeScheduler1(runningMergeCount, enoughMergesWaiting, failed);

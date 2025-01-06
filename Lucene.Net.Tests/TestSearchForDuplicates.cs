@@ -68,7 +68,7 @@ public class TestSearchForDuplicates : LuceneTestCase
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, conf);
         if (VERBOSE)
         {
-            System.@out.Println("TEST: now build index MAX_DOCS=" + MAX_DOCS);
+            DummySystem.@out.Println("TEST: now build index MAX_DOCS=" + MAX_DOCS);
         }
 
         for (int j = 0; j < MAX_DOCS; j++)
@@ -88,7 +88,7 @@ public class TestSearchForDuplicates : LuceneTestCase
         @out.Println("Query: " + query.ToString(PRIORITY_FIELD));
         if (VERBOSE)
         {
-            System.@out.Println("TEST: search query=" + query);
+            DummySystem.@out.Println("TEST: search query=" + query);
         }
 
         Sort sort = new Sort(SortField.FIELD_SCORE, new SortField(ID_FIELD, SortField.Type.INT));

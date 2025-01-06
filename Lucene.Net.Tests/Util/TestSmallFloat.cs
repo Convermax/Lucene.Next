@@ -31,7 +31,7 @@ public class TestSmallFloat : LuceneTestCase
         int mantissa = b & 7;
         int exponent = (b >> 3) & 31;
         int bits = ((exponent + (63 - 15)) << 24) | (mantissa << 21);
-        return Float.IntBitsToFloat(bits);
+        return FloatUtils.IntBitsToFloat(bits);
     }
 
     // original lucene floatToByte (since lucene 1.3)
@@ -126,7 +126,7 @@ public class TestSmallFloat : LuceneTestCase
         int num = AtLeast(100000);
         for (int i = 0; i < num; i++)
         {
-            float f = Float.IntBitsToFloat(Random().NextInt());
+            float f = FloatUtils.IntBitsToFloat(Random().NextInt());
             // skip NaN
             if (float.IsNaN(f))
                 continue;
@@ -204,7 +204,7 @@ public class TestSmallFloat : LuceneTestCase
     {
         for (int i = int.MinValue;; i++)
         {
-            float f = Float.IntBitsToFloat(i);
+            float f = FloatUtils.IntBitsToFloat(i);
             if (!float.IsNaN(f))
             {
                 byte b1 = Orig_floatToByte(f);

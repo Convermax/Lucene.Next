@@ -118,7 +118,7 @@ public class TestAllFilesDetectTruncation : LuceneTestCase
                 Debug.Fail("victimLength>0");
             if (VERBOSE)
             {
-                System.@out.Println("TEST: now truncate file " + victim + " by removing " + lostBytes + " of " + victimLength + " bytes");
+                DummySystem.@out.Println("TEST: now truncate file " + victim + " by removing " + lostBytes + " of " + victimLength + " bytes");
             }
 
             foreach (string name in dir.ListAll())

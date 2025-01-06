@@ -37,7 +37,7 @@ public class TestClassloadingDeadlock : DummyAssert
         string codecName = new List(avail = Codec.AvailableCodecs())[rnd.NextInt(avail.Count)];
         string pfName = new List(avail = PostingsFormat.AvailablePostingsFormats())[rnd.NextInt(avail.Count)];
         string dvfName = new List(avail = DocValuesFormat.AvailableDocValuesFormats())[rnd.NextInt(avail.Count)];
-        System.@out.Printf(Locale.ROOT, "codec: %s, pf: %s, dvf: %s%n", codecName, pfName, dvfName);
+        DummySystem.@out.Printf(Locale.ROOT, "codec: %s, pf: %s, dvf: %s%n", codecName, pfName, dvfName);
         IList<string> args = new List<string>();
         args.Add(Paths.Get(System.GetProperty("java.home"), "bin", "java").ToString());
         args.AddAll(LuceneTestCase.GetJvmForkArguments());
@@ -63,8 +63,8 @@ public class TestClassloadingDeadlock : DummyAssert
         {
             if (!success)
             {
-                System.@out.Println("Subprocess emitted the following output:");
-                System.@out.Write(Files.ReadAllBytes(output));
+                DummySystem.@out.Println("Subprocess emitted the following output:");
+                DummySystem.@out.Write(Files.ReadAllBytes(output));
             }
         }
     }
@@ -106,10 +106,10 @@ public class TestClassloadingDeadlock : DummyAssert
         if (!pool.AwaitTermination(MAX_TIME_SECONDS, TimeUnit.SECONDS))
         {
             // Try to collect stacks so that we can better diagnose the failure.
-            System.err.Println("Pool didn't return after " + MAX_TIME_SECONDS + " seconds, classloader deadlock? Dumping stack traces.");
+            DummySystem.err.Println("Pool didn't return after " + MAX_TIME_SECONDS + " seconds, classloader deadlock? Dumping stack traces.");
             foreach (ThreadWrapper t in allThreads)
             {
-                System.err.Println("# Thread: " + t + ", " + "state: " + t.GetState() + ", " + "stack:\n\t" + DummyArrays.Stream(t.GetStackTrace()).Map(@object.ToString()).Collect(Collectors.Joining("\t")) + "\n");
+                DummySystem.err.Println("# Thread: " + t + ", " + "state: " + t.GetState() + ", " + "stack:\n\t" + DummyArrays.Stream(t.GetStackTrace()).Map(@object.ToString()).Collect(Collectors.Joining("\t")) + "\n");
             }
 
             // signal failure to caller

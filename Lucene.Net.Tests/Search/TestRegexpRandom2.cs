@@ -64,10 +64,10 @@ public class TestRegexpRandom2 : LuceneTestCase
         {
             // utf16 order
             Collections.Sort(terms);
-            System.@out.Println("UTF16 order:");
+            DummySystem.@out.Println("UTF16 order:");
             foreach (string s in terms)
             {
-                System.@out.Println("  " + UnicodeUtil.ToHexString(s));
+                DummySystem.@out.Println("  " + UnicodeUtil.ToHexString(s));
             }
         }
 
@@ -152,7 +152,7 @@ public class TestRegexpRandom2 : LuceneTestCase
             string reg = AutomatonTestUtil.RandomRegexp(Random());
             if (VERBOSE)
             {
-                System.@out.Println("TEST: regexp='" + reg + "'");
+                DummySystem.@out.Println("TEST: regexp='" + reg + "'");
             }
 
             AssertSame(reg);

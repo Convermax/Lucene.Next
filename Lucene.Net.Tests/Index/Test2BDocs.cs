@@ -50,15 +50,15 @@ public class Test2BDocs : LuceneTestCase
             w.AddDocument(doc);
             if (i % (10 * 1000 * 1000) == 0)
             {
-                System.@out.Println("indexed: " + i);
-                System.@out.Flush();
+                DummySystem.@out.Println("indexed: " + i);
+                DummySystem.@out.Flush();
             }
         }
 
         w.ForceMerge(1);
         w.Dispose();
-        System.@out.Println("verifying...");
-        System.@out.Flush();
+        DummySystem.@out.Println("verifying...");
+        DummySystem.@out.Flush();
         Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir);
         BytesRef term = new BytesRef(1);
         term.bytes[0] = (byte)('a');

@@ -83,8 +83,8 @@ public class TestCachingTokenFilter : BaseTokenStreamTestCase
     private sealed class AnonymousTokenStream : TokenStream
     {
         private int index = 0;
-        private CharTermAttribute termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        private OffsetAttribute offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        private CharTermAttribute termAtt;
+        private OffsetAttribute offsetAtt;
         public override void Reset()
         {
             base.Reset();
@@ -93,7 +93,7 @@ public class TestCachingTokenFilter : BaseTokenStreamTestCase
 
         public override bool IncrementToken()
         {
-            if (index == this.pclass.tokens.length)
+            if (index == this.pclass.tokens.Length)
             {
                 return false;
             }
@@ -110,6 +110,8 @@ public class TestCachingTokenFilter : BaseTokenStreamTestCase
         private readonly AtomicInt32 resetCount;
         public AnonymousTokenStream(TestCachingTokenFilter pclass, AtomicInt32 resetCount)
         {
+            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
             this.pclass = pclass;
             this.resetCount = resetCount;
         }
@@ -133,7 +135,7 @@ public class TestCachingTokenFilter : BaseTokenStreamTestCase
     private void CheckTokens(TokenStream stream)
     {
         int count = 0;
-        CharTermAttribute termAtt = stream.GetAttribute(typeof(CharTermAttribute));
+        CharTermAttribute termAtt = stream.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         while (stream.IncrementToken())
         {
             AssertTrue(count < tokens.Length);

@@ -327,8 +327,8 @@ public class TestFlushByRamOrCountsPolicy : LuceneTestCase
             }
             catch (Exception ex)
             {
-                System.@out.Println("FAILED exc:");
-                ex.PrintStackTrace(System.@out);
+                DummySystem.@out.Println("FAILED exc:");
+                ex.PrintStackTrace(DummySystem.@out);
                 throw new Exception(ex);
             }
         }

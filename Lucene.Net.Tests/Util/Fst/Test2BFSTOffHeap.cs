@@ -38,7 +38,7 @@ public class Test2BFSTOffHeap : LuceneTestCase
         Lucene.Store.Directory dir = new MMapDirectory(CreateTempDir("2BFSTOffHeap"));
         // Build FST w/ NoOutputs and stop when nodeCount > 2.2B
         {
-            System.@out.Println("\nTEST: ~2.2B nodes; output=NO_OUTPUTS");
+            DummySystem.@out.Println("\nTEST: ~2.2B nodes; output=NO_OUTPUTS");
             Outputs<object> outputs = NoOutputs.GetSingleton();
             object NO_OUTPUT = outputs.GetNoOutput();
             Lucene.Store.IndexOutput indexOutput = dir.CreateOutput("fst", IOContext.DEFAULT);
@@ -80,7 +80,7 @@ public class Test2BFSTOffHeap : LuceneTestCase
                     FST<object> fst = FST.FromFSTReader(fstMetadata, new OffHeapFSTStore(indexInput, indexInput.GetFilePointer(), fstMetadata));
                     for (int verify = 0; verify < 2; verify++)
                     {
-                        System.@out.Println("\nTEST: now verify [fst size=" + fst.NumBytes() + "; nodeCount=" + fstCompiler.GetNodeCount() + "; arcCount=" + fstCompiler.GetArcCount() + "]");
+                        DummySystem.@out.Println("\nTEST: now verify [fst size=" + fst.NumBytes() + "; nodeCount=" + fstCompiler.GetNodeCount() + "; arcCount=" + fstCompiler.GetArcCount() + "]");
                         DummyArrays.Fill(ints2, 0);
                         r = new Random(seed);
                         startTime = DummySystem.NanoTime();
@@ -100,7 +100,7 @@ public class Test2BFSTOffHeap : LuceneTestCase
                             NextInput(r, ints2);
                         }
 
-                        System.@out.Println("\nTEST: enum all input/outputs");
+                        DummySystem.@out.Println("\nTEST: enum all input/outputs");
                         IntsRefFSTEnum<object> fstEnum = new IntsRefFSTEnum(fst);
                         DummyArrays.Fill(ints2, 0);
                         r = new Random(seed);
@@ -137,7 +137,7 @@ public class Test2BFSTOffHeap : LuceneTestCase
         // Build FST w/ ByteSequenceOutputs and stop when FST
         // size = 3GB
         {
-            System.@out.Println("\nTEST: 3 GB size; outputs=bytes");
+            DummySystem.@out.Println("\nTEST: 3 GB size; outputs=bytes");
             Lucene.Store.IndexOutput indexOutput = dir.CreateOutput("fst", IOContext.DEFAULT);
             Outputs<BytesRef> outputs = ByteSequenceOutputs.GetSingleton();
             FSTCompiler<BytesRef> fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, outputs).DataOutput(indexOutput).Build();
@@ -157,7 +157,7 @@ public class Test2BFSTOffHeap : LuceneTestCase
                     long size = fstCompiler.FstSizeInBytes();
                     if (count % 1000000 == 0)
                     {
-                        System.@out.Println(count + "...: " + size + " bytes");
+                        DummySystem.@out.Println(count + "...: " + size + " bytes");
                     }
 
                     if (size > LIMIT)
@@ -178,7 +178,7 @@ public class Test2BFSTOffHeap : LuceneTestCase
                     FST<BytesRef> fst = FST.FromFSTReader(fstMetadata, new OffHeapFSTStore(indexInput, indexInput.GetFilePointer(), fstMetadata));
                     for (int verify = 0; verify < 2; verify++)
                     {
-                        System.@out.Println("\nTEST: now verify [fst size=" + fst.NumBytes() + "; nodeCount=" + fstCompiler.GetNodeCount() + "; arcCount=" + fstCompiler.GetArcCount() + "]");
+                        DummySystem.@out.Println("\nTEST: now verify [fst size=" + fst.NumBytes() + "; nodeCount=" + fstCompiler.GetNodeCount() + "; arcCount=" + fstCompiler.GetArcCount() + "]");
                         r = new Random(seed);
                         DummyArrays.Fill(ints, 0);
                         long startTime = DummySystem.NanoTime();
@@ -194,7 +194,7 @@ public class Test2BFSTOffHeap : LuceneTestCase
                             NextInput(r, ints);
                         }
 
-                        System.@out.Println("\nTEST: enum all input/outputs");
+                        DummySystem.@out.Println("\nTEST: enum all input/outputs");
                         IntsRefFSTEnum<BytesRef> fstEnum = new IntsRefFSTEnum(fst);
                         DummyArrays.Fill(ints, 0);
                         r = new Random(seed);
@@ -228,7 +228,7 @@ public class Test2BFSTOffHeap : LuceneTestCase
         // size = 3GB
         {
             Lucene.Store.IndexOutput indexOutput = dir.CreateOutput("fst", IOContext.DEFAULT);
-            System.@out.Println("\nTEST: 3 GB size; outputs=long");
+            DummySystem.@out.Println("\nTEST: 3 GB size; outputs=long");
             Outputs<long> outputs = PositiveIntOutputs.GetSingleton();
             FSTCompiler<long> fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, outputs).DataOutput(indexOutput).Build();
             long output = 1;
@@ -246,7 +246,7 @@ public class Test2BFSTOffHeap : LuceneTestCase
                     long size = fstCompiler.FstSizeInBytes();
                     if (count % 1000000 == 0)
                     {
-                        System.@out.Println(count + "...: " + size + " bytes");
+                        DummySystem.@out.Println(count + "...: " + size + " bytes");
                     }
 
                     if (size > LIMIT)
@@ -267,7 +267,7 @@ public class Test2BFSTOffHeap : LuceneTestCase
                     FST<long> fst = FST.FromFSTReader(fstMetadata, new OffHeapFSTStore(indexInput, indexInput.GetFilePointer(), fstMetadata));
                     for (int verify = 0; verify < 2; verify++)
                     {
-                        System.@out.Println("\nTEST: now verify [fst size=" + fst.NumBytes() + "; nodeCount=" + fstCompiler.GetNodeCount() + "; arcCount=" + fstCompiler.GetArcCount() + "]");
+                        DummySystem.@out.Println("\nTEST: now verify [fst size=" + fst.NumBytes() + "; nodeCount=" + fstCompiler.GetNodeCount() + "; arcCount=" + fstCompiler.GetArcCount() + "]");
                         DummyArrays.Fill(ints, 0);
                         output = 1;
                         r = new Random(seed);
@@ -284,7 +284,7 @@ public class Test2BFSTOffHeap : LuceneTestCase
                             NextInput(r, ints);
                         }
 
-                        System.@out.Println("\nTEST: enum all input/outputs");
+                        DummySystem.@out.Println("\nTEST: enum all input/outputs");
                         IntsRefFSTEnum<long> fstEnum = new IntsRefFSTEnum(fst);
                         DummyArrays.Fill(ints, 0);
                         r = new Random(seed);

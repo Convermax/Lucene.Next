@@ -114,8 +114,8 @@ public class TestThreadedForceMerge : LuceneTestCase
             catch (Exception t)
             {
                 this.pclass.SetFailed();
-                System.@out.Println(Thread.CurrentThread().GetName() + ": hit exception");
-                t.PrintStackTrace(System.@out);
+                DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": hit exception");
+                t.PrintStackTrace(DummySystem.@out);
             }
         }
 

@@ -60,4 +60,12 @@ public static class StringUtils
     {
         return str.Substring(start, end - start);
     }
+    public static ICharSequence SubSequence(this string str, int start, int end)
+    {
+        throw new NotImplementedException();
+    }
+    public static string Repeat(this string str, int times)
+    {
+        throw new NotImplementedException();
+    }
 }

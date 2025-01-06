@@ -112,7 +112,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(10).SetMergePolicy(NewLogMergePolicy()));
         if (VERBOSE)
         {
-            System.@out.Println("TEST: config1=" + writer.GetConfig());
+            DummySystem.@out.Println("TEST: config1=" + writer.GetConfig());
         }
 
         for (int j = 0; j < 500; j++)
@@ -131,13 +131,13 @@ public class TestIndexWriterForceMerge : LuceneTestCase
             startDiskUsage += dir.FileLength(f);
             if (VERBOSE)
             {
-                System.@out.Println(f + ": " + dir.FileLength(f));
+                DummySystem.@out.Println(f + ": " + dir.FileLength(f));
             }
         }
 
         if (VERBOSE)
         {
-            System.@out.Println("TEST: start disk usage = " + startDiskUsage);
+            DummySystem.@out.Println("TEST: start disk usage = " + startDiskUsage);
         }
 
         string startListing = ListFiles(dir);
@@ -146,7 +146,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
         writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetMergePolicy(NewLogMergePolicy()));
         if (VERBOSE)
         {
-            System.@out.Println("TEST: config2=" + writer.GetConfig());
+            DummySystem.@out.Println("TEST: config2=" + writer.GetConfig());
         }
 
         writer.ForceMerge(1);
@@ -157,13 +157,13 @@ public class TestIndexWriterForceMerge : LuceneTestCase
             finalDiskUsage += dir.FileLength(f);
             if (VERBOSE)
             {
-                System.@out.Println(f + ": " + dir.FileLength(f));
+                DummySystem.@out.Println(f + ": " + dir.FileLength(f));
             }
         }
 
         if (VERBOSE)
         {
-            System.@out.Println("TEST: final disk usage = " + finalDiskUsage);
+            DummySystem.@out.Println("TEST: final disk usage = " + finalDiskUsage);
         }
 
         // The result of the merged index is often smaller, but sometimes it could

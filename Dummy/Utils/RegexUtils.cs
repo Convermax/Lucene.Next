@@ -1,4 +1,5 @@
-﻿using System;
+﻿using J2N.Text;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -14,6 +15,10 @@ public static class RegexUtils
         throw new NotImplementedException();
     }
     public static bool Matches(this string val, string regex)
+    {
+        throw new NotImplementedException();
+    }
+    public static bool Matches(this string val, ICharSequence regex)
     {
         throw new NotImplementedException();
     }

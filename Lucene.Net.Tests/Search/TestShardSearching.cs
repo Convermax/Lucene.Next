@@ -58,7 +58,7 @@ public class TestShardSearching : ShardSearchingTestBase
         int maxSearcherAgeSeconds = TestUtil.NextInt(Random(), 1, 3);
         if (VERBOSE)
         {
-            System.@out.Println("TEST: numNodes=" + numNodes + " runTimeSec=" + runTimeSec + " maxSearcherAgeSeconds=" + maxSearcherAgeSeconds);
+            DummySystem.@out.Println("TEST: numNodes=" + numNodes + " runTimeSec=" + runTimeSec + " maxSearcherAgeSeconds=" + maxSearcherAgeSeconds);
         }
 
         Start(numNodes, runTimeSec, maxSearcherAgeSeconds);
@@ -93,7 +93,7 @@ public class TestShardSearching : ShardSearchingTestBase
                     // searcher w/o telling them...
                     if (VERBOSE)
                     {
-                        System.@out.Println("  searcher expired during local shard searcher init: " + see);
+                        DummySystem.@out.Println("  searcher expired during local shard searcher init: " + see);
                     }
 
                     priorSearches.Remove(prevSearchState);
@@ -104,7 +104,7 @@ public class TestShardSearching : ShardSearchingTestBase
             {
                 if (VERBOSE)
                 {
-                    System.@out.Println("\nTEST: fresh query");
+                    DummySystem.@out.Println("\nTEST: fresh query");
                 }
 
                 // Do fresh query:
@@ -149,7 +149,7 @@ public class TestShardSearching : ShardSearchingTestBase
                     // Expected
                     if (VERBOSE)
                     {
-                        System.@out.Println("  searcher expired during mock reader init: " + see);
+                        DummySystem.@out.Println("  searcher expired during mock reader init: " + see);
                     }
 
                     continue;
@@ -179,7 +179,7 @@ public class TestShardSearching : ShardSearchingTestBase
 
                         if (VERBOSE)
                         {
-                            System.@out.Println("TEST: init terms: " + terms.Count + " terms");
+                            DummySystem.@out.Println("TEST: init terms: " + terms.Count + " terms");
                         }
 
                         if (terms.Count == 0)
@@ -190,7 +190,7 @@ public class TestShardSearching : ShardSearchingTestBase
 
                     if (VERBOSE)
                     {
-                        System.@out.Println("  maxDoc=" + mockReader.MaxDoc());
+                        DummySystem.@out.Println("  maxDoc=" + mockReader.MaxDoc());
                     }
 
                     if (terms != null)
@@ -267,8 +267,8 @@ public class TestShardSearching : ShardSearchingTestBase
                         // searcher w/o telling them...
                         if (VERBOSE)
                         {
-                            System.@out.Println("  searcher expired during search: " + see);
-                            see.PrintStackTrace(System.@out);
+                            DummySystem.@out.Println("  searcher expired during search: " + see);
+                            see.PrintStackTrace(DummySystem.@out);
                         }
 
                         // We can't do this in general: on a very slow
@@ -319,10 +319,10 @@ public class TestShardSearching : ShardSearchingTestBase
 
         if (VERBOSE)
         {
-            System.@out.Println("TEST: query=" + q + " sort=" + sort + " numHits=" + numHits);
+            DummySystem.@out.Println("TEST: query=" + q + " sort=" + sort + " numHits=" + numHits);
             if (state != null)
             {
-                System.@out.Println("  prev: searchAfterLocal=" + state.searchAfterLocal + " searchAfterShard=" + state.searchAfterShard + " numHitsPaged=" + state.numHitsPaged);
+                DummySystem.@out.Println("  prev: searchAfterLocal=" + state.searchAfterLocal + " searchAfterShard=" + state.searchAfterShard + " numHitsPaged=" + state.numHitsPaged);
             }
         }
 
@@ -378,18 +378,18 @@ public class TestShardSearching : ShardSearchingTestBase
              System.out.println("  shard=" + shardID + " maxDoc=" + shardSearchers[shardID].searcher.getIndexReader().maxDoc());
              }
              */
-            System.@out.Println("  single searcher: " + hits.totalHits.Value());
+            DummySystem.@out.Println("  single searcher: " + hits.totalHits.Value());
             for (int i = 0; i < hits.scoreDocs.Length; i++)
             {
                 ScoreDoc sd = hits.scoreDocs[i];
-                System.@out.Println("    doc=" + sd.doc + " score=" + sd.score);
+                DummySystem.@out.Println("    doc=" + sd.doc + " score=" + sd.score);
             }
 
-            System.@out.Println("  shard searcher: " + shardHits.totalHits.Value());
+            DummySystem.@out.Println("  shard searcher: " + shardHits.totalHits.Value());
             for (int i = 0; i < shardHits.scoreDocs.Length; i++)
             {
                 ScoreDoc sd = shardHits.scoreDocs[i];
-                System.@out.Println("    doc=" + sd.doc + " (rebased: " + (sd.doc + @base[sd.shardIndex]) + ") score=" + sd.score + " shard=" + sd.shardIndex);
+                DummySystem.@out.Println("    doc=" + sd.doc + " (rebased: " + (sd.doc + @base[sd.shardIndex]) + ") score=" + sd.score + " shard=" + sd.shardIndex);
             }
         }
 
@@ -414,7 +414,7 @@ public class TestShardSearching : ShardSearchingTestBase
                 bottomHitShards = new ScoreDoc(sd.doc, sd.score, sd.shardIndex);
                 if (VERBOSE)
                 {
-                    System.@out.Println("  save bottomHit=" + bottomHit);
+                    DummySystem.@out.Println("  save bottomHit=" + bottomHit);
                 }
             }
             else

@@ -686,14 +686,14 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
 
     protected virtual void PrintHits(string test, ScoreDoc[] h, IndexSearcher searcher)
     {
-        System.err.Println("------- " + test + " -------");
+        DummySystem.err.Println("------- " + test + " -------");
         DecimalFormat f = new DecimalFormat("0.000000000", DecimalFormatSymbols.GetInstance(Locale.ROOT));
         StoredFields storedFields = searcher.StoredFields();
         for (int i = 0; i < h.Length; i++)
         {
             Lucene.Document.Document d = storedFields.Document(h[i].doc);
             float score = h[i].score;
-            System.err.Println("#" + i + ": " + f.Format(score) + " - " + d["id"]);
+            DummySystem.err.Println("#" + i + ": " + f.Format(score) + " - " + d["id"]);
         }
     }
 }

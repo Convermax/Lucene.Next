@@ -454,7 +454,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
         IndexSearcher s = NewSearcher(r);
         if (VERBOSE)
         {
-            System.@out.Println("QUERY=" + q);
+            DummySystem.@out.Println("QUERY=" + q);
         }
 
         TopDocs hits = s.Search(q, 1);
@@ -464,7 +464,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
             for (int hit = 0; hit < hits.totalHits.Value(); hit++)
             {
                 ScoreDoc sd = hits.scoreDocs[hit];
-                System.@out.Println("  hit doc=" + sd.doc + " score=" + sd.score);
+                DummySystem.@out.Println("  hit doc=" + sd.doc + " score=" + sd.score);
             }
         }
 

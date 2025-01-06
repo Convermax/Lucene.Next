@@ -80,7 +80,7 @@ public class TestBoolean2 : LuceneTestCase
         PRE_FILLER_DOCS = TestUtil.NextInt(Random(), 0, (NUM_FILLER_DOCS / 2));
         if (VERBOSE)
         {
-            System.@out.Println("TEST: NUM_FILLER_DOCS=" + NUM_FILLER_DOCS + " PRE_FILLER_DOCS=" + PRE_FILLER_DOCS);
+            DummySystem.@out.Println("TEST: NUM_FILLER_DOCS=" + NUM_FILLER_DOCS + " PRE_FILLER_DOCS=" + PRE_FILLER_DOCS);
         }
 
         if (NUM_FILLER_DOCS * PRE_FILLER_DOCS > 100000)
@@ -164,14 +164,14 @@ public class TestBoolean2 : LuceneTestCase
         int docCount = 0;
         if (VERBOSE)
         {
-            System.@out.Println("\nTEST: now copy index...");
+            DummySystem.@out.Println("\nTEST: now copy index...");
         }
 
         do
         {
             if (VERBOSE)
             {
-                System.@out.Println("\nTEST: cycle...");
+                DummySystem.@out.Println("\nTEST: cycle...");
             }
 
             Lucene.Store.Directory copy = CopyOf(dir2);
@@ -458,7 +458,7 @@ public class TestBoolean2 : LuceneTestCase
         catch (Exception e)
         {
             // For easier debugging
-            System.@out.Println("failed query: " + q1);
+            DummySystem.@out.Println("failed query: " + q1);
             throw e;
         } // System.out.println("Total hits:"+tot);
     }

@@ -692,8 +692,8 @@ public class TestRegExpParsing : LuceneTestCase
         bool result = AutomatonTestUtil.SameLanguage(expected, actual);
         if (result == false)
         {
-            System.@out.Println(expected.ToDot());
-            System.@out.Println(actual.ToDot());
+            DummySystem.@out.Println(expected.ToDot());
+            DummySystem.@out.Println(actual.ToDot());
         }
 
         AssertTrue(result);

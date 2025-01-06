@@ -131,7 +131,7 @@ public class TestIndexWriterReader : LuceneTestCase
         iwc.SetMergePolicy(NoMergePolicy.INSTANCE);
         if (VERBOSE)
         {
-            System.@out.Println("TEST: make index");
+            DummySystem.@out.Println("TEST: make index");
         }
 
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir1, iwc);
@@ -147,13 +147,13 @@ public class TestIndexWriterReader : LuceneTestCase
         newDoc.Add(new Lucene.Document.Field("id", Convert.ToString(8000), DocHelper.STRING_TYPE_STORED_WITH_TVS));
         writer.UpdateDocument(new Term("id", id10), newDoc);
         AssertFalse(r1.IsCurrent());
-        System.@out.Println("TEST: now get reader");
+        DummySystem.@out.Println("TEST: now get reader");
         Lucene.Index.DirectoryReader r2 = DirectoryReader.Open(writer);
         AssertTrue(r2.IsCurrent());
         AssertEquals(0, Count(new Term("id", id10), r2));
         if (VERBOSE)
         {
-            System.@out.Println("TEST: verify id");
+            DummySystem.@out.Println("TEST: verify id");
         }
 
         AssertEquals(1, Count(new Term("id", Convert.ToString(8000)), r2));
@@ -427,7 +427,7 @@ public class TestIndexWriterReader : LuceneTestCase
 
         internal virtual void Handle(Exception t)
         {
-            t.PrintStackTrace(System.@out);
+            t.PrintStackTrace(DummySystem.@out);
             lock (failures)
             {
                 failures.Add(t);
@@ -1113,8 +1113,8 @@ public class TestIndexWriterReader : LuceneTestCase
                 {
                     if (VERBOSE)
                     {
-                        System.@out.Println("TEST: now fail; exc:");
-                        new Exception().PrintStackTrace(System.@out);
+                        DummySystem.@out.Println("TEST: now fail; exc:");
+                        new Exception().PrintStackTrace(DummySystem.@out);
                     }
 
                     shouldFail.Set(false);

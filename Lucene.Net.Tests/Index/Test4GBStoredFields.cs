@@ -81,7 +81,7 @@ public class Test4GBStoredFields : LuceneTestCase
             w.AddDocument(doc);
             if (VERBOSE && i % (numDocs / 10) == 0)
             {
-                System.@out.Println(i + " of " + numDocs + "...");
+                DummySystem.@out.Println(i + " of " + numDocs + "...");
             }
         }
 
@@ -100,13 +100,13 @@ public class Test4GBStoredFields : LuceneTestCase
                         found = true;
                     }
 
-                    System.@out.Println("File length of " + file + " : " + fileLength);
+                    DummySystem.@out.Println("File length of " + file + " : " + fileLength);
                 }
             }
 
             if (!found)
             {
-                System.@out.Println("No .fdt file larger than 4GB, test bug?");
+                DummySystem.@out.Println("No .fdt file larger than 4GB, test bug?");
             }
         }
 

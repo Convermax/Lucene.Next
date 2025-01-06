@@ -146,8 +146,8 @@ public class TestCrashCausesCorruptIndex : LuceneTestCase
                 indexOutput.Dispose();
                 if (VERBOSE)
                 {
-                    System.@out.Println("TEST: now crash");
-                    new Exception().PrintStackTrace(System.@out);
+                    DummySystem.@out.Println("TEST: now crash");
+                    new Exception().PrintStackTrace(DummySystem.@out);
                 }
 
                 throw new CrashingException("crashAfterCreateOutput " + crashAfterCreateOutput);

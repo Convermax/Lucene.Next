@@ -47,7 +47,7 @@ public class TestNRTThreads : ThreadedIndexingAndSearchingTestCase
             {
                 if (VERBOSE)
                 {
-                    System.@out.Println("TEST: now reopen r=" + r);
+                    DummySystem.@out.Println("TEST: now reopen r=" + r);
                 }
 
                 Lucene.Index.DirectoryReader r2 = DirectoryReader.OpenIfChanged(r);
@@ -61,7 +61,7 @@ public class TestNRTThreads : ThreadedIndexingAndSearchingTestCase
             {
                 if (VERBOSE)
                 {
-                    System.@out.Println("TEST: now close reader=" + r);
+                    DummySystem.@out.Println("TEST: now close reader=" + r);
                 }
 
                 r.Dispose();
@@ -69,14 +69,14 @@ public class TestNRTThreads : ThreadedIndexingAndSearchingTestCase
                 HashSet<string> openDeletedFiles = ((MockDirectoryWrapper)(dir)).GetOpenDeletedFiles();
                 if (openDeletedFiles.Count > 0)
                 {
-                    System.@out.Println("OBD files: " + openDeletedFiles);
+                    DummySystem.@out.Println("OBD files: " + openDeletedFiles);
                 }
 
                 anyOpenDelFiles |= openDeletedFiles.Count > 0;
                 // assertEquals("open but deleted: " + openDeletedFiles, 0, openDeletedFiles.size());
                 if (VERBOSE)
                 {
-                    System.@out.Println("TEST: now open");
+                    DummySystem.@out.Println("TEST: now open");
                 }
 
                 r = DirectoryReader.Open(writer);
@@ -84,7 +84,7 @@ public class TestNRTThreads : ThreadedIndexingAndSearchingTestCase
 
             if (VERBOSE)
             {
-                System.@out.Println("TEST: got new reader=" + r);
+                DummySystem.@out.Println("TEST: got new reader=" + r);
             }
 
             if (r.NumDocs() > 0)
@@ -101,7 +101,7 @@ public class TestNRTThreads : ThreadedIndexingAndSearchingTestCase
         HashSet<string> openDeletedFiles = ((MockDirectoryWrapper)(dir)).GetOpenDeletedFiles();
         if (openDeletedFiles.Count > 0)
         {
-            System.@out.Println("OBD files: " + openDeletedFiles);
+            DummySystem.@out.Println("OBD files: " + openDeletedFiles);
         }
 
         anyOpenDelFiles |= openDeletedFiles.Count > 0;

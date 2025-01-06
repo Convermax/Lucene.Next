@@ -43,7 +43,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
             double maxMBSortInHeap = 3.0 + (3 * Random().NextDouble());
             if (VERBOSE)
             {
-                System.@out.Println("TEST: using Lucene60PointsFormat with maxPointsInLeafNode=" + maxPointsInLeafNode + " and maxMBSortInHeap=" + maxMBSortInHeap);
+                DummySystem.@out.Println("TEST: using Lucene60PointsFormat with maxPointsInLeafNode=" + maxPointsInLeafNode + " and maxMBSortInHeap=" + maxMBSortInHeap);
             }
 
             // sneaky impersonation!

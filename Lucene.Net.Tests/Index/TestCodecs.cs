@@ -26,6 +26,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Version = Org.Apache.Lucene.Util.Version;
 
 namespace Lucene.Index;
 public class TestCodecs : LuceneTestCase
@@ -260,7 +261,7 @@ public class TestCodecs : LuceneTestCase
         FieldInfos fieldInfos = builder.Finish();
         if (VERBOSE)
         {
-            System.@out.Println("TEST: now write postings");
+            DummySystem.@out.Println("TEST: now write postings");
         }
 
         Codec codec = Codec.GetDefault();
@@ -268,7 +269,7 @@ public class TestCodecs : LuceneTestCase
         this.Write(si, fieldInfos, dir, fields);
         if (VERBOSE)
         {
-            System.@out.Println("TEST: now read postings");
+            DummySystem.@out.Println("TEST: now read postings");
         }
 
         FieldsProducer terms = codec.PostingsFormat().FieldsProducer(new SegmentReadState(dir, si, fieldInfos, NewIOContext(Random())));
@@ -421,7 +422,7 @@ public class TestCodecs : LuceneTestCase
                 // Test seek to non-existent terms:
                 if (VERBOSE)
                 {
-                    System.@out.Println("TEST: seek non-exist terms");
+                    DummySystem.@out.Println("TEST: seek non-exist terms");
                 }
 
                 for (int i = 0; i < 100; i++)
@@ -434,7 +435,7 @@ public class TestCodecs : LuceneTestCase
                 // Seek to each term, backwards:
                 if (VERBOSE)
                 {
-                    System.@out.Println("TEST: seek terms backwards");
+                    DummySystem.@out.Println("TEST: seek terms backwards");
                 }
 
                 for (int i = field.terms.Length - 1; i >= 0; i--)

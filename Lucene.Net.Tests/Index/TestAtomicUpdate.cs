@@ -50,7 +50,7 @@ public class TestAtomicUpdate : LuceneTestCase
             catch (Exception e)
             {
                 failure = e;
-                e.PrintStackTrace(System.@out);
+                e.PrintStackTrace(DummySystem.@out);
                 throw new Exception(e);
             }
         }

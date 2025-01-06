@@ -52,8 +52,8 @@ public class TestStressRamUsageEstimator : LuceneTestCase
 
         System.Gc();
         long after = Runtime.GetRuntime().TotalMemory();
-        System.@out.Println("mx:  " + RamUsageEstimator.HumanReadableUnits(after - before));
-        System.@out.Println("rue: " + RamUsageEstimator.HumanReadableUnits(ShallowSizeOf(all)));
+        DummySystem.@out.Println("mx:  " + RamUsageEstimator.HumanReadableUnits(after - before));
+        DummySystem.@out.Println("rue: " + RamUsageEstimator.HumanReadableUnits(ShallowSizeOf(all)));
         guard = all;
     }
 

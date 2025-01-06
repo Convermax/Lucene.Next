@@ -25,7 +25,7 @@ public class TestCharArrayMap : LuceneTestCase
 {
     public virtual void DoRandom(int iter, bool ignoreCase)
     {
-        CharArrayMap<int> map = new CharArrayMap(1, ignoreCase);
+        CharArrayMap<int> map = new CharArrayMap<int>(1, ignoreCase);
         Dictionary<string, int> hmap = new Dictionary<string, int>();
         char[] key;
         for (int i = 0; i < iter; i++)
@@ -44,10 +44,10 @@ public class TestCharArrayMap : LuceneTestCase
             object o2 = hmap.Put(hmapKey, val);
             AssertEquals(o1, o2);
             // add it again with the string method
-            AssertEquals(val, map.Put(keyStr, val).IntValue());
-            AssertEquals(val, map.Get(key, 0, key.Length).IntValue());
-            AssertEquals(val, map[key].IntValue());
-            AssertEquals(val, map[keyStr].IntValue());
+            AssertEquals(val, map.Put(keyStr, val));
+            AssertEquals(val, map.Get(key, 0, key.Length));
+            AssertEquals(val, map[key]);
+            AssertEquals(val, map[keyStr]);
             AssertEquals(hmap.Count, map.Count);
         }
     }
@@ -65,7 +65,7 @@ public class TestCharArrayMap : LuceneTestCase
 
     public virtual void TestMethods()
     {
-        CharArrayMap<int> cm = new CharArrayMap(2, false);
+        CharArrayMap<int> cm = new CharArrayMap<int>(2, false);
         Dictionary<string, int> hm = new Dictionary<string, int>();
         hm.Put("foo", 1);
         hm.Put("bar", 2);
@@ -74,7 +74,7 @@ public class TestCharArrayMap : LuceneTestCase
         hm.Put("baz", 3);
         cm.PutAll(hm);
         AssertEquals(hm.Count, cm.Count);
-        CharArraySet cs = cm.KeySet();
+        ICollection<object> cs = cm.KeySet();
         int n = 0;
         foreach (object o in cs)
         {
@@ -98,11 +98,11 @@ public class TestCharArrayMap : LuceneTestCase
         cm.PutAll(hm);
         AssertEquals(hm.Count, cs.Count);
         AssertEquals(cm.Count, cs.Count);
-        IEnumerator<KeyValuePair<object, int>> iter1 = cm.EntrySet().GetEnumerator();
+        var iter1 = cm.EntrySet().GetEnumerator();
         n = 0;
-        while (iter1.HasNext())
+        while (iter1.MoveNext())
         {
-            KeyValuePair<object, int> entry = iter1.Next();
+            var entry = iter1.Current;
             object key = entry.GetKey();
             int val = entry.GetValue();
             AssertEquals(cm[key], val);
@@ -115,7 +115,7 @@ public class TestCharArrayMap : LuceneTestCase
         cm.Clear();
         cm.PutAll(hm);
         AssertEquals(cm.Count, n);
-        CharArrayMap<Integer>.EntryIterator iter2 = cm.EntrySet().GetEnumerator();
+        CharArrayMap<int>.EntryIterator iter2 = cm.EntrySet().GetEnumerator();
         n = 0;
         while (iter2.HasNext())
         {
@@ -137,16 +137,16 @@ public class TestCharArrayMap : LuceneTestCase
     // TODO: break this up into simpler test methods vs. "telling a story"
     public virtual void TestModifyOnUnmodifiable()
     {
-        CharArrayMap<int> map = new CharArrayMap(2, false);
+        CharArrayMap<int> map = new CharArrayMap<int>(2, false);
         map.Put("foo", 1);
         map.Put("bar", 2);
         int size = map.Count();
         AssertEquals(2, size);
         AssertTrue(map.ContainsKey("foo"));
-        AssertEquals(1, map["foo"].IntValue());
+        AssertEquals(1, map["foo"]);
         AssertTrue(map.ContainsKey("bar"));
-        AssertEquals(2, map["bar"].IntValue());
-        CharArrayMap<int> unmodifiableMap = CharArrayMap.UnmodifiableMap(map);
+        AssertEquals(2, map["bar"]);
+        CharArrayMap<int> unmodifiableMap = CharArrayMap<int>.UnmodifiableMap(map);
         AssertEquals("Map size changed due to unmodifiableMap call", size, unmodifiableMap.Count);
         string NOT_IN_MAP = "SirGallahad";
         AssertFalse("Test String already exists in map", unmodifiableMap.ContainsKey(NOT_IN_MAP));
@@ -163,7 +163,7 @@ public class TestCharArrayMap : LuceneTestCase
         AssertFalse("Test String has been added to unmodifiable map", unmodifiableMap.ContainsKey(NOT_IN_MAP));
         AssertNull("Test String has been added to unmodifiable map", unmodifiableMap[NOT_IN_MAP]);
         AssertEquals("Size of unmodifiable map has changed", size, unmodifiableMap.Count);
-        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), unmodifiableMap.Clear());
+        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), unmodifiableMap.Clear);
         AssertEquals("Size of unmodifiable map has changed", size, unmodifiableMap.Count);
         ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() => unmodifiableMap.EntrySet().Clear()));
         AssertEquals("Size of unmodifiable map has changed", size, unmodifiableMap.Count);
@@ -178,14 +178,14 @@ public class TestCharArrayMap : LuceneTestCase
         AssertNull("Test String has been added to unmodifiable map", unmodifiableMap[NOT_IN_MAP]);
         AssertEquals("Size of unmodifiable map has changed", size, unmodifiableMap.Count);
         AssertTrue(unmodifiableMap.ContainsKey("foo"));
-        AssertEquals(1, unmodifiableMap["foo"].IntValue());
+        AssertEquals(1, unmodifiableMap["foo"]);
         AssertTrue(unmodifiableMap.ContainsKey("bar"));
-        AssertEquals(2, unmodifiableMap["bar"].IntValue());
+        AssertEquals(2, unmodifiableMap["bar"]);
     }
 
     public virtual void TestToString()
     {
-        CharArrayMap<int> cm = new CharArrayMap(Collections.SingletonMap("test", 1), false);
+        CharArrayMap<int> cm = new CharArrayMap<int>(Collections.SingletonMap((object)"test", 1), false);
         AssertEquals("[test]", cm.KeySet().ToString());
         AssertEquals("[1]", cm.Values().ToString());
         AssertEquals("[test=1]", cm.EntrySet().ToString());

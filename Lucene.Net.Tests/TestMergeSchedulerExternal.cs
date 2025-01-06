@@ -136,8 +136,8 @@ public class TestMergeSchedulerExternal : LuceneTestCase
         }
         catch (InvalidOperationException ae)
         {
-            System.@out.Println("TEST FAILED; IW infoStream output:");
-            System.@out.Println(baos.ToString(UTF_8));
+            DummySystem.@out.Println("TEST FAILED; IW infoStream output:");
+            DummySystem.@out.Println(baos.ToString(UTF_8));
             throw ae;
         }
 
@@ -153,7 +153,7 @@ public class TestMergeSchedulerExternal : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    System.@out.Println("executing merge " + merge.SegString());
+                    DummySystem.@out.Println("executing merge " + merge.SegString());
                 }
 
                 mergeSource.Merge(merge);

@@ -41,7 +41,7 @@ public class TestBytesRefAttImpl : LuceneTestCase
     public static T AssertCopyIsEqual<T>(T att)
         where T : AttributeImpl
     {
-        T copy = (T)(att.GetType().GetConstructor().NewInstance());
+        T copy = (T)(att.GetType().GetConstructor().Invoke(null));
         att.CopyTo(copy);
         AssertEquals("Copied instance must be equal", att, copy);
         AssertEquals("Copied instance's hashcode must be equal", att.GetHashCode(), copy.GetHashCode());

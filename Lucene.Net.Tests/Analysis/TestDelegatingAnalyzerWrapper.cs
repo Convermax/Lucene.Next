@@ -69,7 +69,7 @@ public class TestDelegatingAnalyzerWrapper : LuceneTestCase
     {
         Analyzer analyzer1 = new MockBytesAnalyzer();
         DelegatingAnalyzerWrapper w1 = new AnonymousDelegatingAnalyzerWrapper2(Analyzer.GLOBAL_REUSE_STRATEGY, analyzer1);
-        AssertEquals(new BytesRef("Ab C".GetBytes(StandardCharsets.UTF_16LE)), w1.Normalize("foo", "Ab C"));
+        AssertEquals(new BytesRef("Ab C".GetBytes(Encoding.Unicode)), w1.Normalize("foo", "Ab C"));
     }
 
     private sealed class AnonymousDelegatingAnalyzerWrapper2 : DelegatingAnalyzerWrapper

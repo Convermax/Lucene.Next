@@ -209,7 +209,7 @@ public class TestBooleanQuery : LuceneTestCase
         ExecutorService es = Executors.NewCachedThreadPool(new NamedThreadFactory("NRT search threads"));
         searcher = new IndexSearcher(multireader, es);
         if (VERBOSE)
-            System.@out.Println("rewritten form: " + searcher.Rewrite(query.Build()));
+            DummySystem.@out.Println("rewritten form: " + searcher.Rewrite(query.Build()));
         AssertEquals(0, searcher.Search(query.Build(), 10).totalHits.Value());
         es.Shutdown();
         es.AwaitTermination(1, TimeUnit.SECONDS);
@@ -266,7 +266,7 @@ public class TestBooleanQuery : LuceneTestCase
         {
             if (VERBOSE)
             {
-                System.@out.Println("iter=" + iter);
+                DummySystem.@out.Println("iter=" + iter);
             }
 
             IList<string> terms = new List<string>(DummyArrays.AsList("a", "b", "c", "d", "e", "f"));
@@ -278,7 +278,7 @@ public class TestBooleanQuery : LuceneTestCase
 
             if (VERBOSE)
             {
-                System.@out.Println("  terms=" + terms);
+                DummySystem.@out.Println("  terms=" + terms);
             }
 
             BooleanQuery.Builder q = new BooleanQuery.Builder();
@@ -298,7 +298,7 @@ public class TestBooleanQuery : LuceneTestCase
 
             if (VERBOSE)
             {
-                System.@out.Println("  " + hits.Count + " hits");
+                DummySystem.@out.Println("  " + hits.Count + " hits");
             }
 
             // Now, randomly next/advance through the list and
@@ -309,7 +309,7 @@ public class TestBooleanQuery : LuceneTestCase
                 scorer = weight.Scorer(s.leafContexts[0]);
                 if (VERBOSE)
                 {
-                    System.@out.Println("  iter2=" + iter2);
+                    DummySystem.@out.Println("  iter2=" + iter2);
                 }
 
                 int upto = -1;

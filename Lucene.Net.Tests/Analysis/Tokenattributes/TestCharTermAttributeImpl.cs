@@ -56,7 +56,7 @@ public class TestCharTermAttributeImpl : LuceneTestCase
         {
             char[] content = buf.ToString().ToCharArray();
             t.CopyBuffer(content, 0, content.Length);
-            AssertEquals(buf.Length(), t.Length());
+            AssertEquals(buf.Length, t.Length());
             AssertEquals(buf.ToString(), t.ToString());
             buf.Append(buf.ToString());
         }
@@ -68,7 +68,7 @@ public class TestCharTermAttributeImpl : LuceneTestCase
         for (int i = 0; i < 20; i++)
         {
             t.SetEmpty().Append(buf);
-            AssertEquals(buf.Length(), t.Length());
+            AssertEquals(buf.Length, t.Length());
             AssertEquals(buf.ToString(), t.ToString());
             buf.Append(t);
         }
@@ -80,7 +80,7 @@ public class TestCharTermAttributeImpl : LuceneTestCase
         for (int i = 0; i < 20000; i++)
         {
             t.SetEmpty().Append(buf);
-            AssertEquals(buf.Length(), t.Length());
+            AssertEquals(buf.Length, t.Length());
             AssertEquals(buf.ToString(), t.ToString());
             buf.Append("a");
         }
@@ -156,10 +156,10 @@ public class TestCharTermAttributeImpl : LuceneTestCase
 
     private sealed class AnonymousDictionary : Dictionary<string, object>
     {
-        AnonymousDictionary()
+        internal AnonymousDictionary()
         {
-            Put(typeof(CharTermAttribute).GetName() + "#term", "foobar");
-            Put(typeof(TermToBytesRefAttribute).GetName() + "#bytes", new BytesRef("foobar"));
+            this.Put(typeof(CharTermAttribute).GetName() + "#term", "foobar");
+            this.Put(typeof(TermToBytesRefAttribute).GetName() + "#bytes", new BytesRef("foobar"));
         }
     }
 
@@ -168,13 +168,13 @@ public class TestCharTermAttributeImpl : LuceneTestCase
         string s = "0123456789";
         CharTermAttributeImpl t = new CharTermAttributeImpl();
         t.Append(s);
-        AssertEquals(s.Length(), t.Length());
+        AssertEquals(s.Length, t.Length());
         AssertEquals("12", t.SubSequence(1, 3).ToString());
-        AssertEquals(s, t.SubSequence(0, s.Length()).ToString());
-        AssertTrue(Pattern.Matches("01\\d+", t));
-        AssertTrue(Pattern.Matches("34", t.SubSequence(3, 5)));
+        AssertEquals(s, t.SubSequence(0, s.Length).ToString());
+        AssertTrue("01\\d+".Matches(t));
+        AssertTrue("34".Matches(t.SubSequence(3, 5)));
         AssertEquals(s.SubSequence(3, 7).ToString(), t.SubSequence(3, 7).ToString());
-        for (int i = 0; i < s.Length(); i++)
+        for (int i = 0; i < s.Length; i++)
         {
             AssertTrue(t.CharAt(i) == s.CharAt(i));
         }
@@ -190,49 +190,49 @@ public class TestCharTermAttributeImpl : LuceneTestCase
         AssertEquals("12345678", t.ToString());
         t.Append('9');
         AssertEquals("123456789", t.ToString());
-        t.Append((CharSequence)("0"));
+        t.Append(CharBuffer.Wrap("0"));
         AssertEquals("1234567890", t.ToString());
-        t.Append((CharSequence)("0123456789"), 1, 3);
+        t.Append(CharBuffer.Wrap("0123456789"), 1, 3);
         AssertEquals("123456789012", t.ToString());
-        t.Append((CharSequence)(CharBuffer.Wrap("0123456789".ToCharArray())), 3, 5);
+        t.Append(CharBuffer.Wrap(CharBuffer.Wrap("0123456789".ToCharArray())), 3, 5);
         AssertEquals("12345678901234", t.ToString());
-        t.Append((CharSequence)(t));
+        t.Append(CharBuffer.Wrap(t));
         AssertEquals("1234567890123412345678901234", t.ToString());
-        t.Append((CharSequence)(new StringBuilder("0123456789")), 5, 7);
+        t.Append(CharBuffer.Wrap(new StringBuilder("0123456789")), 5, 7);
         AssertEquals("123456789012341234567890123456", t.ToString());
-        t.Append((CharSequence)(new StringBuffer(t)));
+        t.Append(CharBuffer.Wrap(new StringBuffer(t)));
         AssertEquals("123456789012341234567890123456123456789012341234567890123456", t.ToString());
         // very weird, to test if a subSlice is wrapped correct :)
         CharBuffer buf = CharBuffer.Wrap("0123456789".ToCharArray(), 3, 5);
         AssertEquals("34567", buf.ToString());
-        t.SetEmpty().Append((CharSequence)(buf), 1, 2);
+        t.SetEmpty().Append(CharBuffer.Wrap(buf), 1, 2);
         AssertEquals("4", t.ToString());
         CharTermAttribute t2 = new CharTermAttributeImpl();
         t2.Append("test");
-        t.Append((CharSequence)(t2));
+        t.Append(CharBuffer.Wrap(t2));
         AssertEquals("4test", t.ToString());
-        t.Append((CharSequence)(t2), 1, 2);
+        t.Append(CharBuffer.Wrap(t2), 1, 2);
         AssertEquals("4teste", t.ToString());
         ExpectThrows<IndexOutOfBoundsException>(typeof(IndexOutOfBoundsException), (() =>
         {
-            t.Append((CharSequence)(t2), 1, 5);
+            t.Append(CharBuffer.Wrap(t2), 1, 5);
         }));
         ExpectThrows<IndexOutOfBoundsException>(typeof(IndexOutOfBoundsException), (() =>
         {
-            t.Append((CharSequence)(t2), 1, 0);
+            t.Append(CharBuffer.Wrap(t2), 1, 0);
         }));
-        t.Append((CharSequence)(null));
+        t.Append(CharBuffer.Wrap((string?)null));
         AssertEquals("4testenull", t.ToString());
     }
 
     public virtual void TestAppendableInterfaceWithLongSequences()
     {
         CharTermAttributeImpl t = new CharTermAttributeImpl();
-        t.Append((CharSequence)("01234567890123456789012345678901234567890123456789"));
-        t.Append((CharSequence)(CharBuffer.Wrap("01234567890123456789012345678901234567890123456789".ToCharArray())), 3, 50);
+        t.Append(CharBuffer.Wrap("01234567890123456789012345678901234567890123456789"));
+        t.Append(CharBuffer.Wrap(CharBuffer.Wrap("01234567890123456789012345678901234567890123456789".ToCharArray())), 3, 50);
         AssertEquals("0123456789012345678901234567890123456789012345678934567890123456789012345678901234567890123456789", t.ToString());
-        t.SetEmpty().Append((CharSequence)(new StringBuilder("01234567890123456789")), 5, 17);
-        AssertEquals((CharSequence)("567890123456"), t.ToString());
+        t.SetEmpty().Append(CharBuffer.Wrap(new StringBuilder("01234567890123456789")), 5, 17);
+        AssertEquals("567890123456", t.ToString());
         t.Append(new StringBuffer(t));
         AssertEquals((CharSequence)("567890123456567890123456"), t.ToString());
         // very weird, to test if a subSlice is wrapped correct :)
@@ -242,12 +242,18 @@ public class TestCharTermAttributeImpl : LuceneTestCase
         AssertEquals("4567890123456", t.ToString());
         // finally use a completely custom CharSequence that is not caught by instanceof checks
         string longTestString = "012345678901234567890123456789";
-        t.Append(new AnonymousCharSequence());
+        t.Append(new AnonymousCharSequence(longTestString));
         AssertEquals("4567890123456" + longTestString, t.ToString());
     }
 
     private sealed class AnonymousCharSequence : ICharSequence
     {
+        private string longTestString;
+
+        public AnonymousCharSequence(string longTestString)
+        {
+            this.longTestString = longTestString;
+        }
 
         public char CharAt(int i)
         {
@@ -256,7 +262,7 @@ public class TestCharTermAttributeImpl : LuceneTestCase
 
         public int Length()
         {
-            return longTestString.Length();
+            return longTestString.Length;
         }
 
         public ICharSequence SubSequence(int start, int end)
@@ -333,7 +339,7 @@ public class TestCharTermAttributeImpl : LuceneTestCase
     public static T AssertCopyIsEqual<T>(T att)
         where T : AttributeImpl
     {
-        T copy = (T)(att.GetType().GetConstructor().NewInstance());
+        T copy = (T)(att.GetType().GetConstructor().Invoke(null));
         att.CopyTo(copy);
         AssertEquals("Copied instance must be equal", att, copy);
         AssertEquals("Copied instance's hashcode must be equal", att.GetHashCode(), copy.GetHashCode());

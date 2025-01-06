@@ -103,13 +103,13 @@ public class TestBKDRadixSort : LuceneTestCase
         int numPoints = TestUtil.NextInt(Random(), 1, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE);
         HeapPointWriter points = new HeapPointWriter(config, numPoints);
         byte[] value = new byte[config.PackedBytesLength()];
-        int totalDataDimension = config.NumDims() - config.NumIndexDims();
-        byte[] dataDimensionValues = new byte[totalDataDimension * config.BytesPerDim()];
+        int totalDataDimension = config.NumDims() - config.numIndexDims;
+        byte[] dataDimensionValues = new byte[totalDataDimension * config.bytesPerDim];
         Random().NextBytes(value);
         for (int i = 0; i < numPoints; i++)
         {
             Random().NextBytes(dataDimensionValues);
-            Array.Copy(dataDimensionValues, 0, value, config.PackedIndexBytesLength(), totalDataDimension * config.BytesPerDim());
+            Array.Copy(dataDimensionValues, 0, value, config.PackedIndexBytesLength(), totalDataDimension * config.bytesPerDim);
             points.Append(value, Random().NextInt(numPoints));
         }
 
@@ -127,16 +127,16 @@ public class TestBKDRadixSort : LuceneTestCase
             byte[] previous = new byte[config.PackedBytesLength()];
             int previousDocId = -1;
             DummyArrays.Fill(previous, (byte)(0));
-            int dimOffset = splitDim * config.BytesPerDim();
+            int dimOffset = splitDim * config.bytesPerDim;
             for (int j = start; j < end; j++)
             {
                 PointValue pointValue = points.GetPackedValueSlice(j);
                 BytesRef value = pointValue.PackedValue();
-                int cmp = DummyArrays.CompareUnsigned(value.bytes, value.offset + dimOffset, value.offset + dimOffset + config.BytesPerDim(), previous, dimOffset, dimOffset + config.BytesPerDim());
+                int cmp = DummyArrays.CompareUnsigned(value.bytes, value.offset + dimOffset, value.offset + dimOffset + config.bytesPerDim, previous, dimOffset, dimOffset + config.bytesPerDim);
                 AssertTrue(cmp >= 0);
                 if (cmp == 0)
                 {
-                    int dataOffset = config.NumIndexDims() * config.BytesPerDim();
+                    int dataOffset = config.numIndexDims * config.bytesPerDim;
                     cmp = DummyArrays.CompareUnsigned(value.bytes, value.offset + dataOffset, value.offset + config.PackedBytesLength(), previous, dataOffset, config.PackedBytesLength());
                     AssertTrue(cmp >= 0);
                 }
@@ -159,17 +159,17 @@ public class TestBKDRadixSort : LuceneTestCase
     /// </summary>
     private int GetRandomCommonPrefix(BKDConfig config, HeapPointWriter points, int start, int end, int sortDim)
     {
-        int commonPrefixLength = config.BytesPerDim();
+        int commonPrefixLength = config.bytesPerDim;
         PointValue value = points.GetPackedValueSlice(start);
         BytesRef bytesRef = value.PackedValue();
-        byte[] firstValue = new byte[config.BytesPerDim()];
-        int offset = sortDim * config.BytesPerDim();
-        Array.Copy(bytesRef.bytes, bytesRef.offset + offset, firstValue, 0, config.BytesPerDim());
+        byte[] firstValue = new byte[config.bytesPerDim];
+        int offset = sortDim * config.bytesPerDim;
+        Array.Copy(bytesRef.bytes, bytesRef.offset + offset, firstValue, 0, config.bytesPerDim);
         for (int i = start + 1; i < end; i++)
         {
             value = points.GetPackedValueSlice(i);
             bytesRef = value.PackedValue();
-            int diff = DummyArrays.Mismatch(bytesRef.bytes, bytesRef.offset + offset, bytesRef.offset + offset + config.BytesPerDim(), firstValue, 0, config.BytesPerDim());
+            int diff = DummyArrays.Mismatch(bytesRef.bytes, bytesRef.offset + offset, bytesRef.offset + offset + config.bytesPerDim, firstValue, 0, config.bytesPerDim);
             if (diff != -1 && commonPrefixLength > diff)
             {
                 if (diff == 0)

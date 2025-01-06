@@ -224,11 +224,11 @@ public class TestArrayUtil : LuceneTestCase
         }
 
         if (VERBOSE)
-            System.@out.Println("Before: " + DummyArrays.ToString(items));
+            DummySystem.@out.Println("Before: " + DummyArrays.ToString(items));
         // if you replace this with ArrayUtil.quickSort(), test should fail:
         ArrayUtil.TimSort(items);
         if (VERBOSE)
-            System.@out.Println("Sorted: " + DummyArrays.ToString(items));
+            DummySystem.@out.Println("Sorted: " + DummyArrays.ToString(items));
         Item last = items[0];
         for (int i = 1; i < items.Length; i++)
         {
@@ -259,11 +259,11 @@ public class TestArrayUtil : LuceneTestCase
         }
 
         if (VERBOSE)
-            System.@out.Println("Before: " + DummyArrays.ToString(items));
+            DummySystem.@out.Println("Before: " + DummyArrays.ToString(items));
         // if you replace this with ArrayUtil.quickSort(), test should fail:
         ArrayUtil.TimSort(items);
         if (VERBOSE)
-            System.@out.Println("Sorted: " + DummyArrays.ToString(items));
+            DummySystem.@out.Println("Sorted: " + DummyArrays.ToString(items));
         Item last = items[0];
         for (int i = 1; i < items.Length; i++)
         {
@@ -386,9 +386,9 @@ public class TestArrayUtil : LuceneTestCase
         int minLength = 4;
         int maxLength = int.MaxValue;
         // The array grows normally if maxLength permits
-        AssertEquals(Oversize(minLength, sizeof(int)), GrowInRange(new int[] { 1, 2, 3 }, minLength, maxLength).length);
+        AssertEquals(Oversize(minLength, sizeof(int)), GrowInRange(new int[] { 1, 2, 3 }, minLength, maxLength).Length);
         // The array grows to maxLength if maxLength is limiting
-        AssertEquals(minLength, GrowInRange(new int[] { 1, 2, 3 }, minLength, minLength).length);
+        AssertEquals(minLength, GrowInRange(new int[] { 1, 2, 3 }, minLength, minLength).Length);
     }
 
     public virtual void TestGrowInRangeFloat()
@@ -433,7 +433,7 @@ public class TestArrayUtil : LuceneTestCase
         };
         AssertArrayEquals(new short[] { 1 }, CopyOfSubArray(shortArray, 0, 1));
         AssertArrayEquals(new short[] { 1, 2, 3 }, CopyOfSubArray(shortArray, 0, 3));
-        AssertEquals(0, CopyOfSubArray(shortArray, 0, 0).length);
+        AssertEquals(0, CopyOfSubArray(shortArray, 0, 0).Length);
         ExpectThrows<IndexOutOfBoundsException>(typeof(IndexOutOfBoundsException), (() => CopyOfSubArray(shortArray, 0, 4 + Random().NextInt(10))));
         int[] intArray = new[]
         {
@@ -443,7 +443,7 @@ public class TestArrayUtil : LuceneTestCase
         };
         AssertArrayEquals(new int[] { 1, 2 }, CopyOfSubArray(intArray, 0, 2));
         AssertArrayEquals(new int[] { 1, 2, 3 }, CopyOfSubArray(intArray, 0, 3));
-        AssertEquals(0, CopyOfSubArray(intArray, 1, 1).length);
+        AssertEquals(0, CopyOfSubArray(intArray, 1, 1).Length);
         ExpectThrows<IndexOutOfBoundsException>(typeof(IndexOutOfBoundsException), (() => CopyOfSubArray(intArray, 1, 4 + Random().NextInt(10))));
         long[] longArray = new[]
         {
@@ -453,7 +453,7 @@ public class TestArrayUtil : LuceneTestCase
         };
         AssertArrayEquals(new long[] { 2 }, CopyOfSubArray(longArray, 1, 2));
         AssertArrayEquals(new long[] { 1, 2, 3 }, CopyOfSubArray(longArray, 0, 3));
-        AssertEquals(0, CopyOfSubArray(longArray, 2, 2).length);
+        AssertEquals(0, CopyOfSubArray(longArray, 2, 2).Length);
         ExpectThrows<IndexOutOfBoundsException>(typeof(IndexOutOfBoundsException), (() => CopyOfSubArray(longArray, 2, 4 + Random().NextInt(10))));
         float[] floatArray = new[]
         {
@@ -463,7 +463,7 @@ public class TestArrayUtil : LuceneTestCase
         };
         AssertArrayEquals(new float[] { 0.2F, 0.3F }, CopyOfSubArray(floatArray, 1, 3), 0.001F);
         AssertArrayEquals(new float[] { 0.1F, 0.2F, 0.3F }, CopyOfSubArray(floatArray, 0, 3), 0.001F);
-        AssertEquals(0, CopyOfSubArray(floatArray, 0, 0).length);
+        AssertEquals(0, CopyOfSubArray(floatArray, 0, 0).Length);
         ExpectThrows<IndexOutOfBoundsException>(typeof(IndexOutOfBoundsException), (() => CopyOfSubArray(floatArray, 3, 4 + Random().NextInt(10))));
         double[] doubleArray = new[]
         {
@@ -473,7 +473,7 @@ public class TestArrayUtil : LuceneTestCase
         };
         AssertArrayEquals(new double[] { 0.3 }, CopyOfSubArray(doubleArray, 2, 3), 0.001);
         AssertArrayEquals(new double[] { 0.1, 0.2, 0.3 }, CopyOfSubArray(doubleArray, 0, 3), 0.001);
-        AssertEquals(0, CopyOfSubArray(doubleArray, 1, 1).length);
+        AssertEquals(0, CopyOfSubArray(doubleArray, 1, 1).Length);
         ExpectThrows<IndexOutOfBoundsException>(typeof(IndexOutOfBoundsException), (() => CopyOfSubArray(doubleArray, 0, 4 + Random().NextInt(10))));
         byte[] byteArray = new[]
         {
@@ -483,7 +483,7 @@ public class TestArrayUtil : LuceneTestCase
         };
         AssertArrayEquals(new byte[] { 1 }, CopyOfSubArray(byteArray, 0, 1));
         AssertArrayEquals(new byte[] { 1, 2, 3 }, CopyOfSubArray(byteArray, 0, 3));
-        AssertEquals(0, CopyOfSubArray(byteArray, 1, 1).length);
+        AssertEquals(0, CopyOfSubArray(byteArray, 1, 1).Length);
         ExpectThrows<IndexOutOfBoundsException>(typeof(IndexOutOfBoundsException), (() => CopyOfSubArray(byteArray, 1, 4 + Random().NextInt(10))));
         char[] charArray = new[]
         {
@@ -493,7 +493,7 @@ public class TestArrayUtil : LuceneTestCase
         };
         AssertArrayEquals(new char[] { 'a', 'b' }, CopyOfSubArray(charArray, 0, 2));
         AssertArrayEquals(new char[] { 'a', 'b', 'c' }, CopyOfSubArray(charArray, 0, 3));
-        AssertEquals(0, CopyOfSubArray(charArray, 1, 1).length);
+        AssertEquals(0, CopyOfSubArray(charArray, 1, 1).Length);
         ExpectThrows<IndexOutOfBoundsException>(typeof(IndexOutOfBoundsException), (() => CopyOfSubArray(charArray, 3, 4)));
         string[] objectArray = new[]
         {
@@ -503,7 +503,7 @@ public class TestArrayUtil : LuceneTestCase
         };
         AssertArrayEquals(new string[] { "a1" }, CopyOfSubArray(objectArray, 0, 1));
         AssertArrayEquals(new string[] { "a1", "b2", "c3" }, CopyOfSubArray(objectArray, 0, 3));
-        AssertEquals(0, CopyOfSubArray(objectArray, 1, 1).length);
+        AssertEquals(0, CopyOfSubArray(objectArray, 1, 1).Length);
         ExpectThrows<IndexOutOfBoundsException>(typeof(IndexOutOfBoundsException), (() => CopyOfSubArray(objectArray, 2, 5)));
     }
 

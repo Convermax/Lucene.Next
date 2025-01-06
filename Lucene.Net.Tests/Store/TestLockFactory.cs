@@ -62,7 +62,7 @@ public class TestLockFactory : LuceneTestCase
         }
         catch (Exception e)
         {
-            e.PrintStackTrace(System.@out);
+            e.PrintStackTrace(DummySystem.@out);
             Fail("Should not have hit an IOException with no locking");
         }
 

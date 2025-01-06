@@ -324,7 +324,7 @@ public class TestWildcardQuery : LuceneTestCase
         foreach (Query q in matchAll)
         {
             if (VERBOSE)
-                System.@out.Println("matchAll: q=" + q + " " + q.GetType().GetName());
+                DummySystem.@out.Println("matchAll: q=" + q + " " + q.GetType().GetName());
             ScoreDoc[] hits = searcher.Search(q, 1000).scoreDocs;
             AssertEquals(docs.Length, hits.Length);
         }
@@ -333,7 +333,7 @@ public class TestWildcardQuery : LuceneTestCase
         foreach (Query q in matchNone)
         {
             if (VERBOSE)
-                System.@out.Println("matchNone: q=" + q + " " + q.GetType().GetName());
+                DummySystem.@out.Println("matchNone: q=" + q + " " + q.GetType().GetName());
             ScoreDoc[] hits = searcher.Search(q, 1000).scoreDocs;
             AssertEquals(0, hits.Length);
         }
@@ -345,7 +345,7 @@ public class TestWildcardQuery : LuceneTestCase
             {
                 Query q = matchOneDocPrefix[i][j];
                 if (VERBOSE)
-                    System.@out.Println("match 1 prefix: doc=" + docs[i] + " q=" + q + " " + q.GetType().GetName());
+                    DummySystem.@out.Println("match 1 prefix: doc=" + docs[i] + " q=" + q + " " + q.GetType().GetName());
                 ScoreDoc[] hits = searcher.Search(q, 1000).scoreDocs;
                 AssertEquals(1, hits.Length);
                 AssertEquals(i, hits[0].doc);
@@ -359,7 +359,7 @@ public class TestWildcardQuery : LuceneTestCase
             {
                 Query q = matchOneDocWild[i][j];
                 if (VERBOSE)
-                    System.@out.Println("match 1 wild: doc=" + docs[i] + " q=" + q + " " + q.GetType().GetName());
+                    DummySystem.@out.Println("match 1 wild: doc=" + docs[i] + " q=" + q + " " + q.GetType().GetName());
                 ScoreDoc[] hits = searcher.Search(q, 1000).scoreDocs;
                 AssertEquals(1, hits.Length);
                 AssertEquals(i, hits[0].doc);

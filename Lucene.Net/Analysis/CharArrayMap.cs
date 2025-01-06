@@ -24,7 +24,6 @@ using J2N.Collections.ObjectModel;
 
 namespace Lucene.Analysis;
 public class CharArrayMap<V> : AbstractMap<object, V>
-    where V: class
 {
     // private only because missing generics
     private static readonly CharArrayMap<V> EMPTY_MAP = new EmptyCharArrayMap<V>();
@@ -389,7 +388,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
 
     private EntrySetClass entrySet = null;
     //private CharArraySet keySet = null;
-    private IReadOnlyCollection<object> keySet = null;
+    private ICollection<object> keySet = null;
     internal virtual EntrySetClass CreateEntrySet()
     {
         return new EntrySetClass(true);
@@ -416,7 +415,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     /// matchVersion} as this map.
     /// </summary>
     /// 
-    public virtual IReadOnlyCollection<object> KeySet()
+    public virtual ICollection<object> KeySet()
     //public virtual CharArraySet KeySet()
     {
         if (keySet == null)
@@ -428,7 +427,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
 
         return keySet;
     }
-    private sealed class AnonymousCharArrayList : IReadOnlyCollection<object>
+    private sealed class AnonymousCharArrayList : ICollection<object>
     {
         private CharArrayMap<V> vs;
 
@@ -439,9 +438,36 @@ public class CharArrayMap<V> : AbstractMap<object, V>
 
         public int Count => vs.Size();
 
+        public bool IsReadOnly => false;
+
+        public void Add(object item)
+        {
+            throw new NotSupportedException();
+        }
+
+        public void Clear()
+        {
+            vs.Clear();
+        }
+
+        public bool Contains(object item)
+        {
+            return vs.ContainsKey(item);
+        }
+
+        public void CopyTo(object[] array, int arrayIndex)
+        {
+            throw new NotImplementedException();
+        }
+
         public IEnumerator<object> GetEnumerator()
         {
             return vs.OriginalKeySet().GetEnumerator();
+        }
+
+        public bool Remove(object item)
+        {
+            throw new NotImplementedException();
         }
 
         IEnumerator IEnumerable.GetEnumerator()
@@ -683,7 +709,6 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     /// <returns>an new unmodifiable {@link CharArrayMap}.</returns>
     /// <exception cref = "NullPointerException">if the given map is <code>null</code>.</exception>
     public static CharArrayMap<V> UnmodifiableMap<V>(CharArrayMap<V> map)
-        where V : class
     {
         if (map == null)
             throw new NullReferenceException("Given map is null");
@@ -729,14 +754,12 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     /// Returns an empty, unmodifiable map.
     /// </summary>
     public static CharArrayMap<V> EmptyMap<V>()
-        where V : class
     {
         return (CharArrayMap<V>)(CharArrayMap<V>.EMPTY_MAP);
     }
 
     // package private CharArraySet instanceof check in CharArraySet
     internal class UnmodifiableCharArrayMap<V> : CharArrayMap<V>
-        where V : class
     {
         internal UnmodifiableCharArrayMap(CharArrayMap<V> map) : base(map)
         {
@@ -783,7 +806,6 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     /// speed. Contains checks will always return <code>false</code> or throw NPE if necessary.
     /// </summary>
     private sealed class EmptyCharArrayMap<V> : UnmodifiableCharArrayMap<V>
-        where V : class
     {
         internal EmptyCharArrayMap() : base(new CharArrayMap(0, false))
         {

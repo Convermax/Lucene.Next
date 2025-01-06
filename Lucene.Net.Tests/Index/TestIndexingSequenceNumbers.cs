@@ -258,14 +258,14 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
                     int actualThreadID = doc.GetField("thread").NumericValue().IntValue();
                     if (expectedThreadIDs[id] != actualThreadID)
                     {
-                        System.@out.Println("FAIL: id=" + id + " expectedThreadID=" + expectedThreadIDs[id] + " vs actualThreadID=" + actualThreadID + " commitSeqNo=" + commitSeqNo + " numThreads=" + numThreads);
+                        DummySystem.@out.Println("FAIL: id=" + id + " expectedThreadID=" + expectedThreadIDs[id] + " vs actualThreadID=" + actualThreadID + " commitSeqNo=" + commitSeqNo + " numThreads=" + numThreads);
                         for (int threadID = 0; threadID < threadOps.Count; threadID++)
                         {
                             foreach (Operation op in threadOps[threadID])
                             {
                                 if (id == op.id)
                                 {
-                                    System.@out.Println("  threadID=" + threadID + " seqNo=" + op.seqNo + " " + (op.what == 2 ? "updated" : "deleted"));
+                                    DummySystem.@out.Println("  threadID=" + threadID + " seqNo=" + op.seqNo + " " + (op.what == 2 ? "updated" : "deleted"));
                                 }
                             }
                         }
@@ -275,14 +275,14 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
                 }
                 else if (hits.totalHits.Value() != 0)
                 {
-                    System.@out.Println("FAIL: id=" + id + " expectedThreadID=" + expectedThreadIDs[id] + " vs totalHits=" + hits.totalHits.Value() + " commitSeqNo=" + commitSeqNo + " numThreads=" + numThreads);
+                    DummySystem.@out.Println("FAIL: id=" + id + " expectedThreadID=" + expectedThreadIDs[id] + " vs totalHits=" + hits.totalHits.Value() + " commitSeqNo=" + commitSeqNo + " numThreads=" + numThreads);
                     for (int threadID = 0; threadID < threadOps.Count; threadID++)
                     {
                         foreach (Operation op in threadOps[threadID])
                         {
                             if (id == op.id)
                             {
-                                System.@out.Println("  threadID=" + threadID + " seqNo=" + op.seqNo + " " + (op.what == 2 ? "updated" : "del"));
+                                DummySystem.@out.Println("  threadID=" + threadID + " seqNo=" + op.seqNo + " " + (op.what == 2 ? "updated" : "del"));
                             }
                         }
                     }
@@ -406,7 +406,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
         int numThreads = TestUtil.NextInt(Random(), 2, 4);
         if (VERBOSE)
         {
-            System.@out.Println("TEST: numThreads=" + numThreads);
+            DummySystem.@out.Println("TEST: numThreads=" + numThreads);
         }
 
         ThreadWrapper[] threads = new ThreadWrapper[numThreads];
@@ -514,14 +514,14 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
                 int actualThreadID = (int)(docValues.LongValue());
                 if (expectedThreadIDs[id] != actualThreadID)
                 {
-                    System.@out.Println("FAIL: commit=" + i + " (of " + commits.Count + ") id=" + id + " expectedThreadID=" + expectedThreadIDs[id] + " vs actualThreadID=" + actualThreadID + " commitSeqNo=" + commitSeqNo + " numThreads=" + numThreads + " reader=" + r + " commit=" + indexCommits[i]);
+                    DummySystem.@out.Println("FAIL: commit=" + i + " (of " + commits.Count + ") id=" + id + " expectedThreadID=" + expectedThreadIDs[id] + " vs actualThreadID=" + actualThreadID + " commitSeqNo=" + commitSeqNo + " numThreads=" + numThreads + " reader=" + r + " commit=" + indexCommits[i]);
                     for (int threadID = 0; threadID < threadOps.Count; threadID++)
                     {
                         foreach (Operation op in threadOps[threadID])
                         {
                             if (id == op.id)
                             {
-                                System.@out.Println("  threadID=" + threadID + " seqNo=" + op.seqNo);
+                                DummySystem.@out.Println("  threadID=" + threadID + " seqNo=" + op.seqNo);
                             }
                         }
                     }
@@ -697,7 +697,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
                 int actualCount = s.Count(new TermQuery(new Term("id", "" + id)));
                 if (expectedCounts[id] != actualCount)
                 {
-                    System.@out.Println("TEST: FAIL r=" + r + " id=" + id + " commitSeqNo=" + commitSeqNo);
+                    DummySystem.@out.Println("TEST: FAIL r=" + r + " id=" + id + " commitSeqNo=" + commitSeqNo);
                     for (int threadID = 0; threadID < threadOps.Count; threadID++)
                     {
                         int opCount2 = 0;
@@ -706,7 +706,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
                             if (op.id == id)
                             {
                                 bool shouldCount = op.seqNo <= commitSeqNo && op.seqNo > lastDelSeqNos[op.id];
-                                System.@out.Println("  id=" + id + " what=" + op.what + " threadop=" + threadID + "-" + opCount2 + " seqNo=" + op.seqNo + " vs lastDelSeqNo=" + lastDelSeqNos[op.id] + " shouldCount=" + shouldCount);
+                                DummySystem.@out.Println("  id=" + id + " what=" + op.what + " threadop=" + threadID + "-" + opCount2 + " seqNo=" + op.seqNo + " vs lastDelSeqNo=" + lastDelSeqNos[op.id] + " shouldCount=" + shouldCount);
                             }
 
                             opCount2++;
@@ -717,17 +717,17 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
                     StoredFields storedFields = s.StoredFields();
                     foreach (ScoreDoc hit in hits.scoreDocs)
                     {
-                        System.@out.Println("  hit: " + storedFields.Document(hit.doc)["threadop"]);
+                        DummySystem.@out.Println("  hit: " + storedFields.Document(hit.doc)["threadop"]);
                     }
 
                     foreach (LeafReaderContext ctx in r.Leaves())
                     {
-                        System.@out.Println("  sub=" + ctx.Reader());
+                        DummySystem.@out.Println("  sub=" + ctx.Reader());
                         Bits liveDocs = ctx.Reader().GetLiveDocs();
                         storedFields = ctx.Reader().StoredFields();
                         for (int docID = 0; docID < ctx.Reader().MaxDoc(); docID++)
                         {
-                            System.@out.Println("    docID=" + docID + " threadop=" + storedFields.Document(docID)["threadop"] + (liveDocs != null && liveDocs[docID] == false ? " (deleted)" : ""));
+                            DummySystem.@out.Println("    docID=" + docID + " threadop=" + storedFields.Document(docID)["threadop"] + (liveDocs != null && liveDocs[docID] == false ? " (deleted)" : ""));
                         }
                     }
 

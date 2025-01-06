@@ -227,7 +227,7 @@ public class TestIndexableField : LuceneTestCase
         int NUM_DOCS = AtLeast(27);
         if (VERBOSE)
         {
-            System.@out.Println("TEST: " + NUM_DOCS + " docs");
+            DummySystem.@out.Println("TEST: " + NUM_DOCS + " docs");
         }
 
         int[] fieldsPerDoc = new int[NUM_DOCS];
@@ -239,7 +239,7 @@ public class TestIndexableField : LuceneTestCase
             int finalDocCount = docCount;
             if (VERBOSE)
             {
-                System.@out.Println("TEST: " + fieldCount + " fields in doc " + docCount);
+                DummySystem.@out.Println("TEST: " + fieldCount + " fields in doc " + docCount);
             }
 
             int finalBaseCount = baseCount;
@@ -258,7 +258,7 @@ public class TestIndexableField : LuceneTestCase
         {
             if (VERBOSE)
             {
-                System.@out.Println("TEST: verify doc id=" + id + " (" + fieldsPerDoc[id] + " fields) counter=" + counter);
+                DummySystem.@out.Println("TEST: verify doc id=" + id + " (" + fieldsPerDoc[id] + " fields) counter=" + counter);
             }
 
             TopDocs hits = s.Search(new TermQuery(new Term("id", "" + id)), 1);

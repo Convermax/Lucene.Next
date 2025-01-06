@@ -469,7 +469,7 @@ public class TestIndexFileDeleter : LuceneTestCase
         {
             if (VERBOSE)
             {
-                System.@out.Println("TEST: iter=" + iter);
+                DummySystem.@out.Println("TEST: iter=" + iter);
             }
 
             MockDirectoryWrapper dir = NewMockDirectory();
@@ -482,7 +482,7 @@ public class TestIndexFileDeleter : LuceneTestCase
             // makes segments_1
             if (VERBOSE)
             {
-                System.@out.Println("TEST: now commit");
+                DummySystem.@out.Println("TEST: now commit");
             }
 
             w.Commit();
@@ -490,7 +490,7 @@ public class TestIndexFileDeleter : LuceneTestCase
             doFailExc.Set(true);
             if (VERBOSE)
             {
-                System.@out.Println("TEST: now close");
+                DummySystem.@out.Println("TEST: now close");
             }
 
             try
@@ -498,7 +498,7 @@ public class TestIndexFileDeleter : LuceneTestCase
                 w.Dispose();
                 if (VERBOSE)
                 {
-                    System.@out.Println("TEST: no exception (ok)");
+                    DummySystem.@out.Println("TEST: no exception (ok)");
                 }
             }
             catch (Exception re)
@@ -507,8 +507,8 @@ public class TestIndexFileDeleter : LuceneTestCase
                 // good
                 if (VERBOSE)
                 {
-                    System.@out.Println("TEST: got expected exception:");
-                    re.PrintStackTrace(System.@out);
+                    DummySystem.@out.Println("TEST: got expected exception:");
+                    re.PrintStackTrace(DummySystem.@out);
                 }
             }
             catch (MockDirectoryWrapper.FakeIOException fioe)
@@ -516,8 +516,8 @@ public class TestIndexFileDeleter : LuceneTestCase
                 // good
                 if (VERBOSE)
                 {
-                    System.@out.Println("TEST: got expected exception:");
-                    fioe.PrintStackTrace(System.@out);
+                    DummySystem.@out.Println("TEST: got expected exception:");
+                    fioe.PrintStackTrace(DummySystem.@out);
                 }
             }
 
@@ -529,7 +529,7 @@ public class TestIndexFileDeleter : LuceneTestCase
                 {
                     if (VERBOSE)
                     {
-                        System.@out.Println("TEST: now read " + name);
+                        DummySystem.@out.Println("TEST: now read " + name);
                     }
 
                     SegmentInfos.ReadCommit(dir, name);

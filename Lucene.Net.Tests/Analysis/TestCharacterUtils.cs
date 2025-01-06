@@ -54,11 +54,11 @@ public class TestCharacterUtils : LuceneTestCase
     public virtual void TestNewCharacterBuffer()
     {
         CharacterBuffer newCharacterBuffer = CharacterUtils.NewCharacterBuffer(1024);
-        AssertEquals(1024, newCharacterBuffer.GetBuffer().length);
+        AssertEquals(1024, newCharacterBuffer.GetBuffer().Length);
         AssertEquals(0, newCharacterBuffer.GetOffset());
         AssertEquals(0, newCharacterBuffer.GetLength());
         newCharacterBuffer = CharacterUtils.NewCharacterBuffer(2);
-        AssertEquals(2, newCharacterBuffer.GetBuffer().length);
+        AssertEquals(2, newCharacterBuffer.GetBuffer().Length);
         AssertEquals(0, newCharacterBuffer.GetOffset());
         AssertEquals(0, newCharacterBuffer.GetLength());
         // length must be >= 2

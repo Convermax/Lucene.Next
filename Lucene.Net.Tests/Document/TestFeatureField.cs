@@ -41,7 +41,7 @@ public class TestFeatureField : LuceneTestCase
         int bits = Float.FloatToIntBits(f);
         // clear last 15 bits
         bits &= ~0 << 15;
-        return Float.IntBitsToFloat(bits);
+        return FloatUtils.IntBitsToFloat(bits);
     }
 
     public virtual void TestBasics()

@@ -201,23 +201,23 @@ public class TestNumericUtils : LuceneTestCase
     {
         BigInteger[] values = new BigInteger[]
         {
-            BigInteger.ValueOf(int.MinValue),
-            BigInteger.ValueOf(int.MinValue + 1),
-            BigInteger.ValueOf(int.MinValue + 2),
-            BigInteger.ValueOf(-64765767),
-            BigInteger.ValueOf(-4000),
-            BigInteger.ValueOf(-3000),
-            BigInteger.ValueOf(-2000),
-            BigInteger.ValueOf(-1000),
-            BigInteger.ValueOf(-1),
-            BigInteger.ValueOf(0),
-            BigInteger.ValueOf(1),
-            BigInteger.ValueOf(10),
-            BigInteger.ValueOf(300),
-            BigInteger.ValueOf(765878989),
-            BigInteger.ValueOf(int.MaxValue - 2),
-            BigInteger.ValueOf(int.MaxValue - 1),
-            BigInteger.ValueOf(int.MaxValue)
+            new BigInteger(int.MinValue),
+            new BigInteger(int.MinValue + 1),
+            new BigInteger(int.MinValue + 2),
+            new BigInteger(-64765767),
+            new BigInteger(-4000),
+            new BigInteger(-3000),
+            new BigInteger(-2000),
+            new BigInteger(-1000),
+            new BigInteger(-1),
+            new BigInteger(0),
+            new BigInteger(1),
+            new BigInteger(10),
+            new BigInteger(300),
+            new BigInteger(765878989),
+            new BigInteger(int.MaxValue - 2),
+            new BigInteger(int.MaxValue - 1),
+            new BigInteger(int.MaxValue)
         };
         BytesRef[] encoded = new BytesRef[values.Length];
         for (int i = 0; i < values.Length; i++)
@@ -335,10 +335,10 @@ public class TestNumericUtils : LuceneTestCase
     public static readonly float[] FLOAT_NANs = new[]
     {
         float.NaN,
-        Float.IntBitsToFloat(0x7f800001),
-        Float.IntBitsToFloat(0x7fffffff),
-        Float.IntBitsToFloat(0xff800001),
-        Float.IntBitsToFloat(0xffffffff)
+        FloatUtils.IntBitsToFloat(0x7f800001),
+        FloatUtils.IntBitsToFloat(0x7fffffff),
+        FloatUtils.IntBitsToFloat(0xff800001),
+        FloatUtils.IntBitsToFloat(0xffffffff)
     };
     public virtual void TestSortableFloatNaN()
     {
@@ -472,7 +472,7 @@ public class TestNumericUtils : LuceneTestCase
         byte[] encoded = new byte[sizeof(float)];
         for (int i = 0; i < 10000; i++)
         {
-            float value = Float.IntBitsToFloat(Random().NextInt());
+            float value = FloatUtils.IntBitsToFloat(Random().NextInt());
             NumericUtils.IntToSortableBytes(NumericUtils.FloatToSortableInt(value), encoded, 0);
             float actual = NumericUtils.SortableIntToFloat(NumericUtils.SortableBytesToInt(encoded, 0));
             AssertEquals(Float.FloatToIntBits(value), Float.FloatToIntBits(actual));
@@ -554,9 +554,9 @@ public class TestNumericUtils : LuceneTestCase
         BytesRef right = new BytesRef(new byte[sizeof(float)]);
         for (int i = 0; i < 10000; i++)
         {
-            float leftValue = Float.IntBitsToFloat(Random().NextInt());
+            float leftValue = FloatUtils.IntBitsToFloat(Random().NextInt());
             NumericUtils.IntToSortableBytes(NumericUtils.FloatToSortableInt(leftValue), left.bytes, left.offset);
-            float rightValue = Float.IntBitsToFloat(Random().NextInt());
+            float rightValue = FloatUtils.IntBitsToFloat(Random().NextInt());
             NumericUtils.IntToSortableBytes(NumericUtils.FloatToSortableInt(rightValue), right.bytes, right.offset);
             AssertEquals(Integer.Signum(Float.Compare(leftValue, rightValue)), Integer.Signum(left.CompareTo(right)));
         }

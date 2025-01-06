@@ -59,7 +59,7 @@ public class Test2BPositions : LuceneTestCase
             w.AddDocument(doc);
             if (VERBOSE && i % 100000 == 0)
             {
-                System.@out.Println(i + " of " + numDocs + "...");
+                DummySystem.@out.Println(i + " of " + numDocs + "...");
             }
         }
 

@@ -153,13 +153,13 @@ public class TestOperations : LuceneTestCase
                 }
                 catch (Exception t)
                 {
-                    System.@out.Println("regexp: " + re);
+                    DummySystem.@out.Println("regexp: " + re);
                     if (acc != null)
                     {
-                        System.@out.Println("fail acc re=" + re + " count=" + acc.Length);
+                        DummySystem.@out.Println("fail acc re=" + re + " count=" + acc.Length);
                         for (int k = 0; k < acc.Length; k++)
                         {
-                            System.@out.Println("  " + Integer.ToHexString(acc[k]));
+                            DummySystem.@out.Println("  " + Integer.ToHexString(acc[k]));
                         }
                     }
 

@@ -20,7 +20,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Util;
-[RunWith(typeof(RandomizedRunner))]
+//[RunWith(typeof(RandomizedRunner))]
 public class TestInPlaceMergeSorter : BaseSortTestCase
 {
     public TestInPlaceMergeSorter() : base(true)

@@ -90,13 +90,13 @@ public class TestCrash : LuceneTestCase
         // before any documents were added.
         if (VERBOSE)
         {
-            System.@out.Println("TEST: initIndex");
+            DummySystem.@out.Println("TEST: initIndex");
         }
 
         Lucene.Index.IndexWriter writer = InitIndex(Random(), true);
         if (VERBOSE)
         {
-            System.@out.Println("TEST: done initIndex");
+            DummySystem.@out.Println("TEST: done initIndex");
         }
 
         MockDirectoryWrapper dir = (MockDirectoryWrapper)(writer.GetDirectory());
@@ -105,7 +105,7 @@ public class TestCrash : LuceneTestCase
         dir.SetAssertNoUnrefencedFilesOnClose(false);
         if (VERBOSE)
         {
-            System.@out.Println("TEST: now crash");
+            DummySystem.@out.Println("TEST: now crash");
         }
 
         Crash(writer);

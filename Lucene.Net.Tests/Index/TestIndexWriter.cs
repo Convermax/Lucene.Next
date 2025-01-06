@@ -35,6 +35,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 using System.Collections;
+using Version = Org.Apache.Lucene.Util.Version;
 
 namespace Lucene.Index;
 public class TestIndexWriter : LuceneTestCase
@@ -432,7 +433,7 @@ public class TestIndexWriter : LuceneTestCase
         writer.Commit();
         if (VERBOSE)
         {
-            System.@out.Println("\nTEST: now add empty doc");
+            DummySystem.@out.Println("\nTEST: now add empty doc");
         }
 
         writer.AddDocument(new Lucene.Document.Document());
@@ -493,7 +494,7 @@ public class TestIndexWriter : LuceneTestCase
         {
             if (VERBOSE)
             {
-                System.@out.Println("TEST: iter=" + i);
+                DummySystem.@out.Println("TEST: iter=" + i);
             }
 
             Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy()));
@@ -2365,7 +2366,7 @@ public class TestIndexWriter : LuceneTestCase
 
             if (VERBOSE)
             {
-                System.@out.Println("\nTEST: i=" + i);
+                DummySystem.@out.Println("\nTEST: i=" + i);
             }
 
             try
@@ -2391,7 +2392,7 @@ public class TestIndexWriter : LuceneTestCase
 
             if (VERBOSE)
             {
-                System.@out.Println("  at close: " + DummyArrays.ToString(dir.ListAll()));
+                DummySystem.@out.Println("  at close: " + DummyArrays.ToString(dir.ListAll()));
             }
 
             if (mode != 0)

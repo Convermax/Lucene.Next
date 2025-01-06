@@ -154,7 +154,7 @@ public class TestTopDocsMerge : LuceneTestCase
         };
         if (VERBOSE)
         {
-            System.@out.Println("TEST: make index");
+            DummySystem.@out.Println("TEST: make index");
         }
 
         {
@@ -196,7 +196,7 @@ public class TestTopDocsMerge : LuceneTestCase
                 doc.Add(new NumericDocValuesField("int", intValue));
                 if (VERBOSE)
                 {
-                    System.@out.Println("  doc=" + doc);
+                    DummySystem.@out.Println("  doc=" + doc);
                 }
 
                 w.AddDocument(doc);
@@ -271,7 +271,7 @@ public class TestTopDocsMerge : LuceneTestCase
             int numHits = TestUtil.NextInt(Random(), 1, numDocs + 5);
             if (VERBOSE)
             {
-                System.@out.Println("TEST: search query=" + query + " sort=" + sort + " numHits=" + numHits);
+                DummySystem.@out.Println("TEST: search query=" + query + " sort=" + sort + " numHits=" + numHits);
             }
 
             int from = -1;
@@ -337,16 +337,16 @@ public class TestTopDocsMerge : LuceneTestCase
             {
                 if (useFrom)
                 {
-                    System.@out.Println("from=" + from + " size=" + size);
+                    DummySystem.@out.Println("from=" + from + " size=" + size);
                 }
 
-                System.@out.Println("  top search: " + topHits.totalHits.Value() + " totalHits; hits=" + (topHits.scoreDocs == null ? "null" : topHits.scoreDocs.Length));
+                DummySystem.@out.Println("  top search: " + topHits.totalHits.Value() + " totalHits; hits=" + (topHits.scoreDocs == null ? "null" : topHits.scoreDocs.Length));
                 if (topHits.scoreDocs != null)
                 {
                     for (int hitIDX = 0; hitIDX < topHits.scoreDocs.Length; hitIDX++)
                     {
                         ScoreDoc sd = topHits.scoreDocs[hitIDX];
-                        System.@out.Println("    doc=" + sd.doc + " score=" + sd.score);
+                        DummySystem.@out.Println("    doc=" + sd.doc + " score=" + sd.score);
                     }
                 }
             }
@@ -386,12 +386,12 @@ public class TestTopDocsMerge : LuceneTestCase
                 shardHits[shardIDX] = subHits;
                 if (VERBOSE)
                 {
-                    System.@out.Println("  shard=" + shardIDX + " " + subHits.totalHits.Value() + " totalHits hits=" + (subHits.scoreDocs == null ? "null" : subHits.scoreDocs.Length));
+                    DummySystem.@out.Println("  shard=" + shardIDX + " " + subHits.totalHits.Value() + " totalHits hits=" + (subHits.scoreDocs == null ? "null" : subHits.scoreDocs.Length));
                     if (subHits.scoreDocs != null)
                     {
                         foreach (ScoreDoc sd in subHits.scoreDocs)
                         {
-                            System.@out.Println("    doc=" + sd.doc + " score=" + sd.score);
+                            DummySystem.@out.Println("    doc=" + sd.doc + " score=" + sd.score);
                         }
                     }
                 }

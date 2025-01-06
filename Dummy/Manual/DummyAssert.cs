@@ -8,6 +8,11 @@ public class DummyAssert
         throw new NotImplementedException();
     }
 
+    public static void AssertEquals<T>(long a, long b)
+    {
+        throw new NotImplementedException();
+    }
+
     public static void AssertSame<T>(string message, T a, T b)
         where T: class
     {

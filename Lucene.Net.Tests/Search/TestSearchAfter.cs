@@ -122,7 +122,7 @@ public class TestSearchAfter : LuceneTestCase
             document.Add(new StoredField("id", "" + i));
             if (VERBOSE)
             {
-                System.@out.Println("  add doc id=" + i);
+                DummySystem.@out.Println("  add doc id=" + i);
             }
 
             foreach (Lucene.Document.Field field in fields)
@@ -133,7 +133,7 @@ public class TestSearchAfter : LuceneTestCase
                     document.Add(field);
                     if (VERBOSE)
                     {
-                        System.@out.Println("    " + field);
+                        DummySystem.@out.Println("    " + field);
                     }
                 }
             }
@@ -150,7 +150,7 @@ public class TestSearchAfter : LuceneTestCase
         searcher = NewSearcher(reader);
         if (VERBOSE)
         {
-            System.@out.Println("  searcher=" + searcher);
+            DummySystem.@out.Println("  searcher=" + searcher);
         }
     }
 
@@ -212,7 +212,7 @@ public class TestSearchAfter : LuceneTestCase
         int pageSize = TestUtil.NextInt(Random(), 1, maxDoc * 2);
         if (VERBOSE)
         {
-            System.@out.Println("\nassertQuery " + (iter++) + ": query=" + query + " sort=" + sort + " pageSize=" + pageSize);
+            DummySystem.@out.Println("\nassertQuery " + (iter++) + ": query=" + query + " sort=" + sort + " pageSize=" + pageSize);
         }
 
         bool doScores;
@@ -241,12 +241,12 @@ public class TestSearchAfter : LuceneTestCase
 
         if (VERBOSE)
         {
-            System.@out.Println("  all.totalHits.value()=" + all.totalHits.Value());
+            DummySystem.@out.Println("  all.totalHits.value()=" + all.totalHits.Value());
             int upto = 0;
             StoredFields storedFields = searcher.StoredFields();
             foreach (ScoreDoc scoreDoc in all.scoreDocs)
             {
-                System.@out.Println("    hit " + (upto++) + ": id=" + storedFields.Document(scoreDoc.doc)["id"] + " " + scoreDoc);
+                DummySystem.@out.Println("    hit " + (upto++) + ": id=" + storedFields.Document(scoreDoc.doc)["id"] + " " + scoreDoc);
             }
         }
 
@@ -260,7 +260,7 @@ public class TestSearchAfter : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    System.@out.Println("  iter lastBottom=" + lastBottom);
+                    DummySystem.@out.Println("  iter lastBottom=" + lastBottom);
                 }
 
                 pagedManager = new TopScoreDocCollectorManager(pageSize, lastBottom, int.MaxValue);
@@ -269,7 +269,7 @@ public class TestSearchAfter : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    System.@out.Println("  iter lastBottom=" + lastBottom);
+                    DummySystem.@out.Println("  iter lastBottom=" + lastBottom);
                 }
 
                 pagedManager = new TopFieldCollectorManager(sort, pageSize, (FieldDoc)(lastBottom), int.MaxValue);
@@ -283,7 +283,7 @@ public class TestSearchAfter : LuceneTestCase
 
             if (VERBOSE)
             {
-                System.@out.Println("    " + paged.scoreDocs.Length + " hits on page");
+                DummySystem.@out.Println("    " + paged.scoreDocs.Length + " hits on page");
             }
 
             if (paged.scoreDocs.Length == 0)
@@ -309,9 +309,9 @@ public class TestSearchAfter : LuceneTestCase
             ScoreDoc sd2 = paged.scoreDocs[i];
             if (VERBOSE)
             {
-                System.@out.Println("    hit " + (pageStart + i));
-                System.@out.Println("      expected id=" + storedFields.Document(sd1.doc)["id"] + " " + sd1);
-                System.@out.Println("        actual id=" + storedFields.Document(sd2.doc)["id"] + " " + sd2);
+                DummySystem.@out.Println("    hit " + (pageStart + i));
+                DummySystem.@out.Println("      expected id=" + storedFields.Document(sd1.doc)["id"] + " " + sd1);
+                DummySystem.@out.Println("        actual id=" + storedFields.Document(sd2.doc)["id"] + " " + sd2);
             }
 
             AssertEquals(sd1.doc, sd2.doc);

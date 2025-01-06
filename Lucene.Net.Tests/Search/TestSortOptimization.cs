@@ -74,7 +74,7 @@ public class TestSortOptimization : LuceneTestCase
             }
 
             AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.Relation());
-            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.Value(), numDocs);
+            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.value, numDocs);
         }
 
         {
@@ -90,7 +90,7 @@ public class TestSortOptimization : LuceneTestCase
             }
 
             AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.Relation());
-            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.Value(), numDocs);
+            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.value, numDocs);
         }
 
         {
@@ -107,7 +107,7 @@ public class TestSortOptimization : LuceneTestCase
             }
 
             AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.Relation());
-            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.Value(), numDocs);
+            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.value, numDocs);
         }
 
         {
@@ -115,7 +115,7 @@ public class TestSortOptimization : LuceneTestCase
             Sort sort2 = new Sort(FIELD_SCORE, sortField);
             TopDocs topDocs = AssertSearchHits(reader, sort2, numHits, null);
             AssertEquals(topDocs.scoreDocs.Length, numHits);
-            AssertEquals(topDocs.totalHits.Value(), numDocs); // assert that all documents were collected => optimization was not run
+            AssertEquals(topDocs.totalHits.value, numDocs); // assert that all documents were collected => optimization was not run
         }
 
         reader.Dispose();
@@ -199,7 +199,7 @@ public class TestSortOptimization : LuceneTestCase
             Sort sort = new Sort(sortField);
             TopDocs topDocs = AssertSearchHits(reader, sort, numHits, null);
             AssertEquals(topDocs.scoreDocs.Length, numHits);
-            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.Value(), numDocs);
+            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.value, numDocs);
         }
 
         {
@@ -210,7 +210,7 @@ public class TestSortOptimization : LuceneTestCase
             Sort sort = new Sort(sortField1, sortField2);
             TopDocs topDocs = AssertSearchHits(reader, sort, numHits, null);
             AssertEquals(topDocs.scoreDocs.Length, numHits);
-            AssertEquals(topDocs.totalHits.Value(), numDocs); // assert that all documents were collected => optimization was not run
+            AssertEquals(topDocs.totalHits.value, numDocs); // assert that all documents were collected => optimization was not run
         }
 
         {
@@ -219,7 +219,7 @@ public class TestSortOptimization : LuceneTestCase
             Sort sort = new Sort(sortField);
             TopDocs topDocs = AssertSearchHits(reader, sort, numHits, null);
             AssertEquals(topDocs.scoreDocs.Length, numHits);
-            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.Value(), numDocs);
+            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.value, numDocs);
         }
 
         {
@@ -232,7 +232,7 @@ public class TestSortOptimization : LuceneTestCase
             Sort sort = new Sort(sortField);
             TopDocs topDocs = AssertSearchHits(reader, sort, numHits, after);
             AssertEquals(topDocs.scoreDocs.Length, numHits);
-            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.Value(), numDocs);
+            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.value, numDocs);
         }
 
         {
@@ -245,7 +245,7 @@ public class TestSortOptimization : LuceneTestCase
             Sort sort = new Sort(sortField);
             TopDocs topDocs = AssertSearchHits(reader, sort, numHits, after);
             AssertEquals(topDocs.scoreDocs.Length, numHits);
-            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.Value(), numDocs);
+            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.value, numDocs);
         }
 
         {
@@ -335,7 +335,7 @@ public class TestSortOptimization : LuceneTestCase
                 AssertEquals(fieldDoc.doc, fieldDoc2.doc);
             }
 
-            AssertTrue(topDocs1.totalHits.Value() < topDocs2.totalHits.Value());
+            AssertTrue(topDocs1.totalHits.value < topDocs2.totalHits.value);
         }
 
         {
@@ -346,7 +346,7 @@ public class TestSortOptimization : LuceneTestCase
             Sort multiSorts = new Sort(new SortField[] { sortField1, sortField2 });
             TopDocs topDocs = AssertSearchHits(reader, multiSorts, numHits, null);
             // can't optimization with NumericDocValues when there are multiple comparators
-            AssertEquals(topDocs.totalHits.Value(), numDocs);
+            AssertEquals(topDocs.totalHits.value, numDocs);
         }
 
         reader.Dispose();
@@ -400,10 +400,10 @@ public class TestSortOptimization : LuceneTestCase
             if (reader.Leaves().Count == 1)
             {
                 // if segment size equals one, totalHits should always equals numHits plus 1
-                AssertEquals(topDocs.totalHits.Value(), numHits + 1);
+                AssertEquals(topDocs.totalHits.value, numHits + 1);
             }
 
-            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.Value(), numDocs);
+            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.value, numDocs);
         }
 
         {
@@ -423,7 +423,7 @@ public class TestSortOptimization : LuceneTestCase
                 AssertTrue(fieldDoc.doc > afterDocID);
             }
 
-            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.Value(), numDocs);
+            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.value, numDocs);
         }
 
         {
@@ -444,7 +444,7 @@ public class TestSortOptimization : LuceneTestCase
             }
 
             AssertEquals(topDocs.scoreDocs.Length, numHits);
-            AssertEquals(topDocs.totalHits.Value(), numDocs); // assert that all documents were collected => optimization was not run
+            AssertEquals(topDocs.totalHits.value, numDocs); // assert that all documents were collected => optimization was not run
         }
 
         reader.Dispose();
@@ -489,7 +489,7 @@ public class TestSortOptimization : LuceneTestCase
             }
 
             AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.Relation());
-            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.Value(), numDocs);
+            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.value, numDocs);
         }
 
         reader.Dispose();
@@ -543,7 +543,7 @@ public class TestSortOptimization : LuceneTestCase
                     topDocs[i].scoreDocs[docID].shardIndex = i;
                 }
 
-                collectedDocs += topDocs[i].totalHits.Value();
+                collectedDocs += topDocs[i].totalHits.value;
                 totalDocs += numDocsInIndex;
             }
 
@@ -607,7 +607,7 @@ public class TestSortOptimization : LuceneTestCase
                 }
 
                 AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.Relation());
-                AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.Value(), numDocs);
+                AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.value, numDocs);
             }
 
             // sort by _doc + _score with search after should trigger optimization
@@ -624,7 +624,7 @@ public class TestSortOptimization : LuceneTestCase
                 }
 
                 AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.Relation());
-                AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.Value(), numDocs);
+                AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.value, numDocs);
             }
 
             // sort by _doc desc should not trigger optimization
@@ -641,7 +641,7 @@ public class TestSortOptimization : LuceneTestCase
                 }
 
                 // assert that all documents were collected
-                AssertEquals(numDocs, topDocs.totalHits.Value());
+                AssertEquals(numDocs, topDocs.totalHits.value);
             }
         }
 
@@ -722,7 +722,7 @@ public class TestSortOptimization : LuceneTestCase
             }
 
             AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.Relation());
-            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.Value(), 10);
+            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.value, 10);
         }
 
         // sort by _doc with a bool query should skip all non-competitive documents
@@ -742,7 +742,7 @@ public class TestSortOptimization : LuceneTestCase
             }
 
             AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.Relation());
-            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.Value(), 10);
+            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.value, 10);
         }
 
         reader.Dispose();
@@ -1263,7 +1263,7 @@ public class TestSortOptimization : LuceneTestCase
             SortField sortField = KeywordField.NewSortField("my_field", false, SortedSetSelector.Type.MIN, SortField.STRING_LAST);
             Sort sort = new Sort(sortField);
             TopDocs topDocs = AssertSort(reader, sort, numHits, null);
-            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.Value(), numDocs);
+            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.value, numDocs);
         }
 
         {
@@ -1271,7 +1271,7 @@ public class TestSortOptimization : LuceneTestCase
             SortField sortField = KeywordField.NewSortField("my_field", true, SortedSetSelector.Type.MIN, SortField.STRING_FIRST);
             Sort sort = new Sort(sortField);
             TopDocs topDocs = AssertSort(reader, sort, numHits, null);
-            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.Value(), numDocs);
+            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.value, numDocs);
         }
 
         {
@@ -1295,7 +1295,7 @@ public class TestSortOptimization : LuceneTestCase
             BytesRef afterValue = new BytesRef(Random().NextBoolean() ? "23" : "230000000");
             FieldDoc after = new FieldDoc(2, float.NaN, new object[] { afterValue });
             TopDocs topDocs = AssertSort(reader, sort, numHits, after);
-            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.Value(), numDocs);
+            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.value, numDocs);
         }
 
         {
@@ -1305,7 +1305,7 @@ public class TestSortOptimization : LuceneTestCase
             BytesRef afterValue = new BytesRef(Random().NextBoolean() ? "17" : "170000000");
             FieldDoc after = new FieldDoc(2, float.NaN, new object[] { afterValue });
             TopDocs topDocs = AssertSort(reader, sort, numHits, after);
-            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.Value(), numDocs);
+            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.value, numDocs);
         }
 
         {
@@ -1315,7 +1315,7 @@ public class TestSortOptimization : LuceneTestCase
             BytesRef afterValue = new BytesRef(Random().NextBoolean() ? "23" : "230000000");
             FieldDoc after = new FieldDoc(2, float.NaN, new object[] { afterValue });
             TopDocs topDocs = AssertSort(reader, sort, numHits, after);
-            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.Value(), numDocs);
+            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.value, numDocs);
         }
 
         {
@@ -1325,7 +1325,7 @@ public class TestSortOptimization : LuceneTestCase
             BytesRef afterValue = new BytesRef(Random().NextBoolean() ? "17" : "170000000");
             FieldDoc after = new FieldDoc(2, float.NaN, new object[] { afterValue });
             TopDocs topDocs = AssertSort(reader, sort, numHits, after);
-            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.Value(), numDocs);
+            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.value, numDocs);
         }
 
         {
@@ -1333,7 +1333,7 @@ public class TestSortOptimization : LuceneTestCase
             SortField sortField = KeywordField.NewSortField("my_field", false, SortedSetSelector.Type.MIN, SortField.STRING_LAST);
             Sort sort = new Sort(sortField, FIELD_SCORE);
             TopDocs topDocs = AssertSort(reader, sort, numHits, null);
-            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.Value(), numDocs);
+            AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.value, numDocs);
         }
 
         {
@@ -1341,7 +1341,7 @@ public class TestSortOptimization : LuceneTestCase
             SortField sortField = KeywordField.NewSortField("my_field", false, SortedSetSelector.Type.MIN, SortField.STRING_LAST);
             Sort sort = new Sort(FIELD_SCORE, sortField);
             TopDocs topDocs = AssertSort(reader, sort, numHits, null);
-            AssertEquals(topDocs.totalHits.Value(), numDocs); // assert that all documents were collected => optimization was not run
+            AssertEquals(topDocs.totalHits.value, numDocs); // assert that all documents were collected => optimization was not run
         }
     }
 

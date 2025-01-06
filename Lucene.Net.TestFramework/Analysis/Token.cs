@@ -58,6 +58,9 @@ public class Token : PackedTokenAttributeImpl, Lucene.Analysis.Tokenattributes.F
         SetOffset(start, end);
         SetPositionIncrement(posInc);
     }
+    public Token(string text, int posInc, int start, int end) : this(CharBuffer.Wrap(text), posInc, start, end)
+    {
+    }
 
     public Token(ICharSequence text, int posInc, int start, int end, int posLength)
     {
@@ -66,6 +69,10 @@ public class Token : PackedTokenAttributeImpl, Lucene.Analysis.Tokenattributes.F
         SetPositionIncrement(posInc);
         SetPositionLength(posLength);
     }
+    public Token(string text, int posInc, int start, int end, int posLength) : this(CharBuffer.Wrap(text), posInc, start, end, posLength)
+    {
+    }
+
 
     /// <summary>
     /// {@inheritDoc}

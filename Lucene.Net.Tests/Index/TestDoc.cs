@@ -27,6 +27,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Version = Org.Apache.Lucene.Util.Version;
 
 namespace Lucene.Index;
 public class TestDoc : LuceneTestCase
@@ -43,7 +44,7 @@ public class TestDoc : LuceneTestCase
         base.SetUp();
         if (VERBOSE)
         {
-            System.@out.Println("TEST: setUp");
+            DummySystem.@out.Println("TEST: setUp");
         }
 
         workDir = CreateTempDir("TestDoc");

@@ -38,7 +38,7 @@ public class TestLiveFieldValues : LuceneTestCase
         int numThreads = TestUtil.NextInt(Random(), 2, 5);
         if (VERBOSE)
         {
-            System.@out.Println(numThreads + " threads");
+            DummySystem.@out.Println(numThreads + " threads");
         }
 
         CountDownLatch startingGun = new CountDownLatch(1);
@@ -144,14 +144,14 @@ public class TestLiveFieldValues : LuceneTestCase
                             IndexSearcher s = mgr.Acquire();
                             try
                             {
-                                System.@out.Println("TEST: reopen " + s);
+                                DummySystem.@out.Println("TEST: reopen " + s);
                             }
                             finally
                             {
                                 mgr.Release(s);
                             }
 
-                            System.@out.Println("TEST: " + values.Count + " values");
+                            DummySystem.@out.Println("TEST: " + values.Count + " values");
                         }
                     }
 
