@@ -68,8 +68,8 @@ public sealed class MinimizationOperations
         StateList[][] active = new StateList[statesLen][sigmaLen];
         StateListNode[][] active2 = new StateListNode[statesLen][sigmaLen];
         LinkedList<IntPair> pending = new LinkedList<IntPair>();
-        Lucene.Util.BitSet pending2 = new Lucene.Util.BitSet(sigmaLen * statesLen);
-        Lucene.Util.BitSet split = new Lucene.Util.BitSet(statesLen), refine = new Lucene.Util.BitSet(statesLen), refine2 = new Lucene.Util.BitSet(statesLen);
+        System.BitSet pending2 = new System.BitSet(sigmaLen * statesLen);
+        System.BitSet split = new System.BitSet(statesLen), refine = new System.BitSet(statesLen), refine2 = new System.BitSet(statesLen);
         for (int q = 0; q < statesLen; q++)
         {
             splitblock[q] = new IntArrayList();
@@ -138,7 +138,7 @@ public sealed class MinimizationOperations
         while (!pending.IsEmpty())
         {
             // System.out.println("  cycle pending");
-            IntPair ip = pending.RemoveFirst();
+            IntPair ip = pending.RemoveFirstAt();
             int p = ip.n1;
             int x = ip.n2;
             // System.out.println("    pop n1=" + ip.n1 + " n2=" + ip.n2);

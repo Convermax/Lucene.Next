@@ -29,6 +29,8 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static Org.Apache.Lucene.Index.VectorEncoding;
+using static System.RandomNumbers;
 
 namespace Lucene.Search;
 public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
@@ -195,7 +197,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
             Query filter = new TermQuery(new Term("id", "id2"));
             Query kvq = GetKnnVectorQuery("field", new float[] { 0, 0 }, 10, filter);
             TopDocs topDocs = searcher.Search(kvq, 3);
-            AssertEquals(1, topDocs.totalHits.Value());
+            AssertEquals(1, topDocs.totalHits.value);
             AssertIdMatches(reader, "id2", topDocs.scoreDocs[0]);
         }
     }
@@ -209,7 +211,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
             Query filter = new TermQuery(new Term("other", "value"));
             Query kvq = GetKnnVectorQuery("field", new float[] { 0, 0 }, 10, filter);
             TopDocs topDocs = searcher.Search(kvq, 3);
-            AssertEquals(0, topDocs.totalHits.Value());
+            AssertEquals(0, topDocs.totalHits.value);
         }
     }
 
@@ -631,7 +633,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
                     if (!(reader.HasDeletions() == false))
                         Debug.Fail("reader.HasDeletions()==false");
                     AssertEquals(expected, results.scoreDocs.Length);
-                    AssertTrue(results.totalHits.Value() >= results.scoreDocs.Length);
+                    AssertTrue(results.totalHits.value >= results.scoreDocs.Length);
                     // verify the results are in descending score order
                     float last = float.MaxValue;
                     foreach (ScoreDoc scoreDoc in results.scoreDocs)
@@ -686,8 +688,8 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
                     // Test an unrestrictive filter and check we use approximate search
                     Query filter3 = IntPoint.NewRangeQuery("tag", lower, numDocs);
                     results = searcher.Search(GetThrowingKnnVectorQuery("field", RandomVector(dimension), 5, filter3), numDocs, new Sort(new SortField("tag", SortField.Type.INT)));
-                    AssertEquals(5, results.totalHits.Value());
-                    AssertEquals(results.totalHits.Value(), results.scoreDocs.Length);
+                    AssertEquals(5, results.totalHits.value);
+                    AssertEquals(results.totalHits.value, results.scoreDocs.Length);
                     foreach (ScoreDoc scoreDoc in results.scoreDocs)
                     {
                         FieldDoc fieldDoc = (FieldDoc)(scoreDoc);
@@ -774,7 +776,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
             for (int i = 0; i < numDocs; ++i)
             {
                 Lucene.Document.Document d = new Lucene.Document.Document();
-                d.Add(new StringField("index", String.ValueOf(i), Field.Store.YES));
+                d.Add(new StringField("index", Convert.ToString(i), Field.Store.YES));
                 if (Frequently())
                 {
                     d.Add(GetKnnVectorField("vector", RandomVector(dim)));
@@ -789,7 +791,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
             for (int i = 0; i < 25; i++)
             {
                 int index = Random().NextInt(numDocs);
-                toDelete.Add(new Term("index", String.ValueOf(index)));
+                toDelete.Add(new Term("index", Convert.ToString(index)));
             }
 
             w.DeleteDocuments(toDelete.ToArray<Term[]>());
@@ -899,7 +901,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
             for (int i = 0; i < numDocs; ++i)
             {
                 Lucene.Document.Document d = new Lucene.Document.Document();
-                d.Add(new StringField("index", String.ValueOf(i), Field.Store.NO));
+                d.Add(new StringField("index", Convert.ToString(i), Field.Store.NO));
                 d.Add(GetKnnVectorField("vector", RandomVector(dim)));
                 w.AddDocument(d);
             }
@@ -954,7 +956,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
             IndexSearcher searcher = NewSearcher(reader);
-            KnnCollectorManager @delegate = new TopKnnCollectorManager(3, searcher);
+            KnnCollectorManager @delegate = new TopKnnCollectorManager(3, searcher).NewCollector;
             // A collector manager with no timeout
             TimeLimitingKnnCollectorManager noTimeoutManager = new TimeLimitingKnnCollectorManager(@delegate, null);
             KnnCollector noTimeoutCollector = noTimeoutManager.NewCollector(int.MaxValue, null, searcher.leafContexts[0]);
@@ -1015,7 +1017,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
     /// <summary>
     /// Creates a new directory and adds documents with the given vectors as kNN vector fields
     /// </summary>
-    internal virtual Lucene.Store.Directory GetIndexStore(string field, params float[] contents)
+    internal virtual Lucene.Store.Directory GetIndexStore(string field, params float[][] contents)
     {
         return GetIndexStore(field, VectorSimilarityFunction.EUCLIDEAN, contents);
     }
@@ -1024,7 +1026,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
     /// Creates a new directory and adds documents with the given vectors with similarity as kNN vector
     /// fields
     /// </summary>
-    internal virtual Lucene.Store.Directory GetIndexStore(string field, VectorSimilarityFunction vectorSimilarityFunction, params float[] contents)
+    internal virtual Lucene.Store.Directory GetIndexStore(string field, VectorSimilarityFunction vectorSimilarityFunction, params float[][] contents)
     {
         Lucene.Store.Directory indexStore = NewDirectoryForTest();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), indexStore);

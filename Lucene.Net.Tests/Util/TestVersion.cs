@@ -19,17 +19,18 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Reflection;
 
 namespace Lucene.Util;
 public class TestVersion : LuceneTestCase
 {
     public virtual void TestOnOrAfter()
     {
-        foreach (Lucene.Document.Field field in typeof(Lucene.Util.Version).GetDeclaredFields())
+        foreach (FieldInfo field in typeof(Lucene.Util.Version).GetDeclaredFields())
         {
-            if (Modifier.IsStatic(field.GetModifiers()) && field.GetType() == typeof(Lucene.Util.Version))
+            if (Modifier.IsStatic(field) && field.GetType() == typeof(Lucene.Util.Version))
             {
-                Lucene.Util.Version v = (Lucene.Util.Version)(field[typeof(Lucene.Util.Version)]);
+                Lucene.Util.Version v = (Lucene.Util.Version)(field.GetValue(null));
                 AssertTrue("LATEST must be always onOrAfter(" + v + ")", Version.LATEST.OnOrAfter(v));
             }
         }
@@ -90,12 +91,12 @@ public class TestVersion : LuceneTestCase
     public virtual void TestParseLenientlyOnAllConstants()
     {
         bool atLeastOne = false;
-        foreach (Lucene.Document.Field field in typeof(Lucene.Util.Version).GetDeclaredFields())
+        foreach (FieldInfo field in typeof(Lucene.Util.Version).GetDeclaredFields())
         {
-            if (Modifier.IsStatic(field.GetModifiers()) && field.GetType() == typeof(Lucene.Util.Version))
+            if (Modifier.IsStatic(field) && field.GetType() == typeof(Lucene.Util.Version))
             {
                 atLeastOne = true;
-                Lucene.Util.Version v = (Lucene.Util.Version)(field[typeof(Lucene.Util.Version)]);
+                Lucene.Util.Version v = (Lucene.Util.Version)(field.GetValue(null));
                 AssertEquals(v, Version.ParseLeniently(v.ToString()));
                 AssertEquals(v, Version.ParseLeniently(field.GetName()));
                 AssertEquals(v, Version.ParseLeniently(field.GetName().ToLowerCase(Locale.ROOT)));
@@ -189,12 +190,12 @@ public class TestVersion : LuceneTestCase
     {
         // all but the latest version should be deprecated
         bool atLeastOne = false;
-        foreach (Lucene.Document.Field field in typeof(Lucene.Util.Version).GetDeclaredFields())
+        foreach (FieldInfo field in typeof(Lucene.Util.Version).GetDeclaredFields())
         {
-            if (Modifier.IsStatic(field.GetModifiers()) && field.GetType() == typeof(Lucene.Util.Version))
+            if (Modifier.IsStatic(field) && field.GetType() == typeof(Lucene.Util.Version))
             {
                 atLeastOne = true;
-                Lucene.Util.Version v = (Lucene.Util.Version)(field[typeof(Lucene.Util.Version)]);
+                Lucene.Util.Version v = (Lucene.Util.Version)(field.GetValue(null));
                 bool dep = field.IsAnnotationPresent(typeof(Deprecated));
                 if (v.Equals(Version.LATEST) && field.GetName().Equals("LUCENE_CURRENT") == false)
                 {
@@ -226,7 +227,7 @@ public class TestVersion : LuceneTestCase
     public virtual void TestLatestVersionCommonBuild()
     {
         // common-build.xml sets 'tests.LUCENE_VERSION', if not, we skip this test!
-        string commonBuildVersion = System.GetProperty("tests.LUCENE_VERSION");
+        string commonBuildVersion = DummySystem.GetProperty("tests.LUCENE_VERSION");
         AssumeTrue("Null 'tests.LUCENE_VERSION' test property. You should run the tests with the official Lucene build file", commonBuildVersion != null);
         AssertEquals("Version.LATEST does not match the one given in tests.LUCENE_VERSION property", Version.LATEST.ToString(), commonBuildVersion);
     }

@@ -30,12 +30,12 @@ public class TestFloatHeap : LuceneTestCase
         heap.Offer(4);
         heap.Offer(1);
         heap.Offer(3);
-        AssertEquals(3, heap.Count);
+        AssertEquals(3, heap.Size());
         AssertEquals(2, heap.Peek(), 0);
         AssertEquals(2, heap.Poll(), 0);
         AssertEquals(3, heap.Poll(), 0);
         AssertEquals(4, heap.Poll(), 0);
-        AssertEquals(0, heap.Count, 0);
+        AssertEquals(0, heap.Size(), 0);
     }
 
     public virtual void TestBasicOperations2()
@@ -68,17 +68,17 @@ public class TestFloatHeap : LuceneTestCase
         heap.Offer(20);
         heap.Offer(40);
         heap.Offer(30);
-        AssertEquals(3, heap.Count);
+        AssertEquals(3, heap.Size());
         AssertEquals(20, heap.Peek(), 0);
         heap.Clear();
-        AssertEquals(0, heap.Count, 0);
+        AssertEquals(0, heap.Size(), 0);
         AssertEquals(20, heap.Peek(), 0);
         heap.Offer(15);
         heap.Offer(35);
-        AssertEquals(2, heap.Count);
+        AssertEquals(2, heap.Size());
         AssertEquals(15, heap.Peek(), 0);
         AssertEquals(15, heap.Poll(), 0);
         AssertEquals(35, heap.Poll(), 0);
-        AssertEquals(0, heap.Count, 0);
+        AssertEquals(0, heap.Size(), 0);
     }
 }

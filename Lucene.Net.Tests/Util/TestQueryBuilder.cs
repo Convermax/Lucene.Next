@@ -487,7 +487,7 @@ public class TestQueryBuilder : LuceneTestCase
                 return false;
             }
 
-            if (termAtt.length() == 3)
+            if (termAtt.Length == 3)
             {
                 boostAtt.SetBoost(0.5F);
             }

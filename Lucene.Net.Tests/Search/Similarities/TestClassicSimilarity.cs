@@ -41,7 +41,7 @@ public class TestClassicSimilarity : BaseSimilarityTestCase
         using (Lucene.Index.IndexWriter indexWriter = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig()))
         {
             Lucene.Document.Document document = new Lucene.Document.Document();
-            document.Add(new StringField("test", "hit", Store.NO));
+            document.Add(new StringField("test", "hit", Field.Store.NO));
             indexWriter.AddDocument(document);
             indexWriter.Commit();
         }
@@ -61,7 +61,7 @@ public class TestClassicSimilarity : BaseSimilarityTestCase
     {
         Query query = new TermQuery(new Term("test", "hit"));
         TopDocs topDocs = indexSearcher.Search(query, 1);
-        AssertEquals(1, topDocs.totalHits.Value());
+        AssertEquals(1, topDocs.totalHits.value);
         AssertEquals(1, topDocs.scoreDocs.Length);
         AssertTrue(topDocs.scoreDocs[0].score != 0);
     }
@@ -70,21 +70,21 @@ public class TestClassicSimilarity : BaseSimilarityTestCase
     {
         Query query = new TermQuery(new Term("test", "miss"));
         TopDocs topDocs = indexSearcher.Search(query, 1);
-        AssertEquals(0, topDocs.totalHits.Value());
+        AssertEquals(0, topDocs.totalHits.value);
     }
 
     public virtual void TestEmpty()
     {
         Query query = new TermQuery(new Term("empty", "miss"));
         TopDocs topDocs = indexSearcher.Search(query, 1);
-        AssertEquals(0, topDocs.totalHits.Value());
+        AssertEquals(0, topDocs.totalHits.value);
     }
 
     public virtual void TestBQHit()
     {
         Query query = new BooleanQuery.Builder().Add(new TermQuery(new Term("test", "hit")), Occur.SHOULD).Build();
         TopDocs topDocs = indexSearcher.Search(query, 1);
-        AssertEquals(1, topDocs.totalHits.Value());
+        AssertEquals(1, topDocs.totalHits.value);
         AssertEquals(1, topDocs.scoreDocs.Length);
         AssertTrue(topDocs.scoreDocs[0].score != 0);
     }
@@ -93,7 +93,7 @@ public class TestClassicSimilarity : BaseSimilarityTestCase
     {
         Query query = new BooleanQuery.Builder().Add(new TermQuery(new Term("test", "hit")), Occur.SHOULD).Add(new TermQuery(new Term("test", "miss")), Occur.SHOULD).Build();
         TopDocs topDocs = indexSearcher.Search(query, 1);
-        AssertEquals(1, topDocs.totalHits.Value());
+        AssertEquals(1, topDocs.totalHits.value);
         AssertEquals(1, topDocs.scoreDocs.Length);
         AssertTrue(topDocs.scoreDocs[0].score != 0);
     }
@@ -102,7 +102,7 @@ public class TestClassicSimilarity : BaseSimilarityTestCase
     {
         Query query = new BooleanQuery.Builder().Add(new TermQuery(new Term("test", "hit")), Occur.SHOULD).Add(new TermQuery(new Term("empty", "miss")), Occur.SHOULD).Build();
         TopDocs topDocs = indexSearcher.Search(query, 1);
-        AssertEquals(1, topDocs.totalHits.Value());
+        AssertEquals(1, topDocs.totalHits.value);
         AssertEquals(1, topDocs.scoreDocs.Length);
         AssertTrue(topDocs.scoreDocs[0].score != 0);
     }
@@ -111,7 +111,7 @@ public class TestClassicSimilarity : BaseSimilarityTestCase
     {
         Query query = new DisjunctionMaxQuery(DummyArrays.AsList(new TermQuery(new Term("test", "hit"))), 0);
         TopDocs topDocs = indexSearcher.Search(query, 1);
-        AssertEquals(1, topDocs.totalHits.Value());
+        AssertEquals(1, topDocs.totalHits.value);
         AssertEquals(1, topDocs.scoreDocs.Length);
         AssertTrue(topDocs.scoreDocs[0].score != 0);
     }
@@ -120,7 +120,7 @@ public class TestClassicSimilarity : BaseSimilarityTestCase
     {
         Query query = new DisjunctionMaxQuery(DummyArrays.AsList(new TermQuery(new Term("test", "hit")), new TermQuery(new Term("test", "miss"))), 0);
         TopDocs topDocs = indexSearcher.Search(query, 1);
-        AssertEquals(1, topDocs.totalHits.Value());
+        AssertEquals(1, topDocs.totalHits.value);
         AssertEquals(1, topDocs.scoreDocs.Length);
         AssertTrue(topDocs.scoreDocs[0].score != 0);
     }
@@ -129,7 +129,7 @@ public class TestClassicSimilarity : BaseSimilarityTestCase
     {
         Query query = new DisjunctionMaxQuery(DummyArrays.AsList(new TermQuery(new Term("test", "hit")), new TermQuery(new Term("empty", "miss"))), 0);
         TopDocs topDocs = indexSearcher.Search(query, 1);
-        AssertEquals(1, topDocs.totalHits.Value());
+        AssertEquals(1, topDocs.totalHits.value);
         AssertEquals(1, topDocs.scoreDocs.Length);
         AssertTrue(topDocs.scoreDocs[0].score != 0);
     }
@@ -142,7 +142,7 @@ public class TestClassicSimilarity : BaseSimilarityTestCase
         {
             float boost = stats.normTable[i];
             AssertFalse("negative boost: " + boost + ", byte=" + i, boost < 0.0F);
-            AssertFalse("inf bost: " + boost + ", byte=" + i, Float.IsInfinite(boost));
+            AssertFalse("inf bost: " + boost + ", byte=" + i, float.IsInfinity(boost));
             AssertFalse("nan boost for byte=" + i, float.IsNaN(boost));
             if (i > 0)
             {
@@ -162,7 +162,7 @@ public class TestClassicSimilarity : BaseSimilarityTestCase
             int numOverlaps = Random().NextInt(length);
             int maxTermFrequency = 1;
             int uniqueTermCount = 1;
-            FieldInvertState state = new FieldInvertState(Version.LATEST.major, "foo", IndexOptions.DOCS_AND_FREQS, position, length, numOverlaps, 100, maxTermFrequency, uniqueTermCount);
+            FieldInvertState state = new FieldInvertState(Util.Version.LATEST.major, "foo", IndexOptions.DOCS_AND_FREQS, position, length, numOverlaps, 100, maxTermFrequency, uniqueTermCount);
             AssertEquals(sim2.ComputeNorm(state), sim1.ComputeNorm(state));
         }
     }

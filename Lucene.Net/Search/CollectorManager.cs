@@ -21,7 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Search;
-public interface CollectorManager<C, T>
+public interface CollectorManager<C, out T>
 {
     /// <summary>
     /// Return a new {@link Collector}. This must return a different instance on each call.

@@ -150,7 +150,7 @@ public class KeywordField : Lucene.Document.Field
     /// <param name = "values">the set of values to match</param>
     /// <exception cref = "NullPointerException">if {@code field} is null.</exception>
     /// <returns>a query matching documents with this exact value</returns>
-    public static Query NewSetQuery(string field, Collection<BytesRef> values)
+    public static Query NewSetQuery(string field, ICollection<BytesRef> values)
     {
         Objects.RequireNonNull(field, "field must not be null");
         Objects.RequireNonNull(values, "values must not be null");

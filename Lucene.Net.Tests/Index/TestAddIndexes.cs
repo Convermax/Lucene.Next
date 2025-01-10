@@ -1002,7 +1002,7 @@ public class TestAddIndexes : LuceneTestCase
                 case 0:
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": TEST: addIndexes(Dir[]) then full merge");
+                        DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": TEST: addIndexes(Dir[]) then full merge");
                     }
 
                     writer2.AddIndexes(dirs);
@@ -1025,7 +1025,7 @@ public class TestAddIndexes : LuceneTestCase
                 case 1:
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": TEST: addIndexes(Dir[])");
+                        DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": TEST: addIndexes(Dir[])");
                     }
 
                     writer2.AddIndexes(dirs);
@@ -1033,7 +1033,7 @@ public class TestAddIndexes : LuceneTestCase
                 case 2:
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": TEST: addIndexes(LeafReader[])");
+                        DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": TEST: addIndexes(LeafReader[])");
                     }
 
                     TestUtil.AddIndexesSlowly(writer2, readers);
@@ -1041,7 +1041,7 @@ public class TestAddIndexes : LuceneTestCase
                 case 3:
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": TEST: addIndexes(Dir[]) then maybeMerge");
+                        DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": TEST: addIndexes(Dir[]) then maybeMerge");
                     }
 
                     writer2.AddIndexes(dirs);
@@ -1050,7 +1050,7 @@ public class TestAddIndexes : LuceneTestCase
                 case 4:
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": TEST: commit");
+                        DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": TEST: commit");
                     }
 
                     writer2.Commit();
@@ -1125,7 +1125,7 @@ public class TestAddIndexes : LuceneTestCase
                 case 0:
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println("TEST: " + Thread.CurrentThread().GetName() + ": addIndexes + full merge");
+                        DummySystem.@out.Println("TEST: " + Thread.CurrentThread.GetName() + ": addIndexes + full merge");
                     }
 
                     writer2.AddIndexes(dirs);
@@ -1134,7 +1134,7 @@ public class TestAddIndexes : LuceneTestCase
                 case 1:
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println("TEST: " + Thread.CurrentThread().GetName() + ": addIndexes");
+                        DummySystem.@out.Println("TEST: " + Thread.CurrentThread.GetName() + ": addIndexes");
                     }
 
                     writer2.AddIndexes(dirs);
@@ -1142,7 +1142,7 @@ public class TestAddIndexes : LuceneTestCase
                 case 2:
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println("TEST: " + Thread.CurrentThread().GetName() + ": addIndexes(LR[])");
+                        DummySystem.@out.Println("TEST: " + Thread.CurrentThread.GetName() + ": addIndexes(LR[])");
                     }
 
                     TestUtil.AddIndexesSlowly(writer2, readers);
@@ -1150,7 +1150,7 @@ public class TestAddIndexes : LuceneTestCase
                 case 3:
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println("TEST: " + Thread.CurrentThread().GetName() + ": full merge");
+                        DummySystem.@out.Println("TEST: " + Thread.CurrentThread.GetName() + ": full merge");
                     }
 
                     writer2.ForceMerge(1);
@@ -1158,7 +1158,7 @@ public class TestAddIndexes : LuceneTestCase
                 case 4:
                     if (VERBOSE)
                     {
-                        DummySystem.@out.Println("TEST: " + Thread.CurrentThread().GetName() + ": commit");
+                        DummySystem.@out.Println("TEST: " + Thread.CurrentThread.GetName() + ": commit");
                     }
 
                     writer2.Commit();
@@ -1338,7 +1338,7 @@ public class TestAddIndexes : LuceneTestCase
 
     private sealed class CustomPerFieldCodec : AssertingCodec
     {
-        private readonly PostingsFormat directFormat = PostingsFormat.ForName("Direct");
+        private readonly PostingsFormat directFormat = Codecs.PostingsFormat.ForName("Direct");
         private readonly PostingsFormat defaultFormat = TestUtil.GetDefaultPostingsFormat();
         public override PostingsFormat GetPostingsFormatForField(string field)
         {
@@ -1385,7 +1385,7 @@ public class TestAddIndexes : LuceneTestCase
         // we should now see segments_X,
         // _Y.cfs,_Y.cfe, _Z.si
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
-        AssertEquals("Only one compound segment should exist", 1, sis.Count);
+        AssertEquals("Only one compound segment should exist", 1, sis.Count());
         AssertTrue(sis.Info(0).info.GetUseCompoundFile());
         dir.Dispose();
     }
@@ -1722,7 +1722,7 @@ public class TestAddIndexes : LuceneTestCase
         AssertEquals(wrappedReader.NumDocs(), writer.GetDocStats().numDocs);
         AssertEquals(maxDoc, writer.GetDocStats().maxDoc);
         writer.Commit();
-        int softDeleteCount = writer.CloneSegmentInfos().AsList().Stream().MapToInt(SegmentCommitInfo.GetSoftDelCount()).Sum();
+        int softDeleteCount = writer.CloneSegmentInfos().AsList().Stream().MapToInt(v => v.GetSoftDelCount()).Sum();
         AssertEquals(maxDoc - wrappedReader.NumDocs(), softDeleteCount);
         writer.Dispose();
         Lucene.Store.Directory dir3 = NewDirectory();
@@ -1868,7 +1868,7 @@ public class TestAddIndexes : LuceneTestCase
         }
 
         SegmentInfos si = SegmentInfos.ReadLatestCommit(targetDir);
-        AssertNotEquals(0, si.Count);
+        AssertNotEquals(0, si.Count());
         foreach (SegmentCommitInfo sci in si)
         {
             AssertEquals(IndexWriter.SOURCE_ADDINDEXES_READERS, sci.info.GetDiagnostics()[IndexWriter.SOURCE]);

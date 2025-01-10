@@ -39,7 +39,7 @@ public class TestShardSearching : ShardSearchingTestBase
         public readonly int numHitsPaged;
         public PreviousSearchState(Query query, Sort sort, ScoreDoc searchAfterLocal, ScoreDoc searchAfterShard, long[] versions, int numHitsPaged)
         {
-            this.versions = versions.Clone();
+            this.versions = (long[])versions.Clone();
             this.searchAfterLocal = searchAfterLocal;
             this.searchAfterShard = searchAfterShard;
             this.sort = sort;
@@ -203,7 +203,7 @@ public class TestShardSearching : ShardSearchingTestBase
                         {
                             string t = terms[Random().NextInt(terms.Count)].Utf8ToString();
                             string prefix;
-                            if (t.Length() <= 1)
+                            if (t.Length <= 1)
                             {
                                 prefix = t;
                             }
@@ -378,14 +378,14 @@ public class TestShardSearching : ShardSearchingTestBase
              System.out.println("  shard=" + shardID + " maxDoc=" + shardSearchers[shardID].searcher.getIndexReader().maxDoc());
              }
              */
-            DummySystem.@out.Println("  single searcher: " + hits.totalHits.Value());
+            DummySystem.@out.Println("  single searcher: " + hits.totalHits.value);
             for (int i = 0; i < hits.scoreDocs.Length; i++)
             {
                 ScoreDoc sd = hits.scoreDocs[i];
                 DummySystem.@out.Println("    doc=" + sd.doc + " score=" + sd.score);
             }
 
-            DummySystem.@out.Println("  shard searcher: " + shardHits.totalHits.Value());
+            DummySystem.@out.Println("  shard searcher: " + shardHits.totalHits.value);
             for (int i = 0; i < shardHits.scoreDocs.Length; i++)
             {
                 ScoreDoc sd = shardHits.scoreDocs[i];
@@ -402,7 +402,7 @@ public class TestShardSearching : ShardSearchingTestBase
         bool moreHits;
         ScoreDoc bottomHit;
         ScoreDoc bottomHitShards;
-        if (numHitsPaged < hits.totalHits.Value())
+        if (numHitsPaged < hits.totalHits.value)
         {
             // More hits to page through
             moreHits = true;
@@ -425,7 +425,7 @@ public class TestShardSearching : ShardSearchingTestBase
         }
         else
         {
-            AssertEquals(hits.totalHits.Value(), numHitsPaged);
+            AssertEquals(hits.totalHits.value, numHitsPaged);
             bottomHit = null;
             bottomHitShards = null;
             moreHits = false;

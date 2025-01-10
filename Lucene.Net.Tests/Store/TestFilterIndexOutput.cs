@@ -18,6 +18,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Reflection;
 
 namespace Lucene.Store;
 public class TestFilterIndexOutput : BaseDataOutputTestCase<FilterIndexOutput>
@@ -34,7 +35,7 @@ public class TestFilterIndexOutput : BaseDataOutputTestCase<FilterIndexOutput>
 
     public virtual void TestOverrides()
     {
-        foreach (Method m in typeof(FilterIndexOutput).GetMethods())
+        foreach (MethodInfo m in typeof(FilterIndexOutput).GetMethods())
         {
             if (m.GetDeclaringClass() == typeof(FilterIndexOutput))
             {

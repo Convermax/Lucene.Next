@@ -30,7 +30,7 @@ public class TestCachingMergeContext : LuceneTestCase
         CachingMergeContext cachingMergeContext = new CachingMergeContext(mergeContext);
         AssertEquals(cachingMergeContext.NumDeletesToMerge(null), 1);
         AssertEquals(cachingMergeContext.cachedNumDeletesToMerge.Count, 1);
-        AssertEquals(cachingMergeContext.cachedNumDeletesToMerge.GetOrDefault(null, -1), Integer.ValueOf(1));
+        AssertEquals(cachingMergeContext.cachedNumDeletesToMerge.GetOrDefault(null, -1), 1);
         AssertEquals(mergeContext.count, 1);
         // increase the mock count
         mergeContext.NumDeletesToMerge(null);
@@ -38,7 +38,7 @@ public class TestCachingMergeContext : LuceneTestCase
         // assert the cache result still one
         AssertEquals(cachingMergeContext.NumDeletesToMerge(null), 1);
         AssertEquals(cachingMergeContext.cachedNumDeletesToMerge.Count, 1);
-        AssertEquals(cachingMergeContext.cachedNumDeletesToMerge.GetOrDefault(null, -1), Integer.ValueOf(1));
+        AssertEquals(cachingMergeContext.cachedNumDeletesToMerge.GetOrDefault(null, -1), 1);
     }
 
     private sealed class MockMergeContext : MergePolicy.MergeContext

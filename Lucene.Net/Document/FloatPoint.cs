@@ -315,7 +315,7 @@ public sealed class FloatPoint : Lucene.Document.Field
     /// </summary>
     /// <param name = "field">field name. must not be {@code null}.</param>
     /// <param name = "values">all values to match</param>
-    public static Query NewSetQuery(string field, Collection<float> values)
+    public static Query NewSetQuery(string field, ICollection<float> values)
     {
         float[] boxed = values.ToArray();
         float[] unboxed = new float[boxed.Length];

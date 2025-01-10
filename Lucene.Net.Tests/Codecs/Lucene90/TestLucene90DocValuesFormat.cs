@@ -300,7 +300,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
             {
                 Lucene.Document.Document doc = storedFields.Document(i);
                 IndexableField valueField = doc.GetField("value");
-                long value = valueField == null ? null : valueField.NumericValue().LongValue();
+                long? value = valueField == null ? null : valueField.NumericValue().LongValue();
                 if (value == null)
                 {
                     AssertTrue(numeric.DocID() + " vs " + i, numeric.DocID() < i);
@@ -418,10 +418,10 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
             if (terms != null)
             {
                 SortedSetDocValues ssdv = r.GetSortedSetDocValues("dv");
-                AssertEquals(terms.Count, ssdv.GetValueCount());
+                AssertEquals(terms.Size(), ssdv.GetValueCount());
                 Lucene.Index.TermsEnum expected = terms.GetEnumerator();
                 Lucene.Index.TermsEnum actual = r.GetSortedSetDocValues("dv").TermsEnum();
-                AssertEquals(terms.Count, expected, actual);
+                AssertEquals(terms.Size(), expected, actual);
                 DoTestSortedSetEnumAdvanceIndependently(ssdv);
             }
         }
@@ -434,10 +434,10 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         Terms terms = ar.Terms("indexed");
         if (terms != null)
         {
-            AssertEquals(terms.Count, ar.GetSortedSetDocValues("dv").GetValueCount());
+            AssertEquals(terms.Size(), ar.GetSortedSetDocValues("dv").GetValueCount());
             Lucene.Index.TermsEnum expected = terms.GetEnumerator();
             Lucene.Index.TermsEnum actual = ar.GetSortedSetDocValues("dv").TermsEnum();
-            AssertEquals(terms.Count, expected, actual);
+            AssertEquals(terms.Size(), expected, actual);
         }
 
         ir.Dispose();
@@ -716,7 +716,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         // this helps exercise GCD compression:
         long mul = TestUtil.NextInt(Random(), 1, 100);
         long min = Random().NextInt();
-        return new AnonymousLongSupplier(min, mul);
+        return new AnonymousLongSupplier(min, mul).GetAsLong;
     }
 
     private sealed class AnonymousLongSupplier/* : LongSupplier*/

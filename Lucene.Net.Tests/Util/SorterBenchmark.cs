@@ -55,7 +55,7 @@ public class SorterBenchmark
     // --------------------
     }
 
-    public static void Main(string[] args)
+    public static void Entry(string[] args)
     {
         if (!(false))
             Debug.Fail("Disable assertions to run the benchmark");
@@ -88,7 +88,7 @@ public class SorterBenchmark
         for (int i = 0; i < RUNS; i++)
         {
             Entry[] original = CreateArray(strategy, random);
-            Entry[] clone = original.Clone();
+            Entry[] clone = (Entry[])original.Clone();
             Lucene.Index.Sorter sorter = sorterFactory.builder.Build(clone, strategy);
             long startTimeNs = DummySystem.NanoTime();
             for (int j = 0; j < LOOPS; j++)

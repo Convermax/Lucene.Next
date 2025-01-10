@@ -50,12 +50,11 @@ public class TestFilterCodecReader : LuceneTestCase
     {
         foreach (Method superClassMethod in superClass.GetDeclaredMethods())
         {
-            int modifiers = superClassMethod.GetModifiers();
-            if (Modifier.IsPrivate(modifiers))
+            if (Modifier.IsPrivate(superClassMethod))
                 continue;
-            if (Modifier.IsFinal(modifiers))
+            if (Modifier.IsFinal(superClassMethod))
                 continue;
-            if (Modifier.IsStatic(modifiers))
+            if (Modifier.IsStatic(superClassMethod))
                 continue;
             try
             {

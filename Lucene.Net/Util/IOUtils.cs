@@ -187,10 +187,11 @@ public sealed class IOUtils
     /// <param name = "stream">the stream to wrap in a reader</param>
     /// <param name = "charSet">the expected charset</param>
     /// <returns>a wrapping reader</returns>
-    public static System.IO.StreamReader GetDecodingReader(System.IO.Stream stream, Charset charSet)
+    public static System.IO.StreamReader GetDecodingReader(System.IO.Stream stream, Encoding charSet)
     {
-        CharsetDecoder charSetDecoder = charSet.NewDecoder().OnMalformedInput(CodingErrorAction.REPORT).OnUnmappableCharacter(CodingErrorAction.REPORT);
-        return new System.IO.StreamReader(stream, charSetDecoder.ToEncoding());
+        throw new NotImplementedException();
+        //CharsetDecoder charSetDecoder = charSet.NewDecoder().OnMalformedInput(CodingErrorAction.REPORT).OnUnmappableCharacter(CodingErrorAction.REPORT);
+        return new System.IO.StreamReader(stream, charSet);
     }
 
     /// <summary>

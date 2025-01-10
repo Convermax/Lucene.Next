@@ -58,7 +58,7 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
             @in.Reset(buffer, 0, @out.GetPosition());
             float g = Lucene90CompressingStoredFieldsReader.ReadZFloat(@in);
             AssertTrue(@in.Eof());
-            AssertEquals(Float.FloatToIntBits(f), Float.FloatToIntBits(g));
+            AssertEquals(FloatUtils.FloatToIntBits(f), FloatUtils.FloatToIntBits(g));
             // check that compression actually works
             if (i >= -1 && i <= 123)
             {
@@ -86,7 +86,7 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
             @in.Reset(buffer, 0, @out.GetPosition());
             float g = Lucene90CompressingStoredFieldsReader.ReadZFloat(@in);
             AssertTrue(@in.Eof());
-            AssertEquals(Float.FloatToIntBits(f), Float.FloatToIntBits(g));
+            AssertEquals(FloatUtils.FloatToIntBits(f), FloatUtils.FloatToIntBits(g));
             @out.Reset(buffer);
         }
 
@@ -96,11 +96,11 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
         {
             float f = r.NextFloat() * (Random().NextInt(100) - 50);
             Lucene90CompressingStoredFieldsWriter.WriteZFloat(@out, f);
-            AssertTrue("length=" + @out.GetPosition() + ", f=" + f, @out.GetPosition() <= ((Float.FloatToIntBits(f) >>> 31) == 1 ? 5 : 4));
+            AssertTrue("length=" + @out.GetPosition() + ", f=" + f, @out.GetPosition() <= ((FloatUtils.FloatToIntBits(f) >>> 31) == 1 ? 5 : 4));
             @in.Reset(buffer, 0, @out.GetPosition());
             float g = Lucene90CompressingStoredFieldsReader.ReadZFloat(@in);
             AssertTrue(@in.Eof());
-            AssertEquals(Float.FloatToIntBits(f), Float.FloatToIntBits(g));
+            AssertEquals(FloatUtils.FloatToIntBits(f), FloatUtils.FloatToIntBits(g));
             @out.Reset(buffer);
         }
     }

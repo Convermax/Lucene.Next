@@ -38,19 +38,19 @@ public class TestIndexOrDocValuesQuery : LuceneTestCase
             Lucene.Document.Document doc = new Lucene.Document.Document();
             if (i == 42)
             {
-                doc.Add(new StringField("f1", "bar", Store.NO));
+                doc.Add(new StringField("f1", "bar", Field.Store.NO));
                 doc.Add(new LongPoint("f2", 42L));
                 doc.Add(new NumericDocValuesField("f2", 42L));
             }
             else if (i == 100)
             {
-                doc.Add(new StringField("f1", "foo", Store.NO));
+                doc.Add(new StringField("f1", "foo", Field.Store.NO));
                 doc.Add(new LongPoint("f2", 2L));
                 doc.Add(new NumericDocValuesField("f2", 2L));
             }
             else
             {
-                doc.Add(new StringField("f1", "bar", Store.NO));
+                doc.Add(new StringField("f1", "bar", Field.Store.NO));
                 doc.Add(new LongPoint("f2", 2L));
                 doc.Add(new NumericDocValuesField("f2", 2L));
             }
@@ -93,23 +93,23 @@ public class TestIndexOrDocValuesQuery : LuceneTestCase
             Lucene.Document.Document doc = new Lucene.Document.Document();
             if (i < numDocs / 2)
             {
-                doc.Add(new StringField("f1", "bar", Store.NO));
+                doc.Add(new StringField("f1", "bar", Field.Store.NO));
                 for (int j = 0; j < 500; j++)
                 {
-                    doc.Add(new LongField("f2", 42L, Store.NO));
+                    doc.Add(new LongField("f2", 42L, Field.Store.NO));
                 }
             }
             else if (i == numDocs / 2)
             {
-                doc.Add(new StringField("f1", "foo", Store.NO));
-                doc.Add(new LongField("f2", 2L, Store.NO));
+                doc.Add(new StringField("f1", "foo", Field.Store.NO));
+                doc.Add(new LongField("f2", 2L, Field.Store.NO));
             }
             else
             {
-                doc.Add(new StringField("f1", "bar", Store.NO));
+                doc.Add(new StringField("f1", "bar", Field.Store.NO));
                 for (int j = 0; j < 100; j++)
                 {
-                    doc.Add(new LongField("f2", 2L, Store.NO));
+                    doc.Add(new LongField("f2", 2L, Field.Store.NO));
                 }
             }
 

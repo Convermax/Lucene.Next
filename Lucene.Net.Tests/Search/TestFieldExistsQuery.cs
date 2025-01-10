@@ -39,7 +39,7 @@ public class TestFieldExistsQuery : LuceneTestCase
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new DoubleDocValuesField("f", 2.0));
-            doc.Add(new StringField("f", Random().NextBoolean() ? "yes" : "no", Store.NO));
+            doc.Add(new StringField("f", Random().NextBoolean() ? "yes" : "no", Field.Store.NO));
             iw.AddDocument(doc);
         }
 
@@ -109,7 +109,7 @@ public class TestFieldExistsQuery : LuceneTestCase
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new DoubleDocValuesField("f", 2.0));
-            doc.Add(new StringField("f", Random().NextBoolean() ? "yes" : "no", Store.NO));
+            doc.Add(new StringField("f", Random().NextBoolean() ? "yes" : "no", Field.Store.NO));
             iw.AddDocument(doc);
         }
 
@@ -165,10 +165,10 @@ public class TestFieldExistsQuery : LuceneTestCase
                     doc.Add(new NumericDocValuesField("dv1", 1));
                     doc.Add(new SortedNumericDocValuesField("dv2", 1));
                     doc.Add(new SortedNumericDocValuesField("dv2", 2));
-                    doc.Add(new StringField("has_value", "yes", Store.NO));
+                    doc.Add(new StringField("has_value", "yes", Field.Store.NO));
                 }
 
-                doc.Add(new StringField("f", Random().NextBoolean() ? "yes" : "no", Store.NO));
+                doc.Add(new StringField("f", Random().NextBoolean() ? "yes" : "no", Field.Store.NO));
                 iw.AddDocument(doc);
             }
 
@@ -205,10 +205,10 @@ public class TestFieldExistsQuery : LuceneTestCase
                     doc.Add(new NumericDocValuesField("dv1", 1));
                     doc.Add(new SortedNumericDocValuesField("dv2", 1));
                     doc.Add(new SortedNumericDocValuesField("dv2", 2));
-                    doc.Add(new StringField("has_value", "yes", Store.NO));
+                    doc.Add(new StringField("has_value", "yes", Field.Store.NO));
                 }
 
-                doc.Add(new StringField("f", Random().NextBoolean() ? "yes" : "no", Store.NO));
+                doc.Add(new StringField("f", Random().NextBoolean() ? "yes" : "no", Field.Store.NO));
                 iw.AddDocument(doc);
             }
 
@@ -254,10 +254,10 @@ public class TestFieldExistsQuery : LuceneTestCase
                     doc.Add(new NumericDocValuesField("dv1", 1));
                     doc.Add(new SortedNumericDocValuesField("dv2", 1));
                     doc.Add(new SortedNumericDocValuesField("dv2", 2));
-                    doc.Add(new StringField("has_value", "yes", Store.NO));
+                    doc.Add(new StringField("has_value", "yes", Field.Store.NO));
                 }
 
-                doc.Add(new StringField("f", Random().NextBoolean() ? "yes" : "no", Store.NO));
+                doc.Add(new StringField("f", Random().NextBoolean() ? "yes" : "no", Field.Store.NO));
                 iw.AddDocument(doc);
             }
 
@@ -346,7 +346,7 @@ public class TestFieldExistsQuery : LuceneTestCase
             {
                 doc.Add(new LongPoint("long", i));
                 doc.Add(new NumericDocValuesField("long", i));
-                doc.Add(new StringField("string", "value", Store.NO));
+                doc.Add(new StringField("string", "value", Field.Store.NO));
                 doc.Add(new SortedDocValuesField("string", new BytesRef("value")));
                 numMatchingDocs++;
             }
@@ -385,11 +385,11 @@ public class TestFieldExistsQuery : LuceneTestCase
                 bool hasValue = Random().NextBoolean();
                 if (hasValue)
                 {
-                    doc.Add(new TextField("text1", "value", Store.NO));
-                    doc.Add(new StringField("has_value", "yes", Store.NO));
+                    doc.Add(new TextField("text1", "value", Field.Store.NO));
+                    doc.Add(new StringField("has_value", "yes", Field.Store.NO));
                 }
 
-                doc.Add(new StringField("f", Random().NextBoolean() ? "yes" : "no", Store.NO));
+                doc.Add(new StringField("f", Random().NextBoolean() ? "yes" : "no", Field.Store.NO));
                 iw.AddDocument(doc);
             }
 
@@ -422,11 +422,11 @@ public class TestFieldExistsQuery : LuceneTestCase
                 bool hasValue = Random().NextBoolean();
                 if (hasValue)
                 {
-                    doc.Add(new TextField("text1", "value", Store.NO));
-                    doc.Add(new StringField("has_value", "yes", Store.NO));
+                    doc.Add(new TextField("text1", "value", Field.Store.NO));
+                    doc.Add(new StringField("has_value", "yes", Field.Store.NO));
                 }
 
-                doc.Add(new StringField("f", Random().NextBoolean() ? "yes" : "no", Store.NO));
+                doc.Add(new StringField("f", Random().NextBoolean() ? "yes" : "no", Field.Store.NO));
                 iw.AddDocument(doc);
             }
 
@@ -465,11 +465,11 @@ public class TestFieldExistsQuery : LuceneTestCase
                 bool hasValue = Random().NextBoolean();
                 if (hasValue)
                 {
-                    doc.Add(new TextField("text1", "value", Store.NO));
-                    doc.Add(new StringField("has_value", "yes", Store.NO));
+                    doc.Add(new TextField("text1", "value", Field.Store.NO));
+                    doc.Add(new StringField("has_value", "yes", Field.Store.NO));
                 }
 
-                doc.Add(new StringField("f", Random().NextBoolean() ? "yes" : "no", Store.NO));
+                doc.Add(new StringField("f", Random().NextBoolean() ? "yes" : "no", Field.Store.NO));
                 iw.AddDocument(doc);
             }
 
@@ -510,7 +510,7 @@ public class TestFieldExistsQuery : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new TextField("f", "value", Store.NO));
+        doc.Add(new TextField("f", "value", Field.Store.NO));
         iw.AddDocument(doc);
         iw.Commit();
         IndexReader reader = iw.GetReader();
@@ -527,7 +527,7 @@ public class TestFieldExistsQuery : LuceneTestCase
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         // 1st segment has the field, but 2nd one does not
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new TextField("f", "value", Store.NO));
+        doc.Add(new TextField("f", "value", Field.Store.NO));
         iw.AddDocument(doc);
         iw.Commit();
         iw.AddDocument(new Lucene.Document.Document());
@@ -549,15 +549,15 @@ public class TestFieldExistsQuery : LuceneTestCase
         noNormsFieldType.SetOmitNorms(true);
         noNormsFieldType.SetIndexOptions(IndexOptions.DOCS);
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new TextField("text", "always here", Store.NO));
-        doc.Add(new TextField("text_s", "", Store.NO));
+        doc.Add(new TextField("text", "always here", Field.Store.NO));
+        doc.Add(new TextField("text_s", "", Field.Store.NO));
         doc.Add(new Lucene.Document.Field("text_n", "always here", noNormsFieldType));
         w.AddDocument(doc);
         for (int i = 1; i < randomNumDocs; i++)
         {
             doc.Clear();
-            doc.Add(new TextField("text", "some text", Store.NO));
-            doc.Add(new TextField("text_s", "some text", Store.NO));
+            doc.Add(new TextField("text", "some text", Field.Store.NO));
+            doc.Add(new TextField("text_s", "some text", Field.Store.NO));
             doc.Add(new Lucene.Document.Field("text_n", "some here", noNormsFieldType));
             w.AddDocument(doc);
         }
@@ -615,10 +615,10 @@ public class TestFieldExistsQuery : LuceneTestCase
                     if (hasValue)
                     {
                         doc.Add(new KnnFloatVectorField("vector", RandomVector(5)));
-                        doc.Add(new StringField("has_value", "yes", Store.NO));
+                        doc.Add(new StringField("has_value", "yes", Field.Store.NO));
                     }
 
-                    doc.Add(new StringField("field", "value", Store.NO));
+                    doc.Add(new StringField("field", "value", Field.Store.NO));
                     iw.AddDocument(doc);
                 }
 
@@ -694,7 +694,7 @@ public class TestFieldExistsQuery : LuceneTestCase
                     docWithVector.Set(i);
                 }
 
-                doc.Add(new StringField("id", Convert.ToString(i), Store.NO));
+                doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
                 iw.AddDocument(doc);
             }
 
@@ -734,7 +734,7 @@ public class TestFieldExistsQuery : LuceneTestCase
                     numVectors++;
                 }
 
-                doc.Add(new StringField("field", "value" + (i % 2), Store.NO));
+                doc.Add(new StringField("field", "value" + (i % 2), Field.Store.NO));
                 iw.AddDocument(doc);
             }
 
@@ -832,7 +832,7 @@ public class TestFieldExistsQuery : LuceneTestCase
         using (RandomIndexWriter iw = new RandomIndexWriter(Random(), dir))
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new StringField("id", "0", Field.Store.NO));
+            doc.Add(new StringField("id", "0", Field.Field.Store.NO));
             doc.Add(new LongPoint("long", 17));
             doc.Add(new NumericDocValuesField("long", 17));
             iw.AddDocument(doc);
@@ -862,8 +862,8 @@ public class TestFieldExistsQuery : LuceneTestCase
         using (RandomIndexWriter iw = new RandomIndexWriter(Random(), dir))
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new StringField("id", "0", Field.Store.NO));
-            doc.Add(new StringField("str", "foo", Store.NO));
+            doc.Add(new StringField("id", "0", Field.Field.Store.NO));
+            doc.Add(new StringField("str", "foo", Field.Store.NO));
             doc.Add(new SortedDocValuesField("str", new BytesRef("foo")));
             iw.AddDocument(doc);
             // add another document before the flush, otherwise the segment only has the document that
@@ -891,7 +891,7 @@ public class TestFieldExistsQuery : LuceneTestCase
         int maxDoc = searcher.GetIndexReader().MaxDoc();
         TopDocs td1 = searcher.Search(q1, maxDoc, scores ? Sort.RELEVANCE : Sort.INDEXORDER);
         TopDocs td2 = searcher.Search(q2, maxDoc, scores ? Sort.RELEVANCE : Sort.INDEXORDER);
-        AssertEquals(td1.totalHits.Value(), td2.totalHits.Value());
+        AssertEquals(td1.totalHits.value, td2.totalHits.value);
         for (int i = 0; i < td1.scoreDocs.Length; ++i)
         {
             AssertEquals(td1.scoreDocs[i].doc, td2.scoreDocs[i].doc);

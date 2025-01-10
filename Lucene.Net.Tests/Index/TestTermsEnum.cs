@@ -190,7 +190,7 @@ public class TestTermsEnum : LuceneTestCase
         docs.Dispose();
     }
 
-    private void AddDoc(RandomIndexWriter w, Collection<string> terms, Dictionary<BytesRef, int> termToID, int id)
+    private void AddDoc(RandomIndexWriter w, ICollection<string> terms, Dictionary<BytesRef, int> termToID, int id)
     {
         Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new NumericDocValuesField("id", id));
@@ -228,7 +228,7 @@ public class TestTermsEnum : LuceneTestCase
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         int numTerms = AtLeast(300);
         HashSet<string> terms = new HashSet<string>();
-        Collection<string> pendingTerms = new List();
+        ICollection<string> pendingTerms = new List();
         Dictionary<BytesRef, int> termToID = new Dictionary<BytesRef, int>();
         int id = 0;
         while (terms.Count != numTerms)
@@ -605,7 +605,7 @@ public class TestTermsEnum : LuceneTestCase
                 while (true)
                 {
                     prefix = GetRandomString();
-                    if (prefix.Length() < 5)
+                    if (prefix.Length < 5)
                     {
                         continue;
                     }
@@ -630,7 +630,7 @@ public class TestTermsEnum : LuceneTestCase
         while (seen.Count < terms.Length)
         {
             string t = GetRandomString();
-            if (!seen.Contains(t) && (allowEmptyString || t.Length() != 0))
+            if (!seen.Contains(t) && (allowEmptyString || t.Length != 0))
             {
                 terms[seen.Count] = t;
                 seen.Add(t);

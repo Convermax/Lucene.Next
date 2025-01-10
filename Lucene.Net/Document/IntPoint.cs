@@ -278,7 +278,7 @@ public sealed class IntPoint : Lucene.Document.Field
     /// </summary>
     /// <param name = "field">field name. must not be {@code null}.</param>
     /// <param name = "values">all values to match</param>
-    public static Query NewSetQuery(string field, Collection<int> values)
+    public static Query NewSetQuery(string field, ICollection<int> values)
     {
         int[] boxed = values.ToArray();
         int[] unboxed = new int[boxed.Length];

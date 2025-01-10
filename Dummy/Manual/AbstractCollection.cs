@@ -39,7 +39,7 @@ public abstract class AbstractCollection<T>: ICollection<T>, IDisposable
     {
         throw new NotImplementedException();
     }
-    public void AddAll(Collection<T> coll)
+    public void AddAll(ICollection<T> coll)
     {
         throw new NotImplementedException();
     }

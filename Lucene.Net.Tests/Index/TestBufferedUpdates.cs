@@ -84,10 +84,10 @@ public class TestBufferedUpdates : LuceneTestCase
                 actual.Put(term, value);
             }
 
-            AssertEquals(expected.Count, actual.Count);
+            AssertEquals(expected.Count, actual.Size());
             foreach (KeyValuePair<Term, int> entry in expected.EntrySet())
             {
-                AssertEquals(entry.GetValue(), Integer.ValueOf(actual[entry.GetKey()]));
+                AssertEquals(entry.GetValue(), actual[entry.GetKey()]);
             }
 
             IList<KeyValuePair<Term, int>> expectedSorted = expected.EntrySet().Stream().Sorted(Map.Entry.ComparingByKey()).ToList();
@@ -99,7 +99,7 @@ public class TestBufferedUpdates : LuceneTestCase
             })));
             AssertEquals(expectedSorted, actualSorted);
             actual.Clear();
-            AssertEquals(0, actual.Count);
+            AssertEquals(0, actual.Size());
             AssertEquals(0, actual.RamBytesUsed());
             AssertNull(actual.GetPool().buffer);
         }

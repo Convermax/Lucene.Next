@@ -31,7 +31,7 @@ public class TestGrowableByteArrayDataOutput : LuceneTestCase
         int maxBytes = TEST_NIGHTLY ? 200000 : 20000;
         for (int iter = 0; iter < iters; iter++)
         {
-            int numBytes = TestUtil.NextInt(Random(), 1, maxBytes);
+            int numBytes = Tests.Util.TestUtil.NextInt(Random(), 1, maxBytes);
             byte[] expected = new byte[numBytes];
             GrowableByteArrayDataOutput bytes = new GrowableByteArrayDataOutput();
             if (VERBOSE)
@@ -87,7 +87,7 @@ public class TestGrowableByteArrayDataOutput : LuceneTestCase
                 if (pos > 0 && Random().NextInt(50) == 17)
                 {
                     // truncate
-                    int len = TestUtil.NextInt(Random(), 1, Math.Min(pos, 100));
+                    int len = Tests.Util.TestUtil.NextInt(Random(), 1, Math.Min(pos, 100));
                     bytes.SetPosition(pos - len);
                     pos -= len;
                     DummyArrays.Fill(expected, pos, pos + len, (byte)(0));
@@ -135,7 +135,7 @@ public class TestGrowableByteArrayDataOutput : LuceneTestCase
         byte[] bytes = new byte[1024 * 8 + 10];
         byte[] bytesout = new byte[bytes.Length];
         Random().NextBytes(bytes);
-        int offset = TestUtil.NextInt(Random(), 0, 100);
+        int offset = Tests.Util.TestUtil.NextInt(Random(), 0, 100);
         int len = bytes.Length - offset;
         ByteArrayDataInput @in = new ByteArrayDataInput(bytes, offset, len);
         GrowableByteArrayDataOutput o = new GrowableByteArrayDataOutput();

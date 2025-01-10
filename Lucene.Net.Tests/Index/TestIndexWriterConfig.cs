@@ -176,7 +176,7 @@ public class TestIndexWriterConfig : LuceneTestCase
     public virtual void TestToString()
     {
         string str = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).ToString();
-        foreach (Lucene.Document.Field f in typeof(Lucene.Index.IndexWriterConfig).GetDeclaredFields())
+        foreach (System.Reflection.FieldInfo f in typeof(Lucene.Index.IndexWriterConfig).GetDeclaredFields())
         {
             int modifiers = f.GetModifiers();
             if (Modifier.IsStatic(modifiers) && Modifier.IsFinal(modifiers))
@@ -275,11 +275,11 @@ public class TestIndexWriterConfig : LuceneTestCase
         // Change to true:
         w.GetConfig().SetUseCompoundFile(true);
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(NewStringField("field", "foo", Store.NO));
+        doc.Add(NewStringField("field", "foo", Field.Store.NO));
         w.AddDocument(doc);
         w.Commit();
         AssertTrue("Expected CFS after commit", w.NewestSegment().info.GetUseCompoundFile());
-        doc.Add(NewStringField("field", "foo", Store.NO));
+        doc.Add(NewStringField("field", "foo", Field.Store.NO));
         w.AddDocument(doc);
         w.Commit();
         w.ForceMerge(1);

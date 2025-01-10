@@ -59,8 +59,8 @@ public class TestConjunctions : LuceneTestCase
     internal static Lucene.Document.Document Doc(string v1, string v2)
     {
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new StringField(F1, v1, Store.YES));
-        doc.Add(new TextField(F2, v2, Store.YES));
+        doc.Add(new StringField(F1, v1, Field.Store.YES));
+        doc.Add(new TextField(F2, v2, Field.Store.YES));
         return doc;
     }
 
@@ -70,7 +70,7 @@ public class TestConjunctions : LuceneTestCase
         bq.Add(new TermQuery(new Term(F1, "nutch")), BooleanClause.Occur.MUST);
         bq.Add(new TermQuery(new Term(F2, "is")), BooleanClause.Occur.MUST);
         TopDocs td = searcher.Search(bq.Build(), 3);
-        AssertEquals(1, td.totalHits.Value());
+        AssertEquals(1, td.totalHits.value);
         // f1:nutch + f2:is + f2:is
         AssertEquals(3F, td.scoreDocs[0].score, 0.001F);
     }
@@ -142,7 +142,7 @@ public class TestConjunctions : LuceneTestCase
 
         public override void SetScorer(Scorable s)
         {
-            Collection<Scorer.ChildScorable> childScorers = s.GetChildren();
+            ICollection<Scorer.ChildScorable> childScorers = s.GetChildren();
             setScorerCalled.Set(true);
             AssertEquals(2, childScorers.Count);
         }
@@ -153,7 +153,7 @@ public class TestConjunctions : LuceneTestCase
 
         public override ScoreMode ScoreMode()
         {
-            return ScoreMode.COMPLETE;
+            return Lucene.Search.ScoreMode.COMPLETE;
         }
     }
 }

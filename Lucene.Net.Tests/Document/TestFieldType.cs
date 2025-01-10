@@ -20,6 +20,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Reflection;
 
 namespace Lucene.Document;
 public class TestFieldType : LuceneTestCase
@@ -109,7 +110,7 @@ public class TestFieldType : LuceneTestCase
         Method setDimensionsMethodA = typeof(FieldType).GetMethod("setDimensions", typeof(int), typeof(int));
         Method setDimensionsMethodB = typeof(FieldType).GetMethod("setDimensions", typeof(int), typeof(int), typeof(int));
         FieldType ft = new FieldType();
-        foreach (Method method in typeof(FieldType).GetMethods())
+        foreach (MethodInfo method in typeof(FieldType).GetMethods())
         {
             if (method.GetName().StartsWith("set"))
             {

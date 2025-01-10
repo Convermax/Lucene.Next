@@ -180,7 +180,7 @@ public class TestBooleanScorer : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new StringField("foo", "bar", Store.NO));
+        doc.Add(new StringField("foo", "bar", Field.Store.NO));
         w.AddDocument(doc);
         IndexReader reader = w.GetReader();
         IndexSearcher searcher = new IndexSearcher(reader);
@@ -443,11 +443,11 @@ public class TestBooleanScorer : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new StringField("foo", "bar", Store.NO));
-        doc.Add(new StringField("foo", "baz", Store.NO));
+        doc.Add(new StringField("foo", "bar", Field.Store.NO));
+        doc.Add(new StringField("foo", "baz", Field.Store.NO));
         w.AddDocument(doc);
         doc = new Lucene.Document.Document();
-        doc.Add(new StringField("foo", "baz", Store.NO));
+        doc.Add(new StringField("foo", "baz", Field.Store.NO));
         w.AddDocument(doc);
         w.ForceMerge(1);
         IndexReader reader = w.GetReader();
@@ -501,7 +501,7 @@ public class TestBooleanScorer : LuceneTestCase
             {
                 if (Random().NextBoolean())
                 {
-                    doc.Add(new StringField("field", value, Store.NO));
+                    doc.Add(new StringField("field", value, Field.Store.NO));
                 }
             }
         }
@@ -532,9 +532,9 @@ public class TestBooleanScorer : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new StringField("foo", "bar", Store.NO));
-        doc.Add(new StringField("foo", "bat", Store.NO));
-        doc.Add(new StringField("foo", "baz", Store.NO));
+        doc.Add(new StringField("foo", "bar", Field.Store.NO));
+        doc.Add(new StringField("foo", "bat", Field.Store.NO));
+        doc.Add(new StringField("foo", "baz", Field.Store.NO));
         w.AddDocument(doc);
         IndexReader reader = w.GetReader();
         IndexSearcher searcher = new IndexSearcher(reader);

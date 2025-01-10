@@ -30,7 +30,7 @@ public abstract class IndexCommit : IComparable<IndexCommit>
     /// <summary>
     /// Returns all index files referenced by this commit point.
     /// </summary>
-    public abstract Collection<string> GetFileNames();
+    public abstract ICollection<string> GetFileNames();
     /// <summary>
     /// Returns the {@link Directory} for the index.
     /// </summary>

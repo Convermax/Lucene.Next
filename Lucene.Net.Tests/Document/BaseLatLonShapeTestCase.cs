@@ -38,17 +38,17 @@ public abstract class BaseLatLonShapeTestCase : BaseLatLonSpatialTestCase
 
     protected override Query NewLineQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, params object[] lines)
     {
-        return LatLonShape.NewLineQuery(field, queryRelation, DummyArrays.Stream(lines).ToArray<Line[]>());
+        return LatLonShape.NewLineQuery(field, queryRelation, DummyArrays.Stream(lines).ToArray());
     }
 
     protected override Query NewPolygonQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, params object[] polygons)
     {
-        return LatLonShape.NewPolygonQuery(field, queryRelation, DummyArrays.Stream(polygons).ToArray<Polygon[]>());
+        return LatLonShape.NewPolygonQuery(field, queryRelation, DummyArrays.Stream(polygons).ToArray());
     }
 
     protected override Query NewPointsQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, params object[] points)
     {
-        return LatLonShape.NewPointQuery(field, queryRelation, DummyArrays.Stream(points).ToArray<double[][]>());
+        return LatLonShape.NewPointQuery(field, queryRelation, DummyArrays.Stream(points).ToArray());
     }
 
     protected override Query NewDistanceQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, object circle)
@@ -104,7 +104,7 @@ public abstract class BaseLatLonShapeTestCase : BaseLatLonSpatialTestCase
     public virtual void TestBoxQueryEqualsAndHashcode()
     {
         Rectangle rectangle = GeoTestUtil.NextBox();
-        Lucene.Document.ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), QueryRelation.Values());
+        Lucene.Document.ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), Enum.GetValues<QueryRelation>());
         string fieldName = "foo";
         Query q1 = NewRectQuery(fieldName, queryRelation, rectangle.minLon, rectangle.maxLon, rectangle.minLat, rectangle.maxLat);
         Query q2 = NewRectQuery(fieldName, queryRelation, rectangle.minLon, rectangle.maxLon, rectangle.minLat, rectangle.maxLat);
@@ -113,7 +113,7 @@ public abstract class BaseLatLonShapeTestCase : BaseLatLonSpatialTestCase
         Query q3 = NewRectQuery("bar", queryRelation, rectangle.minLon, rectangle.maxLon, rectangle.minLat, rectangle.maxLat);
         QueryUtils.CheckUnequal(q1, q3);
         // different query relation
-        Lucene.Document.ShapeField.QueryRelation newQueryRelation = RandomPicks.RandomFrom(Random(), QueryRelation.Values());
+        Lucene.Document.ShapeField.QueryRelation newQueryRelation = RandomPicks.RandomFrom(Random(), Enum.GetValues<QueryRelation>());
         Query q4 = NewRectQuery(fieldName, newQueryRelation, rectangle.minLon, rectangle.maxLon, rectangle.minLat, rectangle.maxLat);
         if (queryRelation == newQueryRelation)
         {
@@ -176,7 +176,7 @@ public abstract class BaseLatLonShapeTestCase : BaseLatLonSpatialTestCase
     public virtual void TestPolygonQueryEqualsAndHashcode()
     {
         Polygon polygon = GeoTestUtil.NextPolygon();
-        Lucene.Document.ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), QueryRelation.Values());
+        Lucene.Document.ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), Enum.GetValues<QueryRelation>());
         string fieldName = "foo";
         Query q1 = NewPolygonQuery(fieldName, queryRelation, polygon);
         Query q2 = NewPolygonQuery(fieldName, queryRelation, polygon);
@@ -185,7 +185,7 @@ public abstract class BaseLatLonShapeTestCase : BaseLatLonSpatialTestCase
         Query q3 = NewPolygonQuery("bar", queryRelation, polygon);
         QueryUtils.CheckUnequal(q1, q3);
         // different query relation
-        Lucene.Document.ShapeField.QueryRelation newQueryRelation = RandomPicks.RandomFrom(Random(), QueryRelation.Values());
+        Lucene.Document.ShapeField.QueryRelation newQueryRelation = RandomPicks.RandomFrom(Random(), Enum.GetValues<QueryRelation>());
         Query q4 = NewPolygonQuery(fieldName, newQueryRelation, polygon);
         if (queryRelation == newQueryRelation)
         {

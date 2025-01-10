@@ -48,7 +48,7 @@ public class TestFieldInfos : LuceneTestCase
         writer.AddDocument(d3);
         writer.Dispose();
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
-        AssertEquals(3, sis.Count);
+        AssertEquals(3, sis.Count());
         FieldInfos fis1 = IndexWriter.ReadFieldInfos(sis.Info(0));
         FieldInfos fis2 = IndexWriter.ReadFieldInfos(sis.Info(1));
         FieldInfos fis3 = IndexWriter.ReadFieldInfos(sis.Info(2));
@@ -83,7 +83,7 @@ public class TestFieldInfos : LuceneTestCase
         AssertNull(fis3.FieldInfo(0));
         // lookup by name
         AssertNull(fis3.FieldInfo("f0"));
-        AssertEquals(0, fis3.Count);
+        AssertEquals(0, fis3.Count());
         IEnumerator<FieldInfo> it3 = fis3.GetEnumerator();
         AssertFalse(it3.HasNext());
         dir.Dispose();
@@ -113,7 +113,7 @@ public class TestFieldInfos : LuceneTestCase
         writer.ForceMerge(1);
         IndexReader reader = DirectoryReader.Open(writer);
         FieldInfos fis = FieldInfos.GetMergedFieldInfos(reader);
-        AssertEquals(fis.Count, 2);
+        AssertEquals(fis.Count(), 2);
         IEnumerator<FieldInfo> it = fis.GetEnumerator();
         while (it.HasNext())
         {

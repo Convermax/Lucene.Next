@@ -29,7 +29,7 @@ public class TestScalarQuantizer : LuceneTestCase
 {
     public virtual void TestTinyVectors()
     {
-        foreach (VectorSimilarityFunction function in VectorSimilarityFunction.Values())
+        foreach (VectorSimilarityFunction function in Enum.GetValues<VectorSimilarityFunction>())
         {
             int dims = Random().NextInt(9) + 1;
             int numVecs = Random().NextInt(9) + 10;
@@ -67,7 +67,7 @@ public class TestScalarQuantizer : LuceneTestCase
 
     public virtual void TestNanAndInfValueFailure()
     {
-        foreach (VectorSimilarityFunction function in VectorSimilarityFunction.Values())
+        foreach (VectorSimilarityFunction function in Enum.GetValues<VectorSimilarityFunction>())
         {
             int dims = Random().NextInt(9) + 1;
             int numVecs = Random().NextInt(9) + 10;
@@ -107,7 +107,7 @@ public class TestScalarQuantizer : LuceneTestCase
         float[] dequantized = new float[dims];
         byte[] quantized = new byte[dims];
         byte[] requantized = new byte[dims];
-        byte maxDimValue = -128;
+        byte maxDimValue = unchecked((byte)-128);
         byte minDimValue = 127;
         for (int i = 0; i < numVecs; i++)
         {
@@ -232,7 +232,7 @@ public class TestScalarQuantizer : LuceneTestCase
         float[] dequantized = new float[dims];
         byte[] quantized = new byte[dims];
         byte[] requantized = new byte[dims];
-        byte maxDimValue = -128;
+        byte maxDimValue = unchecked((byte)-128);
         byte minDimValue = 127;
         for (int i = 0; i < numVecs; i++)
         {
@@ -378,7 +378,7 @@ public class TestScalarQuantizer : LuceneTestCase
 
             public override int NextDoc()
             {
-                while (doc < this.pclass.floats.length - 1)
+                while (doc < this.pclass.floats.Length - 1)
                 {
                     ++doc;
                     if (this.pclass.deletedVectors == null || !this.pclass.deletedVectors.Contains(doc))
@@ -398,7 +398,7 @@ public class TestScalarQuantizer : LuceneTestCase
 
             public override long Cost()
             {
-                return this.pclass.floats.length - this.pclass.deletedVectors.Count;
+                return this.pclass.floats.Length - this.pclass.deletedVectors.Count;
             }
 
             public override int Advance(int target)

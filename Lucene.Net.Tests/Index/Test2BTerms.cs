@@ -109,7 +109,7 @@ public class Test2BTerms : LuceneTestCase
 
             public override void ReflectWith(AttributeReflector reflector)
             {
-                reflector.Reflect(typeof(TermToBytesRefAttribute), "bytes", GetBytesRef());
+                reflector(typeof(TermToBytesRefAttribute), "bytes", GetBytesRef());
             }
         }
 

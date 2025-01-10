@@ -32,12 +32,12 @@ public class TestSortedSetSortField : LuceneTestCase
         IndexSearcher empty = NewSearcher(new MultiReader());
         Query query = new TermQuery(new Term("contents", "foo"));
         TopDocs td = empty.Search(query, 10, new Sort(new SortedSetSortField("sortedset", false)), true);
-        AssertEquals(0, td.totalHits.Value());
+        AssertEquals(0, td.totalHits.value);
         // for an empty index, any selector should work
         foreach (SortedSetSelector.Type v in SortedSetSelector.Type.Values())
         {
             td = empty.Search(query, 10, new Sort(new SortedSetSortField("sortedset", false, v)), true);
-            AssertEquals(0, td.totalHits.Value());
+            AssertEquals(0, td.totalHits.value);
         }
     }
 

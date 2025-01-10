@@ -1,4 +1,4 @@
 namespace System;
-public class BrokenBarrierException
+public class BrokenBarrierException: Exception
 {
 }

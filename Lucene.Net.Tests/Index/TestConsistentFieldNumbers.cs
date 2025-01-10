@@ -54,7 +54,7 @@ public class TestConsistentFieldNumbers : LuceneTestCase
             writer.AddDocument(d2);
             writer.Dispose();
             SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
-            AssertEquals(2, sis.Count);
+            AssertEquals(2, sis.Size());
             FieldInfos fis1 = IndexWriter.ReadFieldInfos(sis.Info(0));
             FieldInfos fis2 = IndexWriter.ReadFieldInfos(sis.Info(1));
             AssertEquals("f1", fis1.FieldInfo(0).name);
@@ -67,7 +67,7 @@ public class TestConsistentFieldNumbers : LuceneTestCase
             writer.ForceMerge(1);
             writer.Dispose();
             sis = SegmentInfos.ReadLatestCommit(dir);
-            AssertEquals(1, sis.Count);
+            AssertEquals(1, sis.Size());
             FieldInfos fis3 = IndexWriter.ReadFieldInfos(sis.Info(0));
             AssertEquals("f1", fis3.FieldInfo(0).name);
             AssertEquals("f2", fis3.FieldInfo(1).name);
@@ -99,7 +99,7 @@ public class TestConsistentFieldNumbers : LuceneTestCase
         writer.AddIndexes(dir2);
         writer.Dispose();
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir1);
-        AssertEquals(2, sis.Count);
+        AssertEquals(2, sis.Size());
         FieldInfos fis1 = IndexWriter.ReadFieldInfos(sis.Info(0));
         FieldInfos fis2 = IndexWriter.ReadFieldInfos(sis.Info(1));
         AssertEquals("f1", fis1.FieldInfo(0).name);
@@ -127,7 +127,7 @@ public class TestConsistentFieldNumbers : LuceneTestCase
                 writer.AddDocument(d);
                 writer.Dispose();
                 SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
-                AssertEquals(1, sis.Count);
+                AssertEquals(1, sis.Count());
                 FieldInfos fis1 = IndexWriter.ReadFieldInfos(sis.Info(0));
                 AssertEquals("f1", fis1.FieldInfo(0).name);
                 AssertEquals("f2", fis1.FieldInfo(1).name);
@@ -141,7 +141,7 @@ public class TestConsistentFieldNumbers : LuceneTestCase
                 writer.AddDocument(d);
                 writer.Dispose();
                 SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
-                AssertEquals(2, sis.Count);
+                AssertEquals(2, sis.Count());
                 FieldInfos fis1 = IndexWriter.ReadFieldInfos(sis.Info(0));
                 FieldInfos fis2 = IndexWriter.ReadFieldInfos(sis.Info(1));
                 AssertEquals("f1", fis1.FieldInfo(0).name);
@@ -160,7 +160,7 @@ public class TestConsistentFieldNumbers : LuceneTestCase
                 writer.AddDocument(d);
                 writer.Dispose();
                 SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
-                AssertEquals(3, sis.Count);
+                AssertEquals(3, sis.Count());
                 FieldInfos fis1 = IndexWriter.ReadFieldInfos(sis.Info(0));
                 FieldInfos fis2 = IndexWriter.ReadFieldInfos(sis.Info(1));
                 FieldInfos fis3 = IndexWriter.ReadFieldInfos(sis.Info(2));
@@ -187,7 +187,7 @@ public class TestConsistentFieldNumbers : LuceneTestCase
             writer.ForceMerge(1);
             writer.Dispose();
             SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
-            AssertEquals(1, sis.Count);
+            AssertEquals(1, sis.Count());
             FieldInfos fis1 = IndexWriter.ReadFieldInfos(sis.Info(0));
             AssertEquals("f1", fis1.FieldInfo(0).name);
             AssertEquals("f2", fis1.FieldInfo(1).name);

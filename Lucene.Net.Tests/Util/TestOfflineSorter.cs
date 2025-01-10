@@ -57,7 +57,7 @@ public class TestOfflineSorter : LuceneTestCase
     {
         using (Lucene.Store.Directory dir = NewDirectory())
         {
-            CheckSort(dir, new OfflineSorter(dir, "foo"), new byte[][] { "Single line only.".GetBytes(StandardCharsets.UTF_8) });
+            CheckSort(dir, new OfflineSorter(dir, "foo"), new byte[][] { "Single line only.".GetBytes(Encoding.UTF8) });
         }
     }
 

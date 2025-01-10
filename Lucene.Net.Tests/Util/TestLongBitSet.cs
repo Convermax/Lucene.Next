@@ -53,7 +53,7 @@ public class TestLongBitSet : LuceneTestCase
     internal virtual void DoPrevSetBit(System.BitSet a, LongBitSet b)
     {
         AssertEquals(a.Cardinality(), b.Cardinality());
-        int aa = a.Count + Random().NextInt(100);
+        int aa = a.Count() + Random().NextInt(100);
         long bb = aa;
         do
         {
@@ -146,9 +146,9 @@ public class TestLongBitSet : LuceneTestCase
             fromIndex = Random().NextInt(sz / 2);
             toIndex = fromIndex + Random().NextInt(sz - fromIndex);
             aa = (System.BitSet)(a.Clone());
-            aa[fromIndex] = toIndex;
+            aa.Set(fromIndex, toIndex);
             bb = b.Clone();
-            bb[fromIndex] = toIndex;
+            bb.Set(fromIndex, toIndex);
             // a problem here is from set() or nextSetBit
             DoNextSetBit(aa, bb);
             DoPrevSetBit(aa, bb);

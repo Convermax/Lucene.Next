@@ -42,7 +42,7 @@ public class TestSameScoresWithThreads : LuceneTestCase
         while (charsIndexed < charsToIndex)
         {
             Lucene.Document.Document doc = docs.NextDoc();
-            charsIndexed += doc["body"].Length();
+            charsIndexed += doc["body"].Length;
             w.AddDocument(doc); // System.out.println("  bytes=" + charsIndexed + " add: " + doc);
         }
 
@@ -111,7 +111,7 @@ public class TestSameScoresWithThreads : LuceneTestCase
                     {
                         TopDocs actual = s.Search(new TermQuery(new Term("body", ent.GetKey())), 100);
                         TopDocs expected = ent.GetValue();
-                        AssertEquals(expected.totalHits.Value(), actual.totalHits.Value());
+                        AssertEquals(expected.totalHits.value, actual.totalHits.value);
                         AssertEquals("query=" + ent.GetKey().Utf8ToString(), expected.scoreDocs.Length, actual.scoreDocs.Length);
                         for (int hit = 0; hit < expected.scoreDocs.Length; hit++)
                         {

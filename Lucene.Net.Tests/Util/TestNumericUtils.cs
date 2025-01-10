@@ -264,7 +264,7 @@ public class TestNumericUtils : LuceneTestCase
         for (int i = 0; i < values.Length; i++)
         {
             encoded[i] = NumericUtils.DoubleToSortableLong(values[i]);
-            AssertTrue("forward and back conversion should generate same double", Double.Compare(values[i], NumericUtils.SortableLongToDouble(encoded[i])) == 0);
+            AssertTrue("forward and back conversion should generate same double", values[i].CompareTo(NumericUtils.SortableLongToDouble(encoded[i])) == 0);
         }
 
         // check sort order (encoded values should be ascending)
@@ -475,7 +475,7 @@ public class TestNumericUtils : LuceneTestCase
             float value = FloatUtils.IntBitsToFloat(Random().NextInt());
             NumericUtils.IntToSortableBytes(NumericUtils.FloatToSortableInt(value), encoded, 0);
             float actual = NumericUtils.SortableIntToFloat(NumericUtils.SortableBytesToInt(encoded, 0));
-            AssertEquals(Float.FloatToIntBits(value), Float.FloatToIntBits(actual));
+            AssertEquals(FloatUtils.FloatToIntBits(value), FloatUtils.FloatToIntBits(actual));
         }
     }
 
@@ -575,7 +575,7 @@ public class TestNumericUtils : LuceneTestCase
             NumericUtils.LongToSortableBytes(NumericUtils.DoubleToSortableLong(leftValue), left.bytes, left.offset);
             double rightValue = BitConverter.Int64BitsToDouble(TestUtil.NextLong(Random(), long.MinValue, long.MaxValue));
             NumericUtils.LongToSortableBytes(NumericUtils.DoubleToSortableLong(rightValue), right.bytes, right.offset);
-            AssertEquals(Integer.Signum(Double.Compare(leftValue, rightValue)), Integer.Signum(left.CompareTo(right)));
+            AssertEquals(Integer.Signum(leftValue.CompareTo(rightValue)), Integer.Signum(left.CompareTo(right)));
         }
     }
 

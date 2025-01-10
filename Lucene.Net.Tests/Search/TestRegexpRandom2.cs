@@ -104,11 +104,12 @@ public class TestRegexpRandom2 : LuceneTestCase
 
         private class SimpleAutomatonTermsEnum : FilteredTermsEnum
         {
-            internal CharacterRunAutomaton runAutomaton = new CharacterRunAutomaton(this.pclass.automaton);
+            internal CharacterRunAutomaton runAutomaton;
             internal CharsRefBuilder utf16 = new CharsRefBuilder();
             private SimpleAutomatonTermsEnum(Lucene.Index.TermsEnum tenum) : base(tenum)
             {
                 SetInitialSeekTerm(NewBytesRef(""));
+                runAutomaton = new CharacterRunAutomaton(this.pclass.automaton);
             }
 
             protected override AcceptStatus Accept(BytesRef term)

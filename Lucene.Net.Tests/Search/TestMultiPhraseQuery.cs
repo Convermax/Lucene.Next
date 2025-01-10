@@ -333,8 +333,8 @@ public class TestMultiPhraseQuery : LuceneTestCase
         }
 
         TopDocs hits = s.Search(mpqb.Build(), 2);
-        AssertEquals(2, hits.totalHits.Value());
-        AssertEquals(hits.scoreDocs[0].score, hits.scoreDocs[1].score, 1E-5);
+        AssertEquals(2, hits.totalHits.value);
+        AssertEquals(hits.scoreDocs[0].score, hits.scoreDocs[1].score, 1E-05);
         /*
          for(int hit=0;hit<hits.totalHits.value();hit++) {
          ScoreDoc sd = hits.scoreDocs[hit];
@@ -458,10 +458,10 @@ public class TestMultiPhraseQuery : LuceneTestCase
         }
 
         TopDocs hits = s.Search(q, 1);
-        AssertEquals("wrong number of results", nExpected, hits.totalHits.Value());
+        AssertEquals("wrong number of results", nExpected, hits.totalHits.value);
         if (VERBOSE)
         {
-            for (int hit = 0; hit < hits.totalHits.Value(); hit++)
+            for (int hit = 0; hit < hits.totalHits.value; hit++)
             {
                 ScoreDoc sd = hits.scoreDocs[hit];
                 DummySystem.@out.Println("  hit doc=" + sd.doc + " score=" + sd.score);

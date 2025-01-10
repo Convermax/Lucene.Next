@@ -41,7 +41,7 @@ public class TestCollectorManager : LuceneTestCase
         for (int iter = 0; iter < 100; iter++)
         {
             int docs = RandomNumbers.RandomIntBetween(Random(), 1000, 10000);
-            Collection<int> expected = GenerateDocIds(docs, Random());
+            ICollection<int> expected = GenerateDocIds(docs, Random());
             IntStream expectedEven = expected.Stream().Filter(evenPredicate).MapToInt(((i) => i));
             IntStream expectedOdd = expected.Stream().Filter(oddPredicate).MapToInt(((i) => i));
             // Test only wrapping one of the collector managers:
@@ -70,7 +70,7 @@ public class TestCollectorManager : LuceneTestCase
         return reader;
     }
 
-    private static object CollectAll<C>(LeafReaderContext ctx, Collection<int> values, CollectorManager<C, object> collectorManager)
+    private static object CollectAll<C>(LeafReaderContext ctx, ICollection<int> values, CollectorManager<C, object> collectorManager)
         where C : Collector
     {
         var rnd = NonAssertingRandom(Random());
@@ -114,7 +114,7 @@ public class TestCollectorManager : LuceneTestCase
     {
         public virtual Collector NewCollector()
         {
-            return MultiCollector.Wrap(predicates.Stream().Map(SimpleListCollector.New()).ToArray<Collector[]>());
+            return MultiCollector.Wrap(predicates.Stream().Map(SimpleListCollector.New()).ToArray());
         }
 
         public virtual IList<int> Reduce(ICollection<Collector> collectors)
@@ -169,7 +169,7 @@ public class TestCollectorManager : LuceneTestCase
 
         public ScoreMode ScoreMode()
         {
-            return ScoreMode.COMPLETE;
+            return Lucene.Search.ScoreMode.COMPLETE;
         }
     }
 }

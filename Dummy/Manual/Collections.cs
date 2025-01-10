@@ -80,7 +80,7 @@ public class Collections
         throw new NotImplementedException();
     }
 
-    public static Collection<T>? UnmodifiableCollection<T>(ICollection<T> collection)
+    public static ICollection<T>? UnmodifiableCollection<T>(ICollection<T> collection)
     {
         throw new NotImplementedException();
     }
@@ -130,6 +130,11 @@ public class Collections
     }
 
     public static void Reverse(IList<DirectoryInfo> cleanupQueue)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static IComparer<T> ReverseOrder<T>()
     {
         throw new NotImplementedException();
     }

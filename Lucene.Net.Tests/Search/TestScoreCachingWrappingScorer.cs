@@ -125,7 +125,7 @@ public class TestScoreCachingWrappingScorer : LuceneTestCase
 
         public ScoreMode ScoreMode()
         {
-            return ScoreMode.COMPLETE;
+            return Lucene.Search.ScoreMode.COMPLETE;
         }
     }
 

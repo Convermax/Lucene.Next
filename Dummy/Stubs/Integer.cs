@@ -42,7 +42,7 @@ public class Integer
         throw new NotImplementedException();
     }
 
-    public static object Signum(int v1)
+    public static int Signum(int v1)
     {
         throw new NotImplementedException();
     }

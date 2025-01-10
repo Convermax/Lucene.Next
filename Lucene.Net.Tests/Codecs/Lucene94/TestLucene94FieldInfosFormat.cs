@@ -37,7 +37,7 @@ public class TestLucene94FieldInfosFormat : BaseFieldInfoFormatTestCase
     {
         // This does not necessarily have to be all similarity functions, but
         // differences should be considered carefully.
-        var expectedValues = DummyArrays.Stream(VectorSimilarityFunction.Values()).ToList();
+        var expectedValues = DummyArrays.Stream(Enum.GetValues<VectorSimilarityFunction>()).ToList();
         AssertEquals(Lucene94FieldInfosFormat.SIMILARITY_FUNCTIONS, expectedValues);
     }
 }

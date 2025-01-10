@@ -350,7 +350,7 @@ public class TestReaderPool : LuceneTestCase
         }
 
         IList<ReadersAndUpdates> readersByRam = pool.GetReadersByRam();
-        AssertEquals(segmentInfos.Count, readersByRam.Count);
+        AssertEquals(segmentInfos.Count(), readersByRam.Count);
         long previousRam = long.MaxValue;
         foreach (ReadersAndUpdates rld in readersByRam)
         {

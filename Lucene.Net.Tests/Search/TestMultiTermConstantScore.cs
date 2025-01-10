@@ -61,7 +61,7 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
         for (int i = 0; i < data.Length; i++)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(NewField("id", String.ValueOf(i), customType)); // Field.Keyword("id",String.valueOf(i)));
+            doc.Add(NewField("id", Convert.ToString(i), customType)); // Field.Keyword("id",String.valueOf(i)));
             // Field.Keyword("all","all"));
             doc.Add(NewField("all", "all", customType));
             if (null != data[i])

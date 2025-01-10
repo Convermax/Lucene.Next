@@ -76,7 +76,7 @@ public class TestAutomatonQuery : LuceneTestCase
             DummySystem.@out.Println("TEST: run aq=" + query);
         }
 
-        return searcher.Search(query, 5).totalHits.Value();
+        return searcher.Search(query, 5).totalHits.value;
     }
 
     private void AssertAutomatonHits(int expected, Lucene.Util.Automaton.Automaton automaton)
@@ -200,14 +200,14 @@ public class TestAutomatonQuery : LuceneTestCase
             try
             {
                 startingGun.Await();
-                for (int i = 0; i < queries.length; i++)
+                for (int i = 0; i < queries.Length; i++)
                 {
                     queries[i].GetHashCode();
                 }
             }
             catch (Exception e)
             {
-                Rethrow.Rethrow(e);
+                Rethrow.DoRethrow(e);
             }
         }
 

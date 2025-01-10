@@ -114,12 +114,12 @@ public abstract class AbstractAnalysisFactory
         return s;
     }
 
-    public virtual string Require(Dictionary<string, string> args, string name, Collection<string> allowedValues)
+    public virtual string Require(Dictionary<string, string> args, string name, ICollection<string> allowedValues)
     {
         return Require(args, name, allowedValues, true);
     }
 
-    public virtual string Require(Dictionary<string, string> args, string name, Collection<string> allowedValues, bool caseSensitive)
+    public virtual string Require(Dictionary<string, string> args, string name, ICollection<string> allowedValues, bool caseSensitive)
     {
         string s = args.RemoveAt(name);
         if (s == null)
@@ -162,18 +162,18 @@ public abstract class AbstractAnalysisFactory
         return s == null ? defaultVal : s;
     }
 
-    public virtual string Get(Dictionary<string, string> args, string name, Collection<string> allowedValues)
+    public virtual string Get(Dictionary<string, string> args, string name, ICollection<string> allowedValues)
     {
         // defaultVal = null
         return Get(args, name, allowedValues, null);
     }
 
-    public virtual string Get(Dictionary<string, string> args, string name, Collection<string> allowedValues, string defaultVal)
+    public virtual string Get(Dictionary<string, string> args, string name, ICollection<string> allowedValues, string defaultVal)
     {
         return Get(args, name, allowedValues, defaultVal, true);
     }
 
-    public virtual string Get(Dictionary<string, string> args, string name, Collection<string> allowedValues, string defaultVal, bool caseSensitive)
+    public virtual string Get(Dictionary<string, string> args, string name, ICollection<string> allowedValues, string defaultVal, bool caseSensitive)
     {
         string s = args.RemoveAt(name);
         if (s == null)
@@ -334,7 +334,7 @@ public abstract class AbstractAnalysisFactory
     /// </summary>
     protected IList<string> GetLines(ResourceLoader loader, string resource)
     {
-        return WordlistLoader.GetLines(loader.OpenResource(resource), StandardCharsets.UTF_8);
+        return WordlistLoader.GetLines(loader.OpenResource(resource), Encoding.UTF8);
     }
 
     /// <summary>

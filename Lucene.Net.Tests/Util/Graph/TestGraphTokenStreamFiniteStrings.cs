@@ -29,7 +29,7 @@ public class TestGraphTokenStreamFiniteStrings : LuceneTestCase
 {
     private static Token Token(string term, int posInc, int posLength)
     {
-        Token t = new Token(term, 0, term.Length());
+        Token t = new Token(term, 0, term.Length);
         t.SetPositionIncrement(posInc);
         t.SetPositionLength(posLength);
         return t;

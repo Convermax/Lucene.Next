@@ -33,6 +33,7 @@ using Xunit.Abstractions;
 namespace Lucene.Search;
 [LuceneTestCase.SuppressCodecs("SimpleText")]
 public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCase
+    where Q: Query
 {
     internal string vectorField, idField;
     internal VectorSimilarityFunction function;
@@ -491,7 +492,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
             }
         }
 
-        return accepted.Stream().MapToInt(@int.IntValue()).ToArray();
+        return accepted.Stream().MapToInt(v=>v).ToArray();
     }
 
     private int GetId(IndexSearcher searcher, int doc)
@@ -570,7 +571,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
     private class CountingQuery : Query
     {
         private readonly Query @delegate;
-        private CountingQuery(Query @delegate)
+        public CountingQuery(Query @delegate)
         {
             this.@delegate = @delegate;
         }
@@ -582,7 +583,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
 
         private sealed class AnonymousWeight : Weight
         {
-            internal readonly Weight delegateWeight = this.pclass.@delegate.CreateWeight(searcher, scoreMode, boost);
+            internal readonly Weight delegateWeight;
             public override Explanation Explain(LeafReaderContext context, int doc)
             {
                 return delegateWeight.Explain(context, doc);
@@ -627,6 +628,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
                 this.searcher = searcher;
                 this.scoreMode = scoreMode;
                 this.boost = boost;
+                delegateWeight = this.pclass.@delegate.CreateWeight(searcher, scoreMode, boost);
             }
         }
 

@@ -26,6 +26,8 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static Org.Apache.Lucene.Document.ShapeField.DecodedTriangle.TYPE;
+using static System.RandomNumbers;
 
 namespace Lucene.Document;
 public abstract class BaseSpatialTestCase<T> : LuceneTestCase
@@ -160,7 +162,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
     protected abstract bool RectCrossesDateline(object rect);
     protected virtual Lucene.Document.ShapeField.QueryRelation[] GetSupportedQueryRelations()
     {
-        return QueryRelation.Values();
+        return Enum.GetValues<QueryRelation>();
     }
 
     /// <summary>
@@ -502,7 +504,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
             // Polygon
             object queryPolygon = RandomQueryPolygon();
             Component2D queryPoly2D = ToPolygon2D(queryPolygon);
-            Lucene.Document.ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), QueryRelation.Values());
+            Lucene.Document.ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), Enum.GetValues<QueryRelation>());
             Query query = NewPolygonQuery(FIELD_NAME, queryRelation, queryPolygon);
             if (VERBOSE)
             {
@@ -592,7 +594,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
             }
 
             object[] queryPoints = NextPoints();
-            Lucene.Document.ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), QueryRelation.Values());
+            Lucene.Document.ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), Enum.GetValues<QueryRelation>());
             Component2D queryPoly2D;
             Query query;
             if (queryRelation == QueryRelation.CONTAINS)
@@ -696,7 +698,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
             // Polygon
             object queryCircle = RandomQueryCircle();
             Component2D queryCircle2D = ToCircle2D(queryCircle);
-            Lucene.Document.ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), QueryRelation.Values());
+            Lucene.Document.ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), Enum.GetValues<QueryRelation>());
             Query query = NewDistanceQuery(FIELD_NAME, queryRelation, queryCircle);
             if (VERBOSE)
             {

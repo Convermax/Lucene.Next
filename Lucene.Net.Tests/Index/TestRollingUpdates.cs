@@ -80,7 +80,7 @@ public class TestRollingUpdates : LuceneTestCase
             if (s != null && updateCount < SIZE)
             {
                 TopDocs hits = s.Search(new TermQuery(idTerm), 1);
-                AssertEquals(1, hits.totalHits.Value());
+                AssertEquals(1, hits.totalHits.value);
                 doUpdate = w.TryDeleteDocument(r, hits.scoreDocs[0].doc) == -1;
                 if (VERBOSE)
                 {

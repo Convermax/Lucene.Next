@@ -28,9 +28,9 @@ public class TestIndexOptions : LuceneTestCase
 {
     public virtual void TestChangeIndexOptionsViaAddDocument()
     {
-        foreach (IndexOptions from in IndexOptions.Values())
+        foreach (IndexOptions from in Enum.GetValues<IndexOptions>())
         {
-            foreach (IndexOptions to in IndexOptions.Values())
+            foreach (IndexOptions to in Enum.GetValues<IndexOptions>())
             {
                 DoTestChangeIndexOptionsViaAddDocument(from, to, false);
             }
@@ -67,9 +67,9 @@ public class TestIndexOptions : LuceneTestCase
 
     public virtual void TestChangeIndexOptionsViaAddIndexesCodecReader()
     {
-        foreach (IndexOptions from in IndexOptions.Values())
+        foreach (IndexOptions from in Enum.GetValues<IndexOptions>())
         {
-            foreach (IndexOptions to in IndexOptions.Values())
+            foreach (IndexOptions to in Enum.GetValues<IndexOptions>())
             {
                 DoTestChangeIndexOptionsAddIndexesCodecReader(from, to);
             }
@@ -113,9 +113,9 @@ public class TestIndexOptions : LuceneTestCase
 
     public virtual void TestChangeIndexOptionsViaAddIndexesDirectory()
     {
-        foreach (IndexOptions from in IndexOptions.Values())
+        foreach (IndexOptions from in Enum.GetValues<IndexOptions>())
         {
-            foreach (IndexOptions to in IndexOptions.Values())
+            foreach (IndexOptions to in Enum.GetValues<IndexOptions>())
             {
                 DoTestChangeIndexOptionsAddIndexesDirectory(from, to);
             }

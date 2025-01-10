@@ -2,7 +2,7 @@
 namespace System;
 public class ExecutorService : Executor
 {
-    public virtual void AwaitTermination(int v, TimeUnit sECONDS)
+    public virtual bool AwaitTermination(int v, TimeUnit sECONDS)
     {
         throw new NotImplementedException();
     }

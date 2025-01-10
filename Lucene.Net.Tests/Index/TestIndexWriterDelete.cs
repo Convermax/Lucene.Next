@@ -112,7 +112,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         IndexReader reader = DirectoryReader.Open(dir);
         AssertEquals(7, reader.NumDocs());
         reader.Dispose();
-        modifier.DeleteDocuments(new Term("value", String.ValueOf(value)));
+        modifier.DeleteDocuments(new Term("value", Convert.ToString(value)));
         modifier.Commit();
         reader = DirectoryReader.Open(dir);
         AssertEquals(0, reader.NumDocs());
@@ -137,23 +137,23 @@ public class TestIndexWriterDelete : LuceneTestCase
             int value = 100;
             AddDoc(modifier, ++id, value);
             if (0 == t)
-                modifier.DeleteDocuments(new Term("value", String.ValueOf(value)));
+                modifier.DeleteDocuments(new Term("value", Convert.ToString(value)));
             else
-                modifier.DeleteDocuments(new TermQuery(new Term("value", String.ValueOf(value))));
+                modifier.DeleteDocuments(new TermQuery(new Term("value", Convert.ToString(value))));
             AddDoc(modifier, ++id, value);
             if (0 == t)
             {
-                modifier.DeleteDocuments(new Term("value", String.ValueOf(value)));
+                modifier.DeleteDocuments(new Term("value", Convert.ToString(value)));
                 AssertEquals(1, modifier.GetBufferedDeleteTermsSize());
             }
             else
-                modifier.DeleteDocuments(new TermQuery(new Term("value", String.ValueOf(value))));
+                modifier.DeleteDocuments(new TermQuery(new Term("value", Convert.ToString(value))));
             AddDoc(modifier, ++id, value);
             AssertEquals(0, modifier.GetSegmentCount());
             modifier.Commit();
             IndexReader reader = DirectoryReader.Open(dir);
             AssertEquals(1, reader.NumDocs());
-            long hitCount = GetHitCount(dir, new Term("id", String.ValueOf(id)));
+            long hitCount = GetHitCount(dir, new Term("id", Convert.ToString(id)));
             AssertEquals(1, hitCount);
             reader.Dispose();
             modifier.Dispose();
@@ -185,7 +185,7 @@ public class TestIndexWriterDelete : LuceneTestCase
             AddDoc(modifier, ++id, value);
         }
 
-        modifier.DeleteDocuments(new Term("value", String.ValueOf(value)));
+        modifier.DeleteDocuments(new Term("value", Convert.ToString(value)));
         modifier.Commit();
         IndexReader reader = DirectoryReader.Open(dir);
         AssertEquals(5, reader.NumDocs());
@@ -211,8 +211,8 @@ public class TestIndexWriterDelete : LuceneTestCase
         AssertEquals(7, reader.NumDocs());
         reader.Dispose();
         id = 0;
-        modifier.DeleteDocuments(new Term("id", String.ValueOf(++id)));
-        modifier.DeleteDocuments(new Term("id", String.ValueOf(++id)));
+        modifier.DeleteDocuments(new Term("id", Convert.ToString(++id)));
+        modifier.DeleteDocuments(new Term("id", Convert.ToString(++id)));
         modifier.Commit();
         reader = DirectoryReader.Open(dir);
         AssertEquals(5, reader.NumDocs());
@@ -220,7 +220,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         Term[] terms = new Term[3];
         for (int i = 0; i < terms.Length; i++)
         {
-            terms[i] = new Term("id", String.ValueOf(++id));
+            terms[i] = new Term("id", Convert.ToString(++id));
         }
 
         modifier.DeleteDocuments(terms);
@@ -362,8 +362,8 @@ public class TestIndexWriterDelete : LuceneTestCase
                 {
                     Lucene.Document.Document doc = new Lucene.Document.Document();
                     doc.Add(NewTextField("content", "aaa", Field.Store.NO));
-                    doc.Add(NewStringField("id", String.ValueOf(id++), Field.Store.YES));
-                    doc.Add(NewStringField("value", String.ValueOf(value), Field.Store.NO));
+                    doc.Add(NewStringField("id", Convert.ToString(id++), Field.Store.YES));
+                    doc.Add(NewStringField("value", Convert.ToString(value), Field.Store.NO));
                     doc.Add(new NumericDocValuesField("dv", value));
                     modifier.AddDocument(doc);
                     if (VERBOSE)
@@ -519,18 +519,18 @@ public class TestIndexWriterDelete : LuceneTestCase
     {
         Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewTextField("content", "aaa", Field.Store.NO));
-        doc.Add(NewStringField("id", String.ValueOf(id), Field.Store.YES));
-        doc.Add(NewStringField("value", String.ValueOf(value), Field.Store.NO));
+        doc.Add(NewStringField("id", Convert.ToString(id), Field.Store.YES));
+        doc.Add(NewStringField("value", Convert.ToString(value), Field.Store.NO));
         doc.Add(new NumericDocValuesField("dv", value));
-        modifier.UpdateDocument(new Term("id", String.ValueOf(id)), doc);
+        modifier.UpdateDocument(new Term("id", Convert.ToString(id)), doc);
     }
 
     private void AddDoc(Lucene.Index.IndexWriter modifier, int id, int value)
     {
         Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewTextField("content", "aaa", Field.Store.NO));
-        doc.Add(NewStringField("id", String.ValueOf(id), Field.Store.YES));
-        doc.Add(NewStringField("value", String.ValueOf(value), Field.Store.NO));
+        doc.Add(NewStringField("id", Convert.ToString(id), Field.Store.YES));
+        doc.Add(NewStringField("value", Convert.ToString(value), Field.Store.NO));
         doc.Add(new NumericDocValuesField("dv", value));
         modifier.AddDocument(doc);
     }
@@ -539,7 +539,7 @@ public class TestIndexWriterDelete : LuceneTestCase
     {
         IndexReader reader = DirectoryReader.Open(dir);
         IndexSearcher searcher = NewSearcher(reader);
-        long hitCount = searcher.Search(new TermQuery(term), 1000).totalHits.Value();
+        long hitCount = searcher.Search(new TermQuery(term), 1000).totalHits.value;
         reader.Dispose();
         return hitCount;
     }

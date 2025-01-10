@@ -39,7 +39,7 @@ public class TestLimitedFiniteStringsIterator : LuceneTestCase
             {
                 // Must pass a limit because the random automaton
                 // can accept MANY strings:
-                GetFiniteStrings(new LimitedFiniteStringsIterator(a, TestUtil.NextInt(Random(), 1, 1000))); // NOTE: cannot do this, because the method is not
+                GetFiniteStrings(new LimitedFiniteStringsIterator(a, Tests.Util.TestUtil.NextInt(Random(), 1, 1000))); // NOTE: cannot do this, because the method is not
             // guaranteed to detect cycles when you have a limit
             // assertTrue(AutomatonTestUtil.isFinite(a));
             }
@@ -95,6 +95,6 @@ public class TestLimitedFiniteStringsIterator : LuceneTestCase
         LimitedFiniteStringsIterator iterator = new LimitedFiniteStringsIterator(a, -1);
         IList<IntsRef> actual = GetFiniteStrings(iterator);
         AssertEquals(2, actual.Count);
-        AssertEquals(2, iterator.Count);
+        AssertEquals(2, iterator.Size());
     }
 }

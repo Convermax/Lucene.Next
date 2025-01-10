@@ -530,7 +530,7 @@ public class TestPointQueries : LuceneTestCase
                 Query query;
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("\n" + Thread.CurrentThread().GetName() + ": TEST: iter=" + iter + " value=" + lower + " TO " + upper);
+                    DummySystem.@out.Println("\n" + Thread.CurrentThread.GetName() + ": TEST: iter=" + iter + " value=" + lower + " TO " + upper);
                     byte[] tmp = new byte[8];
                     NumericUtils.LongToSortableBytes(lower, tmp, 0);
                     DummySystem.@out.Println("  lower bytes=" + DummyArrays.ToString(tmp));
@@ -553,13 +553,13 @@ public class TestPointQueries : LuceneTestCase
 
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println(Thread.CurrentThread().GetName() + ":  using query: " + query);
+                    DummySystem.@out.Println(Thread.CurrentThread.GetName() + ":  using query: " + query);
                 }
 
                 FixedBitSet hits = s.Search(query, FixedBitSetCollector.CreateManager(r.MaxDoc()));
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println(Thread.CurrentThread().GetName() + ":  hitCount: " + hits.Cardinality());
+                    DummySystem.@out.Println(Thread.CurrentThread.GetName() + ":  hitCount: " + hits.Cardinality());
                 }
 
                 NumericDocValues docIDToID = MultiDocValues.GetNumericValues(r, "id");
@@ -838,7 +838,7 @@ public class TestPointQueries : LuceneTestCase
 
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("\n" + Thread.CurrentThread().GetName() + ": TEST: iter=" + iter);
+                    DummySystem.@out.Println("\n" + Thread.CurrentThread.GetName() + ": TEST: iter=" + iter);
                     for (int dim = 0; dim < numDims; dim++)
                     {
                         DummySystem.@out.Println("  dim=" + dim + " " + BytesToString(lower[dim]) + " TO " + BytesToString(upper[dim]));
@@ -848,13 +848,13 @@ public class TestPointQueries : LuceneTestCase
                 Query query = BinaryPoint.NewRangeQuery("value", lower, upper);
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println(Thread.CurrentThread().GetName() + ":  using query: " + query);
+                    DummySystem.@out.Println(Thread.CurrentThread.GetName() + ":  using query: " + query);
                 }
 
                 FixedBitSet hits = s.Search(query, FixedBitSetCollector.CreateManager(r.MaxDoc()));
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println(Thread.CurrentThread().GetName() + ":  hitCount: " + hits.Cardinality());
+                    DummySystem.@out.Println(Thread.CurrentThread.GetName() + ":  hitCount: " + hits.Cardinality());
                 }
 
                 System.BitSet expected = new System.BitSet();
@@ -985,13 +985,13 @@ public class TestPointQueries : LuceneTestCase
 
     private static byte[] ToUTF8(string s)
     {
-        return s.GetBytes(StandardCharsets.UTF_8);
+        return s.GetBytes(Encoding.UTF8);
     }
 
     // Right zero pads:
     private static byte[] ToUTF8(string s, int length)
     {
-        byte[] bytes = s.GetBytes(StandardCharsets.UTF_8);
+        byte[] bytes = s.GetBytes(Encoding.UTF8);
         if (length < bytes.Length)
         {
             throw new ArgumentException("length=" + length + " but string's UTF8 bytes has length=" + bytes.Length);
@@ -1314,8 +1314,8 @@ public class TestPointQueries : LuceneTestCase
     public virtual void TestRandomPointInSetQuery()
     {
         bool useNarrowRange = Random().NextBoolean();
-        int valueMin;
-        int valueMax;
+        int? valueMin;
+        int? valueMax;
         int numValues;
         if (useNarrowRange)
         {
@@ -1427,11 +1427,11 @@ public class TestPointQueries : LuceneTestCase
             startingGun.Await();
             for (int iter = 0; iter < iters && failed.Get() == false; iter++)
             {
-                int numValidValuesToQuery = Random().NextInt(values.length);
+                int numValidValuesToQuery = Random().NextInt(values.Length);
                 HashSet<int> valuesToQuery = new HashSet<int>();
                 while (valuesToQuery.Count < numValidValuesToQuery)
                 {
-                    valuesToQuery.Add(values[Random().NextInt(values.length)]);
+                    valuesToQuery.Add(values[Random().NextInt(values.Length)]);
                 }
 
                 int numExtraValuesToQuery = Random().NextInt(20);
@@ -1451,7 +1451,7 @@ public class TestPointQueries : LuceneTestCase
 
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("TEST: thread=" + Thread.CurrentThread() + " values=" + valuesToQuery + " expectedCount=" + expectedCount);
+                    DummySystem.@out.Println("TEST: thread=" + Thread.CurrentThread + " values=" + valuesToQuery + " expectedCount=" + expectedCount);
                 }
 
                 AssertEquals(expectedCount, s.Count(IntPoint.NewSetQuery("int", this.pclass.ToArray(valuesToQuery))));
@@ -1690,7 +1690,7 @@ public class TestPointQueries : LuceneTestCase
         AssertEquals(0, s.Count(BinaryPoint.NewSetQuery("bytes", new byte[] { 0, 16 })));
         AssertEquals(1, s.Count(BinaryPoint.NewSetQuery("bytes", new byte[] { 0, 17 })));
         AssertEquals(3, s.Count(BinaryPoint.NewSetQuery("bytes", new byte[] { 0, 17 }, new byte[] { 0, 97 }, new byte[] { 0, 42 })));
-        AssertEquals(3, s.Count(BinaryPoint.NewSetQuery("bytes", new byte[] { 0, -7 }, new byte[] { 0, 17 }, new byte[] { 0, 42 }, new byte[] { 0, 97 })));
+        AssertEquals(3, s.Count(BinaryPoint.NewSetQuery("bytes", new byte[] { 0, unchecked((byte)-7) }, new byte[] { 0, 17 }, new byte[] { 0, 42 }, new byte[] { 0, 97 })));
         AssertEquals(3, s.Count(BinaryPoint.NewSetQuery("bytes", new byte[] { 0, 17 }, new byte[] { 0, 20 }, new byte[] { 0, 42 }, new byte[] { 0, 97 })));
         AssertEquals(3, s.Count(BinaryPoint.NewSetQuery("bytes", new byte[] { 0, 17 }, new byte[] { 0, 105 }, new byte[] { 0, 42 }, new byte[] { 0, 97 })));
         w.Dispose();
@@ -1703,10 +1703,10 @@ public class TestPointQueries : LuceneTestCase
     /// </summary>
     public virtual void TestPointIntSetBoxed()
     {
-        AssertEquals(IntPoint.NewSetQuery("foo", 1, 2, 3), IntPoint.NewSetQuery("foo", DummyArrays.AsList(1, 2, 3)));
+        AssertEquals(IntPoint.NewSetQuery("foo", 1, 2, 3), IntPoint.NewSetQuery("foo", DummyArrays.AsArray(1, 2, 3)));
         AssertEquals(FloatPoint.NewSetQuery("foo", 1F, 2F, 3F), FloatPoint.NewSetQuery("foo", DummyArrays.AsList(1F, 2F, 3F)));
-        AssertEquals(LongPoint.NewSetQuery("foo", 1L, 2L, 3L), LongPoint.NewSetQuery("foo", DummyArrays.AsList(1L, 2L, 3L)));
-        AssertEquals(DoublePoint.NewSetQuery("foo", 1D, 2D, 3D), DoublePoint.NewSetQuery("foo", DummyArrays.AsList(1D, 2D, 3D)));
+        AssertEquals(LongPoint.NewSetQuery("foo", 1L, 2L, 3L), LongPoint.NewSetQuery("foo", DummyArrays.AsArray(1L, 2L, 3L)));
+        AssertEquals(DoublePoint.NewSetQuery("foo", 1D, 2D, 3D), DoublePoint.NewSetQuery("foo", DummyArrays.AsArray(1D, 2D, 3D)));
     }
 
     public virtual void TestBasicMultiValuedPointInSetQuery()
@@ -1752,7 +1752,7 @@ public class TestPointQueries : LuceneTestCase
         AssertEquals(0, s.Count(BinaryPoint.NewSetQuery("bytes", new byte[] { 0, 16 })));
         AssertEquals(1, s.Count(BinaryPoint.NewSetQuery("bytes", new byte[] { 0, 17 })));
         AssertEquals(1, s.Count(BinaryPoint.NewSetQuery("bytes", new byte[] { 0, 17 }, new byte[] { 0, 97 }, new byte[] { 0, 42 })));
-        AssertEquals(1, s.Count(BinaryPoint.NewSetQuery("bytes", new byte[] { 0, -7 }, new byte[] { 0, 17 }, new byte[] { 0, 42 }, new byte[] { 0, 97 })));
+        AssertEquals(1, s.Count(BinaryPoint.NewSetQuery("bytes", new byte[] { 0, unchecked((byte)-7) }, new byte[] { 0, 17 }, new byte[] { 0, 42 }, new byte[] { 0, 97 })));
         AssertEquals(0, s.Count(BinaryPoint.NewSetQuery("bytes", new byte[] { 0, 16 }, new byte[] { 0, 20 }, new byte[] { 0, 41 }, new byte[] { 0, 97 })));
         w.Dispose();
         r.Dispose();
@@ -1831,7 +1831,7 @@ public class TestPointQueries : LuceneTestCase
         AssertEquals(10000 - zeroCount, s.Count(DoublePoint.NewSetQuery("double", 1)));
         AssertEquals(0, s.Count(DoublePoint.NewSetQuery("double", 2)));
         AssertEquals(zeroCount, s.Count(BinaryPoint.NewSetQuery("bytes", new byte[] { 0 })));
-        AssertEquals(zeroCount, s.Count(BinaryPoint.NewSetQuery("bytes", new byte[] { 0 }, new byte[] { -7 })));
+        AssertEquals(zeroCount, s.Count(BinaryPoint.NewSetQuery("bytes", new byte[] { 0 }, new byte[] { unchecked((byte)-7) })));
         AssertEquals(zeroCount, s.Count(BinaryPoint.NewSetQuery("bytes", new byte[] { 7 }, new byte[] { 0 })));
         AssertEquals(10000 - zeroCount, s.Count(BinaryPoint.NewSetQuery("bytes", new byte[] { 1 })));
         AssertEquals(0, s.Count(BinaryPoint.NewSetQuery("bytes", new byte[] { 2 })));
@@ -1944,7 +1944,7 @@ public class TestPointQueries : LuceneTestCase
         AssertEquals(10000 - zeroCount, s.Count(DoublePoint.NewSetQuery("double", 200)));
         AssertEquals(0, s.Count(DoublePoint.NewSetQuery("double", 2)));
         AssertEquals(zeroCount, s.Count(BinaryPoint.NewSetQuery("bytes", new byte[] { 0 })));
-        AssertEquals(zeroCount, s.Count(BinaryPoint.NewSetQuery("bytes", new byte[] { 0 }, new byte[] { -7 })));
+        AssertEquals(zeroCount, s.Count(BinaryPoint.NewSetQuery("bytes", new byte[] { 0 }, new byte[] { unchecked((byte)-7) })));
         AssertEquals(zeroCount, s.Count(BinaryPoint.NewSetQuery("bytes", new byte[] { 7 }, new byte[] { 0 })));
         AssertEquals(10000 - zeroCount, s.Count(BinaryPoint.NewSetQuery("bytes", new byte[] { (byte)(200) })));
         AssertEquals(0, s.Count(BinaryPoint.NewSetQuery("bytes", new byte[] { 2 })));
@@ -2158,7 +2158,7 @@ public class TestPointQueries : LuceneTestCase
         q2 = BinaryPoint.NewRangeQuery("a", new byte[][] { zeros }, new byte[][] { ones });
         AssertEquals(q1, q2);
         AssertEquals(q1.GetHashCode(), q2.GetHashCode());
-        byte[] other = ones.Clone();
+        byte[] other = (byte[])ones.Clone();
         other[2] = (byte)(5);
         AssertFalse(q1.Equals(BinaryPoint.NewRangeQuery("a", new byte[][] { zeros }, new byte[][] { other })));
     }
@@ -2213,7 +2213,7 @@ public class TestPointQueries : LuceneTestCase
         q2 = BinaryPoint.NewExactQuery("a", ones);
         AssertEquals(q1, q2);
         AssertEquals(q1.GetHashCode(), q2.GetHashCode());
-        byte[] other = ones.Clone();
+        byte[] other = (byte[])ones.Clone();
         other[2] = (byte)(5);
         AssertFalse(q1.Equals(BinaryPoint.NewExactQuery("a", other)));
         AssertTrue(q1 is PointRangeQuery && q2 is PointRangeQuery);
@@ -2254,7 +2254,7 @@ public class TestPointQueries : LuceneTestCase
         q2 = BinaryPoint.NewSetQuery("a", new byte[][] { zeros, ones });
         AssertEquals(q1, q2);
         AssertEquals(q1.GetHashCode(), q2.GetHashCode());
-        byte[] other = ones.Clone();
+        byte[] other = (byte[])ones.Clone();
         other[2] = (byte)(5);
         AssertFalse(q1.Equals(BinaryPoint.NewSetQuery("a", new byte[][] { zeros, other })));
     }
@@ -2278,30 +2278,30 @@ public class TestPointQueries : LuceneTestCase
 
     public virtual void TestNextUp()
     {
-        AssertTrue(Double.Compare(0D, DoublePoint.NextUp(-0D)) == 0);
-        AssertTrue(Double.Compare(double.MinValue, DoublePoint.NextUp(0D)) == 0);
-        AssertTrue(Double.Compare(double.PositiveInfinity, DoublePoint.NextUp(double.MaxValue)) == 0);
-        AssertTrue(Double.Compare(double.PositiveInfinity, DoublePoint.NextUp(double.PositiveInfinity)) == 0);
-        AssertTrue(Double.Compare(-double.MaxValue, DoublePoint.NextUp(double.NegativeInfinity)) == 0);
-        AssertTrue(Float.Compare(0F, FloatPoint.NextUp(-0F)) == 0);
-        AssertTrue(Float.Compare(float.MinValue, FloatPoint.NextUp(0F)) == 0);
-        AssertTrue(Float.Compare(float.PositiveInfinity, FloatPoint.NextUp(float.MaxValue)) == 0);
-        AssertTrue(Float.Compare(float.PositiveInfinity, FloatPoint.NextUp(float.PositiveInfinity)) == 0);
-        AssertTrue(Float.Compare(-float.MaxValue, FloatPoint.NextUp(float.NegativeInfinity)) == 0);
+        AssertTrue(0D.CompareTo(DoublePoint.NextUp(-0D)) == 0);
+        AssertTrue(double.MinValue.CompareTo(DoublePoint.NextUp(0D)) == 0);
+        AssertTrue(double.PositiveInfinity.CompareTo(DoublePoint.NextUp(double.MaxValue)) == 0);
+        AssertTrue(double.PositiveInfinity.CompareTo(DoublePoint.NextUp(double.PositiveInfinity)) == 0);
+        AssertTrue(-double.MaxValue.CompareTo(DoublePoint.NextUp(double.NegativeInfinity)) == 0);
+        AssertTrue(0F.CompareTo(FloatPoint.NextUp(-0F)) == 0);
+        AssertTrue(float.MinValue.CompareTo(FloatPoint.NextUp(0F)) == 0);
+        AssertTrue(float.PositiveInfinity.CompareTo(FloatPoint.NextUp(float.MaxValue)) == 0);
+        AssertTrue(float.PositiveInfinity.CompareTo(FloatPoint.NextUp(float.PositiveInfinity)) == 0);
+        AssertTrue(-float.MaxValue.CompareTo(FloatPoint.NextUp(float.NegativeInfinity)) == 0);
     }
 
     public virtual void TestNextDown()
     {
-        AssertTrue(Double.Compare(-0D, DoublePoint.NextDown(0D)) == 0);
-        AssertTrue(Double.Compare(-double.MinValue, DoublePoint.NextDown(-0D)) == 0);
-        AssertTrue(Double.Compare(double.NegativeInfinity, DoublePoint.NextDown(-double.MaxValue)) == 0);
-        AssertTrue(Double.Compare(double.NegativeInfinity, DoublePoint.NextDown(double.NegativeInfinity)) == 0);
-        AssertTrue(Double.Compare(double.MaxValue, DoublePoint.NextDown(double.PositiveInfinity)) == 0);
-        AssertTrue(Float.Compare(-0F, FloatPoint.NextDown(0F)) == 0);
-        AssertTrue(Float.Compare(-float.MinValue, FloatPoint.NextDown(-0F)) == 0);
-        AssertTrue(Float.Compare(float.NegativeInfinity, FloatPoint.NextDown(-float.MaxValue)) == 0);
-        AssertTrue(Float.Compare(float.NegativeInfinity, FloatPoint.NextDown(float.NegativeInfinity)) == 0);
-        AssertTrue(Float.Compare(float.MaxValue, FloatPoint.NextDown(float.PositiveInfinity)) == 0);
+        AssertTrue(-0D.CompareTo(DoublePoint.NextDown(0D)) == 0);
+        AssertTrue(-double.MinValue.CompareTo(DoublePoint.NextDown(-0D)) == 0);
+        AssertTrue(double.NegativeInfinity.CompareTo(DoublePoint.NextDown(-double.MaxValue)) == 0);
+        AssertTrue(double.NegativeInfinity.CompareTo(DoublePoint.NextDown(double.NegativeInfinity)) == 0);
+        AssertTrue(double.MaxValue.CompareTo(DoublePoint.NextDown(double.PositiveInfinity)) == 0);
+        AssertTrue(-0F.CompareTo(FloatPoint.NextDown(0F)) == 0);
+        AssertTrue(-float.MinValue.CompareTo(FloatPoint.NextDown(-0F)) == 0);
+        AssertTrue(float.NegativeInfinity.CompareTo(FloatPoint.NextDown(-float.MaxValue)) == 0);
+        AssertTrue(float.NegativeInfinity.CompareTo(FloatPoint.NextDown(float.NegativeInfinity)) == 0);
+        AssertTrue(float.MaxValue.CompareTo(FloatPoint.NextDown(float.PositiveInfinity)) == 0);
     }
 
     [Nightly]

@@ -47,7 +47,7 @@ public class TestPerSegmentDeletes : LuceneTestCase
 
         // System.out.println("commit1");
         writer.Commit();
-        AssertEquals(1, writer.CloneSegmentInfos().Count);
+        AssertEquals(1, writer.CloneSegmentInfos().Count());
         for (int x = 5; x < 10; x++)
         {
             writer.AddDocument(DocHelper.CreateDocument(x, "2", 2)); // System.out.println("numRamDocs(" + x + ")" + writer.numRamDocs());
@@ -55,7 +55,7 @@ public class TestPerSegmentDeletes : LuceneTestCase
 
         // System.out.println("commit2");
         writer.Commit();
-        AssertEquals(2, writer.CloneSegmentInfos().Count);
+        AssertEquals(2, writer.CloneSegmentInfos().Count());
         for (int x = 10; x < 15; x++)
         {
             writer.AddDocument(DocHelper.CreateDocument(x, "3", 2)); // System.out.println("numRamDocs(" + x + ")" + writer.numRamDocs());
@@ -82,7 +82,7 @@ public class TestPerSegmentDeletes : LuceneTestCase
         fsmp.start = 0;
         fsmp.length = 2;
         writer.MaybeMerge();
-        AssertEquals(2, writer.CloneSegmentInfos().Count);
+        AssertEquals(2, writer.CloneSegmentInfos().Count());
         // id:2 shouldn't exist anymore because
         // it's been applied in the merge and now it's gone
         IndexReader r2 = DirectoryReader.Open(writer);

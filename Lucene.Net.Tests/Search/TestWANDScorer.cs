@@ -82,7 +82,7 @@ public class TestWANDScorer : LuceneTestCase
             Lucene.Document.Document doc = new Lucene.Document.Document();
             foreach (string value in values)
             {
-                doc.Add(new StringField("foo", value, Store.NO));
+                doc.Add(new StringField("foo", value, Field.Store.NO));
             }
 
             w.AddDocument(doc);
@@ -177,7 +177,7 @@ public class TestWANDScorer : LuceneTestCase
                     Lucene.Document.Document doc = new Lucene.Document.Document();
                     foreach (string value in values)
                     {
-                        doc.Add(new StringField("foo", value, Store.NO));
+                        doc.Add(new StringField("foo", value, Field.Store.NO));
                     }
 
                     w.AddDocument(doc);
@@ -232,7 +232,7 @@ public class TestWANDScorer : LuceneTestCase
                     Lucene.Document.Document doc = new Lucene.Document.Document();
                     foreach (string value in values)
                     {
-                        doc.Add(new StringField("foo", value, Store.NO));
+                        doc.Add(new StringField("foo", value, Field.Store.NO));
                     }
 
                     w.AddDocument(doc);
@@ -267,7 +267,7 @@ public class TestWANDScorer : LuceneTestCase
                     Lucene.Document.Document doc = new Lucene.Document.Document();
                     foreach (string value in values)
                     {
-                        doc.Add(new StringField("foo", value, Store.NO));
+                        doc.Add(new StringField("foo", value, Field.Store.NO));
                     }
 
                     w.AddDocument(doc);
@@ -300,7 +300,7 @@ public class TestWANDScorer : LuceneTestCase
                     Lucene.Document.Document doc = new Lucene.Document.Document();
                     foreach (string value in values)
                     {
-                        doc.Add(new StringField("foo", value, Store.NO));
+                        doc.Add(new StringField("foo", value, Field.Store.NO));
                     }
 
                     w.AddDocument(doc);
@@ -344,7 +344,7 @@ public class TestWANDScorer : LuceneTestCase
                     Lucene.Document.Document doc = new Lucene.Document.Document();
                     foreach (string value in values)
                     {
-                        doc.Add(new StringField("foo", value, Store.NO));
+                        doc.Add(new StringField("foo", value, Field.Store.NO));
                     }
 
                     w.AddDocument(doc);
@@ -376,7 +376,7 @@ public class TestWANDScorer : LuceneTestCase
                     Lucene.Document.Document doc = new Lucene.Document.Document();
                     foreach (string value in values)
                     {
-                        doc.Add(new StringField("foo", value, Store.NO));
+                        doc.Add(new StringField("foo", value, Field.Store.NO));
                     }
 
                     w.AddDocument(doc);
@@ -418,7 +418,7 @@ public class TestWANDScorer : LuceneTestCase
                     Lucene.Document.Document doc = new Lucene.Document.Document();
                     foreach (string value in values)
                     {
-                        doc.Add(new StringField("foo", value, Store.NO));
+                        doc.Add(new StringField("foo", value, Field.Store.NO));
                     }
 
                     w.AddDocument(doc);
@@ -451,7 +451,7 @@ public class TestWANDScorer : LuceneTestCase
             int start = Random().NextInt(10);
             for (int j = 0; j < numValues; ++j)
             {
-                doc.Add(new StringField("foo", Convert.ToString(start + j), Store.NO));
+                doc.Add(new StringField("foo", Convert.ToString(start + j), Field.Store.NO));
             }
 
             w.AddDocument(doc);
@@ -499,7 +499,7 @@ public class TestWANDScorer : LuceneTestCase
             int start = Random().NextInt(10);
             for (int j = 0; j < numValues; ++j)
             {
-                doc.Add(new StringField("foo", Convert.ToString(start + j), Store.NO));
+                doc.Add(new StringField("foo", Convert.ToString(start + j), Field.Store.NO));
             }
 
             w.AddDocument(doc);
@@ -566,7 +566,7 @@ public class TestWANDScorer : LuceneTestCase
             int start = Random().NextInt(10);
             for (int j = 0; j < numValues; ++j)
             {
-                doc.Add(new StringField("foo", Convert.ToString(start + j), Store.NO));
+                doc.Add(new StringField("foo", Convert.ToString(start + j), Field.Store.NO));
             }
 
             w.AddDocument(doc);

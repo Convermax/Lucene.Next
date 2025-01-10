@@ -143,7 +143,7 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
         IndexSearcher searcher = NewSearcher(reader);
         Query q = LatLonPoint.NewDistanceFeatureQuery("foo", 3, 10, 10, 5000);
         TopDocs topHits = searcher.Search(q, 2);
-        AssertEquals(0, topHits.totalHits.Value());
+        AssertEquals(0, topHits.totalHits.value);
     }
 
     public virtual void TestMissingValue()
@@ -186,17 +186,17 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
         Lucene.Document.Document doc = new Lucene.Document.Document();
         foreach (double[] point in new double[][]
         {
-            new[]
+            new double[]
             {
                 0,
                 0
             },
-            new[]
+            new double[]
             {
                 30,
                 30
             },
-            new[]
+            new double[]
             {
                 60,
                 60
@@ -213,22 +213,22 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
         doc = new Lucene.Document.Document();
         foreach (double[] point in new double[][]
         {
-            new[]
+            new double[]
             {
                 45,
                 0
             },
-            new[]
+            new double[]
             {
                 -45,
                 0
             },
-            new[]
+            new double[]
             {
                 -90,
                 0
             },
-            new[]
+            new double[]
             {
                 90,
                 0
@@ -245,22 +245,22 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
         doc = new Lucene.Document.Document();
         foreach (double[] point in new double[][]
         {
-            new[]
+            new double[]
             {
                 0,
                 90
             },
-            new[]
+            new double[]
             {
                 0,
                 -90
             },
-            new[]
+            new double[]
             {
                 0,
                 180
             },
-            new[]
+            new double[]
             {
                 0,
                 -180
@@ -277,7 +277,7 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
         doc = new Lucene.Document.Document();
         foreach (double[] point in new double[][]
         {
-            new[]
+            new double[]
             {
                 3,
                 2
@@ -294,12 +294,12 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
         doc = new Lucene.Document.Document();
         foreach (double[] point in new double[][]
         {
-            new[]
+            new double[]
             {
                 45,
                 45
             },
-            new[]
+            new double[]
             {
                 -45,
                 -45

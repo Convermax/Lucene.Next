@@ -20,6 +20,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Reflection;
 
 namespace Lucene.Index;
 public class TestNoMergePolicy : BaseMergePolicyTestCase
@@ -50,7 +51,7 @@ public class TestNoMergePolicy : BaseMergePolicyTestCase
         // Ensures that all methods of MergePolicy are overridden. That's important
         // to ensure that NoMergePolicy overrides everything, so that no unexpected
         // behavior/error occurs
-        foreach (Method m in typeof(NoMergePolicy).GetMethods())
+        foreach (MethodInfo m in typeof(NoMergePolicy).GetMethods())
         {
             // getDeclaredMethods() returns just those methods that are declared on
             // NoMergePolicy. getMethods() returns those that are visible in that

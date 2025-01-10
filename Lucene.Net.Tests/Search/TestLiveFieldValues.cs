@@ -64,7 +64,7 @@ public class TestLiveFieldValues : LuceneTestCase
         }
 
         mgr.MaybeRefresh();
-        AssertEquals(0, rt.Count);
+        AssertEquals(0, rt.Size());
         rt.Dispose();
         mgr.Dispose();
         w.Dispose();
@@ -85,8 +85,8 @@ public class TestLiveFieldValues : LuceneTestCase
         {
             TermQuery tq = new TermQuery(new Term("id", id));
             TopDocs hits = s.Search(tq, 1);
-            AssertTrue(hits.totalHits.Value() <= 1);
-            if (hits.totalHits.Value() == 0)
+            AssertTrue(hits.totalHits.value <= 1);
+            if (hits.totalHits.value == 0)
             {
                 return null;
             }
@@ -163,7 +163,7 @@ public class TestLiveFieldValues : LuceneTestCase
                     if (allIDs.Count > 0)
                     {
                         string randomID = allIDs[threadRandom.NextInt(allIDs.Count)];
-                        int expected = values[randomID];
+                        int? expected = values[randomID];
                         if (Objects.Equals(expected, missing))
                         {
                             expected = null;

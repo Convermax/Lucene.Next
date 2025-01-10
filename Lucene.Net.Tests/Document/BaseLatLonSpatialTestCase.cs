@@ -52,7 +52,7 @@ public abstract class BaseLatLonSpatialTestCase : BaseSpatialTestCase<BaseLatLon
 
     protected override Component2D ToPoint2D(params object[] points)
     {
-        double[][] p = DummyArrays.Stream(points).ToArray();
+        double[][] p = (double[][])DummyArrays.Stream(points).ToArray();
         Point[] pointArray = new Point[points.Length];
         for (int i = 0; i < points.Length; i++)
         {

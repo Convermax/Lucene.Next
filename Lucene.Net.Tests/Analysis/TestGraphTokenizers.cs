@@ -102,7 +102,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
                 sb.Append(buffer, 0, count); // System.out.println("got count=" + count);
             }
 
-            inputLength = sb.Length();
+            inputLength = sb.Length;
             string[] parts = sb.ToString().Split(" ");
             tokens = new List();
             int pos = 0;

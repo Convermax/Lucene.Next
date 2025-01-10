@@ -32,7 +32,7 @@ public class TestSoftDeletesDirectoryReaderWrapper : LuceneTestCase
         Lucene.Index.IndexWriterConfig indexWriterConfig = NewIndexWriterConfig();
         string softDeletesField = "soft_delete";
         indexWriterConfig.SetSoftDeletesField(softDeletesField);
-        indexWriterConfig.SetMergePolicy(new SoftDeletesRetentionMergePolicy(softDeletesField, MatchAllDocsQuery.New(), NoMergePolicy.INSTANCE));
+        indexWriterConfig.SetMergePolicy(new SoftDeletesRetentionMergePolicy(softDeletesField, () => new MatchAllDocsQuery(), NoMergePolicy.INSTANCE));
         using (Lucene.Store.Directory dir = NewDirectory())
         using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, indexWriterConfig))
         {
@@ -163,14 +163,14 @@ public class TestSoftDeletesDirectoryReaderWrapper : LuceneTestCase
             int docId = Random().NextInt(5);
             uniqueDocs.Add(docId);
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new StringField("id", String.ValueOf(docId), Field.Store.YES));
+            doc.Add(new StringField("id", Convert.ToString(docId), Field.Store.YES));
             if (docId % 2 == 0)
             {
-                writer.UpdateDocument(new Term("id", String.ValueOf(docId)), doc);
+                writer.UpdateDocument(new Term("id", Convert.ToString(docId)), doc);
             }
             else
             {
-                writer.SoftUpdateDocument(new Term("id", String.ValueOf(docId)), doc, new NumericDocValuesField(softDeletesField, 0));
+                writer.SoftUpdateDocument(new Term("id", Convert.ToString(docId)), doc, new NumericDocValuesField(softDeletesField, 0));
             }
         }
 
@@ -251,7 +251,7 @@ public class TestSoftDeletesDirectoryReaderWrapper : LuceneTestCase
         string softDeletesField = "soft_deletes";
         iwc.SetSoftDeletesField(softDeletesField);
         MergePolicy mergePolicy = iwc.mergePolicy;
-        iwc.SetMergePolicy(new SoftDeletesRetentionMergePolicy(softDeletesField, MatchAllDocsQuery.New(), mergePolicy));
+        iwc.SetMergePolicy(new SoftDeletesRetentionMergePolicy(softDeletesField, () => new MatchAllDocsQuery(), mergePolicy));
         using (Lucene.Store.Directory dir = NewDirectory())
         using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, iwc))
         {

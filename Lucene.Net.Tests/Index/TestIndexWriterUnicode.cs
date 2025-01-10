@@ -112,7 +112,7 @@ public class TestIndexWriterUnicode : LuceneTestCase
                         buffer[i] = (char)(NextInt(0xd800, 0xdc00));
                     else
                         buffer[i] = (char)(NextInt(0xdc00, 0xe000));
-                    expected[i++] = 0xfffd;
+                    expected[i++] = (char)0xfffd;
                     expected[i] = buffer[i] = (char)(NextInt(0x800, 0xd800));
                     hasIllegal = true;
                 }
@@ -142,8 +142,8 @@ public class TestIndexWriterUnicode : LuceneTestCase
     private string TermDesc(string s)
     {
         string s0;
-        AssertTrue(s.Length() <= 2);
-        if (s.Length() == 1)
+        AssertTrue(s.Length <= 2);
+        if (s.Length == 1)
         {
             s0 = AsUnicodeChar(s.CharAt(0));
         }
@@ -202,7 +202,7 @@ public class TestIndexWriterUnicode : LuceneTestCase
             BytesRef utf8 = new BytesRef(CharBuffer.Wrap(buffer, 0, 20));
             if (!hasIllegal)
             {
-                byte[] b = new string (buffer, 0, 20).GetBytes(StandardCharsets.UTF_8);
+                byte[] b = new string (buffer, 0, 20).GetBytes(Encoding.UTF8);
                 AssertEquals(b.Length, utf8.length);
                 for (int i = 0; i < b.Length; i++)
                     AssertEquals(b[i], utf8.bytes[i]);
@@ -238,11 +238,11 @@ public class TestIndexWriterUnicode : LuceneTestCase
 
             BytesRef utf8 = new BytesRef(CharBuffer.Wrap(chars, 0, len));
             string s1 = new string (chars, 0, len);
-            string s2 = new string (utf8.bytes, 0, utf8.length, StandardCharsets.UTF_8);
+            string s2 = new string (utf8.bytes, 0, utf8.length, Encoding.UTF8);
             AssertEquals("codepoint " + ch, s1, s2);
             utf16.CopyUTF8Bytes(utf8.bytes, 0, utf8.length);
             AssertEquals("codepoint " + ch, s1, utf16.ToString());
-            byte[] b = s1.GetBytes(StandardCharsets.UTF_8);
+            byte[] b = s1.GetBytes(Encoding.UTF8);
             AssertEquals(utf8.length, b.Length);
             for (int j = 0; j < utf8.length; j++)
                 AssertEquals(utf8.bytes[j], b[j]);

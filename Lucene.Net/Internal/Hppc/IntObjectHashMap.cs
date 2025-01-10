@@ -39,7 +39,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
     /// {@link #size()} instead).
     /// </summary>
     /// <remarks>@see#size()</remarks>
-    protected int assigned;
+    internal int assigned;
     /// <summary>
     /// Mask for slot scans in {@link #keys}.
     /// </summary>

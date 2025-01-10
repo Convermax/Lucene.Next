@@ -132,7 +132,7 @@ public class TestSearchForDuplicates : LuceneTestCase
             if (i < 10 || (i > 94 && i < 105))
             {
                 Lucene.Document.Document d = storedFields.Document(hits[i].doc);
-                AssertEquals("check " + i, String.ValueOf(i), d[ID_FIELD]);
+                AssertEquals("check " + i, Convert.ToString(i), d[ID_FIELD]);
             }
         }
     }

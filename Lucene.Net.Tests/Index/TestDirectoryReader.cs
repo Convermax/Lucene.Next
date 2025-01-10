@@ -214,10 +214,10 @@ public class TestDirectoryReader : LuceneTestCase
         // verify fields again
         reader = DirectoryReader.Open(d);
         fieldInfos = FieldInfos.GetMergedFieldInfos(reader);
-        Collection<string> allFieldNames = new HashSet();
-        Collection<string> indexedFieldNames = new HashSet();
-        Collection<string> notIndexedFieldNames = new HashSet();
-        Collection<string> tvFieldNames = new HashSet();
+        ICollection<string> allFieldNames = new HashSet();
+        ICollection<string> indexedFieldNames = new HashSet();
+        ICollection<string> notIndexedFieldNames = new HashSet();
+        ICollection<string> tvFieldNames = new HashSet();
         foreach (FieldInfo fieldInfo in fieldInfos)
         {
             string name = fieldInfo.name;
@@ -537,7 +537,7 @@ public class TestDirectoryReader : LuceneTestCase
         // check field names
         FieldInfos fieldInfos1 = FieldInfos.GetMergedFieldInfos(index1);
         FieldInfos fieldInfos2 = FieldInfos.GetMergedFieldInfos(index2);
-        AssertEquals("IndexReaders have different numbers of fields.", fieldInfos1.Count, fieldInfos2.Count);
+        AssertEquals("IndexReaders have different numbers of fields.", fieldInfos1.Count(), fieldInfos2.Count());
         int numFields = fieldInfos1.Count();
         for (int fieldID = 0; fieldID < numFields; fieldID++)
         {
@@ -769,10 +769,10 @@ public class TestDirectoryReader : LuceneTestCase
         writer.AddDocument(CreateDocument("a"));
         writer.AddDocument(CreateDocument("a"));
         writer.Dispose();
-        Collection<IndexCommit> commits = DirectoryReader.ListCommits(dir);
+        ICollection<IndexCommit> commits = DirectoryReader.ListCommits(dir);
         foreach (IndexCommit commit in commits)
         {
-            Collection<string> files = commit.GetFileNames();
+            ICollection<string> files = commit.GetFileNames();
             HashSet<string> seen = new HashSet<string>();
             foreach (string fileName in files)
             {
@@ -797,8 +797,8 @@ public class TestDirectoryReader : LuceneTestCase
         writer.Commit();
         Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir);
         LeafReader r1 = GetOnlyLeafReader(r);
-        AssertEquals(26, r1.Terms("field").Count);
-        AssertEquals(10, r1.Terms("number").Count);
+        AssertEquals(26, r1.Terms("field").Size());
+        AssertEquals(10, r1.Terms("number").Size());
         writer.AddDocument(doc);
         writer.Commit();
         Lucene.Index.DirectoryReader r2 = DirectoryReader.OpenIfChanged(r);
@@ -806,8 +806,8 @@ public class TestDirectoryReader : LuceneTestCase
         r.Dispose();
         foreach (LeafReaderContext s in r2.Leaves())
         {
-            AssertEquals(26, s.Reader().Terms("field").Count);
-            AssertEquals(10, s.Reader().Terms("number").Count);
+            AssertEquals(26, s.Reader().Terms("field").Size());
+            AssertEquals(10, s.Reader().Terms("number").Size());
         }
 
         r2.Dispose();
@@ -1119,7 +1119,7 @@ public class TestDirectoryReader : LuceneTestCase
             writer.Commit();
             IndexCommit commit = DirectoryReader.ListCommits(dir)[0];
             ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => DirectoryReader.Open(commit, -1, null)));
-            DirectoryReader.Open(commit, Random().NextInt(Version.LATEST.major + 1), null).Dispose();
+            DirectoryReader.Open(commit, Random().NextInt(Util.Version.LATEST.major + 1), null).Dispose();
         }
     }
 

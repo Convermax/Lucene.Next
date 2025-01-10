@@ -22,6 +22,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using TestUtil = Org.Apache.Lucene.Tests.Util.TestUtil;
 
 namespace Lucene.Util.Automaton;
 public class TestStringsToAutomaton : LuceneTestCase
@@ -168,7 +169,7 @@ public class TestStringsToAutomaton : LuceneTestCase
         return terms;
     }
 
-    private Lucene.Util.Automaton.Automaton Build(Collection<BytesRef> terms, bool asBinary)
+    private Lucene.Util.Automaton.Automaton Build(ICollection<BytesRef> terms, bool asBinary)
     {
         if (Random().NextBoolean())
         {
@@ -183,7 +184,7 @@ public class TestStringsToAutomaton : LuceneTestCase
     private sealed class TermIterator : BytesRefIterator
     {
         private readonly IEnumerator<BytesRef> it;
-        internal TermIterator(Collection<BytesRef> terms)
+        internal TermIterator(ICollection<BytesRef> terms)
         {
             this.it = terms.GetEnumerator();
         }

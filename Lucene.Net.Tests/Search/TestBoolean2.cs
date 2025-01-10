@@ -265,7 +265,7 @@ public class TestBoolean2 : LuceneTestCase
         hits2 = topDocs.scoreDocs;
         CheckHits.CheckHitsQuery(query, hits1, hits2, expDocNrs);
         // sanity check expected num matches in bigSearcher
-        AssertEquals(mulFactor * topDocs.totalHits.Value(), bigSearcher.Count(query));
+        AssertEquals(mulFactor * topDocs.totalHits.value, bigSearcher.Count(query));
         // now check 2 diff scorers from the bigSearcher as well
         collectorManager = new TopScoreDocCollectorManager(topDocsToCheck, int.MaxValue);
         hits1 = bigSearcher.Search(query, collectorManager).scoreDocs;
@@ -448,7 +448,7 @@ public class TestBoolean2 : LuceneTestCase
                 BooleanQuery.Builder q3 = new BooleanQuery.Builder();
                 q3.Add(q1, BooleanClause.Occur.SHOULD);
                 q3.Add(new PrefixQuery(new Term("field2", "b")), BooleanClause.Occur.SHOULD);
-                AssertEquals(mulFactor * topDocs.totalHits.Value() + NUM_EXTRA_DOCS / 2, bigSearcher.Count(q3.Build()));
+                AssertEquals(mulFactor * topDocs.totalHits.value + NUM_EXTRA_DOCS / 2, bigSearcher.Count(q3.Build()));
                 // test diff (randomized) scorers produce the same results on bigSearcher as well
                 hits1 = bigSearcher.Search(q1, new TopFieldCollectorManager(sort, mulFactor, 1)).scoreDocs;
                 hits2 = bigSearcher.Search(q1, new TopFieldCollectorManager(sort, mulFactor, 1)).scoreDocs;

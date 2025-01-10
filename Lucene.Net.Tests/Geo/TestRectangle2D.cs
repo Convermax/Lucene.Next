@@ -122,7 +122,7 @@ public class TestRectangle2D : LuceneTestCase
         AssertEquals(rectangle2D.GetHashCode(), copy.GetHashCode());
         XYRectangle otherXYRectangle = ShapeTestUtil.NextBox(random);
         Component2D otherRectangle2D = Rectangle2D.Create(otherXYRectangle);
-        if (Double.Compare(rectangle2D.GetMinX(), otherRectangle2D.GetMinX()) != 0 || Double.Compare(rectangle2D.GetMaxX(), otherRectangle2D.GetMaxX()) != 0 || Double.Compare(rectangle2D.GetMinY(), otherRectangle2D.GetMinY()) != 0 || Double.Compare(rectangle2D.GetMaxY(), otherRectangle2D.GetMaxY()) != 0)
+        if (rectangle2D.GetMinX().CompareTo(otherRectangle2D.GetMinX()) != 0 || rectangle2D.GetMaxX().CompareTo(otherRectangle2D.GetMaxX()) != 0 || rectangle2D.GetMinY().CompareTo(otherRectangle2D.GetMinY()) != 0 || rectangle2D.GetMaxY().CompareTo(otherRectangle2D.GetMaxY()) != 0)
         {
             AssertNotEquals(rectangle2D, otherRectangle2D);
             AssertNotEquals(rectangle2D.GetHashCode(), otherRectangle2D.GetHashCode());

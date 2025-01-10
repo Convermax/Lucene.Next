@@ -41,7 +41,7 @@ public class TestSetOnce : LuceneTestCase
             {
                 // sleep for a short time
                 Sleep(RAND.NextInt(10));
-                set.Set(Integer.ValueOf(GetName().Substring(2)));
+                set.Set(GetName().Substring(2));
                 success = true;
             }
             catch (InterruptedException _)

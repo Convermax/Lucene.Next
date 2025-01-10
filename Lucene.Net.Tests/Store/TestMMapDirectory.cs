@@ -60,7 +60,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
                         for (int i = 0; i < 10; i++)
                         {
                             clone.Seek(0);
-                            clone.ReadBytes(accum, 0, accum.length);
+                            clone.ReadBytes(accum, 0, accum.Length);
                         }
                     }
                     catch (ObjectDisposedException _)

@@ -91,7 +91,7 @@ public class TestBagOfPostings : LuceneTestCase
         LeafReader air = ir.Leaves()[0].Reader();
         Terms terms = air.Terms("field");
         // numTerms-1 because there cannot be a term 0 with 0 postings:
-        AssertEquals(numTerms - 1, terms.Count);
+        AssertEquals(numTerms - 1, terms.Size());
         Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
         BytesRef term;
         while ((term = termsEnum.Next()) != null)

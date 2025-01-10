@@ -116,7 +116,7 @@ public class TestTermScorer : LuceneTestCase
 
         public override ScoreMode ScoreMode()
         {
-            return ScoreMode.COMPLETE;
+            return Lucene.Search.ScoreMode.COMPLETE;
         }
     }
 
@@ -218,7 +218,7 @@ public class TestTermScorer : LuceneTestCase
                 int freq = TestUtil.NextInt(Random(), 1, 1 << Random().NextInt(3));
                 for (int k = 0; k < freq; ++k)
                 {
-                    doc.Add(new TextField("foo", Convert.ToString(start + j), Store.NO));
+                    doc.Add(new TextField("foo", Convert.ToString(start + j), Field.Store.NO));
                 }
             }
 

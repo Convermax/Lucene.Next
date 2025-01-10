@@ -20,6 +20,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static System.RandomBytes;
 
 namespace Lucene.Store;
 public sealed class TestByteBuffersDataInput : LuceneTestCase
@@ -177,7 +178,7 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
         AssertEquals(0, dst.ToDataInput().Slice(0, 0).Length());
         dst.WriteBytes(RandomBytesOfLength(1024 * 8));
         ByteBuffersDataInput @in = dst.ToDataInput();
-        for (int offset = 0, max = (int)(dst.Count); offset < max; offset++)
+        for (int offset = 0, max = (int)(dst.Size()); offset < max; offset++)
         {
             AssertEquals(0, @in.Slice(offset, 0).Length());
             AssertEquals(1, @in.Slice(offset, 1).Length());
@@ -185,7 +186,7 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
             AssertEquals(window, @in.Slice(offset, window).Length());
         }
 
-        AssertEquals(0, @in.Slice((int)(dst.Count), 0).Length());
+        AssertEquals(0, @in.Slice((int)(dst.Size()), 0).Length());
     }
 
     [Timeout(millis: 5000)]

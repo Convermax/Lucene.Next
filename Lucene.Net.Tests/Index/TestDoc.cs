@@ -64,7 +64,7 @@ public class TestDoc : LuceneTestCase
         {
             System.IO.DirectoryInfo path = workDir.Resolve(name);
             Files.DeleteIfExists(path);
-            fw = new System.IO.StreamWriter(Files.NewOutputStream(path), StandardCharsets.UTF_8);
+            fw = new System.IO.StreamWriter(Files.NewOutputStream(path), Encoding.UTF8);
             pw = new PrintWriter(fw);
             pw.Println(text);
             return path;
@@ -147,7 +147,7 @@ public class TestDoc : LuceneTestCase
     {
         System.IO.DirectoryInfo path = workDir.Resolve(fileName);
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        System.IO.StreamReader @is = new System.IO.StreamReader(Files.NewInputStream(path), StandardCharsets.UTF_8);
+        System.IO.StreamReader @is = new System.IO.StreamReader(Files.NewInputStream(path), Encoding.UTF8);
         doc.Add(new TextField("contents", @is));
         writer.AddDocument(doc);
         writer.Commit();
@@ -171,7 +171,7 @@ public class TestDoc : LuceneTestCase
         si.SetFiles(new HashSet(trackingDir.GetCreatedFiles()));
         if (useCompoundFile)
         {
-            Collection<string> filesToDelete = si.Files();
+            ICollection<string> filesToDelete = si.Files();
             codec.CompoundFormat().Write(dir, si, context);
             si.SetUseCompoundFile(true);
             foreach (string name in filesToDelete)

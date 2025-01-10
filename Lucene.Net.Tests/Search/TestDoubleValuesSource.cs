@@ -25,6 +25,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static Org.Apache.Lucene.Search.SortField.Type;
 
 namespace Lucene.Search;
 [LuceneTestCase.SuppressCodecs("SimpleText")]
@@ -210,7 +211,7 @@ public class TestDoubleValuesSource : LuceneTestCase
         Sort mutatedSort = ConvertSortToSortable(sort);
         TopDocs actual = searcher.Search(query, size, mutatedSort, Random().NextBoolean());
         CheckHits.CheckEqual(query, expected.scoreDocs, actual.scoreDocs);
-        if (size < actual.totalHits.Value())
+        if (size < actual.totalHits.value)
         {
             expected = searcher.SearchAfter(expected.scoreDocs[size - 1], query, size, sort);
             actual = searcher.SearchAfter(actual.scoreDocs[size - 1], query, size, mutatedSort);
@@ -273,7 +274,7 @@ public class TestDoubleValuesSource : LuceneTestCase
 
         public override ScoreMode ScoreMode()
         {
-            return vs.NeedsScores() ? ScoreMode.COMPLETE : ScoreMode.COMPLETE_NO_SCORES;
+            return vs.NeedsScores() ? Search.ScoreMode.COMPLETE : Search.ScoreMode.COMPLETE_NO_SCORES;
         }
     }
 
@@ -334,7 +335,7 @@ public class TestDoubleValuesSource : LuceneTestCase
 
         public override ScoreMode ScoreMode()
         {
-            return ScoreMode.COMPLETE;
+            return Search.ScoreMode.COMPLETE;
         }
     }
 

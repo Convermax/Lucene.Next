@@ -109,7 +109,7 @@ public class TestTimeLimitingBulkScorer : LuceneTestCase
 
     private static QueryTimeout CountingQueryTimeout(int timeallowed)
     {
-        return new AnonymousQueryTimeout(timeallowed);
+        return new AnonymousQueryTimeout(timeallowed).ShouldExit;
     }
 
     private sealed class AnonymousQueryTimeout/* : QueryTimeout*/
@@ -142,7 +142,7 @@ public class TestTimeLimitingBulkScorer : LuceneTestCase
     {
         public override ScoreMode ScoreMode()
         {
-            return ScoreMode.COMPLETE_NO_SCORES;
+            return Lucene.Search.ScoreMode.COMPLETE_NO_SCORES;
         }
 
         public override void Collect(int doc)

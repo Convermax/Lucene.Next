@@ -47,7 +47,7 @@ public class TestIndexCommit : LuceneTestCase
             return dir;
         }
 
-        public override Collection<string> GetFileNames()
+        public override ICollection<string> GetFileNames()
         {
             return null;
         }
@@ -97,7 +97,7 @@ public class TestIndexCommit : LuceneTestCase
             return dir;
         }
 
-        public override Collection<string> GetFileNames()
+        public override ICollection<string> GetFileNames()
         {
             return null;
         }

@@ -69,7 +69,7 @@ public class TestSegmentToThreadMapping : LuceneTestCase
 
         public override TermVectors TermVectors()
         {
-            return TermVectors.EMPTY;
+            return Index.TermVectors.EMPTY;
         }
 
         public override NumericDocValues GetNumericDocValues(string field)
@@ -145,7 +145,7 @@ public class TestSegmentToThreadMapping : LuceneTestCase
 
         public override LeafMetaData GetMetaData()
         {
-            return new LeafMetaData(Version.LATEST.major, Version.LATEST, null, false);
+            return new LeafMetaData(Util.Version.LATEST.major, Util.Version.LATEST, null, false);
         }
 
         public override CacheHelper GetCoreCacheHelper()

@@ -53,12 +53,12 @@ public class TestVectorUtil : LuceneTestCase
 
     public virtual void TestDotProductThrowsForDimensionMismatch()
     {
-        float[] v = new[]
+        float[] v = new float[]
         {
             1,
             0,
             0
-        }, u = new[]
+        }, u = new float[]
         {
             0,
             1
@@ -80,12 +80,12 @@ public class TestVectorUtil : LuceneTestCase
 
     public virtual void TestSquareDistanceThrowsForDimensionMismatch()
     {
-        float[] v = new[]
+        float[] v = new float[]
         {
             1,
             0,
             0
-        }, u = new[]
+        }, u = new float[]
         {
             0,
             1
@@ -131,12 +131,12 @@ public class TestVectorUtil : LuceneTestCase
 
     public virtual void TestCosineThrowsForDimensionMismatch()
     {
-        float[] v = new[]
+        float[] v = new float[]
         {
             1,
             0,
             0
-        }, u = new[]
+        }, u = new float[]
         {
             0,
             1
@@ -155,7 +155,7 @@ public class TestVectorUtil : LuceneTestCase
 
     public virtual void TestNormalizeZeroThrows()
     {
-        float[] v = new[]
+        float[] v = new float[]
         {
             0,
             0,
@@ -187,7 +187,7 @@ public class TestVectorUtil : LuceneTestCase
             v2[i] = -0.777777F;
         }
 
-        foreach (VectorSimilarityFunction vectorSimilarityFunction in VectorSimilarityFunction.Values())
+        foreach (VectorSimilarityFunction vectorSimilarityFunction in Enum.GetValues<VectorSimilarityFunction>())
         {
             float v = vectorSimilarityFunction.Compare(v1, v2);
             AssertTrue(vectorSimilarityFunction + " expected >=0 got:" + v, v >= 0);
@@ -273,9 +273,9 @@ public class TestVectorUtil : LuceneTestCase
         // clip at -127 to avoid overflow
         for (int i = v.offset; i < v.offset + v.length; i++)
         {
-            if (v.bytes[i] == -128)
+            if (v.bytes[i] == unchecked((byte)-128))
             {
-                v.bytes[i] = -127;
+                v.bytes[i] = unchecked((byte)-127);
             }
         }
 
@@ -290,9 +290,9 @@ public class TestVectorUtil : LuceneTestCase
         // clip at -127 to avoid overflow
         for (int i = v.offset; i < v.offset + v.length; i++)
         {
-            if (v.bytes[i] == -128)
+            if (v.bytes[i] == unchecked((byte)-128))
             {
-                v.bytes[i] = -127;
+                v.bytes[i] = unchecked((byte)-127);
             }
         }
 
@@ -309,7 +309,7 @@ public class TestVectorUtil : LuceneTestCase
         };
         byte[] b = new byte[]
         {
-            -10,
+            unchecked((byte)-10),
             0,
             5
         };
@@ -326,8 +326,8 @@ public class TestVectorUtil : LuceneTestCase
         AssertEquals(0.5, VectorUtil.DotProductScore(a, zero), DELTA);
         byte[] min = new byte[]
         {
-            -128,
-            -128
+            unchecked((byte)-128),
+            unchecked((byte)-128)
         };
         byte[] max = new byte[]
         {
@@ -368,7 +368,7 @@ public class TestVectorUtil : LuceneTestCase
 
     public virtual void TestBasicSquareDistanceBytes()
     {
-        AssertEquals(12, VectorUtil.SquareDistance(new byte[] { 1, 2, 3 }, new byte[] { -1, 0, 5 }), 0);
+        AssertEquals(12, VectorUtil.SquareDistance(new byte[] { 1, 2, 3 }, new byte[] { unchecked((byte)-1), 0, 5 }), 0);
     }
 
     public virtual void TestRandomSquareDistanceBytes()
@@ -429,7 +429,7 @@ public class TestVectorUtil : LuceneTestCase
 
     public virtual void TestBasicCosineBytes()
     {
-        AssertEquals(0.11952F, VectorUtil.Cosine(new byte[] { 1, 2, 3 }, new byte[] { -10, 0, 5 }), DELTA);
+        AssertEquals(0.11952F, VectorUtil.Cosine(new byte[] { 1, 2, 3 }, new byte[] { unchecked((byte)-10), 0, 5 }), DELTA);
     }
 
     public virtual void TestSelfCosineBytes()

@@ -22,11 +22,11 @@ using Xunit.Abstractions;
 namespace Lucene.Store;
 public abstract class BaseDirectory : Lucene.Store.Directory
 {
-    protected volatile bool isOpen = true;
+    internal volatile bool isOpen = true;
     /// <summary>
     /// Holds the LockFactory instance (implements locking for this Directory instance).
     /// </summary>
-    protected readonly LockFactory lockFactory;
+    internal readonly LockFactory lockFactory;
     /// <summary>
     /// Sole constructor.
     /// </summary>

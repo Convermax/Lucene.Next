@@ -50,9 +50,9 @@ public class TestUnicodeUtil : LuceneTestCase
         for (int i = 0; i < num; i++)
         {
             string s = TestUtil.RandomUnicodeString(Random());
-            byte[] utf8 = new byte[UnicodeUtil.MaxUTF8Length(s.Length())];
-            int utf8Len = UnicodeUtil.UTF16toUTF8(s, 0, s.Length(), utf8);
-            AssertEquals(s.CodePointCount(0, s.Length()), UnicodeUtil.CodePointCount(NewBytesRef(utf8, 0, utf8Len)));
+            byte[] utf8 = new byte[UnicodeUtil.MaxUTF8Length(s.Length)];
+            int utf8Len = UnicodeUtil.UTF16toUTF8(s, 0, s.Length, utf8);
+            AssertEquals(s.CodePointCount(0, s.Length), UnicodeUtil.CodePointCount(NewBytesRef(utf8, 0, utf8Len)));
         }
     }
 
@@ -82,15 +82,15 @@ public class TestUnicodeUtil : LuceneTestCase
         for (int i = 0; i < num; i++)
         {
             string s = TestUtil.RandomUnicodeString(Random());
-            byte[] utf8 = new byte[UnicodeUtil.MaxUTF8Length(s.Length())];
-            int utf8Len = UnicodeUtil.UTF16toUTF8(s, 0, s.Length(), utf8);
+            byte[] utf8 = new byte[UnicodeUtil.MaxUTF8Length(s.Length)];
+            int utf8Len = UnicodeUtil.UTF16toUTF8(s, 0, s.Length, utf8);
             utf32 = ArrayUtil.Grow(utf32, utf8Len);
             int utf32Len = UnicodeUtil.UTF8toUTF32(NewBytesRef(utf8, 0, utf8Len), utf32);
             int[] codePoints = s.CodePoints().ToArray();
             if (!DummyArrays.Equals(codePoints, 0, codePoints.Length, utf32, 0, codePoints.Length))
             {
                 DummySystem.@out.Println("FAILED");
-                for (int j = 0; j < s.Length(); j++)
+                for (int j = 0; j < s.Length; j++)
                 {
                     DummySystem.@out.Println("  char[" + j + "]=" + Integer.ToHexString(s.CharAt(j)));
                 }
@@ -114,8 +114,8 @@ public class TestUnicodeUtil : LuceneTestCase
         for (int i = 0; i < num; i++)
         {
             string s = TestUtil.RandomUnicodeString(Random());
-            byte[] utf8 = new byte[UnicodeUtil.MaxUTF8Length(s.Length())];
-            int utf8Len = UnicodeUtil.UTF16toUTF8(s, 0, s.Length(), utf8);
+            byte[] utf8 = new byte[UnicodeUtil.MaxUTF8Length(s.Length)];
+            int utf8Len = UnicodeUtil.UTF16toUTF8(s, 0, s.Length, utf8);
             int[] expected = s.CodePoints().ToArray();
             int pos = 0;
             int expectedUpto = 0;
@@ -162,13 +162,13 @@ public class TestUnicodeUtil : LuceneTestCase
     {
         int[] codePoints = new[]
         {
-            Character.ToCodePoint(Character.MIN_HIGH_SURROGATE, Character.MAX_LOW_SURROGATE),
-            Character.ToCodePoint(Character.MAX_HIGH_SURROGATE, Character.MIN_LOW_SURROGATE),
-            Character.MAX_HIGH_SURROGATE,
+            Character.ToCodePoint(Character.MinHighSurrogate, Character.MaxLowSurrogate),
+            Character.ToCodePoint(Character.MaxHighSurrogate, Character.MinLowSurrogate),
+            Character.MaxHighSurrogate,
             'A',
             -1
         };
-        string cpString = "" + Character.MIN_HIGH_SURROGATE + Character.MAX_LOW_SURROGATE + Character.MAX_HIGH_SURROGATE + Character.MIN_LOW_SURROGATE + Character.MAX_HIGH_SURROGATE + 'A';
+        string cpString = "" + Character.MinHighSurrogate + Character.MaxLowSurrogate + Character.MaxHighSurrogate + Character.MinLowSurrogate + Character.MaxHighSurrogate+ 'A';
         int[][] tests = new[]
         {
             new[]
@@ -279,9 +279,9 @@ public class TestUnicodeUtil : LuceneTestCase
         for (int i = 0; i < num; i++)
         {
             string unicode = TestUtil.RandomUnicodeString(Random());
-            byte[] utf8 = new byte[UnicodeUtil.MaxUTF8Length(unicode.Length())];
-            int len = UnicodeUtil.UTF16toUTF8(unicode, 0, unicode.Length(), utf8);
-            AssertEquals(len, UnicodeUtil.CalcUTF16toUTF8Length(unicode, 0, unicode.Length()));
+            byte[] utf8 = new byte[UnicodeUtil.MaxUTF8Length(unicode.Length)];
+            int len = UnicodeUtil.UTF16toUTF8(unicode, 0, unicode.Length, utf8);
+            AssertEquals(len, UnicodeUtil.CalcUTF16toUTF8Length(unicode, 0, unicode.Length));
         }
     }
 }

@@ -20,6 +20,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static Org.Apache.Lucene.Search.ConjunctionScorer;
 
 namespace Lucene.Index;
 public class TestTermsHashPerField : LuceneTestCase
@@ -180,6 +181,11 @@ public class TestTermsHashPerField : LuceneTestCase
         AssertTrue(AssertDocAndFreq(reader, (FreqProxTermsWriterPerField.FreqProxPostingsArray)(hash.postingsArray), 0, 5, 2, 1));
         hash.InitReader(reader, 6, 0);
         AssertTrue(AssertDocAndFreq(reader, (FreqProxTermsWriterPerField.FreqProxPostingsArray)(hash.postingsArray), 0, 6, 3, 1));
+    }
+    class Posting
+    {
+        public int termId = -1;
+        public readonly TreeMap<int, int> docAndFreq = new TreeMap<int, int>();
     }
 
     public virtual void TestAddAndUpdateRandom()

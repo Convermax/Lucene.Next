@@ -58,10 +58,10 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
             IndexSearcher searcher = new IndexSearcher(ir);
             TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(10, null, int.MaxValue);
             TopDocs hits = searcher.Search(new TermQuery(new Term("field", "text")), collectorManager);
-            AssertEquals(IndexWriter.MAX_DOCS, hits.totalHits.Value());
+            AssertEquals(IndexWriter.MAX_DOCS, hits.totalHits.value);
             // Sort by docID reversed:
             hits = searcher.Search(new TermQuery(new Term("field", "text")), 10, new Sort(new SortField(null, SortField.Type.DOC, true)));
-            AssertEquals(IndexWriter.MAX_DOCS, hits.totalHits.Value());
+            AssertEquals(IndexWriter.MAX_DOCS, hits.totalHits.value);
             AssertEquals(10, hits.scoreDocs.Length);
             AssertEquals(IndexWriter.MAX_DOCS - 1, hits.scoreDocs[0].doc);
             ir.Dispose();

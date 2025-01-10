@@ -21,4 +21,8 @@ public class OptionalLong
     {
         throw new NotImplementedException();
     }
+    public long OrElseThrow()
+    {
+        throw new NotImplementedException();
+    }
 }

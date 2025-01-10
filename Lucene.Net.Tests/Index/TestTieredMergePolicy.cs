@@ -100,7 +100,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
             }
 
             allowedSegCount += tmp.GetSegmentsPerTier();
-            bytesLeft -= tmp.GetSegmentsPerTier() * levelSizeBytes;
+            bytesLeft -=(long)(tmp.GetSegmentsPerTier() * levelSizeBytes);
             levelSizeBytes = Math.Min(levelSizeBytes * mergeFactor, maxMergedSegmentBytes / 2);
         }
 
@@ -380,7 +380,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
 
         // want to trigger merge no matter what.
         w.Commit();
-        AssertEquals("There should be exactly one very large and one small segment", 2, w.CloneSegmentInfos().Count);
+        AssertEquals("There should be exactly one very large and one small segment", 2, w.CloneSegmentInfos().Count());
         SegmentCommitInfo info0 = w.CloneSegmentInfos().Info(0);
         SegmentCommitInfo info1 = w.CloneSegmentInfos().Info(1);
         int largeSegDocCount = Math.Max(info0.info.MaxDoc(), info1.info.MaxDoc());
@@ -449,7 +449,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         }
 
         // create simulated 30 segment index where each segment is 1 MB
-        SegmentInfos infos = new SegmentInfos(Version.LATEST.major);
+        SegmentInfos infos = new SegmentInfos(Util.Version.LATEST.major);
         int segmentCount = 30;
         for (int j = 0; j < segmentCount; j++)
         {
@@ -463,7 +463,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
             DummySystem.@out.Println("TEST: maxSegmentCountAfterForceMerge=" + maxSegmentCountAfterForceMerge);
         }
 
-        Lucene.Index.MergePolicy.MergeSpecification specification = tmp.FindForcedMerges(infos, maxSegmentCountAfterForceMerge, SegmentsToMerge(infos), new MockMergeContext(SegmentCommitInfo.GetDelCount()));
+        Lucene.Index.MergePolicy.MergeSpecification specification = tmp.FindForcedMerges(infos, maxSegmentCountAfterForceMerge, SegmentsToMerge(infos), new MockMergeContext(v => v.GetDelCount()));
         if (VERBOSE)
         {
             DummySystem.@out.Println("TEST: specification=" + specification);
@@ -473,9 +473,9 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         // verify we achieved exactly the max segment count post-force-merge (which is a bit odd -- the
         // API only ensures <= segments, not ==)
         // TODO: change this to a <= equality like the last assert below?
-        AssertEquals(maxSegmentCountAfterForceMerge, PostMergesSegmentCount(infos.Count, specification));
+        AssertEquals(maxSegmentCountAfterForceMerge, PostMergesSegmentCount(infos.Count(), specification));
         // now create many segments index, containing 0.1 MB sized segments
-        infos = new SegmentInfos(Version.LATEST.major);
+        infos = new SegmentInfos(Util.Version.LATEST.major);
         int manySegmentsCount = AtLeast(100);
         if (VERBOSE)
         {
@@ -489,14 +489,14 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         }
 
         indexTotalSizeMB = manySegmentsCount * oneSegmentSizeMB;
-        specification = tmp.FindForcedMerges(infos, maxSegmentCountAfterForceMerge, SegmentsToMerge(infos), new MockMergeContext(SegmentCommitInfo.GetDelCount()));
+        specification = tmp.FindForcedMerges(infos, maxSegmentCountAfterForceMerge, SegmentsToMerge(infos), new MockMergeContext(v => v.GetDelCount()));
         if (VERBOSE)
         {
             DummySystem.@out.Println("TEST: specification=" + specification);
         }
 
         AssertMaxMergedSize(specification, maxMergedSegmentSizeMB, indexTotalSizeMB, maxSegmentCountAfterForceMerge);
-        AssertTrue(PostMergesSegmentCount(infos.Count, specification) >= maxSegmentCountAfterForceMerge);
+        AssertTrue(PostMergesSegmentCount(infos.Count(), specification) >= maxSegmentCountAfterForceMerge);
     }
 
     // Make sure that TieredMergePolicy doesn't do the final merge while there are merges ongoing, but
@@ -507,13 +507,13 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         TieredMergePolicy tmp = new TieredMergePolicy();
         double maxSegmentSize = 10.0D;
         tmp.SetMaxMergedSegmentMB(maxSegmentSize);
-        SegmentInfos infos = new SegmentInfos(Version.LATEST.major);
+        SegmentInfos infos = new SegmentInfos(Util.Version.LATEST.major);
         for (int j = 0; j < 30; ++j)
         {
             infos.Add(MakeSegmentCommitInfo("_" + j, 1000, 0, 1.0D, IndexWriter.SOURCE_MERGE));
         }
 
-        MockMergeContext mergeContext = new MockMergeContext(SegmentCommitInfo.GetDelCount());
+        MockMergeContext mergeContext = new MockMergeContext(v => v.GetDelCount());
         mergeContext.SetMergingSegments(Collections.Singleton(infos.AsList()[0]));
         int expectedCount = Random().NextInt(10) + 3;
         Lucene.Index.MergePolicy.MergeSpecification specification = tmp.FindForcedMerges(infos, expectedCount, SegmentsToMerge(infos), mergeContext);
@@ -719,7 +719,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         TieredMergePolicy policy = new TieredMergePolicy();
         // 1GB
         policy.SetMaxMergedSegmentMB(1024);
-        SegmentInfos infos = new SegmentInfos(Version.LATEST.major);
+        SegmentInfos infos = new SegmentInfos(Util.Version.LATEST.major);
         int i = 0;
         for (int j = 0; j < 30; ++j)
         {
@@ -732,7 +732,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         }
 
         // Only 8 segments on 1 tier in addition to the max-size segments, nothing to do
-        Lucene.Index.MergePolicy.MergeSpecification mergeSpec = policy.FindMerges(MergeTrigger.SEGMENT_FLUSH, infos, new MockMergeContext(SegmentCommitInfo.GetDelCount()));
+        Lucene.Index.MergePolicy.MergeSpecification mergeSpec = policy.FindMerges(MergeTrigger.SEGMENT_FLUSH, infos, new MockMergeContext(v => v.GetDelCount()));
         AssertNull(mergeSpec);
         for (int j = 0; j < 5; ++j)
         {
@@ -741,7 +741,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
 
         // Now 13 segments on 1 tier in addition to the max-size segments, 10 of them should get merged
         // in one merge
-        mergeSpec = policy.FindMerges(MergeTrigger.SEGMENT_FLUSH, infos, new MockMergeContext(SegmentCommitInfo.GetDelCount()));
+        mergeSpec = policy.FindMerges(MergeTrigger.SEGMENT_FLUSH, infos, new MockMergeContext(v => v.GetDelCount()));
         AssertNotNull(mergeSpec);
         AssertEquals(1, mergeSpec.merges.Count);
         Lucene.Index.MergePolicy.OneMerge merge = mergeSpec.merges[0];
@@ -754,17 +754,17 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
     public virtual void TestMergePurelyToReclaimDeletes()
     {
         TieredMergePolicy mergePolicy = MergePolicy();
-        SegmentInfos infos = new SegmentInfos(Version.LATEST.major);
+        SegmentInfos infos = new SegmentInfos(Util.Version.LATEST.major);
         // single 1GB segment with no deletes
         infos.Add(MakeSegmentCommitInfo("_0", 1000000, 0, 1024, IndexWriter.SOURCE_MERGE));
         // not eligible for merging
-        AssertNull(mergePolicy.FindMerges(MergeTrigger.EXPLICIT, infos, new MockMergeContext(SegmentCommitInfo.GetDelCount())));
+        AssertNull(mergePolicy.FindMerges(MergeTrigger.EXPLICIT, infos, new MockMergeContext(v => v.GetDelCount())));
         // introduce 15% deletes, still not eligible
         infos = ApplyDeletes(infos, (int)((0.15 * 1000000)));
-        AssertNull(mergePolicy.FindMerges(MergeTrigger.EXPLICIT, infos, new MockMergeContext(SegmentCommitInfo.GetDelCount())));
+        AssertNull(mergePolicy.FindMerges(MergeTrigger.EXPLICIT, infos, new MockMergeContext(v => v.GetDelCount())));
         // now cross the delete threshold, becomes eligible
         infos = ApplyDeletes(infos, (int)(((mergePolicy.GetDeletesPctAllowed() - 15 + 1) / 100 * 1000000)));
-        AssertNotNull(mergePolicy.FindMerges(MergeTrigger.EXPLICIT, infos, new MockMergeContext(SegmentCommitInfo.GetDelCount())));
+        AssertNotNull(mergePolicy.FindMerges(MergeTrigger.EXPLICIT, infos, new MockMergeContext(v => v.GetDelCount())));
     }
 
     // TODO: incredibly slow
@@ -833,8 +833,8 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
     {
         AtomicInt64 segNameGenerator = new AtomicInt64();
         IOStats stats = new IOStats();
-        MergeContext mergeContext = new MockMergeContext(SegmentCommitInfo.GetDelCount());
-        SegmentInfos segmentInfos = new SegmentInfos(Version.LATEST.major);
+        MergeContext mergeContext = new MockMergeContext(v => v.GetDelCount());
+        SegmentInfos segmentInfos = new SegmentInfos(Util.Version.LATEST.major);
         TieredMergePolicy mp = new TieredMergePolicy();
         for (int i = 0; i < 31; ++i)
         {

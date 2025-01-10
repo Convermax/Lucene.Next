@@ -19,6 +19,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Reflection;
 
 namespace Lucene.Index;
 public class TestNoMergeScheduler : LuceneTestCase
@@ -43,7 +44,7 @@ public class TestNoMergeScheduler : LuceneTestCase
         // Ensures that all methods of MergeScheduler are overridden. That's
         // important to ensure that NoMergeScheduler overrides everything, so that
         // no unexpected behavior/error occurs
-        foreach (Method m in typeof(NoMergeScheduler).GetMethods())
+        foreach (MethodInfo m in typeof(NoMergeScheduler).GetMethods())
         {
             // getDeclaredMethods() returns just those methods that are declared on
             // NoMergeScheduler. getMethods() returns those that are visible in that

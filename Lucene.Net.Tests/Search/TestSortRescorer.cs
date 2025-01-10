@@ -72,7 +72,7 @@ public class TestSortRescorer : LuceneTestCase
         IndexReader r = searcher.GetIndexReader();
         // Just first pass query
         TopDocs hits = searcher.Search(query, 10);
-        AssertEquals(3, hits.totalHits.Value());
+        AssertEquals(3, hits.totalHits.value);
         AssertEquals("3", r.StoredFields().Document(hits.scoreDocs[0].doc)["id"]);
         AssertEquals("1", r.StoredFields().Document(hits.scoreDocs[1].doc)["id"]);
         AssertEquals("2", r.StoredFields().Document(hits.scoreDocs[2].doc)["id"]);
@@ -80,7 +80,7 @@ public class TestSortRescorer : LuceneTestCase
         Sort sort = new Sort(new SortField("popularity", SortField.Type.INT, true));
         Rescorer rescorer = new SortRescorer(sort);
         hits = rescorer.Rescore(searcher, hits, 10);
-        AssertEquals(3, hits.totalHits.Value());
+        AssertEquals(3, hits.totalHits.value);
         AssertEquals("2", r.StoredFields().Document(hits.scoreDocs[0].doc)["id"]);
         AssertEquals("1", r.StoredFields().Document(hits.scoreDocs[1].doc)["id"]);
         AssertEquals("3", r.StoredFields().Document(hits.scoreDocs[2].doc)["id"]);
@@ -100,7 +100,7 @@ public class TestSortRescorer : LuceneTestCase
         IndexReader r = searcher.GetIndexReader();
         // Just first pass query
         TopDocs hits = searcher.Search(query, 10);
-        AssertEquals(3, hits.totalHits.Value());
+        AssertEquals(3, hits.totalHits.value);
         AssertEquals("3", r.StoredFields().Document(hits.scoreDocs[0].doc)["id"]);
         AssertEquals("1", r.StoredFields().Document(hits.scoreDocs[1].doc)["id"]);
         AssertEquals("2", r.StoredFields().Document(hits.scoreDocs[2].doc)["id"]);
@@ -109,7 +109,7 @@ public class TestSortRescorer : LuceneTestCase
         Sort sort = new Sort(source.GetSortField(true));
         Rescorer rescorer = new SortRescorer(sort);
         hits = rescorer.Rescore(searcher, hits, 10);
-        AssertEquals(3, hits.totalHits.Value());
+        AssertEquals(3, hits.totalHits.value);
         AssertEquals("2", r.StoredFields().Document(hits.scoreDocs[0].doc)["id"]);
         AssertEquals("1", r.StoredFields().Document(hits.scoreDocs[1].doc)["id"]);
         AssertEquals("3", r.StoredFields().Document(hits.scoreDocs[2].doc)["id"]);

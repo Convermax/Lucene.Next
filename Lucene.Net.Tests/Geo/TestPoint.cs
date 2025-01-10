@@ -49,7 +49,7 @@ public class TestPoint : LuceneTestCase
         AssertEquals(point, copy);
         AssertEquals(point.GetHashCode(), copy.GetHashCode());
         Point otherPoint = GeoTestUtil.NextPoint();
-        if (Double.Compare(point.GetLat(), otherPoint.GetLat()) != 0 || Double.Compare(point.GetLon(), otherPoint.GetLon()) != 0)
+        if (point.GetLat().CompareTo(otherPoint.GetLat()) != 0 || point.GetLon().CompareTo(otherPoint.GetLon()) != 0)
         {
             AssertNotEquals(point, otherPoint); // it is possible to have hashcode collisions
         }

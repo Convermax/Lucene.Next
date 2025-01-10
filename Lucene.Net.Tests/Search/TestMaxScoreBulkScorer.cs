@@ -455,9 +455,9 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         Lucene.Document.Document doc1 = new Lucene.Document.Document();
-        doc1.Add(new StringField("field", "foo", Store.NO));
-        doc1.Add(new StringField("field", "bar", Store.NO));
-        doc1.Add(new StringField("field", "quux", Store.NO));
+        doc1.Add(new StringField("field", "foo", Field.Store.NO));
+        doc1.Add(new StringField("field", "bar", Field.Store.NO));
+        doc1.Add(new StringField("field", "quux", Field.Store.NO));
         Lucene.Document.Document doc2 = new Lucene.Document.Document();
         Lucene.Document.Document doc3 = new Lucene.Document.Document();
         foreach (IndexableField field in doc1)
@@ -466,9 +466,9 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
             doc3.Add(field);
         }
 
-        doc1.Add(new StringField("id", "1", Store.NO));
-        doc2.Add(new StringField("id", "2", Store.NO));
-        doc3.Add(new StringField("id", "3", Store.NO));
+        doc1.Add(new StringField("id", "1", Field.Store.NO));
+        doc2.Add(new StringField("id", "2", Field.Store.NO));
+        doc3.Add(new StringField("id", "3", Field.Store.NO));
         w.AddDocument(doc1);
         w.AddDocument(doc2);
         w.AddDocument(doc3);

@@ -1,6 +1,6 @@
 
 namespace System;
-public class DecimalFormat
+public class DecimalFormat:NumberFormat
 {
     public DecimalFormat(string v, object value)
     {

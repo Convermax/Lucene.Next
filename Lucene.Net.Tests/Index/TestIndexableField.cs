@@ -33,7 +33,7 @@ public class TestIndexableField : LuceneTestCase
     private class MyField : IndexableField
     {
         private readonly int counter;
-        private readonly IndexableFieldType fieldType = new AnonymousIndexableFieldType(this);
+        private readonly IndexableFieldType fieldType;
         private sealed class AnonymousIndexableFieldType : IndexableFieldType
         {
             public bool Stored()
@@ -48,7 +48,7 @@ public class TestIndexableField : LuceneTestCase
 
             public bool StoreTermVectors()
             {
-                return IndexOptions() != IndexOptions.NONE && this.pclass.counter % 2 == 1 && this.pclass.counter % 10 != 9;
+                return IndexOptions() != Index.IndexOptions.NONE && this.pclass.counter % 2 == 1 && this.pclass.counter % 10 != 9;
             }
 
             public bool StoreTermVectorOffsets()
@@ -73,17 +73,17 @@ public class TestIndexableField : LuceneTestCase
 
             public IndexOptions IndexOptions()
             {
-                return this.pclass.counter % 10 == 3 ? IndexOptions.NONE : IndexOptions.DOCS_AND_FREQS_AND_POSITIONS;
+                return this.pclass.counter % 10 == 3 ? Index.IndexOptions.NONE : Index.IndexOptions.DOCS_AND_FREQS_AND_POSITIONS;
             }
 
             public DocValuesType DocValuesType()
             {
-                return DocValuesType.NONE;
+                return Index.DocValuesType.NONE;
             }
 
             public DocValuesSkipIndexType DocValuesSkipIndexType()
             {
-                return DocValuesSkipIndexType.NONE;
+                return Index.DocValuesSkipIndexType.NONE;
             }
 
             public int PointDimensionCount()
@@ -108,12 +108,12 @@ public class TestIndexableField : LuceneTestCase
 
             public VectorEncoding VectorEncoding()
             {
-                return VectorEncoding.FLOAT32;
+                return Index.VectorEncoding.FLOAT32;
             }
 
             public VectorSimilarityFunction VectorSimilarityFunction()
             {
-                return VectorSimilarityFunction.EUCLIDEAN;
+                return Index.VectorSimilarityFunction.EUCLIDEAN;
             }
 
             public Dictionary<string, string> GetAttributes()
@@ -131,6 +131,7 @@ public class TestIndexableField : LuceneTestCase
         public MyField(int counter)
         {
             this.counter = counter;
+            fieldType = new AnonymousIndexableFieldType(this);
         }
 
         public virtual string Name()
@@ -214,7 +215,7 @@ public class TestIndexableField : LuceneTestCase
 
         public virtual InvertableType InvertableType()
         {
-            return InvertableType.TOKEN_STREAM;
+            return Document.InvertableType.TOKEN_STREAM;
         }
     }
 
@@ -262,7 +263,7 @@ public class TestIndexableField : LuceneTestCase
             }
 
             TopDocs hits = s.Search(new TermQuery(new Term("id", "" + id)), 1);
-            AssertEquals(1, hits.totalHits.Value());
+            AssertEquals(1, hits.totalHits.value);
             int docID = hits.scoreDocs[0].doc;
             Lucene.Document.Document doc = storedFields.Document(docID);
             int endCounter = counter + fieldsPerDoc[id];
@@ -339,13 +340,13 @@ public class TestIndexableField : LuceneTestCase
                     bq.Add(new TermQuery(new Term("id", "" + id)), BooleanClause.Occur.MUST);
                     bq.Add(new TermQuery(new Term(name, "text")), BooleanClause.Occur.MUST);
                     TopDocs hits2 = s.Search(bq.Build(), 1);
-                    AssertEquals(1, hits2.totalHits.Value());
+                    AssertEquals(1, hits2.totalHits.value);
                     AssertEquals(docID, hits2.scoreDocs[0].doc);
                     bq = new BooleanQuery.Builder();
                     bq.Add(new TermQuery(new Term("id", "" + id)), BooleanClause.Occur.MUST);
                     bq.Add(new TermQuery(new Term(name, "" + counter)), BooleanClause.Occur.MUST);
                     TopDocs hits3 = s.Search(bq.Build(), 1);
-                    AssertEquals(1, hits3.totalHits.Value());
+                    AssertEquals(1, hits3.totalHits.value);
                     AssertEquals(docID, hits3.scoreDocs[0].doc);
                 }
 
@@ -441,7 +442,7 @@ public class TestIndexableField : LuceneTestCase
 
         public virtual InvertableType InvertableType()
         {
-            return InvertableType.TOKEN_STREAM;
+            return Document.InvertableType.TOKEN_STREAM;
         }
     }
 

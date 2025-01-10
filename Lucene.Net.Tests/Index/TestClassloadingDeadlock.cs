@@ -39,9 +39,9 @@ public class TestClassloadingDeadlock : DummyAssert
         string dvfName = new List(avail = DocValuesFormat.AvailableDocValuesFormats())[rnd.NextInt(avail.Count)];
         DummySystem.@out.Printf(Locale.ROOT, "codec: %s, pf: %s, dvf: %s%n", codecName, pfName, dvfName);
         IList<string> args = new List<string>();
-        args.Add(Paths.Get(System.GetProperty("java.home"), "bin", "java").ToString());
+        args.Add(ListUtils.Of(DummySystem.GetProperty("java.home"), "bin", "java").Select(v=>new DirectoryInfo(v)).ToString());
         args.AddAll(LuceneTestCase.GetJvmForkArguments());
-        args.AddAll(List.Of(GetType().GetName(), codecName, pfName, dvfName));
+        args.AddAll(ListUtils.Of(GetType().GetName(), codecName, pfName, dvfName));
         // Fork a separate JVM to reinitialize classes.
         System.IO.DirectoryInfo output = RandomizedTest.NewTempFile(LifecycleScope.TEST);
         Process p = new ProcessBuilder(args).RedirectErrorStream(true).RedirectOutput(output.ToFile()).Start();
@@ -70,7 +70,7 @@ public class TestClassloadingDeadlock : DummyAssert
     }
 
     // This method is called in a spawned process.
-    public static void Main(params string[] args)
+    public static void Entry(params string[] args)
     {
         string codecName = args[0];
         string pfName = args[1];

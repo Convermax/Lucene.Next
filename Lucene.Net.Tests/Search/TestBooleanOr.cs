@@ -42,7 +42,7 @@ public class TestBooleanOr : LuceneTestCase
     private long Search(Query q)
     {
         QueryUtils.Check(Random(), q, searcher);
-        return searcher.Search(q, 1000).totalHits.Value();
+        return searcher.Search(q, 1000).totalHits.value;
     }
 
     public virtual void TestElements()
@@ -191,7 +191,7 @@ public class TestBooleanOr : LuceneTestCase
 
         public override ScoreMode ScoreMode()
         {
-            return ScoreMode.COMPLETE_NO_SCORES;
+            return Lucene.Search.ScoreMode.COMPLETE_NO_SCORES;
         }
 
         private readonly AtomicInt32 end;
@@ -254,6 +254,13 @@ public class TestBooleanOr : LuceneTestCase
 
     private sealed class AnonymousLeafCollector : LeafCollector
     {
+        private IList<int> matches;
+
+        public AnonymousLeafCollector(IList<int> matches)
+        {
+            this.matches = matches;
+        }
+
         public void SetScorer(Scorable scorer)
         {
         }

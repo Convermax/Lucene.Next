@@ -70,9 +70,9 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
             for (int j = 0; j < numDocs; j++)
             {
                 Lucene.Document.Document doc = new Lucene.Document.Document();
-                doc.Add(new StringField("id", "doc-" + docID, Store.NO));
+                doc.Add(new StringField("id", "doc-" + docID, Field.Store.NO));
                 // update key
-                doc.Add(new StringField("key", "all", Store.NO));
+                doc.Add(new StringField("key", "all", Field.Store.NO));
                 // add all fields with their current value
                 for (int f = 0; f < fieldValues.Length; f++)
                 {
@@ -185,7 +185,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         for (int i = 0; i < numDocs; i++)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new StringField("id", "doc" + i, Store.NO));
+            doc.Add(new StringField("id", "doc" + i, Field.Store.NO));
             double group = Random().NextDouble();
             string g;
             if (group < 0.1)
@@ -196,7 +196,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
                 g = "g2";
             else
                 g = "g3";
-            doc.Add(new StringField("updKey", g, Store.NO));
+            doc.Add(new StringField("updKey", g, Field.Store.NO));
             for (int j = 0; j < numFields; j++)
             {
                 long value = Random().NextInt();
@@ -383,7 +383,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         for (int i = 0; i < numDocs; i++)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new StringField("id", "doc" + i, Store.NO));
+            doc.Add(new StringField("id", "doc" + i, Field.Store.NO));
             long value = Random().NextInt();
             doc.Add(new BinaryDocValuesField("f", TestBinaryDocValuesUpdates.ToBytes(value)));
             doc.Add(new NumericDocValuesField("cf", value * 2));
@@ -457,7 +457,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
             int numUpdateTerms = TestUtil.NextInt(random, 1, numTerms / 10);
             for (int j = 0; j < numUpdateTerms; j++)
             {
-                doc.Add(new StringField("upd", RandomPicks.RandomFrom(random, updateTerms), Store.NO));
+                doc.Add(new StringField("upd", RandomPicks.RandomFrom(random, updateTerms), Field.Store.NO));
             }
 
             for (int j = 0; j < numBinaryFields; j++)
@@ -516,7 +516,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         for (int i = 0; i < numDocs; i++)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new StringField("id", "" + i, Store.YES));
+            doc.Add(new StringField("id", "" + i, Field.Store.YES));
             doc.Add(new NumericDocValuesField("numericId", i));
             doc.Add(new BinaryDocValuesField("binaryId", new BytesRef(new byte[] { (byte)(i) })));
             writer.AddDocument(doc);
@@ -534,7 +534,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         foreach (LeafReaderContext c in reader.Leaves())
         {
             TopDocs topDocs = new IndexSearcher(c.Reader()).Search(new TermQuery(new Term("id", "" + doc)), 10);
-            if (topDocs.totalHits.Value() == 1)
+            if (topDocs.totalHits.value == 1)
             {
                 AssertNull(numericIdValues);
                 AssertNull(binaryIdValues);
@@ -545,7 +545,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
             }
             else
             {
-                AssertEquals(0, topDocs.totalHits.Value());
+                AssertEquals(0, topDocs.totalHits.value);
             }
         }
 
@@ -568,7 +568,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
             locks[i] = new System.Threading.Lock();
             Lucene.Document.Document doc = new Lucene.Document.Document();
             values[i] = Random().NextLong();
-            doc.Add(new StringField("id", Convert.ToString(i), Store.NO));
+            doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
             doc.Add(new NumericDocValuesField("value", values[i]));
             writer.AddDocument(doc);
         }
@@ -585,12 +585,12 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
                     barrier.Await();
                     for (int doc = 0; doc < 1000; doc++)
                     {
-                        int docId = Random().NextInt(locks.length);
+                        int docId = Random().NextInt(locks.Length);
                         locks[docId].Lock();
                         try
                         {
                             // sometimes reset it
-                            long value = Rarely() ? null : Random().NextLong();
+                            long? value = Rarely() ? null : Random().NextLong();
                             if (Random().NextBoolean())
                             {
                                 writer.UpdateDocValues(new Term("id", docId + ""), new NumericDocValuesField("value", value));
@@ -640,7 +640,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
                 {
                     long value = values[i];
                     TopDocs topDocs = new IndexSearcher(reader).Search(new TermQuery(new Term("id", "" + i)), 10);
-                    AssertEquals(topDocs.totalHits.Value(), 1);
+                    AssertEquals(topDocs.totalHits.value, 1);
                     int docID = topDocs.scoreDocs[0].doc;
                     IList<LeafReaderContext> leaves = reader.Leaves();
                     int subIndex = ReaderUtil.SubIndex(docID, leaves);
@@ -676,7 +676,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
             using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
             {
                 TopDocs topDocs = new IndexSearcher(reader).Search(new TermQuery(doc), 10);
-                AssertEquals(1, topDocs.totalHits.Value());
+                AssertEquals(1, topDocs.totalHits.value);
                 int theDoc = topDocs.scoreDocs[0].doc;
                 seqId = writer.TryUpdateDocValue(reader, theDoc, fields);
             }
@@ -690,7 +690,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new StringField("id", "0", Store.NO));
+        doc.Add(new StringField("id", "0", Field.Store.NO));
         doc.Add(new NumericDocValuesField("val", 5));
         doc.Add(new BinaryDocValuesField("val-bin", new BytesRef(new byte[] { (byte)(5) })));
         writer.AddDocument(doc);
@@ -749,7 +749,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
             Lucene.Document.Document doc = new Lucene.Document.Document();
             int id = Random().NextInt(5);
             seqId[id] = currentSeqId;
-            doc.Add(new StringField("id", "" + id, Store.YES));
+            doc.Add(new StringField("id", "" + id, Field.Store.YES));
             doc.Add(new NumericDocValuesField("seqID", currentSeqId++));
             doc.Add(new NumericDocValuesField("is_live", 1));
             if (i > 0)
@@ -783,7 +783,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         {
             IndexSearcher searcher = new IndexSearcher(reader);
             TopDocs is_live = searcher.Search(new FieldExistsQuery("is_live"), 5);
-            AssertEquals(numHits, is_live.totalHits.Value());
+            AssertEquals(numHits, is_live.totalHits.value);
             StoredFields storedFields = reader.StoredFields();
             foreach (ScoreDoc doc in is_live.scoreDocs)
             {
@@ -808,7 +808,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf))
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new StringField("id", "1", Store.YES));
+            doc.Add(new StringField("id", "1", Field.Store.YES));
             doc.Add(new NumericDocValuesField("test", 1));
             writer.AddDocument(doc);
             if (Random().NextBoolean())
@@ -818,7 +818,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
 
             writer.UpdateDocValues(new Term("id", "1"), new NumericDocValuesField("not_existing", 1));
             Lucene.Document.Document doc1 = new Lucene.Document.Document();
-            doc1.Add(new StringField("id", "2", Store.YES));
+            doc1.Add(new StringField("id", "2", Field.Store.YES));
             doc1.Add(new BinaryDocValuesField("not_existing", new BytesRef()));
             ArgumentException iae = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.AddDocument(doc1)));
             AssertEquals("cannot change field \"not_existing\" from doc values type=NUMERIC to inconsistent doc values type=BINARY", iae.GetMessage());
@@ -834,7 +834,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf))
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new StringField("id", "1", Store.YES));
+            doc.Add(new StringField("id", "1", Field.Store.YES));
             writer.AddDocument(doc);
             if (Random().NextBoolean())
             {

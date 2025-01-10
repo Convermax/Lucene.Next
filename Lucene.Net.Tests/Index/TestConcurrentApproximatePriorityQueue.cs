@@ -87,7 +87,7 @@ public class TestConcurrentApproximatePriorityQueue : LuceneTestCase
         public void Run()
         {
             int queueIndex = -1;
-            for (int i = 0; i < pq.queues.length; ++i)
+            for (int i = 0; i < pq.queues.Length; ++i)
             {
                 if (pq.queues[i].IsEmpty() == false)
                 {
@@ -104,7 +104,7 @@ public class TestConcurrentApproximatePriorityQueue : LuceneTestCase
             }
             catch (InterruptedException e)
             {
-                throw new ThreadInterruptedException(e);
+                throw new Util.ThreadInterruptedException(e);
             }
 
             pq.locks[queueIndex].Unlock();

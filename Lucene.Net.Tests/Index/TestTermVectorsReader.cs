@@ -97,7 +97,7 @@ public class TestTermVectorsReader : LuceneTestCase
                 token.text = testTerms[i];
                 token.pos = positions[i][j];
                 token.startOffset = j * 10;
-                token.endOffset = j * 10 + testTerms[i].Length();
+                token.endOffset = j * 10 + testTerms[i].Length;
             }
         }
 
@@ -168,7 +168,7 @@ public class TestTermVectorsReader : LuceneTestCase
 
         public override bool IncrementToken()
         {
-            if (tokenUpto >= this.pclass.tokens.length)
+            if (tokenUpto >= this.pclass.tokens.Length)
             {
                 return false;
             }
@@ -228,7 +228,7 @@ public class TestTermVectorsReader : LuceneTestCase
         {
             Terms vector = reader[j].Terms(testFields[0]);
             AssertNotNull(vector);
-            AssertEquals(testTerms.Length, vector.Count);
+            AssertEquals(testTerms.Length, vector.Size());
             Lucene.Index.TermsEnum termsEnum = vector.GetEnumerator();
             for (int i = 0; i < testTerms.Length; i++)
             {
@@ -252,7 +252,7 @@ public class TestTermVectorsReader : LuceneTestCase
         {
             Terms vector = reader[j].Terms(testFields[0]);
             AssertNotNull(vector);
-            AssertEquals(testTerms.Length, vector.Count);
+            AssertEquals(testTerms.Length, vector.Size());
             Lucene.Index.TermsEnum termsEnum = vector.GetEnumerator();
             PostingsEnum postingsEnum = null;
             for (int i = 0; i < testTerms.Length; i++)
@@ -281,7 +281,7 @@ public class TestTermVectorsReader : LuceneTestCase
         TermVectorsReader reader = Codec.GetDefault().TermVectorsFormat().VectorsReader(dir, seg.info, fieldInfos, NewIOContext(Random()));
         Terms vector = reader[0].Terms(testFields[0]);
         AssertNotNull(vector);
-        AssertEquals(testTerms.Length, vector.Count);
+        AssertEquals(testTerms.Length, vector.Size());
         Lucene.Index.TermsEnum termsEnum = vector.GetEnumerator();
         PostingsEnum dpEnum = null;
         for (int i = 0; i < testTerms.Length; i++)
@@ -313,7 +313,7 @@ public class TestTermVectorsReader : LuceneTestCase
             {
                 AssertEquals(positions[i][j], dpEnum.NextPosition());
                 AssertEquals(j * 10, dpEnum.StartOffset());
-                AssertEquals(j * 10 + testTerms[i].Length(), dpEnum.EndOffset());
+                AssertEquals(j * 10 + testTerms[i].Length, dpEnum.EndOffset());
             }
 
             AssertEquals(DocIdSetIterator.NO_MORE_DOCS, dpEnum.NextDoc());
@@ -322,7 +322,7 @@ public class TestTermVectorsReader : LuceneTestCase
         // no pos, no offset
         Terms freqVector = reader[0].Terms(testFields[1]);
         AssertNotNull(freqVector);
-        AssertEquals(testTerms.Length, freqVector.Count);
+        AssertEquals(testTerms.Length, freqVector.Size());
         termsEnum = freqVector.GetEnumerator();
         AssertNotNull(termsEnum);
         for (int i = 0; i < testTerms.Length; i++)
@@ -346,7 +346,7 @@ public class TestTermVectorsReader : LuceneTestCase
         AssertNotNull(vector);
         Lucene.Index.TermsEnum termsEnum = vector.GetEnumerator();
         AssertNotNull(termsEnum);
-        AssertEquals(testTerms.Length, vector.Count);
+        AssertEquals(testTerms.Length, vector.Size());
         PostingsEnum dpEnum = null;
         for (int i = 0; i < testTerms.Length; i++)
         {
@@ -372,7 +372,7 @@ public class TestTermVectorsReader : LuceneTestCase
             {
                 AssertEquals(positions[i][j], dpEnum.NextPosition());
                 AssertEquals(j * 10, dpEnum.StartOffset());
-                AssertEquals(j * 10 + testTerms[i].Length(), dpEnum.EndOffset());
+                AssertEquals(j * 10 + testTerms[i].Length, dpEnum.EndOffset());
             }
 
             AssertEquals(DocIdSetIterator.NO_MORE_DOCS, dpEnum.NextDoc());

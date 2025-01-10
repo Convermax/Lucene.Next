@@ -105,7 +105,7 @@ public class TestBytesRefHash : LuceneTestCase
                 int key = hash.Add(@ref.Get());
                 if (key >= 0)
                 {
-                    AssertNull(strings.Put(str, Integer.ValueOf(key)));
+                    AssertNull(strings.Put(str, key));
                     AssertEquals(uniqueCount, key);
                     uniqueCount++;
                     AssertEquals(hash.Size(), count + 1);
@@ -140,7 +140,7 @@ public class TestBytesRefHash : LuceneTestCase
         {
             int numEntries = 0;
             int size = 797;
-            Lucene.Util.BitSet bits = new Lucene.Util.BitSet(size);
+            System.BitSet bits = new System.BitSet(size);
             for (int i = 0; i < size; i++)
             {
                 string str;
@@ -163,9 +163,9 @@ public class TestBytesRefHash : LuceneTestCase
                 }
             }
 
-            AssertEquals(hash.Count, bits.Cardinality());
+            AssertEquals(hash.Size(), bits.Cardinality());
             AssertEquals(numEntries, bits.Cardinality());
-            AssertEquals(numEntries, hash.Count);
+            AssertEquals(numEntries, hash.Size());
             int[] compact = hash.Compact();
             AssertTrue(numEntries < compact.Length);
             for (int i = 0; i < numEntries; i++)
@@ -447,7 +447,7 @@ public class TestBytesRefHash : LuceneTestCase
                     AssertEquals(hash.Size(), count + 1);
                     int offsetKey = offsetHash.AddByPoolOffset(hash.ByteStart(key));
                     AssertEquals(uniqueCount, offsetKey);
-                    AssertEquals(offsetHash.Count, count + 1);
+                    AssertEquals(offsetHash.Size(), count + 1);
                     uniqueCount++;
                 }
                 else

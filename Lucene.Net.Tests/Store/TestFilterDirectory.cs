@@ -19,6 +19,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Reflection;
 
 namespace Lucene.Store;
 public class TestFilterDirectory : BaseDirectoryTestCase
@@ -35,7 +36,7 @@ public class TestFilterDirectory : BaseDirectoryTestCase
         HashSet<Method> exclude = new HashSet<Method>();
         exclude.Add(typeof(Lucene.Store.Directory).GetMethod("copyFrom", typeof(Lucene.Store.Directory), typeof(string), typeof(string), typeof(Lucene.Store.IOContext)));
         exclude.Add(typeof(Lucene.Store.Directory).GetMethod("openChecksumInput", typeof(string)));
-        foreach (Method m in typeof(FilterDirectory).GetMethods())
+        foreach (MethodInfo m in typeof(FilterDirectory).GetMethods())
         {
             if (m.GetDeclaringClass() == typeof(Lucene.Store.Directory))
             {

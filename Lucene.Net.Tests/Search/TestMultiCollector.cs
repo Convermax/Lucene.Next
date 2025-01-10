@@ -227,7 +227,7 @@ public class TestMultiCollector : LuceneTestCase
         internal float minScore = 0;
         public override ScoreMode ScoreMode()
         {
-            return ScoreMode.TOP_SCORES;
+            return Lucene.Search.ScoreMode.TOP_SCORES;
         }
 
         public override void SetScorer(Scorable scorer)
@@ -291,7 +291,7 @@ public class TestMultiCollector : LuceneTestCase
         internal float minScore = 0;
         public override ScoreMode ScoreMode()
         {
-            return ScoreMode.TOP_SCORES;
+            return Lucene.Search.ScoreMode.TOP_SCORES;
         }
 
         public override void SetScorer(Scorable scorer)
@@ -328,7 +328,7 @@ public class TestMultiCollector : LuceneTestCase
 
         public override ScoreMode ScoreMode()
         {
-            return ScoreMode.COMPLETE;
+            return Lucene.Search.ScoreMode.COMPLETE;
         }
     }
 
@@ -599,9 +599,9 @@ public class TestMultiCollector : LuceneTestCase
 
     public virtual void TestMergeScoreModes()
     {
-        foreach (ScoreMode sm1 in ScoreMode.Values())
+        foreach (ScoreMode sm1 in Enum.GetValues<ScoreMode>())
         {
-            foreach (ScoreMode sm2 in ScoreMode.Values())
+            foreach (ScoreMode sm2 in Enum.GetValues<ScoreMode>())
             {
                 Collector c1 = new TerminatingDummyCollector(0, sm1);
                 Collector c2 = new TerminatingDummyCollector(0, sm2);

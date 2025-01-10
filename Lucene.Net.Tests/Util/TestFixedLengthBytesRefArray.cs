@@ -29,7 +29,7 @@ public class TestFixedLengthBytesRefArray : LuceneTestCase
         int numValues = 100;
         for (int i = 0; i < numValues; i++)
         {
-            byte[] bytes = new[]
+            byte[] bytes = new byte[]
             {
                 0,
                 0,

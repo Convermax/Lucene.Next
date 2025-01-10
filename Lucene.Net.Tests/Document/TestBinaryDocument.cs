@@ -33,7 +33,7 @@ public class TestBinaryDocument : LuceneTestCase
     {
         FieldType ft = new FieldType();
         ft.SetStored(true);
-        StoredField binaryFldStored = new StoredField("binaryStored", binaryValStored.GetBytes(StandardCharsets.UTF_8));
+        StoredField binaryFldStored = new StoredField("binaryStored", binaryValStored.GetBytes(Encoding.UTF8));
         Lucene.Document.Field stringFldStored = new Lucene.Document.Field("stringStored", binaryValStored, ft);
         Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(binaryFldStored);
@@ -51,7 +51,7 @@ public class TestBinaryDocument : LuceneTestCase
         /* fetch the binary stored field and compare its content with the original one */
         BytesRef bytes = docFromReader.GetBinaryValue("binaryStored");
         AssertNotNull(bytes);
-        string binaryFldStoredTest = new string (bytes.bytes, bytes.offset, bytes.length, StandardCharsets.UTF_8);
+        string binaryFldStoredTest = new string (bytes.bytes, bytes.offset, bytes.length, Encoding.UTF8);
         AssertTrue(binaryFldStoredTest.Equals(binaryValStored));
         /* fetch the string field and compare its content with the original one */
         string stringFldStoredTest = docFromReader["stringStored"];

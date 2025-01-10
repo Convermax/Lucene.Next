@@ -835,7 +835,7 @@ public class TestSort : LuceneTestCase
             doc.Add(NewStringField("value", "foo", Field.Store.YES));
         }
 
-        doc.Add(new StringField("id", "0", Store.NO));
+        doc.Add(new StringField("id", "0", Field.Store.NO));
         writer.AddDocument(doc);
         writer.AddDocument(new Lucene.Document.Document());
         writer.Flush();
@@ -872,7 +872,7 @@ public class TestSort : LuceneTestCase
             doc.Add(new IntPoint("value", 3));
         }
 
-        doc.Add(new StringField("id", "0", Store.NO));
+        doc.Add(new StringField("id", "0", Field.Store.NO));
         writer.AddDocument(doc);
         writer.AddDocument(new Lucene.Document.Document());
         writer.Flush();
@@ -909,7 +909,7 @@ public class TestSort : LuceneTestCase
             doc.Add(new LongPoint("value", 3L));
         }
 
-        doc.Add(new StringField("id", "0", Store.NO));
+        doc.Add(new StringField("id", "0", Field.Store.NO));
         writer.AddDocument(doc);
         writer.AddDocument(new Lucene.Document.Document());
         writer.Flush();
@@ -946,7 +946,7 @@ public class TestSort : LuceneTestCase
             doc.Add(new DoublePoint("value", 1.25));
         }
 
-        doc.Add(new StringField("id", "0", Store.NO));
+        doc.Add(new StringField("id", "0", Field.Store.NO));
         writer.AddDocument(doc);
         writer.AddDocument(new Lucene.Document.Document());
         writer.Flush();
@@ -983,7 +983,7 @@ public class TestSort : LuceneTestCase
             doc.Add(new FloatPoint("value", 1.25F));
         }
 
-        doc.Add(new StringField("id", "0", Store.NO));
+        doc.Add(new StringField("id", "0", Field.Store.NO));
         writer.AddDocument(doc);
         writer.AddDocument(new Lucene.Document.Document());
         writer.Flush();

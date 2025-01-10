@@ -76,7 +76,7 @@ public class TestExceedMaxTermLength : LuceneTestCase
             {
                 w.AddDocument(doc);
             }));
-            string maxLengthMsg = String.ValueOf(IndexWriter.MAX_TERM_LENGTH);
+            string maxLengthMsg = Convert.ToString(IndexWriter.MAX_TERM_LENGTH);
             string msg = expected.GetMessage();
             AssertTrue("IllegalArgumentException didn't mention 'immense term': " + msg, msg.Contains("immense term"));
             AssertTrue("IllegalArgumentException didn't mention max length (" + maxLengthMsg + "): " + msg, msg.Contains(maxLengthMsg));
@@ -121,7 +121,7 @@ public class TestExceedMaxTermLength : LuceneTestCase
             {
                 w.AddDocument(doc);
             }));
-            string maxLengthMsg = String.ValueOf(IndexWriter.MAX_TERM_LENGTH);
+            string maxLengthMsg = Convert.ToString(IndexWriter.MAX_TERM_LENGTH);
             string msg = expected.GetMessage();
             AssertTrue("IllegalArgumentException didn't mention 'immense term': " + msg, msg.Contains("immense term"));
             AssertTrue("IllegalArgumentException didn't mention max length (" + maxLengthMsg + "): " + msg, msg.Contains(maxLengthMsg));

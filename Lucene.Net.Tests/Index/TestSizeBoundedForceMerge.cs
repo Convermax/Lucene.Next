@@ -97,7 +97,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         writer.Dispose();
         // Should only be 3 segments in the index, because one of them exceeds the size limit
         sis = SegmentInfos.ReadLatestCommit(dir);
-        AssertEquals(3, sis.Count);
+        AssertEquals(3, sis.Count());
     }
 
     public virtual void TestNumDocsLimit()
@@ -124,7 +124,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         writer.Dispose();
         // Should only be 3 segments in the index, because one of them exceeds the size limit
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
-        AssertEquals(3, sis.Count);
+        AssertEquals(3, sis.Count());
     }
 
     public virtual void TestLastSegmentTooLarge()
@@ -145,7 +145,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         writer.ForceMerge(1);
         writer.Dispose();
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
-        AssertEquals(2, sis.Count);
+        AssertEquals(2, sis.Count());
     }
 
     public virtual void TestFirstSegmentTooLarge()
@@ -166,7 +166,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         writer.ForceMerge(1);
         writer.Dispose();
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
-        AssertEquals(2, sis.Count);
+        AssertEquals(2, sis.Count());
     }
 
     public virtual void TestAllSegmentsSmall()
@@ -187,7 +187,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         writer.ForceMerge(1);
         writer.Dispose();
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
-        AssertEquals(1, sis.Count);
+        AssertEquals(1, sis.Count());
     }
 
     public virtual void TestAllSegmentsLarge()
@@ -207,7 +207,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         writer.ForceMerge(1);
         writer.Dispose();
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
-        AssertEquals(3, sis.Count);
+        AssertEquals(3, sis.Count());
     }
 
     public virtual void TestOneLargeOneSmall()
@@ -228,7 +228,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         writer.ForceMerge(1);
         writer.Dispose();
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
-        AssertEquals(4, sis.Count);
+        AssertEquals(4, sis.Count());
     }
 
     public virtual void TestMergeFactor()
@@ -255,7 +255,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         // Should only be 4 segments in the index, because of the merge factor and
         // max merge docs settings.
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
-        AssertEquals(4, sis.Count);
+        AssertEquals(4, sis.Count());
     }
 
     public virtual void TestSingleMergeableSegment()
@@ -278,7 +278,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         writer.Dispose();
         // Verify that the last segment does not have deletions.
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
-        AssertEquals(3, sis.Count);
+        AssertEquals(3, sis.Count());
         AssertFalse(sis.Info(2).HasDeletions());
     }
 
@@ -298,7 +298,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         writer.Dispose();
         // Verify that the last segment does not have deletions.
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
-        AssertEquals(1, sis.Count);
+        AssertEquals(1, sis.Count());
     }
 
     public virtual void TestSingleMergeableTooLargeSegment()
@@ -318,7 +318,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         writer.Dispose();
         // Verify that the last segment does not have deletions.
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
-        AssertEquals(1, sis.Count);
+        AssertEquals(1, sis.Count());
         AssertTrue(sis.Info(0).HasDeletions());
     }
 }

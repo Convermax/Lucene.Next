@@ -20,6 +20,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static Org.Apache.Lucene.Document.ShapeField.DecodedTriangle.TYPE;
 
 namespace Lucene.Document;
 public abstract class BaseShapeEncodingTestCase : LuceneTestCase

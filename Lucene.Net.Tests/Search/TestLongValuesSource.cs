@@ -185,7 +185,7 @@ public class TestLongValuesSource : LuceneTestCase
         TopDocs actual = searcher.Search(query, size, mutatedSort, Random().NextBoolean());
         TopDocs expected = searcher.Search(query, size, sort, Random().NextBoolean());
         CheckHits.CheckEqual(query, expected.scoreDocs, actual.scoreDocs);
-        if (size < actual.totalHits.Value())
+        if (size < actual.totalHits.value)
         {
             expected = searcher.SearchAfter(expected.scoreDocs[size - 1], query, size, sort);
             actual = searcher.SearchAfter(actual.scoreDocs[size - 1], query, size, mutatedSort);

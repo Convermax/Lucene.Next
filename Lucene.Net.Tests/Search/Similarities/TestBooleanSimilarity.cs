@@ -36,26 +36,26 @@ public class TestBooleanSimilarity : BaseSimilarityTestCase
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig());
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new StringField("foo", "bar", Store.NO));
-        doc.Add(new StringField("foo", "baz", Store.NO));
+        doc.Add(new StringField("foo", "bar", Field.Store.NO));
+        doc.Add(new StringField("foo", "baz", Field.Store.NO));
         w.AddDocument(doc);
         doc = new Lucene.Document.Document();
-        doc.Add(new StringField("foo", "bar", Store.NO));
-        doc.Add(new StringField("foo", "bar", Store.NO));
+        doc.Add(new StringField("foo", "bar", Field.Store.NO));
+        doc.Add(new StringField("foo", "bar", Field.Store.NO));
         w.AddDocument(doc);
         Lucene.Index.DirectoryReader reader = w.GetReader();
         w.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
         searcher.SetSimilarity(new BooleanSimilarity());
         TopDocs topDocs = searcher.Search(new TermQuery(new Term("foo", "bar")), 2);
-        AssertEquals(2, topDocs.totalHits.Value());
+        AssertEquals(2, topDocs.totalHits.value);
         AssertEquals(1F, topDocs.scoreDocs[0].score, 0F);
         AssertEquals(1F, topDocs.scoreDocs[1].score, 0F);
         topDocs = searcher.Search(new TermQuery(new Term("foo", "baz")), 1);
-        AssertEquals(1, topDocs.totalHits.Value());
+        AssertEquals(1, topDocs.totalHits.value);
         AssertEquals(1F, topDocs.scoreDocs[0].score, 0F);
         topDocs = searcher.Search(new BoostQuery(new TermQuery(new Term("foo", "baz")), 3F), 1);
-        AssertEquals(1, topDocs.totalHits.Value());
+        AssertEquals(1, topDocs.totalHits.value);
         AssertEquals(3F, topDocs.scoreDocs[0].score, 0F);
         reader.Dispose();
         dir.Dispose();
@@ -66,7 +66,7 @@ public class TestBooleanSimilarity : BaseSimilarityTestCase
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetSimilarity(new BooleanSimilarity()));
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new TextField("foo", "bar baz quux", Store.NO));
+        doc.Add(new TextField("foo", "bar baz quux", Field.Store.NO));
         w.AddDocument(doc);
         Lucene.Index.DirectoryReader reader = w.GetReader();
         w.Dispose();
@@ -74,10 +74,10 @@ public class TestBooleanSimilarity : BaseSimilarityTestCase
         searcher.SetSimilarity(new BooleanSimilarity());
         PhraseQuery query = new PhraseQuery(2, "foo", "bar", "quux");
         TopDocs topDocs = searcher.Search(query, 2);
-        AssertEquals(1, topDocs.totalHits.Value());
+        AssertEquals(1, topDocs.totalHits.value);
         AssertEquals(1F, topDocs.scoreDocs[0].score, 0F);
         topDocs = searcher.Search(new BoostQuery(query, 7), 2);
-        AssertEquals(1, topDocs.totalHits.Value());
+        AssertEquals(1, topDocs.totalHits.value);
         AssertEquals(7F, topDocs.scoreDocs[0].score, 0F);
         reader.Dispose();
         dir.Dispose();
@@ -94,7 +94,7 @@ public class TestBooleanSimilarity : BaseSimilarityTestCase
             int numOverlaps = Random().NextInt(length);
             int maxTermFrequency = 1;
             int uniqueTermCount = 1;
-            FieldInvertState state = new FieldInvertState(Version.LATEST.major, "foo", IndexOptions.DOCS_AND_FREQS, position, length, numOverlaps, 100, maxTermFrequency, uniqueTermCount);
+            FieldInvertState state = new FieldInvertState(Util.Version.LATEST.major, "foo", IndexOptions.DOCS_AND_FREQS, position, length, numOverlaps, 100, maxTermFrequency, uniqueTermCount);
             AssertEquals(sim2.ComputeNorm(state), sim1.ComputeNorm(state));
         }
     }

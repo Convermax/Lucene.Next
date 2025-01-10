@@ -113,7 +113,7 @@ public class TestNorms : LuceneTestCase
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, cfg);
         Lucene.Document.Document doc = new Lucene.Document.Document();
         w.AddDocument(doc);
-        doc.Add(NewTextField("foo", "", Store.NO));
+        doc.Add(NewTextField("foo", "", Field.Store.NO));
         w.AddDocument(doc);
         w.ForceMerge(1);
         IndexReader reader = DirectoryReader.Open(w);

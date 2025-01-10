@@ -35,7 +35,7 @@ public class TestTransactionRollback : LuceneTestCase
         // System.out.println("Attempting to rollback to "+id);
         string ids = "-" + id;
         IndexCommit last = null;
-        Collection<IndexCommit> commits = DirectoryReader.ListCommits(dir);
+        ICollection<IndexCommit> commits = DirectoryReader.ListCommits(dir);
         for (IEnumerator<IndexCommit> iterator = commits.GetEnumerator(); iterator.HasNext();)
         {
             IndexCommit commit = iterator.Next();
@@ -68,13 +68,13 @@ public class TestTransactionRollback : LuceneTestCase
         {
             expectedLastRecordId -= 10;
             RollBackLast(expectedLastRecordId);
-            Lucene.Util.BitSet expecteds = new Lucene.Util.BitSet(100);
+            System.BitSet expecteds = new System.BitSet(100);
             expecteds.Set(1, (expectedLastRecordId + 1), true);
             CheckExpecteds(expecteds);
         }
     }
 
-    private void CheckExpecteds(Lucene.Util.BitSet expecteds)
+    private void CheckExpecteds(System.BitSet expecteds)
     {
         IndexReader r = DirectoryReader.Open(dir);
         // Perhaps not the most efficient approach but meets our

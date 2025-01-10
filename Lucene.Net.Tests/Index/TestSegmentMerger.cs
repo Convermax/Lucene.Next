@@ -51,8 +51,8 @@ public class TestSegmentMerger : LuceneTestCase
         SegmentCommitInfo info1 = DocHelper.WriteDoc(Random(), merge1Dir, doc1);
         DocHelper.SetupDoc(doc2);
         SegmentCommitInfo info2 = DocHelper.WriteDoc(Random(), merge2Dir, doc2);
-        reader1 = new SegmentReader(info1, Version.LATEST.major, NewIOContext(Random()));
-        reader2 = new SegmentReader(info2, Version.LATEST.major, NewIOContext(Random()));
+        reader1 = new SegmentReader(info1, Util.Version.LATEST.major, NewIOContext(Random()));
+        reader2 = new SegmentReader(info2, Util.Version.LATEST.major, NewIOContext(Random()));
     }
 
     public override void TearDown()
@@ -84,7 +84,7 @@ public class TestSegmentMerger : LuceneTestCase
         int docsMerged = mergeState.segmentInfo.MaxDoc();
         AssertTrue(docsMerged == 2);
         // Should be able to open a new SegmentReader against the new directory
-        SegmentReader mergedReader = new SegmentReader(new SegmentCommitInfo(mergeState.segmentInfo, 0, 0, -1L, -1L, -1L, StringHelper.RandomId()), Version.LATEST.major, NewIOContext(Random()));
+        SegmentReader mergedReader = new SegmentReader(new SegmentCommitInfo(mergeState.segmentInfo, 0, 0, -1L, -1L, -1L, StringHelper.RandomId()), Util.Version.LATEST.major, NewIOContext(Random()));
         AssertTrue(mergedReader != null);
         AssertTrue(mergedReader.NumDocs() == 2);
         Lucene.Document.Document newDoc1 = mergedReader.StoredFields().Document(0);
@@ -110,7 +110,7 @@ public class TestSegmentMerger : LuceneTestCase
         AssertEquals("We do not have 3 fields that were indexed with term vector", 3, tvCount);
         Terms vector = mergedReader.TermVectors()[0].Terms(DocHelper.TEXT_FIELD_2_KEY);
         AssertNotNull(vector);
-        AssertEquals(3, vector.Count);
+        AssertEquals(3, vector.Size());
         Lucene.Index.TermsEnum termsEnum = vector.GetEnumerator();
         int i = 0;
         while (termsEnum.Next() != null)

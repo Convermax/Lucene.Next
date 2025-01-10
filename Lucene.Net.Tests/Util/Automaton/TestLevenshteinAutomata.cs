@@ -142,7 +142,7 @@ public class TestLevenshteinAutomata : LuceneTestCase
     private Lucene.Util.Automaton.Automaton InsertionsOf(string s)
     {
         IList<Lucene.Util.Automaton.Automaton> list = new List<Lucene.Util.Automaton.Automaton>();
-        for (int i = 0; i <= s.Length(); i++)
+        for (int i = 0; i <= s.Length; i++)
         {
             Lucene.Util.Automaton.Automaton pre = Automata.MakeString(s.Substring(0, i));
             Lucene.Util.Automaton.Automaton middle = Automata.MakeAnyChar();
@@ -159,7 +159,7 @@ public class TestLevenshteinAutomata : LuceneTestCase
     private Lucene.Util.Automaton.Automaton DeletionsOf(string s)
     {
         IList<Lucene.Util.Automaton.Automaton> list = new List<Lucene.Util.Automaton.Automaton>();
-        for (int i = 0; i < s.Length(); i++)
+        for (int i = 0; i < s.Length; i++)
         {
             Lucene.Util.Automaton.Automaton pre = Automata.MakeString(s.Substring(0, i));
             Lucene.Util.Automaton.Automaton post = Automata.MakeString(s.Substring(i + 1));
@@ -175,7 +175,7 @@ public class TestLevenshteinAutomata : LuceneTestCase
     private Lucene.Util.Automaton.Automaton SubstitutionsOf(string s)
     {
         IList<Lucene.Util.Automaton.Automaton> list = new List<Lucene.Util.Automaton.Automaton>();
-        for (int i = 0; i < s.Length(); i++)
+        for (int i = 0; i < s.Length; i++)
         {
             Lucene.Util.Automaton.Automaton pre = Automata.MakeString(s.Substring(0, i));
             Lucene.Util.Automaton.Automaton middle = Automata.MakeAnyChar();
@@ -191,19 +191,19 @@ public class TestLevenshteinAutomata : LuceneTestCase
     /// </summary>
     private Lucene.Util.Automaton.Automaton TranspositionsOf(string s)
     {
-        if (s.Length() < 2)
+        if (s.Length < 2)
         {
             return Automata.MakeEmpty();
         }
 
         IList<Lucene.Util.Automaton.Automaton> list = new List<Lucene.Util.Automaton.Automaton>();
-        for (int i = 0; i < s.Length() - 1; i++)
+        for (int i = 0; i < s.Length - 1; i++)
         {
             StringBuilder sb = new StringBuilder();
             sb.Append(s, 0, i);
             sb.Append(s.CharAt(i + 1));
             sb.Append(s.CharAt(i));
-            sb.Append(s, i + 2, s.Length());
+            sb.Append(s, i + 2, s.Length);
             string st = sb.ToString();
             if (!st.Equals(s))
             {
@@ -217,7 +217,7 @@ public class TestLevenshteinAutomata : LuceneTestCase
     private void AssertBruteForce(string input, Lucene.Util.Automaton.Automaton dfa, int distance)
     {
         CharacterRunAutomaton ra = new CharacterRunAutomaton(dfa);
-        int maxLen = input.Length() + distance + 1;
+        int maxLen = input.Length + distance + 1;
         int maxNum = (int)(Math.Pow(2, maxLen));
         for (int i = 0; i < maxNum; i++)
         {
@@ -237,7 +237,7 @@ public class TestLevenshteinAutomata : LuceneTestCase
     private void AssertBruteForceT(string input, Lucene.Util.Automaton.Automaton dfa, int distance)
     {
         CharacterRunAutomaton ra = new CharacterRunAutomaton(dfa);
-        int maxLen = input.Length() + distance + 1;
+        int maxLen = input.Length + distance + 1;
         int maxNum = (int)(Math.Pow(2, maxLen));
         for (int i = 0; i < maxNum; i++)
         {
@@ -272,7 +272,7 @@ public class TestLevenshteinAutomata : LuceneTestCase
         n = sa.Length;
         p = new int[n + 1];
         d = new int[n + 1];
-        int m = other.Length();
+        int m = other.Length;
         if (n == 0 || m == 0)
         {
             if (n == m)
@@ -329,7 +329,7 @@ public class TestLevenshteinAutomata : LuceneTestCase
         int[][] d;
         sa = target.ToCharArray();
         n = sa.Length;
-        int m = other.Length();
+        int m = other.Length;
         d = new int[n + 1][m + 1];
         if (n == 0 || m == 0)
         {

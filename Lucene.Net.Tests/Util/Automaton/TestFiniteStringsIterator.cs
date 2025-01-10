@@ -23,6 +23,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using TestUtil = Org.Apache.Lucene.Tests.Util.TestUtil;
 
 namespace Lucene.Util.Automaton;
 public class TestFiniteStringsIterator : LuceneTestCase
@@ -41,7 +42,7 @@ public class TestFiniteStringsIterator : LuceneTestCase
         for (int i = 0; i < numStrings; i++)
         {
             string s = TestUtil.RandomSimpleString(Random(), 1, 200);
-            Util.ToUTF32(s.ToCharArray(), 0, s.Length(), scratch);
+            Util.ToUTF32(s.ToCharArray(), 0, s.Length, scratch);
             if (strings.Add(scratch.ToIntsRef()))
             {
                 automata.Add(Automata.MakeString(s));
@@ -134,9 +135,9 @@ public class TestFiniteStringsIterator : LuceneTestCase
         IList<IntsRef> actual = GetFiniteStrings(iterator);
         AssertEquals(2, actual.Count);
         IntsRefBuilder scratch = new IntsRefBuilder();
-        Util.ToUTF32(bigString1.ToCharArray(), 0, bigString1.Length(), scratch);
+        Util.ToUTF32(bigString1.ToCharArray(), 0, bigString1.Length, scratch);
         AssertTrue(actual.Contains(scratch.Get()));
-        Util.ToUTF32(bigString2.ToCharArray(), 0, bigString2.Length(), scratch);
+        Util.ToUTF32(bigString2.ToCharArray(), 0, bigString2.Length, scratch);
         AssertTrue(actual.Contains(scratch.Get()));
     }
 

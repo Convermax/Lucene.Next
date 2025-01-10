@@ -95,7 +95,7 @@ public class TestTimSorterWorstCase : LuceneTestCase
         int endRun = -1;
         foreach (long len in runs)
         {
-            array[endRun += len] = 1;
+            array[endRun += (int)len] = 1;
         }
 
         array[length - 1] = 0;

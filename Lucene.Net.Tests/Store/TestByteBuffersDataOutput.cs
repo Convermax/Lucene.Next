@@ -118,15 +118,15 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
     public void TestSanity()
     {
         ByteBuffersDataOutput o = NewInstance();
-        AssertEquals(0, o.Count);
+        AssertEquals(0, o.Size());
         AssertEquals(0, o.ToArrayCopy().Length);
         AssertEquals(0, o.RamBytesUsed());
         o.WriteByte((byte)(1));
-        AssertEquals(1, o.Count);
+        AssertEquals(1, o.Size());
         AssertTrue(o.RamBytesUsed() > 0);
         AssertArrayEquals(new byte[] { 1 }, o.ToArrayCopy());
         o.WriteBytes(new byte[] { 2, 3, 4 }, 3);
-        AssertEquals(4, o.Count);
+        AssertEquals(4, o.Size());
         AssertArrayEquals(new byte[] { 1, 2, 3, 4 }, o.ToArrayCopy());
     }
 
@@ -141,7 +141,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         src.Position(offset);
         src.Limit(offset + len);
         o.WriteBytes(src);
-        AssertEquals(len, o.Count);
+        AssertEquals(len, o.Size());
         DummyAssert.AssertArrayEquals(ArrayUtil.CopyOfSubArray(bytes, offset, offset + len), o.ToArrayCopy());
     }
 
@@ -163,7 +163,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         int offset = TestUtil.NextInt(Random(), 0, 100);
         int len = bytes.Length - offset;
         o.WriteBytes(bytes, offset, len);
-        AssertEquals(len, o.Count);
+        AssertEquals(len, o.Size());
         DummyAssert.AssertArrayEquals(ArrayUtil.CopyOfSubArray(bytes, offset, offset + len), o.ToArrayCopy());
     }
 

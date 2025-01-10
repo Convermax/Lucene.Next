@@ -64,7 +64,7 @@ public class TestPrefixCodedTerms : LuceneTestCase
         PrefixCodedTerms pb = b.Finish();
         Lucene.Index.PrefixCodedTerms.TermIterator iter = pb.GetEnumerator();
         IEnumerator<Term> expected = terms.GetEnumerator();
-        AssertEquals(terms.Count, pb.Count);
+        AssertEquals(terms.Count, pb.Size());
         // System.out.println("TEST: now iter");
         while (iter.Next() != null)
         {

@@ -38,7 +38,7 @@ public class TestFeatureField : LuceneTestCase
     /// </summary>
     private static float Round(float f)
     {
-        int bits = Float.FloatToIntBits(f);
+        int bits = FloatUtils.FloatToIntBits(f);
         // clear last 15 bits
         bits &= ~0 << 15;
         return FloatUtils.IntBitsToFloat(bits);
@@ -253,7 +253,7 @@ public class TestFeatureField : LuceneTestCase
         Lucene.Document.Document doc = new Lucene.Document.Document();
         FeatureField pagerank = new FeatureField("features", "pagerank", 1);
         doc.Add(pagerank);
-        TextField body = new TextField("body", "", Store.NO);
+        TextField body = new TextField("body", "", Field.Store.NO);
         doc.Add(body);
         pagerank.SetFeatureValue(10);
         body.SetStringValue("Apache Lucene");

@@ -22,6 +22,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Reflection;
 
 namespace Lucene.Index;
 public class TestNoDeletionPolicy : LuceneTestCase
@@ -49,7 +50,7 @@ public class TestNoDeletionPolicy : LuceneTestCase
         // NOTE: even though IndexDeletionPolicy is an interface today, and so all
         // methods must be implemented by NoDeletionPolicy, this test is important
         // in case one day IDP becomes an abstract class.
-        foreach (Method m in typeof(NoDeletionPolicy).GetMethods())
+        foreach (MethodInfo m in typeof(NoDeletionPolicy).GetMethods())
         {
             // getDeclaredMethods() returns just those methods that are declared on
             // NoDeletionPolicy. getMethods() returns those that are visible in that

@@ -125,7 +125,7 @@ public class TestRegExp : LuceneTestCase
     public virtual void TestIllegalBackslashChars()
     {
         string illegalChars = "abcefghijklmnopqrtuvxyzABCEFGHIJKLMNOPQRTUVXYZ";
-        for (int i = 0; i < illegalChars.Length(); i++)
+        for (int i = 0; i < illegalChars.Length; i++)
         {
             string illegalExpression = "\\" + illegalChars.CharAt(i);
             ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
@@ -139,7 +139,7 @@ public class TestRegExp : LuceneTestCase
     public virtual void TestLegalBackslashChars()
     {
         string legalChars = "dDsSWw0123456789[]*&^$@!{}\\/";
-        for (int i = 0; i < legalChars.Length(); i++)
+        for (int i = 0; i < legalChars.Length; i++)
         {
             string legalExpression = "\\" + legalChars.CharAt(i);
             new RegExp(legalExpression);
@@ -167,7 +167,7 @@ public class TestRegExp : LuceneTestCase
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < minLength; i++)
         {
-            sb.Append(charPalette.CharAt(RandomInt(charPalette.Length() - 1)));
+            sb.Append(charPalette.CharAt(RandomInt(charPalette.Length - 1)));
         }
 
         return sb.ToString();
@@ -183,8 +183,8 @@ public class TestRegExp : LuceneTestCase
         // Generate and test a random regular expression which should match the given docValue
         StringBuilder result = new StringBuilder();
         // Pick a part of the string to change
-        int substitutionPoint = RandomInt(docValue.Length() - 1);
-        int substitutionLength = 1 + RandomInt(Math.Min(10, docValue.Length() - substitutionPoint));
+        int substitutionPoint = RandomInt(docValue.Length - 1);
+        int substitutionLength = 1 + RandomInt(Math.Min(10, docValue.Length - substitutionPoint));
         // Add any head to the result, unchanged
         if (substitutionPoint > 0)
         {
@@ -218,11 +218,11 @@ public class TestRegExp : LuceneTestCase
                 break;
             case 5:
                 // length-limited stars {1,2}
-                result.Append(".{1," + replacementPart.Length() + "}");
+                result.Append(".{1," + replacementPart.Length + "}");
                 break;
             case 6:
                 // replace all chars with .
-                result.Append(".".Repeat(replacementPart.Length()));
+                result.Append(".".Repeat(replacementPart.Length));
                 break;
             case 7:
                 // OR with uppercase chars eg [aA] (many of these sorts of expression in the wild..
@@ -285,7 +285,7 @@ public class TestRegExp : LuceneTestCase
         }
 
         // add any remaining tail, unchanged
-        if (substitutionPoint + substitutionLength <= docValue.Length() - 1)
+        if (substitutionPoint + substitutionLength <= docValue.Length - 1)
         {
             result.Append(docValue.Substring(substitutionPoint + substitutionLength));
         }
@@ -300,7 +300,7 @@ public class TestRegExp : LuceneTestCase
         Lucene.Util.Automaton.Automaton automaton = Operations.Determinize(regex.ToAutomaton(), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
         ByteRunAutomaton bytesMatcher = new ByteRunAutomaton(automaton);
         BytesRef br = NewBytesRef(docValue);
-        AssertTrue("[" + regexPattern + "]should match [" + docValue + "]" + substitutionPoint + "-" + substitutionLength + "/" + docValue.Length(), bytesMatcher.Run(br.bytes, br.offset, br.length));
+        AssertTrue("[" + regexPattern + "]should match [" + docValue + "]" + substitutionPoint + "-" + substitutionLength + "/" + docValue.Length, bytesMatcher.Run(br.bytes, br.offset, br.length));
         if (caseSensitiveQuery == false)
         {
             RegExp caseSensitiveRegex = new RegExp(regexPattern);

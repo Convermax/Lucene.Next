@@ -145,7 +145,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
         int maxDoc = searcher.GetIndexReader().MaxDoc();
         TopDocs td1 = searcher.Search(q1, maxDoc, scores ? Sort.RELEVANCE : Sort.INDEXORDER);
         TopDocs td2 = searcher.Search(q2, maxDoc, scores ? Sort.RELEVANCE : Sort.INDEXORDER);
-        AssertEquals(td1.totalHits.Value(), td2.totalHits.Value());
+        AssertEquals(td1.totalHits.value, td2.totalHits.value);
         for (int i = 0; i < td1.scoreDocs.Length; ++i)
         {
             AssertEquals(td1.scoreDocs[i].doc, td2.scoreDocs[i].doc);

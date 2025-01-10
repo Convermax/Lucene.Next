@@ -276,7 +276,7 @@ public class SnapshotDeletionPolicy : IndexDeletionPolicy
             return cp.GetDirectory();
         }
 
-        public override Collection<string> GetFileNames()
+        public override ICollection<string> GetFileNames()
         {
             return cp.GetFileNames();
         }

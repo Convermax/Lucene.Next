@@ -31,6 +31,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static System.MatcherAssert.AssertMethods;
 
 namespace Lucene.Index;
 public class TestIndexSorting : LuceneTestCase
@@ -134,7 +135,7 @@ public class TestIndexSorting : LuceneTestCase
         for (int i = 100; i < 200; i++)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new StringField("id", Convert.ToString(i), Store.YES));
+            doc.Add(new StringField("id", Convert.ToString(i), Field.Store.YES));
             doc.Add(new NumericDocValuesField("id", i));
             doc.Add(new IntPoint("point", Random().NextInt()));
             if (withValues)
@@ -169,7 +170,7 @@ public class TestIndexSorting : LuceneTestCase
         for (int i = 10; i >= 0; i--)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new StringField("id", Convert.ToString(i), Store.YES));
+            doc.Add(new StringField("id", Convert.ToString(i), Field.Store.YES));
             doc.Add(new NumericDocValuesField("id", i));
             doc.Add(new IntPoint("point", Random().NextInt()));
             if (withValues)
@@ -191,7 +192,7 @@ public class TestIndexSorting : LuceneTestCase
         for (int i = 201; i < 300; i++)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new StringField("id", Convert.ToString(i), Store.YES));
+            doc.Add(new StringField("id", Convert.ToString(i), Field.Store.YES));
             doc.Add(new NumericDocValuesField("id", i));
             doc.Add(new IntPoint("point", Random().NextInt()));
             randomValueConsumer.Accept(doc);
@@ -1853,7 +1854,7 @@ public class TestIndexSorting : LuceneTestCase
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new NumericDocValuesField("foo", Random().NextInt(20)));
-            doc.Add(new StringField("id", Convert.ToString(i), Store.YES));
+            doc.Add(new StringField("id", Convert.ToString(i), Field.Store.YES));
             doc.Add(new NumericDocValuesField("id", i));
             w.AddDocument(doc);
             if (Random().NextInt(5) == 0)
@@ -1909,11 +1910,11 @@ public class TestIndexSorting : LuceneTestCase
             TopDocs topDocs = searcher.Search(termQuery, 1);
             if (deleted[i])
             {
-                AssertEquals(0, topDocs.totalHits.Value());
+                AssertEquals(0, topDocs.totalHits.value);
             }
             else
             {
-                AssertEquals(1, topDocs.totalHits.Value());
+                AssertEquals(1, topDocs.totalHits.value);
                 NumericDocValues values = MultiDocValues.GetNumericValues(reader, "id");
                 AssertEquals(topDocs.scoreDocs[0].doc, values.Advance(topDocs.scoreDocs[0].doc));
                 AssertEquals(i, values.LongValue());
@@ -1945,7 +1946,7 @@ public class TestIndexSorting : LuceneTestCase
                 doc.Add(new SortedNumericDocValuesField("foo", Random().NextInt(2000)));
             }
 
-            doc.Add(new StringField("id", Convert.ToString(i), Store.YES));
+            doc.Add(new StringField("id", Convert.ToString(i), Field.Store.YES));
             doc.Add(new NumericDocValuesField("id", i));
             w.AddDocument(doc);
             if (Random().NextInt(5) == 0)
@@ -1974,11 +1975,11 @@ public class TestIndexSorting : LuceneTestCase
             TopDocs topDocs = searcher.Search(termQuery, 1);
             if (deleted[i])
             {
-                AssertEquals(0, topDocs.totalHits.Value());
+                AssertEquals(0, topDocs.totalHits.value);
             }
             else
             {
-                AssertEquals(1, topDocs.totalHits.Value());
+                AssertEquals(1, topDocs.totalHits.value);
                 NumericDocValues values = MultiDocValues.GetNumericValues(reader, "id");
                 AssertEquals(topDocs.scoreDocs[0].doc, values.Advance(topDocs.scoreDocs[0].doc));
                 AssertEquals(i, values.LongValue());
@@ -2020,7 +2021,7 @@ public class TestIndexSorting : LuceneTestCase
                     int id = random.NextInt(numDocs);
                     long value = random.NextInt(20);
                     Lucene.Document.Document doc = new Lucene.Document.Document();
-                    doc.Add(new StringField("id", Convert.ToString(id), Store.NO));
+                    doc.Add(new StringField("id", Convert.ToString(id), Field.Store.NO));
                     doc.Add(new NumericDocValuesField("foo", value));
                     lock (values)
                     {
@@ -2090,11 +2091,11 @@ public class TestIndexSorting : LuceneTestCase
             TopDocs topDocs = searcher.Search(new TermQuery(new Term("id", Convert.ToString(i))), 1);
             if (values.ContainsKey(i) == false)
             {
-                AssertEquals(0, topDocs.totalHits.Value());
+                AssertEquals(0, topDocs.totalHits.value);
             }
             else
             {
-                AssertEquals(1, topDocs.totalHits.Value());
+                AssertEquals(1, topDocs.totalHits.value);
                 NumericDocValues dvs = MultiDocValues.GetNumericValues(reader, "foo");
                 int docID = topDocs.scoreDocs[0].doc;
                 AssertEquals(docID, dvs.Advance(docID));
@@ -2116,7 +2117,7 @@ public class TestIndexSorting : LuceneTestCase
         iwc.SetIndexSort(indexSort);
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new StringField("id", NewBytesRef("0"), Store.NO));
+        doc.Add(new StringField("id", NewBytesRef("0"), Field.Store.NO));
         doc.Add(new NumericDocValuesField("foo", Random().NextInt()));
         w.AddDocument(doc);
         w.Commit();
@@ -2198,7 +2199,7 @@ public class TestIndexSorting : LuceneTestCase
         for (int i = 0; i < numDocs; ++i)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new StringField("id", Convert.ToString(i), Store.NO));
+            doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
             doc.Add(new NumericDocValuesField("foo", Random().NextInt()));
             doc.Add(new NumericDocValuesField("bar", -1));
             w.AddDocument(doc);
@@ -2231,7 +2232,7 @@ public class TestIndexSorting : LuceneTestCase
         for (int i = 0; i < numDocs; ++i)
         {
             TopDocs topDocs = searcher.Search(new TermQuery(new Term("id", Convert.ToString(i))), 1);
-            AssertEquals(1, topDocs.totalHits.Value());
+            AssertEquals(1, topDocs.totalHits.value);
             NumericDocValues dvs = MultiDocValues.GetNumericValues(reader, "bar");
             int hitDoc = topDocs.scoreDocs[0].doc;
             AssertEquals(hitDoc, dvs.Advance(hitDoc));
@@ -2300,7 +2301,7 @@ public class TestIndexSorting : LuceneTestCase
         for (int i = 0; i < numDocs; ++i)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new StringField("id", Convert.ToString(i), Store.NO));
+            doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
             doc.Add(new NumericDocValuesField("foo", Random().NextInt(20)));
             doc.Add(new NumericDocValuesField("bar", Random().NextInt(20)));
             w.AddDocument(doc);
@@ -2362,8 +2363,8 @@ public class TestIndexSorting : LuceneTestCase
             Query query = new TermQuery(new Term("id", Convert.ToString(i)));
             TopDocs topDocs = searcher.Search(query, 1);
             TopDocs topDocs2 = searcher2.Search(query, 1);
-            AssertEquals(topDocs.totalHits.Value(), topDocs2.totalHits.Value());
-            if (topDocs.totalHits.Value() == 1)
+            AssertEquals(topDocs.totalHits.value, topDocs2.totalHits.value);
+            if (topDocs.totalHits.value == 1)
             {
                 NumericDocValues dvs1 = MultiDocValues.GetNumericValues(reader, "foo");
                 int hitDoc1 = topDocs.scoreDocs[0].doc;
@@ -2510,8 +2511,8 @@ public class TestIndexSorting : LuceneTestCase
         {
             int id = i * 10;
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new StringField("id", Convert.ToString(id), Store.YES));
-            doc.Add(new StringField("docs", "#all#", Store.NO));
+            doc.Add(new StringField("id", Convert.ToString(id), Field.Store.YES));
+            doc.Add(new StringField("docs", "#all#", Field.Store.NO));
             PositionsTokenStream positions = new PositionsTokenStream();
             positions.SetId(id);
             doc.Add(new Lucene.Document.Field("positions", positions, POSITIONS_TYPE));
@@ -2797,13 +2798,13 @@ public class TestIndexSorting : LuceneTestCase
             TopDocs hits2 = s2.Search(MatchAllDocsQuery.INSTANCE, new TopFieldCollectorManager(sort, numHits, 1));
             if (VERBOSE)
             {
-                DummySystem.@out.Println("  topDocs query-time sort: totalHits=" + hits1.totalHits.Value());
+                DummySystem.@out.Println("  topDocs query-time sort: totalHits=" + hits1.totalHits.value);
                 foreach (ScoreDoc scoreDoc in hits1.scoreDocs)
                 {
                     DummySystem.@out.Println("    " + scoreDoc.doc);
                 }
 
-                DummySystem.@out.Println("  topDocs index-time sort: totalHits=" + hits2.totalHits.Value());
+                DummySystem.@out.Println("  topDocs index-time sort: totalHits=" + hits2.totalHits.value);
                 foreach (ScoreDoc scoreDoc in hits2.scoreDocs)
                 {
                     DummySystem.@out.Println("    " + scoreDoc.doc);
@@ -3031,7 +3032,7 @@ public class TestIndexSorting : LuceneTestCase
         {
             expectedValues[i] = Random().NextInt(int.MaxValue);
             doc.Clear();
-            doc.Add(new StringField("id", Convert.ToString(i), Store.YES));
+            doc.Add(new StringField("id", Convert.ToString(i), Field.Store.YES));
             doc.Add(new NumericDocValuesField("numeric", expectedValues[i]));
             w.AddDocument(doc);
         }
@@ -3052,7 +3053,7 @@ public class TestIndexSorting : LuceneTestCase
             // force a reordering
             expectedValues[idToDelete] = -Random().NextInt(int.MaxValue);
             doc.Clear();
-            doc.Add(new StringField("id", Convert.ToString(idToDelete), Store.YES));
+            doc.Add(new StringField("id", Convert.ToString(idToDelete), Field.Store.YES));
             doc.Add(new NumericDocValuesField("numeric", expectedValues[idToDelete]));
             w.AddDocument(doc);
         }
@@ -3395,7 +3396,7 @@ public class TestIndexSorting : LuceneTestCase
             iwc.SetIndexSort(indexSort);
             using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, iwc))
             {
-                IList<Runnable> runnabels = DummyArrays.AsList((() =>
+                IList<Action> runnabels = DummyArrays.AsList((() =>
                 {
                     ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
                     {
@@ -3415,9 +3416,9 @@ public class TestIndexSorting : LuceneTestCase
                     AssertEquals("\"parent\" is a reserved field and should not be added to any document", ex.GetMessage());
                 }));
                 Collections.Shuffle(runnabels, Random());
-                foreach (Runnable runnable in runnabels)
+                foreach (Action runnable in runnabels)
                 {
-                    runnable.Run();
+                    runnable();
                 }
             }
         }
@@ -3451,17 +3452,17 @@ public class TestIndexSorting : LuceneTestCase
                 for (int i = 0; i < numDocs; i++)
                 {
                     Lucene.Document.Document child1 = new Lucene.Document.Document();
-                    child1.Add(new StringField("id", Convert.ToString(i), Store.YES));
+                    child1.Add(new StringField("id", Convert.ToString(i), Field.Store.YES));
                     child1.Add(new NumericDocValuesField("id", i));
                     child1.Add(new NumericDocValuesField("child", 1));
                     child1.Add(new NumericDocValuesField("foo", Random().NextInt()));
                     Lucene.Document.Document child2 = new Lucene.Document.Document();
-                    child2.Add(new StringField("id", Convert.ToString(i), Store.YES));
+                    child2.Add(new StringField("id", Convert.ToString(i), Field.Store.YES));
                     child2.Add(new NumericDocValuesField("id", i));
                     child2.Add(new NumericDocValuesField("child", 2));
                     child2.Add(new NumericDocValuesField("foo", Random().NextInt()));
                     Lucene.Document.Document parent = new Lucene.Document.Document();
-                    parent.Add(new StringField("id", Convert.ToString(i), Store.YES));
+                    parent.Add(new StringField("id", Convert.ToString(i), Field.Store.YES));
                     parent.Add(new NumericDocValuesField("id", i));
                     parent.Add(new NumericDocValuesField("foo", Random().NextInt()));
                     w.AddDocuments(DummyArrays.AsList(child1, child2, parent));
@@ -3539,28 +3540,28 @@ public class TestIndexSorting : LuceneTestCase
                 {
                     case 4:
                         Lucene.Document.Document child3 = new Lucene.Document.Document();
-                        child3.Add(new StringField("id", Convert.ToString(i), Store.YES));
+                        child3.Add(new StringField("id", Convert.ToString(i), Field.Store.YES));
                         child3.Add(new NumericDocValuesField("type", 2));
                         child3.Add(new NumericDocValuesField("child_ord", 3));
                         child3.Add(new NumericDocValuesField("foo", Random().NextInt()));
                         docs.Add(child3);
                     case 3:
                         Lucene.Document.Document child2 = new Lucene.Document.Document();
-                        child2.Add(new StringField("id", Convert.ToString(i), Store.YES));
+                        child2.Add(new StringField("id", Convert.ToString(i), Field.Store.YES));
                         child2.Add(new NumericDocValuesField("type", 2));
                         child2.Add(new NumericDocValuesField("child_ord", 2));
                         child2.Add(new NumericDocValuesField("foo", Random().NextInt()));
                         docs.Add(child2);
                     case 2:
                         Lucene.Document.Document child1 = new Lucene.Document.Document();
-                        child1.Add(new StringField("id", Convert.ToString(i), Store.YES));
+                        child1.Add(new StringField("id", Convert.ToString(i), Field.Store.YES));
                         child1.Add(new NumericDocValuesField("type", 2));
                         child1.Add(new NumericDocValuesField("child_ord", 1));
                         child1.Add(new NumericDocValuesField("foo", Random().NextInt()));
                         docs.Add(child1);
                     case 1:
                         Lucene.Document.Document root = new Lucene.Document.Document();
-                        root.Add(new StringField("id", Convert.ToString(i), Store.YES));
+                        root.Add(new StringField("id", Convert.ToString(i), Field.Store.YES));
                         root.Add(new NumericDocValuesField("type", 1));
                         root.Add(new NumericDocValuesField("num_children", docs.Count));
                         root.Add(new NumericDocValuesField("foo", Random().NextInt()));
@@ -3569,7 +3570,7 @@ public class TestIndexSorting : LuceneTestCase
                         break;
                     case 0:
                         Lucene.Document.Document single = new Lucene.Document.Document();
-                        single.Add(new StringField("id", Convert.ToString(i), Store.YES));
+                        single.Add(new StringField("id", Convert.ToString(i), Field.Store.YES));
                         single.Add(new NumericDocValuesField("type", 0));
                         single.Add(new NumericDocValuesField("foo", Random().NextInt()));
                         randomIndexWriter.AddDocument(single);

@@ -49,7 +49,7 @@ public class TestDocValuesFieldUpdates : LuceneTestCase
         updates2.Finish();
         updates3.Finish();
         updates4.Finish();
-        IList<DocValuesFieldUpdates.Iterator> iterators = DummyArrays.AsList(updates1.GetEnumerator(), updates2.GetEnumerator(), updates3.GetEnumerator(), updates4.GetEnumerator());
+        IList<DocValuesFieldUpdates.Iterator> iterators = DummyArrays.AsList<DocValuesFieldUpdates.Iterator>(updates1.GetEnumerator(), updates2.GetEnumerator(), updates3.GetEnumerator(), updates4.GetEnumerator());
         Collections.Shuffle(iterators, Random());
         DocValuesFieldUpdates.Iterator iterator = DocValuesFieldUpdates.MergedIterator(iterators.ToArray<DocValuesFieldUpdates.Iterator[]>());
         AssertEquals(0, iterator.NextDoc());
@@ -95,7 +95,7 @@ public class TestDocValuesFieldUpdates : LuceneTestCase
     {
         NumericDocValuesFieldUpdates updates = new NumericDocValuesFieldUpdates(0, "test", 10);
         int numUpdates = 10 + Random().NextInt(100);
-        int[] values = new int[5];
+        int?[] values = new int?[5];
         for (int i = 0; i < 5; i++)
         {
             values[i] = Random().NextBoolean() ? null : Random().NextInt(100);
@@ -105,7 +105,7 @@ public class TestDocValuesFieldUpdates : LuceneTestCase
             }
             else
             {
-                updates.Add(i, values[i]);
+                updates.Add(i, values[i].Value);
             }
         }
 
@@ -119,7 +119,7 @@ public class TestDocValuesFieldUpdates : LuceneTestCase
             }
             else
             {
-                updates.Add(docId, values[docId]);
+                updates.Add(docId, values[docId].Value);
             }
         }
 
@@ -150,7 +150,7 @@ public class TestDocValuesFieldUpdates : LuceneTestCase
         long value = Random().NextLong();
         SingleValueNumericDocValuesFieldUpdates update = new SingleValueNumericDocValuesFieldUpdates(delGen, "foo", maxDoc, value);
         AssertEquals(value, update.LongValue());
-        bool[] values = new bool[maxDoc];
+        bool?[] values = new bool?[maxDoc];
         bool any = false;
         // sometimes don't reset
         bool noReset = Random().NextBoolean();
@@ -185,7 +185,7 @@ public class TestDocValuesFieldUpdates : LuceneTestCase
                         values[i] = true;
                         update.Add(i, value);
                     }
-                    else if (values[i])
+                    else if (values[i].Value)
                     {
                         values[i] = null;
                         update.Reset(i);

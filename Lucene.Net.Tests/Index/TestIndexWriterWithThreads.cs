@@ -103,7 +103,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                     {
                         if (noErrors)
                         {
-                            DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": ERROR: unexpected IOException:");
+                            DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": ERROR: unexpected IOException:");
                             ioe.PrintStackTrace(DummySystem.@out);
                             error = ioe;
                         }
@@ -120,7 +120,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                 {
                     if (noErrors)
                     {
-                        DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": ERROR: unexpected Throwable:");
+                        DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": ERROR: unexpected Throwable:");
                         t.PrintStackTrace(DummySystem.@out);
                         error = t;
                     }
@@ -586,8 +586,8 @@ public class TestIndexWriterWithThreads : LuceneTestCase
         ThreadWrapper[] threads = new ThreadWrapper[threadCount];
         int iters = AtLeast(25);
         AtomicBoolean failed = new AtomicBoolean();
-        Lucene.Store.Lock rollbackLock = new System.Threading.Lock();
-        Lucene.Store.Lock commitLock = new System.Threading.Lock();
+        System.Threading.Lock rollbackLock = new System.Threading.Lock();
+        System.Threading.Lock commitLock = new System.Threading.Lock();
         for (int threadID = 0; threadID < threadCount; threadID++)
         {
             threads[threadID] = new AnonymousThreadWrapper(iters, failed, rollbackLock, writerRef, d, commitLock, docs);
@@ -619,7 +619,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                             rollbackLock.Lock();
                             if (VERBOSE)
                             {
-                                DummySystem.@out.Println("\nTEST: " + Thread.CurrentThread().GetName() + ": now rollback");
+                                DummySystem.@out.Println("\nTEST: " + Thread.CurrentThread.GetName() + ": now rollback");
                             }
 
                             try
@@ -627,7 +627,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                                 writerRef.Get().Rollback();
                                 if (VERBOSE)
                                 {
-                                    DummySystem.@out.Println("TEST: " + Thread.CurrentThread().GetName() + ": rollback done; now open new writer");
+                                    DummySystem.@out.Println("TEST: " + Thread.CurrentThread.GetName() + ": rollback done; now open new writer");
                                 }
 
                                 writerRef.Set(new Lucene.Index.IndexWriter(d, NewIndexWriterConfig(new MockAnalyzer(Random()))));
@@ -642,7 +642,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                             commitLock.Lock();
                             if (VERBOSE)
                             {
-                                DummySystem.@out.Println("\nTEST: " + Thread.CurrentThread().GetName() + ": now commit");
+                                DummySystem.@out.Println("\nTEST: " + Thread.CurrentThread.GetName() + ": now commit");
                             }
 
                             try
@@ -669,7 +669,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                         case 2:
                             if (VERBOSE)
                             {
-                                DummySystem.@out.Println("\nTEST: " + Thread.CurrentThread().GetName() + ": now add");
+                                DummySystem.@out.Println("\nTEST: " + Thread.CurrentThread.GetName() + ": now add");
                             }
 
                             try
@@ -699,12 +699,12 @@ public class TestIndexWriterWithThreads : LuceneTestCase
 
         private readonly int iters;
         private readonly AtomicBoolean failed;
-        private readonly Lucene.Store.Lock rollbackLock;
+        private readonly System.Threading.Lock rollbackLock;
         private readonly AtomicReference<Lucene.Index.IndexWriter> writerRef;
         private readonly BaseDirectoryWrapper d;
-        private readonly Lucene.Store.Lock commitLock;
+        private readonly System.Threading.Lock commitLock;
         private readonly LineFileDocs docs;
-        public AnonymousThreadWrapper(int iters, AtomicBoolean failed, Lucene.Store.Lock rollbackLock, AtomicReference<Lucene.Index.IndexWriter> writerRef, BaseDirectoryWrapper d, Lucene.Store.Lock commitLock, LineFileDocs docs)
+        public AnonymousThreadWrapper(int iters, AtomicBoolean failed, System.Threading.Lock rollbackLock, AtomicReference<Lucene.Index.IndexWriter> writerRef, BaseDirectoryWrapper d, System.Threading.Lock commitLock, LineFileDocs docs)
         {
             this.iters = iters;
             this.failed = failed;

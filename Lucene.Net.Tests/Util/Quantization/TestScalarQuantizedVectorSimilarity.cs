@@ -29,7 +29,7 @@ public class TestScalarQuantizedVectorSimilarity : LuceneTestCase
     public virtual void TestNonZeroScores()
     {
         byte[][] quantized = new byte[2][32];
-        foreach (VectorSimilarityFunction similarityFunction in VectorSimilarityFunction.Values())
+        foreach (VectorSimilarityFunction similarityFunction in Enum.GetValues<VectorSimilarityFunction>())
         {
             float multiplier = Random().NextFloat();
             if (Random().NextBoolean())

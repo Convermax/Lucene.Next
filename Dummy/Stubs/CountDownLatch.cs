@@ -9,7 +9,7 @@ public class CountDownLatch
         this.v = v;
     }
 
-    public void Await()
+    public bool Await()
     {
         throw new NotImplementedException();
     }

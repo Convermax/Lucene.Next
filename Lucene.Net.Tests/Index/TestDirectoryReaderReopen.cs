@@ -206,7 +206,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         Lucene.Index.DirectoryReader firstReader = DirectoryReader.Open(dir);
         Lucene.Index.DirectoryReader reader = firstReader;
         ReaderThread[] threads = new ReaderThread[n];
-        HashSet<Lucene.Index.DirectoryReader> readersToClose = Collections.SynchronizedSet(new HashSet<Lucene.Index.DirectoryReader>());
+        ISet<Lucene.Index.DirectoryReader> readersToClose = Collections.SynchronizedSet(new HashSet<Lucene.Index.DirectoryReader>());
         for (int i = 0; i < n; i++)
         {
             if (i % 2 == 0)
@@ -237,7 +237,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
 
         lock (this)
         {
-            Wait(1000);
+            this.Wait(1000);
         }
 
         for (int i = 0; i < n; i++)
@@ -344,7 +344,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
 
                 lock (this)
                 {
-                    Wait(TestUtil.NextInt(Random(), 1, 100));
+                    this.Wait(TestUtil.NextInt(Random(), 1, 100));
                 }
             }
         }
@@ -352,9 +352,9 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         private readonly int index;
         private readonly Lucene.Index.DirectoryReader r;
         private readonly TestReopen test;
-        private readonly HashSet<Lucene.Index.DirectoryReader> readersToClose;
+        private readonly ISet<Lucene.Index.DirectoryReader> readersToClose;
         private readonly IList<ReaderCouple> readers;
-        public AnonymousReaderThreadTask(int index, Lucene.Index.DirectoryReader r, TestReopen test, HashSet<Lucene.Index.DirectoryReader> readersToClose, IList<ReaderCouple> readers)
+        public AnonymousReaderThreadTask(int index, Lucene.Index.DirectoryReader r, TestReopen test, ISet<Lucene.Index.DirectoryReader> readersToClose, IList<ReaderCouple> readers)
         {
             this.index = index;
             this.r = r;
@@ -380,7 +380,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
 
                 lock (this)
                 {
-                    Wait(TestUtil.NextInt(Random(), 1, 100));
+                    this.Wait(TestUtil.NextInt(Random(), 1, 100));
                 }
             }
         }
@@ -616,7 +616,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         {
             // we cannot use reader context here, as reader is
             // already closed and calling getTopReaderContext() throws AlreadyClosed!
-            IList<IndexReader> subReaders = ((CompositeReader)(reader)).GetSequentialSubReaders();
+            IEnumerable<IndexReader> subReaders = ((CompositeReader)(reader)).GetSequentialSubReaders();
             foreach (IndexReader r in subReaders)
             {
                 AssertReaderClosed(r, checkSubReaders);
@@ -668,7 +668,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         writer.Dispose();
         Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir);
         AssertEquals(0, r.NumDocs());
-        Collection<IndexCommit> commits = DirectoryReader.ListCommits(dir);
+        ICollection<IndexCommit> commits = DirectoryReader.ListCommits(dir);
         foreach (IndexCommit commit in commits)
         {
             Lucene.Index.DirectoryReader r2 = DirectoryReader.OpenIfChanged(r, commit);

@@ -52,7 +52,7 @@ public class TestStopFilter : BaseTokenStreamTestCase
         AssertTokenStreamContents(stream, new string[] { "Now", "The" });
     }
 
-    private static void LogStopwords(string name, Collection<string> stopwords)
+    private static void LogStopwords(string name, ICollection<string> stopwords)
     {
         Log(String.Format(Locale.ROOT, "stopword list [%s]: %s", name, stopwords.IsEmpty() ? "Empty" : stopwords.ToString()));
     }

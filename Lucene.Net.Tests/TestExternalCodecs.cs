@@ -32,7 +32,7 @@ public class TestExternalCodecs : LuceneTestCase
 {
     private sealed class CustomPerFieldCodec : AssertingCodec
     {
-        private readonly PostingsFormat ramFormat = PostingsFormat.ForName("RAMOnly");
+        private readonly PostingsFormat ramFormat = Codecs.PostingsFormat.ForName("RAMOnly");
         private readonly PostingsFormat defaultFormat = TestUtil.GetDefaultPostingsFormat();
         public override PostingsFormat GetPostingsFormatForField(string field)
         {

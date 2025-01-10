@@ -117,7 +117,7 @@ public class TestMultiCollectorManager : LuceneTestCase
         Lucene.Index.DirectoryReader reader = Reader(dir);
         LeafReaderContext ctx = reader.Leaves()[0];
         int docs = RandomNumbers.RandomIntBetween(Random(), 1000, 10000);
-        Collection<int> expected = GenerateDocIds(docs, Random());
+        ICollection<int> expected = GenerateDocIds(docs, Random());
         // The first collector manager should collect all docs even though the second throws
         // CollectionTerminatedException immediately:
         SimpleCollectorManager cm1 = new SimpleCollectorManager();
@@ -146,7 +146,7 @@ public class TestMultiCollectorManager : LuceneTestCase
         return reader;
     }
 
-    private static object CollectAll<C>(LeafReaderContext ctx, Collection<int> values, CollectorManager<C, object> collectorManager)
+    private static object CollectAll<C>(LeafReaderContext ctx, ICollection<int> values, CollectorManager<C, object> collectorManager)
         where C : Collector
     {
         IList<C> collectors = new List<C>();
@@ -186,7 +186,7 @@ public class TestMultiCollectorManager : LuceneTestCase
         return generated;
     }
 
-    private sealed class SimpleCollectorManager : CollectorManager<SimpleListCollector, IList<int>>
+    private sealed class SimpleCollectorManager : CollectorManager</*SimpleListCollector*/Collector, IList<int>>
     {
         private readonly Predicate<int> predicate;
         internal SimpleCollectorManager()
@@ -199,12 +199,12 @@ public class TestMultiCollectorManager : LuceneTestCase
             this.predicate = predicate;
         }
 
-        public SimpleListCollector NewCollector()
+        public Collector NewCollector()
         {
             return new SimpleListCollector(predicate);
         }
 
-        public IList<int> Reduce(ICollection<SimpleListCollector> collectors)
+        public IList<int> Reduce(ICollection<Collector> collectors)
         {
             IList<int> all = new List<int>();
             foreach (SimpleListCollector c in collectors)
@@ -253,7 +253,7 @@ public class TestMultiCollectorManager : LuceneTestCase
 
         public ScoreMode ScoreMode()
         {
-            return ScoreMode.COMPLETE;
+            return Lucene.Search.ScoreMode.COMPLETE;
         }
     }
 
@@ -273,7 +273,7 @@ public class TestMultiCollectorManager : LuceneTestCase
 
             public override ScoreMode ScoreMode()
             {
-                return ScoreMode.COMPLETE;
+                return Lucene.Search.ScoreMode.COMPLETE;
             }
         }
 
@@ -283,7 +283,7 @@ public class TestMultiCollectorManager : LuceneTestCase
         }
     }
 
-    private static CollectorManager<object, object> CollectorManager(ScoreMode scoreMode, Type expectedScorer)
+    private static CollectorManager<Collector, object> CollectorManager(ScoreMode scoreMode, Type expectedScorer)
     {
         return new AnonymousCollectorManager(scoreMode);
     }

@@ -27,6 +27,11 @@ public class RandomizedTest:DummyAssert
         throw new NotImplementedException();
     }
 
+    public static Random GetRandom()
+    {
+        throw new NotImplementedException();
+    }
+
     public static string RandomAsciiLettersOfLength(int v)
     {
         throw new NotImplementedException();
@@ -38,6 +43,14 @@ public class RandomizedTest:DummyAssert
     }
 
     public static int RandomIntBetween(int v1, int v2)
+    {
+        throw new NotImplementedException();
+    }
+    public static long RandomLongBetween(long v1, long v2)
+    {
+        throw new NotImplementedException();
+    }
+    public static byte[] RandomBytesOfLength(int v)
     {
         throw new NotImplementedException();
     }

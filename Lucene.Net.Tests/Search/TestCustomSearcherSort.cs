@@ -127,7 +127,7 @@ public class TestCustomSearcherSort : LuceneTestCase
         for (int hitid = 0; hitid < resultSort.Length; ++hitid)
         {
             // document ID
-            int idHitDate = Integer.ValueOf(resultSort[hitid].doc);
+            int idHitDate = resultSort[hitid].doc;
             // from sorted
             // search
             if (!resultMap.ContainsKey(idHitDate))
@@ -166,8 +166,8 @@ public class TestCustomSearcherSort : LuceneTestCase
             Dictionary<int, int> idMap = new TreeMap();
             for (int docnum = 0; docnum < hits.Length; ++docnum)
             {
-                int luceneId = null;
-                luceneId = Integer.ValueOf(hits[docnum].doc);
+                int? luceneId = null;
+                luceneId = hits[docnum].doc;
                 if (idMap.ContainsKey(luceneId))
                 {
                     StringBuilder message = new StringBuilder(prefix);
@@ -181,7 +181,7 @@ public class TestCustomSearcherSort : LuceneTestCase
                 }
                 else
                 {
-                    idMap.Put(luceneId, Integer.ValueOf(docnum));
+                    idMap.Put(luceneId, docnum);
                 }
             }
         }

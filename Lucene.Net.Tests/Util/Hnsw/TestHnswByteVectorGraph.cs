@@ -29,7 +29,7 @@ public class TestHnswByteVectorGraph : HnswGraphTestCase<byte[]>
     [Before]
     public virtual void Setup()
     {
-        similarityFunction = RandomizedTest.RandomFrom(VectorSimilarityFunction.Values());
+        similarityFunction = RandomizedTest.RandomFrom(Enum.GetValues<VectorSimilarityFunction>());
     }
 
     internal override VectorEncoding GetVectorEncoding()

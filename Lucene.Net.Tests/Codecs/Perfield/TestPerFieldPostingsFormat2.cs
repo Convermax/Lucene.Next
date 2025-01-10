@@ -185,7 +185,7 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
         IndexReader reader = DirectoryReader.Open(dir);
         IndexSearcher searcher = NewSearcher(reader);
         TopDocs search = searcher.Search(new TermQuery(t), num + 10);
-        AssertEquals(num, search.totalHits.Value());
+        AssertEquals(num, search.totalHits.value);
         reader.Dispose();
     }
 

@@ -84,9 +84,9 @@ public class TestArrayUtil : LuceneTestCase
     private static int ParseInt(string s)
     {
         int start = Random().NextInt(5);
-        char[] chars = new char[s.Length() + start + Random().NextInt(4)];
-        s.GetChars(0, s.Length(), chars, start);
-        return ArrayUtil.ParseInt(chars, start, s.Length());
+        char[] chars = new char[s.Length + start + Random().NextInt(4)];
+        s.GetChars(0, s.Length, chars, start);
+        return ArrayUtil.ParseInt(chars, start, s.Length);
     }
 
     public virtual void TestParseInt()
@@ -101,7 +101,7 @@ public class TestArrayUtil : LuceneTestCase
         }));
         ExpectThrows<NumberFormatException>(typeof(NumberFormatException), (() =>
         {
-            ParseInt(String.ValueOf(long.MaxValue));
+            ParseInt(Convert.ToString(long.MaxValue));
         }));
         ExpectThrows<NumberFormatException>(typeof(NumberFormatException), (() =>
         {
@@ -120,7 +120,7 @@ public class TestArrayUtil : LuceneTestCase
         int[] a = new int[rnd.NextInt(maxSize) + 1];
         for (int i = 0; i < a.Length; i++)
         {
-            a[i] = Integer.ValueOf(rnd.NextInt(a.Length));
+            a[i] = rnd.NextInt(a.Length);
         }
 
         return a;
@@ -131,12 +131,12 @@ public class TestArrayUtil : LuceneTestCase
         int num = AtLeast(50);
         for (int i = 0; i < num; i++)
         {
-            int[] a1 = CreateRandomArray(2000), a2 = a1.Clone();
+            int[] a1 = CreateRandomArray(2000), a2 = (int[])a1.Clone();
             ArrayUtil.IntroSort(a1);
             DummyArrays.Sort(a2);
             AssertArrayEquals(a2, a1);
             a1 = CreateRandomArray(2000);
-            a2 = a1.Clone();
+            a2 = (int[])a1.Clone();
             ArrayUtil.IntroSort(a1, Collections.ReverseOrder());
             DummyArrays.Sort(a2, Collections.ReverseOrder());
             AssertArrayEquals(a2, a1);
@@ -154,7 +154,7 @@ public class TestArrayUtil : LuceneTestCase
         int[] a = new int[rnd.NextInt(maxSize) + 1];
         for (int i = 0; i < a.Length; i++)
         {
-            a[i] = Integer.ValueOf(rnd.NextInt(2));
+            a[i] = rnd.NextInt(2);
         }
 
         return a;
@@ -167,7 +167,7 @@ public class TestArrayUtil : LuceneTestCase
         int num = AtLeast(10);
         for (int i = 0; i < num; i++)
         {
-            int[] a1 = CreateSparseRandomArray(40000), a2 = a1.Clone();
+            int[] a1 = CreateSparseRandomArray(40000), a2 = (int[])a1.Clone();
             ArrayUtil.IntroSort(a1);
             DummyArrays.Sort(a2);
             AssertArrayEquals(a2, a1);
@@ -179,12 +179,12 @@ public class TestArrayUtil : LuceneTestCase
         int num = AtLeast(50);
         for (int i = 0; i < num; i++)
         {
-            int[] a1 = CreateRandomArray(2000), a2 = a1.Clone();
+            int[] a1 = CreateRandomArray(2000), a2 = (int[])a1.Clone();
             ArrayUtil.TimSort(a1);
             DummyArrays.Sort(a2);
             AssertArrayEquals(a2, a1);
             a1 = CreateRandomArray(2000);
-            a2 = a1.Clone();
+            a2 = (int[])a1.Clone();
             ArrayUtil.TimSort(a1, Collections.ReverseOrder());
             DummyArrays.Sort(a2, Collections.ReverseOrder());
             AssertArrayEquals(a2, a1);
@@ -309,9 +309,9 @@ public class TestArrayUtil : LuceneTestCase
         }
 
         int k = TestUtil.NextInt(Random(), from, to - 1);
-        int[] expected = arr.Clone();
+        int[] expected = (int[])arr.Clone();
         DummyArrays.Sort(expected, from, to);
-        int[] actual = arr.Clone();
+        int[] actual = (int[])arr.Clone();
         ArrayUtil.Select(actual, from, to, k, Comparator.NaturalOrder());
         AssertEquals(expected[k], actual[k]);
         for (int i = 0; i < actual.Length; ++i)
@@ -353,7 +353,7 @@ public class TestArrayUtil : LuceneTestCase
         ExpectThrows<IndexOutOfBoundsException>(typeof(IndexOutOfBoundsException), (() => GrowExact(new byte[] { 1, 2, 3 }, Random().NextInt(3))));
         AssertArrayEquals(new char[] { 'a', 'b', 'c', '\0' }, GrowExact(new char[] { 'a', 'b', 'c' }, 4));
         AssertArrayEquals(new char[] { 'a', 'b', 'c', '\0', '\0' }, GrowExact(new char[] { 'a', 'b', 'c' }, 5));
-        ExpectThrows<IndexOutOfBoundsException>(typeof(IndexOutOfBoundsException), (() => GrowExact(new byte[] { 'a', 'b', 'c' }, Random().NextInt(3))));
+        ExpectThrows<IndexOutOfBoundsException>(typeof(IndexOutOfBoundsException), (() => GrowExact(new byte[] { (byte)'a', (byte)'b', (byte)'c' }, Random().NextInt(3))));
         AssertArrayEquals(new string[] { "a1", "b2", "c3", null }, GrowExact(new string[] { "a1", "b2", "c3" }, 4));
         AssertArrayEquals(new string[] { "a1", "b2", "c3", null, null }, GrowExact(new string[] { "a1", "b2", "c3" }, 5));
         ExpectThrows<IndexOutOfBoundsException>(typeof(IndexOutOfBoundsException), (() => GrowExact(new string[] { "a", "b", "c" }, Random().NextInt(3))));
@@ -425,7 +425,7 @@ public class TestArrayUtil : LuceneTestCase
 
     public virtual void TestCopyOfSubArray()
     {
-        short[] shortArray = new[]
+        short[] shortArray = new short[]
         {
             1,
             2,
@@ -445,7 +445,7 @@ public class TestArrayUtil : LuceneTestCase
         AssertArrayEquals(new int[] { 1, 2, 3 }, CopyOfSubArray(intArray, 0, 3));
         AssertEquals(0, CopyOfSubArray(intArray, 1, 1).Length);
         ExpectThrows<IndexOutOfBoundsException>(typeof(IndexOutOfBoundsException), (() => CopyOfSubArray(intArray, 1, 4 + Random().NextInt(10))));
-        long[] longArray = new[]
+        long[] longArray = new long []
         {
             1,
             2,
@@ -475,7 +475,7 @@ public class TestArrayUtil : LuceneTestCase
         AssertArrayEquals(new double[] { 0.1, 0.2, 0.3 }, CopyOfSubArray(doubleArray, 0, 3), 0.001);
         AssertEquals(0, CopyOfSubArray(doubleArray, 1, 1).Length);
         ExpectThrows<IndexOutOfBoundsException>(typeof(IndexOutOfBoundsException), (() => CopyOfSubArray(doubleArray, 0, 4 + Random().NextInt(10))));
-        byte[] byteArray = new[]
+        byte[] byteArray = new byte[]
         {
             1,
             2,

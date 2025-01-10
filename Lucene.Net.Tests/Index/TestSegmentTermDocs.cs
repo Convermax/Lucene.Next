@@ -54,7 +54,7 @@ public class TestSegmentTermDocs : LuceneTestCase
     public virtual void TestTermDocs()
     {
         // After adding the document, we should be able to read it back in
-        SegmentReader reader = new SegmentReader(info, Version.LATEST.major, NewIOContext(Random()));
+        SegmentReader reader = new SegmentReader(info, Util.Version.LATEST.major, NewIOContext(Random()));
         AssertTrue(reader != null);
         Lucene.Index.TermsEnum terms = reader.Terms(DocHelper.TEXT_FIELD_2_KEY).GetEnumerator();
         terms.SeekCeil(new BytesRef("field"));
@@ -74,7 +74,7 @@ public class TestSegmentTermDocs : LuceneTestCase
     {
         {
             // After adding the document, we should be able to read it back in
-            SegmentReader reader = new SegmentReader(info, Version.LATEST.major, NewIOContext(Random()));
+            SegmentReader reader = new SegmentReader(info, Util.Version.LATEST.major, NewIOContext(Random()));
             AssertTrue(reader != null);
             PostingsEnum termDocs = TestUtil.Docs(Random(), reader, "textField2", new BytesRef("bad"), null, 0);
             AssertNull(termDocs);
@@ -83,7 +83,7 @@ public class TestSegmentTermDocs : LuceneTestCase
 
         {
             // After adding the document, we should be able to read it back in
-            SegmentReader reader = new SegmentReader(info, Version.LATEST.major, NewIOContext(Random()));
+            SegmentReader reader = new SegmentReader(info, Util.Version.LATEST.major, NewIOContext(Random()));
             AssertTrue(reader != null);
             PostingsEnum termDocs = TestUtil.Docs(Random(), reader, "junk", new BytesRef("bad"), null, 0);
             AssertNull(termDocs);

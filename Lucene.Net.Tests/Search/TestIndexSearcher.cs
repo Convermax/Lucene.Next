@@ -138,17 +138,17 @@ public class TestIndexSearcher : LuceneTestCase
             Lucene.Document.Document doc = new Lucene.Document.Document();
             if (Random().NextBoolean())
             {
-                doc.Add(new StringField("foo", "bar", Store.NO));
+                doc.Add(new StringField("foo", "bar", Field.Store.NO));
             }
 
             if (Random().NextBoolean())
             {
-                doc.Add(new StringField("foo", "baz", Store.NO));
+                doc.Add(new StringField("foo", "baz", Field.Store.NO));
             }
 
             if (Rarely())
             {
-                doc.Add(new StringField("delete", "yes", Store.NO));
+                doc.Add(new StringField("delete", "yes", Field.Store.NO));
             }
 
             w.AddDocument(doc);
@@ -172,7 +172,7 @@ public class TestIndexSearcher : LuceneTestCase
             // Test multiple queries, some of them are optimized by IndexSearcher.count()
             foreach (Query query in DummyArrays.AsList(MatchAllDocsQuery.INSTANCE, MatchNoDocsQuery.INSTANCE, new TermQuery(new Term("foo", "bar")), new ConstantScoreQuery(new TermQuery(new Term("foo", "baz"))), new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "baz")), Occur.SHOULD).Build()))
             {
-                AssertEquals(searcher.Count(query), searcher.Search(query, 1).totalHits.Value());
+                AssertEquals(searcher.Count(query), searcher.Search(query, 1).totalHits.value);
             }
 
             reader.Dispose();

@@ -19,6 +19,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Reflection;
 
 namespace Lucene.Index;
 public class TestFilterIndexInput : TestIndexInput
@@ -54,7 +55,7 @@ public class TestFilterIndexInput : TestIndexInput
 
     public virtual void TestOverrides()
     {
-        foreach (Method m in typeof(FilterIndexInput).GetMethods())
+        foreach (MethodInfo m in typeof(FilterIndexInput).GetMethods())
         {
             if (m.GetName().Contains("clone"))
             {

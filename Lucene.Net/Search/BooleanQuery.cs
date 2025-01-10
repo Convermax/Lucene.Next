@@ -388,7 +388,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
         // remove duplicate FILTER and MUST_NOT clauses
         {
             int clauseCount = 0;
-            foreach (Collection<Query> queries in clauseSets.Values())
+            foreach (ICollection<Query> queries in clauseSets.Values())
             {
                 clauseCount += queries.Count;
             }

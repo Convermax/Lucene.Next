@@ -127,7 +127,7 @@ public class TestPositiveScoresOnlyCollector : LuceneTestCase
 
         TopDocs td = tdc.TopDocs();
         ScoreDoc[] sd = td.scoreDocs;
-        AssertEquals(numPositiveScores, td.totalHits.Value());
+        AssertEquals(numPositiveScores, td.totalHits.value);
         for (int i = 0; i < sd.Length; i++)
         {
             AssertTrue("only positive scores should return: " + sd[i].score, sd[i].score > 0);

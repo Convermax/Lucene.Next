@@ -84,7 +84,7 @@ public class TestParallelTermEnum : LuceneTestCase
     public virtual void Test1()
     {
         ParallelLeafReader pr = new ParallelLeafReader(ir1, ir2);
-        AssertEquals(3, pr.GetFieldInfos().Count);
+        AssertEquals(3, pr.GetFieldInfos().Count());
         CheckTerms(pr.Terms("field1"), "brown", "fox", "jumps", "quick", "the");
         CheckTerms(pr.Terms("field2"), "brown", "fox", "jumps", "quick", "the");
         CheckTerms(pr.Terms("field3"), "dog", "fox", "jumps", "lazy", "over", "the");

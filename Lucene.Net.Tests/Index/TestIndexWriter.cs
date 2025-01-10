@@ -762,7 +762,7 @@ public class TestIndexWriter : LuceneTestCase
         internal readonly Random random;
         internal readonly Lucene.Store.Directory adder;
         internal readonly System.IO.MemoryStream bytesLog = new System.IO.MemoryStream();
-        internal readonly System.IO.Stream log = new System.IO.Stream(bytesLog, true, UTF_8);
+        internal readonly System.IO.Stream log = bytesLog;
         internal readonly int id;
         internal IndexerThreadInterrupt(int id)
         {
@@ -931,7 +931,7 @@ public class TestIndexWriter : LuceneTestCase
                         allowInterrupt = true;
                     }
                 }
-                catch (ThreadInterruptedException re)
+                catch (Util.ThreadInterruptedException re)
                 {
                     // NOTE: important to leave this verbosity/noise on!!
                     // This test doesn't repro easily so when Jenkins hits a fail
@@ -1654,20 +1654,20 @@ public class TestIndexWriter : LuceneTestCase
 
                 w.Commit();
                 SegmentInfos si = w.CloneSegmentInfos();
-                AssertEquals(1, si.Count);
+                AssertEquals(1, si.Count());
                 AssertFalse(si.AsList()[0].info.GetHasBlocks());
                 Lucene.Document.Document doc = new Lucene.Document.Document();
                 doc.Add(new StringField("id", "XXX", Field.Store.NO));
                 w.AddDocuments(DummyArrays.AsList(doc, doc));
                 w.Commit();
                 si = w.CloneSegmentInfos();
-                AssertEquals(2, si.Count);
+                AssertEquals(2, si.Count());
                 AssertFalse(si.AsList()[0].info.GetHasBlocks());
                 AssertTrue(si.AsList()[1].info.GetHasBlocks());
                 w.ForceMerge(1);
                 w.Commit();
                 si = w.CloneSegmentInfos();
-                AssertEquals(1, si.Count);
+                AssertEquals(1, si.Count());
                 AssertTrue(si.AsList()[0].info.GetHasBlocks());
             }
         }
@@ -1836,7 +1836,7 @@ public class TestIndexWriter : LuceneTestCase
         builder.Add(new Term("body", "test"), 2);
         PhraseQuery pq = builder.Build();
         // body:"just ? test"
-        AssertEquals(1, @is.Search(pq, 5).totalHits.Value());
+        AssertEquals(1, @is.Search(pq, 5).totalHits.value);
         ir.Dispose();
         dir.Dispose();
     }
@@ -1871,7 +1871,7 @@ public class TestIndexWriter : LuceneTestCase
         builder.Add(new Term("body", "test"), 3);
         PhraseQuery pq = builder.Build();
         // body:"just ? ? test"
-        AssertEquals(1, @is.Search(pq, 5).totalHits.Value());
+        AssertEquals(1, @is.Search(pq, 5).totalHits.value);
         ir.Dispose();
         dir.Dispose();
     }
@@ -3086,9 +3086,6 @@ public class TestIndexWriter : LuceneTestCase
         catch (FileNotFoundException _)
         {
         }
-        catch (System.IO.FileNotFoundException _)
-        {
-        }
 
         w.Dispose();
         dir.Dispose();
@@ -3101,7 +3098,7 @@ public class TestIndexWriter : LuceneTestCase
         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         StringBuilder b = new StringBuilder();
-        while (b.Length() <= IndexWriter.MAX_STORED_STRING_LENGTH)
+        while (b.Length <= IndexWriter.MAX_STORED_STRING_LENGTH)
         {
             b.Append("x ");
         }
@@ -3110,7 +3107,7 @@ public class TestIndexWriter : LuceneTestCase
         // doc.add(new TextField("big", b.toString(), Field.Store.YES));
         doc.Add(new StoredField("big", b.ToString()));
         Exception e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc)));
-        AssertEquals("stored field \"big\" is too large (" + b.Length() + " characters) to store", e.GetMessage());
+        AssertEquals("stored field \"big\" is too large (" + b.Length + " characters) to store", e.GetMessage());
         // make sure writer is still usable:
         Lucene.Document.Document doc2 = new Lucene.Document.Document();
         doc2.Add(new StringField("id", "foo", Field.Store.YES));
@@ -3522,7 +3519,7 @@ public class TestIndexWriter : LuceneTestCase
         AssertEquals(2, reader.DocFreq(new Term("id", "1")));
         IndexSearcher searcher = new IndexSearcher(reader);
         TopDocs topDocs = searcher.Search(new TermQuery(new Term("id", "1")), 10);
-        AssertEquals(1, topDocs.totalHits.Value());
+        AssertEquals(1, topDocs.totalHits.value);
         Lucene.Document.Document document = reader.StoredFields().Document(topDocs.scoreDocs[0].doc);
         AssertEquals("2", document["version"]);
         // update the on-disk version
@@ -3537,7 +3534,7 @@ public class TestIndexWriter : LuceneTestCase
         oldReader.Dispose();
         searcher = new IndexSearcher(reader);
         topDocs = searcher.Search(new TermQuery(new Term("id", "1")), 10);
-        AssertEquals(1, topDocs.totalHits.Value());
+        AssertEquals(1, topDocs.totalHits.value);
         document = reader.StoredFields().Document(topDocs.scoreDocs[0].doc);
         AssertEquals("3", document["version"]);
         // now delete it
@@ -3549,7 +3546,7 @@ public class TestIndexWriter : LuceneTestCase
         oldReader.Dispose();
         searcher = new IndexSearcher(reader);
         topDocs = searcher.Search(new TermQuery(new Term("id", "1")), 10);
-        AssertEquals(0, topDocs.totalHits.Value());
+        AssertEquals(0, topDocs.totalHits.value);
         int numSoftDeleted = 0;
         foreach (SegmentCommitInfo info in writer.CloneSegmentInfos())
         {
@@ -3606,7 +3603,7 @@ public class TestIndexWriter : LuceneTestCase
                     startLatch.Await();
                     for (int d = 0; d < 100; d++)
                     {
-                        string id = String.ValueOf(Random().NextInt(10));
+                        string id = Convert.ToString(Random().NextInt(10));
                         if (updateSeveralDocs)
                         {
                             Lucene.Document.Document doc = new Lucene.Document.Document();
@@ -3670,12 +3667,12 @@ public class TestIndexWriter : LuceneTestCase
             TopDocs topDocs = searcher.Search(new TermQuery(new Term("id", id)), 10);
             if (updateSeveralDocs)
             {
-                AssertEquals(2, topDocs.totalHits.Value());
+                AssertEquals(2, topDocs.totalHits.value);
                 AssertEquals(Math.Abs(topDocs.scoreDocs[0].doc - topDocs.scoreDocs[1].doc), 1);
             }
             else
             {
-                AssertEquals(1, topDocs.totalHits.Value());
+                AssertEquals(1, topDocs.totalHits.value);
             }
         }
 
@@ -3902,12 +3899,12 @@ public class TestIndexWriter : LuceneTestCase
         d.Add(new StringField("id", "doc-1", Field.Store.YES));
         writer.AddDocument(d);
         writer.DeleteDocuments(new Term("id", "doc-1"));
-        AssertEquals(1, writer.CloneSegmentInfos().Count);
+        AssertEquals(1, writer.CloneSegmentInfos().Count());
         writer.Flush();
-        AssertEquals(1, writer.CloneSegmentInfos().Count);
+        AssertEquals(1, writer.CloneSegmentInfos().Count());
         writer.Commit();
         AssertFiles(writer);
-        AssertEquals(1, writer.CloneSegmentInfos().Count);
+        AssertEquals(1, writer.CloneSegmentInfos().Count());
         IOUtils.Dispose(writer, dir);
     }
 
@@ -3960,7 +3957,7 @@ public class TestIndexWriter : LuceneTestCase
 
         ArgumentException illegalError = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetSoftDeletesField("your_deletes"))));
         AssertEquals("cannot configure [your_deletes] as soft-deletes; " + "this index uses [my_deletes] as soft-deletes already", illegalError.GetMessage());
-        Lucene.Index.IndexWriterConfig softDeleteConfig = NewIndexWriterConfig().SetSoftDeletesField("my_deletes").SetMergePolicy(new SoftDeletesRetentionMergePolicy("my_deletes", MatchAllDocsQuery.New(), NewMergePolicy()));
+        Lucene.Index.IndexWriterConfig softDeleteConfig = NewIndexWriterConfig().SetSoftDeletesField("my_deletes").SetMergePolicy(new SoftDeletesRetentionMergePolicy("my_deletes", () => new MatchAllDocsQuery(), NewMergePolicy()));
         writer = new Lucene.Index.IndexWriter(dir, softDeleteConfig);
         Lucene.Document.Document tombstone = new Lucene.Document.Document();
         tombstone.Add(new StringField("id", "tombstone", Field.Store.YES));
@@ -4077,14 +4074,14 @@ public class TestIndexWriter : LuceneTestCase
             int docId = Random().NextInt(5);
             uniqueDocs.Add(docId);
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new StringField("id", String.ValueOf(docId), Field.Store.YES));
+            doc.Add(new StringField("id", Convert.ToString(docId), Field.Store.YES));
             if (docId % 2 == 0)
             {
-                writer.UpdateDocument(new Term("id", String.ValueOf(docId)), doc);
+                writer.UpdateDocument(new Term("id", Convert.ToString(docId)), doc);
             }
             else
             {
-                writer.SoftUpdateDocument(new Term("id", String.ValueOf(docId)), doc, new NumericDocValuesField(softDeletesField, 0));
+                writer.SoftUpdateDocument(new Term("id", Convert.ToString(docId)), doc, new NumericDocValuesField(softDeletesField, 0));
             }
 
             if (Random().NextBoolean())
@@ -4239,7 +4236,7 @@ public class TestIndexWriter : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
         w.AddDocument(new Lucene.Document.Document());
-        AssertEquals(1, w.docWriter.perThreadPool.Count);
+        AssertEquals(1, w.docWriter.perThreadPool.Count());
         CountDownLatch latch = new CountDownLatch(1);
         ThreadWrapper thread = new ThreadWrapper((() =>
         {
@@ -4620,7 +4617,7 @@ public class TestIndexWriter : LuceneTestCase
                             IndexSearcher acquire = manager.Acquire();
                             try
                             {
-                                AssertEquals(1, acquire.Search(new TermQuery(new Term("id", id)), 10).totalHits.Value());
+                                AssertEquals(1, acquire.Search(new TermQuery(new Term("id", id)), 10).totalHits.value);
                             }
                             finally
                             {
@@ -4656,7 +4653,7 @@ public class TestIndexWriter : LuceneTestCase
         {
             // we produce once DWPT with 1 doc
             writer.AddDocument(new Lucene.Document.Document());
-            AssertEquals(1, writer.docWriter.perThreadPool.Count);
+            AssertEquals(1, writer.docWriter.perThreadPool.Count());
             long maxCompletedSequenceNumber = writer.GetMaxCompletedSequenceNumber();
             // safe the seqNo and use the latches to block this DWPT such that a refresh must wait for it
             waitRef.Set(new CountDownLatch(1));
@@ -4776,7 +4773,7 @@ public class TestIndexWriter : LuceneTestCase
                 writer.UpdateNumericDocValue(new Term("id", "1"), "num", 2);
                 writer.Commit();
                 segmentCommitInfos = SegmentInfos.ReadLatestCommit(dir);
-                AssertEquals(1, segmentCommitInfos.Count);
+                AssertEquals(1, segmentCommitInfos.Count());
                 AssertNotEquals(StringHelper.IdToString(id), StringHelper.IdToString(segmentCommitInfos.Info(0).GetId()));
                 AssertEquals(StringHelper.IdToString(segInfoId), StringHelper.IdToString(segmentCommitInfos.Info(0).info.GetId()));
                 id = segmentCommitInfos.Info(0).GetId();
@@ -4784,7 +4781,7 @@ public class TestIndexWriter : LuceneTestCase
                 writer.AddDocument(new Lucene.Document.Document());
                 writer.Commit();
                 segmentCommitInfos = SegmentInfos.ReadLatestCommit(dir);
-                AssertEquals(2, segmentCommitInfos.Count);
+                AssertEquals(2, segmentCommitInfos.Count());
                 AssertEquals(StringHelper.IdToString(id), StringHelper.IdToString(segmentCommitInfos.Info(0).GetId()));
                 AssertEquals(StringHelper.IdToString(segInfoId), StringHelper.IdToString(segmentCommitInfos.Info(0).info.GetId()));
                 doc = new Lucene.Document.Document();
@@ -4793,7 +4790,7 @@ public class TestIndexWriter : LuceneTestCase
                 writer.UpdateDocument(new Term("id", "1"), doc);
                 writer.Commit();
                 segmentCommitInfos = SegmentInfos.ReadLatestCommit(dir);
-                AssertEquals(3, segmentCommitInfos.Count);
+                AssertEquals(3, segmentCommitInfos.Count());
                 AssertNotEquals(StringHelper.IdToString(id), StringHelper.IdToString(segmentCommitInfos.Info(0).GetId()));
                 AssertEquals(StringHelper.IdToString(segInfoId), StringHelper.IdToString(segmentCommitInfos.Info(0).info.GetId()));
             }

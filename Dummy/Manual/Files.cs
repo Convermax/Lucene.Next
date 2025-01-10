@@ -28,7 +28,7 @@ public static class Files
         throw new NotImplementedException();
     }
 
-    public static void CreateFile(DirectoryInfo lockFile)
+    public static DirectoryInfo CreateFile(DirectoryInfo lockFile)
     {
         throw new NotImplementedException();
     }

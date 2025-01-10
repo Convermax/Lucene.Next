@@ -29,6 +29,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static System.Text.Encoding;
 
 namespace Lucene.Index;
 [SuppressCodecs("SimpleText")]
@@ -47,7 +48,7 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
 
         // log all exceptions we hit, in case we fail (for debugging)
         System.IO.MemoryStream exceptionLog = new System.IO.MemoryStream();
-        System.IO.Stream exceptionStream = new System.IO.Stream(exceptionLog, true, UTF_8);
+        System.IO.Stream exceptionStream = new System.IO.Stream(exceptionLog, true, UTF8);
         // PrintStream exceptionStream = System.out;
         // create lots of non-aborting exceptions with a broken analyzer
         long analyzerSeed = Random().NextLong();
@@ -69,12 +70,12 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
             {
                 // TODO: add crankyDocValuesFields, etc
                 Lucene.Document.Document doc = new Lucene.Document.Document();
-                doc.Add(NewStringField("id", Convert.ToString(i), Field.Store.NO));
+                doc.Add(NewStringField("id", System.Convert.ToString(i), Field.Store.NO));
                 doc.Add(new NumericDocValuesField("dv", i));
-                doc.Add(new BinaryDocValuesField("dv2", new BytesRef(Convert.ToString(i))));
-                doc.Add(new SortedDocValuesField("dv3", new BytesRef(Convert.ToString(i))));
-                doc.Add(new SortedSetDocValuesField("dv4", new BytesRef(Convert.ToString(i))));
-                doc.Add(new SortedSetDocValuesField("dv4", new BytesRef(Convert.ToString(i - 1))));
+                doc.Add(new BinaryDocValuesField("dv2", new BytesRef(System.Convert.ToString(i))));
+                doc.Add(new SortedDocValuesField("dv3", new BytesRef(System.Convert.ToString(i))));
+                doc.Add(new SortedSetDocValuesField("dv4", new BytesRef(System.Convert.ToString(i))));
+                doc.Add(new SortedSetDocValuesField("dv4", new BytesRef(System.Convert.ToString(i - 1))));
                 doc.Add(new SortedNumericDocValuesField("dv5", i));
                 doc.Add(new SortedNumericDocValuesField("dv5", i - 1));
                 doc.Add(NewTextField("text1", TestUtil.RandomAnalysisString(Random(), 20, true), Field.Store.NO));
@@ -99,15 +100,15 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
                         int thingToDo = Random().NextInt(4);
                         if (thingToDo == 0)
                         {
-                            iw.DeleteDocuments(new Term("id", Convert.ToString(i)));
+                            iw.DeleteDocuments(new Term("id", System.Convert.ToString(i)));
                         }
                         else if (thingToDo == 1)
                         {
-                            iw.UpdateNumericDocValue(new Term("id", Convert.ToString(i)), "dv", i + 1L);
+                            iw.UpdateNumericDocValue(new Term("id", System.Convert.ToString(i)), "dv", i + 1L);
                         }
                         else if (thingToDo == 2)
                         {
-                            iw.UpdateBinaryDocValue(new Term("id", Convert.ToString(i)), "dv2", new BytesRef(Convert.ToString(i + 1)));
+                            iw.UpdateBinaryDocValue(new Term("id", System.Convert.ToString(i)), "dv2", new BytesRef(System.Convert.ToString(i + 1)));
                         }
                     }
                     catch (ObjectDisposedException _)
@@ -132,7 +133,7 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
                         }
                         else
                         {
-                            Rethrow.Rethrow(e);
+                            Rethrow.DoRethrow(e);
                         }
                     }
                 }
@@ -140,7 +141,7 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
                 {
                     // block docs
                     Lucene.Document.Document doc2 = new Lucene.Document.Document();
-                    doc2.Add(NewStringField("id", Convert.ToString(-i), Field.Store.NO));
+                    doc2.Add(NewStringField("id", System.Convert.ToString(-i), Field.Store.NO));
                     doc2.Add(NewTextField("text1", TestUtil.RandomAnalysisString(Random(), 20, true), Field.Store.NO));
                     doc2.Add(new StoredField("stored1", "foo"));
                     doc2.Add(new StoredField("stored1", "bar"));
@@ -151,7 +152,7 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
                         // we made it, sometimes delete our docs
                         if (Random().NextBoolean())
                         {
-                            iw.DeleteDocuments(new Term("id", Convert.ToString(i)), new Term("id", Convert.ToString(-i)));
+                            iw.DeleteDocuments(new Term("id", System.Convert.ToString(i)), new Term("id", System.Convert.ToString(-i)));
                         }
                     }
                     catch (ObjectDisposedException _)
@@ -176,7 +177,7 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
                         }
                         else
                         {
-                            Rethrow.Rethrow(e);
+                            Rethrow.DoRethrow(e);
                         }
                     }
                 }
@@ -231,7 +232,7 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
                         }
                         else
                         {
-                            Rethrow.Rethrow(e);
+                            Rethrow.DoRethrow(e);
                         }
                     }
                 }
@@ -257,7 +258,7 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
                 }
                 else
                 {
-                    Rethrow.Rethrow(e);
+                    Rethrow.DoRethrow(e);
                 }
             }
 
@@ -267,15 +268,15 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
         {
             DummySystem.@out.Println("Unexpected exception: dumping fake-exception-log:...");
             exceptionStream.Flush();
-            DummySystem.@out.Println(exceptionLog.ToString(UTF_8));
+            DummySystem.@out.Println(exceptionLog.ToString(UTF8));
             DummySystem.@out.Flush();
-            Rethrow.Rethrow(t);
+            Rethrow.DoRethrow(t);
         }
 
         if (VERBOSE)
         {
             DummySystem.@out.Println("TEST PASSED: dumping fake-exception-log:...");
-            DummySystem.@out.Println(exceptionLog.ToString(UTF_8));
+            DummySystem.@out.Println(exceptionLog.ToString(UTF8));
         }
     }
 

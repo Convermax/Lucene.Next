@@ -68,9 +68,9 @@ public class TestLongHeap : LuceneTestCase
         pq.Push(2);
         pq.Push(3);
         pq.Push(1);
-        AssertEquals(3, pq.Count);
+        AssertEquals(3, pq.Size());
         pq.Clear();
-        AssertEquals(0, pq.Count);
+        AssertEquals(0, pq.Size());
     }
 
     public virtual void TestExceedBounds()
@@ -80,7 +80,7 @@ public class TestLongHeap : LuceneTestCase
         pq.Push(0);
         // expectThrows(ArrayIndexOutOfBoundsException.class, () -> pq.push(0));
         // the heap has been extended to a new max size
-        AssertEquals(2, pq.Count);
+        AssertEquals(2, pq.Size());
         AssertEquals(0, pq.Top());
     }
 
@@ -93,7 +93,7 @@ public class TestLongHeap : LuceneTestCase
         pq.InsertWithOverflow(5);
         pq.InsertWithOverflow(7);
         pq.InsertWithOverflow(1);
-        AssertEquals(3, pq.Count);
+        AssertEquals(3, pq.Size());
         AssertEquals(3, pq.Top());
     }
 
@@ -105,7 +105,7 @@ public class TestLongHeap : LuceneTestCase
         pq.Push(1);
         AssertEquals(1, pq.Top());
         pq.UpdateTop(3);
-        AssertEquals(3, pq.Count);
+        AssertEquals(3, pq.Size());
         AssertArrayEquals(new long[] { 0, 2, 3, 3 }, pq.GetHeapArray());
     }
 
@@ -114,7 +114,7 @@ public class TestLongHeap : LuceneTestCase
         Random random = Random();
         int numDocsInPQ = TestUtil.NextInt(random, 1, 100);
         LongHeap pq = new LongHeap(numDocsInPQ);
-        long lastLeast = null;
+        long? lastLeast = null;
         // Basic insertion of new content
         List<long> sds = new List(numDocsInPQ);
         for (int i = 0; i < numDocsInPQ * 10; i++)
@@ -173,7 +173,7 @@ public class TestLongHeap : LuceneTestCase
             maxValue = Math.Max(maxValue, value);
         }
 
-        AssertEquals(count, pq.Count);
+        AssertEquals(count, pq.Size());
         long last = long.MinValue;
         while (pq.Count() > 0)
         {

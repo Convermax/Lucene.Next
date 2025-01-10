@@ -61,7 +61,7 @@ public class TestDeterminizeLexicon : LuceneTestCase
             ByteRunAutomaton lexByte = new ByteRunAutomaton(lex, false);
             foreach (string s in terms)
             {
-                byte[] bytes = s.GetBytes(StandardCharsets.UTF_8);
+                byte[] bytes = s.GetBytes(Encoding.UTF8);
                 AssertTrue(lexByte.Run(bytes, 0, bytes.Length));
             }
         }

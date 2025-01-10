@@ -82,7 +82,7 @@ public class TestForUtil : LuceneTestCase
                     ints[j] = Math.ToIntExact(restored[j]);
                 }
 
-                AssertArrayEquals(Arrays.ToString(ints), ArrayUtil.CopyOfSubArray(values, i * ForUtil.BLOCK_SIZE, (i + 1) * ForUtil.BLOCK_SIZE), ints);
+                AssertArrayEquals(DummyArrays.ToString(ints), ArrayUtil.CopyOfSubArray(values, i * ForUtil.BLOCK_SIZE, (i + 1) * ForUtil.BLOCK_SIZE), ints);
                 AssertEquals(ForUtil.NumBytes(bitsPerValue), @in.GetFilePointer() - currentFilePointer);
             }
 

@@ -65,7 +65,7 @@ public class TestParallelLeafReader : LuceneTestCase
         Lucene.Store.Directory dir2 = GetDir2(Random());
         ParallelLeafReader pr = new ParallelLeafReader(GetOnlyLeafReader(DirectoryReader.Open(dir1)), GetOnlyLeafReader(DirectoryReader.Open(dir2)));
         FieldInfos fieldInfos = pr.GetFieldInfos();
-        AssertEquals(4, fieldInfos.Count);
+        AssertEquals(4, fieldInfos.Count());
         AssertNotNull(fieldInfos.FieldInfo("f1"));
         AssertNotNull(fieldInfos.FieldInfo("f2"));
         AssertNotNull(fieldInfos.FieldInfo("f3"));

@@ -352,7 +352,7 @@ public class TestIndexFileDeleter : LuceneTestCase
 
     // IFD's inflater is "raw" and expects to only see codec files,
     // and rightfully so, it filters them out.
-    internal static void InflateGens(SegmentInfos sis, Collection<string> files, InfoStream stream)
+    internal static void InflateGens(SegmentInfos sis, ICollection<string> files, InfoStream stream)
     {
         IList<string> filtered = new List<string>();
         foreach (string file in files)
@@ -501,6 +501,15 @@ public class TestIndexFileDeleter : LuceneTestCase
                     DummySystem.@out.Println("TEST: no exception (ok)");
                 }
             }
+            catch (MockDirectoryWrapper.FakeIOException fioe)
+            {
+                // good
+                if (VERBOSE)
+                {
+                    DummySystem.@out.Println("TEST: got expected exception:");
+                    fioe.PrintStackTrace(DummySystem.@out);
+                }
+            }
             catch (Exception re)
             {
                 AssertTrue(re.GetCause() is MockDirectoryWrapper.FakeIOException);
@@ -509,15 +518,6 @@ public class TestIndexFileDeleter : LuceneTestCase
                 {
                     DummySystem.@out.Println("TEST: got expected exception:");
                     re.PrintStackTrace(DummySystem.@out);
-                }
-            }
-            catch (MockDirectoryWrapper.FakeIOException fioe)
-            {
-                // good
-                if (VERBOSE)
-                {
-                    DummySystem.@out.Println("TEST: got expected exception:");
-                    fioe.PrintStackTrace(DummySystem.@out);
                 }
             }
 

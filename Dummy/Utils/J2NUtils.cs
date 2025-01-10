@@ -22,7 +22,7 @@ public static class J2NUtils
     {
         throw new NotImplementedException();
     }
-    public static void PutFloat(this ByteBuffer buffer, float val)
+    public static ByteBuffer PutFloat(this ByteBuffer buffer, float val)
     {
         throw new NotImplementedException();
     }

@@ -130,10 +130,10 @@ public class TestLatLonPointDistanceSort : LuceneTestCase
 
         public virtual int CompareTo(Result o)
         {
-            int cmp = Double.Compare(distance, o.distance);
+            int cmp = distance.CompareTo(o.distance);
             if (cmp == 0)
             {
-                return Integer.Compare(id, o.id);
+                return id.CompareTo(o.id);
             }
 
             return cmp;

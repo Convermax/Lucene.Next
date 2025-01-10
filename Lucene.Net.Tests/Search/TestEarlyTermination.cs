@@ -93,7 +93,7 @@ public class TestEarlyTermination : LuceneTestCase
 
         public override ScoreMode ScoreMode()
         {
-            return ScoreMode.COMPLETE_NO_SCORES;
+            return Lucene.Search.ScoreMode.COMPLETE_NO_SCORES;
         }
     }
 

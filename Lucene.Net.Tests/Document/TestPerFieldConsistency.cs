@@ -29,10 +29,10 @@ public class TestPerFieldConsistency : LuceneTestCase
     private static Lucene.Document.Field RandomIndexedField(Random random, string fieldName)
     {
         FieldType fieldType = new FieldType();
-        IndexOptions indexOptions = RandomPicks.RandomFrom(random, IndexOptions.Values());
+        IndexOptions indexOptions = RandomPicks.RandomFrom(random, Enum.GetValues<IndexOptions>());
         while (indexOptions == IndexOptions.NONE)
         {
-            indexOptions = RandomPicks.RandomFrom(random, IndexOptions.Values());
+            indexOptions = RandomPicks.RandomFrom(random, Enum.GetValues<IndexOptions>());
         }
 
         fieldType.SetIndexOptions(indexOptions);
@@ -87,7 +87,7 @@ public class TestPerFieldConsistency : LuceneTestCase
 
     private static Lucene.Document.Field RandomKnnVectorField(Random random, string fieldName)
     {
-        VectorSimilarityFunction similarityFunction = RandomPicks.RandomFrom(random, VectorSimilarityFunction.Values());
+        VectorSimilarityFunction similarityFunction = RandomPicks.RandomFrom(random, Enum.GetValues<VectorSimilarityFunction>());
         float[] values = new float[RandomIntBetween(1, 10)];
         for (int i = 0; i < values.Length; i++)
         {

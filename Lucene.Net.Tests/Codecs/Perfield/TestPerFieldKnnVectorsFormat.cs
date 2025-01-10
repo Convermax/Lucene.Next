@@ -29,6 +29,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static System.MatcherAssert.AssertMethods;
 
 namespace Lucene.Codecs.Perfield;
 public class TestPerFieldKnnVectorsFormat : BaseKnnVectorsFormatTestCase
@@ -244,7 +245,7 @@ public class TestPerFieldKnnVectorsFormat : BaseKnnVectorsFormatTestCase
 
         private sealed class AnonymousKnnVectorsWriter : KnnVectorsWriter
         {
-            public override KnnFieldVectorsWriter<object> AddField(FieldInfo fieldInfo)
+            public override KnnFieldVectorsWriter AddField(FieldInfo fieldInfo)
             {
                 this.pclass.fieldsWritten.Add(fieldInfo.name);
                 return writer.AddField(fieldInfo);

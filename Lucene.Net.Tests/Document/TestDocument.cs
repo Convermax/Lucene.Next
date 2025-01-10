@@ -38,8 +38,8 @@ public class TestDocument : LuceneTestCase
         FieldType ft = new FieldType();
         ft.SetStored(true);
         Lucene.Document.Field stringFld = new Lucene.Document.Field("string", binaryVal, ft);
-        StoredField binaryFld = new StoredField("binary", binaryVal.GetBytes(StandardCharsets.UTF_8));
-        StoredField binaryFld2 = new StoredField("binary", binaryVal2.GetBytes(StandardCharsets.UTF_8));
+        StoredField binaryFld = new StoredField("binary", binaryVal.GetBytes(Encoding.UTF8));
+        StoredField binaryFld2 = new StoredField("binary", binaryVal2.GetBytes(Encoding.UTF8));
         doc.Add(stringFld);
         doc.Add(binaryFld);
         AssertThat(doc.GetFields(), HasSize(2));

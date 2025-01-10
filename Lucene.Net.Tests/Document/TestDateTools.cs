@@ -19,6 +19,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using CultureInfo = System.Globalization.CultureInfo;
 
 namespace Lucene.Document;
 public class TestDateTools : LuceneTestCase
@@ -55,7 +56,7 @@ public class TestDateTools : LuceneTestCase
     {
         long time = DateTools.StringToTime("197001010000");
         // we use default locale since LuceneTestCase randomizes it
-        Calendar cal = new GregorianCalendar(TimeZone.GetTimeZone("GMT"), Locale.GetDefault());
+        Calendar cal = new System.GregorianCalendar(CultureInfo.GetCultureInfo("GMT"), Locale.GetDefault());
         cal.Clear();
         cal.Set(1970, 0, 1, 0, 0, 0); // hour, minute, second
         cal[Calendar.MILLISECOND] = 0;
@@ -69,7 +70,7 @@ public class TestDateTools : LuceneTestCase
     public virtual void TestDateAndTimetoString()
     {
         // we use default locale since LuceneTestCase randomizes it
-        Calendar cal = new GregorianCalendar(TimeZone.GetTimeZone("GMT"), Locale.GetDefault());
+        Calendar cal = new GregorianCalendar(CultureInfo.GetCultureInfo("GMT"), Locale.GetDefault());
         cal.Clear();
         cal.Set(2004, 1, 3, 22, 8, 56); // hour, minute, second
         cal[Calendar.MILLISECOND] = 333;
@@ -118,7 +119,7 @@ public class TestDateTools : LuceneTestCase
     public virtual void TestRound()
     {
         // we use default locale since LuceneTestCase randomizes it
-        Calendar cal = new GregorianCalendar(TimeZone.GetTimeZone("GMT"), Locale.GetDefault());
+        Calendar cal = new System.GregorianCalendar(CultureInfo.GetCultureInfo("GMT"), Locale.GetDefault());
         cal.Clear();
         cal.Set(2004, 1, 3, 22, 8, 56); // hour, minute, second
         cal[Calendar.MILLISECOND] = 333;
@@ -158,7 +159,7 @@ public class TestDateTools : LuceneTestCase
         long time = 1130630400;
         try
         {
-            TimeZone.SetDefault(TimeZone.GetTimeZone("Europe/London"));
+            TimeZone.SetDefault(CultureInfo.GetCultureInfo("Europe/London"));
             string d1 = DateTools.DateToString(new Date(time * 1000), DateTools.Resolution.MINUTE);
             string d2 = DateTools.DateToString(new Date((time + 3600) * 1000), DateTools.Resolution.MINUTE);
             AssertFalse("different times", d1.Equals(d2));

@@ -88,7 +88,7 @@ public class TestStableMSBRadixSorter : LuceneTestCase
         {
             if (temp == null)
             {
-                temp = new BytesRef[refs.length];
+                temp = new BytesRef[refs.Length];
             }
 
             temp[j] = refs[i];

@@ -253,7 +253,7 @@ public class TestBufferedIndexInput : LuceneTestCase
                 {
                     int offset = pos + idx * sizeof(float);
                     bb.Position(0).Put(Byten(offset)).Put(Byten(offset + 1)).Put(Byten(offset + 2)).Put(Byten(offset + 3));
-                    AssertEquals(Float.FloatToRawIntBits(bb.GetFloat(0)), Float.FloatToRawIntBits(floatBuffer[idx]));
+                    AssertEquals(FloatUtils.FloatToRawIntBits(bb.GetFloat(0)), FloatUtils.FloatToRawIntBits(floatBuffer[idx]));
                 }
             }
         }
@@ -334,7 +334,7 @@ public class TestBufferedIndexInput : LuceneTestCase
     {
         private long pos;
         private readonly long len;
-        private long readCount = 0;
+        internal long readCount = 0;
         public MyBufferedIndexInput(long len) : base("MyBufferedIndexInput(len=" + len + ")", BufferedIndexInput.BUFFER_SIZE)
         {
             this.len = len;

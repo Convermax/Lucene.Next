@@ -51,7 +51,7 @@ public class TestWeakIdentityMap : LuceneTestCase
         // 2 more keys:
         map.Put(key1, "bar1");
         map.Put(key2, "bar2");
-        AssertEquals(3, map.Count);
+        AssertEquals(3, map.Size());
         AssertEquals("bar1", map[key1]);
         AssertEquals("bar2", map[key2]);
         AssertEquals(null, map[key3]);
@@ -64,7 +64,7 @@ public class TestWeakIdentityMap : LuceneTestCase
         map.Put(key1, "bar1");
         map.Put(key2, "bar2");
         map.Put(null, "null");
-        AssertEquals(3, map.Count);
+        AssertEquals(3, map.Size());
         AssertEquals("bar1", map[key1]);
         AssertEquals("bar2", map[key2]);
         AssertEquals(null, map[key3]);
@@ -74,13 +74,13 @@ public class TestWeakIdentityMap : LuceneTestCase
         AssertFalse(map.ContainsKey(key3));
         AssertTrue(map.ContainsKey(null));
         map.Remove(null);
-        AssertEquals(2, map.Count);
+        AssertEquals(2, map.Size());
         map.Remove(key1);
-        AssertEquals(1, map.Count);
+        AssertEquals(1, map.Size());
         map.Put(key1, "bar1");
         map.Put(key2, "bar2");
         map.Put(key3, "bar3");
-        AssertEquals(3, map.Count);
+        AssertEquals(3, map.Size());
         int c = 0, keysAssigned = 0;
         for (IEnumerator<string> it = map.KeyIterator(); it.HasNext();)
         {
@@ -133,7 +133,7 @@ public class TestWeakIdentityMap : LuceneTestCase
             }
 
         map.Clear();
-        AssertEquals(0, map.Count);
+        AssertEquals(0, map.Size());
         AssertTrue(map.IsEmpty());
         IEnumerator<string> it = map.KeyIterator();
         AssertFalse(it.HasNext());
@@ -145,9 +145,9 @@ public class TestWeakIdentityMap : LuceneTestCase
         key2 = new string ("foo");
         map.Put(key1, "bar1");
         map.Put(key2, "bar2");
-        AssertEquals(2, map.Count);
+        AssertEquals(2, map.Size());
         map.Clear();
-        AssertEquals(0, map.Count);
+        AssertEquals(0, map.Size());
         AssertTrue(map.IsEmpty());
     }
 
@@ -228,7 +228,7 @@ public class TestWeakIdentityMap : LuceneTestCase
                 switch (rnd.NextInt(5))
                 {
                     case 0:
-                        map.Put(keys[j], Integer.ValueOf(j));
+                        map.Put(keys[j], j);
                         break;
                     case 1:
                         int v = map[keys[j]];

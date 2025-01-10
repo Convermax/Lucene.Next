@@ -543,7 +543,7 @@ public class TestPhraseQuery : LuceneTestCase
                     while (true)
                     {
                         term = TestUtil.RandomUnicodeString(r);
-                        if (term.Length() > 0)
+                        if (term.Length > 0)
                         {
                             break;
                         }
@@ -683,7 +683,7 @@ public class TestPhraseQuery : LuceneTestCase
         foreach (string value in DOCS)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new TextField("f", value, Store.NO));
+            doc.Add(new TextField("f", value, Field.Store.NO));
             w.AddDocument(doc);
         }
 
@@ -788,7 +788,7 @@ public class TestPhraseQuery : LuceneTestCase
         {
             public override int NumLevels()
             {
-                return this.pclass.impacts.length;
+                return this.pclass.impacts.Length;
             }
 
             public override int GetDocIdUpTo(int level)

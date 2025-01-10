@@ -18,8 +18,4 @@ public class RandomBytes
         throw new NotImplementedException();
     }
 
-    public static int RandomIntBetween(Random random, int v1, int v2)
-    {
-        throw new NotImplementedException();
-    }
 }

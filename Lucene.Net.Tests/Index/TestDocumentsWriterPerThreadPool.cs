@@ -29,20 +29,20 @@ public class TestDocumentsWriterPerThreadPool : LuceneTestCase
     {
         using (Lucene.Store.Directory directory = NewDirectory())
         {
-            DocumentsWriterPerThreadPool pool = new DocumentsWriterPerThreadPool((() => new DocumentsWriterPerThread(Version.LATEST.major, "", directory, directory, NewIndexWriterConfig(), new DocumentsWriterDeleteQueue(null), null, new AtomicInt64(), false)));
+            DocumentsWriterPerThreadPool pool = new DocumentsWriterPerThreadPool((() => new DocumentsWriterPerThread(Util.Version.LATEST.major, "", directory, directory, NewIndexWriterConfig(), new DocumentsWriterDeleteQueue(null), null, new AtomicInt64(), false)));
             DocumentsWriterPerThread first = pool.GetAndLock();
-            AssertEquals(1, pool.Count);
+            AssertEquals(1, pool.Count());
             DocumentsWriterPerThread second = pool.GetAndLock();
-            AssertEquals(2, pool.Count);
+            AssertEquals(2, pool.Count());
             pool.MarksAsFreeAndUnlock(first);
-            AssertEquals(2, pool.Count);
+            AssertEquals(2, pool.Count());
             DocumentsWriterPerThread third = pool.GetAndLock();
             AssertSame(first, third);
-            AssertEquals(2, pool.Count);
+            AssertEquals(2, pool.Count());
             pool.Checkout(third);
-            AssertEquals(1, pool.Count);
+            AssertEquals(1, pool.Count());
             pool.Dispose();
-            AssertEquals(1, pool.Count);
+            AssertEquals(1, pool.Count());
             pool.MarksAsFreeAndUnlock(second);
             AssertEquals(1, pool.Count);
             foreach (DocumentsWriterPerThread lastPerThead in pool.FilterAndLock(((_) => true)))
@@ -51,7 +51,7 @@ public class TestDocumentsWriterPerThreadPool : LuceneTestCase
                 lastPerThead.Unlock();
             }
 
-            AssertEquals(0, pool.Count);
+            AssertEquals(0, pool.Count());
         }
     }
 
@@ -59,7 +59,7 @@ public class TestDocumentsWriterPerThreadPool : LuceneTestCase
     {
         using (Lucene.Store.Directory directory = NewDirectory())
         {
-            DocumentsWriterPerThreadPool pool = new DocumentsWriterPerThreadPool((() => new DocumentsWriterPerThread(Version.LATEST.major, "", directory, directory, NewIndexWriterConfig(), new DocumentsWriterDeleteQueue(null), null, new AtomicInt64(), false)));
+            DocumentsWriterPerThreadPool pool = new DocumentsWriterPerThreadPool((() => new DocumentsWriterPerThread(Util.Version.LATEST.major, "", directory, directory, NewIndexWriterConfig(), new DocumentsWriterDeleteQueue(null), null, new AtomicInt64(), false)));
             DocumentsWriterPerThread first = pool.GetAndLock();
             pool.LockNewWriters();
             CountDownLatch latch = new CountDownLatch(1);
@@ -91,7 +91,7 @@ public class TestDocumentsWriterPerThreadPool : LuceneTestCase
                 perThread.Unlock();
             }
 
-            AssertEquals(0, pool.Count);
+            AssertEquals(0, pool.Count());
         }
     }
 }

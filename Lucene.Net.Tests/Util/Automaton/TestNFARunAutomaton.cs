@@ -143,7 +143,7 @@ public class TestNFARunAutomaton : LuceneTestCase
             while (perDocVocab.Count < termNum)
             {
                 string randomString;
-                while ((randomString = TestUtil.RandomUnicodeString(Random())).Length() == 0)
+                while ((randomString = TestUtil.RandomUnicodeString(Random())).Length == 0)
                 {
                 }
 
@@ -163,7 +163,7 @@ public class TestNFARunAutomaton : LuceneTestCase
         while (foreignVocab.Count < vocab.Count)
         {
             string randomString;
-            while ((randomString = TestUtil.RandomUnicodeString(Random())).Length() == 0)
+            while ((randomString = TestUtil.RandomUnicodeString(Random())).Length == 0)
             {
             }
 

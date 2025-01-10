@@ -41,7 +41,7 @@ public class TestCachingCollector : LuceneTestCase
 
         public override ScoreMode ScoreMode()
         {
-            return ScoreMode.COMPLETE_NO_SCORES;
+            return Lucene.Search.ScoreMode.COMPLETE_NO_SCORES;
         }
     }
 
@@ -81,7 +81,7 @@ public class TestCachingCollector : LuceneTestCase
 
         public override ScoreMode ScoreMode()
         {
-            return ScoreMode.COMPLETE_NO_SCORES;
+            return Lucene.Search.ScoreMode.COMPLETE_NO_SCORES;
         }
     }
 

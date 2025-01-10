@@ -184,7 +184,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
                 }
                 catch (InterruptedException ie)
                 {
-                    throw new ThreadInterruptedException(ie);
+                    throw new Util.ThreadInterruptedException(ie);
                 }
             }
             while (++iterations < maxIterations);
@@ -226,7 +226,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         // While we hold the snapshot, and nomatter how long
         // we take to do the backup, the IndexWriter will
         // never delete the files in the snapshot:
-        Collection<string> files = cp.GetFileNames();
+        ICollection<string> files = cp.GetFileNames();
         foreach (string fileName in files)
         {
             // NOTE: in a real backup you would not use

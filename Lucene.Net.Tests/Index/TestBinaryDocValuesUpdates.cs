@@ -73,7 +73,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
     private Lucene.Document.Document Doc(int id)
     {
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new StringField("id", "doc-" + id, Store.NO));
+        doc.Add(new StringField("id", "doc-" + id, Field.Store.NO));
         doc.Add(new BinaryDocValuesField("val", ToBytes(id + 1)));
         return doc;
     }
@@ -376,7 +376,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         for (int i = 0; i < 4; i++)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new StringField("dvUpdateKey", "dv", Store.NO));
+            doc.Add(new StringField("dvUpdateKey", "dv", Field.Store.NO));
             doc.Add(new NumericDocValuesField("ndv", i));
             doc.Add(new BinaryDocValuesField("bdv", NewBytesRef(Convert.ToString(i))));
             doc.Add(new SortedDocValuesField("sdv", NewBytesRef(Convert.ToString(i))));
@@ -437,7 +437,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         for (int i = 0; i < 2; i++)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new StringField("dvUpdateKey", "dv", Store.NO));
+            doc.Add(new StringField("dvUpdateKey", "dv", Field.Store.NO));
             doc.Add(new BinaryDocValuesField("bdv1", ToBytes(i)));
             doc.Add(new BinaryDocValuesField("bdv2", ToBytes(i)));
             writer.AddDocument(doc);
@@ -471,7 +471,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         for (int i = 0; i < 2; i++)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new StringField("dvUpdateKey", "dv", Store.NO));
+            doc.Add(new StringField("dvUpdateKey", "dv", Field.Store.NO));
             if (i == 0)
             {
                 // index only one document with value
@@ -506,8 +506,8 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new StringField("key", "doc", Store.NO));
-        doc.Add(new StringField("foo", "bar", Store.NO));
+        doc.Add(new StringField("key", "doc", Field.Store.NO));
+        doc.Add(new StringField("foo", "bar", Field.Store.NO));
         // flushed document
         writer.AddDocument(doc);
         writer.Commit();
@@ -535,7 +535,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         conf.SetCodec(new AnonymousAssertingCodec());
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new StringField("key", "doc", Store.NO));
+        doc.Add(new StringField("key", "doc", Field.Store.NO));
         doc.Add(new BinaryDocValuesField("bdv", ToBytes(5L)));
         doc.Add(new SortedDocValuesField("sorted", NewBytesRef("value")));
         // flushed document
@@ -575,7 +575,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new StringField("key", "doc", Store.NO));
+        doc.Add(new StringField("key", "doc", Field.Store.NO));
         doc.Add(new BinaryDocValuesField("bdv", ToBytes(5L)));
         // flushed document
         writer.AddDocument(doc);
@@ -608,13 +608,13 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         for (int rnd = 0; rnd < numRounds; rnd++)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new StringField("key", "doc", Store.NO));
+            doc.Add(new StringField("key", "doc", Field.Store.NO));
             doc.Add(new BinaryDocValuesField("bdv", ToBytes(-1)));
             int numDocs = AtLeast(30);
             for (int i = 0; i < numDocs; i++)
             {
                 doc.RemoveField("id");
-                doc.Add(new StringField("id", Convert.ToString(docid++), Store.NO));
+                doc.Add(new StringField("id", Convert.ToString(docid++), Field.Store.NO));
                 writer.AddDocument(doc);
             }
 
@@ -645,8 +645,8 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
             // and some MPs might now merge it, thereby invalidating test's
             // assumption that the reader has no deletes).
             doc = new Lucene.Document.Document();
-            doc.Add(new StringField("id", Convert.ToString(docid++), Store.NO));
-            doc.Add(new StringField("key", "doc", Store.NO));
+            doc.Add(new StringField("id", Convert.ToString(docid++), Field.Store.NO));
+            doc.Add(new StringField("key", "doc", Field.Store.NO));
             doc.Add(new BinaryDocValuesField("bdv", ToBytes(value)));
             writer.AddDocument(doc);
             writer.ForceMerge(1, true);
@@ -686,8 +686,8 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new StringField("k1", "v1", Store.NO));
-        doc.Add(new StringField("k2", "v2", Store.NO));
+        doc.Add(new StringField("k1", "v1", Field.Store.NO));
+        doc.Add(new StringField("k2", "v2", Field.Store.NO));
         doc.Add(new BinaryDocValuesField("bdv", ToBytes(5L)));
         // flushed document
         writer.AddDocument(doc);
@@ -724,10 +724,10 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
 
         public virtual int CompareTo(OneSortDoc other)
         {
-            int cmp = Long.Compare(sortValue, other.sortValue);
+            int cmp = sortValue.CompareTo(other.sortValue);
             if (cmp == 0)
             {
-                cmp = Integer.Compare(id, other.id);
+                cmp = id.CompareTo(other.id);
                 if (!(cmp != 0))
                     Debug.Fail("cmp!=0");
             }
@@ -893,9 +893,9 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
             for (int j = 0; j < numDocs; j++)
             {
                 Lucene.Document.Document doc = new Lucene.Document.Document();
-                doc.Add(new StringField("id", "doc-" + docID, Store.NO));
+                doc.Add(new StringField("id", "doc-" + docID, Field.Store.NO));
                 // update key
-                doc.Add(new StringField("key", "all", Store.NO));
+                doc.Add(new StringField("key", "all", Field.Store.NO));
                 // add all fields with their current value
                 for (int f = 0; f < fieldValues.Length; f++)
                 {
@@ -973,21 +973,21 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         // first segment with BDV
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new StringField("id", "doc0", Store.NO));
+        doc.Add(new StringField("id", "doc0", Field.Store.NO));
         doc.Add(new BinaryDocValuesField("bdv", ToBytes(3L)));
         writer.AddDocument(doc);
         doc = new Lucene.Document.Document();
         // document without 'bdv' field
-        doc.Add(new StringField("id", "doc4", Store.NO));
+        doc.Add(new StringField("id", "doc4", Field.Store.NO));
         writer.AddDocument(doc);
         writer.Commit();
         // second segment with no BDV
         doc = new Lucene.Document.Document();
-        doc.Add(new StringField("id", "doc1", Store.NO));
+        doc.Add(new StringField("id", "doc1", Field.Store.NO));
         writer.AddDocument(doc);
         doc = new Lucene.Document.Document();
         // document that isn't updated
-        doc.Add(new StringField("id", "doc2", Store.NO));
+        doc.Add(new StringField("id", "doc2", Field.Store.NO));
         writer.AddDocument(doc);
         writer.Commit();
         // update document in the first segment - should not affect docsWithField of
@@ -1022,15 +1022,15 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         // first segment with BDV
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new StringField("id", "doc0", Store.NO));
-        doc.Add(new StringField("bdv", "mock-value", Store.NO));
+        doc.Add(new StringField("id", "doc0", Field.Store.NO));
+        doc.Add(new StringField("bdv", "mock-value", Field.Store.NO));
         doc.Add(new BinaryDocValuesField("bdv", ToBytes(5L)));
         writer.AddDocument(doc);
         writer.Commit();
         // second segment with no BDV
         Lucene.Document.Document doc2 = new Lucene.Document.Document();
-        doc2.Add(new StringField("id", "doc1", Store.NO));
-        doc2.Add(new StringField("bdv", "mock-value", Store.NO));
+        doc2.Add(new StringField("id", "doc1", Field.Store.NO));
+        doc2.Add(new StringField("bdv", "mock-value", Field.Store.NO));
         ArgumentException exception = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.AddDocument(doc2)));
         string expectedErrMsg = "cannot change field \"bdv\" from doc values type=BINARY to inconsistent doc values type=NONE";
         AssertEquals(expectedErrMsg, exception.GetMessage());
@@ -1063,7 +1063,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new StringField("f", "mock-value", Store.NO));
+        doc.Add(new StringField("f", "mock-value", Field.Store.NO));
         doc.Add(new BinaryDocValuesField("f", ToBytes(5L)));
         writer.AddDocument(doc);
         writer.Commit();
@@ -1090,7 +1090,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         for (int i = 0; i < numDocs; i++)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new StringField("id", "doc" + i, Store.NO));
+            doc.Add(new StringField("id", "doc" + i, Field.Store.NO));
             double group = Random().NextDouble();
             string g;
             if (group < 0.1)
@@ -1101,7 +1101,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
                 g = "g2";
             else
                 g = "g3";
-            doc.Add(new StringField("updKey", g, Store.NO));
+            doc.Add(new StringField("updKey", g, Field.Store.NO));
             for (int j = 0; j < numFields; j++)
             {
                 long value = Random().NextInt();
@@ -1278,7 +1278,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         for (int i = 0; i < numDocs; i++)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new StringField("id", "doc" + i, Store.NO));
+            doc.Add(new StringField("id", "doc" + i, Field.Store.NO));
             long value = Random().NextInt();
             doc.Add(new BinaryDocValuesField("f", ToBytes(value)));
             doc.Add(new BinaryDocValuesField("cf", ToBytes(value * 2)));
@@ -1322,7 +1322,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         conf.SetCodec(new AnonymousAssertingCodec1());
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new StringField("id", "d0", Store.NO));
+        doc.Add(new StringField("id", "d0", Field.Store.NO));
         doc.Add(new BinaryDocValuesField("f1", ToBytes(5L)));
         doc.Add(new BinaryDocValuesField("f2", ToBytes(13L)));
         writer.AddDocument(doc);
@@ -1334,7 +1334,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         conf.SetCodec(new AnonymousAssertingCodec2());
         writer = new Lucene.Index.IndexWriter(dir, conf);
         doc = new Lucene.Document.Document();
-        doc.Add(new StringField("id", "d1", Store.NO));
+        doc.Add(new StringField("id", "d1", Field.Store.NO));
         doc.Add(new BinaryDocValuesField("f1", ToBytes(17L)));
         doc.Add(new BinaryDocValuesField("f2", ToBytes(2L)));
         writer.AddDocument(doc);
@@ -1389,7 +1389,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new StringField("id", RandomPicks.RandomFrom(Random(), randomTerms), Store.NO));
-            doc.Add(new BinaryDocValuesField("bdv", ToBytes(4L)));
+            doc.Add(new BinaryDocValuesField("bdv", ToBytes(4)));
             doc.Add(new BinaryDocValuesField("control", ToBytes(8L)));
             writer.AddDocument(doc);
         }
@@ -1501,7 +1501,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
             int numUpdateTerms = TestUtil.NextInt(random, 1, numTerms / 10);
             for (int j = 0; j < numUpdateTerms; j++)
             {
-                doc.Add(new StringField("upd", RandomPicks.RandomFrom(random, updateTerms), Store.NO));
+                doc.Add(new StringField("upd", RandomPicks.RandomFrom(random, updateTerms), Field.Store.NO));
             }
 
             for (int j = 0; j < numBinaryFields; j++)

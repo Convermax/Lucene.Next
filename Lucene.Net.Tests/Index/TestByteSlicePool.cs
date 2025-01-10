@@ -130,9 +130,9 @@ public class TestByteSlicePool : LuceneTestCase
                 // We will need this later
                 firstSlice = blockPool.buffer;
                 slice = firstSlice;
-                int writeLength = Math.Min(size, sliceLength - 1);
-                Array.Copy(randomData, dataOffset, blockPool.buffer, sliceOffset, writeLength);
-                dataOffset += writeLength;
+                int writeLengthInitial = Math.Min(size, sliceLength - 1);
+                Array.Copy(randomData, dataOffset, blockPool.buffer, sliceOffset, writeLengthInitial);
+                dataOffset += writeLengthInitial;
                 hasStarted = true;
                 return true;
             }
@@ -194,19 +194,19 @@ public class TestByteSlicePool : LuceneTestCase
                 sliceSizeIdx = 0;
                 // 4 bytes are for the offset to the next slice, we can't use them for data
                 sliceLength = ByteSlicePool.LEVEL_SIZE_ARRAY[sliceSizeIdx] - 4;
-                int readLength;
+                int readLengthInitial;
                 if (dataOffset + sliceLength + 3 >= size)
                 {
                     // We are reading the last slice, there is no more offset, just a byte for the level
-                    readLength = size - dataOffset;
+                    readLengthInitial = size - dataOffset;
                 }
                 else
                 {
-                    readLength = sliceLength;
+                    readLengthInitial = sliceLength;
                 }
 
-                Array.Copy(slice, sliceOffset, readData, dataOffset, readLength);
-                dataOffset += readLength;
+                Array.Copy(slice, sliceOffset, readData, dataOffset, readLengthInitial);
+                dataOffset += readLengthInitial;
                 sliceSizeIdx = Math.Min(sliceSizeIdx + 1, ByteSlicePool.LEVEL_SIZE_ARRAY.Length - 1);
                 hasStarted = true;
                 return true;

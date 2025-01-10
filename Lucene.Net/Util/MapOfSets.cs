@@ -56,7 +56,7 @@ public class MapOfSets<K, V>
     /// a new Set will first be created.
     /// </summary>
     /// <returns>the size of the Set associated with key once val is added to it.</returns>
-    public virtual int PutAll(K key, Collection<V> vals)
+    public virtual int PutAll(K key, ICollection<V> vals)
     {
         HashSet<V> theSet = theMap.ComputeIfAbsent(key, ((_) => new HashSet(23)));
         theSet.AddAll(vals);

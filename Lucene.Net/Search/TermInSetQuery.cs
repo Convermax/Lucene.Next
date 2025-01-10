@@ -32,14 +32,14 @@ public class TermInSetQuery : MultiTermQuery, Accountable
     private readonly PrefixCodedTerms termData;
     // cached hashcode of termData
     private readonly int termDataHashCode;
-    public TermInSetQuery(string field, Collection<BytesRef> terms) : this(field, PackTerms(field, terms))
+    public TermInSetQuery(string field, ICollection<BytesRef> terms) : this(field, PackTerms(field, terms))
     {
     }
 
     /// <summary>
     /// Creates a new {@link TermInSetQuery} from the given collection of terms.
     /// </summary>
-    public TermInSetQuery(Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod, string field, Collection<BytesRef> terms) : base(field, rewriteMethod)
+    public TermInSetQuery(Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod, string field, ICollection<BytesRef> terms) : base(field, rewriteMethod)
     {
         this.field = field;
         this.termData = PackTerms(field, terms);

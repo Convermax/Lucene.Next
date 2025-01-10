@@ -112,7 +112,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
     internal virtual void DoPrevSetBit(java.util.BitSet a, FixedBitSet b)
     {
         AssertEquals(a.Cardinality(), b.Cardinality());
-        int aa = a.Count + Random().NextInt(100);
+        int aa = a.Count() + Random().NextInt(100);
         int bb = aa;
         do
         {
@@ -223,9 +223,9 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
             fromIndex = Random().NextInt(sz / 2);
             toIndex = fromIndex + Random().NextInt(sz - fromIndex);
             aa = (System.BitSet)(a.Clone());
-            aa[fromIndex] = toIndex;
+            aa.Set(fromIndex, toIndex);
             bb = b.Clone();
-            bb[fromIndex] = toIndex;
+            bb.Set(fromIndex, toIndex);
             // a problem here is from set() or nextSetBit
             DoNextSetBit(aa, bb);
             DoNextClearBit(aa, bb);
@@ -336,7 +336,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
             AssertEquals(0, b1.Cardinality());
             if (numBits > 0)
             {
-                b1[0] = numBits;
+                b1.Set(0, numBits);
                 AssertEquals(numBits, b1.Cardinality());
                 b1.Flip(0, numBits);
                 AssertEquals(0, b1.Cardinality());

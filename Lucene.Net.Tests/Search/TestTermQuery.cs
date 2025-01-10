@@ -50,12 +50,12 @@ public class TestTermQuery : LuceneTestCase
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE));
         // segment that contains the term
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new StringField("foo", "bar", Store.NO));
+        doc.Add(new StringField("foo", "bar", Field.Store.NO));
         w.AddDocument(doc);
         w.GetReader().Dispose();
         // segment that does not contain the term
         doc = new Lucene.Document.Document();
-        doc.Add(new StringField("foo", "baz", Store.NO));
+        doc.Add(new StringField("foo", "baz", Field.Store.NO));
         w.AddDocument(doc);
         w.GetReader().Dispose();
         // segment that does not contain the field
@@ -90,7 +90,7 @@ public class TestTermQuery : LuceneTestCase
             Lucene.Document.Document doc = new Lucene.Document.Document();
             if (Random().NextBoolean())
             {
-                doc.Add(new StringField("foo", "bar", Store.NO));
+                doc.Add(new StringField("foo", "bar", Field.Store.NO));
                 numMatchingDocs++;
             }
 
@@ -115,12 +115,12 @@ public class TestTermQuery : LuceneTestCase
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE));
         // segment that contains the term
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new StringField("foo", "bar", Store.NO));
+        doc.Add(new StringField("foo", "bar", Field.Store.NO));
         w.AddDocument(doc);
         w.GetReader().Dispose();
         // segment that does not contain the term
         doc = new Lucene.Document.Document();
-        doc.Add(new StringField("foo", "baz", Store.NO));
+        doc.Add(new StringField("foo", "baz", Field.Store.NO));
         w.AddDocument(doc);
         w.GetReader().Dispose();
         // segment that does not contain the field
@@ -138,7 +138,7 @@ public class TestTermQuery : LuceneTestCase
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE));
         // segment that contains the term
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new StringField("foo", "bar", Store.NO));
+        doc.Add(new StringField("foo", "bar", Field.Store.NO));
         w.AddDocument(doc);
         w.GetReader().Dispose();
         Lucene.Index.DirectoryReader reader = w.GetReader();

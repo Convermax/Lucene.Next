@@ -34,7 +34,7 @@ public class TestIntArrayList : LuceneTestCase
     /// <summary>
     /// Convert to target type from an integer used to test stuff.
     /// </summary>
-    private int Cast(int v)
+    private static int Cast(int v)
     {
         return v;
     }
@@ -51,7 +51,7 @@ public class TestIntArrayList : LuceneTestCase
 
     public virtual void TestInitiallyEmpty()
     {
-        AssertEquals(0, list.Count);
+        AssertEquals(0, list.Size());
     }
 
     public virtual void TestAdd()
@@ -120,10 +120,10 @@ public class TestIntArrayList : LuceneTestCase
     {
         list.Add(AsArray(0, 1, 2, 3, 4));
         AssertEquals(4, list.RemoveLast());
-        AssertEquals(4, list.Count);
+        AssertEquals(4, list.Size());
         AssertListEquals(list.ToArray(), 0, 1, 2, 3);
         AssertEquals(3, list.RemoveLast());
-        AssertEquals(3, list.Count);
+        AssertEquals(3, list.Size());
         AssertListEquals(list.ToArray(), 0, 1, 2);
         AssertEquals(2, list.RemoveLast());
         AssertEquals(1, list.RemoveLast());
@@ -197,7 +197,7 @@ public class TestIntArrayList : LuceneTestCase
     public virtual void TestEnsureCapacity()
     {
         IntArrayList list = new IntArrayList(0);
-        AssertEquals(list.Count, list.buffer.Length);
+        AssertEquals(list.Size(), list.buffer.Length);
         int[] buffer1 = list.buffer;
         list.EnsureCapacity(100);
         AssertNotSame(buffer1, list.buffer);
@@ -208,7 +208,7 @@ public class TestIntArrayList : LuceneTestCase
         list.EnsureCapacity(20);
         DummyArrays.Fill(list.buffer, key1);
         list.Resize(10);
-        AssertEquals(10, list.Count);
+        AssertEquals(10, list.Size());
         for (int i = 0; i < list.Count(); i++)
         {
             AssertEquals(0, list[i]);
@@ -221,7 +221,7 @@ public class TestIntArrayList : LuceneTestCase
         }
 
         list.Resize(5);
-        AssertEquals(5, list.Count);
+        AssertEquals(5, list.Size());
         for (int i = list.Count(); i < list.buffer.Length; i++)
         {
             AssertEquals(0, list.buffer[i]);
@@ -239,9 +239,9 @@ public class TestIntArrayList : LuceneTestCase
     {
         list.Add(AsArray(1, 2));
         list.Release();
-        AssertEquals(0, list.Count);
+        AssertEquals(0, list.Size());
         list.Add(AsArray(1, 2));
-        AssertEquals(2, list.Count);
+        AssertEquals(2, list.Size());
     }
 
     public virtual void TestIterable()
@@ -255,7 +255,7 @@ public class TestIntArrayList : LuceneTestCase
             AssertEquals(list.buffer[cursor.index], cursor.value);
         }
 
-        AssertEquals(count, list.Count);
+        AssertEquals(count, list.Size());
         count = 0;
         list.Resize(0);
         foreach (IntCursor _ in list)
@@ -280,7 +280,7 @@ public class TestIntArrayList : LuceneTestCase
             count++;
         }
 
-        AssertEquals(count, list.Count);
+        AssertEquals(count, list.Size());
         list.Resize(0);
         AssertFalse(list.GetEnumerator().HasNext());
     }
@@ -296,18 +296,18 @@ public class TestIntArrayList : LuceneTestCase
     public virtual void TestFrom()
     {
         list = IntArrayList.From(key1, key2, key3);
-        AssertEquals(3, list.Count);
+        AssertEquals(3, list.Size());
         AssertListEquals(list.ToArray(), 1, 2, 3);
-        AssertEquals(list.Count, list.buffer.Length);
+        AssertEquals(list.Size(), list.buffer.Length);
     }
 
     public virtual void TestCopyList()
     {
         list.Add(AsArray(1, 2, 3));
         IntArrayList copy = new IntArrayList(list);
-        AssertEquals(3, copy.Count);
+        AssertEquals(3, copy.Count());
         AssertListEquals(copy.ToArray(), 1, 2, 3);
-        AssertEquals(copy.Count, copy.buffer.Length);
+        AssertEquals(copy.Count(), copy.buffer.Length);
     }
 
     public virtual void TestHashCodeEquals()
@@ -413,7 +413,7 @@ public class TestIntArrayList : LuceneTestCase
             list.EnsureCapacity(30);
             list.Add(elements);
             AssertSame(list, list.Reverse());
-            AssertEquals(elements.Length, list.Count);
+            AssertEquals(elements.Length, list.Size());
             int reverseIndex = elements.Length - 1;
             foreach (IntCursor cursor in list)
             {

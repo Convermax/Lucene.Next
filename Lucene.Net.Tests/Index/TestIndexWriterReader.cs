@@ -365,7 +365,7 @@ public class TestIndexWriterReader : LuceneTestCase
         internal Lucene.Store.Directory addDir;
         internal static readonly int NUM_INIT_DOCS = 100;
         internal int numDirs;
-        internal readonly ThreadWrapper[] threads = new ThreadWrapper[this.pclass.numThreads];
+        internal readonly ThreadWrapper[] threads;
         internal Lucene.Index.IndexWriter mainWriter;
         internal readonly IList<Exception> failures = new List<Exception>();
         internal Lucene.Index.DirectoryReader[] readers;
@@ -373,6 +373,7 @@ public class TestIndexWriterReader : LuceneTestCase
         internal AtomicInt32 numaddIndexes = new AtomicInt32(0);
         public AddDirectoriesThreads(int numDirs, Lucene.Index.IndexWriter mainWriter)
         {
+            this.threads = new ThreadWrapper[this.pclass.numThreads];
             this.numDirs = numDirs;
             this.mainWriter = mainWriter;
             addDir = NewDirectory();
@@ -399,7 +400,7 @@ public class TestIndexWriterReader : LuceneTestCase
                 }
                 catch (InterruptedException ie)
                 {
-                    throw new ThreadInterruptedException(ie);
+                    throw new Util.ThreadInterruptedException(ie);
                 }
         }
 
@@ -742,7 +743,7 @@ public class TestIndexWriterReader : LuceneTestCase
         r.Dispose();
         if (dir1 is MockDirectoryWrapper)
         {
-            Collection<string> openDeletedFiles = ((MockDirectoryWrapper)(dir1)).GetOpenDeletedFiles();
+            ICollection<string> openDeletedFiles = ((MockDirectoryWrapper)(dir1)).GetOpenDeletedFiles();
             AssertEquals("openDeleted=" + openDeletedFiles, 0, openDeletedFiles.Count);
         }
 
@@ -1294,7 +1295,7 @@ public class TestIndexWriterReader : LuceneTestCase
         {
             IList<IndexCommit> commits = DirectoryReader.ListCommits(dir);
             IndexCommit latestCommit = commits[commits.Count - 1];
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(latestCommit, Version.MIN_SUPPORTED_MAJOR, leafSorter))
+            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(latestCommit, Util.Version.MIN_SUPPORTED_MAJOR, leafSorter))
             {
                 AssertLeavesSorted(reader, leafSorter);
                 // add more documents that should be sorted first
@@ -1323,8 +1324,8 @@ public class TestIndexWriterReader : LuceneTestCase
     // provided leafSorter
     private static void AssertLeavesSorted(Lucene.Index.DirectoryReader reader, IComparer<LeafReader> leafSorter)
     {
-        IList<LeafReader> lrs = reader.Leaves().Stream().Map(LeafReaderContext.Reader()).ToList();
-        IList<LeafReader> expectedSortedlrs = reader.Leaves().Stream().Map(LeafReaderContext.Reader()).Sorted(leafSorter).ToList();
+        IList<LeafReader> lrs = reader.Leaves().Stream().Map(v=>v.Reader()).ToList();
+        IList<LeafReader> expectedSortedlrs = reader.Leaves().Stream().Map(v => v.Reader()).Sorted(leafSorter).ToList();
         AssertEquals(expectedSortedlrs, lrs);
     }
 }

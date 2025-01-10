@@ -116,11 +116,6 @@ public class TestIndexWriterOnError : LuceneTestCase
                                 GetTragedy(disaster, iw, exceptionStream);
                                 continue;
                             }
-                            catch (ObjectDisposedException disaster)
-                            {
-                                GetTragedy(disaster, iw, exceptionStream);
-                                continue;
-                            }
                         }
                         else
                         {
@@ -141,11 +136,6 @@ public class TestIndexWriterOnError : LuceneTestCase
                                 }
                             }
                             catch (Exception disaster)
-                            {
-                                GetTragedy(disaster, iw, exceptionStream);
-                                continue;
-                            }
-                            catch (ObjectDisposedException disaster)
                             {
                                 GetTragedy(disaster, iw, exceptionStream);
                                 continue;
@@ -185,11 +175,6 @@ public class TestIndexWriterOnError : LuceneTestCase
                                 GetTragedy(disaster, iw, exceptionStream);
                                 continue;
                             }
-                            catch (ObjectDisposedException disaster)
-                            {
-                                GetTragedy(disaster, iw, exceptionStream);
-                                continue;
-                            }
                         }
                     }
 
@@ -202,11 +187,6 @@ public class TestIndexWriterOnError : LuceneTestCase
                         GetTragedy(disaster, iw, exceptionStream);
                         continue;
                     }
-                    catch (ObjectDisposedException disaster)
-                    {
-                        GetTragedy(disaster, iw, exceptionStream);
-                        continue;
-                    }
                 }
                 catch (Exception t)
                 {
@@ -214,7 +194,7 @@ public class TestIndexWriterOnError : LuceneTestCase
                     exceptionStream.Flush();
                     DummySystem.@out.Println(exceptionLog.ToString(UTF_8));
                     DummySystem.@out.Flush();
-                    Rethrow.Rethrow(t);
+                    Rethrow.DoRethrow(t);
                 }
             }
 
@@ -278,7 +258,7 @@ public class TestIndexWriterOnError : LuceneTestCase
         }
         else
         {
-            Rethrow.Rethrow(disaster);
+            Rethrow.DoRethrow(disaster);
             // dead
             return null;
         }

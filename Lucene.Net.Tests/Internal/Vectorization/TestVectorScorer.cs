@@ -60,7 +60,7 @@ public class TestVectorScorer : LuceneTestCase
     {
         using (Lucene.Store.Directory dir = new MMapDirectory(CreateTempDir("testSimpleScorer"), maxChunkSize))
         {
-            foreach (int dims in List.Of(31, 32, 33))
+            foreach (int dims in ListUtils.Of(31, 32, 33))
             {
                 // dimensions that, in some scenarios, cross the mmap chunk sizes
                 byte[][] vectors = new byte[2][dims];
@@ -79,10 +79,10 @@ public class TestVectorScorer : LuceneTestCase
 
                 using (IndexInput @in = dir.OpenInput(fileName, IOContext.DEFAULT))
                 {
-                    foreach (var sim in List.Of(COSINE, EUCLIDEAN, DOT_PRODUCT, MAXIMUM_INNER_PRODUCT))
+                    foreach (var sim in ListUtils.Of(COSINE, EUCLIDEAN, DOT_PRODUCT, MAXIMUM_INNER_PRODUCT))
                     {
                         var vectorValues = VectorValues(dims, 2, @in, sim);
-                        foreach (var ords in List.Of(List.Of(0, 1), List.Of(1, 0)))
+                        foreach (var ords in ListUtils.Of(ListUtils.Of(0, 1), ListUtils.Of(1, 0)))
                         {
                             int idx0 = ords[0];
                             int idx1 = ords[1];
@@ -141,7 +141,7 @@ public class TestVectorScorer : LuceneTestCase
                 for (int i = 0; i < size; i++)
                 {
                     var vec = byteArraySupplier.Apply(dims);
-                    @out.WriteBytes(vec, 0, vec.length);
+                    @out.WriteBytes(vec, 0, vec.Length);
                     vectors[i] = vec;
                 }
             }
@@ -150,7 +150,7 @@ public class TestVectorScorer : LuceneTestCase
             {
                 for (int times = 0; times < TIMES; times++)
                 {
-                    foreach (var sim in List.Of(COSINE, EUCLIDEAN, DOT_PRODUCT, MAXIMUM_INNER_PRODUCT))
+                    foreach (var sim in ListUtils.Of(COSINE, EUCLIDEAN, DOT_PRODUCT, MAXIMUM_INNER_PRODUCT))
                     {
                         var vectorValues = VectorValues(dims, size, @in, sim);
                         int idx0 = RandomIntBetween(0, size - 1);
@@ -204,7 +204,7 @@ public class TestVectorScorer : LuceneTestCase
                 for (int i = 0; i < size; i++)
                 {
                     var vec = byteArraySupplier.Apply(dims);
-                    @out.WriteBytes(vec, 0, vec.length);
+                    @out.WriteBytes(vec, 0, vec.Length);
                     vectors[i] = vec;
                 }
             }
@@ -214,7 +214,7 @@ public class TestVectorScorer : LuceneTestCase
             {
                 for (int times = 0; times < TIMES; times++)
                 {
-                    foreach (var sim in List.Of(COSINE, EUCLIDEAN, DOT_PRODUCT, MAXIMUM_INNER_PRODUCT))
+                    foreach (var sim in ListUtils.Of(COSINE, EUCLIDEAN, DOT_PRODUCT, MAXIMUM_INNER_PRODUCT))
                     {
                         var vectorValues = VectorValues(dims, size, @in, sim);
                         int idx0 = RandomIntBetween(0, size - 1);
@@ -261,7 +261,7 @@ public class TestVectorScorer : LuceneTestCase
 
             using (IndexInput @in = dir.OpenInput(fileName, IOContext.DEFAULT))
             {
-                foreach (var sim in List.Of(COSINE, EUCLIDEAN, DOT_PRODUCT, MAXIMUM_INNER_PRODUCT))
+                foreach (var sim in ListUtils.Of(COSINE, EUCLIDEAN, DOT_PRODUCT, MAXIMUM_INNER_PRODUCT))
                 {
                     var vectorValues = VectorValues(dims, 4, @in, sim);
                     var scoreSupplier = DEFAULT_SCORER.GetRandomVectorScorerSupplier(sim, vectorValues);
@@ -332,12 +332,12 @@ public class TestVectorScorer : LuceneTestCase
                     Debug.Fail("@in.Length()>int.MaxValue");
                 for (int times = 0; times < TIMES; times++)
                 {
-                    foreach (var sim in List.Of(COSINE, EUCLIDEAN, DOT_PRODUCT, MAXIMUM_INNER_PRODUCT))
+                    foreach (var sim in ListUtils.Of(COSINE, EUCLIDEAN, DOT_PRODUCT, MAXIMUM_INNER_PRODUCT))
                     {
                         var vectorValues = VectorValues(dims, size, @in, sim);
                         int ord1 = RandomIntBetween(0, size - 1);
                         int ord2 = size - 1;
-                        foreach (var ords in List.Of(List.Of(ord1, ord2), List.Of(ord2, ord1)))
+                        foreach (var ords in ListUtils.Of(ListUtils.Of(ord1, ord2), ListUtils.Of(ord2, ord1)))
                         {
                             int idx0 = ords.GetFirst();
                             int idx1 = ords.GetLast();
@@ -380,7 +380,7 @@ public class TestVectorScorer : LuceneTestCase
             {
                 for (int times = 0; times < TIMES; times++)
                 {
-                    foreach (var sim in List.Of(COSINE, EUCLIDEAN, DOT_PRODUCT, MAXIMUM_INNER_PRODUCT))
+                    foreach (var sim in ListUtils.Of(COSINE, EUCLIDEAN, DOT_PRODUCT, MAXIMUM_INNER_PRODUCT))
                     {
                         var vectorValues = FloatVectorValues(1, 1, @in, sim);
                         if (!(vectorValues.GetEncoding().byteSize == 4))
@@ -439,7 +439,7 @@ public class TestVectorScorer : LuceneTestCase
     /// <summary>
     /// Concatenates byte arrays.
     /// </summary>
-    internal static byte[] Concat(params byte[] arrays)
+    internal static byte[] Concat(params byte[][] arrays)
     {
         using (System.IO.MemoryStream baos = new System.IO.MemoryStream())
         {

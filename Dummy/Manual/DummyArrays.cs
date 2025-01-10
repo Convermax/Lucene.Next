@@ -8,6 +8,11 @@ namespace System;
 
 public class DummyArrays
 {
+    public static T[] AsArray<T>(params T[] args)
+    {
+        return args;
+    }
+
     public static List<T> AsList<T>(params T[] items)
     {
         return items.ToList();

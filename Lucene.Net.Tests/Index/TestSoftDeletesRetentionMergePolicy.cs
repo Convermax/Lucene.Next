@@ -249,7 +249,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
                     startLatch.Await();
                     for (int d = 0; d < 100; d++)
                     {
-                        string id = String.ValueOf(Random().NextInt(10));
+                        string id = Convert.ToString(Random().NextInt(10));
                         int seqId = seqIds.IncrementAndGet();
                         if (updateSeveralDocs)
                         {
@@ -300,12 +300,12 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
             TopDocs topDocs = searcher.Search(new TermQuery(new Term("id", id)), 10);
             if (updateSeveralDocs)
             {
-                AssertEquals(2, topDocs.totalHits.Value());
+                AssertEquals(2, topDocs.totalHits.value);
                 AssertEquals(Math.Abs(topDocs.scoreDocs[0].doc - topDocs.scoreDocs[1].doc), 1);
             }
             else
             {
-                AssertEquals(1, topDocs.totalHits.Value());
+                AssertEquals(1, topDocs.totalHits.value);
             }
         }
 
@@ -330,17 +330,17 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
         LeafReader leafReader = leafReaderContext.Reader();
         searcher = new IndexSearcher(new AnonymousFilterLeafReader(leafReader));
         TopDocs seq_id = searcher.Search(IntPoint.NewRangeQuery("seq_id", seqIds.IntValue() - 50, int.MaxValue), 10);
-        AssertTrue(seq_id.totalHits.Value() + " hits", seq_id.totalHits.Value() >= 50);
+        AssertTrue(seq_id.totalHits.value + " hits", seq_id.totalHits.value >= 50);
         searcher = new IndexSearcher(reader);
         foreach (string id in ids)
         {
             if (updateSeveralDocs)
             {
-                AssertEquals(2, searcher.Search(new TermQuery(new Term("id", id)), 10).totalHits.Value());
+                AssertEquals(2, searcher.Search(new TermQuery(new Term("id", id)), 10).totalHits.value);
             }
             else
             {
-                AssertEquals(1, searcher.Search(new TermQuery(new Term("id", id)), 10).totalHits.Value());
+                AssertEquals(1, searcher.Search(new TermQuery(new Term("id", id)), 10).totalHits.value);
             }
         }
 
@@ -399,7 +399,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
         // We expect any MP to merge these segments into one segment
         // when calling forceMergeDeletes.
         writer.ForceMergeDeletes(true);
-        AssertEquals(1, writer.CloneSegmentInfos().Count);
+        AssertEquals(1, writer.CloneSegmentInfos().Count());
         AssertEquals(1, writer.GetDocStats().numDocs);
         AssertEquals(1, writer.GetDocStats().maxDoc);
         writer.Dispose();
@@ -426,7 +426,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
         }
 
         writer.Flush();
-        AssertEquals(1, writer.CloneSegmentInfos().Count);
+        AssertEquals(1, writer.CloneSegmentInfos().Count());
         if (softDelete != null)
         {
             // the newly created segment should be dropped as it is fully deleted (i.e. only contains
@@ -465,7 +465,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
         IndexReader reader = DirectoryReader.Open(writer);
         AssertEquals(reader.NumDocs(), 1);
         reader.Dispose();
-        AssertEquals(1, writer.CloneSegmentInfos().Count);
+        AssertEquals(1, writer.CloneSegmentInfos().Count());
         writer.Dispose();
         dir.Dispose();
     }
@@ -583,7 +583,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         string softDelete = "soft_delete";
-        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetSoftDeletesField(softDelete).SetMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", MatchAllDocsQuery.New(), new LogDocMergePolicy()));
+        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetSoftDeletesField(softDelete).SetMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", () => new MatchAllDocsQuery(), new LogDocMergePolicy()));
         config.SetReaderPooling(true);
         config.SetMergePolicy(new LogDocMergePolicy());
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, config);
@@ -615,7 +615,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         string softDelete = "soft_delete";
-        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetSoftDeletesField(softDelete).SetMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", MatchAllDocsQuery.New(), new LogDocMergePolicy()));
+        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetSoftDeletesField(softDelete).SetMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", () => new MatchAllDocsQuery(), new LogDocMergePolicy()));
         config.SetReaderPooling(true);
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, config);
         Lucene.Document.Document d = new Lucene.Document.Document();
@@ -636,7 +636,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
             using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
             {
                 TopDocs topDocs = new IndexSearcher(new IncludeSoftDeletesWrapper(reader)).Search(new TermQuery(new Term("id", "1")), 1);
-                AssertEquals(1, topDocs.totalHits.Value());
+                AssertEquals(1, topDocs.totalHits.value);
                 if (writer.TryDeleteDocument(reader, topDocs.scoreDocs[0].doc) > 0)
                 {
                     break;
@@ -645,7 +645,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
         }
 
         writer.ForceMergeDeletes(true);
-        AssertEquals(1, writer.CloneSegmentInfos().Count);
+        AssertEquals(1, writer.CloneSegmentInfos().Count());
         SegmentCommitInfo si = writer.CloneSegmentInfos().Info(0);
         // hard-delete should supersede the soft-delete
         AssertEquals(0, si.GetSoftDelCount());
@@ -657,7 +657,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
     public virtual void TestSoftDeleteWithTryUpdateDocValue()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetSoftDeletesField("soft_delete").SetMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", MatchAllDocsQuery.New(), NewLogMergePolicy()));
+        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetSoftDeletesField("soft_delete").SetMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", () => new MatchAllDocsQuery(), NewLogMergePolicy()));
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, config);
         SearcherManager sm = new SearcherManager(writer, new SearcherFactory());
         Lucene.Document.Document d = new Lucene.Document.Document();
@@ -666,7 +666,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
         sm.MaybeRefreshBlocking();
         DoUpdate(new Term("id", "0"), writer, new NumericDocValuesField("soft_delete", 1), new NumericDocValuesField("other-field", 1));
         sm.MaybeRefreshBlocking();
-        AssertEquals(1, writer.CloneSegmentInfos().Count);
+        AssertEquals(1, writer.CloneSegmentInfos().Count());
         SegmentCommitInfo si = writer.CloneSegmentInfos().Info(0);
         AssertEquals(1, si.GetSoftDelCount());
         AssertEquals(1, si.info.MaxDoc());
@@ -677,7 +677,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         string softDeletesField = "soft-deletes";
-        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetMaxBufferedDocs(2 + Random().NextInt(50)).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetSoftDeletesField(softDeletesField).SetMergePolicy(new SoftDeletesRetentionMergePolicy(softDeletesField, MatchAllDocsQuery.New(), NewMergePolicy()));
+        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetMaxBufferedDocs(2 + Random().NextInt(50)).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetSoftDeletesField(softDeletesField).SetMergePolicy(new SoftDeletesRetentionMergePolicy(softDeletesField, () => new MatchAllDocsQuery(), NewMergePolicy()));
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, config);
         int numDocs = 10 + Random().NextInt(100);
         HashSet<string> liveDocs = new HashSet<string>();
@@ -767,7 +767,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
             using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
             {
                 TopDocs topDocs = new IndexSearcher(new IncludeSoftDeletesWrapper(reader)).Search(new TermQuery(doc), 10);
-                AssertEquals(1, topDocs.totalHits.Value());
+                AssertEquals(1, topDocs.totalHits.value);
                 int theDoc = topDocs.scoreDocs[0].doc;
                 seqId = writer.TryUpdateDocValue(reader, theDoc, fields);
             }
@@ -784,7 +784,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
             using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
             {
                 TopDocs topDocs = new IndexSearcher(new IncludeSoftDeletesWrapper(reader)).Search(new TermQuery(doc), 10);
-                AssertEquals(1, topDocs.totalHits.Value());
+                AssertEquals(1, topDocs.totalHits.value);
                 int theDoc = topDocs.scoreDocs[0].doc;
                 seqId = writer.TryDeleteDocument(reader, theDoc);
             }

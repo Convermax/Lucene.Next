@@ -32,6 +32,10 @@ public class StrictMath
         throw new NotImplementedException();
     }
 
+    public static float Max(float aX, float bX)
+    {
+        throw new NotImplementedException();
+    }
     public static double Max(double aX, double bX)
     {
         throw new NotImplementedException();
@@ -41,6 +45,11 @@ public class StrictMath
     {
         throw new NotImplementedException();
     }
+    public static float Min(float aY, float bY)
+    {
+        throw new NotImplementedException();
+    }
+
 
     public static double Min(double aY, double bY)
     {

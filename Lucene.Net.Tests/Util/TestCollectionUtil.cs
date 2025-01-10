@@ -29,7 +29,7 @@ public class TestCollectionUtil : LuceneTestCase
         int[] a = new int[rnd.NextInt(maxSize) + 1];
         for (int i = 0; i < a.Length; i++)
         {
-            a[i] = Integer.ValueOf(rnd.NextInt(a.Length));
+            a[i] = rnd.NextInt(a.Length);
         }
 
         return DummyArrays.AsList(a);

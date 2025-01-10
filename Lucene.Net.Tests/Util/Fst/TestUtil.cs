@@ -30,7 +30,7 @@ public class TestUtil : LuceneTestCase
         // requiring binary search.
         IList<string> letters = DummyArrays.AsList("A", "E", "J", "K", "L", "O", "T", "z");
         FST<object> fst = BuildFST(letters, true, false);
-        FST.Arc<object> arc = fst.GetFirstArc(new FST.Arc());
+        FST<object>.Arc<object> arc = fst.GetFirstArc(new FST<object>.Arc<object>());
         arc = fst.ReadFirstTargetArc(arc, arc, fst.GetBytesReader());
         for (int i = 0; i < letters.Count; i++)
         {
@@ -50,8 +50,8 @@ public class TestUtil : LuceneTestCase
     {
         IList<string> letters = DummyArrays.AsList("A", "B", "C", "D", "E", "F", "G", "H");
         FST<object> fst = BuildFST(letters, true, false);
-        FST.Arc<object> first = fst.GetFirstArc(new FST.Arc());
-        FST.Arc<object> arc = new FST.Arc();
+        FST<object>.Arc<object> first = fst.GetFirstArc(new FST<object>.Arc<object>());
+        FST<object>.Arc<object> arc = new FST<object>.Arc<object>();
         FST.BytesReader @in = fst.GetBytesReader();
         foreach (string letter in letters)
         {
@@ -88,8 +88,8 @@ public class TestUtil : LuceneTestCase
     private void VerifyReadCeilArc(IList<string> letters, bool allowArrayArcs, bool allowDirectAddressing)
     {
         FST<object> fst = BuildFST(letters, allowArrayArcs, allowDirectAddressing);
-        FST.Arc<object> first = fst.GetFirstArc(new FST.Arc());
-        FST.Arc<object> arc = new FST.Arc();
+        FST<object>.Arc<object> first = fst.GetFirstArc(new FST<object>.Arc<object>());
+        FST<object>.Arc<object> arc = new FST<object>.Arc<object>();
         FST.BytesReader @in = fst.GetBytesReader();
         foreach (string letter in letters)
         {
@@ -112,7 +112,7 @@ public class TestUtil : LuceneTestCase
     private FST<object> BuildFST(IList<string> words, bool allowArrayArcs, bool allowDirectAddressing)
     {
         Outputs<object> outputs = NoOutputs.GetSingleton();
-        FSTCompiler.Builder<object> builder = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, outputs).AllowFixedLengthArcs(allowArrayArcs);
+        FSTCompiler<object>.Builder<object> builder = new FSTCompiler<object>.Builder<object>(FST<object>.INPUT_TYPE.BYTE1, outputs).AllowFixedLengthArcs(allowArrayArcs);
         if (!allowDirectAddressing)
         {
             builder.DirectAddressingMaxOversizingFactor(-1F);
@@ -124,6 +124,6 @@ public class TestUtil : LuceneTestCase
             fstCompiler.Add(Util.ToIntsRef(new BytesRef(word), new IntsRefBuilder()), outputs.GetNoOutput());
         }
 
-        return FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+        return FST<object>.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
     }
 }

@@ -39,8 +39,8 @@ public class Test2BPostingsBytes : LuceneTestCase
         Codec defaultCodec = defaultConfig.GetCodec();
         if ((new Lucene.Index.IndexWriterConfig(null)).GetCodec() is CompressingCodec)
         {
-            Regex regex = Pattern.Compile("maxDocsPerChunk=(\\d+), blockSize=(\\d+)");
-            Matcher matcher = regex.Matcher(defaultCodec.ToString());
+            Regex regex = new Regex("maxDocsPerChunk=(\\d+), blockSize=(\\d+)", RegexOptions.Compiled);
+            Matcher<string> matcher = regex.Matcher(defaultCodec.ToString());
             AssertTrue("Unexpected CompressingCodec toString() output: " + defaultCodec.ToString(), matcher.Find());
             int maxDocsPerChunk = int.Parse(matcher.Group(1));
             int blockSize = int.Parse(matcher.Group(2));

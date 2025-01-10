@@ -64,7 +64,7 @@ public class TestPolygon2D : LuceneTestCase
     public virtual void TestPacMan()
     {
         // pacman
-        double[] px = new[]
+        double[] px = new double[]
         {
             0,
             10,
@@ -78,7 +78,7 @@ public class TestPolygon2D : LuceneTestCase
             10,
             0
         };
-        double[] py = new[]
+        double[] py = new double[]
         {
             0,
             5,

@@ -459,7 +459,7 @@ public class TestHnswUtil : LuceneTestCase
                 {
                     if (nodes[level][node] != null)
                     {
-                        buf.Append("  ").Append(node).Append(':').Append(Arrays.ToString(nodes[level][node])).Append("\n");
+                        buf.Append("  ").Append(node).Append(':').Append(DummyArrays.ToString(nodes[level][node])).Append("\n");
                     }
                 }
             }

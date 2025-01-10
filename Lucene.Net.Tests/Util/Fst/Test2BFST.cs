@@ -34,7 +34,7 @@ public class Test2BFST : LuceneTestCase
     {
         int[] ints = new int[7];
         IntsRef input = new IntsRef(ints, 0, ints.Length);
-        long seed = Random().NextLong();
+        int seed = Random().NextInt();
         Lucene.Store.Directory dir = new MMapDirectory(CreateTempDir("2BFST"));
         for (int iter = 0; iter < 1; iter++)
         {
@@ -261,7 +261,7 @@ public class Test2BFST : LuceneTestCase
                     NextInput(r, ints);
                 }
 
-                FST<long> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+                FST<long> fst = FST<BytesRef>.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
                 for (int verify = 0; verify < 2; verify++)
                 {
                     DummySystem.@out.Println("\nTEST: now verify [fst size=" + fst.NumBytes() + "; nodeCount=" + fstCompiler.GetNodeCount() + "; arcCount=" + fstCompiler.GetArcCount() + "]");

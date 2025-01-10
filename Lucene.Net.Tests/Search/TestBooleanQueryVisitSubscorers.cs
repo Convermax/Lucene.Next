@@ -77,11 +77,11 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
         // 3 documents
         AssertEquals(3, tfs.Count);
         // f1:lucene + f2:lucene + f2:search
-        AssertEquals(3, tfs[0].IntValue());
+        AssertEquals(3, tfs[0]);
         // f2:search + f2:lucene
-        AssertEquals(2, tfs[1].IntValue());
+        AssertEquals(2, tfs[1]);
         // f2:search + f2:lucene
-        AssertEquals(2, tfs[2].IntValue());
+        AssertEquals(2, tfs[2]);
     }
 
     public virtual void TestNestedDisjunctions()
@@ -96,11 +96,11 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
         // 3 documents
         AssertEquals(3, tfs.Count);
         // f1:lucene + f2:lucene + f2:search
-        AssertEquals(3, tfs[0].IntValue());
+        AssertEquals(3, tfs[0]);
         // f2:search + f2:lucene
-        AssertEquals(2, tfs[1].IntValue());
+        AssertEquals(2, tfs[1]);
         // f2:search + f2:lucene
-        AssertEquals(2, tfs[2].IntValue());
+        AssertEquals(2, tfs[2]);
     }
 
     public virtual void TestConjunctions()
@@ -112,18 +112,18 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
         // 3 documents
         AssertEquals(3, tfs.Count);
         // f2:lucene + f2:is
-        AssertEquals(2, tfs[0].IntValue());
+        AssertEquals(2, tfs[0]);
         // f2:is + f2:is + f2:lucene
-        AssertEquals(3, tfs[1].IntValue());
+        AssertEquals(3, tfs[1]);
         // f2:is + f2:is + f2:lucene
-        AssertEquals(3, tfs[2].IntValue());
+        AssertEquals(3, tfs[2]);
     }
 
     internal static Lucene.Document.Document Doc(string v1, string v2)
     {
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new TextField(F1, v1, Store.YES));
-        doc.Add(new TextField(F2, v2, Store.YES));
+        doc.Add(new TextField(F1, v1, Field.Store.YES));
+        doc.Add(new TextField(F2, v2, Field.Store.YES));
         return doc;
     }
 
@@ -181,7 +181,7 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
                 {
                     if (doc == scorer.DocID())
                     {
-                        freq += scorer.Score();
+                        freq += (int)scorer.Score();
                     }
                 }
 
@@ -216,7 +216,7 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
 
         public virtual TopDocs TopDocs()
         {
-            return ((TopDocsCollector<object>)(@in)).TopDocs();
+            return ((TopDocsCollector<ScoreDoc>)(@in)).TopDocs();
         }
 
         public virtual int Freq(int doc)
@@ -310,7 +310,7 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
         private readonly ScoreSummary scoreSummary = new ScoreSummary();
         public virtual ScoreMode ScoreMode()
         {
-            return ScoreMode.COMPLETE;
+            return Lucene.Search.ScoreMode.COMPLETE;
         }
 
         public virtual LeafCollector GetLeafCollector(LeafReaderContext context)
@@ -351,7 +351,7 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
 
         private static StringBuilder Indent(StringBuilder builder, int indent)
         {
-            if (builder.Length() != 0)
+            if (builder.Length != 0)
             {
                 builder.Append("\n");
             }

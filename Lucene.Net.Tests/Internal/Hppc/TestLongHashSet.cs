@@ -19,6 +19,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static System.MatcherAssert.AssertMethods;
 
 namespace Lucene.Internal.Hppc;
 public class TestLongHashSet : LuceneTestCase
@@ -36,7 +37,7 @@ public class TestLongHashSet : LuceneTestCase
     /// <summary>
     /// Convert to target type from an integer used to test stuff.
     /// </summary>
-    private long Cast(int v)
+    private static long Cast(int v)
     {
         return v;
     }
@@ -80,11 +81,11 @@ public class TestLongHashSet : LuceneTestCase
         MatcherAssert.AssertThat(set.IndexReplace(set.IndexOf(key1), key1), Is(EqualTo(key1)));
         set.IndexInsert(set.IndexOf(key2), key2);
         MatcherAssert.AssertThat(set.IndexGet(set.IndexOf(key2)), Is(EqualTo(key2)));
-        MatcherAssert.AssertThat(set.Count, Is(EqualTo(3)));
+        MatcherAssert.AssertThat(set.Size(), Is(EqualTo(3)));
         set.IndexRemove(set.IndexOf(keyE));
-        MatcherAssert.AssertThat(set.Count, Is(EqualTo(2)));
+        MatcherAssert.AssertThat(set.Size(), Is(EqualTo(2)));
         set.IndexRemove(set.IndexOf(key2));
-        MatcherAssert.AssertThat(set.Count, Is(EqualTo(1)));
+        MatcherAssert.AssertThat(set.Size(), Is(EqualTo(1)));
         MatcherAssert.AssertThat(set.IndexOf(keyE), Is(LessThan(0)));
         MatcherAssert.AssertThat(set.IndexOf(key1), Is(GreaterThanOrEqualTo(0)));
         MatcherAssert.AssertThat(set.IndexOf(key2), Is(LessThan(0)));
@@ -108,7 +109,7 @@ public class TestLongHashSet : LuceneTestCase
         bool b = set.Add(EMPTY_KEY);
         MatcherAssert.AssertThat(b, Is(true));
         MatcherAssert.AssertThat(set.Add(EMPTY_KEY), Is(false));
-        MatcherAssert.AssertThat(set.Count, Is(EqualTo(1)));
+        MatcherAssert.AssertThat(set.Size(), Is(EqualTo(1)));
         MatcherAssert.AssertThat(set.IsEmpty(), Is(false));
         MatcherAssert.AssertThat(Set(set.ToArray()), Is(EqualTo(Set(EMPTY_KEY))));
         MatcherAssert.AssertThat(set.Contains(EMPTY_KEY), Is(true));
@@ -126,7 +127,7 @@ public class TestLongHashSet : LuceneTestCase
             set.IndexRemove(index);
         }
 
-        MatcherAssert.AssertThat(set.Count, Is(EqualTo(0)));
+        MatcherAssert.AssertThat(set.Size(), Is(EqualTo(0)));
         MatcherAssert.AssertThat(set.IsEmpty(), Is(true));
         MatcherAssert.AssertThat(Set(set.ToArray()), Is(Empty()));
         MatcherAssert.AssertThat(set.Contains(EMPTY_KEY), Is(false));
@@ -134,7 +135,7 @@ public class TestLongHashSet : LuceneTestCase
         MatcherAssert.AssertThat(set.IndexExists(index), Is(false));
         set.IndexInsert(index, EMPTY_KEY);
         set.Add(key1);
-        MatcherAssert.AssertThat(set.Count, Is(EqualTo(2)));
+        MatcherAssert.AssertThat(set.Size(), Is(EqualTo(2)));
         MatcherAssert.AssertThat(set.Contains(EMPTY_KEY), Is(true));
         index = set.IndexOf(EMPTY_KEY);
         MatcherAssert.AssertThat(set.IndexExists(index), Is(true));
@@ -181,28 +182,28 @@ public class TestLongHashSet : LuceneTestCase
 
     public virtual void TestInitiallyEmpty()
     {
-        AssertEquals(0, set.Count);
+        AssertEquals(0, set.Size());
     }
 
     public virtual void TestAdd()
     {
         AssertTrue(set.Add(key1));
         AssertFalse(set.Add(key1));
-        AssertEquals(1, set.Count);
+        AssertEquals(1, set.Size());
     }
 
     public virtual void TestAdd2()
     {
         set.AddAll(key1, key1);
-        AssertEquals(1, set.Count);
+        AssertEquals(1, set.Size());
         AssertEquals(1, set.AddAll(key1, key2));
-        AssertEquals(2, set.Count);
+        AssertEquals(2, set.Size());
     }
 
     public virtual void TestAddVarArgs()
     {
         set.AddAll(AsArray(0, 1, 2, 1, 0));
-        AssertEquals(3, set.Count);
+        AssertEquals(3, set.Size());
         AssertSortedListEquals(set.ToArray(), AsArray(0, 1, 2));
     }
 
@@ -213,7 +214,7 @@ public class TestLongHashSet : LuceneTestCase
         set.AddAll(AsArray(0, 1));
         AssertEquals(1, set.AddAll(set2));
         AssertEquals(0, set.AddAll(set2));
-        AssertEquals(3, set.Count);
+        AssertEquals(3, set.Size());
         AssertSortedListEquals(set.ToArray(), AsArray(0, 1, 2));
     }
 
@@ -222,7 +223,7 @@ public class TestLongHashSet : LuceneTestCase
         set.AddAll(AsArray(0, 1, 2, 3, 4));
         AssertTrue(set.Remove(key2));
         AssertFalse(set.Remove(key2));
-        AssertEquals(4, set.Count);
+        AssertEquals(4, set.Size());
         AssertSortedListEquals(set.ToArray(), AsArray(0, 1, 3, 4));
     }
 
@@ -236,7 +237,7 @@ public class TestLongHashSet : LuceneTestCase
                 set.Add(Cast(j));
             }
 
-            AssertEquals(i, set.Count);
+            AssertEquals(i, set.Size());
         }
     }
 
@@ -299,7 +300,7 @@ public class TestLongHashSet : LuceneTestCase
         LongHashSet list2 = new LongHashSet();
         list2.AddAll(AsArray(1, 3, 5));
         AssertEquals(2, set.RemoveAll(list2));
-        AssertEquals(3, set.Count);
+        AssertEquals(3, set.Size());
         AssertSortedListEquals(set.ToArray(), AsArray(0, 2, 4));
     }
 
@@ -307,23 +308,23 @@ public class TestLongHashSet : LuceneTestCase
     {
         set.AddAll(AsArray(1, 2, 3));
         set.Clear();
-        AssertEquals(0, set.Count);
+        AssertEquals(0, set.Size());
     }
 
     public virtual void TestRelease()
     {
         set.AddAll(AsArray(1, 2, 3));
         set.Release();
-        AssertEquals(0, set.Count);
+        AssertEquals(0, set.Size());
         set.AddAll(AsArray(1, 2, 3));
-        AssertEquals(3, set.Count);
+        AssertEquals(3, set.Size());
     }
 
     public virtual void TestIterable()
     {
         set.AddAll(AsArray(1, 2, 2, 3, 4));
         set.Remove(key2);
-        AssertEquals(3, set.Count);
+        AssertEquals(3, set.Size());
         int count = 0;
         foreach (LongCursor cursor in set)
         {
@@ -331,7 +332,7 @@ public class TestLongHashSet : LuceneTestCase
             AssertTrue(set.Contains(cursor.value));
         }
 
-        AssertEquals(count, set.Count);
+        AssertEquals(count, set.Size());
         set.Clear();
         AssertFalse(set.GetEnumerator().HasNext());
     }
@@ -395,7 +396,7 @@ public class TestLongHashSet : LuceneTestCase
                     AssertEquals(other.Remove(key), removed);
                 }
 
-                AssertEquals(other.Count, set.Count);
+                AssertEquals(other.Count(), set.Size());
             }
         }
     }

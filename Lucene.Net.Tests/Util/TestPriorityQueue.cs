@@ -31,7 +31,7 @@ public class TestPriorityQueue : LuceneTestCase
 
         protected void CheckValidity()
         {
-            object[] heapArray = GetHeapArray();
+            int[] heapArray = GetHeapArray();
             for (int i = 1; i <= Size(); i++)
             {
                 int parent = i >>> 1;
@@ -47,7 +47,7 @@ public class TestPriorityQueue : LuceneTestCase
     {
         PriorityQueue<int> pq = new IntegerQueue(0);
         AssertEquals((object)(1), pq.InsertWithOverflow(1));
-        AssertEquals(0, pq.Count);
+        AssertEquals(0, pq.Count());
         // should fail, but passes and modifies the top...
         pq.Add(1);
         AssertEquals((object)(1), pq.Top());
@@ -124,9 +124,9 @@ public class TestPriorityQueue : LuceneTestCase
         pq.Add(2);
         pq.Add(3);
         pq.Add(1);
-        AssertEquals(3, pq.Count);
+        AssertEquals(3, pq.Count());
         pq.Clear();
-        AssertEquals(0, pq.Count);
+        AssertEquals(0, pq.Count());
     }
 
     public virtual void TestFixedSize()
@@ -138,7 +138,7 @@ public class TestPriorityQueue : LuceneTestCase
         pq.InsertWithOverflow(5);
         pq.InsertWithOverflow(7);
         pq.InsertWithOverflow(1);
-        AssertEquals(3, pq.Count);
+        AssertEquals(3, pq.Count());
         AssertEquals((int)(3), pq.Top());
     }
 
@@ -348,7 +348,7 @@ public class TestPriorityQueue : LuceneTestCase
         queue.Add(1);
         IEnumerator<int> it = queue.GetEnumerator();
         AssertTrue(it.HasNext());
-        AssertEquals(Integer.ValueOf(1), it.Next());
+        AssertEquals(1, it.Next());
         AssertFalse(it.HasNext());
         ExpectThrows<NoSuchElementException>(typeof(NoSuchElementException), (() =>
         {
@@ -363,9 +363,9 @@ public class TestPriorityQueue : LuceneTestCase
         queue.Add(2);
         IEnumerator<int> it = queue.GetEnumerator();
         AssertTrue(it.HasNext());
-        AssertEquals(Integer.ValueOf(1), it.Next());
+        AssertEquals(1, it.Next());
         AssertTrue(it.HasNext());
-        AssertEquals(Integer.ValueOf(2), it.Next());
+        AssertEquals(2, it.Next());
         AssertFalse(it.HasNext());
         ExpectThrows<NoSuchElementException>(typeof(NoSuchElementException), (() =>
         {

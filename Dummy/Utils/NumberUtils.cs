@@ -26,6 +26,10 @@ public static class NumberUtils
     {
         throw new NotImplementedException();
     }
+    public static float FloatValue(this double num)
+    {
+        throw new NotImplementedException();
+    }
     public static int IntValue(this int? num)
     {
         return num.Value;

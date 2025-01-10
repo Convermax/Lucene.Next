@@ -116,10 +116,10 @@ public class TestSynonymQuery : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new StringField("f", "a", Store.NO));
+        doc.Add(new StringField("f", "a", Field.Store.NO));
         w.AddDocument(doc);
         doc = new Lucene.Document.Document();
-        doc.Add(new StringField("f", "b", Store.NO));
+        doc.Add(new StringField("f", "b", Field.Store.NO));
         for (int i = 0; i < 10; ++i)
         {
             w.AddDocument(doc);
@@ -131,7 +131,7 @@ public class TestSynonymQuery : LuceneTestCase
         SynonymQuery query = new SynonymQuery.Builder("f").AddTerm(new Term("f", "a"), boost == 0 ? 1F : boost).AddTerm(new Term("f", "b"), boost == 0 ? 1F : boost).Build();
         TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(Math.Min(reader.NumDocs(), totalHitsThreshold), totalHitsThreshold);
         TopDocs topDocs = searcher.Search(query, collectorManager);
-        if (topDocs.totalHits.Value() < totalHitsThreshold)
+        if (topDocs.totalHits.value < totalHitsThreshold)
         {
             AssertEquals(new TotalHits(11, TotalHits.Relation.EQUAL_TO), topDocs.totalHits);
         }
@@ -189,10 +189,10 @@ public class TestSynonymQuery : LuceneTestCase
         SynonymQuery query = new SynonymQuery.Builder("f").AddTerm(new Term("f", "a"), 0.25F).AddTerm(new Term("f", "b"), 0.5F).AddTerm(new Term("f", "c")).Build();
         TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(Math.Min(reader.NumDocs(), totalHitsThreshold), totalHitsThreshold);
         TopDocs topDocs = searcher.Search(query, collectorManager);
-        if (topDocs.totalHits.Value() < totalHitsThreshold)
+        if (topDocs.totalHits.value < totalHitsThreshold)
         {
             AssertEquals(TotalHits.Relation.EQUAL_TO, topDocs.totalHits.Relation());
-            AssertEquals(22, topDocs.totalHits.Value());
+            AssertEquals(22, topDocs.totalHits.value);
         }
         else
         {
@@ -273,7 +273,7 @@ public class TestSynonymQuery : LuceneTestCase
         {
             public override int NumLevels()
             {
-                return this.pclass.impacts.length;
+                return this.pclass.impacts.Length;
             }
 
             public override int GetDocIdUpTo(int level)
@@ -356,7 +356,7 @@ public class TestSynonymQuery : LuceneTestCase
                 int freq = TestUtil.NextInt(Random(), 1, 1 << Random().NextInt(3));
                 for (int k = 0; k < freq; ++k)
                 {
-                    doc.Add(new TextField("foo", Convert.ToString(start + j), Store.NO));
+                    doc.Add(new TextField("foo", Convert.ToString(start + j), Field.Store.NO));
                 }
             }
 

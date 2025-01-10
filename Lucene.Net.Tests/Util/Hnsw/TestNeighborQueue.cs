@@ -82,7 +82,7 @@ public class TestNeighborQueue : LuceneTestCase
         nn.SetVisitedCount(42);
         nn.MarkIncomplete();
         nn.Clear();
-        AssertEquals(0, nn.Count);
+        AssertEquals(0, nn.Size());
         AssertEquals(0, nn.VisitedCount());
         AssertFalse(nn.Incomplete());
     }
@@ -92,15 +92,15 @@ public class TestNeighborQueue : LuceneTestCase
         NeighborQueue nn = new NeighborQueue(2, false);
         nn.Add(1, 1);
         nn.Add(2, 2);
-        AssertEquals(2, nn.Count);
+        AssertEquals(2, nn.Size());
         AssertEquals(1, nn.TopNode());
         // insertWithOverflow does not extend the queue
         nn.InsertWithOverflow(3, 3);
-        AssertEquals(2, nn.Count);
+        AssertEquals(2, nn.Size());
         AssertEquals(2, nn.TopNode());
         // add does extend the queue beyond maxSize
         nn.Add(4, 1);
-        AssertEquals(3, nn.Count);
+        AssertEquals(3, nn.Size());
     }
 
     public virtual void TestUnboundedQueue()

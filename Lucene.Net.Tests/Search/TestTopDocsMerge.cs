@@ -340,7 +340,7 @@ public class TestTopDocsMerge : LuceneTestCase
                     DummySystem.@out.Println("from=" + from + " size=" + size);
                 }
 
-                DummySystem.@out.Println("  top search: " + topHits.totalHits.Value() + " totalHits; hits=" + (topHits.scoreDocs == null ? "null" : topHits.scoreDocs.Length));
+                DummySystem.@out.Println("  top search: " + topHits.totalHits.value + " totalHits; hits=" + (topHits.scoreDocs == null ? "null" : topHits.scoreDocs.Length));
                 if (topHits.scoreDocs != null)
                 {
                     for (int hitIDX = 0; hitIDX < topHits.scoreDocs.Length; hitIDX++)
@@ -386,7 +386,7 @@ public class TestTopDocsMerge : LuceneTestCase
                 shardHits[shardIDX] = subHits;
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("  shard=" + shardIDX + " " + subHits.totalHits.Value() + " totalHits hits=" + (subHits.scoreDocs == null ? "null" : subHits.scoreDocs.Length));
+                    DummySystem.@out.Println("  shard=" + shardIDX + " " + subHits.totalHits.value + " totalHits hits=" + (subHits.scoreDocs == null ? "null" : subHits.scoreDocs.Length));
                     if (subHits.scoreDocs != null)
                     {
                         foreach (ScoreDoc sd in subHits.scoreDocs)

@@ -110,7 +110,7 @@ public class TestElevationComparator : LuceneTestCase
         for (int i = 0; i < vals.Length - 1; i += 2)
         {
             b.Add(new TermQuery(new Term(vals[i], vals[i + 1])), BooleanClause.Occur.SHOULD);
-            priority.Put(new BytesRef(vals[i + 1]), Integer.ValueOf(max--)); // System.out.println(" pri doc=" + vals[i+1] + " pri=" + (1+max));
+            priority.Put(new BytesRef(vals[i + 1]), max--);// System.out.println(" pri doc=" + vals[i+1] + " pri=" + (1+max));
         }
 
         BooleanQuery q = b.Build();
@@ -224,7 +224,7 @@ internal class ElevationComparatorSource : FieldComparatorSource
 
         public int Value(int slot)
         {
-            return Integer.ValueOf(values[slot]);
+            return values[slot];
         }
 
         private readonly int numHits;

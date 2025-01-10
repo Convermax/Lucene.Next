@@ -29,7 +29,7 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
     [Before]
     public virtual void Setup()
     {
-        similarityFunction = RandomizedTest.RandomFrom(VectorSimilarityFunction.Values());
+        similarityFunction = RandomizedTest.RandomFrom(Enum.GetValues<VectorSimilarityFunction>());
     }
 
     internal override VectorEncoding GetVectorEncoding()
@@ -118,7 +118,7 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
         FloatVectorValues vectors = CircularVectorValues(nDoc);
         RandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectors);
         HnswGraphBuilder builder = HnswGraphBuilder.Create(scorerSupplier, 16, 100, Random().NextInt());
-        OnHeapHnswGraph hnsw = builder.Build(vectors.Count);
+        OnHeapHnswGraph hnsw = builder.Build(vectors.Size());
         // Skip over half of the documents that are closest to the query vector
         FixedBitSet acceptOrds = new FixedBitSet(nDoc);
         for (int i = 500; i < nDoc; i++)

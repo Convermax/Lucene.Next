@@ -217,7 +217,7 @@ public class TestFuzzyQuery : LuceneTestCase
         hits = searcher.Search(query, 1000).scoreDocs;
         AssertEquals(3, hits.Length);
         maxEdits = 1;
-        prefixLength = multibyte.Length() - 1;
+        prefixLength = multibyte.Length - 1;
         query = new FuzzyQuery(new Term("field", multibyte.Substring(0, prefixLength)), maxEdits, prefixLength);
         hits = searcher.Search(query, 1000).scoreDocs;
         AssertEquals(1, hits.Length);
@@ -375,7 +375,7 @@ public class TestFuzzyQuery : LuceneTestCase
         FuzzyQuery fq = new FuzzyQuery(new Term("field", "z123456"), 1, 0, 2, false);
         TopDocs docs = searcher.Search(fq, 2);
         // 5 docs, from the a and b's
-        AssertEquals(5, docs.totalHits.Value());
+        AssertEquals(5, docs.totalHits.value);
         mr.Dispose();
         ir1.Dispose();
         ir2.Dispose();
@@ -544,7 +544,7 @@ public class TestFuzzyQuery : LuceneTestCase
         for (int iter = 0; iter < iters; iter++)
         {
             string queryTerm = RandomSimpleString(digits);
-            int prefixLength = Random().NextInt(queryTerm.Length());
+            int prefixLength = Random().NextInt(queryTerm.Length);
             string queryPrefix = queryTerm.Substring(0, prefixLength);
             // we don't look at scores here:
             IList<TermAndScore>[] expected = new IList[3];
@@ -561,7 +561,7 @@ public class TestFuzzyQuery : LuceneTestCase
                 }
 
                 int ed = GetDistance(term, queryTerm);
-                float score = 1F - (float)(ed) / (float)(Math.Min(queryTerm.Length(), term.Length()));
+                float score = 1F - (float)(ed) / (float)(Math.Min(queryTerm.Length, term.Length));
                 while (ed < 3)
                 {
                     expected[ed].Add(new TermAndScore(term, score));
@@ -731,8 +731,8 @@ public class TestFuzzyQuery : LuceneTestCase
     private static IntsRef ToIntsRef(string s)
     {
         // worst case
-        IntsRef @ref = new IntsRef(s.Length());
-        int utf16Len = s.Length();
+        IntsRef @ref = new IntsRef(s.Length);
+        int utf16Len = s.Length;
         for (int i = 0, cp = 0; i < utf16Len; i += Character.CharCount(cp))
         {
             cp = @ref.ints[@ref.length++] = Character.CodePointAt(s, i);

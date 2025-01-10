@@ -308,7 +308,7 @@ public class TestOmitTf : LuceneTestCase
         internal Scorable scorer;
         public override ScoreMode ScoreMode()
         {
-            return ScoreMode.COMPLETE;
+            return Lucene.Search.ScoreMode.COMPLETE;
         }
 
         public override void SetScorer(Scorable scorer)

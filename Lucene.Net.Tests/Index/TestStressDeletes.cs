@@ -68,11 +68,11 @@ public class TestStressDeletes : LuceneTestCase
             TopDocs hits = s.Search(new TermQuery(new Term("id", "" + id)), 1);
             if (ent.GetValue())
             {
-                AssertEquals(1, hits.totalHits.Value());
+                AssertEquals(1, hits.totalHits.value);
             }
             else
             {
-                AssertEquals(0, hits.totalHits.Value());
+                AssertEquals(0, hits.totalHits.value);
             }
         }
 

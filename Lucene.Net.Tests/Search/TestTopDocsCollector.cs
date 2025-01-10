@@ -108,7 +108,7 @@ public class TestTopDocsCollector : LuceneTestCase
 
         public override ScoreMode ScoreMode()
         {
-            return ScoreMode.COMPLETE_NO_SCORES;
+            return Lucene.Search.ScoreMode.COMPLETE_NO_SCORES;
         }
 
         private readonly TestTopDocsCollector pclass;
@@ -289,7 +289,7 @@ public class TestTopDocsCollector : LuceneTestCase
     private class ScoreClass : Scorable
     {
         internal float score;
-        internal float minCompetitiveScore = null;
+        internal float? minCompetitiveScore = null;
         public override void SetMinCompetitiveScore(float score)
         {
             if (!(minCompetitiveScore == null || score >= minCompetitiveScore))
@@ -418,7 +418,7 @@ public class TestTopDocsCollector : LuceneTestCase
         using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE)))
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new TextField("f", "foo bar", Store.NO));
+            doc.Add(new TextField("f", "foo bar", Field.Store.NO));
             w.AddDocuments(DummyArrays.AsList(doc, doc, doc, doc, doc));
             w.Flush();
             w.AddDocuments(DummyArrays.AsList(doc, doc, doc, doc, doc));

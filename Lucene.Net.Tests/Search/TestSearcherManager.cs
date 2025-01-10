@@ -113,7 +113,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
             {
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("[" + Thread.CurrentThread().GetName() + "]: launch reopen thread");
+                    DummySystem.@out.Println("[" + Thread.CurrentThread.GetName() + "]: launch reopen thread");
                 }
 
                 int iterations = 0;

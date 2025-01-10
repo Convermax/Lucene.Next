@@ -44,7 +44,7 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
         Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new NumericDocValuesField("ndv1", Random().NextInt(10)));
         doc.Add(new NumericDocValuesField("ndv2", Random().NextInt(10)));
-        doc.Add(new StringField("s", RandomPicks.RandomFrom(Random(), terms), Store.YES));
+        doc.Add(new StringField("s", RandomPicks.RandomFrom(Random(), terms), Field.Store.YES));
         return doc;
     }
 
@@ -192,12 +192,12 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
 
                 if (td2.totalHits.Relation() == TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO)
                 {
-                    AssertTrue(td2.totalHits.Value() >= td1.scoreDocs.Length);
-                    AssertTrue(td2.totalHits.Value() <= reader.MaxDoc());
+                    AssertTrue(td2.totalHits.value >= td1.scoreDocs.Length);
+                    AssertTrue(td2.totalHits.value <= reader.MaxDoc());
                 }
                 else
                 {
-                    AssertEquals(td2.totalHits.Value(), td1.totalHits.Value());
+                    AssertEquals(td2.totalHits.value, td1.totalHits.value);
                 }
 
                 CheckHits.CheckEqual(query, td1.scoreDocs, td2.scoreDocs);

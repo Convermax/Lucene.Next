@@ -625,7 +625,7 @@ public class TestPointValues : LuceneTestCase
         w.AddDocument(new Lucene.Document.Document());
         Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new IntPoint("field", int.MinValue));
-        doc.Add(new StringField("delete", "yes", Store.NO));
+        doc.Add(new StringField("delete", "yes", Field.Store.NO));
         w.AddDocument(doc);
         w.ForceMerge(1);
         w.DeleteDocuments(new Term("delete", "yes"));
@@ -698,7 +698,7 @@ public class TestPointValues : LuceneTestCase
             AssertArrayEquals(expected.GetMinPackedValue(), PointValues.GetMinPackedValue(reader1, "field"));
             AssertArrayEquals(expected.GetMaxPackedValue(), PointValues.GetMaxPackedValue(reader1, "field"));
             AssertEquals(expected.GetDocCount(), PointValues.GetDocCount(reader1, "field"));
-            AssertEquals(expected.Count, PointValues.Size(reader1, "field"));
+            AssertEquals(expected.Size(), PointValues.Size(reader1, "field"));
         }
 
         IOUtils.Dispose(w, reader1, reader2, dir);

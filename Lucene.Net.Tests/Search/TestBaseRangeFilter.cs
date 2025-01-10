@@ -59,7 +59,7 @@ public class TestBaseRangeFilter : LuceneTestCase
     internal static TestIndex unsignedIndexDir;
     internal static readonly int minId = 0;
     internal static int maxId;
-    internal static readonly int intLength = Convert.ToString(int.MaxValue).Length();
+    internal static readonly int intLength = Convert.ToString(int.MaxValue).Length;
     /// <summary>
     /// a simple padding function that should work with any int
     /// </summary>
@@ -75,7 +75,7 @@ public class TestBaseRangeFilter : LuceneTestCase
 
         b.Append(p);
         string s = Convert.ToString(n);
-        for (int i = s.Length(); i <= intLength; i++)
+        for (int i = s.Length; i <= intLength; i++)
         {
             b.Append("0");
         }
@@ -151,7 +151,7 @@ public class TestBaseRangeFilter : LuceneTestCase
                 intIdField.SetIntValue(d);
                 intDVField.SetLongValue(d);
                 floatIdField.SetFloatValue(d);
-                floatDVField.SetLongValue(Float.FloatToRawIntBits(d));
+                floatDVField.SetLongValue(FloatUtils.FloatToRawIntBits(d));
                 longIdField.SetLongValue(d);
                 longDVField.SetLongValue(d);
                 doubleIdField.SetDoubleValue(d);
@@ -223,7 +223,7 @@ public class TestBaseRangeFilter : LuceneTestCase
             string aa = Pad(a);
             string bb = Pad(b);
             string label = a + ":" + aa + " vs " + b + ":" + bb;
-            AssertEquals("length of " + label, aa.Length(), bb.Length());
+            AssertEquals("length of " + label, aa.Length, bb.Length);
             AssertTrue("compare less than " + label, aa.CompareTo(bb) < 0);
         }
     }

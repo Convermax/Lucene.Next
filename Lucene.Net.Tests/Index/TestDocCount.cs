@@ -63,7 +63,7 @@ public class TestDocCount : LuceneTestCase
 
     private void VerifyCount(IndexReader ir)
     {
-        Collection<string> fields = FieldInfos.GetIndexedFields(ir);
+        ICollection<string> fields = FieldInfos.GetIndexedFields(ir);
         foreach (string field in fields)
         {
             Terms terms = MultiTerms.GetTerms(ir, field);

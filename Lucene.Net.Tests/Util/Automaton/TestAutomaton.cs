@@ -836,7 +836,7 @@ public class TestAutomaton : LuceneTestCase
         return null;
     }
 
-    private static bool HasMassiveTerm(Collection<BytesRef> terms)
+    private static bool HasMassiveTerm(ICollection<BytesRef> terms)
     {
         foreach (BytesRef term in terms)
         {
@@ -849,7 +849,7 @@ public class TestAutomaton : LuceneTestCase
         return false;
     }
 
-    private Lucene.Util.Automaton.Automaton UnionTerms(Collection<BytesRef> terms)
+    private Lucene.Util.Automaton.Automaton UnionTerms(ICollection<BytesRef> terms)
     {
         Lucene.Util.Automaton.Automaton a;
         if (Random().NextBoolean() || HasMassiveTerm(terms))
@@ -1129,7 +1129,7 @@ public class TestAutomaton : LuceneTestCase
                         DummySystem.@out.Println("  prefixes=" + prefixes);
                     }
 
-                    foreach (int prefix in prefixes.Stream().MapToInt(@int.IntValue()).ToArray())
+                    foreach (int prefix in prefixes.Stream().MapToInt(v=>v).ToArray())
                     {
                         // prefix is a leading ascii byte; we retain <prefix>* in a
                         Lucene.Util.Automaton.Automaton a2 = new Lucene.Util.Automaton.Automaton();
@@ -1599,11 +1599,11 @@ public class TestAutomaton : LuceneTestCase
                 b.Append((byte)(0));
             }
 
-            while (b.Length < maxTerm.length)
+            while (b.Length() < maxTerm.length)
             {
                 b.Append((byte)(0));
                 bool expected;
-                if (b.Length == maxTerm.length)
+                if (b.Length() == maxTerm.length)
                 {
                     expected = maxInclusive;
                 }

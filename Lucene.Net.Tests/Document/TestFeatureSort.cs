@@ -218,7 +218,7 @@ public class TestFeatureSort : LuceneTestCase
                     f = FeatureField.DecodeFeatureValue(freq);
                 }
                 while (f < Float.MIN_NORMAL);
-                doc.Add(new NumericDocValuesField("float", Float.FloatToIntBits(f)));
+                doc.Add(new NumericDocValuesField("float", FloatUtils.FloatToIntBits(f)));
                 doc.Add(new FeatureField("feature", "foo", f));
             }
 

@@ -78,9 +78,9 @@ public class TestSimilarityProvider : LuceneTestCase
 
         // sanity check of searching
         TopDocs foodocs = searcher.Search(new TermQuery(new Term("foo", "brown")), 10);
-        AssertTrue(foodocs.totalHits.Value() > 0);
+        AssertTrue(foodocs.totalHits.value > 0);
         TopDocs bardocs = searcher.Search(new TermQuery(new Term("bar", "brown")), 10);
-        AssertTrue(bardocs.totalHits.Value() > 0);
+        AssertTrue(bardocs.totalHits.value > 0);
         AssertTrue(foodocs.scoreDocs[0].score < bardocs.scoreDocs[0].score);
     }
 

@@ -229,7 +229,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
                     {
                         if (VERBOSE)
                         {
-                            DummySystem.@out.Println("TEST: " + Thread.CurrentThread().GetName() + ": do index");
+                            DummySystem.@out.Println("TEST: " + Thread.CurrentThread.GetName() + ": do index");
                         }
 
                         // We get to index on this cycle:
@@ -245,7 +245,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
                         // We lose: no indexing for us on this cycle
                         if (VERBOSE)
                         {
-                            DummySystem.@out.Println("TEST: " + Thread.CurrentThread().GetName() + ": don't index");
+                            DummySystem.@out.Println("TEST: " + Thread.CurrentThread.GetName() + ": don't index");
                         }
                     }
 
@@ -410,7 +410,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
                             Lucene.Index.SegmentInfo si = TestUtil.GetDefaultCodec().SegmentInfoFormat().Read(dir, segName, id, IOContext.DEFAULT);
                             si.SetCodec(codec);
                             SegmentCommitInfo sci = new SegmentCommitInfo(si, 0, 0, -1, -1, -1, StringHelper.RandomId());
-                            SegmentReader sr = new SegmentReader(sci, Version.LATEST.major, IOContext.DEFAULT);
+                            SegmentReader sr = new SegmentReader(sci, Util.Version.LATEST.major, IOContext.DEFAULT);
                             try
                             {
                                 thread0Count += sr.DocFreq(new Term("field", "threadID0"));

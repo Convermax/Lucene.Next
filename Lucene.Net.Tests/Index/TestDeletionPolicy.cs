@@ -360,7 +360,7 @@ public class TestDeletionPolicy : LuceneTestCase
             // be exactly 2 commits (one per close above):
             AssertEquals(1 + (needsMerging ? 1 : 0), policy.numOnCommit);
             // Test listCommits
-            Collection<IndexCommit> commits = DirectoryReader.ListCommits(dir);
+            ICollection<IndexCommit> commits = DirectoryReader.ListCommits(dir);
             // 2 from closing writer
             AssertEquals(1 + (needsMerging ? 1 : 0), commits.Count);
             // Make sure we can open a reader on each commit:
@@ -413,7 +413,7 @@ public class TestDeletionPolicy : LuceneTestCase
         }
 
         writer.Dispose();
-        Collection<IndexCommit> commits = DirectoryReader.ListCommits(dir);
+        ICollection<IndexCommit> commits = DirectoryReader.ListCommits(dir);
         AssertEquals(5, commits.Count);
         IndexCommit lastCommit = null;
         foreach (IndexCommit commit in commits)

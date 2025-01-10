@@ -43,7 +43,7 @@ public abstract class BaseDataOutputTestCase<T> : LuceneTestCase
         AssertArrayEquals(baos.ToByteArray(), ToBytes(dst));
     }
 
-    protected static IList<IOConsumer<Lucene.Store.DataInput>> AddRandomData(Lucene.Store.DataOutput dst, Random rnd, int maxAddCalls)
+    internal static IList<IOConsumer<Lucene.Store.DataInput>> AddRandomData(Lucene.Store.DataOutput dst, Random rnd, int maxAddCalls)
     {
         try
         {

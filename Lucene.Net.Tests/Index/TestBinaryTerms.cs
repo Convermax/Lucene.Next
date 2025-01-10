@@ -55,7 +55,7 @@ public class TestBinaryTerms : LuceneTestCase
             bytes.bytes[1] = (byte)((255 - i));
             bytes.length = 2;
             TopDocs docs = @is.Search(new TermQuery(new Term("bytes", bytes)), 5);
-            AssertEquals(1, docs.totalHits.Value());
+            AssertEquals(1, docs.totalHits.value);
             AssertEquals("" + i, @is.StoredFields().Document(docs.scoreDocs[0].doc)["id"]);
         }
 

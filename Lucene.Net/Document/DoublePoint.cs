@@ -315,7 +315,7 @@ public sealed class DoublePoint : Lucene.Document.Field
     /// </summary>
     /// <param name = "field">field name. must not be {@code null}.</param>
     /// <param name = "values">all values to match</param>
-    public static Query NewSetQuery(string field, Collection<double> values)
+    public static Query NewSetQuery(string field, ICollection<double> values)
     {
         double[] boxed = values.ToArray();
         double[] unboxed = new double[boxed.Length];

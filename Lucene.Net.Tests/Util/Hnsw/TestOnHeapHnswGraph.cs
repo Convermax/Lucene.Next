@@ -36,7 +36,7 @@ public class TestOnHeapHnswGraph : LuceneTestCase
         OnHeapHnswGraph graph = new OnHeapHnswGraph(10, -1);
         graph.AddNode(1, 0);
         graph.AddNode(0, 0);
-        AssertEquals(1, graph.GetNodesOnLevel(1).Count);
+        AssertEquals(1, graph.GetNodesOnLevel(1).Size());
         graph.AddNode(0, 5);
         ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() => graph.GetNodesOnLevel(0)));
     }
@@ -126,7 +126,7 @@ public class TestOnHeapHnswGraph : LuceneTestCase
         for (int l = 0; l < graph.NumLevels(); l++)
         {
             HnswGraph.NodesIterator nodesIterator = graph.GetNodesOnLevel(l);
-            AssertEquals(levelToNodes[l].Count, nodesIterator.Count);
+            AssertEquals(levelToNodes[l].Count, nodesIterator.Size());
             int idx = 0;
             while (nodesIterator.HasNext())
             {

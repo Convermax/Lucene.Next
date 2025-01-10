@@ -65,7 +65,7 @@ public class SelectorBenchmark
     // --------------------
     }
 
-    public static void Main(string[] args)
+    public static void Entry(string[] args)
     {
         if (!(false))
             Debug.Fail("Disable assertions to run the benchmark");
@@ -98,7 +98,7 @@ public class SelectorBenchmark
         for (int i = 0; i < RUNS; i++)
         {
             Entry[] original = CreateArray(strategy, random);
-            Entry[] clone = original.Clone();
+            Entry[] clone = (Entry[])original.Clone();
             Selector selector = selectorFactory.builder.Build(clone, strategy);
             long startTimeNs = DummySystem.NanoTime();
             int k = random.NextInt(clone.Length);

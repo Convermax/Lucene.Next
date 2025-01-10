@@ -216,7 +216,7 @@ public class TestSearchAfter : LuceneTestCase
         }
 
         bool doScores;
-        CollectorManager<object, TopDocs> allManager;
+        CollectorManager<TopFieldCollector, TopFieldDocs> allManager;
         if (sort == null)
         {
             allManager = new TopScoreDocCollectorManager(maxDoc, null, int.MaxValue);
@@ -241,7 +241,7 @@ public class TestSearchAfter : LuceneTestCase
 
         if (VERBOSE)
         {
-            DummySystem.@out.Println("  all.totalHits.value()=" + all.totalHits.Value());
+            DummySystem.@out.Println("  all.totalHits.value()=" + all.totalHits.value);
             int upto = 0;
             StoredFields storedFields = searcher.StoredFields();
             foreach (ScoreDoc scoreDoc in all.scoreDocs)
@@ -252,10 +252,10 @@ public class TestSearchAfter : LuceneTestCase
 
         int pageStart = 0;
         ScoreDoc lastBottom = null;
-        while (pageStart < all.totalHits.Value())
+        while (pageStart < all.totalHits.value)
         {
             TopDocs paged;
-            CollectorManager<object, TopDocs> pagedManager;
+            CollectorManager<TopFieldCollector, TopFieldDocs> pagedManager;
             if (sort == null)
             {
                 if (VERBOSE)
@@ -301,7 +301,7 @@ public class TestSearchAfter : LuceneTestCase
 
     internal virtual void AssertPage(int pageStart, TopDocs all, TopDocs paged)
     {
-        AssertEquals(all.totalHits.Value(), paged.totalHits.Value());
+        AssertEquals(all.totalHits.value, paged.totalHits.value);
         StoredFields storedFields = searcher.StoredFields();
         for (int i = 0; i < paged.scoreDocs.Length; i++)
         {

@@ -42,22 +42,6 @@ public class TestIndexWriterLockRelease : LuceneTestCase
             catch (FileNotFoundException _)
             {
             }
-            catch (System.IO.FileNotFoundException _)
-            {
-            }
-        }
-        catch (System.IO.FileNotFoundException _)
-        {
-            try
-            {
-                new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND));
-            }
-            catch (FileNotFoundException _)
-            {
-            }
-            catch (System.IO.FileNotFoundException _)
-            {
-            }
         }
         finally
         {

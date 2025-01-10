@@ -147,7 +147,7 @@ public class TestTaskExecutor : LuceneTestCase
 
         public ScoreMode ScoreMode()
         {
-            return ScoreMode.COMPLETE;
+            return Lucene.Search.ScoreMode.COMPLETE;
         }
     }
 
@@ -227,7 +227,7 @@ public class TestTaskExecutor : LuceneTestCase
 
         public ScoreMode ScoreMode()
         {
-            return ScoreMode.COMPLETE;
+            return Lucene.Search.ScoreMode.COMPLETE;
         }
     }
 

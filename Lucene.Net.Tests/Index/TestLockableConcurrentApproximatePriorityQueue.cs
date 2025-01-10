@@ -24,9 +24,9 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 public class TestLockableConcurrentApproximatePriorityQueue : LuceneTestCase
 {
-    private class WeightedLock : Lucene.Store.Lock
+    private class WeightedLock : Lucene.Index.IDummyLockLike
     {
-        private readonly Lucene.Store.Lock @lock = new System.Threading.Lock();
+        private readonly System.Threading.Lock @lock = new System.Threading.Lock();
         internal long weight;
         public virtual void Lock()
         {
@@ -57,16 +57,6 @@ public class TestLockableConcurrentApproximatePriorityQueue : LuceneTestCase
         {
             throw new NotSupportedException();
         }
-
-        public override void Dispose()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override void EnsureValid()
-        {
-            throw new NotImplementedException();
-        }
     }
 
     public virtual void TestNeverReturnNullOnNonEmptyQueue()
@@ -89,7 +79,7 @@ public class TestLockableConcurrentApproximatePriorityQueue : LuceneTestCase
                     }
                     catch (InterruptedException e)
                     {
-                        throw new ThreadInterruptedException(e);
+                        throw new Util.ThreadInterruptedException(e);
                     }
 
                     WeightedLock @lock = new WeightedLock();

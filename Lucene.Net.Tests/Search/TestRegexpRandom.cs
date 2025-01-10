@@ -61,7 +61,7 @@ public class TestRegexpRandom : LuceneTestCase
     private string FillPattern(string wildcardPattern)
     {
         StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < wildcardPattern.Length(); i++)
+        for (int i = 0; i < wildcardPattern.Length; i++)
         {
             switch (wildcardPattern.CharAt(i))
             {
@@ -81,7 +81,7 @@ public class TestRegexpRandom : LuceneTestCase
     {
         Query wq = new RegexpQuery(new Term("field", FillPattern(pattern)));
         TopDocs docs = searcher.Search(wq, 25);
-        AssertEquals("Incorrect hits for pattern: " + pattern, numHits, docs.totalHits.Value());
+        AssertEquals("Incorrect hits for pattern: " + pattern, numHits, docs.totalHits.value);
     }
 
     public override void TearDown()

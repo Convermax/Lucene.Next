@@ -34,7 +34,7 @@ public class Test2BFSTOffHeap : LuceneTestCase
     {
         int[] ints = new int[7];
         IntsRef input = new IntsRef(ints, 0, ints.Length);
-        long seed = Random().NextLong();
+        int seed = Random().NextInt();
         Lucene.Store.Directory dir = new MMapDirectory(CreateTempDir("2BFSTOffHeap"));
         // Build FST w/ NoOutputs and stop when nodeCount > 2.2B
         {
@@ -77,7 +77,7 @@ public class Test2BFSTOffHeap : LuceneTestCase
             {
                 using (IndexInput indexInput = dir.OpenInput("fst", IOContext.DEFAULT))
                 {
-                    FST<object> fst = FST.FromFSTReader(fstMetadata, new OffHeapFSTStore(indexInput, indexInput.GetFilePointer(), fstMetadata));
+                    FST<object> fst = FST<object>.FromFSTReader(fstMetadata, new OffHeapFSTStore(indexInput, indexInput.GetFilePointer(), fstMetadata));
                     for (int verify = 0; verify < 2; verify++)
                     {
                         DummySystem.@out.Println("\nTEST: now verify [fst size=" + fst.NumBytes() + "; nodeCount=" + fstCompiler.GetNodeCount() + "; arcCount=" + fstCompiler.GetArcCount() + "]");
@@ -175,7 +175,7 @@ public class Test2BFSTOffHeap : LuceneTestCase
             {
                 using (IndexInput indexInput = dir.OpenInput("fst", IOContext.DEFAULT))
                 {
-                    FST<BytesRef> fst = FST.FromFSTReader(fstMetadata, new OffHeapFSTStore(indexInput, indexInput.GetFilePointer(), fstMetadata));
+                    FST<BytesRef> fst = FST<BytesRef>.FromFSTReader(fstMetadata, new OffHeapFSTStore(indexInput, indexInput.GetFilePointer(), fstMetadata));
                     for (int verify = 0; verify < 2; verify++)
                     {
                         DummySystem.@out.Println("\nTEST: now verify [fst size=" + fst.NumBytes() + "; nodeCount=" + fstCompiler.GetNodeCount() + "; arcCount=" + fstCompiler.GetArcCount() + "]");
@@ -264,7 +264,7 @@ public class Test2BFSTOffHeap : LuceneTestCase
             {
                 using (IndexInput indexInput = dir.OpenInput("fst", IOContext.DEFAULT))
                 {
-                    FST<long> fst = FST.FromFSTReader(fstMetadata, new OffHeapFSTStore(indexInput, indexInput.GetFilePointer(), fstMetadata));
+                    FST<long> fst = FST<long>.FromFSTReader(fstMetadata, new OffHeapFSTStore(indexInput, indexInput.GetFilePointer(), fstMetadata));
                     for (int verify = 0; verify < 2; verify++)
                     {
                         DummySystem.@out.Println("\nTEST: now verify [fst size=" + fst.NumBytes() + "; nodeCount=" + fstCompiler.GetNodeCount() + "; arcCount=" + fstCompiler.GetArcCount() + "]");

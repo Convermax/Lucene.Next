@@ -26,6 +26,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Reflection;
 
 namespace Lucene.Index;
 public class TestFilterLeafReader : LuceneTestCase
@@ -204,10 +205,9 @@ public class TestFilterLeafReader : LuceneTestCase
     private static void CheckOverrideMethods(Type clazz)
     {
         Type superClazz = clazz.GetSuperclass();
-        foreach (Method m in superClazz.GetMethods())
+        foreach (MethodInfo m in superClazz.GetMethods())
         {
-            int mods = m.GetModifiers();
-            if (Modifier.IsStatic(mods) || Modifier.IsAbstract(mods) || Modifier.IsFinal(mods) || m.IsSynthetic() || m.GetName().Equals("attributes") || m.GetName().Equals("getStats"))
+            if (m.IsStatic || m.IsAbstract || m.IsFinal || m.IsSynthetic() || m.GetName().Equals("attributes") || m.GetName().Equals("getStats"))
             {
                 continue;
             }

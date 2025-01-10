@@ -54,7 +54,7 @@ public class TestStressIndexing : LuceneTestCase
             }
             catch (Exception e)
             {
-                DummySystem.@out.Println(Thread.CurrentThread() + ": exc");
+                DummySystem.@out.Println(Thread.CurrentThread + ": exc");
                 e.PrintStackTrace(DummySystem.@out);
                 failed = true;
             }

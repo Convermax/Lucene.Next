@@ -404,7 +404,7 @@ public class TestField : LuceneTestCase
     {
         SortedDocValuesField field = new SortedDocValuesField("foo", NewBytesRef("bar"));
         TrySetByteValue(field);
-        field.SetBytesValue("fubar".GetBytes(StandardCharsets.UTF_8));
+        field.SetBytesValue("fubar".GetBytes(Encoding.UTF8));
         field.SetBytesValue(NewBytesRef("baz"));
         TrySetDoubleValue(field);
         TrySetIntValue(field);
@@ -421,7 +421,7 @@ public class TestField : LuceneTestCase
     {
         BinaryDocValuesField field = new BinaryDocValuesField("foo", NewBytesRef("bar"));
         TrySetByteValue(field);
-        field.SetBytesValue("fubar".GetBytes(StandardCharsets.UTF_8));
+        field.SetBytesValue("fubar".GetBytes(Encoding.UTF8));
         field.SetBytesValue(NewBytesRef("baz"));
         TrySetDoubleValue(field);
         TrySetIntValue(field);
@@ -476,7 +476,7 @@ public class TestField : LuceneTestCase
         foreach (Lucene.Document.Field field in fields)
         {
             TrySetByteValue(field);
-            field.SetBytesValue("baz".GetBytes(StandardCharsets.UTF_8));
+            field.SetBytesValue("baz".GetBytes(Encoding.UTF8));
             AssertEquals(new BytesRef("baz"), field.BinaryValue());
             field.SetBytesValue(new BytesRef("baz"));
             TrySetDoubleValue(field);
@@ -553,14 +553,14 @@ public class TestField : LuceneTestCase
     {
         Lucene.Document.Field[] fields = new Lucene.Document.Field[]
         {
-            new StoredField("foo", "bar".GetBytes(StandardCharsets.UTF_8)),
-            new StoredField("foo", "bar".GetBytes(StandardCharsets.UTF_8), 0, 3),
+            new StoredField("foo", "bar".GetBytes(Encoding.UTF8)),
+            new StoredField("foo", "bar".GetBytes(Encoding.UTF8), 0, 3),
             new StoredField("foo", NewBytesRef("bar"))
         };
         foreach (Lucene.Document.Field field in fields)
         {
             TrySetByteValue(field);
-            field.SetBytesValue("baz".GetBytes(StandardCharsets.UTF_8));
+            field.SetBytesValue("baz".GetBytes(Encoding.UTF8));
             field.SetBytesValue(NewBytesRef("baz"));
             TrySetDoubleValue(field);
             TrySetIntValue(field);
@@ -672,7 +672,7 @@ public class TestField : LuceneTestCase
         IndexReader r = w.GetReader();
         IndexSearcher s = NewSearcher(r);
         TopDocs hits = s.Search(new TermQuery(new Term("binary", br)), 1);
-        AssertEquals(1, hits.totalHits.Value());
+        AssertEquals(1, hits.totalHits.value);
         Lucene.Document.Document storedDoc = s.StoredFields().Document(hits.scoreDocs[0].doc);
         AssertEquals(br, storedDoc.GetField("binary").BinaryValue());
         r.Dispose();
@@ -709,7 +709,7 @@ public class TestField : LuceneTestCase
             using (IndexReader r = DirectoryReader.Open(w))
             {
                 ByteVectorValues binary = r.Leaves()[0].Reader().GetByteVectorValues("binary");
-                AssertEquals(1, binary.Count);
+                AssertEquals(1, binary.Size());
                 KnnVectorValues.DocIndexIterator iterator = binary.GetEnumerator();
                 AssertNotEquals(NO_MORE_DOCS, iterator.NextDoc());
                 AssertNotNull(binary.VectorValue(0));
@@ -717,7 +717,7 @@ public class TestField : LuceneTestCase
                 AssertEquals(NO_MORE_DOCS, iterator.NextDoc());
                 ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() => binary.VectorValue(1)));
                 FloatVectorValues floatValues = r.Leaves()[0].Reader().GetFloatVectorValues("float");
-                AssertEquals(1, floatValues.Count);
+                AssertEquals(1, floatValues.Size());
                 KnnVectorValues.DocIndexIterator iterator1 = floatValues.GetEnumerator();
                 AssertNotEquals(NO_MORE_DOCS, iterator1.NextDoc());
                 AssertEquals(vector.Length, floatValues.VectorValue(0).Length);

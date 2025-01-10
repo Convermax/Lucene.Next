@@ -73,7 +73,7 @@ public class TestWordlistLoader : LuceneTestCase
     public virtual void TestGetLines()
     {
         string s = "One \n#Comment \n \n Two \n  Three  \n";
-        Charset charset = StandardCharsets.UTF_8;
+        Encoding charset = Encoding.UTF8;
         byte[] sByteArr = s.GetBytes(charset);
         System.IO.Stream sInputStream = new System.IO.MemoryStream(sByteArr);
         IList<string> lines = WordlistLoader.GetLines(sInputStream, charset);

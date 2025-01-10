@@ -50,7 +50,7 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
         w.w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        LongField field = new LongField("foo", 0L, Store.NO);
+        LongField field = new LongField("foo", 0L, Field.Store.NO);
         doc.Add(field);
         field.SetLongValue(3);
         w.AddDocument(doc);
@@ -86,7 +86,7 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
         w.w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        LongField field = new LongField("foo", 0L, Store.NO);
+        LongField field = new LongField("foo", 0L, Field.Store.NO);
         doc.Add(field);
         field.SetLongValue(3);
         w.AddDocument(doc);
@@ -121,7 +121,7 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
         IndexSearcher searcher = NewSearcher(reader);
         Query q = LongField.NewDistanceFeatureQuery("foo", 3, 10, 5);
         TopDocs topHits = searcher.Search(q, 2);
-        AssertEquals(0, topHits.totalHits.Value());
+        AssertEquals(0, topHits.totalHits.value);
     }
 
     public virtual void TestMissingValue()
@@ -130,7 +130,7 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
         w.w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        LongField field = new LongField("foo", 0L, Store.NO);
+        LongField field = new LongField("foo", 0L, Field.Store.NO);
         doc.Add(field);
         field.SetLongValue(3);
         w.AddDocument(doc);
@@ -165,7 +165,7 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
 
         )
         {
-            doc.Add(new LongField("foo", v, Store.NO));
+            doc.Add(new LongField("foo", v, Field.Store.NO));
         }
 
         w.AddDocument(doc);
@@ -179,7 +179,7 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
 
         )
         {
-            doc.Add(new LongField("foo", v, Store.NO));
+            doc.Add(new LongField("foo", v, Field.Store.NO));
         }
 
         w.AddDocument(doc);
@@ -193,7 +193,7 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
 
         )
         {
-            doc.Add(new LongField("foo", v, Store.NO));
+            doc.Add(new LongField("foo", v, Field.Store.NO));
         }
 
         w.AddDocument(doc);
@@ -205,7 +205,7 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
 
         )
         {
-            doc.Add(new LongField("foo", v, Store.NO));
+            doc.Add(new LongField("foo", v, Field.Store.NO));
         }
 
         w.AddDocument(doc);
@@ -218,7 +218,7 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
 
         )
         {
-            doc.Add(new LongField("foo", v, Store.NO));
+            doc.Add(new LongField("foo", v, Field.Store.NO));
         }
 
         w.AddDocument(doc);
@@ -246,7 +246,7 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
         w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        LongField field = new LongField("foo", 0L, Store.NO);
+        LongField field = new LongField("foo", 0L, Field.Store.NO);
         doc.Add(field);
         int numDocs = AtLeast(10000);
         for (int i = 0; i < numDocs; ++i)

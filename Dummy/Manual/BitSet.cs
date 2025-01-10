@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace System;
 
-public class BitSet
+public class BitSet: ICloneable
 {
     private readonly BitArray array;
 
@@ -104,6 +104,31 @@ public class BitSet
     }
 
     public void Set(int v, int numBits)
+    {
+        throw new NotImplementedException();
+    }
+
+    public object Clone()
+    {
+        throw new NotImplementedException();
+    }
+
+    public void Flip(int idx, int v)
+    {
+        throw new NotImplementedException();
+    }
+
+    public void Flip(int idx)
+    {
+        throw new NotImplementedException();
+    }
+
+    public void Or(BitSet a0)
+    {
+        throw new NotImplementedException();
+    }
+
+    public void Xor(BitSet a0)
     {
         throw new NotImplementedException();
     }

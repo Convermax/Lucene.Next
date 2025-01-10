@@ -30,7 +30,7 @@ public class TestLucene99SegmentInfoFormat : BaseSegmentInfoFormatTestCase
     {
         return new Lucene.Util.Version[]
         {
-            Version.LATEST
+            Util.Version.LATEST
         };
     }
 

@@ -625,7 +625,7 @@ internal sealed class IndexFileDeleter : IDisposable
     /// </summary>
     private sealed class CommitPoint : IndexCommit
     {
-        internal Collection<string> files;
+        internal ICollection<string> files;
         internal string segmentsFileName;
         internal bool deleted;
         internal Lucene.Store.Directory directoryOrig;
@@ -659,7 +659,7 @@ internal sealed class IndexFileDeleter : IDisposable
             return segmentsFileName;
         }
 
-        public override Collection<string> GetFileNames()
+        public override ICollection<string> GetFileNames()
         {
             return files;
         }

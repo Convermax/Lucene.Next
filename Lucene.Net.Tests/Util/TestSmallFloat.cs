@@ -42,7 +42,7 @@ public class TestSmallFloat : LuceneTestCase
         if (f == 0.0F)
             return 0;
         // parse float into parts
-        int bits = Float.FloatToIntBits(f);
+        int bits = FloatUtils.FloatToIntBits(f);
         int mantissa = (bits & 0xffffff) >> 21;
         int exponent = (((bits >> 24) & 0x7f) - 63) + 15;
         if (exponent > 31)
@@ -72,7 +72,7 @@ public class TestSmallFloat : LuceneTestCase
         if (f == 0.0F)
             return 0;
         // parse float into parts
-        int bits = Float.FloatToIntBits(f);
+        int bits = FloatUtils.FloatToIntBits(f);
         int mantissa = (bits & 0xffffff) >> 21;
         int exponent = (((bits >> 24) & 0x7f) - 63) + 15;
         if (exponent > 31)
@@ -211,7 +211,7 @@ public class TestSmallFloat : LuceneTestCase
                 byte b2 = SmallFloat.FloatToByte315(f);
                 if (b1 != b2 || b2 == 0 && f > 0)
                 {
-                    Fail("Failed floatToByte315 for float " + f + " source bits=" + Integer.ToHexString(i) + " float raw bits=" + Integer.ToHexString(Float.FloatToRawIntBits(i)));
+                    Fail("Failed floatToByte315 for float " + f + " source bits=" + Integer.ToHexString(i) + " float raw bits=" + Integer.ToHexString(FloatUtils.FloatToRawIntBits(i)));
                 }
             }
 

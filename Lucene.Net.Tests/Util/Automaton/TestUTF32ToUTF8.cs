@@ -22,6 +22,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using TestUtil = Org.Apache.Lucene.Tests.Util.TestUtil;
 
 namespace Lucene.Util.Automaton;
 public class TestUTF32ToUTF8 : LuceneTestCase
@@ -201,7 +202,7 @@ public class TestUTF32ToUTF8 : LuceneTestCase
         CharacterRunAutomaton cra = new CharacterRunAutomaton(automaton);
         ByteRunAutomaton bra = new ByteRunAutomaton(automaton);
         AssertTrue(cra.Run(input));
-        byte[] bytes = input.GetBytes(StandardCharsets.UTF_8);
+        byte[] bytes = input.GetBytes(Encoding.UTF8);
         // this one fails!
         AssertTrue(bra.Run(bytes, 0, bytes.Length));
     }
@@ -215,7 +216,7 @@ public class TestUTF32ToUTF8 : LuceneTestCase
         CharacterRunAutomaton cra = new CharacterRunAutomaton(automaton);
         ByteRunAutomaton bra = new ByteRunAutomaton(automaton);
         AssertTrue(cra.Run(input));
-        byte[] bytes = input.GetBytes(StandardCharsets.UTF_8);
+        byte[] bytes = input.GetBytes(Encoding.UTF8);
         AssertTrue(bra.Run(bytes, 0, bytes.Length));
     }
 
@@ -280,7 +281,7 @@ public class TestUTF32ToUTF8 : LuceneTestCase
                 }
             }
 
-            byte[] bytes = @string.GetBytes(StandardCharsets.UTF_8);
+            byte[] bytes = @string.GetBytes(Encoding.UTF8);
             AssertEquals(cra.Run(@string), bra.Run(bytes, 0, bytes.Length));
         }
     }

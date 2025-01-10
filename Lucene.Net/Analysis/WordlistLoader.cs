@@ -81,7 +81,7 @@ public class WordlistLoader
     /// <returns>An unmodifiable {@link CharArraySet} with the reader's words</returns>
     public static CharArraySet GetWordSet(System.IO.Stream stream)
     {
-        return GetWordSet(stream, StandardCharsets.UTF_8);
+        return GetWordSet(stream, Encoding.UTF8);
     }
 
     /// <summary>
@@ -93,7 +93,7 @@ public class WordlistLoader
     /// <param name = "stream">InputStream containing the wordlist</param>
     /// <param name = "charset">Charset of the wordlist</param>
     /// <returns>An unmodifiable {@link CharArraySet} with the reader's words</returns>
-    public static CharArraySet GetWordSet(System.IO.Stream stream, Charset charset)
+    public static CharArraySet GetWordSet(System.IO.Stream stream, Encoding charset)
     {
         return GetWordSet(IOUtils.GetDecodingReader(stream, charset));
     }
@@ -154,7 +154,7 @@ public class WordlistLoader
     /// <returns>An unmodifiable CharArraySet with the reader's words</returns>
     public static CharArraySet GetWordSet(System.IO.Stream stream, string comment)
     {
-        return GetWordSet(stream, StandardCharsets.UTF_8, comment);
+        return GetWordSet(stream, Encoding.UTF8, comment);
     }
 
     /// <summary>
@@ -167,7 +167,7 @@ public class WordlistLoader
     /// <param name = "charset">Charset of the wordlist</param>
     /// <param name = "comment">The string representing a comment.</param>
     /// <returns>An unmodifiable CharArraySet with the reader's words</returns>
-    public static CharArraySet GetWordSet(System.IO.Stream stream, Charset charset, string comment)
+    public static CharArraySet GetWordSet(System.IO.Stream stream, Encoding charset, string comment)
     {
         return GetWordSet(IOUtils.GetDecodingReader(stream, charset), comment);
     }
@@ -241,7 +241,7 @@ public class WordlistLoader
     /// <returns>An unmodifiable {@link CharArraySet} with the reader's words</returns>
     public static CharArraySet GetSnowballWordSet(System.IO.Stream stream)
     {
-        return GetSnowballWordSet(stream, StandardCharsets.UTF_8);
+        return GetSnowballWordSet(stream, Encoding.UTF8);
     }
 
     /// <summary>
@@ -258,7 +258,7 @@ public class WordlistLoader
     /// <param name = "stream">InputStream containing a Snowball stopword list</param>
     /// <param name = "charset">Charset of the stopword list</param>
     /// <returns>An unmodifiable {@link CharArraySet} with the reader's words</returns>
-    public static CharArraySet GetSnowballWordSet(System.IO.Stream stream, Charset charset)
+    public static CharArraySet GetSnowballWordSet(System.IO.Stream stream, Encoding charset)
     {
         return GetSnowballWordSet(IOUtils.GetDecodingReader(stream, charset));
     }
@@ -295,7 +295,7 @@ public class WordlistLoader
     /// </summary>
     /// <returns>a list of non-blank non-comment lines with whitespace trimmed</returns>
     /// <exception cref = "IOException">If there is a low-level I/O error.</exception>
-    public static IList<string> GetLines(System.IO.Stream stream, Charset charset)
+    public static IList<string> GetLines(System.IO.Stream stream, Encoding charset)
     {
         List<string> lines;
         using (System.IO.StreamReader input = GetBufferedReader(IOUtils.GetDecodingReader(stream, charset)))

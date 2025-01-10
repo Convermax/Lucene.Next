@@ -26,6 +26,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static System.Text.Encoding;
 
 namespace Lucene.Index;
 public class TestCheckIndex : BaseTestCheckIndex
@@ -72,14 +73,14 @@ public class TestCheckIndex : BaseTestCheckIndex
             config.SetIndexSort(new Sort(new SortField("sort_field", SortField.Type.INT, true)));
             config.SetSoftDeletesField("soft_delete");
             // preserves soft-deletes across merges
-            config.SetMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", MatchAllDocsQuery.New(), config.GetMergePolicy()));
+            config.SetMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", () => new MatchAllDocsQuery(), config.GetMergePolicy()));
             using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, config))
             {
                 for (int i = 0; i < liveDocCount; i++)
                 {
                     Lucene.Document.Document doc = new Lucene.Document.Document();
                     // stored field
-                    doc.Add(new StringField("id", Convert.ToString(Random().NextInt()), Field.Store.YES));
+                    doc.Add(new StringField("id", System.Convert.ToString(Random().NextInt()), Field.Store.YES));
                     doc.Add(new StoredField("field", "value" + TestUtil.RandomSimpleString(Random())));
                     // vector
                     doc.Add(new KnnFloatVectorField("v1", RandomVector(3)));
@@ -115,53 +116,53 @@ public class TestCheckIndex : BaseTestCheckIndex
             CheckIndex.Status.SegmentInfoStatus segStatus = status.segmentInfos[0];
             // confirm live docs testing status
             AssertEquals(0, segStatus.liveDocStatus.numDeleted);
-            AssertTrue(output.ToString(UTF_8).Contains("test: check live docs"));
+            AssertTrue(output.ToString(UTF8).Contains("test: check live docs"));
             AssertNull(segStatus.liveDocStatus.error);
             // confirm field infos testing status
             AssertEquals(9, segStatus.fieldInfoStatus.totFields);
-            AssertTrue(output.ToString(UTF_8).Contains("test: field infos"));
+            AssertTrue(output.ToString(UTF8).Contains("test: field infos"));
             AssertNull(segStatus.fieldInfoStatus.error);
             // confirm field norm (from term vector) testing status
             AssertEquals(1, segStatus.fieldNormStatus.totFields);
-            AssertTrue(output.ToString(UTF_8).Contains("test: field norms"));
+            AssertTrue(output.ToString(UTF8).Contains("test: field norms"));
             AssertNull(segStatus.fieldNormStatus.error);
             // confirm term index testing status
             AssertTrue(segStatus.termIndexStatus.termCount > 0);
             AssertTrue(segStatus.termIndexStatus.totFreq > 0);
             AssertTrue(segStatus.termIndexStatus.totPos > 0);
-            AssertTrue(output.ToString(UTF_8).Contains("test: terms, freq, prox"));
+            AssertTrue(output.ToString(UTF8).Contains("test: terms, freq, prox"));
             AssertNull(segStatus.termIndexStatus.error);
             // confirm stored field testing status
             // add storedField from tombstone doc
             AssertEquals(liveDocCount + 1, segStatus.storedFieldStatus.docCount);
             AssertEquals(2 * liveDocCount, segStatus.storedFieldStatus.totFields);
-            AssertTrue(output.ToString(UTF_8).Contains("test: stored fields"));
+            AssertTrue(output.ToString(UTF8).Contains("test: stored fields"));
             AssertNull(segStatus.storedFieldStatus.error);
             // confirm term vector testing status
             AssertEquals(liveDocCount, segStatus.termVectorStatus.docCount);
             AssertEquals(liveDocCount, segStatus.termVectorStatus.totVectors);
-            AssertTrue(output.ToString(UTF_8).Contains("test: term vectors"));
+            AssertTrue(output.ToString(UTF8).Contains("test: term vectors"));
             AssertNull(segStatus.termVectorStatus.error);
             // confirm doc values testing status
             AssertEquals(3, segStatus.docValuesStatus.totalNumericFields);
             AssertEquals(1, segStatus.docValuesStatus.totalSkippingIndex);
-            AssertTrue(output.ToString(UTF_8).Contains("test: docvalues"));
+            AssertTrue(output.ToString(UTF8).Contains("test: docvalues"));
             AssertNull(segStatus.docValuesStatus.error);
             // confirm point values testing status
             AssertEquals(1, segStatus.pointsStatus.totalValueFields);
             AssertEquals(liveDocCount, segStatus.pointsStatus.totalValuePoints);
-            AssertTrue(output.ToString(UTF_8).Contains("test: points"));
+            AssertTrue(output.ToString(UTF8).Contains("test: points"));
             AssertNull(segStatus.pointsStatus.error);
             // confirm vector testing status
             AssertEquals(2 * liveDocCount, segStatus.vectorValuesStatus.totalVectorValues);
             AssertEquals(2, segStatus.vectorValuesStatus.totalKnnVectorFields);
-            AssertTrue(output.ToString(UTF_8).Contains("test: vectors"));
+            AssertTrue(output.ToString(UTF8).Contains("test: vectors"));
             AssertNull(segStatus.vectorValuesStatus.error);
             // confirm index sort testing status
-            AssertTrue(output.ToString(UTF_8).Contains("test: index sort"));
+            AssertTrue(output.ToString(UTF8).Contains("test: index sort"));
             AssertNull(segStatus.indexSortStatus.error);
             // confirm soft deletes testing status
-            AssertTrue(output.ToString(UTF_8).Contains("test: check soft deletes"));
+            AssertTrue(output.ToString(UTF8).Contains("test: check soft deletes"));
             AssertNull(segStatus.softDeletesStatus.error);
         }
     }

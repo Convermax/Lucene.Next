@@ -63,11 +63,19 @@ public class ThreadWrapper:IComparable<Thread>
         throw new NotImplementedException();
     }
 
-    public static bool operator ==(ThreadWrapper l, Thread intVal)
+    public static bool operator ==(ThreadWrapper l, Thread r)
     {
         throw new NotImplementedException();
     }
-    public static bool operator !=(ThreadWrapper l, Thread intVal)
+    public static bool operator !=(ThreadWrapper l, Thread r)
+    {
+        throw new NotImplementedException();
+    }
+    public static bool operator ==(Thread l, ThreadWrapper r)
+    {
+        throw new NotImplementedException();
+    }
+    public static bool operator !=(Thread l,  ThreadWrapper r)
     {
         throw new NotImplementedException();
     }

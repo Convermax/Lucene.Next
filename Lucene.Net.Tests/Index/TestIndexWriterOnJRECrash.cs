@@ -83,7 +83,7 @@ public class TestIndexWriterOnJRECrash : TestNRTThreads
         ProcessBuilder pb = new ProcessBuilder(cmd).Directory(tempDir.ToFile()).RedirectInput(Redirect.INHERIT).RedirectErrorStream(true);
         Process p = pb.Start();
         // We pump everything to stderr.
-        System.IO.Stream childOut = DummySystem.err;
+        System.IO.TextWriter childOut = DummySystem.err;
         ThreadWrapper stdoutPumper = ThreadPumper.Start(p.GetInputStream(), childOut);
         try
         {

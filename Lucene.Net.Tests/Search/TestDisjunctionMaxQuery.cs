@@ -590,7 +590,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
                 int numAs = Random().NextDouble() < freqs[j] ? 0 : 1 + Random().NextInt(5);
                 for (int k = 0; k < numAs; k++)
                 {
-                    if (builder.Length() > 0)
+                    if (builder.Length > 0)
                     {
                         builder.Append(' ');
                     }
@@ -606,7 +606,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
                 int numOthers = Random().NextBoolean() ? 0 : 1 + Random().NextInt(5);
                 for (int k = 0; k < numOthers; k++)
                 {
-                    if (builder.Length() > 0)
+                    if (builder.Length > 0)
                     {
                         builder.Append(' ');
                     }

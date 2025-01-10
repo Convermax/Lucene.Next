@@ -64,10 +64,10 @@ public class TestBlendedTermQuery : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new StringField("f", "a", Store.NO));
+        doc.Add(new StringField("f", "a", Field.Store.NO));
         w.AddDocument(doc);
         doc = new Lucene.Document.Document();
-        doc.Add(new StringField("f", "b", Store.NO));
+        doc.Add(new StringField("f", "b", Field.Store.NO));
         for (int i = 0; i < 10; ++i)
         {
             w.AddDocument(doc);
@@ -77,7 +77,7 @@ public class TestBlendedTermQuery : LuceneTestCase
         IndexSearcher searcher = NewSearcher(reader);
         BlendedTermQuery query = new BlendedTermQuery.Builder().SetRewriteMethod(new BlendedTermQuery.DisjunctionMaxRewrite(0F)).Add(new Term("f", "a")).Add(new Term("f", "b")).Build();
         TopDocs topDocs = searcher.Search(query, 20);
-        AssertEquals(11, topDocs.totalHits.Value());
+        AssertEquals(11, topDocs.totalHits.value);
         // All docs must have the same score
         for (int i = 0; i < topDocs.scoreDocs.Length; ++i)
         {

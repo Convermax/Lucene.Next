@@ -1362,7 +1362,7 @@ public class TestSortOptimization : LuceneTestCase
         SortField[] sortField2 = ArrayUtil.GrowExact(sort.GetSort(), sort.GetSort().Length + 1);
         // A secondary sort on reverse doc ID is the best way to catch bugs if the comparator filters
         // too aggressively
-        sortField2[sortField2.Length - 1] = new SortField(null, Type.DOC, true);
+        sortField2[sortField2.Length - 1] = new SortField(null, SortField.Type.DOC, true);
         FieldDoc after2 = null;
         if (after != null)
         {

@@ -203,7 +203,7 @@ public class TestQueryVisitor : LuceneTestCase
 
         internal override int GetWeight()
         {
-            return term.Text().Length();
+            return term.Text().Lengt;
         }
 
         internal override void CollectTerms(HashSet<Term> terms)
@@ -226,19 +226,19 @@ public class TestQueryVisitor : LuceneTestCase
     {
         internal override int GetWeight()
         {
-            children.Sort(Comparator.ComparingInt(this.pclass.QueryNode.GetWeight()));
+            children.Sort(Comparator.ComparingInt(v => v.GetWeight()));
             return children[0].GetWeight();
         }
 
         internal override void CollectTerms(HashSet<Term> terms)
         {
-            children.Sort(Comparator.ComparingInt(this.pclass.QueryNode.GetWeight()));
+            children.Sort(Comparator.ComparingInt(v => v.GetWeight()));
             children[0].CollectTerms(terms);
         }
 
         internal override bool NextTermSet()
         {
-            children.Sort(Comparator.ComparingInt(this.pclass.QueryNode.GetWeight()));
+            children.Sort(Comparator.ComparingInt(v => v.GetWeight()));
             if (children[0].NextTermSet())
             {
                 return true;
@@ -263,7 +263,7 @@ public class TestQueryVisitor : LuceneTestCase
 
         public override string ToString()
         {
-            return children.Stream().Map(this.pclass.QueryNode.ToString()).Collect(Collectors.Joining(",", "AND(", ")"));
+            return children.Stream().Map(v => v.ToString()).Collect(Collectors.Joining(",", "AND(", ")"));
         }
 
         private readonly TestQueryVisitor pclass;
@@ -273,7 +273,7 @@ public class TestQueryVisitor : LuceneTestCase
     {
         internal override int GetWeight()
         {
-            children.Sort(Comparator.ComparingInt(this.pclass.QueryNode.GetWeight()).Reversed());
+            children.Sort(Comparator.ComparingInt(v => v.GetWeight()).Reversed());
             return children[0].GetWeight();
         }
 
@@ -306,7 +306,7 @@ public class TestQueryVisitor : LuceneTestCase
 
         public override string ToString()
         {
-            return children.Stream().Map(this.pclass.QueryNode.ToString()).Collect(Collectors.Joining(",", "OR(", ")"));
+            return children.Stream().Map(v => v.ToString()).Collect(Collectors.Joining(",", "OR(", ")"));
         }
 
         private readonly TestQueryVisitor pclass;

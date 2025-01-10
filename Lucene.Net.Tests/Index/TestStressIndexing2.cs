@@ -885,7 +885,7 @@ public class TestStressIndexing2 : LuceneTestCase
 
             if (VERBOSE)
             {
-                DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": indexing id:" + idString);
+                DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": indexing id:" + idString);
             }
 
             w.UpdateDocument(new Term("id", idString), d);
@@ -898,7 +898,7 @@ public class TestStressIndexing2 : LuceneTestCase
             string idString = GetIdString();
             if (VERBOSE)
             {
-                DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": del id:" + idString);
+                DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": del id:" + idString);
             }
 
             w.DeleteDocuments(new Term("id", idString));
@@ -910,7 +910,7 @@ public class TestStressIndexing2 : LuceneTestCase
             string idString = GetIdString();
             if (VERBOSE)
             {
-                DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": del query id:" + idString);
+                DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": del query id:" + idString);
             }
 
             w.DeleteDocuments(new TermQuery(new Term("id", idString)));

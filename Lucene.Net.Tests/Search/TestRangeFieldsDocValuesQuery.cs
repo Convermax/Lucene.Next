@@ -197,13 +197,13 @@ public class TestRangeFieldsDocValuesQuery : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         int iters = AtLeast(10);
-        long[] min = new[]
+        long[] min = new long[]
         {
             31,
             15,
             2
         };
-        long[] max = new[]
+        long[] max = new long[]
         {
             95,
             27,
@@ -216,13 +216,13 @@ public class TestRangeFieldsDocValuesQuery : LuceneTestCase
             iw.AddDocument(doc);
         }
 
-        long[] min2 = new[]
+        long[] min2 = new long[]
         {
             101,
             124,
             137
         };
-        long[] max2 = new[]
+        long[] max2 = new long[]
         {
             138,
             145,
@@ -234,13 +234,13 @@ public class TestRangeFieldsDocValuesQuery : LuceneTestCase
         IndexReader reader = iw.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
         iw.Dispose();
-        long[] lowRange = new[]
+        long[] lowRange = new long[]
         {
             6,
             12,
             1
         };
-        long[] highRange = new[]
+        long[] highRange = new long[]
         {
             34,
             24,
@@ -248,13 +248,13 @@ public class TestRangeFieldsDocValuesQuery : LuceneTestCase
         };
         Query query = LongRangeDocValuesField.NewSlowIntersectsQuery("dv", lowRange, highRange);
         AssertEquals(searcher.Count(query), iters);
-        long[] lowRange2 = new[]
+        long[] lowRange2 = new long[]
         {
             32,
             18,
             3
         };
-        long[] highRange2 = new[]
+        long[] highRange2 = new long[]
         {
             96,
             29,
@@ -385,13 +385,13 @@ public class TestRangeFieldsDocValuesQuery : LuceneTestCase
         };
         Query q3 = FloatRangeDocValuesField.NewSlowIntersectsQuery("foo", floatMin, floatMax);
         AssertEquals("foo:[[3.7, 11.0, 33.4] TO [8.3, 21.6, 59.8]]", q3.ToString());
-        long[] longMin = new[]
+        long[] longMin = new long[]
         {
             101,
             124,
             137
         };
-        long[] longMax = new[]
+        long[] longMax = new long[]
         {
             138,
             145,
@@ -406,7 +406,7 @@ public class TestRangeFieldsDocValuesQuery : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new StringField("foo", "abc", Store.NO));
+        doc.Add(new StringField("foo", "abc", Field.Store.NO));
         iw.AddDocument(doc);
         IndexReader reader = iw.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
@@ -414,7 +414,7 @@ public class TestRangeFieldsDocValuesQuery : LuceneTestCase
         // test on field that doesn't exist
         Query q1 = LongRangeDocValuesField.NewSlowIntersectsQuery("bar", new long[] { 20 }, new long[] { 27 });
         TopDocs r = searcher.Search(q1, 10);
-        AssertEquals(0, r.totalHits.Value());
+        AssertEquals(0, r.totalHits.value);
         // test on field of wrong type
         Query q2 = LongRangeDocValuesField.NewSlowIntersectsQuery("foo", new long[] { 20 }, new long[] { 27 });
         ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() => searcher.Search(q2, 10)));

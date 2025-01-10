@@ -68,7 +68,7 @@ public class TestNeedsScores : LuceneTestCase
         bq.Add(new AssertNeedsScores(required, ScoreMode.TOP_SCORES), BooleanClause.Occur.MUST);
         bq.Add(new AssertNeedsScores(prohibited, ScoreMode.COMPLETE_NO_SCORES), BooleanClause.Occur.MUST_NOT);
         // we exclude 3
-        AssertEquals(4, searcher.Search(bq.Build(), 5).totalHits.Value());
+        AssertEquals(4, searcher.Search(bq.Build(), 5).totalHits.value);
     }
 
     /// <summary>
@@ -86,9 +86,9 @@ public class TestNeedsScores : LuceneTestCase
         // Queries that support dynamic pruning like top-score or top-doc queries that do not compute
         // the hit count should use TOP_DOCS
         constantScore = new ConstantScoreQuery(new AssertNeedsScores(term, ScoreMode.TOP_DOCS));
-        AssertEquals(5, searcher.Search(constantScore, 5).totalHits.Value());
-        AssertEquals(5, searcher.Search(constantScore, 5, new Sort(SortField.FIELD_DOC)).totalHits.Value());
-        AssertEquals(5, searcher.Search(constantScore, 5, new Sort(SortField.FIELD_DOC, SortField.FIELD_SCORE)).totalHits.Value());
+        AssertEquals(5, searcher.Search(constantScore, 5).totalHits.value);
+        AssertEquals(5, searcher.Search(constantScore, 5, new Sort(SortField.FIELD_DOC)).totalHits.value);
+        AssertEquals(5, searcher.Search(constantScore, 5, new Sort(SortField.FIELD_DOC, SortField.FIELD_SCORE)).totalHits.value);
     }
 
     /// <summary>

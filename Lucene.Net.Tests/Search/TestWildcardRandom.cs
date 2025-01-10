@@ -63,7 +63,7 @@ public class TestWildcardRandom : LuceneTestCase
     private string FillPattern(string wildcardPattern)
     {
         StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < wildcardPattern.Length(); i++)
+        for (int i = 0; i < wildcardPattern.Length; i++)
         {
             switch (wildcardPattern.CharAt(i))
             {
@@ -90,7 +90,7 @@ public class TestWildcardRandom : LuceneTestCase
 
         Query wq = new WildcardQuery(new Term("field", filledPattern));
         TopDocs docs = searcher.Search(wq, 25);
-        AssertEquals("Incorrect hits for pattern: " + pattern, numHits, docs.totalHits.Value());
+        AssertEquals("Incorrect hits for pattern: " + pattern, numHits, docs.totalHits.value);
     }
 
     public override void TearDown()

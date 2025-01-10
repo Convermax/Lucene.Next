@@ -31,6 +31,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static System.RandomNumbers;
 
 namespace Lucene.Index;
 public class TestKnnGraph : LuceneTestCase
@@ -50,8 +51,8 @@ public class TestKnnGraph : LuceneTestCase
             M = Random().NextInt(256) + 3;
         }
 
-        int similarity = Random().NextInt(VectorSimilarityFunction.Values().length - 1) + 1;
-        similarityFunction = VectorSimilarityFunction.Values()[similarity];
+        int similarity = Random().NextInt(Enum.GetValues<VectorSimilarityFunction>().Length - 1) + 1;
+        similarityFunction = Enum.GetValues<VectorSimilarityFunction>()[similarity];
         vectorEncoding = RandomVectorEncoding();
         bool quantized = RandomBoolean();
         codec = TestUtil.AlwaysKnnVectorsFormat(quantized ? new Lucene104HnswScalarQuantizedVectorsFormat(M, HnswGraphBuilder.DEFAULT_BEAM_WIDTH) : new Lucene99HnswVectorsFormat(M, HnswGraphBuilder.DEFAULT_BEAM_WIDTH));
@@ -504,7 +505,7 @@ public class TestKnnGraph : LuceneTestCase
                         countOnLevel++;
                     }
 
-                    AssertEquals(nodesItr.Count, countOnLevel);
+                    AssertEquals(nodesItr.Size(), countOnLevel);
                     AssertFalse("No nodes on level [" + level + "]", countOnLevel == 0);
                     if (countOnLevel == 1)
                     {
@@ -578,7 +579,8 @@ public class TestKnnGraph : LuceneTestCase
         queue.Add(nodes[startIdx]);
         while (queue.IsEmpty() == false)
         {
-            int i = queue.Remove(0);
+            int i = queue[0];
+            queue.RemoveAt(0);
             AssertNotNull("expected neighbors of " + i, graph[i]);
             visited.Add(i);
             foreach (int j in graph[i])

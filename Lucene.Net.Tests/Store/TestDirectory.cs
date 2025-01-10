@@ -39,7 +39,7 @@ public class TestDirectory : LuceneTestCase
         IList<FSDirectory> dirs0 = new List<FSDirectory>();
         dirs0.Add(new NIOFSDirectory(path));
         dirs0.Add(new MMapDirectory(path));
-        FSDirectory[] dirs = dirs0.ToArray<FSDirectory[]>();
+        FSDirectory[] dirs = dirs0.ToArray();
         for (int i = 0; i < dirs.Length; i++)
         {
             FSDirectory dir = dirs[i];

@@ -13,7 +13,19 @@ public static class TypeUtils
     {
         return type.FullName;
     }
+    public static string GetName(this FieldInfo field)
+    {
+        return field.Name;
+    }
+    public static bool IsAnnotationPresent(this FieldInfo field, Type type)
+    {
+        throw new NotImplementedException();
+    }
     public static string GetCanonicalName(this Type type)
+    {
+        throw new NotImplementedException();
+    }
+    public static FieldInfo[] GetDeclaredFields(this Type type)
     {
         throw new NotImplementedException();
     }

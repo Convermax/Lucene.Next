@@ -246,7 +246,7 @@ public class TestBooleanRewrites : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        TextField f = new TextField("body", "a b c", Store.NO);
+        TextField f = new TextField("body", "a b c", Field.Store.NO);
         doc.Add(f);
         w.AddDocument(doc);
         f.SetStringValue("");
@@ -393,7 +393,7 @@ public class TestBooleanRewrites : LuceneTestCase
 
     private void AssertEquals(TopDocs td1, TopDocs td2)
     {
-        AssertEquals(td1.totalHits.Value(), td2.totalHits.Value());
+        AssertEquals(td1.totalHits.value, td2.totalHits.value);
         AssertEquals(td1.scoreDocs.Length, td2.scoreDocs.Length);
         Dictionary<int, float> expectedScores = DummyArrays.Stream(td1.scoreDocs).Collect(Collectors.ToMap(((sd) => sd.doc), ((sd) => sd.score)));
         HashSet<int> actualResultSet = DummyArrays.Stream(td2.scoreDocs).Map(((sd) => sd.doc)).Collect(Collectors.ToSet());

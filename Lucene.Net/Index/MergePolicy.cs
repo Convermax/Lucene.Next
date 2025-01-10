@@ -226,7 +226,7 @@ public abstract class MergePolicy
         /// Sole constructor.
         /// </summary>
         /// <param name = "segments">List of {@link SegmentCommitInfo}s to be merged.</param>
-        public OneMerge(IList<SegmentCommitInfo> segments)
+        public OneMerge(IEnumerable<SegmentCommitInfo> segments)
         {
             if (segments.IsEmpty())
             {

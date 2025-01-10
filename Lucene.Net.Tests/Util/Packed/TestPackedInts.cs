@@ -204,7 +204,7 @@ public class TestPackedInts : LuceneTestCase
         IList<PackedInts.Mutable> packedInts = CreatePackedInts(VALUE_COUNT, BITS_PER_VALUE);
         foreach (PackedInts.Mutable packedInt in packedInts)
         {
-            for (int i = 0; i < packedInt.Count(); i++)
+            for (int i = 0; i < packedInt.Size(); i++)
             {
                 packedInt[i] = i + 1;
             }
@@ -345,7 +345,7 @@ public class TestPackedInts : LuceneTestCase
     {
         Random rnd2 = new Random(randomSeed);
         long maxValue = bitsPerValue == 64 ? long.MaxValue : (1L << bitsPerValue) - 1;
-        for (int i = 0; i < packedInt.Count(); i++)
+        for (int i = 0; i < packedInt.Size(); i++)
         {
             long value = bitsPerValue == 64 ? Random().NextLong() : TestUtil.NextLong(rnd2, 0, maxValue);
             packedInt[i] = value;
@@ -366,10 +366,10 @@ public class TestPackedInts : LuceneTestCase
         }
 
         PackedInts.Reader @base = packedInts[0];
-        int valueCount = @base.Count();
+        int valueCount = @base.Size();
         foreach (PackedInts.Reader packedInt in packedInts)
         {
-            AssertEquals(message + ". The number of values should be the same ", valueCount, packedInt.Count);
+            AssertEquals(message + ". The number of values should be the same ", valueCount, packedInt.Size());
         }
 
         for (int i = 0; i < valueCount; i++)
@@ -445,9 +445,9 @@ public class TestPackedInts : LuceneTestCase
             foreach (PackedInts.Mutable ints in packedInts)
             {
                 string msg = ints.GetType().GetSimpleName() + " bpv=" + bpv + ", from=" + from + ", to=" + to + ", val=" + val;
-                ints.Fill(0, ints.Count, 1);
+                ints.Fill(0, ints.Size(), 1);
                 ints.Fill(from, to, val);
-                for (int i = 0; i < ints.Count(); ++i)
+                for (int i = 0; i < ints.Size(); ++i)
                 {
                     if (i >= from && i < to)
                     {
@@ -466,7 +466,7 @@ public class TestPackedInts : LuceneTestCase
     {
         // must be > 10 for the bulk reads below
         int size = TestUtil.NextInt(Random(), 11, 256);
-        System.IO.TextReader packedInts = PackedInts.NullReader.ForCount(size);
+        PackedInts.Reader packedInts = PackedInts.NullReader.ForCount(size);
         AssertEquals(0, packedInts[TestUtil.NextInt(Random(), 0, size - 1)]);
         long[] arr = new long[size + 10];
         int r;
@@ -499,7 +499,7 @@ public class TestPackedInts : LuceneTestCase
             IList<PackedInts.Mutable> packedInts = CreatePackedInts(valueCount, bpv);
             foreach (PackedInts.Mutable ints in packedInts)
             {
-                for (int i = 0; i < ints.Count(); ++i)
+                for (int i = 0; i < ints.Size(); ++i)
                 {
                     ints[i] = (31L * i - 1099) & mask;
                 }
@@ -509,7 +509,7 @@ public class TestPackedInts : LuceneTestCase
                 int gets = ints.Get(index, arr, off, len);
                 AssertTrue(msg, gets > 0);
                 AssertTrue(msg, gets <= len);
-                AssertTrue(msg, gets <= ints.Count() - index);
+                AssertTrue(msg, gets <= ints.Size() - index);
                 for (int i = 0; i < arr.Length; ++i)
                 {
                     string m = msg + ", i=" + i;
@@ -548,7 +548,7 @@ public class TestPackedInts : LuceneTestCase
                 int sets = ints.Set(index, arr, off, len);
                 AssertTrue(msg, sets > 0);
                 AssertTrue(msg, sets <= len);
-                for (int i = 0; i < ints.Count(); ++i)
+                for (int i = 0; i < ints.Size(); ++i)
                 {
                     string m = msg + ", i=" + i;
                     if (i >= index && i < index + sets)
@@ -576,7 +576,7 @@ public class TestPackedInts : LuceneTestCase
             long mask = PackedInts.MaxValue(bpv);
             foreach (PackedInts.Mutable r1 in CreatePackedInts(valueCount, bpv))
             {
-                for (int i = 0; i < r1.Count(); ++i)
+                for (int i = 0; i < r1.Size(); ++i)
                 {
                     r1[i] = (31L * i - 1023) & mask;
                 }
@@ -585,7 +585,7 @@ public class TestPackedInts : LuceneTestCase
                 {
                     string msg = "src=" + r1 + ", dest=" + r2 + ", srcPos=" + off1 + ", destPos=" + off2 + ", len=" + len + ", mem=" + mem;
                     PackedInts.Copy(r1, off1, r2, off2, len, mem);
-                    for (int i = 0; i < r2.Count(); ++i)
+                    for (int i = 0; i < r2.Size(); ++i)
                     {
                         string m = msg + ", i=" + i;
                         if (i >= off2 && i < off2 + len)
@@ -634,7 +634,7 @@ public class TestPackedInts : LuceneTestCase
         int pageSize = 1 << (TestUtil.NextInt(random, 6, 30));
         // supports 0 values?
         PagedGrowableWriter writer = new PagedGrowableWriter(0, pageSize, TestUtil.NextInt(random, 1, 64), random.NextFloat());
-        AssertEquals(0, writer.Count);
+        AssertEquals(0, writer.Size());
         // compare against AppendingDeltaPackedLongBuffer
         PackedLongValues.Builder buf = PackedLongValues.DeltaPackedBuilder(random.NextFloat());
         int size = TEST_NIGHTLY ? random.NextInt(1000000) : random.NextInt(100000);
@@ -649,7 +649,7 @@ public class TestPackedInts : LuceneTestCase
         }
 
         writer = new PagedGrowableWriter(size, pageSize, TestUtil.NextInt(random, 1, 64), random.NextFloat());
-        AssertEquals(size, writer.Count);
+        AssertEquals(size, writer.Size());
         Lucene.Util.LongValues values = buf.Build();
         for (int i = size - 1; i >= 0; --i)
         {
@@ -664,10 +664,10 @@ public class TestPackedInts : LuceneTestCase
         // test ramBytesUsed
         AssertEquals((double)(RamUsageTester.RamUsed(writer)), (double)(writer.RamBytesUsed()), 8.D);
         // test copy
-        PagedGrowableWriter copy = writer.Resize(TestUtil.NextLong(random, writer.Count()() / 2, writer.Count()() * 3 / 2));
-        for (long i = 0; i < copy.Count(); ++i)
+        PagedGrowableWriter copy = writer.Resize(TestUtil.NextLong(random, writer.Size() / 2, writer.Size() * 3 / 2));
+        for (long i = 0; i < copy.Size(); ++i)
         {
-            if (i < writer.Count())
+            if (i < writer.Size())
             {
                 AssertEquals(writer[i], copy[i]);
             }
@@ -678,10 +678,10 @@ public class TestPackedInts : LuceneTestCase
         }
 
         // test grow
-        PagedGrowableWriter grow = writer.Grow(TestUtil.NextLong(random, writer.Count()() / 2, writer.Count()() * 3 / 2));
-        for (long i = 0; i < grow.Count(); ++i)
+        PagedGrowableWriter grow = writer.Grow(TestUtil.NextLong(random, writer.Size() / 2, writer.Size() * 3 / 2));
+        for (long i = 0; i < grow.Size(); ++i)
         {
-            if (i < writer.Count())
+            if (i < writer.Size())
             {
                 AssertEquals(writer[i], grow[i]);
             }
@@ -700,7 +700,7 @@ public class TestPackedInts : LuceneTestCase
         int pageSize = 1 << (TestUtil.NextInt(random, 6, 30));
         // supports 0 values?
         PagedMutable writer = new PagedMutable(0, pageSize, bitsPerValue, random.NextFloat() / 2);
-        AssertEquals(0, writer.Count);
+        AssertEquals(0, writer.Size());
         // compare against AppendingDeltaPackedLongBuffer
         PackedLongValues.Builder buf = PackedLongValues.DeltaPackedBuilder(random.NextFloat());
         int size = TEST_NIGHTLY ? random.NextInt(1000000) : random.NextInt(100000);
@@ -710,7 +710,7 @@ public class TestPackedInts : LuceneTestCase
         }
 
         writer = new PagedMutable(size, pageSize, bitsPerValue, random.NextFloat());
-        AssertEquals(size, writer.Count);
+        AssertEquals(size, writer.Size());
         Lucene.Util.LongValues values = buf.Build();
         for (int i = size - 1; i >= 0; --i)
         {
@@ -725,10 +725,10 @@ public class TestPackedInts : LuceneTestCase
         // test ramBytesUsed
         AssertEquals(RamUsageTester.RamUsed(writer) - RamUsageTester.RamUsed(writer.format), writer.RamBytesUsed());
         // test copy
-        PagedMutable copy = writer.Resize(TestUtil.NextLong(random, writer.Count()() / 2, writer.Count()() * 3 / 2));
-        for (long i = 0; i < copy.Count(); ++i)
+        PagedMutable copy = writer.Resize(TestUtil.NextLong(random, writer.Size() / 2, writer.Size() * 3 / 2));
+        for (long i = 0; i < copy.Size(); ++i)
         {
-            if (i < writer.Count())
+            if (i < writer.Size())
             {
                 AssertEquals(writer[i], copy[i]);
             }
@@ -739,10 +739,10 @@ public class TestPackedInts : LuceneTestCase
         }
 
         // test grow
-        PagedMutable grow = writer.Grow(TestUtil.NextLong(random, writer.Count()() / 2, writer.Count()() * 3 / 2));
-        for (long i = 0; i < grow.Count(); ++i)
+        PagedMutable grow = writer.Grow(TestUtil.NextLong(random, writer.Size() / 2, writer.Size() * 3 / 2));
+        for (long i = 0; i < grow.Size(); ++i)
         {
-            if (i < writer.Count())
+            if (i < writer.Size())
             {
                 AssertEquals(writer[i], grow[i]);
             }
@@ -1017,13 +1017,13 @@ public class TestPackedInts : LuceneTestCase
                     }
                 }
 
-                AssertEquals(arr.Length, buf.Count);
+                AssertEquals(arr.Length, buf.Size());
                 PackedLongValues values = buf.Build();
                 ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
                 {
                     buf.Add(Random().NextLong());
                 }));
-                AssertEquals(arr.Length, values.Count);
+                AssertEquals(arr.Length, values.Size());
                 for (int i = 0; i < arr.Length; ++i)
                 {
                     AssertEquals(arr[i], values[i]);

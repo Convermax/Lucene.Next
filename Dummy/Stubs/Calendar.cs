@@ -40,4 +40,9 @@ public class Calendar
     {
         throw new NotImplementedException();
     }
+
+    public Date GetTime()
+    {
+        throw new NotImplementedException();
+    }
 }

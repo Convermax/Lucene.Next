@@ -138,10 +138,10 @@ public class TestFSTDirectAddressing : LuceneTestCase
             last = entry;
         }
 
-        return FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+        return FST<object>.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
     }
 
-    public static void Main(params string[] args)
+    public static void Entry(params string[] args)
     {
         if (args.Length < 2)
         {
@@ -276,7 +276,7 @@ public class TestFSTDirectAddressing : LuceneTestCase
             fstCompiler.Add(inputOutput.input, CharsRef.DeepCopyOf(inputOutput.output));
         }
 
-        return FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+        return FST<CharsRef>.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
     }
 
     private static int Walk(FST<CharsRef> read)

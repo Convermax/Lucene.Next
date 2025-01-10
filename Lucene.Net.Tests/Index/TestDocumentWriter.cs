@@ -326,7 +326,7 @@ public class TestDocumentWriter : LuceneTestCase
 
     public virtual void TestRAMUsageIndexed()
     {
-        DoTestRAMUsage(((field) => new StringField(field, new BytesRef("Lucene"), Store.NO)));
+        DoTestRAMUsage(((field) => new StringField(field, new BytesRef("Lucene"), Field.Store.NO)));
     }
 
     public virtual void TestRAMUsagePoint()
@@ -407,7 +407,7 @@ public class TestDocumentWriter : LuceneTestCase
 
         public virtual InvertableType InvertableType()
         {
-            return InvertableType.BINARY;
+            return Document.InvertableType.BINARY;
         }
 
         public Lucene.Index.IndexableFieldType FieldType()

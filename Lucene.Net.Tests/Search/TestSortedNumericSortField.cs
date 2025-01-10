@@ -33,12 +33,12 @@ public class TestSortedNumericSortField : LuceneTestCase
         IndexSearcher empty = NewSearcher(new MultiReader());
         Query query = new TermQuery(new Term("contents", "foo"));
         TopDocs td = empty.Search(query, 10, new Sort(new SortedNumericSortField("sortednumeric", SortField.Type.LONG)), true);
-        AssertEquals(0, td.totalHits.Value());
+        AssertEquals(0, td.totalHits.value);
         // for an empty index, any selector should work
         foreach (SortedNumericSelector.Type v in SortedNumericSelector.Type.Values())
         {
             td = empty.Search(query, 10, new Sort(new SortedNumericSortField("sortednumeric", SortField.Type.LONG, false, v)), true);
-            AssertEquals(0, td.totalHits.Value());
+            AssertEquals(0, td.totalHits.value);
         }
     }
 
@@ -62,12 +62,12 @@ public class TestSortedNumericSortField : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new IntField("value", 5, Store.NO));
+        doc.Add(new IntField("value", 5, Field.Store.NO));
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         writer.AddDocument(doc);
         doc = new Lucene.Document.Document();
-        doc.Add(new IntField("value", 3, Store.NO));
-        doc.Add(new IntField("value", 7, Store.NO));
+        doc.Add(new IntField("value", 3, Field.Store.NO));
+        doc.Add(new IntField("value", 7, Field.Store.NO));
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
@@ -88,12 +88,12 @@ public class TestSortedNumericSortField : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new IntField("value", 3, Store.NO));
-        doc.Add(new IntField("value", 7, Store.NO));
+        doc.Add(new IntField("value", 3, Field.Store.NO));
+        doc.Add(new IntField("value", 7, Field.Store.NO));
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         writer.AddDocument(doc);
         doc = new Lucene.Document.Document();
-        doc.Add(new IntField("value", 5, Store.NO));
+        doc.Add(new IntField("value", 5, Field.Store.NO));
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
@@ -114,12 +114,12 @@ public class TestSortedNumericSortField : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new IntField("value", 5, Store.NO));
+        doc.Add(new IntField("value", 5, Field.Store.NO));
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         writer.AddDocument(doc);
         doc = new Lucene.Document.Document();
-        doc.Add(new IntField("value", 3, Store.NO));
-        doc.Add(new IntField("value", 7, Store.NO));
+        doc.Add(new IntField("value", 3, Field.Store.NO));
+        doc.Add(new IntField("value", 7, Field.Store.NO));
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         writer.AddDocument(doc);
         doc = new Lucene.Document.Document();
@@ -146,12 +146,12 @@ public class TestSortedNumericSortField : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new IntField("value", 5, Store.NO));
+        doc.Add(new IntField("value", 5, Field.Store.NO));
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         writer.AddDocument(doc);
         doc = new Lucene.Document.Document();
-        doc.Add(new IntField("value", 3, Store.NO));
-        doc.Add(new IntField("value", 7, Store.NO));
+        doc.Add(new IntField("value", 3, Field.Store.NO));
+        doc.Add(new IntField("value", 7, Field.Store.NO));
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         writer.AddDocument(doc);
         doc = new Lucene.Document.Document();
@@ -178,11 +178,11 @@ public class TestSortedNumericSortField : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new IntField("value", 5, Store.NO));
+        doc.Add(new IntField("value", 5, Field.Store.NO));
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         writer.AddDocument(doc);
         doc = new Lucene.Document.Document();
-        doc.Add(new IntField("value", 3, Store.NO));
+        doc.Add(new IntField("value", 3, Field.Store.NO));
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
@@ -203,12 +203,12 @@ public class TestSortedNumericSortField : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new FloatField("value", -3F, Store.NO));
+        doc.Add(new FloatField("value", -3F, Field.Store.NO));
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         writer.AddDocument(doc);
         doc = new Lucene.Document.Document();
-        doc.Add(new FloatField("value", -5F, Store.NO));
-        doc.Add(new FloatField("value", 7F, Store.NO));
+        doc.Add(new FloatField("value", -5F, Field.Store.NO));
+        doc.Add(new FloatField("value", 7F, Field.Store.NO));
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();

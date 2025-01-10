@@ -580,7 +580,7 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
     internal sealed class ReaderCommit : IndexCommit
     {
         private string segmentsFileName;
-        internal Collection<string> files;
+        internal ICollection<string> files;
         internal Lucene.Store.Directory dir;
         internal long generation;
         internal readonly Dictionary<string, string> userData;
@@ -613,7 +613,7 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
             return segmentsFileName;
         }
 
-        public override Collection<string> GetFileNames()
+        public override ICollection<string> GetFileNames()
         {
             return files;
         }

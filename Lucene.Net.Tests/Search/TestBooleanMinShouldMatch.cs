@@ -51,7 +51,7 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
         for (int i = 0; i < data.Length; i++)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(NewStringField("id", String.ValueOf(i), Field.Store.YES)); // Field.Keyword("id",String.valueOf(i)));
+            doc.Add(NewStringField("id", Convert.ToString(i), Field.Store.YES)); // Field.Keyword("id",String.valueOf(i)));
             // Field.Keyword("all","all"));
             doc.Add(NewStringField("all", "all", Field.Store.YES));
             if (null != data[i])
@@ -424,7 +424,7 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
             if (Random().NextBoolean())
             {
                 // also add a random negation
-                Term randomTerm = new Term(field, vals[Random().NextInt(vals.length)]);
+                Term randomTerm = new Term(field, vals[Random().NextInt(vals.Length)]);
                 q.Add(new TermQuery(randomTerm), BooleanClause.Occur.MUST_NOT);
             }
         }
@@ -442,7 +442,7 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
     {
         // The constrained query
         // should be a subset to the unconstrained query.
-        if (top2.totalHits.Value() > top1.totalHits.Value())
+        if (top2.totalHits.value > top1.totalHits.value)
         {
             Fail("Constrained results not a subset:\n" + CheckHits.TopdocsString(top1, 0, 0) + CheckHits.TopdocsString(top2, 0, 0) + "for query:" + q.ToString());
         }
@@ -454,7 +454,7 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
             float score = top2.scoreDocs[hit].score;
             bool found = false;
             // find this doc in other hits
-            for (int other = 0; other < top1.totalHits.Value(); other++)
+            for (int other = 0; other < top1.totalHits.value; other++)
             {
                 if (top1.scoreDocs[other].doc == id)
                 {

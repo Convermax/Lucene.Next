@@ -382,7 +382,7 @@ public class TestBKDRadixSelector : LuceneTestCase
             {
                 PointValue pointValue = reader.PointValue();
                 BytesRef packedValue = pointValue.PackedValue();
-                if (Arrays.Mismatch(minDim, 0, config.bytesPerDim, packedValue.bytes, packedValue.offset + offset, packedValue.offset + offset + config.bytesPerDim) == -1)
+                if (DummyArrays.Mismatch(minDim, 0, config.bytesPerDim, packedValue.bytes, packedValue.offset + offset, packedValue.offset + offset + config.bytesPerDim) == -1)
                 {
                     Array.Copy(packedValue.bytes, packedValue.offset + config.numIndexDims * config.bytesPerDim, value, 0, numDataDims * config.bytesPerDim);
                     if (DummyArrays.CompareUnsigned(min, 0, numDataDims * config.bytesPerDim, value, 0, numDataDims * config.bytesPerDim) > 0)
@@ -431,7 +431,7 @@ public class TestBKDRadixSelector : LuceneTestCase
             {
                 PointValue pointValue = reader.PointValue();
                 BytesRef packedValue = pointValue.PackedValue();
-                if (Arrays.Mismatch(maxDim, 0, config.bytesPerDim, packedValue.bytes, packedValue.offset + offset, packedValue.offset + offset + config.bytesPerDim) == -1)
+                if (DummyArrays.Mismatch(maxDim, 0, config.bytesPerDim, packedValue.bytes, packedValue.offset + offset, packedValue.offset + offset + config.bytesPerDim) == -1)
                 {
                     Array.Copy(packedValue.bytes, packedValue.offset + config.PackedIndexBytesLength(), value, 0, numDataDims * config.bytesPerDim);
                     if (DummyArrays.CompareUnsigned(max, 0, numDataDims * config.bytesPerDim, value, 0, numDataDims * config.bytesPerDim) < 0)

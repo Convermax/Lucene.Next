@@ -37,7 +37,7 @@ public class TestTransactions : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println(Thread.CurrentThread().GetName() + " TEST: now fail on purpose");
+                    DummySystem.@out.Println(Thread.CurrentThread.GetName() + " TEST: now fail on purpose");
                     new Exception().PrintStackTrace(DummySystem.@out);
                 }
 
@@ -73,7 +73,7 @@ public class TestTransactions : LuceneTestCase
             }
             catch (Exception e)
             {
-                DummySystem.@out.Println(Thread.CurrentThread() + ": exc");
+                DummySystem.@out.Println(Thread.CurrentThread + ": exc");
                 e.PrintStackTrace(DummySystem.@out);
                 failed = true;
             }

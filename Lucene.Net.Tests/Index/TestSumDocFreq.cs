@@ -70,7 +70,7 @@ public class TestSumDocFreq : LuceneTestCase
     private void AssertSumDocFreq(IndexReader ir)
     {
         // compute sumDocFreq across all fields
-        Collection<string> fields = FieldInfos.GetIndexedFields(ir);
+        ICollection<string> fields = FieldInfos.GetIndexedFields(ir);
         foreach (string f in fields)
         {
             Terms terms = MultiTerms.GetTerms(ir, f);

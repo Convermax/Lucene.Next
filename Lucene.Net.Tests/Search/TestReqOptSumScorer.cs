@@ -48,21 +48,21 @@ public class TestReqOptSumScorer : LuceneTestCase
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
         w.w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new StringField("f", "foo", Store.NO));
+        doc.Add(new StringField("f", "foo", Field.Store.NO));
         w.AddDocument(doc);
         doc = new Lucene.Document.Document();
-        doc.Add(new StringField("f", "foo", Store.NO));
-        doc.Add(new StringField("f", "bar", Store.NO));
+        doc.Add(new StringField("f", "foo", Field.Store.NO));
+        doc.Add(new StringField("f", "bar", Field.Store.NO));
         w.AddDocument(doc);
         doc = new Lucene.Document.Document();
-        doc.Add(new StringField("f", "foo", Store.NO));
+        doc.Add(new StringField("f", "foo", Field.Store.NO));
         w.AddDocument(doc);
         doc = new Lucene.Document.Document();
-        doc.Add(new StringField("f", "bar", Store.NO));
+        doc.Add(new StringField("f", "bar", Field.Store.NO));
         w.AddDocument(doc);
         doc = new Lucene.Document.Document();
-        doc.Add(new StringField("f", "foo", Store.NO));
-        doc.Add(new StringField("f", "bar", Store.NO));
+        doc.Add(new StringField("f", "foo", Field.Store.NO));
+        doc.Add(new StringField("f", "bar", Field.Store.NO));
         w.AddDocument(doc);
         w.ForceMerge(1);
         IndexReader reader = w.GetReader();
@@ -176,7 +176,7 @@ public class TestReqOptSumScorer : LuceneTestCase
             Lucene.Document.Document doc = new Lucene.Document.Document();
             foreach (string value in values)
             {
-                doc.Add(new StringField("foo", value, Store.NO));
+                doc.Add(new StringField("foo", value, Field.Store.NO));
             }
 
             w.AddDocument(doc);
@@ -259,17 +259,17 @@ public class TestReqOptSumScorer : LuceneTestCase
             Lucene.Document.Document doc = new Lucene.Document.Document();
             for (int j = 0; j < numAs; ++j)
             {
-                doc.Add(new StringField("f", "A", Store.NO));
+                doc.Add(new StringField("f", "A", Field.Store.NO));
             }
 
             for (int j = 0; j < numBs; ++j)
             {
-                doc.Add(new StringField("f", "B", Store.NO));
+                doc.Add(new StringField("f", "B", Field.Store.NO));
             }
 
             if (Random().NextBoolean())
             {
-                doc.Add(new StringField("f", "C", Store.NO));
+                doc.Add(new StringField("f", "C", Field.Store.NO));
             }
 
             w.AddDocument(doc);

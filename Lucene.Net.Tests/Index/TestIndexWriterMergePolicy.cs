@@ -738,7 +738,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
                         {
                             using (Lucene.Index.DirectoryReader reader = writer.GetReader())
                             {
-                                AssertEquals(1, new IndexSearcher(reader).Search(new TermQuery(new Term("id", "1")), 10).totalHits.Value());
+                                AssertEquals(1, new IndexSearcher(reader).Search(new TermQuery(new Term("id", "1")), 10).totalHits.value);
                             }
                         }
                         else
@@ -751,7 +751,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
                             using (Lucene.Index.DirectoryReader @delegate = DirectoryReader.Open(directory))
                             using (Lucene.Index.DirectoryReader open = new SoftDeletesDirectoryReaderWrapper(@delegate, "___soft_deletes"))
                             {
-                                AssertEquals(1, new IndexSearcher(open).Search(new TermQuery(new Term("id", "1")), 10).totalHits.Value());
+                                AssertEquals(1, new IndexSearcher(open).Search(new TermQuery(new Term("id", "1")), 10).totalHits.value);
                             }
                         }
 
@@ -980,7 +980,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         CountDownLatch waitForMergeFinished = new CountDownLatch(1);
         System.IO.DirectoryInfo path = CreateTempDir("testForceMergeDVUpdateFileWithConcurrentFlush");
         Lucene.Store.Directory mockDirectory = new AnonymousFilterDirectory(NewFSDirectory(path), path);
-        MergePolicy mockMergePolicy = new OneMergeWrappingMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", MatchAllDocsQuery.New(), new AnonymousLogDocMergePolicy()), ((merge) => new AnonymousLuceneIndexMergePolicyOneMerge1(merge.segments, waitForInitMergeReader, waitForDVUpdate)));
+        MergePolicy mockMergePolicy = new OneMergeWrappingMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", () => new MatchAllDocsQuery(), new AnonymousLogDocMergePolicy()), ((merge) => new AnonymousLuceneIndexMergePolicyOneMerge1(merge.segments, waitForInitMergeReader, waitForDVUpdate)));
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(mockDirectory, NewIndexWriterConfig().SetMergePolicy(mockMergePolicy).SetSoftDeletesField("soft_delete"));
         Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));

@@ -124,7 +124,7 @@ public class TestOrdinalMap : LuceneTestCase
         for (int i = 0; i < numTerms; ++i)
         {
             Lucene.Document.Document d = new Lucene.Document.Document();
-            string term = String.ValueOf(i);
+            string term = Convert.ToString(i);
             d.Add(new SortedDocValuesField("sdv", new BytesRef(term)));
             iw.AddDocument(d);
         }
@@ -133,7 +133,7 @@ public class TestOrdinalMap : LuceneTestCase
         for (int i = 0; i < 10; ++i)
         {
             Lucene.Document.Document d = new Lucene.Document.Document();
-            string term = String.ValueOf(Random().NextInt(numTerms));
+            string term = Convert.ToString(Random().NextInt(numTerms));
             d.Add(new SortedDocValuesField("sdv", new BytesRef(term)));
             iw.AddDocument(d);
         }

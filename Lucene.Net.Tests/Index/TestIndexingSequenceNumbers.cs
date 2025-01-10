@@ -106,7 +106,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
             Lucene.Index.DirectoryReader r = w.GetReader();
             IndexSearcher s = NewSearcher(r);
             TopDocs hits = s.Search(new TermQuery(id), 1);
-            AssertEquals("maxDoc: " + r.MaxDoc(), 1, hits.totalHits.Value());
+            AssertEquals("maxDoc: " + r.MaxDoc(), 1, hits.totalHits.value);
             Lucene.Document.Document doc = r.StoredFields().Document(hits.scoreDocs[0].doc);
             AssertEquals(maxThread, doc.GetField("thread").NumericValue().IntValue());
             r.Dispose();
@@ -253,7 +253,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
                 TopDocs hits = s.Search(new TermQuery(new Term("id", "" + id)), 1);
                 if (expectedThreadIDs[id] != -1)
                 {
-                    AssertEquals(1, hits.totalHits.Value());
+                    AssertEquals(1, hits.totalHits.value);
                     Lucene.Document.Document doc = r.StoredFields().Document(hits.scoreDocs[0].doc);
                     int actualThreadID = doc.GetField("thread").NumericValue().IntValue();
                     if (expectedThreadIDs[id] != actualThreadID)
@@ -273,9 +273,9 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
                         AssertEquals("id=" + id, expectedThreadIDs[id], actualThreadID);
                     }
                 }
-                else if (hits.totalHits.Value() != 0)
+                else if (hits.totalHits.value != 0)
                 {
-                    DummySystem.@out.Println("FAIL: id=" + id + " expectedThreadID=" + expectedThreadIDs[id] + " vs totalHits=" + hits.totalHits.Value() + " commitSeqNo=" + commitSeqNo + " numThreads=" + numThreads);
+                    DummySystem.@out.Println("FAIL: id=" + id + " expectedThreadID=" + expectedThreadIDs[id] + " vs totalHits=" + hits.totalHits.value + " commitSeqNo=" + commitSeqNo + " numThreads=" + numThreads);
                     for (int threadID = 0; threadID < threadOps.Count; threadID++)
                     {
                         foreach (Operation op in threadOps[threadID])
@@ -287,7 +287,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
                         }
                     }
 
-                    AssertEquals(0, hits.totalHits.Value());
+                    AssertEquals(0, hits.totalHits.value);
                 }
             }
 
@@ -508,7 +508,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
                 // We pre-add all ids up front:
                 if (!(expectedThreadIDs[id] != -1))
                     Debug.Fail("expectedThreadIDs[id]!=-1");
-                AssertEquals(1, hits.totalHits.Value());
+                AssertEquals(1, hits.totalHits.value);
                 int hitDoc = hits.scoreDocs[0].doc;
                 AssertEquals(hitDoc, docValues.Advance(hitDoc));
                 int actualThreadID = (int)(docValues.LongValue());

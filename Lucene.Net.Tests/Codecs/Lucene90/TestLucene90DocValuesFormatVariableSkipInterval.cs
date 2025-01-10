@@ -99,7 +99,7 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
                 AssertEquals(1, reader.Leaves().Count);
                 DocValuesSkipper skipper = reader.Leaves()[0].Reader().GetDocValuesSkipper("dv");
                 AssertNotNull(skipper);
-                AssertEquals(Arrays.Stream(numDocs).Sum(), skipper.DocCount());
+                AssertEquals(DummyArrays.Stream(numDocs).Sum(), skipper.DocCount());
                 skipper.Advance(0);
                 if (reverse)
                 {
@@ -161,7 +161,7 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
                 AssertEquals(1, reader.Leaves().Count);
                 DocValuesSkipper skipper = reader.Leaves()[0].Reader().GetDocValuesSkipper("dv");
                 AssertNotNull(skipper);
-                AssertEquals(Arrays.Stream(numDocs).Sum(), skipper.DocCount());
+                AssertEquals(DummyArrays.Stream(numDocs).Sum(), skipper.DocCount());
                 skipper.Advance(0);
                 for (int i = 0; i < gaps; i++)
                 {
@@ -217,7 +217,7 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
                 AssertEquals(1, reader.Leaves().Count);
                 DocValuesSkipper skipper = reader.Leaves()[0].Reader().GetDocValuesSkipper("dv");
                 AssertNotNull(skipper);
-                AssertEquals(Arrays.Stream(numDocs).Sum(), skipper.DocCount());
+                AssertEquals(DummyArrays.Stream(numDocs).Sum(), skipper.DocCount());
                 skipper.Advance(0);
                 for (int i = 0; i < gaps; i++)
                 {

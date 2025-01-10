@@ -65,7 +65,7 @@ public class TestVectorScorer : LuceneTestCase
     /// <summary>
     /// Creates a new directory and adds documents with the given vectors as kNN vector fields
     /// </summary>
-    private Lucene.Store.Directory GetIndexStore(string field, VectorEncoding encoding, params float[] contents)
+    private Lucene.Store.Directory GetIndexStore(string field, VectorEncoding encoding, params float[][] contents)
     {
         Lucene.Store.Directory indexStore = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), indexStore);

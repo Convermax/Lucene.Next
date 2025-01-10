@@ -61,7 +61,7 @@ public class TestAllFilesCheckIndexHeader : LuceneTestCase
 
             if (Random().NextInt(15) == 0)
             {
-                riw.UpdateNumericDocValue(new Term("docid", Convert.ToString(i)), "page_views", Long.ValueOf(i));
+                riw.UpdateNumericDocValue(new Term("docid", Convert.ToString(i)), "page_views", i);
             }
         }
 

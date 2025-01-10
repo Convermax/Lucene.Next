@@ -6,12 +6,12 @@ public class Method
     {
         throw new NotImplementedException();
     }
-    public object GetModifiers()
+    public int GetModifiers()
     {
         throw new NotImplementedException();
     }
 
-    public Reflection.ParameterInfo[] GetParameterTypes()
+    public Type[] GetParameterTypes()
     {
         throw new NotImplementedException();
     }

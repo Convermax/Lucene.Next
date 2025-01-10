@@ -433,7 +433,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         using (Lucene.Store.Directory dir = NewDirectory())
         using (mergeScheduler)
         {
-            MergePolicy.OneMerge merge = new MergePolicy.OneMerge(List.Of(new SegmentCommitInfo(new Lucene.Index.SegmentInfo(dir, Version.LATEST, null, "test", 0, false, false, Codec.GetDefault(), Collections.EmptyMap(), StringHelper.RandomId(), new Dictionary(), null), 0, 0, 0, 0, 0, new byte[16])));
+            MergePolicy.OneMerge merge = new MergePolicy.OneMerge(List.Of(new SegmentCommitInfo(new Lucene.Index.SegmentInfo(dir, Util.Version.LATEST, null, "test", 0, false, false, Codec.GetDefault(), Collections.EmptyMap(), StringHelper.RandomId(), new Dictionary(), null), 0, 0, 0, 0, 0, new byte[16])));
             mergeScheduler.Initialize(InfoStream.NO_OUTPUT, dir);
             mergeScheduler.SetMaxMergesAndThreads(6, 6);
             Executor executor = mergeScheduler.intraMergeExecutor;

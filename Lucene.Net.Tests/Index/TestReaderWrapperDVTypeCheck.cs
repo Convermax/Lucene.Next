@@ -44,7 +44,7 @@ public class TestReaderWrapperDVTypeCheck : LuceneTestCase
             for (int i = 0; i < docs; i++)
             {
                 Lucene.Document.Document d = new Lucene.Document.Document();
-                d.Add(NewStringField("id", "" + i, Store.NO));
+                d.Add(NewStringField("id", "" + i, Field.Store.NO));
                 if (Rarely(indexRandom))
                 {
                     // System.out.println("on:"+i+" rarely: true");

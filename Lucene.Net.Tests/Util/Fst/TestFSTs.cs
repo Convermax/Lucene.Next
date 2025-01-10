@@ -35,9 +35,9 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-using TestUtil = Org.Apache.Lucene.Tests.Util.TestUtil;
 
 namespace Lucene.Util.Fst;
+
 [SuppressCodecs("SimpleText", "Direct")]
 public class TestFSTs : LuceneTestCase
 {
@@ -165,7 +165,7 @@ public class TestFSTs : LuceneTestCase
         DummyArrays.Sort(terms);
         // NoOutputs (simple FSA)
         {
-            Outputs<long> outputs = NoOutputs.GetSingleton();
+            Outputs<object> outputs = NoOutputs.GetSingleton();
             object NO_OUTPUT = outputs.GetNoOutput();
             IList<FSTTester<long>.InputOutput<long>> pairs = new List<FSTTester<long>.InputOutput<long>>(terms.Length);
             foreach (IntsRef term in terms)
@@ -195,7 +195,7 @@ public class TestFSTs : LuceneTestCase
             long lastOutput = 0;
             foreach (IntsRef term in terms)
             {
-                long value = lastOutput + TestUtil.NextInt(Random(), 1, 1000);
+                long value = lastOutput + Tests.Util.TestUtil.NextInt(Random(), 1, 1000);
                 lastOutput = value;
                 pairs.Add(new FSTTester<long>.InputOutput<long>(term, value));
             }
@@ -209,7 +209,7 @@ public class TestFSTs : LuceneTestCase
             IList<FSTTester<long>.InputOutput<long>> pairs = new List<FSTTester<long>.InputOutput<long>>(terms.Length);
             foreach (IntsRef term in terms)
             {
-                pairs.Add(new FSTTester<long>.InputOutput<long>(term, TestUtil.NextLong(Random(), 0, long.MaxValue)));
+                pairs.Add(new FSTTester<long>.InputOutput<long>(term, Tests.Util.TestUtil.NextLong(Random(), 0, long.MaxValue)));
             }
 
             new FSTTester<long>(Random(), dir, inputMode, pairs, outputs).DoTest();
@@ -224,7 +224,7 @@ public class TestFSTs : LuceneTestCase
             long lastOutput = 0;
             for (int idx = 0; idx < terms.Length; idx++)
             {
-                long value = lastOutput + TestUtil.NextInt(Random(), 1, 1000);
+                long value = lastOutput + Tests.Util.TestUtil.NextInt(Random(), 1, 1000);
                 lastOutput = value;
                 pairs.Add(new FSTTester<long>.InputOutput<long>(terms[idx], outputs.NewPair((long)(idx), value)));
             }
@@ -319,7 +319,7 @@ public class TestFSTs : LuceneTestCase
     [Nightly]
     public virtual void TestBigSet()
     {
-        TestRandomWords(TestUtil.NextInt(Random(), 50000, 60000), 1);
+        TestRandomWords(Tests.Util.TestUtil.NextInt(Random(), 50000, 60000), 1);
     }
 
     // Build FST for all unique terms in the test line docs
@@ -329,7 +329,7 @@ public class TestFSTs : LuceneTestCase
         LineFileDocs docs = new LineFileDocs(Random());
         int numDocs = TEST_NIGHTLY ? AtLeast(1000) : AtLeast(50);
         MockAnalyzer analyzer = new MockAnalyzer(Random());
-        analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
+        analyzer.SetMaxTokenLength(Tests.Util.TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
         Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(-1).SetRAMBufferSizeMB(64);
         System.IO.DirectoryInfo tempDir = CreateTempDir("fstlines");
         Lucene.Store.Directory dir = NewFSDirectory(tempDir);
@@ -552,7 +552,7 @@ public class TestFSTs : LuceneTestCase
         protected abstract T GetOutput(IntsRef input, int ord);
         public virtual void Run(int limit, bool verify)
         {
-            System.IO.StreamReader @is = Files.NewBufferedReader(wordsFileIn, StandardCharsets.UTF_8);
+            System.IO.StreamReader @is = Files.NewBufferedReader(wordsFileIn, Encoding.UTF8);
             try
             {
                 IntsRefBuilder intsRefBuilder = new IntsRefBuilder();
@@ -593,7 +593,7 @@ public class TestFSTs : LuceneTestCase
                 DummySystem.@out.Println(ord + " terms; " + fstCompiler.GetNodeCount() + " nodes; " + fstCompiler.GetArcCount() + " arcs; tot size " + fst.RamBytesUsed());
                 if (fstCompiler.GetNodeCount() < 100)
                 {
-                    Writer w = Files.NewBufferedWriter(new DirectoryInfo("out.dot"), StandardCharsets.UTF_8);
+                    Writer w = Files.NewBufferedWriter(new DirectoryInfo("out.dot"), Encoding.UTF8);
                     Util.ToDot(fst, w, false, false);
                     w.Dispose();
                     DummySystem.@out.Println("Wrote FST to out.dot");
@@ -611,7 +611,7 @@ public class TestFSTs : LuceneTestCase
 
                 DummySystem.@out.Println("\nNow verify...");
                 @is.Dispose();
-                @is = Files.NewBufferedReader(wordsFileIn, StandardCharsets.UTF_8);
+                @is = Files.NewBufferedReader(wordsFileIn, Encoding.UTF8);
                 ord = 0;
                 tStart = DummySystem.NanoTime();
                 while (true)
@@ -665,7 +665,7 @@ public class TestFSTs : LuceneTestCase
     // mapping to term?
     // java -cp
     // ../build/codecs/classes/java:../test-framework/lib/randomizedtesting-runner-*.jar:../build/core/classes/test:../build/core/classes/test-framework:../build/core/classes/java:../build/test-framework/classes/java:../test-framework/lib/junit-4.10.jar org.apache.lucene.util.fst.TestFSTs /xold/tmp/allTerms3.txt out
-    public static void Main(string[] args)
+    public static void Entry(string[] args)
     {
         int limit = int.MaxValue;
         // utf8
@@ -778,7 +778,7 @@ public class TestFSTs : LuceneTestCase
                 rand = new Random(17);
             }
 
-            return outputs.NewPair((long)(ord), (long)(TestUtil.NextInt(rand, 1, 5000)));
+            return outputs.NewPair((long)(ord), (long)(Tests.Util.TestUtil.NextInt(rand, 1, 5000)));
         }
 
         private readonly object dirOut;
@@ -825,7 +825,7 @@ public class TestFSTs : LuceneTestCase
                 rand = new Random(17);
             }
 
-            return (long)(TestUtil.NextInt(rand, 1, 5000));
+            return (long)(Tests.Util.TestUtil.NextInt(rand, 1, 5000));
         }
     }
 
@@ -1241,7 +1241,7 @@ public class TestFSTs : LuceneTestCase
         FSTCompiler<long> fstCompiler = new FSTCompiler<long>.Builder<long>(FST<long>.INPUT_TYPE.BYTE4, outputs).Build();
         fstCompiler.Add(Util.ToUTF32("slat", new IntsRefBuilder()), 10L);
         fstCompiler.Add(Util.ToUTF32("st", new IntsRefBuilder()), 17L);
-        FST<long> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+        FST<long> fst = FST<long>.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
         // Writer w = new OutputStreamWriter(new FileOutputStream("/x/tmp3/out.dot"));
         System.IO.StringWriter w = new System.IO.StringWriter();
         Util.ToDot(fst, w, false, false);
@@ -1521,7 +1521,7 @@ public class TestFSTs : LuceneTestCase
             string s;
             do
             {
-                s = TestUtil.RandomSimpleString(random);
+                s = Tests.Util.TestUtil.RandomSimpleString(random);
             }
             while (slowCompleter.ContainsKey(s));
             for (int j = 1; j < s.Length(); j++)
@@ -1541,12 +1541,12 @@ public class TestFSTs : LuceneTestCase
         }
 
         FST<long> fst = FST<long>.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
-        BytesReader reader = fst.GetBytesReader();
+        FST.BytesReader reader = fst.GetBytesReader();
         // System.out.println("testing: " + allPrefixes.size() + " prefixes");
         foreach (string prefix in allPrefixes)
         {
             long prefixOutput = 0;
-            FST.Arc<long> arc = fst.GetFirstArc(new FST.Arc());
+            FST<long>.Arc<long> arc = fst.GetFirstArc(new FST.Arc());
             for (int idx = 0; idx < prefix.Length; idx++)
             {
                 if (fst.FindTargetArc(prefix.CharAt(idx), arc, arc, reader) == null)
@@ -1557,7 +1557,7 @@ public class TestFSTs : LuceneTestCase
                 prefixOutput += arc.output;
             }
 
-            int topN = TestUtil.NextInt(random, 1, 10);
+            int topN = Tests.Util.TestUtil.NextInt(random, 1, 10);
             Util.TopResults<long> r = Util.ShortestPaths(fst, arc, fst.outputs.GetNoOutput(), minLongComparator, topN, true);
             AssertTrue(r.isComplete);
             // 2. go thru whole treemap (slowCompleter) and check it's actually the best suggestion
@@ -1568,7 +1568,7 @@ public class TestFSTs : LuceneTestCase
                 if (e.GetKey().StartsWith(prefix))
                 {
                     // System.out.println("  consider " + e.getKey());
-                    matches.Add(new Result(Util.ToIntsRef(NewBytesRef(e.GetKey().Substring(prefix.Length())), new IntsRefBuilder()), e.GetValue() - prefixOutput));
+                    matches.Add(new Result(Util.ToIntsRef(NewBytesRef(e.GetKey().Substring(prefix.Length)), new IntsRefBuilder()), e.GetValue() - prefixOutput));
                 }
             }
 
@@ -1634,7 +1634,7 @@ public class TestFSTs : LuceneTestCase
             string s;
             do
             {
-                s = TestUtil.RandomSimpleString(random);
+                s = Tests.Util.TestUtil.RandomSimpleString(random);
             }
             while (slowCompleter.ContainsKey(s));
             for (int j = 1; j < s.Length(); j++)
@@ -1643,7 +1643,7 @@ public class TestFSTs : LuceneTestCase
             }
 
             // weights 1..100
-            int weight = TestUtil.NextInt(random, 1, 100);
+            int weight = Tests.Util.TestUtil.NextInt(random, 1, 100);
             // outputs 0..500
             int output = TestUtil.NextInt(random, 0, 500);
             slowCompleter.Put(s, new TwoLongs(weight, output));
@@ -1658,7 +1658,7 @@ public class TestFSTs : LuceneTestCase
         }
 
         FST<Pair<long, long>> fst = FST<long>.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
-        BytesReader reader = fst.GetBytesReader();
+        FST.BytesReader reader = fst.GetBytesReader();
         // System.out.println("testing: " + allPrefixes.size() + " prefixes");
         foreach (string prefix in allPrefixes)
         {
@@ -1674,7 +1674,7 @@ public class TestFSTs : LuceneTestCase
                 prefixOutput = outputs.Add(prefixOutput, arc.output);
             }
 
-            int topN = TestUtil.NextInt(random, 1, 10);
+            int topN = Tests.Util.TestUtil.NextInt(random, 1, 10);
             Util.TopResults<Pair<long, long>> r = Util.ShortestPaths(fst, arc, fst.outputs.GetNoOutput(), minPairWeightComparator, topN, true);
             AssertTrue(r.isComplete);
             // 2. go thru whole treemap (slowCompleter) and check it's actually the best suggestion
@@ -1685,7 +1685,7 @@ public class TestFSTs : LuceneTestCase
                 if (e.GetKey().StartsWith(prefix))
                 {
                     // System.out.println("  consider " + e.getKey());
-                    matches.Add(new Result(Util.ToIntsRef(NewBytesRef(e.GetKey().Substring(prefix.Length())), new IntsRefBuilder()), outputs.NewPair(e.GetValue().a - prefixOutput.output1, e.GetValue().b - prefixOutput.output2)));
+                    matches.Add(new Result(Util.ToIntsRef(NewBytesRef(e.GetKey().Substring(prefix.Length)), new IntsRefBuilder()), outputs.NewPair(e.GetValue().a - prefixOutput.output1, e.GetValue().b - prefixOutput.output2)));
                 }
             }
 
@@ -1749,7 +1749,7 @@ public class TestFSTs : LuceneTestCase
                 for (int j = 0; j < 20; j++)
                 {
                     // Make a big enough FST that the root cache will be created:
-                    string suffix = TestUtil.RandomRealisticUnicodeString(Random(), 10, 20);
+                    string suffix = Tests.Util.TestUtil.RandomRealisticUnicodeString(Random(), 10, 20);
                     terms.Add(NewBytesRef(prefix + suffix));
                 }
             }

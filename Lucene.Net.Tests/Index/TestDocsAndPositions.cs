@@ -131,7 +131,7 @@ public class TestDocsAndPositions : LuceneTestCase
                 builder.Append(nextInt).Append(" ");
                 if (nextInt == term)
                 {
-                    positions.Add(Integer.ValueOf(j));
+                    positions.Add(j);
                 }
             }
 

@@ -29,6 +29,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static Org.Apache.Lucene.Search.BooleanClause.Occur;
 
 namespace Lucene.Search;
 public class TestBooleanQuery : LuceneTestCase
@@ -167,7 +168,7 @@ public class TestBooleanQuery : LuceneTestCase
         // PhraseQuery w/ no terms added returns a null scorer
         PhraseQuery pq = new PhraseQuery("field", new string[0]);
         q.Add(pq, BooleanClause.Occur.SHOULD);
-        AssertEquals(1, s.Search(q.Build(), 10).totalHits.Value());
+        AssertEquals(1, s.Search(q.Build(), 10).totalHits.value);
         // A required clause which returns null scorer should return null scorer to
         // IndexSearcher.
         q = new BooleanQuery.Builder();
@@ -205,12 +206,12 @@ public class TestBooleanQuery : LuceneTestCase
         query.Add(wildcardQuery, BooleanClause.Occur.MUST_NOT);
         MultiReader multireader = new MultiReader(reader1, reader2);
         IndexSearcher searcher = NewSearcher(multireader);
-        AssertEquals(0, searcher.Search(query.Build(), 10).totalHits.Value());
+        AssertEquals(0, searcher.Search(query.Build(), 10).totalHits.value);
         ExecutorService es = Executors.NewCachedThreadPool(new NamedThreadFactory("NRT search threads"));
         searcher = new IndexSearcher(multireader, es);
         if (VERBOSE)
             DummySystem.@out.Println("rewritten form: " + searcher.Rewrite(query.Build()));
-        AssertEquals(0, searcher.Search(query.Build(), 10).totalHits.Value());
+        AssertEquals(0, searcher.Search(query.Build(), 10).totalHits.value);
         es.Shutdown();
         es.AwaitTermination(1, TimeUnit.SECONDS);
         multireader.Dispose();
@@ -367,7 +368,7 @@ public class TestBooleanQuery : LuceneTestCase
         bq.Add(new TermQuery(new Term("field", "b")), BooleanClause.Occur.SHOULD);
         // No doc can match: BQ has only 2 clauses and we are asking for minShouldMatch=4
         bq.SetMinimumNumberShouldMatch(4);
-        AssertEquals(0, s.Search(bq.Build(), 1).totalHits.Value());
+        AssertEquals(0, s.Search(bq.Build(), 1).totalHits.value);
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -428,7 +429,7 @@ public class TestBooleanQuery : LuceneTestCase
         bq2Builder.SetMinimumNumberShouldMatch(bq.GetMinimumNumberShouldMatch());
         BooleanQuery bq2 = bq2Builder.Build();
         AtomicBoolean matched = new AtomicBoolean();
-        searcher.Search(bq, new AnonymousCollectorManager());
+        searcher.Search(bq, new AnonymousCollectorManager(searcher, matched, bq2));
         AssertTrue(matched.Get());
     }
 
@@ -436,6 +437,17 @@ public class TestBooleanQuery : LuceneTestCase
     {
         internal int docBase;
         internal Scorable scorer;
+        private IndexSearcher searcher;
+        private AtomicBoolean matched;
+        private BooleanQuery bq2;
+
+        public AnonymousSimpleCollector(IndexSearcher searcher, AtomicBoolean matched, BooleanQuery bq2)
+        {
+            this.searcher = searcher;
+            this.matched = matched;
+            this.bq2 = bq2;
+        }
+
         protected override void DoSetNextReader(LeafReaderContext context)
         {
             base.DoSetNextReader(context);
@@ -444,7 +456,7 @@ public class TestBooleanQuery : LuceneTestCase
 
         public override ScoreMode ScoreMode()
         {
-            return ScoreMode.COMPLETE;
+            return Lucene.Search.ScoreMode.COMPLETE;
         }
 
         public override void SetScorer(Scorable scorer)
@@ -463,9 +475,20 @@ public class TestBooleanQuery : LuceneTestCase
 
     private sealed class AnonymousCollectorManager : CollectorManager<SimpleCollector, DummyVoid>
     {
+        private IndexSearcher searcher;
+        private AtomicBoolean matched;
+        private BooleanQuery bq2;
+
+        public AnonymousCollectorManager(IndexSearcher searcher, AtomicBoolean matched, BooleanQuery bq2)
+        {
+            this.searcher = searcher;
+            this.matched = matched;
+            this.bq2 = bq2;
+        }
+
         public SimpleCollector NewCollector()
         {
-            return new AnonymousSimpleCollector();
+            return new AnonymousSimpleCollector(searcher, matched, bq2);
         }
 
         public DummyVoid Reduce(ICollection<SimpleCollector> collectors)
@@ -682,7 +705,7 @@ public class TestBooleanQuery : LuceneTestCase
             }
             else
             {
-                f = NewTextField("field", String.ValueOf(Random().NextInt()), Field.Store.NO);
+                f = NewTextField("field", Convert.ToString(Random().NextInt()), Field.Store.NO);
             }
 
             doc.Add(f);
@@ -707,7 +730,7 @@ public class TestBooleanQuery : LuceneTestCase
         Lucene.Document.Document doc = new Lucene.Document.Document();
         LongPoint longPoint = new LongPoint("long", 3L);
         doc.Add(longPoint);
-        StringField stringField = new StringField("string", "abc", Store.NO);
+        StringField stringField = new StringField("string", "abc", Field.Store.NO);
         doc.Add(stringField);
         writer.AddDocument(doc);
         longPoint.SetLongValue(10);
@@ -749,7 +772,7 @@ public class TestBooleanQuery : LuceneTestCase
         LongPoint longPoint3dim = new LongPoint("long3dim", 3L, 4L, 5L);
         doc.Add(longPoint);
         doc.Add(longPoint3dim);
-        StringField stringField = new StringField("string", "abc", Store.NO);
+        StringField stringField = new StringField("string", "abc", Field.Store.NO);
         doc.Add(stringField);
         writer.AddDocument(doc);
         longPoint.SetLongValue(10);
@@ -1030,7 +1053,7 @@ public class TestBooleanQuery : LuceneTestCase
                     for (int j = 0; j < numDocsPerFieldValue[i]; j++)
                     {
                         Lucene.Document.Document doc = new Lucene.Document.Document();
-                        doc.Add(new StringField("field", String.ValueOf(i), Field.Store.NO));
+                        doc.Add(new StringField("field", Convert.ToString(i), Field.Store.NO));
                         w.AddDocument(doc);
                     }
                 }
@@ -1048,7 +1071,7 @@ public class TestBooleanQuery : LuceneTestCase
                     if (RandomBoolean())
                     {
                         matchedDocsCount += numDocsPerFieldValue[i];
-                        builder.Add(new TermQuery(new Term("field", String.ValueOf(i))), BooleanClause.Occur.SHOULD);
+                        builder.Add(new TermQuery(new Term("field", Convert.ToString(i))), BooleanClause.Occur.SHOULD);
                     }
                 }
 
@@ -1066,7 +1089,7 @@ public class TestBooleanQuery : LuceneTestCase
         Lucene.Document.Document doc = new Lucene.Document.Document();
         LongPoint longPoint = new LongPoint("long", 3L);
         doc.Add(longPoint);
-        StringField stringField = new StringField("string", "abc", Store.NO);
+        StringField stringField = new StringField("string", "abc", Field.Store.NO);
         doc.Add(stringField);
         writer.AddDocument(doc);
         longPoint.SetLongValue(10);
@@ -1108,7 +1131,7 @@ public class TestBooleanQuery : LuceneTestCase
         Lucene.Document.Document doc = new Lucene.Document.Document();
         LongPoint longPoint = new LongPoint("long", 3L);
         doc.Add(longPoint);
-        StringField stringField = new StringField("string", "abc", Store.NO);
+        StringField stringField = new StringField("string", "abc", Field.Store.NO);
         doc.Add(stringField);
         writer.AddDocument(doc);
         longPoint.SetLongValue(10);
@@ -1187,12 +1210,25 @@ public class TestBooleanQuery : LuceneTestCase
         bqBuilder.Add(new TermQuery(c), Occur.FILTER);
         bqBuilder.Add(new TermQuery(d), Occur.MUST_NOT);
         BooleanQuery bq = bqBuilder.Build();
-        bq.Visit(new AnonymousQueryVisitor());
+        bq.Visit(new AnonymousQueryVisitor(a, b, c, d));
     }
 
     private sealed class AnonymousQueryVisitor : QueryVisitor
     {
         internal Term expected;
+        private Term a;
+        private Term b;
+        private Term c;
+        private Term d;
+
+        public AnonymousQueryVisitor(Term a, Term b, Term c, Term d)
+        {
+            this.a = a;
+            this.b = b;
+            this.c = c;
+            this.d = d;
+        }
+
         public override QueryVisitor GetSubVisitor(Lucene.Search.BooleanClause.Occur occur, Query parent)
         {
             switch (occur)

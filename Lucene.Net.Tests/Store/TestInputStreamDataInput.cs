@@ -92,7 +92,7 @@ public class TestInputStreamDataInput : LuceneTestCase
 
     public virtual void TestSkipOffEnd()
     {
-        ExpectThrows<System.IO.EndOfStreamException>(typeof(System.IO.EndOfStreamException), (() => @in.SkipBytes(RANDOM_DATA.length + 1)));
+        ExpectThrows<System.IO.EndOfStreamException>(typeof(System.IO.EndOfStreamException), (() => @in.SkipBytes(RANDOM_DATA.Length + 1)));
     }
 
     /// <summary>

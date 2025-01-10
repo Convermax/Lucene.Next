@@ -236,7 +236,7 @@ public class TestSloppyPhraseQuery : LuceneTestCase
 
         public override ScoreMode ScoreMode()
         {
-            return ScoreMode.COMPLETE;
+            return Lucene.Search.ScoreMode.COMPLETE;
         }
     }
 
@@ -259,12 +259,12 @@ public class TestSloppyPhraseQuery : LuceneTestCase
 
         public override void Collect(int doc)
         {
-            AssertFalse(Float.IsInfinite(scorer.Score()));
+            AssertFalse(float.IsInfinity(scorer.Score()));
         }
 
         public override ScoreMode ScoreMode()
         {
-            return ScoreMode.COMPLETE;
+            return Lucene.Search.ScoreMode.COMPLETE;
         }
     }
 
@@ -307,13 +307,13 @@ public class TestSloppyPhraseQuery : LuceneTestCase
         builder.Add(new Term("lyrics", "drug"), 4);
         PhraseQuery pq = builder.Build();
         // "drug the drug"~1
-        AssertEquals(1, @is.Search(pq, 4).totalHits.Value());
+        AssertEquals(1, @is.Search(pq, 4).totalHits.value);
         builder.SetSlop(1);
         pq = builder.Build();
-        AssertEquals(3, @is.Search(pq, 4).totalHits.Value());
+        AssertEquals(3, @is.Search(pq, 4).totalHits.value);
         builder.SetSlop(2);
         pq = builder.Build();
-        AssertEquals(4, @is.Search(pq, 4).totalHits.Value());
+        AssertEquals(4, @is.Search(pq, 4).totalHits.value);
         ir.Dispose();
         dir.Dispose();
     }

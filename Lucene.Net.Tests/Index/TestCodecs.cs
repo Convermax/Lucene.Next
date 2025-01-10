@@ -575,7 +575,7 @@ public class TestCodecs : LuceneTestCase
             internal int upto = -1;
             public bool HasNext()
             {
-                return upto + 1 < this.pclass.fields.length;
+                return upto + 1 < this.pclass.fields.Length;
             }
 
             public string Next()
@@ -914,7 +914,7 @@ public class TestCodecs : LuceneTestCase
         for (int i = 0; i < numDocs; i++)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new StringField("f", "doc", Store.NO));
+            doc.Add(new StringField("f", "doc", Field.Store.NO));
             writer.AddDocument(doc);
         }
 

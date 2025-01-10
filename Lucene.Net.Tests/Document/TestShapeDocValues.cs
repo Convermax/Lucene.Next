@@ -98,12 +98,12 @@ public class TestShapeDocValues : LuceneTestCase
         Func<double, double, Geometry> createPoint = p is Polygon ? ((x, y) => new Point(y, x)) : ((x, y) => new XYPoint(x.FloatValue(), y.FloatValue()));
         foreach (ShapeField.DecodedTriangle t in tess)
         {
-            ax = decodeX.Apply(t.aX);
-            ay = decodeY.Apply(t.aY);
-            bx = decodeX.Apply(t.bX);
-            by = decodeY.Apply(t.bY);
-            cx = decodeX.Apply(t.cX);
-            cy = decodeY.Apply(t.cY);
+            ax = decodeX(t.aX);
+            ay = decodeY(t.aY);
+            bx = decodeX(t.bX);
+            by = decodeY(t.bY);
+            cx = decodeX(t.cX);
+            cy = decodeY(t.cY);
             double signedArea = Math.Abs(0.5D * ((bx - ax) * (cy - ay) - (cx - ax) * (by - ay)));
             // accumulate midPoints and signed area
             numXPly += (((ax + bx + cx) / 3D) * signedArea);
@@ -133,12 +133,12 @@ public class TestShapeDocValues : LuceneTestCase
         double maxY = -double.MaxValue;
         foreach (ShapeField.DecodedTriangle t in tess)
         {
-            ax = decodeX.Apply(t.aX);
-            ay = decodeY.Apply(t.aY);
-            bx = decodeX.Apply(t.bX);
-            by = decodeY.Apply(t.bY);
-            cx = decodeX.Apply(t.cX);
-            cy = decodeY.Apply(t.cY);
+            ax = decodeX(t.aX);
+            ay = decodeY(t.aY);
+            bx = decodeX(t.bX);
+            by = decodeY(t.bY);
+            cx = decodeX(t.cX);
+            cy = decodeY(t.cY);
             minX = Math.Min(minX, Math.Min(ax, Math.Min(bx, cx)));
             maxX = Math.Max(maxX, Math.Max(ax, Math.Max(bx, cx)));
             minY = Math.Min(minY, Math.Min(ay, Math.Min(by, cy)));

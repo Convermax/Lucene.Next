@@ -293,7 +293,7 @@ public class TestSortingCodecReader : LuceneTestCase
                             }
 
                             result = searcher.Search(new TermQuery(new Term("string_id", "" + ids.LongValue())), 1);
-                            AssertEquals(1, result.totalHits.Value());
+                            AssertEquals(1, result.totalHits.value);
                             AssertEquals(idNext, result.scoreDocs[0].doc);
                         }
 

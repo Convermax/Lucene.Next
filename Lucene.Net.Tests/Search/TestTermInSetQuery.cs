@@ -58,9 +58,9 @@ public class TestTermInSetQuery : LuceneTestCase
         for (int i = 0; i < numDocs; i++)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new StringField(field, denseTerm, Store.NO));
+            doc.Add(new StringField(field, denseTerm, Field.Store.NO));
             BytesRef sparseTerm = otherTerms[i % otherTerms.Length];
-            doc.Add(new StringField(field, sparseTerm, Store.NO));
+            doc.Add(new StringField(field, sparseTerm, Field.Store.NO));
             iw.AddDocument(doc);
         }
 
@@ -68,7 +68,7 @@ public class TestTermInSetQuery : LuceneTestCase
         for (int i = 0; i < 100; i++)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new StringField("foo", "bar", Store.NO));
+            doc.Add(new StringField("foo", "bar", Field.Store.NO));
         }
 
         IndexReader reader = iw.GetReader();
@@ -78,7 +78,7 @@ public class TestTermInSetQuery : LuceneTestCase
         queryTerms.Add(denseTerm);
         TermInSetQuery query = new TermInSetQuery(field, queryTerms);
         TopDocs topDocs = searcher.Search(query, numDocs);
-        AssertEquals(numDocs, topDocs.totalHits.Value());
+        AssertEquals(numDocs, topDocs.totalHits.value);
         reader.Dispose();
         dir.Dispose();
     }
@@ -106,7 +106,7 @@ public class TestTermInSetQuery : LuceneTestCase
             {
                 Lucene.Document.Document doc = new Lucene.Document.Document();
                 BytesRef term = allTerms[Random().NextInt(allTerms.Count)];
-                doc.Add(new StringField(field, term, Store.NO));
+                doc.Add(new StringField(field, term, Field.Store.NO));
                 // Also include a doc values field with a skip-list so we can test doc-value rewrite as
                 // well:
                 doc.Add(SortedSetDocValuesField.IndexedField(field, term));
@@ -183,7 +183,7 @@ public class TestTermInSetQuery : LuceneTestCase
                 Query query2 = new TermInSetQuery("content", terms);
                 {
                     // query1 doesn't match any documents
-                    Query query1 = new TermInSetQuery("id", List.Of(NewBytesRef("aaa"), NewBytesRef("bbb")));
+                    Query query1 = new TermInSetQuery("id", ListUtils.Of(NewBytesRef("aaa"), NewBytesRef("bbb")));
                     BooleanQuery.Builder queryBuilder = new BooleanQuery.Builder();
                     queryBuilder.Add(query1, Occur.FILTER);
                     queryBuilder.Add(query2, Occur.FILTER);
@@ -202,7 +202,7 @@ public class TestTermInSetQuery : LuceneTestCase
 
                 {
                     // query1 matches some documents
-                    Query query1 = new TermInSetQuery("id", List.Of(NewBytesRef("aaa"), NewBytesRef("bbb"), NewBytesRef("b")));
+                    Query query1 = new TermInSetQuery("id", ListUtils.Of(NewBytesRef("aaa"), NewBytesRef("bbb"), NewBytesRef("b")));
                     BooleanQuery.Builder queryBuilder = new BooleanQuery.Builder();
                     queryBuilder.Add(query1, Occur.FILTER);
                     queryBuilder.Add(query2, Occur.FILTER);
@@ -260,7 +260,7 @@ public class TestTermInSetQuery : LuceneTestCase
         // documents that fall outside the range [a, c]. We want to test that they don't incorrectly do
         // the inverse and include all docs in a block that fall within [a, c] (which is why we have
         // blocks of only "b" docs up-front):
-        IList<BytesRef> queryTerms = List.Of(new BytesRef("a"), new BytesRef("c"));
+        IList<BytesRef> queryTerms = ListUtils.Of(new BytesRef("a"), new BytesRef("c"));
         Query q1 = new TermInSetQuery(MultiTermQuery.DOC_VALUES_REWRITE, "field", queryTerms);
         Query q2 = new TermInSetQuery(MultiTermQuery.DOC_VALUES_REWRITE, "idx_field", queryTerms);
         AssertSameMatches(searcher, q1, q2, false);
@@ -273,7 +273,7 @@ public class TestTermInSetQuery : LuceneTestCase
         int maxDoc = searcher.GetIndexReader().MaxDoc();
         TopDocs td1 = searcher.Search(q1, maxDoc, scores ? Sort.RELEVANCE : Sort.INDEXORDER);
         TopDocs td2 = searcher.Search(q2, maxDoc, scores ? Sort.RELEVANCE : Sort.INDEXORDER);
-        AssertEquals(td1.totalHits.Value(), td2.totalHits.Value());
+        AssertEquals(td1.totalHits.value, td2.totalHits.value);
         for (int i = 0; i < td1.scoreDocs.Length; ++i)
         {
             AssertEquals(td1.scoreDocs[i].doc, td2.scoreDocs[i].doc);
@@ -322,29 +322,29 @@ public class TestTermInSetQuery : LuceneTestCase
     {
         // Two terms with the same hash code
         AssertEquals("AaAaBB".GetHashCode(), "BBBBBB".GetHashCode());
-        TermInSetQuery left = new TermInSetQuery("id", List.Of(NewBytesRef("AaAaAa"), NewBytesRef("AaAaBB")));
-        TermInSetQuery right = new TermInSetQuery("id", List.Of(NewBytesRef("AaAaAa"), NewBytesRef("BBBBBB")));
+        TermInSetQuery left = new TermInSetQuery("id", ListUtils.Of(NewBytesRef("AaAaAa"), NewBytesRef("AaAaBB")));
+        TermInSetQuery right = new TermInSetQuery("id", ListUtils.Of(NewBytesRef("AaAaAa"), NewBytesRef("BBBBBB")));
         AssertFalse(left.Equals(right));
     }
 
     public virtual void TestToString()
     {
-        TermInSetQuery termsQuery = new TermInSetQuery("field1", List.Of(NewBytesRef("a"), NewBytesRef("b"), NewBytesRef("c")));
+        TermInSetQuery termsQuery = new TermInSetQuery("field1", ListUtils.Of(NewBytesRef("a"), NewBytesRef("b"), NewBytesRef("c")));
         AssertEquals("field1:(a b c)", termsQuery.ToString());
     }
 
     public virtual void TestDedup()
     {
-        Query query1 = new TermInSetQuery("foo", List.Of(NewBytesRef("bar")));
-        Query query2 = new TermInSetQuery("foo", List.Of(NewBytesRef("bar"), NewBytesRef("bar")));
+        Query query1 = new TermInSetQuery("foo", ListUtils.Of(NewBytesRef("bar")));
+        Query query2 = new TermInSetQuery("foo", ListUtils.Of(NewBytesRef("bar"), NewBytesRef("bar")));
         QueryUtils.CheckEqual(query1, query2);
     }
 
     public virtual void TestOrderDoesNotMatter()
     {
         // order of terms if different
-        Query query1 = new TermInSetQuery("foo", List.Of(NewBytesRef("bar"), NewBytesRef("baz")));
-        Query query2 = new TermInSetQuery("foo", List.Of(NewBytesRef("baz"), NewBytesRef("bar")));
+        Query query1 = new TermInSetQuery("foo", ListUtils.Of(NewBytesRef("bar"), NewBytesRef("baz")));
+        Query query2 = new TermInSetQuery("foo", ListUtils.Of(NewBytesRef("baz"), NewBytesRef("bar")));
         QueryUtils.CheckEqual(query1, query2);
     }
 
@@ -449,7 +449,7 @@ public class TestTermInSetQuery : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new StringField("foo", "1", Store.NO));
+        doc.Add(new StringField("foo", "1", Field.Store.NO));
         w.AddDocument(doc);
         Lucene.Index.DirectoryReader reader = w.GetReader();
         w.Dispose();
@@ -475,13 +475,13 @@ public class TestTermInSetQuery : LuceneTestCase
 
     public virtual void TestBinaryToString()
     {
-        TermInSetQuery query = new TermInSetQuery("field", List.Of(NewBytesRef(new byte[] { (byte)(0xff), (byte)(0xfe) })));
+        TermInSetQuery query = new TermInSetQuery("field", ListUtils.Of(NewBytesRef(new byte[] { (byte)(0xff), (byte)(0xfe) })));
         AssertEquals("field:([ff fe])", query.ToString());
     }
 
     public virtual void TestIsConsideredCostlyByQueryCache()
     {
-        TermInSetQuery query = new TermInSetQuery("foo", List.Of(NewBytesRef("bar"), NewBytesRef("baz")));
+        TermInSetQuery query = new TermInSetQuery("foo", ListUtils.Of(NewBytesRef("bar"), NewBytesRef("baz")));
         UsageTrackingQueryCachingPolicy policy = new UsageTrackingQueryCachingPolicy();
         AssertFalse(policy.ShouldCache(query));
         policy.OnUse(query);
@@ -493,7 +493,7 @@ public class TestTermInSetQuery : LuceneTestCase
     public virtual void TestVisitor()
     {
         // singleton reports back to consumeTerms()
-        TermInSetQuery singleton = new TermInSetQuery("field", List.Of(NewBytesRef("term1")));
+        TermInSetQuery singleton = new TermInSetQuery("field", ListUtils.Of(NewBytesRef("term1")));
         singleton.Visit(new AnonymousQueryVisitor());
         // multiple values built into automaton
         IList<BytesRef> terms = new List<BytesRef>();
@@ -544,7 +544,7 @@ public class TestTermInSetQuery : LuceneTestCase
         TermInSetQuery empty = new TermInSetQuery("field", Collections.EmptyList());
         BytesRefIterator it = empty.GetBytesRefIterator();
         AssertNull(it.Next());
-        TermInSetQuery query = new TermInSetQuery("field", List.Of(NewBytesRef("term1"), NewBytesRef("term2"), NewBytesRef("term3")));
+        TermInSetQuery query = new TermInSetQuery("field", ListUtils.Of(NewBytesRef("term1"), NewBytesRef("term2"), NewBytesRef("term3")));
         it = query.GetBytesRefIterator();
         AssertEquals(NewBytesRef("term1"), it.Next());
         AssertEquals(NewBytesRef("term2"), it.Next());

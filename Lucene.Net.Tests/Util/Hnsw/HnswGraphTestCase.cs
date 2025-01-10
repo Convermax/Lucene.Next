@@ -31,6 +31,8 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static Org.Apache.Lucene.Index.VectorEncoding;
+using static System.RandomNumbers;
 
 namespace Lucene.Util.Hnsw;
 public abstract class HnswGraphTestCase<T> : LuceneTestCase
@@ -57,8 +59,8 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         KnnVectorValues vectorsCopy = vectors.Copy();
         return GetVectorEncoding() switch
         {
-            BYTE => flatVectorScorer.GetRandomVectorScorer(similarityFunction, vectorsCopy, (byte[])(query)),
-            FLOAT32 => flatVectorScorer.GetRandomVectorScorer(similarityFunction, vectorsCopy, (float[])(query))};
+            BYTE => flatVectorScorer.GetRandomVectorScorer(similarityFunction, vectorsCopy, (byte[])(object)(query)),
+            FLOAT32 => flatVectorScorer.GetRandomVectorScorer(similarityFunction, vectorsCopy, (float[])(object)(query))};
     }
 
     // Tests writing segments of various sizes and merging to ensure there are no errors
@@ -117,12 +119,12 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
                         {
                             case BYTE:
                             {
-                                doc.Add(KnnVectorField("field", (T)(((ByteVectorValues)(vectors)).VectorValue(ord)), similarityFunction));
+                                doc.Add(KnnVectorField("field", (T)(object)(((ByteVectorValues)(vectors)).VectorValue(ord)), similarityFunction));
                             }
 
                             case FLOAT32:
                             {
-                                doc.Add(KnnVectorField("field", (T)(((FloatVectorValues)(vectors)).VectorValue(ord)), similarityFunction));
+                                doc.Add(KnnVectorField("field", (T)(object)(((FloatVectorValues)(vectors)).VectorValue(ord)), similarityFunction));
                             }
                         }
 
@@ -228,12 +230,12 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         {
             case BYTE:
             {
-                return (T)(((ByteVectorValues)(vectors)).VectorValue(ord));
+                return (T)(object)(((ByteVectorValues)(vectors)).VectorValue(ord));
             }
 
             case FLOAT32:
             {
-                return (T)(((FloatVectorValues)(vectors)).VectorValue(ord));
+                return (T)(object)(((FloatVectorValues)(vectors)).VectorValue(ord));
             }
         }
 
@@ -252,7 +254,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         KnnVectorValues v2 = vectors.Copy(), v3 = vectors.Copy();
         RandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectors);
         HnswGraphBuilder builder = HnswGraphBuilder.Create(scorerSupplier, M, beamWidth, seed);
-        HnswGraph hnsw = builder.Build(vectors.Count);
+        HnswGraph hnsw = builder.Build(vectors.Count());
         ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() => builder.AddGraphNode(0)));
         // Recreate the graph while indexing with the same random seed and write it out
         HnswGraphBuilder.randSeed = seed;
@@ -417,7 +419,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         string prettyG = PrettyPrint(g);
         string prettyH = PrettyPrint(h);
         AssertEquals(String.Format(Locale.ROOT, "the number of levels in the graphs are different:%n%s%n%s", prettyG, prettyH), g.NumLevels(), h.NumLevels());
-        AssertEquals(String.Format(Locale.ROOT, "the number of nodes in the graphs are different:%n%s%n%s", prettyG, prettyH), g.Size(), h.Count);
+        AssertEquals(String.Format(Locale.ROOT, "the number of nodes in the graphs are different:%n%s%n%s", prettyG, prettyH), g.Size(), h.Size());
         // assert equal nodes on each level
         for (int level = 0; level < g.NumLevels(); level++)
         {
@@ -883,27 +885,27 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
     {
         similarityFunction = VectorSimilarityFunction.EUCLIDEAN;
         // test the case when a neighbor *becomes* non-diverse when a newer better neighbor arrives
-        float[][] values = new[]
+        float[][] values = new float[][]
         {
-            new[]
+            new float[]
             {
                 0,
                 0,
                 0
             },
-            new[]
+            new float[]
             {
                 0,
                 10,
                 0
             },
-            new[]
+            new float[]
             {
                 0,
                 0,
                 20
             },
-            new[]
+            new float[]
             {
                 0,
                 9,
@@ -963,11 +965,11 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
                 {
                     if (GetVectorEncoding() == VectorEncoding.BYTE)
                     {
-                        expected.Add(j, similarityFunction.Compare((byte[])(query), (byte[])(VectorValue(vectors, j))));
+                        expected.Add(j, similarityFunction.Compare((byte[])(object)(query), (byte[])(object)(VectorValue(vectors, j))));
                     }
                     else
                     {
-                        expected.Add(j, similarityFunction.Compare((float[])(query), (float[])(VectorValue(vectors, j))));
+                        expected.Add(j, similarityFunction.Compare((float[])(object)(query), (float[])(object)(VectorValue(vectors, j))));
                     }
 
                     if (expected.Size() > topK)
@@ -1324,9 +1326,9 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
             switch (GetVectorEncoding())
             {
                 case BYTE:
-                    AssertArrayEquals("vectors do not match for doc=" + uDoc, (byte[])(VectorValue(u, ord)), (byte[])(VectorValue(v, ord)));
+                    AssertArrayEquals("vectors do not match for doc=" + uDoc, (byte[])(object)(VectorValue(u, ord)), (byte[])(object)(VectorValue(v, ord)));
                 case FLOAT32:
-                    AssertArrayEquals("vectors do not match for doc=" + uDoc, (float[])(VectorValue(u, ord)), (float[])(VectorValue(v, ord)), 1E-4F);
+                    AssertArrayEquals("vectors do not match for doc=" + uDoc, (float[])(object)(VectorValue(u, ord)), (float[])(object)(VectorValue(v, ord)), 1E-4F);
                 default:
                     throw new ArgumentException("unknown vector encoding: " + GetVectorEncoding());
                     break;

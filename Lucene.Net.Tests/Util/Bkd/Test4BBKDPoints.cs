@@ -64,7 +64,7 @@ public class Test4BBKDPoints : LuceneTestCase
         PointValues r = new BKDReader(@in, @in, @in);
         CheckIndex.VerifyPointsVisitor visitor = new CheckIndex.VerifyPointsVisitor("1d", numDocs, r);
         r.Intersect(visitor);
-        AssertEquals(r.Count, visitor.GetPointCountSeen());
+        AssertEquals(r.Size(), visitor.GetPointCountSeen());
         AssertEquals(r.GetDocCount(), visitor.GetDocCountSeen());
         @in.Dispose();
         dir.Dispose();
@@ -108,7 +108,7 @@ public class Test4BBKDPoints : LuceneTestCase
         PointValues r = new BKDReader(@in, @in, @in);
         CheckIndex.VerifyPointsVisitor visitor = new CheckIndex.VerifyPointsVisitor("2d", numDocs, r);
         r.Intersect(visitor);
-        AssertEquals(r.Count, visitor.GetPointCountSeen());
+        AssertEquals(r.Size(), visitor.GetPointCountSeen());
         AssertEquals(r.GetDocCount(), visitor.GetDocCountSeen());
         @in.Dispose();
         dir.Dispose();

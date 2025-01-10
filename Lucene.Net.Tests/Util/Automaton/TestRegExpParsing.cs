@@ -606,7 +606,7 @@ public class TestRegExpParsing : LuceneTestCase
 
     public virtual void TestAutomaton()
     {
-        AutomatonProvider myProvider = new AnonymousAutomatonProvider();
+        AutomatonProvider myProvider = new AnonymousAutomatonProvider().GetAutomaton;
         RegExp re = new RegExp("<myletter>", RegExp.ALL);
         AssertEquals("<myletter>", re.ToString());
         AssertEquals("REGEXP_AUTOMATON\n", re.ToStringTree());
@@ -639,7 +639,7 @@ public class TestRegExpParsing : LuceneTestCase
 
     public virtual void TestAutomatonIOException()
     {
-        AutomatonProvider myProvider = new AnonymousAutomatonProvider1();
+        AutomatonProvider myProvider = new AnonymousAutomatonProvider1().GetAutomaton;
         RegExp re = new RegExp("<myletter>", RegExp.ALL);
         AssertEquals("<myletter>", re.ToString());
         AssertEquals("REGEXP_AUTOMATON\n", re.ToStringTree());

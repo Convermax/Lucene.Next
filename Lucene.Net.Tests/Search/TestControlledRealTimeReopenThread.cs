@@ -82,7 +82,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": nrt: verify updateDocuments " + id + " gen=" + gen);
+                DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": nrt: verify updateDocuments " + id + " gen=" + gen);
             }
 
             nrtDeletesThread.WaitForGeneration(gen);
@@ -90,12 +90,12 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
             IndexSearcher s = nrtDeletes.Acquire();
             if (VERBOSE)
             {
-                DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": nrt: got deletes searcher=" + s);
+                DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": nrt: got deletes searcher=" + s);
             }
 
             try
             {
-                AssertEquals("generation: " + gen, docs.Count, s.Search(new TermQuery(id), 10).totalHits.Value());
+                AssertEquals("generation: " + gen, docs.Count, s.Search(new TermQuery(id), 10).totalHits.value);
             }
             finally
             {
@@ -114,7 +114,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": nrt: verify addDocuments " + id + " gen=" + gen);
+                DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": nrt: verify addDocuments " + id + " gen=" + gen);
             }
 
             nrtNoDeletesThread.WaitForGeneration(gen);
@@ -122,12 +122,12 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
             IndexSearcher s = nrtNoDeletes.Acquire();
             if (VERBOSE)
             {
-                DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": nrt: got noDeletes searcher=" + s);
+                DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": nrt: got noDeletes searcher=" + s);
             }
 
             try
             {
-                AssertEquals("generation: " + gen, docs.Count, s.Search(new TermQuery(id), 10).totalHits.Value());
+                AssertEquals("generation: " + gen, docs.Count, s.Search(new TermQuery(id), 10).totalHits.value);
             }
             finally
             {
@@ -146,7 +146,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": nrt: verify addDocument " + id + " gen=" + gen);
+                DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": nrt: verify addDocument " + id + " gen=" + gen);
             }
 
             nrtNoDeletesThread.WaitForGeneration(gen);
@@ -154,12 +154,12 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
             IndexSearcher s = nrtNoDeletes.Acquire();
             if (VERBOSE)
             {
-                DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": nrt: got noDeletes searcher=" + s);
+                DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": nrt: got noDeletes searcher=" + s);
             }
 
             try
             {
-                AssertEquals("generation: " + gen, 1, s.Search(new TermQuery(id), 10).totalHits.Value());
+                AssertEquals("generation: " + gen, 1, s.Search(new TermQuery(id), 10).totalHits.value);
             }
             finally
             {
@@ -178,7 +178,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": nrt: verify updateDocument " + id + " gen=" + gen);
+                DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": nrt: verify updateDocument " + id + " gen=" + gen);
             }
 
             nrtDeletesThread.WaitForGeneration(gen);
@@ -186,12 +186,12 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
             IndexSearcher s = nrtDeletes.Acquire();
             if (VERBOSE)
             {
-                DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": nrt: got deletes searcher=" + s);
+                DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": nrt: got deletes searcher=" + s);
             }
 
             try
             {
-                AssertEquals("generation: " + gen, 1, s.Search(new TermQuery(id), 10).totalHits.Value());
+                AssertEquals("generation: " + gen, 1, s.Search(new TermQuery(id), 10).totalHits.value);
             }
             finally
             {
@@ -210,7 +210,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         {
             if (VERBOSE)
             {
-                DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": nrt: verify deleteDocuments " + id + " gen=" + gen);
+                DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": nrt: verify deleteDocuments " + id + " gen=" + gen);
             }
 
             nrtDeletesThread.WaitForGeneration(gen);
@@ -218,12 +218,12 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
             IndexSearcher s = nrtDeletes.Acquire();
             if (VERBOSE)
             {
-                DummySystem.@out.Println(Thread.CurrentThread().GetName() + ": nrt: got deletes searcher=" + s);
+                DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": nrt: got deletes searcher=" + s);
             }
 
             try
             {
-                AssertEquals(0, s.Search(new TermQuery(id), 10).totalHits.Value());
+                AssertEquals(0, s.Search(new TermQuery(id), 10).totalHits.value);
             }
             finally
             {
@@ -485,7 +485,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
             }
             catch (InterruptedException e)
             {
-                throw new ThreadInterruptedException(e);
+                throw new Util.ThreadInterruptedException(e);
             }
 
             return result;
@@ -604,7 +604,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
             IndexSearcher searcher = sm.Acquire();
             TopDocs td = searcher.Search(new TermQuery(new Term("count", i + "")), 10);
             sm.Release(searcher);
-            AssertEquals(1, td.totalHits.Value());
+            AssertEquals(1, td.totalHits.value);
         }
 
         foreach (ThreadWrapper commitThread in commitThreads)

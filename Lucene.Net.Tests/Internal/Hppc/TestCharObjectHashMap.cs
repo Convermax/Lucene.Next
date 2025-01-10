@@ -24,7 +24,7 @@ using Xunit.Abstractions;
 namespace Lucene.Internal.Hppc;
 public class TestCharObjectHashMap : LuceneTestCase
 {
-    private readonly char keyE = 0;
+    private readonly char keyE = (char)0;
     private readonly char key1 = Cast(1);
     private readonly char key2 = Cast(2);
     private readonly char key3 = Cast(3);
@@ -32,7 +32,7 @@ public class TestCharObjectHashMap : LuceneTestCase
     /// <summary>
     /// Convert to target type from an integer used to test stuff.
     /// </summary>
-    private char Cast(int v)
+    private static char Cast(int v)
     {
         return (char)(('a' + v));
     }
@@ -102,7 +102,7 @@ public class TestCharObjectHashMap : LuceneTestCase
     /// <summary>
     /// Convert to target type from an integer used to test stuff.
     /// </summary>
-    private int Vcast(int value)
+    private static int Vcast(int value)
     {
         return value;
     }
@@ -111,7 +111,7 @@ public class TestCharObjectHashMap : LuceneTestCase
     /// Create a new array of a given type and copy the arguments to this array.
     /// </summary>
      /*  */
-    private object[] NewvArray(params object[] elements)
+    private static object[] NewvArray(params object[] elements)
     {
         return elements;
     }
@@ -119,7 +119,7 @@ public class TestCharObjectHashMap : LuceneTestCase
     private void AssertSameMap(CharObjectHashMap<object> c1, CharObjectHashMap<object> c2)
     {
         AssertEquals(c1.Count, c2.Count);
-        foreach (CharObjectHashMap.CharObjectCursor entry in c1)
+        foreach (CharObjectHashMap<object>.CharObjectCursor<object> entry in c1)
         {
             AssertTrue(c2.ContainsKey(entry.key));
             AssertEquals(entry.value, c2[entry.key]);
@@ -130,7 +130,7 @@ public class TestCharObjectHashMap : LuceneTestCase
     public virtual void TestEnsureCapacity()
     {
         AtomicInt32 expands = new AtomicInt32();
-        CharObjectHashMap map = new AnonymousCharObjectHashMap(0, expands);
+        CharObjectHashMap<object> map = new AnonymousCharObjectHashMap(0, expands);
         // Add some elements.
         int max = Rarely() ? 0 : RandomIntBetween(0, 250);
         for (int i = 0; i < max; i++)
@@ -139,7 +139,7 @@ public class TestCharObjectHashMap : LuceneTestCase
         }
 
         int additions = RandomIntBetween(max, max + 5000);
-        map.EnsureCapacity(additions + map.Count());
+        map.EnsureCapacity(additions + map.Size());
         int before = expands.Get();
         for (int i = 0; i < additions; i++)
         {
@@ -170,7 +170,7 @@ public class TestCharObjectHashMap : LuceneTestCase
         map.Put(keyE, value1);
         map.Put(key1, value2);
         map.Put(key2, value3);
-        foreach (CharObjectHashMap.CharObjectCursor c in map)
+        foreach (CharObjectHashMap<object>.CharObjectCursor<object> c in map)
         {
             AssertTrue(map.IndexExists(c.index));
             AssertEquals(c.value, map.IndexGet(c.index));
@@ -203,11 +203,11 @@ public class TestCharObjectHashMap : LuceneTestCase
         AssertEquals(value4, map.IndexGet(map.IndexOf(key1)));
         map.IndexInsert(map.IndexOf(key2), key2, value1);
         AssertEquals(value1, map.IndexGet(map.IndexOf(key2)));
-        AssertEquals(3, map.Count);
+        AssertEquals(3, map.Size());
         AssertEquals(value3, map.IndexRemove(map.IndexOf(keyE)));
-        AssertEquals(2, map.Count);
+        AssertEquals(2, map.Size());
         AssertEquals(value1, map.IndexRemove(map.IndexOf(key2)));
-        AssertEquals(1, map.Count);
+        AssertEquals(1, map.Size());
         AssertTrue(map.IndexOf(keyE) < 0);
         AssertTrue(map.IndexOf(key1) >= 0);
         AssertTrue(map.IndexOf(key2) < 0);
@@ -219,7 +219,7 @@ public class TestCharObjectHashMap : LuceneTestCase
         map.Put(key1, value1);
         map.Put(key2, value2);
         map.Put(key3, value3);
-        AssertSameMap(map, new CharObjectHashMap(map));
+        AssertSameMap(map, new CharObjectHashMap<object>(map));
     }
 
     /* */
@@ -228,7 +228,7 @@ public class TestCharObjectHashMap : LuceneTestCase
         map.Put(key1, value1);
         map.Put(key2, value2);
         map.Put(key3, value3);
-        CharObjectHashMap map2 = CharObjectHashMap.From(NewArray(key1, key2, key3), NewvArray(value1, value2, value3));
+        CharObjectHashMap<object> map2 = CharObjectHashMap<object>.From(NewArray(key1, key2, key3), NewvArray(value1, value2, value3));
         AssertSameMap(map, map2);
     }
 
@@ -284,10 +284,10 @@ public class TestCharObjectHashMap : LuceneTestCase
             values.Add(Cast(v));
             AssertEquals(hadKey, map.ContainsKey(Cast(v)));
             map.Put(Cast(v), Vcast(v));
-            AssertEquals(values.Count, map.Count);
+            AssertEquals(values.Count, map.Size());
         }
 
-        AssertEquals(values.Count, map.Count);
+        AssertEquals(values.Count, map.Size());
     }
 
     /* */
@@ -295,7 +295,7 @@ public class TestCharObjectHashMap : LuceneTestCase
     {
         map.Put(key1, value1);
         map.Put(key2, value1);
-        CharObjectHashMap map2 = NewInstance();
+        CharObjectHashMap<object> map2 = NewInstance();
         map2.Put(key2, value2);
         map2.Put(keyE, value1);
         // One new key (keyE).
@@ -304,7 +304,7 @@ public class TestCharObjectHashMap : LuceneTestCase
         AssertEquals(value2, map[key2]);
         // And key3 has been added.
         AssertEquals(value1, map[keyE]);
-        AssertEquals(3, map.Count);
+        AssertEquals(3, map.Size());
     }
 
     /* */
@@ -321,7 +321,7 @@ public class TestCharObjectHashMap : LuceneTestCase
         map.Put(key1, value1);
         AssertEquals(value1, map.Remove(key1));
         AssertEquals(null, map.Remove(key1));
-        AssertEquals(0, map.Count);
+        AssertEquals(0, map.Size());
         // These are internals, but perhaps worth asserting too.
         AssertEquals(0, map.assigned);
     }
@@ -329,9 +329,9 @@ public class TestCharObjectHashMap : LuceneTestCase
     /* */
     public virtual void TestEmptyKey()
     {
-        char empty = 0;
+        char empty = (char)0;
         map.Put(empty, value1);
-        AssertEquals(1, map.Count);
+        AssertEquals(1, map.Size());
         AssertEquals(false, map.IsEmpty());
         AssertEquals(value1, map[empty]);
         AssertEquals(value1, map.GetOrDefault(empty, value2));
@@ -340,13 +340,13 @@ public class TestCharObjectHashMap : LuceneTestCase
         AssertEquals(value1, map.GetEnumerator().Next().value);
         map.Remove(empty);
         AssertEquals(null, map[empty]);
-        AssertEquals(0, map.Count);
+        AssertEquals(0, map.Size());
         map.Put(empty, null);
-        AssertEquals(1, map.Count);
+        AssertEquals(1, map.Size());
         AssertTrue(map.ContainsKey(empty));
         AssertNull(map[empty]);
         map.Remove(empty);
-        AssertEquals(0, map.Count);
+        AssertEquals(0, map.Size());
         AssertFalse(map.ContainsKey(empty));
         AssertNull(map[empty]);
         AssertEquals(null, map.Put(empty, value1));
@@ -380,7 +380,7 @@ public class TestCharObjectHashMap : LuceneTestCase
             counted++;
         }
 
-        AssertEquals(counted, map.Count);
+        AssertEquals(counted, map.Size());
     }
 
     /* */
@@ -389,7 +389,7 @@ public class TestCharObjectHashMap : LuceneTestCase
         map.Put(key1, value1);
         map.Put(key2, value1);
         map.Clear();
-        AssertEquals(0, map.Count);
+        AssertEquals(0, map.Size());
         // These are internals, but perhaps worth asserting too.
         AssertEquals(0, map.assigned);
         // Check values are cleared.
@@ -406,7 +406,7 @@ public class TestCharObjectHashMap : LuceneTestCase
         map.Put(key1, value1);
         map.Put(key2, value1);
         map.Release();
-        AssertEquals(0, map.Count);
+        AssertEquals(0, map.Size());
         // These are internals, but perhaps worth asserting too.
         AssertEquals(0, map.assigned);
         // Check if the map behaves properly upon subsequent use.
@@ -430,7 +430,7 @@ public class TestCharObjectHashMap : LuceneTestCase
             AssertEquals(cursor.key, map.keys[cursor.index]);
         }
 
-        AssertEquals(count, map.Count);
+        AssertEquals(count, map.Size());
         map.Clear();
         AssertFalse(map.GetEnumerator().HasNext());
     }
@@ -479,24 +479,21 @@ public class TestCharObjectHashMap : LuceneTestCase
             reallocations.IncrementAndGet();
         }
 
-        private readonly object elements;
-        private readonly object arg1;
         private readonly AtomicInt32 reallocations;
-        public AnonymousCharObjectHashMap1(object elements, object arg1, AtomicInt32 reallocations) : base(elements, arg1)
+        public AnonymousCharObjectHashMap1(int elements, double arg1, AtomicInt32 reallocations) : base(elements, arg1)
         {
-            this.elements = elements;
             this.reallocations = reallocations;
         }
     }
 
     public virtual void TestHashCodeEquals()
     {
-        CharObjectHashMap l0 = NewInstance();
+        CharObjectHashMap<object> l0 = NewInstance();
         AssertEquals(0, l0.GetHashCode());
         AssertEquals(l0, NewInstance());
-        CharObjectHashMap l1 = CharObjectHashMap.From(NewArray(key1, key2, key3), NewvArray(value1, value2, value3));
-        CharObjectHashMap l2 = CharObjectHashMap.From(NewArray(key2, key1, key3), NewvArray(value2, value1, value3));
-        CharObjectHashMap l3 = CharObjectHashMap.From(NewArray(key1, key2), NewvArray(value2, value1));
+        CharObjectHashMap<object> l1 = CharObjectHashMap<object>.From(NewArray(key1, key2, key3), NewvArray(value1, value2, value3));
+        CharObjectHashMap<object> l2 = CharObjectHashMap<object>.From(NewArray(key2, key1, key3), NewvArray(value2, value1, value3));
+        CharObjectHashMap<object> l3 = CharObjectHashMap<object>.From(NewArray(key1, key2), NewvArray(value2, value1));
         AssertEquals(l1.GetHashCode(), l2.GetHashCode());
         AssertEquals(l1, l2);
         AssertFalse(l1.Equals(l3));
@@ -505,8 +502,8 @@ public class TestCharObjectHashMap : LuceneTestCase
 
     public virtual void TestBug_HPPC37()
     {
-        CharObjectHashMap l1 = CharObjectHashMap.From(NewArray(key1), NewvArray(value1));
-        CharObjectHashMap l2 = CharObjectHashMap.From(NewArray(key2), NewvArray(value1));
+        CharObjectHashMap<object> l1 = CharObjectHashMap<object>.From(NewArray(key1), NewvArray(value1));
+        CharObjectHashMap<object> l2 = CharObjectHashMap<object>.From(NewArray(key2), NewvArray(value1));
         AssertFalse(l1.Equals(l2));
         AssertFalse(l2.Equals(l1));
     }
@@ -527,7 +524,7 @@ public class TestCharObjectHashMap : LuceneTestCase
                 char key = Cast(rnd.NextInt(size));
                 if (rnd.NextInt(50) == 0)
                 {
-                    key = 0;
+                    key = (char)0;
                 }
 
                 int value = Vcast(rnd.NextInt());
@@ -565,7 +562,7 @@ public class TestCharObjectHashMap : LuceneTestCase
                     AssertEquals(other.Remove(key), previousValue);
                 }
 
-                AssertEquals(other.Count, map.Count);
+                AssertEquals(other.Count(), map.Size());
             }
         }
     }
@@ -578,7 +575,7 @@ public class TestCharObjectHashMap : LuceneTestCase
         this.map.Put(key1, value1);
         this.map.Put(key2, value2);
         this.map.Put(key3, value3);
-        CharObjectHashMap cloned = map.Clone();
+        CharObjectHashMap<object> cloned = map.Clone();
         cloned.Remove(key1);
         AssertSortedListEquals(map.Keys().ToArray(), key1, key2, key3);
         AssertSortedListEquals(cloned.Keys().ToArray(), key2, key3);
@@ -611,19 +608,19 @@ public class TestCharObjectHashMap : LuceneTestCase
             counted++;
         }
 
-        AssertEquals(counted, map.Count);
+        AssertEquals(counted, map.Size());
     }
 
     /* */
     public virtual void TestEqualsSameClass()
     {
-        CharObjectHashMap l1 = NewInstance();
+        CharObjectHashMap<object> l1 = NewInstance();
         l1.Put(key1, value0);
         l1.Put(key2, value1);
         l1.Put(key3, value2);
-        CharObjectHashMap l2 = new CharObjectHashMap(l1);
+        CharObjectHashMap<object> l2 = new CharObjectHashMap<object>(l1);
         l2.PutAll(l1);
-        CharObjectHashMap l3 = new CharObjectHashMap(l2);
+        CharObjectHashMap<object> l3 = new CharObjectHashMap<object>(l2);
         l3.PutAll(l2);
         l3.Put(key4, value0);
         AssertEquals(l2, l1);
@@ -634,14 +631,14 @@ public class TestCharObjectHashMap : LuceneTestCase
     /* */
     public virtual void TestEqualsSubClass()
     {
-        CharObjectHashMap l1 = NewInstance();
+        CharObjectHashMap<object> l1 = NewInstance();
         l1.Put(key1, value0);
         l1.Put(key2, value1);
         l1.Put(key3, value2);
-        CharObjectHashMap l2 = new Sub();
+        CharObjectHashMap<object> l2 = new Sub();
         l2.PutAll(l1);
         l2.Put(key4, value3);
-        CharObjectHashMap l3 = new Sub();
+        CharObjectHashMap<object> l3 = new Sub();
         l3.PutAll(l2);
         AssertNotEquals(l1, l2);
         AssertEquals(l3.GetHashCode(), l2.GetHashCode());

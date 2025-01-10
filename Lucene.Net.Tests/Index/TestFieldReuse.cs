@@ -94,7 +94,7 @@ public class TestFieldReuse : BaseTokenStreamTestCase
 
         public virtual InvertableType InvertableType()
         {
-            return InvertableType.TOKEN_STREAM;
+            return Document.InvertableType.TOKEN_STREAM;
         }
     }
 

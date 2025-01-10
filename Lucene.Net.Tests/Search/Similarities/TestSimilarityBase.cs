@@ -225,7 +225,7 @@ public class TestSimilarityBase : LuceneTestCase
             BasicStats realStats = ((BasicSimScorer)(sim.Scorer((float)(stats.GetBoost()), ToFieldStats(stats), ToTermStats(stats)))).stats;
             float score = (float)(sim.Score(realStats, freq, docLen));
             float explScore = sim.Explain(realStats, Explanation.Match(freq, "freq"), docLen).GetValue().FloatValue();
-            AssertFalse("Score infinite: " + sim.ToString(), Float.IsInfinite(score));
+            AssertFalse("Score infinite: " + sim.ToString(), float.IsInfinity(score));
             AssertFalse("Score NaN: " + sim.ToString(), float.IsNaN(score));
             AssertTrue("Score negative: " + sim.ToString(), score >= 0);
             AssertEquals("score() and explain() return different values: " + sim.ToString(), score, explScore, FLOAT_EPSILON);
@@ -538,7 +538,7 @@ public class TestSimilarityBase : LuceneTestCase
         {
             searcher.SetSimilarity(sim);
             TopDocs topDocs = searcher.Search(q, 1000);
-            AssertEquals("Failed: " + sim.ToString(), 3, topDocs.totalHits.Value());
+            AssertEquals("Failed: " + sim.ToString(), 3, topDocs.totalHits.value);
         }
     }
 
@@ -568,7 +568,7 @@ public class TestSimilarityBase : LuceneTestCase
     {
         BM25Similarity expected0 = new BM25Similarity(false);
         SimilarityBase actual0 = new DFRSimilarity(new BasicModelIne(), new AfterEffectB(), new NormalizationH2(), false);
-        FieldInvertState state = new FieldInvertState(Version.LATEST.major, "foo", IndexOptions.DOCS_AND_FREQS);
+        FieldInvertState state = new FieldInvertState(Util.Version.LATEST.major, "foo", IndexOptions.DOCS_AND_FREQS);
         state.SetLength(5);
         state.SetNumOverlap(2);
         AssertEquals(expected0.ComputeNorm(state), actual0.ComputeNorm(state));

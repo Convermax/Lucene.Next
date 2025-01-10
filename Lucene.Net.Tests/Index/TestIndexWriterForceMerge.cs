@@ -248,7 +248,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
                 AssertTrue(reader.Leaves().Count > 1);
                 reader.Dispose();
                 SegmentInfos infos = SegmentInfos.ReadLatestCommit(dir);
-                AssertEquals(2, infos.Count);
+                AssertEquals(2, infos.Count());
             }
         }
 

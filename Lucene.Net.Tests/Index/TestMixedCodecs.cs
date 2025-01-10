@@ -63,7 +63,7 @@ public class TestMixedCodecs : LuceneTestCase
             }
 
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(NewStringField("id", String.ValueOf(docUpto), Field.Store.YES));
+            doc.Add(NewStringField("id", Convert.ToString(docUpto), Field.Store.YES));
             w.AddDocument(doc);
             docUpto++;
             docsLeftInThisSegment--;
@@ -82,7 +82,7 @@ public class TestMixedCodecs : LuceneTestCase
             if (!deleted.Contains(toDelete))
             {
                 deleted.Add(toDelete);
-                w.DeleteDocuments(new Term("id", String.ValueOf(toDelete)));
+                w.DeleteDocuments(new Term("id", Convert.ToString(toDelete)));
                 if (Random().NextInt(17) == 6)
                 {
                     IndexReader r = w.GetReader();

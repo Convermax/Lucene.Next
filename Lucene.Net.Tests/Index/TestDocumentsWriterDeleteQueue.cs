@@ -152,7 +152,7 @@ public class TestDocumentsWriterDeleteQueue : LuceneTestCase
             if (Random().NextInt(5) == 0)
             {
                 FrozenBufferedUpdates freezeGlobalBuffer = queue.FreezeGlobalBuffer(null);
-                AssertEquals(termsSinceFreeze, freezeGlobalBuffer.deleteTerms.Count);
+                AssertEquals(termsSinceFreeze, freezeGlobalBuffer.deleteTerms.Size());
                 AssertEquals(queriesSinceFreeze, freezeGlobalBuffer.deleteQueries.Length);
                 queriesSinceFreeze = 0;
                 termsSinceFreeze = 0;
@@ -175,7 +175,7 @@ public class TestDocumentsWriterDeleteQueue : LuceneTestCase
         AssertTrue("changes in global buffer", queue.AnyChanges());
         FrozenBufferedUpdates freezeGlobalBuffer = queue.FreezeGlobalBuffer(null);
         AssertTrue(freezeGlobalBuffer.Any());
-        AssertEquals(1, freezeGlobalBuffer.deleteTerms.Count);
+        AssertEquals(1, freezeGlobalBuffer.deleteTerms.Size());
         AssertFalse("all changes applied", queue.AnyChanges());
     }
 
@@ -305,7 +305,7 @@ public class TestDocumentsWriterDeleteQueue : LuceneTestCase
             }
             catch (InterruptedException e)
             {
-                throw new ThreadInterruptedException(e);
+                throw new Util.ThreadInterruptedException(e);
             }
 
             int i = 0;

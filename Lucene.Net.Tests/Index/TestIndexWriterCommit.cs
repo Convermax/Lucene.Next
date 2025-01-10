@@ -339,7 +339,7 @@ public class TestIndexWriterCommit : LuceneTestCase
                         break;
                     for (int j = 0; j < 10; j++)
                     {
-                        string s = finalI + "_" + String.ValueOf(count++);
+                        string s = finalI + "_" + Convert.ToString(count++);
                         f.SetStringValue(s);
                         w.AddDocument(doc);
                         w.Commit();

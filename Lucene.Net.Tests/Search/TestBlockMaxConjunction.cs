@@ -65,7 +65,7 @@ public class TestBlockMaxConjunction : LuceneTestCase
             int start = Random().NextInt(10);
             for (int j = 0; j < numValues; ++j)
             {
-                doc.Add(new StringField("foo", Convert.ToString(start + j), Store.NO));
+                doc.Add(new StringField("foo", Convert.ToString(start + j), Field.Store.NO));
             }
 
             w.AddDocument(doc);

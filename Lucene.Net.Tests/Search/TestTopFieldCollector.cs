@@ -256,7 +256,7 @@ public class TestTopFieldCollector : LuceneTestCase
     private class ScoreClass : Scorable
     {
         internal float score;
-        internal float minCompetitiveScore = null;
+        internal float? minCompetitiveScore = null;
         public override void SetMinCompetitiveScore(float minCompetitiveScore)
         {
             this.minCompetitiveScore = minCompetitiveScore;
@@ -377,7 +377,7 @@ public class TestTopFieldCollector : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        StringField text = new StringField("text", "foo", Store.NO);
+        StringField text = new StringField("text", "foo", Field.Store.NO);
         doc.Add(text);
         NumericDocValuesField relevance = new NumericDocValuesField("relevance", 1);
         doc.Add(relevance);
@@ -457,7 +457,7 @@ public class TestTopFieldCollector : LuceneTestCase
 
         public ScoreMode ScoreMode()
         {
-            return ScoreMode.COMPLETE;
+            return Lucene.Search.ScoreMode.COMPLETE;
         }
     }
 
@@ -481,7 +481,7 @@ public class TestTopFieldCollector : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         Lucene.Document.Document doc = new Lucene.Document.Document();
-        TextField field = new TextField("f", "foo bar", Store.NO);
+        TextField field = new TextField("f", "foo bar", Field.Store.NO);
         doc.Add(field);
         NumericDocValuesField sortField = new NumericDocValuesField("sort", 0);
         doc.Add(sortField);
@@ -523,7 +523,7 @@ public class TestTopFieldCollector : LuceneTestCase
                 DummyArrays.Sort(sortedByDoc, Comparator.ComparingInt(((sd) => sd.doc)));
                 Sort sort = new Sort(new SortField("sort", SortField.Type.LONG, reverse));
                 ScoreDoc[] sortedByField = searcher.Search(query, 10, sort).scoreDocs;
-                ScoreDoc[] sortedByFieldClone = sortedByField.Clone();
+                ScoreDoc[] sortedByFieldClone = (ScoreDoc[])sortedByField.Clone();
                 TopFieldCollector.PopulateScores(sortedByFieldClone, searcher, query);
                 for (int i = 0; i < sortedByFieldClone.Length; ++i)
                 {
@@ -692,7 +692,7 @@ public class TestTopFieldCollector : LuceneTestCase
         using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE)))
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new TextField("f", "foo bar", Store.NO));
+            doc.Add(new TextField("f", "foo bar", Field.Store.NO));
             w.AddDocuments(DummyArrays.AsList(doc, doc, doc, doc, doc));
             w.Flush();
             w.AddDocuments(DummyArrays.AsList(doc, doc, doc, doc, doc));

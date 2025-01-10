@@ -36,7 +36,7 @@ public class TestPayloads : LuceneTestCase
     public virtual void TestPayload()
     {
         BytesRef payload = new BytesRef("This is a test!");
-        AssertEquals("Wrong payload length.", "This is a test!".Length(), payload.length);
+        AssertEquals("Wrong payload length.", "This is a test!".Length, payload.length);
         BytesRef clone = payload.Clone();
         AssertEquals(payload.length, clone.length);
         for (int i = 0; i < payload.length; i++)
@@ -65,7 +65,7 @@ public class TestPayloads : LuceneTestCase
         // enabled in only some documents
         d.Add(NewTextField("f3", "This field has payloads in some docs", Field.Store.NO));
         // only add payload data for field f2
-        analyzer.SetPayloadData("f2", "somedata".GetBytes(StandardCharsets.UTF_8), 0, 1);
+        analyzer.SetPayloadData("f2", "somedata".GetBytes(Encoding.UTF8), 0, 1);
         writer.AddDocument(d);
         // flush
         writer.Dispose();
@@ -86,8 +86,8 @@ public class TestPayloads : LuceneTestCase
         d.Add(NewTextField("f2", "This field has payloads in all docs", Field.Store.NO));
         d.Add(NewTextField("f3", "This field has payloads in some docs", Field.Store.NO));
         // add payload data for field f2 and f3
-        analyzer.SetPayloadData("f2", "somedata".GetBytes(StandardCharsets.UTF_8), 0, 1);
-        analyzer.SetPayloadData("f3", "somedata".GetBytes(StandardCharsets.UTF_8), 0, 3);
+        analyzer.SetPayloadData("f2", "somedata".GetBytes(Encoding.UTF8), 0, 1);
+        analyzer.SetPayloadData("f3", "somedata".GetBytes(Encoding.UTF8), 0, 3);
         writer.AddDocument(d);
         // force merge
         writer.ForceMerge(1);
@@ -263,7 +263,7 @@ public class TestPayloads : LuceneTestCase
     {
         // this test needs the random data to be valid unicode
         string s = TestUtil.RandomFixedByteLengthUnicodeString(Random(), data.Length);
-        byte[] b = s.GetBytes(StandardCharsets.UTF_8);
+        byte[] b = s.GetBytes(Encoding.UTF8);
         if (!(b.Length == data.Length))
             Debug.Fail("b.length==data.length");
         Array.Copy(b, 0, data, 0, b.Length);
@@ -459,7 +459,7 @@ public class TestPayloads : LuceneTestCase
 
         reader.Dispose();
         dir.Dispose();
-        AssertEquals(pool.Count, numThreads);
+        AssertEquals(pool.Size(), numThreads);
     }
 
     private sealed class AnonymousThreadWrapper : ThreadWrapper
@@ -508,7 +508,7 @@ public class TestPayloads : LuceneTestCase
             this.pool = pool;
             payload = pool.Get();
             this.pclass.GenerateRandomData(payload);
-            term = new string (payload, StandardCharsets.UTF_8);
+            term = new string (payload, Encoding.UTF8);
             first = true;
             payloadAtt = AddAttribute(typeof(PayloadAttribute));
             termAtt = AddAttribute(typeof(CharTermAttribute));

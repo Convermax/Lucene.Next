@@ -107,7 +107,7 @@ public class SortedSetDocValuesField : Lucene.Document.Field
     /// in an {@link IndexOrDocValuesQuery}, alongside a set query that executes on postings, such as
     /// {@link TermInSetQuery}.
     /// </summary>
-    public static Query NewSlowSetQuery(string field, Collection<BytesRef> values)
+    public static Query NewSlowSetQuery(string field, ICollection<BytesRef> values)
     {
         return new TermInSetQuery(MultiTermQuery.DOC_VALUES_REWRITE, field, values);
     }

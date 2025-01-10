@@ -19,7 +19,31 @@ public class MatcherAssert
         {
             throw new NotImplementedException();
         }
+        public static T Empty<T>()
+        {
+            throw new NotImplementedException();
+        }
+        public static Func<T, bool> Is<T>(Func<T, bool> val)
+        {
+            throw new NotImplementedException();
+        }
+        public static Func<T, bool> Not<T>(Func<T, bool> val)
+        {
+            throw new NotImplementedException();
+        }
         public static Func<string, bool> ContainsString(string val)
+        {
+            throw new NotImplementedException();
+        }
+        public static Func<int, bool> GreaterThanOrEqualTo(int val)
+        {
+            throw new NotImplementedException();
+        }
+        public static Func<int, bool> LessThan(int val)
+        {
+            throw new NotImplementedException();
+        }
+        public static Func<T, bool> EqualTo<T>(T val)
         {
             throw new NotImplementedException();
         }

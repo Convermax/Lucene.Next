@@ -38,7 +38,7 @@ public class TestSegmentReader : LuceneTestCase
         dir = NewDirectory();
         DocHelper.SetupDoc(testDoc);
         SegmentCommitInfo info = DocHelper.WriteDoc(Random(), dir, testDoc);
-        reader = new SegmentReader(info, Version.LATEST.major, IOContext.DEFAULT);
+        reader = new SegmentReader(info, Util.Version.LATEST.major, IOContext.DEFAULT);
     }
 
     public override void TearDown()
@@ -74,11 +74,11 @@ public class TestSegmentReader : LuceneTestCase
 
     public virtual void TestGetFieldNameVariations()
     {
-        Collection<string> allFieldNames = new HashSet();
-        Collection<string> indexedFieldNames = new HashSet();
-        Collection<string> notIndexedFieldNames = new HashSet();
-        Collection<string> tvFieldNames = new HashSet();
-        Collection<string> noTVFieldNames = new HashSet();
+        ICollection<string> allFieldNames = new HashSet();
+        ICollection<string> indexedFieldNames = new HashSet();
+        ICollection<string> notIndexedFieldNames = new HashSet();
+        ICollection<string> tvFieldNames = new HashSet();
+        ICollection<string> noTVFieldNames = new HashSet();
         foreach (FieldInfo fieldInfo in reader.GetFieldInfos())
         {
             string name = fieldInfo.name;
@@ -122,7 +122,7 @@ public class TestSegmentReader : LuceneTestCase
 
     public virtual void TestTerms()
     {
-        Collection<string> fields = FieldInfos.GetIndexedFields(reader);
+        ICollection<string> fields = FieldInfos.GetIndexedFields(reader);
         foreach (string field in fields)
         {
             Terms terms = MultiTerms.GetTerms(reader, field);
@@ -178,7 +178,7 @@ public class TestSegmentReader : LuceneTestCase
     {
         Terms result = reader.TermVectors()[0].Terms(DocHelper.TEXT_FIELD_2_KEY);
         AssertNotNull(result);
-        AssertEquals(3, result.Count);
+        AssertEquals(3, result.Size());
         Lucene.Index.TermsEnum termsEnum = result.GetEnumerator();
         while (termsEnum.Next() != null)
         {
@@ -190,7 +190,7 @@ public class TestSegmentReader : LuceneTestCase
 
         Fields results = reader.TermVectors()[0];
         AssertTrue(results != null);
-        AssertEquals("We do not have 3 term freq vectors", 3, results.Count);
+        AssertEquals("We do not have 3 term freq vectors", 3, results.Count());
     }
 
     public virtual void TestOutOfBoundsAccess()

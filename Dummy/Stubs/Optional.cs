@@ -48,7 +48,11 @@ public class Optional<T>
     {
         return HasValue() ? _value : method.Invoke();
     }
-
+    public T OrElseThrow()
+    {
+        throw new NotImplementedException();
+    }
+    
     public Optional<T> Filter(Func<T, bool> value)
     {
         throw new NotImplementedException();

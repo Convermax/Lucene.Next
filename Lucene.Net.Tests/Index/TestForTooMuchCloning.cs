@@ -71,7 +71,7 @@ public class TestForTooMuchCloning : LuceneTestCase
         // cutover to filter rewrite and reuse a single DocsEnum
         // across all terms;
         TopDocs hits = s.Search(new TermRangeQuery("field", new BytesRef(), new BytesRef("\uffff"), true, true), 10);
-        AssertTrue(hits.totalHits.Value() > 0);
+        AssertTrue(hits.totalHits.value > 0);
         int queryCloneCount = dir.GetInputCloneCount() - cloneCount;
         // System.out.println("query clone count=" + queryCloneCount);
         // It is rather difficult to reliably predict how many query clone calls will be performed. One

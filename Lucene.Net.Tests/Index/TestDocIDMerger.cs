@@ -86,7 +86,7 @@ public class TestDocIDMerger : LuceneTestCase
         AssertEquals(valueStart, count);
     }
 
-    private class TestSubSorted : DocIDMerger<TestSubUnsorted>.Sub
+    private class TestSubSorted : DocIDMerger<TestSubSorted>.Sub
     {
         private int docID = -1;
         internal readonly int maxDoc;
@@ -188,7 +188,7 @@ public class TestDocIDMerger : LuceneTestCase
             }), docMap.Length, i));
         }
 
-        DocIDMerger<TestSubSorted> merger = DocIDMerger.Of(subs, true);
+        DocIDMerger<TestSubSorted> merger = DocIDMerger<TestSubSorted>.Of<TestSubSorted>(subs, true);
         int count = 0;
         while (true)
         {

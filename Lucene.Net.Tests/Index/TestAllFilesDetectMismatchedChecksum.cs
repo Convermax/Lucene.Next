@@ -47,7 +47,7 @@ public class TestAllFilesDetectMismatchedChecksum : LuceneTestCase
         textWithTermVectorsType.SetStoreTermVectors(true);
         Lucene.Document.Field text = new Lucene.Document.Field("text", "", textWithTermVectorsType);
         doc.Add(text);
-        Lucene.Document.Field termString = new StringField("string", "", Store.YES);
+        Lucene.Document.Field termString = new StringField("string", "", Field.Store.YES);
         doc.Add(termString);
         Lucene.Document.Field dvString = new SortedDocValuesField("string", new BytesRef());
         doc.Add(dvString);

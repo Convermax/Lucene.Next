@@ -1,4 +1,2 @@
 namespace System;
-public class ToDoubleFunction<T1>
-{
-}
+public delegate double ToDoubleFunction<T1>(T1 arg);

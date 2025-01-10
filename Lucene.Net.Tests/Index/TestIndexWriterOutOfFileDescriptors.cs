@@ -175,22 +175,6 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
                     w.Rollback();
                 }
             }
-            catch (InvalidOperationException ioe)
-            {
-                if (VERBOSE)
-                {
-                    DummySystem.@out.Println("TEST: iter=" + iter + ": exception");
-                    ioe.PrintStackTrace();
-                }
-
-                if (w != null)
-                {
-                    // NOTE: leave random IO exceptions enabled here,
-                    // to verify that rollback does not try to write
-                    // anything:
-                    w.Rollback();
-                }
-            }
 
             if (any && r == null && Random().NextBoolean())
             {

@@ -79,7 +79,7 @@ public class TestApproximatePriorityQueue : LuceneTestCase
         pq.Add(8L, 8L);
         pq.Add(32L, 32L);
         pq.Add(0L, 0L);
-        AssertEquals(Long.ValueOf(8L), pq.Poll(((x) => x == 8)));
+        AssertEquals(8L, pq.Poll(((x) => x == 8)));
         AssertNull(pq.Poll(((x) => x == 8)));
         AssertFalse(pq.IsEmpty());
     }
@@ -92,8 +92,8 @@ public class TestApproximatePriorityQueue : LuceneTestCase
         pq.Add(0L, 0L);
         // Same nlz as 2
         pq.Add(3L, 3L);
-        AssertEquals(Long.ValueOf(1L), pq.Poll(((x) => x % 2 == 1)));
-        AssertEquals(Long.ValueOf(3L), pq.Poll(((x) => x % 2 == 1)));
+        AssertEquals(1L, pq.Poll(((x) => x % 2 == 1)));
+        AssertEquals(3L, pq.Poll(((x) => x % 2 == 1)));
         AssertNull(pq.Poll(((x) => x % 2 == 1)));
         AssertFalse(pq.IsEmpty());
     }

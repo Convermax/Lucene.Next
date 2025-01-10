@@ -249,7 +249,7 @@ public static class CollectionUtils
         dic.Remove(key);
         return val;
     }
-    public static TK  Remove<TK>(this IList<TK> dic, int index)
+    public static TK Remove<TK>(this IList<TK> dic, int index)
     {
         throw new NotImplementedException();
     }
