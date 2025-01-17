@@ -267,7 +267,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
             for (int i = 0; i < comparators.Length; i++)
             {
                 FieldComparator comparator = (FieldComparator)(comparators[i]);
-                comparator.SetTopValue(after.fields[i]);
+                comparator.SetTopValue(after.fields.GetValue(i));
             }
         }
 

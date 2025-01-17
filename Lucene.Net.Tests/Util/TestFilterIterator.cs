@@ -23,7 +23,7 @@ using Xunit.Abstractions;
 namespace Lucene.Util;
 public class TestFilterIterator : LuceneTestCase
 {
-    private static readonly HashSet<string> set = Collections.UnmodifiableSet(new TreeSet(DummyArrays.AsList("a", "b", "c")));
+    private static readonly HashSet<string> set = Collections.UnmodifiableSet(new TreeSet<string>(DummyArrays.AsList("a", "b", "c")));
     private static void AssertNoMore(IEnumerator<object> it)
     {
         AssertFalse(it.HasNext());
@@ -83,8 +83,8 @@ public class TestFilterIterator : LuceneTestCase
     public virtual void TestB1()
     {
         IEnumerator<string> it = new AnonymousFilterIterator3(set.GetEnumerator());
-        AssertTrue(it.HasNext());
-        AssertEquals("b", it.Next());
+        AssertTrue(it.MoveNext());
+        AssertEquals("b", it.Current);
         AssertNoMore(it);
     }
 
@@ -115,12 +115,12 @@ public class TestFilterIterator : LuceneTestCase
     public virtual void TestAll1()
     {
         IEnumerator<string> it = new AnonymousFilterIterator5(set.GetEnumerator());
-        AssertTrue(it.HasNext());
-        AssertEquals("a", it.Next());
-        AssertTrue(it.HasNext());
-        AssertEquals("b", it.Next());
-        AssertTrue(it.HasNext());
-        AssertEquals("c", it.Next());
+        AssertTrue(it.MoveNext());
+        AssertEquals("a", it.Current);
+        AssertTrue(it.MoveNext());
+        AssertEquals("b", it.Current);
+        AssertTrue(it.MoveNext());
+        AssertEquals("c", it.Current);
         AssertNoMore(it);
     }
 

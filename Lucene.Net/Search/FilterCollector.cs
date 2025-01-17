@@ -23,7 +23,7 @@ using Xunit.Abstractions;
 namespace Lucene.Search;
 public abstract class FilterCollector : Collector
 {
-    protected readonly Collector @in;
+    internal readonly Collector @in;
     /// <summary>
     /// Sole constructor.
     /// </summary>

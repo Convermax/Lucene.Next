@@ -51,15 +51,15 @@ public class TestBagOfPositions : LuceneTestCase
 
         for (int i = 0; i < numTerms; i++)
         {
-            string term = Convert.ToString(i);
+            string subterm = Convert.ToString(i);
             for (int j = 0; j < i; j++)
             {
-                postingsList.Add(term);
+                postingsList.Add(subterm);
             }
         }
 
         Collections.Shuffle(postingsList, Random());
-        ConcurrentQueue<string> postings = new ConcurrentQueue(postingsList);
+        ConcurrentQueue<string> postings = new ConcurrentQueue<string>(postingsList);
         Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir("bagofpositions"));
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
         int threadCount = TestUtil.NextInt(Random(), 1, 5);
@@ -91,7 +91,7 @@ public class TestBagOfPositions : LuceneTestCase
         CountDownLatch startingGun = new CountDownLatch(1);
         for (int threadID = 0; threadID < threadCount; threadID++)
         {
-            Random threadRandom = new Random(Random().NextLong());
+            Random threadRandom = new Random(Random().NextInt());
             Lucene.Document.Document document = new Lucene.Document.Document();
             Lucene.Document.Field field = new Lucene.Document.Field("field", "", fieldType);
             document.Add(field);
@@ -156,7 +156,7 @@ public class TestBagOfPositions : LuceneTestCase
             }
             catch (Exception e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(Exception), e);
             }
         }
 

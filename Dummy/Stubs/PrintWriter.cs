@@ -8,4 +8,7 @@ public class PrintWriter:StreamWriter
     {
     }
 
+    public PrintWriter(Writer w, bool v) : this(w)
+    {
+    }
 }

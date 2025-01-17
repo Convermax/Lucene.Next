@@ -287,7 +287,7 @@ public class TestDocumentsWriterDeleteQueue : LuceneTestCase
         internal readonly Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice slice;
         internal readonly BufferedUpdates deletes;
         internal readonly CountDownLatch latch;
-        protected UpdateThread(DocumentsWriterDeleteQueue queue, AtomicInt32 index, int[] ids, CountDownLatch latch)
+        public UpdateThread(DocumentsWriterDeleteQueue queue, AtomicInt32 index, int[] ids, CountDownLatch latch)
         {
             this.queue = queue;
             this.index = index;

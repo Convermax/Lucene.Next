@@ -30,7 +30,7 @@ public class TestVectorScorer : LuceneTestCase
 {
     public virtual void TestFindAll()
     {
-        VectorEncoding encoding = RandomPicks.RandomFrom(Random(), VectorEncoding.Values());
+        VectorEncoding encoding = RandomPicks.RandomFrom(Random(), Enum.GetValues<VectorEncoding>());
         using (Lucene.Store.Directory indexStore = GetIndexStore("field", encoding, new float[] { 0, 1 }, new float[] { 1, 2 }, new float[] { 0, 0 }))
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {

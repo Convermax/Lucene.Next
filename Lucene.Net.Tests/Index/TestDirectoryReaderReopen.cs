@@ -45,25 +45,25 @@ public class TestDirectoryReaderReopen : LuceneTestCase
 
     private sealed class AnonymousTestReopen : TestReopen
     {
-        protected override void ModifyIndex(int i)
+        public override void ModifyIndex(int i)
         {
             TestDirectoryReaderReopen.ModifyIndex(i, dir1);
         }
 
-        protected override Lucene.Index.DirectoryReader OpenReader()
+        public override Lucene.Index.DirectoryReader OpenReader()
         {
             return DirectoryReader.Open(dir1);
         }
     }
 
-    private sealed class AnonymousTestReopen1 : TestReopen
+    internal sealed class AnonymousTestReopen1 : TestReopen
     {
-        protected override void ModifyIndex(int i)
+        public override void ModifyIndex(int i)
         {
             TestDirectoryReaderReopen.ModifyIndex(i, dir2);
         }
 
-        protected override Lucene.Index.DirectoryReader OpenReader()
+        public override Lucene.Index.DirectoryReader OpenReader()
         {
             return DirectoryReader.Open(dir2);
         }
@@ -280,14 +280,14 @@ public class TestDirectoryReaderReopen : LuceneTestCase
 
     private sealed class AnonymousTestReopen2 : TestReopen
     {
-        protected override void ModifyIndex(int i)
+        public override void ModifyIndex(int i)
         {
             Lucene.Index.IndexWriter modifier = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
             modifier.AddDocument(CreateDocument(n + i, 6));
             modifier.Dispose();
         }
 
-        protected override Lucene.Index.DirectoryReader OpenReader()
+        public override Lucene.Index.DirectoryReader OpenReader()
         {
             return DirectoryReader.Open(dir);
         }
@@ -313,7 +313,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
                 if (index % 2 == 0)
                 {
                     // refresh reader synchronized
-                    ReaderCouple c = (RefreshReader(r, test, index, true));
+                    ReaderCouple c = (this.pclass.RefreshReader(r, test, index, true));
                     readersToClose.Add(c.newReader);
                     readersToClose.Add(c.refreshedReader);
                     readers.Add(c);
@@ -362,6 +362,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
             this.readersToClose = readersToClose;
             this.readers = readers;
         }
+        private readonly TestDirectoryReaderReopen pclass;
     }
 
     private sealed class AnonymousReaderThreadTask1 : ReaderThreadTask
@@ -626,8 +627,8 @@ public class TestDirectoryReaderReopen : LuceneTestCase
 
     internal abstract class TestReopen
     {
-        protected abstract Lucene.Index.DirectoryReader OpenReader();
-        protected abstract void ModifyIndex(int i);
+        public abstract Lucene.Index.DirectoryReader OpenReader();
+        public abstract void ModifyIndex(int i);
     }
 
     internal class KeepAllCommits : IndexDeletionPolicy

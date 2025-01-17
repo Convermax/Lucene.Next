@@ -442,6 +442,13 @@ public class TestSegmentToThreadMapping : LuceneTestCase
 
     private sealed class AnonymousIndexSearcher : IndexSearcher
     {
+        private Action<object> value;
+
+        public AnonymousIndexSearcher(IndexReader r, Action<object> value) : base(r)
+        {
+            this.value = value;
+        }
+
         protected override LeafSlice[] Slices(IList<LeafReaderContext> leaves)
         {
             // force partitioning of segment with max docs per slice set to 1: 1 doc per partition.

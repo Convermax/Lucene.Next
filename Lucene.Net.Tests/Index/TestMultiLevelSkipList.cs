@@ -115,7 +115,7 @@ public class TestMultiLevelSkipList : LuceneTestCase
     {
         internal PayloadAttribute payloadAtt;
         private AtomicInt32 payloadCount;
-        protected PayloadFilter(AtomicInt32 payloadCount, TokenStream input) : base(input)
+        public PayloadFilter(AtomicInt32 payloadCount, TokenStream input) : base(input)
         {
             this.payloadCount = payloadCount;
             payloadAtt = AddAttribute<PayloadAttribute>(typeof(PayloadAttribute));
@@ -144,13 +144,13 @@ public class TestMultiLevelSkipList : LuceneTestCase
 
         public override byte ReadByte()
         {
-            this.counter++;
+            this.pclass.counter++;
             return @in.ReadByte();
         }
 
         public override void ReadBytes(byte[] b, int offset, int len)
         {
-            this.counter += len;
+            this.pclass.counter += len;
             @in.ReadBytes(b, offset, len);
         }
 
@@ -163,5 +163,6 @@ public class TestMultiLevelSkipList : LuceneTestCase
         {
             return new CountingStream(@in.Slice(sliceDescription, offset, length));
         }
+        private readonly TestMultiLevelSkipList pclass;
     }
 }

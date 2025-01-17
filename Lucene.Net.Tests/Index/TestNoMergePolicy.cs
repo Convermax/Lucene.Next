@@ -40,10 +40,10 @@ public class TestNoMergePolicy : BaseMergePolicyTestCase
 
     public virtual void TestFinalSingleton()
     {
-        AssertTrue(Modifier.IsFinal(typeof(NoMergePolicy).GetModifiers()));
-        Constructor<object>[] ctors = typeof(NoMergePolicy).GetDeclaredConstructors();
+        AssertTrue(typeof(NoMergePolicy).IsSealed);
+        ConstructorInfo[] ctors = typeof(NoMergePolicy).GetConstructors(BindingFlags.Public|BindingFlags.NonPublic);
         AssertEquals("expected 1 private ctor only: " + DummyArrays.ToString(ctors), 1, ctors.Length);
-        AssertTrue("that 1 should be private: " + ctors[0], Modifier.IsPrivate(ctors[0].GetModifiers()));
+        AssertTrue("that 1 should be private: " + ctors[0], ctors[0].IsPrivate);
     }
 
     public virtual void TestMethodsOverridden()
@@ -58,14 +58,14 @@ public class TestNoMergePolicy : BaseMergePolicyTestCase
             // context, including ones from Object. So just filter out Object. If in
             // the future MergePolicy will extend a different class than Object, this
             // will need to change.
-            if (m.GetName().Equals("clone"))
+            if (m.Name.Equals("clone"))
             {
                 continue;
             }
 
-            if (m.GetDeclaringClass() != typeof(object) && !Modifier.IsFinal(m.GetModifiers()))
+            if (m.DeclaringType != typeof(object) && !Modifier.IsFinal(m.GetModifiers()))
             {
-                AssertTrue(m + " is not overridden ! ", m.GetDeclaringClass() == typeof(NoMergePolicy));
+                AssertTrue(m + " is not overridden ! ", m.DeclaringType == typeof(NoMergePolicy));
             }
         }
     }

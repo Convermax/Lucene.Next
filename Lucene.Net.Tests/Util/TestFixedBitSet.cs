@@ -587,10 +587,10 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
 
         )
         {
-            Bits bitsToCopy = readOnly ? fixedBitSet.AsReadOnlyBits() : fixedBitSet;
-            FixedBitSet mutableCopy = FixedBitSet.CopyOf(bitsToCopy);
-            AssertNotSame(mutableCopy, bitsToCopy);
-            AssertEquals(mutableCopy, fixedBitSet);
+            Bits subbitsToCopy = readOnly ? fixedBitSet.AsReadOnlyBits() : fixedBitSet;
+            FixedBitSet submutableCopy = FixedBitSet.CopyOf(subbitsToCopy);
+            AssertNotSame(submutableCopy, subbitsToCopy);
+            AssertEquals(submutableCopy, fixedBitSet);
         }
 
         Bits bitsToCopy = new AnonymousBits(fixedBitSet);

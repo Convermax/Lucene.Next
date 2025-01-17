@@ -35,7 +35,7 @@ public class TestPendingDeletes : LuceneTestCase
     public virtual void TestDeleteDoc()
     {
         Lucene.Store.Directory dir = new ByteBuffersDirectory();
-        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "test", 10, false, false, Codec.GetDefault(), Collections.EmptyMap(), StringHelper.RandomId(), new Dictionary(), null);
+        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "test", 10, false, false, Codec.GetDefault(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
         SegmentCommitInfo commitInfo = new SegmentCommitInfo(si, 0, 0, -1, -1, -1, StringHelper.RandomId());
         PendingDeletes deletes = NewPendingDeletes(commitInfo);
         AssertNull(deletes.GetLiveDocs());
@@ -67,7 +67,7 @@ public class TestPendingDeletes : LuceneTestCase
     public virtual void TestWriteLiveDocs()
     {
         Lucene.Store.Directory dir = new ByteBuffersDirectory();
-        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "test", 6, false, false, Codec.GetDefault(), Collections.EmptyMap(), StringHelper.RandomId(), new Dictionary(), null);
+        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "test", 6, false, false, Codec.GetDefault(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
         SegmentCommitInfo commitInfo = new SegmentCommitInfo(si, 0, 0, -1, -1, -1, StringHelper.RandomId());
         PendingDeletes deletes = NewPendingDeletes(commitInfo);
         AssertFalse(deletes.WriteLiveDocs(dir));
@@ -130,7 +130,7 @@ public class TestPendingDeletes : LuceneTestCase
     public virtual void TestIsFullyDeleted()
     {
         Lucene.Store.Directory dir = new ByteBuffersDirectory();
-        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "test", 3, false, false, Codec.GetDefault(), Collections.EmptyMap(), StringHelper.RandomId(), new Dictionary(), null);
+        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "test", 3, false, false, Codec.GetDefault(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
         SegmentCommitInfo commitInfo = new SegmentCommitInfo(si, 0, 0, -1, -1, -1, StringHelper.RandomId());
         FieldInfos fieldInfos = FieldInfos.EMPTY;
         si.GetCodec().FieldInfosFormat().Write(dir, si, "", fieldInfos, IOContext.DEFAULT);

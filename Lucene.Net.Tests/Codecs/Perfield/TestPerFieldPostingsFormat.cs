@@ -26,7 +26,7 @@ public class TestPerFieldPostingsFormat : BasePostingsFormatTestCase
 {
     protected override Codec GetCodec()
     {
-        return new RandomCodec(new Random(Random().NextLong()), Collections.EmptySet());
+        return new RandomCodec(new Random(Random().NextInt()), Collections.EmptySet<string>());
     }
 
     public override void TestMergeStability()

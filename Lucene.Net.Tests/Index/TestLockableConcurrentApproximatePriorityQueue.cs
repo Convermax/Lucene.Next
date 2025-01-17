@@ -65,7 +65,7 @@ public class TestLockableConcurrentApproximatePriorityQueue : LuceneTestCase
         for (int iter = 0; iter < iters; ++iter)
         {
             int concurrency = TestUtil.NextInt(Random(), 1, 16);
-            LockableConcurrentApproximatePriorityQueue<WeightedLock> queue = new LockableConcurrentApproximatePriorityQueue(concurrency);
+            LockableConcurrentApproximatePriorityQueue<WeightedLock> queue = new LockableConcurrentApproximatePriorityQueue<WeightedLock>(concurrency);
             int numThreads = TestUtil.NextInt(Random(), 2, 16);
             ThreadWrapper[] threads = new ThreadWrapper[numThreads];
             CountDownLatch startingGun = new CountDownLatch(1);

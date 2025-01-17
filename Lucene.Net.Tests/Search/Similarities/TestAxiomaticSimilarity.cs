@@ -75,7 +75,7 @@ public class TestAxiomaticSimilarity : LuceneTestCase
         AssertTrue(expected.GetMessage().Contains("illegal query length value"));
         expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            new AxiomaticF2EXP(0.35F, int.MaxValue + 1);
+            new AxiomaticF2EXP(0.35F, int.MaxValue + 1f);
         }));
         AssertTrue(expected.GetMessage().Contains("illegal k value"));
     }

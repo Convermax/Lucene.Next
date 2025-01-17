@@ -35,7 +35,7 @@ public class TestSortRandom : LuceneTestCase
 
     private void TestRandomStringSort(SortField.Type type)
     {
-        Random random = new Random(Random().NextLong());
+        Random random = new Random(Random().NextInt());
         int NUM_DOCS = AtLeast(100);
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(random, dir);
@@ -57,32 +57,32 @@ public class TestSortRandom : LuceneTestCase
             BytesRef br;
             if (Random().NextInt(10) != 7)
             {
-                string s;
+                string subs;
                 if (random.NextBoolean())
                 {
-                    s = TestUtil.RandomSimpleString(random, maxLength);
+                    subs = TestUtil.RandomSimpleString(random, maxLength);
                 }
                 else
                 {
-                    s = TestUtil.RandomUnicodeString(random, maxLength);
+                    subs = TestUtil.RandomUnicodeString(random, maxLength);
                 }
 
                 if (!allowDups)
                 {
-                    if (seen.Contains(s))
+                    if (seen.Contains(subs))
                     {
                         continue;
                     }
 
-                    seen.Add(s);
+                    seen.Add(subs);
                 }
 
                 if (VERBOSE)
                 {
-                    DummySystem.@out.Println("  " + numDocs + ": s=" + s);
+                    DummySystem.@out.Println("  " + numDocs + ": s=" + subs);
                 }
 
-                br = new BytesRef(s);
+                br = new BytesRef(subs);
                 doc.Add(new SortedDocValuesField("stringdv", br));
                 docValues.Add(br);
             }
@@ -136,7 +136,7 @@ public class TestSortRandom : LuceneTestCase
             }
 
             int hitCount = TestUtil.NextInt(random, 1, r.MaxDoc() + 20);
-            RandomQuery f = new RandomQuery(random.NextLong(), random.NextFloat(), docValues);
+            RandomQuery f = new RandomQuery(random.NextInt(), random.NextFloat(), docValues);
             hits = s.Search(f, hitCount, sort, false);
             if (VERBOSE)
             {
@@ -172,7 +172,7 @@ public class TestSortRandom : LuceneTestCase
                 for (int hitIDX = 0; hitIDX < hits.scoreDocs.Length; hitIDX++)
                 {
                     FieldDoc fd = (FieldDoc)(hits.scoreDocs[hitIDX]);
-                    BytesRef br = (BytesRef)(fd.fields[0]);
+                    BytesRef br = (BytesRef)(fd.fields.GetValue(0));
                     DummySystem.@out.Println("    " + hitIDX + ": " + (br == null ? "<missing>" : br.Utf8ToString()) + " id=" + storedFields.Document(fd.doc)["id"]);
                 }
             }
@@ -181,7 +181,7 @@ public class TestSortRandom : LuceneTestCase
             {
                 FieldDoc fd = (FieldDoc)(hits.scoreDocs[hitIDX]);
                 BytesRef br = expected[hitIDX];
-                BytesRef br2 = (BytesRef)(fd.fields[0]);
+                BytesRef br2 = (BytesRef)(fd.fields.GetValue(0));
                 AssertEquals(br, br2);
             }
         }
@@ -230,13 +230,13 @@ public class TestSortRandom : LuceneTestCase
 
     private class RandomQuery : Query
     {
-        private readonly long seed;
+        private readonly int seed;
         private float density;
         private readonly IList<BytesRef> docValues;
         public readonly IList<BytesRef> matchValues = Collections.SynchronizedList(new List<BytesRef>());
-        private readonly Dictionary<LeafReaderContext, FixedBitSet> bitsets = new ConcurrentDictionary();
+        private readonly IDictionary<LeafReaderContext, FixedBitSet> bitsets = new ConcurrentDictionary<LeafReaderContext, FixedBitSet>();
         // density should be 0.0 ... 1.0
-        public RandomQuery(long seed, float density, IList<BytesRef> docValues)
+        public RandomQuery(int seed, float density, IList<BytesRef> docValues)
         {
             this.seed = seed;
             this.density = density;
@@ -254,7 +254,7 @@ public class TestSortRandom : LuceneTestCase
             {
                 FixedBitSet bits = this.pclass.bitsets.ComputeIfAbsent(context, ((_) =>
                 {
-                    Random random = new Random(context.docBase ^ seed);
+                    Random random = new Random(context.docBase ^ this.pclass.seed);
                     int maxDoc = context.Reader().MaxDoc();
                     try
                     {
@@ -264,12 +264,12 @@ public class TestSortRandom : LuceneTestCase
                         for (int docID = 0; docID < maxDoc; docID++)
                         {
                             AssertEquals(docID, idSource.NextDoc());
-                            if (random.NextFloat() <= density)
+                            if (random.NextFloat() <= this.pclass.density)
                             {
                                 bitset.Set(docID);
                                 // System.out.println("  acc id=" + idSource.getInt(docID) + " docID=" +
                                 // docID);
-                                matchValues.Add(docValues[(int)(idSource.LongValue())]);
+                                this.pclass.matchValues.Add(this.pclass.docValues[(int)(idSource.LongValue())]);
                             }
                         }
 
@@ -277,7 +277,7 @@ public class TestSortRandom : LuceneTestCase
                     }
                     catch (System.IO.IOException e)
                     {
-                        throw new System.IO.IOException(e);
+                        throw new System.IO.IOException(nameof(IOException), e);
                     }
                 }));
                 // The bitset is built for the whole segment, the first time each leaf is seen. Every
@@ -315,7 +315,7 @@ public class TestSortRandom : LuceneTestCase
 
         public override bool Equals(object other)
         {
-            return SameClassAs(other) && EqualsTo(GetType().Cast(other));
+            return SameClassAs(other) && EqualsTo(GetType().Cast<RandomQuery>(other));
         }
 
         private bool EqualsTo(RandomQuery other)
@@ -326,7 +326,7 @@ public class TestSortRandom : LuceneTestCase
         public override int GetHashCode()
         {
             int h = Objects.Hash(seed, density);
-            h = 31 * h + System.IdentityHashCode(docValues);
+            h = 31 * h + DummySystem.IdentityHashCode(docValues);
             h = 31 * h + ClassHash();
             return h;
         }

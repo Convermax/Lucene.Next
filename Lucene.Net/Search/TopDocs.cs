@@ -187,7 +187,7 @@ public class TopDocs
             for (int compIDX = 0; compIDX < comparators.Length; compIDX++)
             {
                 FieldComparator comp = comparators[compIDX];
-                int cmp = reverseMul[compIDX] * comp.CompareValues(firstFD.fields[compIDX], secondFD.fields[compIDX]);
+                int cmp = reverseMul[compIDX] * comp.CompareValues(firstFD.fields.GetValue(compIDX), secondFD.fields.GetValue(compIDX));
                 if (cmp != 0)
                 {
                     // System.out.println("    return " + (cmp < 0));

@@ -32,7 +32,7 @@ public class TestPerSegmentDeletes : LuceneTestCase
     public virtual void TestDeletes1()
     {
         // IndexWriter.debug2 = System.out;
-        Lucene.Store.Directory dir = new MockDirectoryWrapper(new Random(Random().NextLong()), new ByteBuffersDirectory());
+        Lucene.Store.Directory dir = new MockDirectoryWrapper(new Random(Random().NextInt()), new ByteBuffersDirectory());
         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
         iwc.SetMergeScheduler(new SerialMergeScheduler());
         iwc.SetMaxBufferedDocs(5000);

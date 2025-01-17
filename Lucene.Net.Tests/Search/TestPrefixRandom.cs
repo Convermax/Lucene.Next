@@ -79,7 +79,7 @@ public class TestPrefixRandom : LuceneTestCase
         private class SimplePrefixTermsEnum : FilteredTermsEnum
         {
             private readonly BytesRef prefix;
-            private SimplePrefixTermsEnum(Lucene.Index.TermsEnum tenum, BytesRef prefix) : base(tenum)
+            public SimplePrefixTermsEnum(Lucene.Index.TermsEnum tenum, BytesRef prefix) : base(tenum)
             {
                 this.prefix = prefix;
                 SetInitialSeekTerm(new BytesRef(""));

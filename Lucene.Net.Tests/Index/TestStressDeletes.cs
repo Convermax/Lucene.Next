@@ -44,7 +44,7 @@ public class TestStressDeletes : LuceneTestCase
         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         int iters = AtLeast(2000);
-        Dictionary<int, bool> exists = new ConcurrentDictionary();
+        IDictionary<int, bool> exists = new ConcurrentDictionary<int, bool>();
         ThreadWrapper[] threads = new ThreadWrapper[TestUtil.NextInt(Random(), 2, 6)];
         CountDownLatch startingGun = new CountDownLatch(1);
         int deleteMode = Random().NextInt(3);
@@ -94,7 +94,7 @@ public class TestStressDeletes : LuceneTestCase
                     lock (locks[id])
                     {
                         bool v = exists[id];
-                        if (v == null || v.BooleanValue() == false)
+                        if (v == null || v == false)
                         {
                             Lucene.Document.Document doc = new Lucene.Document.Document();
                             doc.Add(NewStringField("id", "" + id, Field.Store.NO));
@@ -143,7 +143,7 @@ public class TestStressDeletes : LuceneTestCase
             }
             catch (Exception e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(Exception), e);
             }
         }
 

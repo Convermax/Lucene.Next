@@ -159,6 +159,10 @@ public class TestMultiFields : LuceneTestCase
 
     private sealed class AnonymousFilterMergePolicy : FilterMergePolicy
     {
+        public AnonymousFilterMergePolicy(MergePolicy @in) : base(@in)
+        {
+        }
+
         public override bool KeepFullyDeletedSegment(IOSupplier<CodecReader> readerIOSupplier)
         {
             // we can do this because we use NoMergePolicy (and dont merge to

@@ -34,7 +34,7 @@ public class TestTermsEnum : LuceneTestCase
 {
     public virtual void Test()
     {
-        Random random = new Random(Random().NextLong());
+        Random random = new Random(Random().NextInt());
         LineFileDocs docs = new LineFileDocs(random);
         Lucene.Store.Directory d = NewDirectory();
         MockAnalyzer analyzer = new MockAnalyzer(Random());
@@ -228,7 +228,7 @@ public class TestTermsEnum : LuceneTestCase
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         int numTerms = AtLeast(300);
         HashSet<string> terms = new HashSet<string>();
-        ICollection<string> pendingTerms = new List();
+        ICollection<string> pendingTerms = new List<string>();
         Dictionary<BytesRef, int> termToID = new Dictionary<BytesRef, int>();
         int id = 0;
         while (terms.Count != numTerms)
@@ -286,7 +286,7 @@ public class TestTermsEnum : LuceneTestCase
             // From the random terms, pick some ratio and compile an
             // automaton:
             HashSet<string> acceptTerms = new HashSet<string>();
-            TreeSet<BytesRef> sortedAcceptTerms = new TreeSet();
+            TreeSet<BytesRef> sortedAcceptTerms = new TreeSet<BytesRef>();
             double keepPct = Random().NextDouble();
             Lucene.Util.Automaton.Automaton a;
             if (iter == 0)

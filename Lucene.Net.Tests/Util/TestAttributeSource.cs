@@ -84,9 +84,9 @@ public class TestAttributeSource : LuceneTestCase
         AssertEquals("FlagsAttribute must be the first attribute", typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute), it.Next());
         AssertEquals("TypeAttribute must be the second attribute", typeof(TypeAttribute), it.Next());
         AssertFalse("No more attributes", it.HasNext());
-        Lucene.Analysis.Tokenattributes.FlagsAttribute flagsAtt2 = clone.GetAttribute(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute));
+        Lucene.Analysis.Tokenattributes.FlagsAttribute flagsAtt2 = clone.GetAttribute<Analysis.Tokenattributes.FlagsAttribute>(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute));
         AssertNotNull(flagsAtt2);
-        TypeAttribute typeAtt2 = clone.GetAttribute(typeof(TypeAttribute));
+        TypeAttribute typeAtt2 = clone.GetAttribute<TypeAttribute>(typeof(TypeAttribute));
         AssertNotNull(typeAtt2);
         AssertNotSame("FlagsAttribute of original and clone must be different instances", flagsAtt2, flagsAtt);
         AssertNotSame("TypeAttribute of original and clone must be different instances", typeAtt2, typeAtt);
@@ -132,7 +132,7 @@ public class TestAttributeSource : LuceneTestCase
         {
             AttributeSource src = new AttributeSource();
             // break this by unsafe cast
-            src.AddAttribute((Type)(typeof(IEnumerator)));
+            src.AddAttribute<Token>((Type)(typeof(IEnumerator<Token>)));
         }));
     }
 
@@ -179,7 +179,7 @@ public class TestAttributeSource : LuceneTestCase
         AssertFalse(defaultFactoryAttributeSource.HasAttributes());
         foreach (Type attrClass in attrClasses)
         {
-            defaultFactoryAttributeSource.AddAttribute(attrClass);
+            defaultFactoryAttributeSource.AddAttribute<Util.Attribute>(attrClass);
             AssertTrue("Missing added attribute " + attrClass.GetSimpleName(), defaultFactoryAttributeSource.HasAttribute(attrClass));
         }
 
@@ -195,7 +195,7 @@ public class TestAttributeSource : LuceneTestCase
         AssertFalse(packedImplsAttributeSource.HasAttributes());
         foreach (Type attrClass in attrClasses)
         {
-            packedImplsAttributeSource.AddAttribute(attrClass);
+            packedImplsAttributeSource.AddAttribute<Util.Attribute>(attrClass);
             AssertTrue("Missing added attribute " + attrClass.GetSimpleName(), packedImplsAttributeSource.HasAttribute(attrClass));
         }
 

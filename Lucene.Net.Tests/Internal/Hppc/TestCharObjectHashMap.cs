@@ -70,7 +70,7 @@ public class TestCharObjectHashMap : LuceneTestCase
     /// Per-test fresh initialized instance.
     /// </summary>
     private CharObjectHashMap<object> map = NewInstance();
-    private CharObjectHashMap<object> NewInstance()
+    private static CharObjectHashMap<object> NewInstance()
     {
         return new CharObjectHashMap<object>();
     }
@@ -118,7 +118,7 @@ public class TestCharObjectHashMap : LuceneTestCase
 
     private void AssertSameMap(CharObjectHashMap<object> c1, CharObjectHashMap<object> c2)
     {
-        AssertEquals(c1.Count, c2.Count);
+        AssertEquals(c1.Count(), c2.Count());
         foreach (CharObjectHashMap<object>.CharObjectCursor<object> entry in c1)
         {
             AssertTrue(c2.ContainsKey(entry.key));
@@ -157,9 +157,8 @@ public class TestCharObjectHashMap : LuceneTestCase
             expands.IncrementAndGet();
         }
 
-        private readonly object arg1;
         private readonly AtomicInt32 expands;
-        public AnonymousCharObjectHashMap(object arg1, AtomicInt32 expands) : base(arg1)
+        public AnonymousCharObjectHashMap(int arg1, AtomicInt32 expands) : base(arg1)
         {
             this.expands = expands;
         }
@@ -421,7 +420,7 @@ public class TestCharObjectHashMap : LuceneTestCase
         map.Put(key3, value3);
         map.Remove(key2);
         int count = 0;
-        foreach (CharObjectHashMap.CharObjectCursor cursor in map)
+        foreach (CharObjectHashMap<object>.CharObjectCursor<object> cursor in map)
         {
             count++;
             AssertTrue(map.ContainsKey(cursor.key));
@@ -514,7 +513,7 @@ public class TestCharObjectHashMap : LuceneTestCase
     public virtual void TestAgainstHashMap()
     {
         Random rnd = RandomizedTest.GetRandom();
-        Dictionary other = new Dictionary();
+        Dictionary<char, int> other = new Dictionary<char, int>();
         for (int size = 1000; size < 20000; size += 4000)
         {
             other.Clear();
@@ -602,7 +601,7 @@ public class TestCharObjectHashMap : LuceneTestCase
         map.Put(key2, value2);
         map.Put(key3, value1);
         int counted = 0;
-        foreach (ObjectCursor c in map.Values())
+        foreach (ObjectCursor<object> c in map.Values())
         {
             AssertEquals(map.values[c.index], c.value);
             counted++;

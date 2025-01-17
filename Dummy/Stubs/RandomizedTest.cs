@@ -64,4 +64,9 @@ public class RandomizedTest:DummyAssert
     {
         throw new NotImplementedException();
     }
+
+    public static bool IsNightly()
+    {
+        throw new NotImplementedException();
+    }
 }

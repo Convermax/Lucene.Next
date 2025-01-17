@@ -9,6 +9,10 @@ public class CyclicBarrier
         this.numThreads = numThreads;
     }
 
+    public CyclicBarrier(int numThreads, Runnable checker) : this(numThreads)
+    {
+    }
+
     public void Await()
     {
         throw new NotImplementedException();

@@ -70,7 +70,7 @@ public class TestLongObjectHashMap : LuceneTestCase
     /// Per-test fresh initialized instance.
     /// </summary>
     private LongObjectHashMap<object> map = NewInstance();
-    private LongObjectHashMap<object> NewInstance()
+    private static LongObjectHashMap<object> NewInstance()
     {
         return new LongObjectHashMap<object>();
     }
@@ -94,8 +94,8 @@ public class TestLongObjectHashMap : LuceneTestCase
 
     private void AssertSameMap(LongObjectHashMap<object> c1, LongObjectHashMap<object> c2)
     {
-        AssertEquals(c1.Count, c2.Count);
-        foreach (LongObjectHashMap<object>.LongObjectCursor entry in c1)
+        AssertEquals(c1.Count(), c2.Count());
+        foreach (LongObjectHashMap<object>.LongObjectCursor<object> entry in c1)
         {
             AssertTrue(c2.ContainsKey(entry.key));
             AssertEquals(entry.value, c2[entry.key]);
@@ -133,9 +133,8 @@ public class TestLongObjectHashMap : LuceneTestCase
             expands.IncrementAndGet();
         }
 
-        private readonly object arg1;
         private readonly AtomicInt32 expands;
-        public AnonymousLongObjectHashMap(object arg1, AtomicInt32 expands) : base(arg1)
+        public AnonymousLongObjectHashMap(int arg1, AtomicInt32 expands) : base(arg1)
         {
             this.expands = expands;
         }
@@ -146,7 +145,7 @@ public class TestLongObjectHashMap : LuceneTestCase
         map.Put(keyE, value1);
         map.Put(key1, value2);
         map.Put(key2, value3);
-        foreach (LongObjectHashMap<object>.LongObjectCursor c in map)
+        foreach (LongObjectHashMap<object>.LongObjectCursor<object> c in map)
         {
             AssertTrue(map.IndexExists(c.index));
             AssertEquals(c.value, map.IndexGet(c.index));
@@ -311,7 +310,7 @@ public class TestLongObjectHashMap : LuceneTestCase
         AssertFalse(map.IsEmpty());
         AssertEquals(value1, map[empty]);
         AssertEquals(value1, map.GetOrDefault(empty, value2));
-        AssertTrue(map.GetEnumerator().HasNext());
+        AssertTrue(map.GetEnumerator().MoveNext());
         AssertEquals(empty, map.GetEnumerator().Next().key);
         AssertEquals(value1, map.GetEnumerator().Next().value);
         map.Remove(empty);
@@ -397,7 +396,7 @@ public class TestLongObjectHashMap : LuceneTestCase
         map.Put(key3, value3);
         map.Remove(key2);
         int count = 0;
-        foreach (LongObjectHashMap<object>.LongObjectCursor cursor in map)
+        foreach (LongObjectHashMap<object>.LongObjectCursor<object> cursor in map)
         {
             count++;
             AssertTrue(map.ContainsKey(cursor.key));
@@ -408,7 +407,7 @@ public class TestLongObjectHashMap : LuceneTestCase
 
         AssertEquals(count, map.Size());
         map.Clear();
-        AssertFalse(map.GetEnumerator().HasNext());
+        AssertFalse(map.GetEnumerator().MoveNext());
     }
 
     /* */
@@ -490,7 +489,7 @@ public class TestLongObjectHashMap : LuceneTestCase
     public virtual void TestAgainstHashMap()
     {
         Random rnd = RandomizedTest.GetRandom();
-        Dictionary other = new Dictionary();
+        Dictionary<long, int> other = new Dictionary<long, int>();
         for (int size = 1000; size < 20000; size += 4000)
         {
             other.Clear();
@@ -578,7 +577,7 @@ public class TestLongObjectHashMap : LuceneTestCase
         map.Put(key2, value2);
         map.Put(key3, value1);
         int counted = 0;
-        foreach (ObjectCursor c in map.Values())
+        foreach (ObjectCursor<object> c in map.Values())
         {
             AssertEquals(map.values[c.index], c.value);
             counted++;

@@ -79,9 +79,9 @@ public class TestIndexSorting : LuceneTestCase
                 writer.Dispose();
             }
 
-            private readonly AnonymousPointsFormat pclass;
+            private readonly AssertingNeedsIndexSortCodec pclass;
             private readonly PointsWriter writer;
-            public AnonymousPointsWriter(AnonymousPointsFormat pclass, PointsWriter writer)
+            public AnonymousPointsWriter(AssertingNeedsIndexSortCodec pclass, PointsWriter writer)
             {
                 this.pclass = pclass;
                 this.writer = writer;
@@ -2044,11 +2044,11 @@ public class TestIndexSorting : LuceneTestCase
             }
             catch (System.IO.IOException e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(IOException), e);
             }
             catch (InterruptedException e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(InterruptedException), e);
             }
         }
     }
@@ -2068,8 +2068,8 @@ public class TestIndexSorting : LuceneTestCase
         CountDownLatch latch = new CountDownLatch(1);
         for (int i = 0; i < threads.Length; ++i)
         {
-            Random r = new Random(Random().NextLong());
-            threads[i] = new ThreadWrapper(new UpdateRunnable(numDocs, r, latch, updateCount, w, values));
+            Random r = new Random(Random().NextInt());
+            threads[i] = new ThreadWrapper(new UpdateRunnable(numDocs, r, latch, updateCount, w, values).Run);
         }
 
         foreach (ThreadWrapper thread in threads)
@@ -2099,7 +2099,7 @@ public class TestIndexSorting : LuceneTestCase
                 NumericDocValues dvs = MultiDocValues.GetNumericValues(reader, "foo");
                 int docID = topDocs.scoreDocs[0].doc;
                 AssertEquals(docID, dvs.Advance(docID));
-                AssertEquals(values[i].LongValue(), dvs.LongValue());
+                AssertEquals(values[i], dvs.LongValue());
             }
         }
 
@@ -2177,11 +2177,11 @@ public class TestIndexSorting : LuceneTestCase
             }
             catch (System.IO.IOException e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(IOException), e);
             }
             catch (InterruptedException e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(InterruptedException), e);
             }
         }
     }
@@ -2211,8 +2211,8 @@ public class TestIndexSorting : LuceneTestCase
         CountDownLatch latch = new CountDownLatch(1);
         for (int i = 0; i < threads.Length; ++i)
         {
-            Random r = new Random(Random().NextLong());
-            threads[i] = new ThreadWrapper(new DVUpdateRunnable(numDocs, r, latch, updateCount, w, values));
+            Random r = new Random(Random().NextInt());
+            threads[i] = new ThreadWrapper(new DVUpdateRunnable(numDocs, r, latch, updateCount, w, values).Run);
         }
 
         foreach (ThreadWrapper thread in threads)
@@ -2236,7 +2236,7 @@ public class TestIndexSorting : LuceneTestCase
             NumericDocValues dvs = MultiDocValues.GetNumericValues(reader, "bar");
             int hitDoc = topDocs.scoreDocs[0].doc;
             AssertEquals(hitDoc, dvs.Advance(hitDoc));
-            AssertEquals(values[i].LongValue(), dvs.LongValue());
+            AssertEquals(values[i], dvs.LongValue());
         }
 
         reader.Dispose();
@@ -2468,9 +2468,9 @@ public class TestIndexSorting : LuceneTestCase
         private int pos, off;
         public PositionsTokenStream()
         {
-            term = AddAttribute(typeof(CharTermAttribute));
-            payload = AddAttribute(typeof(PayloadAttribute));
-            offset = AddAttribute(typeof(OffsetAttribute));
+            term = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            payload = AddAttribute<PayloadAttribute>(typeof(PayloadAttribute));
+            offset = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
         }
 
         public override bool IncrementToken()
@@ -2534,7 +2534,7 @@ public class TestIndexSorting : LuceneTestCase
         }
 
         // Must use the same seed for both RandomIndexWriters so they behave identically
-        long seed = Random().NextLong();
+        int seed = Random().NextInt();
         // We add document already in ID order for the first writer:
         Lucene.Store.Directory dir1 = NewFSDirectory(CreateTempDir());
         Random random1 = new Random(seed);
@@ -3545,6 +3545,7 @@ public class TestIndexSorting : LuceneTestCase
                         child3.Add(new NumericDocValuesField("child_ord", 3));
                         child3.Add(new NumericDocValuesField("foo", Random().NextInt()));
                         docs.Add(child3);
+                        goto case 3;
                     case 3:
                         Lucene.Document.Document child2 = new Lucene.Document.Document();
                         child2.Add(new StringField("id", Convert.ToString(i), Field.Store.YES));
@@ -3552,6 +3553,7 @@ public class TestIndexSorting : LuceneTestCase
                         child2.Add(new NumericDocValuesField("child_ord", 2));
                         child2.Add(new NumericDocValuesField("foo", Random().NextInt()));
                         docs.Add(child2);
+                        goto case 2;
                     case 2:
                         Lucene.Document.Document child1 = new Lucene.Document.Document();
                         child1.Add(new StringField("id", Convert.ToString(i), Field.Store.YES));
@@ -3559,6 +3561,7 @@ public class TestIndexSorting : LuceneTestCase
                         child1.Add(new NumericDocValuesField("child_ord", 1));
                         child1.Add(new NumericDocValuesField("foo", Random().NextInt()));
                         docs.Add(child1);
+                        goto case 1;
                     case 1:
                         Lucene.Document.Document root = new Lucene.Document.Document();
                         root.Add(new StringField("id", Convert.ToString(i), Field.Store.YES));
@@ -3574,6 +3577,7 @@ public class TestIndexSorting : LuceneTestCase
                         single.Add(new NumericDocValuesField("type", 0));
                         single.Add(new NumericDocValuesField("foo", Random().NextInt()));
                         randomIndexWriter.AddDocument(single);
+                        break;
                 }
 
                 if (Rarely())

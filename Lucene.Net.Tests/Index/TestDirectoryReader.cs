@@ -214,10 +214,10 @@ public class TestDirectoryReader : LuceneTestCase
         // verify fields again
         reader = DirectoryReader.Open(d);
         fieldInfos = FieldInfos.GetMergedFieldInfos(reader);
-        ICollection<string> allFieldNames = new HashSet();
-        ICollection<string> indexedFieldNames = new HashSet();
-        ICollection<string> notIndexedFieldNames = new HashSet();
-        ICollection<string> tvFieldNames = new HashSet();
+        ICollection<string> allFieldNames = new HashSet<string>();
+        ICollection<string> indexedFieldNames = new HashSet<string>();
+        ICollection<string> notIndexedFieldNames = new HashSet<string>();
+        ICollection<string> tvFieldNames = new HashSet<string>();
         foreach (FieldInfo fieldInfo in fieldInfos)
         {
             string name = fieldInfo.name;
@@ -466,10 +466,10 @@ public class TestDirectoryReader : LuceneTestCase
         BaseDirectoryWrapper dir = NewFSDirectory(dirFile);
         // we will hit NoSuchFileException in MDW since we nuked it!
         dir.SetCheckIndexOnClose(false);
-        ExpectThrowsAnyOf(DummyArrays.AsList(typeof(FileNotFoundException), typeof(System.IO.FileNotFoundException)), (() => DirectoryReader.Open(dir)));
+        ExpectThrowsAnyOf<Exception>(DummyArrays.AsList(typeof(FileNotFoundException), typeof(System.IO.FileNotFoundException)), (() => DirectoryReader.Open(dir)));
         IOUtils.Rm(dirFile);
         // Make sure we still get a CorruptIndexException (not NPE):
-        ExpectThrowsAnyOf(DummyArrays.AsList(typeof(FileNotFoundException), typeof(System.IO.FileNotFoundException)), (() => DirectoryReader.Open(dir)));
+        ExpectThrowsAnyOf<Exception>(DummyArrays.AsList(typeof(FileNotFoundException), typeof(System.IO.FileNotFoundException)), (() => DirectoryReader.Open(dir)));
         dir.Dispose();
     }
 
@@ -607,8 +607,8 @@ public class TestDirectoryReader : LuceneTestCase
         }
 
         // check dictionary and posting lists
-        TreeSet<string> fields1 = new TreeSet(FieldInfos.GetIndexedFields(index1));
-        TreeSet<string> fields2 = new TreeSet(FieldInfos.GetIndexedFields(index2));
+        TreeSet<string> fields1 = new TreeSet<string>(FieldInfos.GetIndexedFields(index1));
+        TreeSet<string> fields2 = new TreeSet<string>(FieldInfos.GetIndexedFields(index2));
         IEnumerator<string> fenum2 = fields2.GetEnumerator();
         foreach (string field1 in fields1)
         {

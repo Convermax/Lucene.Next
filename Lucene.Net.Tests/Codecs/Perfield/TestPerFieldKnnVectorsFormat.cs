@@ -37,7 +37,7 @@ public class TestPerFieldKnnVectorsFormat : BaseKnnVectorsFormatTestCase
     private Codec codec;
     public override void SetUp()
     {
-        codec = new RandomCodec(new Random(Random().NextLong()), Collections.EmptySet());
+        codec = new RandomCodec(new Random(Random().NextInt()), Collections.EmptySet<string>());
         base.SetUp();
     }
 
@@ -230,11 +230,11 @@ public class TestPerFieldKnnVectorsFormat : BaseKnnVectorsFormatTestCase
     private class WriteRecordingKnnVectorsFormat : KnnVectorsFormat
     {
         private readonly KnnVectorsFormat @delegate;
-        private readonly HashSet<string> fieldsWritten;
+        internal readonly HashSet<string> fieldsWritten;
         public WriteRecordingKnnVectorsFormat(KnnVectorsFormat @delegate) : base(@delegate.GetName())
         {
             this.@delegate = @delegate;
-            this.fieldsWritten = new HashSet();
+            this.fieldsWritten = new HashSet<string>();
         }
 
         public override KnnVectorsWriter FieldsWriter(SegmentWriteState state)

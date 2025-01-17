@@ -35,7 +35,7 @@ public class TestCloseableThreadLocal : LuceneTestCase
     {
         // Tests that null can be set as a valid value (LUCENE-1805). This
         // previously failed in get().
-        CloseableThreadLocal<object> ctl = new CloseableThreadLocal();
+        CloseableThreadLocal<object> ctl = new CloseableThreadLocal<object>();
         ctl.Set(null);
         AssertNull(ctl.Get());
     }
@@ -44,7 +44,7 @@ public class TestCloseableThreadLocal : LuceneTestCase
     {
         // LUCENE-1805: make sure default get returns null,
         // twice in a row
-        CloseableThreadLocal<object> ctl = new CloseableThreadLocal();
+        CloseableThreadLocal<object> ctl = new CloseableThreadLocal<object>();
         AssertNull(ctl.Get());
     }
 

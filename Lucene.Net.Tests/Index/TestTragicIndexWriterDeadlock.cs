@@ -192,7 +192,7 @@ public class TestTragicIndexWriterDeadlock : LuceneTestCase
             catch (InterruptedException ie)
             {
                 Thread.CurrentThread.Interrupt();
-                throw new Exception(ie);
+                throw new Exception(nameof(InterruptedException), ie);
             }
 
             base.DoMerge(mergeSource, merge);
@@ -220,6 +220,10 @@ public class TestTragicIndexWriterDeadlock : LuceneTestCase
 
     private sealed class AnonymousLuceneIndexIndexWriter : Lucene.Index.IndexWriter
     {
+        public AnonymousOrgApacheLuceneIndexIndexWriter(Store.Directory d, IndexWriterConfig conf) : base(d, conf)
+        {
+        }
+
         protected override void MergeSuccess(MergePolicy.OneMerge merge)
         {
             // tragedy strikes!

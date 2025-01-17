@@ -494,12 +494,12 @@ public class TestStressIndexing2 : LuceneTestCase
                 len1 = 0;
                 if (termsEnum1 == null)
                 {
-                    if (!fields1Enum.HasNext())
+                    if (!fields1Enum.MoveNext())
                     {
                         break;
                     }
 
-                    field1 = fields1Enum.Next();
+                    field1 = fields1Enum.Current;
                     Terms terms = MultiTerms.GetTerms(r1, field1);
                     if (terms == null)
                     {
@@ -543,12 +543,12 @@ public class TestStressIndexing2 : LuceneTestCase
                 len2 = 0;
                 if (termsEnum2 == null)
                 {
-                    if (!fields2Enum.HasNext())
+                    if (!fields2Enum.MoveNext())
                     {
                         break;
                     }
 
-                    field2 = fields2Enum.Next();
+                    field2 = fields2Enum.Current;
                     Terms terms = MultiTerms.GetTerms(r2, field2);
                     if (terms == null)
                     {
@@ -712,7 +712,7 @@ public class TestStressIndexing2 : LuceneTestCase
             AssertNull(termsEnum2.Next());
         }
 
-        AssertFalse(fieldsEnum2.HasNext());
+        AssertFalse(fieldsEnum2.MoveNext());
     }
 
     internal class IndexingThread : ThreadWrapper
@@ -941,12 +941,12 @@ public class TestStressIndexing2 : LuceneTestCase
             }
             catch (Exception e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(Exception), e);
             }
 
             lock (this)
             {
-                docs.Count;
+                int dummy = docs.Count;
             }
         }
 

@@ -36,11 +36,11 @@ public class FilterIndexOutput : Lucene.Store.IndexOutput
         return @out;
     }
 
-    protected readonly Lucene.Store.IndexOutput @out;
+    internal readonly Lucene.Store.IndexOutput @out;
     /// <summary>
     /// Creates a FilterIndexOutput with a resource description, name, and wrapped delegate IndexOutput
     /// </summary>
-    protected FilterIndexOutput(string resourceDescription, string name, Lucene.Store.IndexOutput @out) : base(resourceDescription, name)
+    public FilterIndexOutput(string resourceDescription, string name, Lucene.Store.IndexOutput @out) : base(resourceDescription, name)
     {
         this.@out = @out;
     }

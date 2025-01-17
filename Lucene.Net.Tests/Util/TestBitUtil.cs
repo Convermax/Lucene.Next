@@ -37,7 +37,7 @@ public class TestBitUtil : LuceneTestCase
         AssertFalse(BitUtil.IsZeroOrPowerOfTwo(7));
         AssertFalse(BitUtil.IsZeroOrPowerOfTwo(9));
         AssertFalse(BitUtil.IsZeroOrPowerOfTwo(int.MaxValue));
-        AssertFalse(BitUtil.IsZeroOrPowerOfTwo(int.MaxValue + 2));
+        AssertFalse(BitUtil.IsZeroOrPowerOfTwo(unchecked(int.MaxValue + 2)));
         AssertFalse(BitUtil.IsZeroOrPowerOfTwo(-1));
     }
 }

@@ -128,7 +128,7 @@ public class TestMultiThreadTermVectors : LuceneTestCase
             }
             catch (Exception e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(Exception), e);
             }
         }
 

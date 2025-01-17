@@ -76,7 +76,7 @@ public class TestNRTReaderWithThreads : LuceneTestCase
         internal volatile Exception failure;
         internal int delCount = 0;
         internal int addCount = 0;
-        internal readonly Random r = new Random(Random().NextLong());
+        internal readonly Random r = new Random(Random().NextInt());
         public RunThread(int type, Lucene.Index.IndexWriter writer, int numIterations)
         {
             this.type = type;
@@ -116,7 +116,7 @@ public class TestNRTReaderWithThreads : LuceneTestCase
             {
                 ex.PrintStackTrace(DummySystem.@out);
                 this.failure = ex;
-                throw new Exception(ex);
+                throw new Exception(nameof(Exception), ex);
             }
         }
 

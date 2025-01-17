@@ -47,9 +47,9 @@ public class TestRangeFieldsDocValuesQuery : LuceneTestCase
         };
         for (int i = 0; i < iters; ++i)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new DoubleRangeDocValuesField("dv", min, max));
-            iw.AddDocument(doc);
+            Lucene.Document.Document subdoc = new Lucene.Document.Document();
+            subdoc.Add(new DoubleRangeDocValuesField("dv", min, max));
+            iw.AddDocument(subdoc);
         }
 
         iw.Commit();
@@ -123,9 +123,9 @@ public class TestRangeFieldsDocValuesQuery : LuceneTestCase
         };
         for (int i = 0; i < iters; ++i)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new IntRangeDocValuesField("dv", min, max));
-            iw.AddDocument(doc);
+            Lucene.Document.Document subdoc = new Lucene.Document.Document();
+            subdoc.Add(new IntRangeDocValuesField("dv", min, max));
+            iw.AddDocument(subdoc);
         }
 
         int[] min2 = new[]
@@ -211,9 +211,9 @@ public class TestRangeFieldsDocValuesQuery : LuceneTestCase
         };
         for (int i = 0; i < iters; ++i)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new LongRangeDocValuesField("dv", min, max));
-            iw.AddDocument(doc);
+            Lucene.Document.Document subdoc = new Lucene.Document.Document();
+            subdoc.Add(new LongRangeDocValuesField("dv", min, max));
+            iw.AddDocument(subdoc);
         }
 
         long[] min2 = new long[]
@@ -285,9 +285,9 @@ public class TestRangeFieldsDocValuesQuery : LuceneTestCase
         };
         for (int i = 0; i < iters; ++i)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new FloatRangeDocValuesField("dv", min, max));
-            iw.AddDocument(doc);
+            Lucene.Document.Document subdoc = new Lucene.Document.Document();
+            subdoc.Add(new FloatRangeDocValuesField("dv", min, max));
+            iw.AddDocument(subdoc);
         }
 
         float[] nonMatchingMin = new[]

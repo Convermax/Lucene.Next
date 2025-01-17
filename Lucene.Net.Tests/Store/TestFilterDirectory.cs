@@ -26,21 +26,28 @@ public class TestFilterDirectory : BaseDirectoryTestCase
 {
     protected override Lucene.Store.Directory GetDirectory(System.IO.DirectoryInfo path)
     {
-        return new FilterDirectory(new ByteBuffersDirectory());
+        return new AnonymousFilterDirectory(new ByteBuffersDirectory());
+    }
+
+    class AnonymousFilterDirectory : FilterDirectory
+    {
+        public AnonymousFilterDirectory(Store.Directory @in) : base(@in)
+        {
+        }
     }
 
     public virtual void TestOverrides()
     {
         // verify that all methods of Directory are overridden by FilterDirectory,
         // except those under the 'exclude' list
-        HashSet<Method> exclude = new HashSet<Method>();
+        HashSet<System.Reflection.MethodInfo> exclude = new HashSet<System.Reflection.MethodInfo>();
         exclude.Add(typeof(Lucene.Store.Directory).GetMethod("copyFrom", typeof(Lucene.Store.Directory), typeof(string), typeof(string), typeof(Lucene.Store.IOContext)));
         exclude.Add(typeof(Lucene.Store.Directory).GetMethod("openChecksumInput", typeof(string)));
         foreach (MethodInfo m in typeof(FilterDirectory).GetMethods())
         {
-            if (m.GetDeclaringClass() == typeof(Lucene.Store.Directory))
+            if (m.DeclaringType == typeof(Lucene.Store.Directory))
             {
-                AssertTrue("method " + m.GetName() + " not overridden!", exclude.Contains(m));
+                AssertTrue("method " + m.Name + " not overridden!", exclude.Contains(m));
             }
         }
     }
@@ -48,9 +55,10 @@ public class TestFilterDirectory : BaseDirectoryTestCase
     public virtual void TestUnwrap()
     {
         Lucene.Store.Directory dir = FSDirectory.Open(CreateTempDir());
-        FilterDirectory dir2 = new FilterDirectory(dir);
+        FilterDirectory dir2 = new AnonymousFilterDirectory(dir);
         AssertEquals(dir, dir2.GetDelegate());
         AssertEquals(dir, FilterDirectory.Unwrap(dir2));
         dir2.Dispose();
     }
+
 }

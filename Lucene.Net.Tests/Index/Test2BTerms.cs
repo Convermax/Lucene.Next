@@ -48,7 +48,7 @@ public class Test2BTerms : LuceneTestCase
         public MyTokenStream(Random random, int tokensPerDoc) : base(new MyAttributeFactory(AttributeFactory.DEFAULT_ATTRIBUTE_FACTORY))
         {
             this.tokensPerDoc = tokensPerDoc;
-            AddAttribute(typeof(TermToBytesRefAttribute));
+            AddAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute));
             bytes.length = TOKEN_LEN;
             this.random = random;
             nextSave = TestUtil.NextInt(random, 500000, 1000000);

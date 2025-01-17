@@ -292,7 +292,7 @@ public class TestIndexedDISI : LuceneTestCase
     {
         int maxDoc = TestUtil.NextInt(Random(), 1, 100000);
         FixedBitSet set = new FixedBitSet(maxDoc);
-        set[1] = maxDoc;
+        set.Set(1, maxDoc);
         using (Lucene.Store.Directory dir = NewDirectory())
         {
             DoTest(set, dir);
@@ -324,7 +324,7 @@ public class TestIndexedDISI : LuceneTestCase
                 FixedBitSet set = new FixedBitSet(maxDoc);
                 int start = Random().NextInt(maxDoc);
                 int end = TestUtil.NextInt(Random(), start + 1, maxDoc);
-                set[start] = end;
+                set.Set(start, end);
                 DoTest(set, dir);
             }
         }
@@ -338,7 +338,7 @@ public class TestIndexedDISI : LuceneTestCase
             int start = 65536 + Random().NextInt(100);
             byte denseRankPower = Rarely() ? unchecked((byte)(-1)) : (byte)((Random().NextInt(7) + 7)); // sane + chance of disable
             // we set MAX_ARRAY_LENGTH bits so the encoding will be sparse
-            set[start] = start + IndexedDISI.MAX_ARRAY_LENGTH;
+            set.Set(start, start + IndexedDISI.MAX_ARRAY_LENGTH);
             long length;
             int jumpTableEntryCount;
             using (Lucene.Store.IndexOutput @out = dir.CreateOutput("sparse", IOContext.DEFAULT))
@@ -378,7 +378,7 @@ public class TestIndexedDISI : LuceneTestCase
     {
         int maxDoc = TestUtil.NextInt(Random(), 1, 1000000);
         FixedBitSet set = new FixedBitSet(maxDoc);
-        set[0] = maxDoc;
+        set.Set(0, maxDoc);
         set.Clear(Random().NextInt(maxDoc));
         using (Lucene.Store.Directory dir = NewDirectory())
         {
@@ -395,7 +395,7 @@ public class TestIndexedDISI : LuceneTestCase
             {
                 int maxDoc = TestUtil.NextInt(Random(), 1, 100000);
                 FixedBitSet set = new FixedBitSet(maxDoc);
-                set[0] = maxDoc;
+                set.Set(0, maxDoc);
                 int numMissingDocs = TestUtil.NextInt(Random(), 2, 1000);
                 for (int i = 0; i < numMissingDocs; ++i)
                 {
@@ -529,7 +529,7 @@ public class TestIndexedDISI : LuceneTestCase
         int maxDoc = 9699;
         byte denseRankPower = Rarely() ? unchecked((byte)(-1)) : (byte)((Random().NextInt(7) + 7)); // sane + chance of disable
         FixedBitSet set = new FixedBitSet(maxDoc);
-        set[0] = maxDoc;
+        set.Set(0, maxDoc);
         set.Clear(1345);
         using (Lucene.Store.Directory dir = NewDirectory())
         {

@@ -80,7 +80,7 @@ public class TestLongIntHashMap : LuceneTestCase
     /// Per-test fresh initialized instance.
     /// </summary>
     private LongIntHashMap map = NewInstance();
-    private LongIntHashMap NewInstance()
+    private static LongIntHashMap NewInstance()
     {
         return new LongIntHashMap();
     }
@@ -104,7 +104,7 @@ public class TestLongIntHashMap : LuceneTestCase
 
     private void AssertSameMap(LongIntHashMap c1, LongIntHashMap c2)
     {
-        AssertEquals(c1.Count, c2.Count);
+        AssertEquals(c1.Count(), c2.Count());
         foreach (LongIntHashMap.LongIntCursor entry in c1)
         {
             AssertTrue(c2.ContainsKey(entry.key));
@@ -143,9 +143,8 @@ public class TestLongIntHashMap : LuceneTestCase
             expands.IncrementAndGet();
         }
 
-        private readonly object arg1;
         private readonly AtomicInt32 expands;
-        public AnonymousLongIntHashMap(object arg1, AtomicInt32 expands) : base(arg1)
+        public AnonymousLongIntHashMap(int arg1, AtomicInt32 expands) : base(arg1)
         {
             this.expands = expands;
         }
@@ -321,7 +320,7 @@ public class TestLongIntHashMap : LuceneTestCase
         AssertFalse(map.IsEmpty());
         AssertEquals(value1, map[empty]);
         AssertEquals(value1, map.GetOrDefault(empty, value2));
-        AssertTrue(map.GetEnumerator().HasNext());
+        AssertTrue(map.GetEnumerator().MoveNext());
         AssertEquals(empty, map.GetEnumerator().Next().key);
         AssertEquals(value1, map.GetEnumerator().Next().value);
         map.Remove(empty);
@@ -410,7 +409,7 @@ public class TestLongIntHashMap : LuceneTestCase
 
         AssertEquals(count, map.Size());
         map.Clear();
-        AssertFalse(map.GetEnumerator().HasNext());
+        AssertFalse(map.GetEnumerator().MoveNext());
     }
 
     /* */
@@ -495,7 +494,7 @@ public class TestLongIntHashMap : LuceneTestCase
     public virtual void TestAgainstHashMap()
     {
         Random rnd = RandomizedTest.GetRandom();
-        Dictionary other = new Dictionary();
+        Dictionary<long, int> other = new Dictionary<long, int>();
         for (int size = 1000; size < 20000; size += 4000)
         {
             other.Clear();
@@ -531,7 +530,7 @@ public class TestLongIntHashMap : LuceneTestCase
                         previousValue = map.Put(key, value);
                     }
 
-                    AssertEquals(other.Put(key, value), ((previousValue) == 0) && !hadOldValue ? null : previousValue);
+                    AssertEquals(other.Put(key, value), ((previousValue) == 0) && !hadOldValue ? (int?)null : previousValue);
                     AssertEquals(value, map[key]);
                     AssertEquals(value, map.IndexGet(map.IndexOf(key)));
                     AssertTrue(map.ContainsKey(key));
@@ -541,7 +540,7 @@ public class TestLongIntHashMap : LuceneTestCase
                 {
                     AssertEquals(other.ContainsKey(key), map.ContainsKey(key));
                     int previousValue = map.ContainsKey(key) && rnd.NextBoolean() ? map.IndexRemove(map.IndexOf(key)) : map.Remove(key);
-                    AssertEquals(other.Remove(key), ((previousValue) == 0) && !hadOldValue ? null : previousValue);
+                    AssertEquals(other.RemoveAt(key), ((previousValue) == 0) && !hadOldValue ? (int?)null : previousValue);
                 }
 
                 AssertEquals(other.Count(), map.Size());

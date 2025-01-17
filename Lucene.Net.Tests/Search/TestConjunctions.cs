@@ -119,7 +119,7 @@ public class TestConjunctions : LuceneTestCase
 
     private class TestCollector : SimpleCollector
     {
-        private readonly AtomicBoolean setScorerCalled = new AtomicBoolean(false);
+        internal readonly AtomicBoolean setScorerCalled = new AtomicBoolean(false);
         public virtual void SetWeight(Weight weight)
         {
             BooleanQuery query = (BooleanQuery)(weight.GetQuery());
@@ -130,7 +130,7 @@ public class TestConjunctions : LuceneTestCase
             {
                 if (!((clause.Query() is TermQuery)))
                     Debug.Fail("(clause.Query()isTermQuery)");
-                Term term = ((TermQuery)(clause.Query())).GetTerm();
+                Term term = ((TermQuery)(clause.query)).GetTerm();
                 AssertEquals("field", term.Field());
                 terms.Add(term.Text());
             }

@@ -158,7 +158,7 @@ public class TestDocIDMerger : LuceneTestCase
         if (Random().NextBoolean())
         {
             liveDocs = new FixedBitSet(totDocCount);
-            liveDocs[0] = totDocCount;
+            liveDocs.Set(0, totDocCount);
             int deleteAttemptCount = TestUtil.NextInt(Random(), 1, totDocCount);
             for (int i = 0; i < deleteAttemptCount; i++)
             {

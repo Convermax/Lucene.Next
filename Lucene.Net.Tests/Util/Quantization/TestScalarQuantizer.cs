@@ -71,9 +71,10 @@ public class TestScalarQuantizer : LuceneTestCase
         {
             int dims = Random().NextInt(9) + 1;
             int numVecs = Random().NextInt(9) + 10;
-            float[][] floats = new float[numVecs][dims];
+            float[][] floats = new float[numVecs][];
             for (int i = 0; i < numVecs; i++)
             {
+                floats[i] = new float[dims];
                 for (int j = 0; j < dims; j++)
                 {
                     floats[i][j] = Random().NextBoolean() ? float.NaN : float.PositiveInfinity;
@@ -315,7 +316,7 @@ public class TestScalarQuantizer : LuceneTestCase
         protected readonly float[][] floats;
         protected readonly HashSet<int> deletedVectors;
         protected readonly int[] ordToDoc;
-        protected readonly int numLiveVectors;
+        internal readonly int numLiveVectors;
         internal TestSimpleFloatVectorValues(float[][] values, HashSet<int> deletedVectors)
         {
             this.floats = values;

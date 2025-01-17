@@ -141,8 +141,8 @@ public class TestTermRangeQuery : LuceneTestCase
         AssertEquals(allowedTerms.Count, bq.Clauses().Count);
         foreach (BooleanClause c in bq.Clauses())
         {
-            AssertTrue(c.Query() is TermQuery);
-            TermQuery tq = (TermQuery)(c.Query());
+            AssertTrue(c.query is TermQuery);
+            TermQuery tq = (TermQuery)(c.query);
             string term = tq.GetTerm().Text();
             AssertTrue("invalid term: " + term, allowedTerms.Contains(term));
             // remove to fail on double terms

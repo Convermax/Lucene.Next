@@ -21,6 +21,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Nito.Collections;
 
 namespace Lucene.Util.Hnsw;
 public class TestHnswUtil : LuceneTestCase
@@ -65,7 +66,7 @@ public class TestHnswUtil : LuceneTestCase
         };
         HnswGraph graph = new MockGraph(nodes);
         AssertTrue(HnswUtil.IsRooted(graph));
-        AssertEquals(List.Of(7), HnswUtil.ComponentSizes(graph));
+        AssertEquals(ListUtils.Of(7), HnswUtil.ComponentSizes(graph));
     }
 
     public virtual void TestBackLinking()
@@ -111,7 +112,7 @@ public class TestHnswUtil : LuceneTestCase
         HnswGraph graph = new MockGraph(nodes);
         AssertFalse(HnswUtil.IsRooted(graph));
         // [ {0, 1, 2, 3, 4}, {5}, {6}
-        AssertEquals(List.Of(5, 1, 1), HnswUtil.ComponentSizes(graph));
+        AssertEquals(ListUtils.Of(5, 1, 1), HnswUtil.ComponentSizes(graph));
     }
 
     public virtual void TestChain()
@@ -141,7 +142,7 @@ public class TestHnswUtil : LuceneTestCase
         };
         HnswGraph graph = new MockGraph(nodes);
         AssertTrue(HnswUtil.IsRooted(graph));
-        AssertEquals(List.Of(4), HnswUtil.ComponentSizes(graph));
+        AssertEquals(ListUtils.Of(4), HnswUtil.ComponentSizes(graph));
     }
 
     public virtual void TestTwoChains()
@@ -171,7 +172,7 @@ public class TestHnswUtil : LuceneTestCase
         };
         HnswGraph graph = new MockGraph(nodes);
         AssertFalse(HnswUtil.IsRooted(graph));
-        AssertEquals(List.Of(2, 2), HnswUtil.ComponentSizes(graph));
+        AssertEquals(ListUtils.Of(2, 2), HnswUtil.ComponentSizes(graph));
     }
 
     public virtual void TestLevels()
@@ -225,7 +226,7 @@ public class TestHnswUtil : LuceneTestCase
         HnswGraph graph = new MockGraph(nodes);
         // System.out.println(graph.toString());
         AssertTrue(HnswUtil.IsRooted(graph));
-        AssertEquals(List.Of(4), HnswUtil.ComponentSizes(graph));
+        AssertEquals(ListUtils.Of(4), HnswUtil.ComponentSizes(graph));
     }
 
     public virtual void TestLevelsNotRooted()
@@ -259,7 +260,7 @@ public class TestHnswUtil : LuceneTestCase
         };
         HnswGraph graph = new MockGraph(nodes);
         AssertFalse(HnswUtil.IsRooted(graph));
-        AssertEquals(List.Of(2, 1), HnswUtil.ComponentSizes(graph));
+        AssertEquals(ListUtils.Of(2, 1), HnswUtil.ComponentSizes(graph));
     }
 
     public virtual void TestRandom()
@@ -268,7 +269,7 @@ public class TestHnswUtil : LuceneTestCase
         {
             // test on a random directed graph comparing against a brute force algorithm
             int numNodes = Random().NextInt(1, 100);
-            int numLevels = (int)(Math.Ceil(Math.Log(numNodes)));
+            int numLevels = (int)(Math.Ceiling(Math.Log(numNodes)));
             int[][][] nodes = new int[numLevels][][];
             for (int level = numLevels - 1; level >= 0; level--)
             {
@@ -358,7 +359,7 @@ public class TestHnswUtil : LuceneTestCase
             }
 
             // System.out.println("  isRooted level=" + level + " entryPoint=" + entryPoint);
-            ArrayDeque<int> stack = new ArrayDeque();
+            Deque<int> stack = new Deque<int>();
             stack.Push(entryPoint);
             while (!stack.IsEmpty())
             {
@@ -489,7 +490,7 @@ public class TestHnswUtil : LuceneTestCase
             }
 
             int finalCount = count;
-            return new AnonymousLuceneUtilHnswHnswGraphNodesIterator(finalCount, this, finalCount, level);
+            return new AnonymousLuceneUtilHnswHnswGraphNodesIterator(finalCount, this, level);
         }
 
         private sealed class AnonymousLuceneUtilHnswHnswGraphNodesIterator : Lucene.Util.Hnsw.HnswGraph.NodesIterator

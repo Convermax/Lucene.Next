@@ -25,7 +25,7 @@ public class TestApproximatePriorityQueue : LuceneTestCase
 {
     public virtual void TestBasics()
     {
-        ApproximatePriorityQueue<long> pq = new ApproximatePriorityQueue();
+        ApproximatePriorityQueue<long> pq = new ApproximatePriorityQueue<long>();
         pq.Add(8L, 8L);
         pq.Add(32L, 32L);
         pq.Add(0L, 0L);
@@ -41,7 +41,7 @@ public class TestApproximatePriorityQueue : LuceneTestCase
 
     public virtual void TestPollThenAdd()
     {
-        ApproximatePriorityQueue<long> pq = new ApproximatePriorityQueue();
+        ApproximatePriorityQueue<long> pq = new ApproximatePriorityQueue<long>();
         pq.Add(8L, 8L);
         AssertEquals(Long.ValueOf(8L), pq.Poll(((_) => true)));
         AssertNull(pq.Poll(((_) => true)));
@@ -55,7 +55,7 @@ public class TestApproximatePriorityQueue : LuceneTestCase
 
     public virtual void TestCollision()
     {
-        ApproximatePriorityQueue<long> pq = new ApproximatePriorityQueue();
+        ApproximatePriorityQueue<long> pq = new ApproximatePriorityQueue<long>();
         pq.Add(2L, 2L);
         pq.Add(1L, 1L);
         pq.Add(0L, 0L);
@@ -75,7 +75,7 @@ public class TestApproximatePriorityQueue : LuceneTestCase
 
     public virtual void TestPollWithPredicate()
     {
-        ApproximatePriorityQueue<long> pq = new ApproximatePriorityQueue();
+        ApproximatePriorityQueue<long> pq = new ApproximatePriorityQueue<long>();
         pq.Add(8L, 8L);
         pq.Add(32L, 32L);
         pq.Add(0L, 0L);
@@ -86,7 +86,7 @@ public class TestApproximatePriorityQueue : LuceneTestCase
 
     public virtual void TestCollisionPollWithPredicate()
     {
-        ApproximatePriorityQueue<long> pq = new ApproximatePriorityQueue();
+        ApproximatePriorityQueue<long> pq = new ApproximatePriorityQueue<long>();
         pq.Add(2L, 2L);
         pq.Add(1L, 1L);
         pq.Add(0L, 0L);
@@ -100,7 +100,7 @@ public class TestApproximatePriorityQueue : LuceneTestCase
 
     public virtual void TestRemove()
     {
-        ApproximatePriorityQueue<long> pq = new ApproximatePriorityQueue();
+        ApproximatePriorityQueue<long> pq = new ApproximatePriorityQueue<long>();
         pq.Add(8L, 8L);
         pq.Add(32L, 32L);
         pq.Add(0L, 0L);

@@ -49,7 +49,7 @@ public class TestPForUtil : LuceneTestCase
             int[] ints = new int[ForUtil.BLOCK_SIZE];
             for (int j = 0; j < ForUtil.BLOCK_SIZE; ++j)
             {
-                ints[j] = Math.ToIntExact(restored[j]);
+                ints[j] = checked((int)restored[j]);
             }
 
             AssertArrayEquals(DummyArrays.ToString(ints), ArrayUtil.CopyOfSubArray(values, i * ForUtil.BLOCK_SIZE, (i + 1) * ForUtil.BLOCK_SIZE), ints);

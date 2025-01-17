@@ -39,7 +39,7 @@ public class TestTermInSetQuery : LuceneTestCase
         string field = "f";
         BytesRef denseTerm = new BytesRef(TestUtil.RandomAnalysisString(Random(), 10, true));
         HashSet<BytesRef> randomTerms = new HashSet<BytesRef>();
-        while (randomTerms.Count < AbstractMultiTermQueryConstantScoreWrapper.BOOLEAN_REWRITE_TERM_COUNT_THRESHOLD)
+        while (randomTerms.Count < AbstractMultiTermQueryConstantScoreWrapper<Search.MultiTermQuery>.BOOLEAN_REWRITE_TERM_COUNT_THRESHOLD)
         {
             randomTerms.Add(new BytesRef(TestUtil.RandomAnalysisString(Random(), 10, true)));
         }
@@ -74,7 +74,7 @@ public class TestTermInSetQuery : LuceneTestCase
         IndexReader reader = iw.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
         iw.Dispose();
-        IList<BytesRef> queryTerms = DummyArrays.Stream(otherTerms).Collect(Collectors.ToList());
+        IList<BytesRef> queryTerms = DummyArrays.Stream(otherTerms).Collect(Collectors.ToList<BytesRef>());
         queryTerms.Add(denseTerm);
         TermInSetQuery query = new TermInSetQuery(field, queryTerms);
         TopDocs topDocs = searcher.Search(query, numDocs);
@@ -166,8 +166,8 @@ public class TestTermInSetQuery : LuceneTestCase
                 for (char ch = 'a'; ch <= 'z'; ch++)
                 {
                     Lucene.Document.Document doc = new Lucene.Document.Document();
-                    doc.Add(new KeywordField("id", Character.ToString(ch), Field.Store.YES));
-                    doc.Add(new KeywordField("content", Character.ToString(ch), Field.Store.YES));
+                    doc.Add(new KeywordField("id", Convert.ToString(ch), Field.Store.YES));
+                    doc.Add(new KeywordField("content", Convert.ToString(ch), Field.Store.YES));
                     writer.AddDocument(doc);
                 }
             }
@@ -177,7 +177,7 @@ public class TestTermInSetQuery : LuceneTestCase
                 IList<BytesRef> terms = new List<BytesRef>();
                 for (char ch = 'a'; ch <= 'z'; ch++)
                 {
-                    terms.Add(NewBytesRef(Character.ToString(ch)));
+                    terms.Add(NewBytesRef(Convert.ToString(ch)));
                 }
 
                 Query query2 = new TermInSetQuery("content", terms);
@@ -234,11 +234,11 @@ public class TestTermInSetQuery : LuceneTestCase
         // [b, b]:
         for (int i = 0; i < 10000; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
-            BytesRef term = new BytesRef("b");
-            doc.Add(new SortedSetDocValuesField("field", term));
-            doc.Add(SortedSetDocValuesField.IndexedField("idx_field", term));
-            iw.AddDocument(doc);
+            Lucene.Document.Document subdoc = new Lucene.Document.Document();
+            BytesRef subterm = new BytesRef("b");
+            subdoc.Add(new SortedSetDocValuesField("field", subterm));
+            subdoc.Add(SortedSetDocValuesField.IndexedField("idx_field", subterm));
+            iw.AddDocument(subdoc);
         }
 
         // Index a couple more docs with terms "a" and "c":
@@ -457,7 +457,7 @@ public class TestTermInSetQuery : LuceneTestCase
         Lucene.Index.DirectoryReader wrapped = new TermsCountingDirectoryReaderWrapper(reader, counter);
         IList<BytesRef> terms = new List<BytesRef>();
         // enough terms to avoid the rewrite
-        int numTerms = TestUtil.NextInt(Random(), AbstractMultiTermQueryConstantScoreWrapper.BOOLEAN_REWRITE_TERM_COUNT_THRESHOLD + 1, 100);
+        int numTerms = TestUtil.NextInt(Random(), AbstractMultiTermQueryConstantScoreWrapper<Search.MultiTermQuery>.BOOLEAN_REWRITE_TERM_COUNT_THRESHOLD + 1, 100);
         for (int i = 0; i < numTerms; ++i)
         {
             BytesRef term = NewBytesRef(RandomStrings.RandomUnicodeOfCodepointLength(Random(), 10));
@@ -541,7 +541,7 @@ public class TestTermInSetQuery : LuceneTestCase
 
     public virtual void TestTermsIterator()
     {
-        TermInSetQuery empty = new TermInSetQuery("field", Collections.EmptyList());
+        TermInSetQuery empty = new TermInSetQuery("field", Collections.EmptyList<BytesRef>());
         BytesRefIterator it = empty.GetBytesRefIterator();
         AssertNull(it.Next());
         TermInSetQuery query = new TermInSetQuery("field", ListUtils.Of(NewBytesRef("term1"), NewBytesRef("term2"), NewBytesRef("term3")));

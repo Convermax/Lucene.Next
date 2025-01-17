@@ -66,4 +66,9 @@ internal sealed class ReusableStringReader : System.IO.TextReader
         pos = size;
         s = null;
     }
+
+    internal int Read(CharBuffer charBuffer)
+    {
+        throw new NotImplementedException();
+    }
 }

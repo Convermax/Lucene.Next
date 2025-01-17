@@ -142,9 +142,9 @@ public class TestNeedsScores : LuceneTestCase
                 return scorer.GetEnumerator().Cost();
             }
 
-            private readonly AnonymousFilterWeight pclass;
+            private readonly AssertNeedsScores pclass;
             private readonly Search.Scorer scorer;
-            public AnonymousScorerSupplier(AnonymousFilterWeight pclass, Search.Scorer scorer)
+            public AnonymousScorerSupplier(AssertNeedsScores pclass, Search.Scorer scorer)
             {
                 this.pclass = pclass;
                 this.scorer = scorer;
@@ -201,7 +201,7 @@ public class TestNeedsScores : LuceneTestCase
 
         public override bool Equals(object other)
         {
-            return SameClassAs(other) && EqualsTo(GetType().Cast(other));
+            return SameClassAs(other) && EqualsTo(GetType().Cast<AssertNeedsScores>(other));
         }
 
         private bool EqualsTo(AssertNeedsScores other)

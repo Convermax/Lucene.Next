@@ -27,7 +27,7 @@ internal class MockByteVectorValues : ByteVectorValues
 {
     private readonly int dimension;
     private readonly byte[][] denseValues;
-    protected readonly byte[][] values;
+    internal readonly byte[][] values;
     private readonly int numVectors;
     private readonly BytesRef binaryValue;
     private readonly byte[] scratch;

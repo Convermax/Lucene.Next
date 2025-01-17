@@ -386,10 +386,10 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
         int numDocs = AtLeast(2048);
         for (int i = 0; i < numDocs; ++i)
         {
-            double lat = Random().NextDouble() * 180 - 90;
-            double lon = Random().NextDouble() * 360 - 180;
-            point.SetLocationValue(lat, lon);
-            docValue.SetLocationValue(lat, lon);
+            double sublat = Random().NextDouble() * 180 - 90;
+            double sublon = Random().NextDouble() * 360 - 180;
+            point.SetLocationValue(sublat, sublon);
+            docValue.SetLocationValue(sublat, sublon);
             w.AddDocument(doc);
         }
 

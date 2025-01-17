@@ -186,7 +186,7 @@ public class TestDocumentsWriterStallControl : LuceneTestCase
             threads[i].Join(2000);
             if (threads[i].IsAlive() && threads[i] is Waiter)
             {
-                if (threads[i].GetState() == Thread.State.WAITING)
+                if (threads[i].GetState() == ThreadState.WAITING)
                 {
                     Fail("waiter is not released - anyThreadsStalled: " + ctrl.AnyStalledThreads());
                 }
@@ -330,7 +330,7 @@ public class TestDocumentsWriterStallControl : LuceneTestCase
     {
         foreach (ThreadWrapper thread in threads)
         {
-            if (Thread.State.TERMINATED != thread.GetState())
+            if (ThreadState.TERMINATED != thread.GetState())
                 return false;
         }
 

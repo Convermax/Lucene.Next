@@ -48,15 +48,16 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
 
         // log all exceptions we hit, in case we fail (for debugging)
         System.IO.MemoryStream exceptionLog = new System.IO.MemoryStream();
-        System.IO.Stream exceptionStream = new System.IO.Stream(exceptionLog, true, UTF8);
+        System.IO.StreamWriter exceptionStream = new System.IO.StreamWriter(exceptionLog, Encoding.UTF8);
+        exceptionStream.AutoFlush = true;
         // PrintStream exceptionStream = System.out;
         // create lots of non-aborting exceptions with a broken analyzer
-        long analyzerSeed = Random().NextLong();
+        int analyzerSeed = Random().NextInt();
         Analyzer analyzer = new AnonymousAnalyzer(analyzerSeed);
         // create lots of aborting exceptions with a broken codec
         // we don't need a random codec, as we aren't trying to find bugs in the codec here.
         Codec inner = RANDOM_MULTIPLIER > 1 ? Codec.GetDefault() : new AssertingCodec();
-        Codec codec = new CrankyCodec(inner, new Random(Random().NextLong()));
+        Codec codec = new CrankyCodec(inner, new Random(Random().NextInt()));
         Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
         // just for now, try to keep this test reproducible
         conf.SetMergeScheduler(new SerialMergeScheduler());
@@ -299,10 +300,9 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
 
         private readonly // PrintStream exceptionStream = System.out;
         // create lots of non-aborting exceptions with a broken analyzer
-        long analyzerSeed;
-        public AnonymousAnalyzer(// PrintStream exceptionStream = System.out;
-        // create lots of non-aborting exceptions with a broken analyzer
-        long analyzerSeed)
+        int analyzerSeed;
+        public AnonymousAnalyzer(
+        int analyzerSeed)
         {
             this.analyzerSeed = analyzerSeed;
         }

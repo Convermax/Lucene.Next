@@ -169,7 +169,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
 
             using (IndexInput @in = dir.OpenInput(fileName, IOContext.DEFAULT))
             {
-                foreach (var sim in List.Of(COSINE, DOT_PRODUCT, EUCLIDEAN, MAXIMUM_INNER_PRODUCT))
+                foreach (var sim in ListUtils.Of(COSINE, DOT_PRODUCT, EUCLIDEAN, MAXIMUM_INNER_PRODUCT))
                 {
                     var vectorValues = ByteVectorValues(4, 1, @in, sim);
                     ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => flatVectorsScorer.GetRandomVectorScorer(sim, vectorValues, new byte[5])));
@@ -191,7 +191,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
 
             using (IndexInput @in = dir.OpenInput(fileName, IOContext.DEFAULT))
             {
-                foreach (var sim in List.Of(COSINE, DOT_PRODUCT, EUCLIDEAN, MAXIMUM_INNER_PRODUCT))
+                foreach (var sim in ListUtils.Of(COSINE, DOT_PRODUCT, EUCLIDEAN, MAXIMUM_INNER_PRODUCT))
                 {
                     var vectorValues = FloatVectorValues(4, 1, @in, sim);
                     ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => flatVectorsScorer.GetRandomVectorScorer(sim, vectorValues, new float[5])));
@@ -398,7 +398,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
     /// <summary>
     /// Concatenates float arrays as byte[].
     /// </summary>
-    public static byte[] Concat(params float[] arrays)
+    public static byte[] Concat(params float[][] arrays)
     {
         var bb = ByteBuffer.Allocate(4).Order(ByteOrder.LittleEndian);
         using (System.IO.MemoryStream baos = new System.IO.MemoryStream())
@@ -408,18 +408,18 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
                 foreach (var f in fa)
                 {
                     bb.PutFloat(0, f);
-                    baos.Write(bb.Array());
+                    baos.Write(bb.Array);
                 }
             }
 
-            return baos.ToByteArray();
+            return baos.ToArray();
         }
     }
 
     /// <summary>
     /// Concatenates byte arrays.
     /// </summary>
-    public static byte[] Concat(params byte[] arrays)
+    public static byte[] Concat(params byte[][] arrays)
     {
         using (System.IO.MemoryStream baos = new System.IO.MemoryStream())
         {
@@ -428,7 +428,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
                 baos.Write(ba);
             }
 
-            return baos.ToByteArray();
+            return baos.ToArray();
         }
     }
 

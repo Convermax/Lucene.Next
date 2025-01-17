@@ -177,7 +177,7 @@ public class TestMultiCollectorManager : LuceneTestCase
     /// </summary>
     private static SortedSet<int> GenerateDocIds(int count, Random random)
     {
-        SortedSet<int> generated = new TreeSet();
+        SortedSet<int> generated = new TreeSet<int>();
         for (int i = 0; i < count; i++)
         {
             generated.Add(random.NextInt());

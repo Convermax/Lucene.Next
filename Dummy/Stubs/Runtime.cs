@@ -11,4 +11,9 @@ public class Runtime
     {
         throw new NotImplementedException();
     }
+
+    public void Halt(int v)
+    {
+        throw new NotImplementedException();
+    }
 }

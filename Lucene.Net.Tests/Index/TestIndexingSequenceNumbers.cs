@@ -139,7 +139,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
             }
             catch (Exception e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(Exception), e);
             }
         }
 
@@ -182,7 +182,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
         // System.out.println("TEST: iter=" + iter + " opCount=" + opCount + " idCount=" + idCount + "
         // threadCount=" + threads.length);
         CountDownLatch startingGun = new CountDownLatch(1);
-        IList<IList<Operation>> threadOps = new List();
+        IList<IList<Operation>> threadOps = new List<IList<Operation>>();
         object commitLock = new object ();
         IList<Operation> commits = new List<Operation>();
         // multiple threads update the same set of documents, and we randomly commit, recording the
@@ -362,7 +362,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
             }
             catch (Exception e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(Exception), e);
             }
         }
 
@@ -413,7 +413,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
         // System.out.println("TEST: iter=" + iter + " opCount=" + opCount + " idCount=" + idCount + "
         // threadCount=" + threads.length);
         CountDownLatch startingGun = new CountDownLatch(1);
-        IList<IList<Operation>> threadOps = new List();
+        IList<IList<Operation>> threadOps = new List<IList<Operation>>();
         object commitLock = new object ();
         IList<Operation> commits = new List<Operation>();
         IList<Operation> ops1 = new List<Operation>();
@@ -445,7 +445,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
             }
             else
             {
-                ops = new List();
+                ops = new List<Operation>();
                 threadOps.Add(ops);
             }
 
@@ -572,7 +572,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
             }
             catch (Exception e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(Exception), e);
             }
         }
 
@@ -618,7 +618,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
         // System.out.println("TEST: iter=" + iter + " opCount=" + opCount + " idCount=" + idCount + "
         // threadCount=" + threads.length);
         CountDownLatch startingGun = new CountDownLatch(1);
-        IList<IList<Operation>> threadOps = new List();
+        IList<IList<Operation>> threadOps = new List<IList<Operation>>();
         object commitLock = new object ();
         IList<Operation> commits = new List<Operation>();
         // multiple threads update the same set of documents, and we randomly commit
@@ -806,7 +806,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
             }
             catch (Exception e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(Exception), e);
             }
         }
 

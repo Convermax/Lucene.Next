@@ -177,7 +177,7 @@ public class TestSloppyPhraseQuery2 : SearchEquivalenceTestBase
     /// </summary>
     public virtual void TestRandomIncreasingSloppiness()
     {
-        long seed = Random().NextLong();
+        int seed = Random().NextInt();
         for (int i = 0; i < 10; i++)
         {
             MultiPhraseQuery q1 = RandomPhraseQuery(seed);
@@ -188,7 +188,7 @@ public class TestSloppyPhraseQuery2 : SearchEquivalenceTestBase
         }
     }
 
-    private MultiPhraseQuery RandomPhraseQuery(long seed)
+    private MultiPhraseQuery RandomPhraseQuery(int seed)
     {
         Random random = new Random(seed);
         int length = TestUtil.NextInt(random, 2, 5);

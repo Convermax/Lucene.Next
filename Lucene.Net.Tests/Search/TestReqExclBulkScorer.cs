@@ -102,7 +102,7 @@ public class TestReqExclBulkScorer : LuceneTestCase
 
     private sealed class AnonymousBulkScorer : BulkScorer
     {
-        internal readonly DocIdSetIterator iterator = req.GetEnumerator();
+        internal readonly DocIdSetIterator iterator;
         public override int Score(LeafCollector collector, Bits acceptDocs, int min, int max)
         {
             int doc = iterator.DocID();
@@ -133,6 +133,7 @@ public class TestReqExclBulkScorer : LuceneTestCase
         public AnonymousBulkScorer(DocIdSet req)
         {
             this.req = req;
+            iterator = req.GetEnumerator();
         }
     }
 

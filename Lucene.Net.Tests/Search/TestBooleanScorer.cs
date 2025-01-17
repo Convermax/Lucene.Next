@@ -145,7 +145,7 @@ public class TestBooleanScorer : LuceneTestCase
 
         public override int GetHashCode()
         {
-            return System.IdentityHashCode(this);
+            return DummySystem.IdentityHashCode(this);
         }
     }
 
@@ -556,7 +556,7 @@ public class TestBooleanScorer : LuceneTestCase
         foreach (Query query in queries)
         {
             Query rewrite = searcher.Rewrite(query);
-            foreach (ScoreMode scoreMode in ScoreMode.Values())
+            foreach (ScoreMode scoreMode in Enum.GetValues<ScoreMode>())
             {
                 Weight weight = searcher.CreateWeight(rewrite, scoreMode, 1F);
                 Scorer scorer = weight.Scorer(reader.Leaves()[0]);
@@ -580,7 +580,7 @@ public class TestBooleanScorer : LuceneTestCase
         foreach (Query query in queries)
         {
             Query rewrite = searcher.Rewrite(query);
-            foreach (ScoreMode scoreMode in ScoreMode.Values())
+            foreach (ScoreMode scoreMode in Enum.GetValues<ScoreMode>())
             {
                 Weight weight = searcher.CreateWeight(rewrite, scoreMode, 1F);
                 Scorer scorer = weight.Scorer(reader.Leaves()[0]);

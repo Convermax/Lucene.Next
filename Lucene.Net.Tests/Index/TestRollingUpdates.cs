@@ -33,7 +33,7 @@ public class TestRollingUpdates : LuceneTestCase
 {
     public virtual void DoTestRollingUpdates()
     {
-        Random random = new Random(Random().NextLong());
+        Random random = new Random(Random().NextInt());
         BaseDirectoryWrapper dir = NewDirectory();
         LineFileDocs docs = new LineFileDocs(random);
         if (Random().NextBoolean())
@@ -261,7 +261,7 @@ public class TestRollingUpdates : LuceneTestCase
             }
             catch (Exception e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(Exception), e);
             }
         }
     }

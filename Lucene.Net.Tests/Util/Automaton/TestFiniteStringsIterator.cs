@@ -24,6 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 using TestUtil = Org.Apache.Lucene.Tests.Util.TestUtil;
+using Org.Apache.Lucene.Search;
 
 namespace Lucene.Util.Automaton;
 public class TestFiniteStringsIterator : LuceneTestCase
@@ -42,7 +43,7 @@ public class TestFiniteStringsIterator : LuceneTestCase
         for (int i = 0; i < numStrings; i++)
         {
             string s = TestUtil.RandomSimpleString(Random(), 1, 200);
-            Util.ToUTF32(s.ToCharArray(), 0, s.Length, scratch);
+            Fst.Util.ToUTF32(s.ToCharArray(), 0, s.Length, scratch);
             if (strings.Add(scratch.ToIntsRef()))
             {
                 automata.Add(Automata.MakeString(s));
@@ -87,7 +88,7 @@ public class TestFiniteStringsIterator : LuceneTestCase
         FiniteStringsIterator iterator = new FiniteStringsIterator(a);
         IList<IntsRef> actual = GetFiniteStrings(iterator);
         AssertFiniteStringsRecursive(a, actual);
-        if (!strings.Equals(new HashSet(actual)))
+        if (!strings.Equals(new HashSet<IntsRef>(actual)))
         {
             DummySystem.@out.Println("strings.size()=" + strings.Count + " actual.size=" + actual.Count);
             IList<IntsRef> x = new List<IntsRef>(strings);
@@ -116,10 +117,10 @@ public class TestFiniteStringsIterator : LuceneTestCase
         AssertFiniteStringsRecursive(a, actual);
         AssertEquals(2, actual.Count);
         IntsRefBuilder dog = new IntsRefBuilder();
-        Util.ToIntsRef(new BytesRef("dog"), dog);
+        Fst.Util.ToIntsRef(new BytesRef("dog"), dog);
         AssertTrue(actual.Contains(dog.Get()));
         IntsRefBuilder duck = new IntsRefBuilder();
-        Util.ToIntsRef(new BytesRef("duck"), duck);
+        Fst.Util.ToIntsRef(new BytesRef("duck"), duck);
         AssertTrue(actual.Contains(duck.Get()));
     }
 
@@ -135,9 +136,9 @@ public class TestFiniteStringsIterator : LuceneTestCase
         IList<IntsRef> actual = GetFiniteStrings(iterator);
         AssertEquals(2, actual.Count);
         IntsRefBuilder scratch = new IntsRefBuilder();
-        Util.ToUTF32(bigString1.ToCharArray(), 0, bigString1.Length, scratch);
+        Fst.Util.ToUTF32(bigString1.ToCharArray(), 0, bigString1.Length, scratch);
         AssertTrue(actual.Contains(scratch.Get()));
-        Util.ToUTF32(bigString2.ToCharArray(), 0, bigString2.Length, scratch);
+        Fst.Util.ToUTF32(bigString2.ToCharArray(), 0, bigString2.Length, scratch);
         AssertTrue(actual.Contains(scratch.Get()));
     }
 
@@ -158,7 +159,7 @@ public class TestFiniteStringsIterator : LuceneTestCase
         IList<IntsRef> actual = GetFiniteStrings(iterator);
         AssertEquals(1, actual.Count);
         IntsRefBuilder scratch = new IntsRefBuilder();
-        Util.ToUTF32("foobar".ToCharArray(), 0, 6, scratch);
+        Fst.Util.ToUTF32("foobar".ToCharArray(), 0, 6, scratch);
         AssertTrue(actual.Contains(scratch.Get()));
     }
 
@@ -170,10 +171,10 @@ public class TestFiniteStringsIterator : LuceneTestCase
         IList<IntsRef> actual = GetFiniteStrings(iterator);
         AssertEquals(2, actual.Count);
         IntsRefBuilder x = new IntsRefBuilder();
-        Util.ToIntsRef(new BytesRef("x"), x);
+        Fst.Util.ToIntsRef(new BytesRef("x"), x);
         AssertTrue(actual.Contains(x.Get()));
         IntsRefBuilder xy = new IntsRefBuilder();
-        Util.ToIntsRef(new BytesRef("xy"), xy);
+        Fst.Util.ToIntsRef(new BytesRef("xy"), xy);
         AssertTrue(actual.Contains(xy.Get()));
     }
 
@@ -216,7 +217,7 @@ public class TestFiniteStringsIterator : LuceneTestCase
         HashSet<IntsRef> expected = AutomatonTestUtil.GetFiniteStringsRecursive(automaton, -1);
         // Check that no string is emitted twice.
         AssertEquals(expected.Count, actual.Count);
-        AssertEquals(expected, new HashSet(actual));
+        AssertEquals(expected, new HashSet<IntsRef>(actual));
     }
 
     // ascii only!

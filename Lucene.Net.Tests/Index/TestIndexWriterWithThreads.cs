@@ -57,12 +57,12 @@ public class TestIndexWriterWithThreads : LuceneTestCase
             catch (BrokenBarrierException e)
             {
                 error = e;
-                throw new Exception(e);
+                throw new Exception(nameof(BrokenBarrierException), e);
             }
             catch (InterruptedException e)
             {
                 error = e;
-                throw new Exception(e);
+                throw new Exception(nameof(InterruptedException), e);
             }
 
             Lucene.Document.Document doc = new Lucene.Document.Document();
@@ -340,7 +340,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                     if (delDocs == null || !delDocs[j])
                     {
                         storedFields.Document(j);
-                        termVectors[j];
+                        Fields? dummy = termVectors[j];
                     }
                 }
 
@@ -575,7 +575,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
     {
         BaseDirectoryWrapper d = NewDirectory();
         int threadCount = TestUtil.NextInt(Random(), 2, 6);
-        AtomicReference<Lucene.Index.IndexWriter> writerRef = new AtomicReference();
+        AtomicReference<Lucene.Index.IndexWriter> writerRef = new AtomicReference<IndexWriter>();
         MockAnalyzer analyzer = new MockAnalyzer(Random());
         analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
         writerRef.Set(new Lucene.Index.IndexWriter(d, NewIndexWriterConfig(analyzer)));
@@ -692,7 +692,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                 catch (Exception t)
                 {
                     failed.Set(true);
-                    throw new Exception(t);
+                    throw new Exception(nameof(Exception), t);
                 }
             }
         }
@@ -755,7 +755,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                     }
                     catch (Exception e)
                     {
-                        throw new InvalidOperationException(e);
+                        throw new InvalidOperationException(nameof(Exception), e);
                     }
                     finally
                     {

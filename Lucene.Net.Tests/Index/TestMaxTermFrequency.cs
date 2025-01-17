@@ -66,7 +66,7 @@ public class TestMaxTermFrequency : LuceneTestCase
         for (int i = 0; i < reader.MaxDoc(); i++)
         {
             AssertEquals(i, fooNorms.NextDoc());
-            AssertEquals(expected[i].IntValue(), fooNorms.LongValue() & 0xff);
+            AssertEquals(expected[i], fooNorms.LongValue() & 0xff);
         }
     }
 
@@ -84,7 +84,7 @@ public class TestMaxTermFrequency : LuceneTestCase
         {
             int num = TestUtil.NextInt(Random(), 0, maxCeiling);
             for (int i = 0; i < num; i++)
-                terms.Add(Character.ToString(ch));
+                terms.Add(Convert.ToString(ch));
             max = Math.Max(max, num);
         }
 

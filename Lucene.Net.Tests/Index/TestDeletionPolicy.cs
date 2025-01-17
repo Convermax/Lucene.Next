@@ -150,7 +150,7 @@ public class TestDeletionPolicy : LuceneTestCase
             DoDeletes(commits, true);
         }
 
-        private void DoDeletes(IList<IndexCommit> commits, bool isCommit)
+        private void DoDeletes(IReadOnlyList<IndexCommit> commits, bool isCommit)
         {
             // Assert that we really are only called for each new
             // commit:
@@ -618,9 +618,9 @@ public class TestDeletionPolicy : LuceneTestCase
                 // this is a commit
                 writer.Dispose();
                 IndexReader reader = DirectoryReader.Open(dir);
-                IndexSearcher searcher = NewSearcher(reader);
-                ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
-                AssertEquals(16, hits.Length);
+                IndexSearcher subsearcher = NewSearcher(reader);
+                ScoreDoc[] subhits = subsearcher.Search(query, 1000).scoreDocs;
+                AssertEquals(16, subhits.Length);
                 reader.Dispose();
                 writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetIndexDeletionPolicy(policy));
                 policy = (KeepLastNDeletionPolicy)(writer.GetConfig().GetIndexDeletionPolicy());

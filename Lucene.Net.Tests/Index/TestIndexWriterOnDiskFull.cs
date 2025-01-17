@@ -224,17 +224,17 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
         for (int i = 0; i < NUM_DIR; i++)
         {
             dirs[i] = NewDirectory();
-            Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dirs[i], NewIndexWriterConfig(new MockAnalyzer(Random())));
+            Lucene.Index.IndexWriter subwriter = new Lucene.Index.IndexWriter(dirs[i], NewIndexWriterConfig(new MockAnalyzer(Random())));
             for (int j = 0; j < 25; j++)
             {
-                AddDocWithIndex(writer, 25 * i + j);
+                AddDocWithIndex(subwriter, 25 * i + j);
             }
 
-            writer.Dispose();
-            string[] files = dirs[i].ListAll();
-            for (int j = 0; j < files.Length; j++)
+            subwriter.Dispose();
+            string[] subfiles = dirs[i].ListAll();
+            for (int j = 0; j < subfiles.Length; j++)
             {
-                inputDiskUsage += dirs[i].FileLength(files[j]);
+                inputDiskUsage += dirs[i].FileLength(subfiles[j]);
             }
         }
 
@@ -664,6 +664,10 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
 
     private sealed class AnonymousFilterMergePolicy : FilterMergePolicy
     {
+        public AnonymousFilterMergePolicy(MergePolicy @in) : base(@in)
+        {
+        }
+
         public override bool KeepFullyDeletedSegment(IOSupplier<CodecReader> readerIOSupplier)
         {
             // we can do this because we add/delete/add (and dont merge to "nothing")

@@ -27,7 +27,7 @@ public abstract class BaseSortTestCase : LuceneTestCase
     {
         public virtual int CompareTo(Entry other)
         {
-            return Integer.Compare(value, other.value);
+            return value.CompareTo(other.value);
         }
     }
 
@@ -37,7 +37,7 @@ public abstract class BaseSortTestCase : LuceneTestCase
         this.stable = stable;
     }
 
-    public abstract Lucene.Index.Sorter NewSorter(Entry[] arr);
+    public abstract Lucene.Util.Sorter NewSorter(Entry[] arr);
     public virtual void AssertSorted(Entry[] original, Entry[] sorted)
     {
         AssertEquals(original.Length, sorted.Length);
@@ -58,7 +58,7 @@ public abstract class BaseSortTestCase : LuceneTestCase
         int o = Random().NextInt(1000);
         Entry[] toSort = new Entry[o + arr.Length + Random().NextInt(3)];
         Array.Copy(arr, 0, toSort, o, arr.Length);
-        Lucene.Index.Sorter sorter = NewSorter(toSort);
+        Lucene.Util.Sorter sorter = NewSorter(toSort);
         sorter.Sort(o, o + arr.Length);
         AssertSorted(arr, ArrayUtil.CopyOfSubArray(toSort, o, o + arr.Length));
     }

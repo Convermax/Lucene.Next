@@ -75,7 +75,7 @@ public class TestOneMergeWrappingMergePolicy : LuceneTestCase
             // thirdly wrap the predetermined merge policy
             MergePolicy oneMergeWrappingMP = new OneMergeWrappingMergePolicy(originalMP, ((merge) => new WrappedOneMerge(merge)));
             // finally, ask for merges and check what we got
-            ImplTestSegmentsAreWrapped(msM, oneMergeWrappingMP.FindMerges(null, null, null));
+            ImplTestSegmentsAreWrapped(msM, oneMergeWrappingMP.FindMerges((MergeTrigger?)null, null, null));
             ImplTestSegmentsAreWrapped(msF, oneMergeWrappingMP.FindForcedMerges(null, 0, null, null));
             ImplTestSegmentsAreWrapped(msD, oneMergeWrappingMP.FindForcedDeletesMerges(null, null));
         }

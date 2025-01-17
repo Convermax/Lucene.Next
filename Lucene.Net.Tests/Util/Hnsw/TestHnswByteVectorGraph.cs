@@ -90,20 +90,20 @@ public class TestHnswByteVectorGraph : HnswGraphTestCase<byte[]>
     {
         MockByteVectorValues pvv = (MockByteVectorValues)(pregeneratedVectorValues);
         byte[][] vectors = new byte[size][];
-        byte[][] randomVectors = CreateRandomByteVectors(size - pvv.values.length, dimension, Random());
+        byte[][] randomVectors = CreateRandomByteVectors(size - pvv.values.Length, dimension, Random());
         for (int i = 0; i < pregeneratedOffset; i++)
         {
             vectors[i] = randomVectors[i];
         }
 
-        for (int currentOrd = 0; currentOrd < pvv.Count(); currentOrd++)
+        for (int currentOrd = 0; currentOrd < pvv.Size(); currentOrd++)
         {
             vectors[pregeneratedOffset + currentOrd] = pvv.values[currentOrd];
         }
 
-        for (int i = pregeneratedOffset + pvv.values.length; i < vectors.Length; i++)
+        for (int i = pregeneratedOffset + pvv.values.Length; i < vectors.Length; i++)
         {
-            vectors[i] = randomVectors[i - pvv.values.length];
+            vectors[i] = randomVectors[i - pvv.values.Length];
         }
 
         return MockByteVectorValues.FromValues(vectors);
@@ -113,7 +113,7 @@ public class TestHnswByteVectorGraph : HnswGraphTestCase<byte[]>
     {
         ByteVectorValues vectorValues = reader.GetByteVectorValues(fieldName);
         byte[][] vectors = new byte[reader.MaxDoc()][];
-        for (int i = 0; i < vectorValues.Count(); i++)
+        for (int i = 0; i < vectorValues.Size(); i++)
         {
             vectors[vectorValues.OrdToDoc(i)] = ArrayUtil.CopyOfSubArray(vectorValues.VectorValue(i), 0, vectorValues.Dimension());
         }

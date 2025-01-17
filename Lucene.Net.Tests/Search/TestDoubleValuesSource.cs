@@ -85,11 +85,11 @@ public class TestDoubleValuesSource : LuceneTestCase
         // sort decreasing
         TopDocs results = searcher.Search(MatchAllDocsQuery.INSTANCE, 1, new Sort(onefield.GetSortField(true)));
         FieldDoc first = (FieldDoc)(results.scoreDocs[0]);
-        AssertEquals(LEAST_DOUBLE_VALUE, first.fields[0]);
+        AssertEquals(LEAST_DOUBLE_VALUE, first.fields.GetValue(0));
         // sort increasing
         results = searcher.Search(MatchAllDocsQuery.INSTANCE, 1, new Sort(onefield.GetSortField(false)));
         first = (FieldDoc)(results.scoreDocs[0]);
-        AssertEquals(0D, first.fields[0]);
+        AssertEquals(0D, first.fields.GetValue(0));
     }
 
     public virtual void TestSortMissingExplicit()
@@ -99,12 +99,12 @@ public class TestDoubleValuesSource : LuceneTestCase
         SortField oneFieldSort = onefield.GetSortField(true, double.MinValue);
         TopDocs results = searcher.Search(MatchAllDocsQuery.INSTANCE, 1, new Sort(oneFieldSort));
         FieldDoc first = (FieldDoc)(results.scoreDocs[0]);
-        AssertEquals(LEAST_DOUBLE_VALUE, first.fields[0]);
+        AssertEquals(LEAST_DOUBLE_VALUE, first.fields.GetValue(0));
         // sort increasing, missing last
         oneFieldSort = onefield.GetSortField(false, double.MaxValue);
         results = searcher.Search(MatchAllDocsQuery.INSTANCE, 1, new Sort(oneFieldSort));
         first = (FieldDoc)(results.scoreDocs[0]);
-        AssertEquals(LEAST_DOUBLE_VALUE, first.fields[0]);
+        AssertEquals(LEAST_DOUBLE_VALUE, first.fields.GetValue(0));
     }
 
     public virtual void TestSimpleFieldEquivalences()

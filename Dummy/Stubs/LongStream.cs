@@ -7,7 +7,7 @@ public class LongStream
         throw new NotImplementedException();
     }
 
-    public static LongStream Of(long mISSING)
+    public static LongStream Of(params long[] longs)
     {
         throw new NotImplementedException();
     }
@@ -34,6 +34,16 @@ public class LongStream
     }
 
     public void ForEach(Func<long, long> insertWithOverflow)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Stream<long> Boxed()
+    {
+        throw new NotImplementedException();
+    }
+
+    public LongStream Sorted()
     {
         throw new NotImplementedException();
     }

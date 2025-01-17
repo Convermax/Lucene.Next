@@ -38,6 +38,10 @@ public static class NumberUtils
     {
         throw new NotImplementedException();
     }
+    public static BigInteger Gcd(this BigInteger l, BigInteger r)
+    {
+        throw new NotImplementedException();
+    }
     public static BigInteger CreateBigInteger(int sign, byte[] val)
     {
         throw new NotImplementedException();

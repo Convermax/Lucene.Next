@@ -30,7 +30,7 @@ internal sealed class BooleanWeight : Weight
     /// </summary>
     internal readonly Similarity similarity;
     internal readonly BooleanQuery query;
-    protected class WeightedBooleanClause
+    internal class WeightedBooleanClause
     {
         internal readonly BooleanClause clause;
         internal readonly Weight weight;
@@ -41,7 +41,7 @@ internal sealed class BooleanWeight : Weight
         }
     }
 
-    private readonly List<WeightedBooleanClause> weightedClauses;
+    internal readonly List<WeightedBooleanClause> weightedClauses;
     internal readonly ScoreMode scoreMode;
     internal BooleanWeight(BooleanQuery query, IndexSearcher searcher, ScoreMode scoreMode, float boost) : base(query)
     {

@@ -68,9 +68,10 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         {
             return new Lucene90PointsReader(readState);
         }
+        
 
-        private readonly AnonymousFilterCodec pclass;
-        public AnonymousPointsFormat(AnonymousFilterCodec pclass)
+        private readonly TestLucene90PointsFormat pclass;
+        public AnonymousPointsFormat(TestLucene90PointsFormat pclass)
         {
             this.pclass = pclass;
         }
@@ -78,6 +79,10 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
 
     private sealed class AnonymousFilterCodec : FilterCodec
     {
+        public AnonymousFilterCodec(string name, Codec @delegate) : base(name, @delegate)
+        {
+        }
+
         public override PointsFormat PointsFormat()
         {
             return new AnonymousPointsFormat(this);
@@ -161,7 +166,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         long docCount = points.EstimateDocCount(onePointMatchVisitor);
         if (multiValues)
         {
-            AssertEquals(docCount, (long)((docCount * (1D - Math.Pow((numDocs - pointCount) / points.Count()(), points.Count()() / docCount)))));
+            AssertEquals(docCount, (long)((docCount * (1D - Math.Pow((numDocs - pointCount) / points.Size(), points.Size() / docCount)))));
         }
         else
         {
@@ -295,7 +300,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         long docCount = points.EstimateDocCount(onePointMatchVisitor);
         if (multiValues)
         {
-            AssertEquals(docCount, (long)((docCount * (1D - Math.Pow((numDocs - pointCount) / points.Count()(), points.Count()() / docCount)))));
+            AssertEquals(docCount, (long)((docCount * (1D - Math.Pow((numDocs - pointCount) / points.Size(), points.Size() / docCount)))));
         }
         else
         {

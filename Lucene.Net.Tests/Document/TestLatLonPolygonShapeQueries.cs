@@ -41,7 +41,7 @@ public class TestLatLonPolygonShapeQueries : BaseLatLonShapeTestCase
 
     public class PolygonValidator : Validator
     {
-        protected PolygonValidator(Encoder encoder) : base(encoder)
+        public PolygonValidator(Encoder encoder) : base(encoder)
         {
         }
 
@@ -56,7 +56,7 @@ public class TestLatLonPolygonShapeQueries : BaseLatLonShapeTestCase
             return TestComponentQuery(query, LatLonShape.CreateIndexableFields("dummy", polygon));
         }
 
-        protected virtual Component2D.WithinRelation TestWithinPolygon(Component2D query, Polygon polygon)
+        public virtual Component2D.WithinRelation TestWithinPolygon(Component2D query, Polygon polygon)
         {
             return TestWithinQuery(query, LatLonShape.CreateIndexableFields("dummy", polygon));
         }

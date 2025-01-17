@@ -330,7 +330,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
             }
             catch (System.IO.IOException e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(IOException), e);
             }
             finally
             {
@@ -345,7 +345,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
                         if (success)
                         {
                             // suppress this exception only if there was another exception
-                            throw new Exception(e);
+                            throw new Exception(nameof(IOException), e);
                         }
                     }
                 }
@@ -354,14 +354,13 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
             }
         }
 
-        private readonly object arg1;
         private readonly AtomicInt32 numUpdates;
         private readonly // create index
         int numFields;
         private readonly Lucene.Index.IndexWriter writer;
         private readonly int numDocs;
         private readonly CountDownLatch done;
-        public AnonymousThreadWrapper(object arg1, AtomicInt32 numUpdates, // create index
+        public AnonymousThreadWrapper(string arg1, AtomicInt32 numUpdates, // create index
         int numFields, Lucene.Index.IndexWriter writer, int numDocs, CountDownLatch done) : base(arg1)
         {
             this.numUpdates = numUpdates;
@@ -515,11 +514,11 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         int numDocs = 1 + Random().NextInt(128);
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new StringField("id", "" + i, Field.Store.YES));
-            doc.Add(new NumericDocValuesField("numericId", i));
-            doc.Add(new BinaryDocValuesField("binaryId", new BytesRef(new byte[] { (byte)(i) })));
-            writer.AddDocument(doc);
+            Lucene.Document.Document subdoc = new Lucene.Document.Document();
+            subdoc.Add(new StringField("id", "" + i, Field.Store.YES));
+            subdoc.Add(new NumericDocValuesField("numericId", i));
+            subdoc.Add(new BinaryDocValuesField("binaryId", new BytesRef(new byte[] { (byte)(i) })));
+            writer.AddDocument(subdoc);
             if (Random().NextBoolean())
             {
                 writer.Flush();
@@ -600,11 +599,11 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
                                 DoUpdate(new Term("id", docId + ""), writer, new NumericDocValuesField("value", value));
                             }
 
-                            values[docId] = value;
+                            values[docId] = value.Value;
                         }
                         catch (System.IO.IOException e)
                         {
-                            throw new InvalidOperationException(e);
+                            throw new InvalidOperationException(nameof(IOException), e);
                         }
                         finally
                         {
@@ -619,7 +618,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
                 }
                 catch (Exception e)
                 {
-                    throw new InvalidOperationException(e);
+                    throw new InvalidOperationException(nameof(Exception), e);
                 }
             }));
             threads[i].Start();
@@ -654,7 +653,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
                     else
                     {
                         AssertTrue("docID: " + docID, numericDocValues.AdvanceExact(docID));
-                        AssertEquals(numericDocValues.LongValue(), value.LongValue());
+                        AssertEquals(numericDocValues.LongValue(), value);
                     }
                 }
                 finally

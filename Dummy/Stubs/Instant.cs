@@ -7,12 +7,16 @@ public class Instant
         throw new NotImplementedException();
     }
 
-    public object Minus(object value)
+    public Instant Minus(object value)
+    {
+        throw new NotImplementedException();
+    }
+    public Instant Minus(TimeSpan value)
     {
         throw new NotImplementedException();
     }
 
-    public bool ToEpochMilli()
+    public long ToEpochMilli()
     {
         throw new NotImplementedException();
     }

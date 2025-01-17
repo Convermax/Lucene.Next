@@ -1,4 +1,4 @@
 namespace System;
-public class SimpleFileVisitor<T1>
+public class SimpleFileVisitor<T1>:FileVisitor<T1>
 {
 }

@@ -38,7 +38,7 @@ public class Test2BPagedBytes : LuceneTestCase
         PagedBytes pb = new PagedBytes(15);
         Lucene.Store.IndexOutput dataOutput = dir.CreateOutput("foo", IOContext.DEFAULT);
         long netBytes = 0;
-        long seed = Random().NextLong();
+        int seed = Random().NextInt();
         long lastFP = 0;
         Random r2 = new Random(seed);
         while (netBytes < 1.1 * int.MaxValue)

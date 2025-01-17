@@ -832,7 +832,7 @@ public class TestFieldExistsQuery : LuceneTestCase
         using (RandomIndexWriter iw = new RandomIndexWriter(Random(), dir))
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new StringField("id", "0", Field.Field.Store.NO));
+            doc.Add(new StringField("id", "0", Field.Store.NO));
             doc.Add(new LongPoint("long", 17));
             doc.Add(new NumericDocValuesField("long", 17));
             iw.AddDocument(doc);
@@ -862,7 +862,7 @@ public class TestFieldExistsQuery : LuceneTestCase
         using (RandomIndexWriter iw = new RandomIndexWriter(Random(), dir))
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new StringField("id", "0", Field.Field.Store.NO));
+            doc.Add(new StringField("id", "0", Field.Store.NO));
             doc.Add(new StringField("str", "foo", Field.Store.NO));
             doc.Add(new SortedDocValuesField("str", new BytesRef("foo")));
             iw.AddDocument(doc);

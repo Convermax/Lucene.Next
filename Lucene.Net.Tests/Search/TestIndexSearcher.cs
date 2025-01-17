@@ -238,7 +238,7 @@ public class TestIndexSearcher : LuceneTestCase
 
     public virtual void TestGetSlicesNoLeavesWithExecutor()
     {
-        IndexSearcher.LeafSlice[] slices = new IndexSearcher(new MultiReader(), Runnable.Run()).GetSlices();
+        IndexSearcher.LeafSlice[] slices = new IndexSearcher(new MultiReader(), WrapperUtils.Create((Runnable v)=> v())).GetSlices();
         AssertEquals(0, slices.Length);
     }
 
@@ -265,7 +265,7 @@ public class TestIndexSearcher : LuceneTestCase
 
         {
             // force creation of multiple slices, and provide an executor
-            IndexSearcher searcher = new AnonymousIndexSearcher(r, Runnable.Run());
+            IndexSearcher searcher = new AnonymousIndexSearcher(r, WrapperUtils.Create((Runnable v) => v()));
             IndexSearcher.LeafSlice[] slices = searcher.GetSlices();
             foreach (IndexSearcher.LeafSlice slice in slices)
             {
@@ -280,6 +280,10 @@ public class TestIndexSearcher : LuceneTestCase
 
     private sealed class AnonymousIndexSearcher : IndexSearcher
     {
+        public AnonymousIndexSearcher(IndexReader r, Executor executor) : base(r, executor)
+        {
+        }
+
         protected override LeafSlice[] Slices(IList<LeafReaderContext> leaves)
         {
             return Slices(leaves, 1, 1, false);
@@ -290,10 +294,10 @@ public class TestIndexSearcher : LuceneTestCase
     {
         IList<LeafReaderContext> leaves = reader.Leaves();
         AtomicInt32 numExecutions = new AtomicInt32(0);
-        IndexSearcher searcher = new AnonymousIndexSearcher1(reader, ((task) =>
+        IndexSearcher searcher = new AnonymousIndexSearcher1(reader, WrapperUtils.Create((task) =>
         {
             numExecutions.IncrementAndGet();
-            task.Run();
+            task();
         }));
         searcher.Search(MatchAllDocsQuery.INSTANCE, 10);
         AssertEquals(leaves.Count - 1, numExecutions.Get());
@@ -301,6 +305,10 @@ public class TestIndexSearcher : LuceneTestCase
 
     private sealed class AnonymousIndexSearcher1 : IndexSearcher
     {
+        public AnonymousIndexSearcher1(IndexReader r, Executor executor) : base(r, executor)
+        {
+        }
+
         protected override LeafSlice[] Slices(IList<LeafReaderContext> leaves)
         {
             List<LeafSlice> slices = new List<LeafSlice>();
@@ -321,20 +329,24 @@ public class TestIndexSearcher : LuceneTestCase
 
     public virtual void TestSegmentPartitionsSameSlice()
     {
-        IndexSearcher indexSearcher = new AnonymousIndexSearcher2(reader, Runnable.Run());
+        IndexSearcher indexSearcher = new AnonymousIndexSearcher2(reader, WrapperUtils.Create((Runnable v) => v()));
         AssumeTrue("Needs at least 2 docs in the same segment", indexSearcher.leafContexts.Stream().AllMatch(((ctx) => ctx.Reader().MaxDoc() > 1)));
-        InvalidOperationException e = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), indexSearcher.GetSlices());
+        InvalidOperationException e = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => indexSearcher.GetSlices());
         AssertEquals("The same slice targets multiple leaf partitions of the same leaf reader context. A physical segment should rather get partitioned to be searched concurrently from as many slices as the number of leaf partitions it is split into.", e.GetMessage());
     }
 
     private sealed class AnonymousIndexSearcher2 : IndexSearcher
     {
+        public AnonymousIndexSearcher2(IndexReader r, Executor executor) : base(r, executor)
+        {
+        }
+
         protected override LeafSlice[] Slices(IList<LeafReaderContext> leaves)
         {
             IList<LeafSlice> slices = new List<LeafSlice>();
             foreach (LeafReaderContext ctx in leaves)
             {
-                slices.Add(new LeafSlice(new List(List.Of(LeafReaderContextPartition.CreateFromAndTo(ctx, 0, 1), LeafReaderContextPartition.CreateFromAndTo(ctx, 1, ctx.Reader().MaxDoc())))));
+                slices.Add(new LeafSlice(new List<LeafReaderContextPartition>(ListUtils.Of(LeafReaderContextPartition.CreateFromAndTo(ctx, 0, 1), LeafReaderContextPartition.CreateFromAndTo(ctx, 1, ctx.Reader().MaxDoc())))));
             }
 
             return slices.ToArray<LeafSlice[]>();

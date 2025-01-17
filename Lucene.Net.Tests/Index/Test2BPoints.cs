@@ -69,7 +69,7 @@ public class Test2BPoints : LuceneTestCase
         Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
         IndexSearcher s = new IndexSearcher(r);
         AssertEquals(numDocs, s.Count(LongPoint.NewRangeQuery("long", long.MinValue, long.MaxValue)));
-        AssertTrue(r.Leaves()[0].Reader().GetPointValues("long").Count() > int.MaxValue);
+        AssertTrue(r.Leaves()[0].Reader().GetPointValues("long").Size() > int.MaxValue);
         r.Dispose();
         w.Dispose();
         DummySystem.@out.Println("TEST: now CheckIndex");
@@ -115,7 +115,7 @@ public class Test2BPoints : LuceneTestCase
         Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
         IndexSearcher s = new IndexSearcher(r);
         AssertEquals(numDocs, s.Count(LongPoint.NewRangeQuery("long", new long[] { long.MinValue, long.MinValue }, new long[] { long.MaxValue, long.MaxValue })));
-        AssertTrue(r.Leaves()[0].Reader().GetPointValues("long").Count() > int.MaxValue);
+        AssertTrue(r.Leaves()[0].Reader().GetPointValues("long").Size() > int.MaxValue);
         r.Dispose();
         w.Dispose();
         DummySystem.@out.Println("TEST: now CheckIndex");

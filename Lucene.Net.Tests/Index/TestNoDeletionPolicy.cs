@@ -36,10 +36,10 @@ public class TestNoDeletionPolicy : LuceneTestCase
 
     public virtual void TestFinalSingleton()
     {
-        AssertTrue(Modifier.IsFinal(typeof(NoDeletionPolicy).GetModifiers()));
-        Constructor<object>[] ctors = typeof(NoDeletionPolicy).GetDeclaredConstructors();
+        AssertTrue(typeof(NoDeletionPolicy).IsSealed);
+        ConstructorInfo[] ctors = typeof(NoDeletionPolicy).GetConstructors(BindingFlags.NonPublic|BindingFlags.Public);
         AssertEquals("expected 1 private ctor only: " + DummyArrays.ToString(ctors), 1, ctors.Length);
-        AssertTrue("that 1 should be private: " + ctors[0], Modifier.IsPrivate(ctors[0].GetModifiers()));
+        AssertTrue("that 1 should be private: " + ctors[0], ctors[0].IsPrivate);
     }
 
     public virtual void TestMethodsOverridden()
@@ -57,9 +57,9 @@ public class TestNoDeletionPolicy : LuceneTestCase
             // context, including ones from Object. So just filter out Object. If in
             // the future IndexDeletionPolicy will become a class that extends a
             // different class than Object, this will need to change.
-            if (m.GetDeclaringClass() != typeof(object))
+            if (m.DeclaringType != typeof(object))
             {
-                AssertTrue(m + " is not overridden !", m.GetDeclaringClass() == typeof(NoDeletionPolicy));
+                AssertTrue(m + " is not overridden !", m.DeclaringType == typeof(NoDeletionPolicy));
             }
         }
     }

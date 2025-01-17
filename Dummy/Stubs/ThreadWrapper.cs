@@ -10,12 +10,19 @@ public class ThreadWrapper:IComparable<Thread>
     public ThreadWrapper()
     {
     }
+    public ThreadWrapper(string name)
+    {
+    }
 
     public ThreadWrapper(Thread currentThread)
     {
     }
     public ThreadWrapper(Runnable r)
     {
+    }
+    public void Interrupt()
+    {
+        throw new NotImplementedException();
     }
 
     public string GetName()
@@ -42,6 +49,10 @@ public class ThreadWrapper:IComparable<Thread>
     {
         throw new NotImplementedException();
     }
+    public void Join(int v)
+    {
+        throw new NotImplementedException();
+    }
 
     public void SetPriority(object nORM_PRIORITY)
     {
@@ -59,6 +70,11 @@ public class ThreadWrapper:IComparable<Thread>
     }
 
     public StackTraceElement[] GetStackTrace()
+    {
+        throw new NotImplementedException();
+    }
+
+    public ThreadState GetState()
     {
         throw new NotImplementedException();
     }

@@ -42,7 +42,7 @@ public class TestTotalHitCountCollector : LuceneTestCase
 
         IndexReader reader = writer.GetReader();
         writer.Dispose();
-        Concurrency concurrency = RandomizedTest.RandomFrom(Concurrency.Values());
+        Concurrency concurrency = RandomizedTest.RandomFrom(Enum.GetValues<Concurrency>());
         IndexSearcher searcher = NewSearcher(reader, true, true, concurrency);
         TotalHitCountCollectorManager collectorManager = new TotalHitCountCollectorManager(searcher.GetSlices());
         int totalHits = searcher.Search(MatchAllDocsQuery.INSTANCE, collectorManager);

@@ -104,13 +104,13 @@ public class TestScoreCachingWrappingScorer : LuceneTestCase
         {
             public void SetScorer(Scorable scorer)
             {
-                this.scorer = scorer;
+                this.pclass.scorer = scorer;
             }
 
             public void Collect(int doc)
             {
                 // just a sanity check to avoid IOOB.
-                if (this.pclass.idx == this.pclass.mscores.length)
+                if (this.pclass.idx == this.pclass.mscores.Length)
                 {
                     return;
                 }
@@ -121,12 +121,14 @@ public class TestScoreCachingWrappingScorer : LuceneTestCase
                 this.pclass.mscores[this.pclass.idx] = this.pclass.scorer.Score();
                 ++this.pclass.idx;
             }
+            private readonly ScoreCachingCollector pclass;
         }
 
         public ScoreMode ScoreMode()
         {
             return Lucene.Search.ScoreMode.COMPLETE;
         }
+
     }
 
     private static readonly float[] scores = new float[]

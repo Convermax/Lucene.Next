@@ -44,7 +44,7 @@ public class TestTaskExecutor : LuceneTestCase
     public virtual void TestUnwrapIOExceptionFromExecutionException()
     {
         TaskExecutor taskExecutor = new TaskExecutor(executorService);
-        System.IO.IOException ioException = ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() => taskExecutor.InvokeAll(Collections.SingletonList((() =>
+        System.IO.IOException ioException = ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() => taskExecutor.InvokeAll(Collections.SingletonList<Callable<object>>((() =>
         {
             throw new System.IO.IOException("io exception");
         })))));
@@ -54,7 +54,7 @@ public class TestTaskExecutor : LuceneTestCase
     public virtual void TestUnwrapRuntimeExceptionFromExecutionException()
     {
         TaskExecutor taskExecutor = new TaskExecutor(executorService);
-        Exception runtimeException = ExpectThrows<Exception>(typeof(Exception), (() => taskExecutor.InvokeAll(Collections.SingletonList((() =>
+        Exception runtimeException = ExpectThrows<Exception>(typeof(Exception), (() => taskExecutor.InvokeAll(Collections.SingletonList<Callable<object>>((() =>
         {
             throw new Exception("runtime");
         })))));
@@ -65,7 +65,7 @@ public class TestTaskExecutor : LuceneTestCase
     public virtual void TestUnwrapErrorFromExecutionException()
     {
         TaskExecutor taskExecutor = new TaskExecutor(executorService);
-        OutOfMemoryException outOfMemoryError = ExpectThrows<OutOfMemoryException>(typeof(OutOfMemoryException), (() => taskExecutor.InvokeAll(Collections.SingletonList((() =>
+        OutOfMemoryException outOfMemoryError = ExpectThrows<OutOfMemoryException>(typeof(OutOfMemoryException), (() => taskExecutor.InvokeAll(Collections.SingletonList<Callable<object>>((() =>
         {
             throw new OutOfMemoryException("oom");
         })))));
@@ -76,7 +76,7 @@ public class TestTaskExecutor : LuceneTestCase
     public virtual void TestUnwrappedExceptions()
     {
         TaskExecutor taskExecutor = new TaskExecutor(executorService);
-        Exception runtimeException = ExpectThrows<Exception>(typeof(Exception), (() => taskExecutor.InvokeAll(Collections.SingletonList((() =>
+        Exception runtimeException = ExpectThrows<Exception>(typeof(Exception), (() => taskExecutor.InvokeAll(Collections.SingletonList<Callable<object>>((() =>
         {
             throw new Exception("exc");
         })))));
@@ -86,8 +86,8 @@ public class TestTaskExecutor : LuceneTestCase
     public virtual void TestInvokeAllFromTaskDoesNotDeadlockSameSearcher()
     {
         DoTestInvokeAllFromTaskDoesNotDeadlockSameSearcher(executorService);
-        DoTestInvokeAllFromTaskDoesNotDeadlockSameSearcher(Runnable.Run());
-        executorService.Submit((() =>
+        DoTestInvokeAllFromTaskDoesNotDeadlockSameSearcher(WrapperUtils.Create((Runnable v) => v()));
+        executorService.Submit<Func<object>>((() =>
         {
             DoTestInvokeAllFromTaskDoesNotDeadlockSameSearcher(executorService);
             return null;
@@ -114,6 +114,10 @@ public class TestTaskExecutor : LuceneTestCase
 
     private sealed class AnonymousIndexSearcher : IndexSearcher
     {
+        public AnonymousIndexSearcher(IndexReader r, Executor executor) : base(r, executor)
+        {
+        }
+
         protected override LeafSlice[] Slices(IList<LeafReaderContext> leaves)
         {
             return Slices(leaves, 1, 1, false);
@@ -122,13 +126,20 @@ public class TestTaskExecutor : LuceneTestCase
 
     private sealed class AnonymousLeafCollector : LeafCollector
     {
+        private IndexSearcher searcher;
+
+        public AnonymousLeafCollector(IndexSearcher searcher)
+        {
+            this.searcher = searcher;
+        }
+
         public void SetScorer(Scorable scorer)
         {
-            searcher.GetTaskExecutor().InvokeAll(Collections.SingletonList((() =>
+            searcher.GetTaskExecutor().InvokeAll(Collections.SingletonList<Callable<object>>((() =>
             {
                 // make sure that we don't miss disabling concurrency one
                 // level deeper
-                searcher.GetTaskExecutor().InvokeAll(Collections.SingletonList((() => null)));
+                searcher.GetTaskExecutor().InvokeAll(Collections.SingletonList<Callable<object>>((() => null)));
                 return null;
             })));
         }
@@ -140,9 +151,16 @@ public class TestTaskExecutor : LuceneTestCase
 
     private sealed class AnonymousCollector : Collector
     {
+        private IndexSearcher searcher;
+
+        public AnonymousCollector(IndexSearcher searcher)
+        {
+            this.searcher = searcher;
+        }
+
         public LeafCollector GetLeafCollector(LeafReaderContext context)
         {
-            return new AnonymousLeafCollector();
+            return new AnonymousLeafCollector(searcher);
         }
 
         public ScoreMode ScoreMode()
@@ -153,9 +171,16 @@ public class TestTaskExecutor : LuceneTestCase
 
     private sealed class AnonymousCollectorManager : CollectorManager<Collector, DummyVoid>
     {
+        private IndexSearcher searcher;
+
+        public AnonymousCollectorManager(IndexSearcher searcher)
+        {
+            this.searcher = searcher;
+        }
+
         public Collector NewCollector()
         {
-            return new AnonymousCollector();
+            return new AnonymousCollector(searcher);
         }
 
         public DummyVoid Reduce(ICollection<Collector> collectors)
@@ -167,8 +192,8 @@ public class TestTaskExecutor : LuceneTestCase
     public virtual void TestInvokeAllFromTaskDoesNotDeadlockMultipleSearchers()
     {
         DoTestInvokeAllFromTaskDoesNotDeadlockMultipleSearchers(executorService);
-        DoTestInvokeAllFromTaskDoesNotDeadlockMultipleSearchers(Runnable.Run());
-        executorService.Submit((() =>
+        DoTestInvokeAllFromTaskDoesNotDeadlockMultipleSearchers(WrapperUtils.Create((Runnable v) => v()));
+        executorService.Submit<Func<object>>((() =>
         {
             DoTestInvokeAllFromTaskDoesNotDeadlockMultipleSearchers(executorService);
             return null;
@@ -195,6 +220,10 @@ public class TestTaskExecutor : LuceneTestCase
 
     private sealed class AnonymousIndexSearcher1 : IndexSearcher
     {
+        public AnonymousIndexSearcher1(IndexReader r, Executor executor) : base(r, executor)
+        {
+        }
+
         protected override LeafSlice[] Slices(IList<LeafReaderContext> leaves)
         {
             return Slices(leaves, 1, 1, false);
@@ -210,7 +239,7 @@ public class TestTaskExecutor : LuceneTestCase
             // TaskExecutor, the safeguard is shared among all the searchers that get
             // the same executor
             IndexSearcher indexSearcher = new IndexSearcher(reader, executor);
-            indexSearcher.GetTaskExecutor().InvokeAll(Collections.SingletonList((() => null)));
+            indexSearcher.GetTaskExecutor().InvokeAll(Collections.SingletonList<Callable<object>>((() => null)));
         }
 
         public void Collect(int doc)
@@ -253,7 +282,7 @@ public class TestTaskExecutor : LuceneTestCase
             command.Run();
         }));
         AtomicInt32 tasksExecuted = new AtomicInt32(0);
-        IList<Callable<DummyVoid>> callables = new List();
+        IList<Callable<DummyVoid>> callables = new List<Callable<DummyVoid>>();
         callables.Add((() =>
         {
             tasksExecuted.IncrementAndGet();
@@ -286,7 +315,7 @@ public class TestTaskExecutor : LuceneTestCase
         try
         {
             TaskExecutor taskExecutor = new TaskExecutor(multiThreadedExecutor);
-            IList<Callable<DummyVoid>> callables = new List();
+            IList<Callable<DummyVoid>> callables = new List<Callable<DummyVoid>>();
             // if we have multiple threads, make sure both are started before an exception is thrown,
             // otherwise there may or may not be a suppressed exception
             CountDownLatch latchA = new CountDownLatch(1);
@@ -324,11 +353,11 @@ public class TestTaskExecutor : LuceneTestCase
 
     public virtual void TestCancelTasksOnException()
     {
-        TaskExecutor taskExecutor = new TaskExecutor(Runnable.Run());
+        TaskExecutor taskExecutor = new TaskExecutor(WrapperUtils.Create((Runnable v) => v()));
         int numTasks = Random().NextInt(10, 50);
         int throwingTask = Random().NextInt(numTasks);
         bool error = Random().NextBoolean();
-        IList<Callable<DummyVoid>> tasks = new List(numTasks);
+        IList<Callable<DummyVoid>> tasks = new List<Callable<DummyVoid>>(numTasks);
         AtomicInt32 executedTasks = new AtomicInt32(0);
         for (int i = 0; i < numTasks; i++)
         {
@@ -379,7 +408,7 @@ public class TestTaskExecutor : LuceneTestCase
         {
             // enough tasks to cause queuing and rejections on the executor
             int taskCount = 1000;
-            List<Callable<DummyVoid>> callables = new List(taskCount);
+            List<Callable<DummyVoid>> callables = new List<Callable<DummyVoid>>(taskCount);
             AtomicInt32 executedTasks = new AtomicInt32(0);
             for (int i = 0; i < taskCount; i++)
             {

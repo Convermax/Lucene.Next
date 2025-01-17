@@ -101,7 +101,7 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
         Term last = null, act;
         foreach (BooleanClause clause in bq.Clauses())
         {
-            act = ExtractTerm(clause.Query());
+            act = ExtractTerm(clause.query);
             if (last != null)
             {
                 AssertTrue("sort order of terms in BQ violated", last.CompareTo(act) < 0);
@@ -145,7 +145,7 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
     {
         foreach (BooleanClause clause in bq.Clauses())
         {
-            BoostQuery boostQ = (BoostQuery)(clause.Query());
+            BoostQuery boostQ = (BoostQuery)(clause.query);
             TermQuery mtq = (TermQuery)(boostQ.GetQuery());
             AssertEquals("Parallel sorting of boosts in rewrite mode broken", Float.ParseFloat(mtq.GetTerm().Text()), boostQ.GetBoost(), 0);
         }
@@ -184,7 +184,13 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
 
     private sealed class AnonymousFilteredTermsEnum : FilteredTermsEnum
     {
-        internal readonly BoostAttribute boostAtt = Attributes().AddAttribute<BoostAttribute>(typeof(BoostAttribute));
+        internal readonly BoostAttribute boostAtt;
+
+        public AnonymousFilteredTermsEnum(TermsEnum tenum) : base(tenum)
+        {
+            boostAtt = Attributes().AddAttribute<BoostAttribute>(typeof(BoostAttribute));
+        }
+
         protected override AcceptStatus Accept(BytesRef term)
         {
             boostAtt.SetBoost(Float.ParseFloat(term.Utf8ToString()));
@@ -214,6 +220,10 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
 
     private sealed class AnonymousMultiTermQuery : MultiTermQuery
     {
+        public AnonymousMultiTermQuery(string field, RewriteMethod rewriteMethod) : base(field, rewriteMethod)
+        {
+        }
+
         protected override Lucene.Index.TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
         {
             return new AnonymousFilteredTermsEnum(terms.GetEnumerator());

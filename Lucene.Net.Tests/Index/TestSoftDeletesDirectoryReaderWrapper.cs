@@ -145,7 +145,7 @@ public class TestSoftDeletesDirectoryReaderWrapper : LuceneTestCase
         IOUtils.Dispose(reader, writer, dir);
     }
 
-    private bool IsWrapped(LeafReader reader)
+    private bool IsWrapped(IndexReader reader)
     {
         return reader is SoftDeletesDirectoryReaderWrapper.SoftDeletesFilterLeafReader || reader is SoftDeletesDirectoryReaderWrapper.SoftDeletesFilterCodecReader;
     }
@@ -287,7 +287,7 @@ public class TestSoftDeletesDirectoryReaderWrapper : LuceneTestCase
                 AssertEquals(expectedNumDeletes, wrapped.NumDeletedDocs());
             }
 
-            writer.GetConfig().SetMergePolicy(new SoftDeletesRetentionMergePolicy(softDeletesField, MatchNoDocsQuery.New(), mergePolicy));
+            writer.GetConfig().SetMergePolicy(new SoftDeletesRetentionMergePolicy(softDeletesField, () => new MatchNoDocsQuery(), mergePolicy));
             writer.ForceMerge(1);
             using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
             {

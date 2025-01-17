@@ -82,12 +82,13 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         public override IndexSearcher NewSearcher(IndexReader r, IndexReader previous)
         {
             IndexSearcher s = new IndexSearcher(r, es);
-            this.warmCalled = true;
+            this.pclass.warmCalled = true;
             s.Search(new TermQuery(new Term("body", "united")), 10);
             return s;
         }
 
         private readonly ExecutorService es;
+        private readonly TestSearcherManager pclass;
         public AnonymousSearcherFactory(ExecutorService es)
         {
             this.es = es;
@@ -143,7 +144,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
                 }
 
                 this.pclass.failed.Set(true);
-                throw new Exception(t);
+                throw new Exception(nameof(Exception), t);
             }
         }
 
@@ -261,7 +262,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         writer.Commit();
         AtomicBoolean success = new AtomicBoolean(false);
         Exception[] exc = new Exception[1];
-        ThreadWrapper thread = new ThreadWrapper(new AnonymousRunnable());
+        ThreadWrapper thread = new ThreadWrapper(new AnonymousRunnable().Run);
         thread.Start();
         if (VERBOSE)
         {
@@ -510,7 +511,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
             }
             catch (Exception e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(Exception), e);
             }
         }
 
@@ -645,11 +646,11 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
     public virtual void TestConcurrentIndexCloseSearchAndRefresh()
     {
         Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir());
-        AtomicReference<Lucene.Index.IndexWriter> writerRef = new AtomicReference();
+        AtomicReference<Lucene.Index.IndexWriter> writerRef = new AtomicReference<IndexWriter>();
         MockAnalyzer analyzer = new MockAnalyzer(Random());
         analyzer.SetMaxTokenLength(IndexWriter.MAX_TERM_LENGTH);
         writerRef.Set(new Lucene.Index.IndexWriter(dir, EnsureSaneIWCOnNightly(NewIndexWriterConfig(analyzer))));
-        AtomicReference<SearcherManager> mgrRef = new AtomicReference();
+        AtomicReference<SearcherManager> mgrRef = new AtomicReference<SearcherManager>();
         mgrRef.Set(new SearcherManager(writerRef.Get(), null));
         AtomicBoolean stop = new AtomicBoolean();
         ThreadWrapper indexThread = new AnonymousThreadWrapper2(this, writerRef, analyzer, stop);
@@ -704,7 +705,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
             }
             catch (System.IO.IOException ioe)
             {
-                throw new Exception(ioe);
+                throw new Exception(nameof(IOException), ioe);
             }
             finally
             {
@@ -760,7 +761,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
             }
             catch (System.IO.IOException ioe)
             {
-                throw new Exception(ioe);
+                throw new Exception(nameof(IOException), ioe);
             }
         }
 
@@ -807,7 +808,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
             }
             catch (System.IO.IOException ioe)
             {
-                throw new Exception(ioe);
+                throw new Exception(nameof(IOException), ioe);
             }
         }
 
@@ -857,7 +858,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
             }
             catch (System.IO.IOException ioe)
             {
-                throw new Exception(ioe);
+                throw new Exception(nameof(IOException), ioe);
             }
         }
 

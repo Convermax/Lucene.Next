@@ -53,11 +53,11 @@ public class TestSortedSetDocValuesSetQuery : LuceneTestCase
         terms.Add(new BytesRef("5"));
         results = searcher.Search(SortedDocValuesField.NewSlowSetQuery(fieldName, terms), numDocs).scoreDocs;
         AssertEquals("Must match nothing", 0, results.Length);
-        terms = new List();
+        terms = new List<BytesRef>();
         terms.Add(new BytesRef("10"));
         results = searcher.Search(SortedDocValuesField.NewSlowSetQuery(fieldName, terms), numDocs).scoreDocs;
         AssertEquals("Must match 1", 1, results.Length);
-        terms = new List();
+        terms = new List<BytesRef>();
         terms.Add(new BytesRef("10"));
         terms.Add(new BytesRef("20"));
         results = searcher.Search(SortedDocValuesField.NewSlowSetQuery(fieldName, terms), numDocs).scoreDocs;

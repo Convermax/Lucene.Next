@@ -40,7 +40,7 @@ public class TestFieldsReader : LuceneTestCase
         foreach (IndexableField field in testDoc.GetFields())
         {
             IndexableFieldType ift = field.FieldType();
-            fieldInfos.Add(new FieldInfo(field.Name(), -1, false, ift.OmitNorms(), false, ift.IndexOptions(), ift.DocValuesType(), ift.DocValuesSkipIndexType(), -1, new Dictionary(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, false, false));
+            fieldInfos.Add(new FieldInfo(field.Name(), -1, false, ift.OmitNorms(), false, ift.IndexOptions(), ift.DocValuesType(), ift.DocValuesSkipIndexType(), -1, new Dictionary<string, string>(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, false, false));
         }
 
         dir = NewDirectory();
@@ -114,7 +114,7 @@ public class TestFieldsReader : LuceneTestCase
         private readonly AtomicBoolean doFail;
         internal IndexInput @delegate;
         internal int count;
-        private FaultyIndexInput(AtomicBoolean doFail, IndexInput @delegate) : base("FaultyIndexInput(" + @delegate + ")", BufferedIndexInput.BUFFER_SIZE)
+        public FaultyIndexInput(AtomicBoolean doFail, IndexInput @delegate) : base("FaultyIndexInput(" + @delegate + ")", BufferedIndexInput.BUFFER_SIZE)
         {
             this.@delegate = @delegate;
             this.doFail = doFail;
@@ -132,8 +132,8 @@ public class TestFieldsReader : LuceneTestCase
         {
             SimOutage();
             @delegate.Seek(GetFilePointer());
-            @delegate.ReadBytes(b.Array(), b.Position(), b.Remaining());
-            b.Position(b.Limit());
+            @delegate.ReadBytes(b.Array, b.Position, b.Remaining);
+            b.Position = (b.Limit);
         }
 
         protected override void SeekInternal(long pos)
@@ -160,7 +160,7 @@ public class TestFieldsReader : LuceneTestCase
             }
             catch (System.IO.IOException e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(IOException), e);
             }
 
             return i;

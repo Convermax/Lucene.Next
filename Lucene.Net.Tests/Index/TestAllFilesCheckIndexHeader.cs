@@ -142,9 +142,9 @@ public class TestAllFilesCheckIndexHeader : LuceneTestCase
 
             // NOTE: we .close so that if the test fails (truncation not detected) we don't also get all
             // these confusing errors about open files:
-            ExpectThrowsAnyOf(DummyArrays.AsList(typeof(Lucene.Index.CorruptIndexException), typeof(System.IO.EndOfStreamException), typeof(IndexFormatTooOldException)), (() => DirectoryReader.Open(dirCopy).Dispose()));
+            ExpectThrowsAnyOf<Exception>(DummyArrays.AsList(typeof(Lucene.Index.CorruptIndexException), typeof(System.IO.EndOfStreamException), typeof(IndexFormatTooOldException)), (() => DirectoryReader.Open(dirCopy).Dispose()));
             // CheckIndex should also fail:
-            ExpectThrowsAnyOf(DummyArrays.AsList(typeof(Lucene.Index.CorruptIndexException), typeof(System.IO.EndOfStreamException), typeof(IndexFormatTooOldException)), (() => DirectoryReader.Open(dirCopy).Dispose()));
+            ExpectThrowsAnyOf<Exception>(DummyArrays.AsList(typeof(Lucene.Index.CorruptIndexException), typeof(System.IO.EndOfStreamException), typeof(IndexFormatTooOldException)), (() => DirectoryReader.Open(dirCopy).Dispose()));
         }
     }
 }

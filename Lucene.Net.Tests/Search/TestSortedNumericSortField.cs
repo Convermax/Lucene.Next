@@ -35,7 +35,7 @@ public class TestSortedNumericSortField : LuceneTestCase
         TopDocs td = empty.Search(query, 10, new Sort(new SortedNumericSortField("sortednumeric", SortField.Type.LONG)), true);
         AssertEquals(0, td.totalHits.value);
         // for an empty index, any selector should work
-        foreach (SortedNumericSelector.Type v in SortedNumericSelector.Type.Values())
+        foreach (SortedNumericSelector.Type v in Enum.GetValues<SortedNumericSelector.Type>())
         {
             td = empty.Search(query, 10, new Sort(new SortedNumericSortField("sortednumeric", SortField.Type.LONG, false, v)), true);
             AssertEquals(0, td.totalHits.value);

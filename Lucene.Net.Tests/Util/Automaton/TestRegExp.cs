@@ -229,7 +229,7 @@ public class TestRegExp : LuceneTestCase
                 char[] chars = replacementPart.ToCharArray();
                 foreach (char c in chars)
                 {
-                    result.Append("[" + c + Character.ToUpperCase(c) + "]");
+                    result.Append("[" + c + Character.ToUpper(c) + "]");
                 }
 
                 break;

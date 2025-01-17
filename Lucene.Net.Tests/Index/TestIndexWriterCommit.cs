@@ -61,11 +61,11 @@ public class TestIndexWriterCommit : LuceneTestCase
                 TestIndexWriter.AddDoc(writer);
             }
 
-            IndexReader r = DirectoryReader.Open(dir);
-            searcher = NewSearcher(r);
+            IndexReader subr = DirectoryReader.Open(dir);
+            searcher = NewSearcher(subr);
             hits = searcher.Search(new TermQuery(searchTerm), 1000).scoreDocs;
             AssertEquals("reader incorrectly sees changes from writer", 14, hits.Length);
-            r.Dispose();
+            subr.Dispose();
             AssertTrue("reader should have still been current", reader.IsCurrent());
         }
 
@@ -136,11 +136,11 @@ public class TestIndexWriterCommit : LuceneTestCase
                 TestIndexWriter.AddDoc(writer);
             }
 
-            IndexReader r = DirectoryReader.Open(dir);
-            searcher = NewSearcher(r);
+            IndexReader subr = DirectoryReader.Open(dir);
+            searcher = NewSearcher(subr);
             hits = searcher.Search(new TermQuery(searchTerm), 1000).scoreDocs;
             AssertEquals("reader incorrectly sees changes from writer", 14, hits.Length);
-            r.Dispose();
+            subr.Dispose();
         }
 
         writer.Dispose();
@@ -357,7 +357,7 @@ public class TestIndexWriterCommit : LuceneTestCase
             catch (Exception t)
             {
                 failed.Set(true);
-                throw new Exception(t);
+                throw new Exception(nameof(Exception), t);
             }
         }
 

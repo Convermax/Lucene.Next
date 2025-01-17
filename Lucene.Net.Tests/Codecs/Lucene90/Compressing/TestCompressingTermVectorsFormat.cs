@@ -58,7 +58,7 @@ public class TestCompressingTermVectorsFormat : BaseTermVectorsFormatTestCase
         AssertNotNull(terms);
         Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
         AssertEquals(SeekStatus.FOUND, termsEnum.SeekCeil(new BytesRef("this")));
-        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), termsEnum.Ord());
+        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () => termsEnum.Ord());
         ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() => termsEnum.SeekExact(0)));
         ir.Dispose();
         iw.Dispose();
@@ -81,23 +81,23 @@ public class TestCompressingTermVectorsFormat : BaseTermVectorsFormatTestCase
         Lucene.Index.DirectoryReader ir = DirectoryReader.Open(iw);
         for (int i = 0; i < 5; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
-            FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
-            ft.SetStoreTermVectors(true);
-            doc.Add(new Lucene.Document.Field("text", "not very long at all", ft));
-            iw.AddDocument(doc);
+            Lucene.Document.Document subdoc = new Lucene.Document.Document();
+            FieldType subft = new FieldType(TextField.TYPE_NOT_STORED);
+            subft.SetStoreTermVectors(true);
+            subdoc.Add(new Lucene.Document.Field("text", "not very long at all", subft));
+            iw.AddDocument(subdoc);
             // force flush
-            Lucene.Index.DirectoryReader ir2 = DirectoryReader.OpenIfChanged(ir);
-            AssertNotNull(ir2);
+            Lucene.Index.DirectoryReader subir2 = DirectoryReader.OpenIfChanged(ir);
+            AssertNotNull(subir2);
             ir.Dispose();
-            ir = ir2;
+            ir = subir2;
             // examine dirty counts:
-            foreach (LeafReaderContext leaf in ir2.Leaves())
+            foreach (LeafReaderContext leaf in subir2.Leaves())
             {
-                CodecReader sr = (CodecReader)(leaf.Reader());
-                Lucene90CompressingTermVectorsReader reader = (Lucene90CompressingTermVectorsReader)(sr.GetTermVectorsReader());
-                AssertTrue(reader.GetNumDirtyDocs() > 0);
-                AssertEquals(1, reader.GetNumDirtyChunks());
+                CodecReader subsr = (CodecReader)(leaf.Reader());
+                Lucene90CompressingTermVectorsReader subreader = (Lucene90CompressingTermVectorsReader)(subsr.GetTermVectorsReader());
+                AssertTrue(subreader.GetNumDirtyDocs() > 0);
+                AssertEquals(1, subreader.GetNumDirtyChunks());
             }
         }
 

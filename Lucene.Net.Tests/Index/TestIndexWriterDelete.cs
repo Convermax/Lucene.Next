@@ -374,7 +374,7 @@ public class TestIndexWriterDelete : LuceneTestCase
             }
             catch (Exception e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(Exception), e);
             }
             finally
             {
@@ -496,7 +496,7 @@ public class TestIndexWriterDelete : LuceneTestCase
                         }
                         catch (System.IO.IOException e)
                         {
-                            throw new System.IO.IOException(e);
+                            throw new System.IO.IOException(nameof(IOException), e);
                         }
                     }));
                     t.Start();
@@ -841,12 +841,12 @@ public class TestIndexWriterDelete : LuceneTestCase
         custom1.SetStored(true);
         for (int i = 0; i < keywords.Length; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(NewStringField("id", keywords[i], Field.Store.YES));
-            doc.Add(NewField("country", unindexed[i], custom1));
-            doc.Add(NewTextField("contents", unstored[i], Field.Store.NO));
-            doc.Add(NewTextField("city", text[i], Field.Store.YES));
-            modifier.AddDocument(doc);
+            Lucene.Document.Document subdoc = new Lucene.Document.Document();
+            subdoc.Add(NewStringField("id", keywords[i], Field.Store.YES));
+            subdoc.Add(NewField("country", unindexed[i], custom1));
+            subdoc.Add(NewTextField("contents", unstored[i], Field.Store.NO));
+            subdoc.Add(NewTextField("city", text[i], Field.Store.YES));
+            modifier.AddDocument(subdoc);
         }
 
         if (VERBOSE)
@@ -882,7 +882,7 @@ public class TestIndexWriterDelete : LuceneTestCase
             DummySystem.@out.Println("TEST: now commit for failure");
         }
 
-        Exception expected = ExpectThrows<Exception>(typeof(Exception), modifier.Commit());
+        Exception expected = ExpectThrows<Exception>(typeof(Exception), () => modifier.Commit());
         if (VERBOSE)
         {
             DummySystem.@out.Println("TEST: hit exc:");
@@ -1329,11 +1329,11 @@ public class TestIndexWriterDelete : LuceneTestCase
         w.Dispose();
         System.IO.MemoryStream bos = new System.IO.MemoryStream(1024);
         CheckIndex checker = new CheckIndex(dir);
-        checker.SetInfoStream(new System.IO.Stream(bos, false, UTF_8), false);
+        checker.SetInfoStream(new System.IO.StreamWriter(bos, Encoding.UTF8), false);
         CheckIndex.Status indexStatus = checker.DoCheckIndex(null);
         AssertTrue(indexStatus.clean);
         checker.Dispose();
-        string s = bos.ToString(UTF_8);
+        string s = bos.ToString(Encoding.UTF8);
         // Segment should have deletions:
         AssertTrue(s.Contains("has deletions"));
         iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
@@ -1342,11 +1342,11 @@ public class TestIndexWriterDelete : LuceneTestCase
         w.Dispose();
         bos = new System.IO.MemoryStream(1024);
         checker = new CheckIndex(dir);
-        checker.SetInfoStream(new System.IO.Stream(bos, false, UTF_8), false);
+        checker.SetInfoStream(new System.IO.StreamWriter(bos, Encoding.UTF8), false);
         indexStatus = checker.DoCheckIndex(null);
         AssertTrue(indexStatus.clean);
         checker.Dispose();
-        s = bos.ToString(UTF_8);
+        s = bos.ToString(Encoding.UTF8);
         AssertFalse(s.Contains("has deletions"));
         dir.Dispose();
     }

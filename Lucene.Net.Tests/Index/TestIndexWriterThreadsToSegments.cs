@@ -95,7 +95,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
             }
             catch (Exception e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(Exception), e);
             }
         }
 
@@ -156,7 +156,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
             }
             catch (Exception e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(Exception), e);
             }
         }
 
@@ -202,7 +202,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
         // We use this to stop all threads once they've indexed their docs in the current iter, and pull
         // a new NRT reader, and verify the
         // segment count:
-        CyclicBarrier barrier = new CyclicBarrier(MAX_THREADS_AT_ONCE, checker);
+        CyclicBarrier barrier = new CyclicBarrier(MAX_THREADS_AT_ONCE, checker.Run);
         for (int i = 0; i < threads.Length; i++)
         {
             threads[i] = new AnonymousThreadWrapper1(ITERS, indexingCount, maxThreadCount, w, barrier);
@@ -254,7 +254,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
             }
             catch (Exception e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(Exception), e);
             }
         }
 
@@ -343,7 +343,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
             }
             catch (Exception e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(Exception), e);
             }
         }
 
@@ -449,7 +449,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
             }
             catch (Exception e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(Exception), e);
             }
         }
 

@@ -386,28 +386,28 @@ public class TestPointValues : LuceneTestCase
     {
         IntPoint field = new IntPoint("field", 17, 42);
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => field.SetIntValue(14)));
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), field.NumericValue());
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => field.NumericValue());
     }
 
     public virtual void TestInvalidLongPointUsage()
     {
         LongPoint field = new LongPoint("field", 17, 42);
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => field.SetLongValue(14)));
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), field.NumericValue());
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => field.NumericValue());
     }
 
     public virtual void TestInvalidFloatPointUsage()
     {
         FloatPoint field = new FloatPoint("field", 17, 42);
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => field.SetFloatValue(14)));
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), field.NumericValue());
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => field.NumericValue());
     }
 
     public virtual void TestInvalidDoublePointUsage()
     {
         DoublePoint field = new DoublePoint("field", 17, 42);
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => field.SetDoubleValue(14)));
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), field.NumericValue());
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => field.NumericValue());
     }
 
     public virtual void TestTieBreakByDocID()
@@ -551,7 +551,7 @@ public class TestPointValues : LuceneTestCase
                 if (points != null)
                 {
                     docCount += points.GetDocCount();
-                    size += points.Count();
+                    size += points.Size();
                 }
             }
 

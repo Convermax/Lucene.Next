@@ -548,7 +548,7 @@ public class TestDocValuesIndexing : LuceneTestCase
             }
             catch (Exception e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(Exception), e);
             }
         }
 
@@ -862,6 +862,10 @@ public class TestDocValuesIndexing : LuceneTestCase
 
     private sealed class AnonymousLuceneDocumentField : Lucene.Document.Field
     {
+        public AnonymousOrgApacheLuceneDocumentField(string name, BytesRef bytes, IndexableFieldType type) : base(name, bytes, type)
+        {
+        }
+
         public override TokenStream TokenStream(Analyzer analyzer, TokenStream reuse)
         {
             return new AnonymousTokenStream();

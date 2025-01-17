@@ -29,16 +29,16 @@ using Xunit.Abstractions;
 namespace Lucene.Index;
 public class TestOrdinalMap : LuceneTestCase
 {
-    private static readonly Lucene.Document.Field ORDINAL_MAP_OWNER_FIELD;
+    private static readonly System.Reflection.FieldInfo ORDINAL_MAP_OWNER_FIELD;
     static TestOrdinalMap()
     {
         try
         {
-            ORDINAL_MAP_OWNER_FIELD = typeof(OrdinalMap).GetDeclaredField("owner");
+            ORDINAL_MAP_OWNER_FIELD = typeof(OrdinalMap).GetField("owner");
         }
         catch (Exception e)
         {
-            throw new Exception(e);
+            throw new Exception(nameof(Exception), e);
         }
     }
 
@@ -54,7 +54,7 @@ public class TestOrdinalMap : LuceneTestCase
 
             if (o is OrdinalMap)
             {
-                fieldValues = new Dictionary(fieldValues);
+                fieldValues = new Dictionary<System.Reflection.FieldInfo, object>(fieldValues);
                 fieldValues.Remove(ORDINAL_MAP_OWNER_FIELD);
             }
 

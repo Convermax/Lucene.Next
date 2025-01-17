@@ -86,7 +86,7 @@ public class TestDirectMonotonic : LuceneTestCase
             for (int i = 0; i < numValues; ++i)
             {
                 long v = values[i];
-                AssertEquals(actualValues[i].LongValue(), v);
+                AssertEquals(actualValues[i], v);
             }
         }
 
@@ -127,7 +127,7 @@ public class TestDirectMonotonic : LuceneTestCase
             Lucene.Util.LongValues values = DirectMonotonicReader.GetInstance(meta, dataIn.RandomAccessSlice(0, dataLength));
             for (int i = 0; i < numValues; ++i)
             {
-                AssertEquals(actualValues[i].LongValue(), values[i]);
+                AssertEquals(actualValues[i], values[i]);
             }
 
             AssertEquals(0, dataIn.GetFilePointer());
@@ -141,7 +141,7 @@ public class TestDirectMonotonic : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         int numValues = TestUtil.NextInt(Random(), 8, 1 << 20);
         // use blockShift < log2(numValues)
-        int blockShift = TestUtil.NextInt(Random(), DirectMonotonicWriter.MIN_BLOCK_SHIFT, Math.ToIntExact(Math.Round(Math.Log(numValues) / Math.Log(2))) - 1);
+        int blockShift = TestUtil.NextInt(Random(), DirectMonotonicWriter.MIN_BLOCK_SHIFT, checked((int)Math.Round(Math.Log(numValues) / Math.Log(2))) - 1);
         long dataLength;
         using (Lucene.Store.IndexOutput metaOut = dir.CreateOutput("meta", IOContext.DEFAULT))
         using (Lucene.Store.IndexOutput dataOut = dir.CreateOutput("data", IOContext.DEFAULT))
@@ -242,7 +242,7 @@ public class TestDirectMonotonic : LuceneTestCase
                 Lucene.Util.LongValues values = DirectMonotonicReader.GetInstance(meta, dataIn.RandomAccessSlice(0, dataLength), merging);
                 for (int i = 0; i < numValues; ++i)
                 {
-                    AssertEquals(actualValues[i].LongValue(), values[i]);
+                    AssertEquals(actualValues[i], values[i]);
                 }
             }
 
@@ -330,7 +330,7 @@ public class TestDirectMonotonic : LuceneTestCase
                         long intermediate = Random().NextBoolean() ? array[i] + 1 : array[i + 1] - 1;
                         long index = reader.BinarySearch(0, array.Length, intermediate);
                         AssertTrue(index < 0);
-                        int insertionPoint = Math.ToIntExact(-1 - index);
+                        int insertionPoint = checked((int)(-1 - index));
                         AssertTrue(insertionPoint > 0);
                         AssertTrue(insertionPoint < array.Length);
                         AssertTrue(array[insertionPoint] > intermediate);

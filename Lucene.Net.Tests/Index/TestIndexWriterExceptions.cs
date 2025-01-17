@@ -38,11 +38,11 @@ public class TestIndexWriterExceptions : LuceneTestCase
 {
     private record DocCopyIterator(Lucene.Document.Document doc, int count) : IEnumerable<Lucene.Document.Document>
     {
-        private static readonly FieldType custom1 = new FieldType(TextField.TYPE_NOT_STORED);
-        private static readonly FieldType custom2 = new FieldType();
-        private static readonly FieldType custom3 = new FieldType();
-        private static readonly FieldType custom4 = new FieldType(StringField.TYPE_NOT_STORED);
-        private static readonly FieldType custom5 = new FieldType(TextField.TYPE_STORED);
+        internal static readonly FieldType custom1 = new FieldType(TextField.TYPE_NOT_STORED);
+        internal static readonly FieldType custom2 = new FieldType();
+        internal static readonly FieldType custom3 = new FieldType();
+        internal static readonly FieldType custom4 = new FieldType(StringField.TYPE_NOT_STORED);
+        internal static readonly FieldType custom5 = new FieldType(TextField.TYPE_STORED);
         static DocCopyIterator()
         {
             custom1.SetStoreTermVectors(true);
@@ -99,7 +99,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
     private class IndexerThread : ThreadWrapper
     {
         internal Lucene.Index.IndexWriter writer;
-        internal readonly Random r = new Random(Random().NextLong());
+        internal readonly Random r = new Random(Random().NextInt());
         internal volatile Exception failure;
         public IndexerThread(int i, Lucene.Index.IndexWriter writer)
         {
@@ -200,10 +200,10 @@ public class TestIndexWriterExceptions : LuceneTestCase
         private readonly TestIndexWriterExceptions pclass;
     }
 
-    internal ThreadLocal<ThreadWrapper> doFail = new ThreadLocal();
+    internal ThreadLocal<ThreadWrapper> doFail = new ThreadLocal<ThreadWrapper>();
     private class TestPoint1 : RandomIndexWriter.TestPoint
     {
-        internal Random r = new Random(Random().NextLong());
+        internal Random r = new Random(Random().NextInt());
         public virtual void Apply(string name)
         {
             if (this.pclass.doFail.Get() != null && !name.Equals("startDoFlush") && r.NextInt(40) == 17)
@@ -522,6 +522,11 @@ public class TestIndexWriterExceptions : LuceneTestCase
     private sealed class AnonymousTokenFilter : TokenFilter
     {
         private int count = 0;
+
+        public AnonymousTokenFilter(TokenStream input) : base(input)
+        {
+        }
+
         public override bool IncrementToken()
         {
             if (count++ == 5)
@@ -651,26 +656,26 @@ public class TestIndexWriterExceptions : LuceneTestCase
             IndexReader reader = DirectoryReader.Open(dir);
             if (i == 0)
             {
-                int expected = 5;
-                AssertEquals(expected, reader.DocFreq(new Term("contents", "here")));
-                AssertEquals(expected, reader.MaxDoc());
-                int numDel = 0;
+                int subexpected = 5;
+                AssertEquals(subexpected, reader.DocFreq(new Term("contents", "here")));
+                AssertEquals(subexpected, reader.MaxDoc());
+                int subnumDel = 0;
                 Bits liveDocs = MultiBits.GetLiveDocs(reader);
                 AssertNotNull(liveDocs);
-                StoredFields storedFields = reader.StoredFields();
-                TermVectors termVectors = reader.TermVectors();
+                StoredFields substoredFields = reader.StoredFields();
+                TermVectors subtermVectors = reader.TermVectors();
                 for (int j = 0; j < reader.MaxDoc(); j++)
                 {
                     if (!liveDocs[j])
-                        numDel++;
+                        subnumDel++;
                     else
                     {
-                        storedFields.Document(j);
-                        termVectors[j];
+                        substoredFields.Document(j);
+                        Fields? dummy = subtermVectors[j];
                     }
                 }
 
-                AssertEquals(1, numDel);
+                AssertEquals(1, subnumDel);
             }
 
             reader.Dispose();
@@ -692,7 +697,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
             for (int j = 0; j < reader.MaxDoc(); j++)
             {
                 storedFields.Document(j);
-                termVectors[j];
+                Fields? dummy = termVectors[j];
             }
 
             reader.Dispose();
@@ -703,6 +708,10 @@ public class TestIndexWriterExceptions : LuceneTestCase
 
     private sealed class AnonymousAnalyzer2 : Analyzer
     {
+        public AnonymousAnalyzer2(ReuseStrategy reuseStrategy) : base(reuseStrategy)
+        {
+        }
+
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
             MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
@@ -741,6 +750,10 @@ public class TestIndexWriterExceptions : LuceneTestCase
 
     private sealed class AnonymousAnalyzer3 : Analyzer
     {
+        public AnonymousAnalyzer3(ReuseStrategy reuseStrategy) : base(reuseStrategy)
+        {
+        }
+
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
             MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
@@ -751,6 +764,10 @@ public class TestIndexWriterExceptions : LuceneTestCase
 
     private sealed class AnonymousFilterMergePolicy : FilterMergePolicy
     {
+        public AnonymousFilterMergePolicy(MergePolicy @in) : base(@in)
+        {
+        }
+
         public override bool KeepFullyDeletedSegment(IOSupplier<CodecReader> readerIOSupplier)
         {
             return true;
@@ -766,18 +783,18 @@ public class TestIndexWriterExceptions : LuceneTestCase
         {
             Lucene.Store.Directory dir = NewDirectory();
             {
-                Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(int.MaxValue).SetRAMBufferSizeMB(-1).SetMergePolicy(new AnonymousFilterMergePolicy1(NoMergePolicy.INSTANCE)));
+                Lucene.Index.IndexWriter subwriter = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(int.MaxValue).SetRAMBufferSizeMB(-1).SetMergePolicy(new AnonymousFilterMergePolicy1(NoMergePolicy.INSTANCE)));
                 int finalI = i;
                 ThreadWrapper[] threads = new ThreadWrapper[NUM_THREAD];
                 for (int t = 0; t < NUM_THREAD; t++)
                 {
-                    threads[t] = new AnonymousThreadWrapper(NUM_ITER, writer, finalI);
+                    threads[t] = new AnonymousThreadWrapper(NUM_ITER, subwriter, finalI);
                     threads[t].Start();
                 }
 
                 for (int t = 0; t < NUM_THREAD; t++)
                     threads[t].Join();
-                writer.Dispose();
+                subwriter.Dispose();
             }
 
             IndexReader reader = DirectoryReader.Open(dir);
@@ -796,7 +813,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
                 else
                 {
                     storedFields.Document(j);
-                    termVectors[j];
+                    Fields? dummy = termVectors[j];
                 }
             }
 
@@ -819,7 +836,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
             for (int j = 0; j < reader.MaxDoc(); j++)
             {
                 storedFields.Document(j);
-                termVectors[j];
+                Fields? dummy = termVectors[j];
             }
 
             reader.Dispose();
@@ -829,6 +846,10 @@ public class TestIndexWriterExceptions : LuceneTestCase
 
     private sealed class AnonymousAnalyzer4 : Analyzer
     {
+        public AnonymousAnalyzer4(ReuseStrategy reuseStrategy) : base(reuseStrategy)
+        {
+        }
+
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
             MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
@@ -839,6 +860,10 @@ public class TestIndexWriterExceptions : LuceneTestCase
 
     private sealed class AnonymousFilterMergePolicy1 : FilterMergePolicy
     {
+        public AnonymousFilterMergePolicy1(MergePolicy @in) : base(@in)
+        {
+        }
+
         // don't use a merge policy here they depend on the DWPThreadPool and its
         // max thread states etc.
         // we also need to keep fully deleted segments since otherwise we clean up
@@ -965,8 +990,8 @@ public class TestIndexWriterExceptions : LuceneTestCase
         internal bool failOnCommit, failOnDeleteFile, failOnSyncMetadata;
         private readonly bool dontFailDuringGlobalFieldMap;
         private readonly bool dontFailDuringSyncMetadata;
-        private static readonly string PREPARE_STAGE = "prepareCommit";
-        private static readonly string FINISH_STAGE = "finishCommit";
+        internal static readonly string PREPARE_STAGE = "prepareCommit";
+        internal static readonly string FINISH_STAGE = "finishCommit";
         private readonly string stage;
         public FailOnlyInCommit(bool dontFailDuringGlobalFieldMap, bool dontFailDuringSyncMetadata, string stage)
         {
@@ -1415,9 +1440,9 @@ public class TestIndexWriterExceptions : LuceneTestCase
 
     private class FailOnTermVectors : MockDirectoryWrapper.Failure
     {
-        private static readonly string INIT_STAGE = "initTermVectorsWriter";
-        private static readonly string AFTER_INIT_STAGE = "finishDocument";
-        private static readonly string EXC_MSG = "FOTV";
+        internal static readonly string INIT_STAGE = "initTermVectorsWriter";
+        internal static readonly string AFTER_INIT_STAGE = "finishDocument";
+        internal static readonly string EXC_MSG = "FOTV";
         private readonly string stage;
         public FailOnTermVectors(string stage)
         {
@@ -1800,7 +1825,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         internal bool doFail = false;
         /// <summary>
         /// </summary>
-        protected UOEDirectory() : base(new ByteBuffersDirectory())
+        public UOEDirectory() : base(new ByteBuffersDirectory())
         {
         }
 
@@ -1936,12 +1961,19 @@ public class TestIndexWriterExceptions : LuceneTestCase
 
     private sealed class AnonymousTokenStream : TokenStream
     {
-        internal CharTermAttribute termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        internal PositionIncrementAttribute posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        internal CharTermAttribute termAtt;
+        internal PositionIncrementAttribute posIncAtt;
         internal long num = 0;
+
+        public AnonymousTokenStream()
+        {
+            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        }
+
         public override bool IncrementToken()
         {
-            if (num == int.MaxValue + 1)
+            if (num == int.MaxValue + 1l)
             {
                 return false;
             }
@@ -2041,6 +2073,10 @@ public class TestIndexWriterExceptions : LuceneTestCase
 
     private sealed class AnonymousLuceneIndexIndexWriter : Lucene.Index.IndexWriter
     {
+        public AnonymousOrgApacheLuceneIndexIndexWriter(Store.Directory d, IndexWriterConfig conf) : base(d, conf)
+        {
+        }
+
         protected override bool IsEnableTestPoints()
         {
             return true;
@@ -2263,6 +2299,10 @@ public class TestIndexWriterExceptions : LuceneTestCase
 
     private sealed class AnonymousLuceneIndexIndexWriter1 : Lucene.Index.IndexWriter
     {
+        public AnonymousOrgApacheLuceneIndexIndexWriter1(Store.Directory d, IndexWriterConfig conf) : base(d, conf)
+        {
+        }
+
         protected override bool IsEnableTestPoints()
         {
             return true;
@@ -2276,7 +2316,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
             Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCommitOnClose(false));
             writer.Commit();
             AtomicBoolean maybeFailDelete = new AtomicBoolean(false);
-            Func<boolean> failDelete = (() => Random().NextBoolean() && maybeFailDelete.Get());
+            Func<bool> failDelete = (() => Random().NextBoolean() && maybeFailDelete.Get());
             dir.FailOn(new AnonymousFailure3());
             for (int i = 0; i < 5; i++)
             {
@@ -2366,6 +2406,10 @@ public class TestIndexWriterExceptions : LuceneTestCase
 
     private sealed class AnonymousAnalyzer6 : Analyzer
     {
+        public AnonymousAnalyzer6(ReuseStrategy reuseStrategy) : base(reuseStrategy)
+        {
+        }
+
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
             MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);

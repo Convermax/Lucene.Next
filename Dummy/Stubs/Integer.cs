@@ -47,7 +47,7 @@ public class Integer
         throw new NotImplementedException();
     }
 
-    public static bool ToBinaryString(int v)
+    public static string ToBinaryString(int v)
     {
         throw new NotImplementedException();
     }

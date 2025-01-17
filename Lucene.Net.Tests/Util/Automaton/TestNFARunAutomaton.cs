@@ -96,7 +96,7 @@ public class TestNFARunAutomaton : LuceneTestCase
         NFARunAutomaton runAutomaton1, runAutomaton2;
         runAutomaton1 = new NFARunAutomaton(nfa);
         runAutomaton2 = new NFARunAutomaton(nfa);
-        AssertRandomAccessTransition(runAutomaton1, runAutomaton2, 0, new HashSet());
+        AssertRandomAccessTransition(runAutomaton1, runAutomaton2, 0, new HashSet<int>());
     }
 
     private void AssertRandomAccessTransition(NFARunAutomaton automaton1, NFARunAutomaton automaton2, int state, HashSet<int> visited)

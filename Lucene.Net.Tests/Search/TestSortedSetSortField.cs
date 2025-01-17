@@ -34,7 +34,7 @@ public class TestSortedSetSortField : LuceneTestCase
         TopDocs td = empty.Search(query, 10, new Sort(new SortedSetSortField("sortedset", false)), true);
         AssertEquals(0, td.totalHits.value);
         // for an empty index, any selector should work
-        foreach (SortedSetSelector.Type v in SortedSetSelector.Type.Values())
+        foreach (SortedSetSelector.Type v in Enum.GetValues<SortedSetSelector.Type>())
         {
             td = empty.Search(query, 10, new Sort(new SortedSetSortField("sortedset", false, v)), true);
             AssertEquals(0, td.totalHits.value);

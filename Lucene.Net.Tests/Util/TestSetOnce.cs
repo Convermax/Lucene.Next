@@ -31,7 +31,7 @@ public class TestSetOnce : LuceneTestCase
         internal readonly Random RAND;
         public SetOnceThread(Random random)
         {
-            RAND = new Random(random.NextLong());
+            RAND = new Random(random.NextInt());
         }
 
         [SuppressForbidden(reason: "Thread sleep")]
@@ -41,7 +41,7 @@ public class TestSetOnce : LuceneTestCase
             {
                 // sleep for a short time
                 Sleep(RAND.NextInt(10));
-                set.Set(GetName().Substring(2));
+                set.Set(int.Parse(GetName().Substring(2)));
                 success = true;
             }
             catch (InterruptedException _)
@@ -58,7 +58,7 @@ public class TestSetOnce : LuceneTestCase
 
     public virtual void TestEmptyCtor()
     {
-        SetOnce<int> set = new SetOnce();
+        SetOnce<int> set = new SetOnce<int>();
         AssertNull(set.Get());
     }
 
@@ -71,7 +71,7 @@ public class TestSetOnce : LuceneTestCase
 
     public virtual void DoTestSetOnce()
     {
-        SetOnce<int> set = new SetOnce();
+        SetOnce<int> set = new SetOnce<int>();
         set.Set(5);
         AssertEquals(5, set.Get().IntValue());
         ExpectThrows(typeof(AlreadySetException), (() => set.Set(7)));
@@ -79,16 +79,16 @@ public class TestSetOnce : LuceneTestCase
 
     public virtual void TestTrySet()
     {
-        SetOnce<int> set = new SetOnce();
+        SetOnce<int> set = new SetOnce<int>();
         AssertTrue(set.TrySet(5));
-        AssertEquals(5, set.Get().IntValue());
+        AssertEquals(5, set.Get());
         AssertFalse(set.TrySet(7));
-        AssertEquals(5, set.Get().IntValue());
+        AssertEquals(5, set.Get());
     }
 
     public virtual void TestSetMultiThreaded()
     {
-        SetOnce<int> set = new SetOnce();
+        SetOnce<int> set = new SetOnce<int>();
         SetOnceThread[] threads = new SetOnceThread[10];
         for (int i = 0; i < threads.Length; i++)
         {
@@ -112,7 +112,7 @@ public class TestSetOnce : LuceneTestCase
             if (t.success)
             {
                 int expectedVal = int.Parse(t.GetName().Substring(2));
-                AssertEquals("thread " + t.GetName(), expectedVal, t.set.Get().IntValue());
+                AssertEquals("thread " + t.GetName(), expectedVal, t.set.Get());
             }
         }
     }

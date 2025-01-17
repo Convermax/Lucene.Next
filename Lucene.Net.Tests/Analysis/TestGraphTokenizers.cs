@@ -34,10 +34,19 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
         private IList<Token> tokens;
         private int upto;
         private int inputLength;
-        private readonly CharTermAttribute termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        private readonly OffsetAttribute offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
-        private readonly PositionIncrementAttribute posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-        private readonly PositionLengthAttribute posLengthAtt = AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
+        private readonly CharTermAttribute termAtt;
+        private readonly OffsetAttribute offsetAtt;
+        private readonly PositionIncrementAttribute posIncrAtt;
+        private readonly PositionLengthAttribute posLengthAtt;
+
+        public GraphTokenizer()
+        {
+            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+            posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+            posLengthAtt = AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
+        }
+
         public override void Reset()
         {
             base.Reset();
@@ -104,7 +113,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
 
             inputLength = sb.Length;
             string[] parts = sb.ToString().Split(" ");
-            tokens = new List();
+            tokens = new List<Token>();
             int pos = 0;
             int maxPos = -1;
             int offset = 0;
@@ -206,10 +215,12 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
     private sealed class RemoveATokens : TokenFilter
     {
         private int pendingPosInc;
-        private readonly CharTermAttribute termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        private readonly PositionIncrementAttribute posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        private readonly CharTermAttribute termAtt;
+        private readonly PositionIncrementAttribute posIncAtt;
         public RemoveATokens(TokenStream @in) : base(@in)
         {
+            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
         }
 
         public override void Reset()
@@ -461,7 +472,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
     private static readonly Lucene.Util.Automaton.Automaton HOLE_A = Automata.MakeChar(TokenStreamToAutomaton.HOLE);
     private Lucene.Util.Automaton.Automaton Join(params string[] strings)
     {
-        IList<Lucene.Util.Automaton.Automaton> @as = new List();
+        IList<Lucene.Util.Automaton.Automaton> @as = new List<Automaton>();
         foreach (string s in strings)
         {
             @as.Add(S2a(s));
@@ -569,7 +580,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
         HashSet<string> paths = new HashSet<string>();
         foreach (IntsRef ir in AutomatonTestUtil.GetFiniteStringsRecursive(a, -1))
         {
-            paths.Add(Util.ToBytesRef(ir, scratchBytesRefBuilder).Utf8ToString().Replace((char)(TokenStreamToAutomaton.POS_SEP), ' '));
+            paths.Add(Util.Fst.Util.ToBytesRef(ir, scratchBytesRefBuilder).Utf8ToString().Replace((char)(TokenStreamToAutomaton.POS_SEP), ' '));
         }
 
         return paths;

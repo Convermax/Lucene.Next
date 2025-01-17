@@ -189,7 +189,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
     {
         SegmentInfos infos = SegmentInfos.ReadLatestCommit(dir);
         StringBuilder sb = new StringBuilder();
-        sb.Append(System.LineSeparator());
+        sb.Append(DummySystem.LineSeparator());
         foreach (SegmentCommitInfo info in infos)
         {
             foreach (string file in info.Files())
@@ -209,7 +209,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
             }
         }
 
-        sb.Append(System.LineSeparator());
+        sb.Append(DummySystem.LineSeparator());
         return sb.ToString();
     }
 
@@ -331,6 +331,10 @@ public class TestIndexWriterForceMerge : LuceneTestCase
 
     private sealed class AnonymousFilterCodec : FilterCodec
     {
+        public AnonymousFilterCodec(string name, Codec @delegate) : base(name, @delegate)
+        {
+        }
+
         public override PostingsFormat PostingsFormat()
         {
             return new AnonymousPerFieldPostingsFormat();

@@ -27,7 +27,7 @@ internal class MockVectorValues : FloatVectorValues
 {
     private readonly int dimension;
     private readonly float[][] denseValues;
-    protected readonly float[][] values;
+    internal readonly float[][] values;
     private readonly int numVectors;
     private readonly float[] scratch;
     internal static MockVectorValues FromValues(float[][] values)

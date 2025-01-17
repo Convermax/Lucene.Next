@@ -149,9 +149,9 @@ public class TestBoolean2 : LuceneTestCase
         // randomized codecs are sometimes too costly for this test:
         iwc.SetCodec(TestUtil.GetDefaultCodec());
         iwc.SetMergePolicy(NewLogMergePolicy());
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(singleSegmentDirectory, iwc))
+        using (Lucene.Index.IndexWriter subw = new Lucene.Index.IndexWriter(singleSegmentDirectory, iwc))
         {
-            w.ForceMerge(1, true);
+            subw.ForceMerge(1, true);
         }
 
         singleSegmentReader = DirectoryReader.Open(singleSegmentDirectory);
@@ -178,11 +178,11 @@ public class TestBoolean2 : LuceneTestCase
             iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
             // randomized codecs are sometimes too costly for this test:
             iwc.SetCodec(TestUtil.GetDefaultCodec());
-            RandomIndexWriter w = new RandomIndexWriter(Random(), dir2, iwc);
-            w.AddIndexes(copy);
+            RandomIndexWriter subw = new RandomIndexWriter(Random(), dir2, iwc);
+            subw.AddIndexes(copy);
             copy.Dispose();
-            docCount = w.GetDocStats().maxDoc;
-            w.Dispose();
+            docCount = subw.GetDocStats().maxDoc;
+            subw.Dispose();
             mulFactor *= 2;
         }
         while (docCount < 3000 * NUM_FILLER_DOCS);
@@ -421,7 +421,7 @@ public class TestBoolean2 : LuceneTestCase
             for (int i = 0; i < num; i++)
             {
                 int level = Random().NextInt(3);
-                q1 = RandBoolQuery(new Random(Random().NextLong()), Random().NextBoolean(), level, field, vals, null).Build();
+                q1 = RandBoolQuery(new Random(Random().NextInt()), Random().NextBoolean(), level, field, vals, null).Build();
                 // Can't sort by relevance since floating point numbers may not quite
                 // match up.
                 Sort sort = Sort.INDEXORDER;

@@ -129,7 +129,7 @@ public class TestIntHashSet : LuceneTestCase
 
         MatcherAssert.AssertThat(set.Size(), Is(EqualTo(0)));
         MatcherAssert.AssertThat(set.IsEmpty(), Is(true));
-        MatcherAssert.AssertThat(Set(set.ToArray()), Is(Empty()));
+        MatcherAssert.AssertThat(Set(set.ToArray()), Is(Empty<HashSet<int>>()));
         MatcherAssert.AssertThat(set.Contains(EMPTY_KEY), Is(false));
         index = set.IndexOf(EMPTY_KEY);
         MatcherAssert.AssertThat(set.IndexExists(index), Is(false));
@@ -154,7 +154,7 @@ public class TestIntHashSet : LuceneTestCase
         }
 
         int additions = RandomIntBetween(max, max + 5000);
-        set.EnsureCapacity(additions + set.Size()());
+        set.EnsureCapacity(additions + set.Size());
         int before = expands.Get();
         for (int i = 0; i < additions; i++)
         {
@@ -172,9 +172,8 @@ public class TestIntHashSet : LuceneTestCase
             expands.IncrementAndGet();
         }
 
-        private readonly object arg1;
         private readonly AtomicInt32 expands;
-        public AnonymousIntHashSet(object arg1, AtomicInt32 expands) : base(arg1)
+        public AnonymousIntHashSet(int arg1, AtomicInt32 expands) : base(arg1)
         {
             this.expands = expands;
         }
@@ -334,7 +333,7 @@ public class TestIntHashSet : LuceneTestCase
 
         AssertEquals(count, set.Size());
         set.Clear();
-        AssertFalse(set.GetEnumerator().HasNext());
+        AssertFalse(set.GetEnumerator().MoveNext());
     }
 
     /// <summary>
@@ -343,7 +342,7 @@ public class TestIntHashSet : LuceneTestCase
     public virtual void TestAgainstHashSet()
     {
         Random rnd = RandomizedTest.GetRandom();
-        HashSet other = new HashSet();
+        HashSet<int> other = new HashSet<int>();
         for (int size = 1000; size < 20000; size += 4000)
         {
             other.Clear();

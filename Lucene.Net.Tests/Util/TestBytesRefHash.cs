@@ -63,7 +63,7 @@ public class TestBytesRefHash : LuceneTestCase
                     str = TestUtil.RandomRealisticUnicodeString(Random(), 1000);
                 }
                 while (str.Length == 0);
-                @ref.CopyChars(str);
+                @ref.CopyChars(CharBuffer.Wrap(str));
                 int count = hash.Size();
                 int key = hash.Add(@ref.Get());
                 if (key < 0)
@@ -100,7 +100,7 @@ public class TestBytesRefHash : LuceneTestCase
                     str = TestUtil.RandomRealisticUnicodeString(Random(), 1000);
                 }
                 while (str.Length == 0);
-                @ref.CopyChars(str);
+                @ref.CopyChars(CharBuffer.Wrap(str));
                 int count = hash.Size();
                 int key = hash.Add(@ref.Get());
                 if (key >= 0)
@@ -117,10 +117,10 @@ public class TestBytesRefHash : LuceneTestCase
                 }
             }
 
-            foreach (Entry<string, int> entry in strings.EntrySet())
+            foreach (KeyValuePair<string, int> entry in strings.EntrySet())
             {
-                @ref.CopyChars(entry.GetKey());
-                AssertEquals(@ref.Get(), hash.Get(entry.GetValue().IntValue(), scratch));
+                @ref.CopyChars(CharBuffer.Wrap(entry.GetKey()));
+                AssertEquals(@ref.Get(), hash.Get(entry.GetValue(), scratch));
             }
 
             hash.Clear();
@@ -149,7 +149,7 @@ public class TestBytesRefHash : LuceneTestCase
                     str = TestUtil.RandomRealisticUnicodeString(Random(), 1000);
                 }
                 while (str.Length == 0);
-                @ref.CopyChars(str);
+                @ref.CopyChars(CharBuffer.Wrap(str));
                 int key = hash.Add(@ref.Get());
                 if (key < 0)
                 {
@@ -190,7 +190,7 @@ public class TestBytesRefHash : LuceneTestCase
         for (int j = 0; j < num; j++)
         {
             // Sorts by unicode code point order (is there a simple way, e.g. a Collator?)
-            SortedSet<string> strings = new TreeSet(TestUtil.STRING_CODEPOINT_COMPARATOR);
+            SortedSet<string> strings = new TreeSet<string>(TestUtil.STRING_CODEPOINT_COMPARATOR);
             for (int i = 0; i < 797; i++)
             {
                 string str;
@@ -199,7 +199,7 @@ public class TestBytesRefHash : LuceneTestCase
                     str = TestUtil.RandomRealisticUnicodeString(Random(), 1000);
                 }
                 while (str.Length == 0);
-                @ref.CopyChars(str);
+                @ref.CopyChars(CharBuffer.Wrap(str));
                 hash.Add(@ref.Get());
                 strings.Add(str);
             }
@@ -214,7 +214,7 @@ public class TestBytesRefHash : LuceneTestCase
                 BytesRef scratch = new BytesRef();
                 foreach (string @string in strings)
                 {
-                    @ref.CopyChars(@string);
+                    @ref.CopyChars(CharBuffer.Wrap(@string));
                     AssertEquals(@ref.Get(), hash.Get(sort[i++], scratch));
                 }
             }
@@ -246,7 +246,7 @@ public class TestBytesRefHash : LuceneTestCase
                     str = TestUtil.RandomRealisticUnicodeString(Random(), 1000);
                 }
                 while (str.Length == 0);
-                @ref.CopyChars(str);
+                @ref.CopyChars(CharBuffer.Wrap(str));
                 int count = hash.Size();
                 int key = hash.Add(@ref.Get());
                 if (key >= 0)
@@ -289,7 +289,7 @@ public class TestBytesRefHash : LuceneTestCase
                     str = TestUtil.RandomRealisticUnicodeString(Random(), 1000);
                 }
                 while (str.Length == 0);
-                @ref.CopyChars(str);
+                @ref.CopyChars(CharBuffer.Wrap(str));
                 int count = hash.Count();
                 // hash.add(ref);
                 int key = hash.Find(@ref.Get());
@@ -437,7 +437,7 @@ public class TestBytesRefHash : LuceneTestCase
                     str = TestUtil.RandomRealisticUnicodeString(Random(), 1000);
                 }
                 while (str.Length == 0);
-                @ref.CopyChars(str);
+                @ref.CopyChars(CharBuffer.Wrap(str));
                 int count = hash.Size();
                 int key = hash.Add(@ref.Get());
                 if (key >= 0)
@@ -466,7 +466,7 @@ public class TestBytesRefHash : LuceneTestCase
             AssertAllIn(strings, hash);
             foreach (string @string in strings)
             {
-                @ref.CopyChars(@string);
+                @ref.CopyChars(CharBuffer.Wrap(@string));
                 int key = hash.Add(@ref.Get());
                 BytesRef bytesRef = offsetHash.Get((-key) - 1, scratch);
                 AssertEquals(@ref.Get(), bytesRef);
@@ -489,7 +489,7 @@ public class TestBytesRefHash : LuceneTestCase
         int count = hash.Size();
         foreach (string @string in strings)
         {
-            @ref.CopyChars(@string);
+            @ref.CopyChars(CharBuffer.Wrap(@string));
             // add again to check duplicates
             int key = hash.Add(@ref.Get());
             AssertEquals(@string, hash.Get((-key) - 1, scratch).Utf8ToString());

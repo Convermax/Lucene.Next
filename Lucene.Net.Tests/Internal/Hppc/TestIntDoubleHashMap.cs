@@ -336,7 +336,7 @@ public class TestIntDoubleHashMap : LuceneTestCase
         AssertFalse(map.IsEmpty());
         AssertEquals2(value1, map[empty]);
         AssertEquals2(value1, map.GetOrDefault(empty, value2));
-        AssertTrue(map.GetEnumerator().HasNext());
+        AssertTrue(map.GetEnumerator().MoveNext());
         AssertEquals(empty, map.GetEnumerator().Next().key);
         AssertEquals2(value1, map.GetEnumerator().Next().value);
         map.Remove(empty);
@@ -425,7 +425,7 @@ public class TestIntDoubleHashMap : LuceneTestCase
 
         AssertEquals(count, map.Size());
         map.Clear();
-        AssertFalse(map.GetEnumerator().HasNext());
+        AssertFalse(map.GetEnumerator().MoveNext());
     }
 
     /* */
@@ -510,7 +510,7 @@ public class TestIntDoubleHashMap : LuceneTestCase
     public virtual void TestAgainstHashMap()
     {
         Random rnd = RandomizedTest.GetRandom();
-        Dictionary other = new Dictionary();
+        Dictionary<int, double> other = new Dictionary<int, double>();
         for (int size = 1000; size < 20000; size += 4000)
         {
             other.Clear();
@@ -546,7 +546,7 @@ public class TestIntDoubleHashMap : LuceneTestCase
                         previousValue = map.Put(key, value);
                     }
 
-                    AssertEquals(other.Put(key, value), ((previousValue) == 0) && !hadOldValue ? null : previousValue);
+                    AssertEquals(other.Put(key, value), ((previousValue) == 0) && !hadOldValue ? (double?)null : previousValue);
                     AssertEquals2(value, map[key]);
                     AssertEquals2(value, map.IndexGet(map.IndexOf(key)));
                     AssertTrue(map.ContainsKey(key));
@@ -556,7 +556,7 @@ public class TestIntDoubleHashMap : LuceneTestCase
                 {
                     AssertEquals(other.ContainsKey(key), map.ContainsKey(key));
                     double previousValue = map.ContainsKey(key) && rnd.NextBoolean() ? map.IndexRemove(map.IndexOf(key)) : map.Remove(key);
-                    AssertEquals(other.Remove(key), ((previousValue) == 0) && !hadOldValue ? null : previousValue);
+                    AssertEquals(other.RemoveAt(key), ((previousValue) == 0) && !hadOldValue ? (double?)null : previousValue);
                 }
 
                 AssertEquals(other.Count(), map.Size());

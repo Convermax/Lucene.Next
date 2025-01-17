@@ -1,4 +1,4 @@
 namespace System;
-public class LinkedBlockingQueue
+public class LinkedBlockingQueue<T>
 {
 }

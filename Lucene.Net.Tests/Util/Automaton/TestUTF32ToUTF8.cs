@@ -240,7 +240,7 @@ public class TestUTF32ToUTF8 : LuceneTestCase
             Lucene.Util.Automaton.Automaton a = Automata.MakeString(s);
             Lucene.Util.Automaton.Automaton utf8 = new UTF32ToUTF8().Convert(a);
             IntsRefBuilder ints = new IntsRefBuilder();
-            Util.ToIntsRef(new BytesRef(s), ints);
+            Fst.Util.ToIntsRef(new BytesRef(s), ints);
             HashSet<IntsRef> set = new HashSet<IntsRef>();
             set.Add(ints.Get());
             AssertEquals(set, TestOperations.GetFiniteStrings(utf8));

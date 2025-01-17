@@ -124,8 +124,8 @@ public class TestDocsAndPositions : LuceneTestCase
             Lucene.Document.Document doc = new Lucene.Document.Document();
             List<int> positions = new List<int>();
             StringBuilder builder = new StringBuilder();
-            int num = AtLeast(131);
-            for (int j = 0; j < num; j++)
+            int subnum = AtLeast(131);
+            for (int j = 0; j < subnum; j++)
             {
                 int nextInt = Random().NextInt(max);
                 builder.Append(nextInt).Append(" ");
@@ -138,7 +138,7 @@ public class TestDocsAndPositions : LuceneTestCase
             if (positions.Count == 0)
             {
                 builder.Append(term);
-                positions.Add(num);
+                positions.Add(subnum);
             }
 
             doc.Add(NewField(fieldName, builder.ToString(), customType));
@@ -185,7 +185,7 @@ public class TestDocsAndPositions : LuceneTestCase
                     int howMany = Random().NextInt(20) == 0 ? pos.Length - Random().NextInt(pos.Length) : pos.Length;
                     for (int j = 0; j < howMany; j++)
                     {
-                        AssertEquals("iteration: " + i + " initDoc: " + initDoc + " doc: " + docID + " base: " + leafReaderContext.docBase + " positions: " + DummyArrays.ToString(pos), pos[j].IntValue(), docsAndPosEnum.NextPosition());
+                        AssertEquals("iteration: " + i + " initDoc: " + initDoc + " doc: " + docID + " base: " + leafReaderContext.docBase + " positions: " + DummyArrays.ToString(pos), pos[j], docsAndPosEnum.NextPosition());
                     }
 
                     if (Random().NextInt(10) == 0)

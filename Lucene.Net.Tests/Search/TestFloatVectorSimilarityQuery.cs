@@ -73,6 +73,10 @@ public class TestFloatVectorSimilarityQuery : BaseVectorSimilarityQueryTestCase<
 
     private sealed class AnonymousFloatVectorSimilarityQuery : FloatVectorSimilarityQuery
     {
+        public AnonymousFloatVectorSimilarityQuery(string field, float[] target, float traversalSimilarity, float resultSimilarity, Query filter) : base(field, target, traversalSimilarity, resultSimilarity, filter)
+        {
+        }
+
         internal override VectorScorer CreateVectorScorer(LeafReaderContext context)
         {
             throw new NotSupportedException();

@@ -555,7 +555,7 @@ public class TestIndexWriterMerging : LuceneTestCase
                 // stress out aborting them on close:
                 ((LogMergePolicy)(writer.GetConfig().GetMergePolicy())).SetMergeFactor(2);
                 Lucene.Index.IndexWriter finalWriter = writer;
-                AtomicReference<Exception> failure = new AtomicReference();
+                AtomicReference<Exception> failure = new AtomicReference<Exception>();
                 ThreadWrapper t1 = new AnonymousThreadWrapper(finalWriter, doc, failure);
                 t1.Start();
                 writer.Dispose();

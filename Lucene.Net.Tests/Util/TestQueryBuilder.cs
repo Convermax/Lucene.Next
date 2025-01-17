@@ -221,9 +221,10 @@ public class TestQueryBuilder : LuceneTestCase
 
     protected class SimpleCJKTokenizer : Tokenizer
     {
-        private CharTermAttribute termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        private CharTermAttribute termAtt;
         public SimpleCJKTokenizer() : base()
         {
+            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         }
 
         public override bool IncrementToken()
@@ -279,11 +280,13 @@ public class TestQueryBuilder : LuceneTestCase
     /// </summary>
     protected class MockCJKSynonymFilter : TokenFilter
     {
-        internal CharTermAttribute termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        internal PositionIncrementAttribute posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        internal CharTermAttribute termAtt;
+        internal PositionIncrementAttribute posIncAtt;
         internal bool addSynonym = false;
         public MockCJKSynonymFilter(TokenStream input) : base(input)
         {
+            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
         }
 
         public override bool IncrementToken()
@@ -474,10 +477,12 @@ public class TestQueryBuilder : LuceneTestCase
 
     private sealed class MockBoostTokenFilter : TokenFilter
     {
-        internal readonly BoostAttribute boostAtt = AddAttribute<BoostAttribute>(typeof(BoostAttribute));
-        internal readonly CharTermAttribute termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        protected MockBoostTokenFilter(TokenStream input) : base(input)
+        internal readonly BoostAttribute boostAtt;
+        internal readonly CharTermAttribute termAtt;
+        public MockBoostTokenFilter(TokenStream input) : base(input)
         {
+            boostAtt = AddAttribute<BoostAttribute>(typeof(BoostAttribute));
+            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         }
 
         public override bool IncrementToken()

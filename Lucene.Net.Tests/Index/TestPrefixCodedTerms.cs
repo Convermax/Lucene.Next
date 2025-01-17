@@ -47,7 +47,7 @@ public class TestPrefixCodedTerms : LuceneTestCase
 
     public virtual void TestRandom()
     {
-        HashSet<Term> terms = new TreeSet();
+        HashSet<Term> terms = new TreeSet<Term>();
         int nterms = AtLeast(10000);
         for (int i = 0; i < nterms; i++)
         {

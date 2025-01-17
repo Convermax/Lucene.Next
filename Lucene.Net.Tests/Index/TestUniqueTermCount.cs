@@ -69,7 +69,7 @@ public class TestUniqueTermCount : LuceneTestCase
         for (int i = 0; i < reader.MaxDoc(); i++)
         {
             AssertEquals(i, fooNorms.NextDoc());
-            AssertEquals(expected[i].LongValue(), fooNorms.LongValue());
+            AssertEquals(expected[i], fooNorms.LongValue());
         }
     }
 

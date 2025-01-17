@@ -117,4 +117,9 @@ public class DummySystem
     {
         return Environment.GetEnvironmentVariable(name) is string val ? int.Parse(val) : value;
     }
+
+    public static void RunFinalization()
+    {
+        throw new NotImplementedException();
+    }
 }

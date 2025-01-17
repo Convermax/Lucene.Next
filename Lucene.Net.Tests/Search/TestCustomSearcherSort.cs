@@ -24,6 +24,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Search;
 public class TestCustomSearcherSort : LuceneTestCase
@@ -111,7 +112,7 @@ public class TestCustomSearcherSort : LuceneTestCase
         ScoreDoc[] hitsByRank = searcher.Search(query, int.MaxValue).scoreDocs;
         // check for duplicates
         CheckHits(hitsByRank, "Sort by rank: ");
-        Dictionary<int, int> resultMap = new TreeMap();
+        IDictionary<int, int> resultMap = new TreeMap<int, int>();
         // store hits in TreeMap - TreeMap does not allow duplicates; existing
         // entries are silently overwritten
         for (int hitid = 0; hitid < hitsByRank.Length; ++hitid)
@@ -163,7 +164,7 @@ public class TestCustomSearcherSort : LuceneTestCase
     {
         if (hits != null)
         {
-            Dictionary<int, int> idMap = new TreeMap();
+            IDictionary<int?, int> idMap = new TreeMap<int?, int>();
             for (int docnum = 0; docnum < hits.Length; ++docnum)
             {
                 int? luceneId = null;
@@ -229,9 +230,9 @@ public class TestCustomSearcherSort : LuceneTestCase
 
         private Random random;
         // we use the default Locale/TZ since LuceneTestCase randomizes it
-        private Calendar @base = new GregorianCalendar(TimeZone.GetDefault(), Locale.GetDefault());
+        private System.Calendar @base = new System.GregorianCalendar(CultureInfo.DefaultThreadCurrentCulture, Locale.GetDefault());
         // Just to generate some different Lucene Date strings
-        private string GetLuceneDate()
+        public string GetLuceneDate()
         {
             return DateTools.TimeToString(@base.GetTimeInMillis() + random.NextInt() - int.MinValue, DateTools.Resolution.DAY);
         }

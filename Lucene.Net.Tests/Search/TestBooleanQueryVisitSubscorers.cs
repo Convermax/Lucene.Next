@@ -209,7 +209,7 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
             {
                 foreach (Scorable.ChildScorable child in scorer.GetChildren())
                 {
-                    FillLeaves(child.Child(), set);
+                    FillLeaves(child.child, set);
                 }
             }
         }
@@ -281,8 +281,8 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
 
     private class ScoreSummary
     {
-        private readonly IList<string> summaries = new List<string>();
-        private readonly AtomicInt32 numHits = new AtomicInt32();
+        internal readonly IList<string> summaries = new List<string>();
+        internal readonly AtomicInt32 numHits = new AtomicInt32();
     }
 
     private class ScorerSummarizingCollectorManager : CollectorManager<ScorerSummarizingCollector, ScoreSummary>
@@ -307,7 +307,7 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
 
     private class ScorerSummarizingCollector : Collector
     {
-        private readonly ScoreSummary scoreSummary = new ScoreSummary();
+        internal readonly ScoreSummary scoreSummary = new ScoreSummary();
         public virtual ScoreMode ScoreMode()
         {
             return Lucene.Search.ScoreMode.COMPLETE;
@@ -344,8 +344,8 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
             builder.Append(scorer.GetType().GetSimpleName());
             foreach (Scorable.ChildScorable childScorer in scorer.GetChildren())
             {
-                Indent(builder, indent + 1).Append(childScorer.Relationship()).Append(" ");
-                SummarizeScorer(builder, childScorer.Child(), indent + 2);
+                Indent(builder, indent + 1).Append(childScorer.relationship).Append(" ");
+                SummarizeScorer(builder, childScorer.child, indent + 2);
             }
         }
 

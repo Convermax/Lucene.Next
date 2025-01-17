@@ -94,14 +94,14 @@ public class TestCharsRef : LuceneTestCase
     // LUCENE-4671: fix subSequence
     public virtual void TestCharSequenceSubSequence()
     {
-        CharSequence[] sequences = new[]
+        CharsRef[] sequences = new[]
         {
             new CharsRef("abc"),
             new CharsRef("0abc".ToCharArray(), 1, 3),
             new CharsRef("abc0".ToCharArray(), 0, 3),
             new CharsRef("0abc0".ToCharArray(), 1, 3)
         };
-        foreach (CharSequence c in sequences)
+        foreach (CharsRef c in sequences)
         {
             DoTestSequence(c);
         }

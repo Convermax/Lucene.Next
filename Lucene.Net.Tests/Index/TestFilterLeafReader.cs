@@ -177,9 +177,9 @@ public class TestFilterLeafReader : LuceneTestCase
         // We mess with the postings so this can fail:
         ((BaseDirectoryWrapper)(target)).SetCrossCheckTermVectorsOnClose(false);
         writer = new Lucene.Index.IndexWriter(target, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        using (LeafReader reader = new TestReader(GetOnlyLeafReader(DirectoryReader.Open(directory))))
+        using (LeafReader subreader = new TestReader(GetOnlyLeafReader(DirectoryReader.Open(directory))))
         {
-            writer.AddIndexes(SlowCodecReaderWrapper.Wrap(reader));
+            writer.AddIndexes(SlowCodecReaderWrapper.Wrap(subreader));
         }
 
         writer.Dispose();
@@ -207,7 +207,7 @@ public class TestFilterLeafReader : LuceneTestCase
         Type superClazz = clazz.GetSuperclass();
         foreach (MethodInfo m in superClazz.GetMethods())
         {
-            if (m.IsStatic || m.IsAbstract || m.IsFinal || m.IsSynthetic() || m.GetName().Equals("attributes") || m.GetName().Equals("getStats"))
+            if (m.IsStatic || m.IsAbstract || m.IsFinal || m.IsSynthetic() || m.Name.Equals("attributes") || m.Name.Equals("getStats"))
             {
                 continue;
             }
@@ -217,8 +217,8 @@ public class TestFilterLeafReader : LuceneTestCase
             // methods to override to have a working impl minimal and prevents from some
             // traps: for example, think about having getCoreCacheKey delegate to the
             // filtered impl by default
-            Method subM = clazz.GetMethod(m.GetName(), m.GetParameterTypes());
-            if (subM.GetDeclaringClass() == clazz && m.GetDeclaringClass() != typeof(object) && m.GetDeclaringClass() != subM.GetDeclaringClass())
+            MethodInfo subM = clazz.GetMethod(m.Name, m.GetParameterTypes());
+            if (subM.DeclaringType == clazz && m.DeclaringType != typeof(object) && m.DeclaringType != subM.DeclaringType)
             {
                 Fail(clazz + " overrides " + m + " although it has a default impl");
             }
@@ -251,6 +251,10 @@ public class TestFilterLeafReader : LuceneTestCase
 
     private sealed class AnonymousFilterLeafReader : FilterLeafReader
     {
+        public AnonymousFilterLeafReader(LeafReader @in) : base(@in)
+        {
+        }
+
         public override CacheHelper GetCoreCacheHelper()
         {
             return @in.GetCoreCacheHelper();

@@ -347,8 +347,8 @@ public class TestPriorityQueue : LuceneTestCase
         IntegerQueue queue = new IntegerQueue(3);
         queue.Add(1);
         IEnumerator<int> it = queue.GetEnumerator();
-        AssertTrue(it.HasNext());
-        AssertEquals(1, it.Next());
+        AssertTrue(it.MoveNext());
+        AssertEquals(1, it.Current);
         AssertFalse(it.HasNext());
         ExpectThrows<NoSuchElementException>(typeof(NoSuchElementException), (() =>
         {
@@ -362,10 +362,10 @@ public class TestPriorityQueue : LuceneTestCase
         queue.Add(1);
         queue.Add(2);
         IEnumerator<int> it = queue.GetEnumerator();
-        AssertTrue(it.HasNext());
-        AssertEquals(1, it.Next());
-        AssertTrue(it.HasNext());
-        AssertEquals(2, it.Next());
+        AssertTrue(it.MoveNext());
+        AssertEquals(1, it.Current);
+        AssertTrue(it.MoveNext());
+        AssertEquals(2, it.Current);
         AssertFalse(it.HasNext());
         ExpectThrows<NoSuchElementException>(typeof(NoSuchElementException), (() =>
         {
@@ -381,7 +381,7 @@ public class TestPriorityQueue : LuceneTestCase
         IList<int> expected = new List<int>();
         for (int iter = 0; iter < iters; ++iter)
         {
-            if (queue.Count()() == 0 || (queue.Count()() < maxSize && Random().NextBoolean()))
+            if (queue.Count() == 0 || (queue.Count() < maxSize && Random().NextBoolean()))
             {
                 int value = Random().NextInt(10);
                 queue.Add(value);

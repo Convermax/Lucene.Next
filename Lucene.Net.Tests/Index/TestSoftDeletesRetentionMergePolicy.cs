@@ -115,20 +115,20 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig indexWriterConfig = NewIndexWriterConfig();
         Instant now = Instant.Now();
-        Instant time24HoursAgo = now.Minus(Duration.OfDays(1));
+        Instant time24HoursAgo = now.Minus(TimeSpan.FromDays(1));
         string softDeletesField = "soft_delete";
         Func<Query> docsOfLast24Hours = (() => LongPoint.NewRangeQuery("creation_date", time24HoursAgo.ToEpochMilli(), now.ToEpochMilli()));
         indexWriterConfig.SetMergePolicy(new SoftDeletesRetentionMergePolicy(softDeletesField, docsOfLast24Hours, new LogDocMergePolicy()));
         indexWriterConfig.SetSoftDeletesField(softDeletesField);
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, indexWriterConfig);
-        long time28HoursAgo = now.Minus(Duration.OfHours(28)).ToEpochMilli();
+        long time28HoursAgo = now.Minus(TimeSpan.FromHours(28)).ToEpochMilli();
         Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         doc.Add(new StringField("version", "1", Field.Store.YES));
         doc.Add(new LongPoint("creation_date", time28HoursAgo));
         writer.AddDocument(doc);
         writer.Flush();
-        long time26HoursAgo = now.Minus(Duration.OfHours(26)).ToEpochMilli();
+        long time26HoursAgo = now.Minus(TimeSpan.FromHours(26)).ToEpochMilli();
         doc = new Lucene.Document.Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         doc.Add(new StringField("version", "2", Field.Store.YES));
@@ -238,7 +238,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
         CountDownLatch startLatch = new CountDownLatch(1);
         CountDownLatch started = new CountDownLatch(threads.Length);
         bool updateSeveralDocs = Random().NextBoolean();
-        HashSet<string> ids = Collections.SynchronizedSet(new HashSet());
+        ISet<string> ids = Collections.SynchronizedSet(new HashSet<string>());
         for (int i = 0; i < threads.Length; i++)
         {
             threads[i] = new ThreadWrapper((() =>
@@ -276,11 +276,11 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
                 }
                 catch (System.IO.IOException e)
                 {
-                    throw new InvalidOperationException(e);
+                    throw new InvalidOperationException(nameof(IOException), e);
                 }
                 catch (InterruptedException e)
                 {
-                    throw new InvalidOperationException(e);
+                    throw new InvalidOperationException(nameof(InterruptedException), e);
                 }
             }));
             threads[i].Start();
@@ -349,6 +349,10 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
 
     private sealed class AnonymousFilterLeafReader : FilterLeafReader
     {
+        public AnonymousFilterLeafReader(LeafReader @in) : base(@in)
+        {
+        }
+
         public override CacheHelper GetCoreCacheHelper()
         {
             return leafReader.GetCoreCacheHelper();
@@ -490,7 +494,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
                 }
                 catch (System.IO.IOException e)
                 {
-                    throw new InvalidOperationException(e);
+                    throw new InvalidOperationException(nameof(IOException), e);
                 }
             }
         }));
@@ -568,7 +572,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
                 }
                 catch (System.IO.IOException e)
                 {
-                    throw new InvalidOperationException(e);
+                    throw new InvalidOperationException(nameof(IOException), e);
                 }
             }
         }));

@@ -48,7 +48,7 @@ public abstract class LogMergePolicy : MergePolicy
     /// <summary>
     /// If the size of a segment exceeds this value then it will never be merged.
     /// </summary>
-    protected long maxMergeSize;
+    internal long maxMergeSize;
     // Although the core MPs set it explicitly, we must default in case someone
     // out there wrote his own LMP ...
     /// <summary>

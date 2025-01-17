@@ -137,8 +137,8 @@ public class TestArrayUtil : LuceneTestCase
             AssertArrayEquals(a2, a1);
             a1 = CreateRandomArray(2000);
             a2 = (int[])a1.Clone();
-            ArrayUtil.IntroSort(a1, Collections.ReverseOrder());
-            DummyArrays.Sort(a2, Collections.ReverseOrder());
+            ArrayUtil.IntroSort(a1, Collections.ReverseOrder<int>());
+            DummyArrays.Sort(a2, Collections.ReverseOrder<int>());
             AssertArrayEquals(a2, a1);
             // reverse back, so we can test that completely backwards sorted array (worst case) is
             // working:
@@ -185,8 +185,8 @@ public class TestArrayUtil : LuceneTestCase
             AssertArrayEquals(a2, a1);
             a1 = CreateRandomArray(2000);
             a2 = (int[])a1.Clone();
-            ArrayUtil.TimSort(a1, Collections.ReverseOrder());
-            DummyArrays.Sort(a2, Collections.ReverseOrder());
+            ArrayUtil.TimSort(a1, Collections.ReverseOrder<int>());
+            DummyArrays.Sort(a2, Collections.ReverseOrder<int>());
             AssertArrayEquals(a2, a1);
             // reverse back, so we can test that completely backwards sorted array (worst case) is
             // working:
@@ -285,8 +285,8 @@ public class TestArrayUtil : LuceneTestCase
         int[] a = new int[0];
         ArrayUtil.IntroSort(a);
         ArrayUtil.TimSort(a);
-        ArrayUtil.IntroSort(a, Collections.ReverseOrder());
-        ArrayUtil.TimSort(a, Collections.ReverseOrder());
+        ArrayUtil.IntroSort(a, Collections.ReverseOrder<int>());
+        ArrayUtil.TimSort(a, Collections.ReverseOrder<int>());
     }
 
     public virtual void TestSelect()
@@ -312,7 +312,7 @@ public class TestArrayUtil : LuceneTestCase
         int[] expected = (int[])arr.Clone();
         DummyArrays.Sort(expected, from, to);
         int[] actual = (int[])arr.Clone();
-        ArrayUtil.Select(actual, from, to, k, Comparator.NaturalOrder());
+        ArrayUtil.Select(actual, from, to, k, Comparator.NaturalOrder<int>());
         AssertEquals(expected[k], actual[k]);
         for (int i = 0; i < actual.Length; ++i)
         {

@@ -70,7 +70,7 @@ public class TestMathUtil : LuceneTestCase
     // slow version used for testing
     internal static long Gcd(long l1, long l2)
     {
-        BigInteger gcd = BigInteger.ValueOf(l1).Gcd(BigInteger.ValueOf(l2));
+        BigInteger gcd = new BigInteger(l1).Gcd(new BigInteger(l2));
         if (!(gcd.BitCount() <= 64))
             Debug.Fail("gcd.BitCount()<=64");
         return gcd.LongValue();

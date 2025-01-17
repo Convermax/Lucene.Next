@@ -140,7 +140,7 @@ public class TestStringsToAutomaton : LuceneTestCase
         FiniteStringsIterator it = new FiniteStringsIterator(c.automaton);
         for (IntsRef r = it.Next(); r != null; r = it.Next())
         {
-            BytesRef t = Util.ToBytesRef(r, scratch);
+            BytesRef t = Fst.Util.ToBytesRef(r, scratch);
             AssertTrue(expected.Contains(t));
         }
     }

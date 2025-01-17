@@ -346,6 +346,10 @@ public class TestReqOptSumScorer : LuceneTestCase
 
     private sealed class AnonymousReqOptSumScorer : ReqOptSumScorer
     {
+        public AnonymousReqOptSumScorer(Scorer reqScorer, Scorer optScorer, ScoreMode scoreMode) : base(reqScorer, optScorer, scoreMode)
+        {
+        }
+
         public override float GetMaxScore(int upTo)
         {
             return float.PositiveInfinity;
@@ -356,13 +360,16 @@ public class TestReqOptSumScorer : LuceneTestCase
     {
         private readonly string term;
         private readonly int termFreq;
-        private readonly CharTermAttribute termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        private readonly TermFrequencyAttribute termFreqAtt = AddAttribute<TermFrequencyAttribute>(typeof(TermFrequencyAttribute));
+        private readonly CharTermAttribute termAtt;
+        private readonly TermFrequencyAttribute termFreqAtt;
         private bool finish;
         public TermFreqTokenStream(string term, int termFreq)
         {
             this.term = term;
             this.termFreq = termFreq;
+            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            termFreqAtt = AddAttribute<TermFrequencyAttribute>(typeof(TermFrequencyAttribute));
+       
         }
 
         public override bool IncrementToken()

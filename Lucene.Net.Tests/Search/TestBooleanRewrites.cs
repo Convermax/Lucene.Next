@@ -314,6 +314,10 @@ public class TestBooleanRewrites : LuceneTestCase
 
     private sealed class AnonymousIndexSearcher : IndexSearcher
     {
+        public AnonymousIndexSearcher(IndexReader r) : base(r)
+        {
+        }
+
         public override Query Rewrite(Query original)
         {
             // no-op: disable rewriting
@@ -328,14 +332,14 @@ public class TestBooleanRewrites : LuceneTestCase
         int numShoulds = 0;
         for (int i = 0; i < numClauses; ++i)
         {
-            Lucene.Search.BooleanClause.Occur occur = Occur.Values()[random.NextInt(Occur.Values().length)];
+            Lucene.Search.BooleanClause.Occur occur = Enum.GetValues<Occur>()[random.NextInt(Enum.GetValues<Occur>().Length)];
             if (occur == Occur.SHOULD)
             {
                 numShoulds++;
             }
 
-            Query query = RandomQuery(random);
-            b.Add(query, occur);
+            Query subquery = RandomQuery(random);
+            b.Add(subquery, occur);
         }
 
         b.SetMinimumNumberShouldMatch(Random().NextBoolean() ? 0 : TestUtil.NextInt(Random(), 0, numShoulds + 1));
@@ -395,8 +399,8 @@ public class TestBooleanRewrites : LuceneTestCase
     {
         AssertEquals(td1.totalHits.value, td2.totalHits.value);
         AssertEquals(td1.scoreDocs.Length, td2.scoreDocs.Length);
-        Dictionary<int, float> expectedScores = DummyArrays.Stream(td1.scoreDocs).Collect(Collectors.ToMap(((sd) => sd.doc), ((sd) => sd.score)));
-        HashSet<int> actualResultSet = DummyArrays.Stream(td2.scoreDocs).Map(((sd) => sd.doc)).Collect(Collectors.ToSet());
+        Dictionary<int, float> expectedScores = DummyArrays.Stream(td1.scoreDocs).Collect(Collectors.ToMap(((ScoreDoc sd) => sd.doc), ((sd) => sd.score)));
+        HashSet<int> actualResultSet = DummyArrays.Stream(td2.scoreDocs).Map(((sd) => sd.doc)).Collect(Collectors.ToSet<int>());
         AssertEquals("Set of matching documents differs", expectedScores.KeySet(), actualResultSet);
         foreach (ScoreDoc scoreDoc in td2.scoreDocs)
         {
@@ -640,7 +644,7 @@ public class TestBooleanRewrites : LuceneTestCase
     // Test query to count number of rewrites for its lifetime.
     private sealed class TestRewriteQuery : Query
     {
-        private int numRewrites = 0;
+        internal int numRewrites = 0;
         public override string ToString(string field)
         {
             return "TestRewriteQuery{rewrites=" + numRewrites + "}";

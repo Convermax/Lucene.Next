@@ -70,10 +70,10 @@ public class TestSortOptimization : LuceneTestCase
             for (int i = 0; i < numHits; i++)
             {
                 FieldDoc fieldDoc = (FieldDoc)(topDocs.scoreDocs[i]);
-                AssertEquals(i, ((long)(fieldDoc.fields[0])).IntValue());
+                AssertEquals(i, ((long)(fieldDoc.fields.GetValue(0))).IntValue());
             }
 
-            AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.Relation());
+            AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.relation);
             AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.value, numDocs);
         }
 
@@ -86,10 +86,10 @@ public class TestSortOptimization : LuceneTestCase
             for (int i = 0; i < numHits; i++)
             {
                 FieldDoc fieldDoc = (FieldDoc)(topDocs.scoreDocs[i]);
-                AssertEquals(afterValue + 1 + i, fieldDoc.fields[0]);
+                AssertEquals(afterValue + 1 + i, fieldDoc.fields.GetValue(0));
             }
 
-            AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.Relation());
+            AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.relation);
             AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.value, numDocs);
         }
 
@@ -101,12 +101,12 @@ public class TestSortOptimization : LuceneTestCase
             for (int i = 0; i < numHits; i++)
             {
                 FieldDoc fieldDoc = (FieldDoc)(topDocs.scoreDocs[i]);
-                AssertEquals(i, ((long)(fieldDoc.fields[0])).IntValue());
-                float score = (float)(fieldDoc.fields[1]);
+                AssertEquals(i, ((long)(fieldDoc.fields.GetValue(0))).IntValue());
+                float score = (float)(fieldDoc.fields.GetValue(1));
                 AssertEquals(1.0, score, 0.001);
             }
 
-            AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.Relation());
+            AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.relation);
             AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.value, numDocs);
         }
 
@@ -150,7 +150,7 @@ public class TestSortOptimization : LuceneTestCase
         {
             FieldDoc fieldDoc = (FieldDoc)(topDocs.scoreDocs[i]);
             // returns expected values
-            AssertEquals(i, ((long)(fieldDoc.fields[0])).IntValue());
+            AssertEquals(i, ((long)(fieldDoc.fields.GetValue(0))).IntValue());
         }
 
         AssertEquals(topDocs.totalHits.Value(), numDocs); // assert that all documents were collected => optimization was not run
@@ -260,7 +260,7 @@ public class TestSortOptimization : LuceneTestCase
             for (int i = 0; i < numHits; i++)
             {
                 FieldDoc fieldDoc = (FieldDoc)(topDocs.scoreDocs[i]);
-                AssertEquals(afterValue + 1 + i, fieldDoc.fields[0]);
+                AssertEquals(afterValue + 1 + i, fieldDoc.fields.GetValue(0));
             }
 
             AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.Relation());
@@ -331,7 +331,7 @@ public class TestSortOptimization : LuceneTestCase
             {
                 FieldDoc fieldDoc = (FieldDoc)(scoreDocs1[i]);
                 FieldDoc fieldDoc2 = (FieldDoc)(scoreDocs2[i]);
-                AssertEquals(fieldDoc.fields[0], fieldDoc2.fields[0]);
+                AssertEquals(fieldDoc.fields.GetValue(0), fieldDoc2.fields.GetValue(0));
                 AssertEquals(fieldDoc.doc, fieldDoc2.doc);
             }
 
@@ -394,7 +394,7 @@ public class TestSortOptimization : LuceneTestCase
             for (int i = 0; i < numHits; i++)
             {
                 FieldDoc fieldDoc = (FieldDoc)(topDocs.scoreDocs[i]);
-                AssertEquals(100, fieldDoc.fields[0]);
+                AssertEquals(100, fieldDoc.fields.GetValue(0));
             }
 
             if (reader.Leaves().Count == 1)
@@ -419,7 +419,7 @@ public class TestSortOptimization : LuceneTestCase
             for (int i = 0; i < numHits; i++)
             {
                 FieldDoc fieldDoc = (FieldDoc)(topDocs.scoreDocs[i]);
-                AssertEquals(100, fieldDoc.fields[0]);
+                AssertEquals(100, fieldDoc.fields.GetValue(0));
                 AssertTrue(fieldDoc.doc > afterDocID);
             }
 
@@ -438,9 +438,9 @@ public class TestSortOptimization : LuceneTestCase
             {
                 FieldDoc fieldDoc = (FieldDoc)(topDocs.scoreDocs[i]);
                 // sort on 1st field as expected
-                AssertEquals(100, fieldDoc.fields[0]);
+                AssertEquals(100, fieldDoc.fields.GetValue(0));
                 // sort on 2nd field as expected
-                AssertEquals(i, fieldDoc.fields[1]);
+                AssertEquals(i, fieldDoc.fields.GetValue(1));
             }
 
             AssertEquals(topDocs.scoreDocs.Length, numHits);
@@ -485,10 +485,10 @@ public class TestSortOptimization : LuceneTestCase
             for (int i = 0; i < numHits; i++)
             {
                 FieldDoc fieldDoc = (FieldDoc)(topDocs.scoreDocs[i]);
-                AssertEquals(1F * i, fieldDoc.fields[0]);
+                AssertEquals(1F * i, fieldDoc.fields.GetValue(0));
             }
 
-            AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.Relation());
+            AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.relation);
             AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.value, numDocs);
         }
 
@@ -606,7 +606,7 @@ public class TestSortOptimization : LuceneTestCase
                     AssertEquals(expectedDocID, topDocs.scoreDocs[i].doc);
                 }
 
-                AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.Relation());
+                AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.relation);
                 AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.value, numDocs);
             }
 
@@ -623,7 +623,7 @@ public class TestSortOptimization : LuceneTestCase
                     AssertEquals(expectedDocID, topDocs.scoreDocs[i].doc);
                 }
 
-                AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.Relation());
+                AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.relation);
                 AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.value, numDocs);
             }
 
@@ -721,7 +721,7 @@ public class TestSortOptimization : LuceneTestCase
                 AssertEquals(i, topDocs.scoreDocs[i].doc);
             }
 
-            AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.Relation());
+            AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.relation);
             AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.value, 10);
         }
 
@@ -741,7 +741,7 @@ public class TestSortOptimization : LuceneTestCase
                 AssertEquals("seg1", d["tf"]);
             }
 
-            AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.Relation());
+            AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.relation);
             AssertNonCompetitiveHitsAreSkipped(topDocs.totalHits.value, 10);
         }
 
@@ -858,7 +858,7 @@ public class TestSortOptimization : LuceneTestCase
         SortField sortField = new SortField("my_field", SortField.Type.LONG);
         TopFieldDocs topDocs = AssertSearchHits(reader, new Sort(sortField), 1 + Random().NextInt(100), null);
         FieldDoc fieldDoc = (FieldDoc)(topDocs.scoreDocs[0]);
-        AssertEquals(smallestValue, ((long)(fieldDoc.fields[0])).IntValue());
+        AssertEquals(smallestValue, ((long)(fieldDoc.fields.GetValue(0))).IntValue());
         reader.Dispose();
         dir.Dispose();
     }
@@ -911,7 +911,7 @@ public class TestSortOptimization : LuceneTestCase
         }
         else
         {
-            seqNos.Sort(Collections.ReverseOrder());
+            seqNos.Sort(Collections.ReverseOrder<long>());
         }
 
         Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
@@ -930,9 +930,9 @@ public class TestSortOptimization : LuceneTestCase
             after = (FieldDoc)(topDocs.scoreDocs[expectedHits - 1]);
             for (int i = 0; i < topDocs.scoreDocs.Length; i++)
             {
-                FieldDoc fieldDoc = (FieldDoc)(topDocs.scoreDocs[i]);
+                FieldDoc fieldDoc = (FieldDoc)(subtopDocs.scoreDocs[i]);
                 long expectedSeqNo = seqNos[visitedHits];
-                AssertEquals(expectedSeqNo, ((long)(fieldDoc.fields[0])).IntValue());
+                AssertEquals(expectedSeqNo, ((long)(fieldDoc.fields.GetValue(0))).IntValue());
                 visitedHits++;
             }
         }
@@ -944,7 +944,7 @@ public class TestSortOptimization : LuceneTestCase
         {
             long expectedSeqNo = seqNos[i];
             FieldDoc fieldDoc = (FieldDoc)(topDocs.scoreDocs[i]);
-            AssertEquals(expectedSeqNo, ((long)(fieldDoc.fields[0])).IntValue());
+            AssertEquals(expectedSeqNo, ((long)(fieldDoc.fields.GetValue(0))).IntValue());
         }
 
         reader.Dispose();
@@ -999,7 +999,7 @@ public class TestSortOptimization : LuceneTestCase
             {
                 FieldDoc fieldDoc = (FieldDoc)(scoreDocs[i]);
                 FieldDoc fieldDoc2 = (FieldDoc)(scoreDocs2[i]);
-                AssertEquals(fieldDoc.fields[0], fieldDoc2.fields[0]);
+                AssertEquals(fieldDoc.fields.GetValue(0), fieldDoc2.fields.GetValue(0));
                 AssertEquals(fieldDoc.doc, fieldDoc2.doc);
                 visitedHits++;
             }
@@ -1366,7 +1366,7 @@ public class TestSortOptimization : LuceneTestCase
         FieldDoc after2 = null;
         if (after != null)
         {
-            object[] afterFields2 = ArrayUtil.GrowExact(after.fields, after.fields.Length + 1);
+            object[] afterFields2 = ArrayUtil.GrowExact((object[])after.fields, after.fields.Length + 1);
             afterFields2[afterFields2.Length - 1] = int.MaxValue;
             after2 = new FieldDoc(after.doc, after.score, afterFields2);
         }

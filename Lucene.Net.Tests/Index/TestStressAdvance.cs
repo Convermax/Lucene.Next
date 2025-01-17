@@ -171,7 +171,7 @@ public class TestStressAdvance : LuceneTestCase
                 }
 
                 AssertTrue(docID != DocIdSetIterator.NO_MORE_DOCS);
-                AssertEquals(expected[upto].IntValue(), docID);
+                AssertEquals(expected[upto], docID);
             }
         }
     }

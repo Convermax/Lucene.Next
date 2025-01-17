@@ -59,8 +59,8 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
             randomTerms.Add(TestUtil.RandomSimpleString(Random()));
         }
 
-        terms = new List(randomTerms);
-        long seed = Random().NextLong();
+        terms = new List<string>(randomTerms);
+        int seed = Random().NextInt();
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(new Random(seed)));
         if (iwc.GetMergePolicy() is MockRandomMergePolicy)
         {
@@ -187,10 +187,10 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
                 if (paging == false && maxSliceSize > numHits && query is MatchAllDocsQuery)
                 {
                     // Make sure that we sometimes early terminate
-                    AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, td2.totalHits.Relation());
+                    AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, td2.totalHits.relation);
                 }
 
-                if (td2.totalHits.Relation() == TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO)
+                if (td2.totalHits.relation == TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO)
                 {
                     AssertTrue(td2.totalHits.value >= td1.scoreDocs.Length);
                     AssertTrue(td2.totalHits.value <= reader.MaxDoc());

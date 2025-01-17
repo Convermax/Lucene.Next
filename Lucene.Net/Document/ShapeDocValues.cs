@@ -1103,7 +1103,7 @@ public abstract class ShapeDocValues
     /// <summary>
     /// Computes the variable Integer size in bytes
     /// </summary>
-    protected static int VIntSize(int i)
+    internal static int VIntSize(int i)
     {
         int size = 0;
         while ((i & ~0x7F) != 0)

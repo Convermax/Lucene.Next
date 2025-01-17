@@ -282,7 +282,7 @@ public class TestLongArrayList : LuceneTestCase
 
         AssertEquals(count, list.Size());
         list.Resize(0);
-        AssertFalse(list.GetEnumerator().HasNext());
+        AssertFalse(list.GetEnumerator().MoveNext());
     }
 
     public virtual void TestClear()

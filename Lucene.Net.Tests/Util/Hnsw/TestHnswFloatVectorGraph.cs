@@ -73,20 +73,20 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
     {
         MockVectorValues pvv = (MockVectorValues)(pregeneratedVectorValues);
         float[][] vectors = new float[size][];
-        float[][] randomVectors = CreateRandomFloatVectors(size - pvv.values.length, dimension, Random());
+        float[][] randomVectors = CreateRandomFloatVectors(size - pvv.values.Length, dimension, Random());
         for (int i = 0; i < pregeneratedOffset; i++)
         {
             vectors[i] = randomVectors[i];
         }
 
-        for (int currentOrd = 0; currentOrd < pvv.Count(); currentOrd++)
+        for (int currentOrd = 0; currentOrd < pvv.Size(); currentOrd++)
         {
             vectors[pregeneratedOffset + currentOrd] = pvv.values[currentOrd];
         }
 
-        for (int i = pregeneratedOffset + pvv.values.length; i < vectors.Length; i++)
+        for (int i = pregeneratedOffset + pvv.values.Length; i < vectors.Length; i++)
         {
-            vectors[i] = randomVectors[i - pvv.values.length];
+            vectors[i] = randomVectors[i - pvv.values.Length];
         }
 
         return MockVectorValues.FromValues(vectors);

@@ -4,11 +4,11 @@ public class ThreadPoolExecutor:ExecutorService
 {
     private int v1;
     private int v2;
-    private int v3;
+    private long v3;
     private object mINUTES;
     private SynchronousQueue synchronousQueue;
 
-    public ThreadPoolExecutor(int v1, int v2, int v3, object mINUTES, SynchronousQueue synchronousQueue)
+    public ThreadPoolExecutor(int v1, int v2, long v3, object mINUTES, SynchronousQueue synchronousQueue)
     {
         this.v1 = v1;
         this.v2 = v2;
@@ -17,7 +17,7 @@ public class ThreadPoolExecutor:ExecutorService
         this.synchronousQueue = synchronousQueue;
     }
 
-    public ThreadPoolExecutor(int threads1, int threads2, int v, TimeUnit mILLISECONDS, LinkedBlockingQueue linkedBlockingQueue, ThreadFactory namedThreadFactory)
+    public ThreadPoolExecutor(int threads1, int threads2, long v, TimeUnit mILLISECONDS, LinkedBlockingQueue<Runnable> linkedBlockingQueue, ThreadFactory namedThreadFactory)
     {
     }
 

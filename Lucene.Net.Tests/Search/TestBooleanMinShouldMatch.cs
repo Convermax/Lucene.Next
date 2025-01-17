@@ -387,7 +387,7 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
         for (int i = 0; i < num; i++)
         {
             int lev = Random().NextInt(maxLev);
-            long seed = Random().NextLong();
+            int seed = Random().NextInt();
             BooleanQuery.Builder q1 = TestBoolean2.RandBoolQuery(new Random(seed), true, lev, field, vals, null);
             // BooleanQuery q2 = TestBoolean2.randBoolQuery(new Random(seed), lev, field, vals, minNrCB);
             BooleanQuery.Builder q2 = TestBoolean2.RandBoolQuery(new Random(seed), true, lev, field, vals, null);
@@ -416,7 +416,7 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
             int opt = 0;
             foreach (BooleanClause clause in q.Build().Clauses())
             {
-                if (clause.Occur() == BooleanClause.Occur.SHOULD)
+                if (clause.occur == BooleanClause.Occur.SHOULD)
                     opt++;
             }
 

@@ -144,7 +144,7 @@ public class TestTermQuery : LuceneTestCase
         Lucene.Index.DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = new IndexSearcher(reader);
         Similarity existingSimilarity = searcher.GetSimilarity();
-        foreach (ScoreMode scoreMode in ScoreMode.Values())
+        foreach (ScoreMode scoreMode in Enum.GetValues<ScoreMode>())
         {
             AtomicReference<ScoreMode> scoreModeInWeight = new AtomicReference();
             AtomicBoolean scorerCalled = new AtomicBoolean();
@@ -176,7 +176,7 @@ public class TestTermQuery : LuceneTestCase
     {
         public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
         {
-            scoreModeInWeight.Set(scoreMode);
+            scoreModeInWeight.Set((int)scoreMode);
             return base.CreateWeight(searcher, scoreMode, boost);
         }
 
@@ -227,6 +227,10 @@ public class TestTermQuery : LuceneTestCase
 
         private sealed class AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum : Lucene.Index.FilterLeafReader.FilterTermsEnum
         {
+            public AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum(TermsEnum @in) : base(@in)
+            {
+            }
+
             public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
             {
                 throw new InvalidOperationException("no seek");
@@ -255,6 +259,10 @@ public class TestTermQuery : LuceneTestCase
 
         private sealed class AnonymousLuceneIndexFilterLeafReaderFilterTerms : Lucene.Index.FilterLeafReader.FilterTerms
         {
+            public AnonymousLuceneIndexFilterLeafReaderFilterTerms(Terms @in) : base(@in)
+            {
+            }
+
             public override Lucene.Index.TermsEnum GetEnumerator()
             {
                 return new AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum(base.GetEnumerator());

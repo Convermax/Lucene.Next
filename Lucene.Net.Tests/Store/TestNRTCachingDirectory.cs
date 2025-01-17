@@ -152,6 +152,10 @@ public class TestNRTCachingDirectory : BaseDirectoryTestCase
 
     private sealed class AnonymousNRTCachingDirectory : NRTCachingDirectory
     {
+        public AnonymousNRTCachingDirectory(Directory @delegate, double maxMergeSizeMB, double maxCachedMB) : base(@delegate, maxMergeSizeMB, maxCachedMB)
+        {
+        }
+
         protected override bool DoCacheWrite(string name, Lucene.Store.IOContext context)
         {
             bool cache = base.DoCacheWrite(name, context);
@@ -162,6 +166,10 @@ public class TestNRTCachingDirectory : BaseDirectoryTestCase
 
     private sealed class AnonymousNRTCachingDirectory1 : NRTCachingDirectory
     {
+        public AnonymousNRTCachingDirectory1(Directory @delegate, double maxMergeSizeMB, double maxCachedMB) : base(@delegate, maxMergeSizeMB, maxCachedMB)
+        {
+        }
+
         protected override bool DoCacheWrite(string name, Lucene.Store.IOContext context)
         {
             bool cache = base.DoCacheWrite(name, context);

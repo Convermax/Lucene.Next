@@ -65,7 +65,7 @@ public class TestIndexOutputAlignment : LuceneTestCase
 
     public virtual void TestOutputAlignment()
     {
-        IntStream.Of(sizeof(long) , sizeof(int), sizeof(short), sizeof(byte)).ForEach(TestIndexOutputAlignment.RunTestOutputAlignment());
+        IntStream.Of(sizeof(long) , sizeof(int), sizeof(short), sizeof(byte)).ForEach(v=>v.RunTestOutputAlignment());
     }
 
     private static void RunTestOutputAlignment(int alignment)
@@ -91,7 +91,7 @@ public class TestIndexOutputAlignment : LuceneTestCase
         }
         catch (System.IO.IOException ioe)
         {
-            throw new InvalidOperationException(ioe);
+            throw new InvalidOperationException(nameof(IOException), ioe);
         }
     }
 }

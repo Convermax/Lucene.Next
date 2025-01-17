@@ -8,7 +8,7 @@ public class EnumMap<T1, T2>:Dictionary<T1,T2>
     {
         this.type = type;
     }
-    public T2 this[T1 index]
+    public new T2 this[T1 index]
     {
         get
         {

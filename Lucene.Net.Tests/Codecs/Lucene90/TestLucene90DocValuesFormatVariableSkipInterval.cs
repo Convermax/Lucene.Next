@@ -143,10 +143,10 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
                 numDocs[i] = Random().NextInt(10) + 16;
                 for (int j = 0; j < numDocs[i]; j++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
-                    doc.Add(new NumericDocValuesField("sort", totaldocs++));
-                    doc.Add(SortedNumericDocValuesField.IndexedField("dv", 0L));
-                    writer.AddDocument(doc);
+                    Lucene.Document.Document subdoc = new Lucene.Document.Document();
+                    subdoc.Add(new NumericDocValuesField("sort", totaldocs++));
+                    subdoc.Add(SortedNumericDocValuesField.IndexedField("dv", 0L));
+                    writer.AddDocument(subdoc);
                 }
 
                 // add doc with empty "dv"

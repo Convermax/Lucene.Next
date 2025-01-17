@@ -441,7 +441,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
 
     public virtual void TestRewriteEmpty()
     {
-        DisjunctionMaxQuery q = new DisjunctionMaxQuery(Collections.EmptyList(), 0.0F);
+        DisjunctionMaxQuery q = new DisjunctionMaxQuery(Collections.EmptyList<Query>(), 0.0F);
         Query rewritten = s.Rewrite(q);
         Query expected = MatchNoDocsQuery.INSTANCE;
         AssertEquals(expected, rewritten);

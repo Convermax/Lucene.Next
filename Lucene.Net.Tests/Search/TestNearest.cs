@@ -221,14 +221,14 @@ public class TestNearest : LuceneTestCase
                 if (VERBOSE)
                 {
                     DummySystem.@out.Println("hit " + i);
-                    DummySystem.@out.Println("  expected id=" + expected.doc + " lat=" + lats[expected.doc] + " lon=" + lons[expected.doc] + " distance=" + ((double)(expected.fields[0])) + " meters");
-                    DummySystem.@out.Println("  actual id=" + actualDoc.GetField("id") + " distance=" + actual.fields[0] + " meters");
+                    DummySystem.@out.Println("  expected id=" + expected.doc + " lat=" + lats[expected.doc] + " lon=" + lons[expected.doc] + " distance=" + ((double)(expected.fields.GetValue(0))) + " meters");
+                    DummySystem.@out.Println("  actual id=" + actualDoc.GetField("id") + " distance=" + actual.fields.GetValue(0) + " meters");
                 }
 
                 AssertEquals(expected.doc, actual.doc);
-                AssertEquals(((double)(expected.fields[0])), ((double)(actual.fields[0])), 0.0);
+                AssertEquals(((double)(expected.fields.GetValue(0))), ((double)(actual.fields.GetValue(0))), 0.0);
                 AssertEquals(expected2.doc, actual.doc);
-                AssertEquals(((double)(expected2.fields[0])), ((double)(actual.fields[0])), 0);
+                AssertEquals(((double)(expected2.fields.GetValue(0))), ((double)(actual.fields.GetValue(0))), 0);
             }
         }
 
@@ -241,7 +241,7 @@ public class TestNearest : LuceneTestCase
     {
         public int Compare(FieldDoc a, FieldDoc b)
         {
-            int cmp = ((double)(a.fields[0])).CompareTo(((double)(b.fields[0])));
+            int cmp = ((double)(a.fields.GetValue(0))).CompareTo(((double)(b.fields.GetValue(0))));
             if (cmp != 0)
             {
                 return cmp;

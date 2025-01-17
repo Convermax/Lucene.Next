@@ -24,7 +24,7 @@ public class DummyBufferedStream:MemoryStream
         throw new NotImplementedException();
     }
 
-    public void Flush()
+    public new void Flush()
     {
         throw new NotImplementedException();
     }

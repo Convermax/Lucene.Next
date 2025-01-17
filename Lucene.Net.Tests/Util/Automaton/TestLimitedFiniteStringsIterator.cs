@@ -74,7 +74,7 @@ public class TestLimitedFiniteStringsIterator : LuceneTestCase
         IList<IntsRef> actual = GetFiniteStrings(new LimitedFiniteStringsIterator(a, 1));
         AssertEquals(1, actual.Count);
         IntsRefBuilder scratch = new IntsRefBuilder();
-        Util.ToUTF32("foobar".ToCharArray(), 0, 6, scratch);
+        Fst.Util.ToUTF32("foobar".ToCharArray(), 0, 6, scratch);
         AssertTrue(actual.Contains(scratch.Get()));
     }
 

@@ -102,16 +102,16 @@ public class TestSearchWithThreads : LuceneTestCase
             catch (Exception exc)
             {
                 failed.Set(true);
-                throw new Exception(exc);
+                throw new Exception(nameof(Exception), exc);
             }
         }
 
         private readonly int numSearches;
         private readonly AtomicBoolean failed;
         private readonly IndexSearcher s;
-        private readonly CollectorManager<Collector, int> collectorManager;
+        private readonly CollectorManager<DummyTotalHitCountCollector, int> collectorManager;
         private readonly AtomicInt64 netSearch;
-        public AnonymousThreadWrapper(int numSearches, AtomicBoolean failed, IndexSearcher s, CollectorManager<object, int> collectorManager, AtomicInt64 netSearch)
+        public AnonymousThreadWrapper(int numSearches, AtomicBoolean failed, IndexSearcher s, CollectorManager<DummyTotalHitCountCollector, int> collectorManager, AtomicInt64 netSearch)
         {
             this.numSearches = numSearches;
             this.failed = failed;

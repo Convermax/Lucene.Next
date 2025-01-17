@@ -57,20 +57,20 @@ public class TestFilterIndexInput : TestIndexInput
     {
         foreach (MethodInfo m in typeof(FilterIndexInput).GetMethods())
         {
-            if (m.GetName().Contains("clone"))
+            if (m.Name.ToLowerInvariant().Contains("clone"))
             {
                 // special case
                 continue;
             }
 
-            if (m.GetDeclaringClass() == typeof(FilterIndexInput))
+            if (m.DeclaringType == typeof(FilterIndexInput))
             {
                 // verify that only abstract methods are overridden
                 Method indexInputMethod;
                 try
                 {
-                    indexInputMethod = typeof(IndexInput).GetMethod(m.GetName(), m.GetParameterTypes());
-                    AssertTrue("Non-abstract method " + m.GetName() + " is overridden", Modifier.IsAbstract(indexInputMethod.GetModifiers()));
+                    indexInputMethod = typeof(IndexInput).GetMethod(m.Name, m.GetParameters().Select(p=>p.ParameterType).ToArray());
+                    AssertTrue("Non-abstract method " + m.Name+ " is overridden", Modifier.IsAbstract(indexInputMethod.GetModifiers()));
                 }
                 catch (Exception e)
                 {

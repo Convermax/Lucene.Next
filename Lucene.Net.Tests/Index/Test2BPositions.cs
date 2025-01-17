@@ -70,9 +70,16 @@ public class Test2BPositions : LuceneTestCase
 
     public sealed class MyTokenStream : TokenStream
     {
-        private readonly CharTermAttribute termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        private readonly PositionIncrementAttribute posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        private readonly CharTermAttribute termAtt;
+        private readonly PositionIncrementAttribute posIncAtt;
         internal int index;
+
+        public MyTokenStream()
+        {
+            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        }
+
         public override bool IncrementToken()
         {
             if (index < 52)

@@ -38,17 +38,17 @@ public abstract class BaseLatLonShapeTestCase : BaseLatLonSpatialTestCase
 
     protected override Query NewLineQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, params object[] lines)
     {
-        return LatLonShape.NewLineQuery(field, queryRelation, DummyArrays.Stream(lines).ToArray());
+        return LatLonShape.NewLineQuery(field, queryRelation, DummyArrays.Stream((Line[])lines).ToArray());
     }
 
     protected override Query NewPolygonQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, params object[] polygons)
     {
-        return LatLonShape.NewPolygonQuery(field, queryRelation, DummyArrays.Stream(polygons).ToArray());
+        return LatLonShape.NewPolygonQuery(field, queryRelation, DummyArrays.Stream((Polygon[])polygons).ToArray());
     }
 
     protected override Query NewPointsQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, params object[] points)
     {
-        return LatLonShape.NewPointQuery(field, queryRelation, DummyArrays.Stream(points).ToArray());
+        return LatLonShape.NewPointQuery(field, queryRelation, DummyArrays.Stream((double[][])points).ToArray());
     }
 
     protected override Query NewDistanceQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, object circle)

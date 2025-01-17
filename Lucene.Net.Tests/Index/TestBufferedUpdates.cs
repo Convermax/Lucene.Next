@@ -90,12 +90,12 @@ public class TestBufferedUpdates : LuceneTestCase
                 AssertEquals(entry.GetValue(), actual[entry.GetKey()]);
             }
 
-            IList<KeyValuePair<Term, int>> expectedSorted = expected.EntrySet().Stream().Sorted(Map.Entry.ComparingByKey()).ToList();
-            IList<KeyValuePair<Term, int>> actualSorted = new List();
-            actual.ForEachOrdered((((term, docId) =>
+            IList<KeyValuePair<Term, int>> expectedSorted = expected.EntrySet().Stream().Sorted(Map.Entry.ComparingByKey<Term,int>()).ToList();
+            IList<KeyValuePair<Term, int>> actualSorted = new List<KeyValuePair<Term, int>>();
+            actual.ForEachOrdered<Exception>((((term, docId) =>
             {
                 Term copy = new Term(term.field, BytesRef.DeepCopyOf(term.bytes));
-                actualSorted.Add(Map.Entry(copy, docId));
+                actualSorted.Add(new KeyValuePair<Term, int>(copy, docId));
             })));
             AssertEquals(expectedSorted, actualSorted);
             actual.Clear();

@@ -51,7 +51,7 @@ public class TestLiveFieldValues : LuceneTestCase
         for (int t = 0; t < numThreads; t++)
         {
             int threadID = t;
-            Random threadRandom = new Random(Random().NextLong());
+            Random threadRandom = new Random(Random().NextInt());
             ThreadWrapper thread = new AnonymousThreadWrapper(startingGun, iters, threadRandom, addChance, threadID, idCount, w, rt, deleteChance, missing, reopenChance, mgr);
             threads.Add(thread);
             thread.Start();
@@ -175,7 +175,7 @@ public class TestLiveFieldValues : LuceneTestCase
             }
             catch (Exception t)
             {
-                throw new Exception(t);
+                throw new Exception(nameof(Exception), t);
             }
         }
 

@@ -37,12 +37,12 @@ public abstract class BaseLatLonSpatialTestCase : BaseSpatialTestCase<BaseLatLon
 
     protected override Component2D ToLine2D(params object[] lines)
     {
-        return LatLonGeometry.Create(DummyArrays.Stream(lines).ToArray());
+        return LatLonGeometry.Create(DummyArrays.Stream((LatLonGeometry[])lines).ToArray());
     }
 
     protected override Component2D ToPolygon2D(params object[] polygons)
     {
-        return LatLonGeometry.Create(DummyArrays.Stream(polygons).ToArray());
+        return LatLonGeometry.Create(DummyArrays.Stream((LatLonGeometry[])polygons).ToArray());
     }
 
     protected override Component2D ToRectangle2D(double minX, double maxX, double minY, double maxY)
@@ -81,9 +81,10 @@ public abstract class BaseLatLonSpatialTestCase : BaseSpatialTestCase<BaseLatLon
     protected override object[] NextPoints()
     {
         int numPoints = TestUtil.NextInt(Random(), 1, 20);
-        double[][] points = new double[numPoints][2];
+        double[][] points = new double[numPoints][];
         for (int i = 0; i < numPoints; i++)
         {
+            points[i] = new double[2];
             points[i][0] = NextLatitude();
             points[i][1] = NextLongitude();
         }

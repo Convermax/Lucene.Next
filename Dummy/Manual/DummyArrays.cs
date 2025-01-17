@@ -67,6 +67,11 @@ public class DummyArrays
         throw new NotImplementedException();
     }
 
+    public static void SetAll<T>(T[] friendsCopy, Func<int, T> value)
+    {
+        throw new NotImplementedException();
+    }
+
     public static void Sort<T>(T[] scoreDocs, IComparer<T> value)
     {
         throw new NotImplementedException();
@@ -107,6 +112,10 @@ public class DummyArrays
     }
 
     public static string? ToString<T>(T[] max)
+    {
+        throw new NotImplementedException();
+    }
+    public static string? ToString(Array arr)
     {
         throw new NotImplementedException();
     }

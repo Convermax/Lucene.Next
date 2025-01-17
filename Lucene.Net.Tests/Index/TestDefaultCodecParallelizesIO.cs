@@ -85,7 +85,7 @@ public class TestDefaultCodecParallelizesIO : LuceneTestCase
             if (supplier != null)
             {
                 nonNullIOSuppliers++;
-                supplier.Get();
+                supplier();
             }
         }
 

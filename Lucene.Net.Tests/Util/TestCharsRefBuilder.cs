@@ -54,8 +54,8 @@ public class TestCharsRefBuilder : LuceneTestCase
     public virtual void TestAppendNull()
     {
         CharsRefBuilder builder = new CharsRefBuilder();
-        builder.Append(null);
-        builder.Append((CharSequence)(null), 1, 3);
+        builder.Append((ICharSequence)null);
+        builder.Append((ICharSequence)(null), 1, 3);
         AssertEquals("nullnull", builder.ToString());
     }
 }

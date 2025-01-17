@@ -37,7 +37,7 @@ public class TestDuelingCodecs : LuceneTestCase
     internal Codec rightCodec;
     internal RandomIndexWriter leftWriter;
     internal RandomIndexWriter rightWriter;
-    internal long seed;
+    internal int seed;
     // for debugging
     internal string info;
     public override void SetUp()
@@ -47,7 +47,7 @@ public class TestDuelingCodecs : LuceneTestCase
         rightCodec = new RandomCodec(Random());
         leftDir = NewFSDirectory(CreateTempDir("leftDir"));
         rightDir = NewFSDirectory(CreateTempDir("rightDir"));
-        seed = Random().NextLong();
+        seed = Random().NextInt();
         // must use same seed because of random payloads, etc
         int maxTermLength = TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH);
         MockAnalyzer leftAnalyzer = new MockAnalyzer(new Random(seed));
@@ -79,7 +79,7 @@ public class TestDuelingCodecs : LuceneTestCase
     /// <summary>
     /// populates a writer with random stuff. this must be fully reproducible with the seed!
     /// </summary>
-    public static void CreateRandomIndex(int numdocs, RandomIndexWriter writer, long seed)
+    public static void CreateRandomIndex(int numdocs, RandomIndexWriter writer, int seed)
     {
         Random random = new Random(seed);
         // primary source for our data is from linefiledocs, it's realistic.

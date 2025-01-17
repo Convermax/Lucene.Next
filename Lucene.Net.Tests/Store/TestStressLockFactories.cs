@@ -42,7 +42,7 @@ public class TestStressLockFactories : LuceneTestCase
     {
         if (Files.Exists(path))
         {
-            return new string (Files.ReadAllBytes(path), Encoding.UTF8);
+            return Encoding.UTF8.GetString(Files.ReadAllBytes(path));
         }
         else
         {

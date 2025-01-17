@@ -16,11 +16,6 @@ public class CompletableFuture<T1>:Future<T1>
         throw new NotImplementedException();
     }
 
-    public T1 Get()
-    {
-        throw new NotImplementedException();
-    }
-
     public void Get(long timeout, TimeUnit unit)
     {
         throw new NotImplementedException();

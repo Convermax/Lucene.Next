@@ -72,7 +72,7 @@ public class TestBooleanQuery : LuceneTestCase
                     query = new BoostQuery(query, Random().NextFloat());
                 }
 
-                Lucene.Search.BooleanClause.Occur occur = RandomPicks.RandomFrom(Random(), Occur.Values());
+                Lucene.Search.BooleanClause.Occur occur = RandomPicks.RandomFrom(Random(), Enum.GetValues<Occur>());
                 clauses.Add(new BooleanClause(query, occur));
             }
 
@@ -420,7 +420,7 @@ public class TestBooleanQuery : LuceneTestCase
         BooleanQuery.Builder bq2Builder = new BooleanQuery.Builder();
         foreach (BooleanClause c in bq)
         {
-            if (c.Occur() != Occur.FILTER)
+            if (c.occur != Occur.FILTER)
             {
                 bq2Builder.Add(c);
             }
@@ -957,11 +957,9 @@ public class TestBooleanQuery : LuceneTestCase
             return base.Count(query);
         }
 
-        private readonly object reader;
         private readonly int[] countInvocations;
-        public AnonymousIndexSearcher(object reader, int[] countInvocations) : base(reader)
+        public AnonymousIndexSearcher(IndexReader reader, int[] countInvocations) : base(reader)
         {
-            this.reader = reader;
             this.countInvocations = countInvocations;
         }
     }
@@ -1170,7 +1168,7 @@ public class TestBooleanQuery : LuceneTestCase
                         break;
                 }
 
-                Lucene.Search.BooleanClause.Occur occur = RandomPicks.RandomFrom(Random(), Occur.Values());
+                Lucene.Search.BooleanClause.Occur occur = RandomPicks.RandomFrom(Random(), Enum.GetValues<Occur>());
                 if (occur == Occur.SHOULD)
                 {
                     numShouldClauses++;

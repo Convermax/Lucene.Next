@@ -555,7 +555,7 @@ public class PackedInts
     {
         protected readonly Lucene.Store.DataOutput @out;
         protected readonly int valueCount;
-        protected readonly int bitsPerValue;
+        internal readonly int bitsPerValue;
         protected Writer(Lucene.Store.DataOutput @out, int valueCount, int bitsPerValue)
         {
             if (!(bitsPerValue <= 64))

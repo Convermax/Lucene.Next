@@ -27,8 +27,8 @@ public class TestInPlaceMergeSorter : BaseSortTestCase
     {
     }
 
-    public override Lucene.Index.Sorter NewSorter(Entry[] arr)
+    public override Lucene.Util.Sorter NewSorter(Entry[] arr)
     {
-        return new ArrayInPlaceMergeSorter(arr, Comparator.NaturalOrder());
+        return new ArrayInPlaceMergeSorter<Entry>(arr, Comparator.NaturalOrder<Entry>());
     }
 }

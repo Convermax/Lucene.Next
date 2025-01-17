@@ -322,7 +322,7 @@ public class TestFeatureField : LuceneTestCase
 
             IndexSearcher searcher = LuceneTestCase.NewSearcher(reader);
             LeafReaderContext context = searcher.GetIndexReader().Leaves()[0];
-            foreach (Query q in List.Of(FeatureField.NewLogQuery("features", "pagerank", 3F, 4.5F), FeatureField.NewLinearQuery("features", "pagerank", 2F), FeatureField.NewSaturationQuery("features", "pagerank", 3F, 4.5F), FeatureField.NewSigmoidQuery("features", "pagerank", 3F, 4.5F, 0.6F)))
+            foreach (Query q in ListUtils.Of(FeatureField.NewLogQuery("features", "pagerank", 3F, 4.5F), FeatureField.NewLinearQuery("features", "pagerank", 2F), FeatureField.NewSaturationQuery("features", "pagerank", 3F, 4.5F), FeatureField.NewSigmoidQuery("features", "pagerank", 3F, 4.5F, 0.6F)))
             {
                 Weight w = q.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1);
                 Scorer s = w.Scorer(context);
@@ -334,7 +334,7 @@ public class TestFeatureField : LuceneTestCase
                 AssertEquals(q.ToString(), DocIdSetIterator.NO_MORE_DOCS, s.GetEnumerator().NextDoc());
             }
 
-            foreach (Query q in List.Of(FeatureField.NewLogQuery("features", "urlLen", 3F, 4.5F), FeatureField.NewLinearQuery("features", "urlLen", 2F), FeatureField.NewSaturationQuery("features", "urlLen", 3F, 4.5F), FeatureField.NewSigmoidQuery("features", "urlLen", 3F, 4.5F, 0.6F)))
+            foreach (Query q in ListUtils.Of(FeatureField.NewLogQuery("features", "urlLen", 3F, 4.5F), FeatureField.NewLinearQuery("features", "urlLen", 2F), FeatureField.NewSaturationQuery("features", "urlLen", 3F, 4.5F), FeatureField.NewSigmoidQuery("features", "urlLen", 3F, 4.5F, 0.6F)))
             {
                 Weight w = q.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1);
                 Scorer s = w.Scorer(context);

@@ -77,7 +77,7 @@ public class TestDocumentsWriterPerThreadPool : LuceneTestCase
             }));
             t.Start();
             latch.Await();
-            while (t.GetState().Equals(Thread.State.WAITING) == false)
+            while (t.GetState().Equals(ThreadState.WAITING) == false)
             {
                 Thread.Yield();
             }

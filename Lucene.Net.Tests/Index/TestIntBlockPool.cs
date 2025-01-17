@@ -91,6 +91,11 @@ public class TestIntBlockPool : LuceneTestCase
     private sealed class AnonymousLuceneUtilIntBlockPoolAllocator : IntBlockPool.Allocator
     {
         internal readonly int[] buffer = new int[0];
+
+        public AnonymousOrgApacheLuceneUtilIntBlockPoolAllocator(int blockSize) : base(blockSize)
+        {
+        }
+
         public override void RecycleIntBlocks(int[][] blocks, int start, int end)
         {
         }

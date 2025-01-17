@@ -412,7 +412,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         internal int maxScoreUpTo = DocIdSetIterator.NO_MORE_DOCS;
         internal float maxScore = 1F;
         internal int cost = 10;
-        protected FakeScorer(string toString)
+        public FakeScorer(string toString)
         {
             this.toString = toString;
         }

@@ -122,7 +122,7 @@ public class TestTermdocPerf : LuceneTestCase
         start = DummySystem.NanoTime();
         int ret = 0;
         PostingsEnum tdocs = null;
-        Random random = new Random(Random().NextLong());
+        Random random = new Random(Random().NextInt());
         for (int i = 0; i < iter; i++)
         {
             tenum.SeekCeil(new BytesRef("val"));

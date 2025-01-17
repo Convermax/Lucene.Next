@@ -42,7 +42,7 @@ public class TestBytesRefArray : LuceneTestCase
             for (int i = 0; i < entries; i++)
             {
                 string randomRealisticUnicodeString = TestUtil.RandomRealisticUnicodeString(random);
-                spare.CopyChars(randomRealisticUnicodeString);
+                spare.CopyChars(CharBuffer.Wrap(randomRealisticUnicodeString));
                 AssertEquals(i + initSize, list.Append(spare.Get()));
                 stringList.Add(randomRealisticUnicodeString);
             }
@@ -88,16 +88,16 @@ public class TestBytesRefArray : LuceneTestCase
             int entries = AtLeast(200);
             BytesRefBuilder spare = new BytesRefBuilder();
             int initSize = list.Count();
-            for (int i = 0; i < entries; i++)
+            for (int subi = 0; subi < entries; subi++)
             {
                 string randomRealisticUnicodeString = TestUtil.RandomRealisticUnicodeString(random);
-                spare.CopyChars(randomRealisticUnicodeString);
-                AssertEquals(initSize + i, list.Append(spare.Get()));
+                spare.CopyChars(CharBuffer.Wrap(randomRealisticUnicodeString));
+                AssertEquals(initSize + subi, list.Append(spare.Get()));
                 stringList.Add(randomRealisticUnicodeString);
             }
 
             Collections.Sort(stringList, TestUtil.STRING_CODEPOINT_COMPARATOR);
-            BytesRefIterator iter = list.GetEnumerator(Random().NextBoolean() ? Comparator.NaturalOrder() : BytesRefComparator.NATURAL);
+            BytesRefIterator iter = list.GetEnumerator(Random().NextBoolean() ? Comparator.NaturalOrder<BytesRef>() : BytesRefComparator.NATURAL);
             int i = 0;
             BytesRef next;
             while ((next = iter.Next()) != null)
@@ -126,23 +126,23 @@ public class TestBytesRefArray : LuceneTestCase
 
             int entries = AtLeast(200);
             string[] values = new string[20];
-            for (int i = 0; i < values.Length; i++)
+            for (int subi = 0; subi < values.Length; subi++)
             {
-                values[i] = TestUtil.RandomRealisticUnicodeString(random);
+                values[subi] = TestUtil.RandomRealisticUnicodeString(random);
             }
 
             BytesRefBuilder spare = new BytesRefBuilder();
             int initSize = list.Count();
-            for (int i = 0; i < entries; i++)
+            for (int subi = 0; subi < entries; subi++)
             {
                 string randomRealisticUnicodeString = RandomPicks.RandomFrom(random, values);
-                spare.CopyChars(randomRealisticUnicodeString);
-                AssertEquals(initSize + i, list.Append(spare.Get()));
+                spare.CopyChars(CharBuffer.Wrap(randomRealisticUnicodeString));
+                AssertEquals(initSize + subi, list.Append(spare.Get()));
                 stringList.Add(randomRealisticUnicodeString);
             }
 
             Collections.Sort(stringList, TestUtil.STRING_CODEPOINT_COMPARATOR);
-            BytesRefArray.SortState state = list.Sort(Random().NextBoolean() ? Comparator.NaturalOrder() : BytesRefComparator.NATURAL, true);
+            BytesRefArray.SortState state = list.Sort(Random().NextBoolean() ? Comparator.NaturalOrder<BytesRef>() : BytesRefComparator.NATURAL, true);
             BytesRefArray.IndexedBytesRefIterator iter = list.GetEnumerator(state);
             int i = 0;
             int lastOrd = -1;

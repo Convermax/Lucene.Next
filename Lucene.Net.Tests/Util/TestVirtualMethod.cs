@@ -23,8 +23,8 @@ using Xunit.Abstractions;
 namespace Lucene.Util;
 public class TestVirtualMethod : LuceneTestCase
 {
-    private static readonly VirtualMethod<Base> publicTestMethod = new VirtualMethod(typeof(Base), "publicTest", typeof(string));
-    private static readonly VirtualMethod<Base> protectedTestMethod = new VirtualMethod(typeof(Base), "protectedTest", typeof(int));
+    private static readonly VirtualMethod<Base> publicTestMethod = new VirtualMethod<Base>(typeof(Base), "publicTest", typeof(string));
+    private static readonly VirtualMethod<Base> protectedTestMethod = new VirtualMethod<Base>(typeof(Base), "protectedTest", typeof(int));
     internal class Base
     {
         public virtual void PublicTest(string test)
@@ -83,8 +83,8 @@ public class TestVirtualMethod : LuceneTestCase
         AssertEquals(2, protectedTestMethod.GetImplementationDistance(typeof(Nested3)));
         AssertFalse(protectedTestMethod.IsOverriddenAsOf(typeof(Nested4)));
         AssertFalse(protectedTestMethod.IsOverriddenAsOf(typeof(Nested5)));
-        AssertTrue(VirtualMethod.CompareImplementationDistance(typeof(Nested3), publicTestMethod, protectedTestMethod) > 0);
-        AssertEquals(0, VirtualMethod.CompareImplementationDistance(typeof(Nested5), publicTestMethod, protectedTestMethod));
+        AssertTrue(VirtualMethod<Nested3>.CompareImplementationDistance(typeof(Nested3), publicTestMethod, protectedTestMethod) > 0);
+        AssertEquals(0, VirtualMethod<Nested5>.CompareImplementationDistance(typeof(Nested5), publicTestMethod, protectedTestMethod));
     }
 
     public virtual void TestExceptions()
@@ -97,17 +97,17 @@ public class TestVirtualMethod : LuceneTestCase
         // Method bogus() does not exist, so IAE should be thrown
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            new VirtualMethod(typeof(Base), "bogus");
+            new VirtualMethod<Base>(typeof(Base), "bogus");
         }));
         // Method publicTest(String) is not declared in TestClass2, so IAE should be thrown
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            new VirtualMethod(typeof(Nested2), "publicTest", typeof(string));
+            new VirtualMethod<Nested2>(typeof(Nested2), "publicTest", typeof(string));
         }));
         // try to create a second instance of the same baseClass / method combination
         ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() =>
         {
-            new VirtualMethod(typeof(Base), "publicTest", typeof(string));
+            new VirtualMethod<Base>(typeof(Base), "publicTest", typeof(string));
         }));
     }
 }

@@ -198,7 +198,7 @@ internal class ElevationComparatorSource : FieldComparatorSource
 
     private sealed class AnonymousFieldComparator : FieldComparator
     {
-        private readonly int[] values = new int[numHits];
+        private readonly int[] values;
         internal int bottomVal;
         public LeafFieldComparator GetLeafComparator(LeafReaderContext context)
         {
@@ -231,6 +231,7 @@ internal class ElevationComparatorSource : FieldComparatorSource
         public AnonymousFieldComparator(int numHits)
         {
             this.numHits = numHits;
+            values = new int[numHits];
         }
     }
 }

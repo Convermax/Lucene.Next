@@ -33,4 +33,9 @@ public class Checksum
     {
         throw new NotImplementedException();
     }
+
+    public void Update(int b)
+    {
+        throw new NotImplementedException();
+    }
 }

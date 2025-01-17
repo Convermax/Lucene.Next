@@ -411,7 +411,7 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
         for (int i = 0; i < dirs.Length; i++)
         {
             // bypass iw check for duplicate dirs
-            dirs[i] = new FilterDirectory(dir);
+            dirs[i] = new AnonymousFilterDirectory(dir);
         }
 
         try
@@ -441,6 +441,12 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
         w.Dispose();
         dir.Dispose();
         dir2.Dispose();
+    }
+    class AnonymousFilterDirectory : FilterDirectory
+    {
+        public AnonymousFilterDirectory(Store.Directory @in) : base(@in)
+        {
+        }
     }
 
     /// <summary>
@@ -660,7 +666,7 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
             }
             catch (Exception e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(Exception), e);
             }
         }
 

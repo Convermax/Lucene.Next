@@ -22,6 +22,7 @@ using Xunit.Abstractions;
 namespace Lucene.Search;
 public abstract class LiveFieldValues<S, T> : ReferenceManager<S>.RefreshListener, IDisposable
     where S: class
+    where T: notnull
 {
     private volatile IDictionary<string, T> current = new ConcurrentDictionary<string, T>();
     private volatile IDictionary<string, T> old = new ConcurrentDictionary<string, T>();
@@ -91,7 +92,7 @@ public abstract class LiveFieldValues<S, T> : ReferenceManager<S>.RefreshListene
     /// <summary>
     /// Returns the current value for this id, or null if the id isn't in the index or was deleted.
     /// </summary>
-    public virtual T Get(string id)
+    public virtual T? Get(string id)
     {
         // First try to get the "live" value:
         T value = current[id];
@@ -99,7 +100,7 @@ public abstract class LiveFieldValues<S, T> : ReferenceManager<S>.RefreshListene
         {
             // Deleted but the deletion is not yet reflected in
             // the reader:
-            return default;
+            return default(T?);
         }
         else if (value != null)
         {
@@ -112,7 +113,7 @@ public abstract class LiveFieldValues<S, T> : ReferenceManager<S>.RefreshListene
             {
                 // Deleted but the deletion is not yet reflected in
                 // the reader:
-                return default;
+                return default(T?);
             }
             else if (value != null)
             {
@@ -142,7 +143,7 @@ public abstract class LiveFieldValues<S, T> : ReferenceManager<S>.RefreshListene
     /// etc.).
     /// </summary>
     protected abstract T LookupFromSearcher(S s, string id);
-    public T this[string id]
+    public T? this[string id]
     {
         get
         {

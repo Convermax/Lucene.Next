@@ -74,11 +74,11 @@ public class TestSegmentReader : LuceneTestCase
 
     public virtual void TestGetFieldNameVariations()
     {
-        ICollection<string> allFieldNames = new HashSet();
-        ICollection<string> indexedFieldNames = new HashSet();
-        ICollection<string> notIndexedFieldNames = new HashSet();
-        ICollection<string> tvFieldNames = new HashSet();
-        ICollection<string> noTVFieldNames = new HashSet();
+        ICollection<string> allFieldNames = new HashSet<string>();
+        ICollection<string> indexedFieldNames = new HashSet<string>();
+        ICollection<string> notIndexedFieldNames = new HashSet<string>();
+        ICollection<string> tvFieldNames = new HashSet<string>();
+        ICollection<string> noTVFieldNames = new HashSet<string>();
         foreach (FieldInfo fieldInfo in reader.GetFieldInfos())
         {
             string name = fieldInfo.name;
@@ -202,7 +202,7 @@ public class TestSegmentReader : LuceneTestCase
         }));
         ExpectThrows<IndexOutOfBoundsException>(typeof(IndexOutOfBoundsException), (() =>
         {
-            reader.TermVectors()[-1];
+            Fields? dummy = reader.TermVectors()[-1];
         }));
         ExpectThrows<IndexOutOfBoundsException>(typeof(IndexOutOfBoundsException), (() =>
         {
@@ -210,7 +210,7 @@ public class TestSegmentReader : LuceneTestCase
         }));
         ExpectThrows<IndexOutOfBoundsException>(typeof(IndexOutOfBoundsException), (() =>
         {
-            reader.TermVectors()[numDocs];
+            Fields? dummy = reader.TermVectors()[numDocs];
         }));
     }
 }

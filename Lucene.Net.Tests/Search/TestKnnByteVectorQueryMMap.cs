@@ -32,7 +32,7 @@ public class TestKnnByteVectorQueryMMap : TestKnnByteVectorQuery
         }
         catch (System.IO.IOException e)
         {
-            throw new System.IO.IOException(e);
+            throw new System.IO.IOException(nameof(IOException), e);
         }
     }
 }

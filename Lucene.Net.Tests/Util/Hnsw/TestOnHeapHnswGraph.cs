@@ -44,11 +44,11 @@ public class TestOnHeapHnswGraph : LuceneTestCase
     public virtual void TestGraphGrowth()
     {
         OnHeapHnswGraph graph = new OnHeapHnswGraph(10, -1);
-        IList<IList<int>> levelToNodes = new List();
+        IList<IList<int>> levelToNodes = new List<IList<int>>();
         int maxLevel = 5;
         for (int i = 0; i < maxLevel; i++)
         {
-            levelToNodes.Add(new List());
+            levelToNodes.Add(new List<int>());
         }
 
         for (int i = 0; i < 101; i++)
@@ -73,12 +73,12 @@ public class TestOnHeapHnswGraph : LuceneTestCase
     public virtual void TestGraphBuildOutOfOrder()
     {
         OnHeapHnswGraph graph = new OnHeapHnswGraph(10, -1);
-        IList<IList<int>> levelToNodes = new List();
+        IList<IList<int>> levelToNodes = new List<IList<int>>();
         int maxLevel = 5;
         int numNodes = 100;
         for (int i = 0; i < maxLevel; i++)
         {
-            levelToNodes.Add(new List());
+            levelToNodes.Add(new List<int>());
         }
 
         int[] insertions = new int[numNodes];

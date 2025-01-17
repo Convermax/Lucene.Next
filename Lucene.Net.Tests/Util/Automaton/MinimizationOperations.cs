@@ -47,9 +47,9 @@ public sealed class MinimizationOperations
         // a.writeDot("adet");
         if (a.GetNumTransitions(0) == 1)
         {
-            Transition t = new Transition();
-            a.GetTransition(0, 0, t);
-            if (t.dest == 0 && t.min == Character.MinCodePoint && t.max == Character.MaxCodePoint)
+            Transition subt = new Transition();
+            a.GetTransition(0, 0, subt);
+            if (subt.dest == 0 && subt.min == Character.MinCodePoint && subt.max == Character.MaxCodePoint)
             {
                 // Accepts all strings
                 return a;

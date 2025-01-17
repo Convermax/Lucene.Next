@@ -109,8 +109,8 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
                             int d = Random().NextInt(10) + 1;
                             for (int j = 0; j < d; j++)
                             {
-                                Lucene.Document.Document doc = new Lucene.Document.Document();
-                                iw.AddDocument(doc);
+                                Lucene.Document.Document subdoc = new Lucene.Document.Document();
+                                iw.AddDocument(subdoc);
                             }
                         }
 
@@ -120,11 +120,14 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
                             case BYTE:
                             {
                                 doc.Add(KnnVectorField("field", (T)(object)(((ByteVectorValues)(vectors)).VectorValue(ord)), similarityFunction));
+                                break;
                             }
 
                             case FLOAT32:
                             {
                                 doc.Add(KnnVectorField("field", (T)(object)(((FloatVectorValues)(vectors)).VectorValue(ord)), similarityFunction));
+                                break;
+
                             }
                         }
 
@@ -619,7 +622,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
                 int node = nodesOnLevel.NextInt();
                 g.Seek(level, newOrdinals[node]);
                 initializer.Seek(level, node);
-                AssertEquals("arcs differ for node " + node, GetNeighborNodes(g), GetNeighborNodes(initializer).Stream().Map(((n) => newOrdinals[n])).Collect(Collectors.ToSet()));
+                AssertEquals("arcs differ for node " + node, GetNeighborNodes(g), GetNeighborNodes(initializer).Stream().Map(((n) => newOrdinals[n])).Collect(Collectors.ToSet<int>()));
             }
         }
     }
@@ -1015,7 +1018,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         }
 
         ExecutorService exec = Executors.NewFixedThreadPool(4, new NamedThreadFactory("onHeapHnswSearch"));
-        IList<Future<KnnCollector>> futures = new List();
+        IList<Future<KnnCollector>> futures = new List<Future<KnnCollector>>();
         foreach (T query in queries)
         {
             futures.Add(exec.Submit((() =>
@@ -1027,7 +1030,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
                 }
                 catch (System.IO.IOException ioe)
                 {
-                    throw new Exception(ioe);
+                    throw new Exception(nameof(IOException), ioe);
                 }
 
                 return actual;
@@ -1111,6 +1114,10 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
 
     private sealed class AnonymousDelegateHnswGraph : DelegateHnswGraph
     {
+        public AnonymousDelegateHnswGraph(HnswGraph @delegate) : base(@delegate)
+        {
+        }
+
         public override int NumLevels()
         {
             // Only retain the last level
@@ -1316,7 +1323,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
     internal virtual void AssertVectorsEqual(KnnVectorValues u, KnnVectorValues v)
     {
         int uDoc, vDoc;
-        AssertEquals(u.Count, v.Count);
+        AssertEquals(u.Size(), v.Size());
         for (int ord = 0; ord < u.Size(); ord++)
         {
             uDoc = u.OrdToDoc(ord);
@@ -1327,8 +1334,10 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
             {
                 case BYTE:
                     AssertArrayEquals("vectors do not match for doc=" + uDoc, (byte[])(object)(VectorValue(u, ord)), (byte[])(object)(VectorValue(v, ord)));
+                    break;
                 case FLOAT32:
-                    AssertArrayEquals("vectors do not match for doc=" + uDoc, (float[])(object)(VectorValue(u, ord)), (float[])(object)(VectorValue(v, ord)), 1E-4F);
+                    AssertArrayEquals("vectors do not match for doc=" + uDoc, (float[])(object)(VectorValue(u, ord)), (float[])(object)(VectorValue(v, ord)), 0.0001F);
+                    break;
                 default:
                     throw new ArgumentException("unknown vector encoding: " + GetVectorEncoding());
                     break;
@@ -1444,7 +1453,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         }
         catch (System.IO.IOException e)
         {
-            throw new Exception(e);
+            throw new Exception(nameof(IOException), e);
         }
 
         return sb.ToString();

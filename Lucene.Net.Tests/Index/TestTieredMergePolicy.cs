@@ -95,7 +95,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
             double segCountLevel = bytesLeft / (double)(levelSizeBytes);
             if (segCountLevel <= tmp.GetSegmentsPerTier() || levelSizeBytes >= maxMergedSegmentBytes / 2)
             {
-                allowedSegCount += Math.Ceil(segCountLevel);
+                allowedSegCount += Math.Ceiling(segCountLevel);
                 break;
             }
 

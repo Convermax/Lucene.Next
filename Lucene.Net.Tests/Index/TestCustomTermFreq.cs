@@ -37,13 +37,15 @@ public class TestCustomTermFreq : LuceneTestCase
     {
         private readonly string[] terms;
         private readonly int[] termFreqs;
-        private readonly CharTermAttribute termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        private readonly TermFrequencyAttribute termFreqAtt = AddAttribute<TermFrequencyAttribute>(typeof(TermFrequencyAttribute));
+        private readonly CharTermAttribute termAtt ;
+        private readonly TermFrequencyAttribute termFreqAtt;
         private int upto;
         public CannedTermFreqs(string[] terms, int[] termFreqs)
         {
             this.terms = terms;
             this.termFreqs = termFreqs;
+            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            termFreqAtt = AddAttribute<TermFrequencyAttribute>(typeof(TermFrequencyAttribute));
             if (!(terms.Length == termFreqs.Length))
                 Debug.Fail("terms.length==termFreqs.length");
         }
@@ -456,7 +458,7 @@ public class TestCustomTermFreq : LuceneTestCase
     private class NeverForgetsSimilarity : Similarity
     {
         public FieldInvertState lastState;
-        private static readonly NeverForgetsSimilarity INSTANCE = new NeverForgetsSimilarity();
+        internal static readonly NeverForgetsSimilarity INSTANCE = new NeverForgetsSimilarity();
         private NeverForgetsSimilarity()
         {
         }

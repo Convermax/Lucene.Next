@@ -33,10 +33,10 @@ public class TestClassloadingDeadlock : DummyAssert
     {
         // pick random codec names for stress test in separate process:
         Random rnd = RandomizedContext.Current().GetRandom();
-        HashSet<string> avail;
-        string codecName = new List(avail = Codec.AvailableCodecs())[rnd.NextInt(avail.Count)];
-        string pfName = new List(avail = PostingsFormat.AvailablePostingsFormats())[rnd.NextInt(avail.Count)];
-        string dvfName = new List(avail = DocValuesFormat.AvailableDocValuesFormats())[rnd.NextInt(avail.Count)];
+        HashSet<string> avail = Codec.AvailableCodecs();
+        string codecName = new List<string>(avail)[rnd.NextInt(avail.Count)];
+        string pfName = new List<string>(avail = PostingsFormat.AvailablePostingsFormats())[rnd.NextInt(avail.Count)];
+        string dvfName = new List<string>(avail = DocValuesFormat.AvailableDocValuesFormats())[rnd.NextInt(avail.Count)];
         DummySystem.@out.Printf(Locale.ROOT, "codec: %s, pf: %s, dvf: %s%n", codecName, pfName, dvfName);
         IList<string> args = new List<string>();
         args.Add(ListUtils.Of(DummySystem.GetProperty("java.home"), "bin", "java").Select(v=>new DirectoryInfo(v)).ToString());
@@ -44,7 +44,7 @@ public class TestClassloadingDeadlock : DummyAssert
         args.AddAll(ListUtils.Of(GetType().GetName(), codecName, pfName, dvfName));
         // Fork a separate JVM to reinitialize classes.
         System.IO.DirectoryInfo output = RandomizedTest.NewTempFile(LifecycleScope.TEST);
-        Process p = new ProcessBuilder(args).RedirectErrorStream(true).RedirectOutput(output.ToFile()).Start();
+        System.Diagnostics.Process p = new ProcessBuilder(args).RedirectErrorStream(true).RedirectOutput(output.ToFile()).Start();
         bool success = false;
         try
         {
@@ -109,7 +109,7 @@ public class TestClassloadingDeadlock : DummyAssert
             DummySystem.err.Println("Pool didn't return after " + MAX_TIME_SECONDS + " seconds, classloader deadlock? Dumping stack traces.");
             foreach (ThreadWrapper t in allThreads)
             {
-                DummySystem.err.Println("# Thread: " + t + ", " + "state: " + t.GetState() + ", " + "stack:\n\t" + DummyArrays.Stream(t.GetStackTrace()).Map(@object.ToString()).Collect(Collectors.Joining("\t")) + "\n");
+                DummySystem.err.Println("# Thread: " + t + ", " + "state: " + t.GetState() + ", " + "stack:\n\t" + DummyArrays.Stream(t.GetStackTrace()).Map(Convert.ToString).Collect(Collectors.Joining("\t")) + "\n");
             }
 
             // signal failure to caller
@@ -119,6 +119,10 @@ public class TestClassloadingDeadlock : DummyAssert
 
     private sealed class AnonymousNamedThreadFactory : NamedThreadFactory
     {
+        public AnonymousNamedThreadFactory(string threadNamePrefix) : base(threadNamePrefix)
+        {
+        }
+
         public override ThreadWrapper NewThread(Runnable r)
         {
             ThreadWrapper t = base.NewThread(r);

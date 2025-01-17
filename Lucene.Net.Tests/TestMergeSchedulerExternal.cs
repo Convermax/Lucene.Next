@@ -26,6 +26,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Text.Unicode;
 
 namespace Lucene;
 public class TestMergeSchedulerExternal : LuceneTestCase
@@ -110,7 +111,9 @@ public class TestMergeSchedulerExternal : LuceneTestCase
         MyMergeScheduler mergeScheduler = new MyMergeScheduler();
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(mergeScheduler).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetMergePolicy(NewLogMergePolicy());
         System.IO.MemoryStream baos = new System.IO.MemoryStream();
-        infoStream = new PrintStreamInfoStream(new System.IO.Stream(baos, true, UTF_8));
+        System.IO.StreamWriter baoswriter = new System.IO.StreamWriter(baos, Encoding.UTF8);
+        baoswriter.AutoFlush = true;
+        infoStream = new PrintStreamInfoStream(baoswriter);
         iwc.SetInfoStream(infoStream);
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, iwc);
         LogMergePolicy logMP = (LogMergePolicy)(writer.GetConfig().GetMergePolicy());

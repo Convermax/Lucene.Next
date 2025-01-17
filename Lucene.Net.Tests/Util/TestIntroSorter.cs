@@ -26,8 +26,8 @@ public class TestIntroSorter : BaseSortTestCase
     {
     }
 
-    public override Lucene.Index.Sorter NewSorter(Entry[] arr)
+    public override Lucene.Util.Sorter NewSorter(Entry[] arr)
     {
-        return new ArrayIntroSorter(arr, Comparator.NaturalOrder());
+        return new ArrayIntroSorter<Entry>(arr, Comparator.NaturalOrder<Entry>());
     }
 }

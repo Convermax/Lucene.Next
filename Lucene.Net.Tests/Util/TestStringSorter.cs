@@ -26,9 +26,9 @@ public class TestStringSorter : LuceneTestCase
     private void Test(BytesRef[] refs, int len)
     {
         Test(ArrayUtil.CopyOfSubArray(refs, 0, len), len, BytesRefComparator.NATURAL);
-        Test(ArrayUtil.CopyOfSubArray(refs, 0, len), len, Comparator.NaturalOrder());
+        Test(ArrayUtil.CopyOfSubArray(refs, 0, len), len, Comparator.NaturalOrder<BytesRef>());
         TestStable(ArrayUtil.CopyOfSubArray(refs, 0, len), len, BytesRefComparator.NATURAL);
-        TestStable(ArrayUtil.CopyOfSubArray(refs, 0, len), len, Comparator.NaturalOrder());
+        TestStable(ArrayUtil.CopyOfSubArray(refs, 0, len), len, Comparator.NaturalOrder<BytesRef>());
     }
 
     private void Test(BytesRef[] refs, int len, IComparer<BytesRef> comparator)
@@ -85,7 +85,7 @@ public class TestStringSorter : LuceneTestCase
 
     private sealed class AnonymousStableStringSorter : StableStringSorter
     {
-        internal readonly int[] tmp = new int[len];
+        internal readonly int[] tmp;
         protected override void Save(int i, int j)
         {
             tmp[j] = ord[i];
@@ -121,6 +121,7 @@ public class TestStringSorter : LuceneTestCase
             this.len = len;
             this.ord = ord;
             this.refs = refs;
+            tmp = new int[len];
         }
     }
 

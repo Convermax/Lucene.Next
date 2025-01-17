@@ -192,7 +192,7 @@ public class TestSortRescorer : LuceneTestCase
             }
             catch (System.IO.IOException ioe)
             {
-                throw new Exception(ioe);
+                throw new Exception(nameof(IOException), ioe);
             }
         }
     }

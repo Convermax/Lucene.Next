@@ -1,10 +1,10 @@
 
 namespace System;
-public class TreeSet<T1>:HashSet<T1>
+public class TreeSet<T1>: HashSet<T1>
 {
     private IComparer<T1> comparator;
     private TreeSet<T1> otherFreqNormPairs;
-    private ICollection<string> collection;
+    private ICollection<T1> collection;
 
     public TreeSet()
     {
@@ -20,7 +20,7 @@ public class TreeSet<T1>:HashSet<T1>
         this.otherFreqNormPairs = otherFreqNormPairs;
     }
 
-    public TreeSet(ICollection<string> collection)
+    public TreeSet(ICollection<T1> collection)
     {
         this.collection = collection;
     }

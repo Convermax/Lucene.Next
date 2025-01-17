@@ -22,7 +22,7 @@ using Xunit.Abstractions;
 namespace Lucene.Search;
 public class FilterScorable : Scorable
 {
-    protected readonly Scorable @in;
+    internal readonly Scorable @in;
     /// <summary>
     /// Filter a scorer
     /// </summary>

@@ -185,6 +185,10 @@ public class TestTermScorer : LuceneTestCase
 
     private sealed class AnonymousFilterLeafReader : FilterLeafReader
     {
+        public AnonymousFilterLeafReader(LeafReader @in) : base(@in)
+        {
+        }
+
         public override NumericDocValues GetNormValues(string field)
         {
             Fail("Norms should not be loaded");

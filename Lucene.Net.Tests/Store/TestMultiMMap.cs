@@ -46,7 +46,7 @@ public class TestMultiMMap : BaseChunkedDirectoryTestCase
             using (IndexInput @in = dir.OpenInput("a", IOContext.DEFAULT))
             {
                 long negativePos = -1234;
-                var e = ExpectThrowsAnyOf(List.Of(typeof(ArgumentException), typeof(InvalidOperationException)), (() => @in.Seek(negativePos)));
+                var e = ExpectThrowsAnyOf<Exception>(ListUtils.Of(typeof(ArgumentException), typeof(InvalidOperationException)), (() => @in.Seek(negativePos)));
                 AssertTrue("does not mention negative position", e.GetMessage().Contains("negative position"));
                 long posAfterEOF = size + 123;
                 var eof = ExpectThrows<System.IO.EndOfStreamException>(typeof(System.IO.EndOfStreamException), (() => @in.Seek(posAfterEOF)));

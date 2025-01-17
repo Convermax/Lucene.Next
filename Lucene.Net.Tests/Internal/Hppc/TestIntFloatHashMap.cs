@@ -80,7 +80,7 @@ public class TestIntFloatHashMap : LuceneTestCase
     /// Per-test fresh initialized instance.
     /// </summary>
     private IntFloatHashMap map = NewInstance();
-    private IntFloatHashMap NewInstance()
+    private static IntFloatHashMap NewInstance()
     {
         return new IntFloatHashMap();
     }
@@ -110,7 +110,7 @@ public class TestIntFloatHashMap : LuceneTestCase
 
     private void AssertSameMap(IntFloatHashMap c1, IntFloatHashMap c2)
     {
-        AssertEquals(c1.Count, c2.Count);
+        AssertEquals(c1.Count(), c2.Count());
         foreach (IntFloatHashMap.IntFloatCursor entry in c1)
         {
             AssertTrue(c2.ContainsKey(entry.key));
@@ -159,9 +159,8 @@ public class TestIntFloatHashMap : LuceneTestCase
             expands.IncrementAndGet();
         }
 
-        private readonly object arg1;
         private readonly AtomicInt32 expands;
-        public AnonymousIntFloatHashMap(object arg1, AtomicInt32 expands) : base(arg1)
+        public AnonymousIntFloatHashMap(int arg1, AtomicInt32 expands) : base(arg1)
         {
             this.expands = expands;
         }
@@ -337,7 +336,7 @@ public class TestIntFloatHashMap : LuceneTestCase
         AssertFalse(map.IsEmpty());
         AssertEquals2(value1, map[empty]);
         AssertEquals2(value1, map.GetOrDefault(empty, value2));
-        AssertTrue(map.GetEnumerator().HasNext());
+        AssertTrue(map.GetEnumerator().MoveNext());
         AssertEquals(empty, map.GetEnumerator().Next().key);
         AssertEquals2(value1, map.GetEnumerator().Next().value);
         map.Remove(empty);
@@ -426,7 +425,7 @@ public class TestIntFloatHashMap : LuceneTestCase
 
         AssertEquals(count, map.Size());
         map.Clear();
-        AssertFalse(map.GetEnumerator().HasNext());
+        AssertFalse(map.GetEnumerator().MoveNext());
     }
 
     /* */
@@ -511,7 +510,7 @@ public class TestIntFloatHashMap : LuceneTestCase
     public virtual void TestAgainstHashMap()
     {
         Random rnd = RandomizedTest.GetRandom();
-        Dictionary other = new Dictionary();
+        Dictionary<int, float> other = new Dictionary<int, float>();
         for (int size = 1000; size < 20000; size += 4000)
         {
             other.Clear();
@@ -547,7 +546,7 @@ public class TestIntFloatHashMap : LuceneTestCase
                         previousValue = map.Put(key, value);
                     }
 
-                    AssertEquals(other.Put(key, value), ((previousValue) == 0) && !hadOldValue ? null : previousValue);
+                    AssertEquals(other.Put(key, value), ((previousValue) == 0) && !hadOldValue ? (float?)null : previousValue);
                     AssertEquals2(value, map[key]);
                     AssertEquals2(value, map.IndexGet(map.IndexOf(key)));
                     AssertTrue(map.ContainsKey(key));
@@ -557,7 +556,7 @@ public class TestIntFloatHashMap : LuceneTestCase
                 {
                     AssertEquals(other.ContainsKey(key), map.ContainsKey(key));
                     float previousValue = map.ContainsKey(key) && rnd.NextBoolean() ? map.IndexRemove(map.IndexOf(key)) : map.Remove(key);
-                    AssertEquals(other.Remove(key), ((previousValue) == 0) && !hadOldValue ? null : previousValue);
+                    AssertEquals(other.RemoveAt(key), ((previousValue) == 0) && !hadOldValue ?(float?)null : previousValue);
                 }
 
                 AssertEquals(other.Count(), map.Size());

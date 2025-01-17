@@ -26,17 +26,17 @@ public class TestMergedIterator : LuceneTestCase
     private static readonly int VALS_TO_MERGE = 15000;
     public virtual void TestMergeEmpty()
     {
-        IEnumerator<int> merged = new MergedIterator();
+        IPeekableEnumerator<int> merged = new MergedIterator<int>();
         AssertFalse(merged.HasNext());
-        merged = new MergedIterator(new List<int>().GetEnumerator());
+        merged = new MergedIterator<int>(new List<int>().GetEnumerator().AsPeekable());
         AssertFalse(merged.HasNext());
-        IEnumerator<int>[] itrs = new IEnumerator[Random().NextInt(100)];
+        IPeekableEnumerator<int>[] itrs = new IPeekableEnumerator<int>[Random().NextInt(100)];
         for (int i = 0; i < itrs.Length; i++)
         {
-            itrs[i] = new List<int>().GetEnumerator();
+            itrs[i] = new List<int>().GetEnumerator().AsPeekable();
         }
 
-        merged = new MergedIterator(itrs);
+        merged = new MergedIterator<int>(itrs);
         AssertFalse(merged.HasNext());
     }
 
@@ -104,12 +104,12 @@ public class TestMergedIterator : LuceneTestCase
     {
         // Build a random number of lists
         IList<int> expected = new List<int>();
-        Random random = new Random(Random().NextLong());
+        Random random = new Random(Random().NextInt());
         int numLists = itrsWithVal + random.NextInt(1000 - itrsWithVal);
-        IList<int>[] lists = new IList[numLists];
+        IList<int>[] lists = new IList<int>[numLists];
         for (int i = 0; i < numLists; i++)
         {
-            lists[i] = new List();
+            lists[i] = new List<int>();
         }
 
         int start = random.NextInt(1000000);
@@ -142,18 +142,18 @@ public class TestMergedIterator : LuceneTestCase
         }
 
         // Now check that they get merged cleanly
-        IEnumerator<int>[] itrs = new IEnumerator[numLists];
+        IPeekableEnumerator<int>[] itrs = new IPeekableEnumerator<int>[numLists];
         for (int i = 0; i < numLists; i++)
         {
-            itrs[i] = lists[i].GetEnumerator();
+            itrs[i] = lists[i].GetEnumerator().AsPeekable();
         }
 
-        MergedIterator<int> mergedItr = new MergedIterator(removeDups, itrs);
+        MergedIterator<int> mergedItr = new MergedIterator<int>(removeDups, itrs);
         IEnumerator<int> expectedItr = expected.GetEnumerator();
-        while (expectedItr.HasNext())
+        while (expectedItr.MoveNext())
         {
             AssertTrue(mergedItr.HasNext());
-            AssertEquals(expectedItr.Next(), mergedItr.Next());
+            AssertEquals(expectedItr.Current, mergedItr.Next());
         }
 
         AssertFalse(mergedItr.HasNext());

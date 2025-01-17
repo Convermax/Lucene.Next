@@ -120,52 +120,52 @@ public class TestConsistentFieldNumbers : LuceneTestCase
         {
             Lucene.Store.Directory dir = NewDirectory();
             {
-                Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
+                Lucene.Index.IndexWriter subwriter = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
                 Lucene.Document.Document d = new Lucene.Document.Document();
                 d.Add(new TextField("f1", "d1 first field", Field.Store.YES));
                 d.Add(new TextField("f2", "d1 second field", Field.Store.YES));
-                writer.AddDocument(d);
-                writer.Dispose();
-                SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
-                AssertEquals(1, sis.Count());
-                FieldInfos fis1 = IndexWriter.ReadFieldInfos(sis.Info(0));
-                AssertEquals("f1", fis1.FieldInfo(0).name);
-                AssertEquals("f2", fis1.FieldInfo(1).name);
+                subwriter.AddDocument(d);
+                subwriter.Dispose();
+                SegmentInfos subsis = SegmentInfos.ReadLatestCommit(dir);
+                AssertEquals(1, subsis.Count());
+                FieldInfos subfis1 = IndexWriter.ReadFieldInfos(subsis.Info(0));
+                AssertEquals("f1", subfis1.FieldInfo(0).name);
+                AssertEquals("f2", subfis1.FieldInfo(1).name);
             }
 
             {
-                Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
+                Lucene.Index.IndexWriter subwriter = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
                 Lucene.Document.Document d = new Lucene.Document.Document();
                 d.Add(new TextField("f1", "d2 first field", Field.Store.YES));
                 d.Add(new StoredField("f3", new byte[] { 1, 2, 3 }));
-                writer.AddDocument(d);
-                writer.Dispose();
-                SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
-                AssertEquals(2, sis.Count());
-                FieldInfos fis1 = IndexWriter.ReadFieldInfos(sis.Info(0));
-                FieldInfos fis2 = IndexWriter.ReadFieldInfos(sis.Info(1));
-                AssertEquals("f1", fis1.FieldInfo(0).name);
-                AssertEquals("f2", fis1.FieldInfo(1).name);
+                subwriter.AddDocument(d);
+                subwriter.Dispose();
+                SegmentInfos subsis = SegmentInfos.ReadLatestCommit(dir);
+                AssertEquals(2, subsis.Count());
+                FieldInfos subfis1 = IndexWriter.ReadFieldInfos(subsis.Info(0));
+                FieldInfos fis2 = IndexWriter.ReadFieldInfos(subsis.Info(1));
+                AssertEquals("f1", subfis1.FieldInfo(0).name);
+                AssertEquals("f2", subfis1.FieldInfo(1).name);
                 AssertEquals("f1", fis2.FieldInfo(0).name);
                 AssertNull(fis2.FieldInfo(1));
                 AssertEquals("f3", fis2.FieldInfo(2).name);
             }
 
             {
-                Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
+                Lucene.Index.IndexWriter subwriter = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
                 Lucene.Document.Document d = new Lucene.Document.Document();
                 d.Add(new TextField("f1", "d3 first field", Field.Store.YES));
                 d.Add(new TextField("f2", "d3 second field", Field.Store.YES));
                 d.Add(new StoredField("f3", new byte[] { 1, 2, 3, 4, 5 }));
-                writer.AddDocument(d);
-                writer.Dispose();
-                SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
-                AssertEquals(3, sis.Count());
-                FieldInfos fis1 = IndexWriter.ReadFieldInfos(sis.Info(0));
-                FieldInfos fis2 = IndexWriter.ReadFieldInfos(sis.Info(1));
-                FieldInfos fis3 = IndexWriter.ReadFieldInfos(sis.Info(2));
-                AssertEquals("f1", fis1.FieldInfo(0).name);
-                AssertEquals("f2", fis1.FieldInfo(1).name);
+                subwriter.AddDocument(d);
+                subwriter.Dispose();
+                SegmentInfos subsis = SegmentInfos.ReadLatestCommit(dir);
+                AssertEquals(3, subsis.Count());
+                FieldInfos subfis1 = IndexWriter.ReadFieldInfos(subsis.Info(0));
+                FieldInfos fis2 = IndexWriter.ReadFieldInfos(subsis.Info(1));
+                FieldInfos fis3 = IndexWriter.ReadFieldInfos(subsis.Info(2));
+                AssertEquals("f1", subfis1.FieldInfo(0).name);
+                AssertEquals("f2", subfis1.FieldInfo(1).name);
                 AssertEquals("f1", fis2.FieldInfo(0).name);
                 AssertNull(fis2.FieldInfo(1));
                 AssertEquals("f3", fis2.FieldInfo(2).name);
@@ -175,12 +175,12 @@ public class TestConsistentFieldNumbers : LuceneTestCase
             }
 
             {
-                Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
-                writer.DeleteDocuments(new Term("f1", "d1"));
+                Lucene.Index.IndexWriter subwriter = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
+                subwriter.DeleteDocuments(new Term("f1", "d1"));
                 // nuke the first segment entirely so that the segment with gaps is
                 // loaded first!
-                writer.ForceMergeDeletes();
-                writer.Dispose();
+                subwriter.ForceMergeDeletes();
+                subwriter.Dispose();
             }
 
             Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(new LogByteSizeMergePolicy()).SetInfoStream(new FailOnNonBulkMergesInfoStream()));
@@ -200,9 +200,10 @@ public class TestConsistentFieldNumbers : LuceneTestCase
     {
         int NUM_DOCS = AtLeast(200);
         int MAX_FIELDS = AtLeast(50);
-        int[][] docs = new int[NUM_DOCS][4];
+        int[][] docs = new int[NUM_DOCS][];
         for (int i = 0; i < docs.Length; i++)
         {
+            docs[i] = new int[4];
             for (int j = 0; j < docs[i].Length; j++)
             {
                 docs[i][j] = Random().NextInt(MAX_FIELDS);

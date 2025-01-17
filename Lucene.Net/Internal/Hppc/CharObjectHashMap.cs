@@ -44,7 +44,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
     /// <summary>
     /// Mask for slot scans in {@link #keys}.
     /// </summary>
-    protected int mask;
+    internal int mask;
     /// <summary>
     /// Expand (rehash) {@link #keys} when {@link #assigned} hits this value.
     /// </summary>
@@ -52,7 +52,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
     /// <summary>
     /// Special treatment for the "empty slot" key marker.
     /// </summary>
-    protected bool hasEmptyKey;
+    internal bool hasEmptyKey;
     /// <summary>
     /// The load factor for {@link #keys}.
     /// </summary>

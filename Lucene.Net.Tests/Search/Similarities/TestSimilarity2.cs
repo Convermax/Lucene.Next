@@ -32,7 +32,7 @@ public class TestSimilarity2 : LuceneTestCase
     public override void SetUp()
     {
         base.SetUp();
-        sims = new List();
+        sims = new List<Similarity>();
         sims.Add(new ClassicSimilarity());
         sims.Add(new BM25Similarity());
         sims.Add(new BooleanSimilarity());

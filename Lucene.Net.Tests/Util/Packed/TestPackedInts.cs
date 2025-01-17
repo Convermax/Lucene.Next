@@ -32,7 +32,7 @@ public class TestPackedInts : LuceneTestCase
         for (int i = 0; i < iters; ++i)
         {
             int valueCount = RandomNumbers.RandomIntBetween(Random(), 1, int.MaxValue);
-            foreach (PackedInts.Format format in PackedInts.Format.Values())
+            foreach (PackedInts.Format format in Enum.GetValues<PackedInts.Format>())
             {
                 for (int bpv = 1; bpv <= 64; ++bpv)
                 {
@@ -171,7 +171,7 @@ public class TestPackedInts : LuceneTestCase
         {
             for (int bpv = 1; bpv <= 64; ++bpv)
             {
-                foreach (PackedInts.Format format in PackedInts.Format.Values())
+                foreach (PackedInts.Format format in Enum.GetValues<PackedInts.Format>())
                 {
                     if (!format.IsSupported(bpv))
                     {
@@ -201,7 +201,7 @@ public class TestPackedInts : LuceneTestCase
     {
         int VALUE_COUNT = 255;
         int BITS_PER_VALUE = 8;
-        IList<PackedInts.Mutable> packedInts = CreatePackedInts(VALUE_COUNT, BITS_PER_VALUE);
+        List<PackedInts.Mutable> packedInts = CreatePackedInts(VALUE_COUNT, BITS_PER_VALUE);
         foreach (PackedInts.Mutable packedInt in packedInts)
         {
             for (int i = 0; i < packedInt.Size(); i++)
@@ -302,14 +302,14 @@ public class TestPackedInts : LuceneTestCase
             int valueCount = TestUtil.NextInt(Random(), 1, 300);
             for (int bitsPerValue = 1; bitsPerValue <= 64; bitsPerValue++)
             {
-                AssertRandomEquality(valueCount, bitsPerValue, Random().NextLong());
+                AssertRandomEquality(valueCount, bitsPerValue, Random().NextInt());
             }
         }
     }
 
-    private static void AssertRandomEquality(int valueCount, int bitsPerValue, long randomSeed)
+    private static void AssertRandomEquality(int valueCount, int bitsPerValue, int randomSeed)
     {
-        IList<PackedInts.Mutable> packedInts = CreatePackedInts(valueCount, bitsPerValue);
+        List<PackedInts.Mutable> packedInts = CreatePackedInts(valueCount, bitsPerValue);
         foreach (PackedInts.Mutable packedInt in packedInts)
         {
             try
@@ -318,7 +318,7 @@ public class TestPackedInts : LuceneTestCase
             }
             catch (Exception e)
             {
-                e.PrintStackTrace(System.err);
+                e.PrintStackTrace(DummySystem.err);
                 Fail(String.Format(Locale.ROOT, "Exception while filling %s: valueCount=%d, bitsPerValue=%s", packedInt.GetType().GetSimpleName(), valueCount, bitsPerValue));
             }
         }
@@ -326,9 +326,9 @@ public class TestPackedInts : LuceneTestCase
         AssertListEquality(packedInts);
     }
 
-    private static IList<PackedInts.Mutable> CreatePackedInts(int valueCount, int bitsPerValue)
+    private static List<PackedInts.Mutable> CreatePackedInts(int valueCount, int bitsPerValue)
     {
-        IList<PackedInts.Mutable> packedInts = new List<PackedInts.Mutable>();
+        List<PackedInts.Mutable> packedInts = new List<PackedInts.Mutable>();
         packedInts.Add(new Packed64(valueCount, bitsPerValue));
         for (int bpv = bitsPerValue; bpv <= Packed64SingleBlock.MAX_SUPPORTED_BITS_PER_VALUE; ++bpv)
         {
@@ -341,7 +341,7 @@ public class TestPackedInts : LuceneTestCase
         return packedInts;
     }
 
-    private static void Fill(PackedInts.Mutable packedInt, int bitsPerValue, long randomSeed)
+    private static void Fill(PackedInts.Mutable packedInt, int bitsPerValue, int randomSeed)
     {
         Random rnd2 = new Random(randomSeed);
         long maxValue = bitsPerValue == 64 ? long.MaxValue : (1L << bitsPerValue) - 1;
@@ -353,12 +353,12 @@ public class TestPackedInts : LuceneTestCase
         }
     }
 
-    private static void AssertListEquality(IList<PackedInts.Reader> packedInts)
+    private static void AssertListEquality(IReadOnlyList<PackedInts.Reader> packedInts)
     {
         AssertListEquality("", packedInts);
     }
 
-    private static void AssertListEquality(string message, IList<PackedInts.Reader> packedInts)
+    private static void AssertListEquality(string message, IReadOnlyList<PackedInts.Reader> packedInts)
     {
         if (packedInts.Count == 0)
         {
@@ -779,7 +779,7 @@ public class TestPackedInts : LuceneTestCase
 
     public virtual void TestEncodeDecode()
     {
-        foreach (PackedInts.Format format in PackedInts.Format.Values())
+        foreach (PackedInts.Format format in Enum.GetValues<PackedInts.Format>())
         {
             for (int bpv = 1; bpv <= 64; ++bpv)
             {
@@ -848,9 +848,9 @@ public class TestPackedInts : LuceneTestCase
                 // test encoding from int[]
                 if (bpv <= 32)
                 {
-                    long[] blocks3 = new long[blocks2.Length];
-                    encoder.Encode(intValues, valuesOffset, blocks3, blocksOffset2, longIterations);
-                    AssertArrayEquals(msg, blocks2, blocks3);
+                    long[] subblocks3 = new long[blocks2.Length];
+                    encoder.Encode(intValues, valuesOffset, subblocks3, blocksOffset2, longIterations);
+                    AssertArrayEquals(msg, blocks2, subblocks3);
                 }
 
                 // 4. byte[] decoding
@@ -1011,9 +1011,9 @@ public class TestPackedInts : LuceneTestCase
                     buf.Add(arr[i]);
                     if (Rarely() && !TEST_NIGHTLY)
                     {
-                        long expectedBytesUsed = RamUsageTester.RamUsed(buf, new IgnoreNullReaderSingletonAccumulator());
-                        long computedBytesUsed = buf.RamBytesUsed();
-                        AssertEquals(expectedBytesUsed, computedBytesUsed);
+                        long subexpectedBytesUsed = RamUsageTester.RamUsed(buf, new IgnoreNullReaderSingletonAccumulator());
+                        long subcomputedBytesUsed = buf.RamBytesUsed();
+                        AssertEquals(subexpectedBytesUsed, subcomputedBytesUsed);
                     }
                 }
 
@@ -1152,12 +1152,12 @@ public class TestPackedInts : LuceneTestCase
             if (skip[i])
             {
                 pout.Flush();
-                totalBits = 8 * (long)(Math.Ceil((double)(totalBits) / 8));
+                totalBits = 8 * (long)(Math.Ceiling((double)(totalBits) / 8));
             }
         }
 
         pout.Flush();
-        AssertEquals((long)(Math.Ceil((double)(totalBits) / 8)), @out.GetFilePointer());
+        AssertEquals((long)(Math.Ceiling((double)(totalBits) / 8)), @out.GetFilePointer());
         @out.Dispose();
         IndexInput @in = dir.OpenInput("out.bin", IOContext.READONCE);
         PackedDataInput pin = new PackedDataInput(@in);
@@ -1170,7 +1170,7 @@ public class TestPackedInts : LuceneTestCase
             }
         }
 
-        AssertEquals((long)(Math.Ceil((double)(totalBits) / 8)), @in.GetFilePointer());
+        AssertEquals((long)(Math.Ceiling((double)(totalBits) / 8)), @in.GetFilePointer());
         @in.Dispose();
         dir.Dispose();
     }
@@ -1195,9 +1195,9 @@ public class TestPackedInts : LuceneTestCase
             long[] values = new long[valueCount];
             long minValue = 0;
             int bpv = 0;
-            for (int i = 0; i < valueCount; ++i)
+            for (int subi = 0; subi < valueCount; ++subi)
             {
-                if (i % blockSize == 0)
+                if (subi % blockSize == 0)
                 {
                     minValue = Rarely(random) ? random.NextInt(256) : Rarely(random) ? -5 : random.NextLong();
                     bpv = random.NextInt(65);
@@ -1205,25 +1205,25 @@ public class TestPackedInts : LuceneTestCase
 
                 if (bpv == 0)
                 {
-                    values[i] = minValue;
+                    values[subi] = minValue;
                 }
                 else if (bpv == 64)
                 {
-                    values[i] = random.NextLong();
+                    values[subi] = random.NextLong();
                 }
                 else
                 {
-                    values[i] = minValue + TestUtil.NextLong(random, 0, (1L << bpv) - 1);
+                    values[subi] = minValue + TestUtil.NextLong(random, 0, (1L << bpv) - 1);
                 }
             }
 
             Lucene.Store.Directory dir = NewDirectory();
             Lucene.Store.IndexOutput @out = dir.CreateOutput("out.bin", IOContext.DEFAULT);
             BlockPackedWriter writer = new BlockPackedWriter(@out, blockSize);
-            for (int i = 0; i < valueCount; ++i)
+            for (int subi = 0; subi < valueCount; ++subi)
             {
-                AssertEquals(i, writer.Ord());
-                writer.Add(values[i]);
+                AssertEquals(subi, writer.Ord());
+                writer.Add(values[subi]);
             }
 
             AssertEquals(valueCount, writer.Ord());
@@ -1238,25 +1238,25 @@ public class TestPackedInts : LuceneTestCase
             ByteArrayDataInput in2 = new ByteArrayDataInput(buf);
             Lucene.Store.DataInput @in = random.NextBoolean() ? in1 : in2;
             BlockPackedReaderIterator it = new BlockPackedReaderIterator(@in, PackedInts.VERSION_CURRENT, blockSize, valueCount);
-            for (int i = 0; i < valueCount;)
+            for (int subi = 0; subi < valueCount;)
             {
                 if (random.NextBoolean())
                 {
-                    AssertEquals("" + i, values[i], it.Next());
-                    ++i;
+                    AssertEquals("" + subi, values[subi], it.Next());
+                    ++subi;
                 }
                 else
                 {
                     LongsRef nextValues = it.Next(TestUtil.NextInt(random, 1, 1024));
                     for (int j = 0; j < nextValues.length; ++j)
                     {
-                        AssertEquals("" + (i + j), values[i + j], nextValues.longs[nextValues.offset + j]);
+                        AssertEquals("" + (subi + j), values[subi + j], nextValues.longs[nextValues.offset + j]);
                     }
 
-                    i += nextValues.length;
+                    subi += nextValues.length;
                 }
 
-                AssertEquals(i, it.Ord());
+                AssertEquals(subi, it.Ord());
             }
 
             AssertEquals(fp, @in is ByteArrayDataInput ? ((ByteArrayDataInput)(@in)).GetPosition() : ((IndexInput)(@in)).GetFilePointer());

@@ -17,6 +17,10 @@ public static class CollectionUtils
     {
         return dic[key] = val;
     }
+    public static TV[] Init<TV>(this TV[] arr, params int[] vals)
+    {
+        throw new NotImplementedException();
+    }
     public static TK FirstKey<TK, TV>(this SortedDictionary<TK, TV> dic)
     {
         throw new NotImplementedException();
@@ -250,6 +254,10 @@ public static class CollectionUtils
         return val;
     }
     public static TK Remove<TK>(this IList<TK> dic, int index)
+    {
+        throw new NotImplementedException();
+    }
+    public static TK RemoveElement<TK>(this IList<TK> dic, int index)
     {
         throw new NotImplementedException();
     }

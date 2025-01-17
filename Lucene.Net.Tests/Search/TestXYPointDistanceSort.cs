@@ -61,11 +61,11 @@ public class TestXYPointDistanceSort : LuceneTestCase
         Sort sort = new Sort(XYDocValuesField.NewDistanceSort("location", 40.7143528F, -74.0059731F));
         TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 3, sort);
         FieldDoc d = (FieldDoc)(td.scoreDocs[0]);
-        AssertEquals(d2, (double)(d.fields[0]), 0.0D);
+        AssertEquals(d2, (double)(d.fields.GetValue(0)), 0.0D);
         d = (FieldDoc)(td.scoreDocs[1]);
-        AssertEquals(d3, (double)(d.fields[0]), 0.0D);
+        AssertEquals(d3, (double)(d.fields.GetValue(0)), 0.0D);
         d = (FieldDoc)(td.scoreDocs[2]);
-        AssertEquals(d1, (double)(d.fields[0]), 0.0D);
+        AssertEquals(d1, (double)(d.fields.GetValue(0)), 0.0D);
         reader.Dispose();
         dir.Dispose();
     }
@@ -94,11 +94,11 @@ public class TestXYPointDistanceSort : LuceneTestCase
         Sort sort = new Sort(XYDocValuesField.NewDistanceSort("location", 40.7143528F, -74.0059731F));
         TopDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 3, sort);
         FieldDoc d = (FieldDoc)(td.scoreDocs[0]);
-        AssertEquals(d2, (double)(d.fields[0]), 0.0D);
+        AssertEquals(d2, (double)(d.fields.GetValue(0)), 0.0D);
         d = (FieldDoc)(td.scoreDocs[1]);
-        AssertEquals(d3, (double)(d.fields[0]), 0.0D);
+        AssertEquals(d3, (double)(d.fields.GetValue(0)), 0.0D);
         d = (FieldDoc)(td.scoreDocs[2]);
-        AssertEquals(double.PositiveInfinity, (double)(d.fields[0]), 0.0D);
+        AssertEquals(double.PositiveInfinity, (double)(d.fields.GetValue(0)), 0.0D);
         reader.Dispose();
         dir.Dispose();
     }
@@ -246,7 +246,7 @@ public class TestXYPointDistanceSort : LuceneTestCase
             for (int resultNumber = 0; resultNumber < topN; resultNumber++)
             {
                 FieldDoc fieldDoc = (FieldDoc)(topDocs.scoreDocs[resultNumber]);
-                Result actual = new Result((int)(fieldDoc.fields[1]), (double)(fieldDoc.fields[0]));
+                Result actual = new Result((int)(fieldDoc.fields.GetValue(1)), (double)(fieldDoc.fields.GetValue(0)));
                 AssertEquals(expected[resultNumber], actual);
             }
 
@@ -258,7 +258,7 @@ public class TestXYPointDistanceSort : LuceneTestCase
                 for (int resultNumber = 0; resultNumber < page2; resultNumber++)
                 {
                     FieldDoc fieldDoc = (FieldDoc)(topDocs2.scoreDocs[resultNumber]);
-                    Result actual = new Result((int)(fieldDoc.fields[1]), (double)(fieldDoc.fields[0]));
+                    Result actual = new Result((int)(fieldDoc.fields.GetValue(1)), (double)(fieldDoc.fields.GetValue(0)));
                     AssertEquals(expected[topN + resultNumber], actual);
                 }
             }

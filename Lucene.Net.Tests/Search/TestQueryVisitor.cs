@@ -129,8 +129,8 @@ public class TestQueryVisitor : LuceneTestCase
     {
         Dictionary<Type, int> queryCounts = new Dictionary<Type, int>();
         query.Visit(new AnonymousQueryVisitor2());
-        AssertEquals(4, queryCounts[typeof(TermQuery)].IntValue());
-        AssertEquals(1, queryCounts[typeof(PhraseQuery)].IntValue());
+        AssertEquals(4, queryCounts[typeof(TermQuery)]);
+        AssertEquals(1, queryCounts[typeof(PhraseQuery)]);
     }
 
     private sealed class AnonymousQueryVisitor2 : QueryVisitor
@@ -169,9 +169,9 @@ public class TestQueryVisitor : LuceneTestCase
         {
             if (occur == BooleanClause.Occur.MUST || occur == BooleanClause.Occur.FILTER)
             {
-                QueryNode n = new ConjunctionNode();
-                children.Add(n);
-                return n;
+                QueryNode subn = new ConjunctionNode();
+                children.Add(subn);
+                return subn;
             }
 
             if (occur == BooleanClause.Occur.MUST_NOT)
@@ -203,7 +203,7 @@ public class TestQueryVisitor : LuceneTestCase
 
         internal override int GetWeight()
         {
-            return term.Text().Lengt;
+            return term.Text().Length;
         }
 
         internal override void CollectTerms(HashSet<Term> terms)
@@ -226,19 +226,19 @@ public class TestQueryVisitor : LuceneTestCase
     {
         internal override int GetWeight()
         {
-            children.Sort(Comparator.ComparingInt(v => v.GetWeight()));
+            children.Sort(Comparator.ComparingInt<QueryNode>(v => v.GetWeight()));
             return children[0].GetWeight();
         }
 
         internal override void CollectTerms(HashSet<Term> terms)
         {
-            children.Sort(Comparator.ComparingInt(v => v.GetWeight()));
+            children.Sort(Comparator.ComparingInt<QueryNode>(v => v.GetWeight()));
             children[0].CollectTerms(terms);
         }
 
         internal override bool NextTermSet()
         {
-            children.Sort(Comparator.ComparingInt(v => v.GetWeight()));
+            children.Sort(Comparator.ComparingInt<QueryNode>(v => v.GetWeight()));
             if (children[0].NextTermSet())
             {
                 return true;
@@ -273,7 +273,7 @@ public class TestQueryVisitor : LuceneTestCase
     {
         internal override int GetWeight()
         {
-            children.Sort(Comparator.ComparingInt(v => v.GetWeight()).Reversed());
+            children.Sort(Comparator.ComparingInt<QueryNode>(v => v.GetWeight()).Reversed());
             return children[0].GetWeight();
         }
 

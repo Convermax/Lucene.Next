@@ -257,7 +257,7 @@ public abstract class FilterLeafReader : LeafReader
         /// <summary>
         /// The underlying PostingsEnum instance.
         /// </summary>
-        protected readonly PostingsEnum @in;
+        public readonly PostingsEnum @in;
         /// <summary>
         /// Create a new FilterPostingsEnum
         /// </summary>

@@ -68,11 +68,11 @@ public class TestMMapDirectory : BaseDirectoryTestCase
                     }
                     catch (InterruptedException e)
                     {
-                        throw new Exception(e);
+                        throw new Exception(nameof(InterruptedException), e);
                     }
                     catch (System.IO.IOException e)
                     {
-                        throw new Exception(e);
+                        throw new Exception(nameof(IOException), e);
                     }
                 }));
                 t1.Start();
@@ -229,28 +229,28 @@ public class TestMMapDirectory : BaseDirectoryTestCase
                 AssertEquals(16L, @in.Slice("test", 0, @in.Length()).Length());
                 AssertEquals(15L, @in.Slice("test", 1, @in.Length() - 1).Length());
                 // ensure not accessible
-                Callable<object> task1 = (() => @in.Slice("test", 0, @in.Length()));
-                var x = ExpectThrows(ISE, (() => GetAndUnwrap(executor.Submit(task1))));
+                Func<object> task1 = (() => @in.Slice("test", 0, @in.Length()));
+                var x = ExpectThrows<Exception>(ISE, (() => GetAndUnwrap(executor.Submit(task1))));
                 AssertTrue(x.GetMessage().Contains("confined"));
                 int offset = Random().NextInt((int)(@in.Length()));
                 int length = (int)(@in.Length()) - offset;
-                Callable<object> task2 = (() => @in.Slice("test", offset, length));
-                x = ExpectThrows(ISE, (() => GetAndUnwrap(executor.Submit(task2))));
+                Func<object> task2 = (() => @in.Slice("test", offset, length));
+                x = ExpectThrows<Exception>(ISE, (() => GetAndUnwrap(executor.Submit(task2))));
                 AssertTrue(x.GetMessage().Contains("confined"));
                 // slice.slice
                 var slice = @in.Slice("test", 0, @in.Length());
-                Callable<object> task3 = (() => slice.Slice("test", 0, @in.Length()));
-                x = ExpectThrows(ISE, (() => GetAndUnwrap(executor.Submit(task3))));
+                Func<object> task3 = (() => slice.Slice("test", 0, @in.Length()));
+                x = ExpectThrows<Exception>(ISE, (() => GetAndUnwrap(executor.Submit(task3))));
                 AssertTrue(x.GetMessage().Contains("confined"));
                 // slice.clone
-                x = ExpectThrows(ISE, (() => GetAndUnwrap(executor.Submit(slice.Clone()))));
+                x = ExpectThrows<Exception>(ISE, (() => GetAndUnwrap(executor.Submit(()=>slice.Clone()))));
                 AssertTrue(x.GetMessage().Contains("confined"));
             }
         }
     }
 
     internal static readonly Type ISE = typeof(InvalidOperationException);
-    internal static object GetAndUnwrap(Future<object> future)
+    internal static T GetAndUnwrap<T>(Future<T> future)
     {
         try
         {
@@ -266,8 +266,8 @@ public class TestMMapDirectory : BaseDirectoryTestCase
     {
         Func<string> randomGenerationOrNone = (() => Random().NextBoolean() ? "_" + Random().NextInt(5) : "");
         // First, create a number of segment specific file name lists to test with
-        var exts = List.Of(".si", ".cfs", ".cfe", ".dvd", ".dvm", ".nvd", ".nvm", ".fdt", ".vec", ".vex", ".vemf");
-        var names = IntStream.Range(0, 50).MapToObj(((i) => "_" + i + randomGenerationOrNone.Get())).FlatMap(((s) => exts.Stream().Map(((ext) => s + ext)))).Collect(ToList());
+        var exts = ListUtils.Of(".si", ".cfs", ".cfe", ".dvd", ".dvm", ".nvd", ".nvm", ".fdt", ".vec", ".vex", ".vemf");
+        var names = IntStream.Range(0, 50).MapToObj(((i) => "_" + i + randomGenerationOrNone.Get())).FlatMap(((s) => exts.Stream().Map(((ext) => s + ext)))).Collect(Collectors.ToList<string>());
         // Second, create a number of non-segment file names
         IntStream.Range(0, 50).MapToObj(((i) => "foo" + i)).ForEach(names.Add());
         Collections.Shuffle(names, Random());

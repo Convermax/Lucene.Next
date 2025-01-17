@@ -266,7 +266,7 @@ public class TestReaderPool : LuceneTestCase
             }
             catch (Exception ex)
             {
-                throw new InvalidOperationException(ex);
+                throw new InvalidOperationException(nameof(Exception), ex);
             }
         }));
         refresher.Start();
@@ -301,9 +301,13 @@ public class TestReaderPool : LuceneTestCase
 
     private sealed class AnonymousFilterMergePolicy : FilterMergePolicy
     {
+        public AnonymousFilterMergePolicy(MergePolicy @in) : base(@in)
+        {
+        }
+
         public override bool KeepFullyDeletedSegment(IOSupplier<CodecReader> readerIOSupplier)
         {
-            CodecReader reader = readerIOSupplier.Get();
+            CodecReader reader = readerIOSupplier();
             // just try to access the reader
             if (!(reader.MaxDoc() > 0))
                 Debug.Fail("reader.MaxDoc()>0");

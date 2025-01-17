@@ -129,12 +129,17 @@ public class Collections
         throw new NotImplementedException();
     }
 
-    public static void Reverse(IList<DirectoryInfo> cleanupQueue)
+    public static void Reverse<T>(IList<T> cleanupQueue)
     {
         throw new NotImplementedException();
     }
 
     public static IComparer<T> ReverseOrder<T>()
+    {
+        throw new NotImplementedException();
+    }
+
+    public static int BinarySearch<T>(IList<T> terms, T target)
     {
         throw new NotImplementedException();
     }

@@ -1255,12 +1255,12 @@ public class TestAddIndexes : LuceneTestCase
         for (int i = 0; i < dirs.Length; i++)
         {
             dirs[i] = NewDirectory();
-            Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-            Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dirs[i], conf);
+            Lucene.Index.IndexWriterConfig subconf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+            Lucene.Index.IndexWriter subwriter = new Lucene.Index.IndexWriter(dirs[i], subconf);
             Lucene.Document.Document doc = new Lucene.Document.Document();
             doc.Add(new StringField("id", "myid", Field.Store.NO));
-            writer.AddDocument(doc);
-            writer.Dispose();
+            subwriter.AddDocument(doc);
+            subwriter.Dispose();
         }
 
         Lucene.Index.IndexWriterConfig conf = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));

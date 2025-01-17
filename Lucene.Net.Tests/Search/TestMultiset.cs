@@ -25,8 +25,8 @@ public class TestMultiset : LuceneTestCase
 {
     public virtual void TestDuplicatesMatter()
     {
-        Multiset<int> s1 = new Multiset();
-        Multiset<int> s2 = new Multiset();
+        Multiset<int> s1 = new Multiset<int>();
+        Multiset<int> s2 = new Multiset<int>();
         AssertEquals(s1.Count, s2.Count);
         AssertEquals(s1, s2);
         AssertTrue(s1.Add(42));
@@ -42,7 +42,6 @@ public class TestMultiset : LuceneTestCase
     }
 
     private static Dictionary<T, int> ToCountMap<T>(Multiset<T> set)
-        where T: class
     {
         Dictionary<T, int> map = new Dictionary<T, int>();
         int recomputedSize = 0;
@@ -81,7 +80,7 @@ public class TestMultiset : LuceneTestCase
     public virtual void TestRandom()
     {
         Dictionary<int, int> reference = new Dictionary<int, int>();
-        Multiset<int> multiset = new Multiset();
+        Multiset<int> multiset = new Multiset<int>();
         int iters = AtLeast(100);
         for (int i = 0; i < iters; ++i)
         {

@@ -75,19 +75,19 @@ public class SelectorBenchmark
         DummySystem.@out.Println("WARMUP");
         BenchmarkSelectors(Strategy.RANDOM, random, seed);
         DummySystem.@out.Println();
-        foreach (Lucene.Util.BaseSortTestCase.Strategy strategy in Strategy.Values())
+        foreach (Lucene.Util.BaseSortTestCase.Strategy strategy in Enum.GetValues<Strategy>())
         {
             DummySystem.@out.Println(strategy);
             BenchmarkSelectors(strategy, random, seed);
         }
     }
 
-    private static void BenchmarkSelectors(Lucene.Util.BaseSortTestCase.Strategy strategy, Random random, long seed)
+    private static void BenchmarkSelectors(Lucene.Util.BaseSortTestCase.Strategy strategy, Random random, int seed)
     {
-        foreach (SelectorFactory selectorFactory in SelectorFactory.Values())
+        foreach (SelectorFactory selectorFactory in Enum.GetValues<SelectorFactory>())
         {
             DummySystem.@out.Printf(Locale.ROOT, "  %-15s...", selectorFactory.name);
-            random.SetSeed(seed);
+            random = new Random(seed);
             BenchmarkSelector(strategy, selectorFactory, random);
             DummySystem.@out.Println();
         }

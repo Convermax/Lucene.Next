@@ -71,7 +71,7 @@ public class TestCodecs : LuceneTestCase
             else
             {
                 IndexOptions indexOptions = omitTF ? IndexOptions.DOCS : IndexOptions.DOCS_AND_FREQS_AND_POSITIONS;
-                fieldInfo = fieldInfos.Add(new FieldInfo(name, -1, false, false, storePayloads, indexOptions, DocValuesType.NONE, DocValuesSkipIndexType.NONE, -1, new Dictionary(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, false, false));
+                fieldInfo = fieldInfos.Add(new FieldInfo(name, -1, false, false, storePayloads, indexOptions, DocValuesType.NONE, DocValuesSkipIndexType.NONE, -1, new Dictionary<string, string>(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, false, false));
             }
 
             this.terms = terms;
@@ -196,7 +196,7 @@ public class TestCodecs : LuceneTestCase
             {
                 i
             };
-            string text = Convert.ToString(i, Character.MAX_RADIX);
+            string text = Convert.ToString(i, Character.MaxRadix);
             terms[i] = new TermData(text, docs, null);
         }
 
@@ -209,7 +209,7 @@ public class TestCodecs : LuceneTestCase
         FieldInfos fieldInfos = builder.Finish();
         Lucene.Store.Directory dir = NewDirectory();
         Codec codec = Codec.GetDefault();
-        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, SEGMENT, 10000, false, false, codec, Collections.EmptyMap(), StringHelper.RandomId(), new Dictionary(), null);
+        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, SEGMENT, 10000, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
         this.Write(si, fieldInfos, dir, fields);
         FieldsProducer reader = codec.PostingsFormat().FieldsProducer(new SegmentReadState(dir, si, fieldInfos, NewIOContext(Random())));
         IEnumerator<string> fieldsEnum = reader.GetEnumerator();
@@ -265,7 +265,7 @@ public class TestCodecs : LuceneTestCase
         }
 
         Codec codec = Codec.GetDefault();
-        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, SEGMENT, 10000, false, false, codec, Collections.EmptyMap(), StringHelper.RandomId(), new Dictionary(), null);
+        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, SEGMENT, 10000, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
         this.Write(si, fieldInfos, dir, fields);
         if (VERBOSE)
         {
@@ -313,7 +313,7 @@ public class TestCodecs : LuceneTestCase
             catch (Exception t)
             {
                 failed = true;
-                throw new Exception(t);
+                throw new Exception(nameof(Exception), t);
             }
         }
 
@@ -366,14 +366,14 @@ public class TestCodecs : LuceneTestCase
                 // Test straight enum of the terms:
                 while (true)
                 {
-                    BytesRef term = termsEnum.Next();
-                    if (term == null)
+                    BytesRef subterm = termsEnum.Next();
+                    if (subterm == null)
                     {
                         break;
                     }
 
                     BytesRef expected = new BytesRef(field.terms[upto++].text2);
-                    AssertTrue("expected=" + expected + " vs actual " + term, expected.BytesEquals(term));
+                    AssertTrue("expected=" + expected + " vs actual " + subterm, expected.BytesEquals(subterm));
                 }
 
                 AssertEquals(upto, field.terms.Length);

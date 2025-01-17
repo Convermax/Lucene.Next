@@ -288,14 +288,14 @@ public class TestFieldUpdatesBuffer : LuceneTestCase
     {
         if (termSorted)
         {
-            updates.Sort(Comparator.Comparing(((u) => u.term.bytes)));
-            SortedDictionary<BytesRef, DocValuesUpdate.NumericDocValuesUpdate> byTerms = new TreeMap();
+            updates.Sort(Comparator.Comparing<DocValuesUpdate.NumericDocValuesUpdate>(((u) => u.term.bytes)));
+            SortedDictionary<BytesRef, DocValuesUpdate.NumericDocValuesUpdate> byTerms = new TreeMap<BytesRef, DocValuesUpdate.NumericDocValuesUpdate>();
             foreach (DocValuesUpdate.NumericDocValuesUpdate update in updates)
             {
                 byTerms.Compute(update.term.bytes, ((_, v) => v != null && v.docIDUpTo >= update.docIDUpTo ? v : update));
             }
 
-            updates = new List(byTerms.Values());
+            updates = new List<DocValuesUpdate.NumericDocValuesUpdate>(byTerms.Values());
         }
 
         FieldUpdatesBuffer.BufferedUpdateIterator iterator = buffer.GetEnumerator();

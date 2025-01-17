@@ -133,14 +133,14 @@ public class TestOmitTf : LuceneTestCase
         string term = "term";
         for (int i = 0; i < 30; i++)
         {
-            Lucene.Document.Document d = new Lucene.Document.Document();
+            Lucene.Document.Document subd = new Lucene.Document.Document();
             sb.Append(term).Append(" ");
             string content = sb.ToString();
             Lucene.Document.Field noTf = NewField("noTf", content + (i % 2 == 0 ? "" : " notf"), omitType);
-            d.Add(noTf);
+            subd.Add(noTf);
             Lucene.Document.Field tf = NewField("tf", content + (i % 2 == 0 ? " tf" : ""), normalType);
-            d.Add(tf);
-            writer.AddDocument(d); // System.out.println(d);
+            subd.Add(tf);
+            writer.AddDocument(subd);
         }
 
         writer.ForceMerge(1);

@@ -48,18 +48,18 @@ public class TestFilterCodecReader : LuceneTestCase
 
     private void ImplTestDeclaredMethodsOverridden(Type superClass, Type subClass)
     {
-        foreach (Method superClassMethod in superClass.GetDeclaredMethods())
+        foreach (System.Reflection.MethodInfo superClassMethod in superClass.GetMethods(System.Reflection.BindingFlags.Public|System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance))
         {
-            if (Modifier.IsPrivate(superClassMethod))
+            if (superClassMethod.IsPrivate)
                 continue;
-            if (Modifier.IsFinal(superClassMethod))
+            if (superClassMethod.IsFinal)
                 continue;
-            if (Modifier.IsStatic(superClassMethod))
+            if (superClassMethod.IsStatic)
                 continue;
             try
             {
-                Method subClassMethod = subClass.GetDeclaredMethod(superClassMethod.GetName(), superClassMethod.GetParameterTypes());
-                AssertEquals("getReturnType() difference", superClassMethod.GetReturnType(), subClassMethod.GetReturnType());
+                System.Reflection.MethodInfo subClassMethod = subClass.GetMethod(superClassMethod.Name, superClassMethod.GetParameters().Select(p=>p.ParameterType).ToArray());
+                AssertEquals("getReturnType() difference", superClassMethod.ReturnType, subClassMethod.ReturnType);
             }
             catch (NoSuchMethodException _)
             {

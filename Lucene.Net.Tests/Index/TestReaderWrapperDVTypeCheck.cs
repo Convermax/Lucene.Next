@@ -36,7 +36,7 @@ public class TestReaderWrapperDVTypeCheck : LuceneTestCase
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, cfg);
         bool sdvExist = false;
         bool ssdvExist = false;
-        long seed = Random().NextLong();
+        int seed = Random().NextInt();
         {
             Random indexRandom = new Random(seed);
             int docs;

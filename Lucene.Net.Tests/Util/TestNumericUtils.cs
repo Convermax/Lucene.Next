@@ -91,7 +91,7 @@ public class TestNumericUtils : LuceneTestCase
         BytesRef current = new BytesRef(new byte[size]);
         for (long value = -100000L; value < 100000L; value++)
         {
-            NumericUtils.BigIntToSortableBytes(BigInteger.ValueOf(value), size, current.bytes, current.offset);
+            NumericUtils.BigIntToSortableBytes(new BigInteger(value), size, current.bytes, current.offset);
             if (previous == null)
             {
                 previous = new BytesRef(new byte[size]);
@@ -103,7 +103,7 @@ public class TestNumericUtils : LuceneTestCase
             }
 
             // test is back and forward conversion works
-            AssertEquals("forward and back conversion should generate same BigInteger", BigInteger.ValueOf(value), NumericUtils.SortableBytesToBigInt(current.bytes, current.offset, current.length));
+            AssertEquals("forward and back conversion should generate same BigInteger", new BigInteger(value), NumericUtils.SortableBytesToBigInt(current.bytes, current.offset, current.length));
             // next step
             Array.Copy(current.bytes, current.offset, previous.bytes, previous.offset, current.length);
         }
@@ -277,10 +277,10 @@ public class TestNumericUtils : LuceneTestCase
     public static readonly double[] DOUBLE_NANs = new[]
     {
         double.NaN,
-        BitConverter.Int64BitsToDouble(0x7ff0000000000001L),
-        BitConverter.Int64BitsToDouble(0x7fffffffffffffffL),
-        BitConverter.Int64BitsToDouble(0xfff0000000000001L),
-        BitConverter.Int64BitsToDouble(0xffffffffffffffffL)
+        BitConverter.Int64BitsToDouble(0x7ff0000000000001),
+        BitConverter.Int64BitsToDouble(0x7fffffffffffffff),
+        BitConverter.Int64BitsToDouble(unchecked((long)0xfff0000000000001)),
+        BitConverter.Int64BitsToDouble(unchecked((long)0xffffffffffffffff))
     };
     public virtual void TestSortableDoubleNaN()
     {
@@ -337,8 +337,8 @@ public class TestNumericUtils : LuceneTestCase
         float.NaN,
         FloatUtils.IntBitsToFloat(0x7f800001),
         FloatUtils.IntBitsToFloat(0x7fffffff),
-        FloatUtils.IntBitsToFloat(0xff800001),
-        FloatUtils.IntBitsToFloat(0xffffffff)
+        FloatUtils.IntBitsToFloat(unchecked((int)0xff800001)),
+        FloatUtils.IntBitsToFloat(unchecked((int)0xffffffff))
     };
     public virtual void TestSortableFloatNaN()
     {
@@ -357,8 +357,8 @@ public class TestNumericUtils : LuceneTestCase
         int numBytes = TestUtil.NextInt(Random(), 1, 100);
         for (int iter = 0; iter < iters; iter++)
         {
-            BigInteger v1 = new BigInteger(8 * numBytes - 1, Random());
-            BigInteger v2 = new BigInteger(8 * numBytes - 1, Random());
+            BigInteger v1 = NumberUtils.CreateBigInteger(8 * numBytes - 1, Random());
+            BigInteger v2 = NumberUtils.CreateBigInteger(8 * numBytes - 1, Random());
             byte[] v1Bytes = new byte[numBytes];
             byte[] v1RawBytes = v1.ToByteArray();
             if (!(v1RawBytes.Length <= numBytes))
@@ -372,7 +372,7 @@ public class TestNumericUtils : LuceneTestCase
             byte[] result = new byte[numBytes];
             NumericUtils.Add(numBytes, 0, v1Bytes, v2Bytes, result);
             BigInteger sum = v1.Add(v2);
-            AssertTrue("sum=" + sum + " v1=" + v1 + " v2=" + v2 + " but result=" + new BigInteger(1, result), sum.Equals(new BigInteger(1, result)));
+            AssertTrue("sum=" + sum + " v1=" + v1 + " v2=" + v2 + " but result=" + NumberUtils.CreateBigInteger(1, result), sum.Equals(NumberUtils.CreateBigInteger(1, result)));
         }
     }
 
@@ -395,8 +395,8 @@ public class TestNumericUtils : LuceneTestCase
         int numBytes = TestUtil.NextInt(Random(), 1, 100);
         for (int iter = 0; iter < iters; iter++)
         {
-            BigInteger v1 = new BigInteger(8 * numBytes - 1, Random());
-            BigInteger v2 = new BigInteger(8 * numBytes - 1, Random());
+            BigInteger v1 = NumberUtils.CreateBigInteger(8 * numBytes - 1, Random());
+            BigInteger v2 = NumberUtils.CreateBigInteger(8 * numBytes - 1, Random());
             if (v1.CompareTo(v2) < 0)
             {
                 BigInteger tmp = v1;
@@ -524,7 +524,7 @@ public class TestNumericUtils : LuceneTestCase
             NumericUtils.IntToSortableBytes(leftValue, left.bytes, left.offset);
             int rightValue = Random().NextInt();
             NumericUtils.IntToSortableBytes(rightValue, right.bytes, right.offset);
-            AssertEquals(Integer.Signum(Integer.Compare(leftValue, rightValue)), Integer.Signum(left.CompareTo(right)));
+            AssertEquals(Integer.Signum(leftValue.CompareTo(rightValue)), Integer.Signum(left.CompareTo(right)));
         }
     }
 

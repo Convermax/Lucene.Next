@@ -415,7 +415,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// <summary>
     /// Convenience method that uses {@link PrintStreamInfoStream}. Must not be null.
     /// </summary>
-    public Lucene.Index.IndexWriterConfig SetInfoStream(StreamWriter printStream)
+    public Lucene.Index.IndexWriterConfig SetInfoStream(TextWriter printStream)
     {
         if (printStream == null)
         {

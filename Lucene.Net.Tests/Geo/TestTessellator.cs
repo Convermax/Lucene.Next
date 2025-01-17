@@ -628,9 +628,9 @@ public class TestTessellator : LuceneTestCase
 
     private class TestCountingMonitor : Tessellator.Monitor
     {
-        private int count = 0;
-        private int splitsStarted = 0;
-        private int splitsEnded = 0;
+        internal int count = 0;
+        internal int splitsStarted = 0;
+        internal int splitsEnded = 0;
         public virtual void CurrentState(string status, IList<Point> points, IList<Tessellator.Triangle> tessellation)
         {
             count++;

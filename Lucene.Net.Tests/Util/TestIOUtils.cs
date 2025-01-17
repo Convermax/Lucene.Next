@@ -162,7 +162,7 @@ public class TestIOUtils : LuceneTestCase
         System.IO.DirectoryInfo somefile = devdir.Resolve("somefile");
         using (System.IO.Stream o = Files.NewOutputStream(somefile))
         {
-            o.Write("0\n".GetBytes(StandardCharsets.US_ASCII));
+            o.Write("0\n".GetBytes(Encoding.ASCII));
         }
 
         IOUtils.Fsync(somefile, false); // no exception
@@ -180,7 +180,7 @@ public class TestIOUtils : LuceneTestCase
         AssertEquals(1, runtimeException.GetSuppressed().length);
         AssertEquals("2", runtimeException.GetSuppressed()[0].GetMessage());
         AssertEquals(2, closed.Count);
-        AssertEquals(1, closed[0].IntValue());
-        AssertEquals(2, closed[1].IntValue());
+        AssertEquals(1, closed[0]);
+        AssertEquals(2, closed[1]);
     }
 }

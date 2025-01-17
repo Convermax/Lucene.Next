@@ -661,7 +661,7 @@ public class TestAutomaton : LuceneTestCase
         foreach (string s in strings)
         {
             IntsRefBuilder ints = new IntsRefBuilder();
-            expected.Add(Util.ToUTF32(s, ints));
+            expected.Add(Fst.Util.ToUTF32(CharBuffer.Wrap(s), ints));
         }
 
         AssertEquals(expected, TestOperations.GetFiniteStrings(a));
@@ -859,7 +859,7 @@ public class TestAutomaton : LuceneTestCase
                 DummySystem.@out.Println("TEST: unionTerms: use union");
             }
 
-            IList<Lucene.Util.Automaton.Automaton> @as = new List();
+            IList<Lucene.Util.Automaton.Automaton> @as = new List<Automaton>();
             foreach (BytesRef term in terms)
             {
                 @as.Add(Automata.MakeString(term.Utf8ToString()));
@@ -1065,7 +1065,7 @@ public class TestAutomaton : LuceneTestCase
                 case 7:
                 {
                     // minus infinite
-                    IList<Lucene.Util.Automaton.Automaton> @as = new List();
+                    IList<Lucene.Util.Automaton.Automaton> @as = new List<Automaton>();
                     int count = TestUtil.NextInt(Random(), 1, 5);
                     HashSet<int> prefixes = new HashSet<int>();
                     while (prefixes.Count < count)
@@ -1083,14 +1083,14 @@ public class TestAutomaton : LuceneTestCase
                     foreach (int prefix in prefixes)
                     {
                         // prefix is a leading ascii byte; we remove <prefix>* from a
-                        Lucene.Util.Automaton.Automaton a2 = new Lucene.Util.Automaton.Automaton();
-                        int init = a2.CreateState();
-                        int state = a2.CreateState();
-                        a2.AddTransition(init, state, prefix);
-                        a2.SetAccept(state, true);
-                        a2.AddTransition(state, state, Character.MinCodePoint, Character.MaxCodePoint);
-                        a2.FinishState();
-                        @as.Add(a2);
+                        Lucene.Util.Automaton.Automaton suba2 = new Lucene.Util.Automaton.Automaton();
+                        int init = suba2.CreateState();
+                        int state = suba2.CreateState();
+                        suba2.AddTransition(init, state, prefix);
+                        suba2.SetAccept(state, true);
+                        suba2.AddTransition(state, state, Character.MinCodePoint, Character.MaxCodePoint);
+                        suba2.FinishState();
+                        @as.Add(suba2);
                         IEnumerator<BytesRef> it = terms.GetEnumerator();
                         while (it.HasNext())
                         {
@@ -1116,7 +1116,7 @@ public class TestAutomaton : LuceneTestCase
                     }
 
                     // intersect infinite
-                    IList<Lucene.Util.Automaton.Automaton> @as = new List();
+                    IList<Lucene.Util.Automaton.Automaton> @as = new List<Automaton>();
                     HashSet<int> prefixes = new HashSet<int>();
                     while (prefixes.Count < count)
                     {
@@ -1132,14 +1132,14 @@ public class TestAutomaton : LuceneTestCase
                     foreach (int prefix in prefixes.Stream().MapToInt(v=>v).ToArray())
                     {
                         // prefix is a leading ascii byte; we retain <prefix>* in a
-                        Lucene.Util.Automaton.Automaton a2 = new Lucene.Util.Automaton.Automaton();
-                        int init = a2.CreateState();
-                        int state = a2.CreateState();
-                        a2.AddTransition(init, state, prefix);
-                        a2.SetAccept(state, true);
-                        a2.AddTransition(state, state, Character.MinCodePoint, Character.MaxCodePoint);
-                        a2.FinishState();
-                        @as.Add(a2);
+                        Lucene.Util.Automaton.Automaton suba2 = new Lucene.Util.Automaton.Automaton();
+                        int init = suba2.CreateState();
+                        int state = suba2.CreateState();
+                        suba2.AddTransition(init, state, prefix);
+                        suba2.SetAccept(state, true);
+                        suba2.AddTransition(state, state, Character.MinCodePoint, Character.MaxCodePoint);
+                        suba2.FinishState();
+                        @as.Add(suba2);
                         prefixes.Add(prefix);
                     }
 
@@ -1394,7 +1394,7 @@ public class TestAutomaton : LuceneTestCase
             IntsRefBuilder scratch = new IntsRefBuilder();
             foreach (BytesRef term in terms)
             {
-                Util.ToIntsRef(term, scratch);
+                Fst.Util.ToIntsRef(term, scratch);
                 AssertTrue("failed to accept term=" + term.Utf8ToString(), Operations.Run(detA, term.Utf8ToString()));
             }
 
@@ -1403,7 +1403,7 @@ public class TestAutomaton : LuceneTestCase
             foreach (BytesRef term in terms)
             {
                 IntsRefBuilder intsRef = new IntsRefBuilder();
-                Util.ToUTF32(term.Utf8ToString(), intsRef);
+                Fst.Util.ToUTF32(CharBuffer.Wrap(term.Utf8ToString()), intsRef);
                 expected.Add(intsRef.ToIntsRef());
             }
 
@@ -1439,7 +1439,7 @@ public class TestAutomaton : LuceneTestCase
             foreach (BytesRef term in terms)
             {
                 IntsRefBuilder intsRef = new IntsRefBuilder();
-                Util.ToIntsRef(term, intsRef);
+                Fst.Util.ToIntsRef(term, intsRef);
                 expected2.Add(intsRef.ToIntsRef());
             }
 
@@ -1464,7 +1464,7 @@ public class TestAutomaton : LuceneTestCase
     private bool Accepts(Lucene.Util.Automaton.Automaton a, BytesRef b)
     {
         IntsRefBuilder intsBuilder = new IntsRefBuilder();
-        Util.ToIntsRef(b, intsBuilder);
+        Fst.Util.ToIntsRef(b, intsBuilder);
         return Operations.Run(a, intsBuilder.ToIntsRef());
     }
 
@@ -1660,7 +1660,7 @@ public class TestAutomaton : LuceneTestCase
                 }
 
                 IntsRefBuilder intsBuilder = new IntsRefBuilder();
-                Util.ToIntsRef(term, intsBuilder);
+                Fst.Util.ToIntsRef(term, intsBuilder);
                 AssertEquals(expected, Operations.Run(a, intsBuilder.ToIntsRef()));
             }
         }
@@ -1669,7 +1669,7 @@ public class TestAutomaton : LuceneTestCase
     private static IntsRef IntsRef(string s)
     {
         IntsRefBuilder intsBuilder = new IntsRefBuilder();
-        Util.ToIntsRef(NewBytesRef(s), intsBuilder);
+        Fst.Util.ToIntsRef(NewBytesRef(s), intsBuilder);
         return intsBuilder.ToIntsRef();
     }
 

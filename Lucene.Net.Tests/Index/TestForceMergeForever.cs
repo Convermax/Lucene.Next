@@ -115,7 +115,7 @@ public class TestForceMergeForever : LuceneTestCase
             }
             catch (Exception t)
             {
-                throw new Exception(t);
+                throw new Exception(nameof(Exception), t);
             }
         }
 

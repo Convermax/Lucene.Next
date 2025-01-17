@@ -260,23 +260,23 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
         Lucene.Index.DirectoryReader ir = DirectoryReader.Open(iw);
         for (int i = 0; i < 5; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new StoredField("text", "not very long at all"));
-            iw.AddDocument(doc);
+            Lucene.Document.Document subdoc = new Lucene.Document.Document();
+            subdoc.Add(new StoredField("text", "not very long at all"));
+            iw.AddDocument(subdoc);
             // force flush
-            Lucene.Index.DirectoryReader ir2 = DirectoryReader.OpenIfChanged(ir);
-            AssertNotNull(ir2);
+            Lucene.Index.DirectoryReader subir2 = DirectoryReader.OpenIfChanged(ir);
+            AssertNotNull(subir2);
             ir.Dispose();
-            ir = ir2;
+            ir = subir2;
             // examine dirty counts:
-            foreach (LeafReaderContext leaf in ir2.Leaves())
+            foreach (LeafReaderContext leaf in subir2.Leaves())
             {
-                CodecReader sr = (CodecReader)(leaf.Reader());
-                Lucene90CompressingStoredFieldsReader reader = (Lucene90CompressingStoredFieldsReader)(sr.GetFieldsReader());
-                AssertTrue(reader.GetNumDirtyDocs() > 0);
+                CodecReader subsr = (CodecReader)(leaf.Reader());
+                Lucene90CompressingStoredFieldsReader subreader = (Lucene90CompressingStoredFieldsReader)(subsr.GetFieldsReader());
+                AssertTrue(subreader.GetNumDirtyDocs() > 0);
                 // can't be gte the number of docs per chunk
-                AssertTrue(reader.GetNumDirtyDocs() < 100);
-                AssertEquals(1, reader.GetNumDirtyChunks());
+                AssertTrue(subreader.GetNumDirtyDocs() < 100);
+                AssertEquals(1, subreader.GetNumDirtyChunks());
             }
         }
 

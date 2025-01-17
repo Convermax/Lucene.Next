@@ -62,7 +62,7 @@ public class TestTimeLimitingBulkScorer : LuceneTestCase
     {
         int MAX_DOCS = DocIdSetIterator.NO_MORE_DOCS - 1;
         var bulkScorer = new AnonymousBulkScorer(MAX_DOCS);
-        var scorer = new TimeLimitingBulkScorer(bulkScorer, new QueryTimeoutImpl(-1));
+        var scorer = new TimeLimitingBulkScorer(bulkScorer, new QueryTimeoutImpl(-1).ShouldExit);
         scorer.Score(DummyCollector(), new Bits.MatchAllBits(int.MaxValue), 0, MAX_DOCS);
     }
 

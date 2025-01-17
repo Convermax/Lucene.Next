@@ -180,7 +180,7 @@ public class TestExitableDirectoryReader : LuceneTestCase
                 // number of timeout check
                 CountingQueryTimeout queryTimeout = new CountingQueryTimeout();
                 directoryReader = DirectoryReader.Open(directory);
-                exitableDirectoryReader = new ExitableDirectoryReader(directoryReader, queryTimeout);
+                exitableDirectoryReader = new ExitableDirectoryReader(directoryReader, queryTimeout.ShouldExit);
                 reader = new TestReader(GetOnlyLeafReader(exitableDirectoryReader));
                 searcher = new IndexSearcher(reader);
                 searcher.Search(query, 300);
@@ -420,7 +420,7 @@ public class TestExitableDirectoryReader : LuceneTestCase
         IndexReader reader = new TestReader(GetOnlyLeafReader(exitableDirectoryReader));
         LeafReaderContext context = reader.Leaves()[0];
         LeafReader leaf = context.Reader();
-        if (queryTimeout.ShouldExit())
+        if (queryTimeout())
         {
             ExpectThrows<ExitingReaderException>(typeof(ExitingReaderException), (() =>
             {
@@ -481,7 +481,7 @@ public class TestExitableDirectoryReader : LuceneTestCase
         IndexReader reader = new TestReader(GetOnlyLeafReader(exitableDirectoryReader));
         LeafReaderContext context = reader.Leaves()[0];
         LeafReader leaf = context.Reader();
-        if (queryTimeout.ShouldExit())
+        if (queryTimeout())
         {
             ExpectThrows<ExitingReaderException>(typeof(ExitingReaderException), (() =>
             {

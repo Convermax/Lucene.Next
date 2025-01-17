@@ -509,7 +509,7 @@ public class TestPointQueries : LuceneTestCase
             catch (Exception e)
             {
                 failed.Set(true);
-                throw new Exception(e);
+                throw new Exception(nameof(Exception), e);
             }
         }
 
@@ -811,7 +811,7 @@ public class TestPointQueries : LuceneTestCase
             catch (Exception e)
             {
                 failed.Set(true);
-                throw new Exception(e);
+                throw new Exception(nameof(Exception), e);
             }
         }
 
@@ -1230,6 +1230,10 @@ public class TestPointQueries : LuceneTestCase
 
     private sealed class AnonymousFilterCodec : FilterCodec
     {
+        public AnonymousFilterCodec(string name, Codec @delegate) : base(name, @delegate)
+        {
+        }
+
         public override PointsFormat PointsFormat()
         {
             return new AnonymousPointsFormat();
@@ -1299,7 +1303,7 @@ public class TestPointQueries : LuceneTestCase
         return values;
     }
 
-    private static int RandomIntValue(int min, int max)
+    private static int RandomIntValue(int? min, int? max)
     {
         if (min == null)
         {
@@ -1307,7 +1311,7 @@ public class TestPointQueries : LuceneTestCase
         }
         else
         {
-            return TestUtil.NextInt(Random(), min, max);
+            return TestUtil.NextInt(Random(), min.Value, max);
         }
     }
 
@@ -1418,7 +1422,7 @@ public class TestPointQueries : LuceneTestCase
             catch (Exception e)
             {
                 failed.Set(true);
-                throw new Exception(e);
+                throw new Exception(nameof(Exception), e);
             }
         }
 
@@ -1516,6 +1520,10 @@ public class TestPointQueries : LuceneTestCase
 
     private sealed class AnonymousPointInSetQuery : PointInSetQuery
     {
+        public AnonymousPointInSetQuery(string field, int numDims, int bytesPerDim, Stream packedPoints) : base(field, numDims, bytesPerDim, packedPoints)
+        {
+        }
+
         protected override string ToString(byte[] value)
         {
             if (!(value.Length == numDims * sizeof(int)))
@@ -1964,6 +1972,10 @@ public class TestPointQueries : LuceneTestCase
 
     private sealed class AnonymousPointInSetQuery1 : PointInSetQuery
     {
+        public AnonymousPointInSetQuery1(string field, int numDims, int bytesPerDim, Stream packedPoints) : base(field, numDims, bytesPerDim, packedPoints)
+        {
+        }
+
         protected override string ToString(byte[] point)
         {
             return DummyArrays.ToString(point);
@@ -2270,6 +2282,10 @@ public class TestPointQueries : LuceneTestCase
 
     private sealed class AnonymousPointRangeQuery : PointRangeQuery
     {
+        public AnonymousPointRangeQuery(string field, byte[] lowerPoint, byte[] upperPoint, int numDims) : base(field, lowerPoint, upperPoint, numDims)
+        {
+        }
+
         protected override string ToString(int dimension, byte[] value)
         {
             return "foo";

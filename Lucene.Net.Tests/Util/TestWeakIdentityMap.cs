@@ -26,7 +26,7 @@ public class TestWeakIdentityMap : LuceneTestCase
     [SuppressForbidden(reason: "Thread sleep")]
     public virtual void TestSimpleHashMap()
     {
-        WeakIdentityMap<string, string> map = WeakIdentityMap.NewHashMap(Random().NextBoolean());
+        WeakIdentityMap<string, string> map = WeakIdentityMap<string, string>.NewHashMap<string, string>(Random().NextBoolean());
         // we keep strong references to the keys,
         // so WeakIdentityMap will not forget about them:
         string key1 = new string ("foo");
@@ -41,11 +41,11 @@ public class TestWeakIdentityMap : LuceneTestCase
         // try null key & check its iterator also return null:
         map.Put(null, "null");
         {
-            IEnumerator<string> it = map.KeyIterator();
-            AssertTrue(it.HasNext());
-            AssertNull(it.Next());
-            AssertFalse(it.HasNext());
-            AssertFalse(it.HasNext());
+            IEnumerator<string> subit = map.KeyIterator();
+            AssertTrue(subit.MoveNext());
+            AssertNull(subit.Current);
+            AssertFalse(subit.MoveNext());
+            AssertFalse(subit.MoveNext());
         }
 
         // 2 more keys:
@@ -82,11 +82,11 @@ public class TestWeakIdentityMap : LuceneTestCase
         map.Put(key3, "bar3");
         AssertEquals(3, map.Size());
         int c = 0, keysAssigned = 0;
-        for (IEnumerator<string> it = map.KeyIterator(); it.HasNext();)
+        for (IEnumerator<string> subit = map.KeyIterator(); subit.HasNext();)
         {
             // try again, should return same result!
-            AssertTrue(it.HasNext());
-            string k = it.Next();
+            AssertTrue(subit.HasNext());
+            string k = subit.Next();
             AssertTrue(k == key1 || k == key2 || k == key3);
             keysAssigned += (k == key1) ? 1 : ((k == key2) ? 2 : 4);
             c++;
@@ -95,9 +95,9 @@ public class TestWeakIdentityMap : LuceneTestCase
         AssertEquals(3, c);
         AssertEquals("all keys must have been seen", 1 + 2 + 4, keysAssigned);
         c = 0;
-        for (IEnumerator<string> it = map.ValueIterator(); it.HasNext();)
+        for (IEnumerator<string> subit = map.ValueIterator(); subit.MoveNext();)
         {
-            string v = it.Next();
+            string v = subit.Current;
             AssertTrue(v.StartsWith("bar"));
             c++;
         }
@@ -106,24 +106,25 @@ public class TestWeakIdentityMap : LuceneTestCase
         // clear strong refs
         key1 = key2 = key3 = null;
         // check that GC does not cause problems in reap() method, wait 1 second and let GC work:
-        int size = map.Count();
+        int size = map.Size();
         for (int i = 0; size > 0 && i < 10; i++)
             try
             {
                 RunFinalization();
-                System.Gc();
-                int newSize = map.Count();
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+                int newSize = map.Size();
                 AssertTrue("previousSize(" + size + ")>=newSize(" + newSize + ")", size >= newSize);
                 size = newSize;
                 Thread.Sleep(100L);
                 c = 0;
-                for (IEnumerator<string> it = map.KeyIterator(); it.HasNext();)
+                for (IEnumerator<string> subit = map.KeyIterator(); subit.MoveNext();)
                 {
-                    AssertNotNull(it.Next());
+                    AssertNotNull(subit.Current);
                     c++;
                 }
 
-                newSize = map.Count();
+                newSize = map.Size();
                 AssertTrue("previousSize(" + size + ")>=iteratorSize(" + c + ")", size >= c);
                 AssertTrue("iteratorSize(" + c + ")>=newSize(" + newSize + ")", c >= newSize);
                 size = newSize;
@@ -158,10 +159,10 @@ public class TestWeakIdentityMap : LuceneTestCase
         int threadCount = TEST_NIGHTLY ? 8 : 2;
         int keyCount = 1024;
         ExecutorService exec = Executors.NewFixedThreadPool(threadCount, new NamedThreadFactory("testConcurrentHashMap"));
-        WeakIdentityMap<object, int> map = WeakIdentityMap.NewConcurrentHashMap(Random().NextBoolean());
+        WeakIdentityMap<object, int> map = WeakIdentityMap<object, int>.NewConcurrentHashMap<object, int>(Random().NextBoolean());
         // we keep strong references to the keys,
         // so WeakIdentityMap will not forget about them:
-        AtomicReferenceArray<object> keys = new AtomicReferenceArray(keyCount);
+        AtomicReferenceArray<object> keys = new AtomicReferenceArray<object>(keyCount);
         for (int j = 0; j < keyCount; j++)
         {
             keys[j] = new object ();
@@ -171,8 +172,8 @@ public class TestWeakIdentityMap : LuceneTestCase
         {
             for (int t = 0; t < threadCount; t++)
             {
-                Random rnd = new Random(Random().NextLong());
-                exec.Execute(new AnonymousRunnable());
+                Random rnd = new Random(Random().NextInt());
+                exec.Execute(new AnonymousRunnable().Run);
             }
         }
         finally
@@ -190,24 +191,25 @@ public class TestWeakIdentityMap : LuceneTestCase
         }
 
         // check that GC does not cause problems in reap() method:
-        int size = map.Count();
+        int size = map.Size();
         for (int i = 0; size > 0 && i < 10; i++)
             try
             {
                 RunFinalization();
-                System.Gc();
-                int newSize = map.Count();
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+                int newSize = map.Size();
                 AssertTrue("previousSize(" + size + ")>=newSize(" + newSize + ")", size >= newSize);
                 size = newSize;
                 Thread.Sleep(100L);
                 int c = 0;
-                for (IEnumerator<object> it = map.KeyIterator(); it.HasNext();)
+                for (IEnumerator<object> it = map.KeyIterator(); it.MoveNext();)
                 {
-                    AssertNotNull(it.Next());
+                    AssertNotNull(it.Current);
                     c++;
                 }
 
-                newSize = map.Count();
+                newSize = map.Size();
                 AssertTrue("previousSize(" + size + ")>=iteratorSize(" + c + ")", size >= c);
                 AssertTrue("iteratorSize(" + c + ")>=newSize(" + newSize + ")", c >= newSize);
                 size = newSize;
@@ -234,7 +236,7 @@ public class TestWeakIdentityMap : LuceneTestCase
                         int v = map[keys[j]];
                         if (v != null)
                         {
-                            AssertEquals(j, v.IntValue());
+                            AssertEquals(j, v);
                         }
 
                         break;
@@ -247,9 +249,9 @@ public class TestWeakIdentityMap : LuceneTestCase
                         break;
                     case 4:
                         // check iterator still working
-                        for (IEnumerator<object> it = map.KeyIterator(); it.HasNext();)
+                        for (IEnumerator<object> it = map.KeyIterator(); it.MoveNext();)
                         {
-                            AssertNotNull(it.Next());
+                            AssertNotNull(it.Current);
                         }
 
                         break;
@@ -264,6 +266,6 @@ public class TestWeakIdentityMap : LuceneTestCase
     [SuppressForbidden(reason: "requires to run finalization")]
     private static void RunFinalization()
     {
-        System.RunFinalization();
+        DummySystem.RunFinalization();
     }
 }

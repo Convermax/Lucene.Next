@@ -99,7 +99,7 @@ public class TestFileSwitchDirectory : BaseDirectoryTestCase
     {
         System.IO.DirectoryInfo primDir = CreateTempDir("foo");
         System.IO.DirectoryInfo secondDir = CreateTempDir("bar");
-        Lucene.Store.Directory dir = NewFSSwitchDirectory(primDir, secondDir, Collections.EmptySet());
+        Lucene.Store.Directory dir = NewFSSwitchDirectory(primDir, secondDir, Collections.EmptySet<string>());
         ExpectThrows<IndexNotFoundException>(typeof(IndexNotFoundException), (() => DirectoryReader.Open(dir)));
         dir.Dispose();
     }

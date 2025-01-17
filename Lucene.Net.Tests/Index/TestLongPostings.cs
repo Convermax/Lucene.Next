@@ -48,7 +48,7 @@ public class TestLongPostings : LuceneTestCase
 
             using (TokenStream ts = a.TokenStream("foo", s))
             {
-                TermToBytesRefAttribute termAtt = ts.GetAttribute(typeof(TermToBytesRefAttribute));
+                TermToBytesRefAttribute termAtt = ts.GetAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute));
                 ts.Reset();
                 int count = 0;
                 bool changed = false;

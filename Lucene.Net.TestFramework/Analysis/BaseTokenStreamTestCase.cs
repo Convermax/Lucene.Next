@@ -1125,7 +1125,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
 
     protected virtual void ToDotFile(Analyzer a, string inputText, string localFileName)
     {
-        Writer w = Files.NewBufferedWriter(new DirectoryInfo(localFileName), StandardCharsets.UTF_8);
+        Writer w = Files.NewBufferedWriter(new DirectoryInfo(localFileName), Encoding.UTF8);
         TokenStream ts = a.TokenStream("field", inputText);
         ts.Reset();
         new TokenStreamToDot(inputText, ts, new PrintWriter(w)).ToDot();

@@ -1225,7 +1225,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
             }
             catch (System.IO.IOException e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(IOException), e);
             }
             finally
             {
@@ -1240,7 +1240,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
                         if (success)
                         {
                             // suppress this exception only if there was another exception
-                            throw new Exception(e);
+                            throw new Exception(nameof(IOException), e);
                         }
                     }
                 }
@@ -1249,14 +1249,13 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
             }
         }
 
-        private readonly object arg1;
         private readonly AtomicInt32 numUpdates;
         private readonly // create index
         int numFields;
         private readonly Lucene.Index.IndexWriter writer;
         private readonly int numDocs;
         private readonly CountDownLatch done;
-        public AnonymousThreadWrapper(object arg1, AtomicInt32 numUpdates, // create index
+        public AnonymousThreadWrapper(string arg1, AtomicInt32 numUpdates, // create index
         int numFields, Lucene.Index.IndexWriter writer, int numDocs, CountDownLatch done) : base(arg1)
         {
             this.numUpdates = numUpdates;
@@ -1413,9 +1412,9 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         }
         else
         {
-            Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir1);
-            TestUtil.AddIndexesSlowly(writer, reader);
-            reader.Dispose();
+            Lucene.Index.DirectoryReader subreader = DirectoryReader.Open(dir1);
+            TestUtil.AddIndexesSlowly(writer, subreader);
+            subreader.Dispose();
         }
 
         writer.Dispose();

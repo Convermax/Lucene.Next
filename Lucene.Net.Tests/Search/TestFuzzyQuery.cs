@@ -547,7 +547,7 @@ public class TestFuzzyQuery : LuceneTestCase
             int prefixLength = Random().NextInt(queryTerm.Length);
             string queryPrefix = queryTerm.Substring(0, prefixLength);
             // we don't look at scores here:
-            IList<TermAndScore>[] expected = new IList[3];
+            IList<TermAndScore>[] expected = new IList<TermAndScore>[3];
             for (int ed = 0; ed < 3; ed++)
             {
                 expected[ed] = new List();

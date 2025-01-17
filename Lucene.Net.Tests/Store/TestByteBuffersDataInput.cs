@@ -58,7 +58,7 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
         ByteBuffersDataInput src = dst.ToDataInput();
         foreach (IOConsumer<Lucene.Store.DataInput> c in reply)
         {
-            c.Accept(src);
+            c(src);
         }
 
         LuceneTestCase.ExpectThrows<System.IO.EndOfStreamException>(typeof(System.IO.EndOfStreamException), (() =>
@@ -83,7 +83,7 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
             AssertEquals(dst.Count() - prefix.Length - suffix.Length, src.Length());
             foreach (IOConsumer<Lucene.Store.DataInput> c in reply)
             {
-                c.Accept(src);
+                c(src);
             }
 
             LuceneTestCase.ExpectThrows<System.IO.EndOfStreamException>(typeof(System.IO.EndOfStreamException), (() =>
@@ -129,13 +129,13 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
             @in.Seek(0);
             foreach (IOConsumer<Lucene.Store.DataInput> c in reply)
             {
-                c.Accept(@in);
+                c(@in);
             }
 
             @in.Seek(0);
             foreach (IOConsumer<Lucene.Store.DataInput> c in reply)
             {
-                c.Accept(@in);
+                c(@in);
             }
 
             byte[] array = dst.ToArrayCopy();
@@ -222,16 +222,16 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
         while (remaining > 0)
         {
             ByteBuffer bb = page.Duplicate();
-            if (bb.Remaining() > remaining)
+            if (bb.Remaining > remaining)
             {
-                bb.Limit(Math.ToIntExact(bb.Position() + remaining));
+                bb.Limit = (checked((int)(bb.Position + remaining)));
             }
 
             buffers.Add(bb);
-            remaining -= bb.Remaining();
+            remaining -= bb.Remaining;
         }
 
-        buffers[0].Position(shift);
+        buffers[0].Position = (shift);
         ByteBuffersDataInput dst = new ByteBuffersDataInput(buffers);
         AssertEquals(simulatedLength, dst.Length());
         long max = dst.Length();

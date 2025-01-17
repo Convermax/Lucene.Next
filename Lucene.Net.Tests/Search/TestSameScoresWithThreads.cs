@@ -105,7 +105,7 @@ public class TestSameScoresWithThreads : LuceneTestCase
                 startingGun.Await();
                 for (int i = 0; i < 20; i++)
                 {
-                    IList<KeyValuePair<BytesRef, TopDocs>> shuffled = new List(answers.EntrySet());
+                    IList<KeyValuePair<BytesRef, TopDocs>> shuffled = new List<KeyValuePair<BytesRef, TopDocs>>(answers.EntrySet());
                     Collections.Shuffle(shuffled, Random());
                     foreach (KeyValuePair<BytesRef, TopDocs> ent in shuffled)
                     {
@@ -124,7 +124,7 @@ public class TestSameScoresWithThreads : LuceneTestCase
             }
             catch (Exception e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(Exception), e);
             }
         }
 

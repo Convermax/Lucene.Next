@@ -19,19 +19,20 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Reflection;
 
 namespace Lucene.Index;
 public class TestFilterMergePolicy : LuceneTestCase
 {
     public virtual void TestMethodsOverridden()
     {
-        foreach (Method m in typeof(MergePolicy).GetDeclaredMethods())
+        foreach (MethodInfo m in typeof(MergePolicy).GetMethods(BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Static|BindingFlags.Instance))
         {
-            if (Modifier.IsFinal(m.GetModifiers()) || Modifier.IsPrivate(m.GetModifiers()))
+            if (m.IsFinal || m.IsPrivate)
                 continue;
             try
             {
-                typeof(FilterMergePolicy).GetDeclaredMethod(m.GetName(), m.GetParameterTypes());
+                typeof(FilterMergePolicy).GetMethod(m.Name, m.GetParameters().Select(p=>p.ParameterType).ToArray());
             }
             catch (NoSuchMethodException _)
             {

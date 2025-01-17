@@ -88,9 +88,9 @@ public class TestFieldType : LuceneTestCase
 
     private static object RandomValue(Type clazz)
     {
-        if (clazz.IsEnum())
+        if (clazz.IsEnum)
         {
-            return RandomPicks.RandomFrom(Random(), clazz.GetEnumConstants());
+            return RandomPicks.RandomFrom(Random(), Enum.GetValues(clazz).Cast<object>());
         }
         else if (clazz == typeof(bool))
         {
@@ -112,9 +112,9 @@ public class TestFieldType : LuceneTestCase
         FieldType ft = new FieldType();
         foreach (MethodInfo method in typeof(FieldType).GetMethods())
         {
-            if (method.GetName().StartsWith("set"))
+            if (method.Name.StartsWith("Set"))
             {
-                Type[] parameterTypes = method.GetParameterTypes();
+                Type[] parameterTypes = method.GetParameters().Select(p=>p.ParameterType).ToArray();
                 object[] args = new object[parameterTypes.Length];
                 if (method.Equals(setDimensionsMethodA))
                 {

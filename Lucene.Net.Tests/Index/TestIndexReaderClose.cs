@@ -49,18 +49,18 @@ public class TestIndexReaderClose : LuceneTestCase
                 if (Rarely())
                 {
                     faultySet = true;
-                    reader.GetReaderCacheHelper().AddClosedListener(new FaultyListener());
+                    reader.GetReaderCacheHelper().AddClosedListener(new FaultyListener().OnClose);
                 }
                 else
                 {
                     count.IncrementAndGet();
-                    reader.GetReaderCacheHelper().AddClosedListener(new CountListener(count, reader.GetReaderCacheHelper().GetKey()));
+                    reader.GetReaderCacheHelper().AddClosedListener(new CountListener(count, reader.GetReaderCacheHelper().GetKey()).OnClose);
                 }
             }
 
             if (!faultySet && !throwOnClose)
             {
-                reader.GetReaderCacheHelper().AddClosedListener(new FaultyListener());
+                reader.GetReaderCacheHelper().AddClosedListener(new FaultyListener().OnClose);
             }
 
             InvalidOperationException expected = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() => reader.Dispose()));
@@ -146,8 +146,8 @@ public class TestIndexReaderClose : LuceneTestCase
         for (int i = 0; i < numListeners; ++i)
         {
             CountListener listener = new CountListener(counter, leafReader.GetCoreCacheHelper().GetKey());
-            listeners.Add(listener);
-            leafReader.GetCoreCacheHelper().AddClosedListener(listener);
+            listeners.Add(listener.OnClose);
+            leafReader.GetCoreCacheHelper().AddClosedListener(listener.OnClose);
         }
 
         for (int i = 0; i < 100; ++i)

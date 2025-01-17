@@ -31,9 +31,9 @@ public class TestFieldInfos : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
         Lucene.Document.Document d1 = new Lucene.Document.Document();
-        for (int i = 0; i < 15; i++)
+        for (int subi = 0; subi < 15; subi++)
         {
-            d1.Add(new StringField("f" + i, "v" + i, Field.Store.YES));
+            d1.Add(new StringField("f" + subi, "v" + subi, Field.Store.YES));
         }
 
         writer.AddDocument(d1);
@@ -220,13 +220,13 @@ public class TestFieldInfos : LuceneTestCase
         FieldInfos.FieldNumbers fieldNumbers = new FieldInfos.FieldNumbers("softDeletes", "parentDoc");
         for (int i = 0; i < 10; i++)
         {
-            fieldNumbers.AddOrGet(new FieldInfo("field" + i, -1, false, false, false, IndexOptions.NONE, DocValuesType.NONE, DocValuesSkipIndexType.NONE, -1, new Dictionary(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, false, false));
+            fieldNumbers.AddOrGet(new FieldInfo("field" + i, -1, false, false, false, IndexOptions.NONE, DocValuesType.NONE, DocValuesSkipIndexType.NONE, -1, new Dictionary<string, string>(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, false, false));
         }
 
-        int idx = fieldNumbers.AddOrGet(new FieldInfo("EleventhField", -1, false, false, false, IndexOptions.NONE, DocValuesType.NONE, DocValuesSkipIndexType.NONE, -1, new Dictionary(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, false, false));
+        int idx = fieldNumbers.AddOrGet(new FieldInfo("EleventhField", -1, false, false, false, IndexOptions.NONE, DocValuesType.NONE, DocValuesSkipIndexType.NONE, -1, new Dictionary<string, string>(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, false, false));
         AssertEquals("Field numbers 0 through 9 were allocated", 10, idx);
         fieldNumbers.Clear();
-        idx = fieldNumbers.AddOrGet(new FieldInfo("PostClearField", -1, false, false, false, IndexOptions.NONE, DocValuesType.NONE, DocValuesSkipIndexType.NONE, -1, new Dictionary(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, false, false));
+        idx = fieldNumbers.AddOrGet(new FieldInfo("PostClearField", -1, false, false, false, IndexOptions.NONE, DocValuesType.NONE, DocValuesSkipIndexType.NONE, -1, new Dictionary<string, string>(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, false, false));
         AssertEquals("Field numbers should reset after clear()", 0, idx);
     }
 }

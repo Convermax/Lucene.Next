@@ -124,7 +124,7 @@ public class TestPendingSoftDeletes : TestPendingDeletes
     public virtual void TestApplyUpdates()
     {
         Lucene.Store.Directory dir = new ByteBuffersDirectory();
-        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "test", 10, false, false, Codec.GetDefault(), Collections.EmptyMap(), StringHelper.RandomId(), new Dictionary(), null);
+        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "test", 10, false, false, Codec.GetDefault(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
         SegmentCommitInfo commitInfo = new SegmentCommitInfo(si, 0, 0, -1, -1, -1, StringHelper.RandomId());
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
         for (int i = 0; i < si.MaxDoc(); i++)
@@ -141,7 +141,7 @@ public class TestPendingSoftDeletes : TestPendingDeletes
         deletes.OnNewReader(segmentReader, commitInfo);
         reader.Dispose();
         writer.Dispose();
-        FieldInfo fieldInfo = new FieldInfo("_soft_deletes", 1, false, false, false, IndexOptions.NONE, DocValuesType.NUMERIC, DocValuesSkipIndexType.NONE, 0, Collections.EmptyMap(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, true, false);
+        FieldInfo fieldInfo = new FieldInfo("_soft_deletes", 1, false, false, false, IndexOptions.NONE, DocValuesType.NUMERIC, DocValuesSkipIndexType.NONE, 0, Collections.EmptyMap<string, string>(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, true, false);
         IList<int> docsDeleted = DummyArrays.AsList(1, 3, 7, 8, DocIdSetIterator.NO_MORE_DOCS);
         IList<DocValuesFieldUpdates> updates = DummyArrays.AsList(SingleUpdate(docsDeleted, 10, true));
         foreach (DocValuesFieldUpdates update in updates)
@@ -163,7 +163,7 @@ public class TestPendingSoftDeletes : TestPendingDeletes
         AssertTrue(deletes.GetLiveDocs()[9]);
         docsDeleted = DummyArrays.AsList(1, 2, DocIdSetIterator.NO_MORE_DOCS);
         updates = DummyArrays.AsList(SingleUpdate(docsDeleted, 10, true));
-        fieldInfo = new FieldInfo("_soft_deletes", 1, false, false, false, IndexOptions.NONE, DocValuesType.NUMERIC, DocValuesSkipIndexType.NONE, 1, Collections.EmptyMap(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, true, false);
+        fieldInfo = new FieldInfo("_soft_deletes", 1, false, false, false, IndexOptions.NONE, DocValuesType.NUMERIC, DocValuesSkipIndexType.NONE, 1, Collections.EmptyMap<string, string>(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, true, false);
         foreach (DocValuesFieldUpdates update in updates)
         {
             deletes.OnDocValuesUpdate(fieldInfo, update.GetEnumerator());
@@ -203,7 +203,7 @@ public class TestPendingSoftDeletes : TestPendingDeletes
         SegmentCommitInfo segmentInfo = segmentReader.GetSegmentInfo();
         PendingDeletes deletes = NewPendingDeletes(segmentInfo);
         deletes.OnNewReader(segmentReader, segmentInfo);
-        FieldInfo fieldInfo = new FieldInfo("_soft_deletes", 1, false, false, false, IndexOptions.NONE, DocValuesType.NUMERIC, DocValuesSkipIndexType.NONE, segmentInfo.GetNextDocValuesGen(), Collections.EmptyMap(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, true, false);
+        FieldInfo fieldInfo = new FieldInfo("_soft_deletes", 1, false, false, false, IndexOptions.NONE, DocValuesType.NUMERIC, DocValuesSkipIndexType.NONE, segmentInfo.GetNextDocValuesGen(), Collections.EmptyMap<string, string>(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, true, false);
         IList<int> docsDeleted = DummyArrays.AsList(1, DocIdSetIterator.NO_MORE_DOCS);
         IList<DocValuesFieldUpdates> updates = DummyArrays.AsList(SingleUpdate(docsDeleted, 3, true));
         foreach (DocValuesFieldUpdates update in updates)
@@ -248,7 +248,7 @@ public class TestPendingSoftDeletes : TestPendingDeletes
         SegmentCommitInfo segmentInfo = segmentReader.GetSegmentInfo();
         PendingDeletes deletes = NewPendingDeletes(segmentInfo);
         deletes.OnNewReader(segmentReader, segmentInfo);
-        FieldInfo fieldInfo = new FieldInfo("_soft_deletes", 1, false, false, false, IndexOptions.NONE, DocValuesType.NUMERIC, DocValuesSkipIndexType.NONE, segmentInfo.GetNextDocValuesGen(), Collections.EmptyMap(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, true, false);
+        FieldInfo fieldInfo = new FieldInfo("_soft_deletes", 1, false, false, false, IndexOptions.NONE, DocValuesType.NUMERIC, DocValuesSkipIndexType.NONE, segmentInfo.GetNextDocValuesGen(), Collections.EmptyMap<string, string>(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, true, false);
         IList<DocValuesFieldUpdates> updates = DummyArrays.AsList(SingleUpdate(DummyArrays.AsList(0, 1, DocIdSetIterator.NO_MORE_DOCS), 3, false));
         foreach (DocValuesFieldUpdates update in updates)
         {
@@ -268,7 +268,7 @@ public class TestPendingSoftDeletes : TestPendingDeletes
         AssertTrue(deletes.GetLiveDocs()[2]);
         AssertEquals(0, deletes.NumPendingDeletes());
         segmentInfo.AdvanceDocValuesGen();
-        fieldInfo = new FieldInfo("_soft_deletes", 1, false, false, false, IndexOptions.NONE, DocValuesType.NUMERIC, DocValuesSkipIndexType.NONE, segmentInfo.GetNextDocValuesGen(), Collections.EmptyMap(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, true, false);
+        fieldInfo = new FieldInfo("_soft_deletes", 1, false, false, false, IndexOptions.NONE, DocValuesType.NUMERIC, DocValuesSkipIndexType.NONE, segmentInfo.GetNextDocValuesGen(), Collections.EmptyMap<string, string>(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, true, false);
         updates = DummyArrays.AsList(SingleUpdate(DummyArrays.AsList(1, DocIdSetIterator.NO_MORE_DOCS), 3, true));
         foreach (DocValuesFieldUpdates update in updates)
         {
@@ -327,6 +327,10 @@ public class TestPendingSoftDeletes : TestPendingDeletes
 
     private sealed class AnonymousDocValuesFieldUpdates : DocValuesFieldUpdates
     {
+        public AnonymousDocValuesFieldUpdates(int maxDoc, long delGen, string field, DocValuesType type) : base(maxDoc, delGen, field, type)
+        {
+        }
+
         internal override void Add(int doc, long value)
         {
             throw new NotSupportedException();

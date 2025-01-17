@@ -1,4 +1,6 @@
+
 namespace System;
-public class Level
+public enum Level
 {
+    WARNING
 }

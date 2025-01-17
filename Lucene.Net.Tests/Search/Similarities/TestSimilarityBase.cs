@@ -115,7 +115,7 @@ public class TestSimilarityBase : LuceneTestCase
         reader = writer.GetReader();
         searcher = NewSearcher(reader);
         writer.Dispose();
-        sims = new List();
+        sims = new List<SimilarityBase>();
         foreach (BasicModel basicModel in BASIC_MODELS)
         {
             foreach (AfterEffect afterEffect in AFTER_EFFECTS)
@@ -203,7 +203,7 @@ public class TestSimilarityBase : LuceneTestCase
             sumDf = TestUtil.NextLong(Random(), Math.Min(stats.GetNumberOfDocuments(), sumTtf), sumTtf);
         }
 
-        int docCount = Math.ToIntExact(Math.Min(sumDf, stats.GetNumberOfDocuments()));
+        int docCount = checked((int)Math.Min(sumDf, stats.GetNumberOfDocuments()));
         int maxDoc = TestUtil.NextInt(Random(), docCount, docCount + 10);
         return new FieldStats(stats.field, maxDoc, docCount, sumTtf, sumDf);
     }

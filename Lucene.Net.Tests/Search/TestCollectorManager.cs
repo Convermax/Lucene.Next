@@ -46,7 +46,7 @@ public class TestCollectorManager : LuceneTestCase
             IntStream expectedOdd = expected.Stream().Filter(oddPredicate).MapToInt(((i) => i));
             // Test only wrapping one of the collector managers:
             object result = CollectAll(ctx, expected, cm);
-            MatcherAssert.AssertThat(result, InstanceOf(typeof(IList)));
+            MatcherAssert.AssertThat(result, InstanceOf(typeof(IList<int>)));
             IntStream intResults = ((IList<int>)(result)).Stream().MapToInt(((i) => i));
             AssertArrayEquals(IntStream.Concat(expectedEven, expectedOdd).Sorted().ToArray(), intResults.Sorted().ToArray());
         }
@@ -55,9 +55,14 @@ public class TestCollectorManager : LuceneTestCase
         dir.Dispose();
     }
 
+    private void AssertArrayEquals(object value1, object value2)
+    {
+        throw new NotImplementedException();
+    }
+
     public virtual void TestEmptyCollectors()
     {
-        AssertThrows(typeof(ArgumentException), (() => new CompositeCollectorManager(Collections.EmptyList()).NewCollector()));
+        AssertThrows(typeof(ArgumentException), (() => new CompositeCollectorManager(Collections.EmptyList<Predicate<int>>()).NewCollector()));
     }
 
     private static Lucene.Index.DirectoryReader Reader(Lucene.Store.Directory dir)
@@ -101,7 +106,7 @@ public class TestCollectorManager : LuceneTestCase
     /// </summary>
     private static SortedSet<int> GenerateDocIds(int count, Random random)
     {
-        SortedSet<int> generated = new TreeSet();
+        SortedSet<int> generated = new TreeSet<int>();
         for (int i = 0; i < count; i++)
         {
             generated.Add(random.NextInt());
@@ -114,7 +119,7 @@ public class TestCollectorManager : LuceneTestCase
     {
         public virtual Collector NewCollector()
         {
-            return MultiCollector.Wrap(predicates.Stream().Map(SimpleListCollector.New()).ToArray());
+            return MultiCollector.Wrap(predicates.Stream().Map(v=>new SimpleListCollector(v)).ToArray());
         }
 
         public virtual IList<int> Reduce(ICollection<Collector> collectors)

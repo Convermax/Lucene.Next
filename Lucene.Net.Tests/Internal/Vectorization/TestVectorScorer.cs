@@ -63,10 +63,12 @@ public class TestVectorScorer : LuceneTestCase
             foreach (int dims in ListUtils.Of(31, 32, 33))
             {
                 // dimensions that, in some scenarios, cross the mmap chunk sizes
-                byte[][] vectors = new byte[2][dims];
+                byte[][] vectors = new byte[2][];
                 string fileName = "bar-" + dims;
                 using (Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
                 {
+                    vectors[0] = new byte[dims];
+                    vectors[1] = new byte[dims];
                     for (int i = 0; i < dims; i++)
                     {
                         vectors[0][i] = (byte)(i);
@@ -276,7 +278,7 @@ public class TestVectorScorer : LuceneTestCase
                     var results = executor.InvokeAll(tasks);
                     executor.Shutdown();
                     AssertTrue(executor.AwaitTermination(30, TimeUnit.SECONDS));
-                    AssertEquals(results.Stream().Filter(Predicate.Not(Future.IsDone())).Count(), 0L);
+                    AssertEquals(results.Stream().Filter(v=>v.IsDone()).Count(), 0L);
                     foreach (var res in results)
                     {
                         AssertTrue("Unexpected exception" + res.Get(), res.Get().IsEmpty());
@@ -301,10 +303,10 @@ public class TestVectorScorer : LuceneTestCase
             }
             catch (Exception t)
             {
-                return Optional.Of(t);
+                return Optional<Exception>.Of(t);
             }
 
-            return Optional.Empty();
+            return Optional<Exception>.Empty();
         }
     }
 
@@ -448,7 +450,7 @@ public class TestVectorScorer : LuceneTestCase
                 baos.Write(ba);
             }
 
-            return baos.ToByteArray();
+            return baos.ToArray();
         }
     }
 

@@ -402,7 +402,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
         /// Returns <code>true</code> iff the given node is identical to the slices tail, otherwise
         /// <code>false</code>.
         /// </summary>
-        internal virtual bool IsTail(Node<object> node)
+        internal virtual bool IsTail(INode node)
         {
             return sliceTail == node;
         }

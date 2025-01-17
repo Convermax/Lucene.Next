@@ -98,8 +98,8 @@ public class TestLucene104PostingsFormat : BasePostingsFormatTestCase
         for (int i = 0; i < 25; i++)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(NewStringField("field", Character.ToString((char)((97 + i))), Field.Store.NO));
-            doc.Add(NewStringField("field", "z" + Character.ToString((char)((97 + i))), Field.Store.NO));
+            doc.Add(NewStringField("field", Convert.ToString((char)((97 + i))), Field.Store.NO));
+            doc.Add(NewStringField("field", "z" + Convert.ToString((char)((97 + i))), Field.Store.NO));
             w.AddDocument(doc);
         }
 
@@ -152,7 +152,7 @@ public class TestLucene104PostingsFormat : BasePostingsFormatTestCase
 
             using (IndexInput @in = dir.OpenInput("foo", IOContext.DEFAULT))
             {
-                byte[] b = new byte[Math.ToIntExact(@in.Length())];
+                byte[] b = new byte[checked((int)@in.Length())];
                 @in.ReadBytes(b, 0, b.Length);
                 FreqAndNormBuffer impactBuffer = new FreqAndNormBuffer();
                 impactBuffer.GrowNoCopy(impacts.Count + Random().NextInt(3));

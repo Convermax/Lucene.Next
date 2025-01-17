@@ -304,7 +304,7 @@ public class TestOfflineSorter : LuceneTestCase
             catch (Exception th)
             {
                 failed.Set(true);
-                throw new Exception(th);
+                throw new Exception(nameof(Exception), th);
             }
         }
 
@@ -342,6 +342,10 @@ public class TestOfflineSorter : LuceneTestCase
 
     private sealed class AnonymousFilterDirectory : FilterDirectory
     {
+        public AnonymousFilterDirectory(Store.Directory @in) : base(@in)
+        {
+        }
+
         public override Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Lucene.Store.IOContext context)
         {
             Lucene.Store.IndexOutput @out = @in.CreateTempOutput(prefix, suffix, context);
@@ -414,6 +418,10 @@ public class TestOfflineSorter : LuceneTestCase
 
     private sealed class AnonymousFilterDirectory1 : FilterDirectory
     {
+        public AnonymousFilterDirectory1(Store.Directory @in) : base(@in)
+        {
+        }
+
         public override Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Lucene.Store.IOContext context)
         {
             Lucene.Store.IndexOutput @out = @in.CreateTempOutput(prefix, suffix, context);
@@ -450,6 +458,10 @@ public class TestOfflineSorter : LuceneTestCase
     private sealed class AnonymousFilterDirectory2 : FilterDirectory
     {
         internal bool corrupted;
+        public AnonymousFilterDirectory2(Store.Directory @in) : base(@in)
+        {
+        }
+
         public override Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Lucene.Store.IOContext context)
         {
             Lucene.Store.IndexOutput @out = @in.CreateTempOutput(prefix, suffix, context);
@@ -521,6 +533,10 @@ public class TestOfflineSorter : LuceneTestCase
     private sealed class AnonymousFilterDirectory3 : FilterDirectory
     {
         internal bool corrupted;
+        public AnonymousFilterDirectory3(Store.Directory @in) : base(@in)
+        {
+        }
+
         public override Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Lucene.Store.IOContext context)
         {
             Lucene.Store.IndexOutput @out = @in.CreateTempOutput(prefix, suffix, context);
@@ -642,6 +658,10 @@ public class TestOfflineSorter : LuceneTestCase
 
     private sealed class AnonymousOfflineSorter : OfflineSorter
     {
+        public AnonymousOfflineSorter(Store.Directory dir, string tempFileNamePrefix, IComparer<BytesRef> comparator, BufferSize ramBufferSize, int maxTempfiles, int valueLength, ExecutorService exec, int maxPartitionsInRAM) : base(dir, tempFileNamePrefix, comparator, ramBufferSize, maxTempfiles, valueLength, exec, maxPartitionsInRAM)
+        {
+        }
+
         protected override Lucene.Util.OfflineSorter.ByteSequencesReader GetReader(Lucene.Store.ChecksumIndexInput @in, string name)
         {
             Lucene.Util.OfflineSorter.ByteSequencesReader other = base.GetReader(@in, name);

@@ -47,7 +47,7 @@ public abstract class BaseXYShapeTestCase : BaseSpatialTestCase<BaseXYShapeTestC
     /// </summary>
     protected override Query NewLineQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, params object[] lines)
     {
-        return XYShape.NewLineQuery(field, queryRelation, DummyArrays.Stream(lines).ToArray());
+        return XYShape.NewLineQuery(field, queryRelation, DummyArrays.Stream((XYLine[])lines).ToArray());
     }
 
     /// <summary>
@@ -55,12 +55,12 @@ public abstract class BaseXYShapeTestCase : BaseSpatialTestCase<BaseXYShapeTestC
     /// </summary>
     protected override Query NewPolygonQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, params object[] polygons)
     {
-        return XYShape.NewPolygonQuery(field, queryRelation, DummyArrays.Stream(polygons).ToArray());
+        return XYShape.NewPolygonQuery(field, queryRelation, DummyArrays.Stream((XYPolygon[])polygons).ToArray());
     }
 
     protected override Query NewPointsQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, params object[] points)
     {
-        return XYShape.NewPointQuery(field, queryRelation, DummyArrays.Stream(points).ToArray());
+        return XYShape.NewPointQuery(field, queryRelation, DummyArrays.Stream((float[][])points).ToArray());
     }
 
     protected override Query NewDistanceQuery(string field, Lucene.Document.ShapeField.QueryRelation queryRelation, object circle)
@@ -82,12 +82,12 @@ public abstract class BaseXYShapeTestCase : BaseSpatialTestCase<BaseXYShapeTestC
 
     protected override Component2D ToLine2D(params object[] lines)
     {
-        return XYGeometry.Create(DummyArrays.Stream(lines).ToArray());
+        return XYGeometry.Create(DummyArrays.Stream((XYGeometry[])lines).ToArray());
     }
 
     protected override Component2D ToPolygon2D(params object[] polygons)
     {
-        return XYGeometry.Create(DummyArrays.Stream(polygons).ToArray());
+        return XYGeometry.Create(DummyArrays.Stream((XYGeometry[])polygons).ToArray());
     }
 
     protected override Component2D ToRectangle2D(double minX, double maxX, double minY, double maxY)
@@ -147,9 +147,10 @@ public abstract class BaseXYShapeTestCase : BaseSpatialTestCase<BaseXYShapeTestC
     {
         Random random = Random();
         int numPoints = TestUtil.NextInt(random, 1, 20);
-        float[][] points = new float[numPoints][2];
+        float[][] points = new float[numPoints][];
         for (int i = 0; i < numPoints; i++)
         {
+            points[i] = new float[2];
             points[i][0] = ShapeTestUtil.NextFloat(random);
             points[i][1] = ShapeTestUtil.NextFloat(random);
         }

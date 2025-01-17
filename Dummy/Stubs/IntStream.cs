@@ -43,4 +43,24 @@ public class IntStream:IEnumerable<int>
     {
         return GetEnumerator();
     }
+
+    public static IntStream Concat(params IntStream[] streams)
+    {
+        throw new NotImplementedException();
+    }
+
+    public IntStream Sorted()
+    {
+        throw new NotImplementedException();
+    }
+
+    public static IntStream Of(params int[] counts)
+    {
+        throw new NotImplementedException();
+    }
+
+    public void ForEach(Action<int> value)
+    {
+        throw new NotImplementedException();
+    }
 }

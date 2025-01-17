@@ -187,7 +187,7 @@ public class TestRamUsageEstimator : LuceneTestCase
     public virtual void TestHotspotBean()
     {
         AssumeTrue("testHotspotBean only works on 64bit JVMs.", Constants.JRE_IS_64BIT);
-        AssumeTrue("testHotspotBean only works on Hotspot (OpenJDK, Oracle) virtual machines.", Optional.OfNullable(ManagementFactory.GetCompilationMXBean()).Map(CompilationMXBean.GetName()).OrElse("Unknown").StartsWith("HotSpot"));
+        //AssumeTrue("testHotspotBean only works on Hotspot (OpenJDK, Oracle) virtual machines.", Optional.OfNullable(ManagementFactory.GetCompilationMXBean()).Map(CompilationMXBean.GetName()).OrElse("Unknown").StartsWith("HotSpot"));
         AssertTrue("We should have been able to detect Hotspot's internal settings from the management bean.", JVM_IS_HOTSPOT_64BIT);
     }
 

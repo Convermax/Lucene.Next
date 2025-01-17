@@ -48,7 +48,7 @@ public class TestMergePolicy : LuceneTestCase
                 }
                 catch (System.IO.IOException e)
                 {
-                    throw new InvalidOperationException(e);
+                    throw new InvalidOperationException(nameof(IOException), e);
                 }
             }));
             t.Start();
@@ -82,7 +82,7 @@ public class TestMergePolicy : LuceneTestCase
                 }
                 catch (System.IO.IOException e)
                 {
-                    throw new InvalidOperationException(e);
+                    throw new InvalidOperationException(nameof(IOException), e);
                 }
             }));
             t.Start();
@@ -118,11 +118,11 @@ public class TestMergePolicy : LuceneTestCase
                     }
                     catch (System.IO.IOException e)
                     {
-                        throw new InvalidOperationException(e);
+                        throw new InvalidOperationException(nameof(IOException), e);
                     }
                     catch (InterruptedException e)
                     {
-                        throw new InvalidOperationException(e);
+                        throw new InvalidOperationException(nameof(InterruptedException), e);
                     }
                 }
             }));

@@ -42,9 +42,9 @@ public class TestGraphTokenStreamFiniteStrings : LuceneTestCase
         AssertNotNull(terms);
         AssertNotNull(increments);
         AssertEquals(terms.Length, increments.Length);
-        CharTermAttribute termAtt = ts.GetAttribute(typeof(CharTermAttribute));
-        PositionIncrementAttribute incrAtt = ts.GetAttribute(typeof(PositionIncrementAttribute));
-        PositionLengthAttribute lenAtt = ts.GetAttribute(typeof(PositionLengthAttribute));
+        CharTermAttribute termAtt = ts.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        PositionIncrementAttribute incrAtt = ts.GetAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        PositionLengthAttribute lenAtt = ts.GetAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
         int offset = 0;
         while (ts.IncrementToken())
         {
@@ -510,12 +510,12 @@ public class TestGraphTokenStreamFiniteStrings : LuceneTestCase
 
         TokenStream ts = new CannedTokenStream(tokens.ToArray<Token[]>());
         GraphTokenStreamFiniteStrings graph = new GraphTokenStreamFiniteStrings(ts);
-        AssertThrows(typeof(ArgumentException), graph.ArticulationPoints());
+        AssertThrows(typeof(ArgumentException), () => graph.ArticulationPoints());
     }
 
     private sealed class AnonymousList : List
     {
-        AnonymousList()
+        public AnonymousList()
         {
             Add(Token("fast", 1, 1));
             Add(Token("wi", 1, 1));

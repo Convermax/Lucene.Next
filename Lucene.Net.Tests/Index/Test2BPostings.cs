@@ -73,8 +73,14 @@ public class Test2BPostings : LuceneTestCase
 
     public sealed class MyTokenStream : TokenStream
     {
-        private readonly CharTermAttribute termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        private readonly CharTermAttribute termAtt;
         internal int index;
+
+        public MyTokenStream()
+        {
+            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        }
+
         public override bool IncrementToken()
         {
             if (index <= 'z')

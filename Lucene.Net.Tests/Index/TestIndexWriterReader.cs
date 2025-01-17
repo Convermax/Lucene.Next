@@ -63,7 +63,7 @@ public class TestIndexWriterReader : LuceneTestCase
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir1, iwc);
         for (int i = 0; i < 97; i++)
         {
-            Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
+            Lucene.Index.DirectoryReader subreader = DirectoryReader.Open(writer);
             if (i == 0)
             {
                 writer.AddDocument(DocHelper.CreateDocument(i, "x", 1 + Random().NextInt(5)));
@@ -88,8 +88,8 @@ public class TestIndexWriterReader : LuceneTestCase
                 }
             }
 
-            AssertFalse(reader.IsCurrent());
-            reader.Dispose();
+            AssertFalse(subreader.IsCurrent());
+            subreader.Dispose();
         }
 
         // make sure all merging is done etc.
@@ -694,7 +694,7 @@ public class TestIndexWriterReader : LuceneTestCase
 
         Lucene.Index.DirectoryReader r = DirectoryReader.Open(writer);
         int numIterations = 10;
-        IList<Exception> excs = Collections.SynchronizedList(new List());
+        IList<Exception> excs = Collections.SynchronizedList(new List<Exception>());
         // Only one thread can addIndexes at a time, because
         // IndexWriter acquires a write lock in each directory:
         ThreadWrapper[] threads = new ThreadWrapper[1];
@@ -709,16 +709,16 @@ public class TestIndexWriterReader : LuceneTestCase
         long lastCount = 0;
         while (threadDone.Get() == false)
         {
-            Lucene.Index.DirectoryReader r2 = DirectoryReader.OpenIfChanged(r);
-            if (r2 != null)
+            Lucene.Index.DirectoryReader subr2 = DirectoryReader.OpenIfChanged(r);
+            if (subr2 != null)
             {
                 r.Dispose();
-                r = r2;
-                Query q = new TermQuery(new Term("indexname", "test"));
-                IndexSearcher searcher = NewSearcher(r);
-                long count = searcher.Count(q);
-                AssertTrue(count >= lastCount);
-                lastCount = count;
+                r = subr2;
+                Query subq = new TermQuery(new Term("indexname", "test"));
+                IndexSearcher subsearcher = NewSearcher(r);
+                long subcount = subsearcher.Count(subq);
+                AssertTrue(subcount >= lastCount);
+                lastCount = subcount;
             }
         }
 
@@ -767,7 +767,7 @@ public class TestIndexWriterReader : LuceneTestCase
                 catch (Exception t)
                 {
                     excs.Add(t);
-                    throw new Exception(t);
+                    throw new Exception(nameof(Exception), t);
                 }
             }
             while (count < numIterations);
@@ -818,7 +818,7 @@ public class TestIndexWriterReader : LuceneTestCase
         writer.Commit();
         Lucene.Index.DirectoryReader r = DirectoryReader.Open(writer);
         int iters = TEST_NIGHTLY ? 1000 : 10;
-        IList<Exception> excs = Collections.SynchronizedList(new List());
+        IList<Exception> excs = Collections.SynchronizedList(new List<Exception>());
         ThreadWrapper[] threads = new ThreadWrapper[numThreads];
         AtomicInt32 remainingThreads = new AtomicInt32(numThreads);
         for (int i = 0; i < numThreads; i++)
@@ -831,14 +831,14 @@ public class TestIndexWriterReader : LuceneTestCase
         int sum = 0;
         while (remainingThreads.Get() > 0)
         {
-            Lucene.Index.DirectoryReader r2 = DirectoryReader.OpenIfChanged(r);
-            if (r2 != null)
+            Lucene.Index.DirectoryReader subr2 = DirectoryReader.OpenIfChanged(r);
+            if (subr2 != null)
             {
                 r.Dispose();
-                r = r2;
-                Query q = new TermQuery(new Term("indexname", "test"));
-                IndexSearcher searcher = NewSearcher(r);
-                sum += searcher.Count(q);
+                r = subr2;
+                Query subq = new TermQuery(new Term("indexname", "test"));
+                IndexSearcher subsearcher = NewSearcher(r);
+                sum += subsearcher.Count(subq);
             }
         }
 
@@ -867,7 +867,7 @@ public class TestIndexWriterReader : LuceneTestCase
 
     private sealed class AnonymousThreadWrapper2 : ThreadWrapper
     {
-        internal readonly Random r = new Random(Random().NextLong());
+        internal readonly Random r = new Random(Random().NextInt());
         public void Run()
         {
             int count = 0;
@@ -891,7 +891,7 @@ public class TestIndexWriterReader : LuceneTestCase
                 catch (Exception t)
                 {
                     excs.Add(t);
-                    throw new Exception(t);
+                    throw new Exception(nameof(Exception), t);
                 }
             }
             while (count < iters);
@@ -1007,7 +1007,7 @@ public class TestIndexWriterReader : LuceneTestCase
         InfoStream infoStream = new AnonymousInfoStream(didWarm);
         LogMergePolicy mp = NewLogMergePolicy(10);
         mp.SetTargetSearchConcurrency(1);
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetReaderPooling(true).SetInfoStream(infoStream).SetMergedSegmentWarmer(new SimpleMergedSegmentWarmer(infoStream)).SetMergePolicy(mp));
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetReaderPooling(true).SetInfoStream(infoStream).SetMergedSegmentWarmer(new SimpleMergedSegmentWarmer(infoStream).Warm).SetMergePolicy(mp));
         Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewStringField("foo", "bar", Field.Store.NO));
         for (int i = 0; i < 20; i++)
@@ -1183,7 +1183,7 @@ public class TestIndexWriterReader : LuceneTestCase
         long MISSING_VALUE = ASC_SORT ? long.MaxValue : long.MinValue; // missing values at the end
         // create a comparator that sort leaf readers according to
         // the min value (asc sort) or max value (desc sort) of its points
-        IComparer<LeafReader> leafSorter = Comparator.ComparingLong(((r) =>
+        IComparer<LeafReader> leafSorter = Comparator.ComparingLong<LeafReader>(((r) =>
         {
             try
             {

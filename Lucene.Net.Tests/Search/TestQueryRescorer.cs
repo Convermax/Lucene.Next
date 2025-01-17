@@ -241,6 +241,10 @@ public class TestQueryRescorer : LuceneTestCase
 
     private sealed class AnonymousQueryRescorer : QueryRescorer
     {
+        public AnonymousQueryRescorer(Query query) : base(query)
+        {
+        }
+
         protected override float Combine(float firstPassScore, bool secondPassMatches, float secondPassScore)
         {
             float score = firstPassScore;
@@ -308,6 +312,10 @@ public class TestQueryRescorer : LuceneTestCase
 
     private sealed class AnonymousQueryRescorer1 : QueryRescorer
     {
+        public AnonymousQueryRescorer1(Query query) : base(query)
+        {
+        }
+
         protected override float Combine(float firstPassScore, bool secondPassMatches, float secondPassScore)
         {
             float score = firstPassScore;
@@ -414,6 +422,10 @@ public class TestQueryRescorer : LuceneTestCase
 
     private sealed class AnonymousQueryRescorer2 : QueryRescorer
     {
+        public AnonymousQueryRescorer2(Query query) : base(query)
+        {
+        }
+
         protected override float Combine(float firstPassScore, bool secondPassMatches, float secondPassScore)
         {
             return secondPassScore;
@@ -444,7 +456,7 @@ public class TestQueryRescorer : LuceneTestCase
             }
             catch (System.IO.IOException ioe)
             {
-                throw new Exception(ioe);
+                throw new Exception(nameof(IOException), ioe);
             }
         }
     }
@@ -530,9 +542,9 @@ public class TestQueryRescorer : LuceneTestCase
                 return float.PositiveInfinity;
             }
 
-            private readonly AnonymousWeight pclass;
+            private readonly FixedScoreQuery pclass;
             private readonly LeafReaderContext context;
-            public AnonymousScorer(AnonymousWeight pclass, LeafReaderContext context)
+            public AnonymousScorer(FixedScoreQuery pclass, LeafReaderContext context)
             {
                 this.pclass = pclass;
                 this.context = context;
@@ -541,6 +553,10 @@ public class TestQueryRescorer : LuceneTestCase
 
         private sealed class AnonymousWeight : Weight
         {
+            public AnonymousWeight(Query query) : base(query)
+            {
+            }
+
             public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
             {
                 var scorer = new AnonymousScorer(this, context);
@@ -569,7 +585,7 @@ public class TestQueryRescorer : LuceneTestCase
 
         public override bool Equals(object other)
         {
-            return SameClassAs(other) && EqualsTo(GetType().Cast(other));
+            return SameClassAs(other) && EqualsTo(GetType().Cast<FixedScoreQuery>(other));
         }
 
         private bool EqualsTo(FixedScoreQuery other)

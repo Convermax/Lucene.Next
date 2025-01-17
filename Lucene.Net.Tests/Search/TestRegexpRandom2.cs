@@ -106,7 +106,7 @@ public class TestRegexpRandom2 : LuceneTestCase
         {
             internal CharacterRunAutomaton runAutomaton;
             internal CharsRefBuilder utf16 = new CharsRefBuilder();
-            private SimpleAutomatonTermsEnum(Lucene.Index.TermsEnum tenum) : base(tenum)
+            public SimpleAutomatonTermsEnum(Lucene.Index.TermsEnum tenum) : base(tenum)
             {
                 SetInitialSeekTerm(NewBytesRef(""));
                 runAutomaton = new CharacterRunAutomaton(this.pclass.automaton);

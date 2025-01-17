@@ -38,7 +38,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
     private Lucene.Index.IndexWriter genWriter;
     private ControlledRealTimeReopenThread<IndexSearcher> nrtDeletesThread;
     private ControlledRealTimeReopenThread<IndexSearcher> nrtNoDeletesThread;
-    private readonly ThreadLocal<long> lastGens = new ThreadLocal();
+    private readonly ThreadLocal<long> lastGens = new ThreadLocal<long>();
     private bool warmCalled;
     public virtual void DoTestControlledRealTimeReopenThread()
     {
@@ -247,14 +247,14 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         SearcherFactory sf = new AnonymousSearcherFactory(es);
         nrtNoDeletes = new SearcherManager(writer, false, false, sf);
         nrtDeletes = new SearcherManager(writer, sf);
-        nrtDeletesThread = new ControlledRealTimeReopenThread(genWriter, nrtDeletes, maxReopenSec, minReopenSec);
+        nrtDeletesThread = new ControlledRealTimeReopenThread<IndexSearcher>(genWriter, nrtDeletes, maxReopenSec, minReopenSec);
         nrtDeletesThread.SetName("NRTDeletes Reopen Thread");
-        nrtDeletesThread.SetPriority(Math.Min(Thread.CurrentThread.GetPriority() + 2, Thread.MAX_PRIORITY));
+        nrtDeletesThread.SetPriority(Math.Min(Thread.CurrentThread.Priority + 2, ThreadPriority.Highest));
         nrtDeletesThread.SetDaemon(true);
         nrtDeletesThread.Start();
-        nrtNoDeletesThread = new ControlledRealTimeReopenThread(genWriter, nrtNoDeletes, maxReopenSec, minReopenSec);
+        nrtNoDeletesThread = new ControlledRealTimeReopenThread<IndexSearcher>(genWriter, nrtNoDeletes, maxReopenSec, minReopenSec);
         nrtNoDeletesThread.SetName("NRTNoDeletes Reopen Thread");
-        nrtNoDeletesThread.SetPriority(Math.Min(Thread.CurrentThread.GetPriority() + 2, Thread.MAX_PRIORITY));
+        nrtNoDeletesThread.SetPriority(Math.Min(Thread.CurrentThread.Priority + 2, ThreadPriority.Highest));
         nrtNoDeletesThread.SetDaemon(true);
         nrtNoDeletesThread.Start();
     }
@@ -263,13 +263,14 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
     {
         public override IndexSearcher NewSearcher(IndexReader r, IndexReader previous)
         {
-            this.warmCalled = true;
+            this.pclass.warmCalled = true;
             IndexSearcher s = new IndexSearcher(r, es);
             s.Search(new TermQuery(new Term("body", "united")), 10);
             return s;
         }
 
         private readonly ExecutorService es;
+        private readonly TestControlledRealTimeReopenThread pclass;
         public AnonymousSearcherFactory(ExecutorService es)
         {
             this.es = es;
@@ -444,7 +445,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
             catch (InterruptedException ie)
             {
                 Thread.CurrentThread.Interrupt();
-                throw new Exception(ie);
+                throw new Exception(nameof(InterruptedException), ie);
             }
 
             finished.Set(true);
@@ -588,7 +589,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         {
             if (i > 0 && i % 50 == 0)
             {
-                ThreadWrapper commitThread = new ThreadWrapper(new AnonymousRunnable());
+                ThreadWrapper commitThread = new ThreadWrapper(new AnonymousRunnable().Run);
                 commitThread.Start();
                 commitThreads.Add(commitThread);
             }
@@ -635,9 +636,10 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
             }
             catch (Exception e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(Exception), e);
             }
         }
+        private readonly TestControlledRealTimeReopenThread pclass;
     }
 
     public virtual void TestDeleteAll()

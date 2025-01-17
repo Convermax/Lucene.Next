@@ -80,7 +80,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
         AssertNotEquals(q2, GetKnnVectorQuery("f1", new float[] { 0, 1 }, 10, filter2));
         AssertEquals(q1, GetKnnVectorQuery("f1", new float[] { 0, 1 }, 10));
         AssertNotEquals(null, q1);
-        AssertNotEquals(q1, new TermQuery(new Term("f1", "x")));
+        AssertNotEquals<Query>(q1, new TermQuery(new Term("f1", "x")));
         AssertNotEquals(q1, GetKnnVectorQuery("f2", new float[] { 0, 1 }, 10));
         AssertNotEquals(q1, GetKnnVectorQuery("f1", new float[] { 1, 1 }, 10));
         AssertNotEquals(q1, GetKnnVectorQuery("f1", new float[] { 0, 1 }, 2));
@@ -299,7 +299,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
             Scorer scorer = weight.Scorer(reader.Leaves()[0]);
             // prior to advancing, score is 0
             AssertEquals(-1, scorer.DocID());
-            ExpectThrows<IndexOutOfBoundsException>(typeof(IndexOutOfBoundsException), scorer.Score());
+            ExpectThrows<IndexOutOfBoundsException>(typeof(IndexOutOfBoundsException),() => scorer.Score());
             // This is 1 / ((l2distance((2,3), (2, 2)) = 1) + 1) = 0.5
             AssertEquals(1 / 2F, scorer.GetMaxScore(2), 0);
             AssertEquals(1 / 2F, scorer.GetMaxScore(int.MaxValue), 0);
@@ -322,7 +322,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
                 AssertEquals(NO_MORE_DOCS, it.Advance(5));
             }
 
-            ExpectThrows<IndexOutOfBoundsException>(typeof(IndexOutOfBoundsException), scorer.Score());
+            ExpectThrows<IndexOutOfBoundsException>(typeof(IndexOutOfBoundsException), () => scorer.Score());
         }
     }
 
@@ -436,7 +436,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
                 AssertEquals("within top 3 docs", matched.GetDescription());
                 Explanation nomatch = searcher.Explain(query, 5);
                 AssertFalse(nomatch.IsMatch());
-                AssertEquals(0F, nomatch.GetValue());
+                AssertEquals(0F, (float)nomatch.GetValue());
                 AssertEquals(0, matched.GetDetails().Length);
                 AssertEquals("not in top 3 docs", nomatch.GetDescription());
             }
@@ -471,7 +471,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
                 AssertEquals("within top 3 docs", matched.GetDescription());
                 Explanation nomatch = searcher.Explain(query, 4);
                 AssertFalse(nomatch.IsMatch());
-                AssertEquals(0F, nomatch.GetValue());
+                AssertEquals(0F, (float)nomatch.GetValue());
                 AssertEquals(0, matched.GetDetails().Length);
                 AssertEquals("not in top 3 docs", nomatch.GetDescription());
             }
@@ -694,7 +694,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
                     {
                         FieldDoc fieldDoc = (FieldDoc)(scoreDoc);
                         AssertEquals(1, fieldDoc.fields.Length);
-                        int tag = (int)(fieldDoc.fields[0]);
+                        int tag = (int)(fieldDoc.fields.GetValue(0));
                         AssertTrue(lower <= tag && tag <= numDocs);
                     }
 
@@ -966,7 +966,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
             AssertFalse(noTimeoutCollector.EarlyTerminated());
             // Check that results are complete
             TopDocs noTimeoutTopDocs = noTimeoutCollector.TopDocs();
-            AssertEquals(TotalHits.Relation.EQUAL_TO, noTimeoutTopDocs.totalHits.Relation());
+            AssertEquals(TotalHits.Relation.EQUAL_TO, noTimeoutTopDocs.totalHits.relation);
             AssertEquals(1, noTimeoutTopDocs.scoreDocs.Length);
             // A collector manager that immediately times out
             TimeLimitingKnnCollectorManager timeoutManager = new TimeLimitingKnnCollectorManager(@delegate, (() => true));
@@ -977,7 +977,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
             AssertTrue(timeoutCollector.EarlyTerminated());
             // Check that partial results are returned
             TopDocs timeoutTopDocs = timeoutCollector.TopDocs();
-            AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, timeoutTopDocs.totalHits.Relation());
+            AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, timeoutTopDocs.totalHits.relation);
             AssertEquals(1, timeoutTopDocs.scoreDocs.Length);
         }
     }
@@ -1004,7 +1004,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
             // Same for exact search
             AssertEquals(0, searcher.Count(exactQuery));
             // Only score 1 doc
-            searcher.SetTimeout(new CountingQueryTimeout(1));
+            searcher.SetTimeout(new CountingQueryTimeout(1).ShouldExit);
             // Note: We get partial results when the HNSW graph has 1 layer, but no results for > 1 layer
             // because the timeout is exhausted while finding the best entry node for the last level
             AssertThat(searcher.Count(query), LessThanOrEqualTo(1));
@@ -1066,7 +1066,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
     /// Creates a new directory and adds documents with the given vectors as kNN vector fields,
     /// preserving the order of the added documents.
     /// </summary>
-    private Lucene.Store.Directory GetStableIndexStore(string field, params float[] contents)
+    private Lucene.Store.Directory GetStableIndexStore(string field, params float[][] contents)
     {
         return GetStableIndexStore(field, VectorSimilarityFunction.EUCLIDEAN, contents);
     }
@@ -1136,7 +1136,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
     /// </summary>
     private class NoLiveDocsDirectoryReader : FilterDirectoryReader
     {
-        private NoLiveDocsDirectoryReader(Lucene.Index.DirectoryReader @in) : base(@in, new AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper())
+        public NoLiveDocsDirectoryReader(Lucene.Index.DirectoryReader @in) : base(@in, new AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper())
         {
         }
 
@@ -1161,7 +1161,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
 
     private class NoLiveDocsLeafReader : FilterLeafReader
     {
-        private NoLiveDocsLeafReader(LeafReader @in) : base(@in)
+        public NoLiveDocsLeafReader(LeafReader @in) : base(@in)
         {
         }
 
@@ -1201,6 +1201,10 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
 
         private sealed class AnonymousBitSetIterator : BitSetIterator
         {
+            public AnonymousBitSetIterator(Util.BitSet bits, long cost) : base(bits, cost)
+            {
+            }
+
             public override Lucene.Util.BitSet GetBitSet()
             {
                 throw new NotSupportedException("reusing BitSet is not supported");

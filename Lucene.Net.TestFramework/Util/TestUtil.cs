@@ -48,7 +48,7 @@ public sealed class TestUtil
     /// <p><b>Warning:</b> This comparator is rather inefficient, because it converts the strings to a
     /// {@code int[]} array on each invocation.
     /// </summary>
-    public static readonly IComparer<ICharSequence> STRING_CODEPOINT_COMPARATOR = WrapperUtils.Create<ICharSequence>((a, b) =>
+    public static readonly IComparer<string> STRING_CODEPOINT_COMPARATOR = WrapperUtils.Create<string>((a, b) =>
     {
         int[] aCodePoints = a.CodePoints().ToArray();
         int[] bCodePoints = b.CodePoints().ToArray();
@@ -508,7 +508,7 @@ public sealed class TestUtil
     /// <summary>
     /// start and end are BOTH inclusive
     /// </summary>
-    public static int NextInt(Random r, int start, int end)
+    public static int NextInt(Random r, int start, int? end)
     {
         return RandomNumbers.RandomIntBetween(r, start, end);
     }

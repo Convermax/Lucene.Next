@@ -191,12 +191,12 @@ public class TestSynonymQuery : LuceneTestCase
         TopDocs topDocs = searcher.Search(query, collectorManager);
         if (topDocs.totalHits.value < totalHitsThreshold)
         {
-            AssertEquals(TotalHits.Relation.EQUAL_TO, topDocs.totalHits.Relation());
+            AssertEquals(TotalHits.Relation.EQUAL_TO, topDocs.totalHits.relation);
             AssertEquals(22, topDocs.totalHits.value);
         }
         else
         {
-            AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.Relation());
+            AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.relation);
         }
 
         // All docs must have the same score

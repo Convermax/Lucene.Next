@@ -33,6 +33,7 @@ using Xunit.Abstractions;
 namespace Lucene.Search;
 [LuceneTestCase.SuppressCodecs("SimpleText")]
 public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCase
+    where F: Field
     where Q: Query
 {
     internal string vectorField, idField;
@@ -445,7 +446,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
             // Expect no results with the timeout
             AssertEquals(0, searcher.Count(query));
             // Do not score all docs
-            searcher.SetTimeout(new CountingQueryTimeout(numDocs - 1));
+            searcher.SetTimeout(new CountingQueryTimeout(numDocs - 1).ShouldExit);
             int count = searcher.Count(query);
             AssertTrue("0 < count=" + count + " < numDocs=" + numDocs, count > 0 && count < numDocs); // Expect partial results
             // Test timeout with filter
@@ -455,7 +456,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
             // Set a timeout which is never met
             searcher.SetTimeout((() => false));
             AssertEquals(numFiltered, searcher.Count(filteredQuery));
-            searcher.SetTimeout(new CountingQueryTimeout(numFiltered - 1)); // Timeout before scoring all filtered docs
+            searcher.SetTimeout(new CountingQueryTimeout(numFiltered - 1).ShouldExit);// Timeout before scoring all filtered docs
             int filteredCount = searcher.Count(filteredQuery);
             AssertTrue("0 < filteredCount=" + filteredCount + " < numFiltered=" + numFiltered, filteredCount > 0 && filteredCount < numFiltered); // Expect partial results
         }

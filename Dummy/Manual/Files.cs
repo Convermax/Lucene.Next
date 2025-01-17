@@ -33,6 +33,11 @@ public static class Files
         throw new NotImplementedException();
     }
 
+    public static DirectoryInfo CreateTempDirectory(string v)
+    {
+        throw new NotImplementedException();
+    }
+
     public static DirectoryInfo CreateTempFile(DirectoryInfo dir, object value1, object value2)
     {
         throw new NotImplementedException();
@@ -78,12 +83,12 @@ public static class Files
         throw new NotImplementedException();
     }
 
-    public static StreamReader NewBufferedReader(DirectoryInfo stopwords, Charset uTF_8)
+    public static StreamReader NewBufferedReader(DirectoryInfo stopwords, Encoding uTF_8)
     {
         throw new NotImplementedException();
     }
 
-    public static Writer NewBufferedWriter(DirectoryInfo directoryInfo, Charset uTF_8)
+    public static Writer NewBufferedWriter(DirectoryInfo directoryInfo, Encoding uTF_8)
     {
         throw new NotImplementedException();
     }
@@ -114,6 +119,11 @@ public static class Files
     }
 
     public static Stream NewOutputStream(DirectoryInfo path)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static byte[] ReadAllBytes(DirectoryInfo output)
     {
         throw new NotImplementedException();
     }

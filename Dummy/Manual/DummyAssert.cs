@@ -149,4 +149,8 @@ public class DummyAssert
 
     }
 
+    public static void AssertArrayEquals(string descrption, Array fields1, Array fields2)
+    {
+        throw new NotImplementedException();
+    }
 }

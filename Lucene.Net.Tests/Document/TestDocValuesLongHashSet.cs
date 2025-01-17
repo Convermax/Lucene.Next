@@ -26,7 +26,7 @@ public class TestDocValuesLongHashSet : LuceneTestCase
     private void AssertEquals(HashSet<long> set1, DocValuesLongHashSet longHashSet)
     {
         AssertEquals(set1.Count, longHashSet.Size());
-        HashSet<long> set2 = longHashSet.Stream().Boxed().Collect(Collectors.ToSet());
+        HashSet<long> set2 = longHashSet.Stream().Boxed().Collect(Collectors.ToSet<long>());
         LuceneTestCase.AssertEquals(set1, set2);
         if (set1.IsEmpty() == false)
         {
@@ -50,10 +50,10 @@ public class TestDocValuesLongHashSet : LuceneTestCase
 
     private void AssertNotEquals(HashSet<long> set1, DocValuesLongHashSet longHashSet)
     {
-        HashSet<long> set2 = longHashSet.Stream().Boxed().Collect(Collectors.ToSet());
+        HashSet<long> set2 = longHashSet.Stream().Boxed().Collect(Collectors.ToSet<long>());
         LuceneTestCase.AssertNotEquals(set1, set2);
-        DocValuesLongHashSet set3 = new DocValuesLongHashSet(set1.Stream().MapToLong(@long.LongValue()).Sorted().ToArray());
-        LuceneTestCase.AssertNotEquals(set2, set3.Stream().Boxed().Collect(Collectors.ToSet()));
+        DocValuesLongHashSet set3 = new DocValuesLongHashSet(set1.Stream().MapToLong(v=>v).Sorted().ToArray());
+        LuceneTestCase.AssertNotEquals(set2, set3.Stream().Boxed().Collect(Collectors.ToSet<long>()));
         AssertFalse(set1.Stream().AllMatch(longHashSet.Contains()));
     }
 
@@ -75,7 +75,7 @@ public class TestDocValuesLongHashSet : LuceneTestCase
         AssertEquals(42L, set2.minValue);
         AssertEquals(42L, set2.maxValue);
         AssertEquals(set1, set2);
-        set1 = new HashSet(DummyArrays.AsList(long.MinValue));
+        set1 = new HashSet<long>(DummyArrays.AsList(long.MinValue));
         set2 = new DocValuesLongHashSet(new long[] { long.MinValue });
         AssertEquals(1, set2.Size());
         AssertEquals(long.MinValue, set2.minValue);
@@ -91,7 +91,7 @@ public class TestDocValuesLongHashSet : LuceneTestCase
         AssertEquals(42, set2.minValue);
         AssertEquals(long.MaxValue, set2.maxValue);
         AssertEquals(set1, set2);
-        set1 = new HashSet(DummyArrays.AsList(long.MinValue, 42L));
+        set1 = new HashSet<long>(DummyArrays.AsList(long.MinValue, 42L));
         set2 = new DocValuesLongHashSet(new long[] { long.MinValue, 42L });
         AssertEquals(2, set2.Size());
         AssertEquals(long.MinValue, set2.minValue);
@@ -138,7 +138,7 @@ public class TestDocValuesLongHashSet : LuceneTestCase
                 values[values.Length / 2] = long.MinValue;
             }
 
-            HashSet<long> set1 = LongStream.Of(values).Boxed().Collect(Collectors.ToSet());
+            HashSet<long> set1 = LongStream.Of(values).Boxed().Collect(Collectors.ToSet<long>());
             DummyArrays.Sort(values);
             DocValuesLongHashSet set2 = new DocValuesLongHashSet(values);
             AssertEquals(set1, set2);

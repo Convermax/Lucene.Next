@@ -252,7 +252,7 @@ public class TestBufferedIndexInput : LuceneTestCase
                 for (int idx = floatOffset; idx < bufferLength; idx++)
                 {
                     int offset = pos + idx * sizeof(float);
-                    bb.Position(0).Put(Byten(offset)).Put(Byten(offset + 1)).Put(Byten(offset + 2)).Put(Byten(offset + 3));
+                    bb.Position = (0);bb.Put(Byten(offset)).Put(Byten(offset + 1)).Put(Byten(offset + 2)).Put(Byten(offset + 3));
                     AssertEquals(FloatUtils.FloatToRawIntBits(bb.GetFloat(0)), FloatUtils.FloatToRawIntBits(floatBuffer[idx]));
                 }
             }
@@ -284,7 +284,7 @@ public class TestBufferedIndexInput : LuceneTestCase
                 for (int idx = intOffset; idx < bufferLength; idx++)
                 {
                     int offset = pos + idx * sizeof(int);
-                    bb.Position(0).Put(Byten(offset)).Put(Byten(offset + 1)).Put(Byten(offset + 2)).Put(Byten(offset + 3));
+                    bb.Position = (0);bb.Put(Byten(offset)).Put(Byten(offset + 1)).Put(Byten(offset + 2)).Put(Byten(offset + 3));
                     AssertEquals(bb.GetInt(0), intBuffer[idx]);
                 }
             }
@@ -316,7 +316,7 @@ public class TestBufferedIndexInput : LuceneTestCase
                 for (int idx = longOffset; idx < bufferLength; idx++)
                 {
                     int offset = pos + idx * sizeof(long) ;
-                    bb.Position(0).Put(Byten(offset)).Put(Byten(offset + 1)).Put(Byten(offset + 2)).Put(Byten(offset + 3)).Put(Byten(offset + 4)).Put(Byten(offset + 5)).Put(Byten(offset + 6)).Put(Byten(offset + 7));
+                    bb.Position = (0);bb.Put(Byten(offset)).Put(Byten(offset + 1)).Put(Byten(offset + 2)).Put(Byten(offset + 3)).Put(Byten(offset + 4)).Put(Byten(offset + 5)).Put(Byten(offset + 6)).Put(Byten(offset + 7));
                     AssertEquals(bb.GetLong(0), longBuffer[idx]);
                 }
             }
@@ -348,7 +348,7 @@ public class TestBufferedIndexInput : LuceneTestCase
         protected override void ReadInternal(ByteBuffer b)
         {
             readCount++;
-            while (b.HasRemaining())
+            while (b.HasRemaining)
             {
                 b.Put(Byten(pos++));
             }

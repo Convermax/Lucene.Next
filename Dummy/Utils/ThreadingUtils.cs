@@ -82,4 +82,8 @@ public static class ThreadingUtils
     {
         throw new NotImplementedException();
     }
+    public static void Set<T>(this ThreadLocal<T> th, T val)
+    {
+        throw new NotImplementedException();
+    }
 }

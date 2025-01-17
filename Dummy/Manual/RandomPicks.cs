@@ -8,7 +8,7 @@ namespace System;
 
 public class RandomPicks
 {
-    public static T RandomFrom<T>(Random random, IList<T> values)
+    public static T RandomFrom<T>(Random random, IEnumerable<T> values)
     {
         throw new NotImplementedException();
     }

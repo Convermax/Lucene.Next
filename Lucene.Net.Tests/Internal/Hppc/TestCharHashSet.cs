@@ -129,7 +129,7 @@ public class TestCharHashSet : LuceneTestCase
 
         MatcherAssert.AssertThat(set.Size(), Is(EqualTo(0)));
         MatcherAssert.AssertThat(set.IsEmpty(), Is(true));
-        MatcherAssert.AssertThat(Set(set.ToArray()), Is(Empty()));
+        MatcherAssert.AssertThat<HashSet<char>>(Set(set.ToArray()), Is(Empty<HashSet<char>>()));
         MatcherAssert.AssertThat(set.Contains(EMPTY_KEY), Is(false));
         index = set.IndexOf(EMPTY_KEY);
         MatcherAssert.AssertThat(set.IndexExists(index), Is(false));
@@ -154,7 +154,7 @@ public class TestCharHashSet : LuceneTestCase
         }
 
         int additions = RandomIntBetween(max, max + 5000);
-        set.EnsureCapacity(additions + set.Size()());
+        set.EnsureCapacity(additions + set.Size());
         int before = expands.Get();
         for (int i = 0; i < additions; i++)
         {
@@ -172,9 +172,8 @@ public class TestCharHashSet : LuceneTestCase
             expands.IncrementAndGet();
         }
 
-        private readonly object arg1;
         private readonly AtomicInt32 expands;
-        public AnonymousCharHashSet(object arg1, AtomicInt32 expands) : base(arg1)
+        public AnonymousCharHashSet(int arg1, AtomicInt32 expands) : base(arg1)
         {
             this.expands = expands;
         }
@@ -343,7 +342,7 @@ public class TestCharHashSet : LuceneTestCase
     public virtual void TestAgainstHashSet()
     {
         Random rnd = RandomizedTest.GetRandom();
-        HashSet other = new HashSet();
+        HashSet<char> other = new HashSet<char>();
         for (int size = 1000; size < 20000; size += 4000)
         {
             other.Clear();

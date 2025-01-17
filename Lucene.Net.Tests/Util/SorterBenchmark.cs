@@ -65,19 +65,19 @@ public class SorterBenchmark
         DummySystem.@out.Println("WARMUP");
         BenchmarkSorters(Strategy.RANDOM, random, seed);
         DummySystem.@out.Println();
-        foreach (Lucene.Util.BaseSortTestCase.Strategy strategy in Strategy.Values())
+        foreach (Lucene.Util.BaseSortTestCase.Strategy strategy in Enum.GetValues<Strategy>())
         {
             DummySystem.@out.Println(strategy);
             BenchmarkSorters(strategy, random, seed);
         }
     }
 
-    private static void BenchmarkSorters(Lucene.Util.BaseSortTestCase.Strategy strategy, Random random, long seed)
+    private static void BenchmarkSorters(Lucene.Util.BaseSortTestCase.Strategy strategy, Random random, int seed)
     {
-        foreach (SorterFactory sorterFactory in SorterFactory.Values())
+        foreach (SorterFactory sorterFactory in Enum.GetValues<SorterFactory>())
         {
             DummySystem.@out.Printf(Locale.ROOT, "  %-12s...", sorterFactory.name);
-            random.SetSeed(seed);
+            random = new Random(seed);
             BenchmarkSorter(strategy, sorterFactory, random);
             DummySystem.@out.Println();
         }
@@ -94,7 +94,7 @@ public class SorterBenchmark
             for (int j = 0; j < LOOPS; j++)
             {
                 Array.Copy(original, 0, clone, 0, original.Length);
-                sorter.Sort(0, clone.Length);
+                sorter.Sort(0, () => clone.Length);
             }
 
             System.@out.Printf(Locale.ROOT, "%5d", TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - startTimeNs));

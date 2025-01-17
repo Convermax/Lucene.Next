@@ -44,7 +44,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         }));
         ByteBuffersDataOutput o = new ByteBuffersDataOutput(ByteBuffersDataOutput.DEFAULT_MIN_BITS_PER_BLOCK, ByteBuffersDataOutput.DEFAULT_MAX_BITS_PER_BLOCK, reuser.Allocate(), reuser.Reuse());
         // Add some random data first.
-        long genSeed = Random().NextLong();
+        int genSeed = Random().NextInt();
         int addCount = TestUtil.NextInt(Random(), 1000, 5000);
         AddRandomData(o, new Random(genSeed), addCount);
         byte[] data = o.ToArrayCopy();
@@ -61,7 +61,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         {
             ByteBuffersDataOutput o = new ByteBuffersDataOutput(0);
             o.WriteByte((byte)(0));
-            AssertEquals(1 << ByteBuffersDataOutput.DEFAULT_MIN_BITS_PER_BLOCK, o.ToBufferList()[0].Capacity());
+            AssertEquals(1 << ByteBuffersDataOutput.DEFAULT_MIN_BITS_PER_BLOCK, o.ToBufferList()[0].Capacity);
         }
 
         {
@@ -69,7 +69,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
             long expectedSize = TestUtil.NextLong(Random(), MB, MB * 1024);
             ByteBuffersDataOutput o = new ByteBuffersDataOutput(expectedSize);
             o.WriteByte((byte)(0));
-            int cap = o.ToBufferList()[0].Capacity();
+            int cap = o.ToBufferList()[0].Capacity;
             AssertTrue((cap >> 1) * ByteBuffersDataOutput.MAX_BLOCKS_BEFORE_BLOCK_EXPANSION < expectedSize);
             AssertTrue("cap=" + cap + ", exp=" + expectedSize, (cap) * ByteBuffersDataOutput.MAX_BLOCKS_BEFORE_BLOCK_EXPANSION >= expectedSize);
         }
@@ -138,8 +138,8 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         ByteBuffer src = ByteBuffer.Wrap(bytes);
         int offset = TestUtil.NextInt(Random(), 0, 100);
         int len = bytes.Length - offset;
-        src.Position(offset);
-        src.Limit(offset + len);
+        src.Position = (offset);
+        src.Limit = (offset + len);
         o.WriteBytes(src);
         AssertEquals(len, o.Size());
         DummyAssert.AssertArrayEquals(ArrayUtil.CopyOfSubArray(bytes, offset, offset + len), o.ToArrayCopy());
@@ -197,7 +197,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         dst.WriteBytes(new byte[100]);
         foreach (ByteBuffer bb in dst.ToBufferList())
         {
-            AssertTrue(bb.IsReadOnly());
+            AssertTrue(bb.IsReadOnly);
         }
     }
 
@@ -206,17 +206,17 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         ByteBuffersDataOutput dst = new ByteBuffersDataOutput();
         foreach (ByteBuffer bb in dst.ToWritableBufferList())
         {
-            AssertTrue(!bb.IsReadOnly());
+            AssertTrue(!bb.IsReadOnly);
             // even the empty buffer should have a backing array.
-            AssertTrue(bb.HasArray());
+            AssertTrue(bb.HasArray);
         }
 
         dst.WriteBytes(new byte[100]);
         foreach (ByteBuffer bb in dst.ToWritableBufferList())
         {
-            AssertTrue(!bb.IsReadOnly());
+            AssertTrue(!bb.IsReadOnly);
             // heap-based by default, so array should be there.
-            AssertTrue(bb.HasArray());
+            AssertTrue(bb.HasArray);
         }
     }
 
@@ -236,12 +236,12 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
 
         AssertEquals(@out.RamBytesUsed(), ComputeRamBytesUsed(@out));
         // Make sure this keeps working when increasing the block size
-        int currentBlockCapacity = @out.ToBufferList()[0].Capacity();
+        int currentBlockCapacity = @out.ToBufferList()[0].Capacity;
         do
         {
             @out.WriteLong(42);
         }
-        while (@out.ToBufferList()[0].Capacity() == currentBlockCapacity);
+        while (@out.ToBufferList()[0].Capacity == currentBlockCapacity);
         AssertEquals(@out.RamBytesUsed(), ComputeRamBytesUsed(@out));
         // Back to zero after a clear
         @out.Reset();
@@ -259,6 +259,6 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         }
 
         IList<ByteBuffer> buffers = @out.ToBufferList();
-        return buffers.Stream().MapToLong(ByteBuffer.Capacity()).Sum() + buffers.Count * RamUsageEstimator.NUM_BYTES_OBJECT_REF;
+        return buffers.Stream().MapToLong(v=>v.Capacity).Sum() + buffers.Count * RamUsageEstimator.NUM_BYTES_OBJECT_REF;
     }
 }

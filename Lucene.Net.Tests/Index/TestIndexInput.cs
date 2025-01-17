@@ -306,7 +306,7 @@ public class TestIndexInput : LuceneTestCase
     {
         internal long pos = 0;
         internal readonly long len;
-        protected InterceptingIndexInput(string resourceDescription, long len) : base(resourceDescription)
+        public InterceptingIndexInput(string resourceDescription, long len) : base(resourceDescription)
         {
             this.len = len;
         }

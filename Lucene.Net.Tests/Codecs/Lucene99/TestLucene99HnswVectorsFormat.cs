@@ -46,6 +46,10 @@ public class TestLucene99HnswVectorsFormat : BaseKnnVectorsFormatTestCase
 
     private sealed class AnonymousFilterCodec : FilterCodec
     {
+        public AnonymousFilterCodec(string name, Codec @delegate) : base(name, @delegate)
+        {
+        }
+
         public override KnnVectorsFormat KnnVectorsFormat()
         {
             return new Lucene99HnswVectorsFormat(10, 20);

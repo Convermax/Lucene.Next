@@ -742,8 +742,8 @@ public class TestBKD : LuceneTestCase
                 {
                     if (toMerge == null)
                     {
-                        toMerge = new List();
-                        docMaps = new List();
+                        toMerge = new List<long>();
+                        docMaps = new List<MergeState.DocMap>();
                     }
 
                     int curDocIDBase = lastDocIDBase;
@@ -766,9 +766,9 @@ public class TestBKD : LuceneTestCase
             {
                 if (segCount > 0)
                 {
-                    IORunnable finalizer = w.Finish(@out, @out, @out);
+                    IORunnable subfinalizer = w.Finish(@out, @out, @out);
                     toMerge.Add(@out.GetFilePointer());
-                    finalizer();
+                    subfinalizer();
                     int curDocIDBase = lastDocIDBase;
                     docMaps.Add(((docID) => curDocIDBase + docID));
                 }
@@ -890,7 +890,7 @@ public class TestBKD : LuceneTestCase
     private void AssertSize(PointValues.PointTree tree)
     {
         PointValues.PointTree clone = tree.Clone();
-        AssertEquals(clone.Count, tree.Count);
+        AssertEquals(clone.Size(), tree.Size());
         // rarely continue with the clone tree
         tree = Rarely() ? clone : tree;
         long[] visitDocIDSize = new long[]
@@ -957,7 +957,7 @@ public class TestBKD : LuceneTestCase
     {
         byte[] minPackedValue = (byte[])tree.GetMinPackedValue().Clone();
         byte[] maxPackedValue = (byte[])tree.GetMaxPackedValue().Clone();
-        long size = tree.Count();
+        long size = tree.Size();
         if (Random().NextBoolean() && tree.MoveToChild())
         {
             RandomPointTreeNavigation(tree);
@@ -989,7 +989,7 @@ public class TestBKD : LuceneTestCase
         return new AnonymousLuceneIndexPointValuesIntersectVisitor1(hits, config, queryMin, queryMax);
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor1 : Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor1 : IntersectVisitor
     {
         public void Visit(int docID)
         {
@@ -1022,7 +1022,7 @@ public class TestBKD : LuceneTestCase
             else
             {
                 AssertEquals(iterator.DocID(), -1);
-                int cost = Math.ToIntExact(iterator.Cost());
+                int cost = checked((int)iterator.Cost());
                 int numberOfPoints = 0;
                 int docID;
                 while ((docID = iterator.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
@@ -1079,7 +1079,7 @@ public class TestBKD : LuceneTestCase
 
     private BigInteger RandomBigInt(int numBytes)
     {
-        BigInteger x = new BigInteger(numBytes * 8 - 1, Random());
+        BigInteger x = NumberUtils.CreateBigInteger(numBytes * 8 - 1, Random());
         if (Random().NextBoolean())
         {
             x = x.Negate();
@@ -1757,7 +1757,7 @@ public class TestBKD : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         int numValues = 10;
         int numBytesPerDim = TestUtil.NextInt(Random(), 1, 4);
-        byte[][] pointValue = new byte[11][numBytesPerDim];
+        byte[][] pointValue = new byte[11][].Init(numBytesPerDim);
         int[] docId = new int[11];
         BKDWriter w = new BKDWriter(numValues + 1, dir, "_temp", new BKDConfig(1, 1, numBytesPerDim, 2), BKDWriter.DEFAULT_MAX_MB_SORT_IN_HEAP, numValues);
         for (int i = 0; i < numValues + 1; i++)
@@ -1782,8 +1782,8 @@ public class TestBKD : LuceneTestCase
 
     private sealed class AnonymousMutablePointTree1 : MutablePointTree
     {
-        internal readonly byte[][] tmpValues = new byte[numValues][];
-        internal readonly int[] tmpDocs = new int[numValues];
+        internal readonly byte[][] tmpValues;
+        internal readonly int[] tmpDocs;
         public override void GetValue(int i, BytesRef packedValue)
         {
             packedValue.bytes = pointValue[i];
@@ -1846,6 +1846,8 @@ public class TestBKD : LuceneTestCase
             this.pointValue = pointValue;
             this.numBytesPerDim = numBytesPerDim;
             this.docId = docId;
+            tmpValues = new byte[numValues][];
+            tmpDocs = new int[numValues];
         }
     }
 }

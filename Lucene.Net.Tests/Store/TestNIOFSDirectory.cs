@@ -48,6 +48,10 @@ public class TestNIOFSDirectory : BaseDirectoryTestCase
 
     private sealed class AnonymousFilterFileChannel : FilterFileChannel
     {
+        public AnonymousFilterFileChannel(FileChannel @delegate) : base(@delegate)
+        {
+        }
+
         public override long Count()
         {
             throw new System.IO.IOException("simulated");
@@ -56,6 +60,10 @@ public class TestNIOFSDirectory : BaseDirectoryTestCase
 
     private sealed class AnonymousLeakFS : LeakFS
     {
+        public AnonymousLeakFS(FileSystem @delegate) : base(@delegate)
+        {
+        }
+
         public override FileChannel NewFileChannel(System.IO.DirectoryInfo path, HashSet<OpenOption> options, params FileAttribute<object>[] attrs)
         {
             return new AnonymousFilterFileChannel(base.NewFileChannel(path, options, attrs));

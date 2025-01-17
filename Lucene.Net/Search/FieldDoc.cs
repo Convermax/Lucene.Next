@@ -18,6 +18,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Lucene.Search;
 public class FieldDoc : ScoreDoc
@@ -31,7 +32,7 @@ public class FieldDoc : ScoreDoc
     /// @seeSort
     /// @seeIndexSearcher#search(Query,int,Sort)
     /// </remarks>
-    public object[] fields;
+    public Array fields;
     /// <summary>
     /// Expert: Creates one of these objects with empty sort information.
     /// </summary>
@@ -42,7 +43,7 @@ public class FieldDoc : ScoreDoc
     /// <summary>
     /// Expert: Creates one of these objects with the given sort information.
     /// </summary>
-    public FieldDoc(int doc, float score, object[] fields) : base(doc, score)
+    public FieldDoc(int doc, float score, Array fields) : base(doc, score)
     {
         this.fields = fields;
     }

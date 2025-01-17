@@ -68,7 +68,7 @@ public class TestTermsHashPerField : LuceneTestCase
             }
             else
             {
-                postings.termFreqs[termID] = Math.AddExact(postings.termFreqs[termID], 1);
+                postings.termFreqs[termID] = checked(postings.termFreqs[termID] + 1);
             }
         }
 
@@ -225,7 +225,7 @@ public class TestTermsHashPerField : LuceneTestCase
             hash.Finish();
         }
 
-        IList<Posting> values = postingMap.Values().Stream().Filter(((x) => x.termId != -1)).Collect(Collectors.ToList());
+        IList<Posting> values = postingMap.Values().Stream().Filter(((x) => x.termId != -1)).Collect(Collectors.ToList<Posting>());
         // term order doesn't matter
         Collections.Shuffle(values, Random());
         ByteSliceReader reader = new ByteSliceReader();

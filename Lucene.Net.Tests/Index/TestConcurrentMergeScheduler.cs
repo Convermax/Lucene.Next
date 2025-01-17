@@ -383,7 +383,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
             {
                 failed.Set(true);
                 mergeSource.OnMergeFinished(merge);
-                throw new Exception(t);
+                throw new Exception(nameof(Exception), t);
             }
         }
 
@@ -433,7 +433,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         using (Lucene.Store.Directory dir = NewDirectory())
         using (mergeScheduler)
         {
-            MergePolicy.OneMerge merge = new MergePolicy.OneMerge(List.Of(new SegmentCommitInfo(new Lucene.Index.SegmentInfo(dir, Util.Version.LATEST, null, "test", 0, false, false, Codec.GetDefault(), Collections.EmptyMap(), StringHelper.RandomId(), new Dictionary(), null), 0, 0, 0, 0, 0, new byte[16])));
+            MergePolicy.OneMerge merge = new MergePolicy.OneMerge(ListUtils.Of(new SegmentCommitInfo(new Lucene.Index.SegmentInfo(dir, Util.Version.LATEST, null, "test", 0, false, false, Codec.GetDefault(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null), 0, 0, 0, 0, 0, new byte[16])));
             mergeScheduler.Initialize(InfoStream.NO_OUTPUT, dir);
             mergeScheduler.SetMaxMergesAndThreads(6, 6);
             Executor executor = mergeScheduler.intraMergeExecutor;
@@ -641,7 +641,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
                 oneMerge.Add(sci);
                 if (oneMerge.Count >= 10)
                 {
-                    spec.Add(new Lucene.Index.MergePolicy.OneMerge(new List(oneMerge)));
+                    spec.Add(new Lucene.Index.MergePolicy.OneMerge(new List<SegmentCommitInfo>(oneMerge)));
                     oneMerge.Clear();
                 }
             }
@@ -752,7 +752,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
             }
             catch (InterruptedException ie)
             {
-                throw new Exception(ie);
+                throw new Exception(nameof(InterruptedException), ie);
             }
 
             base.DoMerge(mergeSource, merge);
@@ -784,7 +784,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
             }
             catch (Exception e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(Exception), e);
             }
         }
 
@@ -805,7 +805,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         HashSet<ThreadWrapper> mergeThreadSet = ConcurrentHashMap.NewKeySet();
         ConcurrentMergeScheduler cms = new AnonymousConcurrentMergeScheduler6(mergeThreadSet);
         iwc.SetMergeScheduler(cms);
-        IList<string> messages = Collections.SynchronizedList(new List());
+        IList<string> messages = Collections.SynchronizedList(new List<string>());
         iwc.SetInfoStream(new AnonymousInfoStream());
         iwc.SetMaxBufferedDocs(2);
         LogMergePolicy lmp = NewLogMergePolicy();
@@ -1050,7 +1050,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
                     }
                     catch (System.IO.IOException e)
                     {
-                        throw new InvalidOperationException(e);
+                        throw new InvalidOperationException(nameof(IOException), e);
                     }
                 }));
                 ConcurrentMergeScheduler cms = (ConcurrentMergeScheduler)(writer.GetConfig().GetMergeScheduler());
@@ -1104,7 +1104,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
                 }
                 catch (InterruptedException e)
                 {
-                    throw new InvalidOperationException(e);
+                    throw new InvalidOperationException(nameof(InterruptedException), e);
                 }
             }
             else if ("TP".Equals(component) && "forceMergeBeforeWait".Equals(message))
@@ -1135,6 +1135,10 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
 
     private sealed class AnonymousLuceneIndexIndexWriter : Lucene.Index.IndexWriter
     {
+        public AnonymousOrgApacheLuceneIndexIndexWriter(Store.Directory d, IndexWriterConfig conf) : base(d, conf)
+        {
+        }
+
         protected override bool IsEnableTestPoints()
         {
             return true;

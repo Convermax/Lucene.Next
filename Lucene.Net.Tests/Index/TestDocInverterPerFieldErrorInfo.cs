@@ -31,7 +31,7 @@ public class TestDocInverterPerFieldErrorInfo : LuceneTestCase
     private static readonly FieldType storedTextType = new FieldType(TextField.TYPE_NOT_STORED);
     private class BadNews : Exception
     {
-        private BadNews(string message) : base(message)
+        public BadNews(string message) : base(message)
         {
         }
     }
@@ -67,7 +67,8 @@ public class TestDocInverterPerFieldErrorInfo : LuceneTestCase
         Lucene.Index.IndexWriter writer;
         Lucene.Index.IndexWriterConfig c = new Lucene.Index.IndexWriterConfig(new ThrowingAnalyzer());
         System.IO.MemoryStream infoBytes = new System.IO.MemoryStream();
-        System.IO.Stream infoPrintStream = new System.IO.Stream(infoBytes, true, UTF_8);
+        System.IO.StreamWriter infoPrintStream = new System.IO.StreamWriter(infoBytes, Encoding.UTF8);
+        infoPrintStream.AutoFlush = true;
         PrintStreamInfoStream printStreamInfoStream = new PrintStreamInfoStream(infoPrintStream);
         c.SetInfoStream(printStreamInfoStream);
         writer = new Lucene.Index.IndexWriter(dir, c);
@@ -75,7 +76,7 @@ public class TestDocInverterPerFieldErrorInfo : LuceneTestCase
         doc.Add(NewField("distinctiveFieldName", "aaa ", storedTextType));
         ExpectThrows<BadNews>(typeof(BadNews), (() => writer.AddDocument(doc)));
         infoPrintStream.Flush();
-        string infoStream = infoBytes.ToString(UTF_8);
+        string infoStream = infoBytes.ToString(Encoding.UTF8);
         AssertTrue(infoStream.Contains("distinctiveFieldName"));
         writer.Dispose();
         dir.Dispose();
@@ -87,7 +88,8 @@ public class TestDocInverterPerFieldErrorInfo : LuceneTestCase
         Lucene.Index.IndexWriter writer;
         Lucene.Index.IndexWriterConfig c = new Lucene.Index.IndexWriterConfig(new ThrowingAnalyzer());
         System.IO.MemoryStream infoBytes = new System.IO.MemoryStream();
-        System.IO.Stream infoPrintStream = new System.IO.Stream(infoBytes, true, UTF_8);
+        System.IO.StreamWriter infoPrintStream = new System.IO.StreamWriter(infoBytes, Encoding.UTF8);
+        infoPrintStream.AutoFlush = true;
         PrintStreamInfoStream printStreamInfoStream = new PrintStreamInfoStream(infoPrintStream);
         c.SetInfoStream(printStreamInfoStream);
         writer = new Lucene.Index.IndexWriter(dir, c);

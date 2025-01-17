@@ -162,13 +162,13 @@ public class TestDoc : LuceneTestCase
         SegmentReader r2 = new SegmentReader(si2, Version.LATEST.major, context);
         Codec codec = Codec.GetDefault();
         TrackingDirectoryWrapper trackingDir = new TrackingDirectoryWrapper(si1.info.dir);
-        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(si1.info.dir, Version.LATEST, null, merged, -1, false, false, codec, Collections.EmptyMap(), StringHelper.RandomId(), new Dictionary(), null);
+        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(si1.info.dir, Version.LATEST, null, merged, -1, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
         SegmentMerger merger = new SegmentMerger(DummyArrays.AsList(r1, r2), si, InfoStream.GetDefault(), trackingDir, new FieldInfos.FieldNumbers(null, null), context, new SameThreadExecutorService());
         merger.Merge();
         merger.CleanupMerge();
         r1.Dispose();
         r2.Dispose();
-        si.SetFiles(new HashSet(trackingDir.GetCreatedFiles()));
+        si.SetFiles(new HashSet<string>(trackingDir.GetCreatedFiles()));
         if (useCompoundFile)
         {
             ICollection<string> filesToDelete = si.Files();

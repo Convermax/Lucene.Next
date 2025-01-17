@@ -220,6 +220,10 @@ public class TestScalarQuantizedVectorSimilarity : LuceneTestCase
 
     private sealed class AnonymousTestSimpleFloatVectorValues : TestScalarQuantizer.TestSimpleFloatVectorValues
     {
+        public AnonymousTestSimpleFloatVectorValues(float[][] values, HashSet<int> deletedVectors) : base(values, deletedVectors)
+        {
+        }
+
         public override float[] VectorValue(int ord)
         {
             float[] v = ArrayUtil.CopyArray(floats[ordToDoc[ord]]);

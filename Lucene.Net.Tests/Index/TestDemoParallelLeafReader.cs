@@ -47,7 +47,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         /// <summary>
         /// Holds currently open parallel readers for each segment.
         /// </summary>
-        private readonly Dictionary<SegmentIDAndGen, LeafReader> parallelReaders = new ConcurrentDictionary();
+        private readonly IDictionary<SegmentIDAndGen, LeafReader> parallelReaders = new ConcurrentDictionary<SegmentIDAndGen, LeafReader>();
         internal virtual void PrintRefCounts()
         {
             DummySystem.@out.Println("All refCounts:");
@@ -156,7 +156,13 @@ public class TestDemoParallelLeafReader : LuceneTestCase
 
             private sealed class AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper : FilterDirectoryReader.SubReaderWrapper
             {
-                internal readonly long currentSchemaGen = GetCurrentSchemaGen();
+                internal readonly long currentSchemaGen;
+
+                public AnonymousOrgApacheLuceneIndexFilterDirectoryReaderSubReaderWrapper()
+                {
+                    currentSchemaGen = this.pclass.pclass.GetCurrentSchemaGen();
+                }
+
                 public override LeafReader Wrap(LeafReader reader)
                 {
                     try
@@ -166,9 +172,11 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                     catch (System.IO.IOException ioe)
                     {
                         // TODO: must close on exc here:
-                        throw new Exception(ioe);
+                        throw new Exception(nameof(IOException), ioe);
                     }
                 }
+                private readonly ParallelLeafDirectoryReader pclass;
+
             }
 
             protected override Lucene.Index.DirectoryReader DoWrapDirectoryReader(Lucene.Index.DirectoryReader @in)
@@ -350,7 +358,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 {
                     DummySystem.@out.Println("TEST: hit IOExc closing dir=" + dir);
                     ioe.PrintStackTrace(DummySystem.@out);
-                    throw new Exception(ioe);
+                    throw new Exception(nameof(IOException), ioe);
                 }
             }
 
@@ -431,7 +439,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                             // was warmed, so we must clear this else
                             // the pruning may remove our directory:
                             closedSegments.Remove(segIDGen);
-                            parLeafReader.GetReaderCacheHelper().AddClosedListener(new ParallelReaderClosed(segIDGen, dir));
+                            parLeafReader.GetReaderCacheHelper().AddClosedListener(new ParallelReaderClosed(segIDGen, dir).OnClose);
                         }
                         else
                         {
@@ -540,6 +548,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         /// </summary>
         private class ReindexingMergePolicy : FilterMergePolicy
         {
+            private readonly ReindexingReader pclass;
             internal class ReindexingOneMerge : Lucene.Index.MergePolicy.OneMerge
             {
                 internal readonly IList<ParallelLeafReader> parallelReaders = new List<ParallelLeafReader>();
@@ -687,6 +696,10 @@ public class TestDemoParallelLeafReader : LuceneTestCase
 
     private sealed class AnonymousReindexingReader : ReindexingReader
     {
+        public AnonymousReindexingReader(DirectoryInfo root) : base(root)
+        {
+        }
+
         protected override Lucene.Index.IndexWriterConfig GetIndexWriterConfig()
         {
             Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
@@ -1552,7 +1565,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         {
             long value = long.Parse(storedFields.Document(scoreDoc.doc)["text"].Split(" ")[1]);
             AssertTrue(value >= last);
-            AssertEquals(value, ((long)(((FieldDoc)(scoreDoc)).fields[0])).LongValue());
+            AssertEquals(value, ((long)(((FieldDoc)(scoreDoc)).fields.GetValue(0))));
             last = value;
         }
     }
@@ -1580,7 +1593,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 AssertTrue(value <= max);
             }
 
-            DummyArrays.Sort(hits.scoreDocs, Comparator.ComparingInt(((a) => a.doc)));
+            DummyArrays.Sort(hits.scoreDocs, Comparator.ComparingInt<ScoreDoc>(((a) => a.doc)));
             NumericDocValues numbers = MultiDocValues.GetNumericValues(s.GetIndexReader(), "number");
             foreach (ScoreDoc hit in hits.scoreDocs)
             {

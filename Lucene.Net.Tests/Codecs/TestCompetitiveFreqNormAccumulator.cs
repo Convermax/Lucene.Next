@@ -26,7 +26,7 @@ public class TestCompetitiveFreqNormAccumulator : LuceneTestCase
     public virtual void TestBasics()
     {
         CompetitiveImpactAccumulator acc = new CompetitiveImpactAccumulator();
-        HashSet<Lucene.Index.Impact> expected = new TreeSet(Comparator.ComparingInt(((i) => i.freq)));
+        HashSet<Lucene.Index.Impact> expected = new TreeSet<Impact>(Comparator.ComparingInt<Impact>(((i) => i.freq)));
         acc.Add(3, 5);
         expected.Add(new Lucene.Index.Impact(3, 5));
         AssertEquals(ListUtils.CopyOf(expected), ListUtils.CopyOf(acc.GetCompetitiveFreqNormPairs()));
@@ -53,7 +53,7 @@ public class TestCompetitiveFreqNormAccumulator : LuceneTestCase
     public virtual void TestExtremeNorms()
     {
         CompetitiveImpactAccumulator acc = new CompetitiveImpactAccumulator();
-        HashSet<Lucene.Index.Impact> expected = new TreeSet(Comparator.ComparingInt(((i) => i.freq)));
+        HashSet<Lucene.Index.Impact> expected = new TreeSet<Impact>(Comparator.ComparingInt<Impact>(((i) => i.freq)));
         acc.Add(3, 5);
         expected.Add(new Lucene.Index.Impact(3, 5));
         AssertEquals(ListUtils.CopyOf(expected), ListUtils.CopyOf(acc.GetCompetitiveFreqNormPairs()));

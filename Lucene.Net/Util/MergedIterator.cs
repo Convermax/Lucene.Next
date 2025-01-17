@@ -21,7 +21,7 @@ using Xunit.Abstractions;
 using System.Collections;
 
 namespace Lucene.Util;
-public sealed class MergedIterator<T> : IEnumerator<T>
+public sealed class MergedIterator<T> : IPeekableEnumerator<T>
     where T: IComparable<T>
 {
     private T current;

@@ -422,7 +422,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
                     }
                     catch (Exception e)
                     {
-                        throw new InvalidOperationException(e);
+                        throw new InvalidOperationException(nameof(Exception), e);
                     }
                     finally
                     {
@@ -458,7 +458,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
             }
             catch (InterruptedException e)
             {
-                throw new InvalidOperationException(e);
+                throw new InvalidOperationException(nameof(InterruptedException), e);
             }
 
             base.Merge(merge);
@@ -525,7 +525,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
                     }
                     catch (System.IO.IOException e)
                     {
-                        throw new InvalidOperationException(e);
+                        throw new InvalidOperationException(nameof(IOException), e);
                     }
                     finally
                     {
@@ -557,7 +557,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
                 }
                 catch (InterruptedException e)
                 {
-                    throw new InvalidOperationException(e);
+                    throw new InvalidOperationException(nameof(InterruptedException), e);
                 }
 
                 base.Merge(mergeSource, trigger);
@@ -591,7 +591,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
                     }
                     catch (System.IO.IOException e)
                     {
-                        throw new InvalidOperationException(e);
+                        throw new InvalidOperationException(nameof(IOException), e);
                     }
                 }));
                 t.Start();
@@ -617,7 +617,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
             }
             catch (InterruptedException e)
             {
-                throw new InvalidOperationException(e);
+                throw new InvalidOperationException(nameof(InterruptedException), e);
             }
 
             base.Merge(mergeSource, trigger);
@@ -719,7 +719,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
                         }
                         catch (Exception e)
                         {
-                            throw new InvalidOperationException(e);
+                            throw new InvalidOperationException(nameof(Exception), e);
                         }
                         finally
                         {
@@ -808,7 +808,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
     private class MergeOnXMergePolicy : FilterMergePolicy
     {
         private readonly MergeTrigger trigger;
-        private MergeOnXMergePolicy(MergePolicy @in, MergeTrigger trigger) : base(@in)
+        internal MergeOnXMergePolicy(MergePolicy @in, MergeTrigger trigger) : base(@in)
         {
             this.trigger = trigger;
         }
@@ -871,6 +871,10 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
 
     private sealed class AnonymousLuceneIndexMergePolicyOneMerge : Lucene.Index.MergePolicy.OneMerge
     {
+        public AnonymousOrgApacheLuceneIndexMergePolicyOneMerge(MergePolicy.OneMerge oneMerge) : base(oneMerge)
+        {
+        }
+
         public override void SetMergeInfo(SegmentCommitInfo info)
         {
             base.SetMergeInfo(info);
@@ -880,6 +884,10 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
 
     private sealed class AnonymousFilterMergePolicy : FilterMergePolicy
     {
+        public AnonymousFilterMergePolicy(MergePolicy @in) : base(@in)
+        {
+        }
+
         public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
         {
             return WrapSpecification(base.FindMerges(mergeTrigger, segmentInfos, mergeContext));
@@ -1005,7 +1013,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
             }
             catch (Exception e)
             {
-                throw new InvalidOperationException(e);
+                throw new InvalidOperationException(nameof(Exception), e);
             }
             finally
             {
@@ -1067,16 +1075,15 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
             }
             catch (InterruptedException e)
             {
-                throw new InvalidOperationException(e);
+                throw new InvalidOperationException(nameof(InterruptedException), e);
             }
 
             return base.WrapForMerge(reader);
         }
 
-        private readonly object arg1;
         private readonly CountDownLatch waitForInitMergeReader;
         private readonly CountDownLatch waitForDVUpdate;
-        public AnonymousLuceneIndexMergePolicyOneMerge1(object arg1, CountDownLatch waitForInitMergeReader, CountDownLatch waitForDVUpdate) : base(arg1)
+        public AnonymousLuceneIndexMergePolicyOneMerge1(IEnumerable<SegmentCommitInfo> arg1, CountDownLatch waitForInitMergeReader, CountDownLatch waitForDVUpdate) : base(arg1)
         {
             this.waitForInitMergeReader = waitForInitMergeReader;
             this.waitForDVUpdate = waitForDVUpdate;
@@ -1128,7 +1135,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
             }
             catch (Exception e)
             {
-                throw new InvalidOperationException(e);
+                throw new InvalidOperationException(nameof(Exception), e);
             }
         }));
         t.Start();
@@ -1168,7 +1175,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
             }
             catch (InterruptedException e)
             {
-                throw new InvalidOperationException(e);
+                throw new InvalidOperationException(nameof(InterruptedException), e);
             }
 
             base.Merge(mergeSource, trigger);
@@ -1228,7 +1235,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
             }
             catch (Exception e)
             {
-                throw new InvalidOperationException(e);
+                throw new InvalidOperationException(nameof(Exception), e);
             }
         }));
         t.Start();
@@ -1265,7 +1272,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
             }
             catch (InterruptedException e)
             {
-                throw new InvalidOperationException(e);
+                throw new InvalidOperationException(nameof(InterruptedException), e);
             }
 
             base.Merge(mergeSource, trigger);

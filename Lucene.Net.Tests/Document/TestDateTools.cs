@@ -159,7 +159,7 @@ public class TestDateTools : LuceneTestCase
         long time = 1130630400;
         try
         {
-            TimeZone.SetDefault(CultureInfo.GetCultureInfo("Europe/London"));
+            CultureInfo.CurrentCulture = (CultureInfo.GetCultureInfo("Europe/London"));
             string d1 = DateTools.DateToString(new Date(time * 1000), DateTools.Resolution.MINUTE);
             string d2 = DateTools.DateToString(new Date((time + 3600) * 1000), DateTools.Resolution.MINUTE);
             AssertFalse("different times", d1.Equals(d2));
@@ -168,7 +168,7 @@ public class TestDateTools : LuceneTestCase
         }
         finally
         {
-            TimeZone.SetDefault(null);
+            CultureInfo.CurrentCulture = (CultureInfo.DefaultThreadCurrentCulture);
         }
     }
 }

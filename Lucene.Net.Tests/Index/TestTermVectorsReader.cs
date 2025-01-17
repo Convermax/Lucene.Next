@@ -54,14 +54,14 @@ public class TestTermVectorsReader : LuceneTestCase
         false,
         true
     };
-    private string[] testTerms = new[]
+    private static string[] testTerms = new string[]
     {
         "this",
         "is",
         "a",
         "test"
     };
-    private int[][] positions = new int[testTerms.length][];
+    private int[][] positions = new int[testTerms.Length][];
     private Lucene.Store.Directory dir;
     private SegmentCommitInfo seg;
     private FieldInfos fieldInfos = FieldInfos.EMPTY;
@@ -78,7 +78,7 @@ public class TestTermVectorsReader : LuceneTestCase
         }
     }
 
-    internal TestToken[] tokens = new TestToken[testTerms.length * TERM_FREQ];
+    internal TestToken[] tokens = new TestToken[testTerms.Length * TERM_FREQ];
     public override void SetUp()
     {
         base.SetUp();

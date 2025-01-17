@@ -61,7 +61,7 @@ public class TestKnnGraph : LuceneTestCase
 
     private VectorEncoding RandomVectorEncoding()
     {
-        return VectorEncoding.Values()[Random().NextInt(VectorEncoding.Values().length)];
+        return Enum.GetValues<VectorEncoding>()[Random().NextInt(Enum.GetValues<VectorEncoding>().Length)];
     }
 
     [After]
@@ -343,7 +343,7 @@ public class TestKnnGraph : LuceneTestCase
                 }
                 catch (Exception e)
                 {
-                    throw new Exception(e);
+                    throw new Exception(nameof(Exception), e);
                 }
             }));
             threads[i].Start();
@@ -437,8 +437,8 @@ public class TestKnnGraph : LuceneTestCase
                     nextDocWithVectors = iterator.Advance(i);
                     while (i < nextDocWithVectors && i < reader.MaxDoc())
                     {
-                        int id = int.Parse(storedFields.Document(i)["id"]);
-                        AssertNull("document " + id + ", expected to have no vector, does have one", values[id]);
+                        int subid = int.Parse(storedFields.Document(i)["id"]);
+                        AssertNull("document " + subid + ", expected to have no vector, does have one", values[subid]);
                         ++i;
                     }
 
@@ -498,7 +498,7 @@ public class TestKnnGraph : LuceneTestCase
                         else
                         {
                             int[] friendsCopy = new int[friends.Count];
-                            DummyArrays.SetAll(friendsCopy, friends.Get());
+                            DummyArrays.SetAll(friendsCopy,(i) => friends[i]);
                             graphOnLevel[node] = friendsCopy;
                         }
 

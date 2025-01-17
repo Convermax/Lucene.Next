@@ -310,7 +310,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
                     AssertEquals(i, numeric.NextDoc());
                     AssertEquals(i, binary.NextDoc());
                     AssertEquals(i, sorted.NextDoc());
-                    AssertEquals(value.LongValue(), numeric.LongValue());
+                    AssertEquals(value, numeric.LongValue());
                     AssertTrue(sorted.OrdValue() >= 0);
                     AssertEquals(new BytesRef(Convert.ToString(value)), sorted.LookupOrd(sorted.OrdValue()));
                     AssertEquals(new BytesRef(Convert.ToString(value)), binary.BinaryValue());
@@ -414,14 +414,14 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         foreach (LeafReaderContext context in ir.Leaves())
         {
             LeafReader r = context.Reader();
-            Terms terms = r.Terms("indexed");
-            if (terms != null)
+            Terms subterms = r.Terms("indexed");
+            if (subterms != null)
             {
                 SortedSetDocValues ssdv = r.GetSortedSetDocValues("dv");
-                AssertEquals(terms.Size(), ssdv.GetValueCount());
-                Lucene.Index.TermsEnum expected = terms.GetEnumerator();
+                AssertEquals(subterms.Size(), ssdv.GetValueCount());
+                Lucene.Index.TermsEnum expected = subterms.GetEnumerator();
                 Lucene.Index.TermsEnum actual = r.GetSortedSetDocValues("dv").TermsEnum();
-                AssertEquals(terms.Size(), expected, actual);
+                AssertEquals(subterms.Size(), expected, actual);
                 DoTestSortedSetEnumAdvanceIndependently(ssdv);
             }
         }
@@ -552,7 +552,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
                 field1.SetBytesValue(s1);
                 field2.SetBytesValue(s2);
                 w.AddDocument(doc);
-                HashSet<BytesRef> set = new TreeSet(DummyArrays.AsList(s1, s2));
+                HashSet<BytesRef> set = new TreeSet<BytesRef>(DummyArrays.AsList(s1, s2));
                 @out.WriteVInt(set.Count);
                 foreach (BytesRef @ref in set)
                 {

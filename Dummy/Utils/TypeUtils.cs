@@ -17,6 +17,10 @@ public static class TypeUtils
     {
         return field.Name;
     }
+    public static bool IsSynthetic(this MethodInfo field)
+    {
+        throw new NotImplementedException();
+    }
     public static bool IsAnnotationPresent(this FieldInfo field, Type type)
     {
         throw new NotImplementedException();
@@ -45,7 +49,7 @@ public static class TypeUtils
     {
         return type;
     }
-    public static MethodInfo GetMethod(this Type type, string name,Type argtype)
+    public static MethodInfo GetMethod(this Type type, string name,params Type[] argtypes)
     {
         throw new NotImplementedException();
     }

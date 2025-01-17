@@ -133,7 +133,7 @@ public class TestStopFilter : BaseTokenStreamTestCase
         stopwordsRemaining.RemoveAll(stopwordsRandomPartition); // remove the first partition from all the stopwords
         CharArraySet firstStopSet = StopFilter.MakeStopSet(stopwordsRandomPartition);
         LogStopwords("Stopwords-first", stopwordsRandomPartition);
-        CharArraySet secondStopSet = StopFilter.MakeStopSet(new List(stopwordsRemaining), false);
+        CharArraySet secondStopSet = StopFilter.MakeStopSet(new List<string>(stopwordsRemaining), false);
         LogStopwords("Stopwords-second", stopwordsRemaining);
         System.IO.TextReader reader = new System.IO.StringReader(sb.ToString());
         MockTokenizer in1 = new MockTokenizer(MockTokenizer.WHITESPACE, false);
@@ -162,8 +162,8 @@ public class TestStopFilter : BaseTokenStreamTestCase
 
     private void DoTestStopwordsPositions(StopFilter stopfilter, IList<int> stopwordPositions, int numberOfTokens)
     {
-        CharTermAttribute termAtt = stopfilter.GetAttribute(typeof(CharTermAttribute));
-        stopfilter.GetAttribute(typeof(PositionIncrementAttribute));
+        CharTermAttribute termAtt = stopfilter.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        stopfilter.GetAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
         stopfilter.Reset();
         Log("Test stopwords positions:");
         for (int i = 0; i < numberOfTokens; i++)

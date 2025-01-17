@@ -58,7 +58,7 @@ public class TestWANDScorer : LuceneTestCase
     public virtual void TestScaleMaxScore()
     {
         AssertEquals(1 << (WANDScorer.FLOAT_MANTISSA_BITS - 1), WANDScorer.ScaleMaxScore(32F, WANDScorer.ScalingFactor(32F)));
-        AssertEquals(1, WANDScorer.ScaleMaxScore(32F, WANDScorer.ScalingFactor(Math.Scalb(1F, 60))));
+        AssertEquals(1, WANDScorer.ScaleMaxScore(32F, WANDScorer.ScalingFactor((float)Math.ScaleB(1F, 60))));
         AssertEquals(1, WANDScorer.ScaleMaxScore(32F, WANDScorer.ScalingFactor(float.PositiveInfinity)));
     }
 
@@ -585,13 +585,13 @@ public class TestWANDScorer : LuceneTestCase
             BooleanQuery.Builder builder = new BooleanQuery.Builder();
             for (int i = 0; i < numClauses; ++i)
             {
-                Query query = new TermQuery(new Term("foo", Convert.ToString(start + i)));
+                Query subquery = new TermQuery(new Term("foo", Convert.ToString(start + i)));
                 if (Random().NextBoolean())
                 {
-                    query = new MaxScoreWrapperQuery(query, numDocs / TestUtil.NextInt(Random(), 1, 100), maxScore);
+                    subquery = new MaxScoreWrapperQuery(subquery, numDocs / TestUtil.NextInt(Random(), 1, 100), maxScore);
                 }
 
-                builder.Add(query, Occur.SHOULD);
+                builder.Add(subquery, Occur.SHOULD);
             }
 
             Query query = new WANDScorerQuery(builder.Build(), Random().NextBoolean());
@@ -707,9 +707,9 @@ public class TestWANDScorer : LuceneTestCase
                 return supplier.Cost();
             }
 
-            private readonly AnonymousFilterWeight pclass;
+            private readonly MaxScoreWrapperQuery pclass;
             private readonly ScorerSupplier supplier;
-            public AnonymousScorerSupplier(AnonymousFilterWeight pclass, ScorerSupplier supplier)
+            public AnonymousScorerSupplier(MaxScoreWrapperQuery pclass, ScorerSupplier supplier)
             {
                 this.pclass = pclass;
                 this.supplier = supplier;

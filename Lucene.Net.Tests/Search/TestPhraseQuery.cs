@@ -522,7 +522,7 @@ public class TestPhraseQuery : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(analyzer).SetMergePolicy(NewLogMergePolicy()));
-        IList<IList<string>> docs = new List();
+        IList<IList<string>> docs = new List<IList<string>>();
         Lucene.Document.Document d = new Lucene.Document.Document();
         Lucene.Document.Field f = NewTextField("f", "", Field.Store.NO);
         d.Add(f);

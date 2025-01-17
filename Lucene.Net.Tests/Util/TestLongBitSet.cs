@@ -273,7 +273,7 @@ public class TestLongBitSet : LuceneTestCase
             AssertEquals(0, b1.Cardinality());
             if (numBits > 0)
             {
-                b1[0] = numBits;
+                b1.Set(0, numBits);
                 AssertEquals(numBits, b1.Cardinality());
                 b1.Flip(0, numBits);
                 AssertEquals(0, b1.Cardinality());

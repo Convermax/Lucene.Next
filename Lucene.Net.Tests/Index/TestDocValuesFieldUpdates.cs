@@ -136,7 +136,7 @@ public class TestDocValuesFieldUpdates : LuceneTestCase
             else
             {
                 AssertTrue(iterator.HasValue());
-                AssertEquals(values[idx].LongValue(), iterator.LongValue());
+                AssertEquals(values[idx], iterator.LongValue());
             }
 
             idx++;
@@ -206,7 +206,7 @@ public class TestDocValuesFieldUpdates : LuceneTestCase
             {
                 for (; index < doc; index++)
                 {
-                    AssertFalse(values[index]);
+                    AssertFalse(values[index].Value);
                 }
             }
 

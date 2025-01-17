@@ -19,6 +19,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Reflection;
 
 namespace Lucene.Search;
 public class TestFilterWeight : LuceneTestCase
@@ -31,7 +32,7 @@ public class TestFilterWeight : LuceneTestCase
 
     private void ImplTestDeclaredMethodsOverridden(Type superClass, Type subClass)
     {
-        foreach (Method superClassMethod in superClass.GetDeclaredMethods())
+        foreach (Method superClassMethod in superClass.GetMethods(BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance))
         {
             int modifiers = superClassMethod.GetModifiers();
             if (Modifier.IsFinal(modifiers))

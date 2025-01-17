@@ -42,16 +42,17 @@ public class TestStressRamUsageEstimator : LuceneTestCase
     [Nightly]
     public virtual void TestLargeSetOfByteArrays()
     {
-        System.Gc();
-        long before = Runtime.GetRuntime().TotalMemory();
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        long before = GC.GetGCMemoryInfo().TotalCommittedBytes;
         object[] all = new object[1000000];
         for (int i = 0; i < all.Length; i++)
         {
             all[i] = new byte[Random().NextInt(3)];
         }
-
-        System.Gc();
-        long after = Runtime.GetRuntime().TotalMemory();
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        long after = GC.GetGCMemoryInfo().TotalCommittedBytes;
         DummySystem.@out.Println("mx:  " + RamUsageEstimator.HumanReadableUnits(after - before));
         DummySystem.@out.Println("rue: " + RamUsageEstimator.HumanReadableUnits(ShallowSizeOf(all)));
         guard = all;
@@ -92,7 +93,8 @@ public class TestStressRamUsageEstimator : LuceneTestCase
             while (true)
             {
                 // Check the current memory consumption and provide the estimate.
-                System.Gc();
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
                 long estimated = ShallowSizeOf(all);
                 if (estimated > 50 * RamUsageEstimator.ONE_MB)
                 {

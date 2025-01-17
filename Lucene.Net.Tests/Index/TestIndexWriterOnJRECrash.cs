@@ -35,7 +35,7 @@ public class TestIndexWriterOnJRECrash : TestNRTThreads
     public override void DoTestNRTThreads()
     {
         // if we are not the fork
-        if (System.GetProperty("tests.crashmode") == null)
+        if (DummySystem.GetProperty("tests.crashmode") == null)
         {
             // try up to 10 times to create an index
             for (int i = 0; i < 10; i++)
@@ -69,7 +69,7 @@ public class TestIndexWriterOnJRECrash : TestNRTThreads
     public virtual void ForkTest(int crashDelayMs)
     {
         IList<string> cmd = new List<string>();
-        cmd.Add(Paths.Get(System.GetProperty("java.home"), "bin", "java").ToString());
+        cmd.Add(Paths.Get(DummySystem.GetProperty("java.home"), "bin", "java").ToString());
         cmd.Add("-Xmx512m");
         cmd.Add("-Dtests.crashmode=true");
         // passing NIGHTLY to this test makes it run for much longer, easier to catch it in the act...

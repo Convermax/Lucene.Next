@@ -24,12 +24,12 @@ namespace Lucene.Util.Fst;
 public abstract class FSTEnum<T>
 {
     protected readonly FST<T> fst;
-    protected FST<T>.Arc<T>[] arcs = new FST<T>.Arc<T>[10];
+    internal FST<T>.Arc<T>[] arcs = new FST<T>.Arc<T>[10];
     // outputs are cumulative
     protected T[] output = (T[])(new T[10]);
     protected readonly T NO_OUTPUT;
     protected readonly FST.BytesReader fstReader;
-    protected int upto;
+    internal int upto;
     internal int targetLength;
     /// <summary>
     /// doFloor controls the behavior of advance: if it's true doFloor is true, advance positions to

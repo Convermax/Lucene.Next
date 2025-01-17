@@ -22,7 +22,6 @@ using System.Collections;
 
 namespace Lucene.Search;
 public sealed class Multiset<T> : AbstractCollection<T>
-    where T: class
 {
     private readonly Dictionary<T, int?> map = new Dictionary<T, int?>();
     private int size;

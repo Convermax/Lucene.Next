@@ -38,8 +38,9 @@ public class TestIndexWriterOnError : LuceneTestCase
     {
         // log all exceptions we hit, in case we fail (for debugging)
         System.IO.MemoryStream exceptionLog = new System.IO.MemoryStream();
-        System.IO.Stream exceptionStream = new System.IO.Stream(exceptionLog, true, UTF_8);
-        long analyzerSeed = Random().NextLong();
+        System.IO.StreamWriter exceptionStream = new System.IO.StreamWriter(exceptionLog, Encoding.UTF8);
+        exceptionStream.AutoFlush = true;
+        int analyzerSeed = Random().NextInt();
         Analyzer analyzer = new AnonymousAnalyzer(analyzerSeed);
         MockDirectoryWrapper dir = null;
         int numIterations = TEST_NIGHTLY ? AtLeast(100) : AtLeast(5);
@@ -223,14 +224,14 @@ public class TestIndexWriterOnError : LuceneTestCase
             return new TokenStreamComponents(tokenizer, stream);
         }
 
-        private readonly long analyzerSeed;
-        public AnonymousAnalyzer(long analyzerSeed)
+        private readonly int analyzerSeed;
+        public AnonymousAnalyzer(int analyzerSeed)
         {
             this.analyzerSeed = analyzerSeed;
         }
     }
 
-    private Exception GetTragedy(Exception disaster, Lucene.Index.IndexWriter writer, System.IO.Stream log)
+    private Exception GetTragedy(Exception disaster, Lucene.Index.IndexWriter writer, System.IO.StreamWriter log)
     {
         Exception e = disaster;
         if (e is ObjectDisposedException)
@@ -266,7 +267,7 @@ public class TestIndexWriterOnError : LuceneTestCase
 
     public virtual void TestOOM()
     {
-        Random r = new Random(Random().NextLong());
+        Random r = new Random(Random().NextInt());
         DoTest(new AnonymousFailure());
     }
 
@@ -286,7 +287,7 @@ public class TestIndexWriterOnError : LuceneTestCase
 
     public virtual void TestUnknownError()
     {
-        Random r = new Random(Random().NextLong());
+        Random r = new Random(Random().NextInt());
         DoTest(new AnonymousFailure1());
     }
 
@@ -306,7 +307,7 @@ public class TestIndexWriterOnError : LuceneTestCase
 
     public virtual void TestLinkageError()
     {
-        Random r = new Random(Random().NextLong());
+        Random r = new Random(Random().NextInt());
         DoTest(new AnonymousFailure2());
     }
 
@@ -326,7 +327,7 @@ public class TestIndexWriterOnError : LuceneTestCase
 
     public virtual void TestIOError()
     {
-        Random r = new Random(Random().NextLong());
+        Random r = new Random(Random().NextInt());
         DoTest(new AnonymousFailure3());
     }
 
@@ -338,7 +339,7 @@ public class TestIndexWriterOnError : LuceneTestCase
             {
                 if (CallStackContains(typeof(Lucene.Index.IndexWriter)))
                 {
-                    throw new IOError(new Exception("Fake IOError"));
+                    throw new IOException("Fake IOError", new Exception("Fake IOError"));
                 }
             }
         }
@@ -347,7 +348,7 @@ public class TestIndexWriterOnError : LuceneTestCase
     [Nightly]
     public virtual void TestCheckpoint()
     {
-        Random r = new Random(Random().NextLong());
+        Random r = new Random(Random().NextInt());
         DoTest(new AnonymousFailure4());
     }
 

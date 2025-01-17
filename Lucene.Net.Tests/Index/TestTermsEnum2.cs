@@ -51,7 +51,7 @@ public class TestTermsEnum2 : LuceneTestCase
         Lucene.Document.Document doc = new Lucene.Document.Document();
         Lucene.Document.Field field = NewStringField("field", "", Field.Store.YES);
         doc.Add(field);
-        terms = new TreeSet();
+        terms = new TreeSet<BytesRef>();
         int num = AtLeast(200);
         for (int i = 0; i < num; i++)
         {
@@ -179,7 +179,7 @@ public class TestTermsEnum2 : LuceneTestCase
             CompiledAutomaton ca = new CompiledAutomaton(automaton, false, false);
             Lucene.Index.TermsEnum te = MultiTerms.GetTerms(reader, "field").Intersect(ca, null);
             Lucene.Util.Automaton.Automaton expected = Operations.Determinize(Operations.Intersection(termsAutomaton, automaton), DEFAULT_DETERMINIZE_WORK_LIMIT);
-            TreeSet<BytesRef> found = new TreeSet();
+            TreeSet<BytesRef> found = new TreeSet<BytesRef>();
             while (te.Next() != null)
             {
                 found.Add(BytesRef.DeepCopyOf(te.Term()));

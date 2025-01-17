@@ -35,7 +35,7 @@ public class TestFieldInvertState : LuceneTestCase
     private class NeverForgetsSimilarity : Similarity
     {
         public FieldInvertState lastState;
-        private static readonly NeverForgetsSimilarity INSTANCE = new NeverForgetsSimilarity();
+        internal static readonly NeverForgetsSimilarity INSTANCE = new NeverForgetsSimilarity();
         private NeverForgetsSimilarity()
         {
         }
@@ -80,7 +80,7 @@ public class TestFieldInvertState : LuceneTestCase
         Lucene.Document.Document doc = new Lucene.Document.Document();
         int numTokens = AtLeast(10000);
         Token[] tokens = new Token[numTokens];
-        Dictionary<Character, int> counts = new Dictionary<Character, int>();
+        Dictionary<char, int> counts = new Dictionary<char, int>();
         int numStacked = 0;
         int maxTermFreq = 0;
         int pos = -1;
@@ -100,7 +100,7 @@ public class TestFieldInvertState : LuceneTestCase
 
             counts.Put(tokenChar, newCount);
             maxTermFreq = Math.Max(maxTermFreq, newCount);
-            Token token = new Token(Character.ToString(tokenChar), 2 * i, 2 * i + 1);
+            Token token = new Token(Convert.ToString(tokenChar), 2 * i, 2 * i + 1);
             if (i > 0 && Random().NextInt(7) == 3)
             {
                 token.SetPositionIncrement(0);

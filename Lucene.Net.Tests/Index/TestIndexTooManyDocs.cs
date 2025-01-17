@@ -61,7 +61,7 @@ public class TestIndexTooManyDocs : LuceneTestCase
                             }
                             catch (InterruptedException e)
                             {
-                                throw new InvalidOperationException(e);
+                                throw new InvalidOperationException(nameof(InterruptedException), e);
                             }
 
                             for (int d = 0; d < 100; d++)
@@ -81,7 +81,7 @@ public class TestIndexTooManyDocs : LuceneTestCase
                                 }
                                 catch (System.IO.IOException e)
                                 {
-                                    throw new InvalidOperationException(e);
+                                    throw new InvalidOperationException(nameof(IOException), e);
                                 }
                                 catch (ArgumentException e)
                                 {
@@ -118,7 +118,7 @@ public class TestIndexTooManyDocs : LuceneTestCase
                         }
                         catch (Exception e)
                         {
-                            throw new InvalidOperationException(e);
+                            throw new InvalidOperationException(nameof(Exception), e);
                         }
                     }));
                 }

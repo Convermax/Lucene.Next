@@ -31,7 +31,7 @@ public class TestTrackingDirectoryWrapper : BaseDirectoryTestCase
     public virtual void TestTrackEmpty()
     {
         TrackingDirectoryWrapper dir = new TrackingDirectoryWrapper(new ByteBuffersDirectory());
-        AssertEquals(Collections.EmptySet(), dir.GetCreatedFiles());
+        AssertEquals(Collections.EmptySet<string>(), dir.GetCreatedFiles());
     }
 
     public virtual void TestTrackCreate()
@@ -47,7 +47,7 @@ public class TestTrackingDirectoryWrapper : BaseDirectoryTestCase
         dir.CreateOutput("foo", NewIOContext(Random())).Dispose();
         AssertEquals(AsSet("foo"), dir.GetCreatedFiles());
         dir.DeleteFile("foo");
-        AssertEquals(Collections.EmptySet(), dir.GetCreatedFiles());
+        AssertEquals(Collections.EmptySet<string>(), dir.GetCreatedFiles());
     }
 
     public virtual void TestTrackRename()

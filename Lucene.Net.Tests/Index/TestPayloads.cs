@@ -184,11 +184,11 @@ public class TestPayloads : LuceneTestCase
                 for (int j = 0; j < numTerms; j++)
                 {
                     tps[j].NextPosition();
-                    BytesRef br = tps[j].GetPayload();
-                    if (br != null)
+                    BytesRef subbr = tps[j].GetPayload();
+                    if (subbr != null)
                     {
-                        Array.Copy(br.bytes, br.offset, verifyPayloadData, offset, br.length);
-                        offset += br.length;
+                        Array.Copy(subbr.bytes, subbr.offset, verifyPayloadData, offset, subbr.length);
+                        offset += subbr.length;
                     }
                 }
             }
@@ -382,8 +382,8 @@ public class TestPayloads : LuceneTestCase
         {
             this.fieldToData = fieldToData;
             this.fieldName = fieldName;
-            payloadAtt = AddAttribute(typeof(PayloadAttribute));
-            termAttribute = AddAttribute(typeof(CharTermAttribute));
+            payloadAtt = AddAttribute<PayloadAttribute>(typeof(PayloadAttribute));
+            termAttribute = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         }
 
         public override bool IncrementToken()
@@ -508,10 +508,10 @@ public class TestPayloads : LuceneTestCase
             this.pool = pool;
             payload = pool.Get();
             this.pclass.GenerateRandomData(payload);
-            term = new string (payload, Encoding.UTF8);
+            term = Encoding.UTF8.GetString(payload);
             first = true;
-            payloadAtt = AddAttribute(typeof(PayloadAttribute));
-            termAtt = AddAttribute(typeof(CharTermAttribute));
+            payloadAtt = AddAttribute<PayloadAttribute>(typeof(PayloadAttribute));
+            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         }
 
         public override bool IncrementToken()
@@ -538,7 +538,7 @@ public class TestPayloads : LuceneTestCase
         private IList<byte[]> pool;
         internal ByteArrayPool(int capacity, int size)
         {
-            pool = new List();
+            pool = new List<byte[]>();
             for (int i = 0; i < capacity; i++)
             {
                 pool.Add(new byte[size]);

@@ -230,7 +230,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
                         }
 
                         nrtReaderNumDocs = writerNumDocs;
-                        nrtLiveIDs = new HashSet(liveIDs);
+                        nrtLiveIDs = new HashSet<int>(liveIDs);
                     }
                     else
                     {
@@ -260,7 +260,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
                             r = DirectoryReader.Open(dir);
                             AssertEquals(writerNumDocs, r.NumDocs());
                             nrtReaderNumDocs = writerNumDocs;
-                            nrtLiveIDs = new HashSet(liveIDs);
+                            nrtLiveIDs = new HashSet<int>(liveIDs);
                         }
                         else
                         {
@@ -276,7 +276,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
                         iwc.SetIndexCommit(r.GetIndexCommit());
                         w = new Lucene.Index.IndexWriter(dir, iwc);
                         writerNumDocs = nrtReaderNumDocs;
-                        liveIDs = new HashSet(nrtLiveIDs);
+                        liveIDs = new HashSet<int>(nrtLiveIDs);
                         r.Dispose();
                         r = DirectoryReader.Open(w);
                     }

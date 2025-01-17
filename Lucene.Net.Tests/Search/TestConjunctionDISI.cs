@@ -429,7 +429,7 @@ public class TestConjunctionDISI : LuceneTestCase
                 Scorer subConjunction;
                 if (wrapWithScorer)
                 {
-                    subConjunction = new ConjunctionScorer(subIterators, Collections.EmptyList());
+                    subConjunction = new ConjunctionScorer(subIterators, Collections.EmptyList<Scorer>());
                 }
                 else
                 {
@@ -499,7 +499,7 @@ public class TestConjunctionDISI : LuceneTestCase
         {
             int bitSetLength = TestUtil.NextInt(Random(), minBitSetLength, maxBitSetLength);
             FixedBitSet bitSet = new FixedBitSet(bitSetLength);
-            bitSet[0] = bitSetLength - 1;
+            bitSet.Set(0, bitSetLength - 1);
             iterators[i] = new BitDocIdSet(bitSet).GetEnumerator();
         }
 

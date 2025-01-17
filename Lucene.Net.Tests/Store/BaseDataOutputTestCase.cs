@@ -40,7 +40,7 @@ public abstract class BaseDataOutputTestCase<T> : LuceneTestCase
         int max = 50000;
         AddRandomData(dst, new Xoroshiro128PlusRandom(seed), max);
         AddRandomData(@ref, new Xoroshiro128PlusRandom(seed), max);
-        AssertArrayEquals(baos.ToByteArray(), ToBytes(dst));
+        AssertArrayEquals(baos.ToArray(), ToBytes(dst));
     }
 
     internal static IList<IOConsumer<Lucene.Store.DataInput>> AddRandomData(Lucene.Store.DataOutput dst, Random rnd, int maxAddCalls)
@@ -58,14 +58,14 @@ public abstract class BaseDataOutputTestCase<T> : LuceneTestCase
         }
         catch (Exception e)
         {
-            throw new System.IO.IOException(e);
+            throw new System.IO.IOException(nameof(Exception), e);
         }
     }
 
     private static readonly IList<IOBiFunction<Lucene.Store.DataOutput, Random, IOConsumer<Lucene.Store.DataInput>>> GENERATORS;
     static BaseDataOutputTestCase()
     {
-        GENERATORS = new List();
+        GENERATORS = new List<ThrowingBiFunction<Org.Apache.Lucene.Store.DataOutput, Random, IOConsumer<Org.Apache.Lucene.Store.DataInput>>>();
         // writeByte/ readByte
         GENERATORS.Add(((dst, rnd) =>
         {

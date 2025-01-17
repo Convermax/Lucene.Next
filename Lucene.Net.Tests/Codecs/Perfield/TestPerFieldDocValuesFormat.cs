@@ -36,7 +36,7 @@ public class TestPerFieldDocValuesFormat : BaseDocValuesFormatTestCase
     private Codec codec;
     public override void SetUp()
     {
-        codec = new RandomCodec(new Random(Random().NextLong()), Collections.EmptySet());
+        codec = new RandomCodec(new Random(Random().NextInt()), Collections.EmptySet<string>());
         base.SetUp();
     }
 
@@ -139,7 +139,7 @@ public class TestPerFieldDocValuesFormat : BaseDocValuesFormatTestCase
         iwriter.ForceMerge(1, true);
         iwriter.Dispose();
         AssertEquals(1, dvf1.nbMergeCalls);
-        AssertEquals(new HashSet(DummyArrays.AsList("dv1", "dv2")), new HashSet(dvf1.fieldNames));
+        AssertEquals(new HashSet<string>(DummyArrays.AsList("dv1", "dv2")), new HashSet<string>(dvf1.fieldNames));
         AssertEquals(1, dvf2.nbMergeCalls);
         AssertEquals(Collections.SingletonList("dv3"), dvf2.fieldNames);
         directory.Dispose();

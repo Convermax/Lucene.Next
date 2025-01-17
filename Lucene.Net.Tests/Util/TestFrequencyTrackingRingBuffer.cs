@@ -28,7 +28,7 @@ public class TestFrequencyTrackingRingBuffer : LuceneTestCase
         IList<int> recentItems;
         if (items.Count <= maxSize)
         {
-            recentItems = new List();
+            recentItems = new List<int>();
             for (int i = items.Count; i < maxSize; ++i)
             {
                 recentItems.Add(sentinel);

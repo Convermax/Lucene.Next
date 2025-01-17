@@ -104,11 +104,6 @@ public class Stream<T>
         return DummyArrays.Stream(enumerable.SelectMany(v => convert(v)));
     }
 
-    public Stream<T> Filter(Func<T, bool> value)
-    {
-        throw new NotImplementedException();
-    }
-
     public static Stream<T> OfNullable(T v)
     {
         throw new NotImplementedException();
@@ -130,6 +125,26 @@ public class Stream<T>
     }
 
     public void ForEach<T>(Action<T> action)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Stream<T> Sorted(IComparer<T> comparer)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Stream<T> Filter(Predicate<T> evenPredicate)
+    {
+        throw new NotImplementedException();
+    }
+
+    public int Count()
+    {
+        throw new NotImplementedException();
+    }
+
+    public Optional<T> FindFirst()
     {
         throw new NotImplementedException();
     }

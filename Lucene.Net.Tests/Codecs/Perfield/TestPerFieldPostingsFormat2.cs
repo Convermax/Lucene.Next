@@ -351,7 +351,7 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
         iwriter.ForceMerge(1, true);
         iwriter.Dispose();
         AssertEquals(1, pf1.nbMergeCalls);
-        AssertEquals(new HashSet(DummyArrays.AsList("f1", "f2")), new HashSet(pf1.fieldNames));
+        AssertEquals(new HashSet<string>(DummyArrays.AsList("f1", "f2")), new HashSet<string>(pf1.fieldNames));
         AssertEquals(1, pf2.nbMergeCalls);
         AssertEquals(Collections.SingletonList("f4"), pf2.fieldNames);
         directory.Dispose();

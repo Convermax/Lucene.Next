@@ -103,7 +103,7 @@ public class TestBKDRadixSort : LuceneTestCase
         int numPoints = TestUtil.NextInt(Random(), 1, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE);
         HeapPointWriter points = new HeapPointWriter(config, numPoints);
         byte[] value = new byte[config.PackedBytesLength()];
-        int totalDataDimension = config.NumDims() - config.numIndexDims;
+        int totalDataDimension = config.numDims - config.numIndexDims;
         byte[] dataDimensionValues = new byte[totalDataDimension * config.bytesPerDim];
         Random().NextBytes(value);
         for (int i = 0; i < numPoints; i++)
@@ -121,7 +121,7 @@ public class TestBKDRadixSort : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         BKDRadixSelector radixSelector = new BKDRadixSelector(config, 1000, dir, "test");
         // we check for each dimension
-        for (int splitDim = 0; splitDim < config.NumDims(); splitDim++)
+        for (int splitDim = 0; splitDim < config.numDims; splitDim++)
         {
             radixSelector.HeapRadixSort(points, start, end, splitDim, GetRandomCommonPrefix(config, points, start, end, splitDim));
             byte[] previous = new byte[config.PackedBytesLength()];

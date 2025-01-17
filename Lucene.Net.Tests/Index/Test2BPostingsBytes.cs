@@ -123,9 +123,15 @@ public class Test2BPostingsBytes : LuceneTestCase
 
     public sealed class MyTokenStream : TokenStream
     {
-        private readonly CharTermAttribute termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        private readonly CharTermAttribute termAtt;
         internal int index;
         internal int n;
+
+        public MyTokenStream()
+        {
+            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        }
+
         public override bool IncrementToken()
         {
             if (index < n)

@@ -71,8 +71,8 @@ public class TestStringHelper : LuceneTestCase
     public virtual void TestMurmurHash3()
     {
         // Hashes computed using murmur3_32 from https://code.google.com/p/pyfasthash
-        AssertEquals(0xf6a5c420, StringHelper.Murmurhash3_x86_32(NewBytesRef("foo"), 0));
-        AssertEquals(0xcd018ef6, StringHelper.Murmurhash3_x86_32(NewBytesRef("foo"), 16));
+        AssertEquals(unchecked((int)0xf6a5c420), StringHelper.Murmurhash3_x86_32(NewBytesRef("foo"), 0));
+        AssertEquals(unchecked((int)0xcd018ef6), StringHelper.Murmurhash3_x86_32(NewBytesRef("foo"), 16));
         AssertEquals(0x111e7435, StringHelper.Murmurhash3_x86_32(NewBytesRef("You want weapons? We're in a library! Books! The best weapons in the world!"), 0));
         AssertEquals(0x2c628cd0, StringHelper.Murmurhash3_x86_32(NewBytesRef("You want weapons? We're in a library! Books! The best weapons in the world!"), 3476));
     }

@@ -238,7 +238,7 @@ public class TestIndexWriterUnicode : LuceneTestCase
 
             BytesRef utf8 = new BytesRef(CharBuffer.Wrap(chars, 0, len));
             string s1 = new string (chars, 0, len);
-            string s2 = new string (utf8.bytes, 0, utf8.length, Encoding.UTF8);
+            string s2 = Encoding.UTF8.GetString(utf8.bytes, 0, utf8.length);
             AssertEquals("codepoint " + ch, s1, s2);
             utf16.CopyUTF8Bytes(utf8.bytes, 0, utf8.length);
             AssertEquals("codepoint " + ch, s1, utf16.ToString());

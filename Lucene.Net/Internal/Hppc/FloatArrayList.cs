@@ -20,6 +20,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Runtime.CompilerServices;
 
 namespace Lucene.Internal.Hppc;
 public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, Accountable

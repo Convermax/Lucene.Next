@@ -51,7 +51,7 @@ public class TestBinaryDocument : LuceneTestCase
         /* fetch the binary stored field and compare its content with the original one */
         BytesRef bytes = docFromReader.GetBinaryValue("binaryStored");
         AssertNotNull(bytes);
-        string binaryFldStoredTest = new string (bytes.bytes, bytes.offset, bytes.length, Encoding.UTF8);
+        string binaryFldStoredTest = Encoding.UTF8.GetString(bytes.bytes, bytes.offset, bytes.length);
         AssertTrue(binaryFldStoredTest.Equals(binaryValStored));
         /* fetch the string field and compare its content with the original one */
         string stringFldStoredTest = docFromReader["stringStored"];

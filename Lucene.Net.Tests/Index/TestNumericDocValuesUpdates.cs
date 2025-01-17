@@ -74,10 +74,10 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         TopFieldDocs td;
         td = searcher.Search(new TermQuery(new Term("id", "doc-1")), 1, new Sort(new SortField("val", SortField.Type.LONG)));
         AssertEquals("doc-1 missing?", 1, td.scoreDocs.Length);
-        AssertEquals("doc-1 value", 1111111111L, ((FieldDoc)(td.scoreDocs[0])).fields[0]);
+        AssertEquals("doc-1 value", 1111111111L, ((FieldDoc)(td.scoreDocs[0])).fields.GetValue(0));
         td = searcher.Search(new TermQuery(new Term("id", "doc-2")), 1, new Sort(new SortField("val", SortField.Type.LONG)));
         AssertEquals("doc-2 missing?", 1, td.scoreDocs.Length);
-        AssertEquals("doc-2 value", 2222222222L, ((FieldDoc)(td.scoreDocs[0])).fields[0]);
+        AssertEquals("doc-2 value", 2222222222L, ((FieldDoc)(td.scoreDocs[0])).fields.GetValue(0));
         IOUtils.Dispose(reader, writer, dir);
     }
 
@@ -92,7 +92,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         int numOperations = AtLeast(1000);
-        Dictionary<int, long> expected = new Dictionary(numOperations / 3);
+        Dictionary<int, long> expected = new Dictionary<int,long>(numOperations / 3);
         // start with at least one doc before any chance of updates
         int numSeedDocs = AtLeast(1);
         for (int i = 0; i < numSeedDocs; i++)
@@ -136,7 +136,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             string id = "doc-" + expect.GetKey();
             TopFieldDocs td = searcher.Search(new TermQuery(new Term("id", id)), 1, new Sort(new SortField("val", SortField.Type.LONG)));
             AssertEquals(id + " missing?", 1, td.totalHits.value);
-            AssertEquals(id + " value", expect.GetValue(), ((FieldDoc)(td.scoreDocs[0])).fields[0]);
+            AssertEquals(id + " value", expect.GetValue(), ((FieldDoc)(td.scoreDocs.GetValue(0))).fields.GetValue(0));
         }
 
         IOUtils.Dispose(reader, writer, dir);
@@ -893,10 +893,10 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
         public virtual int CompareTo(OneSortDoc other)
         {
-            int cmp = Long.Compare(sortValue, other.sortValue);
+            int cmp = sortValue.CompareTo(other.sortValue);
             if (cmp == 0)
             {
-                cmp = Integer.Compare(id, other.id);
+                cmp = id.CompareTo(other.id);
                 if (!(cmp != 0))
                     Debug.Fail("cmp!=0");
             }
@@ -1264,17 +1264,17 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         TopFieldDocs td;
         // doc0
         td = searcher.Search(new TermQuery(new Term("id", "doc0")), 1, new Sort(new SortField("ndv", SortField.Type.LONG)));
-        AssertEquals(5L, ((FieldDoc)(td.scoreDocs[0])).fields[0]);
+        AssertEquals(5L, ((FieldDoc)(td.scoreDocs[0])).fields.GetValue(0));
         // doc1
         td = searcher.Search(new TermQuery(new Term("id", "doc1")), 1, new Sort(new SortField("ndv", SortField.Type.LONG), new SortField("foo", SortField.Type.LONG)));
-        AssertEquals(5L, ((FieldDoc)(td.scoreDocs[0])).fields[0]);
-        AssertEquals(3L, ((FieldDoc)(td.scoreDocs[0])).fields[1]);
+        AssertEquals(5L, ((FieldDoc)(td.scoreDocs[0])).fields.GetValue(0));
+        AssertEquals(3L, ((FieldDoc)(td.scoreDocs[0])).fields.GetValue(1));
         // doc2
         td = searcher.Search(new TermQuery(new Term("id", "doc2")), 1, new Sort(new SortField("ndv", SortField.Type.LONG)));
-        AssertEquals(0L, ((FieldDoc)(td.scoreDocs[0])).fields[0]);
+        AssertEquals(0L, ((FieldDoc)(td.scoreDocs[0])).fields.GetValue(0));
         // doc4
         td = searcher.Search(new TermQuery(new Term("id", "doc4")), 1, new Sort(new SortField("ndv", SortField.Type.LONG)));
-        AssertEquals(0L, ((FieldDoc)(td.scoreDocs[0])).fields[0]);
+        AssertEquals(0L, ((FieldDoc)(td.scoreDocs[0])).fields.GetValue(0));
         reader.Dispose();
         dir.Dispose();
     }
@@ -1486,7 +1486,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             }
             catch (System.IO.IOException e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(IOException), e);
             }
             finally
             {
@@ -1501,7 +1501,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
                         if (success)
                         {
                             // suppress this exception only if there was another exception
-                            throw new Exception(e);
+                            throw new Exception(nameof(IOException), e);
                         }
                     }
                 }
@@ -1510,14 +1510,13 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             }
         }
 
-        private readonly object arg1;
         private readonly AtomicInt32 numUpdates;
         private readonly // create index
         int numFields;
         private readonly Lucene.Index.IndexWriter writer;
         private readonly int numDocs;
         private readonly CountDownLatch done;
-        public AnonymousThreadWrapper(object arg1, AtomicInt32 numUpdates, // create index
+        public AnonymousThreadWrapper(string arg1, AtomicInt32 numUpdates, // create index
         int numFields, Lucene.Index.IndexWriter writer, int numDocs, CountDownLatch done) : base(arg1)
         {
             this.numUpdates = numUpdates;
@@ -1674,9 +1673,9 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         }
         else
         {
-            Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir1);
-            TestUtil.AddIndexesSlowly(writer, reader);
-            reader.Dispose();
+            Lucene.Index.DirectoryReader subreader = DirectoryReader.Open(dir1);
+            TestUtil.AddIndexesSlowly(writer, subreader);
+            subreader.Dispose();
         }
 
         writer.Dispose();

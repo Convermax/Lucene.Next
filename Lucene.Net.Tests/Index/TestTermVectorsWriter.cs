@@ -359,7 +359,7 @@ public class TestTermVectorsWriter : LuceneTestCase
             for (int i = 0; i < reader.NumDocs(); i++)
             {
                 storedFields.Document(i);
-                termVectors[i];
+                Fields? dummy = termVectors[i];
             }
 
             reader.Dispose();
@@ -440,7 +440,7 @@ public class TestTermVectorsWriter : LuceneTestCase
         TermVectors termVectors = reader.TermVectors();
         for (int i = 0; i < 10; i++)
         {
-            termVectors[i];
+            Fields? dummy = termVectors[i];
             storedFields.Document(i);
         }
 
@@ -558,9 +558,9 @@ public class TestTermVectorsWriter : LuceneTestCase
         // add 3 good docs
         for (int i = 0; i < 3; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
-            iw.AddDocument(doc);
+            Lucene.Document.Document subdoc = new Lucene.Document.Document();
+            subdoc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
+            iw.AddDocument(subdoc);
         }
 
         // add broken doc

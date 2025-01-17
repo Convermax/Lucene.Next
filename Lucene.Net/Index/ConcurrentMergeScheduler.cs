@@ -40,7 +40,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
     /// <summary>
     /// List of currently active {@link MergeThread}s.
     /// </summary>
-    protected readonly IList<MergeThread> mergeThreads = new List<MergeThread>();
+    internal readonly IList<MergeThread> mergeThreads = new List<MergeThread>();
     // Max number of merge threads allowed to be running at
     // once.  When there are more merges then this, we
     // forcefully pause the larger ones, letting the smaller
@@ -84,7 +84,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
     /// <summary>
     /// The executor provided for intra-merge parallelization
     /// </summary>
-    protected CachedExecutor intraMergeExecutor;
+    internal CachedExecutor intraMergeExecutor;
     /// <summary>
     /// Sole constructor, with all settings set to default values.
     /// </summary>
@@ -823,7 +823,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
     /// <summary>
     /// Runs a merge thread to execute a single merge, then exits.
     /// </summary>
-    protected class MergeThread : ThreadWrapper, IComparable<MergeThread>
+    public class MergeThread : ThreadWrapper, IComparable<MergeThread>
     {
         internal readonly MergeSource mergeSource;
         internal readonly Lucene.Index.MergePolicy.OneMerge merge;
@@ -1089,7 +1089,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
     /// `mergeThreads` is equal to `maxThreadCount`, then the executor will execute the merge task in
     /// the calling thread.
     /// </summary>
-    protected class CachedExecutor : Executor
+    internal class CachedExecutor : Executor
     {
         private readonly AtomicInt32 activeCount = new AtomicInt32(0);
         private readonly ThreadPoolExecutor executor;

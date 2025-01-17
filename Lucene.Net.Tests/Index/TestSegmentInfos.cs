@@ -219,7 +219,7 @@ public class TestSegmentInfos : LuceneTestCase
         }
 
         AssertTrue("No segments file found", corrupt);
-        ExpectThrowsAnyOf(DummyArrays.AsList(typeof(Lucene.Index.CorruptIndexException), typeof(IndexFormatTooOldException), typeof(IndexFormatTooNewException)), (() => SegmentInfos.ReadLatestCommit(corruptDir)));
+        ExpectThrowsAnyOf<Exception>(DummyArrays.AsList(typeof(Lucene.Index.CorruptIndexException), typeof(IndexFormatTooOldException), typeof(IndexFormatTooNewException)), (() => SegmentInfos.ReadLatestCommit(corruptDir)));
         dir.Dispose();
         corruptDir.Dispose();
     }
@@ -235,11 +235,11 @@ public class TestSegmentInfos : LuceneTestCase
         // diagnostics map
         Dictionary<string, string> diagnostics = Map.Of("key1", "value1", "key2", "value2");
         // adds an additional key/value pair
-        si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "TEST", 10000, false, false, codec, diagnostics, StringHelper.RandomId(), new Dictionary(), Sort.INDEXORDER);
+        si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "TEST", 10000, false, false, codec, diagnostics, StringHelper.RandomId(), new Dictionary<string, string>(), Sort.INDEXORDER);
         si.AddDiagnostics(Map.Of("key3", "value3"));
         AssertEquals(Map.Of("key1", "value1", "key2", "value2", "key3", "value3"), si.GetDiagnostics());
         // modifies an existing key/value pair
-        si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "TEST", 10000, false, false, codec, diagnostics, StringHelper.RandomId(), new Dictionary(), Sort.INDEXORDER);
+        si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "TEST", 10000, false, false, codec, diagnostics, StringHelper.RandomId(), new Dictionary<string, string>(), Sort.INDEXORDER);
         si.AddDiagnostics(Map.Of("key2", "foo"));
         AssertEquals(Map.Of("key1", "value1", "key2", "foo"), si.GetDiagnostics());
         dir.Dispose();

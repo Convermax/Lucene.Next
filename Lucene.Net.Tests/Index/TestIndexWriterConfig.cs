@@ -29,6 +29,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Reflection;
 
 namespace Lucene.Index;
 public class TestIndexWriterConfig : LuceneTestCase
@@ -84,11 +85,11 @@ public class TestIndexWriterConfig : LuceneTestCase
         getters.Add("getUseCompoundFile");
         getters.Add("isCheckPendingFlushOnUpdate");
         getters.Add("getSoftDeletesField");
-        foreach (Method m in typeof(Lucene.Index.IndexWriterConfig).GetDeclaredMethods())
+        foreach (MethodInfo m in typeof(Lucene.Index.IndexWriterConfig).GetMethods(System.Reflection.BindingFlags.Public|System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.Static))
         {
-            if (m.GetDeclaringClass() == typeof(Lucene.Index.IndexWriterConfig) && m.GetName().StartsWith("get"))
+            if (m.DeclaringType == typeof(Lucene.Index.IndexWriterConfig) && m.Name.StartsWith("get"))
             {
-                AssertTrue("method " + m.GetName() + " is not tested for defaults", getters.Contains(m.GetName()));
+                AssertTrue("method " + m.Name + " is not tested for defaults", getters.Contains(m.Name));
             }
         }
     }
@@ -98,7 +99,7 @@ public class TestIndexWriterConfig : LuceneTestCase
         // Ensures that every setter returns IndexWriterConfig to allow chaining.
         HashSet<string> liveSetters = new HashSet<string>();
         HashSet<string> allSetters = new HashSet<string>();
-        foreach (Method m in typeof(Lucene.Index.IndexWriterConfig).GetDeclaredMethods())
+        foreach (Method m in typeof(Lucene.Index.IndexWriterConfig).GetMethods(BindingFlags.NonPublic|BindingFlags.Public|BindingFlags.Static|BindingFlags.Instance))
         {
             if (m.GetName().StartsWith("set") && !Modifier.IsStatic(m.GetModifiers()))
             {
@@ -144,17 +145,17 @@ public class TestIndexWriterConfig : LuceneTestCase
         // contain all methods for the users. Also, ensures that IndexWriterConfig
         // doesn't declare getters that are not declared on LiveIWC.
         HashSet<string> liveGetters = new HashSet<string>();
-        foreach (Method m in typeof(LiveIndexWriterConfig).GetDeclaredMethods())
+        foreach (MethodInfo m in typeof(LiveIndexWriterConfig).GetMethods(BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance))
         {
-            if (m.GetName().StartsWith("get") && !Modifier.IsStatic(m.GetModifiers()))
+            if (m.Name.StartsWith("Get") && !Modifier.IsStatic(m.GetModifiers()))
             {
-                liveGetters.Add(m.GetName());
+                liveGetters.Add(m.Name);
             }
         }
 
-        foreach (Method m in typeof(Lucene.Index.IndexWriterConfig).GetDeclaredMethods())
+        foreach (MethodInfo m in typeof(Lucene.Index.IndexWriterConfig).GetMethods(BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance))
         {
-            if (m.GetName().StartsWith("get") && !Modifier.IsStatic(m.GetModifiers()))
+            if (m.Name.StartsWith("Get") && !Modifier.IsStatic(m.GetModifiers()))
             {
                 AssertEquals("method " + m.GetName() + " not overridden by IndexWriterConfig", typeof(Lucene.Index.IndexWriterConfig), m.GetDeclaringClass());
                 AssertTrue("method " + m.GetName() + " not declared on LiveIndexWriterConfig", liveGetters.Contains(m.GetName()));

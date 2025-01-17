@@ -160,7 +160,7 @@ public class TestGrowableByteArrayDataOutput : LuceneTestCase
         // First verify whole thing in one blast:
         System.IO.MemoryStream baos = new System.IO.MemoryStream();
         bytes.WriteTo(new OutputStreamDataOutput(baos));
-        byte[] actual = baos.ToByteArray();
+        byte[] actual = baos.ToArray();
         AssertEquals(totalLength, actual.Length);
         for (int i = 0; i < totalLength; i++)
         {

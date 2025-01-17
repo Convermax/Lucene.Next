@@ -28,13 +28,13 @@ public class TestNoMergeScheduler : LuceneTestCase
     {
         MergeScheduler ms = NoMergeScheduler.INSTANCE;
         ms.Dispose();
-        ms.Merge(null, RandomPicks.RandomFrom(Random(), MergeTrigger.Values()));
+        ms.Merge(null, RandomPicks.RandomFrom(Random(), Enum.GetValues<MergeTrigger>()));
     }
 
     public virtual void TestFinalSingleton()
     {
-        AssertTrue(Modifier.IsFinal(typeof(NoMergeScheduler).GetModifiers()));
-        Constructor<object>[] ctors = typeof(NoMergeScheduler).GetDeclaredConstructors();
+        AssertTrue(typeof(NoMergeScheduler).IsSealed);
+        ConstructorInfo[] ctors = typeof(NoMergeScheduler).GetConstructors(BindingFlags.Public | BindingFlags.NonPublic);
         AssertEquals("expected 1 private ctor only: " + DummyArrays.ToString(ctors), 1, ctors.Length);
         AssertTrue("that 1 should be private: " + ctors[0], Modifier.IsPrivate(ctors[0].GetModifiers()));
     }
@@ -51,9 +51,9 @@ public class TestNoMergeScheduler : LuceneTestCase
             // context, including ones from Object. So just filter out Object. If in
             // the future MergeScheduler will extend a different class than Object,
             // this will need to change.
-            if (m.GetDeclaringClass() != typeof(object))
+            if (m.DeclaringType != typeof(object))
             {
-                AssertTrue(m + " is not overridden !", m.GetDeclaringClass() == typeof(NoMergeScheduler));
+                AssertTrue(m + " is not overridden !", m.DeclaringType == typeof(NoMergeScheduler));
             }
         }
     }

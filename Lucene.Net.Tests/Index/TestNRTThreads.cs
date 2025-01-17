@@ -66,13 +66,13 @@ public class TestNRTThreads : ThreadedIndexingAndSearchingTestCase
 
                 r.Dispose();
                 writer.Commit();
-                HashSet<string> openDeletedFiles = ((MockDirectoryWrapper)(dir)).GetOpenDeletedFiles();
-                if (openDeletedFiles.Count > 0)
+                HashSet<string> subopenDeletedFiles = ((MockDirectoryWrapper)(dir)).GetOpenDeletedFiles();
+                if (subopenDeletedFiles.Count > 0)
                 {
-                    DummySystem.@out.Println("OBD files: " + openDeletedFiles);
+                    DummySystem.@out.Println("OBD files: " + subopenDeletedFiles);
                 }
 
-                anyOpenDelFiles |= openDeletedFiles.Count > 0;
+                anyOpenDelFiles |= subopenDeletedFiles.Count > 0;
                 // assertEquals("open but deleted: " + openDeletedFiles, 0, openDeletedFiles.size());
                 if (VERBOSE)
                 {

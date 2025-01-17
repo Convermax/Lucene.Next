@@ -29,7 +29,7 @@ namespace Lucene.Index;
 public class TestStressNRT : LuceneTestCase
 {
     internal volatile Lucene.Index.DirectoryReader reader;
-    internal readonly ConcurrentDictionary<int, long> model = new ConcurrentDictionary();
+    internal readonly ConcurrentDictionary<int, long> model = new ConcurrentDictionary<int, long>();
     internal Dictionary<int, long> committedModel = new Dictionary<int, long>();
     internal long snapshotCount;
     internal long committedModelClock;
@@ -154,7 +154,7 @@ public class TestStressNRT : LuceneTestCase
                             lock (this)
                             {
                                 // take a snapshot
-                                newCommittedModel = new Dictionary(this.pclass.model);
+                                newCommittedModel = new Dictionary<int, long>(this.pclass.model);
                                 version = this.pclass.snapshotCount++;
                                 oldReader = this.pclass.reader;
                                 // increment the reference since we will use this for
@@ -359,11 +359,10 @@ public class TestStressNRT : LuceneTestCase
             {
                 DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": FAILED: unexpected exception");
                 e.PrintStackTrace(DummySystem.@out);
-                throw new Exception(e);
+                throw new Exception(nameof(Exception), e);
             }
         }
 
-        private readonly object arg1;
         private readonly TestStressNRT pclass;
         private readonly // query variables
         AtomicInt64 operations;
@@ -379,7 +378,7 @@ public class TestStressNRT : LuceneTestCase
         private readonly bool tombstones;
         private readonly FieldType storedOnlyType;
         private readonly int deleteByQueryPercent;
-        public AnonymousThreadWrapper(object arg1, TestStressNRT pclass, // query variables
+        public AnonymousThreadWrapper(string arg1, TestStressNRT pclass, // query variables
         AtomicInt64 operations, // update variables
         int commitPercent, AtomicInt32 numCommitting, int maxConcurrentCommits, // what percent of the commits are soft
         int softCommitPercent, RandomIndexWriter writer, int ndocs, int deletePercent, bool tombstones, FieldType storedOnlyType, int deleteByQueryPercent) : base(arg1)
@@ -473,8 +472,8 @@ public class TestStressNRT : LuceneTestCase
                             DummySystem.@out.Println("FAIL: hits id:" + id + " val=" + val);
                             foreach (ScoreDoc sd in results.scoreDocs)
                             {
-                                Lucene.Document.Document doc = r.StoredFields().Document(sd.doc);
-                                DummySystem.@out.Println("  docID=" + sd.doc + " id:" + doc["id"] + " foundVal=" + doc[this.pclass.field]);
+                                Lucene.Document.Document subdoc = r.StoredFields().Document(sd.doc);
+                                DummySystem.@out.Println("  docID=" + sd.doc + " id:" + subdoc["id"] + " foundVal=" + subdoc[this.pclass.field]);
                             }
 
                             Fail("id=" + id + " reader=" + r + " totalHits=" + results.totalHits.value);
@@ -496,17 +495,16 @@ public class TestStressNRT : LuceneTestCase
                 operations.Set(-1L);
                 DummySystem.@out.Println(Thread.CurrentThread.GetName() + ": FAILED: unexpected exception");
                 e.PrintStackTrace(DummySystem.@out);
-                throw new Exception(e);
+                throw new Exception(nameof(Exception), e);
             }
         }
 
-        private readonly object arg1;
         private readonly TestStressNRT pclass;
         private readonly // query variables
         AtomicInt64 operations;
         private readonly int ndocs;
         private readonly bool tombstones;
-        public AnonymousThreadWrapper1(object arg1, TestStressNRT pclass, // query variables
+        public AnonymousThreadWrapper1(string arg1, TestStressNRT pclass, // query variables
         AtomicInt64 operations, int ndocs, bool tombstones) : base(arg1)
         {
             this.pclass = pclass;

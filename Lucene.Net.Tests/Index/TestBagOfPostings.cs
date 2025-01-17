@@ -53,15 +53,15 @@ public class TestBagOfPostings : LuceneTestCase
 
         for (int i = 0; i < numTerms; i++)
         {
-            string term = Convert.ToString(i);
+            string subterm = Convert.ToString(i);
             for (int j = 0; j < i; j++)
             {
-                postingsList.Add(term);
+                postingsList.Add(subterm);
             }
         }
 
         Collections.Shuffle(postingsList, Random());
-        ConcurrentQueue<string> postings = new ConcurrentQueue(postingsList);
+        ConcurrentQueue<string> postings = new ConcurrentQueue<string>(postingsList);
         Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir("bagofpostings"));
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
         int threadCount = TestUtil.NextInt(Random(), 1, 5);
@@ -147,7 +147,7 @@ public class TestBagOfPostings : LuceneTestCase
             }
             catch (Exception e)
             {
-                throw new Exception(e);
+                throw new Exception(nameof(Exception), e);
             }
         }
 

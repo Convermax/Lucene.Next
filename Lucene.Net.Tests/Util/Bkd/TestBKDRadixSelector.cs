@@ -231,7 +231,7 @@ public class TestBKDRadixSelector : LuceneTestCase
         for (int splitDim = 0; splitDim < config.numIndexDims; splitDim++)
         {
             // We need to make a copy of the data as it is deleted in the process
-            BKDRadixSelector.PathSlice inputSlice = new BKDRadixSelector.PathSlice(CopyPoints(config, dir, points), 0, points.count);
+            BKDRadixSelector.PathSlice inputSlice = new BKDRadixSelector.PathSlice(CopyPoints(config, dir, points), 0, points.Count());
             int commonPrefixLengthInput = GetRandomCommonPrefix(config, inputSlice, splitDim);
             BKDRadixSelector.PathSlice[] slices = new BKDRadixSelector.PathSlice[2];
             byte[] partitionPoint = radixSelector.Select(inputSlice, slices, start, end, middle, splitDim, commonPrefixLengthInput);
@@ -266,8 +266,8 @@ public class TestBKDRadixSelector : LuceneTestCase
 
     private PointWriter CopyPoints(BKDConfig config, Lucene.Store.Directory dir, PointWriter points)
     {
-        using (PointWriter copy = GetRandomPointWriter(config, dir, points.count))
-        using (PointReader reader = points.GetReader(0, points.count))
+        using (PointWriter copy = GetRandomPointWriter(config, dir, points.Count()))
+        using (PointReader reader = points.GetReader(0, points.Count()))
         {
             while (reader.Next())
             {
@@ -298,7 +298,7 @@ public class TestBKDRadixSelector : LuceneTestCase
     {
         if (numPoints < 4096 && Random().NextBoolean())
         {
-            return new HeapPointWriter(config, Math.ToIntExact(numPoints));
+            return new HeapPointWriter(config, checked((int)numPoints));
         }
         else
         {

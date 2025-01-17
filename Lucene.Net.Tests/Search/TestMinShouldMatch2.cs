@@ -397,7 +397,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
                     Debug.Fail("!clause.IsProhibited()");
                 if (!(!clause.IsRequired()))
                     Debug.Fail("!clause.IsRequired()");
-                Term term = ((TermQuery)(clause.Query())).GetTerm();
+                Term term = ((TermQuery)(clause.query)).GetTerm();
                 long ord = dv.LookupTerm(term.Bytes());
                 if (ord >= 0)
                 {

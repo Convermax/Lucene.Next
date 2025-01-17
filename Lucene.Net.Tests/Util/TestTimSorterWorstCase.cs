@@ -91,7 +91,7 @@ public class TestTimSorterWorstCase : LuceneTestCase
     /// </summary>
     private static PackedInts.Mutable CreateArray(int length, IList<int> runs)
     {
-        PackedInts.Mutable array = PackedInts.GetMutable(length, 1, 0);
+        PackedInts.Mutable array = PackedInts.GetMutable(length, 1, 0f);
         int endRun = -1;
         foreach (long len in runs)
         {
