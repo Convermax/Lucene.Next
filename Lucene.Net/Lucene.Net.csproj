@@ -31,6 +31,7 @@
   </ItemGroup>
 	<ItemGroup>
 		<InternalsVisibleTo Include="Lucene.Net.Tests" />
+		<InternalsVisibleTo Include="Lucene.Net.TestFramework" />
 	</ItemGroup>
 
 </Project>
