@@ -616,6 +616,20 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         dir.Dispose();
     }
 
+    internal class MySearcherFactory : SearcherFactory
+    {
+        internal IndexReader lastReader = null;
+        internal IndexReader lastPreviousReader = null;
+        internal int called = 0;
+        public override IndexSearcher NewSearcher(IndexReader reader, IndexReader previousReader)
+        {
+            called++;
+            lastReader = reader;
+            lastPreviousReader = previousReader;
+            return base.NewSearcher(reader, previousReader);
+        }
+    }
+
     public virtual void TestConcurrentIndexCloseSearchAndRefresh()
     {
         Org.Apache.Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir());

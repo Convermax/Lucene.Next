@@ -436,6 +436,10 @@ public class TestCharHashSet : LuceneTestCase
         MatcherAssert.AssertThat(l1, Is(Not(EqualTo(l2))));
     }
 
+    internal class Sub : CharHashSet
+    {
+    }
+
     private static int RandomIntBetween(int min, int max)
     {
         return min + Random().NextInt(max + 1 - min);

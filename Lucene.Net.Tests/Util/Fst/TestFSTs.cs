@@ -1125,6 +1125,71 @@ public class TestFSTs : LuceneTestCase
         s.VerifyStateAndBelow(fst, arc, 1);
     }
 
+    internal class SyntheticData
+    {
+        internal virtual FST<object> Compile(string[] lines)
+        {
+            NoOutputs outputs = NoOutputs.GetSingleton();
+            object nothing = outputs.GetNoOutput();
+            FSTCompiler<object> fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, outputs).Build();
+            int line = 0;
+            BytesRefBuilder term = new BytesRefBuilder();
+            IntsRefBuilder scratchIntsRef = new IntsRefBuilder();
+            while (line < lines.Length)
+            {
+                string w = lines[line++];
+                if (w == null)
+                {
+                    break;
+                }
+
+                term.CopyChars(w);
+                fstCompiler.Add(Util.ToIntsRef(term.Get(), scratchIntsRef), nothing);
+            }
+
+            return FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+        }
+
+        internal virtual void Generate(List<string> @out, StringBuilder b, char from, char to, int depth)
+        {
+            if (depth == 0 || from == to)
+            {
+                string seq = b.ToString() + "_" + @out.Count + "_end";
+                @out.Add(seq);
+            }
+            else
+            {
+                for (char c = from; c <= to; c++)
+                {
+                    b.Append(c);
+                    Generate(@out, b, from, c == to ? to : from, depth - 1);
+                    b.DeleteCharAt(b.Length() - 1);
+                }
+            }
+        }
+
+        public virtual int VerifyStateAndBelow(FST<object> fst, Arc<object> arc, int depth)
+        {
+            if (FST.TargetHasArcs(arc))
+            {
+                int childCount = 0;
+                BytesReader fstReader = fst.GetBytesReader();
+                for (arc = fst.ReadFirstTargetArc(arc, arc, fstReader);; arc = fst.ReadNextArc(arc, fstReader), childCount++)
+                {
+                    bool expanded = fst.IsExpandedTarget(arc, fstReader);
+                    int children = VerifyStateAndBelow(fst, new FST.Arc().CopyFrom(arc), depth + 1);
+                    AssertEquals((depth <= FSTCompiler.FIXED_LENGTH_ARC_SHALLOW_DEPTH && children >= FSTCompiler.FIXED_LENGTH_ARC_SHALLOW_NUM_ARCS) || children >= FSTCompiler.FIXED_LENGTH_ARC_DEEP_NUM_ARCS, expanded);
+                    if (arc.IsLast())
+                        break;
+                }
+
+                return childCount;
+            }
+
+            return 0;
+        }
+    }
+
     public virtual void TestFinalOutputOnEndState()
     {
         PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();

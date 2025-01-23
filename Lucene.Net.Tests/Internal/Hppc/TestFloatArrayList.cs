@@ -372,6 +372,10 @@ public class TestFloatArrayList : LuceneTestCase
         AssertNotEquals(l1, l3);
     }
 
+    internal class Sub : FloatArrayList
+    {
+    }
+
     public virtual void TestSort()
     {
         list.Add(key3, key1, key3, key2);

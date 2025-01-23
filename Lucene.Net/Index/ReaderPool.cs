@@ -274,6 +274,17 @@ internal sealed class ReaderPool : IDisposable
         }
     }
 
+    internal class RamRecordingHolder
+    {
+        internal readonly ReadersAndUpdates updates;
+        internal readonly long ramBytesUsed;
+        internal RamRecordingHolder(ReadersAndUpdates updates)
+        {
+            this.updates = updates;
+            this.ramBytesUsed = updates.ramBytesUsed.Get();
+        }
+    }
+
     /// <summary>
     /// Remove all our references to readers, and commits any pending changes.
     /// </summary>

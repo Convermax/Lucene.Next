@@ -372,6 +372,10 @@ public class TestLongArrayList : LuceneTestCase
         AssertNotEquals(l1, l3);
     }
 
+    internal class Sub : LongArrayList
+    {
+    }
+
     public virtual void TestStream()
     {
         AssertEquals(key1, LongArrayList.From(key1, key2, key3).Stream().Min().OrElseThrow());

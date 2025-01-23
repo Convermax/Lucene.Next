@@ -624,4 +624,8 @@ public class TestIntObjectHashMap : LuceneTestCase
         AssertEquals(l3.GetHashCode(), l2.GetHashCode());
         AssertEquals(l3, l2);
     }
+
+    internal class Sub : IntObjectHashMap
+    {
+    }
 }

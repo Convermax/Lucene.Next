@@ -372,6 +372,10 @@ public class TestIntArrayList : LuceneTestCase
         AssertNotEquals(l1, l3);
     }
 
+    internal class Sub : IntArrayList
+    {
+    }
+
     public virtual void TestStream()
     {
         AssertEquals(key1, IntArrayList.From(key1, key2, key3).Stream().Min().OrElseThrow());

@@ -79,6 +79,17 @@ public class TestPriorityQueue : LuceneTestCase
         MatcherAssert.AssertThat(indexes, Matchers.ContainsInAnyOrder(0, 1, 2, 3, 4));
     }
 
+    internal class Value
+    {
+        private readonly int index;
+        private readonly int value;
+        internal Value(int index, int value)
+        {
+            this.index = index;
+            this.value = value;
+        }
+    }
+
     private sealed class AnonymousPriorityQueue : PriorityQueue
     {
         protected bool LessThan(Value a, Value b)

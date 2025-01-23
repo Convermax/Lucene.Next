@@ -671,4 +671,8 @@ public class TestIntLongHashMap : LuceneTestCase
         AssertEquals(l2.GetHashCode(), l3.GetHashCode());
         AssertEquals(l2, l3);
     }
+
+    internal class Sub : IntLongHashMap
+    {
+    }
 }

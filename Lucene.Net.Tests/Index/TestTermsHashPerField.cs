@@ -238,6 +238,12 @@ public class TestTermsHashPerField : LuceneTestCase
         }
     }
 
+    internal class Posting
+    {
+        internal int termId = -1;
+        internal readonly TreeMap<int, int> docAndFreq = new TreeMap();
+    }
+
     public virtual void TestWriteBytes()
     {
         for (int i = 0; i < 100; i++)

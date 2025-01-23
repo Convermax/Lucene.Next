@@ -441,6 +441,60 @@ public class TestMatchesIterator : MatchesTestBase
         }
     }
 
+    internal class CountIterator : MatchesIterator
+    {
+        private int count;
+        private int max;
+        internal CountIterator(int count)
+        {
+            this.count = count;
+            this.max = count;
+        }
+
+        public virtual bool Next()
+        {
+            if (count == 0)
+            {
+                return false;
+            }
+            else
+            {
+                count--;
+                return true;
+            }
+        }
+
+        public virtual int StartPosition()
+        {
+            return max - count;
+        }
+
+        public virtual int EndPosition()
+        {
+            return max - count;
+        }
+
+        public virtual int StartOffset()
+        {
+            throw new InvalidOperationException();
+        }
+
+        public virtual int EndOffset()
+        {
+            throw new InvalidOperationException();
+        }
+
+        public virtual MatchesIterator GetSubMatches()
+        {
+            throw new InvalidOperationException();
+        }
+
+        public virtual Query GetQuery()
+        {
+            throw new InvalidOperationException();
+        }
+    }
+
     private class SeekCountingLeafReader : FilterLeafReader
     {
         internal int seeks = 0;
