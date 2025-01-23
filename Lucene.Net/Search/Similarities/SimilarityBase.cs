@@ -99,6 +99,10 @@ public abstract class SimilarityBase : Similarity
     /// <param name = "docLen">the document length.</param>
     /// <returns>the score.</returns>
     protected abstract double Score(BasicStats stats, double freq, double docLen);
+    internal double TestScore(BasicStats stats, double freq, double docLen)
+    {
+        return Score(stats, freq, docLen);
+    }
     /// <summary>
     /// Subclasses should implement this method to explain the score. {@code expl} already contains the
     /// score, the name of the class and the doc id, as well as the term frequency and its explanation;
@@ -130,6 +134,11 @@ public abstract class SimilarityBase : Similarity
         IList<Explanation> subs = new List<Explanation>();
         Explain(subs, stats, freq.GetValue().FloatValue(), docLen);
         return Explanation.Match((float)(Score(stats, freq.GetValue().FloatValue(), docLen)), "score(" + GetType().GetSimpleName() + ", freq=" + freq.GetValue() + "), computed from:", subs);
+    }
+
+    internal Explanation TestExplain(BasicStats stats, Explanation freq, double docLen)
+    {
+        return Explain(stats, freq, docLen);   
     }
 
     /// <summary>

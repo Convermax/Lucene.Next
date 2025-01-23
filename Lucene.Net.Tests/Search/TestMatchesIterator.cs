@@ -430,7 +430,7 @@ public class TestMatchesIterator : MatchesTestBase
         };
         foreach (int[] counts in checks)
         {
-            IList<MatchesIterator> its = IntStream.Of(counts).MapToObj(CountIterator.New()).Collect(Collectors.ToList<MatchesIterator>());
+            IList<MatchesIterator> its = IntStream.Of(counts).MapToObj(v=>new CountIterator(v)).Collect(Collectors.ToList<MatchesIterator>());
             int expectedCount = IntStream.Of(counts).Sum();
             MatchesIterator merged = DisjunctionMatchesIterator.FromSubIterators(its);
             int actualCount = 0;
@@ -533,13 +533,14 @@ public class TestMatchesIterator : MatchesTestBase
 
         private sealed class AnonymousLuceneIndexFilterLeafReaderFilterTerms : Lucene.Index.FilterLeafReader.FilterTerms
         {
+            private readonly SeekCountingLeafReader pclass;
             public AnonymousLuceneIndexFilterLeafReaderFilterTerms(Terms @in) : base(@in)
             {
             }
 
             public override Lucene.Index.TermsEnum GetEnumerator()
             {
-                return new AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum(base.GetEnumerator(), this);
+                return new AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum(base.GetEnumerator(), pclass);
             }
         }
 

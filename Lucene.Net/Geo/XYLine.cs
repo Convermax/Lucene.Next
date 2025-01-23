@@ -133,7 +133,7 @@ public class XYLine : XYGeometry
         return (float[])y.Clone();
     }
 
-    protected override Component2D ToComponent2D()
+    public override Component2D ToComponent2D()
     {
         return Line2D.Create(this);
     }

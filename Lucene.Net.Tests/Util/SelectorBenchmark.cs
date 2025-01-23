@@ -26,7 +26,7 @@ public class SelectorBenchmark
     private static readonly int ARRAY_LENGTH = 20000;
     private static readonly int RUNS = 10;
     private static readonly int LOOPS = 800;
-    private enum SelectorFactory
+    internal enum SelectorFactory
     {
         // INTRO_SELECTOR("IntroSelector", (arr, _) -> {
         //     return new IntroSelector() {
@@ -69,7 +69,7 @@ public class SelectorBenchmark
     {
         if (!(false))
             Debug.Fail("Disable assertions to run the benchmark");
-        Random random = new Random(DummySystem.NanoTime());
+        Random random = new Random(unchecked((int)DummySystem.NanoTime()));
         int seed = random.NextInt();
         DummySystem.@out.Println("SEED: " + seed);
         DummySystem.@out.Println("WARMUP");
@@ -86,7 +86,7 @@ public class SelectorBenchmark
     {
         foreach (SelectorFactory selectorFactory in Enum.GetValues<SelectorFactory>())
         {
-            DummySystem.@out.Printf(Locale.ROOT, "  %-15s...", selectorFactory.name);
+            DummySystem.@out.Printf(Locale.ROOT, "  %-15s...", selectorFactory.Name());
             random = new Random(seed);
             BenchmarkSelector(strategy, selectorFactory, random);
             DummySystem.@out.Println();
@@ -99,7 +99,7 @@ public class SelectorBenchmark
         {
             Entry[] original = CreateArray(strategy, random);
             Entry[] clone = (Entry[])original.Clone();
-            Selector selector = selectorFactory.builder.Build(clone, strategy);
+            Selector selector = selectorFactory.Build(clone, strategy);
             long startTimeNs = DummySystem.NanoTime();
             int k = random.NextInt(clone.Length);
             int kIncrement = random.NextInt(clone.Length / 14) * 2 + 1;
@@ -127,5 +127,55 @@ public class SelectorBenchmark
         }
 
         return arr;
+    }
+}
+
+internal static class SelectorBenchmarkSelectorFactoryUtils
+{
+    static Dictionary<SelectorBenchmark.SelectorFactory, (string, Func<Entry[], Strategy, Selector>)> Map =
+        new Dictionary<SelectorBenchmark.SelectorFactory, (string, Func<Entry[], Strategy, Selector>)>
+        {
+            {
+                SelectorBenchmark.SelectorFactory.INTRO_SELECTOR, ("IntroSelector", new  Func<Entry[], Strategy, Selector>((Entry[] arr,Strategy s) => {
+                    return (Selector) new AnonymousIntroSelector(arr, s);
+                }))
+            }
+        };
+
+    private class AnonymousIntroSelector : IntroSelector
+    {
+
+        Entry pivot;
+        private Entry[] arr;
+        private Strategy s;
+
+        public AnonymousIntroSelector(Entry[] arr, Strategy s)
+        {
+            this.arr = arr;
+            this.s = s;
+        }
+
+        protected override void Swap(int i, int j)
+        {
+            ArrayUtil.Swap(arr, i, j);
+        }
+
+        protected override void SetPivot(int i)
+        {
+            pivot = arr[i];
+        }
+
+        protected override int ComparePivot(int j)
+        {
+            return pivot.CompareTo(arr[j]);
+        }
+    }
+    public static Selector Build(this SelectorBenchmark.SelectorFactory factory, Entry[] arr, Strategy strategy)
+    {
+        return Map[factory].Item2(arr, strategy);
+    }
+    public static string Name(this SelectorBenchmark.SelectorFactory factory)
+    {
+        return Map[factory].Item1;
     }
 }

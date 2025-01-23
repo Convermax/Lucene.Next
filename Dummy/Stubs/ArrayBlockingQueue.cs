@@ -1,5 +1,5 @@
 namespace System;
-public class ArrayBlockingQueue
+public class ArrayBlockingQueue:SynchronousQueue
 {
     public ArrayBlockingQueue(int v)
     {

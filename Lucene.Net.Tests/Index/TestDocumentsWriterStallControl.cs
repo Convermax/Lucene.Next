@@ -37,7 +37,8 @@ public class TestDocumentsWriterStallControl : LuceneTestCase
         ctrl.UpdateStalled(true);
         waitThreads = WaitThreads(AtLeast(1), ctrl);
         Start(waitThreads);
-        AwaitState(ThreadState.TIMED_WAITING, waitThreads);
+        //AwaitState(ThreadState.TIMED_WAITING, waitThreads);
+        AwaitState(ThreadState.WaitSleepJoin, waitThreads);
         AssertTrue(ctrl.HasBlocked());
         AssertTrue(ctrl.AnyStalledThreads());
         ctrl.UpdateStalled(false);
@@ -186,7 +187,7 @@ public class TestDocumentsWriterStallControl : LuceneTestCase
             threads[i].Join(2000);
             if (threads[i].IsAlive() && threads[i] is Waiter)
             {
-                if (threads[i].GetState() == ThreadState.WAITING)
+                if (threads[i].GetState() == ThreadState.WaitSleepJoin)// ThreadState.WAITING)
                 {
                     Fail("waiter is not released - anyThreadsStalled: " + ctrl.AnyStalledThreads());
                 }
@@ -330,7 +331,8 @@ public class TestDocumentsWriterStallControl : LuceneTestCase
     {
         foreach (ThreadWrapper thread in threads)
         {
-            if (ThreadState.TERMINATED != thread.GetState())
+            //if (ThreadState.TERMINATED != thread.GetState())
+            if (ThreadState.Stopped != thread.GetState())
                 return false;
         }
 

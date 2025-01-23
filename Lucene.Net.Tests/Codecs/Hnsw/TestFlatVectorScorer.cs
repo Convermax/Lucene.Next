@@ -28,6 +28,7 @@ using Xunit;
 using Xunit.Abstractions;
 using static System.MatcherAssert;
 using static System.MatcherAssert.Matchers;
+using Org.Apache.Lucene.Tests.Store;
 
 namespace Lucene.Codecs.Hnsw;
 public class TestFlatVectorScorer : BaseVectorizationTestCase

@@ -421,7 +421,7 @@ public class IntArrayList : IEnumerable<IntCursor>, ICloneable, Accountable
     /// <summary>
     /// Compare index-aligned elements against another {@link IntArrayList}.
     /// </summary>
-    protected virtual bool EqualElements(IntArrayList other)
+    public virtual bool EqualElements(IntArrayList other)
     {
         int max = Size();
         if (other.Count() != max)

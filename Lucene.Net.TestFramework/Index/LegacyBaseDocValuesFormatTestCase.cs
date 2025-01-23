@@ -2453,7 +2453,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             doc.Add(idField);
             int numValues = TestUtil.NextInt(Random(), 0, maxValuesPerDoc);
             // create a random set of strings
-            HashSet<string> values = new TreeSet<string>();
+            ISet<string> values = new TreeSet<string>();
             for (int v = 0; v < numValues; v++)
             {
                 values.Add(RandomPicks.RandomFrom(Random(), uniqueValues));
@@ -3002,7 +3002,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             }
 
             int numSortedSetFields = Random().NextInt(3);
-            HashSet<string> values = new TreeSet<string>();
+            ISet<string> values = new TreeSet<string>();
             for (int j = 0; j < numSortedSetFields; j++)
             {
                 values.Add(TestUtil.RandomSimpleString(Random()));
@@ -3015,7 +3015,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             }
 
             int numSortedNumericFields = Random().NextInt(3);
-            HashSet<long> numValues = new TreeSet<long>();
+            ISet<long> numValues = new TreeSet<long>();
             for (int j = 0; j < numSortedNumericFields; j++)
             {
                 numValues.Add(TestUtil.NextLong(Random(), long.MinValue, long.MaxValue));

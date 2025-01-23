@@ -727,10 +727,11 @@ public class TestWANDScorer : LuceneTestCase
                     return null;
                 }
 
-                return new AnonymousScorerSupplier(this, supplier);
+                return new AnonymousScorerSupplier(pclass, supplier);
             }
 
             private readonly Lucene.Search.Weight weight;
+            private readonly MaxScoreWrapperQuery pclass;
             public AnonymousFilterWeight(Lucene.Search.Weight weight) : base(weight)
             {
                 this.weight = weight;

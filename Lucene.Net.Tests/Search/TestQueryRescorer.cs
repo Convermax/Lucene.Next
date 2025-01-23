@@ -573,13 +573,15 @@ public class TestQueryRescorer : LuceneTestCase
 
         private sealed class AnonymousWeight : Weight
         {
+            private readonly FixedScoreQuery pclass;
+
             public AnonymousWeight(Query query) : base(query)
             {
             }
 
             public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
             {
-                var scorer = new AnonymousScorer(this, context);
+                var scorer = new AnonymousScorer(pclass, context);
                 return new DefaultScorerSupplier(scorer);
             }
 

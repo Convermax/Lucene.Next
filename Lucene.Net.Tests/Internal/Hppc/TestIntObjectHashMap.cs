@@ -638,7 +638,7 @@ public class TestIntObjectHashMap : LuceneTestCase
         AssertEquals(l3, l2);
     }
 
-    internal class Sub : IntObjectHashMap
+    internal class Sub : IntObjectHashMap<object>
     {
     }
 }

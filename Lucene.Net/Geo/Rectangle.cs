@@ -58,7 +58,7 @@ public class Rectangle : LatLonGeometry
             Debug.Fail("maxLat>=minLat"); // NOTE: cannot assert maxLon >= minLon since this rect could cross the dateline
     }
 
-    protected override Component2D ToComponent2D()
+    public override Component2D ToComponent2D()
     {
         return Rectangle2D.Create(this);
     }

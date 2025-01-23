@@ -315,4 +315,8 @@ public static class CollectionUtils
     {
         throw new NotImplementedException();
     }
+    public static IComparer<TK> Reversed<TK>(this IComparer<TK> first)
+    {
+        throw new NotImplementedException();
+    }
 }

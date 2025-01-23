@@ -70,7 +70,7 @@ public class Collections
         return mapping.ToDictionary();
     }
 
-    public static HashSet<T> UnmodifiableSet<T>(HashSet<T> hashSet)
+    public static HashSet<T> UnmodifiableSet<T>(ISet<T> hashSet)
     {
         throw new NotImplementedException();
     }
@@ -105,7 +105,7 @@ public class Collections
         throw new NotImplementedException();
     }
 
-    public static void AddAll<T>(HashSet<T> completeReaderSet, T[] readers)
+    public static void AddAll<T>(ISet<T> completeReaderSet, T[] readers)
     {
         throw new NotImplementedException();
     }

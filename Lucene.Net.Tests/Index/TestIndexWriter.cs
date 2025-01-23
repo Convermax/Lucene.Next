@@ -981,7 +981,7 @@ public class TestIndexWriter : LuceneTestCase
                 }
 
                 // clear interrupt state:
-                Thread.CurrentThread.Interrupted();
+                ThreadingUtils.Interrupted();
                 if (w != null)
                 {
                     try

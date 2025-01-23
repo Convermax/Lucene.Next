@@ -25,5 +25,5 @@ public abstract class Geometry
     /// <summary>
     /// get a Component2D from the geometry object
     /// </summary>
-    protected abstract Component2D ToComponent2D();
+    public abstract Component2D ToComponent2D();
 }

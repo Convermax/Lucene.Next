@@ -77,8 +77,8 @@ public class TestPriorityQueue : LuceneTestCase
 
     internal class Value
     {
-        private readonly int index;
-        private readonly int value;
+        public readonly int index;
+        public readonly int value;
         internal Value(int index, int value)
         {
             this.index = index;

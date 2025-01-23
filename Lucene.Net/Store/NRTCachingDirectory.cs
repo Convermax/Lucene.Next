@@ -78,7 +78,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
     {
         lock (this)
         {
-            HashSet<string> files = new TreeSet<string>();
+            ISet<string> files = new TreeSet<string>();
             Collections.AddAll(files, cacheDirectory.ListAll());
             Collections.AddAll(files, @in.ListAll());
             return files.ToArray<String[]>();

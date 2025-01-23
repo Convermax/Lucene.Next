@@ -432,21 +432,43 @@ public class TestNeighborArray : LuceneTestCase
         }
     }
 
-    public interface TestRandomVectorScorer : RandomVectorScorer
+    public abstract class TestRandomVectorScorer : RandomVectorScorer
     {
-        int MaxOrd()
+        public int MaxOrd()
         {
             throw new NotSupportedException();
         }
 
-        int OrdToDoc(int ord)
+        public int OrdToDoc(int ord)
         {
             throw new NotSupportedException();
         }
 
-        Bits GetAcceptOrds(Bits acceptDocs)
+        public Bits GetAcceptOrds(Bits acceptDocs)
         {
             throw new NotSupportedException();
+        }
+
+        internal static RandomVectorScorer Create(Func<int, float> value)
+        {
+            return new DummyTestRandomVectorScorer(value);
+        }
+
+        public abstract float Score(int node);
+
+        public class DummyTestRandomVectorScorer : TestRandomVectorScorer
+        {
+            private Func<int, float> score;
+
+            public DummyTestRandomVectorScorer(Func<int, float> score)
+            {
+                this.score = score;
+            }
+
+            public override float Score(int node)
+            {
+                return score(node);
+            }
         }
     }
 }

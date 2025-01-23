@@ -182,11 +182,6 @@ public class TestTermsHashPerField : LuceneTestCase
         hash.InitReader(reader, 6, 0);
         AssertTrue(AssertDocAndFreq(reader, (FreqProxTermsWriterPerField.FreqProxPostingsArray)(hash.postingsArray), 0, 6, 3, 1));
     }
-    class Posting
-    {
-        public int termId = -1;
-        public readonly TreeMap<int, int> docAndFreq = new TreeMap<int, int>();
-    }
 
     public virtual void TestAddAndUpdateRandom()
     {
@@ -248,7 +243,7 @@ public class TestTermsHashPerField : LuceneTestCase
     internal class Posting
     {
         internal int termId = -1;
-        internal readonly TreeMap<int, int> docAndFreq = new TreeMap();
+        internal readonly TreeMap<int, int> docAndFreq = new TreeMap<int, int>();
     }
 
     public virtual void TestWriteBytes()

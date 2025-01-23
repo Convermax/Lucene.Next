@@ -122,7 +122,7 @@ public class TestDisiPriorityQueue : LuceneTestCase
     private static DocIdSetIterator RandomDisi(Random r)
     {
         int maxSize = r.NextInt(50);
-        OfInt randomInts = r.Ints(maxSize, 0, DocIdSetIterator.NO_MORE_DOCS - 1).Sorted().Distinct().GetEnumerator();
+        IEnumerator<int> randomInts = r.Ints(maxSize, 0, DocIdSetIterator.NO_MORE_DOCS - 1).Sorted().Distinct().GetEnumerator();
         return new AnonymousDocIdSetIterator(randomInts, maxSize);
     }
 
@@ -136,9 +136,9 @@ public class TestDisiPriorityQueue : LuceneTestCase
 
         public override int NextDoc()
         {
-            if (randomInts.HasNext())
+            if (randomInts.MoveNext())
             {
-                return doc = randomInts.NextInt();
+                return doc = randomInts.Current;
             }
             else
             {
@@ -161,9 +161,9 @@ public class TestDisiPriorityQueue : LuceneTestCase
             return maxSize;
         }
 
-        private readonly OfInt randomInts;
+        private readonly IEnumerator<int> randomInts;
         private readonly int maxSize;
-        public AnonymousDocIdSetIterator(OfInt randomInts, int maxSize)
+        public AnonymousDocIdSetIterator(IEnumerator<int> randomInts, int maxSize)
         {
             this.randomInts = randomInts;
             this.maxSize = maxSize;

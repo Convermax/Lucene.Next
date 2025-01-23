@@ -27,40 +27,18 @@ public class SorterBenchmark
     private static readonly int ARRAY_LENGTH = 20000;
     private static readonly int RUNS = 10;
     private static readonly int LOOPS = 100;
-    private enum SorterFactory
+    internal enum SorterFactory
     {
-        // INTRO_SORTER("IntroSorter", (arr, _) -> {
-        //     return new ArrayIntroSorter<>(arr, Entry::compareTo);
-        // })
         INTRO_SORTER,
-        // TIM_SORTER("TimSorter", (arr, _) -> {
-        //     return new ArrayTimSorter<>(arr, Entry::compareTo, arr.length / 64);
-        // })
         TIM_SORTER,
-        // MERGE_SORTER("MergeSorter", (arr, _) -> {
-        //     return new ArrayInPlaceMergeSorter<>(arr, Entry::compareTo);
-        // })
         MERGE_SORTER
-    // --------------------
-    // TODO enum body members
-    // final String name;
-    // final Builder builder;
-    // SorterFactory(String name, Builder builder) {
-    //     this.name = name;
-    //     this.builder = builder;
-    // }
-    // interface Builder {
-    // 
-    //     Sorter build(Entry[] arr, Strategy strategy);
-    // }
-    // --------------------
     }
 
     public static void Entry(string[] args)
     {
         if (!(false))
             Debug.Fail("Disable assertions to run the benchmark");
-        Random random = new Random(DummySystem.NanoTime());
+        Random random = new Random(unchecked((int)DummySystem.NanoTime()));
         int seed = random.NextInt();
         DummySystem.@out.Println("SEED: " + seed);
         DummySystem.@out.Println("WARMUP");
@@ -77,7 +55,7 @@ public class SorterBenchmark
     {
         foreach (SorterFactory sorterFactory in Enum.GetValues<SorterFactory>())
         {
-            DummySystem.@out.Printf(Locale.ROOT, "  %-12s...", sorterFactory.name);
+            DummySystem.@out.Printf(Locale.ROOT, "  %-12s...", sorterFactory.Name());
             random = new Random(seed);
             BenchmarkSorter(strategy, sorterFactory, random);
             DummySystem.@out.Println();
@@ -90,12 +68,12 @@ public class SorterBenchmark
         {
             Entry[] original = CreateArray(strategy, random);
             Entry[] clone = (Entry[])original.Clone();
-            Sorter sorter = sorterFactory.builder.Build(clone, strategy);
+            Sorter sorter = sorterFactory.Build(clone, strategy);
             long startTimeNs = DummySystem.NanoTime();
             for (int j = 0; j < LOOPS; j++)
             {
                 Array.Copy(original, 0, clone, 0, original.Length);
-                sorter.Sort(0, () => clone.Length);
+                sorter.Sort(0, clone.Length);
             }
 
             System.@out.Printf(Locale.ROOT, "%5d", TimeUnit.NANOSECONDS.ToMillis(DummySystem.NanoTime() - startTimeNs));
@@ -111,5 +89,37 @@ public class SorterBenchmark
         }
 
         return arr;
+    }
+}
+
+internal static class SorterFactoryUtils
+{
+    static Dictionary<SorterBenchmark.SorterFactory, (string, Func<Entry[], Strategy, Sorter>)> Map =
+        new Dictionary<SorterBenchmark.SorterFactory, (string, Func<Entry[], Strategy, Sorter>)>
+        {
+            {
+                SorterBenchmark.SorterFactory.INTRO_SORTER, ("IntroSorter", (Entry[] arr,Strategy s) => {
+                    return (Sorter)new ArrayIntroSorter<Entry>(arr, WrapperUtils.Create<Entry>((l, r) => l.CompareTo(r)));
+                })
+            },
+            {
+                SorterBenchmark.SorterFactory.TIM_SORTER, ("TimSorter", (Entry[] arr,Strategy s) => {
+                    return (Sorter)new ArrayTimSorter<Entry>(arr, WrapperUtils.Create<Entry>((l, r) => l.CompareTo(r)), arr.Length / 64);
+                })
+            },
+            {
+
+                SorterBenchmark.SorterFactory.MERGE_SORTER, ("MergeSorter", (Entry[] arr,Strategy s) => {
+                    return (Sorter)new ArrayInPlaceMergeSorter<Entry>(arr, WrapperUtils.Create<Entry>((l, r) => l.CompareTo(r)));
+                })
+            }
+        };
+    public static string Name(this SorterBenchmark.SorterFactory factory)
+    {
+        return Map[factory].Item1;
+    }
+    public static Sorter Build(this SorterBenchmark.SorterFactory factory, Entry[] arr, Strategy strategy)
+    {
+        return Map[factory].Item2(arr, strategy);
     }
 }

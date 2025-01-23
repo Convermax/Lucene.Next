@@ -231,7 +231,7 @@ internal class ElevationComparatorSource : FieldComparatorSource
 
         private readonly int numHits;
         private readonly TestElevationComparator pclass;
-        private readonly string fieldname;
+        internal readonly string fieldname;
 
         public AnonymousFieldComparator(int numHits, string fieldname)
         {

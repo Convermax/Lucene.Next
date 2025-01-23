@@ -1,6 +1,6 @@
 
 namespace System;
-public class TreeSet<T1>: HashSet<T1>
+public class TreeSet<T1>: SortedSet<T1>
 {
     private IComparer<T1> comparator;
     private TreeSet<T1> otherFreqNormPairs;

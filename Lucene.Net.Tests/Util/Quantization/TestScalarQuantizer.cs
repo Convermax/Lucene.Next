@@ -213,7 +213,7 @@ public class TestScalarQuantizer : LuceneTestCase
 
         {
             TestSimpleFloatVectorValues floatVectorValues = FromFloatsWithRandomDeletions(floats, Random().NextInt(numVecs - 1) + 1);
-            ScalarQuantizer.FromVectors(floatVectorValues, 0.99F, floatVectorValues.numLiveVectors, (byte)(7), Math.Max(Random().NextInt(floatVectorValues.floats.length - 1) + 1, SCRATCH_SIZE + 1));
+            ScalarQuantizer.FromVectors(floatVectorValues, 0.99F, floatVectorValues.numLiveVectors, (byte)(7), Math.Max(Random().NextInt(floatVectorValues.floats.Length - 1) + 1, SCRATCH_SIZE + 1));
         }
     }
 
@@ -314,7 +314,7 @@ public class TestScalarQuantizer : LuceneTestCase
 
     internal class TestSimpleFloatVectorValues : FloatVectorValues
     {
-        protected readonly float[][] floats;
+        internal readonly float[][] floats;
         protected readonly HashSet<int> deletedVectors;
         protected readonly int[] ordToDoc;
         internal readonly int numLiveVectors;

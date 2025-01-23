@@ -20,6 +20,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Xunit.Internal;
 
 namespace Lucene.Util.Automaton;
 public class TestRegExp : LuceneTestCase
@@ -263,13 +264,13 @@ public class TestRegExp : LuceneTestCase
                 replacementPart.CodePoints().ForEach(((p) =>
                 {
                     int switchedP = p;
-                    if (Character.IsLowerCase(p))
+                    if (Character.IsLower(p))
                     {
-                        switchedP = Character.ToUpperCase(p);
+                        switchedP = Character.ToUpper(p);
                     }
                     else
                     {
-                        switchedP = Character.ToLowerCase(p);
+                        switchedP = Character.ToLower(p);
                     }
 
                     switchedCase.AppendCodePoint(switchedP);

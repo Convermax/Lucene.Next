@@ -257,3 +257,42 @@ public abstract class BaseXYShapeTestCase : BaseSpatialTestCase<BaseXYShapeTestC
     // --------------------
     }
 }
+
+public static class BaseXYShapeTestCaseShapeTypeUtils
+{
+    static BaseXYShapeTestCase.ShapeType[] subList = new BaseXYShapeTestCase.ShapeType[] 
+    {
+        BaseXYShapeTestCase.ShapeType.POINT,
+        BaseXYShapeTestCase.ShapeType.LINE,
+        BaseXYShapeTestCase.ShapeType.POLYGON 
+    };
+    public static object NextShape(this BaseXYShapeTestCase.ShapeType type) 
+    {
+        switch (type)
+        {
+            case BaseXYShapeTestCase.ShapeType.POINT:
+                return ShapeTestUtil.NextXYPoint();
+            case BaseXYShapeTestCase.ShapeType.LINE:
+                return ShapeTestUtil.NextLine();
+            case BaseXYShapeTestCase.ShapeType.POLYGON:
+                while (true)
+                {
+                    XYPolygon p = ShapeTestUtil.NextPolygon();
+                    try
+                    {
+                        Tessellator.Tessellate(p, true);
+                        return p;
+                    }
+                    catch (ArgumentException e)
+                    {
+                        // if we can't tessellate; then random polygon generator created a malformed shape
+                    }
+                }
+            case BaseXYShapeTestCase.ShapeType.MIXED:
+                return RandomPicks.RandomFrom(new Random(), subList).NextShape();
+            default:
+                throw new NotImplementedException();
+        }
+    }
+
+}

@@ -421,7 +421,7 @@ public class LongArrayList : IEnumerable<LongCursor>, ICloneable, Accountable
     /// <summary>
     /// Compare index-aligned elements against another {@link LongArrayList}.
     /// </summary>
-    protected virtual bool EqualElements(LongArrayList other)
+    public virtual bool EqualElements(LongArrayList other)
     {
         int max = Size();
         if (other.Count() != max)

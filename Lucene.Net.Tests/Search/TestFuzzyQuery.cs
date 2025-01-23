@@ -677,7 +677,7 @@ public class TestFuzzyQuery : LuceneTestCase
         otherPoints = ToIntsRef(other);
         n = targetPoints.length;
         int m = otherPoints.length;
-        d = new int[n + 1][m + 1];
+        d = new int[n + 1][].Init(m + 1);
         if (n == 0 || m == 0)
         {
             if (n == m)

@@ -561,7 +561,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
                 field1.SetBytesValue(s1);
                 field2.SetBytesValue(s2);
                 w.AddDocument(doc);
-                HashSet<BytesRef> set = new TreeSet<BytesRef>(DummyArrays.AsList(s1, s2));
+                ISet<BytesRef> set = new TreeSet<BytesRef>(DummyArrays.AsList(s1, s2));
                 @out.WriteVInt(set.Count);
                 foreach (BytesRef @ref in set)
                 {

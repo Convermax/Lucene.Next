@@ -892,7 +892,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
             return queryRelation == QueryRelation.INTERSECTS ? false : true;
         }
 
-        protected virtual Component2D.WithinRelation TestWithinQuery(Component2D query, Lucene.Document.Field[] fields)
+        public virtual Component2D.WithinRelation TestWithinQuery(Component2D query, Lucene.Document.Field[] fields)
         {
             Component2D.WithinRelation answer = Component2D.WithinRelation.DISJOINT;
             ShapeField.DecodedTriangle decodedTriangle = new ShapeField.DecodedTriangle();

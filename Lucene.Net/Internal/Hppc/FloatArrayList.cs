@@ -422,7 +422,7 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, Accountable
     /// <summary>
     /// Compare index-aligned elements against another {@link FloatArrayList}.
     /// </summary>
-    protected virtual bool EqualElements(FloatArrayList other)
+    public virtual bool EqualElements(FloatArrayList other)
     {
         int max = Size();
         if (other.Count() != max)

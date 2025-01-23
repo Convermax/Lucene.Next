@@ -191,7 +191,7 @@ public sealed class XYPolygon : XYGeometry
         return holes.Length;
     }
 
-    protected override Component2D ToComponent2D()
+    public override Component2D ToComponent2D()
     {
         return Polygon2D.Create(this);
     }

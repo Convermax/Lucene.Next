@@ -620,7 +620,7 @@ public class TestLongObjectHashMap : LuceneTestCase
         AssertEquals(l3, l2);
     }
 
-    internal class Sub : LongObjectHashMap
+    internal class Sub : LongObjectHashMap<object>
     {
     }
 }

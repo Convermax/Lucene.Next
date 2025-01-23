@@ -60,7 +60,7 @@ public sealed class XYRectangle : XYGeometry
         this.maxY = CheckVal(maxY);
     }
 
-    protected override Component2D ToComponent2D()
+    public override Component2D ToComponent2D()
     {
         return Rectangle2D.Create(this);
     }

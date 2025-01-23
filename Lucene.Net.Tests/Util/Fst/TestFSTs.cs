@@ -523,12 +523,12 @@ public class TestFSTs : LuceneTestCase
             if (storeOrd)
             {
                 // fst stored the ord
-                AssertEquals("term=" + termsEnum.Term().Utf8ToString() + " " + termsEnum.Term(), termsEnum.Ord(), ((long)(fstEnum.Current().output)));
+                AssertEquals("term=" + termsEnum.Term().Utf8ToString() + " " + termsEnum.Term(), termsEnum.Ord(), ((long)(object)(fstEnum.Current().output)));
             }
             else
             {
                 // fst stored the docFreq
-                AssertEquals("term=" + termsEnum.Term().Utf8ToString() + " " + termsEnum.Term(), termsEnum.DocFreq(), (int)((((long)(fstEnum.Current().output)))));
+                AssertEquals("term=" + termsEnum.Term().Utf8ToString() + " " + termsEnum.Term(), termsEnum.DocFreq(), (int)((((long)(object)(fstEnum.Current().output)))));
             }
         }
     }
@@ -1175,7 +1175,7 @@ public class TestFSTs : LuceneTestCase
         {
             NoOutputs outputs = NoOutputs.GetSingleton();
             object nothing = outputs.GetNoOutput();
-            FSTCompiler<object> fstCompiler = new FSTCompiler.Builder(FST.INPUT_TYPE.BYTE1, outputs).Build();
+            FSTCompiler<object> fstCompiler = new FSTCompiler<object>.Builder<object>(FST<object>.INPUT_TYPE.BYTE1, outputs).Build();
             int line = 0;
             BytesRefBuilder term = new BytesRefBuilder();
             IntsRefBuilder scratchIntsRef = new IntsRefBuilder();
@@ -1187,11 +1187,11 @@ public class TestFSTs : LuceneTestCase
                     break;
                 }
 
-                term.CopyChars(w);
+                term.CopyChars(CharBuffer.Wrap(w));
                 fstCompiler.Add(Util.ToIntsRef(term.Get(), scratchIntsRef), nothing);
             }
 
-            return FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+            return FST<object>.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
         }
 
         internal virtual void Generate(List<string> @out, StringBuilder b, char from, char to, int depth)
@@ -1207,22 +1207,22 @@ public class TestFSTs : LuceneTestCase
                 {
                     b.Append(c);
                     Generate(@out, b, from, c == to ? to : from, depth - 1);
-                    b.DeleteCharAt(b.Length() - 1);
+                    b.Length = b.Length - 1;
                 }
             }
         }
 
-        public virtual int VerifyStateAndBelow(FST<object> fst, Arc<object> arc, int depth)
+        public virtual int VerifyStateAndBelow(FST<object> fst, FST<object>.Arc<object> arc, int depth)
         {
-            if (FST.TargetHasArcs(arc))
+            if (FST<object>.TargetHasArcs(arc))
             {
                 int childCount = 0;
-                BytesReader fstReader = fst.GetBytesReader();
+                FST.BytesReader fstReader = fst.GetBytesReader();
                 for (arc = fst.ReadFirstTargetArc(arc, arc, fstReader);; arc = fst.ReadNextArc(arc, fstReader), childCount++)
                 {
                     bool expanded = fst.IsExpandedTarget(arc, fstReader);
-                    int children = VerifyStateAndBelow(fst, new FST.Arc().CopyFrom(arc), depth + 1);
-                    AssertEquals((depth <= FSTCompiler.FIXED_LENGTH_ARC_SHALLOW_DEPTH && children >= FSTCompiler.FIXED_LENGTH_ARC_SHALLOW_NUM_ARCS) || children >= FSTCompiler.FIXED_LENGTH_ARC_DEEP_NUM_ARCS, expanded);
+                    int children = VerifyStateAndBelow(fst, new FST<object>.Arc<object>().CopyFrom(arc), depth + 1);
+                    AssertEquals((depth <= FSTCompiler<object>.FIXED_LENGTH_ARC_SHALLOW_DEPTH && children >= FSTCompiler<object>.FIXED_LENGTH_ARC_SHALLOW_NUM_ARCS) || children >= FSTCompiler<object>.FIXED_LENGTH_ARC_DEEP_NUM_ARCS, expanded);
                     if (arc.IsLast())
                         break;
                 }

@@ -43,7 +43,7 @@ internal sealed class PackedWriter : PackedInts.Writer
         finished = false;
     }
 
-    protected override PackedInts.Format GetFormat()
+    public override PackedInts.Format GetFormat()
     {
         return format;
     }

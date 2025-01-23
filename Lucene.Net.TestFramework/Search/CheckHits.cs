@@ -32,7 +32,7 @@ public class CheckHits:DummyAssert
     public static void CheckNoMatchExplanations(Query q, string defaultFieldName, IndexSearcher searcher, int[] results)
     {
         string d = q.ToString(defaultFieldName);
-        HashSet<int> ignore = new TreeSet<int>();
+        ISet<int> ignore = new TreeSet<int>();
         for (int i = 0; i < results.Length; i++)
         {
             ignore.Add(results[i]);
@@ -63,13 +63,13 @@ public class CheckHits:DummyAssert
     public static void CheckHitCollector(Random random, Query query, string defaultFieldName, IndexSearcher searcher, int[] results)
     {
         QueryUtils.Check(random, query, searcher);
-        HashSet<int> correct = new TreeSet<int>();
+        ISet<int> correct = new TreeSet<int>();
         for (int i = 0; i < results.Length; i++)
         {
             correct.Add(results[i]);
         }
 
-        HashSet<int> actual = searcher.Search(query, new SetCollectorManager());
+        ISet<int> actual = searcher.Search(query, new SetCollectorManager());
         AssertEquals("Simple: " + query.ToString(defaultFieldName), correct, actual);
         for (int i = -1; i < 2; i++)
         {
@@ -80,16 +80,16 @@ public class CheckHits:DummyAssert
         }
     }
 
-    private class SetCollectorManager : CollectorManager<SetCollector, HashSet<int>>
+    private class SetCollectorManager : CollectorManager<SetCollector, ISet<int>>
     {
         public virtual SetCollector NewCollector()
         {
             return new SetCollector(new HashSet<int>());
         }
 
-        public virtual HashSet<int> Reduce(ICollection<SetCollector> collectors)
+        public virtual ISet<int> Reduce(ICollection<SetCollector> collectors)
         {
-            HashSet<int> ids = new TreeSet<int>();
+            ISet<int> ids = new TreeSet<int>();
             foreach (SetCollector collector in collectors)
             {
                 ids.AddAll(collector.bag);
@@ -145,13 +145,13 @@ public class CheckHits:DummyAssert
     public static void DoCheckHits(Random random, Query query, string defaultFieldName, IndexSearcher searcher, int[] results)
     {
         ScoreDoc[] hits = searcher.Search(query, Math.Max(10, results.Length * 2)).scoreDocs;
-        HashSet<int> correct = new TreeSet<int>();
+        ISet<int> correct = new TreeSet<int>();
         foreach (int result in results)
         {
             correct.Add(result);
         }
 
-        HashSet<int> actual = new TreeSet<int>();
+        ISet<int> actual = new TreeSet<int>();
         foreach (ScoreDoc hit in hits)
         {
             actual.Add(hit.doc);

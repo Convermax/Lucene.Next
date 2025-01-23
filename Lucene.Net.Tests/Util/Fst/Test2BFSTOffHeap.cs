@@ -140,7 +140,7 @@ public class Test2BFSTOffHeap : LuceneTestCase
             DummySystem.@out.Println("\nTEST: 3 GB size; outputs=bytes");
             Lucene.Store.IndexOutput indexOutput = dir.CreateOutput("fst", IOContext.DEFAULT);
             Outputs<BytesRef> outputs = ByteSequenceOutputs.GetSingleton();
-            FSTCompiler<BytesRef> fstCompiler = new FSTCompiler<object>.Builder<object>(FST<object>.INPUT_TYPE.BYTE1, outputs).DataOutput(indexOutput).Build();
+            FSTCompiler<BytesRef> fstCompiler = new FSTCompiler<object>.Builder<BytesRef>(FST<BytesRef>.INPUT_TYPE.BYTE1, outputs).DataOutput(indexOutput).Build();
             byte[] outputBytes = new byte[20];
             BytesRef output = new BytesRef(outputBytes);
             DummyArrays.Fill(ints, 0);
