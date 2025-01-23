@@ -107,8 +107,8 @@ public class TestFieldType : LuceneTestCase
     private static FieldType RandomFieldType()
     {
         // setDimensions handled special as values must be in-bounds.
-        Method setDimensionsMethodA = typeof(FieldType).GetMethod("setDimensions", typeof(int), typeof(int));
-        Method setDimensionsMethodB = typeof(FieldType).GetMethod("setDimensions", typeof(int), typeof(int), typeof(int));
+        MethodInfo setDimensionsMethodA = typeof(FieldType).GetMethod("setDimensions", typeof(int), typeof(int));
+        MethodInfo setDimensionsMethodB = typeof(FieldType).GetMethod("setDimensions", typeof(int), typeof(int), typeof(int));
         FieldType ft = new FieldType();
         foreach (MethodInfo method in typeof(FieldType).GetMethods())
         {

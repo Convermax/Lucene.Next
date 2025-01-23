@@ -86,7 +86,7 @@ public class TestRadixSelector : LuceneTestCase
         DummyArrays.Sort(expected, from, to);
         BytesRef[] actual = (BytesRef[])arr.Clone();
         int enforcedMaxLen = Random().NextBoolean() ? maxLen : int.MaxValue;
-        RadixSelector selector = new AnonymousRadixSelector(enforcedMaxLen, actual, enforcedMaxLen);
+        RadixSelector selector = new AnonymousRadixSelector(enforcedMaxLen, actual);
         selector.Select(from, to, k);
         AssertThat(actual[k], EqualTo(expected[k]));
         for (int i = 0; i < actual.Length; ++i)

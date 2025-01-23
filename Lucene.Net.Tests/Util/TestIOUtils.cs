@@ -177,7 +177,7 @@ public class TestIOUtils : LuceneTestCase
             throw new Exception("" + i);
         }))));
         AssertEquals("1", runtimeException.GetMessage());
-        AssertEquals(1, runtimeException.GetSuppressed().length);
+        AssertEquals(1, runtimeException.GetSuppressed().Length);
         AssertEquals("2", runtimeException.GetSuppressed()[0].GetMessage());
         AssertEquals(2, closed.Count);
         AssertEquals(1, closed[0]);

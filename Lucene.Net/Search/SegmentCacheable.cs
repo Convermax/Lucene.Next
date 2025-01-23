@@ -21,10 +21,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Search;
-public interface SegmentCacheable
-{
-    /// <summary>
-    /// </summary>
-    /// <returns>{@code true} if the object can be cached against a given leaf</returns>
-    bool IsCacheable(LeafReaderContext ctx);
-}
+/// <summary>
+/// </summary>
+/// <returns>{@code true} if the object can be cached against a given leaf</returns>
+public delegate bool SegmentCacheable(LeafReaderContext ctx);

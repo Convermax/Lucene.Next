@@ -1,5 +1,5 @@
 namespace System;
-public class PropertyPermission
+public class PropertyPermission:Permission
 {
     public PropertyPermission(string v1, string v2)
     {

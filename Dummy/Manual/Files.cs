@@ -88,6 +88,11 @@ public static class Files
         throw new NotImplementedException();
     }
 
+    public static StreamReader NewBufferedReader(DirectoryInfo directoryInfo)
+    {
+        throw new NotImplementedException();
+    }
+
     public static Writer NewBufferedWriter(DirectoryInfo directoryInfo, Encoding uTF_8)
     {
         throw new NotImplementedException();

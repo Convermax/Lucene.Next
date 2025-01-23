@@ -18,6 +18,18 @@ public class Map
         throw new NotImplementedException();
     }
 
+    public static Dictionary<TK, TV> Of<TK, TV>(TK key, TV value)
+    {
+        throw new NotImplementedException();
+    }
+    public static Dictionary<TK, TV> Of<TK, TV>(TK key, TV value, TK key2, TV value2)
+    {
+        throw new NotImplementedException();
+    }
+    public static Dictionary<TK, TV> Of<TK, TV>(TK key, TV value, TK key2, TV value2, TK key3, TV value3)
+    {
+        throw new NotImplementedException();
+    }
     public class Entry
     {
         public static IComparer<KeyValuePair<TK, TV>> ComparingByKey<TK,TV>()

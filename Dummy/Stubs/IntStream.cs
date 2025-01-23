@@ -63,4 +63,22 @@ public class IntStream:IEnumerable<int>
     {
         throw new NotImplementedException();
     }
+
+    public Stream<int> Boxed()
+    {
+        throw new NotImplementedException();
+    }
+    public Optional<int> Min()
+    {
+        throw new NotImplementedException();
+    }
+    public Optional<int> Max()
+    {
+        throw new NotImplementedException();
+    }
+
+    public Stream<T> Map<T>(Func<int, T> value)
+    {
+        throw new NotImplementedException();
+    }
 }

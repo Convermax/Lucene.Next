@@ -183,7 +183,7 @@ public class TestBKDRadixSelector : LuceneTestCase
         int sortedOnHeap = Random().NextInt(5000);
         PointWriter points = GetRandomPointWriter(config, dir, values);
         int numberValues = Random().NextInt(8) + 2;
-        byte[][] differentValues = new byte[numberValues][config.PackedBytesLength()];
+        byte[][] differentValues = new byte[numberValues][].Init(config.PackedBytesLength());
         for (int i = 0; i < numberValues; i++)
         {
             Random().NextBytes(differentValues[i]);

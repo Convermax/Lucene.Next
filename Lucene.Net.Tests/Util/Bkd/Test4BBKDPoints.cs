@@ -57,7 +57,7 @@ public class Test4BBKDPoints : LuceneTestCase
         Lucene.Store.IndexOutput @out = dir.CreateOutput("1d.bkd", IOContext.DEFAULT);
         IORunnable finalizer = w.Finish(@out, @out, @out);
         long indexFP = @out.GetFilePointer();
-        finalizer.Run();
+        finalizer();
         @out.Dispose();
         IndexInput @in = dir.OpenInput("1d.bkd", IOContext.DEFAULT);
         @in.Seek(indexFP);
@@ -101,7 +101,7 @@ public class Test4BBKDPoints : LuceneTestCase
         Lucene.Store.IndexOutput @out = dir.CreateOutput("2d.bkd", IOContext.DEFAULT);
         IORunnable finalizer = w.Finish(@out, @out, @out);
         long indexFP = @out.GetFilePointer();
-        finalizer.Run();
+        finalizer();
         @out.Dispose();
         IndexInput @in = dir.OpenInput("2d.bkd", IOContext.DEFAULT);
         @in.Seek(indexFP);

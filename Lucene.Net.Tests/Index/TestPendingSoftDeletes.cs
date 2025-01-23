@@ -287,13 +287,23 @@ public class TestPendingSoftDeletes : TestPendingDeletes
 
     private DocValuesFieldUpdates SingleUpdate(IList<int> docsChanged, int maxDoc, bool hasValue)
     {
-        return new AnonymousDocValuesFieldUpdates(maxDoc, 0, "_soft_deletes", DocValuesType.NUMERIC);
+        return new AnonymousDocValuesFieldUpdates(maxDoc, 0, "_soft_deletes", DocValuesType.NUMERIC, hasValue, docsChanged);
     }
 
     private sealed class AnonymousIEnumerator : DocValuesFieldUpdates.Iterator
     {
-        internal IEnumerator<int> iter = docsChanged.GetEnumerator();
+        internal IEnumerator<int> iter;
         internal int doc = -1;
+        private bool hasValue;
+        private IList<int> docsChanged;
+
+        public AnonymousIEnumerator(bool hasValue, IList<int> docsChanged)
+        {
+            this.hasValue = hasValue;
+            this.docsChanged = docsChanged;
+            iter = docsChanged.GetEnumerator();
+        }
+
         public override int NextDoc()
         {
             return doc = iter.Next();
@@ -327,8 +337,21 @@ public class TestPendingSoftDeletes : TestPendingDeletes
 
     private sealed class AnonymousDocValuesFieldUpdates : DocValuesFieldUpdates
     {
-        public AnonymousDocValuesFieldUpdates(int maxDoc, long delGen, string field, DocValuesType type) : base(maxDoc, delGen, field, type)
+        private readonly int maxDoc;
+        private readonly long delGen;
+        private readonly string field;
+        private readonly DocValuesType type;
+        private readonly bool hasValue;
+        private readonly IList<int> docsChanged;
+
+        public AnonymousDocValuesFieldUpdates(int maxDoc, long delGen, string field, DocValuesType type, bool hasValue, IList<int> docsChanged) : base(maxDoc, delGen, field, type)
         {
+            this.maxDoc = maxDoc;
+            this.delGen = delGen;
+            this.field = field;
+            this.type = type;
+            this.hasValue = hasValue;
+            this.docsChanged = docsChanged;
         }
 
         internal override void Add(int doc, long value)
@@ -348,7 +371,7 @@ public class TestPendingSoftDeletes : TestPendingDeletes
 
         internal override Iterator GetEnumerator()
         {
-            return new AnonymousIEnumerator();
+            return new AnonymousIEnumerator(hasValue, docsChanged);
         }
     }
 }

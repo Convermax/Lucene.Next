@@ -402,7 +402,7 @@ public class TestTopFieldCollector : LuceneTestCase
 
         )
         {
-            searcher.Search(query, new AnonymousCollectorManager());
+            searcher.Search(query, new AnonymousCollectorManager(sort));
         }
 
         reader.Dispose();
@@ -415,19 +415,22 @@ public class TestTopFieldCollector : LuceneTestCase
         internal int lastComputedDoc = -1;
         public override float Score()
         {
-            if (lastComputedDoc == currentDoc)
+            if (lastComputedDoc == this.aclass.currentDoc)
             {
-                throw new InvalidOperationException("Score computed twice on " + currentDoc);
+                throw new InvalidOperationException("Score computed twice on " + this.aclass.currentDoc);
             }
 
-            lastComputedDoc = currentDoc;
-            return scorer.score;
+            lastComputedDoc = this.aclass.currentDoc;
+            return scorer.Score();
         }
 
         private readonly Lucene.Search.Scorable scorer;
-        public AnonymousFilterScorable(Lucene.Search.Scorable scorer) : base(scorer)
+        private readonly AnonymousFilterLeafCollector aclass;
+
+        public AnonymousFilterScorable(Lucene.Search.Scorable scorer, AnonymousFilterLeafCollector aclass) : base(scorer)
         {
             this.scorer = scorer;
+            this.aclass = aclass;
         }
     }
 
@@ -447,13 +450,20 @@ public class TestTopFieldCollector : LuceneTestCase
 
         public override void SetScorer(Scorable scorer)
         {
-            Scorable s = new AnonymousFilterScorable(scorer, scorer);
+            Scorable s = new AnonymousFilterScorable(scorer, this);
             base.SetScorer(s);
         }
     }
 
     private sealed class AnonymousCollector : Collector
     {
+        private TopFieldCollector topCollector;
+
+        public AnonymousCollector(TopFieldCollector topCollector)
+        {
+            this.topCollector = topCollector;
+        }
+
         public LeafCollector GetLeafCollector(LeafReaderContext context)
         {
             LeafCollector @in = topCollector.GetLeafCollector(context);
@@ -468,11 +478,19 @@ public class TestTopFieldCollector : LuceneTestCase
 
     private sealed class AnonymousCollectorManager : CollectorManager<Collector, DummyVoid>
     {
-        internal TopFieldCollectorManager topFieldCollectorManager = new TopFieldCollectorManager(sort, TestUtil.NextInt(Random(), 1, 2), int.MaxValue);
+        internal TopFieldCollectorManager topFieldCollectorManager;
+        private Sort sort;
+
+        public AnonymousCollectorManager(Sort sort)
+        {
+            this.sort = sort;
+            topFieldCollectorManager = new TopFieldCollectorManager(sort, TestUtil.NextInt(Random(), 1, 2), int.MaxValue);
+        }
+
         public Collector NewCollector()
         {
             TopFieldCollector topCollector = topFieldCollectorManager.NewCollector();
-            return new AnonymousCollector();
+            return new AnonymousCollector(topCollector);
         }
 
         public DummyVoid Reduce(ICollection<Collector> collectors)

@@ -180,6 +180,10 @@ public class TestLRUQueryCache : LuceneTestCase
 
     private sealed class AnonymousFilterCollector : FilterCollector
     {
+        public AnonymousFilterCollector(Collector @in) : base(@in)
+        {
+        }
+
         public override ScoreMode ScoreMode()
         {
             // will not use the cache because of scores
@@ -189,6 +193,13 @@ public class TestLRUQueryCache : LuceneTestCase
 
     private sealed class AnonymousCollectorManager : CollectorManager<FilterCollector, int>
     {
+        private CollectorManager<DummyTotalHitCountCollector, int> collectorManager;
+
+        public AnonymousCollectorManager(CollectorManager<DummyTotalHitCountCollector, int> collectorManager)
+        {
+            this.collectorManager = collectorManager;
+        }
+
         public FilterCollector NewCollector()
         {
             return new AnonymousFilterCollector(collectorManager.NewCollector());
@@ -216,7 +227,7 @@ public class TestLRUQueryCache : LuceneTestCase
                         CollectorManager<DummyTotalHitCountCollector, int> collectorManager = DummyTotalHitCountCollector.CreateManager();
                         // will use the cache
                         int totalHits1 = searcher.Search(q, collectorManager);
-                        long totalHits2 = searcher.Search(q, new AnonymousCollectorManager());
+                        long totalHits2 = searcher.Search(q, new AnonymousCollectorManager(collectorManager));
                         AssertEquals(totalHits2, totalHits1);
                     }
                     finally
@@ -854,7 +865,7 @@ public class TestLRUQueryCache : LuceneTestCase
         Lucene.Index.DirectoryReader reader2 = w2.GetReader();
         int segmentCount2 = reader2.Leaves().Count;
         IndexSearcher searcher2 = new IndexSearcher(reader2);
-        Dictionary<IndexReader.CacheKey, int> indexId = new Dictionary<IndexReader.CacheKey, int>();
+        Dictionary<object, int> indexId = new Dictionary<object, int>();
         foreach (LeafReaderContext ctx in reader1.Leaves())
         {
             indexId.Put(ctx.Reader().GetCoreCacheHelper().GetKey(), 1);
@@ -2229,6 +2240,7 @@ public class TestLRUQueryCache : LuceneTestCase
             {
                 this.pclass = pclass;
                 this.context = context;
+                this.scoreMode = scoreMode;
             }
         }
 
@@ -2244,12 +2256,12 @@ public class TestLRUQueryCache : LuceneTestCase
                 return DocValues.IsCacheable(ctx, this.pclass.field);
             }
 
-            private readonly Lucene.Search.Query query;
             private readonly float score;
             private readonly DVCacheQuery pclass;
             public AnonymousConstantScoreWeight4(Lucene.Search.Query query, float score, DVCacheQuery pclass) : base(query, score)
             {
                 this.pclass = pclass;
+                this.scoreMode = scoreMode;
             }
         }
 

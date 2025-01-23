@@ -169,6 +169,10 @@ public class TestCheckIndex : BaseTestCheckIndex
 
     private sealed class AnonymousToken : Token
     {
+        public AnonymousToken(string text, int start, int end) : base(text, start, end)
+        {
+        }
+
         AnonymousToken()
         {
             SetPayload(new BytesRef("pay1"));
@@ -177,6 +181,10 @@ public class TestCheckIndex : BaseTestCheckIndex
 
     private sealed class AnonymousToken1 : Token
     {
+        public AnonymousToken1(string text, int start, int end) : base(text, start, end)
+        {
+        }
+
         AnonymousToken1()
         {
             SetPayload(new BytesRef("pay2"));
@@ -256,7 +264,7 @@ public class TestCheckIndex : BaseTestCheckIndex
 
             using (CheckIndex checkers = new CheckIndex(dir))
             {
-                CheckIndex.Status checkIndexStatus = checkers.CheckIndexMethod();
+                CheckIndex.Status checkIndexStatus = checkers.DoCheckIndex();
                 AssertTrue(checkIndexStatus.clean);
             }
 
@@ -265,7 +273,7 @@ public class TestCheckIndex : BaseTestCheckIndex
             dir.DeleteFile("_0.si");
             using (CheckIndex checkers = new CheckIndex(dir))
             {
-                CheckIndex.Status checkIndexStatus = checkers.CheckIndexMethod();
+                CheckIndex.Status checkIndexStatus = checkers.DoCheckIndex();
                 AssertFalse(checkIndexStatus.clean);
             }
         }

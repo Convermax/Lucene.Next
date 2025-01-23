@@ -177,6 +177,11 @@ public class TestByteBlockPool : LuceneTestCase
     private sealed class AnonymousLuceneUtilIntBlockPoolAllocator : ByteBlockPool.Allocator
     {
         internal readonly byte[] buffer = new byte[0];
+
+        public AnonymousOrgApacheLuceneUtilIntBlockPoolAllocator(int blockSize) : base(blockSize)
+        {
+        }
+
         public override void RecycleByteBlocks(byte[][] blocks, int start, int end)
         {
         }

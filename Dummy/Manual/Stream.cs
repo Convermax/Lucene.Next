@@ -124,7 +124,7 @@ public class Stream<T>
         return new Stream<T>(args.AsEnumerable());
     }
 
-    public void ForEach<T>(Action<T> action)
+    public void ForEach(Action<T> action)
     {
         throw new NotImplementedException();
     }
@@ -145,6 +145,11 @@ public class Stream<T>
     }
 
     public Optional<T> FindFirst()
+    {
+        throw new NotImplementedException();
+    }
+
+    public RRes Reduce<RRes>(RRes initial, Func<RRes, T, RRes> value)
     {
         throw new NotImplementedException();
     }

@@ -26,6 +26,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Globalization;
 
 namespace Lucene.Internal.Vectorization;
 public class TestVectorScorer : LuceneTestCase
@@ -341,8 +342,8 @@ public class TestVectorScorer : LuceneTestCase
                         int ord2 = size - 1;
                         foreach (var ords in ListUtils.Of(ListUtils.Of(ord1, ord2), ListUtils.Of(ord2, ord1)))
                         {
-                            int idx0 = ords.GetFirst();
-                            int idx1 = ords.GetLast();
+                            int idx0 = ords.First();
+                            int idx1 = ords.Last();
                             // getRandomVectorScorerSupplier
                             var scorer1 = DEFAULT_SCORER.GetRandomVectorScorerSupplier(sim, vectorValues);
                             var scorer1idx0 = scorer1.Scorer();
@@ -403,8 +404,8 @@ public class TestVectorScorer : LuceneTestCase
                         AssertEquals(scorer1idx0.Score(0), expected, DELTA);
                         var scorer1 = DEFAULT_SCORER.GetRandomVectorScorer(sim, vectorValues, new float[] { 1F });
                         var scorer2 = MEMSEG_SCORER.GetRandomVectorScorer(sim, vectorValues, new float[] { 1F });
-                        AssertTrue(scorer1.ToString().ToLowerCase(ROOT).Contains("float"));
-                        AssertTrue(scorer2.ToString().ToLowerCase(ROOT).Contains("float"));
+                        AssertTrue(scorer1.ToString().ToLowerCase(CultureInfo.InvariantCulture).Contains("float"));
+                        AssertTrue(scorer2.ToString().ToLowerCase(CultureInfo.InvariantCulture).Contains("float"));
                         expected = scorer1.Score(0);
                         AssertEquals(scorer2.Score(0), expected, DELTA);
                         ExpectThrows<Exception>(typeof(Exception), (() => DEFAULT_SCORER.GetRandomVectorScorer(sim, vectorValues, new byte[] { 1 })));

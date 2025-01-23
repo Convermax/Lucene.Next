@@ -634,7 +634,7 @@ public class TestAutomaton : LuceneTestCase
                 if (sx.Length < digits)
                 {
                     // Left-fill with 0s
-                    sx = b.Substring(sx.Length) + sx;
+                    sx = b.ToString().Substring(sx.Length) + sx;
                 }
                 else if (digits == 0)
                 {
@@ -1092,13 +1092,19 @@ public class TestAutomaton : LuceneTestCase
                         suba2.FinishState();
                         @as.Add(suba2);
                         IEnumerator<BytesRef> it = terms.GetEnumerator();
-                        while (it.HasNext())
+                        List<BytesRef> toRemove = new List<BytesRef>();
+                        while (it.MoveNext())
                         {
-                            BytesRef term = it.Next();
+                            BytesRef term = it.Current;
                             if (term.length > 0 && (term.bytes[term.offset] & 0xFF) == prefix)
                             {
-                                it.Remove();
+                                //it.Remove();
+                                toRemove.Add(term);
                             }
+                        }
+                        foreach(var term in toRemove)
+                        {
+                            terms.Remove(term);
                         }
                     }
 
@@ -1155,17 +1161,17 @@ public class TestAutomaton : LuceneTestCase
 
                     a = Operations.Intersection(a, a2);
                     IEnumerator<BytesRef> it = terms.GetEnumerator();
-                    while (it.HasNext())
+                    List<BytesRef> toRemove = new List<BytesRef>();
+                    while (it.MoveNext())
                     {
-                        BytesRef term = it.Next();
+                        BytesRef term = it.Current;
                         if (term.length == 0 || prefixes.Contains(term.bytes[term.offset] & 0xff) == false)
                         {
                             if (VERBOSE)
                             {
                                 DummySystem.@out.Println("  drop term=" + term);
                             }
-
-                            it.Remove();
+                            toRemove.Add(it.Current);
                         }
                         else
                         {
@@ -1174,6 +1180,10 @@ public class TestAutomaton : LuceneTestCase
                                 DummySystem.@out.Println("  keep term=" + term);
                             }
                         }
+                    }
+                    foreach(var item in toRemove)
+                    {
+                         terms.Remove(item);
                     }
                 }
 

@@ -61,12 +61,12 @@ public sealed class MinimizationOperations
         // initialize data structures
         int[] sigma = a.GetStartPoints();
         int sigmaLen = sigma.Length, statesLen = a.GetNumStates();
-        IntArrayList[][] reverse = new IntArrayList[statesLen][sigmaLen];
+        IntArrayList[][] reverse = new IntArrayList[statesLen][].Init(sigmaLen);
         IntHashSet[] partition = new IntHashSet[statesLen];
         IntArrayList[] splitblock = new IntArrayList[statesLen];
         int[] block = new int[statesLen];
-        StateList[][] active = new StateList[statesLen][sigmaLen];
-        StateListNode[][] active2 = new StateListNode[statesLen][sigmaLen];
+        StateList[][] active = new StateList[statesLen][].Init(sigmaLen);
+        StateListNode[][] active2 = new StateListNode[statesLen][].Init(sigmaLen);
         LinkedList<IntPair> pending = new LinkedList<IntPair>();
         System.BitSet pending2 = new System.BitSet(sigmaLen * statesLen);
         System.BitSet split = new System.BitSet(statesLen), refine = new System.BitSet(statesLen), refine2 = new System.BitSet(statesLen);

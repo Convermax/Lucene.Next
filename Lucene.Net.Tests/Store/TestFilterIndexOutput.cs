@@ -40,11 +40,11 @@ public class TestFilterIndexOutput : BaseDataOutputTestCase<FilterIndexOutput>
             if (m.DeclaringType == typeof(FilterIndexOutput))
             {
                 // verify that only abstract methods are overridden
-                Method indexOutputMethod;
+                MethodInfo indexOutputMethod;
                 try
                 {
-                    indexOutputMethod = typeof(Lucene.Store.IndexOutput).GetMethod(m.Name, m.GetParameterTypes());
-                    AssertTrue("Non-abstract method " + m.Name+ " is overridden", Modifier.IsAbstract(indexOutputMethod.GetModifiers()));
+                    indexOutputMethod = typeof(Lucene.Store.IndexOutput).GetMethod(m.Name, m.GetParameters().Select(p=>p.ParameterType).ToArray());
+                    AssertTrue("Non-abstract method " + m.Name+ " is overridden", indexOutputMethod.IsAbstract);
                 }
                 catch (Exception e)
                 {

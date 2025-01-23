@@ -503,7 +503,7 @@ public class TestTermInSetQuery : LuceneTestCase
         }
 
         TermInSetQuery t = new TermInSetQuery("field", terms);
-        t.Visit(new AnonymousQueryVisitor1());
+        t.Visit(new AnonymousQueryVisitor1(terms));
     }
 
     private sealed class AnonymousQueryVisitor : QueryVisitor
@@ -522,6 +522,13 @@ public class TestTermInSetQuery : LuceneTestCase
 
     private sealed class AnonymousQueryVisitor1 : QueryVisitor
     {
+        private IList<BytesRef> terms;
+
+        public AnonymousQueryVisitor1(IList<BytesRef> terms)
+        {
+            this.terms = terms;
+        }
+
         public override void ConsumeTerms(Query query, params Term[] terms)
         {
             Fail("TermInSetQuery with multiple terms should build automaton");
@@ -531,10 +538,10 @@ public class TestTermInSetQuery : LuceneTestCase
         {
             ByteRunnable a = automaton.Get();
             BytesRef test = NewBytesRef("nonmatching");
-            AssertFalse(a.Run(test.bytes, test.offset, test.length));
+            AssertFalse(((ByteRunnable)a).Run(test.bytes, test.offset, test.length));
             foreach (BytesRef term in terms)
             {
-                AssertTrue(a.Run(term.bytes, term.offset, term.length));
+                AssertTrue(((ByteRunnable)a).Run(term.bytes, term.offset, term.length));
             }
         }
     }

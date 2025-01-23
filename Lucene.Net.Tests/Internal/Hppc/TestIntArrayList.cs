@@ -269,7 +269,7 @@ public class TestIntArrayList : LuceneTestCase
     public virtual void TestIterator()
     {
         list.Add(AsArray(0, 1, 2, 3));
-        IEnumerator<IntCursor> iterator = list.GetEnumerator();
+        IPeekableEnumerator<IntCursor> iterator = list.GetEnumerator();
         int count = 0;
         while (iterator.HasNext())
         {

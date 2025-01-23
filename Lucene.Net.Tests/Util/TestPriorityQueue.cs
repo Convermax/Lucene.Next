@@ -19,6 +19,8 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static System.MatcherAssert;
+
 
 namespace Lucene.Util;
 public class TestPriorityQueue : LuceneTestCase
@@ -334,7 +336,7 @@ public class TestPriorityQueue : LuceneTestCase
     public virtual void TestIteratorEmpty()
     {
         IntegerQueue queue = new IntegerQueue(3);
-        IEnumerator<int> it = queue.GetEnumerator();
+        IPeekableEnumerator<int> it = queue.GetEnumerator();
         AssertFalse(it.HasNext());
         ExpectThrows<NoSuchElementException>(typeof(NoSuchElementException), (() =>
         {
@@ -346,7 +348,7 @@ public class TestPriorityQueue : LuceneTestCase
     {
         IntegerQueue queue = new IntegerQueue(3);
         queue.Add(1);
-        IEnumerator<int> it = queue.GetEnumerator();
+        IPeekableEnumerator<int> it = queue.GetEnumerator();
         AssertTrue(it.MoveNext());
         AssertEquals(1, it.Current);
         AssertFalse(it.HasNext());
@@ -361,7 +363,7 @@ public class TestPriorityQueue : LuceneTestCase
         IntegerQueue queue = new IntegerQueue(3);
         queue.Add(1);
         queue.Add(2);
-        IEnumerator<int> it = queue.GetEnumerator();
+        IPeekableEnumerator<int> it = queue.GetEnumerator();
         AssertTrue(it.MoveNext());
         AssertEquals(1, it.Current);
         AssertTrue(it.MoveNext());

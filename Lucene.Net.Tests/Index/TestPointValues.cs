@@ -551,7 +551,7 @@ public class TestPointValues : LuceneTestCase
                 if (points != null)
                 {
                     docCount += points.GetDocCount();
-                    size += points.Size();
+                    size += (int)points.Size();
                 }
             }
 
@@ -585,7 +585,7 @@ public class TestPointValues : LuceneTestCase
         // ... across 2 fields:
         AssertEquals(2, segStatus.pointsStatus.totalValueFields);
         // Make sure CheckIndex in fact declares that it is testing points!
-        AssertTrue(output.ToString(UTF_8).Contains("test: points..."));
+        AssertTrue(output.ToString(Encoding.UTF8).Contains("test: points..."));
         dir.Dispose();
     }
 

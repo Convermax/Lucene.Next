@@ -334,7 +334,7 @@ public class TestCharObjectHashMap : LuceneTestCase
         AssertEquals(false, map.IsEmpty());
         AssertEquals(value1, map[empty]);
         AssertEquals(value1, map.GetOrDefault(empty, value2));
-        AssertEquals(true, map.GetEnumerator().HasNext());
+        AssertEquals(true, map.GetEnumerator().MoveNext());
         AssertEquals(empty, map.GetEnumerator().Next().key);
         AssertEquals(value1, map.GetEnumerator().Next().value);
         map.Remove(empty);
@@ -431,7 +431,7 @@ public class TestCharObjectHashMap : LuceneTestCase
 
         AssertEquals(count, map.Size());
         map.Clear();
-        AssertFalse(map.GetEnumerator().HasNext());
+        AssertFalse(map.GetEnumerator().MoveNext());
     }
 
     /* */

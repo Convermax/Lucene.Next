@@ -51,7 +51,7 @@ public class TestCodecUtil : LuceneTestCase
         Lucene.Store.IndexOutput output = new ByteBuffersIndexOutput(@out, "temp", "temp");
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            CodecUtil.WriteHeader(output, tooConvert.ToString(), 5);
+            CodecUtil.WriteHeader(output, tooLong.ToString(), 5);
         }));
     }
 
@@ -211,7 +211,7 @@ public class TestCodecUtil : LuceneTestCase
         Lucene.Store.IndexOutput output = new ByteBuffersIndexOutput(@out, "temp", "temp");
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            CodecUtil.WriteIndexHeader(output, "foobar", 5, StringHelper.RandomId(), tooConvert.ToString());
+            CodecUtil.WriteIndexHeader(output, "foobar", 5, StringHelper.RandomId(), tooLong.ToString());
         }));
     }
 

@@ -14,6 +14,11 @@ public class CountDownLatch
         throw new NotImplementedException();
     }
 
+    public bool Await(int v, TimeUnit mILLISECONDS)
+    {
+        throw new NotImplementedException();
+    }
+
     public void CountDown()
     {
         throw new NotImplementedException();

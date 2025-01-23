@@ -503,7 +503,12 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, Accountable
         }
     }
 
-    public virtual IEnumerator<FloatCursor> GetEnumerator()
+    public virtual IPeekableEnumerator<FloatCursor> GetEnumerator()
+    {
+        return new ValueIterator(buffer, Size());
+    }
+
+    IEnumerator<FloatCursor> IEnumerable<FloatCursor>.GetEnumerator()
     {
         return new ValueIterator(buffer, Size());
     }

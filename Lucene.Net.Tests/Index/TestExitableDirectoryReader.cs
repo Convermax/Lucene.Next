@@ -25,6 +25,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static System.RandomizedTest;
 
 namespace Lucene.Index;
 public class TestExitableDirectoryReader : LuceneTestCase
@@ -275,6 +276,10 @@ public class TestExitableDirectoryReader : LuceneTestCase
 
     private sealed class AnonymousExitableTerms : ExitableDirectoryReader.ExitableTerms
     {
+        public AnonymousExitableTerms(Terms terms, QueryTimeout queryTimeout) : base(terms, queryTimeout)
+        {
+        }
+
         public override Lucene.Index.TermsEnum GetEnumerator()
         {
             Fail("min and max should be retrieved from block tree, no need to iterate");

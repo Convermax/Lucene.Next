@@ -22,6 +22,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static System.RandomizedTest;
 
 namespace Lucene.Document;
 public class TestPerFieldConsistency : LuceneTestCase

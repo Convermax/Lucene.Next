@@ -151,10 +151,10 @@ public class TestStressDeletes : LuceneTestCase
         private readonly int iters;
         private readonly int numIDs;
         private readonly object[] locks;
-        private readonly Dictionary<int, bool> exists;
+        private readonly IDictionary<int, bool> exists;
         private readonly Lucene.Index.IndexWriter w;
         private readonly int deleteMode;
-        public AnonymousThreadWrapper(CountDownLatch startingGun, int iters, int numIDs, object[] locks, Dictionary<int, bool> exists, Lucene.Index.IndexWriter w, int deleteMode)
+        public AnonymousThreadWrapper(CountDownLatch startingGun, int iters, int numIDs, object[] locks, IDictionary<int, bool> exists, Lucene.Index.IndexWriter w, int deleteMode)
         {
             this.startingGun = startingGun;
             this.iters = iters;

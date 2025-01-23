@@ -65,7 +65,7 @@ public class TestIndexOutputAlignment : LuceneTestCase
 
     public virtual void TestOutputAlignment()
     {
-        IntStream.Of(sizeof(long) , sizeof(int), sizeof(short), sizeof(byte)).ForEach(v=>v.RunTestOutputAlignment());
+        IntStream.Of(sizeof(long) , sizeof(int), sizeof(short), sizeof(byte)).ForEach(RunTestOutputAlignment);
     }
 
     private static void RunTestOutputAlignment(int alignment)

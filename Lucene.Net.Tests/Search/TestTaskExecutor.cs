@@ -24,6 +24,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static Xunit.Sdk.TestOptionsNames;
 
 namespace Lucene.Search;
 public class TestTaskExecutor : LuceneTestCase
@@ -232,6 +233,15 @@ public class TestTaskExecutor : LuceneTestCase
 
     private sealed class AnonymousLeafCollector1 : LeafCollector
     {
+        private DirectoryReader reader;
+        private Executor executor;
+
+        public AnonymousLeafCollector1(DirectoryReader reader, Executor executor)
+        {
+            this.reader = reader;
+            this.executor = executor;
+        }
+
         public void SetScorer(Scorable scorer)
         {
             // the thread local used to prevent deadlock is static, so while each
@@ -249,9 +259,18 @@ public class TestTaskExecutor : LuceneTestCase
 
     private sealed class AnonymousCollector1 : Collector
     {
+        private DirectoryReader reader;
+        private Executor executor;
+
+        public AnonymousCollector1(DirectoryReader reader, Executor executor)
+        {
+            this.reader = reader;
+            this.executor = executor;
+        }
+
         public LeafCollector GetLeafCollector(LeafReaderContext context)
         {
-            return new AnonymousLeafCollector1();
+            return new AnonymousLeafCollector1(reader, executor);
         }
 
         public ScoreMode ScoreMode()
@@ -262,9 +281,18 @@ public class TestTaskExecutor : LuceneTestCase
 
     private sealed class AnonymousCollectorManager1 : CollectorManager<Collector, DummyVoid>
     {
+        private DirectoryReader reader;
+        private Executor executor;
+
+        public AnonymousCollectorManager1(DirectoryReader reader, Executor executor)
+        {
+            this.reader = reader;
+            this.executor = executor;
+        }
+
         public Collector NewCollector()
         {
-            return new AnonymousCollector1();
+            return new AnonymousCollector1(reader, executor);
         }
 
         public DummyVoid Reduce(ICollection<Collector> collectors)
@@ -276,10 +304,10 @@ public class TestTaskExecutor : LuceneTestCase
     public virtual void TestInvokeAllDoesNotLeaveTasksBehind()
     {
         AtomicInt32 tasksStarted = new AtomicInt32(0);
-        TaskExecutor taskExecutor = new TaskExecutor(((command) =>
+        TaskExecutor taskExecutor = new TaskExecutor(WrapperUtils.Create((command) =>
         {
             tasksStarted.IncrementAndGet();
-            command.Run();
+            command();
         }));
         AtomicInt32 tasksExecuted = new AtomicInt32(0);
         IList<Callable<DummyVoid>> callables = new List<Callable<DummyVoid>>();
@@ -398,7 +426,7 @@ public class TestTaskExecutor : LuceneTestCase
             throwable = ExpectThrows<Exception>(typeof(Exception), (() => taskExecutor.InvokeAll(tasks)));
         }
 
-        AssertEquals(0, throwable.GetSuppressed().length);
+        AssertEquals(0, throwable.GetSuppressed().Length);
         AssertEquals(throwingTask, executedTasks.Get());
     }
 

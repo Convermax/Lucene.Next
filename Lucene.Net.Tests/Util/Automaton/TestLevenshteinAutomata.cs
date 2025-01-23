@@ -330,7 +330,7 @@ public class TestLevenshteinAutomata : LuceneTestCase
         sa = target.ToCharArray();
         n = sa.Length;
         int m = other.Length;
-        d = new int[n + 1][m + 1];
+        d = new int[n + 1][].Init(m + 1);
         if (n == 0 || m == 0)
         {
             if (n == m)

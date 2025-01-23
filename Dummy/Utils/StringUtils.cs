@@ -64,6 +64,10 @@ public static class StringUtils
     {
         throw new NotImplementedException();
     }
+    public static ICharSequence SubSequence(this ICharSequence str, int start, int end)
+    {
+        throw new NotImplementedException();
+    }
     public static string Repeat(this string str, int times)
     {
         throw new NotImplementedException();

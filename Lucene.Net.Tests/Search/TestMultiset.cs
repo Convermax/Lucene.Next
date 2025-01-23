@@ -67,7 +67,7 @@ public class TestMultiset : LuceneTestCase
         {
             return;
         }
-        else if (count.IntValue() == 1)
+        else if (count == 1)
         {
             map.Remove(element);
         }

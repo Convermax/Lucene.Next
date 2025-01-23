@@ -26,6 +26,14 @@ public static class J2NUtils
     {
         throw new NotImplementedException();
     }
+    public static float GetFloat(this ByteBuffer buffer, int val)
+    {
+        throw new NotImplementedException();
+    }
+    public static ByteBuffer PutFloat(this ByteBuffer buffer, float arg1, float arg2)
+    {
+        throw new NotImplementedException();
+    }
     public static ByteBuffer Order(this ByteBuffer buffer, ByteOrder oreder)
     {
         throw new NotImplementedException();

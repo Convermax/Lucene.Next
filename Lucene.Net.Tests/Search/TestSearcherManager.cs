@@ -262,7 +262,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         writer.Commit();
         AtomicBoolean success = new AtomicBoolean(false);
         Exception[] exc = new Exception[1];
-        ThreadWrapper thread = new ThreadWrapper(new AnonymousRunnable().Run);
+        ThreadWrapper thread = new ThreadWrapper(new AnonymousRunnable(triedReopen, searcherManager, success, exc).Run);
         thread.Start();
         if (VERBOSE)
         {
@@ -328,6 +328,19 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
 
     private sealed class AnonymousRunnable/* : Runnable*/
     {
+        private AtomicBoolean triedReopen;
+        private SearcherManager searcherManager;
+        private AtomicBoolean success;
+        private Exception[] exc;
+
+        public AnonymousRunnable(AtomicBoolean triedReopen, SearcherManager searcherManager, AtomicBoolean success, Exception[] exc)
+        {
+            this.triedReopen = triedReopen;
+            this.searcherManager = searcherManager;
+            this.success = success;
+            this.exc = exc;
+        }
+
         public void Run()
         {
             try
@@ -422,7 +435,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null));
         AtomicBoolean afterRefreshCalled = new AtomicBoolean(false);
         SearcherManager sm = new SearcherManager(iw, false, false, new SearcherFactory());
-        sm.AddListener(new AnonymousRefreshListener());
+        sm.AddListener(new AnonymousRefreshListener(afterRefreshCalled));
         iw.AddDocument(new Lucene.Document.Document());
         iw.Commit();
         AssertFalse(afterRefreshCalled.Get());
@@ -435,6 +448,13 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
 
     private sealed class AnonymousRefreshListener : ReferenceManager<IndexSearcher>.RefreshListener
     {
+        private AtomicBoolean afterRefreshCalled;
+
+        public AnonymousRefreshListener(AtomicBoolean afterRefreshCalled)
+        {
+            this.afterRefreshCalled = afterRefreshCalled;
+        }
+
         public void BeforeRefresh()
         {
         }

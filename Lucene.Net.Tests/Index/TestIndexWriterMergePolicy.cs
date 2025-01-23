@@ -496,7 +496,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         {
             CountDownLatch waitForMerge = new CountDownLatch(1);
             CountDownLatch waitForDeleteAll = new CountDownLatch(1);
-            using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig().SetMergePolicy(new MergeOnXMergePolicy(NewMergePolicy(), useGetReader ? MergeTrigger.GET_READER : MergeTrigger.COMMIT)).SetMaxFullFlushMergeWaitMillis(30 * 1000).SetMergeScheduler(new AnonymousSerialMergeScheduler())))
+            using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig().SetMergePolicy(new MergeOnXMergePolicy(NewMergePolicy(), useGetReader ? MergeTrigger.GET_READER : MergeTrigger.COMMIT)).SetMaxFullFlushMergeWaitMillis(30 * 1000).SetMergeScheduler(new AnonymousSerialMergeScheduler(waitForMerge, waitForDeleteAll))))
             {
                 Lucene.Document.Document d1 = new Lucene.Document.Document();
                 d1.Add(new StringField("id", "1", Field.Store.NO));
@@ -546,6 +546,15 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
 
     private sealed class AnonymousSerialMergeScheduler : SerialMergeScheduler
     {
+        private CountDownLatch waitForMerge;
+        private CountDownLatch waitForDeleteAll;
+
+        public AnonymousSerialMergeScheduler(CountDownLatch waitForMerge, CountDownLatch waitForDeleteAll)
+        {
+            this.waitForMerge = waitForMerge;
+            this.waitForDeleteAll = waitForDeleteAll;
+        }
+
         public override void Merge(MergeSource mergeSource, MergeTrigger trigger)
         {
             lock (this)
@@ -571,7 +580,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         {
             CountDownLatch waitForMerge = new CountDownLatch(1);
             CountDownLatch waitForForceMergeCalled = new CountDownLatch(1);
-            using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig().SetMergePolicy(new MergeOnXMergePolicy(NewMergePolicy(), MergeTrigger.GET_READER)).SetMaxFullFlushMergeWaitMillis(30 * 1000).SetMergeScheduler(new AnonymousSerialMergeScheduler1())))
+            using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig().SetMergePolicy(new MergeOnXMergePolicy(NewMergePolicy(), MergeTrigger.GET_READER)).SetMaxFullFlushMergeWaitMillis(30 * 1000).SetMergeScheduler(new AnonymousSerialMergeScheduler1(waitForMerge, waitForForceMergeCalled))))
             {
                 Lucene.Document.Document d1 = new Lucene.Document.Document();
                 d1.Add(new StringField("id", "1", Field.Store.NO));
@@ -608,6 +617,15 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
 
     private sealed class AnonymousSerialMergeScheduler1 : SerialMergeScheduler
     {
+        private CountDownLatch waitForMerge;
+        private CountDownLatch waitForForceMergeCalled;
+
+        public AnonymousSerialMergeScheduler1(CountDownLatch waitForMerge, CountDownLatch waitForForceMergeCalled)
+        {
+            this.waitForMerge = waitForMerge;
+            this.waitForForceMergeCalled = waitForForceMergeCalled;
+        }
+
         public override void Merge(MergeSource mergeSource, MergeTrigger trigger)
         {
             waitForMerge.CountDown();

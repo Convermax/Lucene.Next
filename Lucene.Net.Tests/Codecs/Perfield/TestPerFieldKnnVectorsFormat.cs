@@ -29,7 +29,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-using static System.MatcherAssert.AssertMethods;
+using static System.MatcherAssert.Matchers;
 
 namespace Lucene.Codecs.Perfield;
 public class TestPerFieldKnnVectorsFormat : BaseKnnVectorsFormatTestCase
@@ -86,7 +86,7 @@ public class TestPerFieldKnnVectorsFormat : BaseKnnVectorsFormatTestCase
             Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
             WriteRecordingKnnVectorsFormat format1 = new WriteRecordingKnnVectorsFormat(TestUtil.GetDefaultKnnVectorsFormat());
             WriteRecordingKnnVectorsFormat format2 = new WriteRecordingKnnVectorsFormat(TestUtil.GetDefaultKnnVectorsFormat());
-            iwc.SetCodec(new AnonymousAssertingCodec1());
+            iwc.SetCodec(new AnonymousAssertingCodec1(format1, format2));
             using (Lucene.Index.IndexWriter iwriter = new Lucene.Index.IndexWriter(directory, iwc))
             {
                 Lucene.Document.Document doc = new Lucene.Document.Document();
@@ -116,6 +116,15 @@ public class TestPerFieldKnnVectorsFormat : BaseKnnVectorsFormatTestCase
 
     private sealed class AnonymousAssertingCodec1 : AssertingCodec
     {
+        private WriteRecordingKnnVectorsFormat format1;
+        private WriteRecordingKnnVectorsFormat format2;
+
+        public AnonymousAssertingCodec1(WriteRecordingKnnVectorsFormat format1, WriteRecordingKnnVectorsFormat format2)
+        {
+            this.format1 = format1;
+            this.format2 = format2;
+        }
+
         public override KnnVectorsFormat GetKnnVectorsFormatForField(string field)
         {
             if ("field1".Equals(field))
@@ -151,7 +160,7 @@ public class TestPerFieldKnnVectorsFormat : BaseKnnVectorsFormatTestCase
             Lucene.Index.IndexWriterConfig newConfig = NewIndexWriterConfig(new MockAnalyzer(Random()));
             WriteRecordingKnnVectorsFormat format1 = new WriteRecordingKnnVectorsFormat(TestUtil.GetDefaultKnnVectorsFormat());
             WriteRecordingKnnVectorsFormat format2 = new WriteRecordingKnnVectorsFormat(TestUtil.GetDefaultKnnVectorsFormat());
-            newConfig.SetCodec(new AnonymousAssertingCodec2());
+            newConfig.SetCodec(new AnonymousAssertingCodec2(format1, format2));
             using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(directory, newConfig))
             {
                 iw.ForceMerge(1);
@@ -165,6 +174,15 @@ public class TestPerFieldKnnVectorsFormat : BaseKnnVectorsFormatTestCase
 
     private sealed class AnonymousAssertingCodec2 : AssertingCodec
     {
+        private WriteRecordingKnnVectorsFormat format1;
+        private WriteRecordingKnnVectorsFormat format2;
+
+        public AnonymousAssertingCodec2(WriteRecordingKnnVectorsFormat format1, WriteRecordingKnnVectorsFormat format2)
+        {
+            this.format1 = format1;
+            this.format2 = format2;
+        }
+
         public override KnnVectorsFormat GetKnnVectorsFormatForField(string field)
         {
             if ("field1".Equals(field))
@@ -185,7 +203,7 @@ public class TestPerFieldKnnVectorsFormat : BaseKnnVectorsFormatTestCase
             Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
             KnnVectorsFormat format1 = new KnnVectorsFormatMaxDims32(new Lucene99HnswVectorsFormat(16, 100));
             KnnVectorsFormat format2 = new Lucene99HnswVectorsFormat(16, 100);
-            iwc.SetCodec(new AnonymousAssertingCodec3());
+            iwc.SetCodec(new AnonymousAssertingCodec3(format1, format2));
             using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, iwc))
             {
                 Lucene.Document.Document doc1 = new Lucene.Document.Document();
@@ -214,6 +232,15 @@ public class TestPerFieldKnnVectorsFormat : BaseKnnVectorsFormatTestCase
 
     private sealed class AnonymousAssertingCodec3 : AssertingCodec
     {
+        private KnnVectorsFormat format1;
+        private KnnVectorsFormat format2;
+
+        public AnonymousAssertingCodec3(KnnVectorsFormat format1, KnnVectorsFormat format2)
+        {
+            this.format1 = format1;
+            this.format2 = format2;
+        }
+
         public override KnnVectorsFormat GetKnnVectorsFormatForField(string field)
         {
             if ("field1".Equals(field))

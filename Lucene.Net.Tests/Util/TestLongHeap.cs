@@ -26,7 +26,7 @@ public class TestLongHeap : LuceneTestCase
     private static void CheckValidity(LongHeap heap)
     {
         long[] heapArray = heap.GetHeapArray();
-        for (int i = 2; i <= heap.Count(); i++)
+        for (int i = 2; i <= heap.Size(); i++)
         {
             int parent = i >>> 1;
             if (!(heapArray[parent] <= heapArray[i]))
@@ -160,7 +160,7 @@ public class TestLongHeap : LuceneTestCase
             }
             else
             {
-                bool full = pq.Count() >= initialSize;
+                bool full = pq.Size() >= initialSize;
                 if (pq.InsertWithOverflow(value))
                 {
                     if (full == false)
@@ -175,7 +175,7 @@ public class TestLongHeap : LuceneTestCase
 
         AssertEquals(count, pq.Size());
         long last = long.MinValue;
-        while (pq.Count() > 0)
+        while (pq.Size() > 0)
         {
             long top = pq.Top();
             long next = pq.Pop();

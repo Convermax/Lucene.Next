@@ -1207,7 +1207,7 @@ public class TestPointQueries : LuceneTestCase
                 DummySystem.@out.Println("TEST: using Lucene60PointsFormat with maxPointsInLeafNode=" + maxPointsInLeafNode + " and maxMBSortInHeap=" + maxMBSortInHeap);
             }
 
-            return new AnonymousFilterCodec("Lucene84", Codec.GetDefault());
+            return new AnonymousFilterCodec("Lucene84", Codec.GetDefault(), maxPointsInLeafNode, maxMBSortInHeap);
         }
         else
         {
@@ -1217,6 +1217,15 @@ public class TestPointQueries : LuceneTestCase
 
     private sealed class AnonymousPointsFormat : PointsFormat
     {
+        private int maxPointsInLeafNode;
+        private double maxMBSortInHeap;
+
+        public AnonymousPointsFormat(int maxPointsInLeafNode, double maxMBSortInHeap)
+        {
+            this.maxPointsInLeafNode = maxPointsInLeafNode;
+            this.maxMBSortInHeap = maxMBSortInHeap;
+        }
+
         public override PointsWriter FieldsWriter(SegmentWriteState writeState)
         {
             return new Lucene90PointsWriter(writeState, maxPointsInLeafNode, maxMBSortInHeap);
@@ -1230,13 +1239,18 @@ public class TestPointQueries : LuceneTestCase
 
     private sealed class AnonymousFilterCodec : FilterCodec
     {
-        public AnonymousFilterCodec(string name, Codec @delegate) : base(name, @delegate)
+        private readonly int maxPointsInLeafNode;
+        private readonly double maxMBSortInHeap;
+
+        public AnonymousFilterCodec(string name, Codec @delegate, int maxPointsInLeafNode, double maxMBSortInHeap) : base(name, @delegate)
         {
+            this.maxPointsInLeafNode = maxPointsInLeafNode;
+            this.maxMBSortInHeap = maxMBSortInHeap;
         }
 
         public override PointsFormat PointsFormat()
         {
-            return new AnonymousPointsFormat();
+            return new AnonymousPointsFormat(maxPointsInLeafNode, maxMBSortInHeap);
         }
     }
 
@@ -1507,7 +1521,7 @@ public class TestPointQueries : LuceneTestCase
         DummyArrays.Sort(packedValues, new AnonymousIComparer());
         BytesRef value = new BytesRef();
         value.length = numDims * sizeof(int);
-        return new AnonymousPointInSetQuery(field, numDims, sizeof(int), new AnonymousStream());
+        return new AnonymousPointInSetQuery(field, numDims, sizeof(int), new AnonymousStream(packedValues,value));
     }
 
     private sealed class AnonymousIComparer : IComparer<byte[]>
@@ -1546,9 +1560,18 @@ public class TestPointQueries : LuceneTestCase
     private sealed class AnonymousStream : PointInSetQuery.Stream
     {
         internal int upto;
+        private byte[][] packedValues;
+        private BytesRef value;
+
+        public AnonymousStream(byte[][] packedValues, BytesRef value)
+        {
+            this.packedValues = packedValues;
+            this.value = value;
+        }
+
         public override BytesRef Next()
         {
-            if (upto >= packedValues.length)
+            if (upto >= packedValues.Length)
             {
                 return null;
             }
@@ -2032,7 +2055,7 @@ public class TestPointQueries : LuceneTestCase
         }
 
         ExpectThrows<NoSuchElementException>(typeof(NoSuchElementException), (() => iterator.Next()));
-        AssertFalse(iterator.HasNext());
+        AssertFalse(iterator.MoveNext());
     }
 
     public virtual void TestRangeOptimizesIfAllPointsMatch()

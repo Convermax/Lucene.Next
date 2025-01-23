@@ -35,16 +35,23 @@ public class TestDirectoryReaderReopen : LuceneTestCase
     {
         Lucene.Store.Directory dir1 = NewDirectory();
         CreateIndex(Random(), dir1, false);
-        PerformDefaultTests(new AnonymousTestReopen());
+        PerformDefaultTests(new AnonymousTestReopen(dir1));
         dir1.Dispose();
         Lucene.Store.Directory dir2 = NewDirectory();
         CreateIndex(Random(), dir2, true);
-        PerformDefaultTests(new AnonymousTestReopen1());
+        PerformDefaultTests(new AnonymousTestReopen1(dir2));
         dir2.Dispose();
     }
 
     private sealed class AnonymousTestReopen : TestReopen
     {
+        private Store.Directory dir1;
+
+        public AnonymousTestReopen(Store.Directory dir1)
+        {
+            this.dir1 = dir1;
+        }
+
         public override void ModifyIndex(int i)
         {
             TestDirectoryReaderReopen.ModifyIndex(i, dir1);
@@ -58,6 +65,13 @@ public class TestDirectoryReaderReopen : LuceneTestCase
 
     internal sealed class AnonymousTestReopen1 : TestReopen
     {
+        private Store.Directory dir2;
+
+        public AnonymousTestReopen1(Store.Directory dir2)
+        {
+            this.dir2 = dir2;
+        }
+
         public override void ModifyIndex(int i)
         {
             TestDirectoryReaderReopen.ModifyIndex(i, dir2);

@@ -25,6 +25,10 @@ public class Comparator
     {
         throw new NotImplementedException();
     }
+    public static IComparer<T> Comparing<T, T2>(Func<T, IComparable<T2>> value)
+    {
+        throw new NotImplementedException();
+    }
     public static IComparer<T> Comparing<T, K>(Func<T, K> value)
         where K: IComparable<K>
     {

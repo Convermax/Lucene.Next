@@ -65,12 +65,19 @@ public class TestQueryVisitor : LuceneTestCase
     {
         HashSet<Term> actual = new HashSet<Term>();
         HashSet<Term> expected = new HashSet<Term>(DummyArrays.AsList(new Term("field2", "term10")));
-        query.Visit(new AnonymousQueryVisitor1());
+        query.Visit(new AnonymousQueryVisitor1(actual));
         AssertEquals(expected, actual);
     }
 
     private sealed class AnonymousQueryVisitor1 : QueryVisitor
     {
+        private HashSet<Term> actual;
+
+        public AnonymousQueryVisitor1(HashSet<Term> actual)
+        {
+            this.actual = actual;
+        }
+
         public override bool AcceptField(string field)
         {
             return "field2".Equals(field);
@@ -128,13 +135,20 @@ public class TestQueryVisitor : LuceneTestCase
     public virtual void TestLeafQueryTypeCounts()
     {
         Dictionary<Type, int> queryCounts = new Dictionary<Type, int>();
-        query.Visit(new AnonymousQueryVisitor2());
+        query.Visit(new AnonymousQueryVisitor2(queryCounts));
         AssertEquals(4, queryCounts[typeof(TermQuery)]);
         AssertEquals(1, queryCounts[typeof(PhraseQuery)]);
     }
 
     private sealed class AnonymousQueryVisitor2 : QueryVisitor
     {
+        private Dictionary<Type, int> queryCounts;
+
+        public AnonymousQueryVisitor2(Dictionary<Type, int> queryCounts)
+        {
+            this.queryCounts = queryCounts;
+        }
+
         private void CountQuery(Query q)
         {
             queryCounts.Compute(q.GetType(), ((_, i) =>

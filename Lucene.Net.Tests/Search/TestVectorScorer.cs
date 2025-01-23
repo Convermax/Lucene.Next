@@ -40,10 +40,10 @@ public class TestVectorScorer : LuceneTestCase
             VectorScorer vectorScorer;
             switch (encoding)
             {
-                case BYTE:
+                case VectorEncoding.BYTE:
                     vectorScorer = context.Reader().GetByteVectorValues("field").Scorer(new byte[] { 1, 2 });
                     break;
-                case FLOAT32:
+                case VectorEncoding.FLOAT32:
                     vectorScorer = context.Reader().GetFloatVectorValues("field").Scorer(new float[] { 1, 2 });
                     break;
                 default:

@@ -132,4 +132,14 @@ public class BitSet: ICloneable
     {
         throw new NotImplementedException();
     }
+
+    public int NextClearBit(int v)
+    {
+        throw new NotImplementedException();
+    }
+
+    public void Set(int v1, int v2, bool v3)
+    {
+        throw new NotImplementedException();
+    }
 }

@@ -34,7 +34,7 @@ public class TestJavaLoggingInfoStream : LuceneTestCase
             stream.Message(component, "Test message to be logged.");
         }
 
-        AssertTrue("logger with correct name not found", StreamOfEnumeration(LogManager.GetLogManager().GetLoggerNames()).AnyMatch(loggerName.Equals()));
+        AssertTrue("logger with correct name not found", StreamOfEnumeration(LogManager.GetLogManager().GetLoggerNames()).AnyMatch(loggerName.Equals));
     }
 
     private static Stream<T> StreamOfEnumeration<T>(Enumeration<T> e)

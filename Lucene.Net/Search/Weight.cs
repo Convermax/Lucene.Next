@@ -22,7 +22,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 namespace Lucene.Search;
-public abstract class Weight : SegmentCacheable
+public abstract class Weight /*: SegmentCacheable*/
 {
     internal readonly Query parentQuery;
     /// <summary>

@@ -21,7 +21,7 @@ using Xunit.Abstractions;
 using System.Collections;
 
 namespace Lucene.Util;
-public abstract class FilterIterator<T, InnerT> : Java2CSAdapterIterator<T>, IEnumerator<T>
+public abstract class FilterIterator<T, InnerT> : Java2CSAdapterIterator<T>, IPeekableEnumerator<T>
     where InnerT: T
     where T: notnull
 {

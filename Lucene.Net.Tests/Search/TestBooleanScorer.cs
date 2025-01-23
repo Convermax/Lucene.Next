@@ -118,6 +118,10 @@ public class TestBooleanScorer : LuceneTestCase
 
         private sealed class AnonymousWeight : Weight
         {
+            public AnonymousWeight(Query query) : base(query)
+            {
+            }
+
             public override Explanation Explain(LeafReaderContext context, int doc)
             {
                 throw new NotSupportedException();

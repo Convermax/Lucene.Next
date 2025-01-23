@@ -216,24 +216,25 @@ public class TestSearchAfter : LuceneTestCase
         }
 
         bool doScores;
-        CollectorManager<TopFieldCollector, TopFieldDocs> allManager;
         if (sort == null)
         {
-            allManager = new TopScoreDocCollectorManager(maxDoc, null, int.MaxValue);
+            var manager = new TopScoreDocCollectorManager(maxDoc, null, int.MaxValue);
             doScores = false;
+            all = searcher.Search(query, manager);
         }
         else if (sort == Sort.RELEVANCE)
         {
             allManager = new TopFieldCollectorManager(sort, maxDoc, null, int.MaxValue);
             doScores = true;
+            all = searcher.Search(query, manager);
         }
         else
         {
             allManager = new TopFieldCollectorManager(sort, maxDoc, null, int.MaxValue);
             doScores = Random().NextBoolean();
+            all = searcher.Search(query, manager);
         }
 
-        all = searcher.Search(query, allManager);
         if (doScores)
         {
             TopFieldCollector.PopulateScores(all.scoreDocs, searcher, query);
@@ -255,7 +256,6 @@ public class TestSearchAfter : LuceneTestCase
         while (pageStart < all.totalHits.value)
         {
             TopDocs paged;
-            CollectorManager<TopFieldCollector, TopFieldDocs> pagedManager;
             if (sort == null)
             {
                 if (VERBOSE)
@@ -275,7 +275,7 @@ public class TestSearchAfter : LuceneTestCase
                 pagedManager = new TopFieldCollectorManager(sort, pageSize, (FieldDoc)(lastBottom), int.MaxValue);
             }
 
-            paged = searcher.Search(query, pagedManager);
+            ;
             if (doScores)
             {
                 TopFieldCollector.PopulateScores(paged.scoreDocs, searcher, query);

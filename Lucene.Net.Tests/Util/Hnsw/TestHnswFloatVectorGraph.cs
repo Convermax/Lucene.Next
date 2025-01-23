@@ -61,7 +61,7 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
     {
         FloatVectorValues vectorValues = reader.GetFloatVectorValues(fieldName);
         float[][] vectors = new float[reader.MaxDoc()][];
-        for (int i = 0; i < vectorValues.Count(); i++)
+        for (int i = 0; i < vectorValues.Size(); i++)
         {
             vectors[vectorValues.OrdToDoc(i)] = ArrayUtil.CopyOfSubArray(vectorValues.VectorValue(i), 0, vectorValues.Dimension());
         }

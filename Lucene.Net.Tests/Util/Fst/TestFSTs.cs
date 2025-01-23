@@ -111,7 +111,7 @@ public class TestFSTs : LuceneTestCase
             {
                 Outputs<object> outputs = NoOutputs.GetSingleton();
                 object NO_OUTPUT = outputs.GetNoOutput();
-                IList<FSTTester<long>.InputOutput<long>> pairs = new List<FSTTester<long>.InputOutput<long>>(terms2.Length);
+                IList<FSTTester<object>.InputOutput<object>> pairs = new List<FSTTester<object>.InputOutput<object>>(terms2.Length);
                 foreach (IntsRef term in terms2)
                 {
                     pairs.Add(new FSTTester<object>.InputOutput<object>(term, NO_OUTPUT));
@@ -307,7 +307,7 @@ public class TestFSTs : LuceneTestCase
                 HashSet<IntsRef> termsSet = new HashSet<IntsRef>();
                 while (termsSet.Count < numWords)
                 {
-                    string term = GetRandomString(random);
+                    string term = FSTTester<object>.GetRandomString(random);
                     termsSet.Add(FSTTester<object>.ToIntsRef(term, inputMode));
                 }
 
@@ -448,7 +448,7 @@ public class TestFSTs : LuceneTestCase
                 int num = AtLeast(1000);
                 for (int iter = 0; iter < num; iter++)
                 {
-                    BytesRef randomTerm = NewBytesRef(GetRandomString(random));
+                    BytesRef randomTerm = NewBytesRef(FSTTester<object>.GetRandomString(random));
                     if (VERBOSE)
                     {
                         DummySystem.@out.Println("TEST: seek non-exist " + randomTerm.Utf8ToString() + " " + randomTerm);
@@ -566,7 +566,7 @@ public class TestFSTs : LuceneTestCase
                         break;
                     }
 
-                    ToIntsRef(w, inputMode, intsRefBuilder);
+                    Tests.Util.Fst.FSTTester<T>.ToIntsRef(w, inputMode, intsRefBuilder);
                     fstCompiler.Add(intsRefBuilder.Get(), GetOutput(intsRefBuilder.Get(), ord));
                     ord++;
                     if (ord % 500000 == 0)
@@ -622,7 +622,7 @@ public class TestFSTs : LuceneTestCase
                         break;
                     }
 
-                    ToIntsRef(w, inputMode, intsRefBuilder);
+                    Tests.Util.Fst.FSTTester<T>.ToIntsRef(w, inputMode, intsRefBuilder);
                     T expected = GetOutput(intsRefBuilder.Get(), ord);
                     T actual = Util.Get(fst, intsRefBuilder.Get());
                     if (actual == null)
@@ -717,11 +717,11 @@ public class TestFSTs : LuceneTestCase
             {
                 if (wordsFileIn == null)
                 {
-                    wordsFileIn = Paths[args[idx]];
+                    wordsFileIn = new DirectoryInfo(args[idx]);
                 }
                 else if (dirOut == null)
                 {
-                    dirOut = Paths[args[idx]];
+                    dirOut = new DirectoryInfo(args[idx]);
                 }
                 else
                 {
@@ -1108,7 +1108,7 @@ public class TestFSTs : LuceneTestCase
         HashSet<string> allTerms = new HashSet<string>();
         while (allTerms.Count < NUM_TERMS)
         {
-            allTerms.Add(SimpleRandomString(Random()));
+            allTerms.Add(FSTTester<object>.SimpleRandomString(Random()));
         }
 
         foreach (string term in allTerms)
@@ -1556,7 +1556,7 @@ public class TestFSTs : LuceneTestCase
                 if (e.GetKey().StartsWith(prefix))
                 {
                     // System.out.println("  consider " + e.getKey());
-                    matches.Add(new Result<IntsRef>(Util.ToIntsRef(NewBytesRef(e.GetKey().Substring(prefix.Length)), new IntsRefBuilder()), e.GetValue() - prefixOutput));
+                    matches.Add(new Result<long>(Util.ToIntsRef(NewBytesRef(e.GetKey().Substring(prefix.Length)), new IntsRefBuilder()), e.GetValue() - prefixOutput));
                 }
             }
 
@@ -1673,7 +1673,7 @@ public class TestFSTs : LuceneTestCase
                 if (e.GetKey().StartsWith(prefix))
                 {
                     // System.out.println("  consider " + e.getKey());
-                    matches.Add(new Result<IntsRef>(Util.ToIntsRef(NewBytesRef(e.GetKey().Substring(prefix.Length)), new IntsRefBuilder()), outputs.NewPair(e.GetValue().a - prefixOutput.output1, e.GetValue().b - prefixOutput.output2)));
+                    matches.Add(new Result<PairOutputs<long, long>.Pair<long, long>>(Util.ToIntsRef(NewBytesRef(e.GetKey().Substring(prefix.Length)), new IntsRefBuilder()), outputs.NewPair(e.GetValue().a - prefixOutput.output1, e.GetValue().b - prefixOutput.output2)));
                 }
             }
 

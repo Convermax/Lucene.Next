@@ -170,6 +170,17 @@ public class TestSortRescorer : LuceneTestCase
 
     private sealed class AnonymousIComparer : IComparer<int>
     {
+        private int reverseInt;
+        private IndexReader r;
+        private int[] idToNum;
+
+        public AnonymousIComparer(int reverseInt, IndexReader r, int[] idToNum)
+        {
+            this.reverseInt = reverseInt;
+            this.r = r;
+            this.idToNum = idToNum;
+        }
+
         public int Compare(int a, int b)
         {
             try

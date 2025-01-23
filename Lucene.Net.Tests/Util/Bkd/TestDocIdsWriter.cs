@@ -171,6 +171,13 @@ public class TestDocIdsWriter : LuceneTestCase
     private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
     {
         internal int i = 0;
+        private int[] read;
+
+        public AnonymousOrgApacheLuceneIndexPointValuesIntersectVisitor(int[] read)
+        {
+            this.read = read;
+        }
+
         public void Visit(int docID)
         {
             read[i++] = docID;

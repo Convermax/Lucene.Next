@@ -277,7 +277,7 @@ public class TestOfflineSorter : LuceneTestCase
             for (int i = 0; i < threads.Length; i++)
             {
                 int threadID = i;
-                threads[i] = new AnonymousThreadWrapper(this, iters, failed, threadID);
+                threads[i] = new AnonymousThreadWrapper(this, iters, failed, threadID, dir);
                 threads[i].Start();
             }
 
@@ -298,7 +298,7 @@ public class TestOfflineSorter : LuceneTestCase
             {
                 for (int iter = 0; iter < iters && failed.Get() == false; iter++)
                 {
-                    CheckSort(dir, new OfflineSorter(dir, "foo_" + threadID + "_" + iter), this.pclass.GenerateRandom(1024));
+                    this.pclass.CheckSort(dir, new OfflineSorter(dir, "foo_" + threadID + "_" + iter), this.pclass.GenerateRandom(1024));
                 }
             }
             catch (Exception th)
@@ -312,12 +312,15 @@ public class TestOfflineSorter : LuceneTestCase
         private readonly int iters;
         private readonly AtomicBoolean failed;
         private readonly int threadID;
-        public AnonymousThreadWrapper(TestOfflineSorter pclass, int iters, AtomicBoolean failed, int threadID)
+        private readonly Store.Directory dir;
+
+        public AnonymousThreadWrapper(TestOfflineSorter pclass, int iters, AtomicBoolean failed, int threadID, Store.Directory dir)
         {
             this.pclass = pclass;
             this.iters = iters;
             this.failed = failed;
             this.threadID = threadID;
+            this.dir = dir;
         }
     }
 
@@ -342,8 +345,11 @@ public class TestOfflineSorter : LuceneTestCase
 
     private sealed class AnonymousFilterDirectory : FilterDirectory
     {
-        public AnonymousFilterDirectory(Store.Directory @in) : base(@in)
+        private readonly Store.Directory dir0;
+
+        public AnonymousFilterDirectory(Store.Directory dir0) : base(dir0)
         {
+            this.dir0 = dir0;
         }
 
         public override Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Lucene.Store.IOContext context)
@@ -384,6 +390,13 @@ public class TestOfflineSorter : LuceneTestCase
 
     private sealed class AnonymousCorruptingIndexOutput : CorruptingIndexOutput
     {
+        private readonly Store.Directory dir0;
+
+        public AnonymousCorruptingIndexOutput(Store.Directory dir0, long byteToCorrupt, IndexOutput @out) : base(dir0, byteToCorrupt, @out)
+        {
+            this.dir0 = dir0;
+        }
+
         protected override void CorruptFile()
         {
             string newTempName;
@@ -418,8 +431,11 @@ public class TestOfflineSorter : LuceneTestCase
 
     private sealed class AnonymousFilterDirectory1 : FilterDirectory
     {
-        public AnonymousFilterDirectory1(Store.Directory @in) : base(@in)
+        private Store.Directory dir0;
+
+        public AnonymousFilterDirectory1(Store.Directory dir0) : base(dir0)
         {
+            this.dir0 = dir0;
         }
 
         public override Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Lucene.Store.IOContext context)
@@ -457,9 +473,11 @@ public class TestOfflineSorter : LuceneTestCase
 
     private sealed class AnonymousFilterDirectory2 : FilterDirectory
     {
+        private readonly Store.Directory dir0;
         internal bool corrupted;
-        public AnonymousFilterDirectory2(Store.Directory @in) : base(@in)
+        public AnonymousFilterDirectory2(Store.Directory dir0) : base(dir0)
         {
+            this.dir0 = dir0;
         }
 
         public override Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Lucene.Store.IOContext context)
@@ -498,6 +516,13 @@ public class TestOfflineSorter : LuceneTestCase
 
     private sealed class AnonymousCorruptingIndexOutput1 : CorruptingIndexOutput
     {
+        private readonly Store.Directory dir0;
+
+        public AnonymousCorruptingIndexOutput1(Store.Directory dir0, long byteToCorrupt, IndexOutput @out) : base(dir0, byteToCorrupt, @out)
+        {
+            this.dir0 = dir0;
+        }
+
         protected override void CorruptFile()
         {
             string newTempName;
@@ -532,9 +557,11 @@ public class TestOfflineSorter : LuceneTestCase
 
     private sealed class AnonymousFilterDirectory3 : FilterDirectory
     {
+        private readonly Store.Directory dir0;
         internal bool corrupted;
-        public AnonymousFilterDirectory3(Store.Directory @in) : base(@in)
+        public AnonymousFilterDirectory3(Store.Directory dir0) : base(dir0)
         {
+            this.dir0 = dir0;
         }
 
         public override Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Lucene.Store.IOContext context)

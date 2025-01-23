@@ -362,7 +362,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         // set to duel against a codec which has ordinals:
         PostingsFormat pf = TestUtil.GetPostingsFormatWithOrds(Random());
         DocValuesFormat dv = ((PerFieldDocValuesFormat)(GetCodec().DocValuesFormat())).GetDocValuesFormatForField("random_field_name");
-        conf.SetCodec(new AnonymousAssertingCodec());
+        conf.SetCodec(new AnonymousAssertingCodec(pf, dv));
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
         // index some docs
         for (int i = 0; i < numDocs; i++)
@@ -447,6 +447,15 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
 
     private sealed class AnonymousAssertingCodec : AssertingCodec
     {
+        private PostingsFormat pf;
+        private DocValuesFormat dv;
+
+        public AnonymousAssertingCodec(PostingsFormat pf, DocValuesFormat dv)
+        {
+            this.pf = pf;
+            this.dv = dv;
+        }
+
         public override PostingsFormat GetPostingsFormatForField(string field)
         {
             return pf;
@@ -763,11 +772,11 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         for (int i = 0; i < numDocs; i++)
         {
             Lucene.Document.Document doc = new Lucene.Document.Document();
-            int valueCount = (int)(counts.GetAsLong());
+            int valueCount = (int)(counts());
             long[] valueArray = new long[valueCount];
             for (int j = 0; j < valueCount; j++)
             {
-                long value = values.GetAsLong();
+                long value = values();
                 valueArray[j] = value;
                 doc.Add(new SortedNumericDocValuesField("dv", value));
             }
@@ -856,7 +865,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
                 continue;
             }
 
-            long value = longs.GetAsLong();
+            long value = longs();
             storedField.SetStringValue(Convert.ToString(value));
             dvField.SetLongValue(value);
             writer.AddDocument(doc);

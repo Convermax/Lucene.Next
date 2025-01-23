@@ -1054,6 +1054,7 @@ public class TestAddIndexes : LuceneTestCase
                     }
 
                     writer2.Commit();
+                    break;
             }
         }
     }
@@ -1162,6 +1163,7 @@ public class TestAddIndexes : LuceneTestCase
                     }
 
                     writer2.Commit();
+                    break;
             }
         }
 
@@ -1882,6 +1884,10 @@ public class TestAddIndexes : LuceneTestCase
 
     private sealed class AnonymousLuceneIndexMergePolicyOneMerge : Lucene.Index.MergePolicy.OneMerge
     {
+        public AnonymousOrgApacheLuceneIndexMergePolicyOneMerge(MergePolicy.OneMerge oneMerge) : base(oneMerge)
+        {
+        }
+
         public override void SetMergeInfo(SegmentCommitInfo info)
         {
             base.SetMergeInfo(info);
@@ -1891,6 +1897,10 @@ public class TestAddIndexes : LuceneTestCase
 
     private sealed class AnonymousFilterMergePolicy : FilterMergePolicy
     {
+        public AnonymousFilterMergePolicy(MergePolicy @in) : base(@in)
+        {
+        }
+
         public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(params CodecReader[] readers)
         {
             Lucene.Index.MergePolicy.MergeSpecification spec = base.FindMerges(readers);

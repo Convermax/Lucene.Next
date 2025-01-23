@@ -8,14 +8,22 @@ namespace System;
 
 public class MatcherAssert
 {
-    public static void AssertThat<T>(T v, Func<T, bool> value)
+    public static void AssertThat<T>(T v, Matcher<T> value)
+    {
+        throw new NotImplementedException();
+    }
+    public static void AssertThat<T>(IEnumerable<T> v, Matcher<T> value)
+    {
+        throw new NotImplementedException();
+    }
+    public static void AssertThat<T>(string description, T v, Matcher<T> value)
     {
         throw new NotImplementedException();
     }
 
-    public static class AssertMethods
+    public static class Matchers
     {
-        public static Func<T, bool> Is<T>(T val)
+        public static Matcher<T> Is<T>(T val)
         {
             throw new NotImplementedException();
         }
@@ -23,31 +31,60 @@ public class MatcherAssert
         {
             throw new NotImplementedException();
         }
-        public static Func<T, bool> Is<T>(Func<T, bool> val)
+        public static Matcher<T> Is<T>(Matcher<T> val)
         {
             throw new NotImplementedException();
         }
-        public static Func<T, bool> Not<T>(Func<T, bool> val)
+        public static Matcher<T> Not<T>(Matcher<T> val)
         {
             throw new NotImplementedException();
         }
-        public static Func<string, bool> ContainsString(string val)
+        public static Matcher<T> AnyOf<T>(params Matcher<T>[] val)
         {
             throw new NotImplementedException();
         }
-        public static Func<int, bool> GreaterThanOrEqualTo(int val)
+        public static Matcher<string> ContainsString(string val)
         {
             throw new NotImplementedException();
         }
-        public static Func<int, bool> LessThan(int val)
+        public static Matcher<string> Contains(string val)
         {
             throw new NotImplementedException();
         }
-        public static Func<T, bool> EqualTo<T>(T val)
+        public static Matcher<string> StartsWith(string val)
+        {
+            throw new NotImplementedException();
+        }
+        public static Matcher<int> GreaterThanOrEqualTo(int val)
+        {
+            throw new NotImplementedException();
+        }
+        public static Matcher<T> LessThan<T>(T val)
+        {
+            throw new NotImplementedException();
+        }
+        public static Matcher<T> GreaterThan<T>(T val)
+        {
+            throw new NotImplementedException();
+        }
+        public static Matcher<T> EqualTo<T>(T val)
+        {
+            throw new NotImplementedException();
+        }
+        public static Matcher<T> OneOf<T>(params T[] val)
+        {
+            throw new NotImplementedException();
+        }
+        public static Matcher<object> InstanceOf(Type type)
         {
             throw new NotImplementedException();
         }
         public static string EmptyString()
+        {
+            throw new NotImplementedException();
+        }
+
+        public static Matcher<List<T>> ContainsInAnyOrder<T>(params T[] args)
         {
             throw new NotImplementedException();
         }

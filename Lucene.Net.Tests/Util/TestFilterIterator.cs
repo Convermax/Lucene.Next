@@ -24,7 +24,7 @@ namespace Lucene.Util;
 public class TestFilterIterator : LuceneTestCase
 {
     private static readonly HashSet<string> set = Collections.UnmodifiableSet(new TreeSet<string>(DummyArrays.AsList("a", "b", "c")));
-    private static void AssertNoMore(IEnumerator<object> it)
+    private static void AssertNoMore<T>(IPeekableEnumerator<T> it)
     {
         AssertFalse(it.HasNext());
         ExpectThrows<NoSuchElementException>(typeof(NoSuchElementException), (() =>
@@ -36,7 +36,7 @@ public class TestFilterIterator : LuceneTestCase
 
     public virtual void TestEmpty()
     {
-        IEnumerator<string> it = new AnonymousFilterIterator(set.GetEnumerator());
+        IPeekableEnumerator<string> it = new AnonymousFilterIterator(set.GetEnumerator());
         AssertNoMore(it);
     }
 
@@ -50,7 +50,7 @@ public class TestFilterIterator : LuceneTestCase
 
     public virtual void TestA1()
     {
-        IEnumerator<string> it = new AnonymousFilterIterator1(set.GetEnumerator());
+        IPeekableEnumerator<string> it = new AnonymousFilterIterator1(set.GetEnumerator());
         AssertTrue(it.HasNext());
         AssertEquals("a", it.Next());
         AssertNoMore(it);
@@ -66,7 +66,7 @@ public class TestFilterIterator : LuceneTestCase
 
     public virtual void TestA2()
     {
-        IEnumerator<string> it = new AnonymousFilterIterator2(set.GetEnumerator());
+        IPeekableEnumerator<string> it = new AnonymousFilterIterator2(set.GetEnumerator());
         // this time without check: assertTrue(it.hasNext());
         AssertEquals("a", it.Next());
         AssertNoMore(it);
@@ -82,7 +82,7 @@ public class TestFilterIterator : LuceneTestCase
 
     public virtual void TestB1()
     {
-        IEnumerator<string> it = new AnonymousFilterIterator3(set.GetEnumerator());
+        IPeekableEnumerator<string> it = new AnonymousFilterIterator3(set.GetEnumerator());
         AssertTrue(it.MoveNext());
         AssertEquals("b", it.Current);
         AssertNoMore(it);
@@ -98,7 +98,7 @@ public class TestFilterIterator : LuceneTestCase
 
     public virtual void TestB2()
     {
-        IEnumerator<string> it = new AnonymousFilterIterator4(set.GetEnumerator());
+        IPeekableEnumerator<string> it = new AnonymousFilterIterator4(set.GetEnumerator());
         // this time without check: assertTrue(it.hasNext());
         AssertEquals("b", it.Next());
         AssertNoMore(it);
@@ -114,7 +114,7 @@ public class TestFilterIterator : LuceneTestCase
 
     public virtual void TestAll1()
     {
-        IEnumerator<string> it = new AnonymousFilterIterator5(set.GetEnumerator());
+        IPeekableEnumerator<string> it = new AnonymousFilterIterator5(set.GetEnumerator());
         AssertTrue(it.MoveNext());
         AssertEquals("a", it.Current);
         AssertTrue(it.MoveNext());
@@ -134,7 +134,7 @@ public class TestFilterIterator : LuceneTestCase
 
     public virtual void TestAll2()
     {
-        IEnumerator<string> it = new AnonymousFilterIterator6(set.GetEnumerator());
+        IPeekableEnumerator<string> it = new AnonymousFilterIterator6(set.GetEnumerator());
         AssertEquals("a", it.Next());
         AssertEquals("b", it.Next());
         AssertEquals("c", it.Next());
@@ -151,7 +151,7 @@ public class TestFilterIterator : LuceneTestCase
 
     public virtual void TestUnmodifiable()
     {
-        IEnumerator<string> it = new AnonymousFilterIterator7(set.GetEnumerator());
+        AnonymousFilterIterator7 it = new AnonymousFilterIterator7(set.GetEnumerator());
         AssertEquals("a", it.Next());
         ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() =>
         {

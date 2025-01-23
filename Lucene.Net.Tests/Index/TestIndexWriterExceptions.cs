@@ -201,12 +201,12 @@ public class TestIndexWriterExceptions : LuceneTestCase
     }
 
     internal ThreadLocal<ThreadWrapper> doFail = new ThreadLocal<ThreadWrapper>();
-    private class TestPoint1 : RandomIndexWriter.TestPoint
+    private class TestPoint1 /*: RandomIndexWriter.TestPoint*/
     {
         internal Random r = new Random(Random().NextInt());
         public virtual void Apply(string name)
         {
-            if (this.pclass.doFail.Get() != null && !name.Equals("startDoFlush") && r.NextInt(40) == 17)
+            if (this.pclass.doFail.Value != null && !name.Equals("startDoFlush") && r.NextInt(40) == 17)
             {
                 if (VERBOSE)
                 {
@@ -233,7 +233,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         MockAnalyzer analyzer = new MockAnalyzer(Random());
         analyzer.SetEnableChecks(false); // disable workflow checking as we forcefully close() in exceptional cases.
-        Lucene.Index.IndexWriter writer = RandomIndexWriter.MockIndexWriter(Random(), dir, NewIndexWriterConfig(analyzer).SetRAMBufferSizeMB(0.1).SetMergeScheduler(new ConcurrentMergeScheduler()), new TestPoint1());
+        Lucene.Index.IndexWriter writer = RandomIndexWriter.MockIndexWriter(Random(), dir, NewIndexWriterConfig(analyzer).SetRAMBufferSizeMB(0.1).SetMergeScheduler(new ConcurrentMergeScheduler()), new TestPoint1().Apply);
         ((ConcurrentMergeScheduler)(writer.GetConfig().GetMergeScheduler())).SetSuppressExceptions();
         // writer.setMaxBufferedDocs(10);
         if (VERBOSE)
@@ -281,7 +281,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         MockAnalyzer analyzer = new MockAnalyzer(Random());
         analyzer.SetEnableChecks(false); // disable workflow checking as we forcefully close() in exceptional cases.
-        Lucene.Index.IndexWriter writer = RandomIndexWriter.MockIndexWriter(Random(), dir, NewIndexWriterConfig(analyzer).SetRAMBufferSizeMB(0.2).SetMergeScheduler(new ConcurrentMergeScheduler()), new TestPoint1());
+        Lucene.Index.IndexWriter writer = RandomIndexWriter.MockIndexWriter(Random(), dir, NewIndexWriterConfig(analyzer).SetRAMBufferSizeMB(0.2).SetMergeScheduler(new ConcurrentMergeScheduler()), new TestPoint1().Apply);
         ((ConcurrentMergeScheduler)(writer.GetConfig().GetMergeScheduler())).SetSuppressExceptions();
         // writer.setMaxBufferedDocs(10);
         writer.Commit();
@@ -323,7 +323,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
     }
 
     // LUCENE-1198
-    private sealed class TestPoint2 : RandomIndexWriter.TestPoint
+    private sealed class TestPoint2 /*: RandomIndexWriter.TestPoint*/
     {
         internal bool doFail;
         public void Apply(string name)
@@ -361,7 +361,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         TestPoint2 testPoint = new TestPoint2();
-        Lucene.Index.IndexWriter w = RandomIndexWriter.MockIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())), testPoint);
+        Lucene.Index.IndexWriter w = RandomIndexWriter.MockIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())), testPoint.Apply);
         Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewTextField("field", "a field", Field.Store.YES));
         w.AddDocument(doc);
@@ -380,7 +380,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         AtomicBoolean doCrash = new AtomicBoolean();
         Analyzer analyzer = new AnonymousAnalyzer(Analyzer.PER_FIELD_REUSE_STRATEGY, doCrash);
-        Lucene.Index.IndexWriter w = RandomIndexWriter.MockIndexWriter(Random(), dir, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(2), new TestPoint1());
+        Lucene.Index.IndexWriter w = RandomIndexWriter.MockIndexWriter(Random(), dir, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(2), new TestPoint1().Apply);
         Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewTextField("field", "a field", Field.Store.YES));
         w.AddDocument(doc);
@@ -419,7 +419,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         }
     }
 
-    private sealed class TestPoint3 : RandomIndexWriter.TestPoint
+    private sealed class TestPoint3 /*: RandomIndexWriter.TestPoint*/
     {
         internal bool doFail;
         internal bool failed;
@@ -444,7 +444,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         ((LogMergePolicy)(conf.GetMergePolicy())).SetMergeFactor(2);
         ((LogMergePolicy)(conf.GetMergePolicy())).SetTargetSearchConcurrency(1);
         TestPoint3 testPoint = new TestPoint3();
-        Lucene.Index.IndexWriter w = RandomIndexWriter.MockIndexWriter(Random(), dir, conf, testPoint);
+        Lucene.Index.IndexWriter w = RandomIndexWriter.MockIndexWriter(Random(), dir, conf, testPoint.Apply);
         testPoint.doFail = true;
         Lucene.Document.Document doc = new Lucene.Document.Document();
         doc.Add(NewTextField("field", "a field", Field.Store.YES));
@@ -1125,7 +1125,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
     {
         AtomicBoolean thrown = new AtomicBoolean(false);
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetInfoStream(new AnonymousInfoStream()));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetInfoStream(new AnonymousInfoStream(thrown)));
         ExpectThrows<OutOfMemoryException>(typeof(OutOfMemoryException), (() =>
         {
             writer.Dispose();
@@ -1137,6 +1137,13 @@ public class TestIndexWriterExceptions : LuceneTestCase
 
     private sealed class AnonymousInfoStream : InfoStream
     {
+        private AtomicBoolean thrown;
+
+        public AnonymousInfoStream(AtomicBoolean thrown)
+        {
+            this.thrown = thrown;
+        }
+
         public override void Message(string component, string message)
         {
             if (message.StartsWith("now flush at close") && thrown.CompareAndSet(false, true))
@@ -1162,7 +1169,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
     {
         AtomicBoolean thrown = new AtomicBoolean(false);
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetInfoStream(new AnonymousInfoStream1()));
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetInfoStream(new AnonymousInfoStream1(thrown)));
         writer.AddDocument(new Lucene.Document.Document());
         ExpectThrows<OutOfMemoryException>(typeof(OutOfMemoryException), (() =>
         {
@@ -1187,6 +1194,13 @@ public class TestIndexWriterExceptions : LuceneTestCase
 
     private sealed class AnonymousInfoStream1 : InfoStream
     {
+        private AtomicBoolean thrown;
+
+        public AnonymousInfoStream1(AtomicBoolean thrown)
+        {
+            this.thrown = thrown;
+        }
+
         public override void Message(string component, string message)
         {
             if (message.Contains("startFullFlush") && thrown.CompareAndSet(false, true))
@@ -1206,7 +1220,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
     }
 
     // LUCENE-1347
-    private sealed class TestPoint4 : RandomIndexWriter.TestPoint
+    private sealed class TestPoint4 /*: RandomIndexWriter.TestPoint*/
     {
         internal bool doFail;
         public void Apply(string name)
@@ -1221,7 +1235,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         TestPoint4 testPoint = new TestPoint4();
-        Lucene.Index.IndexWriter w = RandomIndexWriter.MockIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())), testPoint);
+        Lucene.Index.IndexWriter w = RandomIndexWriter.MockIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())), testPoint.Apply);
         AddDoc(w);
         testPoint.doFail = true;
         ExpectThrows<Exception>(typeof(Exception), (() =>
@@ -2157,7 +2171,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
     {
         MockDirectoryWrapper dir = NewMockDirectory();
         AtomicBoolean didFail = new AtomicBoolean();
-        dir.FailOn(new AnonymousFailure2());
+        dir.FailOn(new AnonymousFailure2(didFail));
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
         MergePolicy mp = iwc.GetMergePolicy();
         if (mp is TieredMergePolicy tmp)
@@ -2221,6 +2235,13 @@ public class TestIndexWriterExceptions : LuceneTestCase
 
     private sealed class AnonymousFailure2 : MockDirectoryWrapper.Failure
     {
+        private AtomicBoolean didFail;
+
+        public AnonymousFailure2(AtomicBoolean didFail)
+        {
+            this.didFail = didFail;
+        }
+
         public override void Eval(MockDirectoryWrapper dir)
         {
             if (Random().NextInt(10) != 0)
@@ -2317,7 +2338,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
             writer.Commit();
             AtomicBoolean maybeFailDelete = new AtomicBoolean(false);
             Func<bool> failDelete = (() => Random().NextBoolean() && maybeFailDelete.Get());
-            dir.FailOn(new AnonymousFailure3());
+            dir.FailOn(new AnonymousFailure3(failDelete));
             for (int i = 0; i < 5; i++)
             {
                 Lucene.Document.Document doc = new Lucene.Document.Document();
@@ -2368,13 +2389,20 @@ public class TestIndexWriterExceptions : LuceneTestCase
 
     private sealed class AnonymousFailure3 : MockDirectoryWrapper.Failure
     {
+        private Func<bool> failDelete;
+
+        public AnonymousFailure3(Func<bool> failDelete)
+        {
+            this.failDelete = failDelete;
+        }
+
         public override void Eval(MockDirectoryWrapper dir)
         {
             if (CallStackContains(typeof(MockDirectoryWrapper), "syncMetaData") && CallStackContains(typeof(SegmentInfos), "finishCommit"))
             {
                 throw new Exception("boom");
             }
-            else if (failDelete.GetAsBoolean() && CallStackContains(typeof(Lucene.Index.IndexWriter), "rollbackInternalNoCommit") && CallStackContains(typeof(IndexFileDeleter), "deleteFiles"))
+            else if (failDelete() && CallStackContains(typeof(Lucene.Index.IndexWriter), "rollbackInternalNoCommit") && CallStackContains(typeof(IndexFileDeleter), "deleteFiles"))
             {
                 throw new Exception("bang");
             }

@@ -264,7 +264,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
         config.SetMergeScheduler(mergeScheduler);
         Codec codec = TestUtil.GetDefaultCodec();
         CyclicBarrier barrier = new CyclicBarrier(2);
-        config.SetCodec(new AnonymousFilterCodec(codec.GetName(), codec));
+        config.SetCodec(new AnonymousFilterCodec(codec.GetName(), codec, barrier));
         using (Lucene.Store.Directory directory = NewDirectory())
         using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, config))
         {
@@ -315,6 +315,13 @@ public class TestIndexWriterForceMerge : LuceneTestCase
 
     private sealed class AnonymousPerFieldPostingsFormat : PerFieldPostingsFormat
     {
+        private CyclicBarrier barrier;
+
+        public AnonymousPerFieldPostingsFormat(CyclicBarrier barrier)
+        {
+            this.barrier = barrier;
+        }
+
         public override PostingsFormat GetPostingsFormatForField(string field)
         {
             return new BlockingOnMergePostingsFormat(TestUtil.GetDefaultPostingsFormat(), barrier);
@@ -323,6 +330,13 @@ public class TestIndexWriterForceMerge : LuceneTestCase
 
     private sealed class AnonymousPerFieldDocValuesFormat : PerFieldDocValuesFormat
     {
+        private CyclicBarrier barrier;
+
+        public AnonymousPerFieldDocValuesFormat(CyclicBarrier barrier)
+        {
+            this.barrier = barrier;
+        }
+
         public override DocValuesFormat GetDocValuesFormatForField(string field)
         {
             return new BlockingOnMergeDocValuesFormat(TestUtil.GetDefaultDocValuesFormat(), barrier);
@@ -331,18 +345,21 @@ public class TestIndexWriterForceMerge : LuceneTestCase
 
     private sealed class AnonymousFilterCodec : FilterCodec
     {
-        public AnonymousFilterCodec(string name, Codec @delegate) : base(name, @delegate)
+        private readonly CyclicBarrier barrier;
+
+        public AnonymousFilterCodec(string name, Codec @delegate, CyclicBarrier barrier) : base(name, @delegate)
         {
+            this.barrier = barrier;
         }
 
         public override PostingsFormat PostingsFormat()
         {
-            return new AnonymousPerFieldPostingsFormat();
+            return new AnonymousPerFieldPostingsFormat(barrier);
         }
 
         public override DocValuesFormat DocValuesFormat()
         {
-            return new AnonymousPerFieldDocValuesFormat();
+            return new AnonymousPerFieldDocValuesFormat(barrier);
         }
     }
 

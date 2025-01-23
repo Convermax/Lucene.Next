@@ -30,7 +30,7 @@ public class TestSegmentCacheables : LuceneTestCase
     {
         foreach (SegmentCacheable s in ss)
         {
-            if (s.IsCacheable(ctx) == false)
+            if (s(ctx) == false)
                 return false;
         }
 
@@ -62,21 +62,21 @@ public class TestSegmentCacheables : LuceneTestCase
         w.Commit();
         Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w);
         LeafReaderContext ctx = reader.Leaves()[0];
-        AssertTrue(seg_dv1.IsCacheable(ctx));
-        AssertTrue(dv2_dv34.IsCacheable(ctx));
-        AssertTrue(seg_dv1_dv2_dv34.IsCacheable(ctx));
-        AssertFalse(dv2_non.IsCacheable(ctx));
+        AssertTrue(seg_dv1(ctx));
+        AssertTrue(dv2_dv34(ctx));
+        AssertTrue(seg_dv1_dv2_dv34(ctx));
+        AssertFalse(dv2_non(ctx));
         w.UpdateNumericDocValue(new Term("text", "text"), "field3", 2L);
         w.Commit();
         reader.Dispose();
         reader = DirectoryReader.Open(dir);
         ctx = reader.Leaves()[0];
-        AssertTrue(seg_dv1.IsCacheable(ctx));
-        AssertFalse(dv34.IsCacheable(ctx));
-        AssertFalse(dv2_dv34.IsCacheable(ctx));
-        AssertFalse(dv1_dv3.IsCacheable(ctx));
-        AssertFalse(seg_dv1_dv2_dv34.IsCacheable(ctx));
-        AssertFalse(dv12_dv1_dv3.IsCacheable(ctx));
+        AssertTrue(seg_dv1(ctx));
+        AssertFalse(dv34(ctx));
+        AssertFalse(dv2_dv34(ctx));
+        AssertFalse(dv1_dv3(ctx));
+        AssertFalse(seg_dv1_dv2_dv34(ctx));
+        AssertFalse(dv12_dv1_dv3(ctx));
         reader.Dispose();
         w.Dispose();
         dir.Dispose();

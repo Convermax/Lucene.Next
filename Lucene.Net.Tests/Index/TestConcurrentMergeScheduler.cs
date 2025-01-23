@@ -27,6 +27,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using ConcurrentCollections;
 
 namespace Lucene.Index;
 public class TestConcurrentMergeScheduler : LuceneTestCase
@@ -122,7 +123,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
                         // make sure we are closed or closing - if we are unlucky a merge does
                         // the actual closing for us. this is rare but might happen since the
                         // tragicEvent is checked by IFD and that might throw during a merge
-                        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), writer.EnsureOpen());
+                        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () => writer.EnsureOpen());
                         // Abort should have closed the deleter:
                         AssertTrue(writer.IsDeleterClosed());
                         // now wait for the close to actually happen if a merge thread did the
@@ -315,7 +316,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
             DummySystem.@out.Println("TEST: maxMergeCount=" + maxMergeCount + " maxMergeThreads=" + maxMergeThreads);
         }
 
-        ConcurrentMergeScheduler cms = new AnonymousConcurrentMergeScheduler1(runningMergeCount, enoughMergesWaiting, failed);
+        ConcurrentMergeScheduler cms = new AnonymousConcurrentMergeScheduler1(runningMergeCount, enoughMergesWaiting, failed, maxMergeCount);
         cms.SetMaxMergesAndThreads(maxMergeCount, maxMergeThreads);
         iwc.SetMergeScheduler(cms);
         iwc.SetMaxBufferedDocs(2);
@@ -390,11 +391,14 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         private readonly AtomicInt32 runningMergeCount;
         private readonly CountDownLatch enoughMergesWaiting;
         private readonly AtomicBoolean failed;
-        public AnonymousConcurrentMergeScheduler1(AtomicInt32 runningMergeCount, CountDownLatch enoughMergesWaiting, AtomicBoolean failed)
+        private readonly int maxMergeCount;
+
+        public AnonymousConcurrentMergeScheduler1(AtomicInt32 runningMergeCount, CountDownLatch enoughMergesWaiting, AtomicBoolean failed, int maxMergeCount)
         {
             this.runningMergeCount = runningMergeCount;
             this.enoughMergesWaiting = enoughMergesWaiting;
             this.failed = failed;
+            this.maxMergeCount = maxMergeCount;
         }
     }
 
@@ -443,7 +447,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
             int totalThreads = 4;
             for (int i = 0; i < totalThreads; i++)
             {
-                mergeScheduler.mergeThreads.Add(new AnonymousMergeThread(mergeSource, merge));
+                mergeScheduler.mergeThreads.Add(new AnonymousMergeThread(mergeSource, merge, executor, threadsExecutedOnSelf, threadsExecutedOnPool));
             }
 
             foreach (ConcurrentMergeScheduler.MergeThread thread in mergeScheduler.mergeThreads)
@@ -463,7 +467,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousMergeSource : MergeScheduler.MergeSource
+    private sealed class AnonymousMergeSource : ConcurrentMergeScheduler.MergeSource
     {
         public MergePolicy.OneMerge GetNextMerge()
         {
@@ -488,7 +492,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousMergeThread : MergeThread
+    private sealed class AnonymousMergeThread : ConcurrentMergeScheduler.MergeThread
     {
         public void Run()
         {
@@ -509,7 +513,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
                 }
                 catch (InterruptedException e)
                 {
-                    throw new Exception(e);
+                    throw new Exception(nameof(InterruptedException), e);
                 }
             }));
         }
@@ -688,7 +692,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         AtomicBoolean wasCalled = new AtomicBoolean();
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(new LogByteSizeMergePolicy());
-        iwc.SetMergeScheduler(new AnonymousConcurrentMergeScheduler4());
+        iwc.SetMergeScheduler(new AnonymousConcurrentMergeScheduler4(wasCalled));
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         w.AddDocument(new Lucene.Document.Document());
         w.Flush();
@@ -701,6 +705,13 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
 
     private sealed class AnonymousConcurrentMergeScheduler4 : ConcurrentMergeScheduler
     {
+        private AtomicBoolean wasCalled;
+
+        public AnonymousConcurrentMergeScheduler4(AtomicBoolean wasCalled)
+        {
+            this.wasCalled = wasCalled;
+        }
+
         protected override bool MaybeStall(MergeSource mergeSource)
         {
             wasCalled.Set(true);
@@ -802,11 +813,11 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-        HashSet<ThreadWrapper> mergeThreadSet = ConcurrentHashMap.NewKeySet();
+        ICollection<ThreadWrapper> mergeThreadSet = new ConcurrentHashSet<ThreadWrapper>();
         ConcurrentMergeScheduler cms = new AnonymousConcurrentMergeScheduler6(mergeThreadSet);
         iwc.SetMergeScheduler(cms);
         IList<string> messages = Collections.SynchronizedList(new List<string>());
-        iwc.SetInfoStream(new AnonymousInfoStream());
+        iwc.SetInfoStream(new AnonymousInfoStream(messages));
         iwc.SetMaxBufferedDocs(2);
         LogMergePolicy lmp = NewLogMergePolicy();
         lmp.SetMergeFactor(2);
@@ -852,8 +863,8 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
             }
         }
 
-        private readonly HashSet<ThreadWrapper> mergeThreadSet;
-        public AnonymousConcurrentMergeScheduler6(HashSet<ThreadWrapper> mergeThreadSet)
+        private readonly ICollection<ThreadWrapper> mergeThreadSet;
+        public AnonymousConcurrentMergeScheduler6(ICollection<ThreadWrapper> mergeThreadSet)
         {
             this.mergeThreadSet = mergeThreadSet;
         }
@@ -861,6 +872,13 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
 
     private sealed class AnonymousInfoStream : InfoStream
     {
+        private IList<string> messages;
+
+        public AnonymousInfoStream(IList<string> messages)
+        {
+            this.messages = messages;
+        }
+
         public override void Dispose()
         {
         }

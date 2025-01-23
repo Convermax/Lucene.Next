@@ -37,7 +37,7 @@ public class TestDocumentsWriterStallControl : LuceneTestCase
         ctrl.UpdateStalled(true);
         waitThreads = WaitThreads(AtLeast(1), ctrl);
         Start(waitThreads);
-        AwaitState(Thread.State.TIMED_WAITING, waitThreads);
+        AwaitState(ThreadState.TIMED_WAITING, waitThreads);
         AssertTrue(ctrl.HasBlocked());
         AssertTrue(ctrl.AnyStalledThreads());
         ctrl.UpdateStalled(false);

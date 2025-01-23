@@ -25,6 +25,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using ConcurrentCollections;
 
 namespace Lucene.Index;
 public class TestDemoParallelLeafReader : LuceneTestCase
@@ -43,7 +44,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         /// <summary>
         /// Which segments have been closed, but their parallel index is not yet not removed.
         /// </summary>
-        private readonly HashSet<SegmentIDAndGen> closedSegments = ConcurrentHashMap.NewKeySet();
+        private readonly ConcurrentHashSet<SegmentIDAndGen> closedSegments = new ConcurrentHashSet<SegmentIDAndGen>();
         /// <summary>
         /// Holds currently open parallel readers for each segment.
         /// </summary>
@@ -137,6 +138,9 @@ public class TestDemoParallelLeafReader : LuceneTestCase
 
         private sealed class AnonymousParallelLeafReader : ParallelLeafReader
         {
+            public AnonymousParallelLeafReader(bool closeSubReaders, params LeafReader[] readers) : base(closeSubReaders, readers)
+            {
+            }
             public override Bits GetLiveDocs()
             {
                 return GetParallelReaders()[1].GetLiveDocs();
@@ -438,7 +442,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                             // Our id+gen could have been previously closed, e.g. if it was a merged segment that
                             // was warmed, so we must clear this else
                             // the pruning may remove our directory:
-                            closedSegments.Remove(segIDGen);
+                            closedSegments.TryRemove(segIDGen);
                             parLeafReader.GetReaderCacheHelper().AddClosedListener(new ParallelReaderClosed(segIDGen, dir).OnClose);
                         }
                         else
@@ -528,7 +532,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                             try
                             {
                                 IOUtils.Rm(path);
-                                closedSegments.Remove(segIDGen);
+                                closedSegments.TryRemove(segIDGen);
                             }
                             catch (System.IO.IOException ioe)
                             {
@@ -1610,7 +1614,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
     }
 
     // TODO: maybe the leading id could be further restricted?  It's from StringHelper.idToString:
-    internal static readonly Regex SEG_GEN_SUB_DIR_PATTERN = Pattern.Compile("^[a-z0-9]+_([0-9]+)$");
+    internal static readonly Regex SEG_GEN_SUB_DIR_PATTERN = new Regex("^[a-z0-9]+_([0-9]+)$", RegexOptions.Compiled);
     private static IList<System.IO.DirectoryInfo> SegSubDirs(System.IO.DirectoryInfo segsPath)
     {
         IList<System.IO.DirectoryInfo> result = new List<System.IO.DirectoryInfo>();

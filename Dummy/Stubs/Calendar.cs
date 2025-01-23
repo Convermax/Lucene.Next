@@ -45,4 +45,19 @@ public class Calendar
     {
         throw new NotImplementedException();
     }
+
+    public void Set(int v1, int v2, int v3, int v4, int v5, int v6)
+    {
+        throw new NotImplementedException();
+    }
+
+    public void Clear()
+    {
+        throw new NotImplementedException();
+    }
+
+    public void Set(int v1, int v2, int v3)
+    {
+        throw new NotImplementedException();
+    }
 }

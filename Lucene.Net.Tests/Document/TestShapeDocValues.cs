@@ -172,14 +172,14 @@ public class TestShapeDocValues : LuceneTestCase
         {
             // test variable int sizes
             int testInt = Random().NextInt(int.MaxValue);
-            long pB = @out.Count();
+            long pB = @out.Size();
             @out.WriteVInt(testInt);
-            long pA = @out.Count();
+            long pA = @out.Size();
             AssertEquals(ShapeDocValues.VIntSize(testInt), (int)((pA - pB)));
             // test variable long sizes
             long testLong = Random().NextLong(long.MaxValue);
             @out.WriteVLong(testLong);
-            AssertEquals(ShapeDocValues.VLongSize(testLong), @out.Count() - pA);
+            AssertEquals(ShapeDocValues.VLongSize(testLong), @out.Size() - pA);
         }
     }
 

@@ -63,7 +63,7 @@ public class TestIntLongHashMap : LuceneTestCase
     /// </summary>
     private static int Cast(int v)
     {
-        return v.IntValue();
+        return v;
     }
 
     /// <summary>

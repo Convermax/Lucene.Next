@@ -207,6 +207,18 @@ public static class CollectionUtils
     {
         throw new NotImplementedException();
     }
+    public static bool RetainAll<TK>(this ISet<TK> list, IEnumerable<TK> other)
+    {
+        throw new NotImplementedException();
+    }
+    public static bool ContainsAll<TK>(this IList<TK> list, IEnumerable<TK> other)
+    {
+        throw new NotImplementedException();
+    }
+    public static bool RemoveAll<TK>(this IList<TK> list, IEnumerable<TK> other)
+    {
+        throw new NotImplementedException();
+    }
     public static ListIterator<TK> ListIterator<TK>(this IList<TK> list, int count)
     {
         throw new NotImplementedException();

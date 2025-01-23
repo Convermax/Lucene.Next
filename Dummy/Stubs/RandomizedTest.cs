@@ -60,12 +60,30 @@ public class RandomizedTest:DummyAssert
         throw new NotImplementedException();
     }
 
+    public static float RandomFloat()
+    {
+        throw new NotImplementedException();
+    }
+
+    public static double RandomDouble()
+    {
+        throw new NotImplementedException();
+    }
+    public static int RandomInt()
+    {
+        throw new NotImplementedException();
+    }
+
     public static void Sleep(int v)
     {
         throw new NotImplementedException();
     }
 
     public static bool IsNightly()
+    {
+        throw new NotImplementedException();
+    }
+    public static int AtMost(int val)
     {
         throw new NotImplementedException();
     }

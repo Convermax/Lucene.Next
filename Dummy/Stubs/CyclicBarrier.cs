@@ -17,4 +17,9 @@ public class CyclicBarrier
     {
         throw new NotImplementedException();
     }
+
+    public void Await(int v, TimeUnit sECONDS)
+    {
+        throw new NotImplementedException();
+    }
 }

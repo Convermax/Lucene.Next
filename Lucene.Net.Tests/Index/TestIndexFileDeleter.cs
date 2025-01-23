@@ -374,7 +374,7 @@ public class TestIndexFileDeleter : LuceneTestCase
         dir.SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
         dir.SetUseSlowOpenClosers(false);
         AtomicBoolean doFailExc = new AtomicBoolean();
-        dir.FailOn(new AnonymousFailure());
+        dir.FailOn(new AnonymousFailure(doFailExc));
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
         MergeScheduler ms = iwc.GetMergeScheduler();
         if (ms is ConcurrentMergeScheduler)
@@ -430,6 +430,13 @@ public class TestIndexFileDeleter : LuceneTestCase
 
     private sealed class AnonymousFailure : MockDirectoryWrapper.Failure
     {
+        private AtomicBoolean doFailExc;
+
+        public AnonymousFailure(AtomicBoolean doFailExc)
+        {
+            this.doFailExc = doFailExc;
+        }
+
         public override void Eval(MockDirectoryWrapper dir)
         {
             if (doFailExc.Get() && Random().NextInt(4) == 1)
@@ -474,7 +481,7 @@ public class TestIndexFileDeleter : LuceneTestCase
 
             MockDirectoryWrapper dir = NewMockDirectory();
             AtomicBoolean doFailExc = new AtomicBoolean();
-            dir.FailOn(new AnonymousFailure1());
+            dir.FailOn(new AnonymousFailure1(doFailExc));
             Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
             iwc.SetMergeScheduler(new SerialMergeScheduler());
             RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
@@ -542,6 +549,13 @@ public class TestIndexFileDeleter : LuceneTestCase
 
     private sealed class AnonymousFailure1 : MockDirectoryWrapper.Failure
     {
+        private AtomicBoolean doFailExc;
+
+        public AnonymousFailure1(AtomicBoolean doFailExc)
+        {
+            this.doFailExc = doFailExc;
+        }
+
         public override void Eval(MockDirectoryWrapper dir)
         {
             if (doFailExc.Get() && Random().NextInt(4) == 1)
@@ -559,7 +573,7 @@ public class TestIndexFileDeleter : LuceneTestCase
         using (MockDirectoryWrapper dir = NewMockDirectory())
         {
             AtomicBoolean failOnDeleteCommits = new AtomicBoolean();
-            dir.FailOn(new AnonymousFailure2());
+            dir.FailOn(new AnonymousFailure2(failOnDeleteCommits));
             SnapshotDeletionPolicy snapshotDeletionPolicy = new SnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy());
             Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetIndexDeletionPolicy(snapshotDeletionPolicy);
             using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config))
@@ -597,6 +611,13 @@ public class TestIndexFileDeleter : LuceneTestCase
 
     private sealed class AnonymousFailure2 : MockDirectoryWrapper.Failure
     {
+        private AtomicBoolean failOnDeleteCommits;
+
+        public AnonymousFailure2(AtomicBoolean failOnDeleteCommits)
+        {
+            this.failOnDeleteCommits = failOnDeleteCommits;
+        }
+
         public override void Eval(MockDirectoryWrapper dir)
         {
             if (failOnDeleteCommits.Get())

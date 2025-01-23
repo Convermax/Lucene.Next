@@ -29,8 +29,9 @@ public class TestScalarQuantizer : LuceneTestCase
 {
     public virtual void TestTinyVectors()
     {
-        foreach (VectorSimilarityFunction function in Enum.GetValues<VectorSimilarityFunction>())
+        foreach (VectorSimilarityFunction val in Enum.GetValues<VectorSimilarityFunction>())
         {
+            VectorSimilarityFunction function = val;
             int dims = Random().NextInt(9) + 1;
             int numVecs = Random().NextInt(9) + 10;
             float[][] floats = RandomFloats(numVecs, dims);

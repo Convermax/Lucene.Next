@@ -40,7 +40,7 @@ public class TestSetOnce : LuceneTestCase
             try
             {
                 // sleep for a short time
-                Sleep(RAND.NextInt(10));
+                base.Sleep(RAND.NextInt(10));
                 set.Set(int.Parse(GetName().Substring(2)));
                 success = true;
             }

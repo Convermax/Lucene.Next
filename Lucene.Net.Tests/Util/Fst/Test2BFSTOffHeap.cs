@@ -175,7 +175,7 @@ public class Test2BFSTOffHeap : LuceneTestCase
             {
                 using (IndexInput indexInput = dir.OpenInput("fst", IOContext.DEFAULT))
                 {
-                    FST<BytesRef> fst = FST<BytesRef>.FromFSTReader(fstMetadata, new OffHeapFSTStore<object>(indexInput, indexInput.GetFilePointer(), fstMetadata));
+                    FST<BytesRef> fst = FST<BytesRef>.FromFSTReader(fstMetadata, new OffHeapFSTStore<BytesRef>(indexInput, indexInput.GetFilePointer(), fstMetadata));
                     for (int verify = 0; verify < 2; verify++)
                     {
                         DummySystem.@out.Println("\nTEST: now verify [fst size=" + fst.NumBytes() + "; nodeCount=" + fstCompiler.GetNodeCount() + "; arcCount=" + fstCompiler.GetArcCount() + "]");
@@ -230,7 +230,7 @@ public class Test2BFSTOffHeap : LuceneTestCase
             Lucene.Store.IndexOutput indexOutput = dir.CreateOutput("fst", IOContext.DEFAULT);
             DummySystem.@out.Println("\nTEST: 3 GB size; outputs=long");
             Outputs<long> outputs = PositiveIntOutputs.GetSingleton();
-            FSTCompiler<long> fstCompiler = new FSTCompiler<object>.Builder<object>(FST<object>.INPUT_TYPE.BYTE1, outputs).DataOutput(indexOutput).Build();
+            FSTCompiler<long> fstCompiler = new FSTCompiler<long>.Builder<long>(FST<long>.INPUT_TYPE.BYTE1, outputs).DataOutput(indexOutput).Build();
             long output = 1;
             DummyArrays.Fill(ints, 0);
             int count = 0;

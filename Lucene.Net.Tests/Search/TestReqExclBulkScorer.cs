@@ -78,7 +78,7 @@ public class TestReqExclBulkScorer : LuceneTestCase
         FixedBitSet actualMatches = new FixedBitSet(maxDoc);
         if (Random().NextBoolean())
         {
-            reqExcl.Score(new AnonymousLeafCollector(), null, 0, DocIdSetIterator.NO_MORE_DOCS);
+            reqExcl.Score(new AnonymousLeafCollector(actualMatches), null, 0, DocIdSetIterator.NO_MORE_DOCS);
         }
         else
         {
@@ -87,7 +87,7 @@ public class TestReqExclBulkScorer : LuceneTestCase
             {
                 int min = next;
                 int max = min + Random().NextInt(10);
-                next = reqExcl.Score(new AnonymousLeafCollector1(), null, min, max);
+                next = reqExcl.Score(new AnonymousLeafCollector1(actualMatches), null, min, max);
                 AssertTrue(next >= max);
             }
         }
@@ -139,6 +139,13 @@ public class TestReqExclBulkScorer : LuceneTestCase
 
     private sealed class AnonymousLeafCollector : LeafCollector
     {
+        private FixedBitSet actualMatches;
+
+        public AnonymousLeafCollector(FixedBitSet actualMatches)
+        {
+            this.actualMatches = actualMatches;
+        }
+
         public void SetScorer(Scorable scorer)
         {
         }
@@ -151,6 +158,13 @@ public class TestReqExclBulkScorer : LuceneTestCase
 
     private sealed class AnonymousLeafCollector1 : LeafCollector
     {
+        private FixedBitSet actualMatches;
+
+        public AnonymousLeafCollector1(FixedBitSet actualMatches)
+        {
+            this.actualMatches = actualMatches;
+        }
+
         public void SetScorer(Scorable scorer)
         {
         }

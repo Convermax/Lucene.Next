@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 namespace System.Collections.Generic;
 public class Collections
 {
-    public static void Swap<T>(IList<T> list, int i, int j)
+    public static void Swap<T>(ICollection<T> list, int i, int j)
     {
         throw new NotImplementedException();
     }

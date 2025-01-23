@@ -218,7 +218,7 @@ public class TestTermsHashPerField : LuceneTestCase
                     posting.termId = termOrd++;
                 }
 
-                posting.docAndFreq.Merge(doc, 1, @int.Sum());
+                posting.docAndFreq.Merge(doc, 1, (l, r) => l + r);
                 hash.Add(@ref, doc);
             }
 

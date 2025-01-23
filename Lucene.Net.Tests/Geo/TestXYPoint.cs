@@ -85,7 +85,7 @@ public class TestXYPoint : LuceneTestCase
         AssertEquals(point, copy);
         AssertEquals(point.GetHashCode(), copy.GetHashCode());
         XYPoint otherPoint = new XYPoint(ShapeTestUtil.NextFloat(Random()), ShapeTestUtil.NextFloat(Random()));
-        if (Float.Compare(point.GetX(), otherPoint.GetX()) != 0 || Float.Compare(point.GetY(), otherPoint.GetY()) != 0)
+        if (point.GetX().CompareTo(otherPoint.GetX()) != 0 || point.GetY().CompareTo(otherPoint.GetY()) != 0)
         {
             AssertNotEquals(point, otherPoint); // it is possible to have hashcode collisions
         }

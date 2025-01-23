@@ -109,7 +109,7 @@ public class TestXYCircle : LuceneTestCase
         AssertEquals(circle, copy);
         AssertEquals(circle.GetHashCode(), copy.GetHashCode());
         XYCircle otherCircle = ShapeTestUtil.NextCircle();
-        if (Float.Compare(circle.GetX(), otherCircle.GetX()) != 0 || Float.Compare(circle.GetY(), otherCircle.GetY()) != 0 || Float.Compare(circle.GetRadius(), otherCircle.GetRadius()) != 0)
+        if (circle.GetX().CompareTo(otherCircle.GetX()) != 0 || circle.GetY().CompareTo(otherCircle.GetY()) != 0 || circle.GetRadius().CompareTo(otherCircle.GetRadius()) != 0)
         {
             AssertNotEquals(circle, otherCircle);
             AssertNotEquals(circle.GetHashCode(), otherCircle.GetHashCode());

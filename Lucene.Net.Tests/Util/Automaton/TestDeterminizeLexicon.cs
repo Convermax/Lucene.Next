@@ -62,7 +62,7 @@ public class TestDeterminizeLexicon : LuceneTestCase
             foreach (string s in terms)
             {
                 byte[] bytes = s.GetBytes(Encoding.UTF8);
-                AssertTrue(lexByte.Run(bytes, 0, bytes.Length));
+                AssertTrue(((ByteRunnable)lexByte).Run(bytes, 0, bytes.Length));
             }
         }
     }

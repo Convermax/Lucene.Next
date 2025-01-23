@@ -245,7 +245,7 @@ public class TestIndexableField : LuceneTestCase
 
             int finalBaseCount = baseCount;
             baseCount += fieldCount - 1;
-            IEnumerable<IndexableField> d = new AnonymousIEnumerable();
+            IEnumerable<IndexableField> d = new AnonymousIEnumerable(fieldCount, finalDocCount, finalBaseCount);
             w.AddDocument(d);
         }
 
@@ -361,12 +361,23 @@ public class TestIndexableField : LuceneTestCase
     private sealed class AnonymousIEnumerator : IEnumerator
     {
         internal int fieldUpto;
-        public bool HasNext()
+        private int fieldCount;
+        private int finalDocCount;
+        private int finalBaseCount;
+
+        public AnonymousIEnumerator(int fieldCount, int finalDocCount, int finalBaseCount)
+        {
+            this.fieldCount = fieldCount;
+            this.finalDocCount = finalDocCount;
+            this.finalBaseCount = finalBaseCount;
+        }
+
+        public override bool HasNext()
         {
             return fieldUpto < fieldCount;
         }
 
-        public IndexableField Next()
+        public override IndexableField Next()
         {
             if (!(fieldUpto < fieldCount))
                 Debug.Fail("fieldUpto<fieldCount");
@@ -391,7 +402,7 @@ public class TestIndexableField : LuceneTestCase
     {
         public IEnumerator<IndexableField> GetEnumerator()
         {
-            return new AnonymousIEnumerator();
+            return new AnonymousIEnumerator(fieldCount, finalDocCount, finalBaseCount);
         }
     }
 

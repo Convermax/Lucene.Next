@@ -47,7 +47,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
             }
 
             // sneaky impersonation!
-            codec = new AnonymousFilterCodec(defaultCodec.GetName(), defaultCodec);
+            codec = new AnonymousFilterCodec(defaultCodec.GetName(), defaultCodec, maxMBSortInHeap);
         }
         else
         {
@@ -71,21 +71,27 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         
 
         private readonly TestLucene90PointsFormat pclass;
-        public AnonymousPointsFormat(TestLucene90PointsFormat pclass)
+        private readonly double maxMBSortInHeap;
+
+        public AnonymousPointsFormat(TestLucene90PointsFormat pclass, double maxMBSortInHeap)
         {
             this.pclass = pclass;
+            this.maxMBSortInHeap = maxMBSortInHeap;
         }
     }
 
     private sealed class AnonymousFilterCodec : FilterCodec
     {
-        public AnonymousFilterCodec(string name, Codec @delegate) : base(name, @delegate)
+        private readonly double maxMBSortInHeap;
+        private readonly TestLucene90PointsFormat pclass;
+        public AnonymousFilterCodec(string name, Codec @delegate, double maxMBSortInHeap) : base(name, @delegate)
         {
+            this.maxMBSortInHeap = maxMBSortInHeap;
         }
 
         public override PointsFormat PointsFormat()
         {
-            return new AnonymousPointsFormat(this);
+            return new AnonymousPointsFormat(pclass, maxMBSortInHeap);
         }
     }
 

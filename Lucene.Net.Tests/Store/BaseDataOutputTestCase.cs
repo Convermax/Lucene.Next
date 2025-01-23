@@ -23,6 +23,7 @@ using Xunit.Abstractions;
 
 namespace Lucene.Store;
 public abstract class BaseDataOutputTestCase<T> : LuceneTestCase
+    where T: DataOutput
 {
     protected abstract T NewInstance();
     protected abstract byte[] ToBytes(T instance);
@@ -51,7 +52,7 @@ public abstract class BaseDataOutputTestCase<T> : LuceneTestCase
             IList<IOConsumer<Lucene.Store.DataInput>> reply = new List();
             for (int i = 0; i < maxAddCalls; i++)
             {
-                reply.Add(RandomPicks.RandomFrom(rnd, GENERATORS).Apply(dst, rnd));
+                reply.Add(RandomPicks.RandomFrom(rnd, GENERATORS)(dst, rnd));
             }
 
             return reply;
@@ -84,21 +85,21 @@ public abstract class BaseDataOutputTestCase<T> : LuceneTestCase
             }
             else
             {
-                dst.WriteBytes(bytes, bytes.length);
+                dst.WriteBytes(bytes, bytes.Length);
             }
 
             bool useBuffersForRead = rnd.NextBoolean();
-            return ((src) =>
+            return new IOConsumer<DataInput>((src) =>
             {
-                byte[] read = new byte[bytes.length];
+                byte[] read = new byte[bytes.Length];
                 if (useBuffersForRead && src is ByteBuffersDataInput)
                 {
-                    ((ByteBuffersDataInput)(src)).ReadBytes(ByteBuffer.Wrap(read), read.length);
+                    ((ByteBuffersDataInput)(src)).ReadBytes(ByteBuffer.Wrap(read), read.Length);
                     AssertArrayEquals("readBytes(ByteBuffer)", bytes, read);
                 }
                 else
                 {
-                    src.ReadBytes(read, 0, read.length);
+                    src.ReadBytes(read, 0, read.Length);
                     AssertArrayEquals("readBytes(byte[])", bytes, read);
                 }
             });
@@ -107,12 +108,12 @@ public abstract class BaseDataOutputTestCase<T> : LuceneTestCase
         GENERATORS.Add(((dst, rnd) =>
         {
             byte[] bytes = RandomBytes.RandomBytesOfLengthBetween(rnd, 0, 100);
-            int off = RandomNumbers.RandomIntBetween(rnd, 0, bytes.length);
-            int len = RandomNumbers.RandomIntBetween(rnd, 0, bytes.length - off);
+            int off = RandomNumbers.RandomIntBetween(rnd, 0, bytes.Length);
+            int len = RandomNumbers.RandomIntBetween(rnd, 0, bytes.Length - off);
             dst.WriteBytes(bytes, off, len);
-            return ((src) =>
+            return new IOConsumer<DataInput>((DataInput src) =>
             {
-                byte[] read = new byte[bytes.length + off];
+                byte[] read = new byte[bytes.Length + off];
                 src.ReadBytes(read, off, len);
                 AssertArrayEquals("readBytes(byte[], off)", ArrayUtil.CopyOfSubArray(bytes, off, len + off), ArrayUtil.CopyOfSubArray(read, off, len + off));
             });

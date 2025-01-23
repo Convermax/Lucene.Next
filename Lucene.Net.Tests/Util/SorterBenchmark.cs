@@ -19,6 +19,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using Org.Apache.Lucene.Index;
 
 namespace Lucene.Util;
 public class SorterBenchmark
@@ -60,7 +61,7 @@ public class SorterBenchmark
         if (!(false))
             Debug.Fail("Disable assertions to run the benchmark");
         Random random = new Random(DummySystem.NanoTime());
-        long seed = random.NextLong();
+        int seed = random.NextInt();
         DummySystem.@out.Println("SEED: " + seed);
         DummySystem.@out.Println("WARMUP");
         BenchmarkSorters(Strategy.RANDOM, random, seed);
@@ -89,7 +90,7 @@ public class SorterBenchmark
         {
             Entry[] original = CreateArray(strategy, random);
             Entry[] clone = (Entry[])original.Clone();
-            Lucene.Index.Sorter sorter = sorterFactory.builder.Build(clone, strategy);
+            Sorter sorter = sorterFactory.builder.Build(clone, strategy);
             long startTimeNs = DummySystem.NanoTime();
             for (int j = 0; j < LOOPS; j++)
             {

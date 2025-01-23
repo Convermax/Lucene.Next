@@ -119,6 +119,15 @@ public class TestConjunctionDISI : LuceneTestCase
 
     private sealed class AnonymousDocIdSetIterator1 : DocIdSetIterator
     {
+        private TwoPhaseIterator twoPhaseIterator;
+        private DocIdSetIterator it;
+
+        public AnonymousDocIdSetIterator1(TwoPhaseIterator twoPhaseIterator, DocIdSetIterator it)
+        {
+            this.twoPhaseIterator = twoPhaseIterator;
+            this.it = it;
+        }
+
         public override int DocID()
         {
             return it.DocID();
@@ -159,7 +168,7 @@ public class TestConjunctionDISI : LuceneTestCase
     {
         public override DocIdSetIterator GetEnumerator()
         {
-            return new AnonymousDocIdSetIterator1();
+            return new AnonymousDocIdSetIterator1(twoPhaseIterator, it);
         }
 
         public override TwoPhaseIterator TwoPhaseIterator()

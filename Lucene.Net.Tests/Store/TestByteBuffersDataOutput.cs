@@ -42,7 +42,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
             allocations.IncrementAndGet();
             return ByteBuffer.Allocate(size);
         }));
-        ByteBuffersDataOutput o = new ByteBuffersDataOutput(ByteBuffersDataOutput.DEFAULT_MIN_BITS_PER_BLOCK, ByteBuffersDataOutput.DEFAULT_MAX_BITS_PER_BLOCK, reuser.Allocate(), reuser.Reuse());
+        ByteBuffersDataOutput o = new ByteBuffersDataOutput(ByteBuffersDataOutput.DEFAULT_MIN_BITS_PER_BLOCK, ByteBuffersDataOutput.DEFAULT_MAX_BITS_PER_BLOCK, reuser.Allocate, reuser.Reuse);
         // Add some random data first.
         int genSeed = Random().NextInt();
         int addCount = TestUtil.NextInt(Random(), 1000, 5000);
@@ -253,7 +253,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
 
     private static long ComputeRamBytesUsed(ByteBuffersDataOutput @out)
     {
-        if (@out.Count() == 0)
+        if (@out.Size() == 0)
         {
             return 0;
         }

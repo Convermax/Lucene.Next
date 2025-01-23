@@ -67,6 +67,11 @@ public class DummyArrays
         throw new NotImplementedException();
     }
 
+    public static int Mismatch(byte[] packedValue, byte[] previous)
+    {
+        throw new NotImplementedException();
+    }
+
     public static void SetAll<T>(T[] friendsCopy, Func<int, T> value)
     {
         throw new NotImplementedException();

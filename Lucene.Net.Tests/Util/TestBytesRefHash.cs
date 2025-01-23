@@ -290,7 +290,7 @@ public class TestBytesRefHash : LuceneTestCase
                 }
                 while (str.Length == 0);
                 @ref.CopyChars(CharBuffer.Wrap(str));
-                int count = hash.Count();
+                int count = hash.Size();
                 // hash.add(ref);
                 int key = hash.Find(@ref.Get());
                 if (key >= 0)
@@ -353,7 +353,7 @@ public class TestBytesRefHash : LuceneTestCase
                     catch (InterruptedException e)
                     {
                         Thread.CurrentThread.Interrupt();
-                        throw new Exception(e);
+                        throw new Exception(nameof(InterruptedException), e);
                     }
 
                     for (int k = 0; k < loops; k++)
@@ -373,7 +373,7 @@ public class TestBytesRefHash : LuceneTestCase
                             }
                         }
 
-                        if (hash.Count != hashSize)
+                        if (hash.Size() != hashSize)
                         {
                             wrongSize.IncrementAndGet();
                         }

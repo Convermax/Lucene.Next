@@ -285,11 +285,18 @@ public class TestMultiCollectorManager : LuceneTestCase
 
     private static CollectorManager<Collector, object> CollectorManager(ScoreMode scoreMode, Type expectedScorer)
     {
-        return new AnonymousCollectorManager(scoreMode);
+        return new AnonymousCollectorManager(scoreMode, expectedScorer);
     }
 
     private sealed class AnonymousLeafCollector1 : LeafCollector
     {
+        private Type expectedScorer;
+
+        public AnonymousLeafCollector1(Type expectedScorer)
+        {
+            this.expectedScorer = expectedScorer;
+        }
+
         public void SetScorer(Scorable scorer)
         {
             while (expectedScorer.Equals(scorer.GetType()) == false && scorer is FilterScorable)
@@ -314,21 +321,33 @@ public class TestMultiCollectorManager : LuceneTestCase
 
         public LeafCollector GetLeafCollector(LeafReaderContext context)
         {
-            return new AnonymousLeafCollector1();
+            return new AnonymousLeafCollector1(expectedScorer);
         }
 
         private readonly ScoreMode scoreMode;
-        public AnonymousCollector(ScoreMode scoreMode)
+        private readonly Type expectedScorer;
+
+        public AnonymousCollector(ScoreMode scoreMode, Type expectedScorer)
         {
             this.scoreMode = scoreMode;
+            this.expectedScorer = expectedScorer;
         }
     }
 
     private sealed class AnonymousCollectorManager : CollectorManager<Collector, object>
     {
+        private ScoreMode scoreMode;
+        private readonly Type expectedScorer;
+
+        public AnonymousCollectorManager(ScoreMode scoreMode, Type expectedScorer)
+        {
+            this.scoreMode = scoreMode;
+            this.expectedScorer = expectedScorer;
+        }
+
         public Collector NewCollector()
         {
-            return new AnonymousCollector();
+            return new AnonymousCollector(scoreMode, expectedScorer);
         }
 
         public object Reduce(ICollection<Collector> collectors)

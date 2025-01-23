@@ -82,7 +82,7 @@ public class TestWeakIdentityMap : LuceneTestCase
         map.Put(key3, "bar3");
         AssertEquals(3, map.Size());
         int c = 0, keysAssigned = 0;
-        for (IEnumerator<string> subit = map.KeyIterator(); subit.HasNext();)
+        for (IPeekableEnumerator<string> subit = map.KeyIterator(); subit.HasNext();)
         {
             // try again, should return same result!
             AssertTrue(subit.HasNext());
@@ -136,7 +136,7 @@ public class TestWeakIdentityMap : LuceneTestCase
         map.Clear();
         AssertEquals(0, map.Size());
         AssertTrue(map.IsEmpty());
-        IEnumerator<string> it = map.KeyIterator();
+        IPeekableEnumerator<string> it = map.KeyIterator();
         AssertFalse(it.HasNext());
         ExpectThrows<NoSuchElementException>(typeof(NoSuchElementException), (() =>
         {
@@ -173,7 +173,7 @@ public class TestWeakIdentityMap : LuceneTestCase
             for (int t = 0; t < threadCount; t++)
             {
                 Random rnd = new Random(Random().NextInt());
-                exec.Execute(new AnonymousRunnable().Run);
+                exec.Execute(new AnonymousRunnable(rnd, keyCount,keys,map).Run);
             }
         }
         finally
@@ -221,6 +221,19 @@ public class TestWeakIdentityMap : LuceneTestCase
 
     private sealed class AnonymousRunnable/* : Runnable*/
     {
+        private Random rnd;
+        private int keyCount;
+        private AtomicReferenceArray<object> keys;
+        private WeakIdentityMap<object, int> map;
+
+        public AnonymousRunnable(Random rnd, int keyCount, AtomicReferenceArray<object> keys, WeakIdentityMap<object, int> map)
+        {
+            this.rnd = rnd;
+            this.keyCount = keyCount;
+            this.keys = keys;
+            this.map = map;
+        }
+
         public void Run()
         {
             int count = AtLeast(rnd, 10000);

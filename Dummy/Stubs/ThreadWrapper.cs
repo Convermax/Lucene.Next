@@ -20,6 +20,9 @@ public class ThreadWrapper:IComparable<Thread>
     public ThreadWrapper(Runnable r)
     {
     }
+    public ThreadWrapper(Runnable r, string name)
+    {
+    }
     public void Interrupt()
     {
         throw new NotImplementedException();
@@ -75,6 +78,11 @@ public class ThreadWrapper:IComparable<Thread>
     }
 
     public ThreadState GetState()
+    {
+        throw new NotImplementedException();
+    }
+
+    public void Sleep(int v)
     {
         throw new NotImplementedException();
     }

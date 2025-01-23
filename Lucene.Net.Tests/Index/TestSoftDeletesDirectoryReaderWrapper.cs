@@ -23,6 +23,8 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static System.MatcherAssert;
+using static System.MatcherAssert.Matchers;
 
 namespace Lucene.Index;
 public class TestSoftDeletesDirectoryReaderWrapper : LuceneTestCase

@@ -139,7 +139,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
             writer.Flush();
         }
 
-        long time23HoursAgo = now.Minus(Duration.OfHours(23)).ToEpochMilli();
+        long time23HoursAgo = now.Minus(TimeSpan.FromHours(23)).ToEpochMilli();
         doc = new Lucene.Document.Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         doc.Add(new StringField("version", "3", Field.Store.YES));
@@ -150,7 +150,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
             writer.Flush();
         }
 
-        long time12HoursAgo = now.Minus(Duration.OfHours(12)).ToEpochMilli();
+        long time12HoursAgo = now.Minus(TimeSpan.FromHours(12)).ToEpochMilli();
         doc = new Lucene.Document.Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         doc.Add(new StringField("version", "4", Field.Store.YES));
@@ -349,8 +349,11 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
 
     private sealed class AnonymousFilterLeafReader : FilterLeafReader
     {
-        public AnonymousFilterLeafReader(LeafReader @in) : base(@in)
+        private readonly LeafReader leafReader;
+
+        public AnonymousFilterLeafReader(LeafReader leafReader) : base(leafReader)
         {
+            this.leafReader = leafReader;
         }
 
         public override CacheHelper GetCoreCacheHelper()

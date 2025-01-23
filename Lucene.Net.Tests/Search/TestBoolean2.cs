@@ -364,7 +364,7 @@ public class TestBoolean2 : LuceneTestCase
         query.Add(new TermQuery(new Term(field, "w3")), BooleanClause.Occur.MUST_NOT);
         query.Add(new TermQuery(new Term(field, "xx")), BooleanClause.Occur.MUST_NOT);
         query.Add(new TermQuery(new Term(field, "w5")), BooleanClause.Occur.MUST_NOT);
-        int[] expDocNrs = new[]
+        int[] expDocNrs = new int[]
         {
         };
         QueriesTest(query.Build(), expDocNrs);

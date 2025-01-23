@@ -510,11 +510,16 @@ public class LongArrayList : IEnumerable<LongCursor>, ICloneable, Accountable
         }
     }
 
-    public virtual IEnumerator<LongCursor> GetEnumerator()
+    public virtual IPeekableEnumerator<LongCursor> GetEnumerator()
     {
         return new ValueIterator(buffer, Size());
     }
 
+    IEnumerator<LongCursor> IEnumerable<LongCursor>.GetEnumerator()
+    {
+        return GetEnumerator();
+    }
+    /*  */
     /// <summary>
     /// Create a list from a variable number of arguments or an array of <code>int</code>. The elements
     /// are copied from the argument to the internal buffer.

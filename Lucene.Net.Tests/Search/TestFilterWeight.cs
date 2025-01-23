@@ -32,12 +32,11 @@ public class TestFilterWeight : LuceneTestCase
 
     private void ImplTestDeclaredMethodsOverridden(Type superClass, Type subClass)
     {
-        foreach (Method superClassMethod in superClass.GetMethods(BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance))
+        foreach (MethodInfo superClassMethod in superClass.GetMethods(BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance))
         {
-            int modifiers = superClassMethod.GetModifiers();
-            if (Modifier.IsFinal(modifiers))
+            if (superClassMethod.IsFinal)
                 continue;
-            if (Modifier.IsStatic(modifiers))
+            if (superClassMethod.IsStatic)
                 continue;
             try
             {

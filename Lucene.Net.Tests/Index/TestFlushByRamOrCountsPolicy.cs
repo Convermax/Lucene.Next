@@ -274,9 +274,9 @@ public class TestFlushByRamOrCountsPolicy : LuceneTestCase
     {
         IEnumerator<DocumentsWriterPerThread> allActiveWriter = flushControl.AllActiveWriters();
         long bytesUsed = 0;
-        while (allActiveWriter.HasNext())
+        while (allActiveWriter.MoveNext())
         {
-            DocumentsWriterPerThread next = allActiveWriter.Next();
+            DocumentsWriterPerThread next = allActiveWriter.Current;
             bytesUsed += next.RamBytesUsed();
         }
 
@@ -396,9 +396,9 @@ public class TestFlushByRamOrCountsPolicy : LuceneTestCase
     internal static void FindPending(DocumentsWriterFlushControl flushControl, List<DocumentsWriterPerThread> pending, List<DocumentsWriterPerThread> notPending)
     {
         IEnumerator<DocumentsWriterPerThread> allActiveThreads = flushControl.AllActiveWriters();
-        while (allActiveThreads.HasNext())
+        while (allActiveThreads.MoveNext())
         {
-            DocumentsWriterPerThread next = allActiveThreads.Next();
+            DocumentsWriterPerThread next = allActiveThreads.Current;
             if (next.IsFlushPending())
             {
                 pending.Add(next);

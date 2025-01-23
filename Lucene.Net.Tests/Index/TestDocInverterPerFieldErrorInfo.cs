@@ -54,6 +54,10 @@ public class TestDocInverterPerFieldErrorInfo : LuceneTestCase
 
         private sealed class AnonymousTokenFilter : TokenFilter
         {
+            public AnonymousTokenFilter(TokenStream input) : base(input)
+            {
+            }
+
             public override bool IncrementToken()
             {
                 throw new BadNews("Something is icky.");
@@ -98,7 +102,7 @@ public class TestDocInverterPerFieldErrorInfo : LuceneTestCase
         // should not throw BadNews
         writer.AddDocument(doc);
         infoPrintStream.Flush();
-        string infoStream = infoBytes.ToString(UTF_8);
+        string infoStream = infoBytes.ToString(Encoding.UTF8);
         AssertFalse(infoStream.Contains("boringFieldName"));
         writer.Dispose();
         dir.Dispose();

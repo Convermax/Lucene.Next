@@ -144,7 +144,7 @@ public class TestSortRandom : LuceneTestCase
             }
 
             // Compute expected results:
-            Collections.Sort(f.matchValues, new AnonymousIComparer());
+            Collections.Sort(f.matchValues, new AnonymousIComparer(sortMissingLast));
             if (reverse)
             {
                 Collections.Reverse(f.matchValues);
@@ -192,6 +192,13 @@ public class TestSortRandom : LuceneTestCase
 
     private sealed class AnonymousIComparer : IComparer<BytesRef>
     {
+        private bool sortMissingLast;
+
+        public AnonymousIComparer(bool sortMissingLast)
+        {
+            this.sortMissingLast = sortMissingLast;
+        }
+
         public int Compare(BytesRef a, BytesRef b)
         {
             if (a == null)

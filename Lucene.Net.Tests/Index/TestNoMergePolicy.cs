@@ -63,7 +63,7 @@ public class TestNoMergePolicy : BaseMergePolicyTestCase
                 continue;
             }
 
-            if (m.DeclaringType != typeof(object) && !Modifier.IsFinal(m.GetModifiers()))
+            if (m.DeclaringType != typeof(object) && !m.IsFinal)
             {
                 AssertTrue(m + " is not overridden ! ", m.DeclaringType == typeof(NoMergePolicy));
             }

@@ -78,6 +78,10 @@ public static class StreamUtils
     {
         throw new NotImplementedException();
     }
+    public static void Print(this TextWriter stream, int val)
+    {
+        throw new NotImplementedException();
+    }
     public static long ReadVLong(this TextReader stream)
     {
         throw new NotImplementedException();

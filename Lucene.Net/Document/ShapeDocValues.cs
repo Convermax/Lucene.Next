@@ -1088,7 +1088,7 @@ public abstract class ShapeDocValues
     /// <summary>
     /// Computes the variable Long size in bytes
     /// </summary>
-    protected static int VLongSize(long i)
+    internal static int VLongSize(long i)
     {
         int size = 0;
         while ((i & ~0x7FL) != 0L)

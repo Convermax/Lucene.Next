@@ -23,7 +23,7 @@ using Xunit.Abstractions;
 using Number = System.DummyNumber;
 
 namespace Lucene.Search;
-public abstract class LongValuesSource : SegmentCacheable
+public abstract class LongValuesSource /*: SegmentCacheable*/
 {
     /// <summary>
     /// Returns a {@link LongValues} instance for the passed-in LeafReaderContext and scores

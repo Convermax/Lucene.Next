@@ -83,7 +83,7 @@ public class TestBKDRadixSort : LuceneTestCase
         int numPoints = TestUtil.NextInt(Random(), 1, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE);
         HeapPointWriter points = new HeapPointWriter(config, numPoints);
         int numberValues = Random().NextInt(8) + 2;
-        byte[][] differentValues = new byte[numberValues][config.PackedBytesLength()];
+        byte[][] differentValues = new byte[numberValues][].Init(config.PackedBytesLength());
         for (int i = 0; i < numberValues; i++)
         {
             Random().NextBytes(differentValues[i]);

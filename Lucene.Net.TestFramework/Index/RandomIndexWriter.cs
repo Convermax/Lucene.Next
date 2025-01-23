@@ -50,10 +50,10 @@ public class RandomIndexWriter : IDisposable
     {
         // Randomly calls Thread.yield so we mixup thread scheduling
         Random random = new Random(r.NextInt());
-        return MockIndexWriter(r, dir, conf, new AnonymousTestPoint(random));
+        return MockIndexWriter(r, dir, conf, new AnonymousTestPoint(random).Apply);
     }
 
-    private sealed class AnonymousTestPoint : TestPoint
+    private sealed class AnonymousTestPoint /*: TestPoint*/
     {
         private Random random;
 
@@ -716,7 +716,7 @@ public class RandomIndexWriter : IDisposable
         {
             if ("TP".Equals(component))
             {
-                testPoint.Apply(message);
+                testPoint(message);
             }
 
             if (@delegate.IsEnabled(component))
@@ -744,8 +744,5 @@ public class RandomIndexWriter : IDisposable
     /// message. See also {@link RandomIndexWriter#mockIndexWriter(Random, Directory,
     /// IndexWriterConfig, TestPoint)}
     /// </summary>
-    public interface TestPoint
-    {
-        void Apply(string message);
-    }
+    public delegate void TestPoint(string message);
 }

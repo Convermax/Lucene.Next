@@ -49,13 +49,13 @@ public class TestHnswUtil : LuceneTestCase
                     5,
                     6
                 },
-                new[]
+                new int[]
                 {
                 },
-                new[]
+                new int[]
                 {
                 },
-                new[]
+                new int[]
                 {
                 },
                 new[]
@@ -215,7 +215,7 @@ public class TestHnswUtil : LuceneTestCase
             },
             new[]
             {
-                new[]
+                new int[]
                 {
                 },
                 null,
@@ -251,7 +251,7 @@ public class TestHnswUtil : LuceneTestCase
             },
             new[]
             {
-                new[]
+                new int[]
                 {
                 },
                 null,

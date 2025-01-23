@@ -67,7 +67,7 @@ public class TestInfoStream : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(null);
         AtomicBoolean seenTestPoint = new AtomicBoolean();
-        iwc.SetInfoStream(new AnonymousInfoStream1());
+        iwc.SetInfoStream(new AnonymousInfoStream1(seenTestPoint));
         Lucene.Index.IndexWriter iw = new AnonymousLuceneIndexIndexWriter(dir, iwc);
         iw.AddDocument(new Lucene.Document.Document());
         iw.Dispose();
@@ -77,6 +77,13 @@ public class TestInfoStream : LuceneTestCase
 
     private sealed class AnonymousInfoStream1 : InfoStream
     {
+        private AtomicBoolean seenTestPoint;
+
+        public AnonymousInfoStream1(AtomicBoolean seenTestPoint)
+        {
+            this.seenTestPoint = seenTestPoint;
+        }
+
         public override void Dispose()
         {
         }

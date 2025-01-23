@@ -178,54 +178,48 @@ public abstract class BaseLatLonSpatialTestCase : BaseSpatialTestCase<BaseLatLon
     /// </summary>
     public enum ShapeType
     {
-        // POINT {
-        // 
-        //     @Override
-        //     public Point nextShape() {
-        //         return GeoTestUtil.nextPoint();
-        //     }
-        // }
-        // 
         POINT,
-        // LINE {
-        // 
-        //     @Override
-        //     public Line nextShape() {
-        //         return GeoTestUtil.nextLine();
-        //     }
-        // }
-        // 
         LINE,
-        // POLYGON {
-        // 
-        //     @Override
-        //     public Polygon nextShape() {
-        //         while (true) {
-        //             Polygon p = GeoTestUtil.nextPolygon();
-        //             try {
-        //                 Tessellator.tessellate(p, random().nextBoolean());
-        //                 return p;
-        //             } catch (IllegalArgumentException _) {
-        //                 // if we can't tessellate; then random polygon generator created a malformed shape
-        //             }
-        //         }
-        //     }
-        // }
-        // 
         POLYGON,
-        // MIXED {
-        // 
-        //     @Override
-        //     public Object nextShape() {
-        //         return RandomPicks.randomFrom(random(), subList).nextShape();
-        //     }
-        // }
-        // 
         MIXED
-    // --------------------
-    // TODO enum body members
-    // private static final ShapeType[] subList = new ShapeType[] { POINT, LINE, POLYGON };
-    // public abstract Object nextShape();
-    // --------------------
+    }
+}
+
+
+public static class BaseLatLonSpatialTestCaseShapeTypeUtils
+{
+    static BaseLatLonSpatialTestCase.ShapeType[] subList = new BaseLatLonSpatialTestCase.ShapeType[] {
+        BaseLatLonSpatialTestCase.ShapeType.POINT,
+        BaseLatLonSpatialTestCase.ShapeType.LINE,
+        BaseLatLonSpatialTestCase.ShapeType.POLYGON
+    };
+    //TODO: this instance of new Random() should be from parent class, but its go from nowhere
+    public static object NextShape(this BaseLatLonSpatialTestCase.ShapeType type)
+    {
+        switch (type)
+        {
+            case BaseLatLonSpatialTestCase.ShapeType.POINT:
+                return GeoTestUtil.NextPoint();
+            case BaseLatLonSpatialTestCase.ShapeType.LINE:
+                return GeoTestUtil.NextLine();
+            case BaseLatLonSpatialTestCase.ShapeType.POLYGON:
+                while (true)
+                {
+                    Polygon p = GeoTestUtil.NextPolygon();
+                    try
+                    {
+                        Tessellator.Tessellate(p, new Random().NextBoolean());
+                        return p;
+                    }
+                    catch (ArgumentException e)
+                    {
+                        // if we can't tessellate; then random polygon generator created a malformed shape
+                    }
+                }
+            case BaseLatLonSpatialTestCase.ShapeType.MIXED:
+                return RandomPicks.RandomFrom(new Random(), subList).NextShape();
+            default:
+                throw new NotImplementedException();
+        }
     }
 }

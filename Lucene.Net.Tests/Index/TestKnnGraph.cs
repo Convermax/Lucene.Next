@@ -31,7 +31,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-using static System.RandomNumbers;
+using static System.RandomizedTest;
 
 namespace Lucene.Index;
 public class TestKnnGraph : LuceneTestCase
@@ -476,7 +476,7 @@ public class TestKnnGraph : LuceneTestCase
                 for (int level = 0; level < graphValues.NumLevels(); level++)
                 {
                     int maxConnOnLevel = level == 0 ? M * 2 : M;
-                    int[][] graphOnLevel = new int[graphValues.Count()][];
+                    int[][] graphOnLevel = new int[graphValues.Size()][];
                     int countOnLevel = 0;
                     bool foundOrphan = false;
                     Lucene.Util.Hnsw.HnswGraph.NodesIterator nodesItr = graphValues.GetNodesOnLevel(level);
@@ -579,8 +579,8 @@ public class TestKnnGraph : LuceneTestCase
         queue.Add(nodes[startIdx]);
         while (queue.IsEmpty() == false)
         {
-            int i = queue[0];
-            queue.RemoveAt(0);
+            int i = queue.First.Value;
+            queue.RemoveFirst();
             AssertNotNull("expected neighbors of " + i, graph[i]);
             visited.Add(i);
             foreach (int j in graph[i])

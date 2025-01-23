@@ -322,7 +322,7 @@ public class TestNumericUtils : LuceneTestCase
         for (int i = 0; i < values.Length; i++)
         {
             encoded[i] = NumericUtils.FloatToSortableInt(values[i]);
-            AssertTrue("forward and back conversion should generate same float", Float.Compare(values[i], NumericUtils.SortableIntToFloat(encoded[i])) == 0);
+            AssertTrue("forward and back conversion should generate same float", values[i].CompareTo(NumericUtils.SortableIntToFloat(encoded[i])) == 0);
         }
 
         // check sort order (encoded values should be ascending)
@@ -371,7 +371,7 @@ public class TestNumericUtils : LuceneTestCase
             Array.Copy(v2RawBytes, 0, v2Bytes, v2Bytes.Length - v2RawBytes.Length, v2RawBytes.Length);
             byte[] result = new byte[numBytes];
             NumericUtils.Add(numBytes, 0, v1Bytes, v2Bytes, result);
-            BigInteger sum = v1.Add(v2);
+            BigInteger sum = v1 + v2;
             AssertTrue("sum=" + sum + " v1=" + v1 + " v2=" + v2 + " but result=" + NumberUtils.CreateBigInteger(1, result), sum.Equals(NumberUtils.CreateBigInteger(1, result)));
         }
     }
@@ -418,7 +418,7 @@ public class TestNumericUtils : LuceneTestCase
             Array.Copy(v2RawBytes, 0, v2Bytes, v2Bytes.Length - v2RawBytes.Length, v2RawBytes.Length);
             byte[] result = new byte[numBytes];
             NumericUtils.Subtract(numBytes, 0, v1Bytes, v2Bytes, result);
-            BigInteger diff = v1.Subtract(v2);
+            BigInteger diff = v1 - v2;
             AssertTrue("diff=" + diff + " vs result=" + new BigInteger(result) + " v1=" + v1 + " v2=" + v2, diff.Equals(new BigInteger(result)));
         }
     }
@@ -541,7 +541,7 @@ public class TestNumericUtils : LuceneTestCase
             NumericUtils.LongToSortableBytes(leftValue, left.bytes, left.offset);
             long rightValue = TestUtil.NextLong(Random(), long.MinValue, long.MaxValue);
             NumericUtils.LongToSortableBytes(rightValue, right.bytes, right.offset);
-            AssertEquals(Integer.Signum(Long.Compare(leftValue, rightValue)), Integer.Signum(left.CompareTo(right)));
+            AssertEquals(Integer.Signum(leftValue.CompareTo(rightValue)), Integer.Signum(left.CompareTo(right)));
         }
     }
 
@@ -558,7 +558,7 @@ public class TestNumericUtils : LuceneTestCase
             NumericUtils.IntToSortableBytes(NumericUtils.FloatToSortableInt(leftValue), left.bytes, left.offset);
             float rightValue = FloatUtils.IntBitsToFloat(Random().NextInt());
             NumericUtils.IntToSortableBytes(NumericUtils.FloatToSortableInt(rightValue), right.bytes, right.offset);
-            AssertEquals(Integer.Signum(Float.Compare(leftValue, rightValue)), Integer.Signum(left.CompareTo(right)));
+            AssertEquals(Integer.Signum(leftValue.CompareTo(rightValue)), Integer.Signum(left.CompareTo(right)));
         }
     }
 

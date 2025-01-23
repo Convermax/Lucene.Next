@@ -156,7 +156,7 @@ public class TestSmallFloat : LuceneTestCase
         for (int iter = 0; iter < iters; ++iter)
         {
             long l = TestUtil.NextLong(Random(), 0, 1L << TestUtil.NextInt(Random(), 5, 61));
-            int numBits = 64 - Long.NumberOfLeadingZeros(l);
+            int numBits = 64 - LongUtils.NumberOfLeadingZeros(l);
             long expected = l;
             if (numBits > 4)
             {

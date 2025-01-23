@@ -21,6 +21,10 @@ public static class ExceptionUtils
     {
         throw new NotImplementedException();
     }
+    public static Exception[] GetSuppressed(this Exception ex)
+    {
+        throw new NotImplementedException();
+    }
     public static void PrintStackTrace<T>(this T ex, TextWriter stream)
         where T: Exception
     {

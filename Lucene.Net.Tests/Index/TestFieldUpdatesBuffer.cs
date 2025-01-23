@@ -174,7 +174,7 @@ public class TestFieldUpdatesBuffer : LuceneTestCase
     {
         string termField = RandomPicks.RandomFrom(Random(), DummyArrays.AsList("id", "_id", "some_other_field"));
         string docId = "" + Random().NextInt(10);
-        DocValuesUpdate.NumericDocValuesUpdate value = new DocValuesUpdate.NumericDocValuesUpdate(new Term(termField, docId), "numeric", Rarely() ? null : Long.ValueOf(Random().NextInt(100)));
+        DocValuesUpdate.NumericDocValuesUpdate value = new DocValuesUpdate.NumericDocValuesUpdate(new Term(termField, docId), "numeric", Rarely() ? null : Random().NextInt(100));
         return Rarely() ? value.PrepareForApply(docIdUpTo) : value;
     }
 
@@ -288,7 +288,7 @@ public class TestFieldUpdatesBuffer : LuceneTestCase
     {
         if (termSorted)
         {
-            updates.Sort(Comparator.Comparing<DocValuesUpdate.NumericDocValuesUpdate>(((u) => u.term.bytes)));
+            updates.Sort(Comparator.Comparing<DocValuesUpdate.NumericDocValuesUpdate, BytesRef>(((u) => u.term.bytes)));
             SortedDictionary<BytesRef, DocValuesUpdate.NumericDocValuesUpdate> byTerms = new TreeMap<BytesRef, DocValuesUpdate.NumericDocValuesUpdate>();
             foreach (DocValuesUpdate.NumericDocValuesUpdate update in updates)
             {

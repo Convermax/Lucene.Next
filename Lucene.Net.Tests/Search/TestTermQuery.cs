@@ -148,7 +148,7 @@ public class TestTermQuery : LuceneTestCase
         {
             AtomicReference<ScoreMode> scoreModeInWeight = new AtomicReference();
             AtomicBoolean scorerCalled = new AtomicBoolean();
-            searcher.SetSimilarity(new AnonymousSimilarity());
+            searcher.SetSimilarity(new AnonymousSimilarity(existingSimilarity, scorerCalled));
             TermQuery termQuery = new AnonymousTermQuery(new Term("foo", "bar"), scoreModeInWeight);
             termQuery.CreateWeight(searcher, scoreMode, 1F);
             AssertEquals(scoreMode, (ScoreMode) scoreModeInWeight.Get());
@@ -160,6 +160,15 @@ public class TestTermQuery : LuceneTestCase
 
     private sealed class AnonymousSimilarity : Similarity
     {
+        private Similarity existingSimilarity;
+        private AtomicBoolean scorerCalled;
+
+        public AnonymousSimilarity(Similarity existingSimilarity, AtomicBoolean scorerCalled)
+        {
+            this.existingSimilarity = existingSimilarity;
+            this.scorerCalled = scorerCalled;
+        }
+
         public override long ComputeNorm(FieldInvertState state)
         {
             return existingSimilarity.ComputeNorm(state);

@@ -68,10 +68,10 @@ public class TestPrefixCodedTerms : LuceneTestCase
         // System.out.println("TEST: now iter");
         while (iter.Next() != null)
         {
-            AssertTrue(expected.HasNext());
-            AssertEquals(expected.Next(), new Term(iter.Field(), iter.bytes));
+            AssertTrue(expected.MoveNext());
+            AssertEquals(expected.Current, new Term(iter.Field(), iter.bytes));
         }
 
-        AssertFalse(expected.HasNext());
+        AssertFalse(expected.MoveNext());
     }
 }

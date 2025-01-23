@@ -745,7 +745,7 @@ public class TestFuzzyQuery : LuceneTestCase
     {
         FuzzyQuery q = new FuzzyQuery(new Term("field", "blob"), 2);
         AtomicBoolean visited = new AtomicBoolean(false);
-        q.Visit(new AnonymousQueryVisitor());
+        q.Visit(new AnonymousQueryVisitor(visited));
         AssertTrue(visited.Get());
     }
 
@@ -765,12 +765,12 @@ public class TestFuzzyQuery : LuceneTestCase
     private static void AssertMatches(ByteRunnable automaton, string text)
     {
         BytesRef b = NewBytesRef(text);
-        AssertTrue(automaton.Run(b.bytes, b.offset, b.length));
+        AssertTrue(((ByteRunnable)automaton).Run(b.bytes, b.offset, b.length));
     }
 
     private static void AssertNoMatches(ByteRunnable automaton, string text)
     {
         BytesRef b = NewBytesRef(text);
-        AssertFalse(automaton.Run(b.bytes, b.offset, b.length));
+        AssertFalse(((ByteRunnable)automaton).Run(b.bytes, b.offset, b.length));
     }
 }

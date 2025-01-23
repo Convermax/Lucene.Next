@@ -83,7 +83,7 @@ public class TestAttributeSource : LuceneTestCase
         IEnumerator<Type> it = clone.GetAttributeClassesIterator();
         AssertEquals("FlagsAttribute must be the first attribute", typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute), it.Next());
         AssertEquals("TypeAttribute must be the second attribute", typeof(TypeAttribute), it.Next());
-        AssertFalse("No more attributes", it.HasNext());
+        AssertFalse("No more attributes", it.MoveNext());
         Lucene.Analysis.Tokenattributes.FlagsAttribute flagsAtt2 = clone.GetAttribute<Analysis.Tokenattributes.FlagsAttribute>(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute));
         AssertNotNull(flagsAtt2);
         TypeAttribute typeAtt2 = clone.GetAttribute<TypeAttribute>(typeof(TypeAttribute));

@@ -55,7 +55,7 @@ public class TestTimSorterWorstCase : LuceneTestCase
 
         protected override int Compare(int i, int j)
         {
-            return Long.Compare(arr[i], arr[j]);
+            return arr[i].CompareTo(arr[j]);
         }
 
         protected override void Save(int i, int len)
@@ -89,7 +89,7 @@ public class TestTimSorterWorstCase : LuceneTestCase
     /// <summary>
     /// Create an array for the given list of runs.
     /// </summary>
-    private static PackedInts.Mutable CreateArray(int length, IList<int> runs)
+    private static PackedInts.Mutable CreateArray(int length, IEnumerable<int> runs)
     {
         PackedInts.Mutable array = PackedInts.GetMutable(length, 1, 0f);
         int endRun = -1;

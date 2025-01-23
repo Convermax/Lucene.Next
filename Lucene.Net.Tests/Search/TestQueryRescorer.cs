@@ -402,13 +402,13 @@ public class TestQueryRescorer : LuceneTestCase
         }
 
         int reverseInt = reverse ? -1 : 1;
-        DummyArrays.Sort(expected, new AnonymousIComparer());
+        DummyArrays.Sort(expected, new AnonymousIComparer(idToNum, reverseInt, r));
         bool fail = false;
         for (int i = 0; i < numHits; i++)
         {
             // System.out.println("expected=" + expected[i] + " vs " + hits2.scoreDocs[i].doc + " v=" +
             // idToNum[Integer.parseInt(r.storedFields().document(expected[i]).get("id"))]);
-            if (expected[i].IntValue() != hits2.scoreDocs[i].doc)
+            if (expected[i] != hits2.scoreDocs[i].doc)
             {
                 // System.out.println("  diff!");
                 fail = true;
@@ -434,6 +434,17 @@ public class TestQueryRescorer : LuceneTestCase
 
     private sealed class AnonymousIComparer : IComparer<int>
     {
+        private int[] idToNum;
+        private int reverseInt;
+        private IndexReader r;
+
+        public AnonymousIComparer(int[] idToNum, int reverseInt, IndexReader r)
+        {
+            this.idToNum = idToNum;
+            this.reverseInt = reverseInt;
+            this.r = r;
+        }
+
         public int Compare(int a, int b)
         {
             try
@@ -481,9 +492,18 @@ public class TestQueryRescorer : LuceneTestCase
 
         private sealed class AnonymousDocIdSetIterator : DocIdSetIterator
         {
+            private AnonymousScorer aclass;
+            private readonly LeafReaderContext context;
+
+            public AnonymousDocIdSetIterator(AnonymousScorer aclass, LeafReaderContext context)
+            {
+                this.aclass = aclass;
+                this.context = context;
+            }
+
             public override int DocID()
             {
-                return docID;
+                return this.aclass.docID;
             }
 
             public override long Cost()
@@ -493,19 +513,19 @@ public class TestQueryRescorer : LuceneTestCase
 
             public override int NextDoc()
             {
-                docID++;
-                if (docID >= context.Reader().MaxDoc())
+                this.aclass.docID++;
+                if (this.aclass.docID >= context.Reader().MaxDoc())
                 {
                     return NO_MORE_DOCS;
                 }
 
-                return docID;
+                return this.aclass.docID;
             }
 
             public override int Advance(int target)
             {
-                docID = target;
-                return docID;
+                this.aclass.docID = target;
+                return this.aclass.docID;
             }
         }
 
@@ -519,7 +539,7 @@ public class TestQueryRescorer : LuceneTestCase
 
             public override DocIdSetIterator GetEnumerator()
             {
-                return new AnonymousDocIdSetIterator();
+                return new AnonymousDocIdSetIterator(this, context);
             }
 
             public override float Score()

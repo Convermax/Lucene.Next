@@ -516,6 +516,13 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
     private sealed class AnonymousLeafCollector6 : LeafCollector
     {
         internal int i = 0;
+        private float minCompetitiveScore;
+
+        public AnonymousLeafCollector4(float minCompetitiveScore)
+        {
+            this.minCompetitiveScore = minCompetitiveScore;
+        }
+
         public void SetScorer(Scorable scorer)
         {
             scorer.SetMinCompetitiveScore(minCompetitiveScore);

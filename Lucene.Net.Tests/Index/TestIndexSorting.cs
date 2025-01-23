@@ -31,7 +31,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-using static System.MatcherAssert.AssertMethods;
+using static System.MatcherAssert.Matchers;
 
 namespace Lucene.Index;
 public class TestIndexSorting : LuceneTestCase
@@ -93,7 +93,7 @@ public class TestIndexSorting : LuceneTestCase
             public override PointsWriter FieldsWriter(SegmentWriteState state)
             {
                 PointsWriter writer = pf.FieldsWriter(state);
-                return new AnonymousPointsWriter(this, writer);
+                return new AnonymousPointsWriter(pclass, writer);
             }
 
             public override PointsReader FieldsReader(SegmentReadState state)
@@ -102,6 +102,7 @@ public class TestIndexSorting : LuceneTestCase
             }
 
             private readonly PointsFormat pf;
+            private readonly AssertingNeedsIndexSortCodec pclass;
             public AnonymousPointsFormat(PointsFormat pf)
             {
                 this.pf = pf;
@@ -2597,7 +2598,7 @@ public class TestIndexSorting : LuceneTestCase
             DummySystem.@out.Println("TEST: now compare r1=" + r1 + " r2=" + r2);
         }
 
-        AssertEquals(sort, GetOnlyLeafReader(r2).GetMetaData().Sort());
+        AssertEquals(sort, GetOnlyLeafReader(r2).GetMetaData().sort);
         AssertReaderEquals("left: sorted by hand; right: sorted by Lucene", r1, r2);
         IOUtils.Dispose(w1, w2, r1, r2, dir1, dir2);
     }

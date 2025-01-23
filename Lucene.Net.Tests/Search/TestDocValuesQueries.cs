@@ -645,8 +645,8 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
                     queryNumbersX2.Add(2 * number);
                 }
 
-                long[] queryNumbersArray = queryNumbers.Stream().MapToLong(@long.LongValue()).ToArray();
-                long[] queryNumbersX2Array = queryNumbersX2.Stream().MapToLong(@long.LongValue()).ToArray();
+                long[] queryNumbersArray = queryNumbers.Stream().MapToLong(v=>v).ToArray();
+                long[] queryNumbersX2Array = queryNumbersX2.Stream().MapToLong(v=>v).ToArray();
                 BooleanQuery.Builder bq = new BooleanQuery.Builder();
                 foreach (long number in queryNumbers)
                 {

@@ -241,7 +241,7 @@ public class TestCodecs : LuceneTestCase
             AssertEquals(termsEnum.SeekCeil(new BytesRef(terms[i].text2)), TermsEnum.SeekStatus.FOUND);
         }
 
-        AssertFalse(fieldsEnum.HasNext());
+        AssertFalse(fieldsEnum.MoveNext());
         reader.Dispose();
         dir.Dispose();
     }
@@ -824,7 +824,7 @@ public class TestCodecs : LuceneTestCase
         SegmentWriteState state = new SegmentWriteState(InfoStream.GetDefault(), dir, si, fieldInfos, null, NewIOContext(Random()));
         DummyArrays.Sort(fields);
         FieldsConsumer consumer = codec.PostingsFormat().FieldsConsumer(state);
-        NormsProducer fakeNorms = new AnonymousNormsProducer();
+        NormsProducer fakeNorms = new AnonymousNormsProducer(si);
         bool success = false;
         try
         {
@@ -847,6 +847,13 @@ public class TestCodecs : LuceneTestCase
     private sealed class AnonymousNumericDocValues : NumericDocValues
     {
         internal int doc = -1;
+        private SegmentInfo si;
+
+        public AnonymousNumericDocValues(SegmentInfo si)
+        {
+            this.si = si;
+        }
+
         public override int NextDoc()
         {
             return Advance(doc + 1);
@@ -888,13 +895,20 @@ public class TestCodecs : LuceneTestCase
 
     private sealed class AnonymousNormsProducer : NormsProducer
     {
+        private SegmentInfo si;
+
+        public AnonymousNormsProducer(SegmentInfo si)
+        {
+            this.si = si;
+        }
+
         public override void Dispose()
         {
         }
 
         public override NumericDocValues GetNorms(FieldInfo field)
         {
-            return new AnonymousNumericDocValues();
+            return new AnonymousNumericDocValues(si);
         }
 
         public override void CheckIntegrity()

@@ -409,7 +409,7 @@ public class TestTermsEnum : LuceneTestCase
                     postingsEnum = TestUtil.Docs(Random(), te, postingsEnum, PostingsEnum.NONE);
                     int docID = postingsEnum.NextDoc();
                     AssertTrue(docID != DocIdSetIterator.NO_MORE_DOCS);
-                    AssertEquals(docIDToID[docID], termToID[expected].IntValue());
+                    AssertEquals(docIDToID[docID], termToID[expected]);
                     do
                     {
                         loc++;

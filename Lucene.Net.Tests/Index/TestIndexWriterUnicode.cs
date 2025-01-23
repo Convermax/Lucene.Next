@@ -182,9 +182,9 @@ public class TestIndexWriterUnicode : LuceneTestCase
 
         // Test seeking:
         IEnumerator<string> it = seenTerms.GetEnumerator();
-        while (it.HasNext())
+        while (it.MoveNext())
         {
-            BytesRef tr = new BytesRef(it.Next());
+            BytesRef tr = new BytesRef(it.Current);
             AssertEquals("seek failed for term=" + TermDesc(tr.Utf8ToString()), TermsEnum.SeekStatus.FOUND, terms.SeekCeil(tr));
         }
     }

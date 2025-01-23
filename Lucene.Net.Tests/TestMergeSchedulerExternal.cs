@@ -140,7 +140,7 @@ public class TestMergeSchedulerExternal : LuceneTestCase
         catch (InvalidOperationException ae)
         {
             DummySystem.@out.Println("TEST FAILED; IW infoStream output:");
-            DummySystem.@out.Println(baos.ToString(UTF_8));
+            DummySystem.@out.Println(baos.ToString(Encoding.UTF8));
             throw ae;
         }
 

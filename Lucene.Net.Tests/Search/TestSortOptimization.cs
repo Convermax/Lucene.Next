@@ -907,7 +907,7 @@ public class TestSortOptimization : LuceneTestCase
         writer.Flush();
         if (reverse == false)
         {
-            seqNos.Sort(@long.Compare());
+            seqNos.Sort(WrapperUtils.Create((long l, long r) => l.CompareTo(r)));
         }
         else
         {

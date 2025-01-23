@@ -269,7 +269,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
         var exts = ListUtils.Of(".si", ".cfs", ".cfe", ".dvd", ".dvm", ".nvd", ".nvm", ".fdt", ".vec", ".vex", ".vemf");
         var names = IntStream.Range(0, 50).MapToObj(((i) => "_" + i + randomGenerationOrNone.Get())).FlatMap(((s) => exts.Stream().Map(((ext) => s + ext)))).Collect(Collectors.ToList<string>());
         // Second, create a number of non-segment file names
-        IntStream.Range(0, 50).MapToObj(((i) => "foo" + i)).ForEach(names.Add());
+        IntStream.Range(0, 50).MapToObj(((i) => "foo" + i)).ForEach(names.Add);
         Collections.Shuffle(names, Random());
         int size = 6;
         byte[] bytes = new byte[size];
@@ -290,8 +290,8 @@ public class TestMMapDirectory : BaseDirectoryTestCase
             var threadFactory = new NamedThreadFactory("testArenas");
             using (var executor = Executors.NewFixedThreadPool(nThreads, threadFactory))
             {
-                var tasks = nameLists.Stream().Map(((l) => new IndicesOpenTask(l, dir))).ToList();
-                var futures = tasks.Stream().Map(executor.Submit()).ToList();
+                var tasks = nameLists.Stream().Map(((l) => new Func<DummyVoid>(new IndicesOpenTask(l, dir).Call))).ToList();
+                var futures = tasks.Stream().Map(t=>executor.Submit(t)).ToList();
                 foreach (var future in futures)
                 {
                     future.Get();

@@ -25,6 +25,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.IO;
 
 namespace Lucene.Search;
 public class TestWANDScorer : LuceneTestCase
@@ -669,8 +670,8 @@ public class TestWANDScorer : LuceneTestCase
         {
             int hash = ClassHash();
             hash = 31 * hash + query.GetHashCode();
-            hash = 31 * hash + Integer.GetHashCode(maxRange);
-            hash = 31 * hash + Float.GetHashCode(maxScore);
+            hash = 31 * hash + maxRange.GetHashCode();
+            hash = 31 * hash + maxScore.GetHashCode();
             return hash;
         }
 
@@ -773,9 +774,9 @@ public class TestWANDScorer : LuceneTestCase
                     }
                     catch (System.IO.IOException e)
                     {
-                        throw new InvalidOperationException(e);
+                        throw new InvalidOperationException(nameof(IOException), e);
                     }
-                })).Filter(Objects.NonNull()).Map(((ss) =>
+                })).Filter(Objects.NonNull).Map(((ss) =>
                 {
                     try
                     {
@@ -783,7 +784,7 @@ public class TestWANDScorer : LuceneTestCase
                     }
                     catch (System.IO.IOException e)
                     {
-                        throw new InvalidOperationException(e);
+                        throw new InvalidOperationException(nameof(IOException), e);
                     }
                 })).ToList();
                 Scorer scorer;

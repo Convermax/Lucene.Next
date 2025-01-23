@@ -596,9 +596,9 @@ public class TestDirectoryReader : LuceneTestCase
                 AssertEquals("Different numbers of fields for doc " + i + ".", field1.Count, field2.Count);
                 IEnumerator<IndexableField> itField1 = field1.GetEnumerator();
                 IEnumerator<IndexableField> itField2 = field2.GetEnumerator();
-                while (itField1.HasNext())
+                while (itField1.MoveNext())
                 {
-                    Lucene.Document.Field curField1 = (Lucene.Document.Field)(itField1.Next());
+                    Lucene.Document.Field curField1 = (Lucene.Document.Field)(itField1.Current);
                     Lucene.Document.Field curField2 = (Lucene.Document.Field)(itField2.Next());
                     AssertEquals("Different fields names for doc " + i + ".", curField1.Name(), curField2.Name());
                     AssertEquals("Different field values for doc " + i + ".", curField1.StringValue(), curField2.StringValue());
@@ -642,7 +642,7 @@ public class TestDirectoryReader : LuceneTestCase
             }
         }
 
-        AssertFalse(fenum2.HasNext());
+        AssertFalse(fenum2.MoveNext());
     }
 
     public virtual void TestGetIndexCommit()

@@ -428,7 +428,7 @@ public class PriorityQueue<T> : IEnumerable<T>
         return heap;
     }
 
-    public virtual IEnumerator<T> GetEnumerator()
+    public virtual IPeekableEnumerator<T> GetEnumerator()
     {
         return new AnonymousIEnumerator(this);
     }
@@ -436,12 +436,12 @@ public class PriorityQueue<T> : IEnumerable<T>
     private sealed class AnonymousIEnumerator : IEnumerator
     {
         internal int i = 1;
-        public bool HasNext()
+        public override bool HasNext()
         {
             return i <= this.pclass.size;
         }
 
-        public T Next()
+        public override T Next()
         {
             if (HasNext() == false)
             {

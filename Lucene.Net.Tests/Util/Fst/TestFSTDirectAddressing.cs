@@ -200,7 +200,7 @@ public class TestFSTDirectAddressing : LuceneTestCase
         int MAX_NUM_WORDS = 1000000;
         // Read real english words.
         IList<BytesRef> wordList = new List<BytesRef>();
-        using (System.IO.StreamReader reader = Files.NewBufferedReader(Paths[wordsFilePath]))
+        using (System.IO.StreamReader reader = Files.NewBufferedReader(new DirectoryInfo(wordsFilePath)))
         {
             while (wordList.Count < MAX_NUM_WORDS)
             {
@@ -230,7 +230,7 @@ public class TestFSTDirectAddressing : LuceneTestCase
 
     private static void RecompileAndWalk(string fstFilePath)
     {
-        using (InputStreamDataInput @in = new InputStreamDataInput(NewInputStream(Paths[fstFilePath])))
+        using (InputStreamDataInput @in = new InputStreamDataInput(NewInputStream(new DirectoryInfo(fstFilePath))))
         {
             System.@out.Println("Reading FST");
             long startTimeMs = DummySystem.NanoTime();

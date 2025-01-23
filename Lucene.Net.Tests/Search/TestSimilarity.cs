@@ -287,6 +287,13 @@ public class TestSimilarity : LuceneTestCase
 
     private sealed class AnonymousScoreAssertingCollector3 : ScoreAssertingCollector
     {
+        private float score;
+
+        public AnonymousScoreAssertingCollector1(float score)
+        {
+            this.score = score;
+        }
+
         public override void Collect(int doc)
         {
             // System.out.println("Doc=" + doc + " score=" + score);
@@ -296,6 +303,13 @@ public class TestSimilarity : LuceneTestCase
 
     private sealed class AnonymousCollectorManager3 : CollectorManager<SimpleCollector, DummyVoid>
     {
+        private float score;
+
+        public AnonymousCollectorManager1(float score)
+        {
+            this.score = score;
+        }
+
         public SimpleCollector NewCollector()
         {
             return new AnonymousScoreAssertingCollector3();

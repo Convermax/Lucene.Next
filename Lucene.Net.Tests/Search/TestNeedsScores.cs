@@ -126,7 +126,7 @@ public class TestNeedsScores : LuceneTestCase
         public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
         {
             Weight w = @in.CreateWeight(searcher, scoreMode, boost);
-            return new AnonymousFilterWeight(w, w);
+            return new AnonymousFilterWeight(w, scoreMode);
         }
 
         private sealed class AnonymousScorerSupplier : ScorerSupplier
@@ -144,10 +144,13 @@ public class TestNeedsScores : LuceneTestCase
 
             private readonly AssertNeedsScores pclass;
             private readonly Search.Scorer scorer;
-            public AnonymousScorerSupplier(AssertNeedsScores pclass, Search.Scorer scorer)
+            private readonly ScoreMode scoreMode;
+
+            public AnonymousScorerSupplier(AssertNeedsScores pclass, Search.Scorer scorer, ScoreMode scoreMode)
             {
                 this.pclass = pclass;
                 this.scorer = scorer;
+                this.scoreMode = scoreMode;
             }
         }
 
@@ -162,13 +165,18 @@ public class TestNeedsScores : LuceneTestCase
                 }
 
                 var scorer = scorerSupplier[long.MaxValue];
-                return new AnonymousScorerSupplier(this, scorer);
+                return new AnonymousScorerSupplier(pclass, scorer, scoreMode);
             }
 
             private readonly Lucene.Search.Weight w;
-            public AnonymousFilterWeight(Lucene.Search.Weight w) : base(w)
+            private readonly ScoreMode scoreMode;
+            private readonly AssertNeedsScores pclass;
+
+
+            public AnonymousFilterWeight(Lucene.Search.Weight w, ScoreMode scoreMode) : base(w)
             {
                 this.w = w;
+                this.scoreMode = scoreMode;
             }
         }
 

@@ -78,9 +78,9 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
             IList<IOConsumer<Lucene.Store.DataInput>> reply = TestByteBuffersDataOutput.AddRandomData(dst, NonAssertingRandom(Random()), max);
             byte[] suffix = new byte[RandomIntBetween(0, 1024 * 8)];
             dst.WriteBytes(suffix);
-            ByteBuffersDataInput src = dst.ToDataInput().Slice(prefix.Length, dst.Count() - prefix.Length - suffix.Length);
+            ByteBuffersDataInput src = dst.ToDataInput().Slice(prefix.Length, dst.Size() - prefix.Length - suffix.Length);
             AssertEquals(0, src.Position());
-            AssertEquals(dst.Count() - prefix.Length - suffix.Length, src.Length());
+            AssertEquals(dst.Size() - prefix.Length - suffix.Length, src.Length());
             foreach (IOConsumer<Lucene.Store.DataInput> c in reply)
             {
                 c(src);
@@ -114,7 +114,7 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
         for (int reps = RandomIntBetween(1, 200); --reps > 0;)
         {
             ByteBuffersDataOutput dst = new ByteBuffersDataOutput();
-            byte[] prefix = new[]
+            byte[] prefix = new byte[]
             {
             };
             if (RandomBoolean())

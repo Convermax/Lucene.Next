@@ -62,9 +62,9 @@ public class TestBKD : LuceneTestCase
                 @in.Seek(indexFP);
                 PointValues r = GetPointValues(@in);
                 // Simple 1D range query:
-                byte[][] queryMin = new byte[1][4];
+                byte[][] queryMin = new byte[1][].Init(4);
                 NumericUtils.IntToSortableBytes(42, queryMin[0], 0);
-                byte[][] queryMax = new byte[1][4];
+                byte[][] queryMax = new byte[1][].Init(4);
                 NumericUtils.IntToSortableBytes(87, queryMax[0], 0);
                 System.BitSet hits = new System.BitSet();
                 r.Intersect(GetIntersectVisitor(hits, queryMin, queryMax, config));
@@ -162,9 +162,9 @@ public class TestBKD : LuceneTestCase
 
                     // Random N dims rect query:
                     int[] queryMin = new int[numDims];
-                    byte[][] queryMinBytes = new byte[numDims][4];
+                    byte[][] queryMinBytes = new byte[numDims][].Init(4);
                     int[] queryMax = new int[numDims];
-                    byte[][] queryMaxBytes = new byte[numDims][4];
+                    byte[][] queryMaxBytes = new byte[numDims][].Init(4);
                     for (int dim = 0; dim < numIndexDims; dim++)
                     {
                         queryMin[dim] = Random().NextInt();
@@ -262,9 +262,9 @@ public class TestBKD : LuceneTestCase
 
                     // Random N dims rect query:
                     BigInteger[] queryMin = new BigInteger[numDims];
-                    byte[][] queryMinBytes = new byte[numDims][numBytesPerDim];
+                    byte[][] queryMinBytes = new byte[numDims][].Init(numBytesPerDim);
                     BigInteger[] queryMax = new BigInteger[numDims];
-                    byte[][] queryMaxBytes = new byte[numDims][numBytesPerDim];
+                    byte[][] queryMaxBytes = new byte[numDims][].Init(numBytesPerDim);
                     for (int dim = 0; dim < numDims; dim++)
                     {
                         queryMin[dim] = RandomBigInt(numBytesPerDim);
@@ -593,7 +593,7 @@ public class TestBKD : LuceneTestCase
         int numIndexDims = Math.Min(TestUtil.NextInt(Random(), 1, numDataDims), PointValues.MAX_INDEX_DIMENSIONS);
         int numDocs = AtLeast(10000);
         int cardinality = TestUtil.NextInt(Random(), 2, 100);
-        byte[][][] values = new byte[cardinality][numDataDims][numBytesPerDim];
+        byte[][][] values = new byte[cardinality][][].Init(numDataDims, numBytesPerDim);
         for (int i = 0; i < cardinality; i++)
         {
             for (int j = 0; j < numDataDims; j++)

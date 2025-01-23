@@ -55,9 +55,9 @@ public class TestFieldInfos : LuceneTestCase
         // testing dense FieldInfos
         IEnumerator<FieldInfo> it = fis1.GetEnumerator();
         int i = 0;
-        while (it.HasNext())
+        while (it.MoveNext())
         {
-            FieldInfo fi = it.Next();
+            FieldInfo fi = it.Current;
             AssertEquals(i, fi.number);
             AssertEquals("f" + i, fi.name);
             // lookup by number
@@ -85,7 +85,7 @@ public class TestFieldInfos : LuceneTestCase
         AssertNull(fis3.FieldInfo("f0"));
         AssertEquals(0, fis3.Count());
         IEnumerator<FieldInfo> it3 = fis3.GetEnumerator();
-        AssertFalse(it3.HasNext());
+        AssertFalse(it3.MoveNext());
         dir.Dispose();
     }
 
@@ -115,9 +115,9 @@ public class TestFieldInfos : LuceneTestCase
         FieldInfos fis = FieldInfos.GetMergedFieldInfos(reader);
         AssertEquals(fis.Count(), 2);
         IEnumerator<FieldInfo> it = fis.GetEnumerator();
-        while (it.HasNext())
+        while (it.MoveNext())
         {
-            FieldInfo fi = it.Next();
+            FieldInfo fi = it.Current;
             switch (fi.name)
             {
                 case "f1":

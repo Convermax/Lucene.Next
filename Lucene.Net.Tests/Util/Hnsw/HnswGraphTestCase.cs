@@ -32,7 +32,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 using static Org.Apache.Lucene.Index.VectorEncoding;
-using static System.RandomNumbers;
+using static System.RandomizedTest;
 
 namespace Lucene.Util.Hnsw;
 public abstract class HnswGraphTestCase<T> : LuceneTestCase
@@ -257,7 +257,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         KnnVectorValues v2 = vectors.Copy(), v3 = vectors.Copy();
         RandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectors);
         HnswGraphBuilder builder = HnswGraphBuilder.Create(scorerSupplier, M, beamWidth, seed);
-        HnswGraph hnsw = builder.Build(vectors.Count());
+        HnswGraph hnsw = builder.Build(vectors.Size());
         ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() => builder.AddGraphNode(0)));
         // Recreate the graph while indexing with the same random seed and write it out
         HnswGraphBuilder.randSeed = seed;

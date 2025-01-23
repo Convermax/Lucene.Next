@@ -42,7 +42,7 @@ public class TestSparseFixedBitSet : BaseBitSetTestCase<SparseFixedBitSet>
         int nonZeroLongCount = 0;
         for (int i = 0; i < set2.indices.Length; ++i)
         {
-            int n = Long.BitCount(set2.indices[i]);
+            int n = LongUtils.BitCount(set2.indices[i]);
             if (n != 0)
             {
                 nonZeroLongCount += n;

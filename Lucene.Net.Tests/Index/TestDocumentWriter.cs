@@ -31,6 +31,7 @@ using Xunit;
 using Xunit.Abstractions;
 using Number = System.DummyNumber;
 using Version = Org.Apache.Lucene.Util.Version;
+using static System.MatcherAssert;
 
 namespace Lucene.Index;
 public class TestDocumentWriter : LuceneTestCase
@@ -328,7 +329,7 @@ public class TestDocumentWriter : LuceneTestCase
 
             w.AddDocument(doc);
             AssertTrue(w.HasChangesInRam());
-            MatcherAssert.AssertThat(w.RamBytesUsed(), Matchers.LessThan(numFields * 16384L));
+            MatcherAssert.AssertThat(w.RamBytesUsed(), Matchers.LessThan<long>(numFields * 16384L));
         }
     }
 

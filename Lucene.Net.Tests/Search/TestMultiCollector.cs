@@ -133,7 +133,7 @@ public class TestMultiCollector : LuceneTestCase
             searcher.Search(MatchAllDocsQuery.INSTANCE, new AnonymousCollectorManager());
             foreach (KeyValuePair<DummyTotalHitCountCollector, int> expectedCount in expectedCounts.EntrySet())
             {
-                AssertEquals(expectedCount.GetValue().IntValue(), expectedCount.GetKey().GetTotalHits());
+                AssertEquals(expectedCount.GetValue(), expectedCount.GetKey().GetTotalHits());
             }
 
             reader.Dispose();
@@ -143,6 +143,13 @@ public class TestMultiCollector : LuceneTestCase
 
     private sealed class AnonymousCollectorManager : CollectorManager<Collector, DummyVoid>
     {
+        private IList<Collector> collectors;
+
+        public AnonymousCollectorManager(IList<Collector> collectors)
+        {
+            this.collectors = collectors;
+        }
+
         public Collector NewCollector()
         {
             return MultiCollector.Wrap(collectors);
@@ -382,11 +389,18 @@ public class TestMultiCollector : LuceneTestCase
 
     private static Collector Collector(ScoreMode scoreMode, Type expectedScorer)
     {
-        return new AnonymousCollector();
+        return new AnonymousCollector(scoreMode, expectedScorer);
     }
 
     private sealed class AnonymousLeafCollector : LeafCollector
     {
+        private Type expectedScorer;
+
+        public AnonymousLeafCollector(Type expectedScorer)
+        {
+            this.expectedScorer = expectedScorer;
+        }
+
         public void SetScorer(Scorable scorer)
         {
             while (expectedScorer.Equals(scorer.GetType()) == false && scorer is FilterScorable)
@@ -404,9 +418,18 @@ public class TestMultiCollector : LuceneTestCase
 
     private sealed class AnonymousCollector : Collector
     {
+        private ScoreMode scoreMode;
+        private Type expectedScorer;
+
+        public AnonymousCollector(ScoreMode scoreMode, Type expectedScorer)
+        {
+            this.scoreMode = scoreMode;
+            this.expectedScorer = expectedScorer;
+        }
+
         public LeafCollector GetLeafCollector(LeafReaderContext context)
         {
-            return new AnonymousLeafCollector();
+            return new AnonymousLeafCollector(expectedScorer);
         }
 
         public ScoreMode ScoreMode()

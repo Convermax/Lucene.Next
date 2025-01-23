@@ -95,6 +95,13 @@ public class TestTermScorer : LuceneTestCase
     {
         private int @base = 0;
         private Scorable scorer;
+        private IList<TestHit> docs;
+
+        public AnonymousSimpleCollector(IList<TestHit> docs)
+        {
+            this.docs = docs;
+        }
+
         public override void SetScorer(Scorable scorer)
         {
             this.scorer = scorer;

@@ -209,9 +209,9 @@ public class TestStressIndexing2 : LuceneTestCase
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, LuceneTestCase.NewIndexWriterConfig(random, new MockAnalyzer(random)).SetMergePolicy(NewLogMergePolicy()));
         // index all docs in a single thread
         IEnumerator<Lucene.Document.Document> iter = docs.Values().GetEnumerator();
-        while (iter.HasNext())
+        while (iter.MoveNext())
         {
-            Lucene.Document.Document d = iter.Next();
+            Lucene.Document.Document d = iter.Current;
             List<IndexableField> fields = new List<IndexableField>();
             fields.AddAll(d.GetFields());
             // put fields in same order each time

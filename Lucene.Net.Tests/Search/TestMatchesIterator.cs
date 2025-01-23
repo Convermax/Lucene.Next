@@ -46,7 +46,7 @@ public class TestMatchesIterator : MatchesTestBase
         CheckMatches(q, FIELD_WITH_OFFSETS, new int[][] { new[] { 0, 0, 0, 0, 2 }, new[] { 1, 0, 0, 0, 2 }, new[] { 2, 0, 0, 0, 2 }, new[] { 3, 0, 0, 0, 2, 2, 2, 6, 8 }, new[] { 4 } });
         CheckLabelCount(q, FIELD_WITH_OFFSETS, new int[] { 1, 1, 1, 1, 0, 0 });
         AssertIsLeafMatch(q, FIELD_WITH_OFFSETS);
-        CheckSubMatches(q, new string[][] { new[] { "q" }, new[] { "q" }, new[] { "q" }, new[] { "q" }, new[] { }, new[] { } });
+        CheckSubMatches(q, new string[][] { new[] { "q" }, new[] { "q" }, new[] { "q" }, new[] { "q" }, new string[] { }, new string[] { } });
     }
 
     public virtual void TestTermQueryNoStoredOffsets()
@@ -78,7 +78,7 @@ public class TestMatchesIterator : MatchesTestBase
         CheckMatches(q, FIELD_WITH_OFFSETS, new int[][] { new[] { 0, 0, 0, 0, 2, 2, 2, 6, 8 }, new[] { 1, 0, 0, 0, 2, 1, 1, 3, 5, 3, 3, 9, 11 }, new[] { 2, 0, 0, 0, 2 }, new[] { 3, 0, 0, 0, 2, 2, 2, 6, 8, 5, 5, 15, 17 }, new[] { 4 } });
         CheckLabelCount(q, FIELD_WITH_OFFSETS, new int[] { 2, 2, 1, 2, 0, 0 });
         AssertIsLeafMatch(q, FIELD_WITH_OFFSETS);
-        CheckSubMatches(q, new string[][] { new[] { "w1", "w3" }, new[] { "w1", "w3" }, new[] { "w1" }, new[] { "w1", "w3" }, new[] { }, new[] { } });
+        CheckSubMatches(q, new string[][] { new[] { "w1", "w3" }, new[] { "w1", "w3" }, new[] { "w1" }, new[] { "w1", "w3" }, new string[] { }, new string[] { } });
     }
 
     public virtual void TestDisjunctionNoPositions()
@@ -128,7 +128,7 @@ public class TestMatchesIterator : MatchesTestBase
         CheckMatches(q, FIELD_WITH_OFFSETS, new int[][] { new[] { 0, 0, 0, 0, 2, 2, 2, 6, 8, 3, 3, 9, 11 }, new[] { 1, 1, 1, 3, 5, 3, 3, 9, 11 }, new[] { 2, 0, 0, 0, 2, 1, 1, 3, 5, 4, 4, 12, 14 }, new[] { 3, 0, 0, 0, 2, 2, 2, 6, 8, 3, 3, 9, 11, 5, 5, 15, 17 }, new[] { 4 } });
         CheckLabelCount(q, FIELD_WITH_OFFSETS, new int[] { 3, 1, 3, 3, 0, 0 });
         AssertIsLeafMatch(q, FIELD_WITH_OFFSETS);
-        CheckSubMatches(q, new string[][] { new[] { "w1", "w3" }, new[] { "w3" }, new[] { "w1", "xx" }, new[] { "w1", "w3" }, new[] { }, new[] { } });
+        CheckSubMatches(q, new string[][] { new[] { "w1", "w3" }, new[] { "w3" }, new[] { "w1", "xx" }, new[] { "w1", "w3" }, new string[] { }, new string[] { } });
     }
 
     public virtual void TestMinShouldMatchNoPositions()

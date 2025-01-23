@@ -34,7 +34,7 @@ public class TestLiveFieldValues : LuceneTestCase
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         SearcherManager mgr = new SearcherManager(w, new AnonymousSearcherFactory());
         int missing = -1;
-        LiveFieldValues<IndexSearcher, int> rt = new AnonymousLiveFieldValues(mgr, missing);
+        LiveFieldValues<IndexSearcher, int?> rt = new AnonymousLiveFieldValues(mgr, missing);
         int numThreads = TestUtil.NextInt(Random(), 2, 5);
         if (VERBOSE)
         {
@@ -118,7 +118,7 @@ public class TestLiveFieldValues : LuceneTestCase
                         string id = String.Format(Locale.ROOT, "%d_%04x", threadID, threadRandom.NextInt(idCount));
                         int field = threadRandom.NextInt(int.MaxValue);
                         doc.Add(NewStringField("id", NewBytesRef(id), Field.Store.YES));
-                        doc.Add(new StoredField("field", field.IntValue()));
+                        doc.Add(new StoredField("field", field));
                         w.UpdateDocument(new Term("id", id), doc);
                         rt.Add(id, field);
                         if (values.Put(id, field) == null)
@@ -135,7 +135,7 @@ public class TestLiveFieldValues : LuceneTestCase
                         values.Put(randomID, missing);
                     }
 
-                    if (threadRandom.NextDouble() <= reopenChance || rt.Count() > 10000)
+                    if (threadRandom.NextDouble() <= reopenChance || rt.Size() > 10000)
                     {
                         // System.out.println("refresh @ " + rt.size());
                         mgr.MaybeRefresh();
@@ -186,12 +186,12 @@ public class TestLiveFieldValues : LuceneTestCase
         private readonly int threadID;
         private readonly int idCount;
         private readonly Lucene.Index.IndexWriter w;
-        private readonly LiveFieldValues<IndexSearcher, int> rt;
+        private readonly LiveFieldValues<IndexSearcher, int?> rt;
         private readonly double deleteChance;
         private readonly int missing;
         private readonly double reopenChance;
         private readonly SearcherManager mgr;
-        public AnonymousThreadWrapper(CountDownLatch startingGun, int iters, Random threadRandom, double addChance, int threadID, int idCount, Lucene.Index.IndexWriter w, LiveFieldValues<IndexSearcher, int> rt, double deleteChance, int missing, double reopenChance, SearcherManager mgr)
+        public AnonymousThreadWrapper(CountDownLatch startingGun, int iters, Random threadRandom, double addChance, int threadID, int idCount, Lucene.Index.IndexWriter w, LiveFieldValues<IndexSearcher, int?> rt, double deleteChance, int missing, double reopenChance, SearcherManager mgr)
         {
             this.startingGun = startingGun;
             this.iters = iters;

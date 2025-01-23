@@ -30,7 +30,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 using static Org.Apache.Lucene.Index.VectorEncoding;
-using static System.RandomNumbers;
+using static System.RandomizedTest;
 
 namespace Lucene.Search;
 public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase

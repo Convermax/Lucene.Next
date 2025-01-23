@@ -514,11 +514,16 @@ public class IntArrayList : IEnumerable<IntCursor>, ICloneable, Accountable
     {
         return new ValueIterator(buffer, Size());
     }
-    public virtual IEnumerator<IntCursor> GetEnumerator()
+    public virtual IPeekableEnumerator<IntCursor> GetEnumerator()
     {
         return GetPeekableEnumerator();
     }
 
+    IEnumerator<IntCursor> IEnumerable<IntCursor>.GetEnumerator()
+    {
+        return GetEnumerator();
+    }
+    /*  */
     /// <summary>
     /// Create a list from a variable number of arguments or an array of <code>int</code>. The elements
     /// are copied from the argument to the internal buffer.

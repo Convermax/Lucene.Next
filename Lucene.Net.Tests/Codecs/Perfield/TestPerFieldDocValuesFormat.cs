@@ -61,7 +61,7 @@ public class TestPerFieldDocValuesFormat : BaseDocValuesFormatTestCase
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
         DocValuesFormat fast = TestUtil.GetDefaultDocValuesFormat();
         DocValuesFormat slow = DocValuesFormat.ForName("Asserting");
-        iwc.SetCodec(new AnonymousAssertingCodec());
+        iwc.SetCodec(new AnonymousAssertingCodec(slow, fast));
         Lucene.Index.IndexWriter iwriter = new Lucene.Index.IndexWriter(directory, iwc);
         Lucene.Document.Document doc = new Lucene.Document.Document();
         string longTerm = "longtermlongtermlongtermlongtermlongtermlongtermlongtermlongterm" + "longtermlongtermlongtermlongtermlongtermlongtermlong" + "termlongtermlongtermlongterm";
@@ -103,6 +103,15 @@ public class TestPerFieldDocValuesFormat : BaseDocValuesFormatTestCase
 
     private sealed class AnonymousAssertingCodec : AssertingCodec
     {
+        private DocValuesFormat slow;
+        private DocValuesFormat fast;
+
+        public AnonymousAssertingCodec(DocValuesFormat slow, DocValuesFormat fast)
+        {
+            this.slow = slow;
+            this.fast = fast;
+        }
+
         public override DocValuesFormat GetDocValuesFormatForField(string field)
         {
             if ("dv1".Equals(field))
@@ -121,7 +130,7 @@ public class TestPerFieldDocValuesFormat : BaseDocValuesFormatTestCase
         MergeRecordingDocValueFormatWrapper dvf1 = new MergeRecordingDocValueFormatWrapper(TestUtil.GetDefaultDocValuesFormat());
         MergeRecordingDocValueFormatWrapper dvf2 = new MergeRecordingDocValueFormatWrapper(TestUtil.GetDefaultDocValuesFormat());
         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig();
-        iwc.SetCodec(new AnonymousAssertingCodec1());
+        iwc.SetCodec(new AnonymousAssertingCodec1(dvf1, dvf2));
         Lucene.Store.Directory directory = NewDirectory();
         Lucene.Index.IndexWriter iwriter = new Lucene.Index.IndexWriter(directory, iwc);
         Lucene.Document.Document doc = new Lucene.Document.Document();
@@ -147,6 +156,15 @@ public class TestPerFieldDocValuesFormat : BaseDocValuesFormatTestCase
 
     private sealed class AnonymousAssertingCodec1 : AssertingCodec
     {
+        private MergeRecordingDocValueFormatWrapper dvf1;
+        private MergeRecordingDocValueFormatWrapper dvf2;
+
+        public AnonymousAssertingCodec1(MergeRecordingDocValueFormatWrapper dvf1, MergeRecordingDocValueFormatWrapper dvf2)
+        {
+            this.dvf1 = dvf1;
+            this.dvf2 = dvf2;
+        }
+
         public override DocValuesFormat GetDocValuesFormatForField(string field)
         {
             switch (field)
@@ -167,7 +185,7 @@ public class TestPerFieldDocValuesFormat : BaseDocValuesFormatTestCase
     {
         MergeRecordingDocValueFormatWrapper docValuesFormat = new MergeRecordingDocValueFormatWrapper(TestUtil.GetDefaultDocValuesFormat());
         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig();
-        iwc.SetCodec(new AnonymousAssertingCodec2());
+        iwc.SetCodec(new AnonymousAssertingCodec2(docValuesFormat));
         Lucene.Store.Directory directory = NewDirectory();
         Lucene.Index.IndexWriter iwriter = new Lucene.Index.IndexWriter(directory, iwc);
         Lucene.Document.Document doc = new Lucene.Document.Document();
@@ -190,6 +208,13 @@ public class TestPerFieldDocValuesFormat : BaseDocValuesFormatTestCase
 
     private sealed class AnonymousAssertingCodec2 : AssertingCodec
     {
+        private MergeRecordingDocValueFormatWrapper docValuesFormat;
+
+        public AnonymousAssertingCodec2(MergeRecordingDocValueFormatWrapper docValuesFormat)
+        {
+            this.docValuesFormat = docValuesFormat;
+        }
+
         public override DocValuesFormat GetDocValuesFormatForField(string field)
         {
             return docValuesFormat;

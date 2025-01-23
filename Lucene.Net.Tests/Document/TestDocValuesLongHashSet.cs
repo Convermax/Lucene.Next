@@ -45,7 +45,7 @@ public class TestDocValuesLongHashSet : LuceneTestCase
             AssertNotEquals(set3, longHashSet);
         }
 
-        AssertTrue(set1.Stream().AllMatch(longHashSet.Contains()));
+        AssertTrue(set1.Stream().AllMatch(longHashSet.Contains));
     }
 
     private void AssertNotEquals(HashSet<long> set1, DocValuesLongHashSet longHashSet)
@@ -54,7 +54,7 @@ public class TestDocValuesLongHashSet : LuceneTestCase
         LuceneTestCase.AssertNotEquals(set1, set2);
         DocValuesLongHashSet set3 = new DocValuesLongHashSet(set1.Stream().MapToLong(v=>v).Sorted().ToArray());
         LuceneTestCase.AssertNotEquals(set2, set3.Stream().Boxed().Collect(Collectors.ToSet<long>()));
-        AssertFalse(set1.Stream().AllMatch(longHashSet.Contains()));
+        AssertFalse(set1.Stream().AllMatch(longHashSet.Contains));
     }
 
     public virtual void TestEmpty()

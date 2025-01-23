@@ -10,4 +10,9 @@ public class Future<T1>
     {
         throw new NotImplementedException();
     }
+
+    public T1 Get(int v, TimeUnit sECONDS)
+    {
+        throw new NotImplementedException();
+    }
 }

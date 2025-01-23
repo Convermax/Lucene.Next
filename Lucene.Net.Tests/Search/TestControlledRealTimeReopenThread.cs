@@ -249,12 +249,12 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         nrtDeletes = new SearcherManager(writer, sf);
         nrtDeletesThread = new ControlledRealTimeReopenThread<IndexSearcher>(genWriter, nrtDeletes, maxReopenSec, minReopenSec);
         nrtDeletesThread.SetName("NRTDeletes Reopen Thread");
-        nrtDeletesThread.SetPriority(Math.Min(Thread.CurrentThread.Priority + 2, ThreadPriority.Highest));
+        nrtDeletesThread.SetPriority(Math.Min(((int)Thread.CurrentThread.Priority) + 2, (int)ThreadPriority.Highest));
         nrtDeletesThread.SetDaemon(true);
         nrtDeletesThread.Start();
         nrtNoDeletesThread = new ControlledRealTimeReopenThread<IndexSearcher>(genWriter, nrtNoDeletes, maxReopenSec, minReopenSec);
         nrtNoDeletesThread.SetName("NRTNoDeletes Reopen Thread");
-        nrtNoDeletesThread.SetPriority(Math.Min(Thread.CurrentThread.Priority + 2, ThreadPriority.Highest));
+        nrtNoDeletesThread.SetPriority(Math.Min(((int)Thread.CurrentThread.Priority + 2), (int)ThreadPriority.Highest));
         nrtNoDeletesThread.SetDaemon(true);
         nrtNoDeletesThread.Start();
     }
@@ -279,7 +279,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
 
     protected override void DoAfterIndexingThreadDone()
     {
-        long gen = lastGens.Get();
+        long gen = lastGens.Value;
         if (gen != null)
         {
             AddMaxGen(gen);
@@ -529,7 +529,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null));
         AtomicBoolean afterRefreshCalled = new AtomicBoolean(false);
         SearcherManager sm = new SearcherManager(iw, new SearcherFactory());
-        sm.AddListener(new AnonymousRefreshListener());
+        sm.AddListener(new AnonymousRefreshListener(afterRefreshCalled));
         iw.AddDocument(new Lucene.Document.Document());
         iw.Commit();
         AssertFalse(afterRefreshCalled.Get());
@@ -542,6 +542,13 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
 
     private sealed class AnonymousRefreshListener : ReferenceManager<IndexSearcher>.RefreshListener
     {
+        private AtomicBoolean afterRefreshCalled;
+
+        public AnonymousRefreshListener(AtomicBoolean afterRefreshCalled)
+        {
+            this.afterRefreshCalled = afterRefreshCalled;
+        }
+
         public void BeforeRefresh()
         {
         }
@@ -589,7 +596,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         {
             if (i > 0 && i % 50 == 0)
             {
-                ThreadWrapper commitThread = new ThreadWrapper(new AnonymousRunnable().Run);
+                ThreadWrapper commitThread = new ThreadWrapper(new AnonymousRunnable(sdp, iw).Run);
                 commitThread.Start();
                 commitThreads.Add(commitThread);
             }
@@ -640,6 +647,14 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
             }
         }
         private readonly TestControlledRealTimeReopenThread pclass;
+        private SnapshotDeletionPolicy sdp;
+        private IndexWriter iw;
+
+        public AnonymousRunnable(SnapshotDeletionPolicy sdp, IndexWriter iw)
+        {
+            this.sdp = sdp;
+            this.iw = iw;
+        }
     }
 
     public virtual void TestDeleteAll()

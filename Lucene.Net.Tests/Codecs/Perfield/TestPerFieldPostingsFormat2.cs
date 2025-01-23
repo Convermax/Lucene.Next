@@ -331,7 +331,7 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
         MergeRecordingPostingsFormatWrapper pf1 = new MergeRecordingPostingsFormatWrapper(TestUtil.GetDefaultPostingsFormat());
         MergeRecordingPostingsFormatWrapper pf2 = new MergeRecordingPostingsFormatWrapper(TestUtil.GetDefaultPostingsFormat());
         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig();
-        iwc.SetCodec(new AnonymousAssertingCodec2());
+        iwc.SetCodec(new AnonymousAssertingCodec2(pf1, pf2));
         Lucene.Store.Directory directory = NewDirectory();
         Lucene.Index.IndexWriter iwriter = new Lucene.Index.IndexWriter(directory, iwc);
         Lucene.Document.Document doc = new Lucene.Document.Document();
@@ -359,6 +359,15 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
 
     private sealed class AnonymousAssertingCodec2 : AssertingCodec
     {
+        private MergeRecordingPostingsFormatWrapper pf1;
+        private MergeRecordingPostingsFormatWrapper pf2;
+
+        public AnonymousAssertingCodec2(MergeRecordingPostingsFormatWrapper pf1, MergeRecordingPostingsFormatWrapper pf2)
+        {
+            this.pf1 = pf1;
+            this.pf2 = pf2;
+        }
+
         public override PostingsFormat GetPostingsFormatForField(string field)
         {
             switch (field)

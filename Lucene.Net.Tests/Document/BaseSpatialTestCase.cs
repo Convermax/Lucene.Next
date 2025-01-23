@@ -27,7 +27,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 using static Org.Apache.Lucene.Document.ShapeField.DecodedTriangle.TYPE;
-using static System.RandomNumbers;
+using static System.RandomizedTest;
 
 namespace Lucene.Document;
 public abstract class BaseSpatialTestCase<T> : LuceneTestCase
@@ -818,7 +818,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
             this.encoder = encoder;
         }
 
-        protected Lucene.Document.ShapeField.QueryRelation queryRelation = QueryRelation.INTERSECTS;
+        internal Lucene.Document.ShapeField.QueryRelation queryRelation = QueryRelation.INTERSECTS;
         public abstract bool TestComponentQuery(Component2D line2d, object shape);
         public virtual Validator SetRelation(Lucene.Document.ShapeField.QueryRelation relation)
         {

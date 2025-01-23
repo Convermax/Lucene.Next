@@ -1242,7 +1242,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         AtomicInt32 docsInSegment = new AtomicInt32();
         AtomicBoolean closing = new AtomicBoolean();
         AtomicBoolean sawAfterFlush = new AtomicBoolean();
-        Lucene.Index.IndexWriter w = new AnonymousLuceneIndexIndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetRAMBufferSizeMB(0.5).SetMaxBufferedDocs(-1).SetMergePolicy(NoMergePolicy.INSTANCE).SetReaderPooling(false).SetUseCompoundFile(true), docsInSegment, sawAfterFlush);
+        Lucene.Index.IndexWriter w = new AnonymousLuceneIndexIndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetRAMBufferSizeMB(0.5).SetMaxBufferedDocs(-1).SetMergePolicy(NoMergePolicy.INSTANCE).SetReaderPooling(false).SetUseCompoundFile(true), docsInSegment, sawAfterFlush, closing);
         int id = 0;
         while (true)
         {
@@ -1297,13 +1297,15 @@ public class TestIndexWriterDelete : LuceneTestCase
         // ever call commit() for this test:
         AtomicInt32 docsInSegment;
         private readonly AtomicBoolean sawAfterFlush;
-        public AnonymousLuceneIndexIndexWriter(Lucene.Store.Directory dir, Lucene.Index.IndexWriterConfig conf, // Cannot use RandomIndexWriter because we don't want to
-        // ever call commit() for this test:
-        AtomicInt32 docsInSegment, AtomicBoolean sawAfterFlush) : base(dir, conf)
+        private readonly AtomicBoolean closing;
+
+        public AnonymousLuceneIndexIndexWriter(Lucene.Store.Directory dir, Lucene.Index.IndexWriterConfig conf, // ever call commit() for this test:
+        AtomicInt32 docsInSegment, AtomicBoolean sawAfterFlush, AtomicBoolean closing) : base(dir, conf)
         {
             this.dir = dir;
             this.docsInSegment = docsInSegment;
             this.sawAfterFlush = sawAfterFlush;
+            this.closing = closing;
         }
     }
 

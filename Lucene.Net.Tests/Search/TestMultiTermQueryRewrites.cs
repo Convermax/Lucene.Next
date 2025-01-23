@@ -147,7 +147,7 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
         {
             BoostQuery boostQ = (BoostQuery)(clause.query);
             TermQuery mtq = (TermQuery)(boostQ.GetQuery());
-            AssertEquals("Parallel sorting of boosts in rewrite mode broken", Float.ParseFloat(mtq.GetTerm().Text()), boostQ.GetBoost(), 0);
+            AssertEquals("Parallel sorting of boosts in rewrite mode broken", float.Parse(mtq.GetTerm().Text()), boostQ.GetBoost(), 0);
         }
     }
 
@@ -193,7 +193,7 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
 
         protected override AcceptStatus Accept(BytesRef term)
         {
-            boostAtt.SetBoost(Float.ParseFloat(term.Utf8ToString()));
+            boostAtt.SetBoost(float.Parse(term.Utf8ToString()));
             if (term.length == 0)
             {
                 return AcceptStatus.NO;
@@ -258,7 +258,7 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
                 multiSearcherDupls.Rewrite(mtq);
             }));
             //  Maybe remove this assert in later versions, when internal API changes:
-            AssertEquals("Should throw BooleanQuery.TooManyClauses with a stacktrace containing checkMaxClauseCount()", "checkMaxClauseCount", expected.GetStackTrace()[0].GetMethodName());
+            AssertTrue("Should throw BooleanQuery.TooManyClauses with a stacktrace containing checkMaxClauseCount()", expected.StackTrace.Contains("checkMaxClauseCount"));
         }
         finally
         {

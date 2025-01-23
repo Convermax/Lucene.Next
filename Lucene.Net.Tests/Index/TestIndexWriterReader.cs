@@ -28,6 +28,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static System.RandomizedTest;
 
 namespace Lucene.Index;
 [SuppressCodecs("SimpleText")]
@@ -85,6 +86,7 @@ public class TestIndexWriterReader : LuceneTestCase
                         break;
                     case 4:
                         writer.DeleteDocuments(new Term("id", "" + previous));
+                        break;
                 }
             }
 
@@ -501,6 +503,7 @@ public class TestIndexWriterReader : LuceneTestCase
                     break;
                 case 3:
                     mainWriter.Commit();
+                    break;
             }
 
             count.AddAndGet(dirs.Length * NUM_INIT_DOCS);
@@ -1081,7 +1084,7 @@ public class TestIndexWriterReader : LuceneTestCase
         // don't leak file handles.
         MockDirectoryWrapper dir = (MockDirectoryWrapper)(GetAssertNoDeletesDirectory(NewMockDirectory()));
         AtomicBoolean shouldFail = new AtomicBoolean();
-        dir.FailOn(new AnonymousFailure());
+        dir.FailOn(new AnonymousFailure(shouldFail));
         Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxFullFlushMergeWaitMillis(0);
         // prevent merges from getting in the way
         conf.SetMergePolicy(NoMergePolicy.INSTANCE);
@@ -1106,6 +1109,13 @@ public class TestIndexWriterReader : LuceneTestCase
 
     private sealed class AnonymousFailure : MockDirectoryWrapper.Failure
     {
+        private AtomicBoolean shouldFail;
+
+        public AnonymousFailure(AtomicBoolean shouldFail)
+        {
+            this.shouldFail = shouldFail;
+        }
+
         public override void Eval(MockDirectoryWrapper dir)
         {
             if (shouldFail.Get())

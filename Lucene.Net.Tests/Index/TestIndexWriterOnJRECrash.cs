@@ -21,6 +21,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using System.Diagnostics;
 
 namespace Lucene.Index;
 public class TestIndexWriterOnJRECrash : TestNRTThreads
@@ -57,7 +58,7 @@ public class TestIndexWriterOnJRECrash : TestNRTThreads
             // Effectively an endless loop until the process is killed from the outside.
             for (int i = 0; i < int.MaxValue; i++)
             {
-                base.TestNRTThreads();
+                base.DoTestNRTThreads();
             }
         }
     }
@@ -69,13 +70,13 @@ public class TestIndexWriterOnJRECrash : TestNRTThreads
     public virtual void ForkTest(int crashDelayMs)
     {
         IList<string> cmd = new List<string>();
-        cmd.Add(Paths.Get(DummySystem.GetProperty("java.home"), "bin", "java").ToString());
+        cmd.Add(new DirectoryInfo(Path.Join(DummySystem.GetProperty("java.home"), "bin", "java")).ToString());
         cmd.Add("-Xmx512m");
         cmd.Add("-Dtests.crashmode=true");
         // passing NIGHTLY to this test makes it run for much longer, easier to catch it in the act...
         cmd.Add("-Dtests.nightly=true");
         cmd.Add("-DtempDir=" + tempDir);
-        cmd.Add("-Dtests.seed=" + SeedUtils.FormatSeed(Random().NextLong()));
+        cmd.Add("-Dtests.seed=" + Random().NextInt());
         cmd.Add("-ea");
         cmd.AddAll(GetJvmForkArguments());
         cmd.Add("org.junit.runner.JUnitCore");
@@ -84,12 +85,12 @@ public class TestIndexWriterOnJRECrash : TestNRTThreads
         Process p = pb.Start();
         // We pump everything to stderr.
         System.IO.TextWriter childOut = DummySystem.err;
-        ThreadWrapper stdoutPumper = ThreadPumper.Start(p.GetInputStream(), childOut);
+        ThreadWrapper stdoutPumper = ThreadPumper.Start(p.StandardInput.BaseStream, childOut);
         try
         {
             if (VERBOSE)
                 childOut.Println(">>> Begin subprocess output");
-            if (p.WaitFor(crashDelayMs, TimeUnit.MILLISECONDS))
+            if (p.WaitForExit(crashDelayMs))
             {
                 // This means the process has exited before the timeout. This is odd because it should
                 // run in an endless loop?
@@ -100,7 +101,7 @@ public class TestIndexWriterOnJRECrash : TestNRTThreads
         {
             // Try to kill the process and wait until it terminates. destroyForcibly is a no-op in case
             // the process is not alive, so no need for additional checks.
-            p.DestroyForcibly().WaitFor();
+            p.Dispose();
         }
 
         stdoutPumper.Join();
@@ -159,12 +160,19 @@ public class TestIndexWriterOnJRECrash : TestNRTThreads
     public virtual bool CheckIndexes(System.IO.DirectoryInfo path)
     {
         AtomicBoolean found = new AtomicBoolean();
-        Files.WalkFileTree(path, new AnonymousSimpleFileVisitor());
+        Files.WalkFileTree(path, new AnonymousSimpleFileVisitor(found));
         return found.Get();
     }
 
     private sealed class AnonymousSimpleFileVisitor : SimpleFileVisitor<System.IO.DirectoryInfo>
     {
+        private AtomicBoolean found;
+
+        public AnonymousSimpleFileVisitor(AtomicBoolean found)
+        {
+            this.found = found;
+        }
+
         public FileVisitResult PostVisitDirectory(System.IO.DirectoryInfo dirPath, System.IO.IOException exc)
         {
             if (exc != null)

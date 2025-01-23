@@ -25,6 +25,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static System.MatcherAssert.Matchers;
 
 namespace Lucene.Search;
 [LuceneTestCase.SuppressCodecs(value: "SimpleText")]
@@ -237,7 +238,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
 
     private static void AssertNumberOfHits(IndexSearcher searcher, Query query, int numberOfHits)
     {
-        AssertEquals(numberOfHits, searcher.Search(query, DummyTotalHitCountCollector.CreateManager()).IntValue());
+        AssertEquals(numberOfHits, searcher.Search(query, DummyTotalHitCountCollector.CreateManager()));
         AssertEquals(numberOfHits, searcher.Count(query));
     }
 

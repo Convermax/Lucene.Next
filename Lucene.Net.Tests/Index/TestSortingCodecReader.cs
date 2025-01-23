@@ -111,7 +111,7 @@ public class TestSortingCodecReader : LuceneTestCase
         AssertEquals(7, values.LongValue());
         AssertEquals(2, values.NextDoc());
         AssertEquals(18, values.LongValue());
-        AssertNotNull(leaf.GetMetaData().Sort());
+        AssertNotNull(leaf.GetMetaData().sort);
         IOUtils.Dispose(r, w, dir, tmpDir);
     }
 

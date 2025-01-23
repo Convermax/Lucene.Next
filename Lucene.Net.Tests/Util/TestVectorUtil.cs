@@ -454,38 +454,35 @@ public class TestVectorUtil : LuceneTestCase
         AssertEquals(0, VectorUtil.Cosine(u, v), DELTA);
     }
 
-    public interface ToIntBiFunction
-    {
-        int Apply(byte[] a, byte[] b);
-    }
+    public delegate int ToIntBiFunction(byte[] a, byte[] b);
 
     public virtual void TestBasicXorBitCount()
     {
-        TestBasicXorBitCountImpl(VectorUtil.XorBitCount());
-        TestBasicXorBitCountImpl(VectorUtil.XorBitCountInt());
-        TestBasicXorBitCountImpl(VectorUtil.XorBitCountLong());
+        TestBasicXorBitCountImpl(VectorUtil.XorBitCount);
+        TestBasicXorBitCountImpl(VectorUtil.XorBitCountInt);
+        TestBasicXorBitCountImpl(VectorUtil.XorBitCountLong);
         // test sanity
-        TestBasicXorBitCountImpl(TestVectorUtil.XorBitCount());
+        TestBasicXorBitCountImpl(TestVectorUtil.XorBitCount);
     }
 
     internal virtual void TestBasicXorBitCountImpl(ToIntBiFunction xorBitCount)
     {
-        AssertEquals(0, xorBitCount.Apply(new byte[] { 1 }, new byte[] { 1 }));
-        AssertEquals(0, xorBitCount.Apply(new byte[] { 1, 2, 3 }, new byte[] { 1, 2, 3 }));
-        AssertEquals(1, xorBitCount.Apply(new byte[] { 1, 2, 3 }, new byte[] { 0, 2, 3 }));
-        AssertEquals(2, xorBitCount.Apply(new byte[] { 1, 2, 3 }, new byte[] { 0, 6, 3 }));
-        AssertEquals(3, xorBitCount.Apply(new byte[] { 1, 2, 3 }, new byte[] { 0, 6, 7 }));
-        AssertEquals(4, xorBitCount.Apply(new byte[] { 1, 2, 3 }, new byte[] { 2, 6, 7 }));
+        AssertEquals(0, xorBitCount(new byte[] { 1 }, new byte[] { 1 }));
+        AssertEquals(0, xorBitCount(new byte[] { 1, 2, 3 }, new byte[] { 1, 2, 3 }));
+        AssertEquals(1, xorBitCount(new byte[] { 1, 2, 3 }, new byte[] { 0, 2, 3 }));
+        AssertEquals(2, xorBitCount(new byte[] { 1, 2, 3 }, new byte[] { 0, 6, 3 }));
+        AssertEquals(3, xorBitCount(new byte[] { 1, 2, 3 }, new byte[] { 0, 6, 7 }));
+        AssertEquals(4, xorBitCount(new byte[] { 1, 2, 3 }, new byte[] { 2, 6, 7 }));
         // 32-bit / int boundary
-        AssertEquals(0, xorBitCount.Apply(new byte[] { 1, 2, 3, 4 }, new byte[] { 1, 2, 3, 4 }));
-        AssertEquals(1, xorBitCount.Apply(new byte[] { 1, 2, 3, 4 }, new byte[] { 0, 2, 3, 4 }));
-        AssertEquals(0, xorBitCount.Apply(new byte[] { 1, 2, 3, 4, 5 }, new byte[] { 1, 2, 3, 4, 5 }));
-        AssertEquals(1, xorBitCount.Apply(new byte[] { 1, 2, 3, 4, 5 }, new byte[] { 0, 2, 3, 4, 5 }));
+        AssertEquals(0, xorBitCount(new byte[] { 1, 2, 3, 4 }, new byte[] { 1, 2, 3, 4 }));
+        AssertEquals(1, xorBitCount(new byte[] { 1, 2, 3, 4 }, new byte[] { 0, 2, 3, 4 }));
+        AssertEquals(0, xorBitCount(new byte[] { 1, 2, 3, 4, 5 }, new byte[] { 1, 2, 3, 4, 5 }));
+        AssertEquals(1, xorBitCount(new byte[] { 1, 2, 3, 4, 5 }, new byte[] { 0, 2, 3, 4, 5 }));
         // 64-bit / long boundary
-        AssertEquals(0, xorBitCount.Apply(new byte[] { 1, 2, 3, 4, 5, 6, 7, 8 }, new byte[] { 1, 2, 3, 4, 5, 6, 7, 8 }));
-        AssertEquals(1, xorBitCount.Apply(new byte[] { 1, 2, 3, 4, 5, 6, 7, 8 }, new byte[] { 0, 2, 3, 4, 5, 6, 7, 8 }));
-        AssertEquals(0, xorBitCount.Apply(new byte[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 }, new byte[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 }));
-        AssertEquals(1, xorBitCount.Apply(new byte[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 }, new byte[] { 0, 2, 3, 4, 5, 6, 7, 8, 9 }));
+        AssertEquals(0, xorBitCount(new byte[] { 1, 2, 3, 4, 5, 6, 7, 8 }, new byte[] { 1, 2, 3, 4, 5, 6, 7, 8 }));
+        AssertEquals(1, xorBitCount(new byte[] { 1, 2, 3, 4, 5, 6, 7, 8 }, new byte[] { 0, 2, 3, 4, 5, 6, 7, 8 }));
+        AssertEquals(0, xorBitCount(new byte[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 }, new byte[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 }));
+        AssertEquals(1, xorBitCount(new byte[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 }, new byte[] { 0, 2, 3, 4, 5, 6, 7, 8, 9 }));
     }
 
     public virtual void TestXorBitCount()

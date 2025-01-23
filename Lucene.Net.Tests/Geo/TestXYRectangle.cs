@@ -119,7 +119,7 @@ public class TestXYRectangle : LuceneTestCase
         AssertEquals(rectangle, copy);
         AssertEquals(rectangle.GetHashCode(), copy.GetHashCode());
         XYRectangle otherRectangle = ShapeTestUtil.NextBox(Random());
-        if (Float.Compare(rectangle.minX, otherRectangle.minX) != 0 || Float.Compare(rectangle.maxX, otherRectangle.maxX) != 0 || Float.Compare(rectangle.minY, otherRectangle.minY) != 0 || Float.Compare(rectangle.maxY, otherRectangle.maxY) != 0)
+        if (rectangle.minX.CompareTo(otherRectangle.minX) != 0 || rectangle.maxX.CompareTo(otherRectangle.maxX) != 0 || rectangle.minY.CompareTo(otherRectangle.minY) != 0 || rectangle.maxY.CompareTo(otherRectangle.maxY) != 0)
         {
             AssertNotEquals(rectangle, otherRectangle);
             AssertNotEquals(rectangle.GetHashCode(), otherRectangle.GetHashCode());

@@ -202,13 +202,13 @@ public class TestMultiTermsEnum : LuceneTestCase
 
             public override IEnumerator<string> GetEnumerator()
             {
-                IEnumerator<FieldInfo> fieldInfoIterator = newFieldInfo.GetEnumerator();
+                IPeekableEnumerator<FieldInfo> fieldInfoIterator = newFieldInfo.GetEnumerator().AsPeekable();
                 return new AnonymousIEnumerator(fieldInfoIterator);
             }
 
             private sealed class AnonymousIEnumerator : IEnumerator
             {
-                public bool HasNext()
+                public override bool HasNext()
                 {
                     return fieldInfoIterator.HasNext();
                 }
@@ -218,7 +218,7 @@ public class TestMultiTermsEnum : LuceneTestCase
                     throw new NotSupportedException();
                 }
 
-                public string Next()
+                public override string Next()
                 {
                     return fieldInfoIterator.Next().name;
                 }

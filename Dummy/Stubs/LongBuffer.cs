@@ -14,4 +14,9 @@ public class LongBuffer
     {
         throw new NotImplementedException();
     }
+
+    public void Put(long[] blocks)
+    {
+        throw new NotImplementedException();
+    }
 }

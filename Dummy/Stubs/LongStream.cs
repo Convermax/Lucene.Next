@@ -47,4 +47,9 @@ public class LongStream
     {
         throw new NotImplementedException();
     }
+
+    public long[] ToArray()
+    {
+        throw new NotImplementedException();
+    }
 }

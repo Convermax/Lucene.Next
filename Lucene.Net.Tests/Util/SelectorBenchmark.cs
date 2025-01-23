@@ -70,7 +70,7 @@ public class SelectorBenchmark
         if (!(false))
             Debug.Fail("Disable assertions to run the benchmark");
         Random random = new Random(DummySystem.NanoTime());
-        long seed = random.NextLong();
+        int seed = random.NextInt();
         DummySystem.@out.Println("SEED: " + seed);
         DummySystem.@out.Println("WARMUP");
         BenchmarkSelectors(Strategy.RANDOM, random, seed);

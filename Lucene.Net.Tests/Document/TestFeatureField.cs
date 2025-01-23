@@ -201,7 +201,7 @@ public class TestFeatureField : LuceneTestCase
     {
         float maxScore = s.Score(float.MaxValue, 1);
         // used to compute max scores
-        AssertTrue(Float.IsFinite(maxScore));
+        AssertTrue(float.IsFinite(maxScore));
         // Test that the score doesn't decrease with freq
         for (int freq = 2; freq < 65536; ++freq)
         {
@@ -219,7 +219,7 @@ public class TestFeatureField : LuceneTestCase
         Lucene.Index.DirectoryReader reader = writer.GetReader();
         IndexSearcher searcher = LuceneTestCase.NewSearcher(reader);
         float pivot = FeatureField.ComputePivotFeatureValue(searcher, "features", "pagerank");
-        AssertTrue(Float.IsFinite(pivot));
+        AssertTrue(float.IsFinite(pivot));
         AssertTrue(pivot > 0);
         reader.Dispose();
         Lucene.Document.Document doc = new Lucene.Document.Document();

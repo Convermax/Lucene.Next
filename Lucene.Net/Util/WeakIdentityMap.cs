@@ -152,7 +152,7 @@ public sealed class WeakIdentityMap<K, V>
     /// Returns an iterator over all weak keys of this map. Keys already garbage collected will not be
     /// returned. This Iterator does not support removals.
     /// </summary>
-    public IEnumerator<K> KeyIterator()
+    public IPeekableEnumerator<K> KeyIterator()
     {
         Reap();
         IEnumerator<IdentityWeakReference> iterator = backingStore.KeySet().GetEnumerator();
@@ -167,12 +167,12 @@ public sealed class WeakIdentityMap<K, V>
         private object next = null;
         // the backing iterator was already consumed:
         private bool nextIsSet = false;
-        public bool HasNext()
+        public override bool HasNext()
         {
             return nextIsSet || SetNext();
         }
 
-        public K Next()
+        public override K Next()
         {
             if (!HasNext())
             {

@@ -28,11 +28,23 @@ public static class RandomUtils
     {
         throw new NotImplementedException();
     }
+    public static long NextLong(this Random random, long min, long max)
+    {
+        throw new NotImplementedException();
+    }
     public static long NextLong(this Random random)
     {
         return random.NextInt64(long.MinValue, long.MaxValue);
     }
     public static float NextFloat(this Random random)
+    {
+        throw new NotImplementedException();
+    }
+    public static float NextFloat(this Random random, float arg)
+    {
+        throw new NotImplementedException();
+    }
+    public static float NextFloat(this Random random, float min, float max)
     {
         throw new NotImplementedException();
     }

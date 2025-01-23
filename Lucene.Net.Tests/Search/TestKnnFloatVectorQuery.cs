@@ -27,6 +27,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static System.RandomizedTest;
 
 namespace Lucene.Search;
 public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase

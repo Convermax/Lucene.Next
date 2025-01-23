@@ -193,7 +193,7 @@ public class TestIndexWriterOnError : LuceneTestCase
                 {
                     DummySystem.@out.Println("Unexpected exception: dumping fake-exception-log:...");
                     exceptionStream.Flush();
-                    DummySystem.@out.Println(exceptionLog.ToString(UTF_8));
+                    DummySystem.@out.Println(exceptionLog.ToString(Encoding.UTF8));
                     DummySystem.@out.Flush();
                     Rethrow.DoRethrow(t);
                 }
@@ -203,7 +203,7 @@ public class TestIndexWriterOnError : LuceneTestCase
         if (VERBOSE)
         {
             DummySystem.@out.Println("TEST PASSED: dumping fake-exception-log:...");
-            DummySystem.@out.Println(exceptionLog.ToString(UTF_8));
+            DummySystem.@out.Println(exceptionLog.ToString(Encoding.UTF8));
         }
     }
 
@@ -268,11 +268,18 @@ public class TestIndexWriterOnError : LuceneTestCase
     public virtual void TestOOM()
     {
         Random r = new Random(Random().NextInt());
-        DoTest(new AnonymousFailure());
+        DoTest(new AnonymousFailure(r));
     }
 
     private sealed class AnonymousFailure : Failure
     {
+        private Random r;
+
+        public AnonymousFailure(Random r)
+        {
+            this.r = r;
+        }
+
         public void Eval(MockDirectoryWrapper dir)
         {
             if (r.NextInt(3000) == 0)
@@ -288,11 +295,18 @@ public class TestIndexWriterOnError : LuceneTestCase
     public virtual void TestUnknownError()
     {
         Random r = new Random(Random().NextInt());
-        DoTest(new AnonymousFailure1());
+        DoTest(new AnonymousFailure1(r));
     }
 
     private sealed class AnonymousFailure1 : Failure
     {
+        private Random r;
+
+        public AnonymousFailure1(Random r)
+        {
+            this.r = r;
+        }
+
         public void Eval(MockDirectoryWrapper dir)
         {
             if (r.NextInt(3000) == 0)
@@ -308,11 +322,18 @@ public class TestIndexWriterOnError : LuceneTestCase
     public virtual void TestLinkageError()
     {
         Random r = new Random(Random().NextInt());
-        DoTest(new AnonymousFailure2());
+        DoTest(new AnonymousFailure2(r));
     }
 
     private sealed class AnonymousFailure2 : Failure
     {
+        private Random r;
+
+        public AnonymousFailure2(Random r)
+        {
+            this.r = r;
+        }
+
         public void Eval(MockDirectoryWrapper dir)
         {
             if (r.NextInt(3000) == 0)
@@ -328,11 +349,18 @@ public class TestIndexWriterOnError : LuceneTestCase
     public virtual void TestIOError()
     {
         Random r = new Random(Random().NextInt());
-        DoTest(new AnonymousFailure3());
+        DoTest(new AnonymousFailure3(r));
     }
 
     private sealed class AnonymousFailure3 : Failure
     {
+        private Random r;
+
+        public AnonymousFailure3(Random r)
+        {
+            this.r = r;
+        }
+
         public void Eval(MockDirectoryWrapper dir)
         {
             if (r.NextInt(3000) == 0)
@@ -349,11 +377,18 @@ public class TestIndexWriterOnError : LuceneTestCase
     public virtual void TestCheckpoint()
     {
         Random r = new Random(Random().NextInt());
-        DoTest(new AnonymousFailure4());
+        DoTest(new AnonymousFailure4(r));
     }
 
     private sealed class AnonymousFailure4 : Failure
     {
+        private Random r;
+
+        public AnonymousFailure4(Random r)
+        {
+            this.r = r;
+        }
+
         public void Eval(MockDirectoryWrapper dir)
         {
             if (r.NextInt(4) == 0)

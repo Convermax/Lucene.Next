@@ -115,7 +115,7 @@ public class TestOnHeapHnswGraph : LuceneTestCase
 
         for (int i = 0; i < maxLevel; i++)
         {
-            levelToNodes[i].Sort(@int.Compare());
+            levelToNodes[i].Sort(WrapperUtils.Create((int l, int r) => l.CompareTo(r)));
         }
 
         AssertGraphEquals(graph, levelToNodes);

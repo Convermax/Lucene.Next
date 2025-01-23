@@ -66,11 +66,11 @@ public class TestFilterIndexInput : TestIndexInput
             if (m.DeclaringType == typeof(FilterIndexInput))
             {
                 // verify that only abstract methods are overridden
-                Method indexInputMethod;
+                MethodInfo indexInputMethod;
                 try
                 {
                     indexInputMethod = typeof(IndexInput).GetMethod(m.Name, m.GetParameters().Select(p=>p.ParameterType).ToArray());
-                    AssertTrue("Non-abstract method " + m.Name+ " is overridden", Modifier.IsAbstract(indexInputMethod.GetModifiers()));
+                    AssertTrue("Non-abstract method " + m.Name+ " is overridden", indexInputMethod.IsAbstract);
                 }
                 catch (Exception e)
                 {

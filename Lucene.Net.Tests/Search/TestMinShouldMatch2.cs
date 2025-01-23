@@ -151,9 +151,9 @@ public class TestMinShouldMatch2 : LuceneTestCase
         BooleanWeight weight = (BooleanWeight)(searcher.CreateWeight(searcher.Rewrite(bq.Build()), ScoreMode.COMPLETE, 1));
         switch (mode)
         {
-            case DOC_VALUES:
+            case Mode.DOC_VALUES:
                 return new SlowMinShouldMatchScorer(weight, reader, searcher);
-            case SCORER:
+            case Mode.SCORER:
                 return weight.Scorer(reader.GetContext());
             case BULK_SCORER:
                 ScorerSupplier ss = weight.ScorerSupplier(reader.GetContext());

@@ -38,7 +38,7 @@ public class TestBytesRefArray : LuceneTestCase
 
             int entries = AtLeast(500);
             BytesRefBuilder spare = new BytesRefBuilder();
-            int initSize = list.Count();
+            int initSize = list.Size();
             for (int i = 0; i < entries; i++)
             {
                 string randomRealisticUnicodeString = TestUtil.RandomRealisticUnicodeString(random);
@@ -87,7 +87,7 @@ public class TestBytesRefArray : LuceneTestCase
 
             int entries = AtLeast(200);
             BytesRefBuilder spare = new BytesRefBuilder();
-            int initSize = list.Count();
+            int initSize = list.Size();
             for (int subi = 0; subi < entries; subi++)
             {
                 string randomRealisticUnicodeString = TestUtil.RandomRealisticUnicodeString(random);
@@ -132,7 +132,7 @@ public class TestBytesRefArray : LuceneTestCase
             }
 
             BytesRefBuilder spare = new BytesRefBuilder();
-            int initSize = list.Count();
+            int initSize = list.Size();
             for (int subi = 0; subi < entries; subi++)
             {
                 string randomRealisticUnicodeString = RandomPicks.RandomFrom(random, values);

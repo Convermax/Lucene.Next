@@ -111,7 +111,7 @@ public class TestNativeFSLockFactory : BaseLockFactoryTestCase
         {
             if (path.GetFileName().ToString().Equals("test.lock"))
             {
-                throw new UnauthorizedAccessException(path.ToString(), null, "fake access denied");
+                throw new UnauthorizedAccessException(path.ToString() + "fake access denied", null);
             }
 
             return base.NewByteChannel(path, options, attrs);

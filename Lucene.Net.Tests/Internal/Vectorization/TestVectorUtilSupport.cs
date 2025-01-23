@@ -59,7 +59,7 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
     [ParametersFactory]
     public static IEnumerable<object[]> ParametersFactory()
     {
-        return (() => IntStream.Of(VECTOR_SIZES).Boxed().Map(((i) => new object[] { i })).GetEnumerator());
+        return WrapperUtils.Create(() => IntStream.Of(VECTOR_SIZES).Boxed().Map(((i) => new object[] { i })).GetEnumerator());
     }
 
     public virtual void TestFloatVectors()

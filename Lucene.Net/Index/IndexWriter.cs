@@ -89,11 +89,11 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// <summary>
     /// Source of a segment which results from a merge of other segments.
     /// </summary>
-    public static readonly string SOURCE_MERGE = "merge";
+    public const string SOURCE_MERGE = "merge";
     /// <summary>
     /// Source of a segment which results from a flush.
     /// </summary>
-    public static readonly string SOURCE_FLUSH = "flush";
+    public const string SOURCE_FLUSH = "flush";
     /// <summary>
     /// Source of a segment which results from a call to {@link #addIndexes(CodecReader...)}.
     /// </summary>
@@ -811,7 +811,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// <p>Calls {@link #ensureOpen(boolean) ensureOpen(true)}.
     /// </summary>
     /// <exception cref = "AlreadyClosedException">if this IndexWriter is closed</exception>
-    protected void EnsureOpen()
+    internal void EnsureOpen()
     {
         EnsureOpen(true);
     }
@@ -4068,7 +4068,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             Debug.Fail("Thread.HoldsLock(this)");
         if (!(trigger == MergeTrigger.GET_READER || trigger == MergeTrigger.COMMIT))
             Debug.Fail("illegal trigger: " + trigger);
-        MergePolicy.MergeSpecification pointInTimeMerges = UpdatePendingMerges(new OneMergeWrappingMergePolicy(config.GetMergePolicy(), ((_dummy) => (toWrap) => new AnonymousLuceneIndexMergePolicyOneMerge(toWrap, this, stopCollectingMergeResults, trigger, mergingSegmentInfos, mergeFinished))), trigger, UNBOUNDED_MAX_MERGE_SEGMENTS);
+        MergePolicy.MergeSpecification pointInTimeMerges = UpdatePendingMerges(new OneMergeWrappingMergePolicy(config.GetMergePolicy(), ((toWrap) => new AnonymousLuceneIndexMergePolicyOneMerge(toWrap, this, stopCollectingMergeResults, trigger, mergingSegmentInfos, mergeFinished))), trigger, UNBOUNDED_MAX_MERGE_SEGMENTS);
         if (pointInTimeMerges != null)
         {
             bool closeReaders = true;

@@ -965,15 +965,15 @@ public class TestPackedInts : LuceneTestCase
                 int inc;
                 switch (dataType)
                 {
-                    case PACKED:
+                    case DataType.PACKED:
                         buf = PackedLongValues.PackedBuilder(pageSize, acceptableOverheadRatio);
                         inc = 0;
                         break;
-                    case DELTA_PACKED:
+                    case DataType.DELTA_PACKED:
                         buf = PackedLongValues.DeltaPackedBuilder(pageSize, acceptableOverheadRatio);
                         inc = 0;
                         break;
-                    case MONOTONIC:
+                    case DataType.MONOTONIC:
                         buf = PackedLongValues.MonotonicBuilder(pageSize, acceptableOverheadRatio);
                         inc = TestUtil.NextInt(Random(), -1000, 1000);
                         break;

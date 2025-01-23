@@ -19,7 +19,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
-using static System.MatcherAssert.AssertMethods;
+using static System.MatcherAssert.Matchers;
 
 namespace Lucene.Internal.Hppc;
 public class TestCharHashSet : LuceneTestCase
@@ -333,7 +333,7 @@ public class TestCharHashSet : LuceneTestCase
 
         AssertEquals(count, set.Size());
         set.Clear();
-        AssertFalse(set.GetEnumerator().HasNext());
+        AssertFalse(set.GetEnumerator().MoveNext());
     }
 
     /// <summary>

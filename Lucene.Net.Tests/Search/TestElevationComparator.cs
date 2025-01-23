@@ -32,7 +32,7 @@ public class TestElevationComparator : LuceneTestCase
     private Lucene.Store.Directory directory;
     private IndexReader reader;
     private IndexSearcher searcher;
-    private readonly Dictionary<BytesRef, int> priority = new Dictionary<BytesRef, int>();
+    internal readonly Dictionary<BytesRef, int> priority = new Dictionary<BytesRef, int>();
     public override void SetUp()
     {
         base.SetUp();
@@ -143,14 +143,14 @@ internal class ElevationComparatorSource : FieldComparatorSource
 
     public virtual FieldComparator NewComparator(string fieldname, int numHits, Pruning pruning, bool reversed)
     {
-        return new AnonymousFieldComparator(numHits);
+        return new AnonymousFieldComparator(numHits, fieldname);
     }
 
     private sealed class AnonymousLeafFieldComparator : LeafFieldComparator
     {
         public void SetBottom(int slot)
         {
-            bottomVal = values[slot];
+            this.aclass.bottomVal = this.aclass.values[slot];
         }
 
         public int CompareTop(int doc)
@@ -160,12 +160,12 @@ internal class ElevationComparatorSource : FieldComparatorSource
 
         private int DocVal(int doc)
         {
-            SortedDocValues idIndex = DocValues.GetSorted(context.Reader(), fieldname);
+            SortedDocValues idIndex = DocValues.GetSorted(context.Reader(), this.aclass.fieldname);
             if (idIndex.Advance(doc) == doc)
             {
                 BytesRef term = idIndex.LookupOrd(idIndex.OrdValue());
                 int prio = this.pclass.priority[term];
-                return prio == null ? 0 : prio.IntValue();
+                return prio == null ? 0 : prio;
             }
             else
             {
@@ -175,22 +175,24 @@ internal class ElevationComparatorSource : FieldComparatorSource
 
         public int CompareBottom(int doc)
         {
-            return DocVal(doc) - bottomVal;
+            return DocVal(doc) - this.aclass.bottomVal;
         }
 
         public void Copy(int slot, int doc)
         {
-            values[slot] = DocVal(doc);
+            this.aclass.values[slot] = DocVal(doc);
         }
 
         public void SetScorer(Scorable scorer)
         {
         }
 
-        private readonly AnonymousFieldComparator pclass;
+        private readonly AnonymousFieldComparator aclass;
+        private readonly TestElevationComparator pclass;
         private readonly LeafReaderContext context;
-        public AnonymousLeafFieldComparator(AnonymousFieldComparator pclass, LeafReaderContext context)
+        public AnonymousLeafFieldComparator(TestElevationComparator pclass, AnonymousFieldComparator aclass, LeafReaderContext context)
         {
+            this.aclass = aclass;
             this.pclass = pclass;
             this.context = context;
         }
@@ -198,11 +200,11 @@ internal class ElevationComparatorSource : FieldComparatorSource
 
     private sealed class AnonymousFieldComparator : FieldComparator
     {
-        private readonly int[] values;
+        internal readonly int[] values;
         internal int bottomVal;
         public LeafFieldComparator GetLeafComparator(LeafReaderContext context)
         {
-            return new AnonymousLeafFieldComparator(this, context);
+            return new AnonymousLeafFieldComparator(pclass, this, context);
         }
 
         public int Compare(int slot1, int slot2)
@@ -228,9 +230,13 @@ internal class ElevationComparatorSource : FieldComparatorSource
         }
 
         private readonly int numHits;
-        public AnonymousFieldComparator(int numHits)
+        private readonly TestElevationComparator pclass;
+        private readonly string fieldname;
+
+        public AnonymousFieldComparator(int numHits, string fieldname)
         {
             this.numHits = numHits;
+            this.fieldname = fieldname;
             values = new int[numHits];
         }
     }

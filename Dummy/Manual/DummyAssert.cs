@@ -61,6 +61,12 @@ public class DummyAssert
         throw new NotImplementedException();
     }
 
+    public static void AssertArrayEquals(Array a, Array b)
+    {
+        throw new NotImplementedException();
+    }
+
+
     public static void AssertArrayEquals<T>(T[] a, T[] b, T precision)
     {
         throw new NotImplementedException();
@@ -117,6 +123,10 @@ public class DummyAssert
     }
 
     public static void AssertThrows(Type type, Action cb)
+    {
+        throw new NotImplementedException();
+    }
+    public static void AssertThrows(string description, Type type, Action cb)
     {
         throw new NotImplementedException();
     }

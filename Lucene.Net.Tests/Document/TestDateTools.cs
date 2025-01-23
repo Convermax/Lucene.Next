@@ -149,7 +149,7 @@ public class TestDateTools : LuceneTestCase
     private string IsoFormat(Date date)
     {
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss:SSS", Locale.ROOT);
-        sdf.SetTimeZone(TimeZone.GetTimeZone("GMT"));
+        sdf.SetTimeZone(DateTools.GMT);
         return sdf.Format(date);
     }
 

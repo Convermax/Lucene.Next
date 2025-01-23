@@ -1,4 +1,7 @@
 namespace System;
-public class RuntimePermission
+public class RuntimePermission:Permission
 {
+    public RuntimePermission(string v)
+    {
+    }
 }

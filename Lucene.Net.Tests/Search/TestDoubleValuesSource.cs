@@ -242,13 +242,24 @@ public class TestDoubleValuesSource : LuceneTestCase
     private void TestExplanations(Query q, DoubleValuesSource vs)
     {
         DoubleValuesSource rewritten = vs.Rewrite(searcher);
-        searcher.Search(q, new AnonymousCollectorManager());
+        searcher.Search(q, new AnonymousCollectorManager(vs, rewritten, q));
     }
 
     private sealed class AnonymousSimpleCollector : SimpleCollector
     {
         internal DoubleValues v;
         internal LeafReaderContext ctx;
+        private DoubleValuesSource vs;
+        private DoubleValuesSource rewritten;
+        private readonly Query q;
+
+        public AnonymousSimpleCollector(DoubleValuesSource vs, DoubleValuesSource rewritten, Query q)
+        {
+            this.vs = vs;
+            this.rewritten = rewritten;
+            this.q = q;
+        }
+
         protected override void DoSetNextReader(LeafReaderContext context)
         {
             this.ctx = context;
@@ -280,9 +291,20 @@ public class TestDoubleValuesSource : LuceneTestCase
 
     private sealed class AnonymousCollectorManager : CollectorManager<SimpleCollector, DummyVoid>
     {
+        private DoubleValuesSource vs;
+        private DoubleValuesSource rewritten;
+        private readonly Query q;
+
+        public AnonymousCollectorManager(DoubleValuesSource vs, DoubleValuesSource rewritten, Query q)
+        {
+            this.vs = vs;
+            this.rewritten = rewritten;
+            this.q = q;
+        }
+
         public SimpleCollector NewCollector()
         {
-            return new AnonymousSimpleCollector();
+            return new AnonymousSimpleCollector(vs, rewritten, q);
         }
 
         public DummyVoid Reduce(ICollection<SimpleCollector> collectors)
@@ -308,7 +330,7 @@ public class TestDoubleValuesSource : LuceneTestCase
     private void DoTestQueryDoubleValuesSources(Query q)
     {
         DoubleValuesSource vs = DoubleValuesSource.FromQuery(q).Rewrite(searcher);
-        searcher.Search(q, new AnonymousCollectorManager1());
+        searcher.Search(q, new AnonymousCollectorManager1(vs));
     }
 
     private sealed class AnonymousSimpleCollector1 : SimpleCollector
@@ -316,6 +338,13 @@ public class TestDoubleValuesSource : LuceneTestCase
         internal DoubleValues v;
         internal Scorable scorer;
         internal LeafReaderContext ctx;
+        private DoubleValuesSource vs;
+
+        public AnonymousSimpleCollector1(DoubleValuesSource vs)
+        {
+            this.vs = vs;
+        }
+
         protected override void DoSetNextReader(LeafReaderContext context)
         {
             this.ctx = context;
@@ -341,9 +370,16 @@ public class TestDoubleValuesSource : LuceneTestCase
 
     private sealed class AnonymousCollectorManager1 : CollectorManager<SimpleCollector, DummyVoid>
     {
+        private DoubleValuesSource vs;
+
+        public AnonymousCollectorManager1(DoubleValuesSource vs)
+        {
+            this.vs = vs;
+        }
+
         public SimpleCollector NewCollector()
         {
-            return new AnonymousSimpleCollector1();
+            return new AnonymousSimpleCollector1(vs);
         }
 
         public DummyVoid Reduce(ICollection<SimpleCollector> collectors)

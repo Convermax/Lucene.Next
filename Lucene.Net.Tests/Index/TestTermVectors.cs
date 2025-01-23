@@ -25,6 +25,7 @@ using System.Threading;
 using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
+using static System.RandomizedTest;
 
 namespace Lucene.Index;
 public class TestTermVectors : LuceneTestCase

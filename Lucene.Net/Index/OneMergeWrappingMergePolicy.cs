@@ -28,9 +28,9 @@ public class OneMergeWrappingMergePolicy : FilterMergePolicy
     /// </summary>
     /// <param name = "in">- the wrapped merge policy</param>
     /// <param name = "wrapOneMerge">- operator for wrapping OneMerge objects</param>
-    public OneMergeWrappingMergePolicy(MergePolicy @in,Func<OneMergeWrappingMergePolicy, UnaryOperator<Lucene.Index.MergePolicy.OneMerge>> wrapOneMerge) : base(@in)
+    public OneMergeWrappingMergePolicy(MergePolicy @in, UnaryOperator<Lucene.Index.MergePolicy.OneMerge> wrapOneMerge) : base(@in)
     {
-        this.wrapOneMerge = wrapOneMerge(this);
+        this.wrapOneMerge = wrapOneMerge;
     }
 
     public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)

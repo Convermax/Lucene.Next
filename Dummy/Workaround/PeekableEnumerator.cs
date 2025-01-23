@@ -47,7 +47,9 @@ public static class PeekableEnumeratorUtils
 {
     public static IPeekableEnumerator<T> AsPeekable<T>(this IEnumerator<T> enumerator)
     {
-        return new PeekableEnumerator<T>(enumerator);
+        return enumerator is IPeekableEnumerator<T> peekable
+            ? peekable
+            : new PeekableEnumerator<T>(enumerator);
     } 
 }
 

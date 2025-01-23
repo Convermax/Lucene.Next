@@ -24,7 +24,7 @@ using Xunit.Abstractions;
 using Number = System.DummyNumber;
 
 namespace Lucene.Search;
-public abstract class DoubleValuesSource : SegmentCacheable
+public abstract class DoubleValuesSource /* : SegmentCacheable*/
 {
     /// <summary>
     /// Returns a {@link DoubleValues} instance for the passed-in LeafReaderContext and scores

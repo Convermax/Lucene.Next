@@ -99,22 +99,22 @@ public class TestIndexWriterConfig : LuceneTestCase
         // Ensures that every setter returns IndexWriterConfig to allow chaining.
         HashSet<string> liveSetters = new HashSet<string>();
         HashSet<string> allSetters = new HashSet<string>();
-        foreach (Method m in typeof(Lucene.Index.IndexWriterConfig).GetMethods(BindingFlags.NonPublic|BindingFlags.Public|BindingFlags.Static|BindingFlags.Instance))
+        foreach (MethodInfo m in typeof(Lucene.Index.IndexWriterConfig).GetMethods(BindingFlags.NonPublic|BindingFlags.Public|BindingFlags.Static|BindingFlags.Instance))
         {
-            if (m.GetName().StartsWith("set") && !Modifier.IsStatic(m.GetModifiers()))
+            if (m.Name.StartsWith("set") && !m.IsStatic)
             {
-                allSetters.Add(m.GetName());
+                allSetters.Add(m.Name);
                 // setters overridden from LiveIndexWriterConfig are returned twice, once with
                 // IndexWriterConfig return type and second with LiveIndexWriterConfig. The ones
                 // from LiveIndexWriterConfig are marked 'synthetic', so just collect them and
                 // assert in the end that we also received them from IWC.
                 if (m.IsSynthetic())
                 {
-                    liveSetters.Add(m.GetName());
+                    liveSetters.Add(m.Name);
                 }
                 else
                 {
-                    AssertEquals("method " + m.GetName() + " does not return IndexWriterConfig", typeof(Lucene.Index.IndexWriterConfig), m.GetReturnType());
+                    AssertEquals("method " + m.Name + " does not return IndexWriterConfig", typeof(Lucene.Index.IndexWriterConfig), m.ReturnType);
                 }
             }
         }
@@ -147,7 +147,7 @@ public class TestIndexWriterConfig : LuceneTestCase
         HashSet<string> liveGetters = new HashSet<string>();
         foreach (MethodInfo m in typeof(LiveIndexWriterConfig).GetMethods(BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance))
         {
-            if (m.Name.StartsWith("Get") && !Modifier.IsStatic(m.GetModifiers()))
+            if (m.Name.StartsWith("Get") && !m.IsStatic)
             {
                 liveGetters.Add(m.Name);
             }
@@ -155,7 +155,7 @@ public class TestIndexWriterConfig : LuceneTestCase
 
         foreach (MethodInfo m in typeof(Lucene.Index.IndexWriterConfig).GetMethods(BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance))
         {
-            if (m.Name.StartsWith("Get") && !Modifier.IsStatic(m.GetModifiers()))
+            if (m.Name.StartsWith("Get") && !m.IsStatic)
             {
                 AssertEquals("method " + m.GetName() + " not overridden by IndexWriterConfig", typeof(Lucene.Index.IndexWriterConfig), m.GetDeclaringClass());
                 AssertTrue("method " + m.GetName() + " not declared on LiveIndexWriterConfig", liveGetters.Contains(m.GetName()));
@@ -179,8 +179,7 @@ public class TestIndexWriterConfig : LuceneTestCase
         string str = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).ToString();
         foreach (System.Reflection.FieldInfo f in typeof(Lucene.Index.IndexWriterConfig).GetDeclaredFields())
         {
-            int modifiers = f.GetModifiers();
-            if (Modifier.IsStatic(modifiers) && Modifier.IsFinal(modifiers))
+            if (f.IsStatic)
             {
                 // Skip static final fields, they are only constants
                 continue;

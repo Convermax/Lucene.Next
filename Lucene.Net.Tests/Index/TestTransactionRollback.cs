@@ -36,9 +36,9 @@ public class TestTransactionRollback : LuceneTestCase
         string ids = "-" + id;
         IndexCommit last = null;
         ICollection<IndexCommit> commits = DirectoryReader.ListCommits(dir);
-        for (IEnumerator<IndexCommit> iterator = commits.GetEnumerator(); iterator.HasNext();)
+        for (IEnumerator<IndexCommit> iterator = commits.GetEnumerator(); iterator.MoveNext();)
         {
-            IndexCommit commit = iterator.Next();
+            IndexCommit commit = iterator.Current;
             Dictionary<string, string> ud = commit.GetUserData();
             if (ud.Count > 0)
             {

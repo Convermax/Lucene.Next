@@ -10,4 +10,9 @@ public class FileLock : IDisposable
     {
         throw new NotImplementedException();
     }
+
+    public void Release()
+    {
+        throw new NotImplementedException();
+    }
 }
